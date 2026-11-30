@@ -111,7 +111,7 @@ export function QrContentPicker() {
         {
           id: 'code',
           title: t`The code only`,
-          body: t`A smaller QR code. Scan it with Kept’s scanner.`,
+          body: t`A smaller QR code. Scan it with Kept's scanner.`,
         },
       ]}
     />

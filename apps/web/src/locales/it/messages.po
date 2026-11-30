@@ -29338,7 +29338,7 @@ msgid "The code only"
 msgstr "Solo il codice"
 
 #: src/components/labels/stock-picker.tsx
-msgid "A smaller QR code. Scan it with Kept’s scanner."
+msgid "A smaller QR code. Scan it with Kept's scanner."
 msgstr "Un codice QR più piccolo. Scansionalo con lo scanner di Kept."
 
 #: src/components/scan/session/session-screen.tsx

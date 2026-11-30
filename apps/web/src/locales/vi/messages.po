@@ -21386,7 +21386,7 @@ msgid "The code only"
 msgstr "Chỉ mã"
 
 #: src/components/labels/stock-picker.tsx
-msgid "A smaller QR code. Scan it with Kept’s scanner."
+msgid "A smaller QR code. Scan it with Kept's scanner."
 msgstr "Mã QR nhỏ hơn. Quét bằng trình quét của Kept."
 
 #: src/components/scan/session/session-screen.tsx
