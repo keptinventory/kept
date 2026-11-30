@@ -29324,3 +29324,31 @@ msgstr "العدّ متوقف هنا: تعرض هذه القائمة فحوص ا
 #: src/components/scan/session/session-screen.tsx
 msgid "Counts are off there"
 msgstr "العدّ متوقف هناك"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "أريكة زاوية"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "جزيرة مطبخ"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "فرن"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "مكنسة كهربائية عمودية"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "جيتار"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "حوض سمك"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "جيتار على الحائط"

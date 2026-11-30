@@ -29324,3 +29324,31 @@ msgstr "I conteggi sono disattivati qui: questo elenco mostra i controlli scatol
 #: src/components/scan/session/session-screen.tsx
 msgid "Counts are off there"
 msgstr "I conteggi sono disattivati lì"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Divano angolare"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Isola cucina"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Forno"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Scopa elettrica"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Chitarra"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Acquario"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Chitarra a parete"

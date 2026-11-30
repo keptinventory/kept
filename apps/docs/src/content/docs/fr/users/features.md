@@ -40,7 +40,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   taille réelle (dès 50 cm), les meubles et leurs compartiments, et ce qu'ils contiennent. Part d'un
   plan si vous en avez un. Tailles en mètres ou en pieds et pouces. Parmi ses
   [formes](/fr/users/map-shapes/), un rayonnage dimensionné par sa largeur, sa profondeur, sa hauteur
-  et ses tablettes, et un purificateur d’eau.
+  et ses tablettes, un îlot central dimensionné par sa largeur, sa profondeur et sa hauteur, un
+  purificateur d’eau, un four, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
 - **[Le graphe](/fr/users/graph/)** : les emplacements, boîtes et objets d'un lieu, en 2D ou en 3D.
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Module : Étiquettes et QR codes.

@@ -19,6 +19,7 @@ import {
   hangRange,
   isMapModel,
   isWallModel,
+  KITCHEN_ISLAND,
   levelShort,
   MAP_MODEL_KEYS,
   MAP_MODELS,
@@ -266,6 +267,7 @@ describe('things on a wall (#138)', () => {
         'wall_cabinet',
         'wall_shelf',
         'wall_tv',
+        'wall_guitar',
       ].sort(),
     );
     for (const k of WALL_MODELS) {
@@ -566,5 +568,60 @@ describe('a shelving unit sized by its width, depth, height and shelves (#485)',
     });
     expect(sizedOf('metal_shelf')).toBeNull();
     expect(mapModel('metal_shelf')).toMatchObject({ glb: 'steel_frame_shelves_02' });
+  });
+});
+
+describe('a kitchen island sized by its width, depth and height (#569)', () => {
+  const size = (key: Parameters<typeof mapModel>[0]) => {
+    const m = mapModel(key);
+    return [m.w, m.d, m.h ?? 0, m.top ?? 0].map((v) => Math.round(v * 100));
+  };
+
+  it('starts at 180 × 90 × 90 cm, and small things stand on its top whatever its height', () => {
+    expect(KITCHEN_ISLAND.start).toEqual({ w: 180, d: 90, h: 90 });
+    expect(size('kitchen_island')).toEqual([180, 90, 90, 90]);
+    expect(sizedOf('kitchen_island')).toEqual({ base: 'kitchen_island', w: 180, d: 90, h: 90 });
+    const long = sizedKey({ base: 'kitchen_island', w: 240, d: 100, h: 92 });
+    expect(long).toBe('kitchen_island_240x100x92');
+    expect(size(long)).toEqual([240, 100, 92, 92]);
+    expect(baseModel(long)).toBe('kitchen_island');
+    expect(mapModel(long)).toMatchObject({ kind: 'furniture', holds: true });
+    expect(carryOf(long)).toBe('top');
+    expect(canCarry(long, 'coffee_machine')).toBe(true);
+    expect(sizedKey({ base: 'kitchen_island', ...KITCHEN_ISLAND.start })).toBe('kitchen_island');
+  });
+
+  it('keeps one spelling per size, the first bare, within the database’s check', () => {
+    for (const key of [
+      'kitchen_island',
+      'kitchen_island_100x60x85',
+      'kitchen_island_400x150x110',
+    ]) {
+      const s = sizedOf(key);
+      expect(s, key).not.toBeNull();
+      if (s) expect(sizedKey(s)).toBe(key);
+      expect(isMapModel(key), key).toBe(true);
+      expect(key).toMatch(/^[a-z][a-z0-9_]{0,39}$/);
+    }
+    for (const key of [
+      'kitchen_island_180x90x90', // the first size is spelled bare
+      'kitchen_island_180x90x90_4', // no count
+      'kitchen_island_180x90',
+      'kitchen_island_59x90x90',
+      'kitchen_island_180x151x90',
+      'kitchen_island_180x90x69',
+      'kitchen_island_180x90x111',
+      'kitchen_island_0180x90x90',
+    ])
+      expect(isMapModel(key), key).toBe(false);
+    // The others still need their count.
+    expect(isMapModel('bookcase_60x28x150')).toBe(false);
+    expect(isMapModel('shelving_unit_120x60x200')).toBe(false);
+    expect(isMapModel('shelving_unit_120x60x200_4')).toBe(true);
+  });
+
+  it('leaves the kitchen counter one size', () => {
+    expect(sizedOf('counter')).toBeNull();
+    expect(mapModel('counter')).toMatchObject({ w: 1.8, d: 0.62, top: 0.92 });
   });
 });

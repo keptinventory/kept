@@ -1,8 +1,9 @@
 /**
- * Size (#240, #241, #485): a sized shape's numbers on its card while arranging. A cube shelf by its
- * cubes across and up, with its outside size, and Turn on its side (lying down is the same unit
- * with the two swapped); a bookcase by its width, depth and height in centimetres and its levels,
- * and a shelving unit the same with its shelves, each count kept to what its height fits. Fields
+ * Size (#240, #241, #485, #569): a sized shape's numbers on its card while arranging. A cube shelf
+ * by its cubes across and up, with its outside size, and Turn on its side (lying down is the same
+ * unit with the two swapped); a bookcase by its width, depth and height in centimetres and its
+ * levels, and a shelving unit the same with its shelves, each count kept to what its height fits;
+ * a kitchen island by its width, depth and height alone. Fields
  * like Height: arrow keys, typing and the − and + buttons, what is typed read by @kept/shared's
  * `readLength`, digits only (Western and Eastern Arabic both; what isn't a whole number said so,
  * never another size). Each change is a new model for the shape (sizedKey), so the map draws it at
@@ -18,6 +19,7 @@ import {
   cubeRunCm,
   formatLength,
   inchesToCm,
+  KITCHEN_ISLAND,
   type MapShapeKey,
   readLength,
   readSpan,
@@ -182,8 +184,14 @@ export function SizeFields({
       </>
     );
   } else {
-    const lim = s.base === 'bookcase' ? BOOKCASE : SHELVING_UNIT;
-    // Its count (a bookcase's levels, a shelving unit's shelves), kept to what a height fits.
+    const lim =
+      s.base === 'bookcase'
+        ? BOOKCASE
+        : s.base === 'shelving_unit'
+          ? SHELVING_UNIT
+          : KITCHEN_ISLAND;
+    // Its count (a bookcase's levels, a shelving unit's shelves), kept to what a height fits; a
+    // kitchen island has none (#569).
     const count =
       s.base === 'bookcase'
         ? {
@@ -192,16 +200,26 @@ export function SizeFields({
             min: BOOKCASE.levels[0],
             max: bookcaseMaxLevels(s.h),
             onChange: (levels: number) => set({ ...s, levels }),
-            fit: (h: number) => ({ ...s, h, levels: Math.min(s.levels, bookcaseMaxLevels(h)) }),
+            fit: (h: number): SizedShape => ({
+              ...s,
+              h,
+              levels: Math.min(s.levels, bookcaseMaxLevels(h)),
+            }),
           }
-        : {
-            label: t({ message: 'Shelves', context: 'how many shelves' }),
-            value: s.shelves,
-            min: SHELVING_UNIT.shelves[0],
-            max: shelvingMaxShelves(s.h),
-            onChange: (shelves: number) => set({ ...s, shelves }),
-            fit: (h: number) => ({ ...s, h, shelves: Math.min(s.shelves, shelvingMaxShelves(h)) }),
-          };
+        : s.base === 'shelving_unit'
+          ? {
+              label: t({ message: 'Shelves', context: 'how many shelves' }),
+              value: s.shelves,
+              min: SHELVING_UNIT.shelves[0],
+              max: shelvingMaxShelves(s.h),
+              onChange: (shelves: number) => set({ ...s, shelves }),
+              fit: (h: number): SizedShape => ({
+                ...s,
+                h,
+                shelves: Math.min(s.shelves, shelvingMaxShelves(h)),
+              }),
+            }
+          : null;
     body = (
       <>
         <Field
@@ -232,16 +250,18 @@ export function SizeFields({
           value={s.h}
           min={lim.h[0]}
           max={lim.h[1]}
-          onChange={(h) => set(count.fit(h))}
+          onChange={(h) => set(count ? count.fit(h) : { ...s, h })}
         />
-        <Field
-          tag={tag}
-          label={count.label}
-          value={count.value}
-          min={count.min}
-          max={count.max}
-          onChange={count.onChange}
-        />
+        {count ? (
+          <Field
+            tag={tag}
+            label={count.label}
+            value={count.value}
+            min={count.min}
+            max={count.max}
+            onChange={count.onChange}
+          />
+        ) : null}
       </>
     );
   }

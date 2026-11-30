@@ -453,6 +453,31 @@ describe('PUT /api/v1/locations/:id/layout', () => {
     }
   });
 
+  it('stores a kitchen island’s size in the model, and refuses others (#569)', async () => {
+    const base = fullLayout(null);
+    const sized = {
+      ...base,
+      nodes: [{ ...base.nodes[0], model: 'kitchen_island_240x100x92' }, base.nodes[1]],
+    };
+    const res = await putLayout(max, sized);
+    expect(res.statusCode, res.body).toBe(200);
+    const map = await json<MapJson>(getMap(vic));
+    expect(map.nodes.find((n) => n.id === ids.shelf)?.layout?.model).toBe(
+      'kitchen_island_240x100x92',
+    );
+    const version = (res.json() as { version: string }).version;
+    for (const model of [
+      'kitchen_island_180x90x90', // its first size is the bare key
+      'kitchen_island_240x100x92_4', // no count
+      'kitchen_island_240x100x111',
+      'kitchen_island_240x100',
+    ]) {
+      const bad = { ...base, version, nodes: [{ ...base.nodes[0], model }] };
+      const r = await putLayout(ola, bad);
+      expect(r.statusCode, model).toBe(400);
+    }
+  });
+
   it('stores a cube shelf’s grid and a bookcase’s size in the model, and refuses others (#240, #241)', async () => {
     const base = fullLayout(null);
     const sized = {

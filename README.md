@@ -98,7 +98,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan
   if you have one; its places and things as a graph
   ([the map](https://keptinventory.info/users/location-map/)). Its shapes include a shelving unit
-  sized by width, depth, height and shelves, and a water purifier
+  and a kitchen island you size yourself, an oven, a corner sofa, a guitar and an aquarium
   ([map shapes](https://keptinventory.info/users/map-shapes/)).
 - **Labels and scanning.** Print label sheets with a short ID and a QR code; scan one to open the
   box it is on. Scan sessions count a shelf, pack a box or move a pile in one go; counts can be
