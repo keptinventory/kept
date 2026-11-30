@@ -402,7 +402,7 @@ export function ActionMenu({
         <Popover
           placement="bottom end"
           offset={6}
-          className="z-50 min-w-64 rounded-[10px] border border-line bg-surface shadow-[0_10px_30px_rgba(0,0,0,.14)] outline-none"
+          className="z-50 min-w-64 overflow-y-auto rounded-[10px] border border-line bg-surface shadow-[0_10px_30px_rgba(0,0,0,.14)] outline-none"
         >
           <Items items={items} onAction={onAction} />
         </Popover>
