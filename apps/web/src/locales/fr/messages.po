@@ -29340,3 +29340,7 @@ msgstr "Le code seul"
 #: src/components/labels/stock-picker.tsx
 msgid "A smaller QR code. Scan it with Kept’s scanner."
 msgstr "Un code QR plus petit. Scannez-le avec le scanner de Kept."
+
+#: src/components/scan/session/session-screen.tsx
+msgid "Counts are off there"
+msgstr "Les comptages sont désactivés là-bas"

@@ -31323,3 +31323,7 @@ msgstr "Лише код"
 #: src/components/labels/stock-picker.tsx
 msgid "A smaller QR code. Scan it with Kept’s scanner."
 msgstr "Менший QR-код. Скануйте його сканером Kept."
+
+#: src/components/scan/session/session-screen.tsx
+msgid "Counts are off there"
+msgstr "Підрахунки там вимкнено"
