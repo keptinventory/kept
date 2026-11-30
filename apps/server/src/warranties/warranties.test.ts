@@ -214,11 +214,12 @@ describe('warranties, their defaults and the coverage bar', () => {
       name: 'Fridge',
       purchase: { purchasedOn: '2025-10-01', currency: 'EGP', price: '40000' },
     });
+    // Far-future covers: the state is read against the real date, so a near end turns expiring.
     const makers = ok<Warranty>(
       await addWarranty(louis, tv.id, {
         kind: 'manufacturer',
         provider: 'Sharp',
-        startsOn: '2025-10-01',
+        startsOn: '2095-10-01',
         termMonths: 24,
       }),
       201,
@@ -229,7 +230,7 @@ describe('warranties, their defaults and the coverage bar', () => {
       termMonths: 24,
       endsOn: null,
       lifetime: false,
-      effectiveEndsOn: '2027-09-30',
+      effectiveEndsOn: '2097-09-30',
       leadDays: 30,
       state: 'active',
       documents: [],
@@ -239,8 +240,8 @@ describe('warranties, their defaults and the coverage bar', () => {
     const extended = ok<Warranty>(
       await addWarranty(louis, tv.id, {
         kind: 'extended',
-        startsOn: '2027-10-01',
-        endsOn: '2029-09-30',
+        startsOn: '2097-10-01',
+        endsOn: '2099-09-30',
       }),
       201,
     );
@@ -258,7 +259,7 @@ describe('warranties, their defaults and the coverage bar', () => {
     expect(list.coverage).toEqual({
       longestId: extended.id,
       boughtOn: '2025-10-01',
-      coveredUntil: '2029-09-30',
+      coveredUntil: '2099-09-30',
     });
     const forever = ok<Warranty>(
       await addWarranty(louis, tv.id, {
