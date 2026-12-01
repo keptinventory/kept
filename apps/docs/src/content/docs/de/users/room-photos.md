@@ -55,6 +55,7 @@ von einer Person wird nie ein Bild ausgeschnitten.
 **Wiederholen** sie noch einmal.
 Vor **Erledigt** behält **Als Titelbild behalten** bei einem Foto dieses Foto als Titelbild des
 Raums (oder der Kiste), auch wo die ganzen Fotos gelöscht werden.
+Wo der Standort Raumfotos löscht, können nur Besitzer und Administratoren eines behalten.
 
 ### Auf der Karte
 

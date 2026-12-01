@@ -144,6 +144,8 @@ const AttachmentViewSchema = z.object({
   subject: z.object({ placeId: z.uuid() }),
   /** What people named it (#183); null shows its role. */
   name: z.string().nullable().optional(),
+  /** #435: a room photo still under review (only its reviewers see it): never the cover. */
+  inReview: z.literal(true).optional(),
   createdBy: z.object({ displayName: z.string() }),
   rowVersion: z.number().int(),
 });
@@ -584,8 +586,14 @@ async function attachmentsOf(
     `${ATTACHMENT_SELECT} WHERE a.place_id = $1 ORDER BY a.sort, a.created_at, a.id`,
     [placeId],
   );
+  const { rows: inReview } = await client.query<{ id: string }>(
+    'SELECT id FROM public.attachments WHERE place_id = $1 AND in_review',
+    [placeId],
+  );
+  const reviewed = new Set(inReview.map((r) => r.id));
   return (await attachmentViews(client, files, rows)).map((a) => ({
     ...a,
+    ...(reviewed.has(a.id) ? { inReview: true as const } : {}),
     subject: { placeId },
     createdBy: { displayName: a.createdBy.displayName || 'A former member' },
   }));

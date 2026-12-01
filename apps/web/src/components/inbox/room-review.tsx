@@ -11,7 +11,8 @@
  * - Done (`a`): closes the card; the full photos are deleted, unless the location keeps room
  *   photos. Discard (`d`): the photos go. Retry, when no photo could be read or AI was off.
  * - Keep as cover (#435): one photo, chosen before Done, stays on the room (or the box) as its
- *   cover, whether the location keeps room photos or not.
+ *   cover, whether the location keeps room photos or not. Where it deletes them, only owners and
+ *   admins see it (D396).
  */
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -23,12 +24,13 @@ import { Pill, type PillTone } from '@/components/page';
 import { Button, buttonClass } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { TickBox } from '@/components/ui/tick-box';
+import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { useInboxRun } from './actions';
 import type { ItemProps } from './item-card';
 import { BlockedReason, ItemShell, useItemKeys } from './shell';
 
-export function RoomReview({ item, current, blocked }: ItemProps) {
+export function RoomReview({ item, location, current, blocked }: ItemProps) {
   const { t } = useLingui();
   const fmt = useFormat();
   const confirm = useConfirm();
@@ -36,8 +38,11 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
   const room = item.room;
   // What the person ticked or unticked; otherwise a thing whose label the phone read is ticked.
   const [choice, setChoice] = useState<ReadonlyMap<string, boolean>>(new Map());
-  // #435: the photo kept as the room's cover on Done, if one is chosen.
+  // #435: the photo kept as the room's cover on Done, if one is chosen. Where the location deletes
+  // room photos, keeping one is for owners and admins (D396); where it keeps them, any reviewer's.
   const [cover, setCover] = useState<string | null>(null);
+  const mayKeepCover =
+    room?.keepPhotos === true || location?.role === 'owner' || location?.role === 'admin';
   const isTicked = (a: InboxRoom['already'][number]) =>
     !a.seen && (choice.get(a.thingId) ?? a.matchedBy === 'code');
   const ticked = new Set((room?.already ?? []).filter(isTicked).map((a) => a.thingId));
@@ -50,9 +55,9 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
 
   const done = async () => {
     if (blocked || !room || reading) return;
-    const chosen = room.photos.findIndex((p) => p.attachmentId === cover);
+    const chosen = mayKeepCover ? room.photos.findIndex((p) => p.attachmentId === cover) : -1;
     const n = fmt.num(chosen + 1);
-    const where = room.target.name;
+    const where = isolate(room.target.name);
     const ok = await confirm({
       title: t`Close this room?`,
       body:
@@ -65,7 +70,7 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
             : t`The full photos are deleted. The drafts and their own pictures stay in the inbox.`,
       confirmLabel: t`Close`,
     });
-    const keep = chosen >= 0 ? (cover ?? undefined) : undefined;
+    const keep = chosen >= 0 && mayKeepCover ? (cover ?? undefined) : undefined;
     if (ok)
       void run(() => captureApi.roomDone(item.id, item.rowVersion, keep), {
         done: t`Room closed`,
@@ -219,7 +224,7 @@ export function RoomReview({ item, current, blocked }: ItemProps) {
                           : t`Photo ${fmt.num(i + 1)}: reading…`}
                 </span>
                 {/* #435: one photo can stay as the room's cover; a photo with no preview can't. */}
-                {p.thumbUrl && p.status !== 'missing' && !reading ? (
+                {mayKeepCover && p.thumbUrl && p.status !== 'missing' && !reading ? (
                   <ToggleButton
                     isSelected={cover === p.attachmentId}
                     isDisabled={!!blocked}

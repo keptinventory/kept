@@ -12,7 +12,9 @@
  *   ordinary photos, no longer under review, so viewers see them too. The drafts' own pictures
  *   are theirs and stay. `cover` (#435) names one of the card's photos to keep as the target's
  *   cover either way: it stays as an ordinary photo and goes first (files/attachments.ts
- *   reorderPhotos, audited `place.photo_order` or `thing.photo_order`).
+ *   reorderPhotos, audited `place.photo_order` or `thing.photo_order` when the order changes),
+ *   and the Done's `inbox.resolve` row names it. Where the location deletes room photos, only
+ *   owners and admins keep one (D396).
  * - discard: the card is closed (`discarded`) and the full photos are deleted, kept or not: the
  *   person asked for them to go.
  * - retry: a capture none of whose photos could be read (`failed`), or that waited for AI capture
@@ -21,9 +23,10 @@
 import type pg from 'pg';
 import { z } from 'zod';
 import { aiCaptureState, queueExtraction } from '../capture/service.js';
-import { deleteAttachment, reorderPhotos } from '../files/attachments.js';
-import { AppError, conflict, invalid, notFound } from '../http/errors.js';
+import { deleteAttachment, lockOwner, reorderPhotos } from '../files/attachments.js';
+import { AppError, conflict, forbidden, invalid, notFound } from '../http/errors.js';
 import { type Ctx, openItem, resolveItem } from '../inbox/service.js';
+import { requireMembership } from '../locations/access.js';
 import { createPlace } from '../places/service.js';
 import { markSeen } from '../things/service.js';
 import type { RoomResult } from './finish.js';
@@ -143,18 +146,33 @@ export async function closeRoom(
   if (cover && !room.attachment_ids.includes(cover)) {
     throw invalid('Check cover: choose one of the photos on this card.');
   }
+  const owner = room.container_id
+    ? { kind: 'thing' as const, id: room.container_id }
+    : { kind: 'place' as const, id: room.place_id as string };
+  const { rows } = await ctx.client.query<{ keep: boolean }>(
+    'SELECT keep_room_photos AS keep FROM public.locations WHERE id = $1',
+    [room.location_id],
+  );
+  const keep = how === 'done' && rows[0]?.keep === true;
   if (cover) {
+    // D396: where the location deletes room photos, keeping one past review is the owners' and
+    // admins' call (they set that rule); where it keeps them, any reviewer's.
+    if (!keep) {
+      const me = await requireMembership(ctx.client, room.location_id);
+      if (me.role !== 'owner' && me.role !== 'admin') {
+        throw forbidden(
+          'This location deletes room photos after review; only owners and admins keep one as the cover.',
+        );
+      }
+    }
+    // The owner's row first, then its photos: the order a reorder and an upload take (D393).
+    await lockOwner(ctx.client, owner);
     const { rowCount } = await ctx.client.query(
       'SELECT 1 FROM public.attachments WHERE id = $1 AND file_id IS NOT NULL',
       [cover],
     );
     if (!rowCount) throw conflict('That photo is gone; choose another.');
   }
-  const { rows } = await ctx.client.query<{ keep: boolean }>(
-    'SELECT keep_room_photos AS keep FROM public.locations WHERE id = $1',
-    [room.location_id],
-  );
-  const keep = how === 'done' && rows[0]?.keep === true;
   const kept = keep ? room.attachment_ids : cover ? [cover] : [];
   if (kept.length > 0) {
     await ctx.client.query(
@@ -164,9 +182,6 @@ export async function closeRoom(
   }
   if (!keep) await deletePhotos(ctx, room, cover);
   if (cover) {
-    const owner = room.container_id
-      ? { kind: 'thing' as const, id: room.container_id }
-      : { kind: 'place' as const, id: room.place_id as string };
     await reorderPhotos(
       ctx.tx,
       ctx.client,
@@ -176,7 +191,15 @@ export async function closeRoom(
       ctx.requestId,
     );
   }
-  await resolveItem(ctx, item, how === 'done' ? 'accepted' : 'discarded');
+  // The kept cover is on the Done's own audit row: after the others are deleted it is often first
+  // already, and the photo order then writes none.
+  await resolveItem(
+    ctx,
+    item,
+    how === 'done' ? 'accepted' : 'discarded',
+    null,
+    cover ? { cover } : {},
+  );
   return { photosKept: keep };
 }
 

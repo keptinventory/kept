@@ -191,7 +191,8 @@ function CoverSheet({
   const errorText = useErrorText();
   const { progress, run } = useUploader();
   const [busy, setBusy] = useState(false);
-  const photos = placePhotos(place).filter((ph) => ph.file?.thumbUrl);
+  // A room photo still under review can't be the cover until its Room card is closed.
+  const photos = placePhotos(place).filter((ph) => ph.file?.thumbUrl && !ph.inReview);
   const coverId = place.coverId ?? null;
   const name = place.name;
 

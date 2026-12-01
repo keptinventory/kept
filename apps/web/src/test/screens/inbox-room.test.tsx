@@ -121,4 +121,22 @@ describe('the Room card', () => {
       }),
     );
   });
+
+  // D396: where room photos are deleted after review, keeping one is for owners and admins.
+  it('offers Keep as cover to a member only where the location keeps room photos', async () => {
+    const asMember = (keepPhotos: boolean) => {
+      const { state, item } = withRoom();
+      for (const ph of item.room?.photos ?? []) ph.thumbUrl = 'data:image/png;base64,AA';
+      if (item.room) item.room.keepPhotos = keepPhotos;
+      for (const l of state.locations) if (l.id === item.locationId) l.role = 'member';
+      return state;
+    };
+    const deleted = await renderApp('/inbox', { state: asMember(false) });
+    let card = await screen.findByRole('article', { name: /^Photos of / }, { timeout: 3000 });
+    expect(within(card).queryByRole('button', { name: /as the cover$/ })).toBeNull();
+    deleted.unmount();
+    await renderApp('/inbox', { state: asMember(true) });
+    card = await screen.findByRole('article', { name: /^Photos of / }, { timeout: 3000 });
+    expect(within(card).getByRole('button', { name: 'Keep photo 2 as the cover' })).toBeVisible();
+  });
 });

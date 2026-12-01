@@ -43,6 +43,7 @@ Persone, animali domestici e la stanza stessa (pareti, pavimenti, finestre, port
 le legge nuovamente.
 Prima di **Fatto**, **Tieni come copertina** su una foto la tiene sulla stanza (o sulla scatola)
 come copertina, anche dove le foto intere vengono eliminate.
+Dove il luogo elimina le foto delle stanze, solo proprietari e amministratori possono tenerne una.
 
 ### Sulla mappa
 

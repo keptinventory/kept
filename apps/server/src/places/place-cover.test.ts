@@ -232,10 +232,10 @@ describe("a place's cover", () => {
 
     // A room photo still under review (a Room card is open) is never the cover, even to members.
     const reviewFile = await uploadPhoto(t, ann);
-    await own(
+    const [review] = await own<{ id: string }>(
       `INSERT INTO public.attachments (location_id, file_id, place_id, role, sort, in_review,
                                        created_by)
-       VALUES ($1, $2, $3, 'photo', -1, true, $4)`,
+       VALUES ($1, $2, $3, 'photo', -1, true, $4) RETURNING id`,
       [home, reviewFile, bookcase, ann.userId],
     );
     // Nor is a link-only photo, which has no thumbnail.
@@ -250,6 +250,13 @@ describe("a place's cover", () => {
     const photo = await addPhoto(t, bob, bookcase);
     const view = await placeView(bookcase);
     expect(view.coverId).toBe(photo.id);
+    // Its reviewers see the room photo marked, and can't make it the cover until it is reviewed.
+    const forBob = await placeView(bookcase, bob);
+    expect(forBob.attachments.find((a) => a.id === review?.id)).toMatchObject({ inReview: true });
+    expect(forBob.attachments.find((a) => a.id === photo.id)).not.toHaveProperty('inReview');
+    const refused = await putOrder(bob, bookcase, [review?.id as string]);
+    expect(refused.statusCode, refused.body).toBe(409);
+    expect((await placeView(bookcase)).coverId).toBe(photo.id);
     const thumb = (photo as unknown as { file: { thumbUrl: string } }).file.thumbUrl;
     expect(thumb).toMatch(/^\/f\//);
     for (const node of [

@@ -347,7 +347,7 @@ function photoOwnerOf(s: SubjectColumns): PhotoOwner | null {
  * added: a reorder and an upload, or two reorders, take turns, so neither numbers the photos from
  * a list the other is changing. 404 for one in the Trash, as adding a photo to one is.
  */
-async function lockOwner(client: pg.ClientBase, owner: PhotoOwner): Promise<void> {
+export async function lockOwner(client: pg.ClientBase, owner: PhotoOwner): Promise<void> {
   const { rowCount } = await client.query(
     `SELECT 1 FROM ${PHOTO_OWNERS[owner.kind].table}
       WHERE id = $1 AND deleted_at IS NULL FOR NO KEY UPDATE`,
@@ -400,8 +400,8 @@ export async function reorderPhotos(
   const me = await requireMembership(client, locationId);
   requireCan(me.role, 'things.edit', 'Viewers can look at photos but not change their order.');
   await lockOwner(client, owner);
-  const { rows } = await client.query<{ id: string; sort: number }>(
-    `SELECT id, sort FROM public.attachments
+  const { rows } = await client.query<{ id: string; sort: number; in_review: boolean }>(
+    `SELECT id, sort, in_review FROM public.attachments
       WHERE ${o.column} = $1 AND role = 'photo'
       ORDER BY sort, created_at, id`,
     [owner.id],
@@ -418,6 +418,13 @@ export async function reorderPhotos(
     throw conflict(`A photo here changed since; reload the ${owner.kind} and try again.`);
   }
   const after = [...wanted, ...before.filter((id) => !wanted.includes(id))];
+  // A room photo still under review is never a cover (0147): it can't be the photo put first.
+  // Closing its Room card with "Keep as cover" takes it out of review first (room/review.ts).
+  if (rows.find((r) => r.id === wanted[0])?.in_review) {
+    throw conflict(
+      'A room photo still under review can’t be the cover; close its Room card first.',
+    );
+  }
   const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
   const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
   if (changed.length > 0) {

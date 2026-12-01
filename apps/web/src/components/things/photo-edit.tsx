@@ -76,7 +76,7 @@ export function moveTo(ids: readonly string[], id: string, target: string): stri
 }
 
 /** Whether a photo can be the cover: a file with a thumbnail, as lists show it. */
-const canCover = (ph: AttachmentView): boolean => !!ph.file?.thumbUrl;
+const canCover = (ph: AttachmentView): boolean => !!ph.file?.thumbUrl && !ph.inReview;
 
 /** A thing's photos: "Edit photos" on its page (#503). */
 export function PhotoEditSheet({ onClose }: PhotoEditProps) {

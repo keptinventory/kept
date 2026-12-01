@@ -34,7 +34,7 @@ La Boîte de réception affiche une seule carte **Pièce** en tête du lot de ca
 
 Les personnes, les animaux et la pièce elle-même (murs, sols, fenêtres, portes, équipements) ne sont jamais listés, et aucune image n'est jamais découpée d'une personne.
 
-**Terminé** ferme la carte. **Rejeter** supprime les photos. Lorsqu'aucune photo ne peut être lue, **Réessayer** les relit. Avant **Terminé**, **Garder en couverture** sur une photo la garde sur la pièce (ou la boîte) comme couverture, même là où les photos complètes sont supprimées.
+**Terminé** ferme la carte. **Rejeter** supprime les photos. Lorsqu'aucune photo ne peut être lue, **Réessayer** les relit. Avant **Terminé**, **Garder en couverture** sur une photo la garde sur la pièce (ou la boîte) comme couverture, même là où les photos complètes sont supprimées. Là où le lieu supprime les photos de pièce, seuls les propriétaires et administrateurs peuvent en garder une.
 
 ### Sur la carte
 

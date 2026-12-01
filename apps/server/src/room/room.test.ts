@@ -582,6 +582,18 @@ const auditActionsOf = async (entityId: string) =>
     )
   ).map((r) => r.action);
 
+/** The cover a Room card's Done kept, from its `inbox.resolve` audit row (#435). */
+const resolvedCover = async (itemId: string) =>
+  (
+    (
+      await own<{ diff: Record<string, unknown> }>(
+        db,
+        `SELECT diff FROM public.audit_events WHERE entity_id = $1 AND action = 'inbox.resolve'`,
+        [itemId],
+      )
+    )[0]?.diff as { cover?: unknown } | undefined
+  )?.cover;
+
 describe('the Room card', () => {
   type Card = {
     id: string;
@@ -746,8 +758,13 @@ describe('the Room card', () => {
       400,
     );
     expect(await photosOfRoom()).toHaveLength(2);
+    // D396: this location deletes room photos, so keeping one is the owners' and admins' call.
+    const member = await act(louis, await cardOf(r.id), 'done', { cover: second });
+    expect(member.statusCode, member.body).toBe(403);
+    expect(await photosOfRoom()).toHaveLength(2);
 
-    expect(ok(await act(louis, await cardOf(r.id), 'done', { cover: second }))).toEqual({
+    const card = await cardOf(r.id);
+    expect(ok(await act(ibrahim, card, 'done', { cover: second }))).toEqual({
       photosKept: false,
     });
     // The cover stays, as an ordinary photo; the other full photo is deleted.
@@ -756,6 +773,30 @@ describe('the Room card', () => {
       coverId: string | null;
     };
     expect(view.coverId).toBe(second);
+    // The Done's own audit row names the cover, whether or not the order moved.
+    expect(await resolvedCover(card.id)).toMatchObject({ before: null, after: second });
+  });
+
+  it('Done keeps a cover for any member where the location keeps room photos', async () => {
+    await own(db, 'UPDATE public.locations SET keep_room_photos = true WHERE id = $1', [home.id]);
+    try {
+      const r = await roomOf([
+        [obj('Atlas', [0.1, 0.1, 0.2, 0.3])],
+        [obj('Lamp shade', [0.1, 0.1, 0.2, 0.3])],
+      ]);
+      const [, second] = (r.row?.attachment_ids ?? []) as [string, string];
+      const card = await cardOf(r.id);
+      expect(ok(await act(louis, card, 'done', { cover: second }))).toEqual({ photosKept: true });
+      const view = ok(await call(t, `/api/v1/places/${study}`, { as: talia })) as unknown as {
+        coverId: string | null;
+      };
+      expect(view.coverId).toBe(second);
+      expect(await resolvedCover(card.id)).toMatchObject({ before: null, after: second });
+    } finally {
+      await own(db, 'UPDATE public.locations SET keep_room_photos = false WHERE id = $1', [
+        home.id,
+      ]);
+    }
   });
 
   it('Done keeps the chosen photo as a box’s cover', async () => {
@@ -769,13 +810,16 @@ describe('the Room card', () => {
       'SELECT file_id FROM public.attachments WHERE id = $1',
       [only],
     );
-    ok(await act(louis, await cardOf(r.id), 'done', { cover: only }));
+    const card = await cardOf(r.id);
+    ok(await act(ibrahim, card, 'done', { cover: only }));
     const [row] = await own<{ cover_file_id: string | null }>(
       db,
       'SELECT cover_file_id FROM public.things WHERE id = $1',
       [box],
     );
     expect(row?.cover_file_id).toBe(file?.file_id);
+    // The box had no other photo, so the order didn't move: the Done's row is the record.
+    expect(await resolvedCover(card.id)).toMatchObject({ before: null, after: only });
   });
 
   // catalogue: POST /api/v1/inbox/:id/room/discard

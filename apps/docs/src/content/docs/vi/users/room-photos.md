@@ -34,7 +34,7 @@ Hộp thư đến hiển thị một thẻ Phòng ở đầu đợt chụp, vớ
 
 Con người, động vật nuôi và chính phòng (tường, sàn, cửa sổ, cửa, thiết bị cố định) chưa từng được liệt kê, và chưa từng có ảnh nào được cắt của một người.
 
-**Xong** đóng thẻ. **Hủy bỏ** xóa các ảnh. Khi không ảnh nào được đọc, **Thử lại** đọc chúng lại. Trước khi **Xong**, **Giữ làm ảnh bìa** trên một ảnh giữ ảnh đó trên phòng (hoặc hộp) làm ảnh bìa, kể cả nơi các ảnh đầy đủ bị xóa.
+**Xong** đóng thẻ. **Hủy bỏ** xóa các ảnh. Khi không ảnh nào được đọc, **Thử lại** đọc chúng lại. Trước khi **Xong**, **Giữ làm ảnh bìa** trên một ảnh giữ ảnh đó trên phòng (hoặc hộp) làm ảnh bìa, kể cả nơi các ảnh đầy đủ bị xóa. Ở nơi địa điểm xóa ảnh phòng, chỉ chủ sở hữu và quản trị viên mới giữ lại được một ảnh.
 
 ### Trên bản đồ
 

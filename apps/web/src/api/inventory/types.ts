@@ -1271,6 +1271,8 @@ export type AttachmentView = {
   subject: AttachmentSubject;
   /** What people named it (#183): "Insurance 2026". Null or absent: it shows as its role. */
   name?: string | null;
+  /** #435: a room photo still under review (a place's page marks it): never the cover. */
+  inReview?: true;
   /** #348: a purchase's receipt whose file is also the thing's own (Paperwork, a warranty). */
   alsoInPaperwork?: true;
   createdBy: ActorRef;

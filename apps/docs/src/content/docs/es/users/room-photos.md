@@ -34,7 +34,7 @@ La Bandeja de entrada muestra una tarjeta **Sala** al inicio del lote de captura
 
 Las personas, mascotas y la sala misma (paredes, pisos, ventanas, puertas, accesorios) nunca se listan, y nunca se corta una imagen de una persona.
 
-**Listo** cierra la tarjeta. **Descartar** elimina las fotos. Cuando ninguna foto pudo leerse, **Reintentar** las vuelve a leer. Antes de **Listo**, **Mantener como portada** en una foto la conserva en la habitación (o la caja) como su portada, incluso donde las fotos completas se eliminan.
+**Listo** cierra la tarjeta. **Descartar** elimina las fotos. Cuando ninguna foto pudo leerse, **Reintentar** las vuelve a leer. Antes de **Listo**, **Mantener como portada** en una foto la conserva en la habitación (o la caja) como su portada, incluso donde las fotos completas se eliminan. Donde la ubicación elimina las fotos de habitaciones, solo propietarios y administradores pueden conservar una.
 
 ### En el mapa
 

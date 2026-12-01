@@ -57,7 +57,8 @@ no picture is ever cut of a person.
 
 **Done** closes the card. **Discard** drops the photos. When no photo could be read, **Retry**
 reads them again. Before **Done**, **Keep as cover** on one photo keeps it on the room (or the
-box) as its cover, even where the full photos are deleted.
+box) as its cover, even where the full photos are deleted. Where the location deletes room photos,
+only owners and admins can keep one.
 
 ### On the map
 

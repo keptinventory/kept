@@ -124,6 +124,23 @@ describe('a place’s cover photo', () => {
     await waitFor(async () => expect(await coverImg()).toHaveAttribute('src', `${PIXEL}#d2`));
   });
 
+  it('never offers a room photo still under review as the cover', async () => {
+    const state = withPhotos();
+    const d2 = state.inventory.attachments.find((a) => a.id === 'd2');
+    if (!d2) throw new Error('fixture');
+    d2.inReview = true;
+    const { user } = await renderApp(`/p/${P.deskDrawer}`, { state });
+    await findHeading('Desk drawer');
+    await user.click(await screen.findByRole('button', { name: 'Change the cover' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Cover photo' });
+    // Only the cover itself is left to choose from, so there is nothing to offer.
+    expect(within(sheet).queryByRole('button', { name: 'Make photo 2 the cover' })).toBeNull();
+    await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit photos' }));
+    const edit = await screen.findByRole('dialog', { name: /^Photos of \W?Desk drawer\W?$/ });
+    expect(within(edit).queryByRole('button', { name: 'Make photo 2 the cover' })).toBeNull();
+  });
+
   it('Edit photos is the thing’s sheet: Make cover puts a photo first', async () => {
     const state = withPhotos();
     const { user, mock } = await renderApp(`/p/${P.deskDrawer}`, { state });
