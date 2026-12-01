@@ -84,9 +84,9 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   lo establezca](/es/install/home-network/#permanecer-en-tu-red); una instancia de Kept en [más de una
   dirección](/es/install/home-network/#más-de-una-dirección), como un nombre de LAN y un nombre de
   Tailscale.
-- **Idiomas**: alemán, árabe (de derecha a izquierda), español, francés, inglés, italiano, ucraniano
+- **Idiomas**: alemán, árabe (de derecha a izquierda), chino simplificado, español, francés, inglés, italiano, ucraniano
   y vietnamita; escribe para encontrar el tuyo en el selector, y las fechas en el estilo de tu región, o
-  como elijas. Los importes se leen como los escribe tu idioma. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
+  como elijas. Los importes se leen como los escribe tu idioma. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas, salvo el chino simplificado por ahora.
 
 ## En tu teléfono
 

@@ -121,7 +121,7 @@ holds at most 20 of them.
 
 **Settings → Me → Display** holds the device's display choices, applied before the page draws:
 
-- **Language**: العربية, Deutsch, English, Español, Français, Italiano, Українська or Tiếng Việt.
+- **Language**: العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt or 简体中文.
   Open the list, or type to find one: its own name, its name in English or in the language you're
   using, and small typos are fine (`german`, `deutsch` and `francais` all work). Arabic lays the whole app out
   right to left. The sign-in pages have the same picker. Until you pick one, Kept follows the browser's language. Emails and reminders follow the language you last chose.
