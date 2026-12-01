@@ -9,8 +9,8 @@ import { guardedLookup, isPrivateAddress, PrivateAddressError } from '../net/ssr
 import type { VapidDetails } from './vapid.js';
 import {
   REMINDER_COUNT,
-  REMINDER_WORDS,
   type ReminderFacts,
+  reminderWords,
   separator,
   shortTitle,
 } from './words.js';
@@ -214,8 +214,13 @@ export async function pushToUser(
 }
 
 /** A reminder as a push (overdue ones go out at once, D29): the item's title and where it is. */
-export function reminderPush(locale: MailLocale, facts: ReminderFacts, topic: string): PushPayload {
-  const w = REMINDER_WORDS[locale];
+export function reminderPush(
+  locale: MailLocale,
+  facts: ReminderFacts,
+  topic: string,
+  region?: string | null,
+): PushPayload {
+  const w = reminderWords(locale, region);
   return {
     title: shortTitle(w, facts),
     body: `${w.headline(facts)}\n${w.where(facts)}`,
@@ -227,8 +232,13 @@ export function reminderPush(locale: MailLocale, facts: ReminderFacts, topic: st
 const DIGEST_LINES = 4;
 
 /** A day's digest as one push: how many, and the first few headlines. */
-export function digestPush(locale: MailLocale, items: ReminderFacts[], day: string): PushPayload {
-  const w = REMINDER_WORDS[locale];
+export function digestPush(
+  locale: MailLocale,
+  items: ReminderFacts[],
+  day: string,
+  region?: string | null,
+): PushPayload {
+  const w = reminderWords(locale, region);
   const lines = items.slice(0, DIGEST_LINES).map((f) => w.headline(f));
   if (items.length > DIGEST_LINES) lines.push('…');
   return {

@@ -31535,3 +31535,15 @@ msgstr "Версія <0>{version}</0>: виправлення і дрібні п
 #: src/components/whats-new-card.tsx
 msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
 msgstr "Релізи до <0>{version}</0> є на <1>сторінці релізів</1>."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Як пишуться дати, числа та суми. Слова лишаються вашою мовою."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Не вдалося змінити регіон"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Автоматично ({name})"

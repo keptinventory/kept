@@ -5,6 +5,7 @@ import {
   newId,
   PASSPHRASE_KDF,
   PASSPHRASE_MIN,
+  profileRegion,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -140,6 +141,12 @@ export const optionsOf = (stored: Partial<ExportOptions> | null | undefined): Ex
   ...(stored ?? {}),
 });
 
+/** A run's options as its view shows them: what a request may send, without the server's region. */
+const shownOptions = (stored: Partial<ExportOptions> | null | undefined) => {
+  const { region: _region, ...shown } = optionsOf(stored);
+  return shown;
+};
+
 // ---------------------------------------------------------------------------------------------
 // POST /api/v1/exports
 // ---------------------------------------------------------------------------------------------
@@ -258,17 +265,27 @@ export async function createExport(
   await checkRate(client);
   await checkRunning(client, locationId);
 
-  const { rows: profile } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: profile } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const locale = (['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const).find(
     (l) => l === (profile[0]?.locale ?? '').slice(0, 2),
   );
-  const options: ExportOptions = optionsOf({
+  const chosen: ExportOptions = optionsOf({
     ...(locale ? { locale } : {}),
     ...(profile[0]?.digits ? { digits: profile[0].digits } : {}),
     ...body.options,
   });
+  // The readable copy's dates and numbers for the person's region (#500), kept beside the bare
+  // language: the run's view leaves it out, so "Export again" posts back only what was asked.
+  const options: ExportOptions = {
+    ...chosen,
+    region: profileRegion(profile[0]?.region, profile[0]?.locale),
+  };
 
   if (includeSecrets && deps.secretKeys) {
     const salt = newSalt();
@@ -341,7 +358,7 @@ function viewOf(run: RunRow): ExportRunView {
     status,
     progress: { done: run.progress_done, total: run.progress_total },
     includesSecrets: run.include_secrets,
-    options: optionsOf(run.options),
+    options: shownOptions(run.options),
     createdAt: run.created_at.toISOString(),
   };
   if (run.finished_at) view.finishedAt = run.finished_at.toISOString();

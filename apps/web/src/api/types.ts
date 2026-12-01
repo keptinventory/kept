@@ -140,6 +140,9 @@ export type Me = {
     units: 'metric' | 'imperial';
     theme: 'system' | 'light' | 'dark';
     digits: 'western' | 'eastern';
+    /** #500: the region dates, numbers and money are written for (`DE`); null: the language's
+     * usual one. Optional only for older servers. */
+    region?: string | null;
     /** "Suggest where I am" (D153): the person's choice, on every device. */
     suggestLocation?: boolean;
     /** "Hide Personal" as they set it; `personalHidden` is whether it applies right now. */

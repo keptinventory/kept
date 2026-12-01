@@ -127,12 +127,19 @@ holds at most 20 of them.
   right to left. The sign-in pages have the same picker. Until you pick one, Kept follows the browser's language. Emails and reminders follow the language you last chose.
 - **Digits in Arabic**: Western (0123) or Eastern (٠١٢٣), shown only while the language is Arabic.
   Short IDs and serial numbers always stay in Western digits.
-- **Region**: **United States** (Oct 29) or **United Kingdom** (29 Oct, 29/10/2026), shown only
-  while the language is English.
-  Spanish has no choice to make: its numbers and dates follow the browser's region, so a browser
-  set to Mexico writes `1,234,567.5` and one set to Spain `1.234.567,5`.
-- **Amounts** are read the way your language writes them. Where the comma is the decimal mark, as
-  in German, `1.234` is one thousand two hundred and thirty-four and `12,50` is twelve and a half.
+- **Region**: where dates, numbers and money are written for, in every language and apart from
+  it: English set to Germany writes `10.11.2026` and `1.234,50`, and every word stays English.
+  Open the list or type to find one; each region shows today's date and an amount written its
+  way, and the names are in your language. **Automatic**, first in the list and
+  the default, keeps no region of your own: the app writes the browser's region when the browser
+  is in your language (English in the United Kingdom, Spanish in Mexico), else your language's
+  usual one (the United States for English, Egypt for Arabic), and emails and PDFs your
+  language's usual one. A region you pick is kept on your account, so every device, emails,
+  reminders and PDFs write dates and numbers the same way; Kept never saves one by itself. The
+  date picker types dates in your language's order for the region (English for Germany:
+  10/11/2026). Arabic keeps its digits choice in every region.
+- **Amounts** are read the way your region writes them. Where the comma is the decimal mark, as
+  in Germany, `1.234` is one thousand two hundred and thirty-four and `12,50` is twelve and a half.
   An amount that could be read either way, like `0.125`, is refused rather than guessed.
 - **Date format**: **Default** (29 Oct, with the year only for other years), 29 Oct 2026,
   29/10/2026 or 2026-10-29 (as the United Kingdom writes them). Each choice shows today's date

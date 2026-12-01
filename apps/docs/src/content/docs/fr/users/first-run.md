@@ -122,12 +122,22 @@ contient au plus 20 comptes gérés.
   à gauche. Les pages de connexion ont le même sélecteur. Tant que vous n’en choisissez pas une, Kept suit la langue du navigateur. Les e-mails et les rappels suivent la dernière langue que vous avez choisie.
 - **Chiffres arabes orientaux** : Occidentaux (0123) ou Orientaux (٠١٢٣), affichés uniquement quand la langue est l’arabe.
   Les identifiants courts et les numéros de série restent toujours en chiffres occidentaux.
-- **Région** : **États-Unis** (Oct 29) ou **Royaume-Uni** (29 Oct, 29/10/2026), affichée uniquement
-  quand la langue est l’anglais.
-  En espagnol, les nombres et les dates suivent la région du navigateur : un navigateur réglé sur le
-  Mexique écrit `1,234,567.5`, un navigateur réglé sur l’Espagne `1.234.567,5`.
-- **Les montants** sont lus comme votre langue les écrit. Là où la virgule est le séparateur
-  décimal, comme en français, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
+- **Région** : pour quelle région les dates, les nombres et les montants sont écrits, dans toutes
+  les langues et indépendamment d’elles : l’anglais réglé sur l’Allemagne écrit `10.11.2026` et
+  `1.234,50`, et chaque mot reste en anglais. Ouvrez la liste ou saisissez pour en trouver une ;
+  chaque région montre la date du jour et un montant écrits à sa façon, et les noms sont dans
+  votre langue. **Automatique**, en tête de liste et
+  par défaut, ne garde aucune région à vous : l’application écrit selon la région du navigateur
+  quand le navigateur est dans votre langue (l’anglais au Royaume-Uni, l’espagnol au Mexique),
+  sinon selon la région habituelle de votre langue (les États-Unis pour l’anglais, l’Égypte pour
+  l’arabe), et les e-mails et les PDF selon la région habituelle de votre langue. Une région
+  choisie est enregistrée sur votre compte : chaque appareil, les e-mails, les rappels et les PDF
+  écrivent les dates et les nombres de la même façon ; Kept n’en enregistre jamais une de
+  lui-même. Le sélecteur de date saisit les dates dans l’ordre de votre langue pour la région
+  (l’anglais pour l’Allemagne : 10/11/2026). L’arabe garde son choix de chiffres dans
+  toutes les régions.
+- **Les montants** sont lus comme votre région les écrit. Là où la virgule est le séparateur
+  décimal, comme en France, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
   Un montant qui peut se lire de deux façons, comme `0.125`, est refusé plutôt que deviné.
 - **Format de date** : **Par défaut** (29 Oct, avec l’année seulement pour les autres années), 29 Oct 2026,
   29/10/2026 ou 2026-10-29 (comme l’écrit le Royaume-Uni). Chaque choix affiche la date du jour

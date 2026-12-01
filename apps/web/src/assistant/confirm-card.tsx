@@ -54,7 +54,7 @@ import { toast } from '@/components/ui/toast';
 import { isolate } from '@/lib/bidi';
 import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 import { useLengths } from '@/lib/units';
 import { cn } from '@/lib/utils';
 import { PathText } from './answer';
@@ -242,7 +242,7 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
 /** A room's size as its map card says it: to the centimetre, in the reader's digits; in feet and
  * inches in imperial (#385). */
 function RoomSizeView({ w: wCm, d: dCm }: { w: number; d: number }) {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const lengths = useLengths();
   if (lengths.imperial) {
     const w = lengths.span(wCm);
@@ -255,7 +255,7 @@ function RoomSizeView({ w: wCm, d: dCm }: { w: number; d: number }) {
       </span>
     );
   }
-  const tag = formatLocale(locale, digits);
+  const tag = numberLocale(locale, digits, region);
   const w = formatRoomSide(wCm, tag);
   const d = formatRoomSide(dCm, tag);
   return (
@@ -737,9 +737,9 @@ function Row({
 
 /** Digits as the reader reads them ("٩:٤٨" in Arabic with Eastern digits). */
 function useClockText(): (seconds: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (s) => {
-    const tag = formatLocale(locale, digits);
+    const tag = numberLocale(locale, digits, region);
     const mm = new Intl.NumberFormat(tag).format(Math.floor(s / 60));
     const ss = new Intl.NumberFormat(tag, { minimumIntegerDigits: 2 }).format(s % 60);
     return `${mm}:${ss}`;

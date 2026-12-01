@@ -21177,3 +21177,15 @@ msgstr "版本 <0>{version}</0>：问题修复与小改进。"
 
 msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
 msgstr "<0>{version}</0> 之前的版本见<1>发布页面</1>。"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "日期、数字和金额的写法。文字仍使用你的语言。"
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "无法更改区域"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "自动（{name}）"

@@ -126,12 +126,19 @@ nimmt höchstens 20 davon auf.
   nach links aus. Die Anmeldeseiten haben denselben Auswähler. Bis du eine wählst, folgt Kept der Sprache des Browsers. E-Mails und Erinnerungen folgen der Sprache, die du zuletzt gewählt hast.
 - **Ziffern auf Arabisch**: Westlich (0123) oder Östlich (٠١٢٣), nur angezeigt, während die Sprache Arabisch ist.
   Kurze IDs und Seriennummern bleiben immer bei westlichen Ziffern.
-- **Region**: **Vereinigte Staaten** (Oct 29) oder **Vereinigtes Königreich** (29 Oct, 29/10/2026), nur angezeigt, während die Sprache
-  Englisch ist.
-  Spanisch folgt bei Zahlen und Datumsangaben der Region des Browsers: Ein auf Mexiko eingestellter
-  Browser schreibt `1,234,567.5`, einer auf Spanien `1.234.567,5`.
-- **Beträge** werden so gelesen, wie deine Sprache sie schreibt. Wo das Komma das Dezimalzeichen ist,
-  wie im Deutschen, ist `1.234` eintausendzweihundertvierunddreißig und `12,50` zwölfeinhalb. Ein
+- **Region**: für welche Region Daten, Zahlen und Beträge geschrieben werden, in jeder Sprache und
+  unabhängig von ihr: Englisch mit Deutschland schreibt `10.11.2026` und `1.234,50`, und jedes Wort
+  bleibt Englisch. Öffne die Liste oder tippe, um eine zu finden; jede Region zeigt das heutige
+  Datum und einen Betrag auf ihre Weise, und die Namen stehen in deiner Sprache. **Automatisch**, als Erstes in der
+  Liste und voreingestellt, speichert keine eigene Region: Die App schreibt nach der Region des
+  Browsers, wenn der Browser in deiner Sprache ist (Englisch im Vereinigten Königreich, Spanisch
+  in Mexiko), sonst nach der üblichen Region deiner Sprache (die Vereinigten Staaten für Englisch,
+  Ägypten für Arabisch), E-Mails und PDFs nach der üblichen Region deiner Sprache. Eine gewählte
+  Region wird in deinem Konto gespeichert, also schreiben jedes Gerät, E-Mails, Erinnerungen und
+  PDFs Daten und Zahlen gleich; Kept speichert nie von selbst eine. Die Datumsauswahl tippt Daten
+  in der Reihenfolge deiner Sprache für die Region (Englisch für Deutschland: 10/11/2026). Arabisch behält seine Ziffernwahl in jeder Region.
+- **Beträge** werden so gelesen, wie deine Region sie schreibt. Wo das Komma das Dezimalzeichen ist,
+  wie in Deutschland, ist `1.234` eintausendzweihundertvierunddreißig und `12,50` zwölfeinhalb. Ein
   Betrag, der sich auf zwei Arten lesen lässt, etwa `0.125`, wird abgelehnt statt geraten.
 - **Datumsformat**: **Standard** (29 Oct, mit dem Jahr nur für andere Jahre), 29 Oct 2026,
   29/10/2026 oder 2026-10-29 (so, wie das Vereinigte Königreich sie schreibt). Jede Wahl zeigt das heutige Datum

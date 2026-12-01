@@ -45,6 +45,8 @@ export type ReportOptions = {
   include: { photos: boolean; qr: boolean; money: boolean };
   locale: ReportLocale;
   digits: Digits;
+  /** The region dates and numbers are written for (#500); null or none: the language's usual. */
+  region?: string | null;
 };
 
 export type RunScope = { locationId: string } | { accountId: string };

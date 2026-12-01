@@ -141,8 +141,8 @@ function FillsList({ accountId, label }: { accountId: string; label: string }) {
   const [list] = useListState();
   const filters = useFuelFilters(accountId);
   const unitNames = useFuelUnitNames();
-  const { locale, digits } = usePrefs();
-  const monthName = new Intl.DateTimeFormat(formatLocale(locale, digits), {
+  const { locale, digits, region } = usePrefs();
+  const monthName = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
     month: 'long',
     year: 'numeric',
   });

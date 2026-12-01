@@ -29552,3 +29552,15 @@ msgstr "الإصدار <0>{version}</0>: إصلاحات وتحسينات صغي�
 #: src/components/whats-new-card.tsx
 msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
 msgstr "الإصدارات قبل <0>{version}</0> في <1>صفحة الإصدارات</1>."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "طريقة كتابة التواريخ والأرقام والمبالغ. تبقى الكلمات بلغتك."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "تعذّر تغيير المنطقة"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "تلقائي ({name})"

@@ -29552,3 +29552,15 @@ msgstr "Versión <0>{version}</0>: correcciones y pequeñas mejoras."
 #: src/components/whats-new-card.tsx
 msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
 msgstr "Las versiones anteriores a <0>{version}</0> están en <1>la página de versiones</1>."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Cómo se escriben las fechas, los números y los importes. Las palabras siguen en tu idioma."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "No se pudo cambiar la región"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automática ({name})"

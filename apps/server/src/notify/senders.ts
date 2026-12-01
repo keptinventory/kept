@@ -1,3 +1,4 @@
+import { regionOfTag } from '@kept/shared';
 import type { Keyring } from '../crypto/envelope.js';
 import type { Pools } from '../db/pools.js';
 import { withSystem } from '../db/scope.js';
@@ -113,16 +114,18 @@ function emailSender(mailer: Mailer): ChannelSender {
   };
 }
 
-/** An admin alert as a push: its mail's subject and first line, linking where the mail does. */
-function alertPush(
+/** An admin alert as a push: its mail's subject and first line, linking where the mail does,
+ * its dates written for the reader's `region` (#500). */
+export function alertPush(
   locale: ReturnType<typeof mailLocale>,
   publicUrl: string,
   message: Extract<ChannelMessage, { mode: 'alert' }>,
+  region?: string | null,
 ): PushPayload {
   const m = messageFor(
     { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
     locale,
-    { publicUrl },
+    { publicUrl, region: region ?? null },
   );
   const url = m.action ? new URL(m.action.url).pathname : '/admin/status';
   return { title: m.subject, body: m.paragraphs[0] ?? '', url, tag: `alert-${message.alert}` };
@@ -134,18 +137,19 @@ function pushSender(deps: SenderDeps): ChannelSender {
       const setup = deps.push ? await deps.push() : null;
       if (!setup?.available) return { status: 'skipped', error: 'push_unavailable' };
       const locale = mailLocale(to.locale);
+      const region = regionOfTag(to.locale);
       let payload: PushPayload;
       let urgency: 'high' | 'normal' = 'normal';
       let topic: string | undefined;
       if (message.mode === 'immediate') {
         topic = pushTopic(message.item.key);
-        payload = reminderPush(locale, factsOf(message.item), topic);
+        payload = reminderPush(locale, factsOf(message.item), topic, region);
         urgency = message.item.kind === 'overdue' ? 'high' : 'normal';
       } else if (message.mode === 'digest') {
         topic = pushTopic(`digest:${message.digestOn}`);
-        payload = digestPush(locale, message.items.map(factsOf), message.digestOn);
+        payload = digestPush(locale, message.items.map(factsOf), message.digestOn, region);
       } else if (message.mode === 'alert') {
-        payload = alertPush(locale, deps.publicUrl, message);
+        payload = alertPush(locale, deps.publicUrl, message, region);
         urgency = 'high';
       } else {
         payload = testPush(locale);
@@ -213,11 +217,12 @@ function relaySender(deps: SenderDeps): ChannelSender {
       );
       if (!channel) return { status: 'skipped', error: 'channel_gone' };
       const locale = mailLocale(to.locale);
+      const region = regionOfTag(to.locale);
       const payload =
         message.mode === 'immediate'
-          ? reminderPush(locale, factsOf(message.item), pushTopic(message.item.key))
+          ? reminderPush(locale, factsOf(message.item), pushTopic(message.item.key), region)
           : message.mode === 'digest'
-            ? digestPush(locale, message.items.map(factsOf), message.digestOn)
+            ? digestPush(locale, message.items.map(factsOf), message.digestOn, region)
             : testPush(locale);
       const urgent = message.mode === 'immediate' && message.item.kind === 'overdue';
       const res = await sendRelay(

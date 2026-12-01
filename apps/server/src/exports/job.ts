@@ -12,6 +12,7 @@ import {
   type ExportOptions,
   type ExportPdfOutcome,
   KEPT_VERSION,
+  tagWithRegion,
 } from '@kept/shared';
 import type pg from 'pg';
 import { whoAmI } from '../ai/api-kit.js';
@@ -396,7 +397,8 @@ export async function buildExport(
         locationId,
         { dir: path.join(work, EXPORT_PATHS.readableDir), filesHref: '../files' },
         {
-          locale: options.locale,
+          // The language with the person's region (#500): `en-DE`, read by the readable copy.
+          locale: tagWithRegion(options.locale, options.region),
           digits: options.digits,
           ended: options.ended,
           trashed: options.trashed,
@@ -565,7 +567,7 @@ async function fileRefs(
 async function readMe(client: pg.ClientBase): Promise<Record<string, unknown>> {
   const all = async (sql: string) => (await client.query(sql)).rows;
   const [profile] = await all(
-    `SELECT display_name AS "displayName", timezone, locale, units, theme, digits,
+    `SELECT display_name AS "displayName", timezone, locale, units, theme, digits, region,
             suggest_location AS "suggestLocation", hide_personal AS "hidePersonal",
             digest_time::text AS "digestTime",
             quiet_from::text AS "quietFrom", quiet_to::text AS "quietTo"

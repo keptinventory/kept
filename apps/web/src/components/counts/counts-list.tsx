@@ -142,8 +142,8 @@ export function CountsList() {
 }
 
 function MonthLabel({ iso }: { iso: string }) {
-  const { locale, digits } = usePrefs();
-  const month = new Intl.DateTimeFormat(formatLocale(locale, digits), {
+  const { locale, digits, region } = usePrefs();
+  const month = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
     month: 'long',
     year: 'numeric',
   });

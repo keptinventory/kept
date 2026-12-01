@@ -5,6 +5,7 @@
  * localStorage may throw (private mode, blocked storage): every access is guarded, and the app
  * works without it, falling back to the OS colour scheme and the browser language.
  */
+import { isRegion, type Region, regionTags, usualRegion } from '@kept/shared';
 import { useSyncExternalStore } from 'react';
 
 export type ThemePref = 'light' | 'dark' | 'system';
@@ -14,11 +15,7 @@ export type Locale = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'uk' | 'vi' | 'zh
 export type Digits = 'western' | 'eastern';
 /** D203: page content in the readable column (the default) or across the whole space. */
 export type WidthPref = 'centered' | 'full';
-/**
- * #362: how English writes its dates: the United States' "Oct 29", or the United Kingdom's
- * "29 Oct" (and 29/10/2026). Only English has the choice; the other languages have one way.
- */
-export type EnglishRegion = 'us' | 'gb';
+export { isRegion, type Region } from '@kept/shared';
 /**
  * #362: how dates are written. `auto` is the language's own short form ("29 Oct", with the year
  * only when it isn't this year); `medium` always has the year ("29 Oct 2026"); `numeric` is the
@@ -36,6 +33,10 @@ export const LOCALE_SENT_KEY = 'kept.localeSent';
 export const LOCALE_SETTLED_KEY = 'kept.localeSettled';
 export const DIGITS_KEY = 'kept.digits';
 export const WIDTH_KEY = 'kept.width';
+/** #500: a region for dates, numbers and money (`DE`) chosen on this device while signed out
+ * (the gallery). A signed-in person's region is their account's and is never stored here, so the
+ * next person on a shared device doesn't inherit it. Before 1.14.9 it held English's `us` or `gb`
+ * (#362), read here as `US` and `GB`. */
 export const REGION_KEY = 'kept.region';
 export const DATE_FORMAT_KEY = 'kept.dateFormat';
 export const LOCALES: readonly Locale[] = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'];
@@ -103,12 +104,32 @@ export function storedDigits(): Digits {
   return WESTERN_DIGIT_REGIONS.has(region) ? 'western' : 'eastern';
 }
 
-/** The stored English region, else the browser's when it is British English, else the US. */
-export function storedRegion(): EnglishRegion {
+/** The region chosen on this device (#500), or null; English's `us` and `gb` from before (#362). */
+export function storedRegion(): Region | null {
   const v = read(REGION_KEY);
-  if (v === 'us' || v === 'gb') return v;
-  const nav = (typeof navigator !== 'undefined' ? navigator.language : 'en') ?? 'en';
-  return /^en[-_]gb$/i.test(nav) ? 'gb' : 'us';
+  if (v === 'us' || v === 'gb') return v.toUpperCase() as Region;
+  return isRegion(v) ? v : null;
+}
+
+/**
+ * The browser's region when the browser is in `locale` and Kept offers that region (`en-GB` for
+ * English: #362's start; `es-MX` for Spanish: #474's), else null. Only the region is taken.
+ */
+export function browserRegion(locale: Locale): Region | null {
+  const nav = typeof navigator !== 'undefined' ? navigator.language : undefined;
+  if (!nav || localeOfTag(nav) !== locale) return null;
+  try {
+    const region = new Intl.Locale(nav.replace('_', '-')).region;
+    return isRegion(region) ? region : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The region dates and numbers follow (#500): the chosen one, else the browser's for this
+ * language, else the language's usual region. */
+export function regionOf(locale: Locale, chosen: Region | null): Region {
+  return chosen ?? browserRegion(locale) ?? usualRegion(locale);
 }
 
 export function storedDateFormat(): DateFormatPref {
@@ -117,39 +138,36 @@ export function storedDateFormat(): DateFormatPref {
 }
 
 /**
- * #474: Spanish as the browser's region writes it (`es-MX`, `es-419`: 1,234,567.5; `es-ES`:
- * 1.234.567,5), for a browser in Spanish; Spain's otherwise. Only the region is taken.
+ * The BCP 47 tag for Intl text with words in it (month and weekday names, "in 5 days", plurals):
+ * the language as written in its region (#500: `en-DE`, `en-GB`, `es-MX`; the bare language for
+ * its usual region) plus, in Arabic, its numbering system. The catalogue is the language's alone.
+ * `region` defaults to this device's (`regionOf`).
  */
-function spanishTag(): string {
-  const nav = typeof navigator !== 'undefined' ? navigator.language : undefined;
-  if (!nav || localeOfTag(nav) !== 'es') return 'es';
-  try {
-    const region = new Intl.Locale(nav.replace('_', '-')).region;
-    return region ? `es-${region}` : 'es';
-  } catch {
-    return 'es';
-  }
+export function formatLocale(locale: Locale, digits: Digits, region?: Region): string {
+  return regionTags(locale, region ?? regionOf(locale, state.regionChoice), digits).words;
 }
 
 /**
- * The BCP 47 tag for Intl formatting: the locale plus, in Arabic, its numbering system, in
- * English its region (`en-GB`, #362), the one chosen on this device by default, and in Spanish the
- * browser's region (#474). The catalogue is the language's alone.
+ * The BCP 47 tag for numbers, money and all-digit dates (#500): the region's own way (German for
+ * Germany: 1.234,5 and 10.11.2026, whatever the language), Arabic's digits as chosen (D143).
  */
-export function formatLocale(
-  locale: Locale,
-  digits: Digits,
-  region: EnglishRegion = state.region,
-): string {
-  if (locale === 'en') return region === 'gb' ? 'en-GB' : 'en';
-  if (locale === 'es') return spanishTag();
-  if (locale !== 'ar') return locale;
-  return digits === 'eastern' ? 'ar-u-nu-arab' : 'ar-u-nu-latn';
+export function numberLocale(locale: Locale, digits: Digits, region?: Region): string {
+  return regionTags(locale, region ?? regionOf(locale, state.regionChoice), digits).numbers;
 }
 
-/** The `formatLocale` tag for this device's choices now, outside React (amount fields, #474). */
+/**
+ * The language with the region after it (`en-DE`) when the region isn't the language's usual one,
+ * else the language (#500): what the assistant is told, so it writes dates and numbers that way.
+ */
+export function regionalLocale(language: string = state.locale): string {
+  const locale = localeOfTag(language) ?? state.locale;
+  const region = regionOf(locale, state.regionChoice);
+  return region === usualRegion(locale) ? language : `${locale}-${region}`;
+}
+
+/** The `numberLocale` tag for this device's choices now, outside React (amount fields, #474). */
 export function currentFormatLocale(): string {
-  return formatLocale(state.locale, state.digits);
+  return numberLocale(state.locale, state.digits);
 }
 
 /** The page's `lang` for a language: Chinese is Simplified Chinese, `zh-Hans`, so screen readers
@@ -261,7 +279,15 @@ type State = {
   resolvedTheme: 'light' | 'dark';
   locale: Locale;
   digits: Digits;
-  region: EnglishRegion;
+  /** #500: a region chosen on this device signed out (`REGION_KEY`). */
+  deviceRegion: Region | null;
+  /** #500: the signed-in account's region, in memory only; undefined while signed out. */
+  accountRegion: Region | null | undefined;
+  /** #500: the account's region signed in, this device's signed out; null is Automatic (the
+   * browser's region in the app's language, else the language's usual one). */
+  regionChoice: Region | null;
+  /** #500: the region dates and numbers follow now (`regionOf`). */
+  region: Region;
   dateFormat: DateFormatPref;
   width: WidthPref;
   sidebar: SidebarPref;
@@ -277,7 +303,10 @@ let state: State = {
   resolvedTheme: 'light',
   locale: initialLocale(),
   digits: storedDigits(),
-  region: storedRegion(),
+  deviceRegion: storedRegion(),
+  accountRegion: undefined,
+  regionChoice: storedRegion(),
+  region: 'US',
   dateFormat: storedDateFormat(),
   width: storedWidthPref(),
   sidebar: storedSidebarPref(),
@@ -288,6 +317,7 @@ let state: State = {
 };
 state = {
   ...state,
+  region: regionOf(state.locale, state.regionChoice),
   resolvedTheme: resolve(state.theme),
   sidebarCollapsed: resolveSidebar(state.sidebar),
 };
@@ -318,6 +348,9 @@ function applyToDocument(s: State): void {
 
 function set(next: Partial<State>): void {
   state = { ...state, ...next };
+  // Signed in, the account's (null: Automatic); signed out, this device's.
+  state.regionChoice = state.accountRegion === undefined ? state.deviceRegion : state.accountRegion;
+  state.region = regionOf(state.locale, state.regionChoice);
   applyToDocument(state);
   for (const l of listeners) l();
 }
@@ -369,9 +402,42 @@ export function setDigits(digits: Digits): void {
   set({ digits });
 }
 
-export function setRegion(region: EnglishRegion): void {
+/** A region chosen on this device while signed out (#500), or null to follow the browser and
+ * the language. */
+export function setRegion(region: Region | null): void {
   write(REGION_KEY, region);
-  set({ region });
+  set({ deviceRegion: region });
+}
+
+/**
+ * The signed-in account's region (#500), held in memory only: undefined when nobody is signed in.
+ * A region chosen signed in is shown at once through this, before the account answers.
+ */
+export function showAccountRegion(region: Region | null | undefined): void {
+  if (region !== state.accountRegion) set({ accountRegion: region });
+}
+
+/** The `us` or `gb` English region a version before 1.14.9 stored on this device (#362). */
+function legacyRegion(): Region | null {
+  const v = read(REGION_KEY);
+  return v === 'us' || v === 'gb' ? (v.toUpperCase() as Region) : null;
+}
+
+/**
+ * The region to put on an account that has none (#500): only an English region picked on this
+ * device before 1.14.9 (#362), which was the person's own choice, once. Nothing else is ever saved
+ * to an account by itself: the browser's region is for showing only, and a region picked signed
+ * out stays on this device. Null when the account has a region.
+ */
+export function legacyRegionToSend(accountRegion: string | null): Region | null {
+  return accountRegion === null ? legacyRegion() : null;
+}
+
+/** The account has this device's old English region now: forget it here (#500). */
+export function forgetLegacyRegion(): void {
+  if (!legacyRegion()) return;
+  write(REGION_KEY, null);
+  set({ deviceRegion: null });
 }
 
 /** 'auto' is the default, so it forgets the stored choice. */
