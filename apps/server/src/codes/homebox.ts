@@ -16,13 +16,14 @@ import { requireCan, requireMembership } from '../locations/access.js';
 //
 // GET  /api/v1/locations/:locationId/homebox-codes         → {codes, things, places}
 // POST /api/v1/locations/:locationId/homebox-codes/remove
-//      {all: true, expected?} | {thingIds?, placeIds?}        → {removed, things, places}
+//      {all: true, expected?} | {thingIds?, placeIds?, codes?} → {removed, things, places}
 //
 // Only live things and places count: a trashed one keeps its code, and has it back if restored.
 // `all: true` takes every one in the location, said explicitly (an empty body is 400), with
 // `expected`, the count the confirmation showed: a different count now is 409 `count_changed`
-// with the current `codes`, and nothing is removed. With ids, those of them in the location (the
-// thing page's remove button). One DELETE, however many: a Homebox import of a few thousand items
+// with the current `codes`, and nothing is removed. With ids, those of them in the location; with
+// exactly one id, `codes` narrows it to those codes, compared as stored (the thing or place page's
+// trash button beside one code: after a merge a thing can carry two). One DELETE, however many: a Homebox import of a few thousand items
 // is one request. Who: `things.edit` there, as for removing an own code (a viewer: 403). Audit:
 // one undoable `location.homebox_codes` event, its diff `homebox_codes` the removed rows (stored
 // whole for the undo; audit/render.ts shows only counts), its subjects the things. Its entity is
@@ -56,13 +57,19 @@ export const RemoveHomeboxBody = z
     expected: z.number().int().min(0).optional(),
     thingIds: Ids.optional(),
     placeIds: Ids.optional(),
+    /** With exactly one thing or place: only these of its codes (as stored, upper case). */
+    codes: z.array(z.string().min(1).max(100)).min(1).max(50).optional(),
   })
   .refine((b) => (b.all === true) !== (b.thingIds !== undefined || b.placeIds !== undefined), {
     message: 'Send all: true, or the thingIds and placeIds to remove from.',
   })
   .refine((b) => b.expected === undefined || b.all === true, {
     message: 'expected goes with all: true.',
-  });
+  })
+  .refine(
+    (b) => b.codes === undefined || (b.thingIds?.length ?? 0) + (b.placeIds?.length ?? 0) === 1,
+    { message: 'codes goes with exactly one thing or place.' },
+  );
 export type RemoveHomeboxBody = z.infer<typeof RemoveHomeboxBody>;
 
 export const RemoveHomeboxResult = z.object({
@@ -115,8 +122,9 @@ export async function removeHomeboxCodes(
     `DELETE FROM public.legacy_codes g
       WHERE g.location_id = $1 AND ${SHOWN}
         AND (NOT $2::boolean OR g.thing_id = ANY ($3::uuid[]) OR g.place_id = ANY ($4::uuid[]))
+        AND ($5::text[] IS NULL OR g.code = ANY ($5::text[]))
       RETURNING g.code, g.source_collection AS collection, g.thing_id, g.place_id`,
-    [locationId, named, lower(body.thingIds), lower(body.placeIds)],
+    [locationId, named, lower(body.thingIds), lower(body.placeIds), body.codes ?? null],
   );
   if (body.expected !== undefined && rows.length !== body.expected) {
     // Thrown, so the transaction rolls back and nothing is removed.

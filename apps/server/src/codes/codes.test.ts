@@ -620,6 +620,33 @@ describe('removing the Homebox codes (#507)', () => {
     expect(await codesIn(cabin)).toContain('homebox:000-031');
   });
 
+  it('removes the one code named and leaves the thing’s other Homebox code (two after a merge)', async () => {
+    const drill = await createThing(t, ibrahim, cabin, { name: 'Hand drill' });
+    await homebox(cabin, '000-051', { thing: drill.id });
+    await homebox(cabin, '000-052', { thing: drill.id }, 'g2');
+    // A code list goes with exactly one thing or place.
+    const saw = await createThing(t, ibrahim, cabin, { name: 'Hand saw' });
+    expect(
+      (await removeHomebox(louis, cabin, { thingIds: [drill.id, saw.id], codes: ['000-051'] }))
+        .statusCode,
+    ).toBe(400);
+    expect((await removeHomebox(louis, cabin, { all: true, codes: ['000-051'] })).statusCode).toBe(
+      400,
+    );
+    const res = await removeHomebox(louis, cabin, { thingIds: [drill.id], codes: ['000-051'] });
+    expect(ok(res)).toEqual({ removed: 1, things: 1, places: 0 });
+    const left = await codesIn(cabin);
+    expect(left).not.toContain('homebox:000-051');
+    expect(left).toContain('homebox:000-052');
+    type Item = { id: string; summary: string };
+    const history = ok(
+      await call(t, `/api/v1/things/${drill.id}/history`, { as: louis }),
+    ) as unknown as { items: Item[] };
+    expect(history.items.find((i) => i.id === res.headers['x-kept-audit-event'])).toMatchObject({
+      summary: 'Removed the Homebox code 000-051 from Hand drill',
+    });
+  });
+
   it('the undo refuses when the thing has moved to another location since, and for another member', async () => {
     const ladder = await createThing(t, ibrahim, cabin, { name: 'Ladder' });
     await homebox(cabin, '000-041', { thing: ladder.id });

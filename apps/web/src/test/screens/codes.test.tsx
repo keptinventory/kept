@@ -158,6 +158,24 @@ describe('own codes on a thing', () => {
     expect(await screen.findByText('From Homebox')).toBeInTheDocument();
   });
 
+  it('removes only the Homebox code pressed when the thing has two', async () => {
+    const state = ownerScenario();
+    state.capture.legacyCodes.push({
+      locationId: IDS.garage,
+      source: 'homebox',
+      code: '000-077',
+      target: { kind: 'thing', id: T.drill },
+    });
+    const { user } = await renderApp(`/t/${T.drill}?tab=overview`, { state });
+    await findHeading('Bosch drill, 18 V');
+    const list = await screen.findByRole('list', { name: 'Your codes' });
+    expect(await within(list).findByText('000-077')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `Remove ${HOMEBOX_ASSET.unique}` }));
+    await waitFor(() => expect(within(list).queryByText(HOMEBOX_ASSET.unique)).toBeNull());
+    expect(within(list).getByText('000-077')).toBeInTheDocument();
+    expect(state.capture.legacyCodes.some((c) => c.code === '000-077')).toBe(true);
+  });
+
   it("a Homebox code removed from the thing is the thing's own history row, naming the code", async () => {
     const state = ownerScenario();
     const first = await renderApp(`/t/${T.drill}?tab=overview`, { state });
@@ -289,7 +307,10 @@ describe('removing the Homebox codes (Settings → General, #507)', () => {
 
   it('a viewer opening the page sees no Remove button', async () => {
     await renderApp(`/settings/location/${IDS.garage}/general`, { state: asViewer() });
-    await new Promise((r) => setTimeout(r, 300));
+    // The page has drawn what a viewer gets (the settings stay with owners and admins).
+    expect(
+      await screen.findByText(/Ask an admin of .*Garage.* if something here should change/),
+    ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Remove Homebox codes' })).toBeNull();
   });
 

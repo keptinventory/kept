@@ -273,7 +273,7 @@ export function codesRoutes(state: MockState): MockRoute[] {
   /** A location's Homebox codes on live things and places, as the server shows them. */
   const homeboxIn = (
     locationId: string,
-    named: { thingIds?: string[]; placeIds?: string[] } | null = null,
+    named: { thingIds?: string[]; placeIds?: string[]; codes?: string[] } | null = null,
   ) =>
     cap().legacyCodes.filter(
       (c) =>
@@ -281,7 +281,8 @@ export function codesRoutes(state: MockState): MockRoute[] {
         c.source === 'homebox' &&
         targetOf(c.target.kind, c.target.id) !== null &&
         (!named ||
-          (c.target.kind === 'thing' ? named.thingIds : named.placeIds)?.includes(c.target.id)),
+          ((c.target.kind === 'thing' ? named.thingIds : named.placeIds)?.includes(c.target.id) &&
+            (!named.codes || named.codes.includes(c.code)))),
     );
   const countsOf = (codes: ReturnType<typeof homeboxIn>) => ({
     things: new Set(codes.filter((c) => c.target.kind === 'thing').map((c) => c.target.id)).size,
@@ -310,9 +311,12 @@ export function codesRoutes(state: MockState): MockRoute[] {
       const b = (body ?? {}) as { all?: true; expected?: number } & {
         thingIds?: string[];
         placeIds?: string[];
+        codes?: string[];
       };
       const named = b.thingIds !== undefined || b.placeIds !== undefined;
       if ((b.all === true) === named) return err(400, 'validation', 'Check the body.');
+      if (b.codes && (b.thingIds?.length ?? 0) + (b.placeIds?.length ?? 0) !== 1)
+        return err(400, 'validation', 'Check body.codes.');
       const removed = homeboxIn(locationId, named ? b : null);
       if (b.expected !== undefined && removed.length !== b.expected)
         return err(409, 'conflict', 'Conflict.', 'The number of Homebox codes here has changed.', {

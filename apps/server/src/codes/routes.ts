@@ -40,8 +40,9 @@ import { registerCodeUndo } from './undo.js';
 // PUT    /api/v1/locations/:locationId/own-codes    {numbering, rule} (If-Match) → the options
 // GET    /api/v1/locations/:locationId/own-codes/mismatches → own codes the rule refuses now
 // GET    /api/v1/locations/:locationId/homebox-codes         → {codes, things, places}
-// POST   /api/v1/locations/:locationId/homebox-codes/remove  {thingIds?, placeIds?}
-//                                                            → {removed, things, places}
+// POST   /api/v1/locations/:locationId/homebox-codes/remove
+//        {all: true, expected?} | {thingIds?, placeIds?, codes?} → {removed, things, places}
+//        (`codes` only with exactly one thing or place)
 //
 // Writes on codes are `things.edit` (a viewer: 403), audited `thing.codes` / `place.codes` and
 // undoable; the options are `location.settings` and audited `location.own_codes`. A duplicate in

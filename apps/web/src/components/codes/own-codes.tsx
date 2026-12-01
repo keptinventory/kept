@@ -200,12 +200,14 @@ function CodeRow({
   const remove = async () => {
     setBusy(true);
     try {
-      // A Homebox code goes through the location's removal, for this thing or place alone.
+      // A Homebox code goes through the location's removal: this one code of this thing or place.
       const done = own
         ? await codeApi.remove(kind, id, value)
         : await codeApi.removeHomebox(
             locationId,
-            kind === 'thing' ? { thingIds: [id] } : { placeIds: [id] },
+            kind === 'thing'
+              ? { thingIds: [id], codes: [value] }
+              : { placeIds: [id], codes: [value] },
           );
       await refresh();
       offerUndo({ title: t`Removed ${value}` }, done.auditEvents, {
