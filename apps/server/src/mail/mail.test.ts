@@ -1019,6 +1019,38 @@ describe('over SMTP, to Mailpit', () => {
     expect(msg?.Text).toContain('1.234.567');
   });
 
+  it('takes a picked region over a regioned profile locale the mail names (#500)', async () => {
+    const user = await seedUser(db, 'en-gb-picked-us');
+    const to = await userEmail(db, user);
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.user_profiles (user_id, display_name, locale, region)
+         VALUES ($1, 'Talia', 'en-GB', 'US')
+         ON CONFLICT (user_id) DO UPDATE SET locale = 'en-GB', region = 'US'`,
+        [user],
+      ),
+    );
+    // ai/notices.ts names `user_profiles.locale` as it is: en-GB from sign-up.
+    await smtp.send({
+      kind: 'ai-cap',
+      to,
+      locale: 'en-GB',
+      level: 100,
+      cap: {
+        scope: 'user',
+        target: '',
+        unit: 'tokens',
+        used: '1234567',
+        limit: '1000000',
+        currency: null,
+        pausedUntil: '2031-02-01T00:00:00.000Z',
+      },
+    });
+    const [msg] = await mailpitWait(to);
+    expect(msg?.Text).toContain('1,234,567');
+    expect(msg?.Subject).toBe('Kept: AI paused until February 1, 2031');
+  });
+
   it('writes day-first for a profile locale of en-GB with no region chosen', async () => {
     const user = await seedUser(db, 'en-gb-reader');
     const to = await userEmail(db, user);

@@ -55,7 +55,11 @@ export const page = (ctx: MessageContext, path: string) => new URL(path, ctx.pub
  * each (synchronous) build, so `day` writes the reader's way without every table passing it. */
 let writing: { tag: string; region: string | null | undefined } = { tag: 'en', region: null };
 
-/** Runs `build` writing in `tag` for `region` (#500). */
+/**
+ * Runs `build` writing in `tag` for `region` (#500). `writing` is module-level state, restored
+ * when `build` returns: every renderer must stay synchronous (no await inside a mail table), or
+ * a mail built meanwhile would write another reader's dates.
+ */
 export function writingIn<T>(tag: string, region: string | null | undefined, build: () => T): T {
   const was = writing;
   writing = { tag, region };

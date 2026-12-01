@@ -79,10 +79,22 @@ describe('regions (#500)', () => {
     );
   });
 
-  it('a region written in another script gives the language there, never its digits', () => {
-    const tags = regionTags('en', 'EG');
-    expect(tags.numbers).toBe('en-EG');
-    expect(new Intl.NumberFormat(tags.numbers).format(1234.5)).toBe('1,234.5');
+  it('a region written in another script writes its own way, in Latin digits', () => {
+    const eg = regionTags('en', 'EG');
+    expect(eg).toEqual({ words: 'en-EG', numbers: 'ar-EG-u-ca-gregory-nu-latn' });
+    expect(new Intl.NumberFormat(eg.numbers).format(1234.5)).toBe('1,234.5');
+    // English for Ukraine: 10.11.2026 and 1 234,50, never plain English's 11/10/2026.
+    const ua = regionTags('en', 'UA');
+    expect(numeric(ua.numbers)).toBe('10.11.2026');
+    expect(new Intl.NumberFormat(ua.numbers, { minimumFractionDigits: 2 }).format(1234.5)).toMatch(
+      /^1\s234,50$/,
+    );
+    expect(new Intl.DateTimeFormat(ua.words, { month: 'long', timeZone: 'UTC' }).format(day)).toBe(
+      'November',
+    );
+    // English for Japan: 2026/11/10, the Gregorian year.
+    expect(numeric(regionTags('en', 'JP').numbers)).toBe('2026/11/10');
+    expect(numeric(regionTags('en', 'SA').numbers)).toMatch(/^10\D*\/11\D*\/2026$/);
   });
 
   it('Arabic keeps its digit setting in any region', () => {

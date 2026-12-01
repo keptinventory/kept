@@ -83,13 +83,13 @@ const unbroken = (s: string) => s.replace(/ /g, '\u00a0');
  * 2026-10-29 in the language's digits. In Arabic it is held left to right (LRI … PDI), so a
  * right-to-left line can't turn it round.
  */
-function isoDate(tag: string): (d: Date) => string {
+function isoDate(tag: string, arabic: boolean = tag.startsWith('ar')): (d: Date) => string {
   const f = new Intl.DateTimeFormat(tag, { year: 'numeric', month: '2-digit', day: '2-digit' });
   return (d) => {
     const part = (type: Intl.DateTimeFormatPartTypes) =>
       f.formatToParts(d).find((p) => p.type === type)?.value ?? '';
     const out = `${part('year')}-${part('month')}-${part('day')}`;
-    return tag.startsWith('ar') ? `\u2066${out}\u2069` : out;
+    return arabic ? `\u2066${out}\u2069` : out;
   };
 }
 
@@ -128,7 +128,11 @@ export function makeFormatter(
     month: '2-digit',
     year: 'numeric',
   });
-  const iso = isoDate(numbers);
+  // A region written right to left (Egypt) marks its all-digit dates for it: a reader of a
+  // left-to-right language gets them without the marks (#500).
+  const arabic = tag.startsWith('ar');
+  const plain = (out: string) => (arabic ? out : out.replace(/[\u200e\u200f\u061c]/g, ''));
+  const iso = isoDate(numbers, arabic);
   const time = new Intl.DateTimeFormat(numbers, {
     hour: '2-digit',
     minute: '2-digit',
@@ -155,7 +159,7 @@ export function makeFormatter(
   /** A date in the chosen format; `year` keeps the year in the language's own short form. */
   const formatDay = (d: Date, year: boolean): string => {
     if (dateFormat === 'iso') return iso(d);
-    if (dateFormat === 'numeric') return numeric.format(d);
+    if (dateFormat === 'numeric') return plain(numeric.format(d));
     const withYear =
       year || dateFormat === 'medium' || d.getFullYear() !== new Date().getFullYear();
     // "Deleted Sep / 27" wrapped at 375 (the phone pass): the line breaks around a date.
@@ -170,7 +174,7 @@ export function makeFormatter(
     dateTime: (value) => {
       const d = toDate(value);
       if (dateFormat === 'iso') return `${iso(d)} ${time.format(d)}`;
-      if (dateFormat === 'numeric') return dtNumeric.format(d);
+      if (dateFormat === 'numeric') return plain(dtNumeric.format(d));
       if (dateFormat === 'medium') return dtYear.format(d);
       return dt.format(d);
     },

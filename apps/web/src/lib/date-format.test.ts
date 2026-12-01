@@ -81,6 +81,23 @@ describe('a region apart from the language (#500)', () => {
     ).toBe('1.234,50');
   });
 
+  it('writes English for Egypt day-first in plain digits, with no right-to-left marks', () => {
+    const f = makeFormatter(
+      { words: formatLocale('en', 'western', 'EG'), numbers: numberLocale('en', 'western', 'EG') },
+      'numeric',
+    );
+    expect(f.date('2026-11-10')).toBe('10/11/2026');
+    expect(
+      makeFormatter(
+        {
+          words: formatLocale('en', 'western', 'EG'),
+          numbers: numberLocale('en', 'western', 'EG'),
+        },
+        'iso',
+      ).date('2026-11-10'),
+    ).toBe('2026-11-10');
+  });
+
   it('each language starts in its usual region, or the browser’s in that language', () => {
     vi.stubGlobal('navigator', { language: 'pt-BR' });
     expect(

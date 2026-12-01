@@ -53,16 +53,19 @@ export type SmtpMailer = Mailer & { close: () => void };
 
 /**
  * The language a mail goes out in: its own, else the recipient's profile, else English; and the
- * region its dates and numbers are written for (#500). A mail that names only a language (the AI
- * notices, report-ready, a membership's end read `user_profiles.locale` alone) still takes the
- * recipient's region from their profile, when the profile is in that language.
+ * region its dates and numbers are written for (#500). The recipient's profile is always asked
+ * when there is a lookup: `kept.mail_locale()` answers their picked region (`en-US`) or, with none
+ * picked, the region their profile locale carries (`en-GB`), D395's `profileRegion`. Senders that
+ * name `user_profiles.locale` as it is (AI notices, alerts, a membership's end) would otherwise
+ * miss a picked region. The mail's own tag gives the region only without a lookup, or when the
+ * profile is in another language.
  */
 async function localeFor(mail: Mail, localeOf?: LocaleLookup) {
   const own = mail.locale ?? null;
-  const profile = localeOf && !regionOfTag(own) ? await localeOf(mail.to).catch(() => null) : null;
+  const profile = localeOf ? await localeOf(mail.to).catch(() => null) : null;
   const locale = mailLocale(own ?? profile);
   const region =
-    regionOfTag(own) ?? (profile && mailLocale(profile) === locale ? regionOfTag(profile) : null);
+    profile && mailLocale(profile) === locale ? regionOfTag(profile) : regionOfTag(own);
   return { locale, region };
 }
 

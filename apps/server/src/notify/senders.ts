@@ -114,16 +114,18 @@ function emailSender(mailer: Mailer): ChannelSender {
   };
 }
 
-/** An admin alert as a push: its mail's subject and first line, linking where the mail does. */
-function alertPush(
+/** An admin alert as a push: its mail's subject and first line, linking where the mail does,
+ * its dates written for the reader's `region` (#500). */
+export function alertPush(
   locale: ReturnType<typeof mailLocale>,
   publicUrl: string,
   message: Extract<ChannelMessage, { mode: 'alert' }>,
+  region?: string | null,
 ): PushPayload {
   const m = messageFor(
     { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
     locale,
-    { publicUrl },
+    { publicUrl, region: region ?? null },
   );
   const url = m.action ? new URL(m.action.url).pathname : '/admin/status';
   return { title: m.subject, body: m.paragraphs[0] ?? '', url, tag: `alert-${message.alert}` };
@@ -147,7 +149,7 @@ function pushSender(deps: SenderDeps): ChannelSender {
         topic = pushTopic(`digest:${message.digestOn}`);
         payload = digestPush(locale, message.items.map(factsOf), message.digestOn, region);
       } else if (message.mode === 'alert') {
-        payload = alertPush(locale, deps.publicUrl, message);
+        payload = alertPush(locale, deps.publicUrl, message, region);
         urgency = 'high';
       } else {
         payload = testPush(locale);

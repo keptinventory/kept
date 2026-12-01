@@ -35,7 +35,9 @@ export function regionSample(locale: Locale, region: Region, digits: Digits): st
     year: 'numeric',
   }).format(new Date());
   const amount = new Intl.NumberFormat(numbers, { minimumFractionDigits: 2 }).format(1234.5);
-  return `${date}${sep()}${amount}`;
+  const line = `${date}${sep()}${amount}`;
+  // A right-to-left region's marks, for a left-to-right reader (#500): see lib/format.ts.
+  return locale === 'ar' ? line : line.replace(/[\u200e\u200f\u061c]/g, '');
 }
 
 /** Automatic, then the regions, named and sorted in the language being read. */

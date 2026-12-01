@@ -12,9 +12,9 @@
  * - `words`, for anything with words in it (a month's name, a weekday, "in 5 days"): the language
  *   as written in that region where Intl has it (`en-DE`), else the language;
  * - `numbers`, for numbers, money and all-digit dates: the way the region itself writes them, so
- *   its own language there (`de-DE`), or the reader's own language there when that is one of the
- *   region's (`fr-CA`), or when the region writes in another script (`en-EG`: never another
- *   script's digits or marks for a reader who didn't ask for them).
+ *   its own language there (`de-DE`; for a region written in another script with Latin digits and
+ *   the Gregorian calendar, `uk-UA-u-ca-gregory-nu-latn`), or the reader's own language there when
+ *   that is one of the region's (`fr-CA`).
  * Arabic keeps its own rules everywhere (D143): its digit setting decides the digits, and the
  * region picks Arabic's own variant for it (`ar-MA`).
  */
@@ -222,7 +222,11 @@ export function regionTags(
       ? `${lang}-${script}-${r}`
       : `${lang}-${r}`;
   const own = maximize(`und-${r}`);
-  if (!own || own.language === lang || ALSO_SPOKEN[r]?.includes(lang) || own.script !== 'Latn')
+  if (!own || own.language === lang || ALSO_SPOKEN[r]?.includes(lang))
     return { words, numbers: words };
-  return { words, numbers: `${own.language}-${r}` };
+  if (own.script === 'Latn') return { words, numbers: `${own.language}-${r}` };
+  // A region written in another script (Ukraine, Japan, Egypt): its own way with Latin digits and
+  // the Gregorian calendar, since `en-UA` and the like have no data of their own and would write
+  // plain English (#500). Numbers and all-digit dates only; the words stay the reader's.
+  return { words, numbers: `${own.language}-${r}-u-ca-gregory-nu-latn` };
 }
