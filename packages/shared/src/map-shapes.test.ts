@@ -1176,6 +1176,16 @@ describe('a guitar on its stand, and one on the wall (#566)', () => {
     ['Đàn guitar treo tường', 'wall_guitar'],
   ] as const)('%s gets the %s, given by itself', (name, model) => givenBy(name, model));
 
+  it.each([
+    '12-string guitar',
+    'Six-string guitar',
+    'Steel string guitar',
+    'Nylon string guitar',
+    'Chitarra 12 corde',
+    'Guitare 12 cordes',
+    'Guitarra de 12 cuerdas',
+  ])('%s is a guitar however many strings it has', (name) => givenBy(name, 'guitar'));
+
   it('gives a guitar’s case, stand, amp or strings no guitar by itself', () => {
     for (const name of [
       'Guitar case',
@@ -1183,6 +1193,10 @@ describe('a guitar on its stand, and one on the wall (#566)', () => {
       'Guitar amp',
       'Guitar amplifier',
       'Guitar strings',
+      'Nylon guitar strings',
+      'Corde per chitarra',
+      'Cordes de guitare',
+      'Cuerdas de guitarra',
       'Guitar pedal',
       'Guitar tuner',
       'Gitarrenverstärker',
@@ -1297,11 +1311,28 @@ describe('a stick vacuum standing upright (#568)', () => {
       'Vacuum cleaner bags',
       'Vacuum storage bags',
       'Staubsaugerbeutel',
+      'Vacuum tube',
+      'Vacuum filter',
+      'Vacuum hose',
+      'Vacuum packed rice',
+      'Vacuum sealed bags',
+      'Vacuum cleaner attachment',
     ])
       expect(shapeOnAdd({ name }), name).not.toMatchObject({
         model: 'stick_vacuum',
         from: 'name',
       });
+  });
+
+  it('gives Spain’s word too, and leaves a handheld vacuum a guess, not a 115 cm stick', () => {
+    givenBy('Aspirador', 'stick_vacuum');
+    givenBy('Aspirador escoba', 'stick_vacuum');
+    for (const name of ['Handheld vacuum', 'Handstaubsauger', 'Máy hút bụi cầm tay'])
+      expect(sure({ name }), name).toBe(false);
+    // "Cầm tay" folds to "cam tay": handheld, never a webcam.
+    for (const name of ['Máy hút bụi cầm tay', 'Quạt cầm tay'])
+      expect(first({ name }), name).not.toBe('webcam');
+    expect(first({ name: 'Web cam' })).toBe('webcam');
   });
 
   it('stands upright at a stick vacuum’s size, with the kitchen and laundry', () => {
@@ -1378,7 +1409,8 @@ describe('an oven, a cooker with its hob, apart from the microwave (#570)', () =
     'فرن غاز',
     'بوتاجاز',
     'Духовка',
-    'Плита',
+    'Кухонна плита',
+    'Електрична плита',
     'Газова плита',
     'Lò nướng',
     'Bếp ga',
@@ -1416,6 +1448,24 @@ describe('an oven, a cooker with its hob, apart from the microwave (#570)', () =
       'Oven gloves',
       'Oven mitts',
       'Oven tray',
+      'Cooker hood',
+      'Oven light',
+      'Oven bulb',
+      'Gas oven gloves',
+      'Range cooker hood',
+      'Extractor hood for gas cooker',
+      'Ofenhandschuh',
+      'Backofen Lampe',
+      'Guanti da forno',
+      'Lampadina forno',
+      'Gants de four',
+      'Hotte cuisinière',
+      'Manoplas de horno',
+      'Guantes de horno',
+      'Campana horno',
+      'Плита OSB',
+      'Гіпсова плита',
+      'Бетонна плита',
     ])
       expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'oven', from: 'name' });
   });

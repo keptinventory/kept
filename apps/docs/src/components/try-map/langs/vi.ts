@@ -286,7 +286,7 @@ const pack: Pack = {
     box: 'Hộp lưu trữ',
     washer: 'Máy giặt',
     water_purifier: 'Máy lọc nước',
-    stick_vacuum: 'Máy hút bụi cầm tay',
+    stick_vacuum: 'Máy hút bụi không dây',
     workbench: 'Bàn thợ',
     guitar: 'Đàn guitar',
     aquarium: 'Bể cá',

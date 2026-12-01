@@ -652,6 +652,10 @@ export const EDGE_FIT = { d: 0.12, h: 0.2 } as const;
  * no wider than the board, and no holder itself. A thing with no height counts as `h`. */
 export const HOOK_FIT = { h: 0.6, unknown: 0.3 } as const;
 
+/** Small things that stand on a desk or a shelf but never hang from hooks or a pegboard: a fish
+ * tank full of water (#567). */
+const NEVER_HUNG: ReadonlySet<MapModelKey> = new Set(['aquarium']);
+
 /** Whether `host` can carry `child` (the server's check and the web's). */
 export function canCarry(host: MapShapeKey, child: MapShapeKey): boolean {
   const h = mapModel(host);
@@ -676,6 +680,7 @@ export function canCarry(host: MapShapeKey, child: MapShapeKey): boolean {
       !c.mount &&
       c.top === undefined &&
       c.wall === undefined &&
+      !NEVER_HUNG.has(baseModel(child)) &&
       (c.h ?? HOOK_FIT.unknown) <= HOOK_FIT.h &&
       c.w <= h.w
     );

@@ -625,3 +625,35 @@ describe('a kitchen island sized by its width, depth and height (#569)', () => {
     expect(mapModel('counter')).toMatchObject({ w: 1.8, d: 0.62, top: 0.92 });
   });
 });
+
+describe('an aquarium stands on a desk or shelf but never hangs (#567)', () => {
+  it('stands on tops, and hooks and a pegboard carry what they did before and no aquarium', () => {
+    for (const host of ['desk', 'wall_shelf', 'counter', 'kitchen_island'] as const) {
+      expect(canCarry(host, 'aquarium'), host).toBe(true);
+    }
+    expect(fitsOn('desk', 'aquarium')).toBe(true);
+    for (const host of ['hooks', 'tool_wall'] as const) {
+      expect(canCarry(host, 'aquarium'), host).toBe(false);
+      expect(fitsOn(host, 'aquarium'), host).toBe(false);
+    }
+    // What hung before still hangs.
+    const hung = (host: 'hooks' | 'tool_wall') =>
+      MAP_MODEL_KEYS.filter((k) => k !== 'aquarium' && canCarry(host, k)).sort();
+    expect(hung('tool_wall')).toEqual(
+      MAP_MODEL_KEYS.filter((k) => {
+        const m = mapModel(k);
+        return (
+          k !== 'aquarium' &&
+          m.kind === 'thing' &&
+          m.small === true &&
+          !m.mount &&
+          m.top === undefined &&
+          m.wall === undefined &&
+          (m.h ?? 0.3) <= 0.6 &&
+          m.w <= 1.2
+        );
+      }).sort(),
+    );
+    expect(hung('hooks')).toContain('drill');
+  });
+});

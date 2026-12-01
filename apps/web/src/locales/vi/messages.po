@@ -21387,7 +21387,7 @@ msgstr "Lò nướng"
 
 #: src/map/labels.ts
 msgid "Stick vacuum"
-msgstr "Máy hút bụi cầm tay"
+msgstr "Máy hút bụi không dây"
 
 #: src/map/labels.ts
 msgid "Guitar"

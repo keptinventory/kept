@@ -277,6 +277,8 @@ export function materials() {
     graphite: mat('graphite', { color: 0x3a3d43, roughness: 0.35, metalness: 0.2 }),
     /** A kitchen island's painted cupboards (#569). */
     paint: mat('paint', { color: 0x3f5163, roughness: 0.5 }),
+    /** Its worktop: a grey quartz, so it stands off a light background. */
+    quartz: mat('quartz', { color: 0x9c968c, roughness: 0.35 }),
     /** An aquarium's water and gravel (#567). */
     water: mat('water', {
       color: 0x2b8cc4,
@@ -1476,12 +1478,13 @@ export function drawnModels(F: Materials): Record<string, Build> {
         tail.scale.z = 0.35;
       }
     },
-    /** A guitar on the wall (#566), hung by its head from a hanger on a small walnut plate. */
+    /** A guitar on the wall (#566), hung by its head from a hanger on a black plate wider than the
+     * head, so the hanger shows. */
     wall_guitar(g, w) {
       const guitar = guitarAt(F);
       guitar.position.set(w / 2, 0, 0.065);
       g.add(guitar);
-      rb(g, 0.08, 0.12, 0.018, w / 2, GUITAR_L - 0.02, 0.009, F.walnut, 0.004);
+      rb(g, 0.13, 0.12, 0.018, w / 2, GUITAR_L - 0.02, 0.009, F.black, 0.004);
       rod(g, [w / 2, GUITAR_L - 0.04, 0.018], [w / 2, GUITAR_L - 0.04, 0.06], 0.008, F.black);
       for (const x of [w / 2 - 0.035, w / 2 + 0.035])
         rod(g, [x, GUITAR_L - 0.065, 0.06], [x, GUITAR_L - 0.02, 0.07], 0.007, F.rubber);
@@ -1785,12 +1788,12 @@ function sized(g: THREE.Group, s: SizedShape, F: Materials): void {
 
 /**
  * A kitchen island (#569) from its parts (sized.ts): painted cupboards on a black plinth under a
- * white stone worktop, a row of drawers over doors along its front, steel handles, and its back
+ * grey quartz worktop, a row of drawers over doors along its front, steel handles, and its back
  * plain where the worktop overhangs for stools.
  */
 function island(g: THREE.Group, boards: readonly Board[], F: Materials): void {
   for (const b of boards) {
-    const m = b.part === 'worktop' ? F.stone : b.part === 'plinth' ? F.black : F.paint;
+    const m = b.part === 'worktop' ? F.quartz : b.part === 'plinth' ? F.black : F.paint;
     rb(g, b.w, b.h, b.d, b.x, b.y, b.z, m, b.part === 'worktop' ? 0.008 : 0.004);
   }
   const body = boards.find((b) => b.part === 'cabinet');

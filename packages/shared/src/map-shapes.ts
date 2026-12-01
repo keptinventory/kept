@@ -1051,7 +1051,6 @@ export const SHAPE_WORDS: Readonly<Record<MapModelKey, readonly string[]>> = {
     'طباخ غاز',
     'духовка',
     'духова шафа',
-    'плита',
     'кухонна плита',
     'газова плита',
     'електроплита',
@@ -2020,13 +2019,11 @@ export const SHAPE_WORDS: Readonly<Record<MapModelKey, readonly string[]>> = {
     'stick vacuum',
     'cordless vacuum',
     'upright vacuum',
-    'handheld vacuum',
     'hoover',
     'staubsauger',
     'akkustaubsauger',
     'akku staubsauger',
     'stielstaubsauger',
-    'handstaubsauger',
     'aspirateur',
     'aspirateur balai',
     'aspirateur sans fil',
@@ -2034,7 +2031,9 @@ export const SHAPE_WORDS: Readonly<Record<MapModelKey, readonly string[]>> = {
     'scopa elettrica',
     'aspirapolvere senza fili',
     'aspiradora',
+    'aspirador',
     'aspiradora escoba',
+    'aspirador escoba',
     'aspiradora sin cable',
     'مكنسة كهربائية',
     'مكنسة لاسلكية',
@@ -2045,7 +2044,7 @@ export const SHAPE_WORDS: Readonly<Record<MapModelKey, readonly string[]>> = {
     'бездротовий пилосос',
     'акумуляторний пилосос',
     'máy hút bụi',
-    'máy hút bụi cầm tay',
+    'máy hút bụi dạng cây',
     'máy hút bụi không dây',
   ],
   workbench: [
@@ -2717,7 +2716,6 @@ export const SHAPE_WORD_LANGS: Readonly<Record<(typeof LISTED_LANGS)[number], re
       'akkustaubsauger',
       'akku staubsauger',
       'stielstaubsauger',
-      'handstaubsauger',
       'gitarrenwandhalter',
       'gitarre an der wand',
       'wandhalter gitarre',
@@ -2929,7 +2927,9 @@ export const SHAPE_WORD_LANGS: Readonly<Record<(typeof LISTED_LANGS)[number], re
       'horno microondas',
       'mini horno',
       'aspiradora',
+      'aspirador',
       'aspiradora escoba',
+      'aspirador escoba',
       'aspiradora sin cable',
       'guitarra de pared',
       'guitarra colgada',
@@ -3554,7 +3554,7 @@ export const SHAPE_WORD_LANGS: Readonly<Record<(typeof LISTED_LANGS)[number], re
       'bếp điện',
       'lò nướng mini',
       'máy hút bụi',
-      'máy hút bụi cầm tay',
+      'máy hút bụi dạng cây',
       'máy hút bụi không dây',
       'đàn guitar treo tường',
       'giá treo đàn guitar',
@@ -3836,7 +3836,8 @@ const AQUARIUM_GEAR = wordSet([
   'корм',
 ]);
 
-/** A robot vacuum, a vacuum flask or sealer, and a vacuum's bags are not the stick vacuum (#568). */
+/** A robot vacuum, a vacuum flask or sealer, a vacuum's bags, filter or hose, vacuum-packed food,
+ * and a handheld vacuum (about 40 cm, not a 115 cm stick) are not the stick vacuum (#568). */
 const NOT_A_STICK_VACUUM = wordSet([
   'robot',
   'robotic',
@@ -3858,13 +3859,26 @@ const NOT_A_STICK_VACUUM = wordSet([
   'bolsas',
   'أكياس',
   'мішки',
+  'filter',
+  'filters',
+  'hose',
+  'tube',
+  'packed',
+  'sealed',
+  'attachment',
+  'attachments',
+  'handheld',
+  'hand',
+  'cầm',
 ]);
 
 /** A rice, slow, pressure or egg cooker, and a portable induction one, are not the cooker (#570);
  * "Range cooker" and "Gas cooker" are. */
 const NOT_A_COOKER = wordSet(['rice', 'slow', 'pressure', 'multi', 'egg', 'induction', 'steam']);
 
-/** A Dutch oven is a pot, and gloves, trays and dishes go in or with an oven (#570). */
+/** A Dutch oven is a pot; gloves, trays and dishes go in or with an oven, and a hood and a light
+ * over or in it (#570). These take the oven away from every oven word ("Gas oven gloves",
+ * "Cooker hood", "Guanti da forno"). */
 const NOT_AN_OVEN = wordSet([
   'dutch',
   'mitt',
@@ -3877,13 +3891,88 @@ const NOT_AN_OVEN = wordSet([
   'cleaner',
   'thermometer',
   'liner',
+  'hood',
+  'extractor',
+  'extraction',
+  'light',
+  'bulb',
+  'lamp',
+  'handschuh',
+  'handschuhe',
+  'lampe',
+  'gants',
+  'gant',
+  'hotte',
+  'ampoule',
+  'guanti',
+  'guanto',
+  'cappa',
+  'lampadina',
+  'luce',
+  'manoplas',
+  'manopla',
+  'guantes',
+  'campana',
+  'bombilla',
+  'luz',
+  'شفاط',
+  'قفاز',
+  'قفازات',
+  'لمبة',
+  'витяжка',
+  'рукавиці',
+  'рукавиця',
+  'лампа',
 ]);
 
 /** Every word of a shape's that one of `others` takes away from it. */
 const notTheShape = (model: MapModelKey, others: ReadonlySet<string>) =>
   SHAPE_WORDS[model].map((w) => ({ model, term: words(w).join(' '), words: others }));
 
-const NOT_THE_SHAPE: readonly { model: MapModelKey; term: string; words: ReadonlySet<string> }[] = [
+/** How many strings, or of what, a guitar has ("12-string", "Steel string", "Chitarra 12 corde"):
+ * a string word after one of these is the guitar's kind, not its spare strings (#566). */
+const STRING_KINDS = wordSet([
+  'four',
+  'six',
+  'seven',
+  'eight',
+  'twelve',
+  'steel',
+  'nylon',
+  'metal',
+  'sechs',
+  'sieben',
+  'acht',
+  'zwölf',
+  'sept',
+  'huit',
+  'douze',
+  'acier',
+  'sei',
+  'sette',
+  'otto',
+  'dodici',
+  'acciaio',
+  'seis',
+  'siete',
+  'ocho',
+  'doce',
+  'acero',
+  'nailon',
+]);
+const stringKind = (word: string | undefined): boolean =>
+  word !== undefined && (/^\d+$/.test(word) || STRING_KINDS.has(word));
+
+/** Words that take a shape away when the name has them: any of them, or with `counts` only those
+ * at the places it allows. */
+type NotTheShape = {
+  model: MapModelKey;
+  term: string;
+  words: ReadonlySet<string>;
+  counts?: (ws: readonly string[], i: number) => boolean;
+};
+
+const NOT_THE_SHAPE: readonly NotTheShape[] = [
   {
     model: 'laptop',
     term: 'notebook',
@@ -3956,6 +4045,8 @@ const NOT_THE_SHAPE: readonly { model: MapModelKey; term: string; words: Readonl
   // A tower fan is a fan; a "cuadro" of switches or of a bicycle is no picture on a wall; and a
   // "mando" for the TV or the garage is a remote, not a game controller.
   { model: 'pc_tower', term: 'torre', words: new Set(['ventilador'].flatMap(words)) },
+  // Vietnamese "cầm tay" (handheld) folds to "cam tay": a handheld fan or vacuum, no webcam.
+  { model: 'webcam', term: 'cam', words: new Set(['tay']) },
   {
     model: 'picture',
     term: 'cuadro',
@@ -3993,11 +4084,14 @@ const NOT_THE_SHAPE: readonly { model: MapModelKey; term: string; words: Readonl
     term: words(phrase).join(' '),
     words: PET_WORDS,
   })),
-  ...notTheShape('guitar', GUITAR_GEAR),
+  ...notTheShape('guitar', GUITAR_GEAR).map((r) => ({
+    ...r,
+    counts: (ws: readonly string[], i: number) => !stringKind(ws[i - 1]),
+  })),
   ...notTheShape('aquarium', AQUARIUM_GEAR),
   ...notTheShape('stick_vacuum', NOT_A_STICK_VACUUM),
   { model: 'oven', term: 'cooker', words: NOT_A_COOKER },
-  { model: 'oven', term: 'oven', words: NOT_AN_OVEN },
+  ...notTheShape('oven', NOT_AN_OVEN),
 ];
 
 /** The shapes a name's words point at: phrases inside a longer matched phrase are dropped. */
@@ -4190,7 +4284,10 @@ function nameScores(text: string | null | undefined): Map<MapModelKey, number> {
     const phrase = MARKS_REQUIRED.get(h.terms.join(' '));
     if (phrase && !marked.includes(phrase)) return false;
     return !NOT_THE_SHAPE.some(
-      (r) => r.model === h.model && h.terms.join(' ') === r.term && ws.some((w) => r.words.has(w)),
+      (r) =>
+        r.model === h.model &&
+        h.terms.join(' ') === r.term &&
+        ws.some((w, i) => r.words.has(w) && (r.counts?.(ws, i) ?? true)),
     );
   });
   const inPhrase = (i: number) =>
