@@ -73,3 +73,4 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/).
 - **[Những gì nó cần](/vi/install/hardware/)**: một container và Postgres; thử nghiệm trên 1 GB RAM và một nhân CPU.
 - **[Mô hình bảo mật](/vi/admin/security-model/)**: không có telemetry; không có gì rời máy chủ trừ khi bạn bật nó.
+- **[Có gì mới](/vi/users/first-run/#7-xem-hướng-dẫn)**: sau khi cập nhật, phiên bản bạn đã dùng trước đó, điểm nhấn của bản phát hành và các bản bạn đã bỏ qua, gộp bên dưới.

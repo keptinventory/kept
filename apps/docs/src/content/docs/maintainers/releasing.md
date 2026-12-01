@@ -80,7 +80,8 @@ The short version of the runbook's "Each release":
    No highlights file, no Highlights section: nothing is written for you. Running it again
    replaces the version's section.
 
-   **What's new in Kept** shows each highlight as a slide. A line `![icon](file)` right under a
+   **What's new in Kept** shows the highlights as cards first, and a highlight's slide when its
+   card is tapped. A line `![icon](file)` right under a
    bullet gives it a picture (`.webp`) or a short clip (`.mp4`); `icon` names the app's area
    (`places`, `labels`, `import`, `paperwork`, `vehicles`, `help`, `map`, …), shown when the
    media can't be. The changelog keeps it as a comment, so GitHub, the release page and Discord
@@ -100,6 +101,10 @@ The short version of the runbook's "Each release":
    `media.json` entry, and so does the release image's build. Clips stay under 400 KB, posters under 60 KB, pictures under
    120 KB; they are fetched when the card opens, never precached. A highlight without media shows
    its area's icon.
+
+   A release without highlights still gets a card: "Fixes and small improvements" with its notes.
+   The build also carries the six releases before it as words and icons (never their media), so
+   someone who skipped versions sees what they missed, folded under the new one.
 
 2. Wait for the `ci` workflow to pass on that commit on main. It is the gate (D222): every
    step of `scripts/ci-local.sh` except perf, as required jobs. The release workflow's preflight

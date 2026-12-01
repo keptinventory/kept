@@ -208,7 +208,7 @@ allows viewers to see it; the assistant answers but can't change anything.
 
 ## W
 
-**What's new**: the card after Kept is updated, with that release's highlights, once per person;
+**What's new**: the card after Kept is updated, with that release's highlights or fixes only, once per person;
 **Help** shows it again. [Take a tour](/users/first-run/#7-take-a-tour)
 
 ## Related

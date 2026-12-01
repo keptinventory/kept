@@ -129,3 +129,5 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Was es braucht](/de/install/hardware/)**: ein Container und Postgres; getestet mit 1 GB RAM und einem CPU-Kern.
 - **[Sicherheitsmodell](/de/admin/security-model/)**: keine Telemetrie; nichts verlässt den Server, es sei denn,
   du schaltest es ein.
+- **[Neu in Kept](/de/users/first-run/#7-eine-tour-machen)**: nach einem Update die Version, von der
+  du kommst, das Wichtigste der Version und die übersprungenen Versionen, darunter eingeklappt.

@@ -135,3 +135,5 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   un núcleo de CPU.
 - **[Modelo de seguridad](/es/admin/security-model/):** sin telemetría; nada sale del servidor a menos
   que lo actives.
+- **[Qué hay de nuevo](/es/users/first-run/#7-toma-el-tour):** tras una actualización, la versión
+  de la que vienes, los aspectos destacados de la versión y las versiones que te saltaste, plegadas debajo.

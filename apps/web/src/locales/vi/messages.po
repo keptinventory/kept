@@ -21570,6 +21570,30 @@ msgstr "Đặt làm ảnh bìa, ảnh {n}"
 msgid "Camera switched"
 msgstr "Đã đổi máy ảnh"
 
+msgid "Updated to <0>{version}</0>"
+msgstr "Đã cập nhật lên <0>{version}</0>"
+
+msgid "from <0>{from}</0>"
+msgstr "từ <0>{from}</0>"
+
+msgid "Fixes and small improvements"
+msgstr "Sửa lỗi và cải tiến nhỏ"
+
+msgid "Also since <0>{from}</0>:"
+msgstr "Ngoài ra, kể từ <0>{from}</0>:"
+
+msgid "Release notes"
+msgstr "Ghi chú phát hành"
+
+msgid "All highlights"
+msgstr "Tất cả điểm nổi bật"
+
+msgid "Version <0>{version}</0>: fixes and small improvements."
+msgstr "Phiên bản <0>{version}</0>: sửa lỗi và cải tiến nhỏ."
+
+msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
+msgstr "Các bản phát hành trước <0>{version}</0> có trên <1>trang các bản phát hành</1>."
+
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
 msgstr "Cách viết ngày, số và số tiền. Chữ vẫn theo ngôn ngữ của bạn."

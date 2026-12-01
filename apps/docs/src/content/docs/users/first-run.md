@@ -203,14 +203,18 @@ locations, and a viewer gets no steps that change anything.
 A few one-time hints also appear the first time you use Capture, Scan, the Inbox's suggested
 values or Labels.
 
-After Kept is updated, **What's new in Kept** shows that release's highlights, once per release
-for each person, on every device: one per slide, with a picture or a short clip, its title and a
-line. **Next** and **Back**, the dots, the arrow keys or a swipe move between them; the last
-slide's **Got it** puts it away, and **Help → What's new** shows it again. Clips play muted and
-can be paused; with reduced motion turned on they stay still until you press **Play**. Offline, a
-slide shows its section's icon in place of its picture. It never shows on a new account, or over
-Capture or Scan. The highlights are in English in every language, with a link to the full release
-notes on GitHub.
+After Kept is updated, **What's new in Kept** shows what changed, once per release for each person,
+on every device. It opens with **Updated to** and the new version, then **from** the version you
+used before, when Kept knows it. The release's highlights are cards on one screen, each with a
+picture or its section's icon, a title and a line; tap one to open its slide, with a short clip
+where there is one. **Next** and **Back**, the dots, the arrow keys or a swipe move between slides,
+and **All highlights** goes back to the cards. A release of fixes only says
+**Fixes and small improvements**. If you skipped releases, **Also since** lists them under the new
+one; open it for each one's highlights and release notes. **Got it** puts the card away, and
+**Help → What's new** shows it again. Clips play muted and can be paused; with reduced motion
+turned on they stay still until you press **Play**. Offline, a highlight shows its section's icon
+in place of its picture. It never shows on a new account, or over Capture or Scan. The highlights
+are in English in every language, with a link to the full release notes on GitHub.
 
 :::tip[Keep the keys]
 Before the first AI key, secret value or backup, Kept waits until the instance admin has saved the
