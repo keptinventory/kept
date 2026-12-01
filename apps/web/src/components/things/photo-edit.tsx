@@ -17,7 +17,8 @@
  * - Dragging a photo onto another puts it in that one's place (the native drag the place
  *   contents use; a pointer enhancement, the buttons are the accessible path).
  * - Remove asks first, in the app's own dialog, and takes the photo off the thing; the file stays
- *   until it is purged. A member removes their own photos, owners and admins anyone's, as on
+ *   until it is purged. The focus then goes to the Remove of the photo in its place, else the one
+ *   before it, else Done. A member removes their own photos, owners and admins anyone's, as on
  *   Paperwork; the order is the thing's, so anyone who edits the thing sets it.
  *
  * Personal tokens can do none of this (the routes are closed to them): the app does it.
@@ -81,12 +82,14 @@ const canCover = (ph: AttachmentView): boolean => !!ph.file?.thumbUrl && !ph.inR
 /** A thing's photos: "Edit photos" on its page (#503). */
 export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const { thing, can, role, me, refresh } = useThingCtx();
+  const { t } = useLingui();
   const invalidate = useInvalidateThing();
   return (
     <PhotoOrderSheet
       onClose={onClose}
       target={{
-        name: thing.name ?? '',
+        // A thing with no name is Untitled in the sheet and the question.
+        name: thing.name ?? t`Untitled`,
         photos: thing.photos,
         canOrder: can('things.edit'),
         mayRemove: (ph) => mayChangeAttachment(ph, role, me),
@@ -144,6 +147,11 @@ export function PhotoOrderSheet({
   const [dropOn, setDropOn] = useState<string | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement | null>());
   const refocus = useRef<string | null>(null);
+  const removeButtons = useRef(new Map<string, HTMLButtonElement | null>());
+  const done = useRef<HTMLButtonElement | null>(null);
+  // A photo just removed, and where it was: once it has left the list, the focus goes to the
+  // Remove of the photo now in its place, else the one before it, else Done.
+  const afterRemove = useRef<{ id: string; at: number } | null>(null);
   const { canOrder, reload } = target;
   const name = target.name;
 
@@ -158,6 +166,16 @@ export function PhotoOrderSheet({
       ]
     : target.photos;
   const ids = photos.map((ph) => ph.id);
+
+  useEffect(() => {
+    const gone = afterRemove.current;
+    if (!gone || ids.includes(gone.id)) return;
+    afterRemove.current = null;
+    const near = [ids[gone.at], ids[gone.at - 1]].flatMap((id) =>
+      id && removeButtons.current.get(id) ? [removeButtons.current.get(id)] : [],
+    );
+    (near[0] ?? done.current)?.focus();
+  });
   // The cover is the first photo with a thumbnail: lists and the cover cache skip one without
   // (a HEIC with no preview yet, a link-only imported photo; things/view.ts firstThumb, 0147).
   // A place's server also skips a room photo still under review, so it says which.
@@ -234,6 +252,7 @@ export function PhotoOrderSheet({
     if (!ok) return;
     try {
       await thingApi.deleteAttachment(photo.id);
+      afterRemove.current = { id: photo.id, at: ids.indexOf(photo.id) };
       setOrder((cur) => cur?.filter((id) => id !== photo.id) ?? null);
       toast({ title: t`Photo removed`, tone: 'ok' });
       await reload();
@@ -332,7 +351,8 @@ export function PhotoOrderSheet({
                       <Button
                         size="small"
                         variant="secondary"
-                        aria-label={t`Make photo ${n} the cover`}
+                        // The name starts with what the button says (WCAG 2.5.3), then which photo.
+                        aria-label={t`Make cover, photo ${n}`}
                         onPress={() => makeCover(ph.id)}
                       >
                         <Trans>Make cover</Trans>
@@ -370,6 +390,9 @@ export function PhotoOrderSheet({
                   ) : null}
                   {target.mayRemove(ph) ? (
                     <Button
+                      ref={(el) => {
+                        removeButtons.current.set(ph.id, el);
+                      }}
                       size="icon"
                       variant="ghost"
                       aria-label={t`Remove photo ${fmt.num(i + 1)}`}
@@ -383,7 +406,7 @@ export function PhotoOrderSheet({
             })}
           </ol>
           <DialogFooter>
-            <Button onPress={close}>
+            <Button ref={done} onPress={close}>
               <Trans>Done</Trans>
             </Button>
           </DialogFooter>

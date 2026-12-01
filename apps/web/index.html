@@ -96,7 +96,8 @@
           ? Math.min(512, Math.max(208, Number(placeTreeWidth)))
           : 240;
         d.style.setProperty('--place-tree-width', `${treePx}px`);
-        d.setAttribute('lang', locale);
+        // prefs.ts langTag: Chinese is Simplified Chinese.
+        d.setAttribute('lang', locale === 'zh' ? 'zh-Hans' : locale);
         d.setAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
       })();
     </script>

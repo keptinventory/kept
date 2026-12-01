@@ -443,8 +443,12 @@ describe('removing the Homebox codes (#507)', () => {
   let cabin: Loc;
   const counts = (as: Person, loc: Loc) =>
     call(t, `/api/v1/locations/${loc.id}/homebox-codes`, { as });
-  const removeHomebox = (as: Person, loc: Loc, body: object = { all: true }) =>
-    call(t, `/api/v1/locations/${loc.id}/homebox-codes/remove`, { as, body });
+  /** With no body: every one in the location, with the count the owner's confirmation shows. */
+  const removeHomebox = async (as: Person, loc: Loc, body?: object) =>
+    call(t, `/api/v1/locations/${loc.id}/homebox-codes/remove`, {
+      as,
+      body: body ?? { all: true, expected: ok(await counts(ibrahim, loc)).codes },
+    });
   const codesIn = async (loc: Loc) =>
     (
       await own<{ source: string; code: string }>(
@@ -573,6 +577,9 @@ describe('removing the Homebox codes (#507)', () => {
     const bench = await createThing(t, ibrahim, cabin, { name: 'Bench' });
     await homebox(cabin, '000-021', { thing: bench.id });
     expect((await removeHomebox(louis, cabin, {})).statusCode).toBe(400);
+    // all without the count the confirmation showed: nothing checks what was seen, so 400.
+    expect((await removeHomebox(louis, cabin, { all: true })).statusCode).toBe(400);
+    expect(await codesIn(cabin)).toContain('homebox:000-021');
     expect(
       (await removeHomebox(louis, cabin, { all: true, thingIds: [bench.id] })).statusCode,
     ).toBe(400);

@@ -20,7 +20,7 @@ import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { Form } from 'react-aria-components';
 import { isApiError } from '@/api/client';
 import {
@@ -286,6 +286,7 @@ function HomeboxCodes({ locationId }: { locationId: string }) {
   // After a removal the block stays, saying none are left, until the page is left.
   const [removedHere, setRemovedHere] = useState(false);
   const [busy, setBusy] = useState(false);
+  const headingId = useId();
   const n = counts.data;
   if (!n || (n.codes === 0 && !removedHere)) return null;
 
@@ -338,7 +339,11 @@ function HomeboxCodes({ locationId }: { locationId: string }) {
         const fresh = await counts.refetch();
         codes = fresh.data?.codes ?? 0;
         changed = true;
-        if (codes === 0) return;
+        // Someone removed them all meanwhile: say so, as the block goes.
+        if (codes === 0) {
+          toast({ title: t`No Homebox codes left here.` });
+          return;
+        }
       } finally {
         setBusy(false);
       }
@@ -348,8 +353,8 @@ function HomeboxCodes({ locationId }: { locationId: string }) {
   const things = n.things;
   const places = n.places;
   return (
-    <section aria-labelledby="homebox-codes" className="grid gap-2">
-      <h3 id="homebox-codes" className="m-0 text-[15px] font-semibold text-ink">
+    <section aria-labelledby={headingId} className="grid gap-2">
+      <h3 id={headingId} className="m-0 text-[15px] font-semibold text-ink">
         <Trans>Homebox codes</Trans>
       </h3>
       {n.codes === 0 ? (

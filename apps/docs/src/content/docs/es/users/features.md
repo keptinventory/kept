@@ -45,7 +45,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   un sofá esquinero, una guitarra, un acuario y una aspiradora escoba.
 - **[Gráfico](/es/users/graph/)**: los lugares, cajas y objetos de una ubicación en 2D o 3D.
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
-  para abrirlo. Rolos de etiquetadora o hojas de oficina. Módulo: Etiquetas y códigos QR.
+  para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el
+  código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
 - **[Conteos e inventarios](/es/users/counts/)**: cuenta una ubicación, ve qué falta, compáralo con

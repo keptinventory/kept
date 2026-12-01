@@ -138,7 +138,7 @@ describe('a place’s cover photo', () => {
     await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
     await user.click(await screen.findByRole('button', { name: 'Edit photos' }));
     const edit = await screen.findByRole('dialog', { name: /^Photos of \W?Desk drawer\W?$/ });
-    expect(within(edit).queryByRole('button', { name: 'Make photo 2 the cover' })).toBeNull();
+    expect(within(edit).queryByRole('button', { name: 'Make cover, photo 2' })).toBeNull();
   });
 
   it('Edit photos is the thing’s sheet: Make cover puts a photo first', async () => {
@@ -149,7 +149,7 @@ describe('a place’s cover photo', () => {
     const sheet = await screen.findByRole('dialog', { name: /^Photos of \W?Desk drawer\W?$/ });
     const rows = within(sheet).getAllByRole('listitem');
     expect(within(rows[0] as HTMLElement).getByText('Cover')).toBeInTheDocument();
-    await user.click(within(sheet).getByRole('button', { name: 'Make photo 2 the cover' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Make cover, photo 2' }));
     await waitFor(() =>
       expect(mock.lastCall('PUT', p.placePhotoOrder(P.deskDrawer))?.body).toEqual({
         order: ['d2'],

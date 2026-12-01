@@ -19,7 +19,7 @@ import UA from 'country-flag-icons/react/3x2/UA';
 import VN from 'country-flag-icons/react/3x2/VN';
 import { useMemo, useState } from 'react';
 import type { Key } from 'react-aria-components';
-import { directionOf, LOCALES, type Locale, localeOfTag } from '@/lib/prefs';
+import { directionOf, LOCALES, type Locale, langTag, localeOfTag } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { Combobox, ComboboxItem } from './ui/combobox';
 
@@ -76,7 +76,7 @@ export function LanguageName({ locale }: { locale: Locale }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LanguageFlag locale={locale} />
-      <span lang={locale} dir={directionOf(locale)}>
+      <span lang={langTag(locale)} dir={directionOf(locale)}>
         {LANGUAGE_NAMES[locale]}
       </span>
     </span>

@@ -33,8 +33,8 @@ modo.
   la chiudono e la pagina resta sulla foto lasciata. Una foto già sulla pagina si apre anche offline.
 - **La copertina e l'ordine:** **Modifica le foto**, sotto la foto, elenca le foto dell'oggetto in
   ordine. La prima è la **Copertina**, mostrata negli elenchi e in cima alla pagina. **Rendi
-  copertina** mette una foto per prima; trascina una foto su un'altra, o usa **Sposta prima** e
-  **Sposta dopo**, per cambiare l'ordine. Il cestino rimuove una foto, dopo che Kept chiede
+  copertina** mette una foto per prima; trascina una foto su un'altra, o usa le frecce accanto a
+  ogni foto (**Sposta la foto 1 prima**, **Sposta la foto 1 dopo** e così via), per cambiare l'ordine. Il cestino rimuove una foto, dopo che Kept chiede
   conferma; il file resta finché non viene eliminato. Chi può modificare l'oggetto ne sceglie
   l'ordine; i membri rimuovono le foto che hanno aggiunto, proprietari e amministratori qualsiasi.
   Consiglio: fotografa prima la targhetta dati, perché l'acquisizione la legga, poi rendi copertina

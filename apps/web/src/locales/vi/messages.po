@@ -21562,6 +21562,14 @@ msgstr "Đã xóa mã Homebox {code} khỏi {name}"
 msgid "The number changed since you looked."
 msgstr "Số lượng đã thay đổi kể từ lúc bạn xem."
 
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "Đặt làm ảnh bìa, ảnh {n}"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "Đã đổi máy ảnh"
+
 #: src/components/places/cover.tsx
 msgid "Add a cover photo"
 msgstr "Thêm ảnh bìa"

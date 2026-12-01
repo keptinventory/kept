@@ -16,11 +16,11 @@ import { requireCan, requireMembership } from '../locations/access.js';
 //
 // GET  /api/v1/locations/:locationId/homebox-codes         → {codes, things, places}
 // POST /api/v1/locations/:locationId/homebox-codes/remove
-//      {all: true, expected?} | {thingIds?, placeIds?, codes?} → {removed, things, places}
+//      {all: true, expected} | {thingIds?, placeIds?, codes?} → {removed, things, places}
 //
 // Only live things and places count: a trashed one keeps its code, and has it back if restored.
-// `all: true` takes every one in the location, said explicitly (an empty body is 400), with
-// `expected`, the count the confirmation showed: a different count now is 409 `count_changed`
+// `all: true` takes every one in the location, said explicitly (an empty body is 400), always with
+// `expected` (400 without), the count the confirmation showed: a different count now is 409 `count_changed`
 // with the current `codes`, and nothing is removed. With ids, those of them in the location; with
 // exactly one id, `codes` narrows it to those codes, compared as stored (the thing or place page's
 // trash button beside one code: after a merge a thing can carry two). One DELETE, however many: a Homebox import of a few thousand items
@@ -53,7 +53,7 @@ export const RemoveHomeboxBody = z
   .strictObject({
     /** Every one in the location. */
     all: z.literal(true).optional(),
-    /** With `all`: how many the confirmation said would go. */
+    /** With `all`, required: how many the confirmation said would go. */
     expected: z.number().int().min(0).optional(),
     thingIds: Ids.optional(),
     placeIds: Ids.optional(),
@@ -63,8 +63,8 @@ export const RemoveHomeboxBody = z
   .refine((b) => (b.all === true) !== (b.thingIds !== undefined || b.placeIds !== undefined), {
     message: 'Send all: true, or the thingIds and placeIds to remove from.',
   })
-  .refine((b) => b.expected === undefined || b.all === true, {
-    message: 'expected goes with all: true.',
+  .refine((b) => (b.expected !== undefined) === (b.all === true), {
+    message: 'all: true goes with expected, the count the confirmation showed, and only with it.',
   })
   .refine(
     (b) => b.codes === undefined || (b.thingIds?.length ?? 0) + (b.placeIds?.length ?? 0) === 1,

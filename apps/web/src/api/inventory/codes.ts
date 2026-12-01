@@ -69,7 +69,7 @@ export type HomeboxCodeCounts = { codes: number; things: number; places: number 
  * the current `codes` when it differs), or those of the named things and places; with exactly
  * one of them, `codes` narrows it to those codes. */
 export type RemoveHomeboxBody =
-  | { all: true; expected?: number }
+  | { all: true; expected: number }
   | { thingIds?: string[]; placeIds?: string[]; codes?: string[] };
 export type RemoveHomeboxResult = { removed: number; things: number; places: number };
 

@@ -29513,6 +29513,14 @@ msgstr "Eliminado el código de Homebox {code} de {name}"
 msgid "The number changed since you looked."
 msgstr "El número ha cambiado desde que lo miraste."
 
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "Hacer portada, foto {n}"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "Cámara cambiada"
+
 #: src/components/places/cover.tsx
 msgid "Add a cover photo"
 msgstr "Añadir una foto de portada"

@@ -31,7 +31,8 @@ same way.
   page stays on the photo you left at. A photo already on the page opens offline too.
 - **The cover and the order:** **Edit photos**, under the photo, lists the thing's photos in order.
   The first is the **Cover**, shown in lists and at the top of the page. **Make cover** puts a photo
-  first; drag a photo onto another, or use **Move earlier** and **Move later**, to change the order.
+  first; drag a photo onto another, or use the arrows beside each photo (**Move photo 1 earlier**,
+  **Move photo 1 later** and so on), to change the order.
   The bin removes a photo, after Kept asks; the file itself stays until it's purged. Anyone who can
   edit the thing sets the order; members remove the photos they added, owners and admins any. Tip:
   photograph the rating plate first, for capture to read, then make a photo of the whole thing the

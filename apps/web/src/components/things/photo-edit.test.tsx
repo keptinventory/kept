@@ -75,9 +75,9 @@ describe('editing a thing’s photos', () => {
     const sheet = await openSheet(user);
     expect(rows(sheet)).toHaveLength(3);
     expect(within(rows(sheet)[0] as HTMLElement).getByText('Cover')).toBeInTheDocument();
-    expect(within(sheet).queryByRole('button', { name: 'Make photo 1 the cover' })).toBeNull();
+    expect(within(sheet).queryByRole('button', { name: 'Make cover, photo 1' })).toBeNull();
 
-    await user.click(within(sheet).getByRole('button', { name: 'Make photo 3 the cover' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Make cover, photo 3' }));
     await waitFor(() => expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))).toBeDefined());
     expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))?.body).toEqual({ order: ['p3'] });
     expect(order(mock.state)).toEqual(['p3', 'p1', 'p2']);
@@ -141,6 +141,53 @@ describe('editing a thing’s photos', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 
+  it('after a removal the focus goes to the Remove now in its place, else the one before, else Done', async () => {
+    const { user } = await render();
+    const sheet = await openSheet(user);
+    const removeAt = async (n: number) => {
+      await user.click(within(sheet).getByRole('button', { name: `Remove photo ${n}` }));
+      const ask = await screen.findByRole('alertdialog', { name: 'Remove this photo?' });
+      await user.click(within(ask).getByRole('button', { name: 'Remove' }));
+    };
+    // The middle one: photo 3 moves up to 2, and its Remove has the focus.
+    await removeAt(2);
+    await waitFor(() => expect(rows(sheet)).toHaveLength(2));
+    await waitFor(() =>
+      expect(within(sheet).getByRole('button', { name: 'Remove photo 2' })).toHaveFocus(),
+    );
+    // The last one: nothing takes its place, so the one before it.
+    await removeAt(2);
+    await waitFor(() => expect(rows(sheet)).toHaveLength(1));
+    await waitFor(() =>
+      expect(within(sheet).getByRole('button', { name: 'Remove photo 1' })).toHaveFocus(),
+    );
+  });
+
+  it('a member who can remove none of the others lands on Done after removing their own', async () => {
+    const state = withPhotos('member');
+    const tv = state.inventory.things.find((t) => t.id === TV);
+    if (tv) tv.photos = [photo('p1', 'Alfred'), photo('p2'), photo('p3', 'Alfred')];
+    const { user } = await render(state);
+    const sheet = await openSheet(user);
+    await user.click(within(sheet).getByRole('button', { name: 'Remove photo 2' }));
+    const ask = await screen.findByRole('alertdialog', { name: 'Remove this photo?' });
+    await user.click(within(ask).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(rows(sheet)).toHaveLength(2));
+    await waitFor(() => expect(within(sheet).getByRole('button', { name: 'Done' })).toHaveFocus());
+  });
+
+  it('names a thing without a name Untitled, in the sheet and in the question', async () => {
+    const state = withPhotos();
+    const tv = state.inventory.things.find((t) => t.id === TV);
+    if (tv) tv.name = null;
+    const { user } = await render(state);
+    const sheet = await openSheet(user);
+    expect(sheet).toHaveAccessibleName(/Photos of \u2068?Untitled/);
+    await user.click(within(sheet).getByRole('button', { name: 'Remove photo 1' }));
+    const ask = await screen.findByRole('alertdialog', { name: 'Remove this photo?' });
+    expect(within(ask).getByText(/It comes off \u2068?Untitled/)).toBeInTheDocument();
+  });
+
   it('a member removes only their own photos, and still orders them all', async () => {
     const state = withPhotos('member');
     const tv = state.inventory.things.find((t) => t.id === TV);
@@ -149,7 +196,7 @@ describe('editing a thing’s photos', () => {
     const sheet = await openSheet(user);
     expect(within(sheet).getByRole('button', { name: 'Remove photo 1' })).toBeInTheDocument();
     expect(within(sheet).queryByRole('button', { name: 'Remove photo 2' })).toBeNull();
-    expect(within(sheet).getByRole('button', { name: 'Make photo 2 the cover' })).toBeEnabled();
+    expect(within(sheet).getByRole('button', { name: 'Make cover, photo 2' })).toBeEnabled();
   });
 
   it('a move from an order that changed since is refused, and the sheet shows the current one', async () => {
@@ -200,9 +247,9 @@ describe('editing a thing’s photos', () => {
     const sheet = await openSheet(user);
     const [first, second] = rows(sheet) as [HTMLElement, HTMLElement];
     expect(within(first).queryByText('Cover')).toBeNull();
-    expect(within(sheet).queryByRole('button', { name: 'Make photo 1 the cover' })).toBeNull();
+    expect(within(sheet).queryByRole('button', { name: 'Make cover, photo 1' })).toBeNull();
     expect(within(second).getByText('Cover')).toBeInTheDocument();
-    expect(within(sheet).getByRole('button', { name: 'Make photo 3 the cover' })).toBeEnabled();
+    expect(within(sheet).getByRole('button', { name: 'Make cover, photo 3' })).toBeEnabled();
   });
 
   it('a viewer gets no Edit photos', async () => {

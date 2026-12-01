@@ -26,7 +26,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Bản đồ địa điểm](/vi/users/location-map/)**: mỗi địa điểm trong 3D, với các tầng, phòng kích thước thực (từ 50 cm), đồ gia dụng và ngăn, và đồ vật bên trong. Bắt đầu từ bản mặt bằng nếu bạn có. Kích thước bằng mét hoặc bằng feet và inch. Trong các [hình dạng](/vi/users/map-shapes/) của nó có tủ kệ đo theo chiều rộng, chiều sâu, chiều cao và số tầng kệ, đảo bếp đo theo chiều rộng, chiều sâu và chiều cao, máy lọc nước, lò nướng, sofa góc, đàn guitar, bể cá và máy hút bụi không dây.
 - **[Sơ đồ](/vi/users/graph/)**: vị trí, hộp và đồ vật của một địa điểm trong 2D hoặc 3D.
-- **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mô-đun: Nhãn và mã QR.
+- **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mã QR chứa liên kết hoặc **Chỉ mã**, một mã QR nhỏ hơn cho nhãn nhỏ mà máy quét của Kept đọc được. Mô-đun: Nhãn và mã QR.
 - **[Phiên quét](/vi/users/scanning-sessions/)**: đếm một kệ, đóng gói một hộp, di chuyển một đống, lần quét sau lần quét.
 - **[Đếm và kiểm kê](/vi/users/counts/)**: đếm một vị trí, xem cái gì thiếu, so sánh với lần đếm cuối. Địa điểm không kiểm kê có thể tắt nó.
 
