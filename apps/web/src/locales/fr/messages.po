@@ -29472,3 +29472,7 @@ msgstr "La façon d’écrire les dates, les nombres et les montants. Les mots r
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "Impossible de changer la région"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatique ({name})"

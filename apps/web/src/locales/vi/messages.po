@@ -21521,3 +21521,7 @@ msgstr "Cách viết ngày, số và số tiền. Chữ vẫn theo ngôn ngữ c
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "Không thể đổi vùng"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Tự động ({name})"

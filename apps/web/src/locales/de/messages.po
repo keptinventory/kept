@@ -29472,3 +29472,7 @@ msgstr "Wie Daten, Zahlen und Beträge geschrieben werden. Die Wörter bleiben i
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "Region konnte nicht geändert werden"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatisch ({name})"

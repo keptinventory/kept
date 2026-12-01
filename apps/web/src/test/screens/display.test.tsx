@@ -9,7 +9,7 @@ import { signOut } from '@/api/auth';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, signedOutScenario } from '@/api/mock/fixtures';
 import { paths } from '@/api/paths';
-import { regionToSend } from '@/lib/prefs';
+import { legacyRegionToSend } from '@/lib/prefs';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -172,7 +172,7 @@ describe('Settings → Me → Display', () => {
     const { user, router, mock } = await renderApp('/settings');
     await findHeading('Settings');
     const region = screen.getByRole('combobox', { name: 'Region' });
-    expect(region).toHaveValue('United States');
+    expect(region).toHaveValue('Automatic (United States)');
     await user.click(region);
     await user.keyboard('kingdom');
     await user.click(await screen.findByRole('option', { name: /^United Kingdom/ }));
@@ -262,6 +262,57 @@ describe('Settings → Me → Display', () => {
     ).toBe(false);
   });
 
+  it('goes back to Automatic, which sends no region (#500)', async () => {
+    const { user, mock } = await renderApp('/settings', {
+      setup: (m) => {
+        m.state.me.profile = { ...m.state.me.profile, region: 'DE' };
+      },
+    });
+    await findHeading('Settings');
+    const region = screen.getByRole('combobox', { name: 'Region' });
+    await waitFor(() => expect(region).toHaveValue('Germany'));
+    await user.click(region);
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(options[0]).toHaveTextContent('Automatic (United States)');
+    await user.click(options[0] as HTMLElement);
+    await waitFor(() => expect(region).toHaveValue('Automatic (United States)'));
+    expect(mock.lastCall('PATCH', paths.me)?.body).toEqual({ region: null });
+  });
+
+  it('puts no region on the account until one is picked, a British browser too (#500)', async () => {
+    vi.stubGlobal('navigator', { ...navigator, language: 'en-GB' });
+    try {
+      const { mock } = await renderApp('/settings');
+      await findHeading('Settings');
+      // Shown the browser's way, never saved by itself.
+      expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue(
+        'Automatic (United Kingdom)',
+      );
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(
+        mock.calls.some(
+          (c) => c.method === 'PATCH' && c.path === paths.me && 'region' in (c.body as object),
+        ),
+      ).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('follows a new language’s usual region while Automatic (#500)', async () => {
+    const { user } = await renderApp('/settings');
+    await findHeading('Settings');
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue(
+      'Automatic (United States)',
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Language' }));
+    await user.click(await screen.findByRole('option', { name: 'Deutsch' }));
+    await findHeading('Einstellungen');
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue(
+      'Automatisch (Deutschland)',
+    );
+  });
+
   it('never puts one account’s region on the next account on a shared device (#500)', async () => {
     const first = await renderApp('/settings', {
       setup: (m) => {
@@ -276,13 +327,15 @@ describe('Settings → Me → Display', () => {
     // Signed out, nothing of that account is left to send for the next one.
     await signOut();
     expect(localStorage.getItem('kept.region')).toBeNull();
-    expect(regionToSend(null)).toBeNull();
+    expect(legacyRegionToSend(null)).toBeNull();
     cleanup();
     // Someone else signs in on the same browser; their account has no region.
     const { mock } = await renderApp('/settings');
     await findHeading('Settings');
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('United States'),
+      expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue(
+        'Automatic (United States)',
+      ),
     );
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(
@@ -295,7 +348,7 @@ describe('Settings → Me → Display', () => {
   it('shows the regions in Chinese, the usual one China (#500)', async () => {
     const { user } = await renderApp('/settings', { locale: 'zh' });
     const box = await screen.findByRole('combobox', { name: '区域' });
-    expect(box).toHaveValue('中国');
+    expect(box).toHaveValue('自动（中国）');
     await user.click(box);
     await user.keyboard('德国');
     expect(await screen.findByRole('option', { name: /^德国/ })).toBeInTheDocument();
@@ -319,18 +372,20 @@ describe('Settings → Me → Display', () => {
     const { user } = await renderApp('/settings', { locale: 'fr' });
     await findHeading('Paramètres');
     const fr = screen.getByRole('combobox', { name: 'Région' });
-    expect(fr).toHaveValue('France');
+    expect(fr).toHaveValue('Automatique (France)');
     await user.click(fr);
     await user.keyboard('allem');
     expect(await screen.findByRole('option', { name: /^Allemagne/ })).toBeInTheDocument();
     cleanup();
     await renderApp('/settings', { locale: 'ar' });
     await findHeading('الإعدادات');
-    expect(screen.getByRole('combobox', { name: 'المنطقة' })).toHaveValue('مصر');
+    expect(screen.getByRole('combobox', { name: 'المنطقة' })).toHaveValue('تلقائي (مصر)');
     cleanup();
     await renderApp('/settings', { locale: 'de' });
     await findHeading('Einstellungen');
-    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('Deutschland');
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue(
+      'Automatisch (Deutschland)',
+    );
     expectNoVisibleNativeSelect();
   });
 

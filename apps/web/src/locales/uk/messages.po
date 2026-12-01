@@ -31455,3 +31455,7 @@ msgstr "Як пишуться дати, числа та суми. Слова л�
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "Не вдалося змінити регіон"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Автоматично ({name})"

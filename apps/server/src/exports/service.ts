@@ -6,8 +6,6 @@ import {
   PASSPHRASE_KDF,
   PASSPHRASE_MIN,
   profileRegion,
-  regionOfTag,
-  tagWithRegion,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -143,6 +141,12 @@ export const optionsOf = (stored: Partial<ExportOptions> | null | undefined): Ex
   ...(stored ?? {}),
 });
 
+/** A run's options as its view shows them: what a request may send, without the server's region. */
+const shownOptions = (stored: Partial<ExportOptions> | null | undefined) => {
+  const { region: _region, ...shown } = optionsOf(stored);
+  return shown;
+};
+
 // ---------------------------------------------------------------------------------------------
 // POST /api/v1/exports
 // ---------------------------------------------------------------------------------------------
@@ -276,13 +280,12 @@ export async function createExport(
     ...(profile[0]?.digits ? { digits: profile[0].digits } : {}),
     ...body.options,
   });
-  // The readable copy's dates and numbers for the person's region (#500), carried in the tag.
-  const options: ExportOptions = regionOfTag(chosen.locale)
-    ? chosen
-    : {
-        ...chosen,
-        locale: tagWithRegion(chosen.locale, profileRegion(profile[0]?.region, profile[0]?.locale)),
-      };
+  // The readable copy's dates and numbers for the person's region (#500), kept beside the bare
+  // language: the run's view leaves it out, so "Export again" posts back only what was asked.
+  const options: ExportOptions = {
+    ...chosen,
+    region: profileRegion(profile[0]?.region, profile[0]?.locale),
+  };
 
   if (includeSecrets && deps.secretKeys) {
     const salt = newSalt();
@@ -355,7 +358,7 @@ function viewOf(run: RunRow): ExportRunView {
     status,
     progress: { done: run.progress_done, total: run.progress_total },
     includesSecrets: run.include_secrets,
-    options: optionsOf(run.options),
+    options: shownOptions(run.options),
     createdAt: run.created_at.toISOString(),
   };
   if (run.finished_at) view.finishedAt = run.finished_at.toISOString();

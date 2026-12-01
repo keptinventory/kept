@@ -126,14 +126,18 @@ contient au plus 20 comptes gérés.
   les langues et indépendamment d’elles : l’anglais réglé sur l’Allemagne écrit `10.11.2026` et
   `1.234,50`, et chaque mot reste en anglais. Ouvrez la liste ou saisissez pour en trouver une ;
   chaque région montre la date du jour et un montant écrits à sa façon, et les noms sont dans
-  votre langue. Tant que vous n’en choisissez pas, Kept part de la région du navigateur quand le
-  navigateur est dans votre langue (l’anglais au Royaume-Uni, l’espagnol au Mexique), sinon de la
-  région habituelle de votre langue (les États-Unis pour l’anglais, l’Égypte pour l’arabe). La
-  région est enregistrée sur votre compte : chaque appareil, les e-mails, les rappels et les PDF
-  écrivent les dates et les nombres de la même façon. L’arabe garde son choix de chiffres dans
+  votre langue. **Automatique**, en tête de liste et
+  par défaut, ne garde aucune région à vous : l’application écrit selon la région du navigateur
+  quand le navigateur est dans votre langue (l’anglais au Royaume-Uni, l’espagnol au Mexique),
+  sinon selon la région habituelle de votre langue (les États-Unis pour l’anglais, l’Égypte pour
+  l’arabe), et les e-mails et les PDF selon la région habituelle de votre langue. Une région
+  choisie est enregistrée sur votre compte : chaque appareil, les e-mails, les rappels et les PDF
+  écrivent les dates et les nombres de la même façon ; Kept n’en enregistre jamais une de
+  lui-même. Le sélecteur de date saisit les dates dans l’ordre de votre langue pour la région
+  (l’anglais pour l’Allemagne : 10/11/2026). L’arabe garde son choix de chiffres dans
   toutes les régions.
 - **Les montants** sont lus comme votre région les écrit. Là où la virgule est le séparateur
-  décimal, comme en français, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
+  décimal, comme en France, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
   Un montant qui peut se lire de deux façons, comme `0.125`, est refusé plutôt que deviné.
 - **Format de date** : **Par défaut** (29 Oct, avec l’année seulement pour les autres années), 29 Oct 2026,
   29/10/2026 ou 2026-10-29 (comme l’écrit le Royaume-Uni). Chaque choix affiche la date du jour

@@ -130,11 +130,14 @@ holds at most 20 of them.
 - **Region**: where dates, numbers and money are written for, in every language and apart from
   it: English set to Germany writes `10.11.2026` and `1.234,50`, and every word stays English.
   Open the list or type to find one; each region shows today's date and an amount written its
-  way, and the names are in your language. Until you pick one, Kept starts from the browser's
-  region when the browser is in your language (English in the United Kingdom, Spanish in Mexico),
-  else from your language's usual one (the United States for English, Egypt for Arabic). The
-  region is kept on your account, so every device, emails, reminders and PDFs write dates and
-  numbers the same way. Arabic keeps its digits choice in every region.
+  way, and the names are in your language. **Automatic**, first in the list and
+  the default, keeps no region of your own: the app writes the browser's region when the browser
+  is in your language (English in the United Kingdom, Spanish in Mexico), else your language's
+  usual one (the United States for English, Egypt for Arabic), and emails and PDFs your
+  language's usual one. A region you pick is kept on your account, so every device, emails,
+  reminders and PDFs write dates and numbers the same way; Kept never saves one by itself. The
+  date picker types dates in your language's order for the region (English for Germany:
+  10/11/2026). Arabic keeps its digits choice in every region.
 - **Amounts** are read the way your region writes them. Where the comma is the decimal mark, as
   in Germany, `1.234` is one thousand two hundred and thirty-four and `12,50` is twelve and a half.
   An amount that could be read either way, like `0.125`, is refused rather than guessed.

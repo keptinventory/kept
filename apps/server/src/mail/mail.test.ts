@@ -405,13 +405,13 @@ describe('the message table', () => {
     expect(messageFor(failing as MailBody, 'en', ctx).action?.url).toBe(`${PUBLIC_URL}/admin/jobs`);
     expect(messageFor(audit as MailBody, 'ar', ctx).action?.url).toBe(`${PUBLIC_URL}/admin/status`);
     expect(messageFor(audit as MailBody, 'en', ctx).paragraphs[0]).toContain(
-      '2031-01-02 to 2031-01-05',
+      'January 2, 2031 to January 5, 2031',
     );
     const scan = EVERY_MAIL.find(
       (m) => m.kind === 'admin-alert' && m.alert === 'reminders_not_scanned',
     ) as MailBody;
     expect(messageFor(scan, 'en', ctx).action?.url).toBe(`${PUBLIC_URL}/admin/jobs`);
-    expect(messageFor(scan, 'en', ctx).paragraphs[0]).toContain('2031-01-02');
+    expect(messageFor(scan, 'en', ctx).paragraphs[0]).toContain('January 2, 2031');
     expect(messageFor(scan, 'ar', ctx).subject).toBe('Kept: توقّف إرسال التذكيرات');
     expect(messageFor({ kind: 'sign-up-existing', to: 'a@x.test' }, 'en', ctx).action?.url).toBe(
       `${PUBLIC_URL}/signin`,
@@ -705,7 +705,11 @@ describe('AI cap notices and alerts', () => {
     expect(w.paragraphs[0]).toContain('USD 4.0039 of USD 5');
     expect(w.action?.url).toBe(`${PUBLIC_URL}/settings/ai`);
     const r = messageFor(reached as MailBody, 'en', ctx);
-    expect(r.subject).toBe('Kept: AI paused until 2031-02-01');
+    // #500: the date written out for the reader's region, never ISO.
+    expect(r.subject).toBe('Kept: AI paused until February 1, 2031');
+    expect(messageFor(reached as MailBody, 'en', { ...ctx, region: 'DE' }).subject).toBe(
+      'Kept: AI paused until 1 February 2031',
+    );
     expect(r.paragraphs[0]).toContain('1,000,400 of 1,000,000 tokens');
     expect(r.action?.label).toBe('Resume now');
     expect(messageFor(reached as MailBody, 'ar', ctx).paragraphs[0]).toContain('1,000,400');

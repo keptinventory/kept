@@ -179,6 +179,9 @@ export type ExportOptions = {
   pdf: boolean;
   locale: string;
   digits: 'western' | 'eastern';
+  /** #500: the region the readable copy writes dates and numbers for, set by the server from the
+   * person's profile when the export starts. Never part of a request or a run's view. */
+  region?: string | null;
 };
 
 export const DEFAULT_EXPORT_OPTIONS: Readonly<ExportOptions> = Object.freeze({

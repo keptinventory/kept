@@ -17,6 +17,7 @@ import {
   page,
   type Table,
   tokens,
+  writingIn,
 } from './message-kit.js';
 import { DE, DE_CHROME } from './messages-de.js';
 import { ES, ES_CHROME } from './messages-es.js';
@@ -1082,5 +1083,5 @@ export const CHROME: Record<MailLocale, Chrome> = {
 /** What `mail` says in `locale`. */
 export function messageFor(mail: MailBody, locale: MailLocale, ctx: MessageContext): Message {
   const render = MESSAGES[locale][mail.kind] as (m: MailBody, c: MessageContext) => Message;
-  return render(mail, ctx);
+  return writingIn(locale, ctx.region, () => render(mail, ctx));
 }

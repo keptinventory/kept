@@ -92,14 +92,17 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 - **Regione**: per quale regione si scrivono date, numeri e importi, in ogni lingua e a parte da
   essa: l'inglese con la Germania scrive `10.11.2026` e `1.234,50`, e ogni parola resta in inglese.
   Apri l'elenco o digita per trovarne una; ogni regione mostra la data di oggi e un importo scritti
-  a modo suo, e i nomi sono nella tua lingua. Finché non ne scegli una, Kept parte dalla regione del
-  browser quando il browser è nella tua lingua (inglese nel Regno Unito, spagnolo in Messico),
-  altrimenti dalla regione abituale della tua lingua (gli Stati Uniti per l'inglese, l'Egitto per
-  l'arabo). La regione è salvata nel tuo account, così ogni dispositivo, le email, i promemoria e i
-  PDF scrivono date e numeri allo stesso modo. L'arabo mantiene la sua scelta di cifre in ogni
+  a modo suo, e i nomi sono nella tua lingua. **Automatica**, la prima dell'elenco e
+  quella predefinita, non salva una regione tua: l'app scrive secondo la regione del browser quando
+  il browser è nella tua lingua (inglese nel Regno Unito, spagnolo in Messico), altrimenti secondo
+  la regione abituale della tua lingua (gli Stati Uniti per l'inglese, l'Egitto per l'arabo), e le
+  email e i PDF secondo la regione abituale della tua lingua. La regione scelta è salvata nel tuo
+  account, così ogni dispositivo, le email, i promemoria e i PDF scrivono date e numeri allo stesso
+  modo; Kept non ne salva mai una da solo. Il selettore di date scrive le date nell'ordine della
+  tua lingua per la regione (inglese per la Germania: 10/11/2026). L'arabo mantiene la sua scelta di cifre in ogni
   regione.
 - **Gli importi** si leggono come li scrive la tua regione. Dove la virgola è il separatore decimale,
-  come in italiano, `1.234` è milleduecentotrentaquattro e `12,50` è dodici e mezzo. Un importo che
+  come in Italia, `1.234` è milleduecentotrentaquattro e `12,50` è dodici e mezzo. Un importo che
   si può leggere in due modi, come `0.125`, viene rifiutato invece che indovinato.
 - **Formato data**: **Predefinito** (29 ott, con l'anno soltanto per altri anni), 29 ott 2026,
   29/10/2026 o 2026-10-29 (come li scrive il Regno Unito). Ogni scelta mostra la data odierna scritta in quel modo, nella tua regione. Le date di acquisto e

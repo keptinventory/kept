@@ -21105,3 +21105,7 @@ msgstr "日期、数字和金额的写法。文字仍使用你的语言。"
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "无法更改区域"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "自动（{name}）"

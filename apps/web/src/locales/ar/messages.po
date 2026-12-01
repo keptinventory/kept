@@ -29472,3 +29472,7 @@ msgstr "طريقة كتابة التواريخ والأرقام والمبالغ
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "تعذّر تغيير المنطقة"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "تلقائي ({name})"

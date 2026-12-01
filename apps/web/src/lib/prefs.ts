@@ -277,7 +277,8 @@ type State = {
   deviceRegion: Region | null;
   /** #500: the signed-in account's region, in memory only; undefined while signed out. */
   accountRegion: Region | null | undefined;
-  /** #500: the account's region, else this device's; null follows the browser and language. */
+  /** #500: the account's region signed in, this device's signed out; null is Automatic (the
+   * browser's region in the app's language, else the language's usual one). */
   regionChoice: Region | null;
   /** #500: the region dates and numbers follow now (`regionOf`). */
   region: Region;
@@ -341,7 +342,8 @@ function applyToDocument(s: State): void {
 
 function set(next: Partial<State>): void {
   state = { ...state, ...next };
-  state.regionChoice = state.accountRegion ?? state.deviceRegion;
+  // Signed in, the account's (null: Automatic); signed out, this device's.
+  state.regionChoice = state.accountRegion === undefined ? state.deviceRegion : state.accountRegion;
   state.region = regionOf(state.locale, state.regionChoice);
   applyToDocument(state);
   for (const l of listeners) l();
@@ -416,16 +418,13 @@ function legacyRegion(): Region | null {
 }
 
 /**
- * The region to put once on an account that has none (#500), so mail and PDFs read as the app
- * did: an English region chosen on this device before 1.14.9, else the browser's in the app's
- * language, unless it is the language's usual one. Never a region from another account, nor one
- * picked signed out: on a shared device that would be someone else's. Null when the account has
- * a region: the account's wins on every device.
+ * The region to put on an account that has none (#500): only an English region picked on this
+ * device before 1.14.9 (#362), which was the person's own choice, once. Nothing else is ever saved
+ * to an account by itself: the browser's region is for showing only, and a region picked signed
+ * out stays on this device. Null when the account has a region.
  */
-export function regionToSend(accountRegion: string | null): Region | null {
-  if (accountRegion !== null) return null;
-  const region = legacyRegion() ?? browserRegion(state.locale);
-  return region && region !== usualRegion(state.locale) ? region : null;
+export function legacyRegionToSend(accountRegion: string | null): Region | null {
+  return accountRegion === null ? legacyRegion() : null;
 }
 
 /** The account has this device's old English region now: forget it here (#500). */

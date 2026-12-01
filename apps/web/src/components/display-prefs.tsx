@@ -13,7 +13,7 @@ import { setAccountLocale, setAccountRegion, setUnits } from '@/api/account';
 import { keys, useMe } from '@/api/queries';
 import type { Me } from '@/api/types';
 import { LANGUAGE_NAMES, LanguageSelect } from '@/components/languages';
-import { RegionSelect } from '@/components/regions';
+import { AUTOMATIC, type RegionChoice, RegionSelect } from '@/components/regions';
 import { Segmented } from '@/components/ui/segmented';
 import { toast } from '@/components/ui/toast';
 import { activateLocale } from '@/i18n/i18n';
@@ -28,7 +28,6 @@ import {
   markLocaleSent,
   numberLocale,
   type PlaceTreeBesidePref,
-  type Region,
   setDateFormat,
   setDigits,
   setLocale,
@@ -80,7 +79,8 @@ export function LanguageToggle() {
 /** `signedIn`: a language chosen here is also kept on the account, which mail goes by. */
 export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   const { t } = useLingui();
-  const { theme, locale, digits, region, dateFormat, width, placeTreeBeside } = usePrefs();
+  const { theme, locale, digits, region, regionChoice, dateFormat, width, placeTreeBeside } =
+    usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
   const choose = async (next: Locale) => {
@@ -95,7 +95,8 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   };
   // #500: signed in, the account's (in memory and on the account, never this device's storage),
   // shown at once and put back if it can't be saved; signed out, this device's.
-  const chooseRegion = async (next: Region) => {
+  const chooseRegion = async (choice: RegionChoice) => {
+    const next = choice === AUTOMATIC ? null : choice;
     if (!signedIn) {
       setRegion(next);
       return;
@@ -153,7 +154,7 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
         description={t`How dates, numbers and money are written. The words stay in your language.`}
         locale={locale}
         digits={digits}
-        value={region}
+        value={regionChoice ?? AUTOMATIC}
         onChange={chooseRegion}
         className="md:max-w-sm"
       />

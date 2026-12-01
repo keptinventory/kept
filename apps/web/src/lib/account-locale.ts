@@ -10,9 +10,9 @@ import { keys } from '@/api/queries';
 import {
   forgetLegacyRegion,
   isRegion,
+  legacyRegionToSend,
   localeToSend,
   markLocaleSent,
-  regionToSend,
   showAccountRegion,
 } from './prefs';
 
@@ -39,19 +39,21 @@ let sending: string | null = null;
 /**
  * #500: the region dates and numbers are written for is the account's, on every device, held in
  * memory only (never in this device's storage: the next person on a shared browser must not get
- * it). An account without one gets this device's old English choice or its browser's region,
- * once (`regionToSend`), so mail, reminders and PDFs read as the app does. `accountRegion` is
- * `profile.region`; undefined until the account is known.
+ * it). Nothing is saved to the account by itself: only an English region the person picked on this
+ * device before 1.14.9 moves to an account without one, once (`legacyRegionToSend`). Without a
+ * region, the app shows the browser's region in its language or the language's usual one, and
+ * mail and PDFs the language's usual one. `accountRegion` is `profile.region`; undefined until the
+ * account is known.
  */
 export function useAccountRegion(accountRegion: string | null | undefined): void {
   const qc = useQueryClient();
   useEffect(() => {
     if (accountRegion === undefined) return;
     showAccountRegion(isRegion(accountRegion) ? accountRegion : null);
-    const region = regionToSend(accountRegion);
+    const region = legacyRegionToSend(accountRegion);
     if (!region || sending) return;
     sending = region;
-    // Never in the way: a failure leaves mail as it was, and the next start tries again.
+    // Never in the way: a failure leaves the account as it was, and the next start tries again.
     void setAccountRegion(region)
       .then(() => {
         forgetLegacyRegion();

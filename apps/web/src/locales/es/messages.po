@@ -29472,3 +29472,7 @@ msgstr "Cómo se escriben las fechas, los números y los importes. Las palabras 
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "No se pudo cambiar la región"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automática ({name})"

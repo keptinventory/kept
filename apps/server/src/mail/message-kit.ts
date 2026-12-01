@@ -51,10 +51,30 @@ export type CoreTable = Omit<Table, NotifyMailKind | TransparencyMailKind>;
 
 export const page = (ctx: MessageContext, path: string) => new URL(path, ctx.publicUrl).toString();
 
-/** A date as YYYY-MM-DD, from an ISO string or a Date; '' for anything else. */
+/** The language and region the message being built is written in: set by `messageFor` around
+ * each (synchronous) build, so `day` writes the reader's way without every table passing it. */
+let writing: { tag: string; region: string | null | undefined } = { tag: 'en', region: null };
+
+/** Runs `build` writing in `tag` for `region` (#500). */
+export function writingIn<T>(tag: string, region: string | null | undefined, build: () => T): T {
+  const was = writing;
+  writing = { tag, region };
+  try {
+    return build();
+  } finally {
+    writing = was;
+  }
+}
+
+/**
+ * A day from an ISO string or a Date, written out in the message's language for the reader's
+ * region (#500: "February 1, 2031", "1 February 2031" for Germany), as a UTC calendar day; '' for
+ * anything else.
+ */
 export function day(value: unknown): string {
   const d = value instanceof Date ? value : typeof value === 'string' ? new Date(value) : null;
-  return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return mailDay(writing.tag, d.toISOString(), 'UTC', writing.region);
 }
 export const num = (value: unknown) =>
   typeof value === 'number' ? value : Number(value ?? 0) || 0;

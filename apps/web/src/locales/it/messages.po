@@ -29472,3 +29472,7 @@ msgstr "Come si scrivono date, numeri e importi. Le parole restano nella tua lin
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "Impossibile cambiare la regione"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatica ({name})"

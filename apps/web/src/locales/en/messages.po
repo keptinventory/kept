@@ -29472,3 +29472,7 @@ msgstr "How dates, numbers and money are written. The words stay in your languag
 #: src/components/display-prefs.tsx
 msgid "Couldn't change the region"
 msgstr "Couldn't change the region"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatic ({name})"

@@ -8,7 +8,7 @@
  * DateField would add its own chunk to the precache (plan Phase C's budget).
  */
 import { useMemo } from 'react';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 import { Select, SelectItem } from './select';
 
 const STEP_MINUTES = 30;
@@ -44,7 +44,8 @@ export function TimeField({
 }) {
   const { locale, digits, region } = usePrefs();
   const items = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
+    // Digits only (09:30), so the region's own way (#500).
+    const fmt = new Intl.DateTimeFormat(numberLocale(locale, digits, region), {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',

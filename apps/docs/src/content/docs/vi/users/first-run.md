@@ -112,13 +112,16 @@ chứa tối đa 20 tài khoản như vậy.
 - **Vùng**: vùng mà ngày, số và số tiền được viết theo, ở mọi ngôn ngữ và tách khỏi ngôn ngữ:
   tiếng Anh đặt vùng Đức viết `10.11.2026` và `1.234,50`, còn mọi chữ vẫn là tiếng Anh. Mở danh
   sách hoặc gõ để tìm; mỗi vùng hiển thị ngày hôm nay và một số tiền theo cách viết của nó, và tên
-  vùng ở ngôn ngữ của bạn. Cho đến khi bạn chọn, Kept bắt đầu từ vùng của trình duyệt khi trình
+  vùng ở ngôn ngữ của bạn. **Tự động**, đứng đầu danh sách và
+  là mặc định, không lưu vùng riêng của bạn: ứng dụng viết theo vùng của trình duyệt khi trình
   duyệt dùng ngôn ngữ của bạn (tiếng Anh ở Vương quốc Anh, tiếng Tây Ban Nha ở Mexico), nếu không
-  thì từ vùng thường dùng của ngôn ngữ đó (Hoa Kỳ cho tiếng Anh, Ai Cập cho tiếng Ả Rập). Vùng được
-  lưu trong tài khoản của bạn, nên mọi thiết bị, email, lời nhắc và PDF đều viết ngày và số giống
-  nhau. Tiếng Ả Rập giữ lựa chọn chữ số của nó ở mọi vùng.
-- **Số tiền** được đọc theo cách vùng của bạn viết. Ở nơi dấu phẩy là dấu thập phân, như tiếng
-  Việt, `1.234` là một nghìn hai trăm ba mươi tư và `12,50` là mười hai rưỡi. Số tiền có thể đọc theo
+  thì theo vùng thường dùng của ngôn ngữ đó (Hoa Kỳ cho tiếng Anh, Ai Cập cho tiếng Ả Rập), còn
+  email và PDF theo vùng thường dùng của ngôn ngữ bạn. Vùng bạn chọn được lưu trong tài khoản, nên
+  mọi thiết bị, email, lời nhắc và PDF đều viết ngày và số giống nhau; Kept không bao giờ tự lưu
+  một vùng. Bộ chọn ngày nhập ngày theo thứ tự của ngôn ngữ bạn cho vùng đó (tiếng Anh cho Đức:
+  10/11/2026). Tiếng Ả Rập giữ lựa chọn chữ số của nó ở mọi vùng.
+- **Số tiền** được đọc theo cách vùng của bạn viết. Ở nơi dấu phẩy là dấu thập phân, như ở Việt
+  Nam, `1.234` là một nghìn hai trăm ba mươi tư và `12,50` là mười hai rưỡi. Số tiền có thể đọc theo
   hai cách, như `0.125`, sẽ bị từ chối thay vì đoán.
 - **Định dạng ngày**: **Mặc định** (29 Oct, có năm chỉ cho năm khác), 29 Oct 2026,
   29/10/2026 hoặc 2026-10-29 (theo cách Vương quốc Anh viết). Mỗi lựa chọn hiển thị hôm nay viết theo cách đó, trong vùng của bạn. Ngày mua và
