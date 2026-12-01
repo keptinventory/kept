@@ -250,6 +250,7 @@ export function useSummary() {
       'place.delete': () => t`Deleted ${name} for good`,
       'thing.seen': () => t`Saw ${name}`,
       'thing.not_here': () => t`Marked ${name} as not here`,
+      'thing.photo_order': () => t`Put the photos of ${name} in a new order`,
       'thing.split': () => t`Split ${name}`,
       'thing.duplicate': () => t`Duplicated ${name}`,
       'thing.link': () => t`Linked ${name}`,

@@ -73,6 +73,7 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
   'thing.delete': (p) => `Deleted ${p.name} for good`,
   'thing.seen': (p) => `Saw ${p.name}`,
   'thing.not_here': (p) => `Marked ${p.name} as not here`,
+  'thing.photo_order': (p) => `Put the photos of ${p.name} in a new order`,
   'thing.split': (p) => `Split ${p.name}`,
   'thing.duplicate': (p) => `Duplicated ${p.name}`,
   'thing.link': (p) => `Linked ${p.name}`,

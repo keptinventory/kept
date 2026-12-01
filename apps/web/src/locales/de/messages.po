@@ -29373,6 +29373,62 @@ msgstr "Aquarium"
 msgid "Wall guitar"
 msgstr "Gitarre an der Wand"
 
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "Fotos bearbeiten"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "Fotos von {0}"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "Das erste Foto ist das Titelbild, in Listen und oben auf der Seite. Zieh ein Foto oder nutze seine Schaltflächen, um die Reihenfolge zu ändern."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "Das erste Foto ist das Titelbild, in Listen und oben auf der Seite."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "Foto {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "Titelbild"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "Foto {n} zum Titelbild machen"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "Zum Titelbild machen"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "Foto {n} nach vorn"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "Foto {n} nach hinten"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "Dieses Foto ist jetzt das Titelbild."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "Foto ist jetzt an Stelle {0} von {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "Foto entfernt"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "Fotos von {name} neu angeordnet"
+
 #: src/components/things/drop-files.tsx
 msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
 msgstr "{addedFiles, plural, one {# Datei zu den Unterlagen hinzugefügt} other {# Dateien zu den Unterlagen hinzugefügt}}"

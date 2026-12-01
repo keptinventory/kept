@@ -24,7 +24,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
-  Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst. Modul: Belege und Garantien, Unterlagen.
+  Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst; du wählst das Titelbild und die Reihenfolge der Fotos. Modul: Belege und Garantien, Unterlagen.
 - **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
   Dings ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
 - **[Käufe](/de/users/things/)**: wann und wo ein Ding gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
