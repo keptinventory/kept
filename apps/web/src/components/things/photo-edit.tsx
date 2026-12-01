@@ -1,7 +1,9 @@
 /**
  * "Edit photos" (#503), from the header's photo: the thing's photos in their order, the first
- * marked Cover, the one lists and the top of the page show. Loaded on demand
- * (./photo-edit-lazy.tsx; vite.config.ts ON_DEMAND_ENTRIES): every change needs a connection.
+ * marked Cover, the one lists and the top of the page show. A thing with more than 50 has its
+ * first 50 here, as on its page; the rest keep their order after them (Paperwork lists them
+ * all). Loaded on demand (./photo-edit-lazy.tsx; vite.config.ts ON_DEMAND_ENTRIES): every change
+ * needs a connection.
  *
  * - Make cover puts a photo first (PUT …/photo-order with that one photo; the others keep their
  *   order after it). Cover marks the first photo with a thumbnail, the one lists show; a photo
@@ -269,8 +271,11 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
                       </Button>
                     ) : null}
                   </span>
-                  {canOrder && photos.length > 1
-                    ? (['earlier', 'later'] as const).map((direction) => (
+                  {canOrder && photos.length > 1 ? (
+                    // Stacked on a phone, so the name and Make cover keep the room to wrap
+                    // ("Mettre en couverture") beside three buttons at 375 px.
+                    <span className="flex shrink-0 flex-col sm:flex-row">
+                      {(['earlier', 'later'] as const).map((direction) => (
                         <Button
                           key={direction}
                           ref={(el) => {
@@ -292,8 +297,9 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
                             className={cn(direction === 'earlier' && 'rotate-180')}
                           />
                         </Button>
-                      ))
-                    : null}
+                      ))}
+                    </span>
+                  ) : null}
                   {mayChangeAttachment(ph, role, me) ? (
                     <Button
                       size="icon"

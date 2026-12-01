@@ -355,8 +355,9 @@ async function nextPhotoSort(client: pg.ClientBase, thingId: string): Promise<nu
  * `things.edit` (a member reorders photos someone else added), while changing or removing one
  * photo stays `attachments.delete-own`/`-any`. The thing's row is locked before its photos are
  * read, so a concurrent reorder or upload waits. A photo that isn't the thing's (any more), or an
- * `expected` order (the one the caller saw) that is no longer the order, is a 409: the page
- * reloads. Audited once on the thing, `thing.photo_order`, with the order before and after; not
+ * `expected` order (the one the caller saw, the first photos up to all of them) that no longer
+ * starts the order, is a 409: the page reloads. The photos after it keep their order, so a thing
+ * with more photos than its page shows still reorders the ones it shows. Audited once on the thing, `thing.photo_order`, with the order before and after; not
  * undoable (putting them back is the undo), like `place.reorder`. Closed to personal tokens and
  * the MCP tools (tokens/access.ts lists it nowhere; the app does it).
  */
@@ -386,10 +387,11 @@ export async function reorderThingPhotos(
   const before = rows.map((r) => r.id);
   const wanted = body.order.map((id) => id.toLowerCase());
   const seen = body.expected?.map((id) => id.toLowerCase());
+  // `expected` covers the start of the order: a thing's page shows its first 50 photos, and a
+  // photo added since goes after them. Those must still be where the caller saw them.
   const stale =
     wanted.some((id) => !before.includes(id)) ||
-    (seen !== undefined &&
-      (seen.length !== before.length || seen.some((id, n) => id !== before[n])));
+    (seen !== undefined && (seen.length > before.length || seen.some((id, n) => id !== before[n])));
   if (stale) throw conflict('A photo here changed since; reload the thing and try again.');
   const after = [...wanted, ...before.filter((id) => !wanted.includes(id))];
   const sortOf = new Map(rows.map((r) => [r.id, r.sort]));

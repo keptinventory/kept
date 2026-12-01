@@ -176,9 +176,11 @@ export function filesRoutes(state: MockState): MockRoute[] {
       )
         return err(400, 'validation', 'Check body.order: each photo once.');
       const before = t.photos.map((ph) => ph.id);
+      // `expected` covers the start of the order, as on the server (a photo added since goes
+      // after it).
       const stale =
         Array.isArray(expected) &&
-        (expected.length !== before.length || expected.some((id, n) => id !== before[n]));
+        (expected.length > before.length || expected.some((id, n) => id !== before[n]));
       if (stale || order.some((id) => !before.includes(id)))
         return err(409, 'conflict', 'A photo here changed since; reload the thing and try again.');
       const after = [...order, ...before.filter((id) => !order.includes(id))] as string[];
