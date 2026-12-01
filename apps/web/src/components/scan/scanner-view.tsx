@@ -9,18 +9,31 @@
  * to "Type the code" (WCAG: an alternative to the camera). When the decoder gives up it lets go of
  * the camera, and where the trouble may pass (the decoder, a busy or failed camera) it offers
  * "Try again", which opens the camera and the decoder afresh (#486).
+ *
+ * With two or more back cameras, "Switch camera" moves to the next one and the choice is
+ * remembered on this device (#516); with none chosen, the browser's own back camera opens as
+ * before. A remembered camera that is gone is found again by its name, or forgotten.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components';
+import {
+  backCameras,
+  type CameraChoice,
+  forgetCamera,
+  nextCamera,
+  rememberCamera,
+  savedCamera,
+} from '@/camera/back-cameras';
 import type { Detect, Detected } from '@/camera/label-recogniser';
 import { buzz, startScanLoop } from '@/camera/scanner';
 import { type CameraEnv, type CameraProblem, cameraEnv, openCamera } from '@/camera/session';
+import { CameraIcon } from '@/components/icons';
 import type { Read } from './resolve';
 
 type Cam =
   | { state: 'opening' }
-  | { state: 'live'; stream: MediaStream }
+  | { state: 'live'; stream: MediaStream; deviceId?: string }
   | { state: 'problem'; problem: CameraProblem | 'no_scanner' };
 
 /** How long the same code is ignored after it was read. */
@@ -56,6 +69,9 @@ export function ScannerView({
   const video = useRef<HTMLVideoElement>(null);
   const [cam, setCam] = useState<Cam>({ state: 'opening' });
   const [attempt, setAttempt] = useState(0);
+  // The camera chosen on this device (#516); none means the browser's own back camera.
+  const [chosen, setChosen] = useState<CameraChoice | null>(() => savedCamera());
+  const [cameras, setCameras] = useState<CameraChoice[]>([]);
   const stopRef = useRef<(() => void) | null>(null);
   const problemRef = useRef(onProblem);
   problemRef.current = onProblem;
@@ -69,14 +85,34 @@ export function ScannerView({
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt reopens the camera on purpose
   useEffect(() => {
     let live = true;
-    void openCamera(camera ?? cameraEnv()).then((r) => {
+    const env = camera ?? cameraEnv();
+    const want = chosen;
+    void openCamera(env, want ? { deviceId: want.deviceId } : {}).then(async (r) => {
       if (!live) {
         if (r.ok) r.stop();
         return;
       }
       if (r.ok) {
         stopRef.current = r.stop;
-        setCam({ state: 'live', stream: r.stream });
+        setCam({
+          state: 'live',
+          stream: r.stream,
+          ...(r.deviceId ? { deviceId: r.deviceId } : {}),
+        });
+        // The names and ids are readable now that the camera is allowed.
+        const list = env.media ? await backCameras(env.media) : [];
+        if (!live) return;
+        setCameras(list);
+        if (want && r.fellBack && !list.some((c) => c.deviceId === want.deviceId)) {
+          // The remembered camera is gone: the browser may have given it a new id.
+          const again = want.label ? list.find((c) => c.label === want.label) : undefined;
+          if (again && again.deviceId !== r.deviceId) {
+            rememberCamera(again);
+            setChosen(again);
+          } else {
+            forgetCamera();
+          }
+        }
       } else {
         setCam({ state: 'problem', problem: r.problem });
         problemRef.current?.(r.problem);
@@ -87,7 +123,7 @@ export function ScannerView({
       stopRef.current?.();
       stopRef.current = null;
     };
-  }, [camera, attempt]);
+  }, [camera, attempt, chosen]);
 
   useEffect(() => {
     const v = video.current;
@@ -173,6 +209,9 @@ export function ScannerView({
     );
   }
 
+  const live = cam.state === 'live' ? cam : null;
+  const next = live && cameras.length > 1 ? nextCamera(cameras, live.deviceId) : null;
+
   return (
     <>
       <video
@@ -184,6 +223,19 @@ export function ScannerView({
         className="absolute inset-0 size-full object-cover"
       />
       <Viewfinder />
+      {next && !paused ? (
+        <Button
+          onPress={() => {
+            rememberCamera(next);
+            setCam({ state: 'opening' });
+            setChosen(next);
+          }}
+          className="absolute end-3 top-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0F0E0D]/80 px-3.5 font-semibold text-[#F2EFE9] text-[14px] outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-[#F2EFE9]"
+        >
+          <CameraIcon aria-hidden="true" className="size-5" />
+          <Trans>Switch camera</Trans>
+        </Button>
+      ) : null}
     </>
   );
 }

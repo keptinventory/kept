@@ -94,6 +94,9 @@ a location turns them on in **Location settings → What to track**
 - **[A scanner that starts again](/users/troubleshooting/#a-label-wont-scan)**: if it doesn't
   start, **Try again** restarts the camera and the scanner, with no need to close the app. Sheets
   stay above the phone's keyboard.
+- **[Choose the back camera](/users/short-ids/#scanning)**: on a phone with more than one back
+  camera, **Switch camera** on Scan picks the one that focuses on a small label; the phone
+  remembers it.
 
 ## AI, optional
 

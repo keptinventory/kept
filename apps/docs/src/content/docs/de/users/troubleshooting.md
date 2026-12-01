@@ -83,6 +83,8 @@ Stelle sicher, dass das Label flach und gut beleuchtet ist, und reinige die Kame
 
 Zeigt **Scannen** die Meldung **Kept kann hier nicht scannen**, weil der Scanner nicht gestartet ist, tippe auf **Erneut versuchen**: Kamera und Scanner starten neu, ohne dass du die App schließen musst.
 
+Wird ein kleines Label nicht scharf, tippe in **Scannen** auf **Kamera wechseln**: Manche Telefone öffnen zuerst die Ultraweitwinkelkamera, die so nah nicht scharf stellen kann. Das Telefon merkt sich die gewählte Kamera ([Scannen](/de/users/short-ids/#scannen)).
+
 ## KI
 
 ### „Warten auf einen KI-Anbieter“

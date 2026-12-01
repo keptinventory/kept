@@ -54,7 +54,7 @@ Les objets dont l’identifiant est encore en attente ne peuvent pas encore êtr
 
 ## Scanner
 
-**Scanner** depuis Accueil et Recherche ouvre la caméra.
+**Scanner** depuis Accueil et Recherche ouvre la caméra. Sur un téléphone avec plusieurs caméras arrière, **Changer de caméra** passe à la suivante. Si une petite étiquette reste floue, essayez-en une autre. Le téléphone retient votre choix, et les [sessions de scan](/fr/users/scanning-sessions/) l'utilisent aussi.
 
 | Vous scannez | Kept |
 |---|---|

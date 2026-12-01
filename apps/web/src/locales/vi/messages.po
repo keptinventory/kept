@@ -21420,3 +21420,7 @@ msgstr "Bể cá"
 #: src/map/labels.ts
 msgid "Wall guitar"
 msgstr "Đàn guitar treo tường"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Đổi máy ảnh"

@@ -2,7 +2,8 @@
  * The scan session's camera (#168): the back camera through `camera/session.ts`, every code in
  * every frame through the decode loop (off the main thread where the browser can,
  * camera/worker-detect.ts), and a box drawn on each label as it is answered: green for a new
- * find, amber, grey. The torch where the phone has one (Android Chrome).
+ * find, amber, grey. The torch where the phone has one (Android Chrome). The back camera chosen
+ * on Scan opens here too (#516).
  *
  * Where there is no camera (a browser without one, the Try Kept demo) it says why; the demo
  * offers a recorded walk instead, which reads the sample household's labels one after another.
@@ -10,6 +11,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components';
+import { savedCamera } from '@/camera/back-cameras';
 import type { Box, Detect, Detected } from '@/camera/label-recogniser';
 import { type FrameDecoder, startScanLoop } from '@/camera/scanner';
 import { type CameraEnv, type CameraProblem, cameraEnv, openCamera } from '@/camera/session';
@@ -72,7 +74,9 @@ export function SessionCamera({
   useEffect(() => {
     let live = true;
     let stop: (() => void) | null = null;
-    void openCamera(camera ?? cameraEnv()).then((r) => {
+    // The back camera chosen on Scan, if any (#516); Scan offers the switch.
+    const chosen = savedCamera()?.deviceId;
+    void openCamera(camera ?? cameraEnv(), chosen ? { deviceId: chosen } : {}).then((r) => {
       if (!live) {
         if (r.ok) r.stop();
         return;

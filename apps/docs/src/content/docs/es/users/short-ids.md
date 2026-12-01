@@ -30,7 +30,7 @@ Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo r
 
 ## Escanear
 
-**Escanear** en Inicio y Búsqueda abre la cámara.
+**Escanear** en Inicio y Búsqueda abre la cámara. En un teléfono con más de una cámara trasera, **Cambiar de cámara** pasa a la siguiente: si una etiqueta pequeña no se enfoca, prueba otra. El teléfono recuerda la que elegiste, y las [sesiones de escaneo](/es/users/scanning-sessions/) también la usan.
 
 | Escaneas | Kept |
 |---|---|

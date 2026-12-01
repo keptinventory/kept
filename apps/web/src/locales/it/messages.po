@@ -29372,3 +29372,7 @@ msgstr "Acquario"
 #: src/map/labels.ts
 msgid "Wall guitar"
 msgstr "Chitarra a parete"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Cambia fotocamera"

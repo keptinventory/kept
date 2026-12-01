@@ -94,6 +94,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Un scanner qui redémarre](/fr/users/troubleshooting/#une-étiquette-ne-se-scanne-pas)** : s'il
   ne démarre pas, **Réessayer** relance la caméra et le scanner, sans fermer l'appli. Les fenêtres
   restent au-dessus du clavier du téléphone.
+- **[Choisir la caméra arrière](/fr/users/short-ids/#scanner)** : sur un téléphone avec plusieurs
+  caméras arrière, **Changer de caméra** dans Scanner choisit celle qui fait la mise au point sur une
+  petite étiquette, et le téléphone la retient.
 
 ## IA, en option
 

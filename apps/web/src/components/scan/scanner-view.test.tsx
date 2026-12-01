@@ -5,6 +5,7 @@
  * the decoder gives up. No real camera is opened.
  */
 import { act, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CameraEnv } from '@/camera/session';
 import { renderUI } from '@/test/render';
@@ -111,5 +112,141 @@ describe('when the decoder gives up', () => {
     );
     expect(await screen.findByText('Camera access is off for Kept.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+});
+
+describe('choosing the back camera (#516)', () => {
+  const dev = (deviceId: string, label: string) =>
+    ({ kind: 'videoinput', deviceId, groupId: 'g', label }) as MediaDeviceInfo;
+  const PHONE = [
+    dev('b0', 'camera2 0, facing back'),
+    dev('f1', 'camera2 1, facing front'),
+    dev('b2', 'camera2 2, facing back'),
+  ];
+
+  /** A phone whose default back camera is `b0`; a chosen id opens that camera, if it exists. */
+  function fakePhone(devices: MediaDeviceInfo[], defaultId = 'b0') {
+    const stops: ReturnType<typeof vi.fn>[] = [];
+    const getUserMedia = vi.fn(async (c?: MediaStreamConstraints) => {
+      const video = (c?.video ?? {}) as MediaTrackConstraints;
+      const exact = (video.deviceId as { exact?: string } | undefined)?.exact;
+      if (exact && !devices.some((d) => d.deviceId === exact))
+        throw new DOMException('gone', 'OverconstrainedError');
+      const id = exact ?? defaultId;
+      const stop = vi.fn();
+      stops.push(stop);
+      return {
+        getTracks: () => [{ stop }],
+        getVideoTracks: () => [{ getSettings: () => ({ deviceId: id }) }],
+      } as unknown as MediaStream;
+    });
+    const enumerateDevices = vi.fn(async () => devices);
+    const camera: CameraEnv = { secure: true, media: { getUserMedia, enumerateDevices } };
+    return { camera, getUserMedia, stops };
+  }
+
+  const view = (camera: CameraEnv, paused = false) => (
+    <ScannerView detect={async () => []} paused={paused} onRead={vi.fn()} camera={camera} />
+  );
+
+  afterEach(() => localStorage.clear());
+
+  it('switches to the next back camera, lets go of the first, and remembers the choice', async () => {
+    const { camera, getUserMedia, stops } = fakePhone(PHONE);
+    const { user } = await renderUI(view(camera));
+    // With nothing chosen yet, the browser's own back camera, as before.
+    expect(getUserMedia).toHaveBeenNthCalledWith(1, {
+      audio: false,
+      video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
+    });
+
+    await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+    expect(getUserMedia).toHaveBeenLastCalledWith({
+      audio: false,
+      video: { deviceId: { exact: 'b2' }, width: { ideal: 3840 }, height: { ideal: 2160 } },
+    });
+    expect(stops[0]).toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('kept.scan.camera') ?? 'null')).toEqual({
+      deviceId: 'b2',
+      label: 'camera2 2, facing back',
+    });
+    // Round again: back to the first back camera, never the front one.
+    await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'b0' } }) }),
+    );
+  });
+
+  it('opens the remembered camera next time', async () => {
+    localStorage.setItem(
+      'kept.scan.camera',
+      JSON.stringify({ deviceId: 'b2', label: 'camera2 2, facing back' }),
+    );
+    const { camera, getUserMedia } = fakePhone(PHONE);
+    await renderUI(view(camera));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(1));
+    expect(getUserMedia).toHaveBeenCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'b2' } }) }),
+    );
+  });
+
+  it('falls back to the usual camera and forgets a remembered one that is gone', async () => {
+    localStorage.setItem('kept.scan.camera', JSON.stringify({ deviceId: 'old', label: 'USB' }));
+    const { camera, getUserMedia } = fakePhone(PHONE);
+    await renderUI(view(camera));
+    expect(await screen.findByRole('button', { name: 'Switch camera' })).toBeInTheDocument();
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ facingMode: 'environment' }) }),
+    );
+    expect(screen.getByLabelText('Camera view')).toBeInTheDocument();
+    expect(localStorage.getItem('kept.scan.camera')).toBeNull();
+  });
+
+  it('finds a remembered camera again by its name when the browser gave it a new id', async () => {
+    localStorage.setItem(
+      'kept.scan.camera',
+      JSON.stringify({ deviceId: 'old-b2', label: 'camera2 2, facing back' }),
+    );
+    const { camera, getUserMedia } = fakePhone(PHONE);
+    await renderUI(view(camera));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'b2' } }) }),
+    );
+    expect(JSON.parse(localStorage.getItem('kept.scan.camera') ?? 'null')?.deviceId).toBe('b2');
+  });
+
+  it('shows no switch with one back camera, on a desktop with one camera, or while an answer shows', async () => {
+    const one = fakePhone([dev('b0', 'Back Camera'), dev('f1', 'Front Camera')]);
+    const a = await renderUI(view(one.camera));
+    await waitFor(() => expect(screen.getByLabelText('Camera view')).toBeInTheDocument());
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'Switch camera' })).not.toBeInTheDocument();
+    a.unmount();
+
+    const desk = fakePhone([dev('c1', 'Integrated Camera')], 'c1');
+    const b = await renderUI(view(desk.camera));
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'Switch camera' })).not.toBeInTheDocument();
+    b.unmount();
+
+    const two = fakePhone(PHONE);
+    function Answering() {
+      const [paused, setPaused] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setPaused(true)}>
+            Answer
+          </button>
+          {view(two.camera, paused)}
+        </>
+      );
+    }
+    const c = await renderUI(<Answering />);
+    expect(await screen.findByRole('button', { name: 'Switch camera' })).toBeInTheDocument();
+    await c.user.click(screen.getByRole('button', { name: 'Answer' }));
+    expect(screen.queryByRole('button', { name: 'Switch camera' })).not.toBeInTheDocument();
   });
 });
