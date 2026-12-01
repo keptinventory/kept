@@ -199,7 +199,7 @@ export function RegistryPicker({
   return (
     <Combobox
       label={label}
-      items={canAdd ? [...items, { id: ADD, label: t`Add “${typed}”` }] : items}
+      items={canAdd ? [...items, { id: ADD, label: t`Add “${typed}”`, synthetic: true }] : items}
       selectedKey={value}
       inputValue={input}
       onInputChange={setInput}
