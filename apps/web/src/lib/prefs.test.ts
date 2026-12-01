@@ -10,6 +10,7 @@ import {
   initialLocale,
   isLocale,
   LOCALES,
+  langTag,
   legacyRegionToSend,
   localeOfTag,
   numberLocale,
@@ -21,6 +22,7 @@ import {
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
   REGION_KEY,
+  setLocale,
   setPlaceTreeBeside,
   setPlaceTreeCollapsed,
   setPlaceTreeWidth,
@@ -302,11 +304,24 @@ describe('the pre-paint script (index.html)', () => {
   });
 
   it('takes Simplified Chinese from the browser, and Traditional falls through to English', () => {
+    // The page says which script: zh-Hans, as prefs.ts sets it once React loads.
     for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-HK', 'zh_CN'])
-      expect(prePaint({}, tag).lang, tag).toBe('zh');
+      expect(prePaint({}, tag).lang, tag).toBe('zh-Hans');
     for (const tag of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW'])
       expect(prePaint({}, tag).lang, tag).toBe('en');
-    expect(prePaint({ 'kept.locale': 'zh' }, 'zh-TW')).toMatchObject({ lang: 'zh', dir: 'ltr' });
+    expect(prePaint({ 'kept.locale': 'zh' }, 'zh-TW')).toMatchObject({
+      lang: 'zh-Hans',
+      dir: 'ltr',
+    });
+  });
+
+  it('marks the page zh-Hans in Chinese once React loads too, and every other language as itself', () => {
+    expect(langTag('zh')).toBe('zh-Hans');
+    for (const l of LOCALES.filter((x) => x !== 'zh')) expect(langTag(l)).toBe(l);
+    setLocale('zh');
+    expect(document.documentElement.getAttribute('lang')).toBe('zh-Hans');
+    setLocale('en');
+    expect(document.documentElement.getAttribute('lang')).toBe('en');
   });
 
   it('starts in Simplified Chinese only for a Simplified browser, as the pre-paint script', () => {

@@ -4,6 +4,7 @@ import { type TestDb, testDb } from '../../test/db.js';
 import { seedThing, type TestFiles, testFiles, uniqueJpeg, upload } from '../../test/files.js';
 import { auditOf, call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { ownerTx } from '../../test/tenancy.js';
+import { attachFiles } from '../capture/service.js';
 
 // A thing's photo order (#503): the first photo is its cover, the one lists and its page show.
 // PUT /api/v1/things/:id/photo-order puts the photos it names first, in that order, and the rest
@@ -277,6 +278,43 @@ describe('PUT /api/v1/things/:id/photo-order, racing', () => {
     const fileId = await uploadPhoto(t, ann);
     const added = await waitsForTheThing(desk, () => attachPhoto(t, ann, desk, fileId));
     expect(await photoIds(desk)).toEqual([a.id, c.id, b.id, added.id]);
+  });
+
+  // D393: a photo's change and removal take the thing's lock first, as a reorder does, so the
+  // two can't each hold a lock the other waits for (removing the cover writes the thing's row).
+  it('locks the thing before a photo is changed or removed, so they wait for a reorder', async () => {
+    const lamp = await seedThing(db, home, 'Desk lamp');
+    const a = await addPhoto(t, ann, lamp);
+    const b = await addPhoto(t, ann, lamp);
+    const c = await addPhoto(t, ann, lamp);
+    // Neither touches the cover, so only the lock under test can make them wait.
+    const renamed = await waitsForTheThing(lamp, () =>
+      call(t, `/api/v1/attachments/${b.id}`, {
+        as: ann,
+        method: 'PATCH',
+        body: { name: 'Back' },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
+    const removed = await waitsForTheThing(lamp, () =>
+      call(t, `/api/v1/attachments/${c.id}`, { as: ann, method: 'DELETE' }),
+    );
+    expect(removed.statusCode, removed.body).toBe(204);
+    expect(await photoIds(lamp)).toEqual([a.id, b.id]);
+  });
+
+  it('locks the thing before a capture numbers the photos it attaches', async () => {
+    const tent = await seedThing(db, home, 'Tent');
+    const a = await addPhoto(t, ann, tent);
+    const fileId = await uploadPhoto(t, ann);
+    const [added] = await waitsForTheThing(tent, () =>
+      ownerTx(db, async (c) => {
+        await c.query(`SELECT set_config('app.user_id', $1, true)`, [ann.userId]);
+        return attachFiles(c, home, { thingId: tent }, 'photo', [fileId]);
+      }),
+    );
+    expect(await photoIds(tent)).toEqual([a.id, added]);
   });
 
   it('is a 404 for a thing in the Trash', async () => {

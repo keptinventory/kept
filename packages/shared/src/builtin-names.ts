@@ -194,7 +194,7 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Veicolo',
     uk: 'Транспортний засіб',
     vi: 'Xe',
-    zh: '车辆 / 载具',
+    zh: '车辆',
   },
   car: {
     de: 'Auto',

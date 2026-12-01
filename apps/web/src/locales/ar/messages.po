@@ -29513,6 +29513,14 @@ msgstr "أُزيل رمز Homebox {code} من «{name}»"
 msgid "The number changed since you looked."
 msgstr "تغيّر العدد منذ نظرت."
 
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "اجعلها الغلاف، الصورة {n}"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "تم تبديل الكاميرا"
+
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
 msgstr "طريقة كتابة التواريخ والأرقام والمبالغ. تبقى الكلمات بلغتك."

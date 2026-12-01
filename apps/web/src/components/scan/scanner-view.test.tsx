@@ -188,6 +188,30 @@ describe('choosing the back camera (#516)', () => {
     );
   });
 
+  it('keeps Switch camera and its focus while the next camera opens, then says it switched', async () => {
+    const { camera, getUserMedia } = fakePhone(PHONE);
+    // The next camera takes a moment to open.
+    let opened: (() => void) | undefined;
+    const open = getUserMedia.getMockImplementation();
+    const { user } = await renderUI(view(camera));
+    const button = await screen.findByRole('button', { name: 'Switch camera' });
+    getUserMedia.mockImplementationOnce(async (c?: MediaStreamConstraints) => {
+      await new Promise<void>((r) => {
+        opened = r;
+      });
+      return (open as NonNullable<typeof open>)(c);
+    });
+    await user.click(button);
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+    // Opening: the same button, still focused, and nothing said yet.
+    expect(screen.getByRole('button', { name: 'Switch camera' })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    act(() => opened?.());
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Camera switched'));
+    expect(screen.getByRole('button', { name: 'Switch camera' })).toHaveFocus();
+  });
+
   it('opens the remembered camera next time', async () => {
     localStorage.setItem(
       'kept.scan.camera',

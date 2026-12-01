@@ -315,6 +315,8 @@ export function codesRoutes(state: MockState): MockRoute[] {
       };
       const named = b.thingIds !== undefined || b.placeIds !== undefined;
       if ((b.all === true) === named) return err(400, 'validation', 'Check the body.');
+      if ((b.expected !== undefined) !== (b.all === true))
+        return err(400, 'validation', 'Check body.expected.');
       if (b.codes && (b.thingIds?.length ?? 0) + (b.placeIds?.length ?? 0) !== 1)
         return err(400, 'validation', 'Check body.codes.');
       const removed = homeboxIn(locationId, named ? b : null);

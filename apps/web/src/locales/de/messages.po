@@ -29479,7 +29479,7 @@ msgstr "{removed, plural, one {# Homebox-Code entfernt} other {# Homebox-Codes e
 
 #: src/components/codes/code-settings.tsx
 msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
-msgstr "{things, plural, one {# Sache hat noch ihre Homebox-Asset-ID.} other {# Sachen haben noch ihre Homebox-Asset-IDs.}}"
+msgstr "{things, plural, one {# Gegenstand hat noch seine Homebox-Asset-ID.} other {# Gegenstände haben noch ihre Homebox-Asset-IDs.}}"
 
 #: src/components/codes/code-settings.tsx
 msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
@@ -29495,7 +29495,7 @@ msgstr "Hier sind keine Homebox-Codes mehr."
 
 #: src/components/codes/code-settings.tsx
 msgid "Old Homebox labels with these codes won't open their things any more. Codes you added stay."
-msgstr "Alte Homebox-Etiketten mit diesen Codes öffnen ihre Sachen nicht mehr. Codes, die du hinzugefügt hast, bleiben."
+msgstr "Alte Homebox-Etiketten mit diesen Codes öffnen ihre Gegenstände nicht mehr. Codes, die du hinzugefügt hast, bleiben."
 
 #: src/components/codes/code-settings.tsx
 msgid "Remove Homebox codes"
@@ -29512,6 +29512,14 @@ msgstr "Hat den Homebox-Code {code} von {name} entfernt"
 #: src/components/codes/code-settings.tsx
 msgid "The number changed since you looked."
 msgstr "Die Zahl hat sich geändert, seit du nachgesehen hast."
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "Zum Titelbild machen, Foto {n}"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "Kamera gewechselt"
 
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."

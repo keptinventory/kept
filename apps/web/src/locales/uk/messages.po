@@ -31454,7 +31454,7 @@ msgstr "{codes, plural, one {Видалити # код Homebox?} few {Видал
 
 #: src/components/codes/code-settings.tsx
 msgid "{places, plural, one {# place still has its Homebox asset ID.} other {# places still have their Homebox asset IDs.}}"
-msgstr "{places, plural, one {# місце досі має свій ID актива Homebox.} few {# місця досі мають свої ID актива Homebox.} many {# місць досі мають свої ID актива Homebox.} other {# місця досі мають свої ID актива Homebox.}}"
+msgstr "{places, plural, one {# місце досі має свій ID активу Homebox.} few {# місця досі мають свої ID активу Homebox.} many {# місць досі мають свої ID активу Homebox.} other {# місця досі мають свої ID активу Homebox.}}"
 
 #: src/components/codes/code-settings.tsx
 msgid "{removed, plural, one {Removed # Homebox code} other {Removed # Homebox codes}}"
@@ -31462,7 +31462,7 @@ msgstr "{removed, plural, one {Видалено # код Homebox} few {Вида�
 
 #: src/components/codes/code-settings.tsx
 msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
-msgstr "{things, plural, one {# річ досі має свій ID актива Homebox.} few {# речі досі мають свої ID актива Homebox.} many {# речей досі мають свої ID актива Homebox.} other {# речі досі мають свої ID актива Homebox.}}"
+msgstr "{things, plural, one {# річ досі має свій ID активу Homebox.} few {# речі досі мають свої ID активу Homebox.} many {# речей досі мають свої ID активу Homebox.} other {# речі досі мають свої ID активу Homebox.}}"
 
 #: src/components/codes/code-settings.tsx
 msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
@@ -31495,6 +31495,14 @@ msgstr "Видалено код Homebox {code} з {name}"
 #: src/components/codes/code-settings.tsx
 msgid "The number changed since you looked."
 msgstr "Кількість змінилася, відколи ви дивилися."
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "Зробити обкладинкою, фото {n}"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "Камеру змінено"
 
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
