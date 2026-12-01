@@ -80,7 +80,8 @@ The short version of the runbook's "Each release":
    No highlights file, no Highlights section: nothing is written for you. Running it again
    replaces the version's section.
 
-   **What's new in Kept** shows each highlight as a slide. A line `![icon](file)` right under a
+   **What's new in Kept** shows the highlights as cards first, and a highlight's slide when its
+   card is tapped. A line `![icon](file)` right under a
    bullet gives it a picture (`.webp`) or a short clip (`.mp4`); `icon` names the app's area
    (`places`, `labels`, `import`, `paperwork`, `vehicles`, `help`, `map`, …), shown when the
    media can't be. The changelog keeps it as a comment, so GitHub, the release page and Discord

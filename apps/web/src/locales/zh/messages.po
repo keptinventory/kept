@@ -21163,8 +21163,8 @@ msgstr "从 <0>{from}</0> 更新"
 msgid "Fixes and small improvements"
 msgstr "问题修复与小改进"
 
-msgid "Also since <0>{from}</0>: <1>{versions}</1>"
-msgstr "自 <0>{from}</0> 以来还有：<1>{versions}</1>"
+msgid "Also since <0>{from}</0>:"
+msgstr "自 <0>{from}</0> 以来还有："
 
 msgid "Release notes"
 msgstr "发布说明"
@@ -21174,3 +21174,6 @@ msgstr "全部亮点"
 
 msgid "Version <0>{version}</0>: fixes and small improvements."
 msgstr "版本 <0>{version}</0>：问题修复与小改进。"
+
+msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
+msgstr "<0>{version}</0> 之前的版本见<1>发布页面</1>。"

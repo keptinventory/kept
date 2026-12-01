@@ -11,7 +11,8 @@
  * The rules from 1.14.1 hold: never on a brand-new account (no hint rows at all: the current one is
  * recorded, nothing shown); anyone with a row used Kept before and sees it once; never over
  * Capture or Scan; Help shows it again.
- * The build's version and slides come from `virtual:kept-whats-new`, here an invented release.
+ * The build's version comes from `virtual:kept-whats-new` and its slides from
+ * `virtual:kept-whats-new/card`, here an invented release.
  */
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,8 +24,10 @@ import { expectLogicalOnly } from '@/test/render';
 import { findHeading, renderApp } from '../app';
 
 vi.mock('virtual:kept-whats-new', () => ({
+  default: { version: '9.4.2', listed: true, fixesOnly: false },
+}));
+vi.mock('virtual:kept-whats-new/card', () => ({
   default: {
-    version: '9.4.2',
     slides: [
       {
         title: 'Shelf view',
@@ -63,6 +66,8 @@ vi.mock('virtual:kept-whats-new', () => ({
         highlights: [{ title: 'Too old', line: 'Seen already.', icon: null }],
       },
     ],
+    // The newest release older than the three above: someone from before it missed more.
+    beyond: '9.2.0',
   },
 }));
 
@@ -123,11 +128,8 @@ function reducedMotion() {
 describe("What's new", () => {
   it('says the version it was updated to, as a large figure, and the one the person came from', async () => {
     const state = updated();
-    // The highest earlier version counts: not an older one, nor a later one (a downgrade).
-    state.inventory.hints.push(
-      { key: 'whats_new.9.3.0', seenAt: at, dismissedAt: at },
-      { key: 'whats_new.9.5.0', seenAt: at, dismissedAt: at },
-    );
+    // The highest earlier version counts, not an older one.
+    state.inventory.hints.push({ key: 'whats_new.9.3.0', seenAt: at, dismissedAt: at });
     await renderApp('/', { state });
     const dialog = await screen.findByRole('dialog', { name: "What's new in Kept" });
     expect(dialog).toHaveTextContent('Updated to 9.4.2');
@@ -135,6 +137,16 @@ describe("What's new", () => {
     expect(dialog).toHaveTextContent('from 9.4.1');
     expect(dialog).not.toHaveTextContent('from 9.3.0');
     expectLogicalOnly();
+  });
+
+  it('on a build older than a version the person already saw (a rollback) opens nothing and records nothing', async () => {
+    const state = updated();
+    state.inventory.hints.push({ key: 'whats_new.9.5.0', seenAt: at, dismissedAt: at });
+    const { mock } = await renderApp('/', { state });
+    await findHeading(/Home/);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(card()).toBeNull();
+    expect(mock.lastCall('PUT', inventoryPaths.hint(KEY))).toBeUndefined();
   });
 
   it('leaves "from" out when the version the person came from is unknown', async () => {
@@ -220,7 +232,29 @@ describe("What's new", () => {
       'https://github.com/keptinventory/kept/releases/tag/v9.4.0',
       'https://github.com/keptinventory/kept/releases/tag/v9.4.1',
     ]);
+    // Came from after the releases beyond the ones carried: no line to the releases page.
+    expect(within(missed).queryByRole('link', { name: 'the releases page' })).toBeNull();
+    // Each version is isolated on its own, the separator between them outside.
+    const versions = [...fold.querySelectorAll('.ltr')].map((el) => el.textContent);
+    expect(versions).toEqual(['9.3.0', '9.4.0', '9.4.1']);
     expectLogicalOnly();
+  });
+
+  it('says where the rest are for someone from before the releases it carries', async () => {
+    const state = ownerScenario();
+    state.inventory.hints.push({ key: 'whats_new.9.1.0', seenAt: at, dismissedAt: at });
+    const { user } = await renderApp('/', { state });
+    const dialog = await screen.findByRole('dialog', { name: "What's new in Kept" });
+    const fold = within(dialog).getByRole('button', {
+      name: 'Also since 9.1.0: 9.3.0, 9.4.0, 9.4.1',
+    });
+    await user.click(fold);
+    const missed = within(dialog).getByRole('region', { name: /^Also since 9\.1\.0/ });
+    expect(missed).toHaveTextContent('Releases before 9.3.0 are on the releases page.');
+    expect(within(missed).getByRole('link', { name: 'the releases page' })).toHaveAttribute(
+      'href',
+      'https://github.com/keptinventory/kept/releases',
+    );
   });
 
   it('has no missed releases for someone who came from the one just before', async () => {
@@ -482,6 +516,17 @@ describe("What's new", () => {
     // Each opening starts on the overview.
     expect(within(dialog).queryByRole('group', { name: /^Slide/ })).toBeNull();
     expect(within(dialog).getByRole('region', { name: 'Highlights' })).toBeInTheDocument();
+  });
+
+  it('in Arabic, the missed versions are each left to right, with the Arabic comma between them', async () => {
+    const state = ownerScenario();
+    state.inventory.hints.push({ key: 'whats_new.9.3.0', seenAt: at, dismissedAt: at });
+    await renderApp('/', { state, locale: 'ar' });
+    const dialog = await screen.findByRole('dialog', { name: 'ما الجديد في Kept' });
+    const fold = within(dialog).getByRole('button', { name: 'وأيضًا منذ 9.3.0: 9.4.0، 9.4.1' });
+    const isolated = [...fold.querySelectorAll('.ltr')].map((el) => el.textContent);
+    // The comma sits between the isolates, never inside one.
+    expect(isolated).toEqual(['9.3.0', '9.4.0', '9.4.1']);
   });
 
   it('in Arabic, its words are translated, the slides run right to left, and the highlights say they are in English', async () => {

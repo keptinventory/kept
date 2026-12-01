@@ -52,7 +52,7 @@ function HelpPage() {
         <List>
           <ChecklistRow />
           {WHATS_NEW ? (
-            <WhatsNewRow version={WHATS_NEW.version} fixesOnly={WHATS_NEW.slides.length === 0} />
+            <WhatsNewRow version={WHATS_NEW.version} fixesOnly={WHATS_NEW.fixesOnly} />
           ) : null}
         </List>
       </Section>

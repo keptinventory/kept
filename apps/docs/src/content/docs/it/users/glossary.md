@@ -208,7 +208,7 @@ permetta ai visualizzatori di vederli; l’assistente risponde ma non può modif
 
 ## W
 
-**Novità**: la scheda che appare dopo l’aggiornamento di Kept, con i punti salienti di quel rilascio, una volta per persona;
+**Novità**: la scheda che appare dopo l’aggiornamento di Kept, con i punti salienti di quel rilascio o solo le sue correzioni, una volta per persona;
 **Aiuto** la mostra di nuovo. [Fai un tour](/it/users/first-run/#7-fai-il-tour)
 
 ## Correlati

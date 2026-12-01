@@ -29534,8 +29534,8 @@ msgid "Fixes and small improvements"
 msgstr "Corrections et petites améliorations"
 
 #: src/components/whats-new.tsx
-msgid "Also since <0>{from}</0>: <1>{versions}</1>"
-msgstr "Aussi depuis <0>{from}</0> : <1>{versions}</1>"
+msgid "Also since <0>{from}</0>:"
+msgstr "Aussi depuis <0>{from}</0> :"
 
 #: src/components/whats-new.tsx
 msgid "Release notes"
@@ -29548,3 +29548,7 @@ msgstr "Tous les points forts"
 #: src/routes/_app/help.tsx
 msgid "Version <0>{version}</0>: fixes and small improvements."
 msgstr "Version <0>{version}</0> : corrections et petites améliorations."
+
+#: src/components/whats-new-card.tsx
+msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
+msgstr "Les versions antérieures à la <0>{version}</0> sont sur <1>la page des versions</1>."

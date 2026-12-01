@@ -3,7 +3,8 @@
  * A short card, "Updated to" the version, "Fixes and small improvements" and the notes link, plus
  * the releases the person missed, if any. The rules hold: once per version per person, never on a
  * brand-new account, and Help shows it again.
- * The build's version and slides come from `virtual:kept-whats-new`, here an invented release.
+ * The build's version comes from `virtual:kept-whats-new`, its words from
+ * `virtual:kept-whats-new/card`: here an invented release.
  */
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,8 +16,10 @@ import { expectLogicalOnly } from '@/test/render';
 import { findHeading, renderApp } from '../app';
 
 vi.mock('virtual:kept-whats-new', () => ({
+  default: { version: '9.4.3', listed: true, fixesOnly: true },
+}));
+vi.mock('virtual:kept-whats-new/card', () => ({
   default: {
-    version: '9.4.3',
     slides: [],
     earlier: [
       {
@@ -25,6 +28,7 @@ vi.mock('virtual:kept-whats-new', () => ({
       },
       { version: '9.4.1', highlights: [] },
     ],
+    beyond: null,
   },
 }));
 

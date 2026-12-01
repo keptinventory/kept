@@ -25,6 +25,9 @@ export function isReleaseVersion(version: string): boolean {
   return /^\d+\.\d+\.\d+$/.test(version);
 }
 
+/** Every release's notes on GitHub (the page users/faq.md links as the releases page). */
+export const RELEASES_URL = 'https://github.com/keptinventory/kept/releases';
+
 /** The release's full notes on GitHub; its tags are `vX.Y.Z` (scripts/release-notes.test.mjs). */
 export function releaseNotesUrl(version: string): string {
   return `https://github.com/keptinventory/kept/releases/tag/v${version}`;
@@ -75,12 +78,20 @@ export function mediaLine(line: string): MediaRef | null {
   return { icon: m[1] || null, file: m[2] };
 }
 
+/**
+ * A changelog line's release version when it is a release heading, `## X.Y.Z (date)` or a bare
+ * `## X.Y.Z`, trailing spaces allowed; null otherwise. The one reader of headings here.
+ */
+export function headingVersion(line: string): string | null {
+  return /^## (\d+\.\d+\.\d+)(?:\s+\(.*)?\s*$/.exec(line)?.[1] ?? null;
+}
+
 export type HighlightEntry = { text: string; icon: string | null; file: string | null };
 
 /** The version's highlights (as `highlightsOf`), each with the media named under it, if any. */
 export function highlightEntries(changelog: string, version: string): HighlightEntry[] {
   const lines = changelog.split(/\r?\n/);
-  const head = lines.findIndex((l) => l.startsWith(`## ${version} (`) || l === `## ${version}`);
+  const head = lines.findIndex((l) => headingVersion(l) === version);
   if (head < 0) return [];
   const out: HighlightEntry[] = [];
   let inHighlights = false;
@@ -152,11 +163,18 @@ export function compareVersions(a: string, b: string): number {
 
 /** The changelog's release versions, as its `## X.Y.Z (date)` headings list them. */
 export function changelogVersions(changelog: string): string[] {
-  const out: string[] = [];
-  for (const m of changelog.matchAll(/^## (\d+\.\d+\.\d+)(?: \(|\s*$)/gm)) {
-    if (m[1]) out.push(m[1]);
-  }
-  return out;
+  return changelog
+    .split(/\r?\n/)
+    .map(headingVersion)
+    .filter((v): v is string => v !== null);
+}
+
+/** The changelog's releases older than `version`, newest first. */
+function olderReleases(changelog: string, version: string): string[] {
+  if (!isReleaseVersion(version)) return [];
+  return changelogVersions(changelog)
+    .filter((v) => compareVersions(v, version) < 0)
+    .sort((a, b) => compareVersions(b, a));
 }
 
 /**
@@ -168,10 +186,7 @@ export function earlierReleases(
   version: string,
   max = EARLIER_RELEASES,
 ): EarlierRelease[] {
-  if (!isReleaseVersion(version)) return [];
-  return changelogVersions(changelog)
-    .filter((v) => compareVersions(v, version) < 0)
-    .sort((a, b) => compareVersions(b, a))
+  return olderReleases(changelog, version)
     .slice(0, max)
     .map((v) => ({
       version: v,
@@ -180,6 +195,49 @@ export function earlierReleases(
         icon,
       })),
     }));
+}
+
+/**
+ * The newest release older than the ones `earlierReleases` carries, or null when they are all
+ * there are. Someone who came from before it missed more than the card can show.
+ */
+export function releaseBeyond(
+  changelog: string,
+  version: string,
+  max = EARLIER_RELEASES,
+): string | null {
+  return olderReleases(changelog, version)[max] ?? null;
+}
+
+/** Whether the changelog has a section for `version`: a build cut before its section has none. */
+export function isListed(changelog: string, version: string): boolean {
+  return changelogVersions(changelog).includes(version);
+}
+
+/**
+ * The card this build shows, from the host's virtual module: a release version with its own
+ * changelog section (its highlights, or fixes only). A development build, or an image built before
+ * its section was written, has none.
+ */
+export function cardOf(release: {
+  version: string;
+  listed: boolean;
+  fixesOnly: boolean;
+}): { version: string; fixesOnly: boolean } | null {
+  if (!isReleaseVersion(release.version) || !release.listed) return null;
+  return { version: release.version, fixesOnly: release.fixesOnly };
+}
+
+/**
+ * Whether the person has seen a release newer than `current` (their `whats_new.<version>` hints):
+ * this build is older than one they used, a rollback, so it shows no card.
+ */
+export function newerSeen(keys: readonly string[], current: string): boolean {
+  return keys.some((key) => {
+    if (!key.startsWith(WHATS_NEW_PREFIX)) return false;
+    const v = key.slice(WHATS_NEW_PREFIX.length);
+    return isReleaseVersion(v) && compareVersions(v, current) > 0;
+  });
 }
 
 /**
