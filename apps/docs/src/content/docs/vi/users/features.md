@@ -14,6 +14,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục.
 - **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
+- **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.
 - **[Mua sắm](/vi/users/things/)**: khi và nơi đồ vật được mua, giá, tổng và thuế trên hóa đơn, và các hóa đơn, chỉnh sửa từ trang của đồ vật.
 - **[Ảnh phòng](/vi/users/room-photos/)**: chụp một phòng, tủ hoặc kệ; Kept liệt kê đồ vật trong đó như bản nháp để bạn xác nhận. Cần nhà cung cấp AI.
 - **[Chế độ xem bảng tính](/vi/users/spreadsheet/)**: nhiều đồ vật cùng lúc, chỉnh sửa trong bảng.
@@ -51,6 +52,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Kept trên điện thoại của bạn](/vi/users/phone-app/)**: cài đặt từ trình duyệt; chụp, quét và tìm kiếm không cần sóng, đồng bộ sau.
 - **[Khi máy quét không khởi động](/vi/users/troubleshooting/#một-nhãn-không-quét-được)**: **Thử lại** khởi động lại camera và máy quét, không cần đóng ứng dụng. Các cửa sổ luôn nằm phía trên bàn phím điện thoại.
+- **[Chọn camera sau](/vi/users/short-ids/#quét)**: trên điện thoại có nhiều camera sau, **Đổi máy ảnh** trong Quét chuyển sang camera tiếp theo, và điện thoại ghi nhớ lựa chọn của bạn.
 
 ## AI, tùy chọn
 

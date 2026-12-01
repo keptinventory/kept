@@ -114,6 +114,10 @@ i sei caratteri stampati sotto il codice QR, con o senza il trattino. Un'etichet
 Se **Scansiona** dice **Kept non può scansionare qui** perché lo scanner non si è avviato, tocca **Riprova**: la
 fotocamera e lo scanner ripartono da capo, senza chiudere l'app.
 
+Se un'etichetta piccola non va a fuoco, tocca **Cambia fotocamera** in **Scansiona**: alcuni telefoni
+aprono prima la fotocamera ultra grandangolare, che non mette a fuoco così da vicino. Il telefono
+ricorda la fotocamera scelta ([scansione](/it/users/short-ids/#scansione)).
+
 ## IA
 
 ### "In attesa di un fornitore di IA"

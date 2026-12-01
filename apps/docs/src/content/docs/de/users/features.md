@@ -25,6 +25,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Papierkorb, aus dem du wiederherstellst.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
   Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst. Modul: Belege und Garantien, Unterlagen.
+- **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
+  Dings ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
 - **[Käufe](/de/users/things/)**: wann und wo ein Ding gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
   und seine Belege, bearbeitbar von der Seite des Dings.
 - **[Raumfotos](/de/users/room-photos/)**: fotografiere einen Raum, einen Schrank oder ein Regal; Kept listet
@@ -88,6 +90,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Ein Scanner, der neu startet](/de/users/troubleshooting/#ein-label-lässt-sich-nicht-scannen)**:
   startet er nicht, startet **Erneut versuchen** Kamera und Scanner neu, ohne dass du die App schließen
   musst. Eingabefenster bleiben über der Tastatur des Telefons.
+- **[Die Rückkamera wählen](/de/users/short-ids/#scannen)**: Hat das Telefon mehr als eine
+  Rückkamera, wechselt **Kamera wechseln** in Scannen zur nächsten, und das Telefon merkt sich
+  deine Wahl.
 
 ## KI, optional
 

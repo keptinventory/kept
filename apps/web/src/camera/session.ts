@@ -29,7 +29,8 @@ export type CameraProblem =
   /** Try Kept on the docs site (D246): no camera is asked for. */
   | 'demo';
 
-export type MediaAccess = Pick<MediaDevices, 'getUserMedia'>;
+export type MediaAccess = Pick<MediaDevices, 'getUserMedia'> &
+  Partial<Pick<MediaDevices, 'enumerateDevices'>>;
 
 export type CameraEnv = {
   secure: boolean;
@@ -72,22 +73,73 @@ export function classifyCameraError(e: unknown): CameraProblem {
   return 'failed';
 }
 
+/** One chosen camera (#516): that device exactly, at the same size as the usual pick. */
+export function constraintsFor(deviceId: string): MediaStreamConstraints {
+  const { facingMode: _, ...size } = CAMERA_CONSTRAINTS.video as MediaTrackConstraints;
+  return { audio: false, video: { deviceId: { exact: deviceId }, ...size } };
+}
+
 export type OpenCamera =
-  | { ok: true; stream: MediaStream; stop: () => void }
+  | {
+      ok: true;
+      stream: MediaStream;
+      stop: () => void;
+      /** The camera that opened, where the browser says. */
+      deviceId?: string;
+      /** A chosen camera didn't open, so the usual back camera did. */
+      fellBack: boolean;
+      /** The chosen camera opened facing the person, so it was let go (never offer it again). */
+      facedUser: boolean;
+    }
   | { ok: false; problem: CameraProblem };
 
-export async function openCamera(env: CameraEnv = cameraEnv()): Promise<OpenCamera> {
+const settingsOf = (stream: MediaStream) => stream.getVideoTracks?.()[0]?.getSettings?.();
+
+const stopAll = (stream: MediaStream) => {
+  for (const track of stream.getTracks()) track.stop();
+};
+
+function opened(stream: MediaStream, fellBack: boolean, facedUser = false): OpenCamera {
+  const deviceId = settingsOf(stream)?.deviceId;
+  return {
+    ok: true,
+    stream,
+    stop: () => stopAll(stream),
+    ...(deviceId ? { deviceId } : {}),
+    fellBack,
+    facedUser,
+  };
+}
+
+/**
+ * Opens the back camera, or the one chosen on this device (`deviceId`). A chosen camera that
+ * won't open (gone, or busy) gives way to the usual pick, so Scan never sticks on it; a camera
+ * the person refused is reported as it is. A chosen camera that opens facing the person (its
+ * label didn't say, as on an iPhone in another language) is let go at once for the usual pick.
+ */
+export async function openCamera(
+  env: CameraEnv = cameraEnv(),
+  { deviceId }: { deviceId?: string } = {},
+): Promise<OpenCamera> {
   const upfront = problemUpfront(env);
   if (upfront || !env.media) return { ok: false, problem: upfront ?? 'unsupported' };
+  let facedUser = false;
+  if (deviceId) {
+    try {
+      const stream = await env.media.getUserMedia(constraintsFor(deviceId));
+      if (settingsOf(stream)?.facingMode !== 'user') return opened(stream, false);
+      stopAll(stream);
+      facedUser = true;
+    } catch (e) {
+      if (classifyCameraError(e) === 'denied') return { ok: false, problem: 'denied' };
+    }
+  }
   try {
-    const stream = await env.media.getUserMedia(CAMERA_CONSTRAINTS);
-    return {
-      ok: true,
-      stream,
-      stop: () => {
-        for (const track of stream.getTracks()) track.stop();
-      },
-    };
+    return opened(
+      await env.media.getUserMedia(CAMERA_CONSTRAINTS),
+      deviceId !== undefined,
+      facedUser,
+    );
   } catch (e) {
     return { ok: false, problem: classifyCameraError(e) };
   }

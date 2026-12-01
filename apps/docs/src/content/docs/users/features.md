@@ -25,6 +25,8 @@ a location turns them on in **Location settings → What to track**
   trash you restore from.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
   paperwork library; files keep a name you choose. Module: Receipts and warranties, Paperwork.
+- **[Drop to add](/users/photos-paperwork/)**: drag photos and files onto a thing's page; photos
+  go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists
@@ -95,6 +97,8 @@ a location turns them on in **Location settings → What to track**
 - **[A scanner that starts again](/users/troubleshooting/#a-label-wont-scan)**: if it doesn't
   start, **Try again** restarts the camera and the scanner, with no need to close the app. Sheets
   stay above the phone's keyboard.
+- **[Choose the back camera](/users/short-ids/#scanning)**: on a phone with more than one back
+  camera, **Switch camera** on Scan moves to the next one, and the phone remembers your choice.
 
 ## AI, optional
 

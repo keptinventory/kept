@@ -90,12 +90,12 @@ open the box.
 
 Every feature, with its page: [all features](https://keptinventory.info/users/features/).
 
-- **Inventory.** Locations, places, boxes and things, with photos, documents, purchases, tags,
-  custom fields, quantities, saved views, search, an archive for what you no longer use and a trash
-  you can restore from. Furniture with compartments you can turn, merge and split;
-  [server racks](https://keptinventory.info/users/locations/#racks) in rack units. A place tree
-  you can widen, collapse or keep beside the page, which keeps its place as you go. Hide your
-  Personal location if you don't use it.
+- **Inventory.** Locations, places, boxes and things, with photos and documents (drop them onto a
+  thing to add them), purchases, tags, custom fields, quantities, saved views, search, an archive
+  for what you no longer use and a trash you can restore from. Furniture with compartments you
+  can turn, merge and split; [server racks](https://keptinventory.info/users/locations/#racks) in
+  rack units. A place tree you can widen, collapse or keep beside the page, which keeps its place
+  as you go. Hide your Personal location if you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan
   if you have one; its places and things as a graph
   ([the map](https://keptinventory.info/users/location-map/)). Its shapes include a shelving unit
@@ -103,8 +103,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   ([map shapes](https://keptinventory.info/users/map-shapes/)).
 - **Labels and scanning.** Print label sheets with a short ID and a QR code; scan one to open the
   box it is on. Scan sessions count a shelf, pack a box or move a pile in one go; counts can be
-  turned off where nobody counts. If the scanner doesn't start, Try again starts it afresh; on a
-  phone, sheets stay above the keyboard.
+  turned off where nobody counts. If the scanner doesn't start, Try again starts it afresh; Switch
+  camera picks between a phone's back cameras; on a phone, sheets stay above the keyboard.
 - **Lending and borrowing.** Who has what and when it's due back; borrowers need no account.
   Reminders before and after the due date, one list of everything out, and each thing's trail of
   who had it and how it came back ([lending](https://keptinventory.info/users/lending/)).

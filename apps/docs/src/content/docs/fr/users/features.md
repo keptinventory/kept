@@ -25,6 +25,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   corbeille dont vous restaurez.
 - **[Photos, reçus, manuels et garanties](/fr/users/photos-paperwork/)** : sur chaque objet, avec une
   bibliothèque de documents ; les fichiers gardent un nom que vous choisissez. Module : Reçus et garanties, Documents.
+- **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
   reçu, et ses reçus, modifiés depuis la page de l'objet.
 - **[Photos de pièce](/fr/users/room-photos/)** : photographiez une pièce, un placard ou une étagère ; Kept y recense
@@ -94,6 +95,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Un scanner qui redémarre](/fr/users/troubleshooting/#une-étiquette-ne-se-scanne-pas)** : s'il
   ne démarre pas, **Réessayer** relance la caméra et le scanner, sans fermer l'appli. Les fenêtres
   restent au-dessus du clavier du téléphone.
+- **[Choisir la caméra arrière](/fr/users/short-ids/#scanner)** : sur un téléphone avec plusieurs
+  caméras arrière, **Changer de caméra** dans Scanner passe à la suivante, et le téléphone retient
+  votre choix.
 
 ## IA, en option
 

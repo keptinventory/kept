@@ -29392,3 +29392,23 @@ msgstr "Toujours à côté"
 #: src/components/places/tree.tsx
 msgid "Back to top"
 msgstr "Revenir en haut"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, one {# fichier ajouté aux Documents} other {# fichiers ajoutés aux Documents}}"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, one {# photo ajoutée} other {# photos ajoutées}}"
+
+#: src/components/things/drop-files.tsx
+msgid "Drop to add to <0>{name}</0>"
+msgstr "Déposez pour ajouter à <0>{name}</0>"
+
+#: src/components/things/drop-files.tsx
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "Les photos vont dans ses photos, les autres fichiers dans Documents."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Changer de caméra"
