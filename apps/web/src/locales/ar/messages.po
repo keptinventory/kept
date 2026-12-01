@@ -26620,9 +26620,9 @@ msgstr "مفتاح المرور هذا ليس من مفاتيح الدخول إ�
 msgid "They add one in Sign-in and security"
 msgstr "يضيفونه من «تسجيل الدخول والأمان»"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "يرسل لك Kept رابط دخول بالبريد، وفتحه يؤكد العنوان. ويزيل فتحه أيضًا كلمة مرور هذا الحساب ومفاتيح المرور والجلسات الأخرى، فلا يبقى لمن أعدّها قبلك طريق للدخول. ثم عد إلى هنا خلال عشر دقائق."
+#: src/components/confirm-address-first.tsx
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "يرسل لك Kept رابط دخول بالبريد. افتحه في هذا المتصفح نفسه وأنت مسجّل الدخول هنا: فيؤكد العنوان وتبقى كلمة مرورك. وإن فُتح في أي مكان آخر أزال أيضًا كلمة مرور هذا الحساب ومفاتيح المرور والجلسات الأخرى، فلا يبقى لمن أعدّها قبلك طريق للدخول. ثم عد إلى هنا."
 
 #: src/routes/_app/settings.two-factor.tsx
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
@@ -26688,10 +26688,6 @@ msgstr "لتميّز مفاتيح المرور بعضها من بعض."
 #: src/components/sign-in-security.household.tsx
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "تتطلب إضافة مفتاح مرور تسجيل دخول خلال الدقائق العشر الأخيرة."
-
-#: src/components/sign-in-security.household.tsx
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "سجّل الدخول مرة برابط يُرسل إلى بريدك الإلكتروني، ثم أضِف مفتاح المرور."
 
 #: src/components/sign-in-security.household.tsx
 msgid "This device already has a passkey for your account."

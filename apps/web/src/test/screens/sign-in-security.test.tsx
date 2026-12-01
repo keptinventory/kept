@@ -208,7 +208,7 @@ describe('adding a passkey', () => {
   });
 
   it('an address to confirm first: says how', async () => {
-    const { user } = await renderApp('/settings', {
+    const { user, mock } = await renderApp('/settings', {
       setup: (m) =>
         m.on(
           'GET',
@@ -227,6 +227,14 @@ describe('adding a passkey', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
     expect(await within(dialog).findByText('Confirm your email address first')).toBeVisible();
     expect(webauthn.startRegistration).not.toHaveBeenCalled();
+    // #558: the same notice as two-factor's, never a bare "sign in with a link".
+    expect(within(dialog).getByText(/Open it in this same browser/)).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Email me a sign-in link' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', paths.auth.signInMagicLink)?.body).toEqual({
+        email: 'ibrahim@example.com',
+      }),
+    );
   });
 
   it('a password account types its password first; a wrong one stays in the sheet', async () => {
