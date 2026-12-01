@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { type Digits, KEPT_VERSION } from '@kept/shared';
+import { type Digits, KEPT_VERSION, profileRegion, tagWithRegion } from '@kept/shared';
 import pg from 'pg';
 import type { Pools } from '../../db/pools.js';
 import { esc, page } from '../../exports/readable/html.js';
@@ -63,6 +63,7 @@ type LocationRow = {
   owner_name: string | null;
   locale: string | null;
   digits: string | null;
+  region: string | null;
 };
 
 export type ReadableEntry = {
@@ -102,7 +103,8 @@ async function listLocations(ownerUrl: string): Promise<LocationRow[]> {
   try {
     const { rows } = await client.query<LocationRow>(
       `SELECT l.id, l.name, l.kind, l.deleted_at IS NOT NULL AS deleted,
-              oa.user_id AS owner_user_id, p.display_name AS owner_name, p.locale, p.digits
+              oa.user_id AS owner_user_id, p.display_name AS owner_name, p.locale, p.digits,
+              p.region
          FROM public.locations l
          JOIN public.owner_accounts oa ON oa.id = l.owner_account_id
          LEFT JOIN public.user_profiles p ON p.user_id = oa.user_id
@@ -192,7 +194,8 @@ export async function writeReadableTree(
       await rm(locDir, { recursive: true, force: true });
       continue;
     }
-    const locale = loc.locale ?? 'en';
+    // The owner's language, with the region its dates and numbers are written for (#500).
+    const locale = tagWithRegion(loc.locale ?? 'en', profileRegion(loc.region, loc.locale));
     const digits: Digits = loc.digits === 'eastern' ? 'eastern' : 'western';
     try {
       const marker = await withOwner(deps.ownerUrl, (c) =>

@@ -38,7 +38,7 @@ import { TextField } from '@/components/ui/text-field';
 import { TickBox } from '@/components/ui/tick-box';
 import { useTypedNumber } from '@/components/ui/typed-number';
 import { useFormat } from '@/lib/format';
-import { numberLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, usePrefs } from '@/lib/prefs';
 import { useLengths } from '@/lib/units';
 import { cn } from '@/lib/utils';
 import type { Level } from '../layout';
@@ -203,7 +203,7 @@ export function SizeDialog({
       >
         {({ close }) => (
           <div className="grid gap-4">
-            <I18nProvider locale={numberLocale(locale, digits, region)}>
+            <I18nProvider locale={formatLocale(locale, digits, region)}>
               <div className="kmap-size">
                 <SideField
                   label={{ metric: t`Width (m)`, imperial: t`Width` }}
@@ -488,7 +488,7 @@ function ProposalRow(props: PanelProps & { p: Proposal }) {
         </button>
       </div>
       {sizeOpen && !p.skip ? (
-        <I18nProvider locale={numberLocale(locale, digits, region)}>
+        <I18nProvider locale={formatLocale(locale, digits, region)}>
           <div className="kmap-size">
             <SideField
               label={{ metric: t`Width (m)`, imperial: t`Width` }}

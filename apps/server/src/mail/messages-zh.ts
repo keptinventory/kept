@@ -164,10 +164,10 @@ function zhCapOf(c: AiCapFacts): string {
   }
 }
 
-const zhUsed = (c: AiCapFacts) =>
+const zhUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.currency} ${c.used} / ${c.currency} ${c.limit}`
-    : `${tokens('zh-CN', c.used)} / ${tokens('zh-CN', c.limit)} token`;
+    : `${tokens('zh-CN', c.used, region)} / ${tokens('zh-CN', c.limit, region)} token`;
 
 function zhCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = zhCapOf(c);
@@ -175,7 +175,7 @@ function zhCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept：本月已使用 ${cap} 的 80%`,
       paragraphs: [
-        `${cap}本月已使用 ${zhUsed(c)}。`,
+        `${cap}本月已使用 ${zhUsed(c, ctx.region)}。`,
         '达到上限后，AI 功能将暂停至下月 1 日。在此期间录入的照片仍会照常保存，并在恢复后继续识别。',
       ],
       action: { label: '打开 AI 设置', url: aiPage(ctx, c.scope) },
@@ -185,7 +185,7 @@ function zhCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept：AI 已暂停至 ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${cap}已达上限：本月已使用 ${zhUsed(c)}。`,
+      `${cap}已达上限：本月已使用 ${zhUsed(c, ctx.region)}。`,
       `AI 功能将暂停至 ${day(c.pausedUntil)}。在此期间录入的照片仍会照常保存，并在恢复后继续识别。如需提前恢复，请调高或移除该限额。`,
     ],
     action: { label: '立即恢复', url: aiPage(ctx, c.scope) },
@@ -227,8 +227,8 @@ export const ZH: CoreTable = {
     paragraphs: [`你的 Kept 账号现已改用 ${m.newEmail}。当前邮箱将不再接收来自该账号的邮件。`],
     footnote: '如果这不是你本人操作，请联系运行此 Kept 的管理员。',
   }),
-  'account-deletion': (m) => {
-    const when = mailDay('zh-CN', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const when = mailDay('zh-CN', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `你的 Kept 账号将于 ${when} 删除`,
       paragraphs: [
@@ -277,8 +277,8 @@ export const ZH: CoreTable = {
     footnote: '如果这不是你本人操作，无需进行任何处理。',
   }),
   'security-notice': (m, ctx) => ZH_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('zh-CN', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('zh-CN', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${os} 上的 ${browser}`);
     return {
       subject: '有人使用备用恢复码登录了你的 Kept 账号',

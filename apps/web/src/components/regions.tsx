@@ -5,6 +5,7 @@
  */
 import { REGIONS, type Region, regionTags } from '@kept/shared';
 import { useMemo, useState } from 'react';
+import { sep } from '@/lib/format';
 import type { Digits, Locale } from '@/lib/prefs';
 import { Combobox, type ComboboxOption } from './ui/combobox';
 
@@ -21,15 +22,14 @@ export function regionName(region: Region, locale: string): string {
 
 /** Today in digits and 1234.5, as a reader of `locale` in `region` sees them. */
 export function regionSample(locale: Locale, region: Region, digits: Digits): string {
-  const { words, numbers } = regionTags(locale, region, digits);
+  const { numbers } = regionTags(locale, region, digits);
   const date = new Intl.DateTimeFormat(numbers, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   }).format(new Date());
   const amount = new Intl.NumberFormat(numbers, { minimumFractionDigits: 2 }).format(1234.5);
-  // The language's own comma between the two (Arabic's "، ").
-  return `${date}${words.startsWith('ar') ? '، ' : ', '}${amount}`;
+  return `${date}${sep()}${amount}`;
 }
 
 /** The regions, named and sorted in the language being read. */

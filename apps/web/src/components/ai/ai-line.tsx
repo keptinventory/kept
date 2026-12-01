@@ -15,7 +15,7 @@ import { Fragment, useState } from 'react';
 import type { AiCallSummary } from '@/api/capture/types';
 import { ChevronEndIcon } from '@/components/icons';
 import { sep } from '@/lib/format';
-import { numberLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
 import { CallDetailSheet } from './call-detail';
 import { failedRead, useFailureReason, useProviderName } from './labels';
@@ -26,7 +26,8 @@ export { useApproxCost, useProviderName } from './labels';
 export function useCompactCount(): (n: number) => string {
   const { locale, digits, region } = usePrefs();
   return (n) =>
-    new Intl.NumberFormat(numberLocale(locale, digits, region), {
+    // Compact words ("M", "K") are the language's: English for Germany writes "1,2M" (#500).
+    new Intl.NumberFormat(formatLocale(locale, digits, region), {
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(n);

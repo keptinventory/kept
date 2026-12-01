@@ -53,11 +53,17 @@ export type SmtpMailer = Mailer & { close: () => void };
 
 /**
  * The language a mail goes out in: its own, else the recipient's profile, else English; and the
- * region its dates and numbers are written for (#500), from the same tag.
+ * region its dates and numbers are written for (#500). A mail that names only a language (the AI
+ * notices, report-ready, a membership's end read `user_profiles.locale` alone) still takes the
+ * recipient's region from their profile, when the profile is in that language.
  */
 async function localeFor(mail: Mail, localeOf?: LocaleLookup) {
-  const tag = mail.locale ?? (localeOf ? await localeOf(mail.to).catch(() => null) : null);
-  return { locale: mailLocale(tag), region: regionOfTag(tag) };
+  const own = mail.locale ?? null;
+  const profile = localeOf && !regionOfTag(own) ? await localeOf(mail.to).catch(() => null) : null;
+  const locale = mailLocale(own ?? profile);
+  const region =
+    regionOfTag(own) ?? (profile && mailLocale(profile) === locale ? regionOfTag(profile) : null);
+  return { locale, region };
 }
 
 export function smtpMailer(opts: SmtpOptions): SmtpMailer {

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { formatMoney } from './money.js';
-import { isRegion, REGIONS, regionOfTag, regionTags, usualRegion } from './regions.js';
+import {
+  isRegion,
+  profileRegion,
+  REGIONS,
+  regionOfTag,
+  regionTags,
+  usualRegion,
+} from './regions.js';
 
 const day = new Date('2026-11-10T12:00:00Z');
 const numeric = (tag: string) =>
@@ -21,7 +28,8 @@ describe('regions (#500)', () => {
     expect(usualRegion('it')).toBe('IT');
     expect(usualRegion('uk')).toBe('UA');
     expect(usualRegion('vi')).toBe('VN');
-    for (const l of ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi'])
+    expect(usualRegion('zh')).toBe('CN');
+    for (const l of ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'])
       expect(REGIONS, l).toContain(usualRegion(l));
   });
 
@@ -83,6 +91,28 @@ describe('regions (#500)', () => {
       numbers: 'ar-MA-u-nu-latn',
     });
     expect(regionTags('ar', 'DE', 'eastern').numbers).toBe('ar-DE-u-nu-arab');
+  });
+
+  it('keeps the reader’s script: Simplified Chinese in Taiwan or Hong Kong stays Simplified', () => {
+    expect(regionTags('zh', null)).toEqual({ words: 'zh', numbers: 'zh' });
+    expect(regionTags('zh', 'TW')).toEqual({ words: 'zh-Hans-TW', numbers: 'zh-Hans-TW' });
+    expect(regionTags('zh', 'HK').words).toBe('zh-Hans-HK');
+    expect(regionTags('zh-TW', null).words).toBe('zh');
+    expect(regionTags('zh', profileRegion(null, 'zh-TW')).words).toBe('zh-Hans-TW');
+    expect(regionTags('en', 'DE').words).toBe('en-DE');
+  });
+
+  it('Spanish browsers across Latin America keep their own format (#474)', () => {
+    for (const r of ['DO', 'GT', 'HN', 'SV', 'PA', 'CU', 'NI', 'PR', 'VE', 'EC', 'BO', 'PY', 'CR'])
+      expect(REGIONS, r).toContain(r);
+    expect(new Intl.NumberFormat(regionTags('es', 'PR').numbers).format(1234.5)).toBe('1,234.5');
+  });
+
+  it("a profile's own regional tag counts when no region is chosen", () => {
+    expect(profileRegion(null, 'en-GB')).toBe('GB');
+    expect(profileRegion('DE', 'en-GB')).toBe('DE');
+    expect(profileRegion(null, 'en')).toBeNull();
+    expect(profileRegion(undefined, null)).toBeNull();
   });
 
   it('an unknown region is the language’s usual one', () => {

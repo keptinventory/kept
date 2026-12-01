@@ -63,7 +63,8 @@ function useNumbers() {
   const tag = formatLocale(locale, digits, region);
   const numbers = numberLocale(locale, digits, region);
   const year = new Intl.NumberFormat(numbers, { useGrouping: false });
-  const compact = new Intl.NumberFormat(numbers, { notation: 'compact', maximumFractionDigits: 1 });
+  // A compact tick's word ("2K") is the language's, its decimal mark the region's (#500).
+  const compact = new Intl.NumberFormat(tag, { notation: 'compact', maximumFractionDigits: 1 });
   const at = (m: string) => new Date(`${m}-01T00:00:00Z`);
   const short = new Intl.DateTimeFormat(tag, { month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' });

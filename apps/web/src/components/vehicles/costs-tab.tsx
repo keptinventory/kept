@@ -20,7 +20,7 @@ import { useThingCtx } from '@/components/things/context';
 import { useMoney } from '@/components/things/values';
 import { Segmented } from '@/components/ui/segmented';
 import { useFormat } from '@/lib/format';
-import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, usePrefs } from '@/lib/prefs';
 import { useMeterUnit } from '@/lib/units';
 import { useConsumption } from './consumption';
 import { useMainMeter } from './estimates';
@@ -77,7 +77,7 @@ function Costs({ report }: { report: CostReport }) {
   const unitOf = useMeterUnit();
   const { moduleOn } = useThingCtx();
   const { locale, digits, region } = usePrefs();
-  const compact = new Intl.NumberFormat(numberLocale(locale, digits, region), {
+  const compact = new Intl.NumberFormat(formatLocale(locale, digits, region), {
     notation: 'compact',
     maximumFractionDigits: 1,
   });

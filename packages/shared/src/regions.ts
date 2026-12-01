@@ -22,7 +22,8 @@ import type { Digits } from './money.js';
 
 /**
  * The regions offered, by subtag. Every launch language's usual region is here. A curated list,
- * not every territory Intl knows: the places people write to us from and their neighbours.
+ * not every territory Intl knows: the places people write to us from and their neighbours, and
+ * every Spanish-speaking country on its own, so a browser there keeps its own way (#474).
  */
 export const REGIONS = [
   '419',
@@ -33,17 +34,22 @@ export const REGIONS = [
   'BE',
   'BG',
   'BH',
+  'BO',
   'BR',
   'CA',
   'CH',
   'CL',
   'CN',
   'CO',
+  'CR',
+  'CU',
   'CY',
   'CZ',
   'DE',
   'DK',
+  'DO',
   'DZ',
+  'EC',
   'EE',
   'EG',
   'ES',
@@ -51,7 +57,9 @@ export const REGIONS = [
   'FR',
   'GB',
   'GR',
+  'GT',
   'HK',
+  'HN',
   'HR',
   'HU',
   'ID',
@@ -76,16 +84,20 @@ export const REGIONS = [
   'MX',
   'MY',
   'NG',
+  'NI',
   'NL',
   'NO',
   'NZ',
   'OM',
+  'PA',
   'PE',
   'PH',
   'PK',
   'PL',
+  'PR',
   'PS',
   'PT',
+  'PY',
   'QA',
   'RO',
   'RS',
@@ -94,6 +106,7 @@ export const REGIONS = [
   'SG',
   'SI',
   'SK',
+  'SV',
   'SY',
   'TH',
   'TN',
@@ -102,6 +115,7 @@ export const REGIONS = [
   'UA',
   'US',
   'UY',
+  'VE',
   'VN',
   'YE',
   'ZA',
@@ -165,6 +179,17 @@ export function tagWithRegion(locale: string, region: string | null | undefined)
   return isRegion(region) ? `${languageOf(locale)}-${region}` : locale;
 }
 
+/**
+ * The region a profile writes for: the one chosen, else the one its language tag carries (a
+ * profile locale of `en-GB` from before #500 stays day-first), else null (the language's usual).
+ */
+export function profileRegion(
+  region: string | null | undefined,
+  locale: string | null | undefined,
+): Region | null {
+  return isRegion(region) ? region : regionOfTag(locale);
+}
+
 export type RegionTags = {
   /** For text with words in it: month and weekday names, relative times. */
   words: string;
@@ -189,7 +214,13 @@ export function regionTags(
     return { words: tag, numbers: tag };
   }
   if (r === usual) return { words: lang, numbers: lang };
-  const words = `${lang}-${r}`;
+  // The reader's own script, where the region would change it: Simplified Chinese for Taiwan is
+  // zh-Hans-TW, never the Traditional characters zh-TW means.
+  const script = maximize(lang)?.script;
+  const words =
+    script && maximize(`${lang}-${r}`)?.script !== script
+      ? `${lang}-${script}-${r}`
+      : `${lang}-${r}`;
   const own = maximize(`und-${r}`);
   if (!own || own.language === lang || ALSO_SPOKEN[r]?.includes(lang) || own.script !== 'Latn')
     return { words, numbers: words };

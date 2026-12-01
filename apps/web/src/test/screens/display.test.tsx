@@ -5,9 +5,11 @@
  */
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { signOut } from '@/api/auth';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, signedOutScenario } from '@/api/mock/fixtures';
 import { paths } from '@/api/paths';
+import { regionToSend } from '@/lib/prefs';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -174,7 +176,9 @@ describe('Settings → Me → Display', () => {
     await user.click(region);
     await user.keyboard('kingdom');
     await user.click(await screen.findByRole('option', { name: /^United Kingdom/ }));
-    expect(localStorage.getItem('kept.region')).toBe('GB');
+    expect(region).toHaveValue('United Kingdom');
+    // Kept on the account, not on this shared device.
+    expect(localStorage.getItem('kept.region')).toBeNull();
     // #500: on the account too, so mail and PDFs follow it.
     await waitFor(() =>
       expect(
@@ -223,7 +227,7 @@ describe('Settings → Me → Display', () => {
     const germany = await screen.findByRole('option', { name: /^Germany/ });
     expect(germany).toHaveTextContent('1.234,50');
     await user.click(germany);
-    expect(localStorage.getItem('kept.region')).toBe('DE');
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('Germany');
     await user.click(
       within(screen.getByRole('radiogroup', { name: 'Date format' })).getByRole('radio', {
         name: /\d{2}\.\d{2}\.\d{4}/,
@@ -248,13 +252,53 @@ describe('Settings → Me → Display', () => {
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('Germany'),
     );
-    expect(localStorage.getItem('kept.region')).toBe('DE');
+    // The account's region stays in memory: the next person on this device doesn't get it.
+    expect(localStorage.getItem('kept.region')).toBeNull();
     // Nothing goes back to the account: it has its region already.
     expect(
       mock.calls.some(
         (c) => c.method === 'PATCH' && c.path === paths.me && 'region' in (c.body as object),
       ),
     ).toBe(false);
+  });
+
+  it('never puts one account’s region on the next account on a shared device (#500)', async () => {
+    const first = await renderApp('/settings', {
+      setup: (m) => {
+        m.state.me.profile = { ...m.state.me.profile, region: 'DE' };
+      },
+    });
+    await findHeading('Settings');
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('Germany'),
+    );
+    expect(first.mock.calls.length).toBeGreaterThan(0);
+    // Signed out, nothing of that account is left to send for the next one.
+    await signOut();
+    expect(localStorage.getItem('kept.region')).toBeNull();
+    expect(regionToSend(null)).toBeNull();
+    cleanup();
+    // Someone else signs in on the same browser; their account has no region.
+    const { mock } = await renderApp('/settings');
+    await findHeading('Settings');
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('United States'),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(
+      mock.calls.some(
+        (c) => c.method === 'PATCH' && c.path === paths.me && 'region' in (c.body as object),
+      ),
+    ).toBe(false);
+  });
+
+  it('shows the regions in Chinese, the usual one China (#500)', async () => {
+    const { user } = await renderApp('/settings', { locale: 'zh' });
+    const box = await screen.findByRole('combobox', { name: '区域' });
+    expect(box).toHaveValue('中国');
+    await user.click(box);
+    await user.keyboard('德国');
+    expect(await screen.findByRole('option', { name: /^德国/ })).toBeInTheDocument();
   });
 
   it('lets every date format show whole on a phone, in Vietnamese too', async () => {

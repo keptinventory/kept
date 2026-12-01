@@ -186,17 +186,18 @@ export function makeFormatter(
   };
 }
 
-/** "412 KB" (or "316 B") in the reader's language and digits. */
+/** "412 KB" (or "316 B") in the reader's language and digits: unit words are the language's,
+ * so the words tag (#500). */
 export function useBytes(): (n: number) => string {
   const { locale, digits, region } = usePrefs();
   return (n) =>
     n < 1024
-      ? new Intl.NumberFormat(numberLocale(locale, digits, region), {
+      ? new Intl.NumberFormat(formatLocale(locale, digits, region), {
           style: 'unit',
           unit: 'byte',
           unitDisplay: 'short',
         }).format(n)
-      : new Intl.NumberFormat(numberLocale(locale, digits, region), {
+      : new Intl.NumberFormat(formatLocale(locale, digits, region), {
           style: 'unit',
           unit: 'kilobyte',
           unitDisplay: 'short',

@@ -33,12 +33,11 @@ export const LOCALE_SENT_KEY = 'kept.localeSent';
 export const LOCALE_SETTLED_KEY = 'kept.localeSettled';
 export const DIGITS_KEY = 'kept.digits';
 export const WIDTH_KEY = 'kept.width';
-/** #500: the region dates, numbers and money are written for (`DE`), apart from the language.
- * Kept on the account too (`profile.region`); here so a page draws it before the account loads.
- * Before 1.14.9 it held English's `us` or `gb` (#362), read here as `US` and `GB`. */
+/** #500: a region for dates, numbers and money (`DE`) chosen on this device while signed out
+ * (the gallery). A signed-in person's region is their account's and is never stored here, so the
+ * next person on a shared device doesn't inherit it. Before 1.14.9 it held English's `us` or `gb`
+ * (#362), read here as `US` and `GB`. */
 export const REGION_KEY = 'kept.region';
-/** #500: the region this device put on the account, so it is sent only once. */
-export const REGION_SENT_KEY = 'kept.regionSent';
 export const DATE_FORMAT_KEY = 'kept.dateFormat';
 export const LOCALES: readonly Locale[] = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'];
 
@@ -274,7 +273,11 @@ type State = {
   resolvedTheme: 'light' | 'dark';
   locale: Locale;
   digits: Digits;
-  /** #500: the region chosen, here or on the account; null follows the browser and language. */
+  /** #500: a region chosen on this device signed out (`REGION_KEY`). */
+  deviceRegion: Region | null;
+  /** #500: the signed-in account's region, in memory only; undefined while signed out. */
+  accountRegion: Region | null | undefined;
+  /** #500: the account's region, else this device's; null follows the browser and language. */
   regionChoice: Region | null;
   /** #500: the region dates and numbers follow now (`regionOf`). */
   region: Region;
@@ -293,6 +296,8 @@ let state: State = {
   resolvedTheme: 'light',
   locale: initialLocale(),
   digits: storedDigits(),
+  deviceRegion: storedRegion(),
+  accountRegion: undefined,
   regionChoice: storedRegion(),
   region: 'US',
   dateFormat: storedDateFormat(),
@@ -336,6 +341,7 @@ function applyToDocument(s: State): void {
 
 function set(next: Partial<State>): void {
   state = { ...state, ...next };
+  state.regionChoice = state.accountRegion ?? state.deviceRegion;
   state.region = regionOf(state.locale, state.regionChoice);
   applyToDocument(state);
   for (const l of listeners) l();
@@ -388,29 +394,45 @@ export function setDigits(digits: Digits): void {
   set({ digits });
 }
 
-/** A region chosen on this device (#500), or null to follow the browser and the language. */
+/** A region chosen on this device while signed out (#500), or null to follow the browser and
+ * the language. */
 export function setRegion(region: Region | null): void {
   write(REGION_KEY, region);
-  set({ regionChoice: region });
+  set({ deviceRegion: region });
 }
 
 /**
- * This device's region, to put once on an account that has none (#500): a region chosen here
- * before the account kept one, or the browser's for this language, so mail and PDFs read as the
- * app did. Not the language's usual region: an account without one has that already. Null when
- * the account has a region: the account's wins on every device.
+ * The signed-in account's region (#500), held in memory only: undefined when nobody is signed in.
+ * A region chosen signed in is shown at once through this, before the account answers.
+ */
+export function showAccountRegion(region: Region | null | undefined): void {
+  if (region !== state.accountRegion) set({ accountRegion: region });
+}
+
+/** The `us` or `gb` English region a version before 1.14.9 stored on this device (#362). */
+function legacyRegion(): Region | null {
+  const v = read(REGION_KEY);
+  return v === 'us' || v === 'gb' ? (v.toUpperCase() as Region) : null;
+}
+
+/**
+ * The region to put once on an account that has none (#500), so mail and PDFs read as the app
+ * did: an English region chosen on this device before 1.14.9, else the browser's in the app's
+ * language, unless it is the language's usual one. Never a region from another account, nor one
+ * picked signed out: on a shared device that would be someone else's. Null when the account has
+ * a region: the account's wins on every device.
  */
 export function regionToSend(accountRegion: string | null): Region | null {
   if (accountRegion !== null) return null;
-  const region = state.regionChoice ?? browserRegion(state.locale);
-  if (!region || region === usualRegion(state.locale) || read(REGION_SENT_KEY) === region)
-    return null;
-  return region;
+  const region = legacyRegion() ?? browserRegion(state.locale);
+  return region && region !== usualRegion(state.locale) ? region : null;
 }
 
-/** The account has `region` from this device. */
-export function markRegionSent(region: Region): void {
-  write(REGION_SENT_KEY, region);
+/** The account has this device's old English region now: forget it here (#500). */
+export function forgetLegacyRegion(): void {
+  if (!legacyRegion()) return;
+  write(REGION_KEY, null);
+  set({ deviceRegion: null });
 }
 
 /** 'auto' is the default, so it forgets the stored choice. */

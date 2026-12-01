@@ -1,6 +1,13 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { can, MAX_SHEET_BOXES, newId, REGIONS, REPORT_MAIL_MAX_BYTES } from '@kept/shared';
+import {
+  can,
+  MAX_SHEET_BOXES,
+  newId,
+  profileRegion,
+  REGIONS,
+  REPORT_MAIL_MAX_BYTES,
+} from '@kept/shared';
 import type pg from 'pg';
 import sharp from 'sharp';
 import { renderSVG } from 'uqr';
@@ -231,7 +238,8 @@ async function optionsOf(client: pg.ClientBase, body: InventoryReportBody): Prom
     },
     locale,
     digits: body.digits ?? profile?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
-    region: body.region !== undefined ? body.region : (profile?.region ?? null),
+    region:
+      body.region !== undefined ? body.region : profileRegion(profile?.region, profile?.locale),
   };
 }
 
@@ -455,7 +463,8 @@ export async function insuranceOptionsOf(
     include: { photos: body.include?.photos ?? true },
     locale,
     digits: body.digits ?? profile?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
-    region: body.region !== undefined ? body.region : (profile?.region ?? null),
+    region:
+      body.region !== undefined ? body.region : profileRegion(profile?.region, profile?.locale),
   };
 }
 
@@ -584,7 +593,7 @@ export async function createVehicleRun(
     },
     locale,
     digits: body.digits ?? me[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
-    region: body.region !== undefined ? body.region : (me[0]?.region ?? null),
+    region: body.region !== undefined ? body.region : profileRegion(me[0]?.region, me[0]?.locale),
   };
   const id = newId();
   const { rows } = await client.query<{ expires_at: Date }>(
@@ -676,7 +685,7 @@ export async function createConditionRun(
     include: { photos: body.include?.photos ?? true },
     locale,
     digits: body.digits ?? me[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
-    region: body.region !== undefined ? body.region : (me[0]?.region ?? null),
+    region: body.region !== undefined ? body.region : profileRegion(me[0]?.region, me[0]?.locale),
   };
   const id = newId();
   const { rows } = await client.query<{ expires_at: Date }>(
@@ -758,7 +767,7 @@ export async function createMoveRun(
     containerIds,
     locale,
     digits: body.digits ?? me[0]?.digits ?? (locale === 'ar' ? 'eastern' : 'western'),
-    region: body.region !== undefined ? body.region : (me[0]?.region ?? null),
+    region: body.region !== undefined ? body.region : profileRegion(me[0]?.region, me[0]?.locale),
   };
   const id = newId();
   const { rows } = await client.query<{ expires_at: Date }>(

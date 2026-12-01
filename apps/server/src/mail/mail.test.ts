@@ -624,6 +624,11 @@ describe('the region for dates and numbers (#500)', () => {
     expect(cap('en', 'DE')).toContain('1.234.567');
   });
 
+  it('writes Chinese for Germany with German grouping, in Chinese', () => {
+    expect(cap('zh', 'DE')).toContain('1.234.567');
+    expect(cap('zh')).toContain('1,234,567');
+  });
+
   it('keeps Arabic mail in Western digits in any region', () => {
     expect(cap('ar', 'DE')).toContain('1,234,567');
     expect(deletion('ar', 'MA')).toMatch(/2026/);
@@ -976,6 +981,58 @@ describe('over SMTP, to Mailpit', () => {
     const [msg] = await mailpitWait(to);
     expect(msg?.Text).toContain('1.234.567');
     expect(msg?.Text).toContain('tokens');
+  });
+
+  it("keeps the recipient's region when the mail names only their language, as AI notices do", async () => {
+    const user = await seedUser(db, 'region-notice');
+    const to = await userEmail(db, user);
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.user_profiles (user_id, display_name, locale, region)
+         VALUES ($1, 'Bruce', 'en', 'DE')
+         ON CONFLICT (user_id) DO UPDATE SET locale = 'en', region = 'DE'`,
+        [user],
+      ),
+    );
+    // ai/notices.ts names the language it read from the profile, without the region.
+    await smtp.send({
+      kind: 'ai-cap',
+      to,
+      locale: 'en',
+      level: 80,
+      cap: {
+        scope: 'user',
+        target: '',
+        unit: 'tokens',
+        used: '1234567',
+        limit: '2000000',
+        currency: null,
+        pausedUntil: null,
+      },
+    });
+    const [msg] = await mailpitWait(to);
+    expect(msg?.Text).toContain('1.234.567');
+  });
+
+  it('writes day-first for a profile locale of en-GB with no region chosen', async () => {
+    const user = await seedUser(db, 'en-gb-reader');
+    const to = await userEmail(db, user);
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.user_profiles (user_id, display_name, locale)
+         VALUES ($1, 'Louis', 'en-GB')
+         ON CONFLICT (user_id) DO UPDATE SET locale = 'en-GB', region = NULL`,
+        [user],
+      ),
+    );
+    await smtp.send({
+      kind: 'account-deletion',
+      to,
+      purgeAfter: '2026-11-10T12:00:00.000Z',
+      timezone: 'UTC',
+    });
+    const [msg] = await mailpitWait(to);
+    expect(msg?.Subject).toContain('10 November 2026');
   });
 
   it("mails the owner of a location about a new member, in the owner's language", async () => {

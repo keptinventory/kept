@@ -565,7 +565,7 @@ async function fileRefs(
 async function readMe(client: pg.ClientBase): Promise<Record<string, unknown>> {
   const all = async (sql: string) => (await client.query(sql)).rows;
   const [profile] = await all(
-    `SELECT display_name AS "displayName", timezone, locale, units, theme, digits,
+    `SELECT display_name AS "displayName", timezone, locale, units, theme, digits, region,
             suggest_location AS "suggestLocation", hide_personal AS "hidePersonal",
             digest_time::text AS "digestTime",
             quiet_from::text AS "quietFrom", quiet_to::text AS "quietTo"

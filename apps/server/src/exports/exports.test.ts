@@ -609,10 +609,12 @@ describe('export my data', () => {
     expect(outcome.status, JSON.stringify(outcome)).toBe('done');
     const zip = await zipOf(id);
     const me = JSON.parse(text(zip, 'me.json')) as {
-      profile: unknown;
+      profile: { region?: string | null };
       placeFolds: { placeId: string }[];
     };
     expect(me.profile).toBeTruthy();
+    // #500: the region for dates and numbers is the person's, like their language.
+    expect(me.profile.region).toBeNull();
     expect(me.placeFolds).toEqual([{ placeId: shelf }]);
     expect(text(zip, 'me.json')).not.toMatch(/token|session/i);
     expect(zip.has('my-ai-calls.csv')).toBe(true);

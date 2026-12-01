@@ -6,6 +6,7 @@ import {
   type NotifyKind,
   type OccurrenceKind,
   PREFERENCE_CHANNELS,
+  profileRegion,
   type Role,
 } from '@kept/shared';
 import type pg from 'pg';
@@ -101,7 +102,10 @@ export async function buildFeed(
     'SELECT locale, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   // The words in the person's language, dates for their region (#500).
-  const words = reminderWords(mailLocale(profile[0]?.locale), profile[0]?.region);
+  const words = reminderWords(
+    mailLocale(profile[0]?.locale),
+    profileRegion(profile[0]?.region, profile[0]?.locale),
+  );
   const prefs = storedMap(await myPreferences(client));
   /** On some channel: chosen there, else for all locations, else the default (D239). */
   const wanted = (r: Row) =>

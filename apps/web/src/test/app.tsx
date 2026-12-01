@@ -20,6 +20,7 @@ import {
   setDateFormat,
   setDigits,
   setRegion,
+  showAccountRegion,
   showLocale,
 } from '@/lib/prefs';
 import { routeTree } from '@/routeTree.gen';
@@ -47,6 +48,7 @@ export async function renderApp(
   setDigits(digits);
   // Device choices a test may change (#362): back to the defaults for the next one.
   setRegion(null);
+  showAccountRegion(undefined);
   setDateFormat('auto');
   document.documentElement.lang = locale;
   document.documentElement.dir = directionOf(locale);

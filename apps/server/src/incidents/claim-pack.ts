@@ -3,7 +3,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { safeCsvCell } from '@kept/shared';
+import { profileRegion, safeCsvCell } from '@kept/shared';
 import type pg from 'pg';
 import yazl from 'yazl';
 import { z } from 'zod';
@@ -206,7 +206,7 @@ export async function createClaimPack(
     runId: id,
     locale,
     digits,
-    region: profile[0]?.region ?? null,
+    region: profileRegion(profile[0]?.region, profile[0]?.locale),
     asOf: await todayFor(client),
   };
   await jobs.sendTenant(client, 'claim-pack', data);

@@ -16,7 +16,7 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { useContext, useMemo, useSyncExternalStore } from 'react';
 import { keys } from '@/api/queries';
 import type { Me } from '@/api/types';
-import { formatLocale, type Locale, numberLocale, usePrefs } from './prefs';
+import { formatLocale, type Locale, usePrefs } from './prefs';
 
 const noSubscription = () => () => undefined;
 
@@ -43,7 +43,8 @@ export function useLengths() {
   const { locale, digits, region } = usePrefs();
   const system = useUnitSystem();
   return useMemo(() => {
-    const tag = numberLocale(locale, digits, region);
+    // Unit words ("ft", "in", "m") are the language's: the words tag (#500).
+    const tag = formatLocale(locale, digits, region);
     return {
       system,
       tag,

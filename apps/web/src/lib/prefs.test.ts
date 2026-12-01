@@ -11,7 +11,6 @@ import {
   isLocale,
   LOCALES,
   localeOfTag,
-  markRegionSent,
   numberLocale,
   PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_DEFAULT,
@@ -20,6 +19,7 @@ import {
   PLACE_TREE_MIN,
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
+  REGION_KEY,
   regionToSend,
   setPlaceTreeBeside,
   setPlaceTreeCollapsed,
@@ -108,7 +108,7 @@ describe('languages', () => {
     expect(formatLocale('fr', 'western')).toBe('fr-CA');
   });
 
-  it('puts this device’s region on an account without one, once (#500)', () => {
+  it('puts only a legacy device choice or the browser’s region on an account without one (#500)', () => {
     vi.stubGlobal('navigator', { language: 'en-US' });
     setRegion(null);
     // The language's usual region needs nothing on the account.
@@ -117,9 +117,11 @@ describe('languages', () => {
     expect(regionToSend(null)).toBe('GB');
     // An account with a region keeps it.
     expect(regionToSend('DE')).toBeNull();
-    setRegion('DE');
-    expect(regionToSend(null)).toBe('DE');
-    markRegionSent('DE');
+    // A choice from before 1.14.9 (`gb`) goes once; a region picked signed out never does.
+    vi.stubGlobal('navigator', { language: 'en-US' });
+    localStorage.setItem(REGION_KEY, 'gb');
+    expect(regionToSend(null)).toBe('GB');
+    localStorage.setItem(REGION_KEY, 'DE');
     expect(regionToSend(null)).toBeNull();
     setRegion(null);
   });

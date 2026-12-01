@@ -6,7 +6,7 @@
 import type { LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import type { AiCallSummary, PayerScope } from '@/api/capture/types';
-import { numberLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 
 /** What a call was for (`llm_calls.task`), as the usage page names it. */
 export function useTaskLabel(): (task: LedgerTask) => string {
@@ -188,7 +188,7 @@ export function useMoney(): (amount: string | number, currency: string) => strin
 export function useTokens(): (n: number) => string {
   const { locale, digits, region } = usePrefs();
   return (n) =>
-    new Intl.NumberFormat(numberLocale(locale, digits, region), {
+    new Intl.NumberFormat(formatLocale(locale, digits, region), {
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(n);

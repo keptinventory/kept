@@ -7,7 +7,7 @@
 import type { BackupRun, BackupRunKind, BackupRunState, ResticErrorReason } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback } from 'react';
-import { numberLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, usePrefs } from '@/lib/prefs';
 
 const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
 
@@ -22,7 +22,7 @@ export function useSize(): (bytes: number) => string {
         n /= 1024;
         unit += 1;
       }
-      return new Intl.NumberFormat(numberLocale(locale, digits, region), {
+      return new Intl.NumberFormat(formatLocale(locale, digits, region), {
         style: 'unit',
         unit: UNITS[unit],
         unitDisplay: 'short',

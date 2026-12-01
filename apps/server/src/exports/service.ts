@@ -5,6 +5,7 @@ import {
   newId,
   PASSPHRASE_KDF,
   PASSPHRASE_MIN,
+  profileRegion,
   regionOfTag,
   tagWithRegion,
 } from '@kept/shared';
@@ -278,7 +279,10 @@ export async function createExport(
   // The readable copy's dates and numbers for the person's region (#500), carried in the tag.
   const options: ExportOptions = regionOfTag(chosen.locale)
     ? chosen
-    : { ...chosen, locale: tagWithRegion(chosen.locale, profile[0]?.region) };
+    : {
+        ...chosen,
+        locale: tagWithRegion(chosen.locale, profileRegion(profile[0]?.region, profile[0]?.locale)),
+      };
 
   if (includeSecrets && deps.secretKeys) {
     const salt = newSalt();

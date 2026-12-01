@@ -23,9 +23,9 @@ import {
   type DateFormatPref,
   type Digits,
   formatLocale,
+  isRegion,
   type Locale,
   markLocaleSent,
-  markRegionSent,
   numberLocale,
   type PlaceTreeBesidePref,
   type Region,
@@ -36,6 +36,7 @@ import {
   setRegion,
   setThemePref,
   setWidthPref,
+  showAccountRegion,
   type ThemePref,
   usePrefs,
   type WidthPref,
@@ -79,8 +80,7 @@ export function LanguageToggle() {
 /** `signedIn`: a language chosen here is also kept on the account, which mail goes by. */
 export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   const { t } = useLingui();
-  const { theme, locale, digits, region, regionChoice, dateFormat, width, placeTreeBeside } =
-    usePrefs();
+  const { theme, locale, digits, region, dateFormat, width, placeTreeBeside } = usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
   const choose = async (next: Locale) => {
@@ -93,17 +93,24 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
       })
       .catch(() => undefined);
   };
-  // #500: shown at once, on the account too when signed in; put back if it can't be saved.
+  // #500: signed in, the account's (in memory and on the account, never this device's storage),
+  // shown at once and put back if it can't be saved; signed out, this device's.
   const chooseRegion = async (next: Region) => {
-    const was = regionChoice;
-    setRegion(next);
-    if (!signedIn) return;
+    if (!signedIn) {
+      setRegion(next);
+      return;
+    }
+    const was = qc.getQueryData<Me>(keys.me)?.profile.region ?? null;
+    const put = (region: string | null) =>
+      qc.setQueryData<Me>(keys.me, (m) => (m ? { ...m, profile: { ...m.profile, region } } : m));
+    showAccountRegion(next);
+    put(next);
     try {
       await setAccountRegion(next);
-      markRegionSent(next);
       await qc.invalidateQueries({ queryKey: keys.me });
     } catch {
-      setRegion(was);
+      put(was);
+      showAccountRegion(isRegion(was) ? was : null);
       toast({ title: t`Couldn't change the region`, tone: 'danger' });
     }
   };
