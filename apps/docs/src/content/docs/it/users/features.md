@@ -118,7 +118,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Dashboard](/it/users/dashboards/)** e **[webhook](/it/users/webhooks/)**: un riepilogo per le tue
   dashboard; eventi inviati ai tuoi servizi.
 - **[Importazione ed esportazione](/it/users/import-export/)**: da Homebox, un foglio di calcolo (CSV) o un altro
-  Kept; la cronologia di un veicolo da LubeLogger; esportazioni complete.
+  Kept; la cronologia di un veicolo da LubeLogger; esportazioni complete. I codici conservati da un'importazione da Homebox si rimuovono in una volta.
 
 ## Come si esegue
 
