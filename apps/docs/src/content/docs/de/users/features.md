@@ -37,7 +37,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 
 - **[Die Standortkarte](/de/users/location-map/)**: jeder Standort in 3D, mit Stockwerken, Räumen in ihrer
   echten Größe (ab 50 cm), Möbeln und ihren Fächern, und was darin ist. Startet aus einem Grundriss, wenn du einen hast. Größen in Metern oder in Fuß und Zoll. Zu ihren [Formen](/de/users/map-shapes/)
-  gehören ein Regal, bemessen nach Breite, Tiefe, Höhe und Regalböden, und eine Wasserfilteranlage.
+  gehören ein Regal, bemessen nach Breite, Tiefe, Höhe und Regalböden, eine Kücheninsel nach Breite, Tiefe und Höhe,
+  eine Wasserfilteranlage, ein Backofen, ein Ecksofa, eine Gitarre, ein Aquarium und ein Akku-Staubsauger.
 - **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Modul: Etiketten und QR-Codes.

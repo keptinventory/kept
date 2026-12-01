@@ -21392,3 +21392,31 @@ msgstr "Mã QR nhỏ hơn. Quét bằng trình quét của Kept."
 #: src/components/scan/session/session-screen.tsx
 msgid "Counts are off there"
 msgstr "Kiểm kê đang tắt ở đó"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Sofa góc"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Đảo bếp"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Lò nướng"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Máy hút bụi không dây"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Đàn guitar"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Bể cá"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Đàn guitar treo tường"

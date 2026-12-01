@@ -39,7 +39,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   dimensioni reali (da 50 cm), mobili e i loro scomparti, e ciò che c'è dentro. Parte da una
   pianta se ne hai una. Misure in metri o in piedi e pollici. Tra le sue
   [forme](/it/users/map-shapes/) ci sono uno scaffale dimensionato per larghezza, profondità, altezza
-  e ripiani, e un depuratore d’acqua.
+  e ripiani, un’isola cucina dimensionata per larghezza, profondità e altezza, un depuratore d’acqua,
+  un forno, un divano angolare, una chitarra, un acquario e una scopa elettrica.
 - **[Il grafo](/it/users/graph/)**: i posti, le scatole e gli oggetti di un luogo in 2D o 3D.
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Modulo: Etichette e codici QR.

@@ -29344,3 +29344,31 @@ msgstr "A smaller QR code. Scan it with Kept's scanner."
 #: src/components/scan/session/session-screen.tsx
 msgid "Counts are off there"
 msgstr "Counts are off there"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Corner sofa"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Kitchen island"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Oven"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Stick vacuum"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Guitar"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Aquarium"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Wall guitar"

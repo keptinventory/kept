@@ -31327,3 +31327,31 @@ msgstr "Менший QR-код. Скануйте його сканером Kept.
 #: src/components/scan/session/session-screen.tsx
 msgid "Counts are off there"
 msgstr "Підрахунки там вимкнено"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Кутовий диван"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Кухонний острів"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Духовка"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Вертикальний пилосос"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Гітара"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Акваріум"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Гітара на стіні"

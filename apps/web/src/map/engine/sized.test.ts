@@ -151,3 +151,37 @@ describe('a shelving unit drawn with its shelves (#485)', () => {
     },
   );
 });
+
+describe('a kitchen island drawn from its size (#569)', () => {
+  it.each([
+    ['kitchen_island', 180, 90, 90],
+    ['kitchen_island_240x100x92', 240, 100, 92],
+    ['kitchen_island_60x50x70', 60, 50, 70],
+    ['kitchen_island_400x150x110', 400, 150, 110],
+  ] as const)('%s measures %i × %i × %i cm, its worktop on top', (key, w, d, h) => {
+    const { boards, spaces } = partsOf(key);
+    expect(bounds(boards)).toEqual({ w, h, d, floor: 0 });
+    const top = boards.filter((b) => b.part === 'worktop');
+    expect(top).toHaveLength(1);
+    const wt = top[0] as Box;
+    expect(cm(wt.y + wt.h / 2)).toBe(h);
+    expect([cm(wt.w), cm(wt.d)]).toEqual([w, d]);
+    // A cupboard under it on a plinth set back from the front, no openings to stand things in.
+    const body = boards.find((b) => b.part === 'cabinet') as Box;
+    const plinth = boards.find((b) => b.part === 'plinth') as Box;
+    expect(cm(body.y + body.h / 2)).toBe(cm(wt.y - wt.h / 2));
+    expect(cm(plinth.y - plinth.h / 2)).toBe(0);
+    expect(plinth.z + plinth.d / 2).toBeLessThan(body.z + body.d / 2);
+    expect(spaces).toEqual([]);
+  });
+
+  it('overhangs its back for stools when it is deep enough, and barely when it is not', () => {
+    const overhang = (key: Parameters<typeof sizedOf>[0]) => {
+      const { boards } = partsOf(key);
+      const body = boards.find((b) => b.part === 'cabinet') as Box;
+      return cm(body.z - body.d / 2);
+    };
+    expect(overhang('kitchen_island')).toBeGreaterThanOrEqual(20);
+    expect(overhang('kitchen_island_180x60x90')).toBeLessThanOrEqual(3);
+  });
+});

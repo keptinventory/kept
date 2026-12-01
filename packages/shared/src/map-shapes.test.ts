@@ -1138,3 +1138,412 @@ describe('a shelving unit sized by its numbers (#485)', () => {
       expect(shapeWordsByLang('shelving_unit')[lang].length, lang).toBeGreaterThan(0);
   });
 });
+
+/** Given by itself from its name alone, as a whole word or phrase. */
+const givenBy = (name: string, model: MapModelKey) => {
+  const s = suggestShapes({ name });
+  expect(s.shapes[0], name).toMatchObject({ model, from: 'name' });
+  expect(s.confident, name).toBe(true);
+};
+
+describe('a guitar on its stand, and one on the wall (#566)', () => {
+  it.each([
+    ['Guitar', 'guitar'],
+    ['Electric guitar', 'guitar'],
+    ['Acoustic guitar', 'guitar'],
+    ['Fender Stratocaster guitar', 'guitar'],
+    ['Bass guitar', 'guitar'],
+    ['Gitarre', 'guitar'],
+    ['E-Gitarre', 'guitar'],
+    ['Guitare électrique', 'guitar'],
+    ['Chitarra acustica', 'guitar'],
+    ['Guitarra eléctrica', 'guitar'],
+    ['جيتار', 'guitar'],
+    ['غيتار كهربائي', 'guitar'],
+    ['Гітара', 'guitar'],
+    ['Електрогітара', 'guitar'],
+    ['Đàn guitar', 'guitar'],
+    ['Đàn ghi ta', 'guitar'],
+    ['Guitar hanger', 'wall_guitar'],
+    ['Wall-mounted guitar', 'wall_guitar'],
+    ['Guitar on the wall', 'wall_guitar'],
+    ['Gitarrenwandhalter', 'wall_guitar'],
+    ['Guitare murale', 'wall_guitar'],
+    ['Chitarra a parete', 'wall_guitar'],
+    ['Guitarra de pared', 'wall_guitar'],
+    ['جيتار على الحائط', 'wall_guitar'],
+    ['Гітара на стіні', 'wall_guitar'],
+    ['Đàn guitar treo tường', 'wall_guitar'],
+  ] as const)('%s gets the %s, given by itself', (name, model) => givenBy(name, model));
+
+  it.each([
+    '12-string guitar',
+    'Six-string guitar',
+    'Steel string guitar',
+    'Nylon string guitar',
+    'Chitarra 12 corde',
+    'Guitare 12 cordes',
+    'Guitarra de 12 cuerdas',
+  ])('%s is a guitar however many strings it has', (name) => givenBy(name, 'guitar'));
+
+  it('gives a guitar’s case, stand, amp or strings no guitar by itself', () => {
+    for (const name of [
+      'Guitar case',
+      'Guitar stand',
+      'Guitar amp',
+      'Guitar amplifier',
+      'Guitar strings',
+      'Nylon guitar strings',
+      'Corde per chitarra',
+      'Cordes de guitare',
+      'Cuerdas de guitarra',
+      'Guitar pedal',
+      'Guitar tuner',
+      'Gitarrenverstärker',
+      'Gitarre Verstärker',
+      'Ampli guitare',
+      'Amplificatore per chitarra',
+      'Amplificador de guitarra',
+      'Підсилювач для гітари',
+    ])
+      expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'guitar', from: 'name' });
+  });
+
+  it('stands on the floor at a guitar’s size; the other hangs on the wall', () => {
+    const g = mapModel('guitar');
+    expect(g).toMatchObject({ kind: 'thing' });
+    expect(g.wall).toBeUndefined();
+    expect(g.small).toBeUndefined();
+    expect(g.h).toBeGreaterThanOrEqual(1);
+    expect(g.h).toBeLessThanOrEqual(1.1);
+    const w = mapModel('wall_guitar');
+    expect(w.wall).toBeGreaterThan(1);
+    expect(w.d).toBeLessThanOrEqual(0.4);
+    expect(SHAPE_GROUP.guitar).toBe('other');
+    expect(SHAPE_GROUP.wall_guitar).toBe('wall');
+  });
+
+  it('finds both by search, the floor one first', () => {
+    expect(searchShapes('guitar').slice(0, 2)).toEqual(['guitar', 'wall_guitar']);
+    expect(searchShapes('gitar', {}, 'de')[0]).toBe('guitar');
+    for (const lang of SHAPE_LANGS) {
+      expect(shapeWordsByLang('guitar')[lang].length, lang).toBeGreaterThan(0);
+      expect(shapeWordsByLang('wall_guitar')[lang].length, lang).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('an aquarium on a desk or a cabinet (#567)', () => {
+  it.each([
+    'Aquarium',
+    'Fish tank',
+    'Tropical fish tank',
+    'Acquario',
+    'Acuario',
+    'Pecera',
+    'حوض سمك',
+    'حوض أسماك',
+    'Акваріум',
+    'Bể cá',
+    'Hồ cá',
+  ])('%s gets the aquarium, given by itself', (name) => givenBy(name, 'aquarium'));
+
+  it('keeps a water tank and a sink their own, and an aquarium’s filter or food a guess', () => {
+    expect(first({ name: 'Water tank' })).toBe('water_tank');
+    expect(first({ name: 'حوض مطبخ' })).toBe('sink');
+    for (const name of [
+      'Aquarium filter',
+      'Aquarium heater',
+      'Aquarium pump',
+      'Fish tank filter',
+      'Fish food',
+      'Aquariumfilter',
+      'Filtre aquarium',
+    ])
+      expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'aquarium', from: 'name' });
+  });
+
+  it('is 60 × 30 × 40 cm, standing on a desk or cabinet', () => {
+    const m = mapModel('aquarium');
+    expect([m.w, m.d, m.h]).toEqual([0.6, 0.3, 0.4]);
+    expect(m).toMatchObject({ kind: 'thing', small: true });
+    expect(searchShapes('aqua')[0]).toBe('aquarium');
+    expect(searchShapes('fish')[0]).toBe('aquarium');
+    for (const lang of SHAPE_LANGS)
+      expect(shapeWordsByLang('aquarium')[lang].length, lang).toBeGreaterThan(0);
+  });
+});
+
+describe('a stick vacuum standing upright (#568)', () => {
+  it.each([
+    'Vacuum',
+    'Vacuum cleaner',
+    'Cordless vacuum',
+    'Stick vacuum',
+    'Dyson V15 stick vacuum',
+    'Hoover',
+    'Staubsauger',
+    'Akku-Staubsauger',
+    'Aspirateur balai',
+    'Aspirateur',
+    'Aspirapolvere',
+    'Scopa elettrica',
+    'Aspiradora',
+    'مكنسة كهربائية',
+    'مكنسة كهربائية عمودية',
+    'Пилосос',
+    'Máy hút bụi',
+  ])('%s gets the stick vacuum, given by itself', (name) => givenBy(name, 'stick_vacuum'));
+
+  it('gives a robot vacuum, a vacuum flask, sealer or bags no stick vacuum', () => {
+    for (const name of [
+      'Robot vacuum',
+      'Robot vacuum cleaner',
+      'Saugroboter',
+      'Aspirateur robot',
+      'Robot aspirapolvere',
+      'Robot aspirador',
+      'Робот пилосос',
+      'Robot hút bụi',
+      'Vacuum flask',
+      'Vacuum sealer',
+      'Vacuum bags',
+      'Vacuum cleaner bags',
+      'Vacuum storage bags',
+      'Staubsaugerbeutel',
+      'Vacuum tube',
+      'Vacuum filter',
+      'Vacuum hose',
+      'Vacuum packed rice',
+      'Vacuum sealed bags',
+      'Vacuum cleaner attachment',
+    ])
+      expect(shapeOnAdd({ name }), name).not.toMatchObject({
+        model: 'stick_vacuum',
+        from: 'name',
+      });
+  });
+
+  it('gives Spain’s word too, and leaves a handheld vacuum a guess, not a 115 cm stick', () => {
+    givenBy('Aspirador', 'stick_vacuum');
+    givenBy('Aspirador escoba', 'stick_vacuum');
+    for (const name of ['Handheld vacuum', 'Handstaubsauger', 'Máy hút bụi cầm tay'])
+      expect(sure({ name }), name).toBe(false);
+    // "Cầm tay" folds to "cam tay": handheld, never a webcam.
+    for (const name of ['Máy hút bụi cầm tay', 'Quạt cầm tay'])
+      expect(first({ name }), name).not.toBe('webcam');
+    expect(first({ name: 'Web cam' })).toBe('webcam');
+  });
+
+  it('stands upright at a stick vacuum’s size, with the kitchen and laundry', () => {
+    const m = mapModel('stick_vacuum');
+    expect(m.h).toBeGreaterThanOrEqual(1.1);
+    expect(m.w).toBeLessThanOrEqual(0.3);
+    expect(m.d).toBeLessThanOrEqual(0.3);
+    expect(m.small).toBeUndefined();
+    expect(SHAPE_GROUP.stick_vacuum).toBe('kitchen');
+    expect(searchShapes('vacu')[0]).toBe('stick_vacuum');
+    for (const lang of SHAPE_LANGS)
+      expect(shapeWordsByLang('stick_vacuum')[lang].length, lang).toBeGreaterThan(0);
+  });
+});
+
+describe('a kitchen island standing free in the room (#569)', () => {
+  it.each([
+    'Kitchen island',
+    'Island counter',
+    'Island bench',
+    'Breakfast bar',
+    'Kücheninsel',
+    'Kochinsel',
+    'Îlot central',
+    'Isola cucina',
+    'Isla de cocina',
+    'جزيرة مطبخ',
+    'جزيرة المطبخ',
+    'Кухонний острів',
+    'Đảo bếp',
+  ])('%s gets the kitchen island, given by itself', (name) => givenBy(name, 'kitchen_island'));
+
+  it('leaves the kitchen counter as it was', () => {
+    for (const name of ['Kitchen counter', 'Worktop', 'Arbeitsplatte', 'Bàn bếp', 'سطح مطبخ'])
+      expect(first({ name }), name).toBe('counter');
+    expect(first({ name: 'Island' })).not.toBe('counter');
+  });
+
+  it('is in the kitchen and laundry, found by search', () => {
+    expect(SHAPE_GROUP.kitchen_island).toBe('kitchen');
+    expect(searchShapes('island')[0]).toBe('kitchen_island');
+    expect(searchShapes('kücheninsel', {}, 'de')[0]).toBe('kitchen_island');
+    for (const lang of SHAPE_LANGS)
+      expect(shapeWordsByLang('kitchen_island')[lang].length, lang).toBeGreaterThan(0);
+  });
+});
+
+describe('an oven, a cooker with its hob, apart from the microwave (#570)', () => {
+  it.each([
+    'Oven',
+    'Gas oven',
+    'Electric oven',
+    'Cooker',
+    'Gas cooker',
+    'Range cooker',
+    'Gas stove',
+    'Bosch oven',
+    'Backofen',
+    'Ofen',
+    'Herd',
+    'Elektroherd',
+    'Gasherd',
+    'Cuisinière',
+    'Cuisinière à gaz',
+    'Four électrique',
+    'Gazinière',
+    'Forno',
+    'Forno elettrico',
+    'Cucina a gas',
+    'Horno',
+    'Horno eléctrico',
+    'Cocina de gas',
+    'فرن',
+    'فرن غاز',
+    'بوتاجاز',
+    'Духовка',
+    'Кухонна плита',
+    'Електрична плита',
+    'Газова плита',
+    'Lò nướng',
+    'Bếp ga',
+  ])('%s gets the oven, given by itself', (name) => givenBy(name, 'oven'));
+
+  it.each([
+    'Microwave',
+    'Microwave oven',
+    'Toaster oven',
+    'Mini oven',
+    'Air fryer',
+    'Toaster',
+    'Mikrowelle',
+    'Mikrowellenofen',
+    'Minibackofen',
+    'Micro-ondes',
+    'Four à micro-ondes',
+    'Forno a microonde',
+    'Forno microonde',
+    'Microondas',
+    'Horno microondas',
+    'Horno de microondas',
+    'ميكروويف',
+    'فرن ميكروويف',
+    'Мікрохвильова піч',
+    'Lò vi sóng',
+  ])('%s stays the microwave, given by itself', (name) => givenBy(name, 'microwave'));
+
+  it('gives a rice cooker, a Dutch oven or oven gloves no oven', () => {
+    for (const name of [
+      'Rice cooker',
+      'Slow cooker',
+      'Pressure cooker',
+      'Dutch oven',
+      'Oven gloves',
+      'Oven mitts',
+      'Oven tray',
+      'Cooker hood',
+      'Oven light',
+      'Oven bulb',
+      'Gas oven gloves',
+      'Range cooker hood',
+      'Extractor hood for gas cooker',
+      'Ofenhandschuh',
+      'Backofen Lampe',
+      'Guanti da forno',
+      'Lampadina forno',
+      'Gants de four',
+      'Hotte cuisinière',
+      'Manoplas de horno',
+      'Guantes de horno',
+      'Campana horno',
+      'Плита OSB',
+      'Гіпсова плита',
+      'Бетонна плита',
+    ])
+      expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'oven', from: 'name' });
+  });
+
+  it('keeps a multifunction or steam oven and an induction range cooker the oven', () => {
+    for (const name of ['Multifunction oven', 'Steam oven', 'Induction range cooker'])
+      givenBy(name, 'oven');
+  });
+
+  it('stands on the floor at a cooker’s size, with the kitchen and laundry', () => {
+    const m = mapModel('oven');
+    expect([m.w, m.d, m.h]).toEqual([0.6, 0.6, 0.9]);
+    expect(m.kind).toBe('thing');
+    expect(m.small).toBeUndefined();
+    expect(SHAPE_GROUP.oven).toBe('kitchen');
+    expect(searchShapes('oven')[0]).toBe('oven');
+    expect(searchShapes('cooker')[0]).toBe('oven');
+    expect(searchShapes('micro')[0]).toBe('microwave');
+    for (const lang of SHAPE_LANGS)
+      expect(shapeWordsByLang('oven')[lang].length, lang).toBeGreaterThan(0);
+    // A large appliance suggests it with the fridge and the washing machine.
+    expect(
+      suggestShapes({ name: 'Bosch', typeKey: 'large_appliance' }).shapes.map((s) => s.model),
+    ).toContain('oven');
+  });
+});
+
+describe('a corner sofa with its chaise, beside the sofa (#571)', () => {
+  it.each([
+    'Corner sofa',
+    'Corner couch',
+    'Sectional',
+    'Sectional sofa',
+    'L-shaped sofa',
+    'L-shaped couch',
+    'Corner lounge',
+    'Modular lounge',
+    'Sofa with chaise',
+    'Ecksofa',
+    'Eckcouch',
+    'Wohnlandschaft',
+    'Canapé d’angle',
+    'Canapé d’angle convertible',
+    'Divano angolare',
+    'Divano ad angolo',
+    'Sofá esquinero',
+    'Sofá en L',
+    'كنبة زاوية',
+    'كنبة ركنة',
+    'ركنة',
+    'Кутовий диван',
+    'Sofa góc',
+    'Ghế sofa góc',
+    'Sofa chữ L',
+  ])('%s gets the corner sofa, given by itself', (name) => givenBy(name, 'corner_sofa'));
+
+  it('keeps a plain sofa or couch the sofa, and a lounge the room it often is', () => {
+    for (const name of ['Sofa', 'Couch', 'Canapé', 'Divano', 'Sofá', 'كنبة', 'Диван', 'Ghế sofa'])
+      expect(first({ name }), name).toBe('sofa');
+    expect(sure({ name: 'Couch' })).toBe(true);
+    for (const name of ['Lounge', 'Lounge chair', 'Living room lounge'])
+      expect(
+        suggestShapes({ name }).shapes.map((s) => s.model),
+        name,
+      ).not.toContain('corner_sofa');
+  });
+
+  it('is a large L, in the furniture', () => {
+    const m = mapModel('corner_sofa');
+    expect(m.w).toBeGreaterThanOrEqual(2.6);
+    expect(m.w).toBeLessThanOrEqual(3);
+    expect(m.d).toBeGreaterThanOrEqual(1.5);
+    expect(m.d).toBeLessThanOrEqual(1.6);
+    expect(m.kind).toBe('furniture');
+    expect(SHAPE_GROUP.corner_sofa).toBe('furniture');
+    expect(searchShapes('corner so')[0]).toBe('corner_sofa');
+    expect(searchShapes('sofa')[0]).toBe('sofa');
+    for (const lang of SHAPE_LANGS)
+      expect(shapeWordsByLang('corner_sofa')[lang].length, lang).toBeGreaterThan(0);
+  });
+});
