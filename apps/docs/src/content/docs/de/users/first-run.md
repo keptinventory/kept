@@ -120,7 +120,7 @@ nimmt höchstens 20 davon auf.
 
 **Einstellungen → Profil → Anzeige** enthält die Anzeigeoptionen des Geräts, die angewendet werden, bevor die Seite gezeichnet wird:
 
-- **Sprache**: العربية, Deutsch, English, Español, Français, Italiano, Українська oder Tiếng Việt.
+- **Sprache**: العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt oder 简体中文.
   Öffne die Liste oder tippe, um eine zu finden: ihren eigenen Namen, ihren Namen auf Englisch oder in der Sprache, die du
   verwendest, und kleine Tippfehler sind in Ordnung (`german`, `deutsch` und `francais` funktionieren alle). Arabisch legt die ganze App von rechts
   nach links aus. Die Anmeldeseiten haben denselben Auswähler. Bis du eine wählst, folgt Kept der Sprache des Browsers. E-Mails und Erinnerungen folgen der Sprache, die du zuletzt gewählt hast.
