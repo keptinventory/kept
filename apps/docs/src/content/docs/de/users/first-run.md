@@ -194,14 +194,21 @@ Standorte eingeschaltet ist, und ein Betrachter bekommt keine Schritte, die etwa
 Ein paar einmalige Hinweise erscheinen auch beim ersten Mal, wenn du Erfassen, Scannen, die vorgeschlagenen Werte des Eingangs
 oder Etiketten verwendest.
 
-Nach dem Aktualisieren von Kept zeigt **Neu in Kept** die Highlights dieser Version, einmal pro Version
-für jede Person, auf jedem Gerät: eins pro Slide, mit einem Bild oder einem kurzen Clip, seinem Titel und einer
-Zeile. **Weiter** und **Zurück**, die Punkte, die Pfeiltasten oder ein Wischen bewegen zwischen ihnen; das **Verstanden**
-der letzten Slide legt es weg, und **Hilfe → Was ist neu** zeigt es wieder an. Clips spielen stumm und
-können pausiert werden; wenn reduzierte Bewegung eingeschaltet ist, bleiben sie unbewegt, bis du auf **Abspielen** drückst. Offline
-zeigt ein Slide anstelle seines Bildes das Symbol seines Abschnitts. Es wird nie auf einem neuen Konto oder über
-Erfassen oder Scannen angezeigt. Die Highlights sind in jeder Sprache auf Englisch, mit einem Link zu den vollständigen Release-Notes
-auf GitHub.
+Nach dem Aktualisieren von Kept zeigt **Neu in Kept**, was sich geändert hat, einmal pro Version
+für jede Person, auf jedem Gerät. Oben steht **Aktualisiert auf** mit der neuen Version, darunter
+**von** der Version, die du vorher benutzt hast, wenn Kept sie kennt. Das Wichtigste der Version
+steht auf Karten auf einem Bildschirm, jede mit einem Bild oder dem Symbol ihres Abschnitts, einem
+Titel und einer Zeile; tippe auf eine, um ihre Slide zu öffnen, mit einem kurzen Clip, wo es einen
+gibt. **Weiter** und **Zurück**, die Punkte, die Pfeiltasten oder ein Wischen bewegen zwischen den
+Slides, und **Alles Wichtige** führt zurück zu den Karten. Eine Version nur mit Korrekturen zeigt
+**Fehlerbehebungen und kleine Verbesserungen**. Hast du Versionen übersprungen, listet
+**Außerdem seit** sie unter der neuen auf; öffne es für das Wichtigste und die Versionshinweise
+jeder einzelnen. **Verstanden** legt die Karte weg, und **Hilfe → Was ist neu** zeigt sie wieder
+an. Clips spielen stumm und können pausiert werden; wenn reduzierte Bewegung eingeschaltet ist,
+bleiben sie unbewegt, bis du auf **Abspielen** drückst. Offline zeigt eine Karte anstelle ihres
+Bildes das Symbol ihres Abschnitts. Es wird nie auf einem neuen Konto oder über Erfassen oder
+Scannen angezeigt. Die Highlights sind in jeder Sprache auf Englisch, mit einem Link zu den
+vollständigen Release-Notes auf GitHub.
 
 :::tip[Bewahre die Schlüssel auf]
 Bevor der erste KI-Schlüssel, geheime Wert oder Backup, Kept wartet, bis der Instanzadministrator die

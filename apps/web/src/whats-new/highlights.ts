@@ -8,7 +8,17 @@
  * (`<!-- whats-new ![icon](file) -->`) so GitHub shows no broken image. `file` is in
  * public/whats-new/X.Y.Z/ (scripts/record-whats-new.mjs); `icon` names the app's area, drawn when
  * there is no media or it can't load.
+ *
+ * The card also folds in the releases a person missed: the plugin passes the few releases before
+ * this one (`earlierReleases`, words and icons only), and the card shows those newer than the
+ * version the person last saw (`previousVersion`, from their `whats_new.<version>` hints).
  */
+
+/**
+ * @kept/shared's WHATS_NEW_PREFIX (a test holds them equal): this file is also loaded by the Vite
+ * config's plugin, in Node, where the workspace package isn't built.
+ */
+export const WHATS_NEW_PREFIX = 'whats_new.';
 
 /** A release's version (`1.14.1`): a development build (`0.0.0-dev`) has no card. */
 export function isReleaseVersion(version: string): boolean {
@@ -119,4 +129,81 @@ export function cardLine(line: string): string {
   // "e.g. the" go on.
   const end = /[.?](?=\s+[A-Z]|\s*$)/.exec(rest);
   return `${lead}${end ? rest.slice(0, end.index + 1) : rest}`.trim();
+}
+
+/** How many releases before this one ride along for someone who missed them. */
+export const EARLIER_RELEASES = 6;
+
+/** One highlight of an earlier release: its words and its area's icon, never its media. */
+export type EarlierHighlight = { title: string; line: string; icon: string | null };
+/** An earlier release as the card folds it in: none when it had no Highlights (fixes only). */
+export type EarlierRelease = { version: string; highlights: EarlierHighlight[] };
+
+/** Two release versions (`1.14.9`) by their numbers: below 0 when `a` is older. */
+export function compareVersions(a: string, b: string): number {
+  const x = a.split('.').map(Number);
+  const y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** The changelog's release versions, as its `## X.Y.Z (date)` headings list them. */
+export function changelogVersions(changelog: string): string[] {
+  const out: string[] = [];
+  for (const m of changelog.matchAll(/^## (\d+\.\d+\.\d+)(?: \(|\s*$)/gm)) {
+    if (m[1]) out.push(m[1]);
+  }
+  return out;
+}
+
+/**
+ * Up to `max` releases older than `version` in the changelog, newest first, each with its
+ * highlights' titles, lines and icons. Their media stay out: a build ships only its own.
+ */
+export function earlierReleases(
+  changelog: string,
+  version: string,
+  max = EARLIER_RELEASES,
+): EarlierRelease[] {
+  if (!isReleaseVersion(version)) return [];
+  return changelogVersions(changelog)
+    .filter((v) => compareVersions(v, version) < 0)
+    .sort((a, b) => compareVersions(b, a))
+    .slice(0, max)
+    .map((v) => ({
+      version: v,
+      highlights: highlightEntries(changelog, v).map(({ text, icon }) => ({
+        ...slideText(text),
+        icon,
+      })),
+    }));
+}
+
+/**
+ * The version a person used before `current`: the highest release among their
+ * `whats_new.<version>` hint keys that is older than it. Null when they have none.
+ */
+export function previousVersion(keys: readonly string[], current: string): string | null {
+  let best: string | null = null;
+  for (const key of keys) {
+    if (!key.startsWith(WHATS_NEW_PREFIX)) continue;
+    const v = key.slice(WHATS_NEW_PREFIX.length);
+    if (!isReleaseVersion(v) || compareVersions(v, current) >= 0) continue;
+    if (!best || compareVersions(v, best) > 0) best = v;
+  }
+  return best;
+}
+
+/** The releases newer than `from` (the person's last), oldest first; none when it is unknown. */
+export function missedSince(
+  earlier: readonly EarlierRelease[],
+  from: string | null,
+): EarlierRelease[] {
+  if (!from) return [];
+  return earlier
+    .filter((r) => compareVersions(r.version, from) > 0)
+    .sort((a, b) => compareVersions(a.version, b.version));
 }

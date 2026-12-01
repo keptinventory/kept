@@ -135,3 +135,5 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   cœur de CPU.
 - **[Modèle de sécurité](/fr/admin/security-model/)** : aucune télémétrie ; rien ne quitte le serveur
   sauf si vous l'activez.
+- **[Nouveautés](/fr/users/first-run/#7-faire-la-visite)** : après une mise à jour, la version d’où
+  vous venez, les points forts de la version et les versions sautées, repliées en dessous.

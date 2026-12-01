@@ -187,14 +187,21 @@ pas chacun :
 Quelques indications à usage unique apparaissent aussi la première fois que vous utilisez Capture, Scanner, les valeurs suggérées de la Réception
 ou les Étiquettes.
 
-Après la mise à jour de Kept, **Nouveautés de Kept** affiche les points forts de cette version, une fois par version
-pour chaque personne, sur chaque appareil : un par diapositive, avec une image ou un court clip, son titre et une
-ligne. **Suivant** et **Retour**, les points, les flèches ou un balayage passent de l’un à l’autre ; le **Compris** de la dernière
-diapositive le range, et **Aide → Nouveautés** le réaffiche. Les clips sont lus en sourdine et
-peuvent être mis en pause ; avec la réduction des mouvements activée, ils restent immobiles jusqu’à ce que vous appuyiez sur **Lire**. Hors ligne, une
-diapositive montre l’icône de sa section à la place de son image. Il ne s’affiche jamais sur un nouveau compte, ni par-dessus
-Capture ou Scanner. Les points forts sont en anglais dans toutes les langues, avec un lien vers les notes de version complètes
-sur GitHub.
+Après la mise à jour de Kept, **Nouveautés de Kept** montre ce qui a changé, une fois par version
+pour chaque personne, sur chaque appareil. En haut, **Mis à jour vers** et la nouvelle version, puis
+**depuis** la version que vous utilisiez avant, quand Kept la connaît. Les points forts de la
+version sont des cartes sur un seul écran, chacune avec une image ou l’icône de sa section, un titre
+et une ligne ; touchez-en une pour ouvrir sa diapositive, avec un court clip quand il y en a un.
+**Suivant** et **Retour**, les points, les flèches ou un balayage passent d’une diapositive à
+l’autre, et **Tous les points forts** revient aux cartes. Une version de corrections seulement
+affiche **Corrections et petites améliorations**. Si vous avez sauté des versions, **Aussi depuis**
+les liste sous la nouvelle ; ouvrez-le pour les points forts et les notes de chacune. **Compris**
+range la carte, et **Aide → Nouveautés** la réaffiche. Les clips sont lus en sourdine et peuvent
+être mis en pause ; avec la réduction des mouvements activée, ils restent immobiles jusqu’à ce que
+vous appuyiez sur **Lire**. Hors ligne, une carte montre l’icône de sa section à la place de son
+image. Elle ne s’affiche jamais sur un nouveau compte, ni par-dessus Capture ou Scanner. Les points
+forts sont en anglais dans toutes les langues, avec un lien vers les notes de version complètes sur
+GitHub.
 
 :::tip[Gardez les clés]
 Avant la première clé d’IA, valeur secrète ou sauvegarde, Kept attend que l’administrateur de l’instance ait enregistré le

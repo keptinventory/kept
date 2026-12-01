@@ -29520,3 +29520,31 @@ msgstr "Zum Titelbild machen, Foto {n}"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "Kamera gewechselt"
+
+#: src/components/whats-new.tsx
+msgid "Updated to <0>{version}</0>"
+msgstr "Aktualisiert auf <0>{version}</0>"
+
+#: src/components/whats-new.tsx
+msgid "from <0>{from}</0>"
+msgstr "von <0>{from}</0>"
+
+#: src/components/whats-new.tsx
+msgid "Fixes and small improvements"
+msgstr "Fehlerbehebungen und kleine Verbesserungen"
+
+#: src/components/whats-new.tsx
+msgid "Also since <0>{from}</0>: <1>{versions}</1>"
+msgstr "Außerdem seit <0>{from}</0>: <1>{versions}</1>"
+
+#: src/components/whats-new.tsx
+msgid "Release notes"
+msgstr "Versionshinweise"
+
+#: src/components/whats-new.tsx
+msgid "All highlights"
+msgstr "Alles Wichtige"
+
+#: src/routes/_app/help.tsx
+msgid "Version <0>{version}</0>: fixes and small improvements."
+msgstr "Version <0>{version}</0>: Fehlerbehebungen und kleine Verbesserungen."

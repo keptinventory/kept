@@ -21569,3 +21569,24 @@ msgstr "Đặt làm ảnh bìa, ảnh {n}"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "Đã đổi máy ảnh"
+
+msgid "Updated to <0>{version}</0>"
+msgstr "Đã cập nhật lên <0>{version}</0>"
+
+msgid "from <0>{from}</0>"
+msgstr "từ <0>{from}</0>"
+
+msgid "Fixes and small improvements"
+msgstr "Sửa lỗi và cải tiến nhỏ"
+
+msgid "Also since <0>{from}</0>: <1>{versions}</1>"
+msgstr "Ngoài ra, kể từ <0>{from}</0>: <1>{versions}</1>"
+
+msgid "Release notes"
+msgstr "Ghi chú phát hành"
+
+msgid "All highlights"
+msgstr "Tất cả điểm nổi bật"
+
+msgid "Version <0>{version}</0>: fixes and small improvements."
+msgstr "Phiên bản <0>{version}</0>: sửa lỗi và cải tiến nhỏ."

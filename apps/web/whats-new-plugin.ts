@@ -4,8 +4,10 @@
  * each a bold title, one plain line (its lead and first sentence, highlights.ts `slideText`), the
  * app's area for its icon, and its picture or clip when the highlight names one.
  *
- * Only that one release goes into the bundle, a few hundred bytes, so the card's words work offline
- * and cost the precache next to nothing. Its media are files in public/whats-new/<version>/,
+ * Only that one release's slides go into the bundle, a few hundred bytes, so the card's words work
+ * offline and cost the precache next to nothing. With them, `earlier`: the few releases before it
+ * (highlights.ts `earlierReleases`), titles, lines and icons only, for someone who missed them; their
+ * media never ship. Its media are files in public/whats-new/<version>/,
  * described by that folder's media.json (scripts/record-whats-new.mjs writes both): their size, so
  * nothing jumps as they load, a clip's poster and its WebM. They are served as plain files, fetched when the
  * card opens and never precached (vite.config.ts's globIgnores; scripts/check-bundle.mjs fails a
@@ -13,13 +15,16 @@
  * (`strict`); elsewhere it leaves its slide with the icon and a warning. A build ships only this
  * version's folder: closeBundle removes the others from its output.
  *
- * A development build (0.0.0-dev), a version without Highlights, or a checkout without a readable
- * changelog builds no slides, and the app shows no card.
+ * A development build (0.0.0-dev) or a checkout without a readable changelog builds no slides and no
+ * earlier releases, and the app shows no card. A release without Highlights builds no slides: the
+ * app shows its short card (fixes and small improvements).
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  type EarlierRelease,
+  earlierReleases,
   highlightEntries,
   isReleaseVersion,
   type Slide,
@@ -76,25 +81,29 @@ function mediaOf(
   return { kind: 'video', src, ...webm, poster, width, height };
 }
 
-/** The slides, or none: a changelog that is missing or can't be read never fails a build. */
-function slidesFrom(
+/**
+ * The slides and the releases before this one, or none: a changelog that is missing or can't be
+ * read never fails a build.
+ */
+function releaseFrom(
   changelog: string,
   version: string,
   media: string,
   missing: (why: string) => void,
-): Slide[] {
-  if (!isReleaseVersion(version)) return [];
+): { slides: Slide[]; earlier: EarlierRelease[] } {
+  if (!isReleaseVersion(version)) return { slides: [], earlier: [] };
   let text: string;
   try {
     text = readFileSync(changelog, 'utf8');
   } catch {
-    return [];
+    return { slides: [], earlier: [] };
   }
-  return highlightEntries(text, version).map(({ text: line, icon, file }) => ({
+  const slides = highlightEntries(text, version).map(({ text: line, icon, file }) => ({
     ...slideText(line),
     icon,
     media: file ? mediaOf(file, version, media, missing) : null,
   }));
+  return { slides, earlier: earlierReleases(text, version) };
 }
 
 export function whatsNewPlugin({
@@ -134,8 +143,8 @@ export function whatsNewPlugin({
         if (strict && command === 'build') throw new Error(why);
         console.warn(why);
       };
-      const slides = slidesFrom(changelog, version, media, missing);
-      return `export default ${JSON.stringify({ version, slides })};`;
+      const { slides, earlier } = releaseFrom(changelog, version, media, missing);
+      return `export default ${JSON.stringify({ version, slides, earlier })};`;
     },
     /** The output keeps this version's media only (Vite copies every version's from public/). */
     closeBundle(): void {

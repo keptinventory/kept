@@ -193,14 +193,21 @@ ubicaciones, y un espectador no recibe pasos que cambien nada.
 Algunas sugerencias de una sola vez también aparecen la primera vez que usas Capturar, Escanear, los valores
 sugeridos de la Bandeja de entrada o las Etiquetas.
 
-Después de que Kept se actualice, **Qué hay de nuevo en Kept** muestra los aspectos destacados de esa versión, una vez por versión
-para cada persona, en todos los dispositivos: uno por diapositiva, con una imagen o un clip corto, su título y una
-línea. **Siguiente** y **Atrás**, los puntos, las teclas de flecha o un deslizamiento se mueven entre ellos; el
-**Entendido** de la última diapositiva la oculta, y **Ayuda → Qué hay de nuevo** la muestra de nuevo. Los clips se reproducen en silencio y
-se pueden pausar; con el movimiento reducido activado, se quedan quietos hasta que presiones **Reproduce**. Sin conexión, una
-diapositiva muestra el icono de su sección en lugar de su imagen. Nunca se muestra en una cuenta nueva, ni sobre
-Capturar o Escanear. Los aspectos destacados están en inglés en todos los idiomas, con un enlace a las notas de
-la versión completas en GitHub.
+Después de que Kept se actualice, **Qué hay de nuevo en Kept** muestra lo que cambió, una vez por
+versión para cada persona, en todos los dispositivos. Arriba dice **Actualizado a** con la nueva
+versión y, debajo, **desde** la versión que usabas antes, cuando Kept la conoce. Los aspectos
+destacados de la versión son tarjetas en una sola pantalla, cada una con una imagen o el icono de su
+sección, un título y una línea; toca una para abrir su diapositiva, con un clip corto donde lo haya.
+**Siguiente** y **Atrás**, los puntos, las teclas de flecha o un deslizamiento se mueven entre
+diapositivas, y **Todos los aspectos destacados** vuelve a las tarjetas. Una versión solo de
+correcciones dice **Correcciones y pequeñas mejoras**. Si te saltaste versiones, **También desde**
+las lista bajo la nueva; ábrelo para ver los aspectos destacados y las notas de cada una.
+**Entendido** oculta la tarjeta, y **Ayuda → Qué hay de nuevo** la muestra de nuevo. Los clips se
+reproducen en silencio y se pueden pausar; con el movimiento reducido activado, se quedan quietos
+hasta que presiones **Reproduce**. Sin conexión, una tarjeta muestra el icono de su sección en lugar
+de su imagen. Nunca se muestra en una cuenta nueva, ni sobre Capturar o Escanear. Los aspectos
+destacados están en inglés en todos los idiomas, con un enlace a las notas completas de la versión
+en GitHub.
 
 :::tip[Guarda las claves]
 Antes de la primera clave de IA, valor secreto o copia de seguridad, Kept espera hasta que el administrador de la instancia haya guardado el

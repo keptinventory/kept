@@ -101,6 +101,10 @@ The short version of the runbook's "Each release":
    120 KB; they are fetched when the card opens, never precached. A highlight without media shows
    its area's icon.
 
+   A release without highlights still gets a card: "Fixes and small improvements" with its notes.
+   The build also carries the six releases before it as words and icons (never their media), so
+   someone who skipped versions sees what they missed, folded under the new one.
+
 2. Wait for the `ci` workflow to pass on that commit on main. It is the gate (D222): every
    step of `scripts/ci-local.sh` except perf, as required jobs. The release workflow's preflight
    refuses a tag whose commit hasn't passed it.

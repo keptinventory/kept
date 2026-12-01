@@ -1,19 +1,31 @@
 /**
- * What's new in Kept: after the app updates to a new version, that release's highlights as a short
- * showcase, once per version per person, and from Help any time.
+ * What's new in Kept: after the app updates to a new version, what changed, once per version per
+ * person, and from Help any time.
  *
  * - **The release** is this build's: its version (KEPT_VERSION) and its Highlights from
  *   CHANGELOG.md, read at build time (`virtual:kept-whats-new`, whats-new-plugin.ts), so its words
- *   work offline. A version without Highlights, or a development build, has no card.
+ *   work offline. Every release has a card; a development build has none.
+ * - **The version up top:** "Updated to" and the version as a large figure, then "from" the
+ *   version the person last saw: the highest earlier version among their `whats_new.<version>`
+ *   hints (highlights.ts `previousVersion`). Unknown (no such row): no "from".
+ * - **An overview first:** the highlights as cards on one screen (a picture or the area's icon, a
+ *   bold title, one line), the full notes link, and Got it. A card opens its slide.
  * - **One highlight per slide:** a picture or a short clip, a bold title and one plain line. Next
  *   and Back, a dot per slide ("Slide 2 of 7"), the arrow keys and a swipe move between them in the
- *   reading direction (in Arabic the next slide comes from the left); the last slide's Got it puts
- *   it away. A sheet on a phone, a dialog from 768 px (places/sheet.tsx).
+ *   reading direction (in Arabic the next slide comes from the left); All highlights goes back to
+ *   the overview, and the last slide's Got it puts the card away. A sheet on a phone, a dialog from
+ *   768 px (places/sheet.tsx).
+ * - **Fixes only:** a release without Highlights says "Fixes and small improvements", with the notes.
+ * - **What the person missed:** the releases between the one they came from and this one, folded
+ *   under it ("Also since 1.14.6: 1.14.7, 1.14.8"), each with its highlights as short rows (icons,
+ *   never their media) and its notes. The build carries the last few releases' words (the plugin's
+ *   `earlier`).
  * - **Media** are files beside the app (public/whats-new/<version>/, scripts/record-whats-new.mjs),
- *   requested only once the card opens and never precached. A clip plays muted, looped and inline
- *   while its slide is shown and the tab is visible, with Pause; with reduced motion it shows its
- *   still poster and starts only on Play. No media, a file that won't load, or no connection: the
- *   app's icon for that area, never an empty box.
+ *   requested only once the card opens (the overview's pictures and posters; a clip only once its
+ *   slide is opened) and never precached. A clip plays muted, looped and inline while its slide is
+ *   shown and the tab is visible, with Pause; with reduced motion it shows its still poster and
+ *   starts only on Play. No media, a file that won't load, or no connection: the app's icon for
+ *   that area, never an empty box.
  * - **Seen, per person:** the person's `whats_new.<version>` hint on the server (D138, the store
  *   the tour and the HTTP strip use), so a card dismissed on the phone doesn't come back on the
  *   laptop. The server takes only its own version's key (home/service.ts).
@@ -35,10 +47,12 @@ import {
   type PointerEvent,
   type ReactNode,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
+import { Button as AriaButton } from 'react-aria-components';
 import { hintSlot, useHints, useMarkHint } from '@/components/hints/use-hint';
 import {
   ArchiveIcon,
@@ -46,6 +60,8 @@ import {
   BoxIcon,
   CameraIcon,
   CarIcon,
+  CheckIcon,
+  ChevronDownIcon,
   ChevronEndIcon,
   ChevronStartIcon,
   DocumentIcon,
@@ -72,11 +88,21 @@ import { useMediaQuery } from '@/lib/media';
 import { useOnline } from '@/lib/online';
 import { directionOf, usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/utils';
-import { isReleaseVersion, releaseNotesUrl, type Slide } from '@/whats-new/highlights';
+import {
+  type EarlierRelease,
+  isReleaseVersion,
+  missedSince,
+  previousVersion,
+  releaseNotesUrl,
+  type Slide,
+} from '@/whats-new/highlights';
 
-/** This build's release, when it has a card to show. */
-export const WHATS_NEW =
-  isReleaseVersion(release.version) && release.slides.length > 0 ? release : null;
+type Release = { version: string; slides: readonly Slide[]; earlier: readonly EarlierRelease[] };
+
+/** This build's release: every release has a card (its highlights, or fixes only). */
+export const WHATS_NEW: Release | null = isReleaseVersion(release.version)
+  ? { version: release.version, slides: release.slides, earlier: release.earlier ?? [] }
+  : null;
 
 const SLOT = 'whats_new';
 /** The version this build is (KEPT_VERSION). */
@@ -118,6 +144,13 @@ export function WhatsNewHost() {
   const holder = useSyncExternalStore(hintSlot.subscribe, hintSlot.get, hintSlot.get);
   const open = useSyncExternalStore(whatsNew.subscribe, whatsNew.isOpen, whatsNew.isOpen);
   const list = hints.isSuccess ? hints.data.hints : null;
+  // The version this person used before this one, from their earlier cards' rows.
+  const from = list
+    ? previousVersion(
+        list.map((h) => h.key),
+        version,
+      )
+    : null;
 
   useEffect(() => {
     if (!list || !isReleaseVersion(version)) return;
@@ -126,7 +159,7 @@ export function WhatsNewHost() {
     // Used Kept before: any hint row at all (an earlier version's card, a tour chapter, the
     // checklist, the HTTP strip…). A brand-new account has none when the app first reads them.
     const before = list.length > 0;
-    // A first run, or a release with nothing to tell: record it, show nothing.
+    // A first run, or a build with no card (a development build): record it, show nothing.
     if (!before || !WHATS_NEW) {
       void mark(key, { dismissed: true });
       return;
@@ -144,13 +177,21 @@ export function WhatsNewHost() {
   };
 
   if (!WHATS_NEW) return null;
-  return <WhatsNewCard isOpen={open} onClose={close} />;
+  return <WhatsNewCard release={WHATS_NEW} from={from} isOpen={open} onClose={close} />;
 }
 
-function WhatsNewCard({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function WhatsNewCard({
+  release,
+  from,
+  isOpen,
+  onClose,
+}: {
+  release: Release;
+  from: string | null;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const { t } = useLingui();
-  if (!WHATS_NEW) return null;
-  const { version, slides } = WHATS_NEW;
   return (
     <Sheet
       isOpen={isOpen}
@@ -160,10 +201,310 @@ function WhatsNewCard({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
       title={t`What's new in Kept`}
       wide
     >
-      {/* Mounted while open only: each opening starts at the first slide, and no media is
+      {/* Mounted while open only: each opening starts on the overview, and no media is
           requested before it. */}
-      {({ close }) => <Showcase version={version} slides={slides} onDone={close} />}
+      {({ close }) => <WhatsNewBody release={release} from={from} onDone={close} />}
     </Sheet>
+  );
+}
+
+/** The overview, or one highlight's slide. */
+function WhatsNewBody({
+  release,
+  from,
+  onDone,
+}: {
+  release: Release;
+  from: string | null;
+  onDone: () => void;
+}) {
+  // null: the overview; a number: that highlight's slide.
+  const [slide, setSlide] = useState<number | null>(null);
+  // The card to put the focus back on when the overview comes back.
+  const [back, setBack] = useState<number | null>(null);
+  if (slide !== null)
+    return (
+      <Showcase
+        version={release.version}
+        slides={release.slides}
+        first={slide}
+        onOverview={(i) => {
+          setBack(i);
+          setSlide(null);
+        }}
+        onDone={onDone}
+      />
+    );
+  return <Overview release={release} from={from} focus={back} onOpen={setSlide} onDone={onDone} />;
+}
+
+const notesLink =
+  'inline-flex min-h-11 items-center text-small text-ink underline underline-offset-2 outline-none hover:text-ink-2 focus-visible:outline-2 focus-visible:outline-info';
+
+/**
+ * The card's first screen: "Updated to" the version, where the person came from, the highlights as
+ * cards (or fixes only), what they missed, the notes and Got it.
+ */
+function Overview({
+  release,
+  from,
+  focus,
+  onOpen,
+  onDone,
+}: {
+  release: Release;
+  from: string | null;
+  focus: number | null;
+  onOpen: (i: number) => void;
+  onDone: () => void;
+}) {
+  const { t, i18n } = useLingui();
+  const online = useOnline();
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const { version, slides } = release;
+  const missed = missedSince(release.earlier, from);
+  const english = i18n.locale === 'en';
+
+  // Back from a slide: on the card it was opened from.
+  useEffect(() => {
+    if (focus !== null) cards.current[focus]?.focus();
+  }, [focus]);
+
+  return (
+    <div className="-mt-2 grid min-w-0 gap-4">
+      <div className="grid gap-1">
+        {/* The version is digits and dots only: it reads left to right in Arabic too, and as a
+            block it keeps the line's start (the right in Arabic). */}
+        <p className="m-0 text-small text-ink-2">
+          <Trans>
+            Updated to{' '}
+            <span
+              data-version=""
+              className="mt-0.5 block font-semibold [unicode-bidi:isolate] text-[40px] text-ink leading-none tracking-tight tabular-nums"
+            >
+              {version}
+            </span>
+          </Trans>
+        </p>
+        {from ? (
+          <p className="m-0 text-small text-ink-2">
+            <Trans>
+              from <span className="ltr tabular-nums">{from}</span>
+            </Trans>
+          </p>
+        ) : null}
+      </div>
+      {slides.length > 0 ? (
+        <section aria-label={t`Highlights`} className="min-w-0">
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {slides.map((slide, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a release's highlights never move
+              <li key={i} className="min-w-0">
+                <button
+                  ref={(el) => {
+                    cards.current[i] = el;
+                  }}
+                  type="button"
+                  onClick={() => onOpen(i)}
+                  className="grid w-full min-w-0 cursor-pointer grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border border-line bg-surface p-2 text-start text-ink outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:outline-info md:grid-cols-[7.5rem_minmax(0,1fr)_auto]"
+                >
+                  <Thumb slide={slide} online={online} />
+                  <span className="grid min-w-0 gap-0.5">
+                    <span
+                      lang="en"
+                      dir="ltr"
+                      className="font-semibold text-[15px] text-ink leading-snug [overflow-wrap:anywhere]"
+                    >
+                      {slide.title}
+                    </span>
+                    {slide.line ? (
+                      <span
+                        lang="en"
+                        dir="ltr"
+                        className="text-[13px] text-ink-2 leading-snug [overflow-wrap:anywhere]"
+                      >
+                        {slide.line}
+                      </span>
+                    ) : null}
+                  </span>
+                  <ChevronEndIcon className="size-4 shrink-0 text-ink-2" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-sunken text-ink-2"
+          >
+            <CheckIcon className="size-5" />
+          </span>
+          <p className="m-0 font-semibold text-ink">
+            <Trans>Fixes and small improvements</Trans>
+          </p>
+        </div>
+      )}
+      {from && missed.length > 0 ? <Missed from={from} missed={missed} /> : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="grid min-w-0">
+          <a href={releaseNotesUrl(version)} target="_blank" rel="noreferrer" className={notesLink}>
+            <Trans>Full release notes</Trans>
+          </a>
+          {english ? null : (
+            <p className="m-0 text-small text-ink-2">
+              <Trans>The release notes are in English.</Trans>
+            </p>
+          )}
+        </div>
+        <Button className="min-h-11" onPress={onDone}>
+          <Trans>Got it</Trans>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The releases the person missed, folded: "Also since 1.14.6: 1.14.7, 1.14.8". Open, each release
+ * with its highlights as short rows (the area's icon, never its media) and its notes.
+ */
+function Missed({ from, missed }: { from: string; missed: readonly EarlierRelease[] }) {
+  const f = useFormat();
+  const [open, setOpen] = useState(false);
+  const label = useId();
+  const panel = useId();
+  const versions = missed.map((r) => r.version).join(f.sep);
+  return (
+    <div className="grid min-w-0 gap-2">
+      <AriaButton
+        id={label}
+        aria-expanded={open}
+        aria-controls={open ? panel : undefined}
+        onPress={() => setOpen((o) => !o)}
+        className="flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2 text-start text-ink outline-none data-focus-visible:outline-2 data-focus-visible:outline-info data-hovered:bg-sunken"
+      >
+        <span className="min-w-0 font-medium text-small [overflow-wrap:anywhere]">
+          <Trans>
+            Also since <span className="ltr tabular-nums">{from}</span>:{' '}
+            <span className="ltr tabular-nums">{versions}</span>
+          </Trans>
+        </span>
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={cn(
+            'size-4 shrink-0 text-ink-2 transition-transform duration-200 motion-reduce:transition-none',
+            open && 'rotate-180',
+          )}
+        />
+      </AriaButton>
+      {open ? (
+        <section id={panel} aria-labelledby={label} className="grid min-w-0 gap-2">
+          {missed.map((r) => (
+            <div
+              key={r.version}
+              className="grid min-w-0 gap-1 rounded-xl border border-line bg-surface px-3 pt-1 pb-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <h3 className="ltr m-0 font-semibold text-[15px] text-ink tabular-nums">
+                  {r.version}
+                </h3>
+                <a
+                  href={releaseNotesUrl(r.version)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={notesLink}
+                >
+                  <Trans>Release notes</Trans>
+                </a>
+              </div>
+              {r.highlights.length > 0 ? (
+                <ul className="m-0 grid list-none gap-2 p-0">
+                  {r.highlights.map((h) => {
+                    const Icon = iconOf(h.icon);
+                    return (
+                      <li
+                        key={h.title}
+                        className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-2.5"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="grid size-8 place-items-center rounded-lg border border-line bg-sunken text-ink-2"
+                        >
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="grid min-w-0">
+                          <span
+                            lang="en"
+                            dir="ltr"
+                            className="font-medium text-[14px] text-ink leading-snug [overflow-wrap:anywhere]"
+                          >
+                            {h.title}
+                          </span>
+                          {h.line ? (
+                            <span
+                              lang="en"
+                              dir="ltr"
+                              className="text-small text-ink-2 [overflow-wrap:anywhere]"
+                            >
+                              {h.line}
+                            </span>
+                          ) : null}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="m-0 text-small text-ink-2">
+                  <Trans>Fixes and small improvements</Trans>
+                </p>
+              )}
+            </div>
+          ))}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * A highlight's picture on its overview card: a clip's still poster (the clip itself only on its
+ * slide) or the picture; the area's icon when there is none, it fails, or there's no connection.
+ */
+function Thumb({ slide, online }: { slide: Slide; online: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const media = slide.media;
+  const src = media ? (media.kind === 'video' ? media.poster : media.src) : null;
+  const Icon = iconOf(slide.icon);
+  const frame =
+    'relative block aspect-[16/10] w-full overflow-hidden rounded-lg border border-line bg-sunken';
+  if (!media || !src || failed || (!online && !loaded)) {
+    return (
+      <span
+        data-media="fallback"
+        aria-hidden="true"
+        className={cn(frame, 'grid place-items-center')}
+      >
+        <Icon className="size-6 text-ink-2" />
+      </span>
+    );
+  }
+  return (
+    <span aria-hidden="true" className={frame}>
+      <img
+        src={`${import.meta.env.BASE_URL}${src}`}
+        width={media.width}
+        height={media.height}
+        alt=""
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+        className="block size-full object-cover"
+      />
+    </span>
   );
 }
 
@@ -173,10 +514,16 @@ const SWIPE = 40;
 function Showcase({
   version,
   slides,
+  first,
+  onOverview,
   onDone,
 }: {
   version: string;
   slides: readonly Slide[];
+  /** The slide it opens on (the card that was tapped). */
+  first: number;
+  /** All highlights: back to the overview, from the slide shown. */
+  onOverview: (index: number) => void;
   onDone: () => void;
 }) {
   const { t, i18n } = useLingui();
@@ -185,7 +532,7 @@ function Showcase({
   const rtl = directionOf(locale) === 'rtl';
   const still = useMediaQuery('(prefers-reduced-motion: reduce)');
   const online = useOnline();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(first);
   // Paused by the person (Pause), or never started: with reduced motion, until they press Play.
   const [paused, setPaused] = useState(still);
   const [hidden, setHidden] = useState(() => document.visibilityState === 'hidden');
@@ -193,6 +540,7 @@ function Showcase({
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
   const primary = useRef<HTMLButtonElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const headings = useRef<(HTMLHeadingElement | null)[]>([]);
   const last = index === slides.length - 1;
   const total = f.num(slides.length);
 
@@ -212,6 +560,11 @@ function Showcase({
     if (index === 1) primary.current?.focus();
     go(index - 1);
   };
+
+  // Opened from its card: the focus on the slide's title, so a screen reader starts there.
+  useEffect(() => {
+    headings.current[first]?.focus();
+  }, [first]);
 
   useEffect(() => {
     if (still) setPaused(true);
@@ -286,11 +639,17 @@ function Showcase({
 
   return (
     <div className="-mt-2 grid min-w-0 gap-3">
-      <p className="m-0 text-small text-ink-2">
-        <Trans>
-          Version <span className="ltr tabular-nums">{version}</span>
-        </Trans>
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <Button variant="ghost" className="min-h-11 -ms-2" onPress={() => onOverview(index)}>
+          <ChevronStartIcon className="size-4" />
+          <Trans>All highlights</Trans>
+        </Button>
+        <p className="m-0 text-small text-ink-2">
+          <Trans>
+            Version <span className="ltr tabular-nums">{version}</span>
+          </Trans>
+        </p>
+      </div>
       <p className="sr-only" aria-live="polite">
         {said}
       </p>
@@ -347,9 +706,13 @@ function Showcase({
                   />
                   <div className="grid gap-1">
                     <h3
+                      ref={(el) => {
+                        headings.current[i] = el;
+                      }}
+                      tabIndex={-1}
                       lang="en"
                       dir="ltr"
-                      className="m-0 font-semibold text-[18px] leading-snug text-ink [overflow-wrap:anywhere]"
+                      className="m-0 font-semibold text-[18px] leading-snug text-ink outline-none [overflow-wrap:anywhere]"
                     >
                       {slide.title}
                     </h3>
@@ -457,6 +820,9 @@ const AREA_ICONS: Record<string, (p: { className?: string }) => ReactNode> = {
   help: HelpIcon,
 };
 
+/** A highlight's area icon, or the star when it names none (or one the app doesn't have). */
+const iconOf = (icon: string | null) => (icon && AREA_ICONS[icon]) || StarIcon;
+
 /**
  * A slide's picture or clip in a 16:10 frame, sized before it loads; the area's icon when there is
  * none, it fails, or there's no connection and it never loaded.
@@ -483,7 +849,7 @@ function SlideMedia({
   const [loaded, setLoaded] = useState(false);
   const media = slide.media;
   const base = import.meta.env.BASE_URL;
-  const Icon = (slide.icon && AREA_ICONS[slide.icon]) || StarIcon;
+  const Icon = iconOf(slide.icon);
   const frame =
     'relative aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-line bg-sunken';
 

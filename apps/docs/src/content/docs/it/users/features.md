@@ -130,3 +130,4 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Di cosa ha bisogno](/it/install/hardware/)**: un container e Postgres; provato su 1 GB di RAM e
   un core della CPU.
 - **[Modello di sicurezza](/it/admin/security-model/)**: nessuna telemetria; nulla esce dal server se non lo attivi tu.
+- **[Novità](/it/users/first-run/#7-fai-il-tour)**: dopo un aggiornamento, la versione da cui vieni, i punti salienti della versione e quelle che hai saltato, raccolte sotto.

@@ -29520,3 +29520,31 @@ msgstr "Rendi copertina, foto {n}"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "Fotocamera cambiata"
+
+#: src/components/whats-new.tsx
+msgid "Updated to <0>{version}</0>"
+msgstr "Aggiornato alla <0>{version}</0>"
+
+#: src/components/whats-new.tsx
+msgid "from <0>{from}</0>"
+msgstr "dalla <0>{from}</0>"
+
+#: src/components/whats-new.tsx
+msgid "Fixes and small improvements"
+msgstr "Correzioni e piccoli miglioramenti"
+
+#: src/components/whats-new.tsx
+msgid "Also since <0>{from}</0>: <1>{versions}</1>"
+msgstr "Anche dalla <0>{from}</0>: <1>{versions}</1>"
+
+#: src/components/whats-new.tsx
+msgid "Release notes"
+msgstr "Note di rilascio"
+
+#: src/components/whats-new.tsx
+msgid "All highlights"
+msgstr "Tutto in evidenza"
+
+#: src/routes/_app/help.tsx
+msgid "Version <0>{version}</0>: fixes and small improvements."
+msgstr "Versione <0>{version}</0>: correzioni e piccoli miglioramenti."
