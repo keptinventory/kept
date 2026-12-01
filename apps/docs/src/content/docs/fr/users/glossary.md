@@ -147,7 +147,7 @@ Boîte : voir Conteneur.
 
 ## W
 
-**Nouveautés** : la carte après une mise à jour de Kept, avec les points forts de cette version, une fois par personne ; **Aide** la réaffiche. [Faire un tour](/fr/users/first-run/#7-faire-la-visite)
+**Nouveautés** : la carte après une mise à jour de Kept, avec les points forts de cette version ou ses seules corrections, une fois par personne ; **Aide** la réaffiche. [Faire un tour](/fr/users/first-run/#7-faire-la-visite)
 
 ## Articles associés
 

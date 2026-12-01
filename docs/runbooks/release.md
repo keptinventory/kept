@@ -174,7 +174,9 @@ pull request.
    First write the **highlights**: 2–4 bullets, each led by a bold sentence, with the pull request
    or issue it came from, in an ignored file (under `.tmp/`). They open the
    release page and the Discord post; without the file there is no Highlights section, and nothing
-   is written for you. `gh` must be signed in (any account; read-only queries): it adds
+   is written for you. A release of fixes only may skip them: What's new then shows a short card,
+   "Fixes and small improvements", with the notes (`.tmp/release/release-pr.sh` still asks for the
+   file, so call `changelog.mjs` without `--highlights` for such a release). `gh` must be signed in (any account; read-only queries): it adds
    "closes #N, reported by @x" to each change's line and the Contributors line. Without it the
    section is still written, with a warning and neither.
 

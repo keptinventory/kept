@@ -137,7 +137,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   Homebox import takes its links' titles from Paperless
   ([Paperless](https://keptinventory.info/users/paperless/)).
 - **Install.** Pick how you run Kept (Docker Compose, Kubernetes, from source or Home Assistant)
-  and follow its steps on one page ([install](https://keptinventory.info/install/)).
+  and follow its steps on one page ([install](https://keptinventory.info/install/)). After an
+  update, What's new shows what changed since the version you last used.
 - **Backups you can read.** Nightly restic backups to a directory, S3 or SFTP, each with a copy
   that opens in a browser without Kept; imports from Homebox (a past import can be repaired, the
   codes it kept removed in one go) and CSV, full exports.

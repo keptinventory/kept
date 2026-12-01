@@ -21190,6 +21190,30 @@ msgstr "封面会显示在 <0>{name}</0> 的页面顶部、它的图块上、搜
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
 msgstr "照片会保留在 {where} 上，第 {n} 张照片作为封面。草稿及其图片仍保留在收件箱中。"
 
+msgid "Updated to <0>{version}</0>"
+msgstr "已更新到 <0>{version}</0>"
+
+msgid "from <0>{from}</0>"
+msgstr "从 <0>{from}</0> 更新"
+
+msgid "Fixes and small improvements"
+msgstr "问题修复与小改进"
+
+msgid "Also since <0>{from}</0>:"
+msgstr "自 <0>{from}</0> 以来还有："
+
+msgid "Release notes"
+msgstr "发布说明"
+
+msgid "All highlights"
+msgstr "全部亮点"
+
+msgid "Version <0>{version}</0>: fixes and small improvements."
+msgstr "版本 <0>{version}</0>：问题修复与小改进。"
+
+msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
+msgstr "<0>{version}</0> 之前的版本见<1>发布页面</1>。"
+
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
 msgstr "日期、数字和金额的写法。文字仍使用你的语言。"

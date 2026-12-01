@@ -147,7 +147,7 @@ Caja: véase Contenedor.
 
 ## W
 
-**Qué hay de nuevo**: la tarjeta después de que se actualiza Kept, con los puntos destacados de esa versión, una vez por persona; **Ayuda** la muestra de nuevo. [Haz un recorrido](/es/users/first-run/#7-toma-el-tour)
+**Qué hay de nuevo**: la tarjeta después de que se actualiza Kept, con los puntos destacados de esa versión o solo sus correcciones, una vez por persona; **Ayuda** la muestra de nuevo. [Haz un recorrido](/es/users/first-run/#7-toma-el-tour)
 
 ## Relacionado
 

@@ -148,7 +148,7 @@ Hộp: xem Vật chứa.
 
 ## W
 
-**Có gì mới**: thẻ sau khi Kept cập nhật, với điểm nổi bật của bản phát hành đó, một lần mỗi người; **Trợ giúp** hiển thị lại. [Tham quan](/vi/users/first-run/#7-xem-hướng-dẫn)
+**Có gì mới**: thẻ sau khi Kept cập nhật, với điểm nổi bật của bản phát hành đó hoặc chỉ các bản sửa lỗi, một lần mỗi người; **Trợ giúp** hiển thị lại. [Tham quan](/vi/users/first-run/#7-xem-hướng-dẫn)
 
 ## Liên quan
 

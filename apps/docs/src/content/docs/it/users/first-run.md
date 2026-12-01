@@ -149,9 +149,10 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 
 Alcuni suggerimenti una tantum appaiono la prima volta che utilizzi Acquisisci, Scansione, i valori suggeriti dell'In arrivo o le Etichette.
 
-Dopo l'aggiornamento di Kept, **Novità di Kept** mostra i punti salienti di quella versione, una volta per versione per ogni persona, su ogni dispositivo: una per diapositiva, con un'immagine o un breve clip, il suo titolo e una riga.
-**Avanti** e **Indietro**, i puntini, le frecce o uno scorrimento spostano tra di esse; l'ultima diapositiva **Ho capito** la rimuove, e **Aiuto → Novità** la mostra nuovamente.
-I clip vengono riprodotti silenziati e possono essere messi in pausa; con il movimento ridotto attivato, rimangono fermi finché non premi **Riproduci**. Offline, una diapositiva mostra l'icona della sezione al posto dell'immagine. Non viene mai mostrato su un nuovo account, o sopra Acquisisci o Scansione. I punti salienti sono in inglese in ogni lingua, con un link alle note complete della versione su GitHub.
+Dopo l'aggiornamento di Kept, **Novità di Kept** mostra cosa è cambiato, una volta per versione per ogni persona, su ogni dispositivo. In alto c'è **Aggiornato alla** con la nuova versione, poi **dalla** versione che usavi prima, quando Kept la conosce.
+I punti salienti della versione sono schede su una sola schermata, ognuna con un'immagine o l'icona della sua sezione, un titolo e una riga; toccane una per aprire la sua diapositiva, con un breve clip quando c'è. **Avanti** e **Indietro**, i puntini, le frecce o uno scorrimento spostano tra le diapositive, e **Tutto in evidenza** torna alle schede.
+Una versione di sole correzioni mostra **Correzioni e piccoli miglioramenti**. Se hai saltato delle versioni, **Anche dalla** le elenca sotto la nuova; aprilo per i punti salienti e le note di ciascuna. **Ho capito** chiude la scheda, e **Aiuto → Novità** la mostra di nuovo.
+I clip vengono riprodotti silenziati e possono essere messi in pausa; con il movimento ridotto attivato, rimangono fermi finché non premi **Riproduci**. Offline, una scheda mostra l'icona della sezione al posto dell'immagine. Non viene mai mostrato su un nuovo account, o sopra Acquisisci o Scansione. I punti salienti sono in inglese in ogni lingua, con un link alle note complete della versione su GitHub.
 
 :::tip[Tieni le chiavi]
 Prima della prima chiave IA, valore segreto o backup, Kept attende finché l'amministratore dell'istanza non salva il
