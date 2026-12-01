@@ -1,3 +1,4 @@
+import { profileRegion, tagWithRegion } from '@kept/shared';
 import type { Pools } from '../db/pools.js';
 import type { AdminAlertKind } from '../db/schema/alerts.js';
 import { withSystem } from '../db/scope.js';
@@ -48,6 +49,7 @@ type PushTo = {
   userId: string;
   name: string;
   locale: string;
+  region: string | null;
   timezone: string;
 };
 
@@ -103,7 +105,7 @@ export async function raiseAlert(
         ? (
             await client.query<PushTo>(
               `SELECT c.id AS "channelId", c.user_id AS "userId", p.display_name AS name,
-                      p.locale, p.timezone
+                      p.locale, p.region, p.timezone
                  FROM public.notification_channels c
                  JOIN public.user_profiles p ON p.user_id = c.user_id
                 WHERE c.kind = 'webpush' AND c.user_id = ANY($1::uuid[])
@@ -136,7 +138,14 @@ export async function raiseAlert(
     const outcome = await push
       ?.send(
         { id: p.channelId, kind: 'webpush', userId: p.userId },
-        { userId: p.userId, name: p.name, locale: p.locale, timezone: p.timezone, email: null },
+        {
+          userId: p.userId,
+          name: p.name,
+          // The language with the region its dates are written for (#500), as reminders send.
+          locale: tagWithRegion(p.locale, profileRegion(p.region, p.locale)),
+          timezone: p.timezone,
+          email: null,
+        },
         { mode: 'alert', alert: kind, details: payload },
       )
       .catch((err: unknown) => {

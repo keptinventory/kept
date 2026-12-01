@@ -1,3 +1,4 @@
+import { REGIONS } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Pools } from '../db/pools.js';
@@ -15,13 +16,15 @@ import { RECOVERY_KIT_KEY } from '../setup/recovery-kit.js';
 // GET /api/v1/me (the web shell's first query): who is signed in, their
 // display preferences, whether they are an instance admin, and the locations they belong to.
 //
-// PATCH /api/v1/me {suggestLocation?, hidePersonal?, locale?, units?}: "Suggest where I am" (the
-// phone's location suggestion), "Hide Personal" (#392), the language chosen in the app (what mail
-// is written in, mail/transport.ts) and metric or imperial (#385: map sizes, label sizes, fuel
-// use and a new odometer's unit; stored values never change) are the person's, across devices, in
-// user_profiles. Audited `me.preferences` on the person's own account.
-// → 200 {suggestLocation, hidePersonal, locale, units}. Hiding Personal while it is the only location the session
-// can see is 409; hidden already and left with nothing else, it shows by itself
+// PATCH /api/v1/me {suggestLocation?, hidePersonal?, locale?, units?, region?}: "Suggest where I
+// am" (the phone's location suggestion), "Hide Personal" (#392), the language chosen in the app
+// (what mail is written in, mail/transport.ts), metric or imperial (#385: map sizes, label sizes,
+// fuel use and a new odometer's unit; stored values never change) and the region dates, numbers
+// and money are written for (#500: a region subtag from @kept/shared REGIONS, null for the
+// language's usual one) are the person's, across devices, in user_profiles. Audited
+// `me.preferences` on the person's own account.
+// → 200 {suggestLocation, hidePersonal, locale, units, region}. Hiding Personal while it is the
+// only location the session can see is 409; hidden already and left with nothing else, it shows by itself
 // (kept.hidden_location_ids, read on every request), and that is what `personalHidden` reports.
 //
 // GET /me also answers an account in its 30 days before deletion (D225), with `deletion` set: the
@@ -51,6 +54,8 @@ const Me = z.object({
     units: z.enum(UNITS),
     theme: z.enum(THEMES),
     digits: z.enum(DIGITS),
+    /** Where dates, numbers and money are written for (#500); null: the language's usual region. */
+    region: z.string().nullable(),
     /** "Suggest where I am" (D39's phone suggestion), off by default. */
     suggestLocation: z.boolean(),
     /** "Hide Personal" as they set it; `personalHidden` is whether it applies right now. */
@@ -98,11 +103,12 @@ export async function meRoutes(
           units: (typeof UNITS)[number];
           theme: (typeof THEMES)[number];
           digits: (typeof DIGITS)[number];
+          region: string | null;
           suggest_location: boolean;
           hide_personal: boolean;
           managed: boolean;
         }>(
-          `SELECT display_name, timezone, locale, units, theme, digits, suggest_location,
+          `SELECT display_name, timezone, locale, units, theme, digits, region, suggest_location,
                   hide_personal, managed
            FROM public.user_profiles WHERE user_id = kept.current_user_id()`,
         );
@@ -170,6 +176,7 @@ export async function meRoutes(
           units: kept.profile?.units ?? 'metric',
           theme: kept.profile?.theme ?? 'system',
           digits: kept.profile?.digits ?? 'western',
+          region: kept.profile?.region ?? null,
           suggestLocation: kept.profile?.suggest_location === true,
           hidePersonal: kept.profile?.hide_personal === true,
         },
@@ -195,6 +202,7 @@ export async function meRoutes(
       hidePersonal: z.boolean().optional(),
       locale: z.enum(MAIL_LOCALES).optional(),
       units: z.enum(UNITS).optional(),
+      region: z.enum(REGIONS).nullable().optional(),
     })
     .strict()
     .refine(
@@ -202,8 +210,9 @@ export async function meRoutes(
         b.suggestLocation !== undefined ||
         b.hidePersonal !== undefined ||
         b.locale !== undefined ||
-        b.units !== undefined,
-      { message: 'Send suggestLocation, hidePersonal, locale or units.' },
+        b.units !== undefined ||
+        b.region !== undefined,
+      { message: 'Send suggestLocation, hidePersonal, locale, units or region.' },
     );
   app.patch(
     '/api/v1/me',
@@ -216,6 +225,7 @@ export async function meRoutes(
             hidePersonal: z.boolean(),
             locale: z.string(),
             units: z.enum(UNITS),
+            region: z.string().nullable(),
           }),
         },
       },
@@ -227,8 +237,9 @@ export async function meRoutes(
           hide_personal: boolean;
           locale: string;
           units: (typeof UNITS)[number];
+          region: string | null;
         }>(
-          `SELECT suggest_location, hide_personal, locale, units FROM public.user_profiles
+          `SELECT suggest_location, hide_personal, locale, units, region FROM public.user_profiles
             WHERE user_id = kept.current_user_id() FOR UPDATE`,
         );
         const before = rows[0];
@@ -238,6 +249,7 @@ export async function meRoutes(
           hide_personal: req.body.hidePersonal ?? before.hide_personal,
           locale: req.body.locale ?? before.locale,
           units: req.body.units ?? before.units,
+          region: req.body.region === undefined ? before.region : req.body.region,
         };
         if (want.hide_personal && !before.hide_personal && !(await hasAnotherLocation(client))) {
           throw conflict('Personal is your only location, so it stays. Add or join another first.');
@@ -246,13 +258,14 @@ export async function meRoutes(
           before.suggest_location !== want.suggest_location ||
           before.hide_personal !== want.hide_personal ||
           before.locale !== want.locale ||
-          before.units !== want.units
+          before.units !== want.units ||
+          before.region !== want.region
         ) {
           await client.query(
             `UPDATE public.user_profiles
-                SET suggest_location = $1, hide_personal = $2, locale = $3, units = $4
+                SET suggest_location = $1, hide_personal = $2, locale = $3, units = $4, region = $5
               WHERE user_id = kept.current_user_id()`,
-            [want.suggest_location, want.hide_personal, want.locale, want.units],
+            [want.suggest_location, want.hide_personal, want.locale, want.units, want.region],
           );
           await auditMine(tx, scope.userId, {
             action: 'me.preferences',
@@ -269,6 +282,7 @@ export async function meRoutes(
             hidePersonal: want.hide_personal,
             locale: want.locale,
             units: want.units,
+            region: want.region,
           },
         };
       }),

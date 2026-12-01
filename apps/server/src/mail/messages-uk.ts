@@ -199,10 +199,10 @@ function ukCapOf(c: AiCapFacts): string {
         : `квота на ключі ШІ цього сервера`;
   }
 }
-const ukUsed = (c: AiCapFacts) =>
+const ukUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.currency} ${c.used} із ${c.currency} ${c.limit}`
-    : `токенів: ${tokens('uk', c.used)} із ${tokens('uk', c.limit)}`;
+    : `токенів: ${tokens('uk', c.used, region)} із ${tokens('uk', c.limit, region)}`;
 
 function ukCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = ukCapOf(c);
@@ -210,7 +210,7 @@ function ukCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept: ${cap}: використано 80% цього місяця`,
       paragraphs: [
-        `${capitalise(cap)}: ${ukUsed(c)} із початку місяця.`,
+        `${capitalise(cap)}: ${ukUsed(c, ctx.region)} із початку місяця.`,
         'Коли ліміт буде досягнуто, ШІ призупиниться до 1-го числа наступного місяця. Сканування й далі зберігаються, а їхні фото буде прочитано після відновлення ШІ.',
       ],
       action: { label: 'Відкрити налаштування ШІ', url: aiPage(ctx, c.scope) },
@@ -220,7 +220,7 @@ function ukCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: ШІ призупинено до ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${capitalise(cap)}: вичерпано, ${ukUsed(c)} цього місяця.`,
+      `${capitalise(cap)}: вичерпано, ${ukUsed(c, ctx.region)} цього місяця.`,
       `ШІ призупинено до ${day(c.pausedUntil)}. Сканування й далі зберігаються, а їхні фото буде прочитано після відновлення. Щоб відновити раніше, збільшіть або приберіть ліміт.`,
     ],
     action: { label: 'Відновити зараз', url: aiPage(ctx, c.scope) },
@@ -270,8 +270,8 @@ export const UK: CoreTable = {
     ],
     footnote: 'Якщо ви не вносили цю зміну, зв’яжіться з людиною, яка керує вашим Kept.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('uk', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('uk', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `Ваш обліковий запис Kept буде видалено ${day}`,
       paragraphs: [
@@ -323,8 +323,8 @@ export const UK: CoreTable = {
     footnote: 'Якщо це не ви, нічого робити не потрібно.',
   }),
   'security-notice': (m, ctx) => UK_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('uk', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('uk', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} на ${os}`);
     const form = new Intl.PluralRules('uk').select(m.left);
     return {

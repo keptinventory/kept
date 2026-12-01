@@ -1,6 +1,6 @@
 import { displayConsumption, type FuelUnit, formatMoney, printedCode } from '@kept/shared';
 import { type ReportLocale, wordsFor } from '../labels.js';
-import { colonOf, dirOf, intlLocaleOf, numberingOf, sepOf } from '../locale.js';
+import { colonOf, dirOf, intlLocaleOf, numberingOf, numbersLocaleOf, sepOf } from '../locale.js';
 import { PDF_WORDS, type VehicleWords } from '../words/index.js';
 import type { GatheredVehicle, VehicleReportOptions } from './gather.js';
 
@@ -107,11 +107,12 @@ export function buildVehicleView(
 ): VehicleView {
   const w = PDF_WORDS[options.locale].vehicle;
   const sep = sepOf(options.locale);
-  const intl = intlLocaleOf(options.locale);
+  const intl = intlLocaleOf(options.locale, options.region);
+  const numbers = numbersLocaleOf(options.locale, options.region);
   const numberingSystem = numberingOf(options.locale, options.digits);
-  const nf = new Intl.NumberFormat(intl, { numberingSystem, maximumFractionDigits: 3 });
-  const n1 = new Intl.NumberFormat(intl, { numberingSystem, maximumFractionDigits: 1 });
-  const plain = new Intl.NumberFormat(intl, { numberingSystem, useGrouping: false });
+  const nf = new Intl.NumberFormat(numbers, { numberingSystem, maximumFractionDigits: 3 });
+  const n1 = new Intl.NumberFormat(numbers, { numberingSystem, maximumFractionDigits: 1 });
+  const plain = new Intl.NumberFormat(numbers, { numberingSystem, useGrouping: false });
   const dateF = new Intl.DateTimeFormat(intl, {
     dateStyle: 'medium',
     timeZone: 'UTC',
@@ -129,7 +130,11 @@ export function buildVehicleView(
     timeZone: safeTimeZone(g.locationTimezone),
   }).format(ctx.now);
   const money = (amount: string, currency: string) =>
-    formatMoney(amount, currency, { locale: options.locale, digits: options.digits });
+    formatMoney(amount, currency, {
+      locale: options.locale,
+      digits: options.digits,
+      region: options.region ?? null,
+    });
   const unit = g.meter ? (w.distance[g.meter.unit] ?? g.meter.unit) : '';
   const value = (v: string | null) =>
     v === null ? '' : `${nf.format(Number(v))}${unit ? ` ${unit}` : ''}`;

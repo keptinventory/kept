@@ -143,8 +143,9 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Your own network or HTTPS.** Works over plain http at home, with sign-ins as long as you set
   and more than one address; an export with secret values needs HTTPS.
 - **Languages:** Arabic (right to left), English, French, German, Italian, Simplified Chinese,
-  Spanish, Ukrainian and Vietnamese; type to find yours, and amounts are read as your language
-  writes them. The user, admin and install docs are in each of them but Simplified Chinese, for now.
+  Spanish, Ukrainian and Vietnamese; type to find yours, and a region for dates, numbers and money
+  apart from the language, which mail, reminders and PDFs follow too. The user, admin and install
+  docs are in each of them but Simplified Chinese, for now.
 
 <p align="center">
   <img src="docs/assets/claude-mcp.webp" alt="Claude Code connected to Kept over MCP: asked to add a TV with its serial number, it puts it in Home › Living room" width="720">

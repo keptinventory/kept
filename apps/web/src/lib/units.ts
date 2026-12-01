@@ -40,17 +40,18 @@ export function useUnitSystem(): UnitSystem {
  * centimetres or whole inches (80 cm, 31 in). `tag` is their locale with its digits.
  */
 export function useLengths() {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const system = useUnitSystem();
   return useMemo(() => {
-    const tag = formatLocale(locale, digits);
+    // Unit words ("ft", "in", "m") are the language's: the words tag (#500).
+    const tag = formatLocale(locale, digits, region);
     return {
       system,
       tag,
       imperial: system === 'imperial',
       span: (cm: number, metric: 'm' | 'cm' = 'm') => formatSpan(cm, tag, system, metric),
     };
-  }, [locale, digits, system]);
+  }, [locale, digits, system, region]);
 }
 
 const INTL_UNITS: Record<string, string> = { km: 'kilometer', mi: 'mile', h: 'hour' };
@@ -72,9 +73,9 @@ export function meterUnitLabel(unit: string, locale: Locale, tag: string = local
 
 /** `(unit) => label` in the reader's language; null and undefined read as "". */
 export function useMeterUnit(): (unit: string | null | undefined) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return useMemo(() => {
-    const tag = formatLocale(locale, digits);
+    const tag = formatLocale(locale, digits, region);
     const cache = new Map<string, string>();
     return (unit) => {
       if (!unit) return '';
@@ -85,7 +86,7 @@ export function useMeterUnit(): (unit: string | null | undefined) => string {
       }
       return label;
     };
-  }, [locale, digits]);
+  }, [locale, digits, region]);
 }
 
 /** A plain number ("1400", "12.5") in Eastern digits with "٫"; anything else unchanged. */
@@ -98,7 +99,7 @@ export function easternTyped(value: string): string {
 /** `(value) => value` as the reader types it: Eastern digits when they read Eastern digits. */
 export function useTypedNumber(): (value: string | number) => string {
   const { locale, digits } = usePrefs();
-  const eastern = formatLocale(locale, digits) === 'ar-u-nu-arab';
+  const eastern = locale === 'ar' && digits === 'eastern';
   return useMemo(
     () => (value) => (eastern ? easternTyped(String(value)) : String(value)),
     [eastern],

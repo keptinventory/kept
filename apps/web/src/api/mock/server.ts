@@ -6,6 +6,7 @@
  * Never imported by production code paths: main.tsx loads it only behind a compile-time flag
  * that is false in a production build, so it is not in the bundle.
  */
+import { isRegion } from '@kept/shared';
 import { assistantMockRoutes } from '../assistant/mock';
 import { captureMockRoutes } from '../capture/mock';
 import { AUDIT_EVENT_HEADER } from '../client';
@@ -191,19 +192,25 @@ export function createMockApi(state: MockState): MockApi {
       hidePersonal: hide,
       locale,
       units,
+      region,
     } = body as {
       suggestLocation?: unknown;
       hidePersonal?: unknown;
       locale?: unknown;
       units?: unknown;
+      region?: unknown;
     };
     const unitsOk = units === 'metric' || units === 'imperial';
     if (units !== undefined && !unitsOk) return err(400, 'validation', 'The request is not valid.');
+    const regionOk = region === null || isRegion(region);
+    if (region !== undefined && !regionOk)
+      return err(400, 'validation', 'The request is not valid.');
     if (
       typeof on !== 'boolean' &&
       typeof hide !== 'boolean' &&
       typeof locale !== 'string' &&
-      !unitsOk
+      !unitsOk &&
+      region === undefined
     )
       return err(400, 'validation', 'The request is not valid.');
     const others = state.locations.some((l) => l.kind !== 'personal');
@@ -215,6 +222,7 @@ export function createMockApi(state: MockState): MockApi {
       ...(typeof hide === 'boolean' ? { hidePersonal: hide } : {}),
       ...(typeof locale === 'string' ? { locale } : {}),
       ...(unitsOk ? { units: units as 'metric' | 'imperial' } : {}),
+      ...(region !== undefined ? { region: region as string | null } : {}),
     };
     state.me.personalHidden = state.me.profile.hidePersonal === true && others;
     state.locations = state.locations.map((l) =>
@@ -225,6 +233,7 @@ export function createMockApi(state: MockState): MockApi {
       hidePersonal: state.me.profile.hidePersonal === true,
       locale: state.me.profile.locale,
       units: state.me.profile.units,
+      region: state.me.profile.region ?? null,
     };
   });
   add('GET', paths.mySessions, () => requireSession() ?? { sessions: state.sessions });

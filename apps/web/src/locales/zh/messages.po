@@ -21153,3 +21153,15 @@ msgstr "设为封面，第 {n} 张照片"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "已切换摄像头"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "日期、数字和金额的写法。文字仍使用你的语言。"
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "无法更改区域"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "自动（{name}）"

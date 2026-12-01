@@ -90,6 +90,15 @@ Each list's own parameters are in the reference.
 and reminders follow it. It takes one of the app's languages, and `GET /api/v1/me` answers it as
 `profile.locale`.
 
+`PATCH /api/v1/me {region}` keeps the region dates, numbers and money are written for, apart from
+the language: a region subtag from @kept/shared `REGIONS` (`DE`, or `419` for Latin America), or
+null for the language's usual region. `GET /api/v1/me` answers it as `profile.region`. Mail,
+reminders, the calendar feed, PDFs and the readable copy follow it; with none chosen, a profile
+locale that carries a region (`en-GB`) still counts. The report requests (`POST
+/api/v1/reports/inventory`, `…/insurance`, `…/vehicle-history`, `…/condition`, `…/move`) take
+an optional `region` too; left out, the requester's own applies, and null is the language's
+usual region.
+
 A person can [hide their Personal location](/users/locations/#hide-personal):
 `PATCH /api/v1/me {hidePersonal}`, 409 while it's the only location the session can see. `GET
 /api/v1/me` answers `profile.hidePersonal` (what they set) and `personalHidden` (whether it applies

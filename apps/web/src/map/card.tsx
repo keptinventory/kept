@@ -41,7 +41,7 @@ import { useTypeName } from '@/components/things/names';
 import { QrCode } from '@/components/ui/qr-code';
 import { publicOrigin } from '@/lib/base-path';
 import { useFormat } from '@/lib/format';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 import { useLengths } from '@/lib/units';
 import { HeightField } from './height';
 import { useModelNames, useRoomKindNames, useSurfaceNames } from './labels';
@@ -414,8 +414,8 @@ function CompartmentGrid({
 export function MapCard(p: CardProps) {
   const { t } = useLingui();
   const f = useFormat();
-  const { locale, digits } = usePrefs();
-  const tag = formatLocale(locale, digits);
+  const { locale, digits, region } = usePrefs();
+  const tag = numberLocale(locale, digits, region);
   const lengths = useLengths();
   const models = useModelNames();
   const kinds = useRoomKindNames();

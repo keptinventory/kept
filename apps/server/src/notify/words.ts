@@ -1,4 +1,4 @@
-import type { ActiveSourceType, OccurrenceKind } from '@kept/shared';
+import { type ActiveSourceType, type OccurrenceKind, regionTags, usualRegion } from '@kept/shared';
 import type { MailLocale } from '../mail/messages.js';
 
 // How a reminder reads, in each language Kept mails in (D204; L113): the one wording the email
@@ -40,8 +40,10 @@ export type StaleMeter = {
 };
 
 export type ReminderWords = {
-  /** The Intl tag dates and numbers are written in (Arabic keeps Western digits, as all mail). */
+  /** The Intl tag dates are written in (Arabic keeps Western digits, as all mail). */
   tag: string;
+  /** The Intl tag numbers are written in: the region's way (#500), else `tag`. */
+  numbers: string;
   /** One sentence, no full stop: the thing, what is due and when. */
   headline: (f: ReminderFacts) => string;
   /** A short label: the calendar event's and a push notification's title, before the name. */
@@ -74,27 +76,35 @@ const where = (tag: string) => (f: ReminderFacts) =>
     ? f.locationName
     : [f.subject.path, f.locationName].filter((p): p is string => !!p).join(separator(tag));
 
-type Phrase = (name: string, when: string, f: ReminderFacts) => string;
+/** `tag` is the one dates are written in, for a phrase that writes another date itself. */
+type Phrase = (name: string, when: string, f: ReminderFacts, tag: string) => string;
+
+/** A language's words, and the same words for other tags (a region's, #500). */
+type Speaker = ReminderWords & { as: (tag: string, numbers: string) => ReminderWords };
 
 /** Builds a language's words from its phrases: `when` is the date (or reading) already written. */
 function words(
-  tag: string,
+  base: string,
   on: (f: ReminderFacts, day: string) => string,
   at: (value: string) => string,
   headlines: Record<ActiveSourceType, Partial<Record<OccurrenceKind, Phrase>> & { any: Phrase }>,
   labels: Record<ActiveSourceType, (f: ReminderFacts) => string>,
-): ReminderWords {
-  const when = (f: ReminderFacts) =>
-    f.dueOn ? on(f, longDay(tag, f.dueOn)) : at(reading(tag, f.dueValue, f.unit));
-  return {
-    tag,
-    headline: (f) => {
-      const table = headlines[f.sourceType];
-      return (table[f.kind] ?? table.any)(f.subject.name, when(f), f);
-    },
-    label: (f) => labels[f.sourceType](f),
-    where: where(tag),
+): Speaker {
+  const build = (tag: string, numbers: string): ReminderWords => {
+    const when = (f: ReminderFacts) =>
+      f.dueOn ? on(f, longDay(tag, f.dueOn)) : at(reading(numbers, f.dueValue, f.unit));
+    return {
+      tag,
+      numbers,
+      headline: (f) => {
+        const table = headlines[f.sourceType];
+        return (table[f.kind] ?? table.any)(f.subject.name, when(f), f, tag);
+      },
+      label: (f) => labels[f.sourceType](f),
+      where: where(tag),
+    };
   };
+  return { ...build(base, base), as: build };
 }
 
 /** A document's title, else its kind in words, else `fallback`. */
@@ -117,9 +127,9 @@ const stale =
     read: (meter: string, n: string, day: string) => string,
     due: (meter: string, n: string, when: string) => string,
   ): Phrase =>
-  (n, w, f) => {
+  (n, w, f, written = tag) => {
     const meter = f.meter?.label ? quote(f.meter.label) : kinds[f.meter?.kind ?? 'custom'];
-    return f.meter?.readOn ? read(meter, n, longDay(tag, f.meter.readOn)) : due(meter, n, w);
+    return f.meter?.readOn ? read(meter, n, longDay(written, f.meter.readOn)) : due(meter, n, w);
   };
 
 // Expiring documents' kinds (@kept/shared DOCUMENT_KINDS), for a document without a title.
@@ -628,7 +638,7 @@ const ZH = words(
   },
 );
 
-export const REMINDER_WORDS: Record<MailLocale, ReminderWords> = {
+export const REMINDER_WORDS: Record<MailLocale, Speaker> = {
   ar: AR,
   de: DE,
   en: EN,
@@ -639,6 +649,26 @@ export const REMINDER_WORDS: Record<MailLocale, ReminderWords> = {
   vi: VI,
   zh: ZH,
 };
+
+const regional = new Map<string, ReminderWords>();
+
+/**
+ * A reminder's words in `locale`, its dates and numbers written for `region` (#500): the
+ * language's own words for its usual region or none. Arabic keeps Western digits, as all mail.
+ */
+export function reminderWords(locale: MailLocale, region?: string | null): ReminderWords {
+  const speaker = REMINDER_WORDS[locale];
+  if (!region || region === usualRegion(locale)) return speaker;
+  const { words, numbers } = regionTags(locale, region, 'western');
+  if (words === speaker.tag && numbers === speaker.numbers) return speaker;
+  const key = `${locale}/${region}`;
+  let w = regional.get(key);
+  if (!w) {
+    w = speaker.as(words, numbers);
+    regional.set(key, w);
+  }
+  return w;
+}
 
 /** The calendar event's title and a push notification's: "Boiler service, Kitchen". */
 export function shortTitle(w: ReminderWords, f: ReminderFacts): string {

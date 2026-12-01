@@ -29520,3 +29520,15 @@ msgstr "Zum Titelbild machen, Foto {n}"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "Kamera gewechselt"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Wie Daten, Zahlen und Beträge geschrieben werden. Die Wörter bleiben in deiner Sprache."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Region konnte nicht geändert werden"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatisch ({name})"

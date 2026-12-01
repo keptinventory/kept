@@ -124,11 +124,19 @@ tiene como máximo 20 de ellas.
   de derecha a izquierda. Las páginas de inicio de sesión tienen el mismo selector. Hasta que elijas uno, Kept sigue el idioma del navegador. Los correos y los recordatorios siguen el idioma que elegiste por última vez.
 - **Dígitos en árabe**: Occidentales (0123) u orientales (٠١٢٣), mostrados solo mientras el idioma es árabe.
   Los ID cortos y los números de serie siempre se mantienen en dígitos occidentales.
-- **Región**: **Estados Unidos** (29 oct) o **Reino Unido** (29 oct, 29/10/2026), mostrado solo
-  mientras el idioma es inglés.
-  En español, los números y las fechas siguen la región del navegador: un navegador configurado
-  para México escribe `1,234,567.5` y uno para España `1.234.567,5`.
-- **Los importes** se leen como los escribe tu idioma. Donde la coma es el separador decimal, como en
+- **Región**: para qué región se escriben las fechas, los números y los importes, en cualquier
+  idioma y aparte de él: el inglés con Alemania escribe `10.11.2026` y `1.234,50`, y todas las
+  palabras siguen en inglés. Abre la lista o escribe para encontrar una; cada región muestra la
+  fecha de hoy y un importe escritos a su manera, y los nombres están en tu idioma. **Automática**, la primera de la
+  lista y la predeterminada, no guarda una región propia: la aplicación escribe según la región
+  del navegador cuando el navegador está en tu idioma (inglés en el Reino Unido, español en
+  México) y, si no, según la región habitual de tu idioma (Estados Unidos para el inglés, Egipto
+  para el árabe); los correos y los PDF, según la región habitual de tu idioma. La región que
+  elijas se guarda en tu cuenta, así que cada dispositivo, los correos, los recordatorios y los
+  PDF escriben las fechas y los números igual; Kept nunca guarda una por sí solo. El selector de
+  fechas las escribe en el orden de tu idioma para la región (inglés para Alemania: 10/11/2026).
+  El árabe conserva su elección de dígitos en cualquier región.
+- **Los importes** se leen como los escribe tu región. Donde la coma es el separador decimal, como en
   España, `1.234` es mil doscientos treinta y cuatro y `12,50` es doce y medio. Un importe que se
   puede leer de dos maneras, como `0.125`, se rechaza en lugar de adivinarse.
 - **Formato de fecha**: **Predeterminado** (29 oct, con el año solo para otros años), 29 oct 2026,

@@ -104,6 +104,16 @@ describe('the instructions', () => {
     ]);
   });
 
+  it("writes dates and numbers the way the person's region does, when they chose one (#500)", () => {
+    const de = instructionsFor({ locale: 'en-DE', locations: [], context: null, writes: false });
+    expect(de).toContain('Reply in English.');
+    expect(de).toContain('Germany');
+    expect(de).toContain('10.11.2026');
+    expect(de).toContain('1.234,5');
+    const plain = instructionsFor({ locale: 'en', locations: [], context: null, writes: false });
+    expect(plain).not.toContain('10.11.2026');
+  });
+
   it('say a search by name only was by name only, with its note (#368)', () => {
     const text = instructionsFor({ locale: 'en', locations: [], context: null, writes: false });
     expect(text).toContain('search_mode.meaning is false');

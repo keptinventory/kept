@@ -68,9 +68,9 @@ function CallDetail({ id }: { id: string }) {
 
 /** "2.1 s". */
 function useSeconds(): (ms: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (ms) =>
-    new Intl.NumberFormat(formatLocale(locale, digits), {
+    new Intl.NumberFormat(formatLocale(locale, digits, region), {
       style: 'unit',
       unit: 'second',
       unitDisplay: 'short',

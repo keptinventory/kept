@@ -21569,3 +21569,15 @@ msgstr "Đặt làm ảnh bìa, ảnh {n}"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "Đã đổi máy ảnh"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Cách viết ngày, số và số tiền. Chữ vẫn theo ngôn ngữ của bạn."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Không thể đổi vùng"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Tự động ({name})"

@@ -81,8 +81,10 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   ein Kept auf [mehr als einer Adresse](/de/install/home-network/#mehr-als-eine-adresse), wie einem LAN-Namen und
   einem Tailscale-Namen.
 - **Sprachen**: Arabisch (rechts nach links), Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
-  Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und Datumsangaben im Stil deiner
-  Region oder wie du es wählst. Beträge werden so gelesen, wie deine Sprache sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen, vorerst außer vereinfachtem Chinesisch.
+  Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und wähle unabhängig von der
+  Sprache eine Region für Daten, Zahlen und Beträge (Englisch mit `10.11.2026` und `1.234,50` für
+  Deutschland), im Konto gespeichert, sodass E-Mails, Erinnerungen und PDFs ihr folgen; oder wähle
+  ein Datumsformat. Beträge werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen, vorerst außer vereinfachtem Chinesisch.
 
 ## Auf deinem Telefon
 

@@ -31503,3 +31503,15 @@ msgstr "Зробити обкладинкою, фото {n}"
 #: src/components/scan/scanner-view.tsx
 msgid "Camera switched"
 msgstr "Камеру змінено"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Як пишуться дати, числа та суми. Слова лишаються вашою мовою."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Не вдалося змінити регіон"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Автоматично ({name})"

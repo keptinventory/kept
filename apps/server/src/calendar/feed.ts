@@ -6,12 +6,13 @@ import {
   type NotifyKind,
   type OccurrenceKind,
   PREFERENCE_CHANNELS,
+  profileRegion,
   type Role,
 } from '@kept/shared';
 import type pg from 'pg';
 import { mailLocale } from '../mail/messages.js';
 import { effectivePreference, myPreferences, storedMap } from '../notify/prefs.js';
-import { REMINDER_WORDS, type ReminderFacts, shortTitle } from '../notify/words.js';
+import { type ReminderFacts, reminderWords, shortTitle } from '../notify/words.js';
 import { type AllDayEvent, writeCalendar } from './ical.js';
 
 // The calendar feed's content (D142, D110, D116). Built in the feed owner's own
@@ -97,10 +98,14 @@ export async function buildFeed(
   publicUrl: string,
   now = new Date(),
 ): Promise<string> {
-  const { rows: profile } = await client.query<{ locale: string }>(
-    'SELECT locale FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: profile } = await client.query<{ locale: string; region: string | null }>(
+    'SELECT locale, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
-  const words = REMINDER_WORDS[mailLocale(profile[0]?.locale)];
+  // The words in the person's language, dates for their region (#500).
+  const words = reminderWords(
+    mailLocale(profile[0]?.locale),
+    profileRegion(profile[0]?.region, profile[0]?.locale),
+  );
   const prefs = storedMap(await myPreferences(client));
   /** On some channel: chosen there, else for all locations, else the default (D239). */
   const wanted = (r: Row) =>
