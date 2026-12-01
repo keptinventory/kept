@@ -390,7 +390,7 @@ describe('Settings → Me', () => {
     expect(await findHeading('Settings')).toBeInTheDocument();
   });
 
-  it('two-factor waits for a confirmed address, and says a link removes the password', async () => {
+  it('two-factor waits for a confirmed address, and says which link keeps the password', async () => {
     const { user, mock } = await renderApp('/settings/two-factor', {
       state: firstRunScenario(),
       setup: (m) =>
@@ -408,6 +408,8 @@ describe('Settings → Me', () => {
     await user.type(await screen.findByLabelText('Your password'), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByText('Confirm your email address first')).toBeInTheDocument();
+    // #558: it says how to keep the password, and what a link opened elsewhere removes.
+    expect(screen.getByText(/Open it in this same browser/)).toBeInTheDocument();
     expect(screen.getByText(/also removes this account's password/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
     await waitFor(() =>

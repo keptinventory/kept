@@ -13737,9 +13737,9 @@ msgstr "Kept надсилає перелік цієї локації елект�
 msgid "Kept emails this location's inventory on the 1st of every month."
 msgstr "Kept надсилає перелік цієї локації електронною поштою 1-го числа кожного місяця."
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept надсилає вам посилання для входу; відкриття його підтверджує адресу. Відкриття також видаляє пароль цього облікового запису, ключі доступу та інші сеанси, тож ніхто з тих, хто налаштував їх до вас, не збереже шляху входу. Потім поверніться сюди протягом десяти хвилин."
+#: src/components/confirm-address-first.tsx
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "Kept надсилає вам посилання для входу. Відкрийте його в цьому ж браузері, поки ви тут увійшли: так адресу буде підтверджено, а ваш пароль залишиться. Відкрите деінде, воно також видаляє пароль цього облікового запису, ключі доступу та інші сеанси, тож ніхто з тих, хто налаштував їх до вас, не збереже шляху входу. Потім поверніться сюди."
 
 #: src/routes/_app/admin.status.tsx
 msgid "Kept encrypts secret fields, AI keys and the backup password with KEPT_SECRET_KEY. If this server and its key are lost together, a backup still restores your things, but not those. Download the recovery kit (or print it with <0>kept admin recovery-kit</0>) and keep it away from this server. Kept asks for this before the first secret, AI key or backup."
@@ -24445,10 +24445,6 @@ msgstr "Спершу увійдіть ще раз"
 #: src/routes/signin/two-factor.tsx
 msgid "Sign in as someone else"
 msgstr "Увійти як інший користувач"
-
-#: src/components/sign-in-security.household.tsx
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "Увійдіть один раз за посиланням, надісланим на вашу адресу електронної пошти, а потім додайте ключ доступу."
 
 #: src/routes/auth/confirm.tsx
 #: src/routes/signin/index.tsx

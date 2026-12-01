@@ -101,6 +101,15 @@ const IT_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Scegli una nuova password e, se la usi, configura di nuovo la verifica in due passaggi nelle impostazioni dell’account.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Il tuo indirizzo email è confermato',
+    paragraphs: [
+      'Hai aperto un link di accesso inviato a questa casella di posta in un browser in cui avevi già effettuato l’accesso al tuo account Kept: questo conferma che l’indirizzo email dell’account è tuo.',
+      'Poiché è stato aperto lì, la password, le passkey, le impostazioni della verifica in due passaggi e i dispositivi connessi dell’account sono rimasti.',
+    ],
+    footnote:
+      'Se non hai impostato tu la password, le passkey o i dispositivi di questo account, reimposta subito la password dalla pagina di accesso e controlla Impostazioni → Accesso e sicurezza.',
+  }),
 };
 
 const IT_ADMIN: Record<AdminAction, (locationName: string) => Message> = {

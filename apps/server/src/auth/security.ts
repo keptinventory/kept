@@ -58,7 +58,10 @@ export type SecurityEvent =
   | 'unverified-account-reset'
   /** D197: a first magic-link sign-in proved the unverified address; every other way in (the
    * password too, which Better Auth itself removes) was removed. */
-  | 'unverified-account-link';
+  | 'unverified-account-link'
+  /** D392 (#558): a link asked for and opened in a whole session of the unverified account
+   * confirmed its address; the password, passkeys, TOTP and sessions were kept. */
+  | 'email-confirmed-in-session';
 
 /** Better Auth endpoints whose success is a SecurityEvent. A password reset is reported through
  * Better Auth's `onPasswordReset` callback instead (auth.ts): it has no session to read. A backup
@@ -152,6 +155,95 @@ const MAGIC_LINK_VERIFY_PATH = '/magic-link/verify';
 /** Better Auth's verification identifier for a magic link is `magic-link:<stored token>`
  * (better-auth/plugins/magic-link, where it isn't exported). */
 const MAGIC_LINK_IDENTIFIER_PREFIX = 'magic-link:';
+
+/** D392 (#558): a magic link asked for inside a whole (not pending) session of the unverified
+ * account it goes to: `confirm-email:<stored token>` in auth.verification, holding that session,
+ * for as long as the link lives. Opened in that same session, the link only confirms the
+ * address. */
+const CONFIRM_EMAIL_PREFIX = 'confirm-email';
+
+/** Whether `found` is a whole session: its user has no two-factor, or proved it in it. */
+async function wholeSession(pool: pg.Pool, found: SessionLike): Promise<boolean> {
+  return !found.user.twoFactorEnabled || (await isMfaSatisfied(pool, found.session.id));
+}
+
+type VerificationWriter = {
+  createVerificationValue: (data: {
+    identifier: string;
+    value: string;
+    expiresAt: Date;
+  }) => Promise<unknown>;
+};
+
+/**
+ * D392 (#558), when a magic link is mailed: if the request came from a whole session of the
+ * account the link goes to, and its address is still unverified, remember that session for this
+ * link (keyed on the token's hash, as the link's own record is). Only then can opening the link
+ * confirm the address instead of claiming the account (D197).
+ */
+export async function bindLinkToSession(
+  ctx: { headers?: Headers | undefined; context: { internalAdapter: VerificationWriter } },
+  deps: { pool: pg.Pool; getSession: SessionLookup },
+  link: { email: string; token: string; expiresInSeconds: number },
+): Promise<void> {
+  if (!ctx.headers) return;
+  const found = await deps.getSession(ctx.headers);
+  if (!found || found.user.emailVerified) return;
+  if ((found.user.email ?? '').toLowerCase() !== link.email.trim().toLowerCase()) return;
+  if (!(await wholeSession(deps.pool, found))) return;
+  const stored = createHash('sha256').update(link.token).digest('base64url');
+  await ctx.context.internalAdapter.createVerificationValue({
+    identifier: `${CONFIRM_EMAIL_PREFIX}:${stored}`,
+    value: JSON.stringify({ userId: found.user.id, sessionId: found.session.id }),
+    expiresAt: new Date(Date.now() + link.expiresInSeconds * 1000),
+  });
+}
+
+/** The binding's identifiers as auth.verification may hold them: hashed the way auth.ts
+ * `hashVerificationIdentifier` stores every identifier (the readable kind, then the SHA-256 of
+ * the whole), and plain, as Better Auth's own lookups also try. */
+function bindingIdentifiers(stored: string): string[] {
+  const plain = `${CONFIRM_EMAIL_PREFIX}:${stored}`;
+  const hashed = `${CONFIRM_EMAIL_PREFIX}:${createHash('sha256').update(plain).digest('base64url')}`;
+  return [hashed, plain];
+}
+
+/**
+ * D392 (#558), when a link is opened in a whole session of its own unverified account: uses up
+ * the link's binding and, only if it names this very session, marks the address verified, in one
+ * statement. A second request with the same link waits on the first one's row lock and then
+ * finds the binding gone; reading the address afterwards tells it the first one confirmed it.
+ */
+async function confirmInSession(
+  pool: pg.Pool,
+  stored: string,
+  userId: string,
+  email: string,
+  current: SessionLike,
+): Promise<'confirmed' | 'already-verified' | 'claim'> {
+  const { rows } = await pool.query<{ confirmed: number }>(
+    `WITH bound AS (
+       DELETE FROM auth.verification WHERE identifier = ANY($1::text[])
+       RETURNING value, expires_at
+     ), confirmed AS (
+       UPDATE auth."user" u SET email_verified = true, updated_at = now()
+        WHERE u.id::text = $2 AND lower(u.email) = lower($3)
+          AND EXISTS (SELECT 1 FROM bound b
+                       WHERE b.expires_at > now()
+                         AND b.value::jsonb ->> 'userId' = $2
+                         AND b.value::jsonb ->> 'sessionId' = $4)
+       RETURNING u.id
+     )
+     SELECT (SELECT count(*) FROM confirmed)::int AS confirmed`,
+    [bindingIdentifiers(stored), userId, email, current.session.id],
+  );
+  if ((rows[0]?.confirmed ?? 0) > 0) return 'confirmed';
+  const after = await pool.query<{ verified: boolean }>(
+    'SELECT coalesce(email_verified, false) AS verified FROM auth."user" WHERE id::text = $1',
+    [userId],
+  );
+  return after.rows[0]?.verified ? 'already-verified' : 'claim';
+}
 
 /** Enrolling a passkey or TOTP. D197: once mail is delivered, an unverified address may not. */
 export const ENROLMENT_PATHS = new Set([
@@ -370,7 +462,8 @@ export function keptSecurity(opts: KeptSecurityOptions): BetterAuthPlugin {
         },
         {
           // D197: enrolment waits for a verified address once mail can verify it. The way to
-          // verify is a magic-link sign-in (or a password reset), which also claims the account.
+          // verify is a magic link asked for and opened in this session, which only confirms it
+          // (D392); a link opened anywhere else, or a password reset, also claims the account.
           matcher: (ctx) =>
             opts.enrolmentNeedsVerifiedEmail === true && ENROLMENT_PATHS.has(ctx.path ?? ''),
           handler: createAuthMiddleware(async (ctx) => {
@@ -379,7 +472,7 @@ export function keptSecurity(opts: KeptSecurityOptions): BetterAuthPlugin {
             if (!user || user.emailVerified || isUndeliverableEmail(user.email ?? '')) return;
             throw new APIError('FORBIDDEN', {
               message:
-                'Confirm your email address first: sign in with a link sent to it, then try again.',
+                "Confirm your email address first: while signed in here, ask for a sign-in link and open it in this same browser, then try again. A link opened anywhere else also removes this account's password, passkeys and other sessions.",
               code: 'EMAIL_UNVERIFIED',
             });
           }),
@@ -409,7 +502,25 @@ export function keptSecurity(opts: KeptSecurityOptions): BetterAuthPlugin {
             }
             if (typeof email !== 'string' || isUndeliverableEmail(email)) return;
             const user = (await ctx.context.internalAdapter.findUserByEmail(email))?.user;
-            if (user && !user.emailVerified) unverifiedMagicLinkUser.set(ctx.context, user.id);
+            if (!user || user.emailVerified) return;
+            // D392 (#558): asked for and opened in the same whole session of this account, the
+            // link only confirms the address. It is marked verified here, before Better Auth
+            // looks, so Better Auth keeps the password and Kept claims nothing. Anything else
+            // claims the account (D197).
+            if (found.expiresAt > new Date() && ctx.headers) {
+              const current = await getSession(ctx.headers);
+              if (current && current.user.id === user.id && (await wholeSession(pool, current))) {
+                const outcome = await confirmInSession(pool, stored, user.id, email, current);
+                if (outcome === 'confirmed') {
+                  opts.notify?.({ id: user.id, email: user.email }, 'email-confirmed-in-session');
+                  return;
+                }
+                // The same link opened twice at once in this session: the other request used
+                // the binding and confirmed the address, so there is nothing to claim.
+                if (outcome === 'already-verified') return;
+              }
+            }
+            unverifiedMagicLinkUser.set(ctx.context, user.id);
           }),
         },
         {

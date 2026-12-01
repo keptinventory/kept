@@ -26620,9 +26620,9 @@ msgstr "Cette clé d’accès ne permet pas de se connecter à ce compte. Le ver
 msgid "They add one in Sign-in and security"
 msgstr "Ils en ajoutent une dans Connexion et sécurité"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept vous envoie un lien de connexion par e-mail ; l’ouvrir confirme l’adresse. L’ouvrir supprime aussi le mot de passe, les clés d’accès et les autres sessions de ce compte, pour que personne qui les aurait configurés avant vous ne garde un accès. Revenez ensuite ici dans les dix minutes."
+#: src/components/confirm-address-first.tsx
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "Kept vous envoie un lien de connexion par e-mail. Ouvrez-le dans ce même navigateur, tant que vous êtes connecté ici : il confirme l’adresse et votre mot de passe reste. Ouvert ailleurs, il supprime aussi le mot de passe, les clés d’accès et les autres sessions de ce compte, pour que personne qui les aurait configurés avant vous ne garde un accès. Revenez ensuite ici."
 
 #: src/routes/_app/settings.two-factor.tsx
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
@@ -26688,10 +26688,6 @@ msgstr "Pour distinguer vos clés d’accès."
 #: src/components/sign-in-security.household.tsx
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "Ajouter une clé d’accès demande une connexion datant de moins de dix minutes."
-
-#: src/components/sign-in-security.household.tsx
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "Connectez-vous une fois avec un lien envoyé à votre adresse e-mail, puis ajoutez la clé d’accès."
 
 #: src/components/sign-in-security.household.tsx
 msgid "This device already has a passkey for your account."

@@ -28,6 +28,7 @@ import {
   type OidcInvites,
 } from './oidc.js';
 import {
+  bindLinkToSession,
   claimUnverifiedAccount,
   EMAIL_OTP_PATHS,
   keptSecurity,
@@ -347,6 +348,10 @@ export function createAuth(deps: AuthDeps) {
   // The gate looks sessions up through the finished instance; hooks run only after createAuth
   // returns, so the late binding is safe.
   let lookup: ((headers: Headers) => Promise<SessionLike | null>) | undefined;
+  const lookupSession = (headers: Headers): Promise<SessionLike | null> => {
+    if (!lookup) throw new Error('auth instance not initialised');
+    return lookup(headers);
+  };
 
   const extraAddresses = env.KEPT_EXTRA_ADDRESSES ?? [];
   const auth = betterAuth({
@@ -530,6 +535,16 @@ export function createAuth(deps: AuthDeps) {
           // way and the mail goes out in the background, so neither the body nor the timing
           // says which addresses have accounts.
           const found = await ctx?.context.internalAdapter.findUserByEmail(email);
+          // D392 (#558): asked for from a session of this very account, the link is bound to it.
+          // Done before `found` decides, so a signed-in caller's timing doesn't tell whether an
+          // address has an account.
+          if (ctx) {
+            await bindLinkToSession(
+              ctx,
+              { pool, getSession: lookupSession },
+              { email, token, expiresInSeconds: MAGIC_LINK_SECONDS },
+            );
+          }
           if (!found) return;
           // Better Auth's own `url` points at its GET verify endpoint; Kept's page POSTs instead.
           const url = linkUrl(env.KEPT_PUBLIC_URL, '/auth/confirm', token);
@@ -551,10 +566,7 @@ export function createAuth(deps: AuthDeps) {
         backupCodeUsed,
         enrolmentNeedsVerifiedEmail: deps.enrolmentNeedsVerifiedEmail ?? false,
         ...(deps.revokeTokensOnClaim ? { revokeTokensOnClaim: deps.revokeTokensOnClaim } : {}),
-        getSession: (headers) => {
-          if (!lookup) throw new Error('auth instance not initialised');
-          return lookup(headers);
-        },
+        getSession: lookupSession,
       }),
     ],
   });

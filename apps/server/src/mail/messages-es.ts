@@ -106,6 +106,15 @@ const ES_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Elige una contraseña nueva y vuelve a configurar la autenticación de dos factores si la usas, en la configuración de tu cuenta.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Tu dirección de correo electrónico está confirmada',
+    paragraphs: [
+      'Abriste un enlace de inicio de sesión enviado a este buzón en un navegador que ya tenía la sesión iniciada en tu cuenta de Kept, lo que confirma que la dirección de correo de la cuenta es tuya.',
+      'Como se abrió allí, se conservaron la contraseña, las llaves de acceso, la configuración de autenticación de dos factores y los dispositivos con sesión iniciada de la cuenta.',
+    ],
+    footnote:
+      'Si no configuraste tú la contraseña, las llaves de acceso o los dispositivos de esta cuenta, restablece tu contraseña ahora desde la página de inicio de sesión y revisa Configuración → Iniciar sesión y seguridad.',
+  }),
 };
 
 const ES_ADMIN: Record<AdminAction, (locationName: string) => Message> = {
