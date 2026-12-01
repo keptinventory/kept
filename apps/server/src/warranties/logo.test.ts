@@ -186,6 +186,14 @@ describe('brand logos', () => {
       hasLogo: false,
       logoVersion: null,
     });
+    // The address carries the version: the current one caches for a day, an older one (a page
+    // still holding ?v= of a replaced logo) is answered but never cached as that version.
+    const current = await call(t, `/api/v1/brands/${brand}/logo?v=${version}`, { as: louis });
+    expect(current.statusCode).toBe(200);
+    expect(current.headers['cache-control']).toBe('private, max-age=86400, must-revalidate');
+    const stale = await call(t, `/api/v1/brands/${brand}/logo?v=${'0'.repeat(64)}`, { as: louis });
+    expect(stale.statusCode).toBe(200);
+    expect(stale.headers['cache-control']).toBe('no-store');
     // Someone outside the account sees neither the list nor the logo.
     const outside = await call(t, `/api/v1/accounts/${home.accountId}/brands`, { as: alfred });
     expect(outside.statusCode).not.toBe(200);

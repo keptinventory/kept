@@ -84,8 +84,7 @@ describe("a brand's logo, wherever the brand shows (#556)", { timeout: 20_000 },
     await user.type(brand, 's');
     const option = await screen.findByRole('option', { name: 'Samsung' });
     expect(logosIn(option)).toEqual([samsungLogo]);
-    const bosch = screen.queryByRole('option', { name: 'Bosch' });
-    if (bosch) expect(logosIn(bosch)).toEqual([]);
+    expect(logosIn(screen.getByRole('option', { name: 'Bosch' }))).toEqual([]);
   });
 
   it("the brand filter's options carry the logo", async () => {
