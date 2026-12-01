@@ -451,6 +451,9 @@ async function applyPersonContact(c: ApplyCtx, def: EntityDef, row: Row): Promis
   return writeGeneric(c, def, row);
 }
 
+/** An icon reference, as locations_icon_chk takes it (#393). */
+const ICON_REF = /^(lucide|tabler|kept):[a-z0-9-]+$/;
+
 /** Modules added after exports began, before exports named the modules they knew (#506). */
 const MODULES_SINCE_EXPORTS_KNEW: readonly ModuleId[] = ['counts'];
 
@@ -468,6 +471,7 @@ async function applyLocation(c: ApplyCtx, def: EntityDef, row: Row): Promise<App
     'long_unseen_months',
     'keep_room_photos',
     'languages',
+    'icon',
   ];
   const fields = fieldsOf(def).filter((f) => settable.includes(f.column) && f.name in row);
   const { rows } = await c.client.query<{ col: string }>(
@@ -482,6 +486,14 @@ async function applyLocation(c: ApplyCtx, def: EntityDef, row: Row): Promise<App
     if (!allowed.has(f.column)) continue;
     const v = row[f.name];
     if (f.column === 'languages' && (!Array.isArray(v) || v.length === 0)) continue;
+    // #393: an icon the CHECK would refuse is left out, and the location keeps its own.
+    if (
+      f.column === 'icon' &&
+      v !== null &&
+      !(typeof v === 'string' && v.length <= 80 && ICON_REF.test(v))
+    ) {
+      continue;
+    }
     vals.push(f.kind === 'json' ? JSON.stringify(v) : v);
     sets.push(`"${f.column}" = $${vals.length}`);
   }

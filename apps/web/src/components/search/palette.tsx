@@ -56,7 +56,14 @@ const MAX_PLACES = 5;
 type Entry =
   | { id: string; kind: 'thing'; thing: ThingRow }
   | { id: string; kind: 'place'; placeId: string; name: string; path: string; icon: string }
-  | { id: string; kind: 'location'; locationId: string; name: string; locKind: string }
+  | {
+      id: string;
+      kind: 'location';
+      locationId: string;
+      name: string;
+      locKind: string;
+      locIcon: string | null;
+    }
   | { id: string; kind: 'action'; label: string; icon: ReactNode; run: () => void; hint?: string };
 
 /** Whether `name` matches `q` the way search does: each word of q starts some word of name. */
@@ -117,6 +124,7 @@ export default function Palette({
       locationId: l.id,
       name: nameOf(l),
       locKind: l.kind,
+      locIcon: l.icon ?? null,
     }));
   const placeEntries: Entry[] = q
     ? trees
@@ -416,7 +424,7 @@ export default function Palette({
                           e.name,
                           <>
                             <Glyph>
-                              <KindIcon kind={e.locKind as never} />
+                              <KindIcon kind={e.locKind as never} icon={e.locIcon} />
                             </Glyph>
                             <span className="min-w-0 flex-1 font-medium [overflow-wrap:anywhere]">
                               <bdi>

@@ -940,3 +940,69 @@ describe('modules (#506)', () => {
     }
   });
 });
+
+// #393: a location's icon travels with its export, and importing it brings the icon back.
+describe('the location icon (#393)', () => {
+  const iconOf = async (locationId: string) =>
+    (
+      await own<{ icon: string | null }>(db, 'SELECT icon FROM public.locations WHERE id = $1', [
+        locationId,
+      ])
+    )[0]?.icon;
+  async function importInto(forged: Awaited<ReturnType<typeof forgeKeptExport>>, name: string) {
+    const target = await newTarget(name);
+    const runId = await stageKeptRun(db, files, forged, {
+      userId: alfred.userId,
+      locationId: target.id,
+    });
+    await runKeptImport(deps(), scopeOf(alfred), runId);
+    expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+    return target;
+  }
+
+  it('carries the icon to the location it is imported into', async () => {
+    await own(db, `UPDATE public.locations SET icon = 'lucide:warehouse' WHERE id = $1`, [home.id]);
+    try {
+      let written = '';
+      const forged = await forgeKeptExport(db, {
+        userId: ibrahim.userId,
+        locationId: home.id,
+        files,
+        mutate: (_m, entries) => {
+          written = entries.get(EXPORT_PATHS.data('location'))?.toString('utf8') ?? '';
+        },
+      });
+      try {
+        expect(JSON.parse(written.trim())).toMatchObject({ icon: 'lucide:warehouse' });
+        const target = await importInto(forged, 'Home, with its icon');
+        expect(await iconOf(target.id)).toBe('lucide:warehouse');
+      } finally {
+        await forged.cleanup();
+      }
+    } finally {
+      await own(db, 'UPDATE public.locations SET icon = NULL WHERE id = $1', [home.id]);
+    }
+  });
+
+  it('leaves out an icon that is not one, and imports the rest', async () => {
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+      mutate: (_m, entries) => {
+        const name = EXPORT_PATHS.data('location');
+        const lines = (entries.get(name)?.toString('utf8') ?? '').split('\n').filter(Boolean);
+        const out = lines.map(
+          (l) => `${JSON.stringify({ ...JSON.parse(l), icon: 'emoji:house' })}\n`,
+        );
+        entries.set(name, Buffer.from(out.join('')));
+      },
+    });
+    try {
+      const target = await importInto(forged, 'Home, odd icon');
+      expect(await iconOf(target.id)).toBeNull();
+    } finally {
+      await forged.cleanup();
+    }
+  });
+});

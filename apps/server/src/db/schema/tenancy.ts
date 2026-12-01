@@ -111,6 +111,9 @@ export const locations = pgTable(
       .references(() => ownerAccounts.id, { onDelete: 'restrict' }),
     kind: locationKind.col().notNull(),
     name: text('name').notNull(),
+    /** #393: `lucide:<name>` / `tabler:<name>` / `kept:<name>`, from the icon set types use; NULL
+     * shows the kind's icon. */
+    icon: text('icon'),
     timezone: text('timezone').notNull(),
     currency: char('currency', { length: 3 })
       .notNull()
@@ -143,6 +146,10 @@ export const locations = pgTable(
     index('locations_owner_account_idx').on(t.ownerAccountId),
     check('locations_latitude_chk', sql`latitude BETWEEN -90 AND 90`),
     check('locations_longitude_chk', sql`longitude BETWEEN -180 AND 180`),
+    check(
+      'locations_icon_chk',
+      sql`icon IS NULL OR (icon ~ '^(lucide|tabler|kept):[a-z0-9-]+$' AND char_length(icon) <= 80)`,
+    ),
     check('locations_suggest_radius_chk', sql`suggest_radius_m > 0`),
     check('locations_long_unseen_chk', sql`long_unseen_months > 0`),
     check('locations_purge_needs_delete_chk', sql`purge_after IS NULL OR deleted_at IS NOT NULL`),

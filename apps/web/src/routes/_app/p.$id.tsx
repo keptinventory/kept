@@ -276,6 +276,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
         <LocationGraphLazy
           locationId={location.id}
           name={locationName}
+          icon={location.icon}
           address={locationAddress(location)}
           focusId={place.id}
         />

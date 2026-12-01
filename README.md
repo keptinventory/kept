@@ -95,8 +95,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   quantities, saved views, search, an archive for what you no longer use and a trash you can
   restore from. Furniture with compartments you can turn, merge and split;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units. A place tree you
-  can widen, collapse or keep beside the page, which keeps its place as you go. Hide your Personal
-  location if you don't use it.
+  can widen, collapse or keep beside the page, which keeps its place as you go. An icon of its own
+  for each location. Hide your Personal location if you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan
   if you have one; its places and things as a graph
   ([the map](https://keptinventory.info/users/location-map/)). Its shapes include a shelving unit

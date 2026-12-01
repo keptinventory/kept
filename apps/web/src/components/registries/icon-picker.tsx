@@ -30,9 +30,13 @@ export const iconWords = (ref: string) => ref.replace(/^[a-z]+:/, '').replace(/-
 export default function IconPicker({
   value,
   onChange,
+  suggested,
 }: {
   value: string;
   onChange: (icon: string) => void;
+  /** What shows before anything is typed, instead of the built-in library's icons: a
+   * location's buildings and places (#393). Typing searches every icon either way. */
+  suggested?: readonly string[] | undefined;
 }) {
   const { t } = useLingui();
   const [q, setQ] = useState('');
@@ -44,10 +48,12 @@ export default function IconPicker({
           const w = iconWords(ref);
           return words.every((x) => w.includes(x));
         })
-      : ALL.slice(0, Object.keys(STATIC_ICONS).length);
+      : suggested
+        ? [...suggested]
+        : ALL.slice(0, Object.keys(STATIC_ICONS).length);
     // The current icon stays in view, so the grid always shows what is chosen.
     return found.includes(value) || !value ? found : [value, ...found];
-  }, [q, value]);
+  }, [q, value, suggested]);
   const shown = matches.slice(0, LIMIT);
   const more = matches.length - shown.length;
 

@@ -21165,3 +21165,15 @@ msgstr "无法更改区域"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "自动（{name}）"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "空间图标"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "使用类型的图标"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "显示在菜单、首页以及列出此空间的所有位置。未选择时显示类型的图标。"

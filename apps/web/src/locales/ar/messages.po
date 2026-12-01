@@ -29532,3 +29532,15 @@ msgstr "تعذّر تغيير المنطقة"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "تلقائي ({name})"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "أيقونة الموقع"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "استخدام أيقونة النوع"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "تظهر في القائمة وفي الرئيسية وحيثما يُدرج هذا الموقع. ومن دونها تظهر أيقونة النوع."

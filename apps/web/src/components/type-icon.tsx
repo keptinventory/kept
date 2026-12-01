@@ -60,7 +60,7 @@ import {
   WashingMachine,
   Wrench,
 } from 'lucide-react';
-import { type ComponentType, lazy, Suspense, type SVGProps } from 'react';
+import { type ComponentType, lazy, type ReactNode, Suspense, type SVGProps } from 'react';
 import { cn } from '@/lib/utils';
 
 type IconComponent = ComponentType<{ className?: string; strokeWidth?: number | string }>;
@@ -178,18 +178,23 @@ const LazyLucide = lazy(() =>
 export function TypeIcon({
   icon,
   className,
+  fallback,
 }: {
   /** `lucide:cable`, `tabler:engine`, `kept:safe`; null ⇒ the generic box. */
   icon: string | null | undefined;
   className?: string;
+  /** What stands in, instead of the generic box, for a reference that doesn't resolve and while
+   * a Lucide icon loads: a location's kind icon (#393). */
+  fallback?: ReactNode;
 }) {
   const r = resolveIcon(icon);
   const cls = cn('size-5 shrink-0', className);
   const Fallback = STATIC_ICONS[FALLBACK_ICON] as IconComponent;
   const common = { className: cls, strokeWidth: 1.8, 'aria-hidden': true, 'data-icon': icon ?? '' };
+  if (r.source === 'fallback' && fallback !== undefined) return fallback;
   if (r.source === 'dynamic') {
     return (
-      <Suspense fallback={<Fallback {...common} data-icon-loading="" />}>
+      <Suspense fallback={fallback ?? <Fallback {...common} data-icon-loading="" />}>
         <LazyLucide name={r.name} {...common} />
       </Suspense>
     );

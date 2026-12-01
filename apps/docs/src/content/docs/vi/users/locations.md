@@ -77,6 +77,20 @@ Tủ rack 19 hoặc 10 inch là đồ nội thất đo bằng đơn vị rack (U
 - **Chuyển thiết bị ra** khỏi tủ giải phóng đơn vị của nó; chuyển lại vào thì lại là **Chưa đặt vị trí**. **Hoàn tác** đặt lại vị trí, trừ khi ai đó đã chiếm đơn vị đó.
 - **Ứng dụng AI** có thể làm tương tự: `create_place` nhận mẫu tủ với `units` và `numbering`, `update_thing` nhận `rack_units` và `rack_at`.
 
+## Biểu tượng của nó
+
+Mỗi địa điểm có thể có biểu tượng riêng, để Nhà, Gara và kho chứa trông khác nhau.
+
+- **Chọn:** **Cài đặt địa điểm → Chung → Biểu tượng**, dành cho chủ sở hữu và quản trị viên.
+  **Đổi biểu tượng** mở bộ chọn biểu tượng mà các loại đồ dùng: nhà, tòa nhà và các nơi khác trước,
+  và ô tìm kiếm của nó tìm được mọi biểu tượng khác. Chọn một biểu tượng là lưu luôn.
+- **Hiện ở đâu:** menu, Trang chủ, Thêm, danh sách địa điểm trong Cài đặt (cả địa điểm đã xóa),
+  tìm kiếm, trang của địa điểm và tâm của đồ thị.
+- **Chưa chọn:** biểu tượng của loại hiện như trước. **Dùng biểu tượng của loại** quay lại biểu
+  tượng đó.
+- Ai mở được địa điểm đều thấy biểu tượng của nó. Lịch sử ghi ai đã đổi và khi nào. Bản xuất của
+  địa điểm mang theo biểu tượng, và nhập bản xuất đó sẽ khôi phục nó.
+
 ## Vị trí của nó
 
 Vị trí của một địa điểm giúp **Gợi ý vị trí của tôi** trong Chụp chọn địa điểm đó khi bạn ở đó
