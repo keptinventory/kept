@@ -91,8 +91,9 @@ export const thingApi = {
   deleteAttachment: (id: string) => api.del(p.attachment(id)),
   /**
    * #503: the photos named go first, in that order, the others after them as they were; the
-   * first is the cover ("Make cover" names one). With `expected`, the order the caller saw, a
-   * 409 when it has changed since. Answers the whole order.
+   * first is the cover ("Make cover" names one). With `expected`, the order the caller saw (the
+   * thing's first 50 photos, as its page has them), a 409 when the order no longer starts with
+   * it. Answers the whole order.
    */
   photoOrder: (id: string, order: readonly string[], expected?: readonly string[]) =>
     api.put<{ order: string[] }>(p.thingPhotoOrder(id), expected ? { order, expected } : { order }),
