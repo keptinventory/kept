@@ -31371,3 +31371,7 @@ msgstr "Відпустіть, щоб додати до <0>{name}</0>"
 #: src/components/things/drop-files.tsx
 msgid "Photos go to its photos, other files to Paperwork."
 msgstr "Фото додаються до її фото, інші файли до документів."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Змінити камеру"

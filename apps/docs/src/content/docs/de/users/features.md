@@ -90,6 +90,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Ein Scanner, der neu startet](/de/users/troubleshooting/#ein-label-lässt-sich-nicht-scannen)**:
   startet er nicht, startet **Erneut versuchen** Kamera und Scanner neu, ohne dass du die App schließen
   musst. Eingabefenster bleiben über der Tastatur des Telefons.
+- **[Die Rückkamera wählen](/de/users/short-ids/#scannen)**: Hat das Telefon mehr als eine
+  Rückkamera, wechselt **Kamera wechseln** in Scannen zur nächsten, und das Telefon merkt sich
+  deine Wahl.
 
 ## KI, optional
 

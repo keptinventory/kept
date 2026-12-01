@@ -29388,3 +29388,7 @@ msgstr "Déposez pour ajouter à <0>{name}</0>"
 #: src/components/things/drop-files.tsx
 msgid "Photos go to its photos, other files to Paperwork."
 msgstr "Les photos vont dans ses photos, les autres fichiers dans Documents."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Changer de caméra"

@@ -30,7 +30,7 @@ Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und p
 
 ## Scannen
 
-**Scannen** auf der Startseite und der Suche öffnet die Kamera.
+**Scannen** auf der Startseite und der Suche öffnet die Kamera. Hat das Telefon mehr als eine Rückkamera, wechselt **Kamera wechseln** (die Kamera-Schaltfläche am Rand des Bildes) zur nächsten: Wird ein kleines Label nicht scharf, probiere eine andere. Das Telefon merkt sich deine Wahl, und [Scan-Sitzungen](/de/users/scanning-sessions/) nutzen sie auch.
 
 | Du scannst | Kept |
 |---|---|

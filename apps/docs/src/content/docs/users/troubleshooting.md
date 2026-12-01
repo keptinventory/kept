@@ -112,6 +112,10 @@ hold **Scan** on its printed short ID, or type it
 If **Scan** says **Kept can't scan here** because the scanner didn't start, tap **Try again**: the
 camera and the scanner start afresh, with no need to close the app.
 
+If a small label won't come into focus, tap **Switch camera** on **Scan**: some phones open the
+ultra-wide camera first, which can't focus that close. The phone remembers the camera you choose
+([scanning](/users/short-ids/#scanning)).
+
 ## AI
 
 ### "Waiting for an AI provider"

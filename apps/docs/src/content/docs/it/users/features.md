@@ -93,6 +93,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Uno scanner che riparte](/it/users/troubleshooting/#unetichetta-non-viene-scansionata)**: se
   non parte, **Riprova** riavvia la fotocamera e lo scanner, senza chiudere l'app. Le finestre
   restano sopra la tastiera del telefono.
+- **[Scegli la fotocamera posteriore](/it/users/short-ids/#scansione)**: su un telefono con più
+  fotocamere posteriori, **Cambia fotocamera** in Scansiona passa alla successiva, e il telefono
+  ricorda la tua scelta.
 
 ## IA, facoltativa
 
