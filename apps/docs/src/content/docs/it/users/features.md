@@ -25,6 +25,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   cestino da cui ripristinare.
 - **[Foto, ricevute, manuali e garanzie](/it/users/photos-paperwork/)**: su ogni oggetto, con una
   libreria di documenti; i file mantengono un nome che scegli tu. Modulo: Ricevute e garanzie, Documenti.
+- **[Rilascia per aggiungere](/it/users/photos-paperwork/)**: trascina foto e file sulla pagina di un oggetto; le foto vanno tra le sue foto, gli altri file in Documenti.
 - **[Acquisti](/it/users/things/)**: quando e dove un oggetto è stato comprato, il prezzo, il totale e
   le tasse della ricevuta, e le sue ricevute, modificabili dalla pagina dell'oggetto.
 - **[Foto delle stanze](/it/users/room-photos/)**: fotografa una stanza, un armadio o una mensola; Kept elenca
