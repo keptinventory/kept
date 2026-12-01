@@ -14,12 +14,14 @@ import {
   type WriteCtx,
 } from './account.js';
 import {
+  brandLogoVersion,
   COLUMNS,
   ENTITY,
   type Item,
   type ItemOf,
   imageOf,
   itemOf,
+  logoFieldsOf,
   NAME_COLUMN,
   type RegistryKind,
   TABLE,
@@ -192,7 +194,9 @@ export async function listItems(
   const q = query.q?.trim() ? query.q.trim() : null;
   // With `q`: a normalised substring or a near trigram match, best first (D42).
   const { rows } = await client.query<Row>(
-    `SELECT r.*${kind === 'tags' ? `, ${TAG_THING_COUNT}` : ''} FROM public.${TABLE[kind]} r
+    `SELECT r.*${kind === 'tags' ? `, ${TAG_THING_COUNT}` : ''}${
+      kind === 'brands' ? `, ${brandLogoVersion('r.id')}` : ''
+    } FROM public.${TABLE[kind]} r
       WHERE r.owner_account_id = $1
         AND ($2::text IS NULL
              OR strpos(kept.normalize(r.${col}), kept.normalize($2)) > 0
@@ -204,18 +208,22 @@ export async function listItems(
     [accountId, q, page.limit + 1, offset],
   );
   const result = pageOf(rows, page.limit, () => offset + page.limit);
-  return { items: result.items.map((r) => itemOf(kind, r)), next_cursor: result.next_cursor };
+  // A brand says whether it has a logo, and its version (#556): every screen that shows the
+  // brand can draw it, and asks for no image it would get a 404 for.
+  const view = (r: Row) =>
+    kind === 'brands' ? { ...itemOf(kind, r), ...logoFieldsOf(r.logo_sha256) } : itemOf(kind, r);
+  return { items: result.items.map(view), next_cursor: result.next_cursor };
 }
 
 export async function getItem(client: pg.ClientBase, kind: RegistryKind, id: string) {
   const item = itemOf(kind, await rowOf(client, kind, id));
   if (kind === 'tags') return { ...item, ...(await tagUses(client, id)) };
   if (kind !== 'brands') return item;
-  const { rows } = await client.query<{ has: boolean }>(
-    'SELECT EXISTS (SELECT 1 FROM public.brand_logos WHERE brand_id = $1) AS has',
+  const { rows } = await client.query<{ logo_sha256: string | null }>(
+    `SELECT ${brandLogoVersion('$1::uuid')}`,
     [id],
   );
-  return { ...item, hasLogo: rows[0]?.has ?? false };
+  return { ...item, ...logoFieldsOf(rows[0]?.logo_sha256) };
 }
 
 export async function createItem(
