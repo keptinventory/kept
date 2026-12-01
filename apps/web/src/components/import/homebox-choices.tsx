@@ -480,8 +480,8 @@ function TypePicker({
   const making = choice && 'create' in choice ? choice.create.trim() : '';
   const created = making ? `${NEW}:${making}` : NEW;
   const options = [
-    { id: NONE, label: t`No type` },
-    { id: created, label: making ? newType(making) : t`New type…` },
+    { id: NONE, label: t`No type`, synthetic: true },
+    { id: created, label: making ? newType(making) : t`New type…`, synthetic: true },
     ...keptTypes.map((k) => ({ id: k.id, label: k.name })),
   ];
   const [typed, setTyped] = useState('');
@@ -493,7 +493,7 @@ function TypePicker({
   const offer = `${NEW}:${draft}`;
   const items =
     draft && !known && offer !== created
-      ? [...options, { id: offer, label: newType(draft) }]
+      ? [...options, { id: offer, label: newType(draft), synthetic: true }]
       : options;
   return (
     <Combobox
