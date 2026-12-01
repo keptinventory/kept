@@ -15,6 +15,7 @@ import { KeepAtLeastSection } from '@/components/consumables/lazy';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
 import { Pill, Section } from '@/components/page';
 import { GearSheet } from '@/components/places/rack-lazy';
+import { BrandMark } from '@/components/registries/brand-mark';
 import { ThingTags } from '@/components/tags/thing-tags';
 import { Button } from '@/components/ui/button';
 import { sep, useFormat } from '@/lib/format';
@@ -138,7 +139,17 @@ function Details({
       </span>
     ) : null,
   );
-  add('brand', t`Brand`, thing.brand ? <Bidi>{thing.brand.name}</Bidi> : null);
+  // The brand's logo beside its name, when it has one (#556).
+  add(
+    'brand',
+    t`Brand`,
+    thing.brand ? (
+      <span>
+        <BrandMark brand={thing.brand} className="me-1.5" />
+        <Bidi>{thing.brand.name}</Bidi>
+      </span>
+    ) : null,
+  );
   add('model', t`Model`, thing.model ? <Bidi>{thing.model}</Bidi> : null);
   add('serial', t`Serial number`, thing.serial ? <Printed>{thing.serial}</Printed> : null);
   add('barcode', t`Barcode`, thing.barcode ? <Printed>{thing.barcode}</Printed> : null);
