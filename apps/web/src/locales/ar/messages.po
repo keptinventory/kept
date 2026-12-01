@@ -29444,3 +29444,7 @@ msgstr "أفلِت لإضافتها إلى <0>{name}</0>"
 #: src/components/things/drop-files.tsx
 msgid "Photos go to its photos, other files to Paperwork."
 msgstr "تذهب الصور إلى صوره، والملفات الأخرى إلى الأوراق."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "تبديل الكاميرا"
