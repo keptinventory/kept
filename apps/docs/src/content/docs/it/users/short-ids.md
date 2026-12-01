@@ -35,7 +35,7 @@ Dopo la stampa, **Stampate bene?** chiede conferma sul lotto appena stampato e l
 
 ## Scansione
 
-**Scansione** su Home e Ricerca apre la fotocamera.
+**Scansione** su Home e Ricerca apre la fotocamera. Su un telefono con più fotocamere posteriori, **Cambia fotocamera** (il pulsante della fotocamera sul lato dell'immagine) passa alla successiva: se un'etichetta piccola non va a fuoco, provane un'altra. Il telefono ricorda la tua scelta, e anche le [sessioni di scansione](/it/users/scanning-sessions/) la usano.
 
 | Scanni | Kept |
 |---|---|

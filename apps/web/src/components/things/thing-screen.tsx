@@ -48,6 +48,7 @@ import { cn } from '@/lib/utils';
 import { ActionMenu, type SheetName, useCopyLink, useRunAction } from './action-menu';
 import { ContentsSection } from './contents';
 import { makeCtx, ThingProvider, useThingCtx } from './context';
+import { ThingDropZone } from './drop-files';
 import { useThingEditor } from './edit-form';
 import { ThingHeader } from './header';
 import {
@@ -491,6 +492,8 @@ function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | 
             <ReturnSheet loan={openLoan} isOpen={sheet === 'return'} onClose={closeSheet} />
           </>
         ) : null}
+        {/* #504: photos and files dropped anywhere on the page, for whoever can add them. */}
+        {can('attachments.add') ? <ThingDropZone /> : null}
         {can('labels.use') ? <LabelSheet isOpen={sheet === 'label'} onClose={closeSheet} /> : null}
         {can('registries-types.manage') ? (
           <SaveAsTemplateSheet

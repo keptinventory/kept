@@ -83,6 +83,8 @@ Những gì AI điền là một gợi ý. Mở đồ vật và sửa tên, thư
 
 Nếu **Quét** báo **Kept không thể quét tại đây** vì máy quét không khởi động được, hãy chạm **Thử lại**: camera và máy quét khởi động lại từ đầu, không cần đóng ứng dụng.
 
+Nếu một nhãn nhỏ không lấy nét được, hãy chạm **Đổi máy ảnh** trong **Quét**: một số điện thoại mở camera góc siêu rộng trước, vốn không lấy nét gần như vậy. Điện thoại ghi nhớ camera bạn chọn ([quét](/vi/users/short-ids/#quét)).
+
 ## AI
 
 ### "Đang chờ một nhà cung cấp AI"

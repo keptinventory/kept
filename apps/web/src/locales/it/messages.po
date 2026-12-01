@@ -29368,3 +29368,79 @@ msgstr "Acquario"
 #: src/map/labels.ts
 msgid "Wall guitar"
 msgstr "Chitarra a parete"
+
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "Modifica le foto"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "Foto di {0}"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "La prima foto è la copertina, mostrata negli elenchi e in cima alla pagina. Trascina una foto, o usa i suoi pulsanti, per cambiare l’ordine."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "La prima foto è la copertina, mostrata negli elenchi e in cima alla pagina."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "Foto {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "Copertina"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "Rendi la foto {n} la copertina"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "Rendi copertina"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "Sposta la foto {n} prima"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "Sposta la foto {n} dopo"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "Quella foto ora è la copertina."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "Foto spostata in posizione {0} di {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "Foto rimossa"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "Foto di {name} rimesse in un nuovo ordine"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, one {# file aggiunto a Documenti} other {# file aggiunti a Documenti}}"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, one {# foto aggiunta} other {# foto aggiunte}}"
+
+#: src/components/things/drop-files.tsx
+msgid "Drop to add to <0>{name}</0>"
+msgstr "Rilascia per aggiungere a <0>{name}</0>"
+
+#: src/components/things/drop-files.tsx
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "Le foto vanno tra le sue foto, gli altri file in Documenti."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Cambia fotocamera"
