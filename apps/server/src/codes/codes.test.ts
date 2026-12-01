@@ -443,7 +443,7 @@ describe('removing the Homebox codes (#507)', () => {
   let cabin: Loc;
   const counts = (as: Person, loc: Loc) =>
     call(t, `/api/v1/locations/${loc.id}/homebox-codes`, { as });
-  const removeHomebox = (as: Person, loc: Loc, body: object = {}) =>
+  const removeHomebox = (as: Person, loc: Loc, body: object = { all: true }) =>
     call(t, `/api/v1/locations/${loc.id}/homebox-codes/remove`, { as, body });
   const codesIn = async (loc: Loc) =>
     (
@@ -471,6 +471,7 @@ describe('removing the Homebox codes (#507)', () => {
     cabin = await createLocation(t, db, ibrahim, 'household', 'Cabin');
     await join(db, cabin.id, louis.userId, 'member');
     await join(db, cabin.id, talia.userId, 'viewer');
+    await join(db, cabin.id, bruce.userId, 'member');
   });
 
   // catalogue: POST /api/v1/locations/:locationId/homebox-codes/remove
@@ -549,6 +550,92 @@ describe('removing the Homebox codes (#507)', () => {
       { code: '000-002', source_collection: 'g2', place_id: null },
       { code: '000-003', source_collection: 'g1', place_id: shelf },
     ]);
+
+    // History and the activity feed show what it amounts to, never the stored rows.
+    type Item = { id: string; summary: string; diff: Record<string, unknown> | null };
+    const feed = ok(
+      await call(t, `/api/v1/activity?locationId=${cabin.id}`, { as: louis }),
+    ) as unknown as { items: Item[] };
+    const row = feed.items.find((i) => i.id === event.id) as Item;
+    expect(row.summary).toBe('Removed the Homebox codes in Cabin');
+    expect(row.diff?.homebox_codes).toMatchObject({
+      before: { codes: 3, things: 2 },
+      after: { codes: 0, things: 0 },
+    });
+    const lampHistory = ok(
+      await call(t, `/api/v1/things/${lamp.id}/history`, { as: louis }),
+    ) as unknown as { items: Item[] };
+    const onLamp = lampHistory.items.find((i) => i.id === event.id) as Item;
+    expect(JSON.stringify(onLamp.diff)).not.toContain('000-001');
+  });
+
+  it('the location-wide removal is asked for in words, and refuses when the count it showed has changed', async () => {
+    const bench = await createThing(t, ibrahim, cabin, { name: 'Bench' });
+    await homebox(cabin, '000-021', { thing: bench.id });
+    expect((await removeHomebox(louis, cabin, {})).statusCode).toBe(400);
+    expect(
+      (await removeHomebox(louis, cabin, { all: true, thingIds: [bench.id] })).statusCode,
+    ).toBe(400);
+    expect(
+      (await removeHomebox(louis, cabin, { thingIds: [bench.id], expected: 1 })).statusCode,
+    ).toBe(400);
+    const now = ok(await counts(louis, cabin)).codes as number;
+    // The dialog showed one fewer than there are now: nothing goes.
+    const stale = await removeHomebox(louis, cabin, { all: true, expected: now - 1 });
+    expect(stale.statusCode, stale.body).toBe(409);
+    expect(stale.json()).toMatchObject({ code: 'conflict', reason: 'count_changed', codes: now });
+    expect(ok(await counts(louis, cabin)).codes).toBe(now);
+    expect(ok(await removeHomebox(louis, cabin, { all: true, expected: now }))).toMatchObject({
+      removed: now,
+    });
+  });
+
+  it("one thing's or place's code removed from its page is that one's event, naming the code", async () => {
+    const vice = await createThing(t, ibrahim, cabin, { name: 'Vice' });
+    const loft = await place(db, cabin, 'Loft');
+    await homebox(cabin, '000-031', { thing: vice.id });
+    await homebox(cabin, '000-032', { place: loft });
+    const res = await removeHomebox(louis, cabin, { thingIds: [vice.id] });
+    expect(ok(res)).toEqual({ removed: 1, things: 1, places: 0 });
+    type Item = { id: string; summary: string; summaryKey: string; summaryParams: object };
+    const history = ok(
+      await call(t, `/api/v1/things/${vice.id}/history`, { as: louis }),
+    ) as unknown as { items: Item[] };
+    const row = history.items.find((i) => i.id === res.headers['x-kept-audit-event']) as Item;
+    expect(row).toMatchObject({
+      summaryKey: 'location.homebox_codes.one',
+      summaryParams: { code: '000-031', name: 'Vice' },
+      summary: 'Removed the Homebox code 000-031 from Vice',
+    });
+    const placed = await removeHomebox(louis, cabin, { placeIds: [loft] });
+    expect(ok(placed)).toEqual({ removed: 1, things: 0, places: 1 });
+    const loftHistory = ok(
+      await call(t, `/api/v1/places/${loft}/history`, { as: louis }),
+    ) as unknown as { items: Item[] };
+    expect(
+      loftHistory.items.find((i) => i.id === placed.headers['x-kept-audit-event']),
+    ).toMatchObject({ summary: 'Removed the Homebox code 000-032 from Loft' });
+    // Its undo puts the code back on that thing.
+    ok(await undo(louis, res.headers['x-kept-audit-event'] as string));
+    expect(await codesIn(cabin)).toContain('homebox:000-031');
+  });
+
+  it('the undo refuses when the thing has moved to another location since, and for another member', async () => {
+    const ladder = await createThing(t, ibrahim, cabin, { name: 'Ladder' });
+    await homebox(cabin, '000-041', { thing: ladder.id });
+    const res = await removeHomebox(louis, cabin, { thingIds: [ladder.id] });
+    const eventId = res.headers['x-kept-audit-event'] as string;
+    ok(res);
+    // Bruce is a member too, but it wasn't his change: 403.
+    expect((await undo(bruce, eventId)).statusCode).toBe(403);
+    const moved = await call(t, '/api/v1/things/move', {
+      as: ibrahim,
+      body: { thingIds: [ladder.id], to: { placeId: garage.unplacedId } },
+    });
+    expect(moved.statusCode, moved.body).toBe(200);
+    const refused = await undo(louis, eventId);
+    expect(refused.statusCode, refused.body).toBe(409);
+    expect(await codesIn(cabin)).not.toContain('homebox:000-041');
   });
 
   it('removes only the things and places named; the undo refuses when a code it would bring back is taken now', async () => {

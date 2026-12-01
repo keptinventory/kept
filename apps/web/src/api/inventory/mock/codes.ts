@@ -26,7 +26,6 @@ import {
   type FormatRule,
   type OwnCodeSettings,
   type OwnCodeSettingsBody,
-  type RemoveHomeboxBody,
 } from '../codes';
 import { accessOf, recordEvent } from './db';
 
@@ -272,14 +271,17 @@ export function codesRoutes(state: MockState): MockRoute[] {
   ];
 
   /** A location's Homebox codes on live things and places, as the server shows them. */
-  const homeboxIn = (locationId: string, body: RemoveHomeboxBody | null = null) =>
+  const homeboxIn = (
+    locationId: string,
+    named: { thingIds?: string[]; placeIds?: string[] } | null = null,
+  ) =>
     cap().legacyCodes.filter(
       (c) =>
         c.locationId === locationId &&
         c.source === 'homebox' &&
         targetOf(c.target.kind, c.target.id) !== null &&
-        (!body ||
-          (c.target.kind === 'thing' ? body.thingIds : body.placeIds)?.includes(c.target.id)),
+        (!named ||
+          (c.target.kind === 'thing' ? named.thingIds : named.placeIds)?.includes(c.target.id)),
     );
   const countsOf = (codes: ReturnType<typeof homeboxIn>) => ({
     things: new Set(codes.filter((c) => c.target.kind === 'thing').map((c) => c.target.id)).size,
@@ -305,20 +307,34 @@ export function codesRoutes(state: MockState): MockRoute[] {
       const locationId = params.locationId ?? '';
       if (!access().visible(locationId)) return notFound();
       if (!access().canWrite(locationId)) return forbidden();
-      const b = (body ?? {}) as RemoveHomeboxBody;
+      const b = (body ?? {}) as { all?: true; expected?: number } & {
+        thingIds?: string[];
+        placeIds?: string[];
+      };
       const named = b.thingIds !== undefined || b.placeIds !== undefined;
+      if ((b.all === true) === named) return err(400, 'validation', 'Check the body.');
       const removed = homeboxIn(locationId, named ? b : null);
+      if (b.expected !== undefined && removed.length !== b.expected)
+        return err(409, 'conflict', 'Conflict.', 'The number of Homebox codes here has changed.', {
+          reason: 'count_changed',
+          codes: removed.length,
+        });
       cap().legacyCodes = cap().legacyCodes.filter((c) => !removed.includes(c));
       if (removed.length > 0) {
-        recordEvent(inv(), state.me.user, {
+        // Exactly one thing or place named: the event is that one's, as on the server.
+        const ids = [...(b.thingIds ?? []), ...(b.placeIds ?? [])];
+        const kind: CodeTargetKind = b.thingIds?.length ? 'thing' : 'place';
+        const one = named && ids.length === 1 ? { kind, id: ids[0] as string } : null;
+        const target = one ? targetOf(one.kind, one.id) : null;
+        const event = recordEvent(inv(), state.me.user, {
           action: 'location.homebox_codes',
-          entity: { type: 'location', id: locationId },
+          entity: one ? { type: one.kind, id: one.id } : { type: 'location', id: locationId },
           locationId,
-          name: state.locations.find((l) => l.id === locationId)?.name ?? '',
+          name: target?.name ?? state.locations.find((l) => l.id === locationId)?.name ?? '',
           diff: {
             homebox_codes: {
-              before: removed.map((c) => ({ code: c.code })),
-              after: [],
+              before: { codes: removed.length, things: countsOf(removed).things },
+              after: { codes: 0, things: 0 },
               class: 'plain',
             },
           },
@@ -326,6 +342,12 @@ export function codesRoutes(state: MockState): MockRoute[] {
             cap().legacyCodes.push(...removed);
           },
         });
+        const code = removed.length === 1 ? removed[0]?.code : undefined;
+        if (one && target && code) {
+          event.summaryKey = 'location.homebox_codes.one';
+          event.summaryParams = { code, name: target.name };
+          event.summary = `Removed the Homebox code ${code} from ${target.name}`;
+        }
       }
       return { removed: removed.length, ...countsOf(removed) };
     }),

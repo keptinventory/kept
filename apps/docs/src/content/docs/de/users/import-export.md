@@ -129,8 +129,8 @@ Hake an, was du willst, und drücke **Reparieren**. Ein **Rückgängig** macht a
 
 **Du nutzt die alten Labels nicht?** Entferne die Asset-IDs: einzeln mit dem Papierkorb-Symbol neben
 dem Code beim Ding, oder alle eines Standorts auf einmal mit **Homebox-Codes entfernen** unter
-**Einstellungen → der Standort → Allgemein → Deine eigenen Codes**, das vorher sagt, wie viele es
-sind. Ein **Rückgängig** holt sie zurück. Codes, die du hinzugefügt hast, bleiben, ebenso die langen
+**Einstellungen → der Standort → Allgemein → Deine eigenen Codes**, für Eigentümer und Admins; es sagt vorher, wie
+viele es sind. Ein **Rückgängig** holt sie zurück. Codes, die du hinzugefügt hast, bleiben, ebenso die langen
 IDs von Homebox: Ein Label, das auf eine davon verlinkt, öffnet sein Ding weiter.
 
 ### Von einem älteren Homebox kommen

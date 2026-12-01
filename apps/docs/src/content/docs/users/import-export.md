@@ -180,9 +180,9 @@ you print their labels.
 
 **Don't use the old labels?** Remove the asset IDs: one at a time with the trash icon beside the
 code on the thing, or every one in a location at once with **Remove Homebox codes** in **Settings →
-the location → General → Your own codes**, which says how many first. One **Undo** puts them back.
-Codes you added stay, and so do Homebox's long IDs, so a label that links to one still opens its
-thing.
+the location → General → Your own codes**, for owners and admins; it says how many first. One
+**Undo** puts them back. Codes you added stay, and so do Homebox's long IDs, so a label that links
+to one still opens its thing.
 
 ### Coming from an older Homebox
 

@@ -29508,3 +29508,11 @@ msgstr "Rimuovi codici Homebox"
 #: src/components/history/labels.ts
 msgid "Removed the Homebox codes in {name}"
 msgstr "Ha rimosso i codici Homebox in {name}"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "Ha rimosso il codice Homebox {code} da {name}"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "Il numero è cambiato da quando hai guardato."

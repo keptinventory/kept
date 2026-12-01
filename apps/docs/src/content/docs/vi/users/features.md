@@ -63,9 +63,9 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 ## Hoạt động với
 
 - **[Home Assistant](/vi/users/home-assistant/)**: Kept như một ứng dụng Home Assistant, và một tích hợp cho bảng điều khiển, tự động hóa và lịch.
-- **[Paperless-ngx](/vi/users/paperless/)**: liên kết tài liệu thay vì sao chép chúng; đầu của một từ tìm thấy một cái trong **Liên kết từ Paperless**. Một [nhập Homebox](/vi/users/import-export/) lấy tiêu đề liên kết từ Paperless. Các mã mà lần nhập Homebox đã giữ có thể xóa cùng lúc.
+- **[Paperless-ngx](/vi/users/paperless/)**: liên kết tài liệu thay vì sao chép chúng; đầu của một từ tìm thấy một cái trong **Liên kết từ Paperless**. Một [nhập Homebox](/vi/users/import-export/) lấy tiêu đề liên kết từ Paperless.
 - **[Bảng điều khiển](/vi/users/dashboards/)** và **[webhook](/vi/users/webhooks/)**: tóm tắt cho bảng điều khiển của bạn; sự kiện gửi đến dịch vụ của bạn.
-- **[Nhập và xuất](/vi/users/import-export/)**: từ Homebox, bảng tính (CSV) hoặc Kept khác; lịch sử xe cộ từ LubeLogger; xuất đầy đủ.
+- **[Nhập và xuất](/vi/users/import-export/)**: từ Homebox, bảng tính (CSV) hoặc Kept khác; lịch sử xe cộ từ LubeLogger; xuất đầy đủ. Các mã mà lần nhập Homebox đã giữ có thể xóa cùng lúc.
 
 ## Chạy nó
 

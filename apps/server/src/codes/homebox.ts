@@ -4,7 +4,7 @@ import { actorOf } from '../audit/actor.js';
 import { auditedMany } from '../audit/audited.js';
 import { registerUndo, type UndoArgs, undoableUntil, undoConflict } from '../audit/undo.js';
 import type { Scope, Tx } from '../db/scope.js';
-import { conflict } from '../http/errors.js';
+import { AppError, conflict } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 
 // Removing the codes a Homebox import kept (#507), for a household that doesn't use its old
@@ -15,16 +15,21 @@ import { requireCan, requireMembership } from '../locations/access.js';
 // still opens its thing), as do own codes and a CSV import's.
 //
 // GET  /api/v1/locations/:locationId/homebox-codes         → {codes, things, places}
-// POST /api/v1/locations/:locationId/homebox-codes/remove  {thingIds?, placeIds?}
-//                                                          → {removed, things, places}
+// POST /api/v1/locations/:locationId/homebox-codes/remove
+//      {all: true, expected?} | {thingIds?, placeIds?}        → {removed, things, places}
 //
 // Only live things and places count: a trashed one keeps its code, and has it back if restored.
-// Without ids, every one in the location; with ids, those of them in the location (the thing
-// page's remove button). One DELETE, however many: a Homebox import of a few thousand items is
-// one request. Who: `things.edit` there, as for removing an own code (a viewer: 403). Audit: one
-// undoable `location.homebox_codes` event on the location, its diff `homebox_codes` the removed
-// rows, its subjects the things; its undo puts every one back, or refuses when a code was given
-// to something else since (codes are unique per location). Nothing removed writes no event.
+// `all: true` takes every one in the location, said explicitly (an empty body is 400), with
+// `expected`, the count the confirmation showed: a different count now is 409 `count_changed`
+// with the current `codes`, and nothing is removed. With ids, those of them in the location (the
+// thing page's remove button). One DELETE, however many: a Homebox import of a few thousand items
+// is one request. Who: `things.edit` there, as for removing an own code (a viewer: 403). Audit:
+// one undoable `location.homebox_codes` event, its diff `homebox_codes` the removed rows (stored
+// whole for the undo; audit/render.ts shows only counts), its subjects the things. Its entity is
+// the location, or the thing or place when exactly one was named, so the row is in that one's
+// history and names the code. Its undo puts every one back, or refuses when a code was given to
+// something else since (codes are unique per location) or its thing or place left the location.
+// Nothing removed writes no event.
 //
 // Not open to tokens or MCP: no code write is (tokens/access.ts), and no tool edits codes.
 
@@ -43,10 +48,21 @@ export const HomeboxCodesView = z.object({
 export type HomeboxCodesView = z.infer<typeof HomeboxCodesView>;
 
 const Ids = z.array(z.uuid()).max(200);
-export const RemoveHomeboxBody = z.strictObject({
-  thingIds: Ids.optional(),
-  placeIds: Ids.optional(),
-});
+export const RemoveHomeboxBody = z
+  .strictObject({
+    /** Every one in the location. */
+    all: z.literal(true).optional(),
+    /** With `all`: how many the confirmation said would go. */
+    expected: z.number().int().min(0).optional(),
+    thingIds: Ids.optional(),
+    placeIds: Ids.optional(),
+  })
+  .refine((b) => (b.all === true) !== (b.thingIds !== undefined || b.placeIds !== undefined), {
+    message: 'Send all: true, or the thingIds and placeIds to remove from.',
+  })
+  .refine((b) => b.expected === undefined || b.all === true, {
+    message: 'expected goes with all: true.',
+  });
 export type RemoveHomeboxBody = z.infer<typeof RemoveHomeboxBody>;
 
 export const RemoveHomeboxResult = z.object({
@@ -93,7 +109,7 @@ export async function removeHomeboxCodes(
 ): Promise<z.infer<typeof RemoveHomeboxResult>> {
   const { role } = await requireMembership(c.client, locationId);
   requireCan(role, 'things.edit');
-  const named = body.thingIds !== undefined || body.placeIds !== undefined;
+  const named = body.all !== true;
   const lower = (ids: string[] | undefined) => (ids ?? []).map((x) => x.toLowerCase());
   const { rows } = await c.client.query<Removed>(
     `DELETE FROM public.legacy_codes g
@@ -102,8 +118,23 @@ export async function removeHomeboxCodes(
       RETURNING g.code, g.source_collection AS collection, g.thing_id, g.place_id`,
     [locationId, named, lower(body.thingIds), lower(body.placeIds)],
   );
+  if (body.expected !== undefined && rows.length !== body.expected) {
+    // Thrown, so the transaction rolls back and nothing is removed.
+    throw new AppError(
+      'conflict',
+      409,
+      'The number of Homebox codes here has changed. Check it again.',
+      { reason: 'count_changed', codes: rows.length },
+    );
+  }
   const things = distinct(rows.map((r) => r.thing_id));
   const places = distinct(rows.map((r) => r.place_id));
+  // Exactly one thing or place named: the event is that one's (its history, its code named).
+  const ids = [...(body.thingIds ?? []), ...(body.placeIds ?? [])];
+  const one: { type: 'thing' | 'place'; id: string } | null =
+    named && ids.length === 1
+      ? { type: body.thingIds?.length ? 'thing' : 'place', id: (ids[0] as string).toLowerCase() }
+      : null;
   if (rows.length > 0) {
     const removed = [...rows].sort((a, b) => a.code.localeCompare(b.code));
     // auditedMany: its subject rows go in batches, so thousands of things fit one event.
@@ -112,7 +143,8 @@ export async function removeHomeboxCodes(
         locationId,
         actor: actorOf(c.scope),
         action: 'location.homebox_codes',
-        entity: { type: 'location', id: locationId },
+        entity: one ?? { type: 'location', id: locationId },
+        ...(one?.type === 'thing' ? { rootThingId: one.id } : {}),
         before: { homebox_codes: removed },
         after: { homebox_codes: [] },
         subjects: things,
@@ -179,7 +211,8 @@ async function undoHomeboxCodes(args: UndoArgs): Promise<void> {
   );
   await args.audit({
     action: 'location.homebox_codes',
-    entity: { type: 'location', id: event.locationId },
+    entity: { type: event.entityType, id: event.entityId },
+    ...(event.entityType === 'thing' ? { rootThingId: event.entityId } : {}),
     before: { homebox_codes: [] },
     after: { homebox_codes: rows },
     subjects: distinct(rows.map((r) => r.thing_id)),

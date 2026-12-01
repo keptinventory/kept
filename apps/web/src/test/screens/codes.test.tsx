@@ -158,6 +158,23 @@ describe('own codes on a thing', () => {
     expect(await screen.findByText('From Homebox')).toBeInTheDocument();
   });
 
+  it("a Homebox code removed from the thing is the thing's own history row, naming the code", async () => {
+    const state = ownerScenario();
+    const first = await renderApp(`/t/${T.drill}?tab=overview`, { state });
+    await findHeading('Bosch drill, 18 V');
+    await first.user.click(
+      await screen.findByRole('button', { name: `Remove ${HOMEBOX_ASSET.unique}` }),
+    );
+    await waitFor(() => expect(screen.queryByText('From Homebox')).toBeNull());
+    first.unmount();
+    await renderApp(`/t/${T.drill}?tab=history`, { state });
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        `Removed the Homebox code ${HOMEBOX_ASSET.unique} from Bosch drill, 18 V`,
+      ),
+    );
+  });
+
   it('a viewer sees no form to add a code', async () => {
     await renderApp(`/t/${T.drill}?tab=overview`, { state: asViewer() });
     await findHeading('Bosch drill, 18 V');
@@ -245,6 +262,35 @@ describe('removing the Homebox codes (Settings → General, #507)', () => {
     expect(
       await within(section).findByText(/1 thing still has its Homebox asset ID/),
     ).toBeVisible();
+  });
+
+  it('asks again with the count there is now when it changed while the dialog was open', async () => {
+    const state = ownerScenario();
+    const { user } = await renderApp(`/settings/location/${IDS.garage}/general`, { state });
+    const section = await screen.findByRole('region', { name: 'Homebox codes' });
+    await user.click(await within(section).findByRole('button', { name: 'Remove Homebox codes' }));
+    const first = await screen.findByRole('alertdialog', { name: 'Remove 1 Homebox code?' });
+    // Someone else's import adds one meanwhile.
+    state.capture.legacyCodes.push({
+      locationId: IDS.garage,
+      source: 'homebox',
+      code: '000-099',
+      target: { kind: 'thing', id: T.drill },
+    });
+    await user.click(within(first).getByRole('button', { name: 'Remove' }));
+    const again = await screen.findByRole('alertdialog', { name: 'Remove 2 Homebox codes?' });
+    expect(within(again).getByText(/The number changed since you looked/)).toBeVisible();
+    await user.click(within(again).getByRole('button', { name: 'Remove' }));
+    expect(await within(section).findByText('No Homebox codes left here.')).toBeVisible();
+    expect(
+      state.capture.legacyCodes.some((c) => c.source === 'homebox' && c.locationId === IDS.garage),
+    ).toBe(false);
+  });
+
+  it('a viewer opening the page sees no Remove button', async () => {
+    await renderApp(`/settings/location/${IDS.garage}/general`, { state: asViewer() });
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByRole('button', { name: 'Remove Homebox codes' })).toBeNull();
   });
 
   it('Cancel removes nothing; a location without Homebox codes shows no section', async () => {

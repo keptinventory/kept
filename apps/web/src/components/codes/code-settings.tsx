@@ -12,8 +12,10 @@
  *
  * Under them, while the location has any, its Homebox codes (#507): the asset IDs a Homebox import
  * kept so old Homebox labels still scan. One button removes them all, after the app's own dialog
- * says how many; one Undo puts them back. Codes the household added stay.
+ * says how many; one Undo puts them back. Codes the household added stay. The page is for owners
+ * and admins; a role that can't edit things (a viewer opening the address) sees no button.
  */
+import { can } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
@@ -30,6 +32,7 @@ import {
   useHomeboxCodeCounts,
   useOwnCodeSettings,
 } from '@/api/inventory/codes';
+import { useAllLocations } from '@/api/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { ErrorState, List, LoadingRows, Row, Section, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -278,6 +281,8 @@ function HomeboxCodes({ locationId }: { locationId: string }) {
   const offerUndo = useOfferUndo();
   const errorText = useErrorText();
   const counts = useHomeboxCodeCounts(locationId);
+  const role = useAllLocations().data?.find((l) => l.id === locationId)?.role;
+  const canEdit = !!role && can(role, 'things.edit');
   // After a removal the block stays, saying none are left, until the page is left.
   const [removedHere, setRemovedHere] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -285,39 +290,58 @@ function HomeboxCodes({ locationId }: { locationId: string }) {
   if (!n || (n.codes === 0 && !removedHere)) return null;
 
   const remove = async () => {
-    const codes = n.codes;
-    const ok = await confirm({
-      title: plural(codes, {
-        one: 'Remove # Homebox code?',
-        other: 'Remove # Homebox codes?',
-      }),
-      body: t`Old Homebox labels with these codes won't open their things any more. Codes you added stay.`,
-      confirmLabel: t`Remove`,
-      destructive: true,
-    });
-    if (!ok) return;
-    setBusy(true);
-    try {
-      const done = await codeApi.removeHomebox(locationId);
-      setRemovedHere(true);
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: codeKeys.homebox(locationId) }),
-        qc.invalidateQueries({ queryKey: codeKeys.all }),
-      ]);
-      const removed = done.body.removed;
-      offerUndo(
-        {
-          title: plural(removed, {
-            one: 'Removed # Homebox code',
-            other: 'Removed # Homebox codes',
-          }),
-        },
-        done.auditEvents,
-      );
-    } catch (e) {
-      toast({ title: errorText(e), tone: 'danger' });
-    } finally {
-      setBusy(false);
+    // The count the dialog shows goes with the request: if it changed meanwhile, the server
+    // refuses, and the dialog asks again with the count there is now.
+    let codes = n.codes;
+    let changed = false;
+    for (;;) {
+      const ok = await confirm({
+        title: plural(codes, {
+          one: 'Remove # Homebox code?',
+          other: 'Remove # Homebox codes?',
+        }),
+        body: [
+          changed ? t`The number changed since you looked.` : null,
+          t`Old Homebox labels with these codes won't open their things any more. Codes you added stay.`,
+        ]
+          .filter(Boolean)
+          .join(' '),
+        confirmLabel: t`Remove`,
+        destructive: true,
+      });
+      if (!ok) return;
+      setBusy(true);
+      try {
+        const done = await codeApi.removeHomebox(locationId, { all: true, expected: codes });
+        setRemovedHere(true);
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: codeKeys.homebox(locationId) }),
+          qc.invalidateQueries({ queryKey: codeKeys.all }),
+        ]);
+        const removed = done.body.removed;
+        offerUndo(
+          {
+            title: plural(removed, {
+              one: 'Removed # Homebox code',
+              other: 'Removed # Homebox codes',
+            }),
+          },
+          done.auditEvents,
+        );
+        return;
+      } catch (e) {
+        const reason = isApiError(e) ? (e.details as { reason?: string }).reason : undefined;
+        if (!isApiError(e) || e.status !== 409 || reason !== 'count_changed') {
+          toast({ title: errorText(e), tone: 'danger' });
+          return;
+        }
+        const fresh = await counts.refetch();
+        codes = fresh.data?.codes ?? 0;
+        changed = true;
+        if (codes === 0) return;
+      } finally {
+        setBusy(false);
+      }
     }
   };
 
@@ -353,14 +377,16 @@ function HomeboxCodes({ locationId }: { locationId: string }) {
               .filter(Boolean)
               .join(' ')}
           </p>
-          <Button
-            variant="secondary"
-            className="w-full md:w-auto md:justify-self-start"
-            isPending={busy}
-            onPress={() => void remove()}
-          >
-            <Trans>Remove Homebox codes</Trans>
-          </Button>
+          {canEdit ? (
+            <Button
+              variant="secondary"
+              className="w-full md:w-auto md:justify-self-start"
+              isPending={busy}
+              onPress={() => void remove()}
+            >
+              <Trans>Remove Homebox codes</Trans>
+            </Button>
+          ) : null}
         </>
       )}
     </section>

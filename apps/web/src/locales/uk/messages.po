@@ -31491,3 +31491,11 @@ msgstr "Видалити коди Homebox"
 #: src/components/history/labels.ts
 msgid "Removed the Homebox codes in {name}"
 msgstr "Видалено коди Homebox у {name}"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "Видалено код Homebox {code} з {name}"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "Кількість змінилася, відколи ви дивилися."
