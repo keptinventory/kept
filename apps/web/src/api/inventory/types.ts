@@ -298,9 +298,20 @@ export type Brand = {
   claimUrl: string | null;
   defaultWarrantyMonths: number | null;
   rowVersion: number;
-  /** Whether `GET /brands/:id/logo` has an image: sent by `GET /brands/:id` only (the server's
-   * registries/view.ts), so the brand page asks for no logo it would get a 404 for. */
+  /** Whether `GET /brands/:id/logo` has an image: sent on a list and by `GET /brands/:id` (the
+   * server's registries/view.ts, #556), so no screen asks for a logo it would get a 404 for. */
   hasLogo?: boolean;
+  /** The logo's version, for the image's address (`?v=`); null without one. Sent with
+   * `hasLogo`. */
+  logoVersion?: string | null;
+};
+/** A brand as a thing names it: with its logo's flag and version (#556) where the server sent
+ * them. */
+export type BrandRef = {
+  id: string;
+  name: string;
+  hasLogo?: boolean;
+  logoVersion?: string | null;
 };
 export type Vendor = {
   id: string;
@@ -781,7 +792,7 @@ export type ThingPurchase = {
 
 /** GET /api/v1/things/:id. */
 export type ThingView = ThingRow & {
-  brand: { id: string; name: string } | null;
+  brand: BrandRef | null;
   model: string | null;
   serial: string | null;
   barcode: string | null;
