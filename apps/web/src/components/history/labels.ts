@@ -215,9 +215,18 @@ export function useSummary() {
     const condition = p.condition ? words('condition', p.condition).toLocaleLowerCase() : '';
     // #374: it came back damaged.
     const damaged = p.damaged === '1';
-    return sentences({ name, service, count, expected, person, direction, condition, damaged })[
-      key
-    ]();
+    const code = p.code ? isolate(p.code) : '';
+    return sentences({
+      name,
+      service,
+      count,
+      expected,
+      person,
+      direction,
+      condition,
+      damaged,
+      code,
+    })[key]();
   };
 
   /** Every key's sentence, built lazily: only the one asked for is translated. */
@@ -230,6 +239,7 @@ export function useSummary() {
     direction,
     condition,
     damaged,
+    code,
   }: Vars): Record<Exclude<SummaryKey, 'event' | 'thing.lifecycle'>, () => string> {
     return {
       'thing.create': () => t`Added ${name}`,
@@ -489,6 +499,8 @@ export function useSummary() {
         plural(count, { one: `Moved # thing to ${name}`, other: `Moved # things to ${name}` }),
       'label.claim': () => t`Gave ${name} a label`,
       'location.own_codes': () => t`Changed how ${name} numbers its codes`,
+      'location.homebox_codes': () => t`Removed the Homebox codes in ${name}`,
+      'location.homebox_codes.one': () => t`Removed the Homebox code ${code} from ${name}`,
       'location.transfer_ownership': () => t`Handed ${name} to a new owner`,
       'report.generate': () => t`Made an inventory report of ${name}`,
       'report.generate.insurance': () => t`Made an insurance report for ${name}`,
@@ -628,6 +640,8 @@ type Vars = {
   direction: string;
   condition: string;
   damaged: boolean;
+  /** #507: the Homebox code one thing's removal took away, as printed. */
+  code: string;
 };
 
 const KEYS: ReadonlySet<string> = new Set(SUMMARY_KEYS);

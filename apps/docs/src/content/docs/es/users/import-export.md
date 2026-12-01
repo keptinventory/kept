@@ -108,6 +108,8 @@ Marca lo que quieras y presiona **Reparar**. Un **Deshacer** lo deshace todo.
 
 **Las etiquetas antiguas siguen funcionando.** Cada ID de activo de Homebox (`000-001`) se recuerda y se enumera bajo **Tus códigos** en el objeto. El escáner de Kept reconoce una etiqueta de Homebox y abre el objeto importado; si apuntas el nombre de host del Homebox anterior a Kept, escanear con la cámara del teléfono también funciona. Los IDs largos de objetos y ubicaciones de Homebox (los de sus enlaces de etiqueta) se recuerdan para escanear pero no se enumeran. Los objetos importados obtienen códigos de Kept propios, que se mantienen fuera de las listas hasta que imprimas sus etiquetas.
 
+**¿No usas las etiquetas antiguas?** Elimina los ID de activo: uno a uno con el icono de la papelera junto al código en el objeto, o todos los de una ubicación a la vez con **Eliminar códigos de Homebox** en **Configuración → la ubicación → General → Tus propios códigos**, para propietarios y administradores; antes dice cuántos son. Un solo **Deshacer** los devuelve. Los códigos que añadiste se quedan, y también los IDs largos de Homebox, así que una etiqueta que enlaza a uno sigue abriendo su objeto.
+
 ### Viniendo de un Homebox más antiguo
 
 Un Homebox anterior a v0.26 no puede crear el archivo ZIP de exportación. Dos formas de entrar:

@@ -21514,6 +21514,54 @@ msgstr "Ảnh vào phần ảnh của nó, các tệp khác vào Giấy tờ."
 msgid "Switch camera"
 msgstr "Đổi máy ảnh"
 
+#: src/components/codes/code-settings.tsx
+msgid "{codes, plural, one {Remove # Homebox code?} other {Remove # Homebox codes?}}"
+msgstr "{codes, plural, one {Xóa # mã Homebox?} other {Xóa # mã Homebox?}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{places, plural, one {# place still has its Homebox asset ID.} other {# places still have their Homebox asset IDs.}}"
+msgstr "{places, plural, one {# vị trí vẫn còn ID tài sản Homebox.} other {# vị trí vẫn còn ID tài sản Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{removed, plural, one {Removed # Homebox code} other {Removed # Homebox codes}}"
+msgstr "{removed, plural, one {Đã xóa # mã Homebox} other {Đã xóa # mã Homebox}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
+msgstr "{things, plural, one {# đồ vật vẫn còn ID tài sản Homebox.} other {# đồ vật vẫn còn ID tài sản Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
+msgstr "Một lần nhập từ Homebox đã giữ chúng để nhãn Homebox cũ vẫn quét được. Nếu bạn không dùng các nhãn đó, hãy xóa chúng."
+
+#: src/components/codes/code-settings.tsx
+msgid "Homebox codes"
+msgstr "Mã Homebox"
+
+#: src/components/codes/code-settings.tsx
+msgid "No Homebox codes left here."
+msgstr "Ở đây không còn mã Homebox nào."
+
+#: src/components/codes/code-settings.tsx
+msgid "Old Homebox labels with these codes won't open their things any more. Codes you added stay."
+msgstr "Nhãn Homebox cũ có các mã này sẽ không còn mở đồ vật của chúng. Các mã bạn đã thêm vẫn được giữ."
+
+#: src/components/codes/code-settings.tsx
+msgid "Remove Homebox codes"
+msgstr "Xóa mã Homebox"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox codes in {name}"
+msgstr "Đã xóa mã Homebox trong {name}"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "Đã xóa mã Homebox {code} khỏi {name}"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "Số lượng đã thay đổi kể từ lúc bạn xem."
+
 #: src/components/places/cover.tsx
 msgid "Add a cover photo"
 msgstr "Thêm ảnh bìa"

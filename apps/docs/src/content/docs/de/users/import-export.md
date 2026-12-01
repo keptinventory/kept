@@ -127,6 +127,12 @@ Hake an, was du willst, und drücke **Reparieren**. Ein **Rückgängig** macht a
 **Alte Labels funktionieren weiter.** Jede Homebox-Asset-ID (`000-001`) wird gemerkt und unter
 **Deine Codes** auf dem Ding aufgelistet. Kepts Scanner erkennt ein Homebox-Label und öffnet das importierte Ding; wenn du den alten Homebox-Hostnamen auf Kept lenkst, funktioniert das Scannen mit der eigenen Kamera des Telefons auch. Die langen Artikel- und Standort-IDs von Homebox (die in den Label-Links) werden zum Scannen gemerkt, aber nicht aufgelistet. Importierte Dinge bekommen eigene Kept-Codes, die so lange aus den Listen bleiben, bis du ihre Labels druckst.
 
+**Du nutzt die alten Labels nicht?** Entferne die Asset-IDs: einzeln mit dem Papierkorb-Symbol neben
+dem Code beim Ding, oder alle eines Standorts auf einmal mit **Homebox-Codes entfernen** unter
+**Einstellungen → der Standort → Allgemein → Deine eigenen Codes**, für Eigentümer und Admins; es sagt vorher, wie
+viele es sind. Ein **Rückgängig** holt sie zurück. Codes, die du hinzugefügt hast, bleiben, ebenso die langen
+IDs von Homebox: Ein Label, das auf eine davon verlinkt, öffnet sein Ding weiter.
+
 ### Von einem älteren Homebox kommen
 
 Ein Homebox älter als v0.26 kann das Export-ZIP nicht erstellen. Zwei Wege hinein:

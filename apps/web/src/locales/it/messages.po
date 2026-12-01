@@ -29465,6 +29465,54 @@ msgstr "Le foto vanno tra le sue foto, gli altri file in Documenti."
 msgid "Switch camera"
 msgstr "Cambia fotocamera"
 
+#: src/components/codes/code-settings.tsx
+msgid "{codes, plural, one {Remove # Homebox code?} other {Remove # Homebox codes?}}"
+msgstr "{codes, plural, one {Rimuovere # codice Homebox?} other {Rimuovere # codici Homebox?}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{places, plural, one {# place still has its Homebox asset ID.} other {# places still have their Homebox asset IDs.}}"
+msgstr "{places, plural, one {# posto ha ancora il suo ID risorsa di Homebox.} other {# posti hanno ancora il loro ID risorsa di Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{removed, plural, one {Removed # Homebox code} other {Removed # Homebox codes}}"
+msgstr "{removed, plural, one {Rimosso # codice Homebox} other {Rimossi # codici Homebox}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
+msgstr "{things, plural, one {# oggetto ha ancora il suo ID risorsa di Homebox.} other {# oggetti hanno ancora il loro ID risorsa di Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
+msgstr "Un'importazione da Homebox li ha conservati perché le vecchie etichette Homebox si possano ancora scansionare. Se non usi quelle etichette, rimuovili."
+
+#: src/components/codes/code-settings.tsx
+msgid "Homebox codes"
+msgstr "Codici Homebox"
+
+#: src/components/codes/code-settings.tsx
+msgid "No Homebox codes left here."
+msgstr "Qui non restano codici Homebox."
+
+#: src/components/codes/code-settings.tsx
+msgid "Old Homebox labels with these codes won't open their things any more. Codes you added stay."
+msgstr "Le vecchie etichette Homebox con questi codici non apriranno più i loro oggetti. I codici che hai aggiunto restano."
+
+#: src/components/codes/code-settings.tsx
+msgid "Remove Homebox codes"
+msgstr "Rimuovi codici Homebox"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox codes in {name}"
+msgstr "Ha rimosso i codici Homebox in {name}"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "Ha rimosso il codice Homebox {code} da {name}"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "Il numero è cambiato da quando hai guardato."
+
 #: src/components/places/cover.tsx
 msgid "Add a cover photo"
 msgstr "Aggiungi una foto di copertina"

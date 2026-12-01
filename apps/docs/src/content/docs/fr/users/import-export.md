@@ -105,6 +105,8 @@ Cochez ce que vous voulez et appuyez sur **Réparer**. Un seul **Annuler** remet
 
 **Les anciennes étiquettes continuent de fonctionner.** Chaque identifiant de ressource Homebox (`000-001`) est mémorisé et listé sous **Vos codes** sur l'objet. Le scanner de Kept reconnaît une étiquette Homebox et ouvre l'objet importé ; si vous pointez l'ancien nom d'hôte Homebox vers Kept, le scan avec l'appareil photo du téléphone fonctionne aussi. Les longs identifiants d'objet et de lieu Homebox (ceux de ses liens d'étiquette) sont mémorisés pour le scan mais ne sont pas listés. Les objets importés reçoivent leurs propres codes Kept, qui restent hors des listes jusqu'à ce que vous imprimiez leurs étiquettes.
 
+**Vous n'utilisez pas les anciennes étiquettes ?** Retirez les identifiants de ressource : un par un avec l'icône de corbeille à côté du code sur l'objet, ou tous ceux d'un lieu d'un coup avec **Retirer les codes Homebox** dans **Paramètres → le lieu → Général → Vos propres codes**, pour les propriétaires et les administrateurs ; il indique d'abord combien il y en a. Un seul **Annuler** les remet. Les codes que vous avez ajoutés restent, tout comme les longs identifiants Homebox : une étiquette qui pointe vers l'un d'eux ouvre toujours son objet.
+
 ### Venir d'un Homebox plus ancien
 
 Un Homebox antérieur à la v0.26 ne peut pas créer le fichier ZIP d'export. Deux moyens d'entrer :

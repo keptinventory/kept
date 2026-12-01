@@ -21098,6 +21098,54 @@ msgstr "二维码更小。请用 Kept 的扫码器扫描。"
 msgid "Put the photos of {name} in a new order"
 msgstr "调整了 {name} 的照片顺序"
 
+#: src/components/history/labels.ts
+msgid "Removed the Homebox codes in {name}"
+msgstr "已移除 {name} 中的 Homebox 编码"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "已从 {name} 移除 Homebox 编码 {code}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{codes, plural, one {Remove # Homebox code?} other {Remove # Homebox codes?}}"
+msgstr "{codes, plural, other {要移除 # 个 Homebox 编码吗？}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "数量在你查看后已经变了。"
+
+#: src/components/codes/code-settings.tsx
+msgid "Old Homebox labels with these codes won't open their things any more. Codes you added stay."
+msgstr "带有这些编码的旧 Homebox 标签将不再打开对应的物品。你添加的编码会保留。"
+
+#: src/components/codes/code-settings.tsx
+msgid "{removed, plural, one {Removed # Homebox code} other {Removed # Homebox codes}}"
+msgstr "{removed, plural, other {已移除 # 个 Homebox 编码}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "Homebox codes"
+msgstr "Homebox 编码"
+
+#: src/components/codes/code-settings.tsx
+msgid "No Homebox codes left here."
+msgstr "这里已没有 Homebox 编码。"
+
+#: src/components/codes/code-settings.tsx
+msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
+msgstr "{things, plural, other {仍有 # 件物品带着 Homebox 资产编号。}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{places, plural, one {# place still has its Homebox asset ID.} other {# places still have their Homebox asset IDs.}}"
+msgstr "{places, plural, other {仍有 # 个位置带着 Homebox 资产编号。}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
+msgstr "Homebox 导入保留了它们，让旧的 Homebox 标签仍能扫描。如果你不用那些标签，可以移除它们。"
+
+#: src/components/codes/code-settings.tsx
+msgid "Remove Homebox codes"
+msgstr "移除 Homebox 编码"
+
 msgid "Add a cover photo"
 msgstr "添加封面照片"
 

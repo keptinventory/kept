@@ -17,6 +17,10 @@ import type { auditEvents } from '../db/schema/index.js';
 // Custom fields (T27 decision): a diff entry for `custom.<key>` (or `archived_custom.<key>`)
 // carries the field's `label` when the caller knows one, or its `labelKey` for a built-in field
 // (the web translates it). Labels are names, never values, so every viewer may see them.
+//
+// A Homebox codes removal (`location.homebox_codes`, #507) stores every code it removed, for its
+// undo: thousands for a whole location. It renders as what it amounts to, never the rows:
+// `{codes, things}` each side, and `code` when there was exactly one (the sentence names it).
 
 export type AuditEventRow = typeof auditEvents.$inferSelect;
 
@@ -130,6 +134,31 @@ export function crossingOf(
   return null;
 }
 
+/** A removal's stored rows as the counts a reader sees (and the code, when it was one). */
+function homeboxCodesSummary(rows: unknown): unknown {
+  if (!Array.isArray(rows)) return rows;
+  const things = new Set(
+    rows
+      .map((r) => (r && typeof r === 'object' ? (r as { thing_id?: unknown }).thing_id : null))
+      .filter((x) => typeof x === 'string'),
+  );
+  const only = rows.length === 1 ? (rows[0] as { code?: unknown } | null)?.code : undefined;
+  return {
+    codes: rows.length,
+    things: things.size,
+    ...(typeof only === 'string' ? { code: only } : {}),
+  };
+}
+
+function compact(field: string, change: StoredLike): StoredLike {
+  if (field !== 'homebox_codes' || !change || typeof change !== 'object') return change;
+  return {
+    ...change,
+    before: homeboxCodesSummary(change.before),
+    after: homeboxCodesSummary(change.after),
+  };
+}
+
 export function renderAudit(
   event: AuditEventRow,
   viewer: AuditViewer,
@@ -143,7 +172,11 @@ export function renderAudit(
   if (!crossing && event.diff && typeof event.diff === 'object') {
     diff = {};
     for (const [field, change] of Object.entries(event.diff as Record<string, StoredLike>)) {
-      diff[field] = withLabel(renderChange(change ?? {}, showMoney), field, opts.labelOf);
+      diff[field] = withLabel(
+        renderChange(compact(field, change ?? {}), showMoney),
+        field,
+        opts.labelOf,
+      );
     }
   }
   return {
