@@ -128,7 +128,9 @@ function Loaded<K extends 'brands' | 'vendors' | 'people'>({
             brandId={item.id}
             name={name}
             hasLogo={(item as Brand).hasLogo}
-            fallback={<RegistryIcon kind={kind} item={item} />}
+            logoVersion={(item as Brand).logoVersion}
+            // The shield: the logo itself is BrandLogo's, which knows of a removal at once.
+            fallback={<RegistryIcon kind={kind} item={{ ...(item as Brand), logoVersion: null }} />}
           />
         ) : (
           <RegistryIcon kind={kind} item={item} />

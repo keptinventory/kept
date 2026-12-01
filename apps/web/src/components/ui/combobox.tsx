@@ -2,14 +2,15 @@
  * Combobox: the only picker Kept uses. Never a native <select> or an OS picker (the maintainer's
  * no-native-controls rule): those can't be searched, styled, or translated consistently.
  *
- * Type to filter, ArrowDown/ArrowUp to move, Enter to choose, Escape to close. The popover
- * aligns to the field's inline start, so it follows the reading direction.
+ * A click anywhere in the box opens the whole list (#549); typing filters it. From the keyboard,
+ * ArrowDown opens it, ArrowUp/ArrowDown move, Enter chooses and Escape closes; tabbing past the box
+ * opens nothing. The popover aligns to the field's inline start, so it follows the reading direction.
  *
  *   <Combobox label="Currency" items={[{ id: 'EGP', label: 'Egyptian pound' }]}
  *             selectedKey={code} onSelectionChange={setCode} />
  */
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useContext, useEffect, useRef } from 'react';
+import { type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
 import {
   Button as ButtonPrimitive,
   ComboBox as ComboBoxPrimitive,
@@ -25,6 +26,7 @@ import {
   ListBoxItem,
   type ListBoxItemProps,
   Popover,
+  useLocale,
 } from 'react-aria-components';
 import { CheckIcon, ChevronDownIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -33,8 +35,13 @@ import { Description, type FieldChrome, FieldError, inputClass, Label } from './
 export type ComboboxOption = {
   id: Key;
   label: string;
-  /** A second line, e.g. "Cairo · 12 things". Wraps; never cut off. */
+  /** A second line, e.g. "Cairo, 12 things". Wraps; never cut off. */
   description?: string;
+  /**
+   * A row Kept adds rather than a real choice: Add “…”, New type, No type, None. Enter never takes
+   * it for what was typed unless the text is its exact label, so nothing is made by accident.
+   */
+  synthetic?: boolean;
 };
 
 type SelectionMode = 'single' | 'multiple';
@@ -53,7 +60,8 @@ export type ComboboxProps<T extends ComboboxOption, M extends SelectionMode = 's
     leading?: ReactNode;
     /**
      * The field holds a choice rather than a blank: focus selects the text, so the first keystroke
-     * replaces it, and a click opens the whole list, as a picker does.
+     * replaces it, and Enter chooses the first match for what was typed. On unless the box takes
+     * free text (`allowsCustomValue`), where what is typed is kept as typed.
      */
     showsChoice?: boolean;
     inputProps?: { lang?: string; className?: string | undefined };
@@ -66,9 +74,25 @@ const KEYBOARD_SETTLES_MS = 700;
 /** A close this soon after a scroll was caused by it, not by a choice or Escape. */
 const CLOSED_BY_SCROLL_MS = 100;
 
-/** The box of a `showsChoice` Combobox. Enter chooses the first match for what was typed. */
-function ChoiceInput(props: InputProps) {
+/**
+ * The Combobox's text box. A click into it opens the whole list, as a picker does (#549). React
+ * Aria opens it only from the arrow, from ArrowDown or on typing, and `menuTrigger="focus"` would
+ * also open it on every Tab through a form. With `showsChoice`, see that prop.
+ */
+function BoxInput({
+  showsChoice,
+  synthetic,
+  ...props
+}: InputProps & { showsChoice: boolean; synthetic: ReadonlySet<Key> }) {
   const state = useContext(ComboBoxStateContext);
+  const { locale } = useLocale();
+  // The same comparison as React Aria's filter: case and accents ignored.
+  const collator = useMemo(
+    () => new Intl.Collator(locale, { usage: 'search', sensitivity: 'base' }),
+    [locale],
+  );
+  // Focus selected the choice; a click right after it selects it again (see onClick).
+  const freshFocus = useRef(false);
   const focused = useRef<{ input: HTMLInputElement; at: number } | null>(null);
   const scrolledAt = useRef(Number.NEGATIVE_INFINITY);
   const wasOpen = useRef(false);
@@ -104,24 +128,42 @@ function ChoiceInput(props: InputProps) {
       onFocus={(e) => {
         // React Aria also fires focus at the box each time the list's highlight moves or clears.
         if (state?.isFocused) return;
-        e.currentTarget.select();
+        if (showsChoice) e.currentTarget.select();
+        freshFocus.current = showsChoice;
         if (window.matchMedia?.('(pointer: coarse)').matches)
           focused.current = { input: e.currentTarget, at: performance.now() };
       }}
+      onBlur={() => {
+        freshFocus.current = false;
+      }}
       onKeyDownCapture={(e) => {
+        freshFocus.current = false;
         // Before React Aria reads Enter: with nothing highlighted it would only close the list and
         // put the old text back. The whole list, opened by a click, has nothing typed to match.
+        if (!showsChoice) return;
         if (e.key !== 'Enter' || !state?.isOpen || state.selectionManager.focusedKey != null)
           return;
         const typed = state.inputValue.trim();
         if (typed === '' || typed === state.selectedItem?.textValue) return;
-        const first = state.collection.getFirstKey();
-        if (first != null) state.selectionManager.setFocusedKey(first);
+        // The row named exactly what was typed, else the first real one. Never a made-up row
+        // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
+        const rows = [...state.collection].filter((n) => n.type === 'item');
+        const pick =
+          rows.find((n) => collator.compare(n.textValue, typed) === 0) ??
+          rows.find((n) => !synthetic.has(n.key));
+        if (pick) state.selectionManager.setFocusedKey(pick.key);
       }}
       onClick={(e) => {
-        if (!state || state.isOpen) return;
-        // Again here: Safari's mouse-up undoes what focus selected.
-        e.currentTarget.select();
+        const fresh = freshFocus.current;
+        freshFocus.current = false;
+        if (!state || e.currentTarget.readOnly) return;
+        // Again here: Safari's mouse-up undoes what focus selected. A box that opens on focus is
+        // already open by now, and its first keystroke should still replace the choice.
+        if (state.isOpen) {
+          if (fresh) e.currentTarget.select();
+          return;
+        }
+        if (showsChoice) e.currentTarget.select();
         state.open(null, 'manual');
       }}
     />
@@ -137,20 +179,23 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
   emptyText,
   children,
   leading,
-  showsChoice = false,
+  allowsCustomValue,
+  showsChoice = !allowsCustomValue,
   inputProps,
   renderValue,
   className,
   ...props
 }: ComboboxProps<T, M>) {
   const { t } = useLingui();
-  const BoxInput = showsChoice ? ChoiceInput : Input;
+  const synthetic = new Set<Key>();
+  for (const item of items) if (item.synthetic) synthetic.add(item.id);
   return (
     <ComboBoxPrimitive<T, M>
       data-slot="combobox"
       defaultItems={items}
       // Keep the popover open with a "No matches" line rather than silently closing.
       allowsEmptyCollection
+      allowsCustomValue={allowsCustomValue}
       className={composeRenderProps(className, (cls) => cn('grid gap-1', cls))}
       {...props}
     >
@@ -163,6 +208,8 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
         ) : null}
         <BoxInput
           {...inputProps}
+          showsChoice={showsChoice}
+          synthetic={synthetic}
           className={cn(inputClass, 'pe-11', leading && 'ps-[41px]', inputProps?.className)}
           placeholder={placeholder}
         />

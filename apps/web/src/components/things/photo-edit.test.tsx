@@ -176,6 +176,20 @@ describe('editing a thing’s photos', () => {
     });
   });
 
+  it('a photo added since goes after the ones the sheet shows, and a move still goes through', async () => {
+    const { user, mock } = await render();
+    const sheet = await openSheet(user);
+    // Someone else added a photo meanwhile: it goes last, after the order the sheet was made from.
+    const tv = mock.state.inventory.things.find((t) => t.id === TV);
+    tv?.photos.push(photo('p4'));
+    await user.click(within(sheet).getByRole('button', { name: 'Move photo 1 later' }));
+    await waitFor(() => expect(order(mock.state)).toEqual(['p2', 'p1', 'p3', 'p4']));
+    expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))?.body).toEqual({
+      order: ['p2', 'p1', 'p3'],
+      expected: ['p1', 'p2', 'p3'],
+    });
+  });
+
   it('offers no Make cover for a photo without a preview, and marks the first one with one', async () => {
     const state = withPhotos();
     const tv = state.inventory.things.find((t) => t.id === TV);

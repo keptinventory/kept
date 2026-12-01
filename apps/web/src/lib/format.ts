@@ -9,13 +9,16 @@ import { type DateFormatPref, formatLocale, numberLocale, usePrefs } from './pre
 
 /**
  * The separator between the parts of a line ("Warranties, 2", "Samsung TV, Home"): a comma, and in
- * Arabic the Arabic comma, as the designs' own Arabic uses it ("مثقاب بوش، ١٨ فولت"). Never the
+ * Arabic the Arabic comma, as the designs' own Arabic uses it ("مثقاب بوش، ١٨ فولت"), and in Chinese
+ * the fullwidth comma, which carries its own space. Never the
  * middle dot (#459): the owner's rule, and in Arabic "·" beside an Eastern digit reads as the zero
  * "٠" ("· ٢" as ٢٠; UI step-4 review L1). The comma binds to the part before it, so a wrapped line
  * never starts with it.
  */
 export function separatorFor(locale: string): string {
-  return locale.startsWith('ar') ? '، ' : ', ';
+  if (locale.startsWith('ar')) return '، ';
+  if (locale.startsWith('zh')) return '，';
+  return ', ';
 }
 
 /** The separator in the language being read (Lingui's active locale): for a line built in JSX or

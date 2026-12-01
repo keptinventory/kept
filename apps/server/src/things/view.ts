@@ -25,6 +25,7 @@ import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
 import { type Estimate, EstimateSchema, estimatesOf } from '../meters/estimate.js';
 import { currentValueOf } from '../money/valuations.js';
 import { type CurrentValue, CurrentValueSchema } from '../money/view.js';
+import { brandLogoVersion, logoFieldsOf } from '../registries/view.js';
 import { derivedStatesOf, householdStateSql, isContainerSql, pathSql } from '../search/query.js';
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import {
@@ -246,8 +247,11 @@ export type ThingPurchase = {
   receipts: AttachmentView[];
 };
 
+/** A thing's brand: with its logo's flag and version (#556), so its page can draw the logo. */
+export type ThingBrand = { id: string; name: string; hasLogo: boolean; logoVersion: string | null };
+
 export type ThingView = ThingRow & {
-  brand: { id: string; name: string } | null;
+  brand: ThingBrand | null;
   model: string | null;
   serial: string | null;
   barcode: string | null;
@@ -321,6 +325,7 @@ type DetailRecord = RowRecord & {
   container_id: string | null;
   brand_id: string | null;
   brand_name: string | null;
+  brand_logo: string | null;
   model: string | null;
   serial: string | null;
   barcode: string | null;
@@ -365,7 +370,8 @@ export async function viewOf(
 ): Promise<ThingView> {
   const { rows } = await client.query<DetailRecord>(
     `SELECT ${ROW_COLUMNS},
-            t.place_id, t.container_id, t.brand_id, b.name AS brand_name, t.model, t.serial,
+            t.place_id, t.container_id, t.brand_id, b.name AS brand_name,
+            ${brandLogoVersion('b.id', 'brand_logo')}, t.model, t.serial,
             t.barcode, t.colour, t.condition, t.notes, t.aliases,
             t.belongs_to_person_id AS person_id, p.display_name AS person_name,
             t.manual_url, t.expires_on::text AS expires_on, t.expiry_lead_days,
@@ -426,7 +432,10 @@ export async function viewOf(
   const archivedDefs = moneyAwareDefs(fields, r.archived_custom, true);
   return {
     ...row,
-    brand: r.brand_id && r.brand_name ? { id: r.brand_id, name: r.brand_name } : null,
+    brand:
+      r.brand_id && r.brand_name
+        ? { id: r.brand_id, name: r.brand_name, ...logoFieldsOf(r.brand_logo) }
+        : null,
     model: r.model,
     serial: r.serial,
     barcode: r.barcode,
@@ -971,7 +980,16 @@ export const LinkSchema = z.object({
   thing: ThingRowSchema,
 });
 export const ThingViewSchema = ThingRowSchema.extend({
-  brand: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  brand: z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      /** Whether the brand has a logo (`GET /brands/:id/logo`), and its version for the image's
+       * address (#556); read as the brand is, under the caller's row-level security. */
+      hasLogo: z.boolean(),
+      logoVersion: z.string().nullable(),
+    })
+    .nullable(),
   model: z.string().nullable(),
   serial: z.string().nullable(),
   barcode: z.string().nullable(),

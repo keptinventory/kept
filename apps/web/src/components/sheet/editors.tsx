@@ -138,7 +138,7 @@ export function useChoiceOptions(kind: EditKind, accountId: string): Option[] {
     enabled: (kind === 'brand' || kind === 'person') && !!accountId,
   });
   return useMemo(() => {
-    const none: Option = { id: NONE, label: t`None` };
+    const none: Option = { id: NONE, label: t`None`, synthetic: true };
     switch (kind) {
       case 'condition':
         return [

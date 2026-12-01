@@ -671,7 +671,7 @@ describe('GET /api/v1/things/:id', () => {
       tagIds: [tag?.id],
       belongsToPersonId: who?.id,
     });
-    expect(tv.brand).toEqual({ id: brand?.id, name: 'Sony' });
+    expect(tv.brand).toEqual({ id: brand?.id, name: 'Sony', hasLogo: false, logoVersion: null });
     expect(tv.tags).toEqual([{ id: tag?.id, name: 'living', colour: '#aaaa00' }]);
     expect(tv.belongsTo).toEqual({ id: who?.id, displayName: 'Sinbad' });
     const fields = tv.fields as { key: string; labelKey: string | null; source: { via: string } }[];

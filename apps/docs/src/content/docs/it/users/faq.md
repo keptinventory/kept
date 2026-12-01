@@ -117,7 +117,7 @@ recupero. Vedi [leggere il tuo inventario solo con restic](/it/admin/read-with-r
 
 ## Quali lingue parla?
 
-Arabo (disposto da destra a sinistra), francese, inglese, italiano, spagnolo, tedesco,
+Arabo (disposto da destra a sinistra), cinese semplificato, francese, inglese, italiano, spagnolo, tedesco,
 ucraino e vietnamita, scelti per dispositivo. Vedi [lingua e tema](/it/users/first-run/#6-lingua-e-tema).
 
 ## Sotto quale licenza è?

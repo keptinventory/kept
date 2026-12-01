@@ -34,10 +34,10 @@ logement et les manuels d'une pièce se nomment de la même façon.
 - **La couverture et l'ordre :** **Modifier les photos**, sous la photo, liste les photos de l'objet
   dans leur ordre. La première est la **Couverture**, affichée dans les listes et en haut de la
   page. **Mettre en couverture** place une photo en premier ; faites glisser une photo sur une
-  autre, ou utilisez les flèches, pour changer l'ordre. La corbeille retire une photo, après
-  confirmation ; le fichier lui-même reste jusqu'à sa purge. Quiconque peut modifier l'objet choisit
-  l'ordre ; les membres retirent les photos qu'ils ont ajoutées, les propriétaires et
-  administrateurs n'importe laquelle. Astuce : photographiez d'abord la plaque signalétique, pour
+  autre, ou utilisez **Avancer** et **Reculer**, pour changer l'ordre. La corbeille retire une
+  photo, après confirmation ; le fichier lui-même reste jusqu'à sa purge. Quiconque peut modifier
+  l'objet choisit l'ordre ; les membres retirent les photos qu'ils ont ajoutées, les propriétaires
+  et administrateurs n'importe laquelle. Astuce : photographiez d'abord la plaque signalétique, pour
   que la capture la lise, puis mettez en couverture une photo de l'objet entier. Les jetons
   personnels ne modifient pas les photos ; c'est l'application qui le fait.
 - **Modes de capture** (Objet, Reçu, Étiquette, Relevé) : avec l'IA connectée, un reçu remplit l'achat, une

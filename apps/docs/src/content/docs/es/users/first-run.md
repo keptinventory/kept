@@ -118,7 +118,7 @@ tiene como máximo 20 de ellas.
 
 **Configuración → Yo → Visualización** guarda las opciones de visualización del dispositivo, aplicadas antes de que se dibuje la página:
 
-- **Idioma**: العربية, Deutsch, English, Español, Français, Italiano, Українська o Tiếng Việt.
+- **Idioma**: العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt o 简体中文.
   Abre la lista, o escribe para encontrar uno: su propio nombre, su nombre en inglés o en el idioma que estés
   usando, y los pequeños errores tipográficos están bien (`german`, `deutsch` y `francais` funcionan todos). El árabe diseña toda la aplicación
   de derecha a izquierda. Las páginas de inicio de sesión tienen el mismo selector. Hasta que elijas uno, Kept sigue el idioma del navegador. Los correos y los recordatorios siguen el idioma que elegiste por última vez.

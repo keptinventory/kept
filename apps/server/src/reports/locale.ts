@@ -4,7 +4,7 @@ import { type Digits, regionTags } from '@kept/shared';
 // (mail/messages.ts). What each says lives in words/<locale>.ts; this file holds how each one
 // writes what isn't a word: its Intl locale, digits, direction and punctuation.
 
-export const REPORT_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi'] as const;
+export const REPORT_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const;
 export type ReportLocale = (typeof REPORT_LOCALES)[number];
 
 /** The report language for a BCP 47 tag (`ar-EG` → `ar`, `fr-CA` → `fr`); English for anything
@@ -17,10 +17,10 @@ export function reportLocaleOf(tag: string | null | undefined): ReportLocale {
 }
 
 /** A `regionTags` tag without its digits (the views pass `numberingOf` themselves); Arabic as
- * Egyptian Arabic, as before. */
+ * Egyptian Arabic and Chinese as zh-CN, as before. */
 const bare = (tag: string): string => {
   const t = tag.replace(/-u-nu-[a-z]+$/, '');
-  return t === 'ar' ? 'ar-EG' : t;
+  return t === 'ar' ? 'ar-EG' : t === 'zh' ? 'zh-CN' : t;
 };
 
 /**
@@ -42,14 +42,18 @@ export const numberingOf = (locale: ReportLocale, digits: Digits): 'latn' | 'ara
 
 export const dirOf = (locale: ReportLocale): 'ltr' | 'rtl' => (locale === 'ar' ? 'rtl' : 'ltr');
 
-/** Between a line's parts: a comma, the Arabic comma in Arabic; never the middle dot (#459). */
-export const sepOf = (locale: ReportLocale): string => (locale === 'ar' ? '، ' : ', ');
+/** Between a line's parts: a comma, the Arabic comma in Arabic, the fullwidth comma (its own space)
+ * in Chinese; never the middle dot (#459). */
+export const sepOf = (locale: ReportLocale): string =>
+  locale === 'ar' ? '، ' : locale === 'zh' ? '，' : ', ';
 
 /** Between a path's steps, pointing from the outer place to the inner one. */
 export const pathSeparatorOf = (locale: ReportLocale): '›' | '‹' => (locale === 'ar' ? '‹' : '›');
 
-/** After a label ("Serial number: …"): French puts a no-break space before the colon. */
-export const colonOf = (locale: ReportLocale): string => (locale === 'fr' ? ' : ' : ': ');
+/** After a label ("Serial number: …"): French puts a no-break space before the colon, Chinese uses
+ * its fullwidth colon. */
+export const colonOf = (locale: ReportLocale): string =>
+  locale === 'fr' ? ' : ' : locale === 'zh' ? '：' : ': ';
 
 /** The plural form `n` takes in `locale` (Arabic's six, Ukrainian's four, one in Vietnamese). */
 export const pluralOf = (locale: ReportLocale, n: number): Intl.LDMLPluralRule =>
