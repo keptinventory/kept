@@ -21154,6 +21154,30 @@ msgstr "设为封面，第 {n} 张照片"
 msgid "Camera switched"
 msgstr "已切换摄像头"
 
+msgid "Updated to <0>{version}</0>"
+msgstr "已更新到 <0>{version}</0>"
+
+msgid "from <0>{from}</0>"
+msgstr "从 <0>{from}</0> 更新"
+
+msgid "Fixes and small improvements"
+msgstr "问题修复与小改进"
+
+msgid "Also since <0>{from}</0>:"
+msgstr "自 <0>{from}</0> 以来还有："
+
+msgid "Release notes"
+msgstr "发布说明"
+
+msgid "All highlights"
+msgstr "全部亮点"
+
+msgid "Version <0>{version}</0>: fixes and small improvements."
+msgstr "版本 <0>{version}</0>：问题修复与小改进。"
+
+msgid "Releases before <0>{version}</0> are on <1>the releases page</1>."
+msgstr "<0>{version}</0> 之前的版本见<1>发布页面</1>。"
+
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
 msgstr "日期、数字和金额的写法。文字仍使用你的语言。"

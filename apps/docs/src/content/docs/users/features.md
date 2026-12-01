@@ -142,3 +142,5 @@ a location turns them on in **Location settings → What to track**
   one CPU core.
 - **[Security model](/admin/security-model/)**: no telemetry; nothing leaves the server unless you
   turn it on.
+- **[What's new](/users/first-run/#7-take-a-tour)**: after an update, the version you came from,
+  the release's highlights, and the releases you skipped, folded under it.

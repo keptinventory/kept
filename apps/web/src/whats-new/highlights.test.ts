@@ -9,16 +9,28 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { WHATS_NEW_PREFIX as SHARED_PREFIX } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
 import { whatsNewPlugin } from '../../whats-new-plugin';
 import {
   cardLine,
+  cardOf,
+  changelogVersions,
+  compareVersions,
+  earlierReleases,
+  headingVersion,
   highlightEntries,
   highlightsOf,
+  isListed,
   isReleaseVersion,
   mediaLine,
+  missedSince,
+  newerSeen,
+  previousVersion,
+  releaseBeyond,
   releaseNotesUrl,
   slideText,
+  WHATS_NEW_PREFIX,
 } from './highlights';
 
 const CHANGELOG = fileURLToPath(new URL('../../../../CHANGELOG.md', import.meta.url));
@@ -105,8 +117,15 @@ const releaseOf = (code: unknown) =>
       .replace(/;\s*$/, ''),
   );
 
-const loadOf = async (plugin: ReturnType<typeof whatsNewPlugin>) =>
-  releaseOf(await plugin.load(String(plugin.resolveId('virtual:kept-whats-new'))));
+/** One of the plugin's two modules: the host's (`virtual:kept-whats-new`) or the card's. */
+const moduleOf = async (plugin: ReturnType<typeof whatsNewPlugin>, id: string) =>
+  releaseOf(await plugin.load(String(plugin.resolveId(id))));
+
+/** Both modules as one value: the host's version, listed and fixesOnly, the card's words. */
+const loadOf = async (plugin: ReturnType<typeof whatsNewPlugin>) => ({
+  ...(await moduleOf(plugin, 'virtual:kept-whats-new')),
+  ...(await moduleOf(plugin, 'virtual:kept-whats-new/card')),
+});
 
 describe('media lines', () => {
   it('reads `![icon](file)`, bare or in the changelog’s comment', () => {
@@ -208,38 +227,40 @@ describe('the virtual module', () => {
     const { dir, changelog, media } = fixture();
     try {
       const release = await loadOf(whatsNewPlugin({ version: '3.0.0', changelog, media }));
-      expect(release).toEqual({
-        version: '3.0.0',
-        slides: [
-          {
-            title: 'Shelves',
-            line: 'A shelf has a code now.',
-            icon: 'places',
-            media: {
-              kind: 'video',
-              src: 'whats-new/3.0.0/shelves.mp4',
-              webm: 'whats-new/3.0.0/shelves.webm',
-              poster: 'whats-new/3.0.0/shelves.webp',
-              width: 960,
-              height: 600,
-            },
+      expect(release.slides).toEqual([
+        {
+          title: 'Shelves',
+          line: 'A shelf has a code now.',
+          icon: 'places',
+          media: {
+            kind: 'video',
+            src: 'whats-new/3.0.0/shelves.mp4',
+            webm: 'whats-new/3.0.0/shelves.webm',
+            poster: 'whats-new/3.0.0/shelves.webp',
+            width: 960,
+            height: 600,
           },
-          {
-            title: 'Paperwork',
-            line: 'Linked documents sit with your files.',
-            icon: 'paperwork',
-            media: {
-              kind: 'image',
-              src: 'whats-new/3.0.0/paperwork.webp',
-              width: 960,
-              height: 600,
-            },
+        },
+        {
+          title: 'Paperwork',
+          line: 'Linked documents sit with your files.',
+          icon: 'paperwork',
+          media: {
+            kind: 'image',
+            src: 'whats-new/3.0.0/paperwork.webp',
+            width: 960,
+            height: 600,
           },
-          // Named, but no file in the folder: the slide keeps its words and shows its icon.
-          { title: 'Gone', line: 'Its clip was never recorded.', icon: null, media: null },
-          { title: 'Small fixes', line: 'Two of them.', icon: null, media: null },
-        ],
-      });
+        },
+        // Named, but no file in the folder: the slide keeps its words and shows its icon.
+        { title: 'Gone', line: 'Its clip was never recorded.', icon: null, media: null },
+        { title: 'Small fixes', line: 'Two of them.', icon: null, media: null },
+      ]);
+      expect(release.version).toBe('3.0.0');
+      // The release before it rides along as words and an icon, for someone who missed it.
+      expect(release.earlier).toEqual([
+        { version: '2.9.0', highlights: [{ title: 'Older', line: 'Not this one.', icon: null }] },
+      ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -283,7 +304,7 @@ describe('the virtual module', () => {
       const strict = whatsNewPlugin({ version: '3.0.0', changelog, media, strict: true });
       strict.configResolved({ command: 'build', root: dir, build: { outDir: 'dist' } });
       await expect(async () =>
-        strict.load(String(strict.resolveId('virtual:kept-whats-new'))),
+        strict.load(String(strict.resolveId('virtual:kept-whats-new/card'))),
       ).rejects.toThrow(/missing\.mp4/);
       // The dev server, a demo or a test build keeps the words and the icon.
       const serve = whatsNewPlugin({ version: '3.0.0', changelog, media, strict: true });
@@ -303,8 +324,10 @@ describe('the virtual module', () => {
     expect(release.slides).toHaveLength(7);
     expect(release.slides[0].title).toBe('Furniture with compartments');
     for (const slide of release.slides) expect(slide.media, slide.title).toBeNull();
-    // Nothing of other releases rides along.
-    expect(JSON.stringify(release)).not.toContain('Graph view');
+    // Nothing of other releases rides along in the slides: 1.14.0's are under `earlier`, as words.
+    expect(JSON.stringify(release.slides)).not.toContain('Graph view');
+    expect(release.earlier[0].version).toBe('1.14.0');
+    expect(release.earlier[0].highlights[0].title).toBe('Graph view');
   });
 
   it('builds a changelog it can’t read with no slides, never a failed build', async () => {
@@ -313,7 +336,11 @@ describe('the virtual module', () => {
     try {
       expect(await loadOf(whatsNewPlugin({ version: '1.14.0', changelog: dir }))).toEqual({
         version: '1.14.0',
+        listed: false,
+        fixesOnly: false,
         slides: [],
+        earlier: [],
+        beyond: null,
       });
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -323,11 +350,229 @@ describe('the virtual module', () => {
   it('builds a development version with no slides, and a missing changelog with none', async () => {
     expect(await loadOf(whatsNewPlugin({ version: '0.0.0-dev', changelog: CHANGELOG }))).toEqual({
       version: '0.0.0-dev',
+      listed: false,
+      fixesOnly: false,
       slides: [],
+      earlier: [],
+      beyond: null,
     });
     const none = whatsNewPlugin({ version: '1.14.0', changelog: '/nowhere/CHANGELOG.md' });
     expect((await loadOf(none)).slides).toEqual([]);
+    expect((await loadOf(none)).earlier).toEqual([]);
+    expect((await loadOf(none)).listed).toBe(false);
     expect(none.resolveId('something-else')).toBeNull();
+  });
+
+  it('marks a version without its own section unlisted: an image built before it has no card', async () => {
+    const host = (version: string) =>
+      moduleOf(whatsNewPlugin({ version, changelog: CHANGELOG }), 'virtual:kept-whats-new');
+    // The host's module is only these three facts: no slides ride in the app shell.
+    expect(await host('1.14.8')).toEqual({ version: '1.14.8', listed: true, fixesOnly: false });
+    const unlisted = await host('1.99.0');
+    expect(unlisted).toEqual({ version: '1.99.0', listed: false, fixesOnly: false });
+    expect(cardOf(unlisted)).toBeNull();
+    expect(cardOf(await host('1.14.8'))).toEqual({ version: '1.14.8', fixesOnly: false });
+    expect(cardOf({ version: '0.0.0-dev', listed: true, fixesOnly: false })).toBeNull();
+  });
+
+  it('marks a listed release without Highlights fixes only', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'kept-whats-new-'));
+    const changelog = path.join(dir, 'CHANGELOG.md');
+    writeFileSync(changelog, '## 3.0.1 (2026-12-02)\n\n### Fixes\n\n- one (abc1234)\n');
+    try {
+      const plugin = whatsNewPlugin({ version: '3.0.1', changelog });
+      expect(await moduleOf(plugin, 'virtual:kept-whats-new')).toEqual({
+        version: '3.0.1',
+        listed: true,
+        fixesOnly: true,
+      });
+      expect((await moduleOf(plugin, 'virtual:kept-whats-new/card')).slides).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('the releases before this one', () => {
+  const MANY = `# Changelog
+
+## 2.0.0 (2026-12-09)
+
+### Highlights
+
+- **Now.** This one (#9).
+  <!-- whats-new ![places](now.mp4) -->
+
+## 1.9.0 (2026-12-08)
+
+### Fixes
+
+- only fixes (abc1234)
+
+## 1.8.0 (2026-12-07)
+
+### Highlights
+
+- **Shelves.** A shelf has a code now (#12). More words.
+  <!-- whats-new ![places](shelves.mp4) -->
+- **Paperwork.** Linked documents sit with your files.
+
+## 1.7.0 (2026-12-06)
+
+### Highlights
+
+- **Seven.** Seventh.
+
+## 1.6.0 (2026-12-05)
+
+### Highlights
+
+- **Six.** Sixth.
+
+## 1.5.0 (2026-12-04)
+
+### Highlights
+
+- **Five.** Fifth.
+
+## 1.4.0 (2026-12-03)
+
+### Highlights
+
+- **Four.** Fourth.
+
+## 1.3.0 (2026-12-02)
+
+### Highlights
+
+- **Three.** Too old to ride along.
+`;
+
+  it('are the last six before the version, newest first: titles, lines and icons, never media', () => {
+    const earlier = earlierReleases(MANY, '2.0.0');
+    expect(earlier.map((r) => r.version)).toEqual([
+      '1.9.0',
+      '1.8.0',
+      '1.7.0',
+      '1.6.0',
+      '1.5.0',
+      '1.4.0',
+    ]);
+    // A release without Highlights is there with none: fixes and small improvements.
+    expect(earlier[0]).toEqual({ version: '1.9.0', highlights: [] });
+    expect(earlier[1]).toEqual({
+      version: '1.8.0',
+      highlights: [
+        { title: 'Shelves', line: 'A shelf has a code now.', icon: 'places' },
+        { title: 'Paperwork', line: 'Linked documents sit with your files.', icon: null },
+      ],
+    });
+    expect(JSON.stringify(earlier)).not.toContain('mp4');
+    expect(earlierReleases(MANY, '2.0.0', 2).map((r) => r.version)).toEqual(['1.9.0', '1.8.0']);
+  });
+
+  it('name the release beyond the six, when there is one', () => {
+    expect(releaseBeyond(MANY, '2.0.0')).toBe('1.3.0');
+    expect(releaseBeyond(MANY, '1.9.0')).toBeNull();
+    expect(releaseBeyond(MANY, '2.0.0', 2)).toBe('1.7.0');
+  });
+
+  it('read a heading with trailing spaces the same way everywhere', () => {
+    const spaced =
+      '## 4.0.0 (2026-12-10)   \n\n### Highlights\n\n- **Spaced.** Out.\n\n## 3.9.0  \n\n### Highlights\n\n- **Bare.** Heading.\n';
+    expect(headingVersion('## 4.0.0 (2026-12-10)   ')).toBe('4.0.0');
+    expect(headingVersion('## 3.9.0  ')).toBe('3.9.0');
+    expect(headingVersion('## 3.9')).toBeNull();
+    expect(headingVersion('### 3.9.0')).toBeNull();
+    expect(changelogVersions(spaced)).toEqual(['4.0.0', '3.9.0']);
+    expect(highlightsOf(spaced, '4.0.0')).toEqual(['**Spaced.** Out.']);
+    expect(highlightsOf(spaced, '3.9.0')).toEqual(['**Bare.** Heading.']);
+    expect(isListed(spaced, '3.9.0')).toBe(true);
+  });
+
+  it('for a version not in the changelog yet, are the releases older than it', () => {
+    expect(earlierReleases(MANY, '2.0.1').map((r) => r.version)[0]).toBe('2.0.0');
+    expect(earlierReleases(MANY, '1.7.5').map((r) => r.version)).toEqual([
+      '1.7.0',
+      '1.6.0',
+      '1.5.0',
+      '1.4.0',
+      '1.3.0',
+    ]);
+    expect(earlierReleases(MANY, '0.0.0-dev')).toEqual([]);
+    expect(earlierReleases(MANY, '1.0.0')).toEqual([]);
+  });
+
+  it('are in the virtual module, from the real CHANGELOG.md: 1.14.8’s six before it', async () => {
+    const release = await loadOf(whatsNewPlugin({ version: '1.14.8', changelog: CHANGELOG }));
+    expect(release.earlier.map((r: { version: string }) => r.version)).toEqual([
+      '1.14.7',
+      '1.14.6',
+      '1.14.5',
+      '1.14.4',
+      '1.14.3',
+      '1.14.2',
+    ]);
+    expect(release.earlier[0].highlights[0].title).toBe('Home Assistant in one click');
+    // And the release beyond them, for someone who came from before 1.14.2.
+    expect(release.beyond).toBe('1.14.1');
+    // Older releases' media stay out: their icons only.
+    expect(JSON.stringify(release.earlier)).not.toMatch(/\.(mp4|webp|webm)/);
+  });
+});
+
+describe('the version a person came from', () => {
+  it('compares release versions by their numbers', () => {
+    expect(compareVersions('1.14.10', '1.14.9')).toBeGreaterThan(0);
+    expect(compareVersions('1.9.0', '1.14.0')).toBeLessThan(0);
+    expect(compareVersions('2.0.0', '2.0.0')).toBe(0);
+  });
+
+  it('is the highest earlier version among their whats_new hints', () => {
+    const keys = [
+      'help.tours.basics',
+      'whats_new.1.14.6',
+      'whats_new.1.14.8',
+      'whats_new.1.14.7',
+      // This version's own row, a later one (a downgrade) and a development build don't count.
+      'whats_new.1.14.9',
+      'whats_new.1.15.0',
+      'whats_new.0.0.0-dev',
+    ];
+    expect(previousVersion(keys, '1.14.9')).toBe('1.14.8');
+    expect(previousVersion(['whats_new.1.9.0', 'whats_new.1.14.0'], '1.14.1')).toBe('1.14.0');
+  });
+
+  it('reads the same key as the server stores', () => {
+    expect(WHATS_NEW_PREFIX).toBe(SHARED_PREFIX);
+  });
+
+  it('knows a build older than a version the person already saw (a rollback)', () => {
+    expect(newerSeen(['whats_new.1.14.9', 'help.tours.basics'], '1.14.8')).toBe(true);
+    expect(newerSeen(['whats_new.1.14.8', 'whats_new.1.14.7'], '1.14.8')).toBe(false);
+    expect(newerSeen(['whats_new.0.0.0-dev'], '1.14.8')).toBe(false);
+  });
+
+  it('is unknown with no earlier whats_new hint', () => {
+    expect(previousVersion([], '1.14.9')).toBeNull();
+    expect(previousVersion(['help.tours.basics', 'whats_new.1.14.9'], '1.14.9')).toBeNull();
+  });
+
+  it('gives the releases missed since then, oldest first', () => {
+    const earlier = [
+      { version: '1.14.8', highlights: [] },
+      { version: '1.14.7', highlights: [] },
+      { version: '1.14.6', highlights: [] },
+    ];
+    expect(missedSince(earlier, '1.14.6').map((r) => r.version)).toEqual(['1.14.7', '1.14.8']);
+    expect(missedSince(earlier, '1.14.8')).toEqual([]);
+    // From before the oldest the build knows: all it has.
+    expect(missedSince(earlier, '1.13.0').map((r) => r.version)).toEqual([
+      '1.14.6',
+      '1.14.7',
+      '1.14.8',
+    ]);
+    expect(missedSince(earlier, null)).toEqual([]);
   });
 });
 
