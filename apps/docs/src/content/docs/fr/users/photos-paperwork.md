@@ -40,6 +40,12 @@ logement et les manuels d'une pièce se nomment de la même façon.
   et administrateurs n'importe laquelle. Astuce : photographiez d'abord la plaque signalétique, pour
   que la capture la lise, puis mettez en couverture une photo de l'objet entier. Les jetons
   personnels ne modifient pas les photos ; c'est l'application qui le fait.
+- **La couverture d'un emplacement :** les pièces, coins, meubles et compartiments prennent aussi
+  des photos, et la première est la couverture de l'emplacement, sur sa page, sa tuile, dans la
+  recherche et sur la carte. Sur la page de l'emplacement, **Ajouter une photo de couverture** (ou
+  **Changer la couverture**) propose **Prendre une photo**, **Choisir une photo** ou l'une de ses
+  photos ; **Modifier les photos** fonctionne comme pour un objet. Le `attach_link` d'une app d'IA
+  pour la photo d'un emplacement ouvre ce panneau ; aucun outil n'envoie de fichier.
 - **Modes de capture** (Objet, Reçu, Étiquette, Relevé) : avec l'IA connectée, un reçu remplit l'achat, une
   étiquette remplit la marque, le modèle et le numéro de série, et les valeurs suggérées attendent dans la
   **Réception** pour que vous les acceptiez. Les prix, les dates et les numéros de série ne sont jamais

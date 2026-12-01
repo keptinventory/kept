@@ -39,6 +39,12 @@ die Handbücher eines Zimmers werden gleich benannt.
   Administratoren jedes. Tipp: fotografiere zuerst das Typenschild, damit die Erfassung es liest,
   und mach dann ein Foto des ganzen Gegenstands zum Titelbild. Persönliche Tokens ändern keine
   Fotos; das macht die App.
+- **Das Titelbild eines Orts:** Räume, Bereiche, Möbel und Fächer haben auch Fotos, und das erste
+  ist das Titelbild des Orts, auf seiner Seite, seiner Kachel, in der Suche und auf der Karte. Auf
+  der Seite des Orts bietet **Titelbild hinzufügen** (oder **Titelbild ändern**) **Foto
+  aufnehmen**, **Foto auswählen** oder eines der Fotos des Orts; **Fotos bearbeiten** funktioniert
+  wie bei einem Gegenstand. `attach_link` einer KI-App für das Foto eines Orts öffnet dieses
+  Blatt; kein Werkzeug lädt eine Datei hoch.
 - **Erfassungsmodi** (Gegenstand, Beleg, Etikett, Ablesung): mit KI-Verbindung füllt ein Beleg den Kauf aus,
   ein Etikett füllt Marke, Modell und Seriennummer aus, und vorgeschlagene Werte warten im **Eingang**
   darauf, dass du sie akzeptierst. Preise, Daten und Seriennummern werden niemals automatisch für dich angenommen.

@@ -230,7 +230,10 @@ export function roomRoutes(state: MockState): MockRoute[] {
       }
       return {};
     }),
-    act(p.inboxRoomDone, (item) => {
+    act(p.inboxRoomDone, (item, body) => {
+      // #435: a cover must be one of the card's photos, as on the server.
+      if (body.cover !== undefined && !item.room.photos.some((x) => x.attachmentId === body.cover))
+        return err(400, 'validation', 'Check cover: choose one of the photos on this card.');
       item.resolvedAt = now();
       item.resolution = 'accepted';
       return { photosKept: item.room.keepPhotos };

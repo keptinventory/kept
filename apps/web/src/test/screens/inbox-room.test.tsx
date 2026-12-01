@@ -98,4 +98,27 @@ describe('the Room card', () => {
     );
     expectLogicalOnly(document.body);
   });
+
+  // #435: one photo can stay as the room's cover, kept or not.
+  it('keeps the photo chosen as the room’s cover, and says so before closing', async () => {
+    const { state, item } = withRoom();
+    const [, second] = item.room?.photos ?? [];
+    if (!second) throw new Error('two photos');
+    for (const ph of item.room?.photos ?? []) ph.thumbUrl = 'data:image/png;base64,AA';
+    const { user, mock } = await renderApp('/inbox', { state });
+    const card = await screen.findByRole('article', { name: /^Photos of / }, { timeout: 3000 });
+    const keep = within(card).getByRole('button', { name: 'Keep photo 2 as the cover' });
+    expect(keep).toHaveAttribute('aria-pressed', 'false');
+    await user.click(keep);
+    expect(keep).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(card).getByRole('button', { name: 'Done' }));
+    const ask = await screen.findByRole('alertdialog', { name: 'Close this room?' });
+    expect(ask.textContent).toMatch(/Photo 2 stays on .?Office.? as its cover/);
+    await user.click(within(ask).getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxRoomDone(item.id))?.body).toEqual({
+        cover: second.attachmentId,
+      }),
+    );
+  });
 });

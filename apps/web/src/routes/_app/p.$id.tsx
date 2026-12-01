@@ -16,7 +16,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useCallback, useState } from 'react';
 import { inventoryApi, usePlace } from '@/api/inventory/queries';
 import type { BuiltinPlaceKind, PlaceView } from '@/api/inventory/types';
 import { useLocation } from '@/api/queries';
@@ -62,6 +62,7 @@ import { CompartmentsSection } from '@/components/places/compartments-lazy';
 import { ContentsList } from '@/components/places/contents-list';
 import { placeSearch } from '@/components/places/contents-search';
 import { ConvertToContainerDialog } from '@/components/places/convert-dialog';
+import { PlaceCover } from '@/components/places/cover';
 import {
   PLACE_KIND_ICONS,
   PLACE_KINDS,
@@ -194,6 +195,17 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const map = !place.isUnplaced && remembered === 'map';
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
+  // #435: `?cover=add` opens the cover photo's sheet once, then leaves the address.
+  const coverAsked = Route.useSearch().cover === 'add';
+  const coverStarted = useCallback(
+    () =>
+      void navigate({
+        to: '.',
+        search: (prev: Record<string, unknown>) => ({ ...prev, cover: undefined }),
+        replace: true,
+      }),
+    [navigate],
+  );
 
   return (
     <Page
@@ -252,6 +264,8 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
           {place.labelPrinted ? null : <IdChip code={place.shortCode} variant="quiet" />}
         </div>
       </div>
+
+      <PlaceCover place={place} role={role} startOpen={coverAsked} onStarted={coverStarted} />
 
       {place.isUnplaced ? null : (
         <div className="flex justify-end">

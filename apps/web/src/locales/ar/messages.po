@@ -29464,3 +29464,51 @@ msgstr "تذهب الصور إلى صوره، والملفات الأخرى إل
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "تبديل الكاميرا"
+
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "أضف صورة غلاف"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "غيّر الغلاف"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "اختر صورة"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "صورة الغلاف"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "غلاف «{0}»"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "من صوره"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "احتفظ بها غلافًا"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "احتفظ بالصورة {0} غلافًا"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "تبقى الصورة {n} في «{where}» غلافًا له، وتُحذف الصور الكاملة الأخرى. وتبقى المسودات وصورها الخاصة في صندوق الوارد."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "الصورة {n}، الغلاف"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "يظهر الغلاف في أعلى صفحة <0>{name}</0>، وعلى مربّعه، وفي البحث وعلى الخريطة."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "تبقى الصور في «{where}»، والصورة {n} غلافًا له. وتبقى المسودات وصورها في صندوق الوارد."

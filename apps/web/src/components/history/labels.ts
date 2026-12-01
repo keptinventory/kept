@@ -240,6 +240,7 @@ export function useSummary() {
       'thing.move': () => t`Moved ${name}`,
       'place.move': () => t`Moved ${name}`,
       'place.reorder': () => t`Put the places in ${name} in a new order`,
+      'place.photo_order': () => t`Put the photos of ${name} in a new order`,
       'thing.move.in': () => t`Moved in from another location`,
       'thing.move.out': () => t`Moved ${name} to another location`,
       'thing.trash': () => t`Trashed ${name}`,

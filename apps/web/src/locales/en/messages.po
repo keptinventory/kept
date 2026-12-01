@@ -29464,3 +29464,51 @@ msgstr "Photos go to its photos, other files to Paperwork."
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "Switch camera"
+
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Add a cover photo"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Change the cover"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Choose a photo"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Cover photo"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "The cover of {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "From its photos"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Keep as cover"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Keep photo {0} as the cover"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Photo {n}, the cover"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."

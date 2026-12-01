@@ -29464,3 +29464,51 @@ msgstr "Les photos vont dans ses photos, les autres fichiers dans Documents."
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "Changer de caméra"
+
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Ajouter une photo de couverture"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Changer la couverture"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Choisir une photo"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Photo de couverture"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "La couverture de {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "Parmi ses photos"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Garder en couverture"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Garder la photo {0} en couverture"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "La photo {n} reste sur {where} comme couverture ; les autres photos complètes sont supprimées. Les brouillons et leurs propres images restent dans la boîte de réception."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Photo {n}, la couverture"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "La couverture s’affiche en haut de <0>{name}</0>, sur sa vignette, dans la recherche et sur la carte."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "Les photos restent sur {where}, la photo {n} en couverture. Les brouillons et leurs images restent dans la boîte de réception."

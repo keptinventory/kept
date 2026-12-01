@@ -727,6 +727,57 @@ describe('the Room card', () => {
     }
   });
 
+  // #435: Done can keep one of the room's photos as the room's cover, kept or not.
+  it('Done keeps the chosen photo as the room’s cover and deletes the others', async () => {
+    const r = await roomOf([
+      [obj('Globe', [0.1, 0.1, 0.2, 0.3])],
+      [obj('Ink pot', [0.1, 0.1, 0.2, 0.3])],
+    ]);
+    const [first, second] = (r.row?.attachment_ids ?? []) as [string, string];
+    const photosOfRoom = () =>
+      own<{ id: string; in_review: boolean }>(
+        db,
+        'SELECT id, in_review FROM public.attachments WHERE id = ANY ($1::uuid[])',
+        [[first, second]],
+      );
+    // Only a photo of this card can be its cover.
+    const stranger = newId();
+    expect((await act(louis, await cardOf(r.id), 'done', { cover: stranger })).statusCode).toBe(
+      400,
+    );
+    expect(await photosOfRoom()).toHaveLength(2);
+
+    expect(ok(await act(louis, await cardOf(r.id), 'done', { cover: second }))).toEqual({
+      photosKept: false,
+    });
+    // The cover stays, as an ordinary photo; the other full photo is deleted.
+    expect(await photosOfRoom()).toEqual([{ id: second, in_review: false }]);
+    const view = ok(await call(t, `/api/v1/places/${study}`, { as: talia })) as unknown as {
+      coverId: string | null;
+    };
+    expect(view.coverId).toBe(second);
+  });
+
+  it('Done keeps the chosen photo as a box’s cover', async () => {
+    const box = await seedThing('Shoe box');
+    const r = await roomOf([[obj('Sandals', [0.1, 0.1, 0.2, 0.3])]], {
+      target: { containerId: box },
+    });
+    const [only] = (r.row?.attachment_ids ?? []) as [string];
+    const [file] = await own<{ file_id: string }>(
+      db,
+      'SELECT file_id FROM public.attachments WHERE id = $1',
+      [only],
+    );
+    ok(await act(louis, await cardOf(r.id), 'done', { cover: only }));
+    const [row] = await own<{ cover_file_id: string | null }>(
+      db,
+      'SELECT cover_file_id FROM public.things WHERE id = $1',
+      [box],
+    );
+    expect(row?.cover_file_id).toBe(file?.file_id);
+  });
+
   // catalogue: POST /api/v1/inbox/:id/room/discard
   it('Retry reads a failed room again; Discard deletes its photos', async () => {
     const p = await photo();

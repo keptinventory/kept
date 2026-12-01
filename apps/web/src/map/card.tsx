@@ -24,6 +24,7 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useMemo, useState } from 'react';
 import { usePlace, useThing } from '@/api/inventory/queries';
+import type { PlaceView } from '@/api/inventory/types';
 import type { MapAttention, MapAttentionKind, MapThingView, MapView } from '@/api/map/types';
 import { captureRoomSearch } from '@/components/capture/links';
 import { ThingCount } from '@/components/counts';
@@ -292,6 +293,24 @@ function ThingPhoto({ id }: { id: string }) {
   return <Photo url={thing.data?.thumbUrl ?? null} />;
 }
 
+/** #435: a place's cover photo (its page's `coverId`), or the empty frame. */
+function PlacePhoto({ id }: { id: string }) {
+  const place = usePlace(id);
+  return <Photo url={placeCoverUrl(place.data)} />;
+}
+
+/** A room's or a compartment's cover photo (#435), only when it has one: no empty frame. */
+function PlaceCoverPhoto({ id }: { id: string }) {
+  const place = usePlace(id);
+  const url = placeCoverUrl(place.data);
+  return url ? <Photo url={url} /> : null;
+}
+
+const placeCoverUrl = (place: PlaceView | undefined): string | null => {
+  const cover = place?.coverId ? place.attachments.find((a) => a.id === place.coverId) : null;
+  return cover?.file?.thumbUrl ?? null;
+};
+
 function Photo({ url }: { url: string | null }) {
   const { t } = useLingui();
   return (
@@ -503,6 +522,7 @@ export function MapCard(p: CardProps) {
           }
           onClose={p.onClose}
         />
+        <PlaceCoverPhoto id={compartment.id} />
         <CompartmentGrid
           it={furniture}
           part={compartment.id}
@@ -572,6 +592,7 @@ export function MapCard(p: CardProps) {
           }
           onClose={p.onClose}
         />
+        <PlaceCoverPhoto id={r.id} />
         <div className="kmap-row">
           {p.focused === r.id ? null : (
             <button type="button" className="kmap-btn primary" onClick={() => p.onOpenRoom(r.id)}>
@@ -890,7 +911,7 @@ export function MapCard(p: CardProps) {
     <aside data-map-obstacle className="kmap-panel full" aria-live="polite">
       {headEl}
       <div className="kmap-card-head">
-        {it.subject === 'thing' ? <ThingPhoto id={it.id} /> : <Photo url={null} />}
+        {it.subject === 'thing' ? <ThingPhoto id={it.id} /> : <PlacePhoto id={it.id} />}
         <div className="grid min-w-0 gap-1 text-[13px] text-ink-2">
           <span>
             {models[baseModel(it.model)]}

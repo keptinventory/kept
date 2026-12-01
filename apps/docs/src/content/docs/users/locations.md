@@ -75,6 +75,14 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   device.
 - On a computer or tablet, the sidebar marks the location you're in: on its page, and on its
   rooms, things, boxes and settings.
+- **A cover photo:** a room, a spot, a piece of furniture or a compartment has a cover photo, as a
+  thing does. On the place's page, **Add a cover photo** takes one with **Take a photo** or
+  **Choose a photo**, or picks one of the place's own photos; **Change the cover** does it again.
+  The cover shows at the top of the place's page, on its row and tile in List and Grid, in search,
+  on the map's card and when its label is scanned; without one, its kind's icon shows. **Edit
+  photos** sets the order and the cover ([Photos](/users/photos-paperwork/)). Owners, admins and
+  members can; viewers see it. [Room photos](/users/room-photos/) can keep one photo as the room's
+  cover.
 
 ![A location in Grid with Small tiles: the Places, 9 heading over the rooms, then the Things, 20+ heading over the things, six tiles a row, each with its name only](../../../assets/screens/grid-desktop-light.webp)
 

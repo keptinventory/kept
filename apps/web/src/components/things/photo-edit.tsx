@@ -3,7 +3,8 @@
  * marked Cover, the one lists and the top of the page show. A thing with more than 50 has its
  * first 50 here, as on its page; the rest keep their order after them (Paperwork lists them
  * all). Loaded on demand (./photo-edit-lazy.tsx; vite.config.ts ON_DEMAND_ENTRIES): every change
- * needs a connection.
+ * needs a connection. A place's photos (#435, places/cover.tsx) use the same sheet: its cover is
+ * the one its parent's grid, search, the map and the top of its page show.
  *
  * - Make cover puts a photo first (PUT …/photo-order with that one photo; the others keep their
  *   order after it). Cover marks the first photo with a thumbnail, the one lists show; a photo
@@ -21,14 +22,17 @@
  *
  * Personal tokens can do none of this (the routes are closed to them): the app does it.
  */
+
+import { can, type Role } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 import { thingApi, useInvalidateThing } from '@/api/inventory/thing-api';
-import type { AttachmentView } from '@/api/inventory/types';
+import type { AttachmentView, PlaceView } from '@/api/inventory/types';
 import { ChevronDownIcon, GalleryIcon, TrashIcon } from '@/components/icons';
 import { Pill, useErrorText } from '@/components/page';
 import { mayChangeAttachment } from '@/components/paperwork/rename-sheet';
+import { placeApi } from '@/components/places/api';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { DialogFooter } from '@/components/ui/dialog';
@@ -41,6 +45,23 @@ import { photoSrc } from './photos';
 import { Sheet } from './sheet';
 
 export type PhotoEditProps = { onClose: () => void };
+
+/** What the sheet edits: a thing's photos (#503) or a place's (#435). */
+export type PhotoOrderTarget = {
+  /** Its name, isolated where a sentence holds it. */
+  name: string;
+  photos: AttachmentView[];
+  /** Which photo is the cover, when the server says (a place's skips a room photo still under
+   * review); else the first with a thumbnail. */
+  coverId?: string | null | undefined;
+  /** Whoever edits it sets the order (`things.edit`). */
+  canOrder: boolean;
+  /** A member removes their own photos, owners and admins anyone's. */
+  mayRemove: (ph: AttachmentView) => boolean;
+  saveOrder: (order: string[], seen?: string[]) => Promise<{ order: string[] }>;
+  /** Refetches it and everything that shows its cover. */
+  reload: () => Promise<void>;
+};
 
 type Direction = 'earlier' | 'later';
 
@@ -57,43 +78,94 @@ export function moveTo(ids: readonly string[], id: string, target: string): stri
 /** Whether a photo can be the cover: a file with a thumbnail, as lists show it. */
 const canCover = (ph: AttachmentView): boolean => !!ph.file?.thumbUrl;
 
+/** A thing's photos: "Edit photos" on its page (#503). */
 export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const { thing, can, role, me, refresh } = useThingCtx();
+  const invalidate = useInvalidateThing();
+  return (
+    <PhotoOrderSheet
+      onClose={onClose}
+      target={{
+        name: thing.name ?? '',
+        photos: thing.photos,
+        canOrder: can('things.edit'),
+        mayRemove: (ph) => mayChangeAttachment(ph, role, me),
+        saveOrder: (order, seen) => thingApi.photoOrder(thing.id, order, seen),
+        reload: async () => {
+          await Promise.all([invalidate(thing.id), refresh()]);
+        },
+      }}
+    />
+  );
+}
+
+export type PlacePhotoEditProps = PhotoEditProps & {
+  place: PlaceView;
+  role: Role;
+  /** The caller's display name: their own photos they may remove. */
+  me: string;
+  reload: () => Promise<void>;
+};
+
+/** How many photos the sheet shows: a thing's page has its first 50 (things/view.ts). */
+const PAGE_PHOTOS = 50;
+
+/** A place's photos (#435): the same sheet, the order and cover the place's. */
+export function PlacePhotoEditSheet({ place, role, me, reload, onClose }: PlacePhotoEditProps) {
+  return (
+    <PhotoOrderSheet
+      onClose={onClose}
+      target={{
+        name: place.name,
+        // The first 50, as a thing's page has them; the rest keep their order after them.
+        photos: place.attachments.filter((a) => a.role === 'photo').slice(0, PAGE_PHOTOS),
+        coverId: place.coverId ?? null,
+        canOrder: can(role, 'things.edit'),
+        mayRemove: (ph) => mayChangeAttachment(ph, role, me),
+        saveOrder: (order, seen) => placeApi.photoOrder(place.id, order, seen),
+        reload,
+      }}
+    />
+  );
+}
+
+/** The photos of `target` in order, the cover marked: Make cover, the moves, a drag, Remove. */
+export function PhotoOrderSheet({
+  target,
+  onClose,
+}: PhotoEditProps & { target: PhotoOrderTarget }) {
   const { t } = useLingui();
   const fmt = useFormat();
   const errorText = useErrorText();
   const confirm = useConfirm();
-  const invalidate = useInvalidateThing();
-  // The order the server answered last; until then (and after a refusal), the thing's.
+  // The order the server answered last; until then (and after a refusal), the target's.
   const [order, setOrder] = useState<string[] | null>(null);
   const [said, setSaid] = useState('');
   const [dropOn, setDropOn] = useState<string | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement | null>());
   const refocus = useRef<string | null>(null);
-  const canOrder = can('things.edit');
+  const { canOrder, reload } = target;
+  const name = target.name;
 
-  const byId = new Map(thing.photos.map((ph) => [ph.id, ph]));
+  const byId = new Map(target.photos.map((ph) => [ph.id, ph]));
   const photos: AttachmentView[] = order
     ? [
         ...order.flatMap((id) => {
           const ph = byId.get(id);
           return ph ? [ph] : [];
         }),
-        ...thing.photos.filter((ph) => !order.includes(ph.id)),
+        ...target.photos.filter((ph) => !order.includes(ph.id)),
       ]
-    : thing.photos;
+    : target.photos;
   const ids = photos.map((ph) => ph.id);
   // The cover is the first photo with a thumbnail: lists and the cover cache skip one without
   // (a HEIC with no preview yet, a link-only imported photo; things/view.ts firstThumb, 0147).
-  const coverId = photos.find(canCover)?.id;
-
-  const reload = async () => {
-    await Promise.all([invalidate(thing.id), refresh()]);
-  };
+  // A place's server also skips a room photo still under review, so it says which.
+  const coverId = target.coverId !== undefined ? target.coverId : photos.find(canCover)?.id;
 
   const save = useMutation({
     mutationFn: (v: { order: string[]; focus: string; cover?: boolean; seen?: string[] }) =>
-      thingApi.photoOrder(thing.id, v.order, v.seen),
+      target.saveOrder(v.order, v.seen),
     onSuccess: async ({ order: next }, v) => {
       setOrder(next);
       const at = next.indexOf(v.focus);
@@ -131,7 +203,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   });
 
   // The last photo removed: nothing is left to edit.
-  const none = thing.photos.length === 0;
+  const none = target.photos.length === 0;
   useEffect(() => {
     if (none) onClose();
   }, [none, onClose]);
@@ -155,7 +227,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const remove = async (photo: AttachmentView) => {
     const ok = await confirm({
       title: t`Remove this photo?`,
-      body: t`It comes off ${isolate(thing.name ?? '')}. The file itself stays until it's purged.`,
+      body: t`It comes off ${isolate(name)}. The file itself stays until it's purged.`,
       confirmLabel: t`Remove`,
       destructive: true,
     });
@@ -199,11 +271,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
       : {};
 
   return (
-    <Sheet
-      isOpen
-      onOpenChange={(o) => !o && onClose()}
-      title={t`Photos of ${isolate(thing.name ?? '')}`}
-    >
+    <Sheet isOpen onOpenChange={(o) => !o && onClose()} title={t`Photos of ${isolate(name)}`}>
       {({ close }) => (
         <div className="grid gap-4">
           <p className="m-0 text-small text-ink-2">
@@ -222,7 +290,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
             {said}
           </p>
           <ol
-            aria-label={t`Photos of ${isolate(thing.name ?? '')}`}
+            aria-label={t`Photos of ${isolate(name)}`}
             className="m-0 grid max-h-[55dvh] list-none content-start overflow-y-auto rounded-[10px] border border-line p-0"
           >
             {photos.map((ph, i) => {
@@ -300,7 +368,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
                       ))}
                     </span>
                   ) : null}
-                  {mayChangeAttachment(ph, role, me) ? (
+                  {target.mayRemove(ph) ? (
                     <Button
                       size="icon"
                       variant="ghost"

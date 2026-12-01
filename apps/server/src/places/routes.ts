@@ -116,7 +116,7 @@ export async function placeRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
         const locationId = req.params.locationId.toLowerCase();
         await requireMembership(client, locationId);
         return {
-          places: await placeNodes(client, locationId),
+          places: await placeNodes(client, locationId, files),
           boxes: await boxNodes(client, locationId),
         };
       }),

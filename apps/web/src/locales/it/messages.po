@@ -29464,3 +29464,51 @@ msgstr "Le foto vanno tra le sue foto, gli altri file in Documenti."
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "Cambia fotocamera"
+
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Aggiungi una foto di copertina"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Cambia la copertina"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Scegli una foto"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Foto di copertina"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "La copertina di {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "Dalle sue foto"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Tieni come copertina"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Tieni la foto {0} come copertina"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "La foto {n} resta su {where} come copertina; le altre foto intere vengono eliminate. Le bozze e le loro immagini restano nella posta in arrivo."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Foto {n}, la copertina"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "La copertina appare in cima a <0>{name}</0>, sul suo riquadro, nella ricerca e sulla mappa."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "Le foto restano su {where}, la foto {n} come copertina. Le bozze e le loro immagini restano nella posta in arrivo."

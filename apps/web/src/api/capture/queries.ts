@@ -233,8 +233,13 @@ export const captureApi = {
     api.post<{ placeIds: string[] }>(p.inboxRoomPlaces(id), { indexes }, ifMatch(rowVersion)),
   roomSeen: (id: string, thingIds: string[], rowVersion: number) =>
     api.post<Record<string, never>>(p.inboxRoomSeen(id), { thingIds }, ifMatch(rowVersion)),
-  roomDone: (id: string, rowVersion: number) =>
-    api.post<{ photosKept: boolean }>(p.inboxRoomDone(id), {}, ifMatch(rowVersion)),
+  /** `cover` (#435): one of the card's photos, kept as the room's (or the box's) cover. */
+  roomDone: (id: string, rowVersion: number, cover?: string) =>
+    api.post<{ photosKept: boolean }>(
+      p.inboxRoomDone(id),
+      cover ? { cover } : {},
+      ifMatch(rowVersion),
+    ),
   roomDiscard: (id: string, rowVersion: number) =>
     api.post<{ photosKept: boolean }>(p.inboxRoomDiscard(id), {}, ifMatch(rowVersion)),
   roomRetry: (id: string, rowVersion: number) =>

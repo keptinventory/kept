@@ -28,6 +28,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
   reçu, et ses reçus, modifiés depuis la page de l'objet.
+- **[Photos de couverture des emplacements](/fr/users/locations/)** : une pièce, un meuble ou un
+  compartiment affiche sa propre photo dans la grille, dans la recherche et sur la carte.
 - **[Photos de pièce](/fr/users/room-photos/)** : photographiez une pièce, un placard ou une étagère ; Kept y recense
   ce qu'il y a sous forme de brouillons à confirmer. Nécessite un fournisseur d'IA.
 - **[La vue tableur](/fr/users/spreadsheet/)** : beaucoup d'objets à la fois, modifiés dans un tableau.

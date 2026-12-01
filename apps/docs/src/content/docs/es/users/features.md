@@ -28,6 +28,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Suelta para añadir](/es/users/photos-paperwork/)**: arrastra fotos y archivos a la página de un objeto; las fotos van a sus fotos, los demás archivos a Documentación.
 - **[Compras](/es/users/things/)**: cuándo y dónde se compró un objeto, el precio, el total e impuesto del
   recibo, y sus recibos, editados desde la página del objeto.
+- **[Fotos de portada para lugares](/es/users/locations/)**: una habitación, un mueble o un compartimento muestra su propia foto en la cuadrícula, en la búsqueda y en el mapa.
 - **[Fotos de habitaciones](/es/users/room-photos/)**: fotografía una habitación, un armario o un estante; Kept muestra
   lo que contiene como borradores para que confirmes. Necesita un proveedor de IA.
 - **[La vista de hoja de cálculo](/es/users/spreadsheet/)**: muchos objetos a la vez, editados en una tabla.
