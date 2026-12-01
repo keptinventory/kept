@@ -29373,6 +29373,26 @@ msgstr "Aquarium"
 msgid "Wall guitar"
 msgstr "Gitarre an der Wand"
 
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Ortsbaum"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Neben der Seite ab 1280 px, in einem schmaleren Fenster in der Seite. Telefone zeigen ihn immer in der Seite."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "Auf breiten Bildschirmen"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Immer daneben"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Nach oben"
+
 #: src/components/things/photos.tsx
 msgid "Edit photos"
 msgstr "Fotos bearbeiten"

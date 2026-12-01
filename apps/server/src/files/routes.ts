@@ -358,8 +358,9 @@ export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
         params: Params,
         body: z.strictObject({
           order: PhotoIds.min(1),
-          // The order the caller saw: a 409 when it is no longer the order (a move made from a
-          // stale list would put the photos somewhere nobody chose).
+          // The order the caller saw, from the first photo (a thing's page shows 50): a 409 when
+          // the order no longer starts with it (a move made from a stale list would put the
+          // photos somewhere nobody chose).
           expected: PhotoIds.optional(),
         }),
         response: { 200: z.object({ order: z.array(z.uuid()) }) },

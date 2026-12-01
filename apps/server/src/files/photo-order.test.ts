@@ -39,21 +39,31 @@ async function newLocation(as: Person, name: string): Promise<string> {
   return (res.json() as { id: string }).id;
 }
 
-/** A new photo on `thingId`, uploaded and attached by `as`. */
-async function addPhoto(app: TestApp, as: Person, thingId: string): Promise<AttachmentView> {
+/** A new photo's file, uploaded by `as`: its id. */
+async function uploadPhoto(app: TestApp, as: Person): Promise<string> {
   const up = await upload(app, as, home, await uniqueJpeg());
   expect(up.statusCode, up.body).toBe(201);
+  return (up.json() as { id: string }).id;
+}
+
+/** `fileId` attached to `thingId` as a photo by `as`. */
+async function attachPhoto(
+  app: TestApp,
+  as: Person,
+  thingId: string,
+  fileId: string,
+): Promise<AttachmentView> {
   const res = await call(app, '/api/v1/attachments', {
     as,
-    body: {
-      locationId: home,
-      fileId: (up.json() as { id: string }).id,
-      subject: { thingId },
-      role: 'photo',
-    },
+    body: { locationId: home, fileId, subject: { thingId }, role: 'photo' },
   });
   expect(res.statusCode, res.body).toBe(201);
   return res.json() as AttachmentView;
+}
+
+/** A new photo on `thingId`, uploaded and attached by `as`. */
+async function addPhoto(app: TestApp, as: Person, thingId: string): Promise<AttachmentView> {
+  return attachPhoto(app, as, thingId, await uploadPhoto(app, as));
 }
 
 const putOrder = (as: Person, thingId: string, order: string[], expected?: string[]) =>
@@ -170,6 +180,44 @@ describe('PUT /api/v1/things/:id/photo-order', () => {
     expect((await putOrder(ann, unknown, [a.id])).statusCode).toBe(404);
     expect(await photoIds(fan)).toEqual([a.id, b.id]);
   });
+
+  // The thing's page shows its first 50 photos, so the sheet moves those and sends those as the
+  // order it saw; the photos after them stay where they are. Link-only photos keep it quick.
+  it.each([51, 250])(
+    'moves the photos of a thing with %i, more than its page shows',
+    async (count) => {
+      const album = await seedThing(db, home, 'Album');
+      const all = (
+        await own<{ id: string }>(
+          `INSERT INTO public.attachments (location_id, url, thing_id, role, sort, created_by)
+         SELECT $1, 'https://example.com/photo-' || n || '.jpg', $2, 'photo', n, $3
+           FROM generate_series(0, $4::int - 1) AS n
+         RETURNING id`,
+          [home, album, ann.userId, count],
+        )
+      ).map((r) => r.id);
+      const shown = await photoIds(album);
+      expect(shown).toEqual(all.slice(0, 50));
+
+      // Move photo 2 earlier, as the sheet does it: the order it made, and the order it saw.
+      const [first = '', second = ''] = shown;
+      const moved = [second, first, ...shown.slice(2)];
+      const res = await putOrder(bob, album, moved, shown);
+      expect(res.statusCode, res.body).toBe(200);
+      const after = [...moved, ...all.slice(50)];
+      expect(res.json()).toEqual({ order: after });
+      const sorts = await own<{ id: string }>(
+        `SELECT id FROM public.attachments WHERE thing_id = $1 AND role = 'photo'
+        ORDER BY sort, created_at, id`,
+        [album],
+      );
+      expect(sorts.map((r) => r.id)).toEqual(after);
+
+      // A move made from the 50 the caller saw is still refused once one of those has moved.
+      const stale = await putOrder(ann, album, shown, shown);
+      expect(stale.statusCode, stale.body).toBe(409);
+    },
+  );
 });
 
 describe('PUT /api/v1/things/:id/photo-order, racing', () => {
@@ -184,13 +232,18 @@ describe('PUT /api/v1/things/:id/photo-order, racing', () => {
     const stale = await putOrder(ann, shelf, [b.id, a.id, c.id], seen);
     expect(stale.statusCode, stale.body).toBe(409);
     expect(await photoIds(shelf)).toEqual([c.id, a.id, b.id]);
-    // A photo added since makes the order the caller saw stale too.
+    // A photo added since goes after the ones the caller saw: their move still goes ahead.
     const d = await addPhoto(t, ann, shelf);
     const now = [c.id, a.id, b.id];
-    expect((await putOrder(ann, shelf, [a.id, c.id, b.id], now)).statusCode).toBe(409);
-    const fresh = await putOrder(ann, shelf, [a.id, c.id, b.id, d.id], [...now, d.id]);
+    const fresh = await putOrder(ann, shelf, [a.id, c.id, b.id], now);
     expect(fresh.statusCode, fresh.body).toBe(200);
     expect(await photoIds(shelf)).toEqual([a.id, c.id, b.id, d.id]);
+    // One of the photos the caller saw, removed since: stale.
+    const gone = await call(t, `/api/v1/attachments/${b.id}`, { as: ann, method: 'DELETE' });
+    expect(gone.statusCode, gone.body).toBe(204);
+    const seenB = [a.id, c.id, b.id, d.id];
+    expect((await putOrder(ann, shelf, [c.id, a.id], seenB)).statusCode).toBe(409);
+    expect(await photoIds(shelf)).toEqual([a.id, c.id, d.id]);
   });
 
   /**
@@ -219,7 +272,10 @@ describe('PUT /api/v1/things/:id/photo-order, racing', () => {
     // The cover stays a, so nothing but the lock under test touches the thing's row.
     const moved = await waitsForTheThing(desk, () => putOrder(ann, desk, [a.id, c.id, b.id]));
     expect(moved.statusCode, moved.body).toBe(200);
-    const added = await waitsForTheThing(desk, () => addPhoto(t, ann, desk));
+    // Uploaded first: only attaching it takes the thing's lock, and the upload alone could
+    // outlast the wait on a slow runner and pass without the lock.
+    const fileId = await uploadPhoto(t, ann);
+    const added = await waitsForTheThing(desk, () => attachPhoto(t, ann, desk, fileId));
     expect(await photoIds(desk)).toEqual([a.id, c.id, b.id, added.id]);
   });
 
