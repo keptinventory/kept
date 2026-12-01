@@ -18,6 +18,12 @@ par son nom ; laissez le nom vide pour afficher à nouveau son type. Les membres
 ajoutés, les propriétaires et les administrateurs n'importe quel fichier. Les papiers d'une voiture, le bail d'un
 logement et les manuels d'une pièce se nomment de la même façon.
 
+- **Déposer pour ajouter :** faites glisser des photos et des fichiers depuis votre ordinateur sur
+  la page d'un objet. Pendant le glisser, la page indique où ils vont : les photos dans ses photos,
+  comme **Ajouter une photo**, et tout autre fichier dans Documents comme Document qui garde son
+  propre nom, comme **Ajouter un fichier**. Les mêmes limites et messages s'appliquent. Les
+  propriétaires, administrateurs et membres le peuvent ; la page d'un lecteur n'accepte rien, et
+  **Ajouter une photo** et **Ajouter un fichier** restent là pour le clavier.
 - **Une photo en plein écran :** appuyez sur la photo en haut de la page de l'article. Elle s'ouvre adaptée à
   l'écran, la photo entière quelle que soit sa hauteur ou sa largeur. Balayez, utilisez les touches fléchées, ou
   **Photo précédente** et **Photo suivante** pour parcourir ses photos. **+** (Zoom avant) ou un double-clic

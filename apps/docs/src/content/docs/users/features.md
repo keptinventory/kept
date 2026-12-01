@@ -25,6 +25,8 @@ a location turns them on in **Location settings → What to track**
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
   paperwork library; files keep a name you choose; you pick the cover photo and the order.
   Module: Receipts and warranties, Paperwork.
+- **[Drop to add](/users/photos-paperwork/)**: drag photos and files onto a thing's page; photos
+  go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists

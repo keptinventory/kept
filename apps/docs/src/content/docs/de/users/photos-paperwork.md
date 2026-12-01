@@ -18,6 +18,12 @@ an seinem Namen; lass das Namensfeld leer, um seine Art erneut anzuzeigen. Mitgl
 hingefügt haben, Besitzer und Administratoren jede Datei. Die Papiere eines Autos, der Mietvertrag eines Hauses und
 die Handbücher eines Zimmers werden gleich benannt.
 
+- **Ablegen zum Hinzufügen:** ziehe Fotos und Dateien von deinem Computer auf die Seite eines
+  Gegenstands. Während du ziehst, zeigt die Seite, wohin sie kommen: Fotos zu seinen Fotos, wie
+  bei **Foto hinzufügen**, und jede andere Datei in die Unterlagen als Dokument mit ihrem eigenen
+  Namen, wie bei **Datei hinzufügen**. Es gelten dieselben Grenzen und Meldungen. Eigentümer,
+  Admins und Mitglieder können das; die Seite eines Betrachters nimmt nichts an, und
+  **Foto hinzufügen** und **Datei hinzufügen** bleiben für die Tastatur.
 - **Ein Foto im Vollbild:** tippe auf das Foto oben auf der Seite eines Gegenstands. Es passt sich dem Bildschirm an,
   das gesamte Foto jedoch hoch oder breit. Wische, benutze die Pfeiltasten, oder
   **Vorheriges Foto** und **Nächstes Foto** blättern durch seine Fotos. **+** (Hereinzoomen) oder ein Doppelklick
