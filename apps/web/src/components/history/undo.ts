@@ -60,6 +60,8 @@ export const UNDOABLE_ACTIONS: ReadonlySet<string> = new Set([
   // T17a (D208): own codes added, changed or removed (codes/undo.ts).
   'thing.codes',
   'place.codes',
+  // #507: a location's Homebox codes removed, as one event (codes/homebox.ts).
+  'location.homebox_codes',
   // #238 (1.14.4): furniture turned, compartments merged or split (templates/furniture.ts).
   'place.turn',
   'place.merge_compartments',

@@ -488,6 +488,7 @@ export function useSummary() {
         plural(count, { one: `Moved # thing to ${name}`, other: `Moved # things to ${name}` }),
       'label.claim': () => t`Gave ${name} a label`,
       'location.own_codes': () => t`Changed how ${name} numbers its codes`,
+      'location.homebox_codes': () => t`Removed the Homebox codes in ${name}`,
       'location.transfer_ownership': () => t`Handed ${name} to a new owner`,
       'report.generate': () => t`Made an inventory report of ${name}`,
       'report.generate.insurance': () => t`Made an insurance report for ${name}`,

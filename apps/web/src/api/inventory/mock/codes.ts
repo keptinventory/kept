@@ -2,7 +2,8 @@
  * Mock handlers for own codes (D208; the server is apps/server/src/codes/). Codes live
  * in the capture state's `legacyCodes` (source `own`), so the mock scan resolves them like any
  * legacy code; a location's numbering and format rule, and its counters, in a table of their own
- * per mock state. Writes record undoable `thing.codes` / `place.codes` events, as the server does.
+ * per mock state. Writes record undoable `thing.codes` / `place.codes` events, as the server does;
+ * removing a location's Homebox codes (#507) one undoable `location.homebox_codes` event.
  *
  * The format rule here is a plain RegExp with a rough stand-in for the server's timed check: a
  * quantified group that is itself quantified (`(a+)+`) is refused as too slow.
@@ -25,6 +26,7 @@ import {
   type FormatRule,
   type OwnCodeSettings,
   type OwnCodeSettingsBody,
+  type RemoveHomeboxBody,
 } from '../codes';
 import { accessOf, recordEvent } from './db';
 
@@ -269,9 +271,64 @@ export function codesRoutes(state: MockState): MockRoute[] {
     }),
   ];
 
+  /** A location's Homebox codes on live things and places, as the server shows them. */
+  const homeboxIn = (locationId: string, body: RemoveHomeboxBody | null = null) =>
+    cap().legacyCodes.filter(
+      (c) =>
+        c.locationId === locationId &&
+        c.source === 'homebox' &&
+        targetOf(c.target.kind, c.target.id) !== null &&
+        (!body ||
+          (c.target.kind === 'thing' ? body.thingIds : body.placeIds)?.includes(c.target.id)),
+    );
+  const countsOf = (codes: ReturnType<typeof homeboxIn>) => ({
+    things: new Set(codes.filter((c) => c.target.kind === 'thing').map((c) => c.target.id)).size,
+    places: new Set(codes.filter((c) => c.target.kind === 'place').map((c) => c.target.id)).size,
+  });
+
   return [
     ...routesFor('thing'),
     ...routesFor('place'),
+
+    route('GET', cp.homebox(':locationId'), ({ params }) => {
+      const gate = sessionGate(state);
+      if (gate) return gate;
+      const locationId = params.locationId ?? '';
+      if (!access().visible(locationId)) return notFound();
+      const codes = homeboxIn(locationId);
+      return { codes: codes.length, ...countsOf(codes) };
+    }),
+
+    route('POST', cp.removeHomebox(':locationId'), ({ params, body }) => {
+      const gate = sessionGate(state);
+      if (gate) return gate;
+      const locationId = params.locationId ?? '';
+      if (!access().visible(locationId)) return notFound();
+      if (!access().canWrite(locationId)) return forbidden();
+      const b = (body ?? {}) as RemoveHomeboxBody;
+      const named = b.thingIds !== undefined || b.placeIds !== undefined;
+      const removed = homeboxIn(locationId, named ? b : null);
+      cap().legacyCodes = cap().legacyCodes.filter((c) => !removed.includes(c));
+      if (removed.length > 0) {
+        recordEvent(inv(), state.me.user, {
+          action: 'location.homebox_codes',
+          entity: { type: 'location', id: locationId },
+          locationId,
+          name: state.locations.find((l) => l.id === locationId)?.name ?? '',
+          diff: {
+            homebox_codes: {
+              before: removed.map((c) => ({ code: c.code })),
+              after: [],
+              class: 'plain',
+            },
+          },
+          undo: () => {
+            cap().legacyCodes.push(...removed);
+          },
+        });
+      }
+      return { removed: removed.length, ...countsOf(removed) };
+    }),
 
     route('GET', cp.settings(':locationId'), ({ params }) => {
       const gate = sessionGate(state);

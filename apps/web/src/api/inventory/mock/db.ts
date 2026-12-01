@@ -516,7 +516,7 @@ export function recordEvent(
   actor: { id: string; displayName: string },
   e: {
     action: string;
-    entity: { type: 'thing' | 'place'; id: string };
+    entity: { type: 'thing' | 'place' | 'location'; id: string };
     locationId: string;
     name: string;
     diff?: HistoryEvent['diff'];

@@ -315,6 +315,7 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
     plural(p.count, `Moved # thing to ${p.name}`, `Moved # things to ${p.name}`),
   'label.claim': (p) => `Gave ${p.name} a label`,
   'location.own_codes': (p) => `Changed how ${p.name} numbers its codes`,
+  'location.homebox_codes': (p) => `Removed the Homebox codes in ${p.name}`,
   'location.transfer_ownership': (p) => `Handed ${p.name} to a new owner`,
   'report.generate': (p) => `Made an inventory report of ${p.name}`,
   'report.generate.insurance': (p) => `Made an insurance report for ${p.name}`,
@@ -582,6 +583,15 @@ export function linesOf(event: RenderedAuditEvent): SummaryLine[] {
     case 'capture.batch_undo':
       count('line.things', countOf(afterOf(event, 'trashed') ?? afterOf(event, 'restored')));
       break;
+    case 'location.homebox_codes': {
+      // The removed codes (or, on its undo, the ones put back): how many things they were on.
+      const rows = [beforeOf(event, 'homebox_codes'), afterOf(event, 'homebox_codes')].find(
+        (v): v is { thing_id?: unknown }[] => Array.isArray(v) && v.length > 0,
+      );
+      const things = new Set((rows ?? []).map((r) => r?.thing_id).filter((x) => !!x));
+      count('line.things', things.size);
+      break;
+    }
     default:
       break;
   }

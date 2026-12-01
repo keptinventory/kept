@@ -9,7 +9,12 @@
  * pattern doesn't match, and numbering whose next code the rule would refuse; each refusal is said
  * next to the field. Changing the rule never rewrites a code: the codes that no longer match are
  * listed underneath, each linking to its thing or place.
+ *
+ * Under them, while the location has any, its Homebox codes (#507): the asset IDs a Homebox import
+ * kept so old Homebox labels still scan. One button removes them all, after the app's own dialog
+ * says how many; one Undo puts them back. Codes the household added stay.
  */
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -22,10 +27,13 @@ import {
   type OwnCodeSettings,
   type OwnCodeSettingsBody,
   useCodeMismatches,
+  useHomeboxCodeCounts,
   useOwnCodeSettings,
 } from '@/api/inventory/codes';
+import { useOfferUndo } from '@/components/history/undo';
 import { ErrorState, List, LoadingRows, Row, Section, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { useConfirm } from '@/components/ui/confirm';
 import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
@@ -50,6 +58,7 @@ export function OwnCodeSettingsSection({ locationId }: { locationId: string }) {
             saved={settings.data}
           />
           <Mismatches locationId={locationId} hasRule={settings.data.rule !== null} />
+          <HomeboxCodes locationId={locationId} />
         </div>
       ) : (
         <LoadingRows rows={3} />
@@ -258,5 +267,102 @@ function Mismatches({ locationId, hasRule }: { locationId: string; hasRule: bool
         </List>
       ) : null}
     </div>
+  );
+}
+
+/** The location's Homebox asset IDs, and the one button that removes them all (#507). */
+function HomeboxCodes({ locationId }: { locationId: string }) {
+  const { t } = useLingui();
+  const qc = useQueryClient();
+  const confirm = useConfirm();
+  const offerUndo = useOfferUndo();
+  const errorText = useErrorText();
+  const counts = useHomeboxCodeCounts(locationId);
+  // After a removal the block stays, saying none are left, until the page is left.
+  const [removedHere, setRemovedHere] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const n = counts.data;
+  if (!n || (n.codes === 0 && !removedHere)) return null;
+
+  const remove = async () => {
+    const codes = n.codes;
+    const ok = await confirm({
+      title: plural(codes, {
+        one: 'Remove # Homebox code?',
+        other: 'Remove # Homebox codes?',
+      }),
+      body: t`Old Homebox labels with these codes won't open their things any more. Codes you added stay.`,
+      confirmLabel: t`Remove`,
+      destructive: true,
+    });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const done = await codeApi.removeHomebox(locationId);
+      setRemovedHere(true);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: codeKeys.homebox(locationId) }),
+        qc.invalidateQueries({ queryKey: codeKeys.all }),
+      ]);
+      const removed = done.body.removed;
+      offerUndo(
+        {
+          title: plural(removed, {
+            one: 'Removed # Homebox code',
+            other: 'Removed # Homebox codes',
+          }),
+        },
+        done.auditEvents,
+      );
+    } catch (e) {
+      toast({ title: errorText(e), tone: 'danger' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const things = n.things;
+  const places = n.places;
+  return (
+    <section aria-labelledby="homebox-codes" className="grid gap-2">
+      <h3 id="homebox-codes" className="m-0 text-[15px] font-semibold text-ink">
+        <Trans>Homebox codes</Trans>
+      </h3>
+      {n.codes === 0 ? (
+        <p className="m-0 text-small text-ink-2">
+          <Trans>No Homebox codes left here.</Trans>
+        </p>
+      ) : (
+        <>
+          <p className="m-0 text-small text-ink-2">
+            {[
+              things > 0
+                ? plural(things, {
+                    one: '# thing still has its Homebox asset ID.',
+                    other: '# things still have their Homebox asset IDs.',
+                  })
+                : null,
+              places > 0
+                ? plural(places, {
+                    one: '# place still has its Homebox asset ID.',
+                    other: '# places still have their Homebox asset IDs.',
+                  })
+                : null,
+              t`A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them.`,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </p>
+          <Button
+            variant="secondary"
+            className="w-full md:w-auto md:justify-self-start"
+            isPending={busy}
+            onPress={() => void remove()}
+          >
+            <Trans>Remove Homebox codes</Trans>
+          </Button>
+        </>
+      )}
+    </section>
   );
 }

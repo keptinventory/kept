@@ -146,6 +146,7 @@ export const AUDIT_ACTIONS = [
   'loan.update',
   'location.create',
   'location.delete',
+  'location.homebox_codes',
   'location.modules',
   'location.own_codes',
   'location.restore',

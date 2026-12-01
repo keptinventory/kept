@@ -437,3 +437,162 @@ describe('numbering and the format rule', () => {
     ok(await setSettings(bruce, home, NUMBERING_OFF));
   });
 });
+
+describe('removing the Homebox codes (#507)', () => {
+  // A location of its own, so its counts are exact. Louis is a member there, Talia a viewer.
+  let cabin: Loc;
+  const counts = (as: Person, loc: Loc) =>
+    call(t, `/api/v1/locations/${loc.id}/homebox-codes`, { as });
+  const removeHomebox = (as: Person, loc: Loc, body: object = {}) =>
+    call(t, `/api/v1/locations/${loc.id}/homebox-codes/remove`, { as, body });
+  const codesIn = async (loc: Loc) =>
+    (
+      await own<{ source: string; code: string }>(
+        db,
+        `SELECT source, code FROM public.legacy_codes WHERE location_id = $1 ORDER BY source, code`,
+        [loc.id],
+      )
+    ).map((r) => `${r.source}:${r.code}`);
+  const homebox = (
+    loc: Loc,
+    code: string,
+    target: { thing?: string; place?: string },
+    coll = 'g1',
+  ) =>
+    own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, thing_id, place_id)
+       VALUES ($1, 'homebox', $2, upper($3), $4, $5)`,
+      [loc.id, coll, code, target.thing ?? null, target.place ?? null],
+    );
+  const UUID = 'c5f3e4d6-7d80-4b92-acbd-2e3f4a5b6c7d';
+
+  beforeAll(async () => {
+    cabin = await createLocation(t, db, ibrahim, 'household', 'Cabin');
+    await join(db, cabin.id, louis.userId, 'member');
+    await join(db, cabin.id, talia.userId, 'viewer');
+  });
+
+  // catalogue: POST /api/v1/locations/:locationId/homebox-codes/remove
+  it('removes every Homebox asset ID in the location in one request, as one undoable event; own, CSV and hidden Homebox codes stay', async () => {
+    const lamp = await createThing(t, ibrahim, cabin, { name: 'Lamp' });
+    const kettle = await createThing(t, ibrahim, cabin, { name: 'Kettle' });
+    const shelf = await place(db, cabin, 'Shelf');
+    const gone = await createThing(t, ibrahim, cabin, { name: 'Old chair' });
+    await homebox(cabin, '000-001', { thing: lamp.id });
+    await homebox(cabin, UUID, { thing: lamp.id });
+    await homebox(cabin, '000-002', { thing: kettle.id }, 'g2');
+    await homebox(cabin, '000-003', { place: shelf });
+    await homebox(cabin, '000-004', { thing: gone.id });
+    ok(await call(t, `/api/v1/things/${gone.id}/trash`, { as: ibrahim, body: {} }));
+    ok(await add(ibrahim, 'things', lamp.id, { code: 'CAB-1' }), 201);
+    await own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, code, thing_id) VALUES ($1, 'csv', 'OLD-9', $2)`,
+      [cabin.id, kettle.id],
+    );
+
+    // What the confirmation counts: shown Homebox codes on live things and places.
+    expect(ok(await counts(talia, cabin))).toEqual({ codes: 3, things: 2, places: 1 });
+    expect((await removeHomebox(talia, cabin)).statusCode).toBe(403);
+    const stranger = await person(t, db, 'alfred');
+    expect((await counts(stranger, cabin)).statusCode).toBe(404);
+    expect((await removeHomebox(stranger, cabin)).statusCode).toBe(404);
+
+    const res = await removeHomebox(louis, cabin);
+    expect(ok(res)).toEqual({ removed: 3, things: 2, places: 1 });
+    expect(await codesIn(cabin)).toEqual([
+      'csv:OLD-9',
+      'homebox:000-004',
+      `homebox:${UUID.toUpperCase()}`,
+      'own:CAB-1',
+    ]);
+    expect(ok(await counts(louis, cabin))).toEqual({ codes: 0, things: 0, places: 0 });
+    const events = await own<{
+      id: string;
+      action: string;
+      diff: Record<string, { before: unknown; after: unknown }>;
+      undoable_until: Date | null;
+      subjects: string[];
+    }>(
+      db,
+      `SELECT e.id, e.action, e.diff, e.undoable_until,
+              array(SELECT s.thing_id::text FROM public.audit_event_subjects s
+                     WHERE s.event_id = e.id ORDER BY s.thing_id) AS subjects
+         FROM public.audit_events e
+        WHERE e.location_id = $1 AND e.action = 'location.homebox_codes'`,
+      [cabin.id],
+    );
+    expect(events).toHaveLength(1);
+    const event = events[0] as (typeof events)[number];
+    expect(res.headers['x-kept-audit-event']).toBe(event.id);
+    expect(event.undoable_until).not.toBeNull();
+    expect(event.subjects).toEqual([lamp.id, kettle.id].sort());
+    expect(event.diff.homebox_codes?.after).toEqual([]);
+    expect(event.diff.homebox_codes?.before).toHaveLength(3);
+
+    // Nothing left: 200, nothing removed, no event.
+    const again = await removeHomebox(louis, cabin);
+    expect(ok(again)).toEqual({ removed: 0, things: 0, places: 0 });
+    expect(again.headers['x-kept-audit-event']).toBeUndefined();
+
+    // Undo puts the three back, each on its own thing or place and in its own collection.
+    ok(await undo(louis, event.id));
+    expect(ok(await counts(louis, cabin))).toEqual({ codes: 3, things: 2, places: 1 });
+    const back = await own<{ code: string; source_collection: string; place_id: string | null }>(
+      db,
+      `SELECT code, source_collection, place_id FROM public.legacy_codes
+        WHERE location_id = $1 AND code IN ('000-002', '000-003')  ORDER BY code`,
+      [cabin.id],
+    );
+    expect(back).toEqual([
+      { code: '000-002', source_collection: 'g2', place_id: null },
+      { code: '000-003', source_collection: 'g1', place_id: shelf },
+    ]);
+  });
+
+  it('removes only the things and places named; the undo refuses when a code it would bring back is taken now', async () => {
+    const drill = await createThing(t, ibrahim, cabin, { name: 'Drill' });
+    const saw = await createThing(t, ibrahim, cabin, { name: 'Saw' });
+    await homebox(cabin, '000-011', { thing: drill.id });
+    await homebox(cabin, '000-012', { thing: saw.id });
+    const res = await removeHomebox(louis, cabin, { thingIds: [drill.id] });
+    expect(ok(res)).toEqual({ removed: 1, things: 1, places: 0 });
+    expect(await codesIn(cabin)).not.toContain('homebox:000-011');
+    expect(await codesIn(cabin)).toContain('homebox:000-012');
+    // A thing of another location named here is left alone.
+    const elsewhere = await createThing(t, ibrahim, garage, { name: 'Jack stand' });
+    await homebox(garage, '000-099', { thing: elsewhere.id });
+    expect(ok(await removeHomebox(ibrahim, cabin, { thingIds: [elsewhere.id] }))).toEqual({
+      removed: 0,
+      things: 0,
+      places: 0,
+    });
+    expect(await codesIn(garage)).toContain('homebox:000-099');
+
+    // The code given to something else since: the undo says so and changes nothing.
+    ok(await add(ibrahim, 'things', saw.id, { code: '000-011' }), 201);
+    const refused = await undo(louis, res.headers['x-kept-audit-event'] as string);
+    expect(refused.statusCode, refused.body).toBe(409);
+    expect(await codesIn(cabin)).not.toContain('homebox:000-011');
+  });
+
+  it('removes a few thousand in one request', async () => {
+    const big = await createLocation(t, db, ibrahim, 'household', 'Storage unit');
+    await own(
+      db,
+      `WITH made AS (
+         INSERT INTO public.things (location_id, place_id, name)
+         SELECT $1, $2, 'Bin ' || g FROM generate_series(1, 3000) g
+         RETURNING id, name)
+       INSERT INTO public.legacy_codes (location_id, source, source_collection, code, thing_id)
+       SELECT $1, 'homebox', 'g1', lpad(substr(name, 5), 6, '0'), id FROM made`,
+      [big.id, big.unplacedId],
+    );
+    expect(ok(await counts(ibrahim, big))).toEqual({ codes: 3000, things: 3000, places: 0 });
+    const res = await removeHomebox(ibrahim, big);
+    expect(ok(res)).toEqual({ removed: 3000, things: 3000, places: 0 });
+    ok(await undo(ibrahim, res.headers['x-kept-audit-event'] as string));
+    expect(ok(await counts(ibrahim, big))).toEqual({ codes: 3000, things: 3000, places: 0 });
+  });
+});
