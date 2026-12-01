@@ -19,7 +19,7 @@ import { PrinterIcon, ShareIcon } from '@/components/icons';
 import { useLabelMeasure } from '@/components/labels/fit';
 import { LabelCell } from '@/components/labels/label-cell';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
-import { useQrEncoder } from '@/components/labels/qr';
+import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { rememberedStock, useStockText } from '@/components/labels/stock-picker';
 import { LinkButton, LoadingRows, Notice, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,7 @@ export default function LabelPreview() {
   const errorText = useErrorText();
   const stockText = useStockText();
   const encode = useQrEncoder();
+  const qr = useQrContent();
   const { measure } = useLabelMeasure();
   const [stockKey] = useState(rememberedStock);
   const stock = labelStock(stockKey);
@@ -58,7 +59,8 @@ export default function LabelPreview() {
   // Where the share sheet takes PNGs, they're made ahead, so a press shares in its own turn.
   const [shareable] = useState(() => canShareType('kept-label.png', 'image/png'));
   const prepared = useQuery({
-    queryKey: ['labels', 'pngs', 'thing', thing.id, stock.key, label?.code, label?.name],
+    // What the QR holds is in the key, so a new choice makes new PNGs.
+    queryKey: ['labels', 'pngs', 'thing', thing.id, stock.key, qr, label?.code, label?.name],
     queryFn: () => labelPngs(stock, label ? [label] : []),
     enabled: shareable && !!label,
     staleTime: Number.POSITIVE_INFINITY,

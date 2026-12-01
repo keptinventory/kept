@@ -46,6 +46,12 @@ PNG per label. Narrow tape has no room for a QR code that scans, so it carries t
 instead: the scanner reads it from the text ([Scanning a code with no QR
 code](#scanning-a-code-with-no-qr-code)).
 
+**The QR code holds**, below the stock on stocks with a QR code: **The link** (the default), which
+any phone camera opens, or **The code only**: the short ID alone, a much smaller QR code that prints
+and scans more easily on small labels. Only Kept's own scanner reads a code-only label; a phone
+camera shows just the text. Labels of both kinds keep working, and the choice is remembered on this
+browser, like the stock.
+
 Afterwards, **Printed OK?** asks about the batch you just printed and records it; from then on
 those things and places show the amber tape. **Recent
 batches** shows what each one holds, when and where it was made and whether it printed; one not
