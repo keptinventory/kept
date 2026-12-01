@@ -743,7 +743,7 @@ msgid "Active {active} · signed in {since}"
 msgstr "最近活跃 {active} · 登录于 {since}"
 
 msgid "Active {when}"
-msgstr "启用时间：{when}"
+msgstr "最近活跃 {when}"
 
 msgid "Activity"
 msgstr "动态"
@@ -770,7 +770,7 @@ msgid "Add a group"
 msgstr "添加分组"
 
 msgid "Add a person"
-msgstr "添加成员"
+msgstr "添加联系人"
 
 msgid "Add a photo"
 msgstr "添加照片"
@@ -1097,7 +1097,7 @@ msgid "Barcode"
 msgstr "条形码"
 
 msgid "Barcode scanner"
-msgstr "扫码枪"
+msgstr "条形码扫描器"
 
 msgid "Batch undone"
 msgstr "已撤销批量操作"
@@ -1235,7 +1235,7 @@ msgid "Cables"
 msgstr "线缆"
 
 msgid "Came from"
-msgstr "来源位置"
+msgstr "来源"
 
 msgid "Camera"
 msgstr "相机"
@@ -1446,7 +1446,7 @@ msgid "Choose where it is."
 msgstr "选择它所在的位置。"
 
 msgid "Claim"
-msgstr "理赔"
+msgstr "认领"
 
 msgid "Claim it"
 msgstr "认领"
@@ -1636,7 +1636,7 @@ msgid "Copy the address from the address bar."
 msgstr "从浏览器地址栏复制地址。"
 
 msgid "Copy the code"
-msgstr "复制验证码"
+msgstr "复制编码"
 
 msgid "Cordless drill"
 msgstr "无绳电钻"
@@ -1988,7 +1988,7 @@ msgid "Drafts without a name, or with values to confirm, are left for you to rev
 msgstr "没有名称或仍有数值待确认的草稿会保留在此供你核对。"
 
 msgid "Duplicate"
-msgstr "重复"
+msgstr "复制"
 
 msgid "Duplicated"
 msgstr "已复制"
@@ -2183,10 +2183,10 @@ msgid "Everything in <0>{name}</0> moves into the place you choose, and <1>{name
 msgstr "<0>{name}</0> 中的所有物品都将移入你选定的位置，随后 <1>{name}</1> 将被移除。历史记录会随物品一起保留。"
 
 msgid "Everything in Essentials"
-msgstr "Essentials 方案全部功能"
+msgstr "基础模式的全部功能"
 
 msgid "Everything in Household"
-msgstr "Household 方案全部功能"
+msgstr "家庭方案的全部功能"
 
 msgid "Everything inside goes with it, and comes back with it on Restore."
 msgstr "其中的所有内容也会一并移入，还原时将随之一起恢复。"
@@ -2618,7 +2618,7 @@ msgid "Icons"
 msgstr "图标"
 
 msgid "ID chip and status"
-msgstr "ID 芯片与状态"
+msgstr "ID 徽章与状态"
 
 msgid "ID pending"
 msgstr "编号待分配"
@@ -2768,7 +2768,7 @@ msgid "It goes for everyone it's shared with. The things it finds stay."
 msgstr "所有被共享者都将无法再访问。它所找到的物品仍会保留。"
 
 msgid "It goes for everyone it's shared with. What it shows stays."
-msgstr "对所有已分享该链接的人立即失效。已展示的内容会保留。"
+msgstr "所有被共享者都将无法再访问。它所显示的内容仍会保留。"
 
 msgid "It goes to the trash with its photos. You can restore it for 30 days."
 msgstr "该项及其照片将移入回收站。30 天内可随时恢复。"
@@ -2834,7 +2834,7 @@ msgid "Read from the printed text, not a QR code. Check it against the label."
 msgstr "这是从印刷文字识别的，而非二维码。请对照实物标签核对。"
 
 msgid "That's the code"
-msgstr "验证码正确"
+msgstr "就是这个编码"
 
 msgid "It will need your password or passkey to get back in."
 msgstr "之后需要重新使用密码或通行密钥才能登录。"
@@ -3021,7 +3021,7 @@ msgstr "标签"
 
 msgctxt "field name"
 msgid "Label"
-msgstr "标签"
+msgstr "字段名"
 
 msgid "Label {0}"
 msgstr "标签 {0}"
@@ -3277,7 +3277,7 @@ msgid "Log the first one to start its history."
 msgstr "记录第一条数据即可开始积累历史记录。"
 
 msgid "Long unseen"
-msgstr "长期未查看"
+msgstr "长期未见到"
 
 msgid "Looking it up needs a connection."
 msgstr "查询该信息需要网络连接。"
@@ -3376,7 +3376,7 @@ msgid "Marked as not here"
 msgstr "已标记为不在此处"
 
 msgid "Marked as seen"
-msgstr "已标为已查看"
+msgstr "已标记为已见到"
 
 msgid "Match"
 msgstr "匹配"
@@ -3481,7 +3481,7 @@ msgid "Metered"
 msgstr "带表计"
 
 msgid "meters"
-msgstr "米"
+msgstr "表计"
 
 msgid "Meters"
 msgstr "表计"
@@ -4338,7 +4338,7 @@ msgid "Pick it up"
 msgstr "取走"
 
 msgid "Pick it up instead"
-msgstr "改为在店自提"
+msgstr "改为取走"
 
 msgid "Pick things up first, then scan where they go."
 msgstr "先拿起物品，再扫描它们要放入的位置。"
@@ -4395,10 +4395,10 @@ msgid "Policy"
 msgstr "策略"
 
 msgid "Policy {0}"
-msgstr "保单 {0}"
+msgstr "策略 {0}"
 
 msgid "Policy saved"
-msgstr "保单已保存"
+msgstr "策略已保存"
 
 msgid "Poor"
 msgstr "较差"
@@ -5131,7 +5131,7 @@ msgid "Sessions and devices"
 msgstr "会话与设备"
 
 msgid "Set a value"
-msgstr "设置估值"
+msgstr "设置值"
 
 msgid "Set by the environment"
 msgstr "由环境变量设定"
@@ -5158,7 +5158,7 @@ msgid "Set up this Kept"
 msgstr "配置此 Kept 实例"
 
 msgid "Setting it signs you out on every device."
-msgstr "设置后将退出其他所有设备的登录状态。"
+msgstr "设置后将退出所有设备的登录状态。"
 
 msgid "Settings"
 msgstr "设置"
@@ -5452,7 +5452,7 @@ msgid "Suggested {fieldName}"
 msgstr "建议的{fieldName}"
 
 msgid "Suggested values wait for you"
-msgstr "建议估值待你确认"
+msgstr "建议值待你确认"
 
 msgid "Support phone"
 msgstr "客服电话"
@@ -5500,7 +5500,7 @@ msgid "Take a photo first"
 msgstr "请先拍一张照片"
 
 msgid "Take it out of the tray"
-msgstr "从待处理列表中移出"
+msgstr "从托盘中移出"
 
 msgid "Take out of tray"
 msgstr "移出暂存区"
@@ -5530,7 +5530,7 @@ msgid "Take them out, then trash it"
 msgstr "先取出物品，再移入回收站"
 
 msgid "Taken"
-msgstr "已借走"
+msgstr "拍摄时间"
 
 msgid "Tap <0>Add</0>, then open Kept from its new icon."
 msgstr "轻点<0>添加</0>，然后从新图标打开 Kept。"
@@ -6210,7 +6210,7 @@ msgstr "最多 {0}"
 
 msgctxt "map: go up a floor"
 msgid "Up to {0}"
-msgstr "最多 {0}"
+msgstr "上到 {0}"
 
 msgid "Update Kept to finish syncing."
 msgstr "请更新 Kept 以完成同步。"
@@ -6723,13 +6723,13 @@ msgid "{0} a month"
 msgstr "每月 {0}"
 
 msgid "{0} an image"
-msgstr "{0} 图片"
+msgstr "每张图片 {0}"
 
 msgid "{0} cached"
 msgstr "已缓存 {0}"
 
 msgid "{0} in · {1} out"
-msgstr "{0} 借入 · {1} 借出"
+msgstr "输入 {0} · 输出 {1}"
 
 msgid "{0} of {1} · {2}% so far"
 msgstr "{0} / {1} · 目前已完成 {2}%"
@@ -6915,7 +6915,7 @@ msgid "and {0} of {1} tokens"
 msgstr "以及 {0} / {1} tokens"
 
 msgid "Answered in {0}"
-msgstr "回复于 {0}"
+msgstr "{0} 内回复"
 
 msgid "Ask an instance admin."
 msgstr "请联系实例管理员。"
@@ -7002,7 +7002,7 @@ msgid "Custom model id ({label})"
 msgstr "自定义模型 ID（{label}）"
 
 msgid "Cut off"
-msgstr "停止记录"
+msgstr "被截断"
 
 msgid "Day"
 msgstr "日"
@@ -7032,7 +7032,7 @@ msgid "Each receipt (up to 4 pages in one call)"
 msgstr "每张收据（单次调用最多 4 页）"
 
 msgid "Empty: the input rate."
-msgstr "留空则使用输入时的汇率。"
+msgstr "留空则使用输入单价。"
 
 msgid "Empty: the output rate."
 msgstr "留空则使用输出单价。"
@@ -7410,7 +7410,7 @@ msgid "Refreshing…"
 msgstr "正在刷新…"
 
 msgid "Refused"
-msgstr "已拒赔"
+msgstr "已拒绝"
 
 msgid "Remove the cap"
 msgstr "取消上限"
@@ -7467,7 +7467,7 @@ msgid "Semantic search"
 msgstr "语义搜索"
 
 msgid "Set {0} a month"
-msgstr "已设为每月 {0}"
+msgstr "设为每月 {0}"
 
 msgid "Set {0} tokens a month"
 msgstr "设为每月 {0} tokens"
@@ -8037,7 +8037,7 @@ msgid "Row number, column or reason"
 msgstr "行号、列名或原因"
 
 msgid "Rows"
-msgstr "行数"
+msgstr "行"
 
 msgid "Rows without a place go to"
 msgstr "未指定位置的行将放入"
@@ -8532,7 +8532,7 @@ msgid "Remove {host}"
 msgstr "移除 {host}"
 
 msgid "Save contact"
-msgstr "保存联系人"
+msgstr "保存联系邮箱"
 
 msgid "That is this server's own address."
 msgstr "这是此服务器自身的地址。"
@@ -8553,7 +8553,7 @@ msgid "Choose things"
 msgstr "选择物品"
 
 msgid "Couldn't pick them up on this phone."
-msgstr "无法在此手机上读取它们。"
+msgstr "无法在此手机上拾取它们。"
 
 msgid "<0>{name}</0> · <1>{meter}</1>"
 msgstr "<0>{name}</0> · <1>{meter}</1>"
@@ -8739,7 +8739,7 @@ msgid "This pattern takes too long to check on a long code. Make it simpler, for
 msgstr "此正则表达式在匹配长编码时耗时过长。请简化规则，例如避免在重复分组内嵌套重复。"
 
 msgid "Your codes"
-msgstr "你的恢复码"
+msgstr "你的编码"
 
 msgid "Your own code (checked against your format rule)"
 msgstr "自定义编号（按你的格式规则校验）"
@@ -9012,7 +9012,7 @@ msgid "Fluid"
 msgstr "油液"
 
 msgid "For"
-msgstr "用途"
+msgstr "对象"
 
 msgid "Give it a name, like \"Boiler service\"."
 msgstr "起一个名字，例如「锅炉保养」。"
@@ -9466,13 +9466,13 @@ msgid "Renewed {name}"
 msgstr "已续期 {name}"
 
 msgid "Runs out {day}"
-msgstr "耗尽于 {day}"
+msgstr "{day} 到期"
 
 msgid "Runs out on"
 msgstr "到期日"
 
 msgid "Runs out soon"
-msgstr "即将用完"
+msgstr "即将到期"
 
 msgid "Search your paperwork"
 msgstr "搜索你的文档资料"
@@ -9481,7 +9481,7 @@ msgid "Share {what}"
 msgstr "共享 {what}"
 
 msgid "Store warranty"
-msgstr "保存保修信息"
+msgstr "商家保修"
 
 msgid "The new term has to end after the current one."
 msgstr "新期限的结束日期必须晚于当前期限。"
@@ -9562,7 +9562,7 @@ msgid "A service or a check that comes round: Kept reminds you before it's due."
 msgstr "定期进行的保养或检查：Kept 会在到期前提醒你。"
 
 msgid "A term"
-msgstr "条款"
+msgstr "一段期限"
 
 msgid "A value needs a currency."
 msgstr "估值需要指定货币。"
@@ -9883,7 +9883,7 @@ msgid "Opened"
 msgstr "已打开"
 
 msgid "Opened {0}"
-msgstr "已开封 {0}"
+msgstr "发起于 {0}"
 
 msgid "Optional. Kept reminds you before this day."
 msgstr "可选。Kept 会在该日期前提醒你。"
@@ -9907,7 +9907,7 @@ msgid "Recorded by"
 msgstr "记录人"
 
 msgid "Reference"
-msgstr "参考"
+msgstr "参考号"
 
 msgid "Register by"
 msgstr "注册截止日期"
@@ -10154,7 +10154,7 @@ msgid "Calendars subscribed to it stop updating. A new link can be made any time
 msgstr "订阅该链接的日历将停止更新。你可随时生成新链接。"
 
 msgid "Checked {at} · {n} new"
-msgstr "检查于 {at} · {n} 封新邮件"
+msgstr "检查于 {at} · {n} 条新提醒"
 
 msgid "Complete {heading}"
 msgstr "完成{heading}"
@@ -10310,7 +10310,7 @@ msgid "Nothing is pushed or emailed in these hours; it waits until they end."
 msgstr "在此时间段内不会发送推送或邮件通知，消息将在免打扰结束后发出。"
 
 msgid "Nothing new"
-msgstr "暂无新版本"
+msgstr "没有新内容"
 
 msgid "Notification settings"
 msgstr "通知设置"
@@ -10830,7 +10830,7 @@ msgid "Revoke the link?"
 msgstr "要撤销此链接吗？"
 
 msgid "Search incidents"
-msgstr "搜索理赔/意外事件"
+msgstr "搜索事件"
 
 msgid "Share the ZIP"
 msgstr "分享 ZIP"
@@ -10839,7 +10839,7 @@ msgid "Take {0} out of the incident"
 msgstr "将 {0} 移出此事故"
 
 msgid "Take out"
-msgstr "取出"
+msgstr "移出"
 
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
 msgstr "生成保险报告需要在空间中开启财务功能，且当前角色有权查看价格。"
@@ -10860,7 +10860,7 @@ msgid "This includes prices and documents"
 msgstr "包含价格和文档"
 
 msgid "Took {what} out of {name}"
-msgstr "已从 {name} 取出 {what}"
+msgstr "已将 {what} 移出 {name}"
 
 msgid "Totals from that day use the rate before it, or show per currency."
 msgstr "该日起的总计将使用此前的汇率，或按币种分别显示。"
@@ -11055,7 +11055,7 @@ msgid "Snoozed until"
 msgstr "已延后至"
 
 msgid "Snoozed until the reading"
-msgstr "已延后至下次抄表"
+msgstr "已延后至读数"
 
 msgid "Skip the next one"
 msgstr "跳过下一次"
@@ -11277,7 +11277,7 @@ msgid "expires {day}"
 msgstr "有效期至 {day}"
 
 msgid "Fill"
-msgstr "加满"
+msgstr "加油"
 
 msgid "Fills and charges"
 msgstr "加油与充电"
@@ -11298,7 +11298,7 @@ msgid "fuel only"
 msgstr "仅加油记录"
 
 msgid "Full"
-msgstr "完整"
+msgstr "加满"
 
 msgid "Full fill"
 msgstr "加满"
@@ -11394,7 +11394,7 @@ msgid "Read in LABEL mode: VIN, plate and licence expiry"
 msgstr "在标签模式下识别：车架号 (VIN)、车牌号与证件有效期"
 
 msgid "Read the card"
-msgstr "读取名片/卡片"
+msgstr "读取卡片"
 
 msgid "Remove the fill of {what} on {day}?"
 msgstr "移除 {day} 的 {what} 加注记录？"
@@ -11424,7 +11424,7 @@ msgid "The start has to be on or before the end."
 msgstr "开始日期必须早于或等于结束日期。"
 
 msgid "To full"
-msgstr "加满至"
+msgstr "充满"
 
 msgid "US gallons"
 msgstr "美制加仑"
@@ -11706,7 +11706,7 @@ msgid "Exports made before now still hold it."
 msgstr "此前生成的导出文件仍包含该内容。"
 
 msgid "Its values show to everyone who can see the thing, and history keeps them from now on."
-msgstr "所有能查看此物品的人均可看到其估值，且历史记录从现在起会保留这些数值。"
+msgstr "所有能查看此物品的人均可看到其数值，且历史记录从现在起会保留这些数值。"
 
 msgid "Secrets are values Kept must be able to recover. Save the recovery kit on the status page, then make the field secret again."
 msgstr "加密字段属于 Kept 必须能够恢复的数据。请先在状态页面保存恢复套件，然后再将该字段设为加密。"
@@ -11874,7 +11874,7 @@ msgid "Choose the file again"
 msgstr "重新选择文件"
 
 msgid "What's in it"
-msgstr "内部物品"
+msgstr "里面有什么"
 
 msgid "Reading the archive…"
 msgstr "正在读取压缩包…"
@@ -12009,7 +12009,7 @@ msgid "{0, plural, one {old label kept} other {old labels kept}}"
 msgstr "{0, plural, one {个旧标签已保留} other {个旧标签已保留}}"
 
 msgid "{0, plural, one {label kept as printed} other {labels kept as printed}}"
-msgstr "{0, plural, one {张标签保留为已打印状态} other {张标签保留为已打印状态}}"
+msgstr "{0, plural, one {张标签保留原编码} other {张标签保留原编码}}"
 
 msgid "{0, plural, one {label with a new code (the old one still opens it)} other {labels with a new code (the old ones still open them)}}"
 msgstr "{0, plural, one {个使用新编码的标签（旧标签仍可打开）} other {个使用新编码的标签（旧标签仍可打开）}}"
@@ -12402,7 +12402,7 @@ msgid "What goes in"
 msgstr "要装入的内容"
 
 msgid "Every thing, place, photo and document is always in it."
-msgstr "所有物品、位置、照片和文档都属于且仅属于一个空间。"
+msgstr "所有物品、位置、照片和文档始终包含在内。"
 
 msgid "Ended things (sold, given away, thrown out)"
 msgstr "已结束使用的物品（已售出、已赠送、已丢弃）"
@@ -12549,10 +12549,10 @@ msgid "{name} · at {at}"
 msgstr "{name} · 于 {at}"
 
 msgid "{name} · at {at} · reading needed"
-msgstr "{name} · 位于 {at} · 需要读数"
+msgstr "{name} · 于 {at} · 需要读数"
 
 msgid "{name} · due {day}"
-msgstr "{name} · 应还 {day}"
+msgstr "{name} · {day} 到期"
 
 msgid "{name} · estimated ~{day}"
 msgstr "{name} · 预计约 {day}"
@@ -12972,7 +12972,7 @@ msgid "Copy address"
 msgstr "复制地址"
 
 msgid "Copy header"
-msgstr "复制表头"
+msgstr "复制请求头"
 
 msgid "Copy it now. You won't see it again; rotate it if it's lost."
 msgstr "请立即复制。关闭后将无法再次查看；若遗失请轮换重新生成。"
@@ -13062,7 +13062,7 @@ msgid "In the app, add an MCP server (it may be called a connector or an integra
 msgstr "在应用中，使用此地址添加一个 MCP 服务器（也可能称为连接器或集成），并在请求头中发送该令牌。"
 
 msgid "In the Shortcuts app, make a new Shortcut. Add <0>Ask for Input</0>, set to Number, with the prompt \"Odometer\"."
-msgstr "在“快捷指令”App 中新建一个快捷指令。添加<0>要求输入</0>操作，类型设为“数字”，提示文本填“Odometer”。"
+msgstr "在“快捷指令”App 中新建一个快捷指令。添加<0>要求输入</0>操作，类型设为“数字”，提示文本填“里程表”。"
 
 msgid "Indexed {indexed} of {total} things"
 msgstr "已索引 {indexed} / {total} 件物品"
@@ -13116,13 +13116,13 @@ msgid "Log your odometer from an iPhone Shortcut"
 msgstr "通过 iPhone 快捷指令记录里程表"
 
 msgid "Made by"
-msgstr "制造商"
+msgstr "创建者"
 
 msgid "Make a new signing secret?"
 msgstr "生成新的签名密钥？"
 
 msgid "Make it for all of them"
-msgstr "应用到所有物品"
+msgstr "为所有这些空间创建"
 
 msgid "Make token"
 msgstr "生成令牌"
@@ -13536,7 +13536,7 @@ msgid "Listening… tap the mic again to stop."
 msgstr "正在聆听… 再次轻点麦克风即可停止。"
 
 msgid "Seen it"
-msgstr "知道了"
+msgstr "已见到"
 
 msgid "New place"
 msgstr "新建位置"
@@ -13590,7 +13590,7 @@ msgid "Done by"
 msgstr "执行人"
 
 msgid "Work"
-msgstr "办公"
+msgstr "工作内容"
 
 msgid "Change in stock"
 msgstr "库存变更"
@@ -14359,7 +14359,7 @@ msgid "private key saved"
 msgstr "私钥已保存"
 
 msgid "Reached"
-msgstr "已达到"
+msgstr "已连接"
 
 msgid "Region"
 msgstr "区域"
@@ -14473,7 +14473,7 @@ msgid "The last check got no answer. Kept asks again tomorrow."
 msgstr "上次检查未收到响应，Kept 将于明天再次检查。"
 
 msgid "The repository is locked by another run. If none is running, {unlock} removes the lock."
-msgstr "仓库正被另一个任务锁定。如果当前没有其他任务运行，点击「{unlock}」即可解除锁定。"
+msgstr "仓库被另一次运行锁定。若没有运行中的任务，{unlock} 可移除锁定。"
 
 msgid "The repository there was made with another password. Enter that one, or choose an empty folder."
 msgstr "该目录中的备份仓库使用了不同的密码。请输入原密码，或选择一个空文件夹。"
@@ -14515,7 +14515,7 @@ msgid "Up to date"
 msgstr "已是最新"
 
 msgid "Updates"
-msgstr "动态更新"
+msgstr "更新"
 
 msgid "Upgraded from <0>{from}</0> to <1>{to}</1> without a backup"
 msgstr "从 <0>{from}</0> 升级至 <1>{to}</1>（未先备份）"
@@ -14851,7 +14851,7 @@ msgid "Access token"
 msgstr "访问令牌"
 
 msgid "Optional: for a topic that needs one."
-msgstr "可选：用于需要主题的推送通道。"
+msgstr "可选：用于需要令牌的主题。"
 
 msgid "Bot token"
 msgstr "机器人令牌（Bot token）"
@@ -14974,7 +14974,7 @@ msgid "Decimal mark"
 msgstr "小数点符号"
 
 msgid "Fuel is in"
-msgstr "已记录加油"
+msgstr "燃油单位为"
 
 msgid "Gallons"
 msgstr "加仑"
@@ -15181,7 +15181,7 @@ msgid "One or more, separated by spaces or commas, like discord://… or mailto:
 msgstr "可填写一个或多个地址，用空格或逗号分隔，例如 discord://… 或 mailto://…。所有支持的服务请参见 Apprise 文档。"
 
 msgid "Condition reports"
-msgstr "成色与状态报告"
+msgstr "状况报告"
 
 msgid "Move-in"
 msgstr "迁入"
@@ -15193,7 +15193,7 @@ msgid "Damaged"
 msgstr "已损坏"
 
 msgid "Condition report PDF"
-msgstr "状态报告 PDF"
+msgstr "状况报告 PDF"
 
 msgid "Both walk-throughs room by room, the earlier one first: each room's condition, note and photos, with the time Kept received each photo."
 msgstr "按房间顺序展示两次巡检（较早的在前）：包含每个房间的状况、备注与照片，以及 Kept 收到每张照片的时间。"
@@ -15295,7 +15295,7 @@ msgid "Needs a connection: starting a report waits until you're back online."
 msgstr "需要联网：生成报告将在恢复网络后进行。"
 
 msgid "Search condition reports"
-msgstr "搜索成色报告"
+msgstr "搜索状况报告"
 
 msgid "Kind, location or notes"
 msgstr "类型、空间或备注"
@@ -15475,7 +15475,7 @@ msgid "Optional. Saving takes the quantity off its count."
 msgstr "可选。保存后将从库存总数中扣除相应数量。"
 
 msgid "Not from stock"
-msgstr "非消耗品"
+msgstr "不从库存取出"
 
 msgid "{left} left"
 msgstr "剩余 {left}"
@@ -15484,7 +15484,7 @@ msgid "Used {name} in a service of {service}"
 msgstr "在 {service} 维护中使用了 {name}"
 
 msgid "Put {name} back from a service of {service}"
-msgstr "将 {name} 从“{service}”维护中放回在用状态"
+msgstr "从 {service} 维护中放回 {name}"
 
 msgid "Go to <0>{0}</0>"
 msgstr "前往 <0>{0}</0>"
@@ -15697,7 +15697,7 @@ msgid "Inside · {n}"
 msgstr "内部 · {n}"
 
 msgid "Turn"
-msgstr "转换"
+msgstr "转向"
 
 msgid "Take off the map"
 msgstr "从平面图移除"
@@ -15709,7 +15709,7 @@ msgid "{n, plural, one {# thing inside} other {# things inside}}"
 msgstr "{n, plural, one {内部有 # 件物品} other {内部有 # 件物品}}"
 
 msgid "On it"
-msgstr "正在处理"
+msgstr "在其上"
 
 msgid "Find inside {0}"
 msgstr "在 {0} 内查找"
@@ -15733,7 +15733,7 @@ msgid "TV stand"
 msgstr "电视柜"
 
 msgid "Cube shelf"
-msgstr "格子柜"
+msgstr "方格架"
 
 msgid "Tall plant"
 msgstr "大型绿植"
@@ -15766,7 +15766,7 @@ msgid "Moving box"
 msgstr "搬家箱"
 
 msgid "Crate"
-msgstr "储物箱"
+msgstr "板条箱"
 
 msgid "Basket"
 msgstr "收纳篮"
@@ -15871,7 +15871,7 @@ msgid "Stairwell"
 msgstr "楼梯间"
 
 msgid "Area"
-msgstr "面积"
+msgstr "区域"
 
 msgid "Small thing"
 msgstr "小件物品"
@@ -15886,7 +15886,7 @@ msgid "Wood"
 msgstr "木质"
 
 msgid "Tiles"
-msgstr "磁贴"
+msgstr "瓷砖"
 
 msgid "Concrete"
 msgstr "混凝土"
@@ -15979,7 +15979,7 @@ msgid "Arrange"
 msgstr "调整布局"
 
 msgid "Pins"
-msgstr "PIN 码"
+msgstr "图钉"
 
 msgid "Arrange tool"
 msgstr "排列工具"
@@ -16009,7 +16009,7 @@ msgid "Show the whole floor"
 msgstr "显示整个楼层"
 
 msgid "Detailed models"
-msgstr "详细型号"
+msgstr "精细模型"
 
 msgid "Places on this level"
 msgstr "此层级的位置"
@@ -16147,7 +16147,7 @@ msgid "install on your phone"
 msgstr "安装到手机"
 
 msgid "Then: {after}"
-msgstr "变更后：{after}"
+msgstr "然后：{after}"
 
 msgid "{name}, with {person}"
 msgstr "{name}，借给 {person}"
@@ -16465,7 +16465,7 @@ msgid "Furniture"
 msgstr "家具"
 
 msgid "Storage"
-msgstr "存储"
+msgstr "收纳"
 
 msgid "Electronics"
 msgstr "电子产品"
@@ -16621,7 +16621,7 @@ msgid "{0, plural, one {# change} other {# changes}}"
 msgstr "{0, plural, one {# 项更改} other {# 项更改}}"
 
 msgid "{0, plural, one {on # thing} other {on # things}}"
-msgstr "{0, plural, one {位于 # 件物品上} other {位于 # 件物品上}}"
+msgstr "{0, plural, one {涉及 # 件物品} other {涉及 # 件物品}}"
 
 msgid "{0, plural, one {# row needs a fix} other {# rows need a fix}}"
 msgstr "{0, plural, one {# 行需要修正} other {# 行需要修正}}"
@@ -17014,13 +17014,13 @@ msgid "Boombox"
 msgstr "手提音响"
 
 msgid "Headset"
-msgstr "头戴式耳机"
+msgstr "带麦耳机"
 
 msgid "Earbuds"
 msgstr "入耳式耳机"
 
 msgid "{shape} · on {on}"
-msgstr "{shape} · {on}"
+msgstr "{shape} · 在 {on} 上"
 
 msgid "Put {0} on…"
 msgstr "将 {0} 放置于…"
@@ -17038,7 +17038,7 @@ msgid "Find in {roomName}"
 msgstr "在 {roomName} 中查找"
 
 msgid "What can carry it"
-msgstr "可装入此物品的容器"
+msgstr "什么能承载它"
 
 msgid "Nothing else in {roomName} can carry it."
 msgstr "{roomName} 中没有其他位置可以放置它。"
@@ -17065,7 +17065,7 @@ msgid "{n, plural, one {Put # on it} other {Put # on it}}"
 msgstr "{n, plural, one {将 # 项放入其中} other {将 # 项放入其中}}"
 
 msgid "Pick what goes on it"
-msgstr "选择要打印在上面的内容"
+msgstr "选择放什么在上面"
 
 msgid "On it now: {onNow}"
 msgstr "当前占用：{onNow}"
@@ -17344,13 +17344,13 @@ msgid "Revoked a claim pack link"
 msgstr "已撤销一个理赔资料包链接"
 
 msgid "Started a condition report"
-msgstr "已发起一份成色与状态报告"
+msgstr "开始了一份状况报告"
 
 msgid "Changed a condition report"
 msgstr "修改了状况报告"
 
 msgid "Finished a condition report"
-msgstr "已完成一份成色与状态报告"
+msgstr "完成了一份状况报告"
 
 msgid "Deleted a condition report"
 msgstr "已删除状况报告"
@@ -17362,7 +17362,7 @@ msgid "Changed a room in a condition report"
 msgstr "更改了状况报告中的房间"
 
 msgid "Removed a room from a condition report"
-msgstr "从状态报告中移除了一个房间"
+msgstr "从状况报告移除了一个房间"
 
 msgid "Started an export"
 msgstr "已开始导出"
@@ -17461,7 +17461,7 @@ msgid "Took {name} off {host}"
 msgstr "已将 {name} 从 {host} 取下"
 
 msgid "Turned {name}"
-msgstr "已切换 {name}"
+msgstr "转动了 {name}"
 
 msgid "Changed the shape of {name}: {from} → {to}"
 msgstr "已修改 {name} 的形状：{from} → {to}"
@@ -17527,7 +17527,7 @@ msgid "Wall clock"
 msgstr "挂钟"
 
 msgid "Hooks"
-msgstr "Webhook 钩子"
+msgstr "挂钩"
 
 msgid "On the wall"
 msgstr "墙上"
@@ -17539,7 +17539,7 @@ msgid "Cubes across"
 msgstr "横向格数"
 
 msgid "Cubes up"
-msgstr "纵深格数"
+msgstr "纵向格数"
 
 msgid "Turn on its side"
 msgstr "横放"
@@ -17551,13 +17551,13 @@ msgid "Depth"
 msgstr "深度"
 
 msgid "Levels"
-msgstr "层级"
+msgstr "层数"
 
 msgid "Lower"
 msgstr "调低"
 
 msgid "Higher"
-msgstr "升高视角"
+msgstr "更高"
 
 msgid "From the floor to its middle"
 msgstr "从地面到其中点"
@@ -17656,7 +17656,7 @@ msgid "Invite someone by link or email, and pick their role."
 msgstr "通过链接或邮件邀请成员，并指定其角色。"
 
 msgid "Its sections"
-msgstr "内部分区"
+msgstr "它的版块"
 
 msgid "Keep leaves everything where it is. Discard removes only what the tour added: a thing goes to Trash for 30 days, a sample move is deleted. Your activity history stays either way."
 msgstr "选择“保留”会维持所有内容不变；选择“丢弃”仅会移除引导示例添加的内容（物品会移入回收站保留 30 天，示例搬家会被删除）。无论哪种方式，你的操作历史都会保留。"
@@ -17785,7 +17785,7 @@ msgid "Your locations"
 msgstr "你的空间"
 
 msgid "Your moves"
-msgstr "你的搬家物品"
+msgstr "你的搬家"
 
 msgid "Yours or everyone's"
 msgstr "你的或所有人的"
@@ -17821,16 +17821,16 @@ msgid "The photos stay on {0}. The drafts and their pictures stay in the inbox."
 msgstr "照片会保留在 {0} 上。草稿及其图片仍保留在收件箱中。"
 
 msgid "The full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "原图已删除。草稿及其裁剪图仍保留在收件箱中。"
+msgstr "完整原图会被删除。草稿及其裁剪图仍保留在收件箱中。"
 
 msgid "Room closed"
-msgstr "房间已闭合"
+msgstr "房间已关闭"
 
 msgid "Discard these photos?"
 msgstr "要丢弃这些照片吗？"
 
 msgid "The photos are deleted. Drafts already made stay in the inbox."
-msgstr "照片已删除。已创建的草稿仍保留在收件箱中。"
+msgstr "照片会被删除。已创建的草稿仍保留在收件箱中。"
 
 msgid "Photos discarded"
 msgstr "照片已丢弃"
@@ -17872,7 +17872,7 @@ msgid "Nothing found in these photos."
 msgstr "在这些照片中未识别出物品。"
 
 msgid "This photo had more; take a closer one."
-msgstr "这张照片拍得不够清晰完整，请凑近重拍。"
+msgstr "这张照片中还有更多物品，请靠近再拍一张。"
 
 msgid "Couldn't read photo {0}"
 msgstr "无法读取照片 {0}"
@@ -17899,7 +17899,7 @@ msgid "{0, plural, one {Add # place} other {Add all # places}}"
 msgstr "{0, plural, =1 {添加 # 个位置} other {添加全部 # 个位置}}"
 
 msgid "Seen"
-msgstr "已读"
+msgstr "已见到"
 
 msgid "Its label is in the photos"
 msgstr "照片中包含它的标签"
@@ -17911,7 +17911,7 @@ msgid "Same name"
 msgstr "同名"
 
 msgid "{0, plural, one {Mark # seen} other {Mark # seen}}"
-msgstr "{0, plural, one {将 # 项标为已读} other {将 # 项标为已读}}"
+msgstr "{0, plural, one {将 # 项标为已见到} other {将 # 项标为已见到}}"
 
 msgid "{0, plural, one {# new thing to review below} other {# new things to review below}}"
 msgstr "{0, plural, one {下方有 # 件新物品待核对} other {下方有 # 件新物品待核对}}"
@@ -18019,7 +18019,7 @@ msgid "Pack into this box"
 msgstr "装入此箱"
 
 msgid "Resume session"
-msgstr "继续盘点"
+msgstr "恢复会话"
 
 msgid "Start a session"
 msgstr "开始会话"
@@ -18076,7 +18076,7 @@ msgid "A count of <0>{0}</0> is open on this phone."
 msgstr "此手机上正在进行 <0>{0}</0> 的盘点。"
 
 msgid "A session is open on this phone."
-msgstr "此手机上存在已登录的会话。"
+msgstr "此手机上有一个打开的会话。"
 
 msgid "{0, plural, one {# label read so far.} other {# labels read so far.}}"
 msgstr "{0, plural, one {目前已读取 # 个标签。} other {目前已读取 # 个标签。}}"
@@ -18112,7 +18112,7 @@ msgid "Scan where things go next"
 msgstr "接下来扫描物品去向"
 
 msgid "Going into {0}"
-msgstr "将导入至 {0}"
+msgstr "装入 {0}"
 
 msgid "Now moving to {0}"
 msgstr "当前移至 {0}"
@@ -18679,7 +18679,7 @@ msgid "How many came back"
 msgstr "归还数量"
 
 msgid "Of {0}. The rest stays out."
-msgstr "来自 {0}。其余部分不包含在内。"
+msgstr "共 {0} 件。其余仍在借出中。"
 
 msgid "Condition it came back in"
 msgstr "归还时成色"
@@ -18739,7 +18739,7 @@ msgid "Mark it returned first, or go ahead anyway?"
 msgstr "要将其先标为已归还，还是直接继续？"
 
 msgid "with <0>{0}</0>"
-msgstr "包含 <0>{0}</0>"
+msgstr "在 <0>{0}</0> 处"
 
 msgid "Marked lost"
 msgstr "已标记为丢失"
@@ -18967,7 +18967,7 @@ msgid "Things tagged {0}"
 msgstr "带有分类标签「{0}」的物品"
 
 msgid "Took off {shown}"
-msgstr "已取消展示 {shown}"
+msgstr "已取下分类标签：{shown}"
 
 msgid "Violet"
 msgstr "紫罗兰色"
@@ -19090,7 +19090,7 @@ msgid "Set up again"
 msgstr "重新配置"
 
 msgid "Make new codes"
-msgstr "生成新编码"
+msgstr "生成新的恢复码"
 
 msgid "Ten new codes, shown once. Your old backup codes stop working, and every other device is signed out."
 msgstr "系统已生成十个仅显示一次的新恢复码。旧备用恢复码已失效，其他所有设备已退出登录。"
@@ -19102,7 +19102,7 @@ msgid "Until you enter a code from the new app, your current app keeps working. 
 msgstr "在输入新验证器应用的验证码之前，你当前的验证器仍可正常使用。关闭此窗口不会做出任何更改。"
 
 msgid "Use the new app"
-msgstr "使用新版应用"
+msgstr "使用新应用"
 
 msgid "For a new phone or another authenticator app. Your current app keeps working until the new one is set up; then it stops, your backup codes are replaced, and every other device is signed out."
 msgstr "用于更换新手机或其他验证器应用。在新的验证器设置完成前，当前应用仍可继续使用；设置完成后，旧应用将停用，备用恢复码将被替换，且其他所有设备都会退出登录。"
@@ -19162,7 +19162,7 @@ msgid "The page is already {stockTitle} with no margins: keep the print dialog's
 msgstr "页面已按无边距 {stockTitle} 排版：请保持打印对话框默认设置并将缩放设为 100%，以确保每个标签准确落入格内。"
 
 msgid "Set aside"
-msgstr "暂存待用"
+msgstr "已搁置"
 
 msgid "Did this sheet print?"
 msgstr "这张标签纸打印好了吗？"
@@ -19177,7 +19177,7 @@ msgid "These labels are already on a sheet that isn’t confirmed printed"
 msgstr "这些标签已在尚未确认打印的标签纸上"
 
 msgid "Open that sheet"
-msgstr "打开该表"
+msgstr "打开那张标签纸"
 
 msgid "Made {when} on {stock}. Open it to print it or confirm it printed, or print a new sheet below."
 msgstr "创建于 {when}，使用 {stock} 纸张。打开即可打印或确认已打印，或在下方打印新标签页。"
@@ -19321,7 +19321,7 @@ msgid "They come in as 1, and the notes say \"Quantity in Homebox: 0\"."
 msgstr "导入后数量将变为 1，并在备注中写明“Quantity in Homebox: 0”。"
 
 msgid "They aren't imported. What's inside one comes in, in its place."
-msgstr "这些分类不会作为实体导入，其中的物品会直接导入并保留其原有位置。"
+msgstr "它们不会导入。其中的物品会代替它导入。"
 
 msgid "A new type"
 msgstr "新建类型"
@@ -19387,7 +19387,7 @@ msgid "Its description isn't kept: places in Kept have no notes."
 msgstr "其描述不会保留：Kept 中的位置没有备注栏。"
 
 msgid "{joined}, and {more} more"
-msgstr "{joined} 等 {more} 项"
+msgstr "{joined}，还有 {more} 项"
 
 msgid "Repaired the import"
 msgstr "已修复导入数据"
@@ -19411,7 +19411,7 @@ msgid "Rename <0>{0}</0> to <1>{to}</1>"
 msgstr "将 <0>{0}</0> 重命名为 <1>{to}</1>"
 
 msgid "Repair"
-msgstr "维修"
+msgstr "修复"
 
 msgid "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
 msgstr "先从所需功能开始；之后随时可在“空间设置 → 追踪内容”中开启其他功能。关闭某项功能不会删除任何已有数据。"
@@ -19420,10 +19420,10 @@ msgid "Repaired an import"
 msgstr "修复了一项导入"
 
 msgid "And what the backup uses"
-msgstr "同时也是备份所使用的密码"
+msgstr "以及备份用到的功能模块"
 
 msgid "Turns on {name}"
-msgstr "将于 {name} 到期"
+msgstr "将开启 {name}"
 
 msgid "{count, plural, one {Prices on # thing} other {Prices on # things}}"
 msgstr "{count, plural, one {包含 # 件物品的价格} other {包含 # 件物品的价格}}"
@@ -19490,7 +19490,7 @@ msgid "Opening them needs HTTPS. Over plain HTTP everything else is imported wit
 msgstr "开启它们需要 HTTPS。在纯 HTTP 下，除这些项目外的其余内容均可正常导入；若要一并导入它们，请通过 Kept 的 HTTPS 地址执行导入。"
 
 msgid "{0} moved to {1} of {2}"
-msgstr "{0} 已移至 {2} 的 {1}"
+msgstr "{0} 已移至第 {1} 位，共 {2} 个"
 
 msgid "{count, plural, one {# chosen} other {# chosen}}"
 msgstr "{count, plural, one {已选 # 项} other {已选 # 项}}"
@@ -19646,7 +19646,7 @@ msgid "Stop turning"
 msgstr "停止旋转"
 
 msgid "Turn slowly"
-msgstr "缓慢转身"
+msgstr "缓慢旋转"
 
 msgid "Look from higher"
 msgstr "俯视视角"
@@ -19703,7 +19703,7 @@ msgid "{count, plural, one {# more in {where}} other {# more in {where}}}"
 msgstr "{count, plural, one {{where} 中还有 # 项} other {{where} 中还有 # 项}}"
 
 msgid "graph"
-msgstr "图表"
+msgstr "关系图"
 
 msgid "Add a label code"
 msgstr "添加标签编码"
@@ -19724,7 +19724,7 @@ msgid "Claimed for <0>{label}</0> on this phone, until it syncs."
 msgstr "已在此手机上认领标签 <0>{label}</0>，待同步后生效。"
 
 msgid "Claimed for <0>{label}</0>."
-msgstr "已为 <0>{label}</0> 发起理赔。"
+msgstr "已认领给 <0>{label}</0>。"
 
 msgid "Blank label {code}"
 msgstr "空白标签 {code}"
@@ -19865,7 +19865,7 @@ msgid "{inside, plural, one {With # place inside} other {With # places inside}}"
 msgstr "{inside, plural, one {内含 # 个位置} other {内含 # 个位置}}"
 
 msgid "{count, plural, one {# shelf} other {# shelves}}"
-msgstr "{count, plural, one {# 个货架} other {# 个货架}}"
+msgstr "{count, plural, one {# 块隔板} other {# 块隔板}}"
 
 msgid "{count, plural, one {# drawer} other {# drawers}}"
 msgstr "{count, plural, one {# 个抽屉} other {# 个抽屉}}"
@@ -19922,7 +19922,7 @@ msgid "Drawer {n}"
 msgstr "第 {n} 格抽屉"
 
 msgid "Drawers"
-msgstr "抽屉柜"
+msgstr "抽屉"
 
 msgid "Edit place template"
 msgstr "编辑位置模板"
@@ -19943,7 +19943,7 @@ msgid "Give the furniture its own code first: these codes start with it."
 msgstr "请先为该家具设置编码：各格位编码将以其作为前缀。"
 
 msgid "How it stands"
-msgstr "当前状态"
+msgstr "摆放方式"
 
 msgid "Its own code (optional)"
 msgstr "自带编码（可选）"
@@ -20033,7 +20033,7 @@ msgid "Discard this plan?"
 msgstr "放弃此平面图？"
 
 msgid "Nothing is added. The plan is deleted."
-msgstr "未添加任何内容，平面图已删除。"
+msgstr "不会添加任何内容。平面图会被删除。"
 
 msgid "Couldn’t read this plan."
 msgstr "无法读取此平面图。"
@@ -20232,7 +20232,7 @@ msgid "Label"
 msgstr "标签"
 
 msgid "What the file can hold"
-msgstr "文件容量上限"
+msgstr "文件可包含的内容"
 
 msgid "The first row names the columns, in any of Kept's languages. Kept matches the names it knows, and you choose the rest in the next step. Only a name is needed."
 msgstr "第一行应为各列名称，支持 Kept 的任意界面语言。Kept 会自动匹配已知列名，其余列可在下一步手动指定。仅「名称」为必填。"
@@ -20491,7 +20491,7 @@ msgid "Merged into {merged}"
 msgstr "已合并到 {merged}"
 
 msgid "Only how it stands changes: each keeps its number, name and codes."
-msgstr "仅变更摆放朝向：每个房间仍保留各自的编号、名称和编码。"
+msgstr "仅变更摆放方式：每个分格仍保留各自的编号、名称和编码。"
 
 msgid "Print their labels"
 msgstr "打印它们的标签"
@@ -20524,10 +20524,10 @@ msgid "Turn {unit}"
 msgstr "旋转 {unit}"
 
 msgid "Turn it…"
-msgstr "将其转换为…"
+msgstr "旋转…"
 
 msgid "Turned {unit}"
-msgstr "已转换 {unit}"
+msgstr "已旋转 {unit}"
 
 msgid "Length"
 msgstr "长度"
@@ -20650,7 +20650,7 @@ msgid "Addresses"
 msgstr "地址"
 
 msgid "The main address. <0/> adds more."
-msgstr "主邮箱地址。点击 <0/> 可添加更多。"
+msgstr "主地址。<0/> 可添加更多。"
 
 msgid "The main address, where links, mail and passkeys stay. Also, set by <0/>:"
 msgstr "主访问地址，用于分享链接、邮件与通行密钥。此外，当前由 <0/> 设置为："
@@ -20918,7 +20918,7 @@ msgid "Every reading, the replacement offset, the daily limit and the schedules 
 msgstr "此里程表上的每条读数、更换偏移量、每日上限和计划都将切换为 {toLabel}。"
 
 msgid "Relabel only"
-msgstr "仅重新贴标"
+msgstr "仅改标注"
 
 msgid "The readings were always in {toLabel}. Every value stays as it is."
 msgstr "读数原本就是以 {toLabel} 为单位记录的，所有数值将保持原样。"
@@ -20963,7 +20963,7 @@ msgid "The photo shows {seenUnit}, and this odometer counts {unit}. {0} {seenUni
 msgstr "照片显示单位为 {seenUnit}，而此里程表使用 {unit}。换算关系：{0} {seenUnit} = {1} {unit}。"
 
 msgid "Use {0} {unit}"
-msgstr "消耗 {0} {unit}"
+msgstr "使用 {0} {unit}"
 
 msgid "Readings converted"
 msgstr "已转换读数"
