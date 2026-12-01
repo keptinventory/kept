@@ -31356,6 +31356,62 @@ msgstr "Акваріум"
 msgid "Wall guitar"
 msgstr "Гітара на стіні"
 
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "Редагувати фото"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "Фото: {0}"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "Перше фото — обкладинка, її видно у списках і вгорі сторінки. Перетягніть фото або скористайтеся його кнопками, щоб змінити порядок."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "Перше фото — обкладинка, її видно у списках і вгорі сторінки."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "Фото {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "Обкладинка"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "Зробити фото {n} обкладинкою"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "Зробити обкладинкою"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "Перемістити фото {n} раніше"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "Перемістити фото {n} пізніше"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "Тепер це фото — обкладинка."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "Фото переміщено на {0} з {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "Фото вилучено"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "Фото {name} в новому порядку"
+
 #: src/components/things/drop-files.tsx
 msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
 msgstr "{addedFiles, plural, one {# файл додано до документів} few {# файли додано до документів} many {# файлів додано до документів} other {# файлу додано до документів}}"

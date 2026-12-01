@@ -24,7 +24,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar.
 - **[Fotos, recibos, manuales y garantías](/es/users/photos-paperwork/)**: en cada objeto, con una
-  biblioteca de documentos; los archivos conservan un nombre que elijas. Módulo: Recibos y garantías, Documentación.
+  biblioteca de documentos; los archivos conservan un nombre que elijas; tú eliges la foto de portada y el orden. Módulo: Recibos y garantías, Documentación.
 - **[Suelta para añadir](/es/users/photos-paperwork/)**: arrastra fotos y archivos a la página de un objeto; las fotos van a sus fotos, los demás archivos a Documentación.
 - **[Compras](/es/users/things/)**: cuándo y dónde se compró un objeto, el precio, el total e impuesto del
   recibo, y sus recibos, editados desde la página del objeto.
