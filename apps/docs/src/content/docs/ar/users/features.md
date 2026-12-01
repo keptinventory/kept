@@ -82,7 +82,7 @@ description: "كل ما يفعله Kept، في قائمة واحدة: الجرد
 - **[Paperless-ngx](/ar/users/paperless/)**: اربط المستندات بدلًا من نسخها؛ بداية كلمة تجد واحدة في **اربط من Paperless**. [استيراد Homebox](/ar/users/import-export/) يأخذ عناوين روابطه من Paperless.
 - **[لوحات التحكم](/ar/users/dashboards/)** و **[الخطافات الويب](/ar/users/webhooks/)**: ملخص للوحاتك الخاصة؛ أحداث تُرسَل لخدماتك الخاصة.
 - **[استيراد وتصدير](/ar/users/import-export/)**: من Homebox، جدول بيانات (CSV) أو Kept آخر؛
-  سجل مركبة من LubeLogger؛ تصدير كامل.
+  سجل مركبة من LubeLogger؛ تصدير كامل. الرموز التي احتفظ بها استيراد Homebox تُزال دفعة واحدة.
 
 ## تشغيله
 

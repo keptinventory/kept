@@ -117,7 +117,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Dashboards](/de/users/dashboards/)** und **[Webhooks](/de/users/webhooks/)**: eine Zusammenfassung für deine
   eigenen Dashboards; Ereignisse an deine eigenen Dienste gesendet.
 - **[Import und Export](/de/users/import-export/)**: aus Homebox, einer Tabelle (CSV) oder einem anderen
-  Kept; der Verlauf eines Fahrzeugs aus LubeLogger; vollständige Exporte.
+  Kept; der Verlauf eines Fahrzeugs aus LubeLogger; vollständige Exporte. Die Codes, die ein Homebox-Import behalten hat, lassen sich auf einmal entfernen.
 
 ## Betrieb
 

@@ -138,8 +138,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Install.** Pick how you run Kept (Docker Compose, Kubernetes, from source or Home Assistant)
   and follow its steps on one page ([install](https://keptinventory.info/install/)).
 - **Backups you can read.** Nightly restic backups to a directory, S3 or SFTP, each with a copy
-  that opens in a browser without Kept; imports from Homebox (a past import can be repaired) and
-  CSV, full exports.
+  that opens in a browser without Kept; imports from Homebox (a past import can be repaired, the
+  codes it kept removed in one go) and CSV, full exports.
 - **Your own network or HTTPS.** Works over plain http at home, with sign-ins as long as you set
   and more than one address; an export with secret values needs HTTPS.
 - **Languages:** Arabic (right to left), English, French, German, Italian, Simplified Chinese,

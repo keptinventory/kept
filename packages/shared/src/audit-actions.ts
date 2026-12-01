@@ -146,6 +146,7 @@ export const AUDIT_ACTIONS = [
   'loan.update',
   'location.create',
   'location.delete',
+  'location.homebox_codes',
   'location.modules',
   'location.own_codes',
   'location.restore',
@@ -362,6 +363,8 @@ export const SUMMARY_REFINEMENTS = [
   'scan.session.pack',
   'scan.session.pack.many',
   'scan.session.move',
+  // #507: one thing's or place's Homebox code removed from its page (the sentence names the code).
+  'location.homebox_codes.one',
   'undo',
   'event',
 ] as const;

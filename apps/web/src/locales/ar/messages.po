@@ -29465,6 +29465,54 @@ msgstr "تذهب الصور إلى صوره، والملفات الأخرى إل
 msgid "Switch camera"
 msgstr "تبديل الكاميرا"
 
+#: src/components/codes/code-settings.tsx
+msgid "{codes, plural, one {Remove # Homebox code?} other {Remove # Homebox codes?}}"
+msgstr "{codes, plural, zero {إزالة رموز Homebox؟} one {إزالة رمز Homebox واحد؟} two {إزالة رمزَي Homebox؟} few {إزالة # رموز Homebox؟} many {إزالة # رمزًا من Homebox؟} other {إزالة # رمز Homebox؟}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{places, plural, one {# place still has its Homebox asset ID.} other {# places still have their Homebox asset IDs.}}"
+msgstr "{places, plural, zero {لا مكان يحمل معرّف أصل Homebox.} one {مكان واحد ما زال يحمل معرّف أصل Homebox.} two {مكانان ما زالا يحملان معرّف أصل Homebox.} few {# أماكن ما زالت تحمل معرّف أصل Homebox.} many {# مكانًا ما زالت تحمل معرّف أصل Homebox.} other {# مكان ما زالت تحمل معرّف أصل Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{removed, plural, one {Removed # Homebox code} other {Removed # Homebox codes}}"
+msgstr "{removed, plural, zero {لم يُزَل أي رمز Homebox} one {أُزيل رمز Homebox واحد} two {أُزيل رمزا Homebox} few {أُزيلت # رموز Homebox} many {أُزيل # رمزًا من Homebox} other {أُزيل # رمز Homebox}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
+msgstr "{things, plural, zero {لا شيء يحمل معرّف أصل Homebox.} one {شيء واحد ما زال يحمل معرّف أصل Homebox.} two {شيئان ما زالا يحملان معرّف أصل Homebox.} few {# أشياء ما زالت تحمل معرّف أصل Homebox.} many {# شيئًا ما زالت تحمل معرّف أصل Homebox.} other {# شيء ما زالت تحمل معرّف أصل Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
+msgstr "احتفظ بها استيراد من Homebox كي تبقى ملصقات Homebox القديمة قابلة للمسح. إن كنت لا تستخدم تلك الملصقات، فأزِلها."
+
+#: src/components/codes/code-settings.tsx
+msgid "Homebox codes"
+msgstr "رموز Homebox"
+
+#: src/components/codes/code-settings.tsx
+msgid "No Homebox codes left here."
+msgstr "لم يبقَ هنا أي رمز من Homebox."
+
+#: src/components/codes/code-settings.tsx
+msgid "Old Homebox labels with these codes won't open their things any more. Codes you added stay."
+msgstr "ملصقات Homebox القديمة التي تحمل هذه الرموز لن تفتح أشياءها بعد الآن. الرموز التي أضفتها تبقى."
+
+#: src/components/codes/code-settings.tsx
+msgid "Remove Homebox codes"
+msgstr "إزالة رموز Homebox"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox codes in {name}"
+msgstr "أُزيلت رموز Homebox من «{name}»"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "أُزيل رمز Homebox {code} من «{name}»"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "تغيّر العدد منذ نظرت."
+
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
 msgstr "طريقة كتابة التواريخ والأرقام والمبالغ. تبقى الكلمات بلغتك."

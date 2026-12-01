@@ -124,7 +124,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Tableaux de bord](/fr/users/dashboards/)** et **[webhooks](/fr/users/webhooks/)** : un résumé pour vos
   propres tableaux de bord ; des événements envoyés à vos propres services.
 - **[Import et export](/fr/users/import-export/)** : depuis Homebox, un tableur (CSV) ou un autre Kept ;
-  l'historique d'un véhicule depuis LubeLogger ; des exports complets.
+  l'historique d'un véhicule depuis LubeLogger ; des exports complets. Les codes qu'une importation Homebox a conservés se retirent d'un coup.
 
 ## L'exploitation
 

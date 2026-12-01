@@ -29465,6 +29465,54 @@ msgstr "Les photos vont dans ses photos, les autres fichiers dans Documents."
 msgid "Switch camera"
 msgstr "Changer de caméra"
 
+#: src/components/codes/code-settings.tsx
+msgid "{codes, plural, one {Remove # Homebox code?} other {Remove # Homebox codes?}}"
+msgstr "{codes, plural, one {Retirer # code Homebox ?} other {Retirer # codes Homebox ?}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{places, plural, one {# place still has its Homebox asset ID.} other {# places still have their Homebox asset IDs.}}"
+msgstr "{places, plural, one {# emplacement a encore son identifiant de ressource Homebox.} other {# emplacements ont encore leur identifiant de ressource Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{removed, plural, one {Removed # Homebox code} other {Removed # Homebox codes}}"
+msgstr "{removed, plural, one {# code Homebox retiré} other {# codes Homebox retirés}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
+msgstr "{things, plural, one {# objet a encore son identifiant de ressource Homebox.} other {# objets ont encore leur identifiant de ressource Homebox.}}"
+
+#: src/components/codes/code-settings.tsx
+msgid "A Homebox import kept them so old Homebox labels still scan. If you don't use those labels, remove them."
+msgstr "Une importation Homebox les a conservés pour que les anciennes étiquettes Homebox se scannent encore. Si vous n'utilisez pas ces étiquettes, retirez-les."
+
+#: src/components/codes/code-settings.tsx
+msgid "Homebox codes"
+msgstr "Codes Homebox"
+
+#: src/components/codes/code-settings.tsx
+msgid "No Homebox codes left here."
+msgstr "Plus aucun code Homebox ici."
+
+#: src/components/codes/code-settings.tsx
+msgid "Old Homebox labels with these codes won't open their things any more. Codes you added stay."
+msgstr "Les anciennes étiquettes Homebox portant ces codes n'ouvriront plus leurs objets. Les codes que vous avez ajoutés restent."
+
+#: src/components/codes/code-settings.tsx
+msgid "Remove Homebox codes"
+msgstr "Retirer les codes Homebox"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox codes in {name}"
+msgstr "A retiré les codes Homebox de {name}"
+
+#: src/components/history/labels.ts
+msgid "Removed the Homebox code {code} from {name}"
+msgstr "A retiré le code Homebox {code} de {name}"
+
+#: src/components/codes/code-settings.tsx
+msgid "The number changed since you looked."
+msgstr "Le nombre a changé depuis que vous avez regardé."
+
 #: src/components/display-prefs.tsx
 msgid "How dates, numbers and money are written. The words stay in your language."
 msgstr "La façon d’écrire les dates, les nombres et les montants. Les mots restent dans votre langue."

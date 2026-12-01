@@ -2,7 +2,8 @@
  * Mock handlers for own codes (D208; the server is apps/server/src/codes/). Codes live
  * in the capture state's `legacyCodes` (source `own`), so the mock scan resolves them like any
  * legacy code; a location's numbering and format rule, and its counters, in a table of their own
- * per mock state. Writes record undoable `thing.codes` / `place.codes` events, as the server does.
+ * per mock state. Writes record undoable `thing.codes` / `place.codes` events, as the server does;
+ * removing a location's Homebox codes (#507) one undoable `location.homebox_codes` event.
  *
  * The format rule here is a plain RegExp with a rough stand-in for the server's timed check: a
  * quantified group that is itself quantified (`(a+)+`) is refused as too slow.
@@ -269,9 +270,91 @@ export function codesRoutes(state: MockState): MockRoute[] {
     }),
   ];
 
+  /** A location's Homebox codes on live things and places, as the server shows them. */
+  const homeboxIn = (
+    locationId: string,
+    named: { thingIds?: string[]; placeIds?: string[]; codes?: string[] } | null = null,
+  ) =>
+    cap().legacyCodes.filter(
+      (c) =>
+        c.locationId === locationId &&
+        c.source === 'homebox' &&
+        targetOf(c.target.kind, c.target.id) !== null &&
+        (!named ||
+          ((c.target.kind === 'thing' ? named.thingIds : named.placeIds)?.includes(c.target.id) &&
+            (!named.codes || named.codes.includes(c.code)))),
+    );
+  const countsOf = (codes: ReturnType<typeof homeboxIn>) => ({
+    things: new Set(codes.filter((c) => c.target.kind === 'thing').map((c) => c.target.id)).size,
+    places: new Set(codes.filter((c) => c.target.kind === 'place').map((c) => c.target.id)).size,
+  });
+
   return [
     ...routesFor('thing'),
     ...routesFor('place'),
+
+    route('GET', cp.homebox(':locationId'), ({ params }) => {
+      const gate = sessionGate(state);
+      if (gate) return gate;
+      const locationId = params.locationId ?? '';
+      if (!access().visible(locationId)) return notFound();
+      const codes = homeboxIn(locationId);
+      return { codes: codes.length, ...countsOf(codes) };
+    }),
+
+    route('POST', cp.removeHomebox(':locationId'), ({ params, body }) => {
+      const gate = sessionGate(state);
+      if (gate) return gate;
+      const locationId = params.locationId ?? '';
+      if (!access().visible(locationId)) return notFound();
+      if (!access().canWrite(locationId)) return forbidden();
+      const b = (body ?? {}) as { all?: true; expected?: number } & {
+        thingIds?: string[];
+        placeIds?: string[];
+        codes?: string[];
+      };
+      const named = b.thingIds !== undefined || b.placeIds !== undefined;
+      if ((b.all === true) === named) return err(400, 'validation', 'Check the body.');
+      if (b.codes && (b.thingIds?.length ?? 0) + (b.placeIds?.length ?? 0) !== 1)
+        return err(400, 'validation', 'Check body.codes.');
+      const removed = homeboxIn(locationId, named ? b : null);
+      if (b.expected !== undefined && removed.length !== b.expected)
+        return err(409, 'conflict', 'Conflict.', 'The number of Homebox codes here has changed.', {
+          reason: 'count_changed',
+          codes: removed.length,
+        });
+      cap().legacyCodes = cap().legacyCodes.filter((c) => !removed.includes(c));
+      if (removed.length > 0) {
+        // Exactly one thing or place named: the event is that one's, as on the server.
+        const ids = [...(b.thingIds ?? []), ...(b.placeIds ?? [])];
+        const kind: CodeTargetKind = b.thingIds?.length ? 'thing' : 'place';
+        const one = named && ids.length === 1 ? { kind, id: ids[0] as string } : null;
+        const target = one ? targetOf(one.kind, one.id) : null;
+        const event = recordEvent(inv(), state.me.user, {
+          action: 'location.homebox_codes',
+          entity: one ? { type: one.kind, id: one.id } : { type: 'location', id: locationId },
+          locationId,
+          name: target?.name ?? state.locations.find((l) => l.id === locationId)?.name ?? '',
+          diff: {
+            homebox_codes: {
+              before: { codes: removed.length, things: countsOf(removed).things },
+              after: { codes: 0, things: 0 },
+              class: 'plain',
+            },
+          },
+          undo: () => {
+            cap().legacyCodes.push(...removed);
+          },
+        });
+        const code = removed.length === 1 ? removed[0]?.code : undefined;
+        if (one && target && code) {
+          event.summaryKey = 'location.homebox_codes.one';
+          event.summaryParams = { code, name: target.name };
+          event.summary = `Removed the Homebox code ${code} from ${target.name}`;
+        }
+      }
+      return { removed: removed.length, ...countsOf(removed) };
+    }),
 
     route('GET', cp.settings(':locationId'), ({ params }) => {
       const gate = sessionGate(state);
