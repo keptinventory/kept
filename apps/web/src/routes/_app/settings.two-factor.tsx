@@ -8,11 +8,12 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { enableTwoFactor, getSignInSecurity, requestMagicLink, verifyTotp } from '@/api/auth';
+import { enableTwoFactor, getSignInSecurity, verifyTotp } from '@/api/auth';
 import { isApiError } from '@/api/client';
-import { keys, useMe } from '@/api/queries';
+import { keys } from '@/api/queries';
 import type { TwoFactorEnableResult } from '@/api/types';
 import { StepCounter } from '@/components/auth-frame';
+import { ConfirmAddressFirst } from '@/components/confirm-address-first';
 import { TwoFactorRouteError } from '@/components/on-demand-route-error';
 import { ErrorState, LoadingRows, Notice, Page, useErrorText } from '@/components/page';
 import { useSignOut } from '@/components/sign-out';
@@ -58,51 +59,6 @@ function EnrolPage() {
       ) : null}
       {step === 3 && enrol ? <BackupCodes codes={enrol.backupCodes} /> : null}
     </Page>
-  );
-}
-
-/**
- * D197: with mail configured, an account whose address isn't confirmed can't enrol a second
- * factor (403 EMAIL_UNVERIFIED). Confirming it is a magic link, which claims the account: the
- * server removes its password, passkeys and other sessions, so whoever set them up before the
- * owner arrived keeps nothing. Two-factor needs a password, so the person then sets a new one.
- */
-function ConfirmAddressFirst() {
-  const { t } = useLingui();
-  const errorText = useErrorText();
-  const me = useMe();
-  const email = me.data?.user.email ?? null;
-  const send = useMutation({
-    mutationFn: () => requestMagicLink(email ?? ''),
-    onSuccess: () =>
-      toast({ title: t`Sign-in link sent. It works once, for 15 minutes.`, tone: 'ok' }),
-    onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
-  });
-  return (
-    <Notice tone="warn" title={<Trans>Confirm your email address first</Trans>}>
-      <div className="grid gap-3">
-        <p className="m-0">
-          <Trans>
-            Kept emails you a sign-in link; opening it confirms the address. Opening it also removes
-            this account's password, passkeys and other sessions, so nobody who set them up before
-            you keeps a way in. Then come back here within ten minutes.
-          </Trans>
-        </p>
-        {email ? (
-          <div>
-            <Button
-              size="small"
-              variant="secondary"
-              isPending={send.isPending}
-              isDisabled={send.isSuccess}
-              onPress={() => send.mutate()}
-            >
-              {send.isSuccess ? <Trans>Link sent</Trans> : <Trans>Email me a sign-in link</Trans>}
-            </Button>
-          </div>
-        ) : null}
-      </div>
-    </Notice>
   );
 }
 

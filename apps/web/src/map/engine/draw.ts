@@ -9,7 +9,7 @@ import type { MapShapeKey, MapSurface, SizedShape } from '@kept/shared';
 import { mapModel, sizedOf } from '@kept/shared';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { sizedParts } from './sized';
+import { type Board, sizedParts } from './sized';
 
 // ---- Surfaces drawn in the browser: no downloads ----------------------------------------------
 
@@ -275,6 +275,21 @@ export function materials() {
     appliance: mat('appliance', { color: 0xe9e9e6, roughness: 0.3, metalness: 0.1 }),
     /** A dark grey appliance's body (the water purifier, #443). */
     graphite: mat('graphite', { color: 0x3a3d43, roughness: 0.35, metalness: 0.2 }),
+    /** A kitchen island's painted cupboards (#569). */
+    paint: mat('paint', { color: 0x3f5163, roughness: 0.5 }),
+    /** Its worktop: a grey quartz, so it stands off a light background. */
+    quartz: mat('quartz', { color: 0x9c968c, roughness: 0.35 }),
+    /** An aquarium's water and gravel (#567). */
+    water: mat('water', {
+      color: 0x2b8cc4,
+      roughness: 0.1,
+      transparent: true,
+      opacity: 0.5,
+    }),
+    gravel: mat('gravel', { color: 0xc9b48a, roughness: 1 }),
+    fish: mat('fish', { color: 0xf26522, roughness: 0.4, emissive: 0x5a1e00 }),
+    /** A stick vacuum's wand and cyclone (#568). */
+    violet: mat('violet', { color: 0x7b4fa8, roughness: 0.3, metalness: 0.4 }),
     ceramic: mat('ceramic', { color: 0xefeae1, roughness: 0.3 }),
     terracotta: mat('terracotta', { color: 0xb0643f, roughness: 0.75 }),
     soil: mat('soil', { color: 0x4a3726, roughness: 1 }),
@@ -448,6 +463,42 @@ function slab(
 // ---- Drawn models ---------------------------------------------------------------------------
 
 type Build = (g: THREE.Group, w: number, d: number) => void;
+
+/** A guitar's length, bottom to the top of its head (#566). */
+const GUITAR_L = 0.97;
+
+/**
+ * An acoustic guitar (#566) in a group of its own: the bottom of its body at the origin, its neck
+ * up along y, its top facing +z; 38 cm across its lower bout and 10 cm deep. Walnut back and
+ * sides, a spruce top with its sound hole and bridge, a dark fretboard and a head with its pegs.
+ */
+function guitarAt(F: Materials): THREE.Group {
+  const g = new THREE.Group();
+  const t = 0.1;
+  const bout = (r: number, y: number, m: Mat, depth: number, z: number) => {
+    const o = cy(g, r, r, depth, 0, y, z, m, Math.PI / 2, 0, 32);
+    o.scale.z = 0.86;
+    return o;
+  };
+  const lower = 0.19 * 0.86;
+  bout(0.19, lower, F.walnut, t, 0);
+  bout(0.14, 0.36, F.walnut, t, 0);
+  bout(0.182, lower, F.oak, 0.004, t / 2);
+  bout(0.132, 0.36, F.oak, 0.004, t / 2);
+  cy(g, 0.045, 0.045, 0.004, 0, 0.33, t / 2 + 0.002, F.void, Math.PI / 2, 0, 24);
+  rb(g, 0.12, 0.022, 0.01, 0, 0.1, t / 2 + 0.005, F.walnut, 0.003);
+  rb(g, 0.05, 0.35, 0.028, 0, 0.64, 0.012, F.walnut, 0.008);
+  rb(g, 0.046, 0.4, 0.006, 0, 0.62, 0.03, F.black, 0.002);
+  const head = rb(g, 0.075, 0.17, 0.02, 0, GUITAR_L - 0.085, 0.0, F.walnut, 0.008);
+  head.rotation.x = -0.18;
+  for (const y of [0.84, 0.885, 0.93])
+    for (const x of [-0.05, 0.05])
+      cy(g, 0.008, 0.008, 0.03, x, y, -0.008, F.chrome, 0, Math.PI / 2, 8);
+  // The strings, over the sound hole from the bridge to the head.
+  for (const x of [-0.012, 0, 0.012])
+    rb(g, 0.0015, 0.72, 0.0015, x, 0.46, t / 2 + 0.012, F.chrome, 0);
+  return g;
+}
 
 /** A monitor arm's clamp and pole (#137). */
 function armBase(g: THREE.Object3D, w: number, d: number, F: Materials) {
@@ -1195,6 +1246,250 @@ export function drawnModels(F: Materials): Record<string, Build> {
       rb(g, w + 0.004, 0.005, 0.07, w / 2, 0.34, d / 2, F.tape, 0.001);
       rb(g, 0.14, 0.035, 0.004, w / 2, 0.24, d + 0.002, F.tape, 0.002);
     },
+    /**
+     * A large L-shaped corner sofa (#571): three seats along its back and a chaise on its right
+     * coming forward, on a base with short black legs, a back the full width, an arm at each
+     * end and soft cushions against the back.
+     */
+    corner_sofa(g, w, d) {
+      const seat = 0.95;
+      const arm = 0.2;
+      const back = 0.22;
+      const cx = w - seat;
+      for (const [x, z] of [
+        [0.08, 0.08],
+        [0.08, seat - 0.08],
+        [cx, seat - 0.08],
+        [cx + 0.08, d - 0.08],
+        [w - 0.08, d - 0.08],
+        [w - 0.08, 0.08],
+      ] as const)
+        cy(g, 0.022, 0.018, 0.1, x, 0.05, z, F.black, 0, 0, 10);
+      rb(g, cx, 0.22, seat, cx / 2, 0.21, seat / 2, F.fabricDark, 0.04);
+      rb(g, seat, 0.22, d, cx + seat / 2, 0.21, d / 2, F.fabricDark, 0.04);
+      rb(g, w, 0.53, back, w / 2, 0.585, back / 2, F.fabricDark, 0.06);
+      rb(g, arm, 0.38, seat, arm / 2, 0.47, seat / 2, F.fabricDark, 0.07);
+      rb(g, arm, 0.3, d - back, w - arm / 2, 0.43, back + (d - back) / 2, F.fabricDark, 0.07);
+      const sw = (cx - arm) / 2;
+      for (let i = 0; i < 2; i++)
+        rb(
+          g,
+          sw - 0.02,
+          0.15,
+          seat - back - 0.02,
+          arm + sw * (i + 0.5),
+          0.395,
+          back + (seat - back) / 2,
+          F.fabric,
+          0.06,
+        );
+      rb(
+        g,
+        seat - arm - 0.02,
+        0.15,
+        d - back - 0.02,
+        cx + (seat - arm) / 2,
+        0.395,
+        back + (d - back) / 2,
+        F.fabric,
+        0.06,
+      );
+      const n = 3;
+      const bw = (w - arm * 2) / n;
+      for (let i = 0; i < n; i++) {
+        const c = rb(
+          g,
+          bw - 0.04,
+          0.42,
+          0.18,
+          arm + bw * (i + 0.5),
+          0.63,
+          back + 0.08,
+          F.cushion,
+          0.08,
+        );
+        c.rotation.x = -0.14;
+      }
+    },
+    /**
+     * A freestanding cooker (#570): a white oven on a drawer, its black glass door with a chrome
+     * handle, the knobs along the top of its front, and a black glass hob with four rings.
+     */
+    oven(g, w, d) {
+      const h = 0.9;
+      rb(g, w - 0.02, 0.06, d - 0.06, w / 2, 0.03, d / 2 - 0.03, F.black, 0.004);
+      rb(g, w, h - 0.07, d - 0.02, w / 2, 0.06 + (h - 0.07) / 2, d / 2 - 0.01, F.appliance, 0.012);
+      rb(g, w - 0.04, 0.12, 0.012, w / 2, 0.13, d - 0.014, F.white, 0.004);
+      rb(g, w * 0.5, 0.014, 0.02, w / 2, 0.17, d - 0.002, F.chrome, 0.006);
+      rb(g, w - 0.04, 0.5, 0.012, w / 2, 0.47, d - 0.014, F.blackGloss, 0.008);
+      rb(g, w - 0.18, 0.3, 0.004, w / 2, 0.45, d - 0.007, F.screen, 0.004);
+      cy(g, 0.012, 0.012, w - 0.1, w / 2, 0.69, d + 0.025, F.chrome, 0, Math.PI / 2, 12);
+      for (const x of [0.05, w - 0.05])
+        rb(g, 0.02, 0.02, 0.04, x, 0.69, d + 0.005, F.chrome, 0.006);
+      rb(g, w - 0.02, 0.1, 0.012, w / 2, 0.78, d - 0.014, F.appliance, 0.004);
+      for (const x of [0.08, 0.17, 0.26, 0.35, 0.44])
+        cy(g, 0.018, 0.018, 0.022, x * (w / 0.6), 0.78, d - 0.002, F.chrome, Math.PI / 2, 0, 16);
+      rb(g, 0.08, 0.035, 0.004, w - 0.08, 0.78, d - 0.006, F.screen, 0.002);
+      rb(g, w, 0.012, d - 0.02, w / 2, h - 0.006, d / 2 - 0.01, F.blackGloss, 0.004);
+      for (const [x, z, r] of [
+        [0.17, 0.17, 0.09],
+        [0.43, 0.16, 0.07],
+        [0.16, 0.42, 0.07],
+        [0.43, 0.41, 0.09],
+      ] as const) {
+        const ring = tor(
+          g,
+          r * (w / 0.6),
+          0.005,
+          x * (w / 0.6),
+          h + 0.001,
+          z * ((d - 0.02) / 0.58),
+          F.steel,
+        );
+        ring.rotation.x = Math.PI / 2;
+      }
+    },
+    /**
+     * A cordless stick vacuum standing on its floor head (#568): the head with its brush, a long
+     * wand, and at the top the motor, the clear bin and the handle with its battery.
+     */
+    stick_vacuum(g, w, d) {
+      const x = w / 2;
+      rb(g, w, 0.05, 0.1, x, 0.03, d - 0.06, F.graphite, 0.015);
+      cy(g, 0.022, 0.022, w - 0.03, x, 0.025, d - 0.012, F.violet, 0, Math.PI / 2, 12);
+      rb(g, 0.06, 0.05, 0.06, x, 0.07, d - 0.08, F.graphite, 0.015);
+      rod(g, [x, 0.08, d - 0.09], [x, 0.78, 0.1], 0.017, F.violet);
+      const top: readonly [number, number, number] = [x, 0.78, 0.1];
+      const bin = cy(g, 0.05, 0.05, 0.2, x, top[1] + 0.06, top[2] + 0.03, F.glass, -0.5, 0, 20);
+      bin.rotation.x = -0.5;
+      cy(g, 0.03, 0.03, 0.18, x, top[1] + 0.07, top[2] + 0.03, F.violet, -0.5, 0, 16);
+      cy(g, 0.055, 0.05, 0.12, x, top[1] + 0.2, top[2] - 0.03, F.graphite, -0.5, 0, 20);
+      rod(
+        g,
+        [x, top[1] + 0.25, top[2] - 0.06],
+        [x, top[1] + 0.36, top[2] - 0.08],
+        0.02,
+        F.graphite,
+      );
+      rb(g, 0.06, 0.12, 0.05, x, top[1] + 0.3, 0.025, F.black, 0.015);
+      rod(g, [x, top[1] + 0.36, top[2] - 0.08], [x, top[1] + 0.33, 0.03], 0.016, F.graphite);
+    },
+    /**
+     * A guitar on a floor stand (#566), leaning back a little: the stand's black legs splay on
+     * the floor, a padded yoke holds the body and a post holds the neck.
+     */
+    guitar(g, w, d) {
+      const tilt = 0.18;
+      const gz = d * 0.64;
+      const gy = 0.085;
+      const guitar = guitarAt(F);
+      guitar.position.set(w / 2, gy, gz);
+      guitar.rotation.x = -tilt;
+      g.add(guitar);
+      const legs = [
+        [0.02, d - 0.02],
+        [w - 0.02, d - 0.02],
+        [w / 2, 0.02],
+      ] as const;
+      const hub: readonly [number, number, number] = [w / 2, 0.16, gz - 0.06];
+      for (const [x, z] of legs) {
+        rod(g, [x, 0.01, z], hub, 0.009, F.black);
+        cy(g, 0.016, 0.016, 0.012, x, 0.006, z, F.rubber, 0, 0, 10);
+      }
+      for (const x of [w / 2 - 0.13, w / 2 + 0.13]) {
+        rod(g, hub, [x, gy - 0.005, gz + 0.03], 0.008, F.black);
+        rb(g, 0.04, 0.03, 0.05, x, gy, gz + 0.03, F.rubber, 0.01);
+      }
+      const neck: readonly [number, number, number] = [
+        w / 2,
+        0.6,
+        gz - 0.6 * Math.tan(tilt) - 0.04,
+      ];
+      rod(g, hub, neck, 0.009, F.black);
+      rb(g, 0.08, 0.025, 0.03, w / 2, neck[1], neck[2], F.rubber, 0.01);
+    },
+    /** An aquarium (#567): a black base and rim, water to just under the rim over gravel, with
+     * plants and two fish in it, and a black lid over the back half of its top. */
+    aquarium(g, w, d) {
+      const h = 0.4;
+      const base = 0.025;
+      const rim = 0.018;
+      const inner = h - base - rim;
+      rb(g, w, base, d, w / 2, base / 2, d / 2, F.blackGloss, 0.004);
+      for (const z of [0.008, d - 0.008])
+        rb(g, w, rim, 0.016, w / 2, h - rim / 2, z, F.blackGloss, 0.003);
+      for (const x of [0.008, w - 0.008])
+        rb(g, 0.016, rim, d, x, h - rim / 2, d / 2, F.blackGloss, 0.003);
+      rb(g, w - 0.01, 0.022, d * 0.45, w / 2, h - 0.005, d * 0.225 + 0.004, F.blackGloss, 0.006);
+      rb(g, w - 0.03, 0.05, d - 0.03, w / 2, base + 0.025, d / 2, F.gravel, 0.01);
+      const water = inner - 0.03;
+      // Glass above the water line; below it the water is what shows.
+      rb(
+        g,
+        w - 0.004,
+        inner - water,
+        d - 0.004,
+        w / 2,
+        base + water + (inner - water) / 2,
+        d / 2,
+        F.glass,
+        0.002,
+      );
+      rb(g, w - 0.004, water, d - 0.004, w / 2, base + water / 2, d / 2, F.water, 0.002);
+      for (const [x, z, k] of [
+        [0.09, 0.12, 1.1],
+        [0.17, 0.1, 0.75],
+        [w - 0.1, 0.14, 0.95],
+      ] as const)
+        for (const lean of [-0.3, 0, 0.3]) {
+          const leaf = cy(
+            g,
+            0.005,
+            0.016,
+            0.24 * k,
+            x,
+            base + 0.05 + 0.12 * k,
+            z,
+            F.leaf2,
+            0,
+            lean,
+            6,
+          );
+          leaf.position.x += Math.sin(lean) * 0.1 * k;
+        }
+      for (const [x, y, z, dir] of [
+        [w * 0.4, 0.24, d - 0.06, 1],
+        [w * 0.68, 0.16, d - 0.08, -1],
+      ] as const) {
+        sp(g, 0.032, x, y, z, F.fish, 1.6, 1, 0.45);
+        const tail = cy(
+          g,
+          0.02,
+          0.002,
+          0.03,
+          x - dir * 0.055,
+          y,
+          z,
+          F.fish,
+          0,
+          (dir * Math.PI) / 2,
+          6,
+        );
+        tail.scale.z = 0.35;
+      }
+    },
+    /** A guitar on the wall (#566), hung by its head from a hanger on a black plate wider than the
+     * head, so the hanger shows. */
+    wall_guitar(g, w) {
+      const guitar = guitarAt(F);
+      guitar.position.set(w / 2, 0, 0.065);
+      g.add(guitar);
+      rb(g, 0.13, 0.12, 0.018, w / 2, GUITAR_L - 0.02, 0.009, F.black, 0.004);
+      rod(g, [w / 2, GUITAR_L - 0.04, 0.018], [w / 2, GUITAR_L - 0.04, 0.06], 0.008, F.black);
+      for (const x of [w / 2 - 0.035, w / 2 + 0.035])
+        rod(g, [x, GUITAR_L - 0.065, 0.06], [x, GUITAR_L - 0.02, 0.07], 0.007, F.rubber);
+      rb(g, 0.09, 0.012, 0.012, w / 2, GUITAR_L - 0.065, 0.06, F.black, 0.004);
+    },
     washer(g, w, d) {
       rb(g, w, 0.85, d, w / 2, 0.425, d / 2, F.appliance, 0.03);
       tor(g, 0.19, 0.025, w / 2, 0.42, d + 0.01, F.chrome);
@@ -1452,6 +1747,10 @@ export function drawnModels(F: Materials): Record<string, Build> {
  */
 function sized(g: THREE.Group, s: SizedShape, F: Materials): void {
   const { boards, spaces } = sizedParts(s);
+  if (s.base === 'kitchen_island') {
+    island(g, boards, F);
+    return;
+  }
   const cubes = s.base === 'cube_grid';
   for (const b of boards) {
     const m = cubes ? F.white : b.part === 'post' ? F.steel : b.part === 'back' ? F.oakDark : F.oak;
@@ -1485,6 +1784,45 @@ function sized(g: THREE.Group, s: SizedShape, F: Materials): void {
       i++;
     }
   });
+}
+
+/**
+ * A kitchen island (#569) from its parts (sized.ts): painted cupboards on a black plinth under a
+ * grey quartz worktop, a row of drawers over doors along its front, steel handles, and its back
+ * plain where the worktop overhangs for stools.
+ */
+function island(g: THREE.Group, boards: readonly Board[], F: Materials): void {
+  for (const b of boards) {
+    const m = b.part === 'worktop' ? F.quartz : b.part === 'plinth' ? F.black : F.paint;
+    rb(g, b.w, b.h, b.d, b.x, b.y, b.z, m, b.part === 'worktop' ? 0.008 : 0.004);
+  }
+  const body = boards.find((b) => b.part === 'cabinet');
+  if (!body) return;
+  const x0 = body.x - body.w / 2;
+  const y0 = body.y - body.h / 2;
+  const front = body.z + body.d / 2;
+  const n = Math.max(1, Math.round(body.w / 0.6));
+  const cw = body.w / n;
+  const drawer = Math.min(0.18, body.h * 0.25);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + cw * (i + 0.5);
+    const top = y0 + body.h - drawer / 2;
+    const door = body.h - drawer - 0.006;
+    rb(g, cw - 0.006, drawer - 0.006, 0.018, x, top, front, F.paint, 0.004);
+    rb(g, cw - 0.006, door, 0.018, x, y0 + door / 2 + 0.003, front, F.paint, 0.004);
+    rb(g, Math.min(0.2, cw * 0.4), 0.012, 0.02, x, top, front + 0.015, F.steel, 0.005);
+    rb(
+      g,
+      0.012,
+      Math.min(0.2, door * 0.35),
+      0.02,
+      x + (i % 2 ? -1 : 1) * (cw / 2 - 0.05),
+      y0 + door - 0.14,
+      front + 0.015,
+      F.steel,
+      0.005,
+    );
+  }
 }
 
 /** A plain block for a model with no drawing of its own; a sized shape from its numbers. */

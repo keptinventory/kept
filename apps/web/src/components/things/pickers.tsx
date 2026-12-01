@@ -26,6 +26,7 @@ import type { LocationDetail, LocationSummary } from '@/api/types';
 import { CheckIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { flattenTree } from '@/components/places/tree';
+import { type BrandOption, BrandOptionItem } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { toast } from '@/components/ui/toast';
@@ -174,7 +175,12 @@ export function RegistryPicker({
   const qc = useQueryClient();
   const errorText = useErrorText();
   const q = useRegistry(kind, accountId);
-  const items = (q.data?.items ?? []).map((x) => ({ id: x.id, label: x.name }));
+  // A brand's logo version rides along, for the mark beside its name (#556).
+  const items: BrandOption[] = (q.data?.items ?? []).map((x) => ({
+    id: x.id,
+    label: x.name,
+    ...('logoVersion' in x && x.logoVersion ? { logoVersion: x.logoVersion } : {}),
+  }));
   const chosen = items.find((i) => i.id === value)?.label ?? '';
   const [input, setInput] = useState(chosen);
   // The chosen name fills the box once it is known, and again when the value changes.
@@ -199,7 +205,7 @@ export function RegistryPicker({
   return (
     <Combobox
       label={label}
-      items={canAdd ? [...items, { id: ADD, label: t`Add “${typed}”` }] : items}
+      items={canAdd ? [...items, { id: ADD, label: t`Add “${typed}”`, synthetic: true }] : items}
       selectedKey={value}
       inputValue={input}
       onInputChange={setInput}
@@ -209,7 +215,9 @@ export function RegistryPicker({
       }}
       isDisabled={add.isPending}
       placeholder={kind === 'brands' ? t`Search brands` : t`Search shops`}
-    />
+    >
+      {(item) => <BrandOptionItem item={item} />}
+    </Combobox>
   );
 }
 

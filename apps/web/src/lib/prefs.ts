@@ -44,20 +44,14 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
-/**
- * The languages the server writes its mail, PDFs and readable copies in (the server's mail and
- * report tables, `mail/messages.ts` and `reports/words/`). A catalogue language the server's
- * tables don't speak yet reports and exports fall back to English, so the pickers and request
- * bodies narrow to these.
- */
-const SERVER_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi'] as const;
-export type ServerLocale = (typeof SERVER_LOCALES)[number];
-export const serverLocale = (locale: Locale): ServerLocale =>
-  (SERVER_LOCALES as readonly string[]).includes(locale) ? (locale as ServerLocale) : 'en';
+/** Chinese tags written in Simplified characters: a bare `zh`, mainland China and Singapore, or
+ * the Hans script. Traditional (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant`) has no catalogue yet. */
+const SIMPLIFIED_CHINESE = new Set(['cn', 'sg', 'hans']);
 
 /** The launch language a BCP 47 tag belongs to (`ar-EG` → `ar`, `fr-CA` → `fr`), or null. */
 export function localeOfTag(tag: string): Locale | null {
-  const language = tag.trim().toLowerCase().split(/[-_]/)[0];
+  const [language, next] = tag.trim().toLowerCase().split(/[-_]/);
+  if (language === 'zh' && next !== undefined && !SIMPLIFIED_CHINESE.has(next)) return null;
   return isLocale(language) ? language : null;
 }
 /** D198: the desktop sidebar as a full sidebar or an icon rail, remembered per device. */
@@ -76,6 +70,14 @@ export const PLACE_TREE_DEFAULT = 240;
 export const PLACE_TREE_MIN = 208;
 /** Enough for five levels and a long name. The column also stops at 40% of the page's area. */
 export const PLACE_TREE_MAX = 512;
+
+/**
+ * #505: where the place tree goes. `wide`, the default: beside the page from 1280 px, inside it
+ * below. `always`: beside the page at any width where the sidebar shows (768 px up). A phone
+ * always has it inside the page. Remembered per device; React decides, so no pre-paint step.
+ */
+export type PlaceTreeBesidePref = 'wide' | 'always';
+export const PLACE_TREE_BESIDE_KEY = 'kept.placeTreeBeside';
 
 /** A width within the bounds. `limit` is what fits this page now; it never beats the minimum. */
 export function clampPlaceTreeWidth(px: number, limit: number = PLACE_TREE_MAX): number {
@@ -227,6 +229,10 @@ export function storedPlaceTreeCollapsed(): boolean {
   return read(PLACE_TREE_KEY) === 'collapsed';
 }
 
+export function storedPlaceTreeBeside(): PlaceTreeBesidePref {
+  return read(PLACE_TREE_BESIDE_KEY) === 'always' ? 'always' : 'wide';
+}
+
 export function storedPlaceTreeWidth(): number {
   return parsePlaceTreeWidth(read(PLACE_TREE_WIDTH_KEY));
 }
@@ -257,6 +263,7 @@ type State = {
   sidebarCollapsed: boolean;
   placeTreeCollapsed: boolean;
   placeTreeWidth: number;
+  placeTreeBeside: PlaceTreeBesidePref;
 };
 
 let state: State = {
@@ -271,6 +278,7 @@ let state: State = {
   sidebarCollapsed: false,
   placeTreeCollapsed: storedPlaceTreeCollapsed(),
   placeTreeWidth: storedPlaceTreeWidth(),
+  placeTreeBeside: storedPlaceTreeBeside(),
 };
 state = {
   ...state,
@@ -387,6 +395,12 @@ export function toggleSidebar(): void {
 export function setPlaceTreeCollapsed(placeTreeCollapsed: boolean): void {
   write(PLACE_TREE_KEY, placeTreeCollapsed ? 'collapsed' : null);
   set({ placeTreeCollapsed });
+}
+
+/** #505: beside the page at any width, or from 1280 px; the default forgets the choice. */
+export function setPlaceTreeBeside(placeTreeBeside: PlaceTreeBesidePref): void {
+  write(PLACE_TREE_BESIDE_KEY, placeTreeBeside === 'always' ? 'always' : null);
+  set({ placeTreeBeside });
 }
 
 /**

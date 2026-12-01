@@ -172,7 +172,7 @@ function NewClaim({ onClose }: { onClose: () => void }) {
         description={
           chosen && chosen === p?.warrantyId ? t`The one that covers longest.` : undefined
         }
-        items={[{ id: 'none', label: t`No warranty` }, ...warranties]}
+        items={[{ id: 'none', label: t`No warranty`, synthetic: true }, ...warranties]}
         selectedKey={chosen ?? 'none'}
         onSelectionChange={(k) => {
           if (k) setWarrantyId(k === 'none' ? null : String(k));

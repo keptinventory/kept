@@ -53,6 +53,7 @@ import {
   Section,
   useErrorText,
 } from '@/components/page';
+import { usePlaceTreeBeside } from '@/components/page-aside';
 import { ActionRow } from '@/components/places/action-row';
 import { AddHere } from '@/components/places/add-here-sheet';
 import { placeApi, subtreeOf, useInvalidateBrowse, usePlaceTree } from '@/components/places/api';
@@ -94,7 +95,6 @@ import { addressOf, locationAddress, useAddress, useCanonicalAddress } from '@/l
 import { isolate } from '@/lib/bidi';
 import { sep } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
-import { DOCKED, useMediaQuery } from '@/lib/media';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -175,8 +175,9 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const canEdit = role !== 'viewer';
   const admin = role === 'owner' || role === 'admin';
   const name = nameOf(place);
-  // 1.1: from 1280 px the location's places stay open beside the page.
-  const panel = useMediaQuery(DOCKED);
+  // 1.1: from 1280 px the location's places stay open beside the page; narrower too, when the
+  // person chose Always beside (#505, usePlaceTreeBeside).
+  const panel = usePlaceTreeBeside();
   const parentStep = place.path.at(-2);
   const back = parentStep
     ? { to: '/p/$id' as const, params: { id: addressOf(parentStep) } }

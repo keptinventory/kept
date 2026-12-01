@@ -6,7 +6,7 @@ import { checkRoomOpen, checkRoomPhoto } from '../condition/service.js';
 import type { Pools } from '../db/pools.js';
 import { type Tx, withSystem } from '../db/scope.js';
 import { checkVersion, pageOf } from '../http/conventions.js';
-import { AppError, forbidden, invalid, notFound } from '../http/errors.js';
+import { AppError, conflict, forbidden, invalid, notFound } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 import type { Gate } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
@@ -198,6 +198,14 @@ export async function createAttachment(
     if (!rowCount) throw notFound();
   }
   const columns = SUBJECT_COLUMNS.map(([c]) => c);
+  // A thing's new photo goes after its others (#503): once they have been put in an order
+  // (0, 1, 2…), a default 0 would land it second, next to the cover.
+  let sort = body.sort ?? 0;
+  if (body.sort === undefined && subject.thing_id && body.role === 'photo') {
+    // The thing's row is locked first, as a reorder locks it, so the two can't interleave.
+    await lockThing(client, subject.thing_id);
+    sort = await nextPhotoSort(client, subject.thing_id);
+  }
   const { rows } = await client.query<{ id: string }>(
     `INSERT INTO public.attachments (id, location_id, file_id, url, ${columns.join(', ')}, role,
                                      sort, name, created_by)
@@ -212,7 +220,7 @@ export async function createAttachment(
       body.url ?? null,
       ...columns.map((c) => subject[c]),
       body.role,
-      body.sort ?? 0,
+      sort,
       body.name ?? null,
     ],
   );
@@ -310,6 +318,106 @@ export async function deleteAttachment(
     rootThingId: row.thing_id,
     requestId,
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// A thing's photo order (#503): PUT /api/v1/things/:id/photo-order {order}
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Locks a thing's row (FOR NO KEY UPDATE) while its photos are reordered or one is added: a
+ * reorder and an upload, or two reorders, take turns, so neither numbers the photos from a list
+ * the other is changing. 404 for a thing in the Trash, as adding a photo to one is.
+ */
+async function lockThing(client: pg.ClientBase, thingId: string): Promise<void> {
+  const { rowCount } = await client.query(
+    'SELECT 1 FROM public.things WHERE id = $1 AND deleted_at IS NULL FOR NO KEY UPDATE',
+    [thingId],
+  );
+  if (!rowCount) throw notFound();
+}
+
+/** The sort a thing's next photo takes: after every photo it has (the thing locked first). */
+async function nextPhotoSort(client: pg.ClientBase, thingId: string): Promise<number> {
+  const { rows } = await client.query<{ next: number }>(
+    `SELECT coalesce(max(sort) + 1, 0)::int AS next FROM public.attachments
+      WHERE thing_id = $1 AND role = 'photo'`,
+    [thingId],
+  );
+  return rows[0]?.next ?? 0;
+}
+
+/**
+ * The photos `order` names go first, in that order, and the thing's other photos after them, as
+ * they were; the first is the cover (the cover cache, 0147, follows `sort`). "Make cover" is
+ * this with one photo. The photos are numbered 0, 1, 2… and only the rows whose `sort` changes
+ * are written. D393: the order and the cover are the thing's, not each photo's, so they go with
+ * `things.edit` (a member reorders photos someone else added), while changing or removing one
+ * photo stays `attachments.delete-own`/`-any`. The thing's row is locked before its photos are
+ * read, so a concurrent reorder or upload waits. A photo that isn't the thing's (any more), or an
+ * `expected` order (the one the caller saw, the first photos up to all of them) that no longer
+ * starts the order, is a 409: the page reloads. The photos after it keep their order, so a thing
+ * with more photos than its page shows still reorders the ones it shows. Audited once on the thing, `thing.photo_order`, with the order before and after; not
+ * undoable (putting them back is the undo), like `place.reorder`. Closed to personal tokens and
+ * the MCP tools (tokens/access.ts lists it nowhere; the app does it).
+ */
+export async function reorderThingPhotos(
+  tx: Tx,
+  client: pg.ClientBase,
+  userId: string,
+  thingId: string,
+  body: { order: readonly string[]; expected?: readonly string[] | undefined },
+  requestId: string,
+): Promise<{ order: string[] }> {
+  const { rows: found } = await client.query<{ location_id: string }>(
+    'SELECT location_id FROM public.things WHERE id = $1 AND deleted_at IS NULL',
+    [thingId],
+  );
+  const locationId = found[0]?.location_id;
+  if (!locationId) throw notFound();
+  const me = await requireMembership(client, locationId);
+  requireCan(me.role, 'things.edit', 'Viewers can look at photos but not change their order.');
+  await lockThing(client, thingId);
+  const { rows } = await client.query<{ id: string; sort: number }>(
+    `SELECT id, sort FROM public.attachments
+      WHERE thing_id = $1 AND role = 'photo'
+      ORDER BY sort, created_at, id`,
+    [thingId],
+  );
+  const before = rows.map((r) => r.id);
+  const wanted = body.order.map((id) => id.toLowerCase());
+  const seen = body.expected?.map((id) => id.toLowerCase());
+  // `expected` covers the start of the order: a thing's page shows its first 50 photos, and a
+  // photo added since goes after them. Those must still be where the caller saw them.
+  const stale =
+    wanted.some((id) => !before.includes(id)) ||
+    (seen !== undefined && (seen.length > before.length || seen.some((id, n) => id !== before[n])));
+  if (stale) throw conflict('A photo here changed since; reload the thing and try again.');
+  const after = [...wanted, ...before.filter((id) => !wanted.includes(id))];
+  const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
+  const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
+  if (changed.length > 0) {
+    await client.query(
+      `UPDATE public.attachments a SET sort = x.n
+         FROM unnest($1::uuid[], $2::int[]) AS x(id, n)
+        WHERE a.id = x.id`,
+      [changed.map((x) => x.id), changed.map((x) => x.n)],
+    );
+  }
+  if (after.some((id, n) => id !== before[n])) {
+    await audited(tx, {
+      locationId,
+      actor: { type: 'user', id: userId },
+      action: 'thing.photo_order',
+      entity: { type: 'thing', id: thingId },
+      before: { order: before },
+      after: { order: after },
+      subjects: [thingId],
+      rootThingId: thingId,
+      requestId,
+    });
+  }
+  return { order: after };
 }
 
 // ---------------------------------------------------------------------------------------------

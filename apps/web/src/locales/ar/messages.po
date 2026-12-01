@@ -26620,9 +26620,9 @@ msgstr "مفتاح المرور هذا ليس من مفاتيح الدخول إ�
 msgid "They add one in Sign-in and security"
 msgstr "يضيفونه من «تسجيل الدخول والأمان»"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "يرسل لك Kept رابط دخول بالبريد، وفتحه يؤكد العنوان. ويزيل فتحه أيضًا كلمة مرور هذا الحساب ومفاتيح المرور والجلسات الأخرى، فلا يبقى لمن أعدّها قبلك طريق للدخول. ثم عد إلى هنا خلال عشر دقائق."
+#: src/components/confirm-address-first.tsx
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "يرسل لك Kept رابط دخول بالبريد. افتحه في هذا المتصفح نفسه وأنت مسجّل الدخول هنا: فيؤكد العنوان وتبقى كلمة مرورك. وإن فُتح في أي مكان آخر أزال أيضًا كلمة مرور هذا الحساب ومفاتيح المرور والجلسات الأخرى، فلا يبقى لمن أعدّها قبلك طريق للدخول. ثم عد إلى هنا."
 
 #: src/routes/_app/settings.two-factor.tsx
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
@@ -26688,10 +26688,6 @@ msgstr "لتميّز مفاتيح المرور بعضها من بعض."
 #: src/components/sign-in-security.household.tsx
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "تتطلب إضافة مفتاح مرور تسجيل دخول خلال الدقائق العشر الأخيرة."
-
-#: src/components/sign-in-security.household.tsx
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "سجّل الدخول مرة برابط يُرسل إلى بريدك الإلكتروني، ثم أضِف مفتاح المرور."
 
 #: src/components/sign-in-security.household.tsx
 msgid "This device already has a passkey for your account."
@@ -29320,3 +29316,151 @@ msgstr "يفعّله المالك أو المشرف من «ما الذي تتا�
 #: src/components/counts/counts-list.tsx
 msgid "Counts are off here: this lists the box checks."
 msgstr "العدّ متوقف هنا: تعرض هذه القائمة فحوص الصناديق."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The QR code holds"
+msgstr "يحمل رمز QR"
+
+#: src/components/labels/stock-picker.tsx
+msgid "The link"
+msgstr "الرابط"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Any phone camera opens it."
+msgstr "تفتحه كاميرا أي هاتف."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The code only"
+msgstr "الرمز فقط"
+
+#: src/components/labels/stock-picker.tsx
+msgid "A smaller QR code. Scan it with Kept's scanner."
+msgstr "رمز QR أصغر. امسحه بماسح Kept."
+
+#: src/components/scan/session/session-screen.tsx
+msgid "Counts are off there"
+msgstr "العدّ متوقف هناك"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "أريكة زاوية"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "جزيرة مطبخ"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "فرن"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "مكنسة كهربائية عمودية"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "جيتار"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "حوض سمك"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "جيتار على الحائط"
+
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "شجرة الأماكن"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "بجانب الصفحة من ١٢٨٠ بكسل، وداخلها في نافذة أضيق. الهواتف تعرضها داخل الصفحة دائمًا."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "على الشاشات العريضة"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "بجانب الصفحة دائمًا"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "العودة إلى الأعلى"
+
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "عدّل الصور"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "صور «{0}»"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "الصورة الأولى هي الغلاف، تظهر في القوائم وأعلى الصفحة. اسحب صورة، أو استعمل أزرارها، لتغيير الترتيب."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "الصورة الأولى هي الغلاف، تظهر في القوائم وأعلى الصفحة."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "الصورة {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "الغلاف"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "اجعل الصورة {n} الغلاف"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "اجعلها الغلاف"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "قدّم الصورة {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "أخّر الصورة {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "صارت تلك الصورة الغلاف."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "نُقلت الصورة إلى الموضع {0} من {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "أُزيلت الصورة"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "أُعيد ترتيب صور «{name}»"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, zero {لم يُضف أي ملف إلى الأوراق} one {أُضيف ملف واحد إلى الأوراق} two {أُضيف ملفان إلى الأوراق} few {أُضيفت # ملفات إلى الأوراق} many {أُضيف # ملفًا إلى الأوراق} other {أُضيف # ملف إلى الأوراق}}"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, zero {لم تُضف أي صورة} one {أُضيفت صورة واحدة} two {أُضيفت صورتان} few {أُضيفت # صور} many {أُضيفت # صورة} other {أُضيفت # صورة}}"
+
+#: src/components/things/drop-files.tsx
+msgid "Drop to add to <0>{name}</0>"
+msgstr "أفلِت لإضافتها إلى <0>{name}</0>"
+
+#: src/components/things/drop-files.tsx
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "تذهب الصور إلى صوره، والملفات الأخرى إلى الأوراق."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "تبديل الكاميرا"

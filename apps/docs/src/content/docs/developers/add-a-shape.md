@@ -49,9 +49,9 @@ The key is stored in a location's layout, so never rename or remove one once it 
 
 ## A shape sized by its numbers
 
-The cube shelf sized by its grid (`cube_grid`), the bookcase with levels (`bookcase`) and the
-shelving unit with shelves (`shelving_unit`) are drawn from numbers someone sets on the card, not
-from one size. A node's stored model carries them after
+The cube shelf sized by its grid (`cube_grid`), the bookcase with levels (`bookcase`), the
+shelving unit with shelves (`shelving_unit`) and the kitchen island (`kitchen_island`) are drawn
+from numbers someone sets on the card, not from one size. A node's stored model carries them after
 the key, so the layout's format, the API and the database stay as they were:
 
 | Model | Means |
@@ -62,6 +62,8 @@ the key, so the layout's format, the API and the database stay as they were:
 | `bookcase_60x28x150_4` | 60 × 28 × 150 cm (width, depth, height), 4 levels |
 | `shelving_unit` | 90 × 50 × 180 cm, 4 shelves |
 | `shelving_unit_120x60x200_4` | 120 × 60 × 200 cm (width, depth, height), 4 shelves |
+| `kitchen_island` | 180 × 90 × 90 cm |
+| `kitchen_island_240x100x92` | 240 × 100 × 92 cm (width, depth, height), no count |
 
 `sizedOf` reads the numbers (null for anything else, out of range, or spelled another way: the
 first size is only ever the bare key), `sizedKey` writes them, `mapModel` gives the size and

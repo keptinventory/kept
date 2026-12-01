@@ -44,6 +44,8 @@ images, **Partager en images** fait un PNG par étiquette. Le ruban étroit n’
 porte l’identifiant court en gros à la place : le scanner le lit dans le texte ([Lire un code sans QR
 code](#scanner-un-code-sans-qr-code)).
 
+**Le code QR contient**, sous le support d’étiquettes pour les supports avec code QR : **Le lien** (par défaut), que l’appareil photo de n’importe quel téléphone ouvre, ou **Le code seul** : l’identifiant court seul, un code QR bien plus petit, plus facile à imprimer et à scanner sur de petites étiquettes. Seul le scanner de Kept lit une étiquette avec le code seul ; l’appareil photo d’un téléphone n’affiche que le texte. Les étiquettes des deux sortes continuent de fonctionner, et le choix est retenu sur ce navigateur, comme le support.
+
 Ensuite, **Bien imprimé ?** demande des nouvelles du lot que vous venez d’imprimer et l’enregistre ; à partir de là, ces
 objets et emplacements affichent le ruban ambré. **Lots récents** montre ce que contient chacun, quand et où il a été fait et s’il
 a été imprimé ; un lot non confirmé peut y être marqué **Bien imprimée** ou **Pas imprimée**, et se réimprime avec les mêmes
@@ -52,7 +54,7 @@ Les objets dont l’identifiant est encore en attente ne peuvent pas encore êtr
 
 ## Scanner
 
-**Scanner** depuis Accueil et Recherche ouvre la caméra.
+**Scanner** depuis Accueil et Recherche ouvre la caméra. Sur un téléphone avec plusieurs caméras arrière, **Changer de caméra** (le bouton caméra sur le côté de l'image) passe à la suivante. Si une petite étiquette reste floue, essayez-en une autre. Le téléphone retient votre choix, et les [sessions de scan](/fr/users/scanning-sessions/) l'utilisent aussi.
 
 | Vous scannez | Kept |
 |---|---|

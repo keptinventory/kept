@@ -46,10 +46,19 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   beside a place folds what's under it; **Fold all** and **Open all** do every place at once.
   Kept remembers your folds for your account, on every device. The places above the page you're
   on stay open, even after **Fold all**.
-- **Its width** (on a computer, from 1280 px wide): drag the line along the tree's edge, or focus it
+- **Where it goes:** beside the page from 1280 px wide, inside it (**All places**) on a narrower
+  window. **Settings → Me → Display → Place tree → Always beside** keeps it beside the page on a
+  narrower window too: from 768 px with the sidebar collapsed, from 1024 px with it open. A phone
+  always shows it inside the page: beside it, the page would be too narrow to read. This device
+  remembers the choice.
+- **Its width** (wherever it is beside the page): drag the line along the tree's edge, or focus it
   and use the arrow keys, Home and End. **Collapse places**, the button at the top of the tree,
   folds it to leave the page all the room; **Expand places** brings it back. This device remembers
   both.
+- **It keeps its place:** open a place or a box from the tree, and on the next page the tree is
+  scrolled where it was, so you can walk a room's boxes one after another. Arriving from search, a
+  link or a scanned label, it scrolls to show the page's own row. With the keyboard, focus stays
+  on that row. **Back to top**, after the last row of a tall tree, goes back up to the location.
 - On a location, **Sort them** goes through Unplaced one thing at a time with a place picker.
 - A box opened from its label shows a photo grid of what's inside.
 - **Layouts:** a location's page switches between **List**, **Grid**, **Graph**, **Table** and

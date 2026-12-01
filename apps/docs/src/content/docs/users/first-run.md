@@ -121,7 +121,7 @@ holds at most 20 of them.
 
 **Settings → Me → Display** holds the device's display choices, applied before the page draws:
 
-- **Language**: العربية, Deutsch, English, Español, Français, Italiano, Українська or Tiếng Việt.
+- **Language**: العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt or 简体中文.
   Open the list, or type to find one: its own name, its name in English or in the language you're
   using, and small typos are fine (`german`, `deutsch` and `francais` all work). Arabic lays the whole app out
   right to left. The sign-in pages have the same picker. Until you pick one, Kept follows the browser's language. Emails and reminders follow the language you last chose.
@@ -145,6 +145,9 @@ holds at most 20 of them.
   an odometer in miles. What you've saved never changes: sizes stay in centimetres and readings as
   you entered them. An odometer has its own unit: see [Vehicles](/users/vehicles/#units).
 - **Content width**: **Centered** or **Full width**, on screens 768 px and wider.
+- **Place tree**: **On wide screens** (beside the page from 1280 px, inside it below) or **Always
+  beside** (from 768 px with the sidebar collapsed, from 1024 px with it open), on screens 768 px
+  and wider.
 
 ## 7. Take a tour
 

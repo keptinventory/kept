@@ -2140,7 +2140,7 @@ msgstr "Cerrar"
 
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Close box check"
-msgstr "Cerrar verificación de caja"
+msgstr "Cerrar revisión de caja"
 
 #: src/components/scan/scan-screen.tsx
 msgid "Close scanner"
@@ -26108,7 +26108,7 @@ msgstr "Dejar de contar regularmente"
 
 #: src/components/counts/counts-list.tsx
 msgid "Box checks"
-msgstr "Verificaciones de caja"
+msgstr "Revisiones de caja"
 
 #: src/components/counts/counts-list.tsx
 msgid "Had missing"
@@ -26136,7 +26136,7 @@ msgstr "Aún no hay conteos"
 
 #: src/components/counts/counts-list.tsx
 msgid "Count a place or a box from Scan: every count and box check is kept here, with what was found and what was missing."
-msgstr "Cuenta un lugar o una caja desde Escanear: aquí se guardan todos los conteos y verificaciones de caja, con lo que se encontró y lo que faltaba."
+msgstr "Cuenta un lugar o una caja desde Escanear: aquí se guardan todos los conteos y revisiones de caja, con lo que se encontró y lo que faltaba."
 
 #: src/components/counts/counts-list.tsx
 msgid "{missing, plural, one {# missing} other {# missing}}"
@@ -26620,9 +26620,9 @@ msgstr "Esa llave de acceso no es una con la que esta cuenta inicia sesión. El 
 msgid "They add one in Sign-in and security"
 msgstr "Ellos agregan uno en Iniciar sesión y seguridad"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept te envía un enlace de inicio de sesión; al abrirlo confirma la dirección. Al abrirlo también elimina la contraseña, las llaves de acceso y otras sesiones de esta cuenta, así que nadie que las haya configurado antes de ti mantiene una forma de entrar. Luego vuelve aquí dentro de diez minutos."
+#: src/components/confirm-address-first.tsx
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "Kept te envía un enlace de inicio de sesión. Ábrelo en este mismo navegador, mientras tengas la sesión iniciada aquí: así confirma la dirección y conservas tu contraseña. Si se abre en cualquier otro sitio, también elimina la contraseña, las llaves de acceso y otras sesiones de esta cuenta, así que nadie que las haya configurado antes de ti mantiene una forma de entrar. Luego vuelve aquí."
 
 #: src/routes/_app/settings.two-factor.tsx
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
@@ -26688,10 +26688,6 @@ msgstr "Así puedes distinguir tus llaves de acceso."
 #: src/components/sign-in-security.household.tsx
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "Agregar una llave de acceso requiere un inicio de sesión en los últimos diez minutos."
-
-#: src/components/sign-in-security.household.tsx
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "Inicia sesión una vez con un enlace enviado a tu dirección de correo electrónico, luego agrega la llave de acceso."
 
 #: src/components/sign-in-security.household.tsx
 msgid "This device already has a passkey for your account."
@@ -29320,3 +29316,151 @@ msgstr "Un propietario o administrador los activa en «Qué seguir» de una ubic
 #: src/components/counts/counts-list.tsx
 msgid "Counts are off here: this lists the box checks."
 msgstr "Los conteos están desactivados aquí: esta lista muestra las revisiones de caja."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The QR code holds"
+msgstr "El código QR contiene"
+
+#: src/components/labels/stock-picker.tsx
+msgid "The link"
+msgstr "El enlace"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Any phone camera opens it."
+msgstr "Lo abre la cámara de cualquier teléfono."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The code only"
+msgstr "Solo el código"
+
+#: src/components/labels/stock-picker.tsx
+msgid "A smaller QR code. Scan it with Kept's scanner."
+msgstr "Un código QR más pequeño. Escanéalo con el escáner de Kept."
+
+#: src/components/scan/session/session-screen.tsx
+msgid "Counts are off there"
+msgstr "Los conteos están desactivados allí"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Sofá esquinero"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Isla de cocina"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Horno"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Aspiradora escoba"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Guitarra"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Acuario"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Guitarra de pared"
+
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Árbol de lugares"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Al lado de la página desde 1280 px, dentro de ella en una ventana más estrecha. Los teléfonos siempre lo muestran dentro de la página."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "En pantallas anchas"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Siempre al lado"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Volver arriba"
+
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "Editar fotos"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "Fotos de {0}"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "La primera foto es la portada, la que se ve en las listas y arriba en la página. Arrastra una foto, o usa sus botones, para cambiar el orden."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "La primera foto es la portada, la que se ve en las listas y arriba en la página."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "Foto {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "Portada"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "Hacer de la foto {n} la portada"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "Hacer portada"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "Mover la foto {n} antes"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "Mover la foto {n} después"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "Esa foto es ahora la portada."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "Foto movida a {0} de {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "Foto quitada"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "Fotos de {name} en un nuevo orden"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, one {# archivo añadido a Documentación} other {# archivos añadidos a Documentación}}"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, one {# foto añadida} other {# fotos añadidas}}"
+
+#: src/components/things/drop-files.tsx
+msgid "Drop to add to <0>{name}</0>"
+msgstr "Suelta para añadir a <0>{name}</0>"
+
+#: src/components/things/drop-files.tsx
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "Las fotos van a sus fotos; los demás archivos, a Documentación."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Cambiar de cámara"

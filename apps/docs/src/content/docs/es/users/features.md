@@ -10,7 +10,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 ## Inventario
 
 - **[Ubicaciones, habitaciones y cajas](/es/users/locations/)**: hogares, garajes, unidades de almacenamiento; lugares
-  dentro de lugares. Mover una caja y lo que contiene también se mueve. Un árbol de ubicaciones que puedes ampliar o colapsar.
+  dentro de lugares. Mover una caja y lo que contiene también se mueve. Un árbol de ubicaciones que puedes ampliar, colapsar o mantener al lado de la página también en una ventana más estrecha (nunca en un teléfono), y que conserva su sitio de una página a otra.
 - **[Ocultar Personal](/es/users/locations/#ocultar-personal)**: quita tu ubicación Personal del
   menú, Inicio, listas y búsqueda, y muestra de nuevo cuando quieras.
 - **[La posición de una ubicación](/es/users/locations/#su-posición)**: desde el teléfono o
@@ -24,7 +24,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar.
 - **[Fotos, recibos, manuales y garantías](/es/users/photos-paperwork/)**: en cada objeto, con una
-  biblioteca de documentos; los archivos conservan un nombre que elijas. Módulo: Recibos y garantías, Documentación.
+  biblioteca de documentos; los archivos conservan un nombre que elijas; tú eliges la foto de portada y el orden. Módulo: Recibos y garantías, Documentación.
+- **[Suelta para añadir](/es/users/photos-paperwork/)**: arrastra fotos y archivos a la página de un objeto; las fotos van a sus fotos, los demás archivos a Documentación.
 - **[Compras](/es/users/things/)**: cuándo y dónde se compró un objeto, el precio, el total e impuesto del
   recibo, y sus recibos, editados desde la página del objeto.
 - **[Fotos de habitaciones](/es/users/room-photos/)**: fotografía una habitación, un armario o un estante; Kept muestra
@@ -37,7 +38,10 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 
 - **[Mapa de ubicación](/es/users/location-map/)**: cada ubicación en 3D, con pisos, habitaciones a su
   tamaño real (desde 50 cm), muebles y sus compartimentos, y lo que hay dentro. Comienza desde un
-  plano de piso si tienes uno. Tamaños en metros o en pies y pulgadas.
+  plano de piso si tienes uno. Tamaños en metros o en pies y pulgadas. Entre sus
+  [formas](/es/users/map-shapes/) hay una estantería de almacenaje medida por su ancho, fondo, alto
+  y estantes, una isla de cocina medida por su ancho, fondo y alto, un purificador de agua, un horno,
+  un sofá esquinero, una guitarra, un acuario y una aspiradora escoba.
 - **[Gráfico](/es/users/graph/)**: los lugares, cajas y objetos de una ubicación en 2D o 3D.
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. Módulo: Etiquetas y códigos QR.
@@ -80,9 +84,9 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   lo establezca](/es/install/home-network/#permanecer-en-tu-red); una instancia de Kept en [más de una
   dirección](/es/install/home-network/#más-de-una-dirección), como un nombre de LAN y un nombre de
   Tailscale.
-- **Idiomas**: alemán, árabe (de derecha a izquierda), español, francés, inglés, italiano, ucraniano
+- **Idiomas**: alemán, árabe (de derecha a izquierda), chino simplificado, español, francés, inglés, italiano, ucraniano
   y vietnamita; escribe para encontrar el tuyo en el selector, y las fechas en el estilo de tu región, o
-  como elijas. Los importes se leen como los escribe tu idioma. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
+  como elijas. Los importes se leen como los escribe tu idioma. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas, salvo el chino simplificado por ahora.
 
 ## En tu teléfono
 
@@ -91,6 +95,9 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Un escáner que vuelve a arrancar](/es/users/troubleshooting/#una-etiqueta-no-se-escanea):** si
   no arranca, **Intentar de nuevo** reinicia la cámara y el escáner, sin cerrar la app. Las ventanas
   quedan por encima del teclado del teléfono.
+- **[Elegir la cámara trasera](/es/users/short-ids/#escanear):** en un teléfono con más de una
+  cámara trasera, **Cambiar de cámara** en Escanear pasa a la siguiente, y el teléfono recuerda tu
+  elección.
 
 ## IA, opcional
 
@@ -99,7 +106,9 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   un objeto a partir de una foto; tú lo confirmas.
 - **El asistente**: pregunta con palabras simples; los cambios esperan tu aprobación.
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
-  conectada permanece conectada hasta que la revoques. Módulo: Conectar ChatGPT o Claude.
+  conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)
+  también lee y añade garantías, proveedores y etiquetas, y cambia el ciclo de vida de un objeto, como
+  hace la herramienta `change_lifecycle`. Módulo: Conectar ChatGPT o Claude.
 
 ## Funciona con
 

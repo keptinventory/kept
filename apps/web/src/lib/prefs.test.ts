@@ -11,16 +11,19 @@ import {
   isLocale,
   LOCALES,
   localeOfTag,
+  PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_DEFAULT,
   PLACE_TREE_KEY,
   PLACE_TREE_MAX,
   PLACE_TREE_MIN,
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
+  setPlaceTreeBeside,
   setPlaceTreeCollapsed,
   setPlaceTreeWidth,
   setThemePref,
   setWidthPref,
+  storedPlaceTreeBeside,
   storedPlaceTreeCollapsed,
   storedPlaceTreeWidth,
   storedWidthPref,
@@ -36,6 +39,7 @@ afterEach(() => {
   setThemePref('system');
   setPlaceTreeWidth(PLACE_TREE_DEFAULT);
   setPlaceTreeCollapsed(false);
+  setPlaceTreeBeside('wide');
 });
 
 describe('languages', () => {
@@ -51,6 +55,16 @@ describe('languages', () => {
     expect(localeOfTag('fr_CA')).toBe('fr');
     expect(localeOfTag('DE-at')).toBe('de');
     expect(localeOfTag('es-ES')).toBe('es');
+    expect(localeOfTag('zh-CN')).toBe('zh');
+    expect(localeOfTag('zh-Hans-CN')).toBe('zh');
+    expect(localeOfTag('zh')).toBe('zh');
+    expect(localeOfTag('zh_SG')).toBe('zh');
+    expect(localeOfTag('zh-Hans-HK')).toBe('zh');
+    // Traditional Chinese has no catalogue: English, not Simplified.
+    expect(localeOfTag('zh-TW')).toBeNull();
+    expect(localeOfTag('zh-HK')).toBeNull();
+    expect(localeOfTag('zh-MO')).toBeNull();
+    expect(localeOfTag('zh-Hant-TW')).toBeNull();
     expect(localeOfTag('pt-BR')).toBeNull();
   });
 
@@ -201,6 +215,19 @@ describe('the place tree (#427)', () => {
   });
 });
 
+describe('the place tree beside the page (#505)', () => {
+  it('stores Always beside, forgets the default, and reads anything else as the default', () => {
+    expect(storedPlaceTreeBeside()).toBe('wide');
+    setPlaceTreeBeside('always');
+    expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBe('always');
+    expect(storedPlaceTreeBeside()).toBe('always');
+    setPlaceTreeBeside('wide');
+    expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBeNull();
+    localStorage.setItem(PLACE_TREE_BESIDE_KEY, 'sometimes');
+    expect(storedPlaceTreeBeside()).toBe('wide');
+  });
+});
+
 describe('the pre-paint script (index.html)', () => {
   // The inline script that reads the stored preferences (index.html also has zod's config).
   const script =
@@ -252,6 +279,22 @@ describe('the pre-paint script (index.html)', () => {
   it('knows Spanish, left to right, whether stored or the browser’s', () => {
     expect(prePaint({ 'kept.locale': 'es' })).toMatchObject({ lang: 'es', dir: 'ltr' });
     expect(prePaint({}, 'es-MX')).toMatchObject({ lang: 'es', dir: 'ltr' });
+  });
+
+  it('takes Simplified Chinese from the browser, and Traditional falls through to English', () => {
+    for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-HK', 'zh_CN'])
+      expect(prePaint({}, tag).lang, tag).toBe('zh');
+    for (const tag of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW'])
+      expect(prePaint({}, tag).lang, tag).toBe('en');
+    expect(prePaint({ 'kept.locale': 'zh' }, 'zh-TW')).toMatchObject({ lang: 'zh', dir: 'ltr' });
+  });
+
+  it('starts in Simplified Chinese only for a Simplified browser, as the pre-paint script', () => {
+    localStorage.clear();
+    vi.stubGlobal('navigator', { language: 'zh-CN' });
+    expect(initialLocale()).toBe('zh');
+    vi.stubGlobal('navigator', { language: 'zh-TW' });
+    expect(initialLocale()).toBe('en');
   });
 
   it('makes the same place tree choices as prefs.ts, before React loads', () => {

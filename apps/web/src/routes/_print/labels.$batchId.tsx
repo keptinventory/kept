@@ -27,7 +27,7 @@ import { useLabelMeasure } from '@/components/labels/fit';
 import { perPage } from '@/components/labels/layout';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
 import { NotConfirmedBar, PrintedOkDialog } from '@/components/labels/printed-ok';
-import { useQrEncoder } from '@/components/labels/qr';
+import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { LabelSheets } from '@/components/labels/sheet';
 import { useStockText } from '@/components/labels/stock-picker';
 import { ErrorState, LoadingRows, Notice, useErrorText } from '@/components/page';
@@ -61,6 +61,7 @@ function PrintLabelsPage() {
   const stockText = useStockText();
   const batch = useLabelBatch(batchId);
   const encode = useQrEncoder();
+  const qr = useQrContent();
   const { measure, ready } = useLabelMeasure();
   const [asking, setAsking] = useState(false);
   const [printedHere, setPrintedHere] = useState(false);
@@ -102,7 +103,8 @@ function PrintLabelsPage() {
   // Where the share sheet takes PNGs, they're made ahead, so a press shares in its own turn.
   const [shareable] = useState(() => canShareType('kept-label.png', 'image/png'));
   const prepared = useQuery({
-    queryKey: ['labels', 'pngs', batchId, stock.key, batch.dataUpdatedAt],
+    // What the QR holds is in the key, so a new choice makes new PNGs.
+    queryKey: ['labels', 'pngs', batchId, stock.key, qr, batch.dataUpdatedAt],
     queryFn: () => labelPngs(stock, data?.labels ?? []),
     enabled: shareable && !!data && data.labels.length > 0,
     staleTime: Number.POSITIVE_INFINITY,

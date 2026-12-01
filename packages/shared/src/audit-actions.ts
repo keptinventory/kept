@@ -284,6 +284,7 @@ export const AUDIT_ACTIONS = [
   'thing.merge',
   'thing.move',
   'thing.not_here',
+  'thing.photo_order',
   'thing.purchase_link',
   'thing.purchase_unlink',
   'thing.reextract',

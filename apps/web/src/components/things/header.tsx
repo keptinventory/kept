@@ -89,99 +89,108 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
   const loanText = useLoanText();
   const setArchived = useSetArchived();
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-start">
-      <PhotoCarousel />
-      <div className="grid content-start gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Its printed label leads, as the tape; a code with no label waits quietly last. */}
-          {thing.labelPrinted ? <IdChip code={thing.shortCode} size="large" /> : null}
-          {onType ? (
-            <Button
-              size="small"
-              variant="secondary"
-              onPress={onType}
-              aria-label={t`${typeName(thing.type)}, change the type`}
-              className="rounded-full text-ink-2 [&_svg]:size-4"
-            >
-              <TypeIcon icon={thing.type?.icon} />
-              {typeName(thing.type)}
-              <ChevronDownIcon aria-hidden="true" />
-            </Button>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-small text-ink-2">
-              <TypeIcon icon={thing.type?.icon} className="size-4" />
-              {typeName(thing.type)}
-            </span>
-          )}
-          {thing.labelPrinted ? null : <IdChip code={thing.shortCode} variant="quiet" />}
-        </div>
-        <ThingPath
-          path={thing.path}
-          usually={thing.derivedState.includes('lent') || thing.derivedState.includes('in_repair')}
-        />
-        <div className="flex flex-wrap gap-1.5">
-          {thing.derivedState.map((s) =>
-            s === 'ended' && thing.lifecycle === 'archived' && can('things.edit') ? (
-              // Put away: the badge, and the one tap that brings it back into use.
-              <span key={s} className="inline-flex items-center gap-1.5">
-                <StatusPill state="ended" label={lifecycle.archived} />
-                <Button size="small" variant="secondary" onPress={() => void setArchived(false)}>
-                  <Trans>Unarchive</Trans>
-                </Button>
-              </span>
-            ) : s === 'ended' ? (
-              <StatusPill key={s} state="ended" label={lifecycle[thing.lifecycle]} />
-            ) : (s === 'lent' || s === 'borrowed') && thing.loanLine ? (
-              // "With Murdock since 3 Oct · due 17 Oct" (D57): the loan in the path, everywhere.
-              <StatusPill
-                key={s}
-                state={s}
-                className={cn('max-w-full', thing.loanLine.overdue && 'border-danger text-danger')}
-                label={
-                  thing.loanLine.overdue ? (
-                    <Trans>{loanText.line(thing.loanLine)} · overdue</Trans>
-                  ) : (
-                    loanText.line(thing.loanLine)
-                  )
-                }
-              />
-            ) : s === 'in_repair' ? (
-              // "At Samsung Service Centre" (D54).
-              <StatusPill
-                key={s}
-                state={s}
-                className="max-w-full"
-                {...(thing.repairAt?.vendorName
-                  ? {
-                      label: (
-                        <Trans>
-                          At <bdi>{thing.repairAt.vendorName}</bdi>
-                        </Trans>
-                      ),
-                    }
-                  : {})}
-              />
+    // Two columns once the page's column has room, not by the window alone: with the place tree
+    // beside the page on a tablet (#505) the column is a phone's width, and stacks as a phone's.
+    <div className="@container">
+      <div className="grid gap-4 md:@lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:@lg:items-start">
+        <PhotoCarousel />
+        <div className="grid content-start gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Its printed label leads, as the tape; a code with no label waits quietly last. */}
+            {thing.labelPrinted ? <IdChip code={thing.shortCode} size="large" /> : null}
+            {onType ? (
+              <Button
+                size="small"
+                variant="secondary"
+                onPress={onType}
+                aria-label={t`${typeName(thing.type)}, change the type`}
+                className="rounded-full text-ink-2 [&_svg]:size-4"
+              >
+                <TypeIcon icon={thing.type?.icon} />
+                {typeName(thing.type)}
+                <ChevronDownIcon aria-hidden="true" />
+              </Button>
             ) : (
-              <StatusPill key={s} state={s} />
-            ),
-          )}
-          {thing.quantity !== 1 ? (
-            <Pill>
-              <Trans>× {fmt.num(thing.quantity)}</Trans>
-            </Pill>
-          ) : null}
-          {thing.lastSeenAt ? (
-            <Pill icon={<ClockIcon />}>
-              <Trans>Seen {fmt.relative(thing.lastSeenAt)}</Trans>
-            </Pill>
-          ) : null}
+              <span className="inline-flex items-center gap-1.5 text-small text-ink-2">
+                <TypeIcon icon={thing.type?.icon} className="size-4" />
+                {typeName(thing.type)}
+              </span>
+            )}
+            {thing.labelPrinted ? null : <IdChip code={thing.shortCode} variant="quiet" />}
+          </div>
+          <ThingPath
+            path={thing.path}
+            usually={
+              thing.derivedState.includes('lent') || thing.derivedState.includes('in_repair')
+            }
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {thing.derivedState.map((s) =>
+              s === 'ended' && thing.lifecycle === 'archived' && can('things.edit') ? (
+                // Put away: the badge, and the one tap that brings it back into use.
+                <span key={s} className="inline-flex items-center gap-1.5">
+                  <StatusPill state="ended" label={lifecycle.archived} />
+                  <Button size="small" variant="secondary" onPress={() => void setArchived(false)}>
+                    <Trans>Unarchive</Trans>
+                  </Button>
+                </span>
+              ) : s === 'ended' ? (
+                <StatusPill key={s} state="ended" label={lifecycle[thing.lifecycle]} />
+              ) : (s === 'lent' || s === 'borrowed') && thing.loanLine ? (
+                // "With Murdock since 3 Oct · due 17 Oct" (D57): the loan in the path, everywhere.
+                <StatusPill
+                  key={s}
+                  state={s}
+                  className={cn(
+                    'max-w-full',
+                    thing.loanLine.overdue && 'border-danger text-danger',
+                  )}
+                  label={
+                    thing.loanLine.overdue ? (
+                      <Trans>{loanText.line(thing.loanLine)} · overdue</Trans>
+                    ) : (
+                      loanText.line(thing.loanLine)
+                    )
+                  }
+                />
+              ) : s === 'in_repair' ? (
+                // "At Samsung Service Centre" (D54).
+                <StatusPill
+                  key={s}
+                  state={s}
+                  className="max-w-full"
+                  {...(thing.repairAt?.vendorName
+                    ? {
+                        label: (
+                          <Trans>
+                            At <bdi>{thing.repairAt.vendorName}</bdi>
+                          </Trans>
+                        ),
+                      }
+                    : {})}
+                />
+              ) : (
+                <StatusPill key={s} state={s} />
+              ),
+            )}
+            {thing.quantity !== 1 ? (
+              <Pill>
+                <Trans>× {fmt.num(thing.quantity)}</Trans>
+              </Pill>
+            ) : null}
+            {thing.lastSeenAt ? (
+              <Pill icon={<ClockIcon />}>
+                <Trans>Seen {fmt.relative(thing.lastSeenAt)}</Trans>
+              </Pill>
+            ) : null}
+          </div>
+          {thing.ended ? <EndedLine /> : null}
+          <ExtractionStatus
+            thingId={thing.id}
+            locationId={location.id}
+            canRerun={can('ai.capture') && moduleOn('ai_capture')}
+          />
         </div>
-        {thing.ended ? <EndedLine /> : null}
-        <ExtractionStatus
-          thingId={thing.id}
-          locationId={location.id}
-          canRerun={can('ai.capture') && moduleOn('ai_capture')}
-        />
       </div>
     </div>
   );

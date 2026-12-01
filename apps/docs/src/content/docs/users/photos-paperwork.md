@@ -18,12 +18,24 @@ by its name; leave the name empty to show its kind again. Members name the files
 owners and admins any file. A car's papers, a home's lease and a room's manuals are named the
 same way.
 
+- **Drop to add:** drag photos and files from your computer onto a thing's page. While you drag,
+  the page says where they go: photos to its photos, as **Add a photo** does, and every other
+  file under Paperwork as a Document that keeps its own name, as **Add a file** does. The same
+  limits and messages apply. Owners, admins and members can; a viewer's page takes no drop, and
+  **Add a photo** and **Add a file** stay for the keyboard.
 - **A photo full screen:** tap the photo at the top of a thing's page. It opens fitted to the
   screen, the whole photo however tall or wide. Swipe, the arrow keys, or
   **Previous photo** and **Next photo** go through its photos. **+** (Zoom in) or a double-click
   shows the photo at its full size, to pan around; **−** (Zoom out) fits it to the screen again.
   On a phone a pinch uses the browser's own zoom. **×** (Close), Escape or Back closes it, and the
   page stays on the photo you left at. A photo already on the page opens offline too.
+- **The cover and the order:** **Edit photos**, under the photo, lists the thing's photos in order.
+  The first is the **Cover**, shown in lists and at the top of the page. **Make cover** puts a photo
+  first; drag a photo onto another, or use **Move earlier** and **Move later**, to change the order.
+  The bin removes a photo, after Kept asks; the file itself stays until it's purged. Anyone who can
+  edit the thing sets the order; members remove the photos they added, owners and admins any. Tip:
+  photograph the rating plate first, for capture to read, then make a photo of the whole thing the
+  cover. Personal tokens can't change photos; the app does.
 - **Capture's modes** (Thing, Receipt, Label, Reading): with AI connected, a receipt fills in the
   purchase, a label fills in brand, model and serial, and suggested values wait in the **Inbox**
   for you to accept. Prices, dates and serials are never accepted for you.

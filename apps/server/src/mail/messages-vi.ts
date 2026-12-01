@@ -102,6 +102,15 @@ const VI_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Chọn một mật khẩu mới, và thiết lập lại xác thực hai yếu tố nếu bạn dùng, trong cài đặt tài khoản của bạn.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Địa chỉ email của bạn đã được xác nhận',
+    paragraphs: [
+      'Bạn đã mở một liên kết đăng nhập gửi đến hộp thư này trong một trình duyệt đã đăng nhập sẵn vào tài khoản Kept của bạn, xác nhận rằng địa chỉ email tài khoản là của bạn.',
+      'Vì liên kết được mở ở đó, mật khẩu, các khóa truy cập, cài đặt xác thực hai yếu tố và các thiết bị đã đăng nhập của tài khoản vẫn được giữ nguyên.',
+    ],
+    footnote:
+      'Nếu bạn không thiết lập mật khẩu, khóa truy cập hay thiết bị của tài khoản này, hãy đặt lại mật khẩu ngay từ trang đăng nhập và kiểm tra Cài đặt → Đăng nhập và bảo mật.',
+  }),
 };
 
 const VI_ADMIN: Record<AdminAction, (locationName: string) => Message> = {

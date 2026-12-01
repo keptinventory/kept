@@ -13,7 +13,7 @@ mounted at `/api/v1/auth/*`.
 | Method | How | Notes |
 |---|---|---|
 | Email and password | Better Auth's `emailAndPassword` | A reset link carries its token in the URL `#fragment`; the web page posts it. Reset revokes every session |
-| Magic link | `magicLink` plugin, 15 minutes | Signs in existing accounts only. Consumed by Kept's `POST /api/v1/auth/magic-link/verify`, never by a GET a mail scanner could follow; only a hash of the token is stored, as `magic-link:<hash>`, apart from a social sign-in's `auth-state:` records, so an OAuth `state` is never accepted as a magic link (better-auth 1.7.7 and later, GHSA-965c-763c-88jm; `auth/magic-link-oauth-state.test.ts`) |
+| Magic link | `magicLink` plugin, 15 minutes | Signs in existing accounts only. Consumed by Kept's `POST /api/v1/auth/magic-link/verify`, never by a GET a mail scanner could follow; only a hash of the token is stored, as `magic-link:<hash>`, apart from a social sign-in's `auth-state:` records, so an OAuth `state` is never accepted as a magic link (better-auth 1.7.7 and later, GHSA-965c-763c-88jm; `auth/magic-link-oauth-state.test.ts`). On an unverified address the link claims the account (D197): its password, passkeys, TOTP and other sessions go. Except a link asked for from a whole (not pending) session of that same account and opened in that same session (`confirm-email:<hash>` holds the session): it only marks the address verified (#558, `auth/confirm-email-in-session.test.ts`) |
 | Passkey | `@better-auth/passkey`, relying party = the public URL's host | A passkey with user verification counts as two factors |
 | Managed account | `username` plugin | A username and password, no real email (below) |
 | OIDC | `genericOAuth`, when `KEPT_OIDC_ISSUER` is set and boot-time discovery worked | The account key is `sub`, never the email; linking is explicit only |
@@ -177,6 +177,11 @@ For scripts and Shortcuts: `Authorization: Bearer kpt_<lookup>_<secret>`
   can name a thing's make, shop and tags. A member adds a brand by name for a thing, a vendor or a
   tag; adding to the account's brand list needs an owner or admin. Editing, merging and deleting
   them stay with the app.
+- A token reads a thing's warranties (`GET /api/v1/things/:id/warranties`), lifetime and ended
+  ones included, each document as its details and never a link to its file; a write token adds one
+  (`POST` to the same path). Editing, deleting and claims stay with the app. A write token also
+  changes a thing's lifecycle (`POST /api/v1/things/:id/lifecycle`: sold, given away, lost,
+  archived or back in use), the change the MCP tool `change_lifecycle` makes.
 - 120 reads and 30 writes a minute per token, counted in Postgres (`kept.token_rate_hit()`); a
   429 says when to retry.
 - Its writes are audited as actor `token`, and it can undo only its own changes.

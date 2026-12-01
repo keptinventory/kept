@@ -166,6 +166,34 @@ describe('SizeFields: a shelving unit (#485)', () => {
   });
 });
 
+describe('SizeFields: a kitchen island (#569)', () => {
+  it('shows its size in centimetres, 180 × 90 × 90 at first, and no count', async () => {
+    await renderUI(<SizeFields model="kitchen_island" onModel={vi.fn()} />);
+    expect(value('Width')).toBe('180 cm');
+    expect(value('Depth')).toBe('90 cm');
+    expect(value('Height')).toBe('90 cm');
+    expect(screen.getAllByRole('textbox')).toHaveLength(3);
+    expectLogicalOnly();
+  });
+
+  it('changes its width, depth and height, kept to an island’s', async () => {
+    const onModel = vi.fn();
+    const { user } = await renderUI(<SizeFields model="kitchen_island" onModel={onModel} />);
+    const width = screen.getByRole('textbox', { name: 'Width' });
+    await user.clear(width);
+    await user.type(width, '240{Enter}');
+    expect(onModel).toHaveBeenLastCalledWith('kitchen_island_240x90x90');
+    const height = screen.getByRole('textbox', { name: 'Height' });
+    await user.clear(height);
+    await user.type(height, '200{Enter}');
+    expect(onModel).toHaveBeenLastCalledWith('kitchen_island_180x90x110');
+    const depth = screen.getByRole('textbox', { name: 'Depth' });
+    await user.clear(depth);
+    await user.type(depth, '20{Enter}');
+    expect(onModel).toHaveBeenLastCalledWith('kitchen_island_180x50x90');
+  });
+});
+
 // #385: in imperial a bookcase is sized in whole inches and a cube shelf's outside size in inches,
 // kept in centimetres as before.
 function inImperial(ui: ReactElement) {

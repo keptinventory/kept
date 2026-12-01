@@ -10,7 +10,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 ## Inventaire
 
 - **[Lieux, pièces et boîtes](/fr/users/locations/)** : maisons, garages, unités de stockage ; des emplacements
-  dans des emplacements. Déplacez une boîte et son contenu suit. Un arbre d'emplacements que vous pouvez déplier ou replier.
+  dans des emplacements. Déplacez une boîte et son contenu suit. Un arbre d'emplacements que vous pouvez déplier, replier ou garder à côté de la page dans une fenêtre plus étroite (jamais sur un téléphone), et qui garde sa place d'une page à l'autre.
 - **[Masquer Personnel](/fr/users/locations/#masquer-personnel)** : retirez votre lieu Personnel du
   menu, de l'accueil, des listes et de la recherche, et réaffichez-le à tout moment.
 - **[La position d’un lieu](/fr/users/locations/#sa-position)** : depuis le téléphone ou
@@ -24,7 +24,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez.
 - **[Photos, reçus, manuels et garanties](/fr/users/photos-paperwork/)** : sur chaque objet, avec une
-  bibliothèque de documents ; les fichiers gardent un nom que vous choisissez. Module : Reçus et garanties, Documents.
+  bibliothèque de documents ; les fichiers gardent un nom que vous choisissez ; vous choisissez la photo de couverture et l'ordre. Module : Reçus et garanties, Documents.
+- **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
   reçu, et ses reçus, modifiés depuis la page de l'objet.
 - **[Photos de pièce](/fr/users/room-photos/)** : photographiez une pièce, un placard ou une étagère ; Kept y recense
@@ -38,7 +39,10 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 
 - **[La carte du lieu](/fr/users/location-map/)** : chaque lieu en 3D, avec les étages, les pièces à leur
   taille réelle (dès 50 cm), les meubles et leurs compartiments, et ce qu'ils contiennent. Part d'un
-  plan si vous en avez un. Tailles en mètres ou en pieds et pouces.
+  plan si vous en avez un. Tailles en mètres ou en pieds et pouces. Parmi ses
+  [formes](/fr/users/map-shapes/), un rayonnage dimensionné par sa largeur, sa profondeur, sa hauteur
+  et ses tablettes, un îlot central dimensionné par sa largeur, sa profondeur et sa hauteur, un
+  purificateur d’eau, un four, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
 - **[Le graphe](/fr/users/graph/)** : les emplacements, boîtes et objets d'un lieu, en 2D ou en 3D.
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Module : Étiquettes et QR codes.
@@ -80,9 +84,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   réseau domestique en http simple, [connexions tant que l'administrateur le détermine](/fr/install/home-network/#rester-sur-votre-réseau) ;
   un seul Kept sur [plusieurs adresses](/fr/install/home-network/#plusieurs-adresses), comme un nom de
   réseau local et un nom Tailscale.
-- **Langues** : allemand, anglais, arabe (de droite à gauche), espagnol, français, italien,
+- **Langues** : allemand, anglais, arabe (de droite à gauche), chinois simplifié, espagnol, français, italien,
   ukrainien et vietnamien ; tapez pour trouver le vôtre dans le sélecteur, et des dates au style de
-  votre région, ou à votre choix. Les montants sont lus comme votre langue les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
+  votre région, ou à votre choix. Les montants sont lus comme votre langue les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues, sauf le chinois simplifié pour l'instant.
 
 ## Sur votre téléphone
 
@@ -91,6 +95,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Un scanner qui redémarre](/fr/users/troubleshooting/#une-étiquette-ne-se-scanne-pas)** : s'il
   ne démarre pas, **Réessayer** relance la caméra et le scanner, sans fermer l'appli. Les fenêtres
   restent au-dessus du clavier du téléphone.
+- **[Choisir la caméra arrière](/fr/users/short-ids/#scanner)** : sur un téléphone avec plusieurs
+  caméras arrière, **Changer de caméra** dans Scanner passe à la suivante, et le téléphone retient
+  votre choix.
 
 ## IA, en option
 
@@ -99,7 +106,10 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   objet à partir d'une photo ; vous le confirmez.
 - **L'assistant** : posez la question en mots simples ; les modifications attendent votre accord.
 - **[Claude et autres applications d'IA](/fr/users/mcp-clients/)** : un serveur MCP à `/mcp` ; une
-  application connectée reste connectée jusqu'à ce que vous la révoquiez. Module : Connecter ChatGPT ou Claude.
+  application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
+  [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit et ajoute aussi garanties,
+  vendeurs et tags, et change le cycle de vie d'un objet, comme le fait l'outil
+  `change_lifecycle`. Module : Connecter ChatGPT ou Claude.
 
 ## Fonctionne avec
 

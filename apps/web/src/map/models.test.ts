@@ -70,3 +70,45 @@ describe('the water purifier (#443)', () => {
     expect(size.z).toBeLessThanOrEqual(m.d + 0.01);
   });
 });
+
+describe('the requested shapes (#566 to #571)', () => {
+  it.each(['guitar', 'wall_guitar', 'aquarium', 'stick_vacuum', 'oven', 'corner_sofa'] as const)(
+    '%s is drawn in code, filling its own size and no more',
+    async (key) => {
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+      const THREE = await import('three');
+      const { drawnModels, materials } = await import('./engine/draw');
+      const build = drawnModels(materials())[key];
+      expect(build).toBeTypeOf('function');
+      const m = mapModel(key);
+      const g = new THREE.Group();
+      build?.(g, m.w, m.d);
+      const box = new THREE.Box3().setFromObject(g);
+      const size = box.getSize(new THREE.Vector3());
+      // Within a centimetre and a half of its catalogue size, handles and knobs a little proud.
+      expect(size.x, 'width').toBeGreaterThan(m.w - 0.015);
+      expect(size.x, 'width').toBeLessThan(m.w + 0.015);
+      expect(size.y, 'height').toBeGreaterThan((m.h ?? 0) - 0.015);
+      expect(size.y, 'height').toBeLessThan((m.h ?? 0) + 0.015);
+      expect(size.z, 'depth').toBeGreaterThan(m.d - 0.015);
+      expect(size.z, 'depth').toBeLessThan(m.d + 0.04);
+      expect(box.min.y, 'on the floor').toBeGreaterThan(-0.005);
+    },
+  );
+
+  it('draws a kitchen island from its size, through the sized shapes', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const THREE = await import('three');
+    const { block, materials } = await import('./engine/draw');
+    for (const key of ['kitchen_island', 'kitchen_island_240x100x92'] as const) {
+      const m = mapModel(key);
+      const g = new THREE.Group();
+      block(g, key, materials());
+      const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+      expect(size.x, key).toBeCloseTo(m.w, 2);
+      expect(size.y, key).toBeCloseTo(m.h ?? 0, 2);
+      expect(size.z, key).toBeGreaterThanOrEqual(m.d - 0.001);
+      expect(size.z, key).toBeLessThan(m.d + 0.03);
+    }
+  });
+});

@@ -105,7 +105,7 @@ chứa tối đa 20 tài khoản như vậy.
 
 **Cài đặt → Tôi → Hiển thị** chứa các lựa chọn hiển thị của thiết bị, được áp dụng trước khi trang vẽ:
 
-- **Ngôn ngữ**: العربية, Deutsch, English, Español, Français, Italiano, Українська hoặc Tiếng Việt.
+- **Ngôn ngữ**: العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt hoặc 简体中文.
   Mở danh sách, hoặc gõ để tìm: tên của chính nó, tên tiếng Anh hoặc tên trong ngôn ngữ bạn đang dùng, và lỗi đánh máy nhỏ không sao (`german`, `deutsch` và `francais` đều được). Tiếng Ả Rập bố cục toàn bộ ứng dụng từ phải sang trái. Trang đăng nhập có bộ chọn giống hệt. Cho đến khi bạn chọn, Kept theo ngôn ngữ của trình duyệt. Email và lời nhắc theo ngôn ngữ bạn chọn gần đây nhất.
 - **Chữ số trong tiếng Ả Rập**: Phương Tây (0123) hoặc Phương Đông (٠١٢٣), chỉ hiện khi ngôn ngữ là Ả Rập.
   ID ngắn và số seri luôn ở chữ số Phương Tây.
@@ -121,6 +121,7 @@ chứa tối đa 20 tài khoản như vậy.
 - **Chủ đề**: **Hệ thống** (theo chế độ sáng hoặc tối của thiết bị), **Sáng** hoặc **Tối**.
 - **Đơn vị đo**: **Hệ mét** hoặc **Hệ Anh**, được lưu trong tài khoản của bạn thay vì trên thiết bị, nên mọi thiết bị đều theo nó. Hệ Anh hiển thị kích thước phòng, kích thước đồ nội thất, độ cao của một đồ vật trên tường và kích thước loại giấy nhãn bằng feet và inch, tiêu thụ nhiên liệu bằng mpg hoặc mi/kWh, và một phương tiện bạn thêm sẽ có đồng hồ công-tơ-mét bằng dặm. Những gì bạn đã lưu không bao giờ thay đổi: kích thước vẫn ở centimet và chỉ số như bạn đã nhập. Đồng hồ công-tơ-mét có đơn vị riêng: xem [Phương tiện](/vi/users/vehicles/#đơn-vị).
 - **Chiều rộng nội dung**: **Căn giữa** hoặc **Chiều rộng đầy đủ**, trên màn hình từ 768 px trở lên.
+- **Cây vị trí**: **Trên màn hình rộng** (bên cạnh trang từ 1280 px, trong trang khi hẹp hơn) hoặc **Luôn bên cạnh** (từ 768 px khi thanh bên thu gọn, từ 1024 px khi thanh bên mở), trên màn hình từ 768 px trở lên.
 
 ## 7. Xem hướng dẫn
 

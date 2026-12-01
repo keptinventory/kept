@@ -7,13 +7,14 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 ## Kho đồ
 
-- **[Các địa điểm, phòng và hộp](/vi/users/locations/)**: nhà, gara, kho chứa; các vị trí bên trong vị trí. Di chuyển một hộp và đồ vật trong nó cũng di chuyển theo. Cây vị trí có thể mở rộng hoặc thu gọn.
+- **[Các địa điểm, phòng và hộp](/vi/users/locations/)**: nhà, gara, kho chứa; các vị trí bên trong vị trí. Di chuyển một hộp và đồ vật trong nó cũng di chuyển theo. Cây vị trí có thể mở rộng, thu gọn hoặc giữ bên cạnh trang cả khi cửa sổ hẹp hơn (không bao giờ trên điện thoại), và giữ chỗ của nó từ trang này sang trang khác.
 - **[Ẩn Cá nhân](/vi/users/locations/#ẩn-cá-nhân)**: lấy vị trí Cá nhân ra khỏi menu, Trang chủ, danh sách và tìm kiếm, và hiện lại bất cứ khi nào.
 - **[Vị trí của địa điểm](/vi/users/locations/#vị-trí-của-nó)**: đặt từ điện thoại hoặc tự nhập, để Chụp gợi ý địa điểm bạn đang ở.
 - **[Đồ gia dụng có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)**: kệ khối hoặc bàn có ngăn kéo, mỗi ngăn là một vị trí riêng. Xoay nó ngang, gộp hoặc tách ngăn; nhãn của chúng vẫn hoạt động.
 - **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục.
-- **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
+- **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn; bạn chọn ảnh bìa và thứ tự ảnh. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
+- **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.
 - **[Mua sắm](/vi/users/things/)**: khi và nơi đồ vật được mua, giá, tổng và thuế trên hóa đơn, và các hóa đơn, chỉnh sửa từ trang của đồ vật.
 - **[Ảnh phòng](/vi/users/room-photos/)**: chụp một phòng, tủ hoặc kệ; Kept liệt kê đồ vật trong đó như bản nháp để bạn xác nhận. Cần nhà cung cấp AI.
 - **[Chế độ xem bảng tính](/vi/users/spreadsheet/)**: nhiều đồ vật cùng lúc, chỉnh sửa trong bảng.
@@ -22,7 +23,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 ## Tìm đồ vật
 
-- **[Bản đồ địa điểm](/vi/users/location-map/)**: mỗi địa điểm trong 3D, với các tầng, phòng kích thước thực (từ 50 cm), đồ gia dụng và ngăn, và đồ vật bên trong. Bắt đầu từ bản mặt bằng nếu bạn có. Kích thước bằng mét hoặc bằng feet và inch.
+- **[Bản đồ địa điểm](/vi/users/location-map/)**: mỗi địa điểm trong 3D, với các tầng, phòng kích thước thực (từ 50 cm), đồ gia dụng và ngăn, và đồ vật bên trong. Bắt đầu từ bản mặt bằng nếu bạn có. Kích thước bằng mét hoặc bằng feet và inch. Trong các [hình dạng](/vi/users/map-shapes/) của nó có tủ kệ đo theo chiều rộng, chiều sâu, chiều cao và số tầng kệ, đảo bếp đo theo chiều rộng, chiều sâu và chiều cao, máy lọc nước, lò nướng, sofa góc, đàn guitar, bể cá và máy hút bụi không dây.
 - **[Sơ đồ](/vi/users/graph/)**: vị trí, hộp và đồ vật của một địa điểm trong 2D hoặc 3D.
 - **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mô-đun: Nhãn và mã QR.
 - **[Phiên quét](/vi/users/scanning-sessions/)**: đếm một kệ, đóng gói một hộp, di chuyển một đống, lần quét sau lần quét.
@@ -45,18 +46,19 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Chia sẻ một địa điểm](/vi/users/sharing/)**: mời mọi người với vai trò (quản trị, thành viên, người xem) và ngày kết thúc tùy chọn; tài khoản được quản lý cho người không có email; liên kết chỉ đọc cho người không có tài khoản.
 - **[Đăng nhập và bảo mật](/vi/users/sign-in-security/)**: khóa truy cập và xác thực hai yếu tố; trên mạng nhà qua http thường, [đăng nhập miễn là quản trị viên đặt](/vi/install/home-network/#giữ-trong-mạng-của-bạn); một Kept trên [nhiều hơn một địa chỉ](/vi/install/home-network/#hơn-một-địa-chỉ), như tên LAN và tên Tailscale.
-- **Ngôn ngữ**: tiếng Ả Rập (phải sang trái), tiếng Anh, tiếng Đức, tiếng Pháp, tiếng Tây Ban Nha, tiếng Ukraina, tiếng Việt và tiếng Ý; gõ để tìm ngôn ngữ của bạn trong bộ chọn, và ngày tháng theo kiểu khu vực của bạn, hoặc như bạn chọn. Số tiền được đọc theo cách ngôn ngữ của bạn viết. [PDF](/vi/users/reports/), gói yêu cầu bồi thường và bản sao đọc được đều xuất ra bằng ngôn ngữ của bạn. Tài liệu về sử dụng, quản trị và cài đặt cũng có ở tất cả các ngôn ngữ này.
+- **Ngôn ngữ**: tiếng Ả Rập (phải sang trái), tiếng Anh, tiếng Đức, tiếng Pháp, tiếng Tây Ban Nha, tiếng Trung giản thể, tiếng Ukraina, tiếng Việt và tiếng Ý; gõ để tìm ngôn ngữ của bạn trong bộ chọn, và ngày tháng theo kiểu khu vực của bạn, hoặc như bạn chọn. Số tiền được đọc theo cách ngôn ngữ của bạn viết. [PDF](/vi/users/reports/), gói yêu cầu bồi thường và bản sao đọc được đều xuất ra bằng ngôn ngữ của bạn. Tài liệu về sử dụng, quản trị và cài đặt cũng có ở tất cả các ngôn ngữ này, trừ tiếng Trung giản thể (tạm thời chưa có).
 
 ## Trên điện thoại của bạn
 
 - **[Kept trên điện thoại của bạn](/vi/users/phone-app/)**: cài đặt từ trình duyệt; chụp, quét và tìm kiếm không cần sóng, đồng bộ sau.
 - **[Khi máy quét không khởi động](/vi/users/troubleshooting/#một-nhãn-không-quét-được)**: **Thử lại** khởi động lại camera và máy quét, không cần đóng ứng dụng. Các cửa sổ luôn nằm phía trên bàn phím điện thoại.
+- **[Chọn camera sau](/vi/users/short-ids/#quét)**: trên điện thoại có nhiều camera sau, **Đổi máy ảnh** trong Quét chuyển sang camera tiếp theo, và điện thoại ghi nhớ lựa chọn của bạn.
 
 ## AI, tùy chọn
 
 - **[Nhà cung cấp AI](/vi/users/ai-providers/)**: nhà cung cấp của bạn hoặc không có: OpenAI, Anthropic, Google, OpenRouter, Groq, hoặc máy chủ cục bộ như [Ollama](/vi/admin/ollama/). Chụp tạo bản nháp đồ vật từ ảnh; bạn xác nhận nó.
 - **Trợ lý**: hỏi bằng lời đơn giản; thay đổi chờ sự đồng ý của bạn.
-- **[Claude và các ứng dụng AI khác](/vi/users/mcp-clients/)**: máy chủ MCP tại `/mcp`; một ứng dụng kết nối ở kết nối cho đến khi bạn thu hồi nó. Mô-đun: Kết nối ChatGPT hoặc Claude.
+- **[Claude và các ứng dụng AI khác](/vi/users/mcp-clients/)**: máy chủ MCP tại `/mcp`; một ứng dụng kết nối ở kết nối cho đến khi bạn thu hồi nó. Một [token cá nhân](/vi/users/mcp-clients/#tạo-token-cá-nhân) cũng đọc và thêm bảo hành, nhà cung cấp và thẻ, và đổi vòng đời của đồ vật, như công cụ `change_lifecycle` làm. Mô-đun: Kết nối ChatGPT hoặc Claude.
 
 ## Hoạt động với
 

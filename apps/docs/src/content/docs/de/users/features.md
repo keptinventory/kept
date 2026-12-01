@@ -10,7 +10,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 ## Inventar
 
 - **[Standorte, Räume und Boxen](/de/users/locations/)**: Häuser, Garagen, Lagerräume; Orte
-  in Orten. Bewege eine Box und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen kannst.
+  in Orten. Bewege eine Box und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen und auch in schmaleren Fenstern neben der Seite halten kannst (nie auf einem Telefon), und der von Seite zu Seite seine Stelle behält.
 - **[Persönlich ausblenden](/de/users/locations/#persönlich-ausblenden)**: nimm deinen Standort „Persönlich“ aus dem
   Menü, der Startseite, Listen und Suche heraus und zeige ihn jederzeit wieder an.
 - **[Die Position eines Standorts](/de/users/locations/#seine-position)**: vom Telefon oder
@@ -24,7 +24,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
-  Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst. Modul: Belege und Garantien, Unterlagen.
+  Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst; du wählst das Titelbild und die Reihenfolge der Fotos. Modul: Belege und Garantien, Unterlagen.
+- **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
+  Dings ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
 - **[Käufe](/de/users/things/)**: wann und wo ein Ding gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
   und seine Belege, bearbeitbar von der Seite des Dings.
 - **[Raumfotos](/de/users/room-photos/)**: fotografiere einen Raum, einen Schrank oder ein Regal; Kept listet
@@ -36,7 +38,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 ## Dinge finden
 
 - **[Die Standortkarte](/de/users/location-map/)**: jeder Standort in 3D, mit Stockwerken, Räumen in ihrer
-  echten Größe (ab 50 cm), Möbeln und ihren Fächern, und was darin ist. Startet aus einem Grundriss, wenn du einen hast. Größen in Metern oder in Fuß und Zoll.
+  echten Größe (ab 50 cm), Möbeln und ihren Fächern, und was darin ist. Startet aus einem Grundriss, wenn du einen hast. Größen in Metern oder in Fuß und Zoll. Zu ihren [Formen](/de/users/map-shapes/)
+  gehören ein Regal, bemessen nach Breite, Tiefe, Höhe und Regalböden, eine Kücheninsel nach Breite, Tiefe und Höhe,
+  eine Wasserfilteranlage, ein Backofen, ein Ecksofa, eine Gitarre, ein Aquarium und ein Akku-Staubsauger.
 - **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Modul: Etiketten und QR-Codes.
@@ -75,9 +79,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   über einfaches http, [Anmeldungen, solange der Admin sie festlegt](/de/install/home-network/#bleiben-in-deinem-heimnetz);
   ein Kept auf [mehr als einer Adresse](/de/install/home-network/#mehr-als-eine-adresse), wie einem LAN-Namen und
   einem Tailscale-Namen.
-- **Sprachen**: Arabisch (rechts nach links), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
+- **Sprachen**: Arabisch (rechts nach links), Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
   Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und Datumsangaben im Stil deiner
-  Region oder wie du es wählst. Beträge werden so gelesen, wie deine Sprache sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
+  Region oder wie du es wählst. Beträge werden so gelesen, wie deine Sprache sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen, vorerst außer Chinesisch.
 
 ## Auf deinem Telefon
 
@@ -86,6 +90,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Ein Scanner, der neu startet](/de/users/troubleshooting/#ein-label-lässt-sich-nicht-scannen)**:
   startet er nicht, startet **Erneut versuchen** Kamera und Scanner neu, ohne dass du die App schließen
   musst. Eingabefenster bleiben über der Tastatur des Telefons.
+- **[Die Rückkamera wählen](/de/users/short-ids/#scannen)**: Hat das Telefon mehr als eine
+  Rückkamera, wechselt **Kamera wechseln** in Scannen zur nächsten, und das Telefon merkt sich
+  deine Wahl.
 
 ## KI, optional
 
@@ -94,7 +101,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Ding; du bestätigst es.
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
-  bleibt verbunden, bis du sie widerrufst. Modul: ChatGPT oder Claude verbinden.
+  bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)
+  liest und ergänzt auch Garantien, Händler und Schlagwörter und ändert den Status eines Gegenstands, wie es
+  das Werkzeug `change_lifecycle` tut. Modul: ChatGPT oder Claude verbinden.
 
 ## Funktioniert mit
 

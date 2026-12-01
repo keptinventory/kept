@@ -68,7 +68,7 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Elettronica',
     uk: 'Електроніка',
     vi: 'Đồ điện tử',
-    zh: '电子设备',
+    zh: '电子产品',
   },
   phone: {
     de: 'Telefon',
@@ -104,7 +104,7 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'TV / schermo',
     uk: 'Телевізор / екран',
     vi: 'TV / màn hình',
-    zh: '电视 / 显示屏',
+    zh: '电视 / 显示器',
   },
   network_device: {
     de: 'Netzwerkgerät',
@@ -133,7 +133,15 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     vi: 'Máy chơi game',
     zh: '游戏主机',
   },
-  cable: { de: 'Kabel', es: 'Cable', fr: 'Câble', it: 'Cavo', uk: 'Кабель', vi: 'Cáp', zh: '线缆' },
+  cable: {
+    de: 'Kabel',
+    es: 'Cable',
+    fr: 'Câble',
+    it: 'Cavo',
+    uk: 'Кабель',
+    vi: 'Cáp',
+    zh: '线缆',
+  },
   charger: {
     de: 'Ladegerät / Netzteil',
     es: 'Cargador / fuente de alimentación',
@@ -168,7 +176,7 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Scatola / contenitore',
     uk: 'Коробка / контейнер',
     vi: 'Hộp / thùng',
-    zh: '箱 / 盒',
+    zh: '收纳箱 / 储物箱',
   },
   safe: {
     de: 'Tresor',
@@ -186,7 +194,7 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Veicolo',
     uk: 'Транспортний засіб',
     vi: 'Xe',
-    zh: '车辆',
+    zh: '车辆 / 载具',
   },
   car: {
     de: 'Auto',
@@ -312,7 +320,7 @@ export const BUILTIN_TYPE_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Filtri',
     uk: 'Фільтри',
     vi: 'Bộ lọc',
-    zh: '滤芯',
+    zh: '滤芯 / 滤网',
   },
 };
 
@@ -360,7 +368,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Account collegato o login',
     uk: 'Пов’язаний обліковий запис або логін',
     vi: 'Tài khoản liên kết hoặc đăng nhập',
-    zh: '关联账户或登录',
+    zh: '关联账号或登录信息',
   },
   material: {
     de: 'Material',
@@ -397,7 +405,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Memoria',
     uk: 'Пам’ять',
     vi: 'Bộ nhớ',
-    zh: '存储',
+    zh: '存储容量',
   },
   cpu: { de: 'CPU', es: 'CPU', fr: 'CPU', it: 'CPU', uk: 'CPU', vi: 'CPU', zh: 'CPU' },
   ram: { de: 'RAM', es: 'RAM', fr: 'RAM', it: 'RAM', uk: 'RAM', vi: 'RAM', zh: '内存' },
@@ -498,9 +506,17 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Combinazione',
     uk: 'Комбінація',
     vi: 'Mã tổ hợp',
-    zh: '转盘锁密码',
+    zh: '密码组合',
   },
-  vin: { de: 'VIN', es: 'VIN', fr: 'VIN', it: 'VIN', uk: 'VIN', vi: 'VIN', zh: 'VIN' },
+  vin: {
+    de: 'VIN',
+    es: 'VIN',
+    fr: 'VIN',
+    it: 'VIN',
+    uk: 'VIN',
+    vi: 'VIN',
+    zh: '车架号 (VIN)',
+  },
   plate: {
     de: 'Kennzeichen',
     es: 'Matrícula',
@@ -517,7 +533,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Numero di telaio',
     uk: 'Номер рами',
     vi: 'Số khung',
-    zh: '车架号',
+    zh: '车架编号',
   },
   appraisal_value: {
     de: 'Schätzwert',
@@ -526,7 +542,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Valore di stima',
     uk: 'Оціночна вартість',
     vi: 'Giá trị thẩm định',
-    zh: '估值',
+    zh: '评估价值',
   },
   appraisal_date: {
     de: 'Datum der Schätzung',
@@ -535,7 +551,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Data della stima',
     uk: 'Дата оцінки',
     vi: 'Ngày thẩm định',
-    zh: '估值日期',
+    zh: '评估日期',
   },
   edition: {
     de: 'Ausgabe',
@@ -544,7 +560,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Edizione',
     uk: 'Видання',
     vi: 'Phiên bản',
-    zh: '版次',
+    zh: '版本',
   },
   condition_grade: {
     de: 'Erhaltungsgrad',
@@ -562,7 +578,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Note sulla provenienza',
     uk: 'Примітки про походження',
     vi: 'Ghi chú xuất xứ',
-    zh: '来源备注',
+    zh: '来源说明',
   },
   size: {
     de: 'Größe',
@@ -571,7 +587,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Formato',
     uk: 'Формат',
     vi: 'Kích thước',
-    zh: '尺码',
+    zh: '型号规格',
   },
   chemistry: {
     de: 'Zellchemie',
@@ -580,7 +596,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Chimica',
     uk: 'Тип елемента',
     vi: 'Thành phần hóa học',
-    zh: '电池化学体系',
+    zh: '电池类型',
   },
   fits: {
     de: 'Passend für',
@@ -589,7 +605,7 @@ export const BUILTIN_FIELD_NAMES_MORE: Readonly<Record<string, More>> = {
     it: 'Compatibile con',
     uk: 'Сумісний із',
     vi: 'Tương thích với',
-    zh: '适配对象',
+    zh: '适用设备',
   },
 };
 
