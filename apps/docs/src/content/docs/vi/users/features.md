@@ -51,7 +51,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Kept trên điện thoại của bạn](/vi/users/phone-app/)**: cài đặt từ trình duyệt; chụp, quét và tìm kiếm không cần sóng, đồng bộ sau.
 - **[Khi máy quét không khởi động](/vi/users/troubleshooting/#một-nhãn-không-quét-được)**: **Thử lại** khởi động lại camera và máy quét, không cần đóng ứng dụng. Các cửa sổ luôn nằm phía trên bàn phím điện thoại.
-- **[Chọn camera sau](/vi/users/short-ids/#quét)**: trên điện thoại có nhiều camera sau, **Đổi máy ảnh** trong Quét chọn camera lấy nét được nhãn nhỏ; điện thoại ghi nhớ lựa chọn đó.
+- **[Chọn camera sau](/vi/users/short-ids/#quét)**: trên điện thoại có nhiều camera sau, **Đổi máy ảnh** trong Quét chuyển sang camera tiếp theo, và điện thoại ghi nhớ lựa chọn của bạn.
 
 ## AI, tùy chọn
 

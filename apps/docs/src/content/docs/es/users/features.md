@@ -95,8 +95,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   no arranca, **Intentar de nuevo** reinicia la cámara y el escáner, sin cerrar la app. Las ventanas
   quedan por encima del teclado del teléfono.
 - **[Elegir la cámara trasera](/es/users/short-ids/#escanear):** en un teléfono con más de una
-  cámara trasera, **Cambiar de cámara** en Escanear elige la que enfoca una etiqueta pequeña; el
-  teléfono la recuerda.
+  cámara trasera, **Cambiar de cámara** en Escanear pasa a la siguiente, y el teléfono recuerda tu
+  elección.
 
 ## IA, opcional
 

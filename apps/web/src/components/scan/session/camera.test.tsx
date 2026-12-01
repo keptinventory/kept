@@ -50,6 +50,31 @@ describe('the session camera', () => {
     );
   });
 
+  it('never opens a remembered camera that faces the person', async () => {
+    localStorage.setItem(
+      'kept.scan.camera',
+      JSON.stringify({ deviceId: 'f1', label: 'Frontkamera' }),
+    );
+    const stopFront = vi.fn();
+    const getUserMedia = vi
+      .fn()
+      .mockResolvedValueOnce({
+        getTracks: () => [{ stop: stopFront }],
+        getVideoTracks: () => [{ getSettings: () => ({ deviceId: 'f1', facingMode: 'user' }) }],
+      } as unknown as MediaStream)
+      .mockResolvedValue({
+        getTracks: () => [],
+        getVideoTracks: () => [],
+      } as unknown as MediaStream);
+    await renderUI(view({ secure: true, media: { getUserMedia } }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+    expect(stopFront).toHaveBeenCalled();
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ facingMode: 'environment' }) }),
+    );
+    await waitFor(() => expect(localStorage.getItem('kept.scan.camera')).toBeNull());
+  });
+
   it('opens the browser’s own back camera when none was chosen', async () => {
     const { camera, getUserMedia } = fakeCamera();
     await renderUI(view(camera));

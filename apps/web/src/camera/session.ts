@@ -88,26 +88,34 @@ export type OpenCamera =
       deviceId?: string;
       /** A chosen camera didn't open, so the usual back camera did. */
       fellBack: boolean;
+      /** The chosen camera opened facing the person, so it was let go (never offer it again). */
+      facedUser: boolean;
     }
   | { ok: false; problem: CameraProblem };
 
-function opened(stream: MediaStream, fellBack: boolean): OpenCamera {
-  const deviceId = stream.getVideoTracks?.()[0]?.getSettings?.().deviceId;
+const settingsOf = (stream: MediaStream) => stream.getVideoTracks?.()[0]?.getSettings?.();
+
+const stopAll = (stream: MediaStream) => {
+  for (const track of stream.getTracks()) track.stop();
+};
+
+function opened(stream: MediaStream, fellBack: boolean, facedUser = false): OpenCamera {
+  const deviceId = settingsOf(stream)?.deviceId;
   return {
     ok: true,
     stream,
-    stop: () => {
-      for (const track of stream.getTracks()) track.stop();
-    },
+    stop: () => stopAll(stream),
     ...(deviceId ? { deviceId } : {}),
     fellBack,
+    facedUser,
   };
 }
 
 /**
  * Opens the back camera, or the one chosen on this device (`deviceId`). A chosen camera that
  * won't open (gone, or busy) gives way to the usual pick, so Scan never sticks on it; a camera
- * the person refused is reported as it is.
+ * the person refused is reported as it is. A chosen camera that opens facing the person (its
+ * label didn't say, as on an iPhone in another language) is let go at once for the usual pick.
  */
 export async function openCamera(
   env: CameraEnv = cameraEnv(),
@@ -115,15 +123,23 @@ export async function openCamera(
 ): Promise<OpenCamera> {
   const upfront = problemUpfront(env);
   if (upfront || !env.media) return { ok: false, problem: upfront ?? 'unsupported' };
+  let facedUser = false;
   if (deviceId) {
     try {
-      return opened(await env.media.getUserMedia(constraintsFor(deviceId)), false);
+      const stream = await env.media.getUserMedia(constraintsFor(deviceId));
+      if (settingsOf(stream)?.facingMode !== 'user') return opened(stream, false);
+      stopAll(stream);
+      facedUser = true;
     } catch (e) {
       if (classifyCameraError(e) === 'denied') return { ok: false, problem: 'denied' };
     }
   }
   try {
-    return opened(await env.media.getUserMedia(CAMERA_CONSTRAINTS), deviceId !== undefined);
+    return opened(
+      await env.media.getUserMedia(CAMERA_CONSTRAINTS),
+      deviceId !== undefined,
+      facedUser,
+    );
   } catch (e) {
     return { ok: false, problem: classifyCameraError(e) };
   }

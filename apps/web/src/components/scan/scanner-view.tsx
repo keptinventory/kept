@@ -11,8 +11,9 @@
  * "Try again", which opens the camera and the decoder afresh (#486).
  *
  * With two or more back cameras, "Switch camera" moves to the next one and the choice is
- * remembered on this device (#516); with none chosen, the browser's own back camera opens as
- * before. A remembered camera that is gone is found again by its name, or forgotten.
+ * remembered on this device once it opens (#516); with none chosen, the browser's own back camera
+ * opens as before. A remembered camera that is gone is found again by its name, or forgotten. One
+ * that opens facing the person is let go, left out of the round and never remembered.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +30,7 @@ import type { Detect, Detected } from '@/camera/label-recogniser';
 import { buzz, startScanLoop } from '@/camera/scanner';
 import { type CameraEnv, type CameraProblem, cameraEnv, openCamera } from '@/camera/session';
 import { CameraIcon } from '@/components/icons';
+import { Tip } from '@/components/ui/tooltip';
 import type { Read } from './resolve';
 
 type Cam =
@@ -69,9 +71,14 @@ export function ScannerView({
   const video = useRef<HTMLVideoElement>(null);
   const [cam, setCam] = useState<Cam>({ state: 'opening' });
   const [attempt, setAttempt] = useState(0);
-  // The camera chosen on this device (#516); none means the browser's own back camera.
-  const [chosen, setChosen] = useState<CameraChoice | null>(() => savedCamera());
+  // The camera chosen on this device (#516); none means the browser's own back camera. A ref, so
+  // that letting go of a choice doesn't reopen the camera; `reopen` opens it with a new choice.
+  const chosen = useRef<CameraChoice | null | undefined>(undefined);
+  if (chosen.current === undefined) chosen.current = savedCamera();
+  const [reopen, setReopen] = useState(0);
   const [cameras, setCameras] = useState<CameraChoice[]>([]);
+  // Cameras that opened facing the person: never offered again on this screen.
+  const facesUser = useRef(new Set<string>());
   const stopRef = useRef<(() => void) | null>(null);
   const problemRef = useRef(onProblem);
   problemRef.current = onProblem;
@@ -81,12 +88,12 @@ export function ScannerView({
   readRef.current = onRead;
   const last = useRef<{ text: string; at: number } | null>(null);
 
-  // `attempt` is "Try again": the camera is opened afresh.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt reopens the camera on purpose
+  // `attempt` is "Try again", `reopen` a new choice: the camera is opened afresh.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt and reopen reopen the camera on purpose
   useEffect(() => {
     let live = true;
     const env = camera ?? cameraEnv();
-    const want = chosen;
+    const want = chosen.current;
     void openCamera(env, want ? { deviceId: want.deviceId } : {}).then(async (r) => {
       if (!live) {
         if (r.ok) r.stop();
@@ -99,18 +106,25 @@ export function ScannerView({
           stream: r.stream,
           ...(r.deviceId ? { deviceId: r.deviceId } : {}),
         });
+        if (want && !r.fellBack) rememberCamera(want);
+        if (want && r.facedUser) {
+          facesUser.current.add(want.deviceId);
+          if (savedCamera()?.deviceId === want.deviceId) forgetCamera();
+          chosen.current = null;
+        }
         // The names and ids are readable now that the camera is allowed.
-        const list = env.media ? await backCameras(env.media) : [];
+        const all = env.media ? await backCameras(env.media) : [];
         if (!live) return;
+        const list = all.filter((c) => !facesUser.current.has(c.deviceId));
         setCameras(list);
-        if (want && r.fellBack && !list.some((c) => c.deviceId === want.deviceId)) {
+        if (want && r.fellBack && !r.facedUser && !list.some((c) => c.deviceId === want.deviceId)) {
           // The remembered camera is gone: the browser may have given it a new id.
           const again = want.label ? list.find((c) => c.label === want.label) : undefined;
+          forgetCamera();
+          chosen.current = null;
           if (again && again.deviceId !== r.deviceId) {
-            rememberCamera(again);
-            setChosen(again);
-          } else {
-            forgetCamera();
+            chosen.current = again;
+            setReopen((n) => n + 1);
           }
         }
       } else {
@@ -123,7 +137,7 @@ export function ScannerView({
       stopRef.current?.();
       stopRef.current = null;
     };
-  }, [camera, attempt, chosen]);
+  }, [camera, attempt, reopen]);
 
   useEffect(() => {
     const v = video.current;
@@ -210,7 +224,10 @@ export function ScannerView({
   }
 
   const live = cam.state === 'live' ? cam : null;
-  const next = live && cameras.length > 1 ? nextCamera(cameras, live.deviceId) : null;
+  const next =
+    live && cameras.length > 1
+      ? nextCamera(cameras, live.deviceId ?? chosen.current?.deviceId)
+      : null;
 
   return (
     <>
@@ -224,17 +241,21 @@ export function ScannerView({
       />
       <Viewfinder />
       {next && !paused ? (
-        <Button
-          onPress={() => {
-            rememberCamera(next);
-            setCam({ state: 'opening' });
-            setChosen(next);
-          }}
-          className="absolute end-3 top-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0F0E0D]/80 px-3.5 font-semibold text-[#F2EFE9] text-[14px] outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-[#F2EFE9]"
-        >
-          <CameraIcon aria-hidden="true" className="size-5" />
-          <Trans>Switch camera</Trans>
-        </Button>
+        // Icon only, halfway down the inline-end edge: the viewfinder's corners sit at its top and
+        // bottom, so even the short box check scanner (h-60) leaves the button clear of them.
+        <Tip content={t`Switch camera`}>
+          <Button
+            aria-label={t`Switch camera`}
+            onPress={() => {
+              chosen.current = next;
+              setCam({ state: 'opening' });
+              setReopen((n) => n + 1);
+            }}
+            className="absolute end-1.5 top-1/2 inline-flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#0F0E0D]/80 text-[#F2EFE9] outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-[#F2EFE9]"
+          >
+            <CameraIcon aria-hidden="true" className="size-5" />
+          </Button>
+        </Tip>
       ) : null}
     </>
   );

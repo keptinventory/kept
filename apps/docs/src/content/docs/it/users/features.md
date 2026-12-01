@@ -93,8 +93,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   non parte, **Riprova** riavvia la fotocamera e lo scanner, senza chiudere l'app. Le finestre
   restano sopra la tastiera del telefono.
 - **[Scegli la fotocamera posteriore](/it/users/short-ids/#scansione)**: su un telefono con più
-  fotocamere posteriori, **Cambia fotocamera** in Scansiona sceglie quella che mette a fuoco
-  un'etichetta piccola; il telefono la ricorda.
+  fotocamere posteriori, **Cambia fotocamera** in Scansiona passa alla successiva, e il telefono
+  ricorda la tua scelta.
 
 ## IA, facoltativa
 

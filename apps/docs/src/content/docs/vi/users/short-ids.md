@@ -35,7 +35,7 @@ Sau đó, **Đã in xong?** hỏi về lô bạn vừa in và ghi nhận nó; t�
 
 ## Quét
 
-**Quét** trên Trang chủ và Tìm kiếm mở camera. Trên điện thoại có nhiều camera sau, **Đổi máy ảnh** chuyển sang camera tiếp theo: nếu một nhãn nhỏ không lấy nét được, hãy thử camera khác. Điện thoại ghi nhớ lựa chọn của bạn, và [phiên quét](/vi/users/scanning-sessions/) cũng dùng camera đó.
+**Quét** trên Trang chủ và Tìm kiếm mở camera. Trên điện thoại có nhiều camera sau, **Đổi máy ảnh** (nút máy ảnh ở cạnh khung hình) chuyển sang camera tiếp theo: nếu một nhãn nhỏ không lấy nét được, hãy thử camera khác. Điện thoại ghi nhớ lựa chọn của bạn, và [phiên quét](/vi/users/scanning-sessions/) cũng dùng camera đó.
 
 | Bạn quét | Kept |
 |---|---|

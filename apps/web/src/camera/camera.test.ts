@@ -89,6 +89,24 @@ describe('the camera session', () => {
     ).toEqual({ ok: false, problem: 'denied' });
     expect(denied).toHaveBeenCalledTimes(1);
   });
+
+  it('never keeps a chosen camera that faces the person, and opens the usual one instead', async () => {
+    const stopFront = vi.fn();
+    const front = {
+      getTracks: () => [{ stop: stopFront }],
+      getVideoTracks: () => [{ getSettings: () => ({ deviceId: 'f1', facingMode: 'user' }) }],
+    } as unknown as MediaStream;
+    const getUserMedia = vi
+      .fn()
+      .mockResolvedValueOnce(front)
+      .mockResolvedValueOnce(fakeStream('b0'));
+    const r = await openCamera({ secure: true, media: { getUserMedia } }, { deviceId: 'f1' });
+    expect(stopFront).toHaveBeenCalled();
+    expect(r).toMatchObject({ ok: true, deviceId: 'b0', fellBack: true, facedUser: true });
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ facingMode: 'environment' }) }),
+    );
+  });
 });
 
 describe('the photo policy (D34, D36)', () => {

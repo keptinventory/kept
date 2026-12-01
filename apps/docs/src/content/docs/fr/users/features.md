@@ -95,8 +95,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   ne démarre pas, **Réessayer** relance la caméra et le scanner, sans fermer l'appli. Les fenêtres
   restent au-dessus du clavier du téléphone.
 - **[Choisir la caméra arrière](/fr/users/short-ids/#scanner)** : sur un téléphone avec plusieurs
-  caméras arrière, **Changer de caméra** dans Scanner choisit celle qui fait la mise au point sur une
-  petite étiquette, et le téléphone la retient.
+  caméras arrière, **Changer de caméra** dans Scanner passe à la suivante, et le téléphone retient
+  votre choix.
 
 ## IA, en option
 

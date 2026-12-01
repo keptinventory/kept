@@ -125,7 +125,11 @@ describe('choosing the back camera (#516)', () => {
   ];
 
   /** A phone whose default back camera is `b0`; a chosen id opens that camera, if it exists. */
-  function fakePhone(devices: MediaDeviceInfo[], defaultId = 'b0') {
+  function fakePhone(
+    devices: MediaDeviceInfo[],
+    defaultId = 'b0',
+    { facingUser = [] as string[], settings = true } = {},
+  ) {
     const stops: ReturnType<typeof vi.fn>[] = [];
     const getUserMedia = vi.fn(async (c?: MediaStreamConstraints) => {
       const video = (c?.video ?? {}) as MediaTrackConstraints;
@@ -135,9 +139,12 @@ describe('choosing the back camera (#516)', () => {
       const id = exact ?? defaultId;
       const stop = vi.fn();
       stops.push(stop);
+      const facingMode = facingUser.includes(id) ? 'user' : 'environment';
       return {
         getTracks: () => [{ stop }],
-        getVideoTracks: () => [{ getSettings: () => ({ deviceId: id }) }],
+        ...(settings
+          ? { getVideoTracks: () => [{ getSettings: () => ({ deviceId: id, facingMode }) }] }
+          : {}),
       } as unknown as MediaStream;
     });
     const enumerateDevices = vi.fn(async () => devices);
@@ -167,10 +174,12 @@ describe('choosing the back camera (#516)', () => {
       video: { deviceId: { exact: 'b2' }, width: { ideal: 3840 }, height: { ideal: 2160 } },
     });
     expect(stops[0]).toHaveBeenCalled();
-    expect(JSON.parse(localStorage.getItem('kept.scan.camera') ?? 'null')).toEqual({
-      deviceId: 'b2',
-      label: 'camera2 2, facing back',
-    });
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('kept.scan.camera') ?? 'null')).toEqual({
+        deviceId: 'b2',
+        label: 'camera2 2, facing back',
+      }),
+    );
     // Round again: back to the first back camera, never the front one.
     await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
     await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
@@ -216,6 +225,70 @@ describe('choosing the back camera (#516)', () => {
       expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'b2' } }) }),
     );
     expect(JSON.parse(localStorage.getItem('kept.scan.camera') ?? 'null')?.deviceId).toBe('b2');
+  });
+
+  // Labels a camera's facing can't be read from (an iPhone in German): every camera is offered
+  // until one opens facing the person.
+  const UNNAMED = [
+    dev('c0', 'Rückkamera'),
+    dev('c1', 'Frontkamera'),
+    dev('c2', 'Rückkamera (Ultraweitwinkel)'),
+  ];
+
+  it('never keeps a camera that turns out to face the person, and leaves it out of the round', async () => {
+    const { camera, getUserMedia, stops } = fakePhone(UNNAMED, 'c0', { facingUser: ['c1'] });
+    const { user } = await renderUI(view(camera));
+    await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
+    // c1 opened, said it faces the person, was let go, and the usual camera opened again.
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+    expect(getUserMedia).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'c1' } }) }),
+    );
+    expect(stops[1]).toHaveBeenCalled();
+    expect(localStorage.getItem('kept.scan.camera')).toBeNull();
+
+    // c0 and c2 are left: the next press goes to c2, and that is remembered.
+    await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(4));
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'c2' } }) }),
+    );
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('kept.scan.camera') ?? 'null')?.deviceId).toBe('c2'),
+    );
+  });
+
+  it('forgets a remembered camera that faces the person', async () => {
+    localStorage.setItem(
+      'kept.scan.camera',
+      JSON.stringify({ deviceId: 'c1', label: 'Frontkamera' }),
+    );
+    const { camera, getUserMedia } = fakePhone(UNNAMED, 'c0', { facingUser: ['c1'] });
+    await renderUI(view(camera));
+    await waitFor(() => expect(localStorage.getItem('kept.scan.camera')).toBeNull());
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({ video: expect.objectContaining({ facingMode: 'environment' }) }),
+    );
+  });
+
+  it("goes round even where the browser doesn't say which camera is open", async () => {
+    const { camera, getUserMedia } = fakePhone(PHONE, 'b0', { settings: false });
+    const { user } = await renderUI(view(camera));
+    await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+    await user.click(await screen.findByRole('button', { name: 'Switch camera' }));
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+    const opened = getUserMedia.mock.calls.map(
+      (c) =>
+        (
+          (c[0]?.video as MediaTrackConstraints | undefined)?.deviceId as
+            | { exact?: string }
+            | undefined
+        )?.exact,
+    );
+    expect(opened).toEqual([undefined, 'b0', 'b2']);
   });
 
   it('shows no switch with one back camera, on a desktop with one camera, or while an answer shows', async () => {

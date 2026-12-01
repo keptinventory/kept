@@ -11,7 +11,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components';
-import { savedCamera } from '@/camera/back-cameras';
+import { forgetCamera, savedCamera } from '@/camera/back-cameras';
 import type { Box, Detect, Detected } from '@/camera/label-recogniser';
 import { type FrameDecoder, startScanLoop } from '@/camera/scanner';
 import { type CameraEnv, type CameraProblem, cameraEnv, openCamera } from '@/camera/session';
@@ -82,6 +82,8 @@ export function SessionCamera({
         return;
       }
       if (r.ok) {
+        // A remembered camera that faces the person is never opened, and not offered again.
+        if (r.facedUser) forgetCamera();
         stop = r.stop;
         setCam({ state: 'live', stream: r.stream });
         const track = r.stream.getVideoTracks?.()[0] as unknown as TorchTrack | undefined;
