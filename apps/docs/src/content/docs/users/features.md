@@ -91,8 +91,10 @@ a location turns them on in **Location settings → What to track**
   one Kept on [more than one address](/install/home-network/#more-than-one-address), such as a LAN
   name and a Tailscale name.
 - **Languages**: Arabic (right to left), English, French, German, Italian, Simplified Chinese,
-  Spanish, Ukrainian and Vietnamese; type to find yours in the picker, and dates in your region's style, or as you choose.
-  Amounts are read as your language writes them. [PDFs](/users/reports/), claim packs and the readable copy
+  Spanish, Ukrainian and Vietnamese; type to find yours in the picker, and pick a region apart from
+  the language for dates, numbers and money (English with `10.11.2026` and `1.234,50` for Germany), kept on your
+  account so emails, reminders and PDFs follow it; or choose a date format. Amounts are read as
+  your region writes them. [PDFs](/users/reports/), claim packs and the readable copy
   come out in your language. The user, admin and install docs are in each of them but Simplified Chinese, for now.
 
 ## On your phone

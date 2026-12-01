@@ -472,7 +472,7 @@ function DateEditor({ def, list, commit, onDone }: EditorProps) {
       )}
       {custom ? (
         // The reader's digits (D204: Eastern Arabic unless they chose Western).
-        <I18nProvider locale={formatLocale(prefs.locale, prefs.digits)}>
+        <I18nProvider locale={formatLocale(prefs.locale, prefs.digits, prefs.region)}>
           <RangeCalendar
             aria-label={onlyCustom ? def.label : t`Custom range`}
             autoFocus={onlyCustom}

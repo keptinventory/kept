@@ -6,7 +6,7 @@
 import type { LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import type { AiCallSummary, PayerScope } from '@/api/capture/types';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 
 /** What a call was for (`llm_calls.task`), as the usage page names it. */
 export function useTaskLabel(): (task: LedgerTask) => string {
@@ -174,9 +174,9 @@ export function usePayerScopeLabel(): (scope: PayerScope) => string {
 
 /** "USD 5.00": money as caps and totals show it, in the reader's digits. */
 export function useMoney(): (amount: string | number, currency: string) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (amount, currency) => {
-    const nf = new Intl.NumberFormat(formatLocale(locale, digits), {
+    const nf = new Intl.NumberFormat(numberLocale(locale, digits, region), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -186,9 +186,9 @@ export function useMoney(): (amount: string | number, currency: string) => strin
 
 /** Compact token counts: "2.5k", "1.6M", in the reader's digits. */
 export function useTokens(): (n: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (n) =>
-    new Intl.NumberFormat(formatLocale(locale, digits), {
+    new Intl.NumberFormat(formatLocale(locale, digits, region), {
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(n);
@@ -220,11 +220,11 @@ export function useProviderName(): (kind: ProviderKind | null) => string {
 
 /** "≈ USD 0.0039": four decimals below 0.01, two above; the reader's digits. */
 export function useApproxCost(): (amount: string, currency: string) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (amount, currency) => {
     const n = Number(amount);
     const small = Math.abs(n) > 0 && Math.abs(n) < 0.01;
-    const nf = new Intl.NumberFormat(formatLocale(locale, digits), {
+    const nf = new Intl.NumberFormat(numberLocale(locale, digits, region), {
       minimumFractionDigits: small ? 4 : 2,
       maximumFractionDigits: small ? 4 : 2,
     });

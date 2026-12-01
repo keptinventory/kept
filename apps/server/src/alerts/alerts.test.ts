@@ -98,6 +98,34 @@ describe('raiseAlert', () => {
     ]);
   });
 
+  it('pushes in the admin’s language for their region (#500)', async () => {
+    const tos: string[] = [];
+    const webpush: ChannelSender = {
+      send: async (_target, to) => {
+        tos.push(to.locale);
+        return { status: 'sent' };
+      },
+    };
+    await ownerTx(db, async (c) => {
+      await c.query(`UPDATE public.user_profiles SET region = 'DE' WHERE user_id = $1`, [
+        admin.userId,
+      ]);
+      await c.query(
+        `INSERT INTO public.notification_channels (user_id, kind) VALUES ($1, 'webpush')`,
+        [admin.userId],
+      );
+      await c.query(
+        `INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+         VALUES ($1, 'https://push.example.test/admin-region', 'k', 'a')`,
+        [admin.userId],
+      );
+    });
+    await raiseAlert({ ...deps, channels: { webpush } }, 'failed_jobs_rising', 'push-region', {
+      failedLastHour: 6,
+    });
+    expect(tos).toEqual(['ar-DE']);
+  });
+
   it('dedupes by key: one row, counted, mailed to the instance admins once', async () => {
     const first = await raiseAlert(deps, 'failed_jobs_rising', 'k1', { failedLastHour: 6 });
     const second = await raiseAlert(deps, 'failed_jobs_rising', 'k1', { failedLastHour: 9 });

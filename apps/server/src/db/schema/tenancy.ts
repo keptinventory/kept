@@ -44,6 +44,10 @@ export const userProfiles = pgTable(
     units: units.col().notNull().default('metric'),
     theme: theme.col().notNull().default('system'),
     digits: digits.col().notNull().default('western'),
+    /** Where dates, numbers and money are written for (#500): a BCP 47 region subtag (`DE`), apart
+     * from the language. Null is the language's usual region (@kept/shared `usualRegion`). Mail,
+     * reminders and PDFs follow it; the app takes it from here too. */
+    region: text('region'),
     suggestLocation: boolean('suggest_location').notNull().default(false),
     /** Hide the Personal location from this person's own lists, a preference only (#392). It
      * takes effect through kept.hidden_location_ids(), which ignores it while Personal is the only
@@ -64,7 +68,12 @@ export const userProfiles = pgTable(
     }),
     ...mutable(),
   },
-  () => [units.check('user_profiles'), theme.check('user_profiles'), digits.check('user_profiles')],
+  () => [
+    units.check('user_profiles'),
+    theme.check('user_profiles'),
+    digits.check('user_profiles'),
+    check('user_profiles_region_chk', sql`region ~ '^([A-Z]{2}|[0-9]{3})$'`),
+  ],
 );
 
 /** One per user (D114). `billable` (owns a non-personal location) is derived, never stored.

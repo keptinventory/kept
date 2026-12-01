@@ -29568,3 +29568,15 @@ msgstr "La copertina appare in cima a <0>{name}</0>, sul suo riquadro, nella ric
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
 msgstr "Le foto restano su {where}, la foto {n} come copertina. Le bozze e le loro immagini restano nella posta in arrivo."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Come si scrivono date, numeri e importi. Le parole restano nella tua lingua."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Impossibile cambiare la regione"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatica ({name})"

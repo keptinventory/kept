@@ -15,7 +15,7 @@ import type { ChannelTarget, ReminderItem, ReminderRecipient } from '../reminder
 import type { WebhookJobData } from './jobs.js';
 import { pushTopic } from './push.js';
 import { type RelayConfig, sealRelayConfig } from './relay.js';
-import { createChannelSenders, factsOf, type SenderDeps } from './senders.js';
+import { alertPush, createChannelSenders, factsOf, type SenderDeps } from './senders.js';
 import { fixedPushSource } from './vapid.js';
 
 // The channel senders the reminder engine calls (reminders/channel.ts): one email, push
@@ -227,6 +227,16 @@ describe('the push sender', () => {
       urgency: 'high',
       topic: pushTopic(one.key),
     });
+  });
+
+  it('writes an admin alert push for the reader’s region (#500)', () => {
+    const message = {
+      mode: 'alert' as const,
+      alert: 'reminders_not_scanned' as const,
+      details: { lastOkAt: '2031-01-02T10:00:00.000Z' },
+    };
+    expect(alertPush('en', 'https://kept.example', message).body).toContain('January 2, 2031');
+    expect(alertPush('en', 'https://kept.example', message, 'DE').body).toContain('2 January 2031');
   });
 
   it('pushes an admin alert, and says why when it can’t push', async () => {

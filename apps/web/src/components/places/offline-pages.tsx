@@ -164,8 +164,8 @@ async function copyOf(store: OfflineStore, locationId: string): Promise<Copy> {
 /** "Offline · as of last sync, 14:02 · Details need a connection." */
 function AsOf({ asOf }: { asOf: string | null }) {
   const { t } = useLingui();
-  const { locale, digits } = usePrefs();
-  const time = asOf ? asOfTime(asOf, formatLocale(locale, digits)) : null;
+  const { locale, digits, region } = usePrefs();
+  const time = asOf ? asOfTime(asOf, formatLocale(locale, digits, region)) : null;
   return (
     <Notice
       tone="info"

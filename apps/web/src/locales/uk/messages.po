@@ -31551,3 +31551,15 @@ msgstr "Обкладинка показується вгорі <0>{name}</0>, н
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
 msgstr "Фото залишаються на {where}, фото {n} як обкладинка. Чернетки та їхні картинки залишаються у вхідних."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Як пишуться дати, числа та суми. Слова лишаються вашою мовою."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Не вдалося змінити регіон"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Автоматично ({name})"

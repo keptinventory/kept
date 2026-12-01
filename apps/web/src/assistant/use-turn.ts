@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { assistantApi, assistantKeys, useThread, useTurn } from '@/api/assistant/queries';
 import type { AskBody, Proposal, ThreadMessage, TurnView } from '@/api/assistant/types';
+import { regionalLocale } from '@/lib/prefs';
 import { showThread } from './store';
 
 export type AskInput = { text: string; context: NonNullable<AskBody['context']> };
@@ -53,7 +54,8 @@ export function useConversation(threadId: string | null) {
         created.current = id;
         showThread(id);
       }
-      const r = await assistantApi.ask(id, { text, context, locale: i18n.locale });
+      // The language, with the region when it isn't the language's usual one (#500).
+      const r = await assistantApi.ask(id, { text, context, locale: regionalLocale(i18n.locale) });
       return { threadId: id, turnId: r.turnId };
     },
     onSuccess: async (r) => {

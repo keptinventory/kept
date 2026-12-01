@@ -8,7 +8,7 @@
 import { type ConsumptionWhyNone, displayConsumption, type FuelUnit } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { type SVGProps, useMemo } from 'react';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 import { useUnitSystem } from '@/lib/units';
 
 /** A fuel pump, in the icon set's style (24-unit box, 1.8 stroke; the designs' `a5-fuel`). */
@@ -46,13 +46,13 @@ export function useFuelUnitNames(): Record<FuelUnit, string> {
 
 /** A decimal in the reader's digits with exactly `dp` decimals ("7.3", "٧٫٣", "40.0"). */
 export function useDecimal() {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return useMemo(() => {
     const cache = new Map<number, Intl.NumberFormat>();
     return (value: string | number, dp: number) => {
       let nf = cache.get(dp);
       if (!nf) {
-        nf = new Intl.NumberFormat(formatLocale(locale, digits), {
+        nf = new Intl.NumberFormat(numberLocale(locale, digits, region), {
           minimumFractionDigits: dp,
           maximumFractionDigits: dp,
         });
@@ -61,7 +61,7 @@ export function useDecimal() {
       const n = Number(value);
       return Number.isFinite(n) ? nf.format(n) : String(value);
     };
-  }, [locale, digits]);
+  }, [locale, digits, region]);
 }
 
 /** "40.0 L": a fill's amount as stored, one decimal, in the reader's digits. */

@@ -17,6 +17,7 @@ import {
   page,
   type Table,
   tokens,
+  writingIn,
 } from './message-kit.js';
 import { DE, DE_CHROME } from './messages-de.js';
 import { ES, ES_CHROME } from './messages-es.js';
@@ -225,10 +226,10 @@ function enCapOf(c: AiCapFacts): string {
         : 'the allowance on this server’s AI key';
   }
 }
-const enUsed = (c: AiCapFacts) =>
+const enUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.currency} ${c.used} of ${c.currency} ${c.limit}`
-    : `${tokens('en', c.used)} of ${tokens('en', c.limit)} tokens`;
+    : `${tokens('en', c.used, region)} of ${tokens('en', c.limit, region)} tokens`;
 
 function enCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = enCapOf(c);
@@ -236,7 +237,7 @@ function enCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept: 80% of ${cap} used this month`,
       paragraphs: [
-        `${capitalise(cap)} is at ${enUsed(c)} so far this month.`,
+        `${capitalise(cap)} is at ${enUsed(c, ctx.region)} so far this month.`,
         'When it reaches the cap, AI pauses until the 1st of next month. Captures still save, and their photos are read once AI resumes.',
       ],
       action: { label: 'Open AI settings', url: aiPage(ctx, c.scope) },
@@ -246,7 +247,7 @@ function enCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: AI paused until ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${capitalise(cap)} is reached: ${enUsed(c)} this month.`,
+      `${capitalise(cap)} is reached: ${enUsed(c, ctx.region)} this month.`,
       `AI is paused until ${day(c.pausedUntil)}. Captures still save, and their photos are read when it resumes. To resume sooner, raise or remove the cap.`,
     ],
     action: { label: 'Resume now', url: aiPage(ctx, c.scope) },
@@ -292,8 +293,8 @@ const EN: CoreTable = {
     ],
     footnote: 'If you didn’t make this change, contact the person who runs your Kept.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('en', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('en', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `Your Kept account will be deleted on ${day}`,
       paragraphs: [
@@ -344,8 +345,8 @@ const EN: CoreTable = {
     footnote: 'If it wasn’t you, there’s nothing you need to do.',
   }),
   'security-notice': (m, ctx) => EN_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('en', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('en', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} on ${os}`);
     return {
       subject: 'A backup code was used to sign in to your Kept account',
@@ -728,10 +729,10 @@ function arCapOf(c: AiCapFacts): string {
         : 'الحصة من مفتاح الذكاء الاصطناعي لهذا الخادم';
   }
 }
-const arUsed = (c: AiCapFacts) =>
+const arUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.used} ${c.currency} من أصل ${c.limit} ${c.currency}`
-    : `${tokens('ar', c.used)} من أصل ${tokens('ar', c.limit)} رمز`;
+    : `${tokens('ar', c.used, region)} من أصل ${tokens('ar', c.limit, region)} رمز`;
 
 function arCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = arCapOf(c);
@@ -739,7 +740,7 @@ function arCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept: استُخدم 80% من ${cap} هذا الشهر`,
       paragraphs: [
-        `بلغ استخدام ${cap} ${arUsed(c)} حتى الآن هذا الشهر.`,
+        `بلغ استخدام ${cap} ${arUsed(c, ctx.region)} حتى الآن هذا الشهر.`,
         'عند بلوغ السقف يتوقف الذكاء الاصطناعي حتى أول الشهر القادم. تُحفظ الالتقاطات كالمعتاد، وتُقرأ صورها عند استئنافه.',
       ],
       action: { label: 'فتح إعدادات الذكاء الاصطناعي', url: aiPage(ctx, c.scope) },
@@ -749,7 +750,7 @@ function arCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: الذكاء الاصطناعي متوقف حتى ${day(c.pausedUntil)}`,
     paragraphs: [
-      `بلغ ${cap} حدّه: ${arUsed(c)} هذا الشهر.`,
+      `بلغ ${cap} حدّه: ${arUsed(c, ctx.region)} هذا الشهر.`,
       `توقف الذكاء الاصطناعي حتى ${day(c.pausedUntil)}. تُحفظ الالتقاطات كالمعتاد، وتُقرأ صورها عند استئنافه. لاستئنافه قبل ذلك، ارفع السقف أو أزله.`,
     ],
     action: { label: 'الاستئناف الآن', url: aiPage(ctx, c.scope) },
@@ -796,8 +797,8 @@ const AR: CoreTable = {
     ],
     footnote: 'إذا لم تُجرِ هذا التغيير، فتواصل مع الشخص الذي يدير Kept لديك.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('ar', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('ar', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `سيُحذف حسابك على Kept في ${day}`,
       paragraphs: [
@@ -844,8 +845,8 @@ const AR: CoreTable = {
     footnote: 'إذا لم تكن أنت، فلا داعي لفعل أي شيء.',
   }),
   'security-notice': (m, ctx) => AR_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('ar', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('ar', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} على ${os}`);
     return {
       subject: 'استُخدم رمز احتياطي لتسجيل الدخول إلى حسابك على Kept',
@@ -1082,5 +1083,5 @@ export const CHROME: Record<MailLocale, Chrome> = {
 /** What `mail` says in `locale`. */
 export function messageFor(mail: MailBody, locale: MailLocale, ctx: MessageContext): Message {
   const render = MESSAGES[locale][mail.kind] as (m: MailBody, c: MessageContext) => Message;
-  return render(mail, ctx);
+  return writingIn(locale, ctx.region, () => render(mail, ctx));
 }

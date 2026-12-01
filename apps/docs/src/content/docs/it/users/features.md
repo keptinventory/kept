@@ -86,8 +86,10 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   un solo Kept su [più di un indirizzo](/it/install/home-network/#più-di-un-indirizzo), per esempio un nome
   LAN e un nome Tailscale.
 - **Lingue**: Arabo (da destra a sinistra), cinese semplificato, francese, inglese, italiano, spagnolo, tedesco,
-  ucraino e vietnamita; scrivi per trovare la tua nel selettore, e le date nello stile della tua
-  regione, o come preferisci. Gli importi si leggono come li scrive la tua lingua. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue, tranne il cinese semplificato per ora.
+  ucraino e vietnamita; scrivi per trovare la tua nel selettore, e scegli una regione a parte
+  dalla lingua per date, numeri e importi (l'inglese con `10.11.2026` e `1.234,50` per la Germania),
+  salvata nel tuo account così che email, promemoria e PDF la seguano; oppure scegli un formato di
+  data. Gli importi si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue, tranne il cinese semplificato per ora.
 
 ## Sul telefono
 

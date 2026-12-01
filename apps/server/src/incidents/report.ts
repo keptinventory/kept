@@ -16,6 +16,7 @@ import {
   dirOf,
   intlLocaleOf,
   numberingOf,
+  numbersLocaleOf,
   pathSeparatorOf,
   sepOf,
 } from '../reports/locale.js';
@@ -56,6 +57,8 @@ export type InsuranceOptions = {
   include: { photos: boolean };
   locale: ReportLocale;
   digits: Digits;
+  /** The region dates and numbers are written for (#500); null or none: the language's usual. */
+  region?: string | null;
 };
 
 export type InsuranceThing = {
@@ -445,16 +448,16 @@ export type InsuranceViewContext = {
 /** Builds insurance.typ's data: every string final, in the report's language and digits. */
 export function buildInsuranceView(
   g: InsuranceGathered,
-  options: Pick<InsuranceOptions, 'asOf' | 'reportCurrency' | 'locale' | 'digits'>,
+  options: Pick<InsuranceOptions, 'asOf' | 'reportCurrency' | 'locale' | 'digits' | 'region'>,
   ctx: InsuranceViewContext,
 ): InsuranceView {
   const locale = options.locale;
   const w = insuranceWords(locale);
   const base = wordsFor(locale);
   const numberingSystem = numberingOf(locale, options.digits);
-  const intl = intlLocaleOf(locale);
+  const intl = intlLocaleOf(locale, options.region);
   const sep = sepOf(locale);
-  const nf = new Intl.NumberFormat(intl, { numberingSystem });
+  const nf = new Intl.NumberFormat(numbersLocaleOf(locale, options.region), { numberingSystem });
   const date = new Intl.DateTimeFormat(intl, {
     dateStyle: 'medium',
     timeZone: 'UTC',
@@ -468,7 +471,11 @@ export function buildInsuranceView(
     numberingSystem,
   }).format(ctx.now);
   const money = (amount: string, currency: string) =>
-    formatMoney(amount, currency, { locale, digits: options.digits });
+    formatMoney(amount, currency, {
+      locale,
+      digits: options.digits,
+      region: options.region ?? null,
+    });
   const collate = new Intl.Collator(locale, { numeric: true }).compare;
   const pathSeparator = pathSeparatorOf(locale);
   const list = (xs: string[]) => xs.join(sep);

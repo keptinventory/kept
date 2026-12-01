@@ -1,13 +1,16 @@
 /**
- * #362: English (UK) and a date format. The region changes English's Intl tag; the format
- * changes `day`, `dateTime` and the year-always `date` (purchase and warranty dates).
+ * #362: English (UK) and a date format; #500: a region for every language. The region changes
+ * the Intl tags; the format changes `day`, `dateTime` and the year-always `date` (purchase and
+ * warranty dates).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeFormatter } from './format';
 import {
   DATE_FORMAT_KEY,
   formatLocale,
+  numberLocale,
   REGION_KEY,
+  regionOf,
   setDateFormat,
   setRegion,
   storedDateFormat,
@@ -22,17 +25,18 @@ const year = new Date().getFullYear();
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  setRegion('us');
+  setRegion(null);
   setDateFormat('auto');
   localStorage.clear();
 });
 
 describe('English (UK)', () => {
-  it('gives English its region; the other languages have one way', () => {
-    expect(formatLocale('en', 'western', 'gb')).toBe('en-GB');
-    expect(formatLocale('en', 'western', 'us')).toBe('en');
-    expect(formatLocale('fr', 'western', 'gb')).toBe('fr');
-    expect(formatLocale('ar', 'eastern', 'gb')).toBe('ar-u-nu-arab');
+  it('gives English its region, and every other language its own (#500)', () => {
+    expect(formatLocale('en', 'western', 'GB')).toBe('en-GB');
+    expect(formatLocale('en', 'western', 'US')).toBe('en');
+    expect(formatLocale('fr', 'western', 'GB')).toBe('fr-GB');
+    expect(formatLocale('fr', 'western', 'FR')).toBe('fr');
+    expect(formatLocale('ar', 'eastern', 'EG')).toBe('ar-u-nu-arab');
   });
 
   it('writes the day before the month', () => {
@@ -42,12 +46,68 @@ describe('English (UK)', () => {
 
   it('is remembered on the device, and starts from a British browser', () => {
     vi.stubGlobal('navigator', { language: 'en-GB' });
-    expect(storedRegion()).toBe('gb');
+    expect(storedRegion()).toBeNull();
+    expect(regionOf('en', null)).toBe('GB');
     vi.stubGlobal('navigator', { language: 'en-US' });
-    expect(storedRegion()).toBe('us');
-    setRegion('gb');
-    expect(localStorage.getItem(REGION_KEY)).toBe('gb');
-    expect(storedRegion()).toBe('gb');
+    expect(regionOf('en', null)).toBe('US');
+    setRegion('GB');
+    expect(localStorage.getItem(REGION_KEY)).toBe('GB');
+    expect(storedRegion()).toBe('GB');
+    // Chosen before 1.14.9 as `gb` or `us`: still the same region.
+    localStorage.setItem(REGION_KEY, 'gb');
+    expect(storedRegion()).toBe('GB');
+    localStorage.setItem(REGION_KEY, 'us');
+    expect(storedRegion()).toBe('US');
+  });
+});
+
+describe('a region apart from the language (#500)', () => {
+  it('writes English for Germany: 10.11.2026 and 1.234,50, the month still English', () => {
+    const f = makeFormatter({
+      words: formatLocale('en', 'western', 'DE'),
+      numbers: numberLocale('en', 'western', 'DE'),
+    });
+    const numeric = makeFormatter(
+      { words: formatLocale('en', 'western', 'DE'), numbers: numberLocale('en', 'western', 'DE') },
+      'numeric',
+    );
+    expect(numeric.date('2026-11-10')).toBe('10.11.2026');
+    expect(f.num(1234.5)).toBe('1.234,5');
+    expect(nbsp(f.date('2026-11-10'))).toBe('10 Nov 2026');
+    expect(
+      new Intl.NumberFormat(numberLocale('en', 'western', 'DE'), {
+        minimumFractionDigits: 2,
+      }).format(1234.5),
+    ).toBe('1.234,50');
+  });
+
+  it('writes English for Egypt day-first in plain digits, with no right-to-left marks', () => {
+    const f = makeFormatter(
+      { words: formatLocale('en', 'western', 'EG'), numbers: numberLocale('en', 'western', 'EG') },
+      'numeric',
+    );
+    expect(f.date('2026-11-10')).toBe('10/11/2026');
+    expect(
+      makeFormatter(
+        {
+          words: formatLocale('en', 'western', 'EG'),
+          numbers: numberLocale('en', 'western', 'EG'),
+        },
+        'iso',
+      ).date('2026-11-10'),
+    ).toBe('2026-11-10');
+  });
+
+  it('each language starts in its usual region, or the browser’s in that language', () => {
+    vi.stubGlobal('navigator', { language: 'pt-BR' });
+    expect(
+      ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi'].map((l) => regionOf(l as never, null)),
+    ).toEqual(['EG', 'DE', 'US', 'ES', 'FR', 'IT', 'UA', 'VN']);
+    vi.stubGlobal('navigator', { language: 'de-AT' });
+    expect(regionOf('de', null)).toBe('AT');
+    expect(regionOf('fr', null)).toBe('FR');
+    // A region chosen wins over both.
+    expect(regionOf('de', 'CH')).toBe('CH');
   });
 });
 

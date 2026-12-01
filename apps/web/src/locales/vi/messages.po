@@ -21617,3 +21617,15 @@ msgstr "Ảnh bìa hiện ở đầu trang <0>{name}</0>, trên ô của nó, tr
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
 msgstr "Các ảnh vẫn ở trên {where}, ảnh {n} làm ảnh bìa. Các bản nháp và ảnh của chúng vẫn ở trong hộp thư đến."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Cách viết ngày, số và số tiền. Chữ vẫn theo ngôn ngữ của bạn."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Không thể đổi vùng"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Tự động ({name})"

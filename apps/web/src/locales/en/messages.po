@@ -29568,3 +29568,15 @@ msgstr "The cover shows at the top of <0>{name}</0>, on its tile, in search and 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
 msgstr "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "How dates, numbers and money are written. The words stay in your language."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Couldn't change the region"
+
+#: src/components/regions.tsx
+msgid "Automatic ({name})"
+msgstr "Automatic ({name})"

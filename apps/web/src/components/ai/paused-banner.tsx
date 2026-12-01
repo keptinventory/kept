@@ -21,8 +21,8 @@ import { ResumeSheet } from './resume-sheet';
 
 /** "14:05" in the reader's digits. */
 export function useClock(): (iso: string) => string {
-  const { locale, digits } = usePrefs();
-  const clock = new Intl.DateTimeFormat(formatLocale(locale, digits), {
+  const { locale, digits, region } = usePrefs();
+  const clock = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

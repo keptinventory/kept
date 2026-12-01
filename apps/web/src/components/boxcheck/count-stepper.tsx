@@ -27,9 +27,10 @@ export function CountStepper({
   const fmt = useFormat();
   const total = fmt.num(max);
   // The field formats its own digits: follow the person's digit setting like the rest (D143).
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (
-    <I18nProvider locale={formatLocale(locale, digits)}>
+    // The field's own words ("Number field") are the language's, so the words tag (#500).
+    <I18nProvider locale={formatLocale(locale, digits, region)}>
       <NumberField
         value={value}
         minValue={0}

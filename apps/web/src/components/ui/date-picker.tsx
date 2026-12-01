@@ -58,9 +58,13 @@ export function DatePicker({
   const max = toDate(maxValue);
   // The segments and calendar format their own digits: follow the person's digit setting (D143),
   // not the frame's plain "ar", which wrote "3/10/2026" in Western digits inside Arabic.
-  const { locale, digits } = usePrefs();
+  // #500: the words tag (`en-DE`), not the region's own (`de-DE`). React Aria takes one locale for
+  // the segment order and for its words (month names, "day", "month", "year" to a screen reader),
+  // so `de-DE` would speak German to an English reader. English for Germany therefore types dates
+  // in English's order for Germany (10/11/2026), while the app shows 10.11.2026.
+  const { locale, digits, region } = usePrefs();
   return (
-    <I18nProvider locale={formatLocale(locale, digits)}>
+    <I18nProvider locale={formatLocale(locale, digits, region)}>
       <DatePickerPrimitive
         data-slot="date-picker"
         value={toDate(value)}
