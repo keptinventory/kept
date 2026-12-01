@@ -104,6 +104,8 @@ async function waysIn(userId: string) {
 
 const claimNotices = (email: string) =>
   t.auth.notices.filter((n) => n.email === email && n.event === 'unverified-account-link');
+const confirmNotices = (email: string) =>
+  t.auth.notices.filter((n) => n.email === email && n.event === 'email-confirmed-in-session');
 
 async function expectClaimed(
   user: { userId: string; email: string },
@@ -121,6 +123,8 @@ async function expectClaimed(
   const failed = await auth('/sign-in/email', null, { email: user.email, password: PASSWORD });
   expect(failed.statusCode).toBe(401);
   await vi.waitFor(() => expect(claimNotices(user.email)).toHaveLength(1), { timeout: 10_000 });
+  // The claim keeps its own notice; the confirm-in-session one isn't sent.
+  expect(confirmNotices(user.email)).toHaveLength(0);
 }
 
 describe('#558: confirming the address in your own session', () => {
@@ -132,14 +136,14 @@ describe('#558: confirming the address in your own session', () => {
     const refused = await enableTwoFactor(user.cookie);
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toMatchObject({ code: 'EMAIL_UNVERIFIED' });
-    // The message no longer sends them into the claim without a word.
-    expect(refused.json().message).toMatch(/same browser/);
 
     const token = await askForLink(user.email, user.cookie);
     const opened = await openLink(token, user.cookie);
     expect(opened.statusCode, opened.body).toBe(200);
     expect(opened.json()).toEqual({ mfaRequired: false });
     expect(await waysIn(user.userId)).toMatchObject({ email_verified: true, passwords: 1 });
+    // The message no longer sends them into the claim without a word.
+    expect(refused.json().message).toMatch(/same browser/);
 
     // The password still signs in, the other device stays signed in, and nothing was claimed.
     const again = await signIn(user.email);
@@ -151,8 +155,24 @@ describe('#558: confirming the address in your own session', () => {
     });
     // And two-factor can be turned on now.
     expect((await enableTwoFactor(again)).statusCode).toBe(200);
-    await new Promise((r) => setTimeout(r, 20));
+    // The owner is told the address was confirmed and everything was kept; no claim notice.
+    await vi.waitFor(() => expect(confirmNotices(user.email)).toHaveLength(1), {
+      timeout: 10_000,
+    });
     expect(claimNotices(user.email)).toHaveLength(0);
+  });
+
+  it('the same link opened twice at once in that session: confirmed once, nothing claimed', async () => {
+    const user = await joinedByLinkInvite('twice');
+    const token = await askForLink(user.email, user.cookie);
+    const [a, b] = await Promise.all([openLink(token, user.cookie), openLink(token, user.cookie)]);
+    // One spends the link; the other finds it used (400) or arrives after it was confirmed.
+    expect([a.statusCode, b.statusCode].sort()).toEqual([200, 400]);
+    expect(await waysIn(user.userId)).toMatchObject({ email_verified: true, passwords: 1 });
+    expect((await signIn(user.email)).length).toBeGreaterThan(0);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(claimNotices(user.email)).toHaveLength(0);
+    expect(confirmNotices(user.email)).toHaveLength(1);
   });
 
   it('keeps passkeys and TOTP too, and the new session still asks for the second factor', async () => {

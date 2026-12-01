@@ -58,7 +58,10 @@ export type SecurityEvent =
   | 'unverified-account-reset'
   /** D197: a first magic-link sign-in proved the unverified address; every other way in (the
    * password too, which Better Auth itself removes) was removed. */
-  | 'unverified-account-link';
+  | 'unverified-account-link'
+  /** D392 (#558): a link asked for and opened in a whole session of the unverified account
+   * confirmed its address; the password, passkeys, TOTP and sessions were kept. */
+  | 'email-confirmed-in-session';
 
 /** Better Auth endpoints whose success is a SecurityEvent. A password reset is reported through
  * Better Auth's `onPasswordReset` callback instead (auth.ts): it has no session to read. A backup
@@ -194,6 +197,52 @@ export async function bindLinkToSession(
     value: JSON.stringify({ userId: found.user.id, sessionId: found.session.id }),
     expiresAt: new Date(Date.now() + link.expiresInSeconds * 1000),
   });
+}
+
+/** The binding's identifiers as auth.verification may hold them: hashed the way auth.ts
+ * `hashVerificationIdentifier` stores every identifier (the readable kind, then the SHA-256 of
+ * the whole), and plain, as Better Auth's own lookups also try. */
+function bindingIdentifiers(stored: string): string[] {
+  const plain = `${CONFIRM_EMAIL_PREFIX}:${stored}`;
+  const hashed = `${CONFIRM_EMAIL_PREFIX}:${createHash('sha256').update(plain).digest('base64url')}`;
+  return [hashed, plain];
+}
+
+/**
+ * D392 (#558), when a link is opened in a whole session of its own unverified account: uses up
+ * the link's binding and, only if it names this very session, marks the address verified, in one
+ * statement. A second request with the same link waits on the first one's row lock and then
+ * finds the binding gone; reading the address afterwards tells it the first one confirmed it.
+ */
+async function confirmInSession(
+  pool: pg.Pool,
+  stored: string,
+  userId: string,
+  email: string,
+  current: SessionLike,
+): Promise<'confirmed' | 'already-verified' | 'claim'> {
+  const { rows } = await pool.query<{ confirmed: number }>(
+    `WITH bound AS (
+       DELETE FROM auth.verification WHERE identifier = ANY($1::text[])
+       RETURNING value, expires_at
+     ), confirmed AS (
+       UPDATE auth."user" u SET email_verified = true, updated_at = now()
+        WHERE u.id::text = $2 AND lower(u.email) = lower($3)
+          AND EXISTS (SELECT 1 FROM bound b
+                       WHERE b.expires_at > now()
+                         AND b.value::jsonb ->> 'userId' = $2
+                         AND b.value::jsonb ->> 'sessionId' = $4)
+       RETURNING u.id
+     )
+     SELECT (SELECT count(*) FROM confirmed)::int AS confirmed`,
+    [bindingIdentifiers(stored), userId, email, current.session.id],
+  );
+  if ((rows[0]?.confirmed ?? 0) > 0) return 'confirmed';
+  const after = await pool.query<{ verified: boolean }>(
+    'SELECT coalesce(email_verified, false) AS verified FROM auth."user" WHERE id::text = $1',
+    [userId],
+  );
+  return after.rows[0]?.verified ? 'already-verified' : 'claim';
 }
 
 /** Enrolling a passkey or TOTP. D197: once mail is delivered, an unverified address may not. */
@@ -461,24 +510,14 @@ export function keptSecurity(opts: KeptSecurityOptions): BetterAuthPlugin {
             if (found.expiresAt > new Date() && ctx.headers) {
               const current = await getSession(ctx.headers);
               if (current && current.user.id === user.id && (await wholeSession(pool, current))) {
-                // Used up either way: opened in the wrong session, the binding is gone.
-                const bound = await ctx.context.internalAdapter.consumeVerificationValue(
-                  `${CONFIRM_EMAIL_PREFIX}:${stored}`,
-                );
-                let binding: { userId?: unknown; sessionId?: unknown } = {};
-                try {
-                  binding = bound ? (JSON.parse(bound.value) as typeof binding) : {};
-                } catch {
-                  binding = {};
-                }
-                if (binding.userId === user.id && binding.sessionId === current.session.id) {
-                  await pool.query(
-                    `UPDATE auth."user" SET email_verified = true, updated_at = now()
-                      WHERE id = $1 AND lower(email) = lower($2)`,
-                    [user.id, email],
-                  );
+                const outcome = await confirmInSession(pool, stored, user.id, email, current);
+                if (outcome === 'confirmed') {
+                  opts.notify?.({ id: user.id, email: user.email }, 'email-confirmed-in-session');
                   return;
                 }
+                // The same link opened twice at once in this session: the other request used
+                // the binding and confirmed the address, so there is nothing to claim.
+                if (outcome === 'already-verified') return;
               }
             }
             unverifiedMagicLinkUser.set(ctx.context, user.id);

@@ -29,6 +29,7 @@ const SECURITY: SecurityEvent[] = [
   'password-changed',
   'unverified-account-reset',
   'unverified-account-link',
+  'email-confirmed-in-session',
 ];
 const ADMIN: AdminAction[] = [
   'disabled',
