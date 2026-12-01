@@ -133,6 +133,7 @@ function IconForm({ location }: { location: LocationDetail }) {
           value={icon ?? ''}
           preview={<KindIcon kind={location.kind} icon={icon} />}
           suggested={LOCATION_ICONS}
+          isBusy={save.isPending}
           onChange={(next) => {
             if (next !== icon) save.mutate(next);
           }}

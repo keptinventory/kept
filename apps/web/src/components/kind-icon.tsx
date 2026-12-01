@@ -8,7 +8,7 @@ import {
   PalmIcon,
   PersonIcon,
 } from '@/components/icons';
-import { TypeIcon } from '@/components/type-icon';
+import { LOCATION_STATIC_ICONS, TypeIcon } from '@/components/type-icon';
 
 /**
  * A location's icon: the one chosen for it in Location settings → General (#393), from the icon
@@ -31,7 +31,8 @@ export function KindIcon({
 }
 
 function KindGlyph({ kind, className }: { kind: LocationKind; className?: string | undefined }) {
-  const p = className ? { className } : {};
+  // Marked, so a test can tell the kind icon from a chosen one standing in for it.
+  const p = { 'data-kind-icon': kind, ...(className ? { className } : {}) };
   switch (kind) {
     case 'personal':
       return <PersonIcon {...p} />;
@@ -50,24 +51,6 @@ function KindGlyph({ kind, className }: { kind: LocationKind; className?: string
   }
 }
 
-/** The icons offered first for a location (#393): buildings and places, not the things'. */
-export const LOCATION_ICONS: readonly string[] = [
-  'lucide:house',
-  'lucide:building-2',
-  'lucide:building',
-  'lucide:warehouse',
-  'lucide:store',
-  'lucide:briefcase',
-  'lucide:school',
-  'lucide:factory',
-  'lucide:hotel',
-  'lucide:castle',
-  'lucide:tree-palm',
-  'lucide:mountain-snow',
-  'lucide:tent',
-  'lucide:caravan',
-  'lucide:sailboat',
-  'lucide:car-front',
-  'lucide:boxes',
-  'lucide:user-round',
-];
+/** The icons offered first for a location (#393): buildings and places, not the things'. All
+ * static (components/type-icon.tsx), so a chosen one shows at once and offline. */
+export const LOCATION_ICONS: readonly string[] = Object.keys(LOCATION_STATIC_ICONS);

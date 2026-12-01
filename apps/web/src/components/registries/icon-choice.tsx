@@ -16,6 +16,7 @@ export function IconChoice({
   value,
   onChange,
   isDisabled = false,
+  isBusy = false,
   label,
   preview,
   suggested,
@@ -23,7 +24,10 @@ export function IconChoice({
 }: {
   value: string;
   onChange: (icon: string) => void;
+  /** Hides the buttons: a built-in nobody may change. */
   isDisabled?: boolean;
+  /** Keeps Change icon in view but unavailable, while a pick is being saved. */
+  isBusy?: boolean;
   label?: string;
   /** What the tile shows instead of `value`'s icon: a location's own icon or its kind's (#393). */
   preview?: ReactNode;
@@ -52,6 +56,7 @@ export function IconChoice({
             variant="secondary"
             size="small"
             aria-describedby={labelId}
+            isDisabled={isBusy}
             onPress={() => setOpen(true)}
           >
             <Trans>Change icon</Trans>

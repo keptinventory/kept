@@ -12,7 +12,7 @@ import { iconNames } from 'lucide-react/dynamic';
 import { useId, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import { SearchIcon } from '@/components/icons';
-import { STATIC_ICONS, TypeIcon } from '@/components/type-icon';
+import { LIBRARY_ICONS, STATIC_ICONS, TypeIcon } from '@/components/type-icon';
 import { cn } from '@/lib/utils';
 
 const LIMIT = 60;
@@ -50,7 +50,7 @@ export default function IconPicker({
         })
       : suggested
         ? [...suggested]
-        : ALL.slice(0, Object.keys(STATIC_ICONS).length);
+        : [...LIBRARY_ICONS];
     // The current icon stays in view, so the grid always shows what is chosen.
     return found.includes(value) || !value ? found : [value, ...found];
   }, [q, value, suggested]);

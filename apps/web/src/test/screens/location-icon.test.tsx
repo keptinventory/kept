@@ -17,16 +17,43 @@ const withIcon = (icon: string) => {
   return s;
 };
 
+/** The chosen Lucide icon itself: its class is Lucide's own, which the kind icon standing in for
+ * it never has. */
 const iconIn = (el: Element | null, icon: string) =>
-  el?.querySelector(`[data-icon="${icon}"]`) ?? null;
+  el?.querySelector(`svg.lucide-${icon.replace(/^lucide:/, '')}[data-icon="${icon}"]`) ?? null;
+const kindIn = (el: Element | null) => el?.querySelector('svg[data-kind-icon]') ?? null;
 
 describe('the location icon', () => {
   it('is the kind icon with none chosen, and the chosen one otherwise', () => {
     const { container, rerender } = render(<KindIcon kind="garage" />);
     expect(container.querySelector('[data-icon]')).toBeNull();
-    expect(container.querySelector('svg')).not.toBeNull();
+    expect(kindIn(container)).toHaveAttribute('data-kind-icon', 'garage');
     rerender(<KindIcon kind="garage" icon="kept:safe" />);
     expect(container.querySelector('[data-icon="kept:safe"]')).not.toBeNull();
+    expect(kindIn(container)).toBeNull();
+  });
+
+  it('shows a suggested icon at once, with nothing to load', () => {
+    const { container } = render(<KindIcon kind="home" icon="lucide:warehouse" />);
+    expect(iconIn(container, 'lucide:warehouse')).not.toBeNull();
+    expect(kindIn(container)).toBeNull();
+  });
+
+  it('keeps the kind icon while any other icon loads, and for a name Lucide lacks', async () => {
+    const { container, rerender } = render(<KindIcon kind="garage" icon="lucide:guitar" />);
+    // Loading: the kind icon, never the generic box.
+    expect(kindIn(container)).toHaveAttribute('data-kind-icon', 'garage');
+    expect(container.querySelector('.lucide-box')).toBeNull();
+    await waitFor(() => expect(iconIn(container, 'lucide:guitar')).not.toBeNull(), {
+      timeout: 3000,
+    });
+    expect(kindIn(container)).toBeNull();
+    rerender(<KindIcon kind="garage" icon="lucide:no-such-icon-anywhere" />);
+    await waitFor(() => expect(kindIn(container)).not.toBeNull());
+    expect(container.querySelector('.lucide-box')).toBeNull();
+    rerender(<KindIcon kind="office" icon="tabler:not-a-real-icon" />);
+    expect(kindIn(container)).toHaveAttribute('data-kind-icon', 'office');
+    expect(container.querySelector('.lucide-box')).toBeNull();
   });
 
   it('is chosen in General, saved with If-Match, and can go back to the kind', async () => {
@@ -54,11 +81,22 @@ describe('the location icon', () => {
     );
   });
 
+  it('holds Change icon while a pick is being saved', async () => {
+    const { user, mock } = await renderApp(`/settings/location/${IDS.home}/general`);
+    mock.hang('PATCH', paths.location(':id'));
+    const heading = await screen.findByRole('heading', { name: 'Icon' });
+    const root = heading.closest('section')?.parentElement as HTMLElement;
+    const change = within(root).getByRole('button', { name: 'Change icon' });
+    await user.click(change);
+    const icons = await screen.findByRole('listbox', { name: 'Icons' });
+    await user.click(within(icons).getByRole('option', { name: 'warehouse' }));
+    await waitFor(() => expect(change).toBeDisabled());
+  });
+
   it('shows in the menu, on Home and on the location page', async () => {
     await renderApp('/', { state: withIcon('lucide:warehouse') });
     await findHeading('Home');
     const nav = screen.getByRole('navigation', { name: 'Locations' });
-    // A Lucide icon loads on demand; the kind's icon stands in until it has.
     await waitFor(() =>
       expect(
         iconIn(nav.querySelector(`[data-nav="loc:${IDS.home}"]`), 'lucide:warehouse'),
@@ -103,6 +141,6 @@ describe('the location icon', () => {
       { id: IDS.home, name: 'Home', icon: 'lucide:warehouse' },
     );
     const { container } = render(<Glyph node={tree.root} short="" />);
-    expect(container.querySelector('[data-icon="lucide:warehouse"]')).not.toBeNull();
+    expect(iconIn(container, 'lucide:warehouse')).not.toBeNull();
   });
 });
