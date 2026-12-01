@@ -43,7 +43,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   eine Wasserfilteranlage, ein Backofen, ein Ecksofa, eine Gitarre, ein Aquarium und ein Akku-Staubsauger.
 - **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
-  sie zu öffnen. Etikettenrollen oder Bürobögen. Modul: Etiketten und QR-Codes.
+  sie zu öffnen. Etikettenrollen oder Bürobögen. Der QR-Code enthält den Link oder **Nur den Code**,
+  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
 - **[Zählungen und Inventuren](/de/users/counts/)**: einen Ort zählen, sehen was fehlt, mit der letzten Zählung vergleichen. Ein Standort, der nicht zählt, schaltet sie aus.
@@ -81,7 +82,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   einem Tailscale-Namen.
 - **Sprachen**: Arabisch (rechts nach links), Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
   Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und Datumsangaben im Stil deiner
-  Region oder wie du es wählst. Beträge werden so gelesen, wie deine Sprache sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen, vorerst außer Chinesisch.
+  Region oder wie du es wählst. Beträge werden so gelesen, wie deine Sprache sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen, vorerst außer vereinfachtem Chinesisch.
 
 ## Auf deinem Telefon
 

@@ -12,6 +12,8 @@ traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Pr
 - **Marca**: scegli una delle marche dell'account, oppure digita un nuovo nome e scegli **Aggiungi “…”**.
   Chiunque modifica gli oggetti può aggiungerne uno; proprietari e amministratori rinominano e uniscono queste marche sotto **Impostazioni → account**
   → **Marchi**.
+  Nella pagina della marca, proprietari e amministratori aggiungono un logo con **Aggiungi un logo**;
+  compare ovunque compaia la marca.
 - **Tipo**: i tipi predefiniti di Kept e quelli dell'account; modificarlo in **Modifica**, oppure toccare il tipo
   nella parte superiore della pagina (**Nessun tipo** finché non ne ha uno). Un oggetto senza tipo ne prende semplicemente uno. Da
   un tipo a un altro, Kept elenca i valori che saranno archiviati prima del salvataggio: essi rimangono

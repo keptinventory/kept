@@ -32,8 +32,9 @@ die Handbücher eines Zimmers werden gleich benannt.
   Seite bleibt auf dem Foto, das du verlassen hast. Ein Foto, das bereits auf der Seite ist, kann auch offline geöffnet werden.
 - **Titelbild und Reihenfolge:** **Fotos bearbeiten** unter dem Foto zeigt die Fotos des Gegenstands
   in ihrer Reihenfolge. Das erste ist das **Titelbild**, in Listen und oben auf der Seite. **Zum
-  Titelbild machen** stellt ein Foto an den Anfang; zieh ein Foto auf ein anderes oder nutze **Nach
-  vorn** und **Nach hinten**, um die Reihenfolge zu ändern. Der Papierkorb entfernt ein Foto,
+  Titelbild machen** stellt ein Foto an den Anfang; zieh ein Foto auf ein anderes oder nutze die
+  Pfeile neben jedem Foto (**Foto 1 nach vorn**, **Foto 1 nach hinten** und so weiter), um die
+  Reihenfolge zu ändern. Der Papierkorb entfernt ein Foto,
   nachdem Kept nachfragt; die Datei selbst bleibt, bis sie bereinigt wird. Wer den Gegenstand
   bearbeiten darf, legt die Reihenfolge fest; Mitglieder entfernen ihre eigenen Fotos, Besitzer und
   Administratoren jedes. Tipp: fotografiere zuerst das Typenschild, damit die Erfassung es liest,
