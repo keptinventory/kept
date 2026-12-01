@@ -305,6 +305,22 @@ describe('removing the Homebox codes (Settings → General, #507)', () => {
     ).toBe(false);
   });
 
+  it('says none are left when someone else removed them while the dialog was open', async () => {
+    const state = ownerScenario();
+    const { user } = await renderApp(`/settings/location/${IDS.garage}/general`, { state });
+    const section = await screen.findByRole('region', { name: 'Homebox codes' });
+    await user.click(await within(section).findByRole('button', { name: 'Remove Homebox codes' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Remove 1 Homebox code?' });
+    state.capture.legacyCodes = state.capture.legacyCodes.filter(
+      (c) => !(c.source === 'homebox' && c.locationId === IDS.garage),
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    const region = await screen.findByRole('region', { name: 'Notifications' });
+    expect(await within(region).findByText('No Homebox codes left here.')).toBeVisible();
+    // The question isn't asked again with nothing to remove.
+    expect(screen.queryByRole('alertdialog', { name: /^Remove/ })).toBeNull();
+  });
+
   it('a viewer opening the page sees no Remove button', async () => {
     await renderApp(`/settings/location/${IDS.garage}/general`, { state: asViewer() });
     // The page has drawn what a viewer gets (the settings stay with owners and admins).

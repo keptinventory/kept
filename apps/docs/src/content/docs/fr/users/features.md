@@ -45,7 +45,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   purificateur d’eau, un four, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
 - **[Le graphe](/fr/users/graph/)** : les emplacements, boîtes et objets d'un lieu, en 2D ou en 3D.
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
-  chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Module : Étiquettes et QR codes.
+  chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code
+  QR contient le lien ou **Le code seul**, un code QR plus petit pour les petites étiquettes, que lit le
+  scanner de Kept. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.
 - **[Comptages et inventaires](/fr/users/counts/)** : comptez un emplacement, voyez ce qui manque, comparez au

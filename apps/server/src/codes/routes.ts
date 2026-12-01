@@ -41,7 +41,7 @@ import { registerCodeUndo } from './undo.js';
 // GET    /api/v1/locations/:locationId/own-codes/mismatches → own codes the rule refuses now
 // GET    /api/v1/locations/:locationId/homebox-codes         → {codes, things, places}
 // POST   /api/v1/locations/:locationId/homebox-codes/remove
-//        {all: true, expected?} | {thingIds?, placeIds?, codes?} → {removed, things, places}
+//        {all: true, expected} | {thingIds?, placeIds?, codes?} → {removed, things, places}
 //        (`codes` only with exactly one thing or place)
 //
 // Writes on codes are `things.edit` (a viewer: 403), audited `thing.codes` / `place.codes` and
