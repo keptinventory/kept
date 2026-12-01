@@ -11,6 +11,8 @@ import {
   isLocale,
   LOCALES,
   localeOfTag,
+  markRegionSent,
+  numberLocale,
   PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_DEFAULT,
   PLACE_TREE_KEY,
@@ -18,9 +20,11 @@ import {
   PLACE_TREE_MIN,
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
+  regionToSend,
   setPlaceTreeBeside,
   setPlaceTreeCollapsed,
   setPlaceTreeWidth,
+  setRegion,
   setThemePref,
   setWidthPref,
   storedPlaceTreeBeside,
@@ -71,6 +75,7 @@ describe('languages', () => {
   it('writes Spanish numbers and dates in the browser’s region; the catalogue stays es (#474)', () => {
     vi.stubGlobal('navigator', { language: 'es-MX' });
     expect(formatLocale('es', 'western')).toBe('es-MX');
+    expect(numberLocale('es', 'western')).toBe('es-MX');
     expect(new Intl.NumberFormat(formatLocale('es', 'western')).format(1234567.5)).toBe(
       '1,234,567.5',
     );
@@ -79,7 +84,7 @@ describe('languages', () => {
     vi.stubGlobal('navigator', { language: 'es-AR-u-nu-arab' });
     expect(formatLocale('es', 'western')).toBe('es-AR');
     vi.stubGlobal('navigator', { language: 'es-ES' });
-    expect(new Intl.NumberFormat(formatLocale('es', 'western')).format(1234567.5)).toBe(
+    expect(new Intl.NumberFormat(numberLocale('es', 'western')).format(1234567.5)).toBe(
       '1.234.567,5',
     );
     vi.stubGlobal('navigator', { language: 'es' });
@@ -87,9 +92,25 @@ describe('languages', () => {
     // A browser in another language: Spain's Spanish, as before.
     vi.stubGlobal('navigator', { language: 'en-US' });
     expect(formatLocale('es', 'western')).toBe('es');
-    // Only Spanish follows the browser's region; English has its own choice.
+    // #500: every language follows its browser's region until one is chosen.
     vi.stubGlobal('navigator', { language: 'fr-CA' });
-    expect(formatLocale('fr', 'western')).toBe('fr');
+    expect(formatLocale('fr', 'western')).toBe('fr-CA');
+  });
+
+  it('puts this device’s region on an account without one, once (#500)', () => {
+    vi.stubGlobal('navigator', { language: 'en-US' });
+    setRegion(null);
+    // The language's usual region needs nothing on the account.
+    expect(regionToSend(null)).toBeNull();
+    vi.stubGlobal('navigator', { language: 'en-GB' });
+    expect(regionToSend(null)).toBe('GB');
+    // An account with a region keeps it.
+    expect(regionToSend('DE')).toBeNull();
+    setRegion('DE');
+    expect(regionToSend(null)).toBe('DE');
+    markRegionSent('DE');
+    expect(regionToSend(null)).toBeNull();
+    setRegion(null);
   });
 
   it('starts in the stored language, else the browser’s when it is one of them', () => {

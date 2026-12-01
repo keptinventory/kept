@@ -30,6 +30,7 @@ type MePreferences = {
   hidePersonal: boolean;
   locale: string;
   units: 'metric' | 'imperial';
+  region: string | null;
 };
 export const setSuggestLocation = (suggestLocation: boolean) =>
   api.patch<MePreferences>(paths.me, { suggestLocation });
@@ -40,6 +41,10 @@ export const setAccountLocale = (locale: string) => api.patch<MePreferences>(pat
 /** Metric or imperial (#385), kept on the account: map sizes, label sizes and fuel use follow it. */
 export const setUnits = (units: 'metric' | 'imperial') =>
   api.patch<MePreferences>(paths.me, { units });
+/** #500: the region dates, numbers and money are written for, kept on the account: mail, reminders
+ * and PDFs follow it. Null goes back to the language's usual region. */
+export const setAccountRegion = (region: string | null) =>
+  api.patch<MePreferences>(paths.me, { region });
 
 export const listMySessions = () =>
   api.get<{ sessions: DeviceSession[] }>(paths.mySessions).then((r) => r.sessions);

@@ -18,6 +18,8 @@ export type MoveReportOptions = {
   containerIds: string[] | null;
   locale: ReportLocale;
   digits: Digits;
+  /** The region dates and numbers are written for (#500); null or none: the language's usual. */
+  region?: string | null;
 };
 
 export type GatheredLine = {

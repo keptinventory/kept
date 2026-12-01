@@ -9,17 +9,18 @@ import type { ResolvedField } from '@/api/inventory/types';
 import { useFormat } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 
+/** Money in the reader's language and digits, its figures written for their region (#500). */
 export function useMoney() {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return useCallback(
     (amount: string, currency: string) => {
       try {
-        return formatMoney(amount, currency, { locale, digits });
+        return formatMoney(amount, currency, { locale, digits, region });
       } catch {
         return `${amount} ${currency}`;
       }
     },
-    [locale, digits],
+    [locale, digits, region],
   );
 }
 

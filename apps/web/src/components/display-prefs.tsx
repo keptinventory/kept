@@ -4,14 +4,16 @@
  * index.html (region and date format when React draws dates, #362; the place tree when React
  * draws the page). Used on Settings → Me → Display (D203, D204), the sign-in pages
  * (language only) and the gallery. Signed in, Units too (#385): metric or imperial, kept on the
- * account rather than the device, so every device and the PDFs follow it.
+ * account rather than the device, so every device and the PDFs follow it; and the region (#500),
+ * on the device and the account, so mail, reminders and PDFs write dates and numbers its way.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { setAccountLocale, setUnits } from '@/api/account';
+import { setAccountLocale, setAccountRegion, setUnits } from '@/api/account';
 import { keys, useMe } from '@/api/queries';
 import type { Me } from '@/api/types';
 import { LANGUAGE_NAMES, LanguageSelect } from '@/components/languages';
+import { RegionSelect } from '@/components/regions';
 import { Segmented } from '@/components/ui/segmented';
 import { toast } from '@/components/ui/toast';
 import { activateLocale } from '@/i18n/i18n';
@@ -20,11 +22,13 @@ import {
   DATE_FORMATS,
   type DateFormatPref,
   type Digits,
-  type EnglishRegion,
   formatLocale,
   type Locale,
   markLocaleSent,
+  markRegionSent,
+  numberLocale,
   type PlaceTreeBesidePref,
+  type Region,
   setDateFormat,
   setDigits,
   setLocale,
@@ -75,7 +79,8 @@ export function LanguageToggle() {
 /** `signedIn`: a language chosen here is also kept on the account, which mail goes by. */
 export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   const { t } = useLingui();
-  const { theme, locale, digits, region, dateFormat, width, placeTreeBeside } = usePrefs();
+  const { theme, locale, digits, region, regionChoice, dateFormat, width, placeTreeBeside } =
+    usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
   const choose = async (next: Locale) => {
@@ -88,10 +93,27 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
       })
       .catch(() => undefined);
   };
+  // #500: shown at once, on the account too when signed in; put back if it can't be saved.
+  const chooseRegion = async (next: Region) => {
+    const was = regionChoice;
+    setRegion(next);
+    if (!signedIn) return;
+    try {
+      await setAccountRegion(next);
+      markRegionSent(next);
+      await qc.invalidateQueries({ queryKey: keys.me });
+    } catch {
+      setRegion(was);
+      toast({ title: t`Couldn't change the region`, tone: 'danger' });
+    }
+  };
   // Each format shown as today's date written that way (#362).
   const today = new Date().toISOString();
-  const tag = formatLocale(locale, digits, region);
-  const sample = (f: DateFormatPref) => makeFormatter(tag, f).date(today);
+  const tags = {
+    words: formatLocale(locale, digits, region),
+    numbers: numberLocale(locale, digits, region),
+  };
+  const sample = (f: DateFormatPref) => makeFormatter(tags, f).date(today);
   return (
     <div className="grid gap-4">
       <LanguageSelect
@@ -118,19 +140,16 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
           ]}
         />
       ) : null}
-      {/* #362: only English is written two ways, US and UK. */}
-      {locale === 'en' ? (
-        <Segmented<EnglishRegion>
-          label={t`Region`}
-          value={region}
-          onChange={setRegion}
-          description={<Trans>How dates and times are written in English.</Trans>}
-          options={[
-            { id: 'us', label: t`United States` },
-            { id: 'gb', label: t`United Kingdom` },
-          ]}
-        />
-      ) : null}
+      {/* #500: every language, apart from it: dates, numbers and money; words stay the language's. */}
+      <RegionSelect
+        label={t`Region`}
+        description={t`How dates, numbers and money are written. The words stay in your language.`}
+        locale={locale}
+        digits={digits}
+        value={region}
+        onChange={chooseRegion}
+        className="md:max-w-sm"
+      />
       <Segmented<DateFormatPref>
         label={t`Date format`}
         value={dateFormat}

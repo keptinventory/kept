@@ -188,10 +188,10 @@ function deCapOf(c: AiCapFacts): string {
         : 'das Kontingent für den KI-Schlüssel dieses Servers';
   }
 }
-const deUsed = (c: AiCapFacts) =>
+const deUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.used} ${c.currency} von ${c.limit} ${c.currency}`
-    : `${tokens('de', c.used)} von ${tokens('de', c.limit)} Tokens`;
+    : `${tokens('de', c.used, region)} von ${tokens('de', c.limit, region)} Tokens`;
 
 function deCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = deCapOf(c);
@@ -199,7 +199,7 @@ function deCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: 'Kept: 80 % eines KI-Limits in diesem Monat verbraucht',
       paragraphs: [
-        `${capitalise(cap)} steht in diesem Monat bisher bei ${deUsed(c)}.`,
+        `${capitalise(cap)} steht in diesem Monat bisher bei ${deUsed(c, ctx.region)}.`,
         'Ist das Limit erreicht, pausiert die KI bis zum 1. des nächsten Monats. Erfassungen werden weiter gespeichert, und ihre Fotos werden gelesen, sobald die KI weiterläuft.',
       ],
       action: { label: 'KI-Einstellungen öffnen', url: aiPage(ctx, c.scope) },
@@ -209,7 +209,7 @@ function deCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept: KI pausiert bis ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${capitalise(cap)} ist erreicht: ${deUsed(c)} in diesem Monat.`,
+      `${capitalise(cap)} ist erreicht: ${deUsed(c, ctx.region)} in diesem Monat.`,
       `Die KI pausiert bis ${day(c.pausedUntil)}. Erfassungen werden weiter gespeichert, und ihre Fotos werden gelesen, sobald sie weiterläuft. Um früher fortzufahren, erhöhe oder entferne das Limit.`,
     ],
     action: { label: 'Jetzt fortsetzen', url: aiPage(ctx, c.scope) },
@@ -259,8 +259,8 @@ export const DE: CoreTable = {
     footnote:
       'Falls du diese Änderung nicht vorgenommen hast, wende dich an die Person, die deine Kept-Instanz betreibt.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('de', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('de', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `Dein Kept-Konto wird am ${day} gelöscht`,
       paragraphs: [
@@ -312,8 +312,8 @@ export const DE: CoreTable = {
     footnote: 'Falls du es nicht warst, musst du nichts tun.',
   }),
   'security-notice': (m, ctx) => DE_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('de', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('de', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} auf ${os}`);
     return {
       subject: 'Ein Backup-Code wurde zur Anmeldung bei deinem Kept-Konto verwendet',

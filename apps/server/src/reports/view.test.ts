@@ -104,6 +104,48 @@ describe('the view', () => {
   });
 });
 
+/** The English sample with a price, for #500's region. */
+function priced(): Gathered {
+  const g = gathered('en');
+  const [tv, ...rest] = g.things;
+  return {
+    ...g,
+    moneyShown: true,
+    things: [
+      {
+        ...(tv as GatheredThing),
+        money: {
+          purchasedOn: '2026-11-10',
+          unitPrice: '1234.5',
+          currency: 'EUR',
+          value: '1234.5',
+        },
+      },
+      ...rest,
+    ],
+  };
+}
+const MONEY: ReportOptions = { ...OPTIONS, include: { ...OPTIONS.include, money: true } };
+const tvOf = (o: ReportOptions) =>
+  buildView(priced(), o, CTX)
+    .places.flatMap((p) => p.things)
+    .find((t) => t.name === 'Television');
+
+describe('the region for dates and numbers (#500)', () => {
+  it('writes English for Germany with German numbers and the day first', () => {
+    const de = tvOf({ ...MONEY, region: 'DE' });
+    expect(de?.value).toBe('1.234,50\u00a0€');
+    expect(de?.purchased).toBe('10 Nov 2026');
+  });
+
+  it("writes English's usual region, the United States, with none", () => {
+    const us = tvOf(MONEY);
+    expect(us?.value).toBe('€1,234.50');
+    expect(us?.purchased).toBe('Nov 10, 2026');
+    expect(tvOf({ ...MONEY, region: 'GB' })?.purchased).toBe('10 Nov 2026');
+  });
+});
+
 let hasPoppler = true;
 try {
   execFileSync('pdftotext', ['-v'], { stdio: 'ignore', timeout: 30_000 });
@@ -139,6 +181,15 @@ describe.skipIf(!hasPoppler)('the rendered PDF', () => {
       expect(text, locale).toContain('7KQ‑4MZ');
       expect(text, locale).not.toContain('5KJJZK');
     }
+  }, 60_000);
+
+  it('prints the money for the region (#500)', async () => {
+    const dir = await mkdtemp(path.join(scratch, 'region-'));
+    await writeData(dir, buildView(priced(), { ...MONEY, region: 'DE' }, CTX));
+    const { file } = await renderPdf(dir);
+    const text = pdfText(await readFile(file));
+    expect(text).toContain('1.234,50');
+    expect(text).toContain('10 Nov 2026');
   }, 60_000);
 
   it('points Arabic paths right to left, in the contents and the headings', async () => {

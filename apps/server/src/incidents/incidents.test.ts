@@ -511,6 +511,8 @@ describe('the insurance report', () => {
         scope: { locationId: home.id },
         asOf: '2026-09-30',
         locale: 'en',
+        // #500: written for the United Kingdom; English's usual region is the United States.
+        region: 'GB',
       });
       const text = pdfText(pdf);
       expect(text).toContain('Insurance report');
@@ -553,6 +555,7 @@ describe('the insurance report', () => {
       asOf: '2026-09-30',
       reportCurrency: 'EGP',
       locale: 'en',
+      region: 'GB',
     });
     // 38,000 EGP + 1,200 USD × 48.5 = 96,200 EGP.
     expect(pdfText(pdf)).toMatch(/In EGP:\s+EGP 96,200\.00 \(at the rates of 1 Sept 2026\)/);

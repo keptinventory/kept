@@ -31451,3 +31451,11 @@ msgstr "Фото додаються до її фото, інші файли до
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "Змінити камеру"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Як пишуться дати, числа та суми. Слова лишаються вашою мовою."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Не вдалося змінити регіон"

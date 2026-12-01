@@ -58,9 +58,9 @@ export function DatePicker({
   const max = toDate(maxValue);
   // The segments and calendar format their own digits: follow the person's digit setting (D143),
   // not the frame's plain "ar", which wrote "3/10/2026" in Western digits inside Arabic.
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (
-    <I18nProvider locale={formatLocale(locale, digits)}>
+    <I18nProvider locale={formatLocale(locale, digits, region)}>
       <DatePickerPrimitive
         data-slot="date-picker"
         value={toDate(value)}

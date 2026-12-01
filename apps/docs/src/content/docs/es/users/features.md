@@ -85,8 +85,10 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   dirección](/es/install/home-network/#más-de-una-dirección), como un nombre de LAN y un nombre de
   Tailscale.
 - **Idiomas**: alemán, árabe (de derecha a izquierda), español, francés, inglés, italiano, ucraniano
-  y vietnamita; escribe para encontrar el tuyo en el selector, y las fechas en el estilo de tu región, o
-  como elijas. Los importes se leen como los escribe tu idioma. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
+  y vietnamita; escribe para encontrar el tuyo en el selector, y elige una región aparte del idioma
+  para las fechas, los números y los importes (inglés con `10.11.2026` y `1.234,50` para Alemania),
+  guardada en tu cuenta para que los correos, los recordatorios y los PDF la sigan; o elige un
+  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
 
 ## En tu teléfono
 

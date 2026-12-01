@@ -1,3 +1,4 @@
+import { regionOfTag } from '@kept/shared';
 import { createTransport } from 'nodemailer';
 import { logMailer, type Mail, type Mailer } from './mailer.js';
 import { mailLocale, messageFor } from './messages.js';
@@ -20,7 +21,8 @@ type Queryable = {
 
 export type LocaleLookup = (email: string) => Promise<string | null>;
 
-/** The profile locale of the account at an address (kept.mail_locale(), migration 0011). */
+/** The profile locale of the account at an address, with its region when one is chosen (`en-DE`;
+ * kept.mail_locale(), migrations 0011 and 0180). */
 export function profileLocaleLookup(db: Queryable): LocaleLookup {
   return async (email) => {
     const { rows } = await db.query<{ locale: string | null }>(
@@ -49,19 +51,21 @@ export type SmtpOptions = {
 
 export type SmtpMailer = Mailer & { close: () => void };
 
-/** The language a mail goes out in: its own, else the recipient's profile, else English. */
+/**
+ * The language a mail goes out in: its own, else the recipient's profile, else English; and the
+ * region its dates and numbers are written for (#500), from the same tag.
+ */
 async function localeFor(mail: Mail, localeOf?: LocaleLookup) {
-  if (mail.locale) return mailLocale(mail.locale);
-  if (!localeOf) return mailLocale(null);
-  return mailLocale(await localeOf(mail.to).catch(() => null));
+  const tag = mail.locale ?? (localeOf ? await localeOf(mail.to).catch(() => null) : null);
+  return { locale: mailLocale(tag), region: regionOfTag(tag) };
 }
 
 export function smtpMailer(opts: SmtpOptions): SmtpMailer {
   const transport = createTransport(opts.url);
   return {
     send: async (mail) => {
-      const locale = await localeFor(mail, opts.localeOf);
-      const message = messageFor(mail, locale, { publicUrl: opts.publicUrl });
+      const { locale, region } = await localeFor(mail, opts.localeOf);
+      const message = messageFor(mail, locale, { publicUrl: opts.publicUrl, region });
       const rendered = renderMail(message, locale, opts.publicUrl);
       await transport.sendMail({
         from: opts.from,

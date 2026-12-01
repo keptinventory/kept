@@ -1,10 +1,11 @@
 /**
- * Numbers and dates in the person's language and digits (D143). Short IDs, codes,
+ * Numbers and dates in the person's language, region (#500) and digits (D143). Short IDs, codes,
  * usernames and URLs are never passed through here: they stay as printed, Western and LTR.
  */
+import type { RegionTags } from '@kept/shared';
 import { i18n, type Messages } from '@lingui/core';
 import { useMemo } from 'react';
-import { type DateFormatPref, formatLocale, usePrefs } from './prefs';
+import { type DateFormatPref, formatLocale, numberLocale, usePrefs } from './prefs';
 
 /**
  * The separator between the parts of a line ("Warranties, 2", "Samsung TV, Home"): a comma, and in
@@ -89,8 +90,17 @@ function isoDate(tag: string): (d: Date) => string {
   };
 }
 
-export function makeFormatter(tag: string, dateFormat: DateFormatPref = 'auto'): Formatter {
-  const nf = new Intl.NumberFormat(tag);
+/**
+ * A formatter for `tags`: words (month names, weekdays, "3 days ago") in `words`, numbers and
+ * all-digit dates in `numbers` (#500: English for Germany writes "10 Nov" and 10.11.2026). One
+ * tag is both.
+ */
+export function makeFormatter(
+  tags: string | RegionTags,
+  dateFormat: DateFormatPref = 'auto',
+): Formatter {
+  const { words: tag, numbers } = typeof tags === 'string' ? { words: tags, numbers: tags } : tags;
+  const nf = new Intl.NumberFormat(numbers);
   const sameYear = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short' });
   const otherYear = new Intl.DateTimeFormat(tag, {
     day: 'numeric',
@@ -110,13 +120,13 @@ export function makeFormatter(tag: string, dateFormat: DateFormatPref = 'auto'):
     minute: '2-digit',
     hourCycle: 'h23',
   });
-  const numeric = new Intl.DateTimeFormat(tag, {
+  const numeric = new Intl.DateTimeFormat(numbers, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   });
-  const iso = isoDate(tag);
-  const time = new Intl.DateTimeFormat(tag, {
+  const iso = isoDate(numbers);
+  const time = new Intl.DateTimeFormat(numbers, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -129,7 +139,7 @@ export function makeFormatter(tag: string, dateFormat: DateFormatPref = 'auto'):
     minute: '2-digit',
     hourCycle: 'h23',
   });
-  const dtNumeric = new Intl.DateTimeFormat(tag, {
+  const dtNumeric = new Intl.DateTimeFormat(numbers, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -175,15 +185,15 @@ export function makeFormatter(tag: string, dateFormat: DateFormatPref = 'auto'):
 
 /** "412 KB" (or "316 B") in the reader's language and digits. */
 export function useBytes(): (n: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (n) =>
     n < 1024
-      ? new Intl.NumberFormat(formatLocale(locale, digits), {
+      ? new Intl.NumberFormat(numberLocale(locale, digits, region), {
           style: 'unit',
           unit: 'byte',
           unitDisplay: 'short',
         }).format(n)
-      : new Intl.NumberFormat(formatLocale(locale, digits), {
+      : new Intl.NumberFormat(numberLocale(locale, digits, region), {
           style: 'unit',
           unit: 'kilobyte',
           unitDisplay: 'short',
@@ -194,7 +204,14 @@ export function useBytes(): (n: number) => string {
 export function useFormat(): Formatter {
   const { locale, digits, region, dateFormat } = usePrefs();
   return useMemo(
-    () => makeFormatter(formatLocale(locale, digits, region), dateFormat),
+    () =>
+      makeFormatter(
+        {
+          words: formatLocale(locale, digits, region),
+          numbers: numberLocale(locale, digits, region),
+        },
+        dateFormat,
+      ),
     [locale, digits, region, dateFormat],
   );
 }

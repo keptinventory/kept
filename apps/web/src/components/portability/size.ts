@@ -5,7 +5,7 @@
  * language's own plural forms (Intl's short unit says "512 byte").
  */
 import { plural } from '@lingui/core/macro';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 
 const UNITS = [
   [1e9, 'gigabyte'],
@@ -14,8 +14,8 @@ const UNITS = [
 ] as const;
 
 export function useFileSize(): (bytes: number) => string {
-  const { locale, digits } = usePrefs();
-  const tag = formatLocale(locale, digits);
+  const { locale, digits, region } = usePrefs();
+  const tag = numberLocale(locale, digits, region);
   return (bytes) => {
     const found = UNITS.find(([s]) => bytes >= s);
     if (!found) return plural(bytes, { one: '# byte', other: '# bytes' });

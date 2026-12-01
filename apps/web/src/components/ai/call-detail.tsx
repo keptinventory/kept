@@ -14,7 +14,7 @@ import type { AiCall } from '@/api/capture/types';
 import { ErrorState, LoadingRows, Pill } from '@/components/page';
 import { Sheet } from '@/components/places/sheet';
 import { sep, useBytes, useFormat } from '@/lib/format';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 import {
   useApproxCost,
   useFailureReason,
@@ -68,9 +68,9 @@ function CallDetail({ id }: { id: string }) {
 
 /** "2.1 s". */
 function useSeconds(): (ms: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (ms) =>
-    new Intl.NumberFormat(formatLocale(locale, digits), {
+    new Intl.NumberFormat(numberLocale(locale, digits, region), {
       style: 'unit',
       unit: 'second',
       unitDisplay: 'short',

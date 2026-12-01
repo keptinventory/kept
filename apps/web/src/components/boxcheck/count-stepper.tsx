@@ -6,7 +6,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Button, Group, I18nProvider, Input, NumberField } from 'react-aria-components';
 import { useFormat } from '@/lib/format';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 
 const step =
   'grid size-11 cursor-pointer place-items-center rounded-[10px] text-[20px] text-ink outline-none data-disabled:cursor-default data-disabled:text-ink-3 data-focus-visible:outline-2 data-focus-visible:outline-info data-hovered:bg-sunken';
@@ -27,9 +27,9 @@ export function CountStepper({
   const fmt = useFormat();
   const total = fmt.num(max);
   // The field formats its own digits: follow the person's digit setting like the rest (D143).
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return (
-    <I18nProvider locale={formatLocale(locale, digits)}>
+    <I18nProvider locale={numberLocale(locale, digits, region)}>
       <NumberField
         value={value}
         minValue={0}

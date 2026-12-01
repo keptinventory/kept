@@ -1,7 +1,15 @@
 import { formatMoney, printedCode } from '@kept/shared';
 import type { Gathered, GatheredThing, ReportOptions } from './gather.js';
 import { type ReportLabels, type ReportLocale, templateLabels, wordsFor } from './labels.js';
-import { colonOf, dirOf, intlLocaleOf, numberingOf, pathSeparatorOf, sepOf } from './locale.js';
+import {
+  colonOf,
+  dirOf,
+  intlLocaleOf,
+  numberingOf,
+  numbersLocaleOf,
+  pathSeparatorOf,
+  sepOf,
+} from './locale.js';
 
 // The report's data as the Typst template reads it (template/report.typ, `/data.json`). Every
 // string is final here: numbers, money and dates are formatted with Intl in the report's
@@ -110,9 +118,12 @@ function sums(things: readonly GatheredThing[]): [string, string][] {
 // --- formatting ------------------------------------------------------------------------------
 
 function formatters(options: ReportOptions, timeZone: string) {
-  const locale = intlLocaleOf(options.locale);
+  const locale = intlLocaleOf(options.locale, options.region);
   const numberingSystem = numberingOf(options.locale, options.digits);
-  const nf = new Intl.NumberFormat(locale, { numberingSystem, maximumFractionDigits: 3 });
+  const nf = new Intl.NumberFormat(numbersLocaleOf(options.locale, options.region), {
+    numberingSystem,
+    maximumFractionDigits: 3,
+  });
   const date = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeZone: 'UTC',
@@ -133,7 +144,11 @@ function formatters(options: ReportOptions, timeZone: string) {
     /** formatMoney()'s own output, left-to-right isolated in Arabic (D136): Typst honours the
      * isolates (U+2066…U+2069), so "٣٩٩٫٩٨ US$" keeps its order inside a right-to-left line. */
     money: (amount: string, currency: string) =>
-      formatMoney(amount, currency, { locale: options.locale, digits: options.digits }),
+      formatMoney(amount, currency, {
+        locale: options.locale,
+        digits: options.digits,
+        region: options.region ?? null,
+      }),
   };
 }
 

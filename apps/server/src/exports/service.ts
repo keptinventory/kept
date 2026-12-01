@@ -5,6 +5,8 @@ import {
   newId,
   PASSPHRASE_KDF,
   PASSPHRASE_MIN,
+  regionOfTag,
+  tagWithRegion,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -258,17 +260,25 @@ export async function createExport(
   await checkRate(client);
   await checkRunning(client, locationId);
 
-  const { rows: profile } = await client.query<{ locale: string; digits: 'western' | 'eastern' }>(
-    'SELECT locale, digits FROM public.user_profiles WHERE user_id = kept.current_user_id()',
+  const { rows: profile } = await client.query<{
+    locale: string;
+    digits: 'western' | 'eastern';
+    region: string | null;
+  }>(
+    'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
   const locale = (['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi'] as const).find(
     (l) => l === (profile[0]?.locale ?? '').slice(0, 2),
   );
-  const options: ExportOptions = optionsOf({
+  const chosen: ExportOptions = optionsOf({
     ...(locale ? { locale } : {}),
     ...(profile[0]?.digits ? { digits: profile[0].digits } : {}),
     ...body.options,
   });
+  // The readable copy's dates and numbers for the person's region (#500), carried in the tag.
+  const options: ExportOptions = regionOfTag(chosen.locale)
+    ? chosen
+    : { ...chosen, locale: tagWithRegion(chosen.locale, profile[0]?.region) };
 
   if (includeSecrets && deps.secretKeys) {
     const salt = newSalt();

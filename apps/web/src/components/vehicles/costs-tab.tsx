@@ -20,7 +20,7 @@ import { useThingCtx } from '@/components/things/context';
 import { useMoney } from '@/components/things/values';
 import { Segmented } from '@/components/ui/segmented';
 import { useFormat } from '@/lib/format';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 import { useMeterUnit } from '@/lib/units';
 import { useConsumption } from './consumption';
 import { useMainMeter } from './estimates';
@@ -39,8 +39,8 @@ export function useCostCategoryLabels(): Record<CostCategory, string> {
 
 /** Month names in the reader's language and digits ("Apr", "April 2026", "Apr–Sep 2026"). */
 function useMonths() {
-  const { locale, digits } = usePrefs();
-  const tag = formatLocale(locale, digits);
+  const { locale, digits, region } = usePrefs();
+  const tag = formatLocale(locale, digits, region);
   const at = (m: string) => new Date(`${m}-01T00:00:00Z`);
   const short = new Intl.DateTimeFormat(tag, { month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -76,8 +76,8 @@ function Costs({ report }: { report: CostReport }) {
   const meter = useMainMeter();
   const unitOf = useMeterUnit();
   const { moduleOn } = useThingCtx();
-  const { locale, digits } = usePrefs();
-  const compact = new Intl.NumberFormat(formatLocale(locale, digits), {
+  const { locale, digits, region } = usePrefs();
+  const compact = new Intl.NumberFormat(numberLocale(locale, digits, region), {
     notation: 'compact',
     maximumFractionDigits: 1,
   });

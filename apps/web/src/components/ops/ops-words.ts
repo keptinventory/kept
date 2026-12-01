@@ -7,13 +7,13 @@
 import type { BackupRun, BackupRunKind, BackupRunState, ResticErrorReason } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { useCallback } from 'react';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 
 const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
 
 /** "2.1 GB", "412 KB", "316 B" (1024-based, as the disk reports). */
 export function useSize(): (bytes: number) => string {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   return useCallback(
     (bytes: number) => {
       let n = Math.max(0, bytes);
@@ -22,14 +22,14 @@ export function useSize(): (bytes: number) => string {
         n /= 1024;
         unit += 1;
       }
-      return new Intl.NumberFormat(formatLocale(locale, digits), {
+      return new Intl.NumberFormat(numberLocale(locale, digits, region), {
         style: 'unit',
         unit: UNITS[unit],
         unitDisplay: 'short',
         maximumFractionDigits: unit >= 3 ? 1 : 0,
       }).format(n);
     },
-    [locale, digits],
+    [locale, digits, region],
   );
 }
 

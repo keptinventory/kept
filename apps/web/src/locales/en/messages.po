@@ -29468,3 +29468,11 @@ msgstr "Photos go to its photos, other files to Paperwork."
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "Switch camera"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "How dates, numbers and money are written. The words stay in your language."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Couldn't change the region"

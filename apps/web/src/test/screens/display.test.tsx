@@ -166,12 +166,25 @@ describe('Settings → Me → Display', () => {
   });
 
   it('writes dates the UK way, in the chosen format, and the year on a purchase (#362)', async () => {
-    const { user, router } = await renderApp('/settings');
+    const { user, router, mock } = await renderApp('/settings');
     await findHeading('Settings');
-    const region = screen.getByRole('radiogroup', { name: 'Region' });
-    expect(within(region).getByRole('radio', { name: 'United States' })).toBeChecked();
-    await user.click(within(region).getByRole('radio', { name: 'United Kingdom' }));
-    expect(localStorage.getItem('kept.region')).toBe('gb');
+    const region = screen.getByRole('combobox', { name: 'Region' });
+    expect(region).toHaveValue('United States');
+    await user.click(region);
+    await user.keyboard('kingdom');
+    await user.click(await screen.findByRole('option', { name: /^United Kingdom/ }));
+    expect(localStorage.getItem('kept.region')).toBe('GB');
+    // #500: on the account too, so mail and PDFs follow it.
+    await waitFor(() =>
+      expect(
+        mock.calls.some(
+          (c) =>
+            c.method === 'PATCH' &&
+            c.path === paths.me &&
+            (c.body as { region?: string }).region === 'GB',
+        ),
+      ).toBe(true),
+    );
     const format = screen.getByRole('radiogroup', { name: 'Date format' });
     expect(within(format).getByRole('radio', { name: 'Default' })).toBeChecked();
     // Each choice is today's date written that way.
@@ -199,6 +212,50 @@ describe('Settings → Me → Display', () => {
     expect(screen.getByText('18 Jan 2025')).toBeInTheDocument();
   });
 
+  it('writes English for Germany: 18.01.2025 and 28.999,00, the words still English (#500)', async () => {
+    const { user, router } = await renderApp('/settings');
+    await findHeading('Settings');
+    const region = screen.getByRole('combobox', { name: 'Region' });
+    await user.click(region);
+    await user.keyboard('germ');
+    // Each region shows how it writes a date and an amount.
+    const germany = await screen.findByRole('option', { name: /^Germany/ });
+    expect(germany).toHaveTextContent('1.234,50');
+    await user.click(germany);
+    expect(localStorage.getItem('kept.region')).toBe('DE');
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'Date format' })).getByRole('radio', {
+        name: /\d{2}\.\d{2}\.\d{4}/,
+      }),
+    );
+    await router.navigate({ to: '/t/$id', params: { id: INV_IDS.thing.tv } });
+    await findHeading('Samsung TV, 55″');
+    expect(screen.getByText('18.01.2025')).toBeInTheDocument();
+    expect(screen.getAllByText(/28\.999,00/).length).toBeGreaterThan(0);
+    // The page is still English.
+    expect(screen.getByRole('heading', { name: 'Samsung TV, 55″' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('follows the region kept on the account, on any device (#500)', async () => {
+    const { mock } = await renderApp('/settings', {
+      setup: (m) => {
+        m.state.me.profile = { ...m.state.me.profile, region: 'DE' };
+      },
+    });
+    await findHeading('Settings');
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('Germany'),
+    );
+    expect(localStorage.getItem('kept.region')).toBe('DE');
+    // Nothing goes back to the account: it has its region already.
+    expect(
+      mock.calls.some(
+        (c) => c.method === 'PATCH' && c.path === paths.me && 'region' in (c.body as object),
+      ),
+    ).toBe(false);
+  });
+
   it('lets every date format show whole on a phone, in Vietnamese too', async () => {
     await renderApp('/settings', { locale: 'vi' });
     const format = await screen.findByRole('radiogroup', { name: 'Định dạng ngày' });
@@ -213,10 +270,23 @@ describe('Settings → Me → Display', () => {
     ).toBeNull();
   });
 
-  it('offers the region only in English', async () => {
-    await renderApp('/settings', { locale: 'fr' });
+  it('offers the region in every language, each named in it, the usual one first chosen (#500)', async () => {
+    const { user } = await renderApp('/settings', { locale: 'fr' });
     await findHeading('Paramètres');
-    expect(screen.queryByRole('radiogroup', { name: 'Region' })).toBeNull();
+    const fr = screen.getByRole('combobox', { name: 'Région' });
+    expect(fr).toHaveValue('France');
+    await user.click(fr);
+    await user.keyboard('allem');
+    expect(await screen.findByRole('option', { name: /^Allemagne/ })).toBeInTheDocument();
+    cleanup();
+    await renderApp('/settings', { locale: 'ar' });
+    await findHeading('الإعدادات');
+    expect(screen.getByRole('combobox', { name: 'المنطقة' })).toHaveValue('مصر');
+    cleanup();
+    await renderApp('/settings', { locale: 'de' });
+    await findHeading('Einstellungen');
+    expect(screen.getByRole('combobox', { name: 'Region' })).toHaveValue('Deutschland');
+    expectNoVisibleNativeSelect();
   });
 
   it('sets the content width for this device, Centered by default', async () => {

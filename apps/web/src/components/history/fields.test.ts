@@ -17,6 +17,7 @@ describe('fieldShown (#140)', () => {
     ['trashed', 'place', false],
     ['digits', 'location', false],
     ['locale', 'location', false],
+    ['region', 'user', false],
     ['include', 'report', false],
     ['filters', 'report', false],
     ['kind', 'report', false],

@@ -21516,3 +21516,11 @@ msgstr "Ảnh vào phần ảnh của nó, các tệp khác vào Giấy tờ."
 #: src/components/scan/scanner-view.tsx
 msgid "Switch camera"
 msgstr "Đổi máy ảnh"
+
+#: src/components/display-prefs.tsx
+msgid "How dates, numbers and money are written. The words stay in your language."
+msgstr "Cách viết ngày, số và số tiền. Chữ vẫn theo ngôn ngữ của bạn."
+
+#: src/components/display-prefs.tsx
+msgid "Couldn't change the region"
+msgstr "Không thể đổi vùng"

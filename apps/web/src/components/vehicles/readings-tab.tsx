@@ -108,7 +108,7 @@ export function VehicleReadings() {
 function ReadingsChart({ meterId, unit, name }: { meterId: string; unit: string; name: string }) {
   const { t } = useLingui();
   const fmt = useFormat();
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const sources = useReadingSourceLabels();
   const series = useMeterSeries(meterId);
   const meter = useMainMeter();
@@ -141,7 +141,7 @@ function ReadingsChart({ meterId, unit, name }: { meterId: string; unit: string;
           };
         })),
   ];
-  const monthTick = new Intl.DateTimeFormat(formatLocale(locale, digits), {
+  const monthTick = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
     month: 'short',
     timeZone: 'UTC',
   });

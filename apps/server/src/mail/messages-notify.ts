@@ -1,4 +1,4 @@
-import { longDay, REMINDER_COUNT, REMINDER_WORDS, type ReminderFacts } from '../notify/words.js';
+import { longDay, REMINDER_COUNT, type ReminderFacts, reminderWords } from '../notify/words.js';
 import {
   type Message,
   type MessageContext,
@@ -398,9 +398,12 @@ function monthName(tag: string, month: string): string {
 
 function summary(locale: MailLocale, m: Of<'ai-summary'>, ctx: MessageContext): Message {
   const w = SUMMARY[locale];
-  const tag = REMINDER_WORDS[locale].tag;
-  const n = (v: number | string) => new Intl.NumberFormat(tag).format(Number(v) || 0);
-  const money = new Intl.NumberFormat(tag, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  const { tag, numbers } = reminderWords(locale, ctx.region);
+  const n = (v: number | string) => new Intl.NumberFormat(numbers).format(Number(v) || 0);
+  const money = new Intl.NumberFormat(numbers, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
   const cost = m.cost.length
     ? m.cost.map((c) => `${c.currency} ${money.format(Number(c.amount) || 0)}`).join(' + ')
     : null;
@@ -416,17 +419,21 @@ function summary(locale: MailLocale, m: Of<'ai-summary'>, ctx: MessageContext): 
   };
 }
 
-function lines(locale: MailLocale, f: ReminderFacts): { headline: string; where: string } {
-  const w = REMINDER_WORDS[locale];
+function lines(
+  locale: MailLocale,
+  f: ReminderFacts,
+  ctx: MessageContext,
+): { headline: string; where: string } {
+  const w = reminderWords(locale, ctx.region);
   return { headline: w.headline(f), where: `${WORDS[locale].where}: ${w.where(f)}` };
 }
 
 function table(locale: MailLocale): NotifyTable {
   const t = WORDS[locale];
-  const tag = REMINDER_WORDS[locale].tag;
+  const tagOf = (ctx: MessageContext) => reminderWords(locale, ctx.region).tag;
   return {
     reminder: (m, ctx: MessageContext): Message => {
-      const { headline, where } = lines(locale, m.item);
+      const { headline, where } = lines(locale, m.item, ctx);
       return {
         subject: headline,
         paragraphs: [`${headline}.`, where],
@@ -435,13 +442,13 @@ function table(locale: MailLocale): NotifyTable {
       };
     },
     'reminder-digest': (m, ctx) => {
-      const day = longDay(tag, m.day);
+      const day = longDay(tagOf(ctx), m.day);
       return {
         subject: t.digestSubject(REMINDER_COUNT[locale](m.items.length), day),
         paragraphs: [
           t.digestIntro(day),
           ...m.items.map((f) => {
-            const { headline, where } = lines(locale, f);
+            const { headline, where } = lines(locale, f, ctx);
             return `${headline}. ${where}. ${page(ctx, f.link)}`;
           }),
         ],
@@ -449,10 +456,10 @@ function table(locale: MailLocale): NotifyTable {
         footnote: t.digestFootnote(page(ctx, SETTINGS)),
       };
     },
-    'membership-ended': (m) => ({
+    'membership-ended': (m, ctx) => ({
       subject: t.ended.subject(m.memberName, m.locationName),
       paragraphs: [
-        t.ended.body(m.memberName, m.locationName, t.role[m.role], longDay(tag, m.endedOn)),
+        t.ended.body(m.memberName, m.locationName, t.role[m.role], longDay(tagOf(ctx), m.endedOn)),
       ],
       footnote: t.ended.footnote,
     }),

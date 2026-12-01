@@ -1,4 +1,4 @@
-import type { Digits } from '@kept/shared';
+import { type Digits, regionTags } from '@kept/shared';
 
 // The languages Kept's PDFs are written in (#465): every language Kept speaks, the mail's too
 // (mail/messages.ts). What each says lives in words/<locale>.ts; this file holds how each one
@@ -16,10 +16,25 @@ export function reportLocaleOf(tag: string | null | undefined): ReportLocale {
     : 'en';
 }
 
-/** The Intl locale dates and numbers are written in: Egyptian Arabic and British English as
- * before, every other language as itself. */
-export const intlLocaleOf = (locale: ReportLocale): string =>
-  locale === 'ar' ? 'ar-EG' : locale === 'en' ? 'en-GB' : locale;
+/** A `regionTags` tag without its digits (the views pass `numberingOf` themselves); Arabic as
+ * Egyptian Arabic, as before. */
+const bare = (tag: string): string => {
+  const t = tag.replace(/-u-nu-[a-z]+$/, '');
+  return t === 'ar' ? 'ar-EG' : t;
+};
+
+/**
+ * The Intl locale words in dates are written in (month and weekday names): the language, as
+ * written in the reader's region when one is chosen (#500: `en-DE`); none is the language's usual
+ * region (English's is the United States).
+ */
+export const intlLocaleOf = (locale: ReportLocale, region?: string | null): string =>
+  bare(regionTags(locale, region ?? null).words);
+
+/** The Intl locale numbers, money and all-digit dates are written in: the region's way (#500:
+ * German for Germany, 1.234,5), the language's own without one. */
+export const numbersLocaleOf = (locale: ReportLocale, region?: string | null): string =>
+  bare(regionTags(locale, region ?? null).numbers);
 
 /** Eastern digits only in Arabic, when the reader asked for them (D143). */
 export const numberingOf = (locale: ReportLocale, digits: Digits): 'latn' | 'arab' =>

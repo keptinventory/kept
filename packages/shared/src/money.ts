@@ -14,6 +14,7 @@
 
 import { minorUnits } from './currencies.js';
 import { fromScaled, roundDiv, SCALE, toScaled } from './decimal.js';
+import { regionTags } from './regions.js';
 
 /** Thrown by `parseAmount` (and `roundForDisplay` on a malformed string). Maps to a 400. */
 export class AmountError extends Error {
@@ -25,7 +26,17 @@ export class AmountError extends Error {
 }
 
 export type Digits = 'western' | 'eastern';
-export type MoneyFormatOptions = { locale?: string; digits?: Digits };
+export type MoneyFormatOptions = {
+  /** The reader's language: EGP's mark and the Arabic rules (D136, D143) follow it. */
+  locale?: string;
+  digits?: Digits;
+  /**
+   * The region the figures are written for (#500): its grouping and decimal marks and where the
+   * mark goes (`1.234,50 €` for Germany, whatever the language). Null is the language's usual
+   * region; left out, the figures follow `locale` alone, as a tag.
+   */
+  region?: string | null;
+};
 
 /** The largest integer part `numeric(16,4)` can hold. */
 const MAX_INT_DIGITS = 12;
@@ -220,11 +231,12 @@ function isolateLtr(formatted: string): string {
 export function formatMoney(
   amount: string,
   currency: string,
-  { locale = 'en', digits = 'western' }: MoneyFormatOptions = {},
+  { locale = 'en', digits = 'western', region }: MoneyFormatOptions = {},
 ): string {
   const units = minorUnits(currency);
   const arabic = isArabicLocale(locale);
-  const nf = new Intl.NumberFormat(locale, {
+  const tag = region === undefined ? locale : regionTags(locale, region, digits).numbers;
+  const nf = new Intl.NumberFormat(tag, {
     style: 'currency',
     currency,
     currencyDisplay: currency === 'EGP' && !arabic ? 'code' : 'symbol',
@@ -233,7 +245,7 @@ export function formatMoney(
     maximumFractionDigits: units,
   });
   const out = nf.format(roundForDisplay(amount, units) as Intl.StringNumericLiteral);
-  return arabic ? isolateLtr(out) : out;
+  return arabic ? isolateLtr(out) : out.replace(BIDI_MARKS, '');
 }
 
 /**
@@ -243,9 +255,10 @@ export function formatMoney(
  */
 export function formatAmount(
   amount: string,
-  { locale = 'en', digits = 'western' }: MoneyFormatOptions = {},
+  { locale = 'en', digits = 'western', region }: MoneyFormatOptions = {},
 ): string {
-  const nf = new Intl.NumberFormat(locale, {
+  const tag = region === undefined ? locale : regionTags(locale, region, digits).numbers;
+  const nf = new Intl.NumberFormat(tag, {
     numberingSystem: numberingSystem(locale, digits),
     minimumFractionDigits: 0,
     maximumFractionDigits: MAX_DECIMALS,

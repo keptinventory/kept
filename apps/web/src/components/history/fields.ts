@@ -46,6 +46,8 @@ const HIDDEN = new Set([
   'deleted_at',
   'digits',
   'locale',
+  // #500: the region dates and numbers are written for, a setting like the language.
+  'region',
   'include',
   'filters',
   'scope',

@@ -40,7 +40,7 @@ import { addressOf } from '@/lib/address';
 import { useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
 import { useMediaQuery, WIDE } from '@/lib/media';
-import { formatLocale, usePrefs } from '@/lib/prefs';
+import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 import { useListState } from '@/lib/url-state';
 
 type CostKey = 'fuel' | 'service' | 'fees';
@@ -59,10 +59,11 @@ const link =
 /** Numbers and dates in the reader's language and digits: years without grouping ("2025"), short
  * months ("Apr", "April 2026"), and compact axis ticks ("2k"). */
 function useNumbers() {
-  const { locale, digits } = usePrefs();
-  const tag = formatLocale(locale, digits);
-  const year = new Intl.NumberFormat(tag, { useGrouping: false });
-  const compact = new Intl.NumberFormat(tag, { notation: 'compact', maximumFractionDigits: 1 });
+  const { locale, digits, region } = usePrefs();
+  const tag = formatLocale(locale, digits, region);
+  const numbers = numberLocale(locale, digits, region);
+  const year = new Intl.NumberFormat(numbers, { useGrouping: false });
+  const compact = new Intl.NumberFormat(numbers, { notation: 'compact', maximumFractionDigits: 1 });
   const at = (m: string) => new Date(`${m}-01T00:00:00Z`);
   const short = new Intl.DateTimeFormat(tag, { month: 'short', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' });

@@ -195,10 +195,10 @@ function frCapOf(c: AiCapFacts): string {
         : 'l’allocation sur la clé d’IA de ce serveur';
   }
 }
-const frUsed = (c: AiCapFacts) =>
+const frUsed = (c: AiCapFacts, region?: string | null) =>
   c.unit === 'money'
     ? `${c.used} ${c.currency} sur ${c.limit} ${c.currency}`
-    : `${tokens('fr', c.used)} jetons sur ${tokens('fr', c.limit)}`;
+    : `${tokens('fr', c.used, region)} jetons sur ${tokens('fr', c.limit, region)}`;
 
 function frCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: string): Message {
   const cap = frCapOf(c);
@@ -206,7 +206,7 @@ function frCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
     return {
       subject: `Kept : ${cap} à 80 % ce mois-ci`,
       paragraphs: [
-        `${capitalise(cap)} en est à ${frUsed(c)} depuis le début du mois.`,
+        `${capitalise(cap)} en est à ${frUsed(c, ctx.region)} depuis le début du mois.`,
         'Une fois le plafond atteint, l’IA est suspendue jusqu’au 1er du mois suivant. Les captures sont toujours enregistrées, et leurs photos seront lues à la reprise.',
       ],
       action: { label: 'Ouvrir les réglages de l’IA', url: aiPage(ctx, c.scope) },
@@ -216,7 +216,7 @@ function frCap(level: 80 | 100, c: AiCapFacts, ctx: MessageContext, footnote: st
   return {
     subject: `Kept : IA suspendue jusqu’au ${day(c.pausedUntil)}`,
     paragraphs: [
-      `${capitalise(cap)} est atteint : ${frUsed(c)} ce mois-ci.`,
+      `${capitalise(cap)} est atteint : ${frUsed(c, ctx.region)} ce mois-ci.`,
       `L’IA est suspendue jusqu’au ${day(c.pausedUntil)}. Les captures sont toujours enregistrées, et leurs photos seront lues à la reprise. Pour reprendre plus tôt, relevez ou supprimez le plafond.`,
     ],
     action: { label: 'Reprendre maintenant', url: aiPage(ctx, c.scope) },
@@ -269,8 +269,8 @@ export const FR: CoreTable = {
     footnote:
       'Si vous n’êtes pas à l’origine de ce changement, contactez la personne qui gère votre instance de Kept.',
   }),
-  'account-deletion': (m) => {
-    const day = mailDay('fr', m.purgeAfter, m.timezone);
+  'account-deletion': (m, ctx) => {
+    const day = mailDay('fr', m.purgeAfter, m.timezone, ctx.region);
     return {
       subject: `Votre compte Kept sera supprimé le ${day}`,
       paragraphs: [
@@ -322,8 +322,8 @@ export const FR: CoreTable = {
     footnote: 'Si ce n’était pas vous, vous n’avez rien à faire.',
   }),
   'security-notice': (m, ctx) => FR_SECURITY[m.event](ctx),
-  'backup-code-used': (m) => {
-    const when = mailTime('fr', m.at, m.timeZone);
+  'backup-code-used': (m, ctx) => {
+    const when = mailTime('fr', m.at, m.timeZone, ctx.region);
     const device = deviceName(m, (browser, os) => `${browser} sur ${os}`);
     return {
       subject: 'Un code de secours a été utilisé pour se connecter à votre compte Kept',

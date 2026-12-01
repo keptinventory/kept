@@ -5,6 +5,7 @@ import {
   type PreferenceChannel,
   type Role,
   SOURCE_MODULE,
+  tagWithRegion,
 } from '@kept/shared';
 import type pg from 'pg';
 import { isUndeliverableEmail } from '../auth/emails.js';
@@ -66,12 +67,13 @@ export async function loadUsers(
     display_name: string;
     timezone: string;
     locale: string;
+    region: string | null;
     digest_time: string | null;
     quiet_from: string | null;
     quiet_to: string | null;
     managed: boolean;
   }>(
-    `SELECT user_id, display_name, timezone, locale, digest_time::text AS digest_time,
+    `SELECT user_id, display_name, timezone, locale, region, digest_time::text AS digest_time,
             quiet_from::text AS quiet_from, quiet_to::text AS quiet_to, managed
        FROM public.user_profiles WHERE user_id = ANY($1::uuid[])`,
     [ids],
@@ -99,7 +101,8 @@ export async function loadUsers(
     out.set(p.user_id, {
       userId: p.user_id,
       name: p.display_name,
-      locale: p.locale,
+      // The language, with the region its dates and numbers are written for (#500).
+      locale: tagWithRegion(p.locale, p.region),
       timezone: p.timezone,
       email: deliverable ? u.email : null,
       managed: p.managed,

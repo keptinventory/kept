@@ -47,6 +47,7 @@ describe('GET /api/v1/me', () => {
         units: 'metric',
         theme: 'system',
         digits: 'western',
+        region: null,
         suggestLocation: false,
         hidePersonal: false,
       },
@@ -166,6 +167,7 @@ describe('GET /api/v1/me', () => {
       hidePersonal: false,
       locale: 'es',
       units: 'metric',
+      region: null,
     });
     expect((await call(t, '/api/v1/me', { as: me })).json().profile.locale).toBe('es');
     const mailLanguage = await ownerTx(db, (c) =>
@@ -203,6 +205,58 @@ describe('GET /api/v1/me', () => {
     for (const locale of ['xx', 'es-MX', 'EN', '', 7]) {
       const bad = await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { locale } });
       expect(bad.statusCode, String(locale)).toBe(400);
+    }
+  });
+
+  it('PATCH keeps the region for dates and numbers on the person, apart from the language (#500)', async () => {
+    const me = await person(t, db, 'region');
+    const set = await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { region: 'DE' } });
+    expect(set.statusCode, set.body).toBe(200);
+    expect(set.json()).toMatchObject({ locale: 'en', region: 'DE' });
+    expect((await call(t, '/api/v1/me', { as: me })).json().profile).toMatchObject({
+      locale: 'en',
+      region: 'DE',
+    });
+    // Mail reads the language and the region together.
+    const mail = await ownerTx(db, (c) =>
+      c.query<{ locale: string }>('SELECT kept.mail_locale($1) AS locale', [me.email]),
+    );
+    expect(mail.rows[0]?.locale).toBe('en-DE');
+    // The language changes on its own; the region stays.
+    await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { locale: 'fr' } });
+    expect((await call(t, '/api/v1/me', { as: me })).json().profile).toMatchObject({
+      locale: 'fr',
+      region: 'DE',
+    });
+    const events = await ownerTx(
+      db,
+      async (c) =>
+        (
+          await c.query<{ diff: unknown }>(
+            `SELECT diff FROM public.audit_events WHERE actor_id = $1 AND action = 'me.preferences'
+              ORDER BY at`,
+            [me.userId],
+          )
+        ).rows,
+    );
+    expect(events[0]).toEqual({ diff: { region: { before: null, after: 'DE', class: 'plain' } } });
+    // Null goes back to the language's usual region.
+    const cleared = await call(t, '/api/v1/me', {
+      as: me,
+      method: 'PATCH',
+      body: { region: null },
+    });
+    expect(cleared.json()).toMatchObject({ region: null });
+    expect(
+      (
+        await ownerTx(db, (c) =>
+          c.query<{ locale: string }>('SELECT kept.mail_locale($1) AS locale', [me.email]),
+        )
+      ).rows[0]?.locale,
+    ).toBe('fr');
+    for (const region of ['de', 'XX', 'DEU', '', 7]) {
+      const bad = await call(t, '/api/v1/me', { as: me, method: 'PATCH', body: { region } });
+      expect(bad.statusCode, String(region)).toBe(400);
     }
   });
 

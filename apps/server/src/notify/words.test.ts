@@ -8,6 +8,7 @@ import {
   REMINDER_COUNT,
   REMINDER_WORDS,
   type ReminderFacts,
+  reminderWords,
   shortTitle,
 } from './words.js';
 
@@ -150,6 +151,32 @@ describe('reminder wording', () => {
         NAMES[locale].thing,
       );
     }
+  });
+
+  it('writes dates and readings for the person’s region, the words in their language (#500)', () => {
+    const odo = facts('en', {
+      sourceType: 'schedule',
+      dueOn: null,
+      dueValue: '60000',
+      unit: 'km',
+      title: 'Oil change',
+    });
+    const loan = facts('en', { sourceType: 'loan', kind: 'overdue' });
+    // No region, or the language's usual one: as before.
+    expect(reminderWords('en', null)).toBe(REMINDER_WORDS.en);
+    expect(reminderWords('en', 'US')).toBe(REMINDER_WORDS.en);
+    // English in Germany: the day before the month, German grouping, English words.
+    const de = reminderWords('en', 'DE');
+    expect(de.headline(loan)).toBe('Drill was due back on 17 October 2026');
+    expect(de.headline(odo)).toBe('Oil change for Drill is due at 60.000 km');
+    const stale = facts('en', {
+      sourceType: 'reading_stale',
+      title: null,
+      meter: { kind: 'distance', label: null, readOn: '2026-09-17' },
+    });
+    expect(de.headline(stale)).toBe('The odometer on Drill was last read on 17 September 2026');
+    // Arabic keeps Western digits in any region, as all Kept mail does.
+    expect(reminderWords('ar', 'MA').headline(facts('ar', { kind: 'overdue' }))).toMatch(/17/);
   });
 
   it('counts in each language, Arabic and Ukrainian with their plural forms', () => {

@@ -1,3 +1,4 @@
+import { regionOfTag } from '@kept/shared';
 import type { Keyring } from '../crypto/envelope.js';
 import type { Pools } from '../db/pools.js';
 import { withSystem } from '../db/scope.js';
@@ -134,16 +135,17 @@ function pushSender(deps: SenderDeps): ChannelSender {
       const setup = deps.push ? await deps.push() : null;
       if (!setup?.available) return { status: 'skipped', error: 'push_unavailable' };
       const locale = mailLocale(to.locale);
+      const region = regionOfTag(to.locale);
       let payload: PushPayload;
       let urgency: 'high' | 'normal' = 'normal';
       let topic: string | undefined;
       if (message.mode === 'immediate') {
         topic = pushTopic(message.item.key);
-        payload = reminderPush(locale, factsOf(message.item), topic);
+        payload = reminderPush(locale, factsOf(message.item), topic, region);
         urgency = message.item.kind === 'overdue' ? 'high' : 'normal';
       } else if (message.mode === 'digest') {
         topic = pushTopic(`digest:${message.digestOn}`);
-        payload = digestPush(locale, message.items.map(factsOf), message.digestOn);
+        payload = digestPush(locale, message.items.map(factsOf), message.digestOn, region);
       } else if (message.mode === 'alert') {
         payload = alertPush(locale, deps.publicUrl, message);
         urgency = 'high';
@@ -213,11 +215,12 @@ function relaySender(deps: SenderDeps): ChannelSender {
       );
       if (!channel) return { status: 'skipped', error: 'channel_gone' };
       const locale = mailLocale(to.locale);
+      const region = regionOfTag(to.locale);
       const payload =
         message.mode === 'immediate'
-          ? reminderPush(locale, factsOf(message.item), pushTopic(message.item.key))
+          ? reminderPush(locale, factsOf(message.item), pushTopic(message.item.key), region)
           : message.mode === 'digest'
-            ? digestPush(locale, message.items.map(factsOf), message.digestOn)
+            ? digestPush(locale, message.items.map(factsOf), message.digestOn, region)
             : testPush(locale);
       const urgent = message.mode === 'immediate' && message.item.kind === 'overdue';
       const res = await sendRelay(

@@ -42,9 +42,9 @@ export function TimeField({
   isDisabled?: boolean;
   className?: string;
 }) {
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const items = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(formatLocale(locale, digits), {
+    const fmt = new Intl.DateTimeFormat(formatLocale(locale, digits, region), {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
@@ -54,7 +54,7 @@ export function TimeField({
       const [h, m] = id.split(':').map(Number) as [number, number];
       return { id, name: fmt.format(Date.UTC(1970, 0, 1, h, m)) };
     });
-  }, [locale, digits, value]);
+  }, [locale, digits, value, region]);
   return (
     <Select<{ id: string; name: string }>
       label={label}

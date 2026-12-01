@@ -158,7 +158,7 @@ export function OfflineResults({
 }) {
   const { t } = useLingui();
   const f = useFormat();
-  const { locale, digits } = usePrefs();
+  const { locale, digits, region } = usePrefs();
   const nameOf = useLocationName();
   const [found, setFound] = useState<Found | null>(null);
   const hidden = useHiddenLocationId();
@@ -181,7 +181,7 @@ export function OfflineResults({
   if (!found) return null;
   const q = params.q?.trim() ?? '';
   const forms = queryForms(q);
-  const time = found.asOf ? asOfTime(found.asOf, formatLocale(locale, digits)) : null;
+  const time = found.asOf ? asOfTime(found.asOf, formatLocale(locale, digits, region)) : null;
   const locName = (id: string) => {
     const l = found.locationNames.get(id);
     return l ? nameOf({ kind: l.kind as LocationKind, name: l.name }) : '';

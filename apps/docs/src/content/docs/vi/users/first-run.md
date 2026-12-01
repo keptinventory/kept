@@ -109,10 +109,15 @@ chứa tối đa 20 tài khoản như vậy.
   Mở danh sách, hoặc gõ để tìm: tên của chính nó, tên tiếng Anh hoặc tên trong ngôn ngữ bạn đang dùng, và lỗi đánh máy nhỏ không sao (`german`, `deutsch` và `francais` đều được). Tiếng Ả Rập bố cục toàn bộ ứng dụng từ phải sang trái. Trang đăng nhập có bộ chọn giống hệt. Cho đến khi bạn chọn, Kept theo ngôn ngữ của trình duyệt. Email và lời nhắc theo ngôn ngữ bạn chọn gần đây nhất.
 - **Chữ số trong tiếng Ả Rập**: Phương Tây (0123) hoặc Phương Đông (٠١٢٣), chỉ hiện khi ngôn ngữ là Ả Rập.
   ID ngắn và số seri luôn ở chữ số Phương Tây.
-- **Vùng**: **Hoa Kỳ** (Oct 29) hoặc **Vương quốc Anh** (29 Oct, 29/10/2026), chỉ hiện khi ngôn ngữ là Anh.
-  Với tiếng Tây Ban Nha, số và ngày theo vùng của trình duyệt: trình duyệt đặt vùng Mexico viết
-  `1,234,567.5`, còn vùng Tây Ban Nha viết `1.234.567,5`.
-- **Số tiền** được đọc theo cách ngôn ngữ của bạn viết. Ở nơi dấu phẩy là dấu thập phân, như tiếng
+- **Vùng**: vùng mà ngày, số và số tiền được viết theo, ở mọi ngôn ngữ và tách khỏi ngôn ngữ:
+  tiếng Anh đặt vùng Đức viết `10.11.2026` và `1.234,50`, còn mọi chữ vẫn là tiếng Anh. Mở danh
+  sách hoặc gõ để tìm; mỗi vùng hiển thị ngày hôm nay và một số tiền theo cách viết của nó, và tên
+  vùng ở ngôn ngữ của bạn. Cho đến khi bạn chọn, Kept bắt đầu từ vùng của trình duyệt khi trình
+  duyệt dùng ngôn ngữ của bạn (tiếng Anh ở Vương quốc Anh, tiếng Tây Ban Nha ở Mexico), nếu không
+  thì từ vùng thường dùng của ngôn ngữ đó (Hoa Kỳ cho tiếng Anh, Ai Cập cho tiếng Ả Rập). Vùng được
+  lưu trong tài khoản của bạn, nên mọi thiết bị, email, lời nhắc và PDF đều viết ngày và số giống
+  nhau. Tiếng Ả Rập giữ lựa chọn chữ số của nó ở mọi vùng.
+- **Số tiền** được đọc theo cách vùng của bạn viết. Ở nơi dấu phẩy là dấu thập phân, như tiếng
   Việt, `1.234` là một nghìn hai trăm ba mươi tư và `12,50` là mười hai rưỡi. Số tiền có thể đọc theo
   hai cách, như `0.125`, sẽ bị từ chối thay vì đoán.
 - **Định dạng ngày**: **Mặc định** (29 Oct, có năm chỉ cho năm khác), 29 Oct 2026,

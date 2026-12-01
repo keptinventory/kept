@@ -89,10 +89,16 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
   Apri l'elenco, oppure digita per trovarne uno: il suo nome stesso, il suo nome in inglese o nella lingua che stai usando, e piccoli errori di battitura sono accettati (`german`, `deutsch` e `francais` funzionano tutti). L'arabo dispone l'intera applicazione da destra a sinistra. Le pagine di accesso hanno lo stesso selettore. Finché non ne scegli una, Kept segue la lingua del browser. Le email e i promemoria seguono l'ultima lingua che hai scelto.
 - **Cifre in arabo**: occidentali (0123) o orientali (٠١٢٣), mostrati solo quando la lingua è arabo.
   Gli ID brevi e i numeri di serie rimangono sempre in cifre occidentali.
-- **Regione**: **Stati Uniti** (29 ott) o **Regno Unito** (29 ott, 29/10/2026), mostrato solo quando la lingua è inglese.
-  In spagnolo, numeri e date seguono la regione del browser: un browser impostato sul Messico scrive
-  `1,234,567.5`, uno impostato sulla Spagna `1.234.567,5`.
-- **Gli importi** si leggono come li scrive la tua lingua. Dove la virgola è il separatore decimale,
+- **Regione**: per quale regione si scrivono date, numeri e importi, in ogni lingua e a parte da
+  essa: l'inglese con la Germania scrive `10.11.2026` e `1.234,50`, e ogni parola resta in inglese.
+  Apri l'elenco o digita per trovarne una; ogni regione mostra la data di oggi e un importo scritti
+  a modo suo, e i nomi sono nella tua lingua. Finché non ne scegli una, Kept parte dalla regione del
+  browser quando il browser è nella tua lingua (inglese nel Regno Unito, spagnolo in Messico),
+  altrimenti dalla regione abituale della tua lingua (gli Stati Uniti per l'inglese, l'Egitto per
+  l'arabo). La regione è salvata nel tuo account, così ogni dispositivo, le email, i promemoria e i
+  PDF scrivono date e numeri allo stesso modo. L'arabo mantiene la sua scelta di cifre in ogni
+  regione.
+- **Gli importi** si leggono come li scrive la tua regione. Dove la virgola è il separatore decimale,
   come in italiano, `1.234` è milleduecentotrentaquattro e `12,50` è dodici e mezzo. Un importo che
   si può leggere in due modi, come `0.125`, viene rifiutato invece che indovinato.
 - **Formato data**: **Predefinito** (29 ott, con l'anno soltanto per altri anni), 29 ott 2026,

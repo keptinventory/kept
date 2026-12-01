@@ -1,3 +1,4 @@
+import { regionTags } from '@kept/shared';
 import type { AiCapFacts, MailBody, MailKind } from './mailer.js';
 
 // The shapes and helpers every language's mail table shares (messages.ts and messages-<locale>.ts).
@@ -26,6 +27,8 @@ export type Chrome = {
 export type MessageContext = {
   /** KEPT_PUBLIC_URL: the pages a mail points at (never a token; those come in the mail). */
   publicUrl: string;
+  /** The recipient's region for dates and numbers (#500); none: the language's usual one. */
+  region?: string | null | undefined;
 };
 
 export type Of<K extends MailKind> = Extract<MailBody, { kind: K }>;
@@ -88,15 +91,29 @@ export function capFactsOf(details: Record<string, unknown>): AiCapFacts | null 
   };
 }
 
-/** A token count grouped for a language (Arabic mail keeps Western digits). */
-export const tokens = (tag: string, value: string) =>
-  new Intl.NumberFormat(tag === 'ar' ? 'en' : tag).format(Number(value) || 0);
+/**
+ * The Intl tags a mail in `tag` writes its dates and numbers in, for the recipient's `region`
+ * (#500; none: the language's usual one). Arabic mail keeps Western digits.
+ */
+const mailTags = (tag: string, region: string | null | undefined) =>
+  regionTags(tag, region, 'western');
 
-/** "14 November 2026" in `tag`, on the person's own calendar (Arabic mail keeps Western digits). */
-export function mailDay(tag: string, iso: string, timeZone: string): string {
+/** A token count grouped for a language and region (Arabic mail keeps Western digits). */
+export const tokens = (tag: string, value: string, region?: string | null) =>
+  new Intl.NumberFormat(tag === 'ar' && !region ? 'en' : mailTags(tag, region).numbers).format(
+    Number(value) || 0,
+  );
+
+/** "November 14, 2026" in `tag`, written for `region`, on the person's own calendar. */
+export function mailDay(
+  tag: string,
+  iso: string,
+  timeZone: string,
+  region?: string | null,
+): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const locale = tag === 'ar' ? 'ar-u-nu-latn' : tag === 'en' ? 'en-GB' : tag;
+  const locale = mailTags(tag, region).words;
   try {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone }).format(d);
   } catch {
@@ -104,12 +121,18 @@ export function mailDay(tag: string, iso: string, timeZone: string): string {
   }
 }
 
-/** "8 November 2026 at 16:05 EET" in `tag`: the date and time in `timeZone`, the zone named
- * (an unknown zone falls back to UTC; Arabic mail keeps Western digits). */
-export function mailTime(tag: string, iso: string, timeZone: string): string {
+/** "November 8, 2026 at 16:05 EET" in `tag`, written for `region`: the date and time in
+ * `timeZone`, the zone named (an unknown zone falls back to UTC; Arabic mail keeps Western
+ * digits). */
+export function mailTime(
+  tag: string,
+  iso: string,
+  timeZone: string,
+  region?: string | null,
+): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  const locale = tag === 'ar' ? 'ar-u-nu-latn' : tag === 'en' ? 'en-GB' : tag;
+  const locale = mailTags(tag, region).words;
   const parts = {
     day: 'numeric',
     month: 'long',

@@ -419,7 +419,9 @@ describe('the message table', () => {
 
 describe('the backup-code notice (#419)', () => {
   it('says when, on what, how many codes are left, and what to do', () => {
-    const m = messageFor(backupCodeUsed(), 'en', ctx);
+    // Written for the United Kingdom; English's usual region, the US, is below.
+    const gb = { ...ctx, region: 'GB' };
+    const m = messageFor(backupCodeUsed(), 'en', gb);
     expect(m).toEqual({
       subject: 'A backup code was used to sign in to your Kept account',
       paragraphs: [
@@ -438,13 +440,17 @@ describe('the backup-code notice (#419)', () => {
     );
     // No device known, and a zone that doesn't exist: the time in UTC, and no "from".
     expect(
-      messageFor(backupCodeUsed({ browser: null, os: null, timeZone: 'Not/A_Zone' }), 'en', ctx)
+      messageFor(backupCodeUsed({ browser: null, os: null, timeZone: 'Not/A_Zone' }), 'en', gb)
         .paragraphs[0],
     ).toBe(
       'A backup code was used to sign in to your Kept account on 15 January 2031 at 14:05 UTC.',
     );
     expect(messageFor(backupCodeUsed({ os: null }), 'en', ctx).paragraphs[0]).toContain(
       'from Safari.',
+    );
+    // #500: with no region, English's usual one.
+    expect(messageFor(backupCodeUsed(), 'en', ctx).paragraphs[0]).toContain(
+      'on January 15, 2031 at 4:05',
     );
   });
 
@@ -573,6 +579,60 @@ describe('counts in a sentence', () => {
     expect(when('es')).toContain('6 de noviembre de 2026');
     expect(when('uk')).toContain('6 листопада 2026');
     expect(when('vi')).toContain('6 tháng 11, 2026');
+  });
+});
+
+describe('the region for dates and numbers (#500)', () => {
+  const deletion = (locale: MailLocale, region?: string) =>
+    messageFor(
+      {
+        kind: 'account-deletion',
+        to: 'a@x.test',
+        purgeAfter: '2026-11-10T12:00:00.000Z',
+        timezone: 'UTC',
+      },
+      locale,
+      { ...ctx, region: region ?? null },
+    ).subject;
+  const cap = (locale: MailLocale, region?: string) =>
+    messageFor(
+      {
+        kind: 'ai-cap',
+        to: 'a@x.test',
+        level: 80,
+        cap: {
+          scope: 'user',
+          target: '',
+          unit: 'tokens',
+          used: '1234567',
+          limit: '2000000',
+          currency: null,
+          pausedUntil: null,
+        },
+      },
+      locale,
+      { ...ctx, region: region ?? null },
+    ).paragraphs[0];
+
+  it('writes English for Germany with the day first and German grouping', () => {
+    expect(deletion('en')).toContain('November 10, 2026');
+    expect(deletion('en', 'DE')).toContain('10 November 2026');
+    expect(deletion('en', 'GB')).toContain('10 November 2026');
+    expect(cap('en')).toContain('1,234,567');
+    expect(cap('en', 'DE')).toContain('1.234.567');
+  });
+
+  it('keeps Arabic mail in Western digits in any region', () => {
+    expect(cap('ar', 'DE')).toContain('1,234,567');
+    expect(deletion('ar', 'MA')).toMatch(/2026/);
+  });
+
+  it('writes a reminder for the region too', () => {
+    const m = messageFor({ kind: 'reminder', to: 'a@x.test', item: REMINDER }, 'en', {
+      ...ctx,
+      region: 'DE',
+    });
+    expect(m.subject).toContain('15 January 2031');
   });
 });
 
@@ -883,6 +943,36 @@ describe('over SMTP, to Mailpit', () => {
     expect(ar?.Subject).toBe('تغيّرت كلمة مرورك على Kept');
     expect(ar?.HTML).toContain('dir="rtl"');
     expect(en?.Subject).toBe('Your Kept password was changed');
+  });
+
+  it("writes dates and numbers for the recipient's region, in their language (#500)", async () => {
+    const user = await seedUser(db, 'region-reader');
+    const to = await userEmail(db, user);
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.user_profiles (user_id, display_name, locale, region)
+         VALUES ($1, 'Bruce', 'en', 'DE')
+         ON CONFLICT (user_id) DO UPDATE SET locale = 'en', region = 'DE'`,
+        [user],
+      ),
+    );
+    await smtp.send({
+      kind: 'ai-cap',
+      to,
+      level: 80,
+      cap: {
+        scope: 'user',
+        target: '',
+        unit: 'tokens',
+        used: '1234567',
+        limit: '2000000',
+        currency: null,
+        pausedUntil: null,
+      },
+    });
+    const [msg] = await mailpitWait(to);
+    expect(msg?.Text).toContain('1.234.567');
+    expect(msg?.Text).toContain('tokens');
   });
 
   it("mails the owner of a location about a new member, in the owner's language", async () => {
