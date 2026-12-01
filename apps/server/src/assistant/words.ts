@@ -29,7 +29,7 @@ const VIEWER: Record<WordsLocale, (location: string) => string> = {
   uk: (l) =>
     `Спостерігачі не можуть вносити тут зміни. Запитайте адміністратора локації «${iso(l)}».`,
   vi: (l) => `Người xem không thể thay đổi ở đây. Hãy nhờ một quản trị viên của ${iso(l)}.`,
-  zh: (l) => `访客无法在此进行更改。请联系「${iso(l)}」的管理员。`,
+  zh: (l) => `查看者无法在此进行更改。请联系「${iso(l)}」的管理员。`,
 };
 
 const NO_CHANGES: Record<WordsLocale, string> = {

@@ -121,7 +121,7 @@ benötigst du ebenfalls das Wiederherstellungskit. Siehe
 
 ## Welche Sprachen spricht es?
 
-Arabisch (von rechts nach links), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
+Arabisch (von rechts nach links), Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
 Ukrainisch und Vietnamesisch, pro Gerät wählbar. Siehe [Sprache und Design](/de/users/first-run/#6-sprache-und-design).
 
 ## Unter welcher Lizenz steht es?

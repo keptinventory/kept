@@ -476,9 +476,10 @@ describe('the report job and GET /api/v1/reports/:id', () => {
     const zh = await report(ann, { scope: { locationId: home.id }, locale: 'zh' });
     await out('report-zh.pdf', zh.pdf);
     const zhText = pdfText(zh.pdf);
-    for (const s of ['物品清单报告', '目录', '序列号： SN-TV-0001', tvCode]) {
+    for (const s of ['物品清单报告', '目录', tvCode]) {
       expect(zhText, s).toContain(s);
     }
+    expect(zhText).toMatch(/序列号：\s*SN-TV-0001/);
   });
 
   it('includes ended and trashed things only when asked', async () => {

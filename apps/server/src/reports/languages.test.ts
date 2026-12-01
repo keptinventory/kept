@@ -568,7 +568,8 @@ describe('the views', () => {
     const zh = inventory('zh');
     expect(zh.colon).toBe('：');
     expect(zh.labels.title).toBe('物品清单报告');
-    expect(zh.filters).toContain('位置：Kitchen, Hall');
+    // The fullwidth comma carries its own space.
+    expect(zh.filters).toContain('位置：Kitchen，Hall');
     expect(zh.places.find((p) => p.pathText === 'Hall')?.count).toBe('2 件物品');
     const ins = insurance('es');
     expect(ins.labels.title).toBe('Reporte de seguro');

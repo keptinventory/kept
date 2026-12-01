@@ -57,6 +57,14 @@ describe('languages', () => {
     expect(localeOfTag('es-ES')).toBe('es');
     expect(localeOfTag('zh-CN')).toBe('zh');
     expect(localeOfTag('zh-Hans-CN')).toBe('zh');
+    expect(localeOfTag('zh')).toBe('zh');
+    expect(localeOfTag('zh_SG')).toBe('zh');
+    expect(localeOfTag('zh-Hans-HK')).toBe('zh');
+    // Traditional Chinese has no catalogue: English, not Simplified.
+    expect(localeOfTag('zh-TW')).toBeNull();
+    expect(localeOfTag('zh-HK')).toBeNull();
+    expect(localeOfTag('zh-MO')).toBeNull();
+    expect(localeOfTag('zh-Hant-TW')).toBeNull();
     expect(localeOfTag('pt-BR')).toBeNull();
   });
 
@@ -271,6 +279,22 @@ describe('the pre-paint script (index.html)', () => {
   it('knows Spanish, left to right, whether stored or the browser’s', () => {
     expect(prePaint({ 'kept.locale': 'es' })).toMatchObject({ lang: 'es', dir: 'ltr' });
     expect(prePaint({}, 'es-MX')).toMatchObject({ lang: 'es', dir: 'ltr' });
+  });
+
+  it('takes Simplified Chinese from the browser, and Traditional falls through to English', () => {
+    for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-HK', 'zh_CN'])
+      expect(prePaint({}, tag).lang, tag).toBe('zh');
+    for (const tag of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW'])
+      expect(prePaint({}, tag).lang, tag).toBe('en');
+    expect(prePaint({ 'kept.locale': 'zh' }, 'zh-TW')).toMatchObject({ lang: 'zh', dir: 'ltr' });
+  });
+
+  it('starts in Simplified Chinese only for a Simplified browser, as the pre-paint script', () => {
+    localStorage.clear();
+    vi.stubGlobal('navigator', { language: 'zh-CN' });
+    expect(initialLocale()).toBe('zh');
+    vi.stubGlobal('navigator', { language: 'zh-TW' });
+    expect(initialLocale()).toBe('en');
   });
 
   it('makes the same place tree choices as prefs.ts, before React loads', () => {

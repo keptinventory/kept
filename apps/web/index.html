@@ -71,8 +71,10 @@
         // Chinese); the browser's language when it is one of them.
         const locales = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'];
         if (!locales.includes(locale)) {
-          const nav = (navigator.language || 'en').toLowerCase().split(/[-_]/)[0];
-          locale = locales.includes(nav) ? nav : 'en';
+          const tag = (navigator.language || 'en').toLowerCase().split(/[-_]/);
+          // prefs.ts localeOfTag: Chinese only in Simplified characters (zh, zh-CN, zh-SG, zh-Hans).
+          const traditional = tag[0] === 'zh' && tag[1] && !['cn', 'sg', 'hans'].includes(tag[1]);
+          locale = locales.includes(tag[0]) && !traditional ? tag[0] : 'en';
         }
         if (sidebar !== 'collapsed' && sidebar !== 'expanded') {
           // No stored choice: the rail below 1024 px (tablets), the full sidebar above.

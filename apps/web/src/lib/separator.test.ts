@@ -1,6 +1,6 @@
-/** The separator between a line's parts (#459): a comma, the Arabic comma in Arabic, never the
- * middle dot, in the catalogue and in lines built in code. In Arabic the dot also read as the zero
- * beside an Eastern digit (UI step-4 review L1). */
+/** The separator between a line's parts (#459): a comma, the Arabic comma in Arabic, the fullwidth
+ * comma in Chinese, never the middle dot, in the catalogue and in lines built in code. In Arabic the
+ * dot also read as the zero beside an Eastern digit (UI step-4 review L1). */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
@@ -27,10 +27,17 @@ describe('the separator', () => {
     expect(makeFormatter('de').sep).toBe(', ');
   });
 
+  it('is the fullwidth comma in Chinese, with no space after it', () => {
+    expect(separatorFor('zh')).toBe('，');
+    expect(makeFormatter(formatLocale('zh', 'western')).sep).toBe('，');
+  });
+
   it('follows the language being read, for lines built in code', async () => {
     expect(sep()).toBe(', ');
     await activateLocale('ar');
     expect(sep()).toBe('، ');
+    await activateLocale('zh');
+    expect(sep()).toBe('，');
   });
 
   it("replaces the catalogue's dot in every language, inside plural choices too", () => {
@@ -51,6 +58,9 @@ describe('the separator', () => {
     i18n.load('en-test', localiseSeparators(messages, 'en'));
     i18n.activate('en-test');
     expect(say('d', { 0: '2' })).toBe('Warranties, 2');
+    i18n.load('zh-test', localiseSeparators(messages, 'zh'));
+    i18n.activate('zh-test');
+    expect(say('d', { 0: '2' })).toBe('Warranties，2');
   });
 
   it.each(LOCALES)('reaches every message in %s: none keeps the dot', async (locale) => {

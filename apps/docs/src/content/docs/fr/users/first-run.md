@@ -116,7 +116,7 @@ contient au plus 20 comptes gérés.
 
 **Paramètres → Moi → Affichage** contient les choix d’affichage de l’appareil, appliqués avant le tracé de la page :
 
-- **Langue** : العربية, Deutsch, English, Español, Français, Italiano, Українська ou Tiếng Việt.
+- **Langue** : العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt ou 简体中文.
   Ouvrez la liste, ou saisissez pour en trouver une : son nom, son nom en anglais ou dans la langue que vous
   utilisez, et les petites fautes de frappe passent (`german`, `deutsch` et `francais` fonctionnent tous). L’arabe présente toute l’application de droite
   à gauche. Les pages de connexion ont le même sélecteur. Tant que vous n’en choisissez pas une, Kept suit la langue du navigateur. Les e-mails et les rappels suivent la dernière langue que vous avez choisie.

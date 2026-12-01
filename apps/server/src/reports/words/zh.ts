@@ -1,7 +1,7 @@
 import type { PdfWords } from './types.js';
 
 // Simplified Chinese: every PDF's words, following en.ts and the web catalogue's terms (物品, 位置,
-// 地点, 未归置, 序列号). Counts take a classifier (件) with no plural inflection.
+// 空间, 未摆放, 分类标签, 序列号). Counts take a classifier (件) with no plural inflection.
 
 const things = (_n: number, f: string) => `${f} 件物品`;
 
@@ -16,7 +16,7 @@ const condition = {
 const lifecycle = {
   archived: '已归档',
   sold: '已售出',
-  given_away: '已赠出',
+  given_away: '已赠送',
   lost: '已遗失',
   disposed: '已处置',
   stolen: '被盗',
@@ -38,16 +38,16 @@ const inventory: PdfWords['inventory'] = {
   bought: '购买日期',
   confidential: '私密记录：这是你所拥有物品的清单，请像保管这些物品一样妥善保管。',
   empty: '没有符合此报告条件的物品。',
-  unplaced: '未归置',
+  unplaced: '未摆放',
   trashed: '在回收站中',
-  allLocations: '全部地点',
+  allLocations: '全部空间',
   locationsList: (names) => `涵盖 ${names}`,
   generated: (who, when) => `由 ${who} 生成于 ${when}`,
-  moneyPartial: '仅在你可查看金额的地点显示价格。',
+  moneyPartial: '仅在你可查看金额的空间显示价格。',
   thingCount: things,
   filterPlaces: '位置',
   filterTypes: '类型',
-  filterTags: '标签',
+  filterTags: '分类标签',
   withEnded: '包含不再使用的物品',
   withTrashed: '包含回收站中的物品',
   condition,
@@ -57,18 +57,18 @@ const inventory: PdfWords['inventory'] = {
 const readable: PdfWords['readable'] = {
   title: '可读副本',
   intro:
-    '此地点在 Kept 中保存的全部内容。只需浏览器即可直接打开：照片、收据和文档均可从同目录文件中查看。',
+    '此空间在 Kept 中保存的全部内容。只需浏览器即可直接打开：照片、收据和文档均可从同目录文件中查看。',
   exported: (when) => `导出于 ${when}`,
   places: '位置',
   things: '物品',
   photo: '照片',
   name: '名称',
-  shortId: '短编号',
+  shortId: '短 ID',
   type: '类型',
   brandModel: '品牌与型号',
   quantity: '数量',
   condition: '成色',
-  tags: '标签',
+  tags: '分类标签',
   lastSeen: '最近确认',
   files: '文件',
   inside: '内部物品',
@@ -115,7 +115,7 @@ const insurance: PdfWords['insurance'] = {
   generated: (who, when) => `由 ${who} 生成于 ${when}`,
   ratesOf: (days) => `按 ${days} 汇率折算`,
   purchaseFallback: '未填写估值的物品按购买价格计入。',
-  noMoney: '此地点的金额对你隐藏。',
+  noMoney: '此空间的金额对你隐藏。',
   incident: {
     burglary: '入室盗窃',
     fire: '火灾',
@@ -172,10 +172,10 @@ const vehicle: PdfWords['vehicle'] = {
   title: '车辆历史报告',
   cover: {
     type: '类型',
-    shortId: '短编号',
+    shortId: '短 ID',
     vin: 'VIN',
     plate: '车牌号',
-    location: '地点',
+    location: '空间',
     odometer: '里程表',
   },
   readings: '里程记录',
@@ -239,7 +239,7 @@ const vehicle: PdfWords['vehicle'] = {
   range: (from, to) => `自 ${from} 至 ${to}`,
   more: (n) => `Kept 中另有 ${n} 张`,
   moreInvoices: (n) => `+${n}`,
-  moneyHidden: '已省略费用：此地点的金额对你隐藏。',
+  moneyHidden: '已省略费用：此空间的金额对你隐藏。',
   per100: (fuel, distance) => `${fuel}/100 ${distance}`,
   mpg: (v) => `${v} mpg`,
   miPerKwh: (v) => `${v} mi/kWh`,

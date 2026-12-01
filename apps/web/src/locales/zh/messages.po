@@ -68,7 +68,7 @@ msgid "(this one)"
 msgstr "（当前）"
 
 msgid "{0, plural, one {# capture} other {# captures}}"
-msgstr "{0, plural, one {# 次采集} other {# 次采集}}"
+msgstr "{0, plural, one {# 次录入} other {# 次录入}}"
 
 msgid "{0, plural, one {# photo} other {# photos}}"
 msgstr "{0, plural, one {# 张照片} other {# 张照片}}"
@@ -152,7 +152,7 @@ msgid "{0, plural, one {Move # thing to…} other {Move # things to…}}"
 msgstr "{0, plural, one {将 # 件物品移至…} other {将 # 件物品移至…}}"
 
 msgid "{0, plural, one {Moved # thing to {1}} other {Moved # things to {2}}}"
-msgstr "{0, plural, one {已将 # 件物品移至 {1}} other {已将 # 件物品移至 {2}}}"
+msgstr "{0, plural, =1 {已将 # 件物品移至 {1}} other {已将 # 件物品移至 {2}}}"
 
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {已将 # 件物品移至 {where}} other {已将 # 件物品移至 {where}}}"
@@ -161,7 +161,7 @@ msgid "{0, plural, one {Name # unnamed photo} other {Name # unnamed photos}}"
 msgstr "{0, plural, one {命名 # 张未命名照片} other {命名 # 张未命名照片}}"
 
 msgid "{0, plural, one {raised once} other {raised # times}}"
-msgstr "{0, plural, one {触发过 1 次} other {触发过 # 次}}"
+msgstr "{0, plural, =1 {触发过 1 次} other {触发过 # 次}}"
 
 msgid "{0, plural, one {Show everyone's (#)} other {Show everyone's (#)}}"
 msgstr "{0, plural, one {显示所有人的（#）} other {显示所有人的（#）}}"
@@ -227,7 +227,7 @@ msgid "{browser} on {where}"
 msgstr "{where} 上的 {browser}"
 
 msgid "{captured, plural, one {# captured} other {# captured}}"
-msgstr "{captured, plural, one {已采集 # 项} other {已采集 # 项}}"
+msgstr "{captured, plural, one {已录入 # 项} other {已录入 # 项}}"
 
 msgid "{captures} and {photos} were taken on this phone by someone who has signed out. They can't go to your account, so they will be deleted."
 msgstr "这台手机上有已退出登录的其他用户拍摄的 {captures} 和 {photos}。这些内容无法转入你的账号，将被删除。"
@@ -302,7 +302,7 @@ msgid "{moved, plural, one {# thing has a place now.} other {# things have a pla
 msgstr "{moved, plural, one {# 件物品已有存放位置。} other {# 件物品已有存放位置。}}"
 
 msgid "{n, plural, one {# captured into {where}} other {# captured into {where}}}"
-msgstr "{n, plural, one {已采集 # 项至 {where}} other {已采集 # 项至 {where}}}"
+msgstr "{n, plural, one {已录入 # 项至 {where}} other {已录入 # 项至 {where}}}"
 
 msgid "{n, plural, one {# captured} other {# captured}}"
 msgstr "{n, plural, one {已录入 # 项} other {已录入 # 项}}"
@@ -326,7 +326,7 @@ msgid "{n, plural, one {Naming # photo} other {Naming # photos}}"
 msgstr "{n, plural, one {正在为 # 张照片命名} other {正在为 # 张照片命名}}"
 
 msgid "{n, plural, one {Put the thing you're carrying here?} other {Put the # things you're carrying here?}}"
-msgstr "{n, plural, one {将携带的这件物品放到这里？} other {将携带的这 # 件物品放到这里？}}"
+msgstr "{n, plural, =1 {将携带的这件物品放到这里？} other {将携带的这 # 件物品放到这里？}}"
 
 msgid "{n} failed in the last hour."
 msgstr "过去一小时内有 {n} 项失败。"
@@ -428,7 +428,7 @@ msgid "{unplaced, plural, one {# thing needs a place} other {# things need a pla
 msgstr "{unplaced, plural, one {# 件物品尚未指定位置} other {# 件物品尚未指定位置}}"
 
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
-msgstr "{unsynced, plural, one {有 # 条采集尚未同步，退出登录将会删除该记录。} other {有 # 条采集尚未同步，退出登录将会删除这些记录。}}"
+msgstr "{unsynced, plural, =1 {有 # 条录入尚未同步，退出登录将会删除该记录。} other {有 # 条录入尚未同步，退出登录将会删除这些记录。}}"
 
 msgid "{v} receipt"
 msgstr "{v} 收据"
@@ -800,7 +800,7 @@ msgid "Add here"
 msgstr "添加到此处"
 
 msgid "Add photos from your files with Gallery in Capture."
-msgstr "在「采集」中通过相册从文件添加照片。"
+msgstr "在「录入」中通过相册从文件添加照片。"
 
 msgid "Add room or spot"
 msgstr "添加房间或点位"
@@ -893,13 +893,13 @@ msgid "AI assistant"
 msgstr "AI 助手"
 
 msgid "AI capture"
-msgstr "AI 采集"
+msgstr "AI 录入"
 
 msgid "AI capture and the assistant"
-msgstr "AI 拍照识别与助手"
+msgstr "AI 录入与助手"
 
 msgid "AI capture and the assistant come on in any preset once an AI provider is connected."
-msgstr "连接 AI 服务商后，任何预设方案下都会开启 AI 拍照识别与助手。"
+msgstr "连接 AI 服务商后，任何预设方案下都会开启 AI 录入与助手。"
 
 msgid "AI in this location"
 msgstr "此空间中的 AI"
@@ -1293,31 +1293,31 @@ msgid "Capture"
 msgstr "录入"
 
 msgid "Capture done"
-msgstr "采集完成"
+msgstr "录入完成"
 
 msgid "Capture into"
-msgstr "采集至"
+msgstr "录入至"
 
 msgid "Capture into {name}"
 msgstr "快速录入至 {name}"
 
 msgid "Capture mode"
-msgstr "采集模式"
+msgstr "录入模式"
 
 msgid "Captured into <0>{locationName}</0>, no place yet"
 msgstr "已录入 <0>{locationName}</0>，暂未指定位置"
 
 msgid "Captured."
-msgstr "已采集。"
+msgstr "已录入。"
 
 msgid "Captures from another account are on this phone"
-msgstr "此手机上存有其他账号的采集记录"
+msgstr "此手机上存有其他账号的录入记录"
 
 msgid "Captures that haven't synced are deleted from this phone. Synced drafts from this batch go to the trash."
-msgstr "未同步的采集记录将从此手机中删除。此批次中已同步的草稿将移入回收站。"
+msgstr "未同步的录入记录将从此手机中删除。此批次中已同步的草稿将移入回收站。"
 
 msgid "Capturing into {path}. Change place"
-msgstr "正在采集到 {path}。更改位置"
+msgstr "正在录入到 {path}。更改位置"
 
 msgid "Cards and tabs"
 msgstr "卡片与标签页"
@@ -1771,7 +1771,7 @@ msgid "Create invite link"
 msgstr "创建邀请链接"
 
 msgid "Create the first account"
-msgstr "创建第一个账户"
+msgstr "创建第一个账号"
 
 msgid "Create your first home"
 msgstr "创建你的第一个家"
@@ -2732,10 +2732,10 @@ msgid "Invoice"
 msgstr "发票"
 
 msgid "iPhone doesn't let web apps appear in the Share sheet. Save the photo first, then add it in Capture with Gallery."
-msgstr "iPhone 不允许网页应用出现在系统分享菜单中。请先保存照片，再在「采集」中通过相册添加。"
+msgstr "iPhone 不允许网页应用出现在系统分享菜单中。请先保存照片，再在「录入」中通过相册添加。"
 
 msgid "iPhone doesn't let web apps appear in the Share sheet. To add a receipt from another app, save it, then use Gallery in Capture."
-msgstr "iPhone 不允许网页应用出现在系统“分享”菜单中。要从其他 App 添加收据，请先保存到相册，再使用“采集”中的“图库”。"
+msgstr "iPhone 不允许网页应用出现在系统“分享”菜单中。要从其他 App 添加收据，请先保存到相册，再使用“录入”中的“图库”。"
 
 msgid "iPhone photos (HEIC)"
 msgstr "iPhone 照片 (HEIC)"
@@ -2894,7 +2894,7 @@ msgid "Keep both"
 msgstr "两者都保留"
 
 msgid "Keep capturing"
-msgstr "继续采集"
+msgstr "继续录入"
 
 msgid "Keep it"
 msgstr "保留"
@@ -3355,7 +3355,7 @@ msgid "Managed account created"
 msgstr "已创建托管账号"
 
 msgid "Managed and disabled accounts can't be admins."
-msgstr "受管账户与已停用账户不能设为管理员。"
+msgstr "受管账号与已停用账号不能设为管理员。"
 
 msgid "Manual"
 msgstr "说明书"
@@ -3403,7 +3403,7 @@ msgid "Member left"
 msgstr "成员已退出"
 
 msgid "member of {n}"
-msgstr "{n} 的成员"
+msgstr "在 {n} 个空间担任成员"
 
 msgid "Member's role changed"
 msgstr "已更改成员角色"
@@ -3920,13 +3920,13 @@ msgid "Nothing matches. Try fewer words or clear a filter."
 msgstr "没有匹配结果。请尝试减少关键词或清除筛选条件。"
 
 msgid "Nothing moved. They're still in Unplaced."
-msgstr "未移动任何物品，它们仍留在「未放置」区域。"
+msgstr "未移动任何物品，它们仍留在「未摆放」区域。"
 
 msgid "Nothing needs you"
 msgstr "暂无待处理事项"
 
 msgid "Nothing of yours waits. What you capture lands here when it needs you: a value to confirm, a receipt to link, a duplicate."
-msgstr "暂无待处理项。你采集的内容中需要确认数值、关联收据或疑似重复的部分会汇总于此。"
+msgstr "暂无待处理项。你录入的内容中需要确认数值、关联收据或疑似重复的部分会汇总于此。"
 
 msgid "Nothing on this phone matches ‘<0>{q}</0>’"
 msgstr "此手机上没有匹配「<0>{q}</0>」的内容"
@@ -4043,7 +4043,7 @@ msgid "On. Signing in asks for a code from your authenticator app."
 msgstr "已开启。登录时需输入验证器应用中的动态码。"
 
 msgid "Once Kept is installed it's in the Share sheet. Share photos or PDFs to it from any app, and they open in Capture."
-msgstr "安装 Kept 后，它会出现在系统分享菜单中。从任意应用将照片或 PDF 分享到 Kept，即可直接在“采集”中打开。"
+msgstr "安装 Kept 后，它会出现在系统分享菜单中。从任意应用将照片或 PDF 分享到 Kept，即可直接在“录入”中打开。"
 
 msgid "One at a time with the move picker, or use Select below to move several at once."
 msgstr "可用移动选择器逐个移动，或点击下方的「选择」一次性移动多个。"
@@ -4121,7 +4121,7 @@ msgid "Only you"
 msgstr "仅限你本人"
 
 msgid "Only you · nothing yet · captures with no location land here"
-msgstr "仅你可见 · 暂无内容 · 未指定空间的采集内容会落入此处"
+msgstr "仅你可见 · 暂无内容 · 未指定空间的录入内容会落入此处"
 
 msgid "Only you see these. Restore one to bring it back with everything in it and everyone who had access."
 msgstr "只有你能看到这些项目。还原后，其中的所有内容及原有成员权限都会一并恢复。"
@@ -4232,7 +4232,7 @@ msgid "Owner"
 msgstr "所有者"
 
 msgid "owns {n}"
-msgstr "拥有 {n} 项"
+msgstr "拥有 {n} 个空间"
 
 msgid "Owns {name}"
 msgstr "拥有 {name}"
@@ -5314,7 +5314,7 @@ msgid "Skip for now"
 msgstr "暂时跳过"
 
 msgid "Skip keeps only Unplaced. You can add rooms later from the location."
-msgstr "跳过将仅保留「未放置」区域。你之后可在空间中随时添加房间。"
+msgstr "跳过将仅保留「未摆放」区域。你之后可在空间中随时添加房间。"
 
 msgid "Skip this line"
 msgstr "跳过此行"
@@ -5365,10 +5365,10 @@ msgid "Sort them"
 msgstr "整理这些物品"
 
 msgid "Sort Unplaced"
-msgstr "整理未放置物品"
+msgstr "整理未摆放物品"
 
 msgid "Sort Unplaced · {n} of {total}"
-msgstr "整理未放置物品 · {n} / {total}"
+msgstr "整理未摆放物品 · {n} / {total}"
 
 msgid "Source"
 msgstr "来源"
@@ -6324,7 +6324,7 @@ msgid "Viewer"
 msgstr "查看者"
 
 msgid "viewer in {n}"
-msgstr "{n} 的访客"
+msgstr "在 {n} 个空间担任查看者"
 
 msgid "Viewers"
 msgstr "查看者"
@@ -6471,7 +6471,7 @@ msgid "Where it was going was trashed in the meantime."
 msgstr "目标位置在此期间已被移入回收站。"
 
 msgid "Where it was is still in the trash, so it's in the Unplaced area now."
-msgstr "它原先所在的位置仍在回收站中，因此目前暂置于「未放置」区域。"
+msgstr "它原先所在的位置仍在回收站中，因此目前暂置于「未摆放」区域。"
 
 msgid "Where to"
 msgstr "目标位置"
@@ -6624,7 +6624,7 @@ msgid "Your account is ready. Sign in to continue."
 msgstr "你的账号已准备就绪，请登录以继续。"
 
 msgid "Your account's own kind"
-msgstr "你账户的自建类型"
+msgstr "你账号的自建类型"
 
 msgid "Your account's own type"
 msgstr "你账号自建的类型"
@@ -6972,7 +6972,7 @@ msgid "Can't be above the account's cap"
 msgstr "不能超过账号总上限"
 
 msgid "Captures still save; naming waits."
-msgstr "采集内容仍会保存，稍后再命名。"
+msgstr "录入内容仍会保存，稍后再命名。"
 
 msgid "Change the limit"
 msgstr "更改上限"
@@ -7116,7 +7116,7 @@ msgid "Input, per million tokens"
 msgstr "输入，每百万 tokens"
 
 msgid "Inside the account's {0}"
-msgstr "位于账户的 {0} 中"
+msgstr "位于账号的 {0} 中"
 
 msgid "Invalid answer"
 msgstr "无效响应"
@@ -7266,13 +7266,13 @@ msgid "Not set: name things by hand"
 msgstr "未设置：手动命名物品"
 
 msgid "Nothing is capped unless you choose. At 80% you get a warning; at the limit AI pauses until the 1st, and captures still save."
-msgstr "除非你主动设置，否则不设上限。达到 80% 时会发出提醒；达到上限后 AI 将暂停至次月 1 日，采集内容仍会正常保存。"
+msgstr "除非你主动设置，否则不设上限。达到 80% 时会发出提醒；达到上限后 AI 将暂停至次月 1 日，录入内容仍会正常保存。"
 
 msgid "Nothing is paused that you can resume."
 msgstr "目前没有可恢复的已暂停任务。"
 
 msgid "Nothing is sent to the provider until you resume. Captures still save, and their naming waits."
-msgstr "在恢复前不会向服务商发送任何内容。采集的照片仍会保存，待恢复后再进行识别命名。"
+msgstr "在恢复前不会向服务商发送任何内容。录入的照片仍会保存，待恢复后再进行识别命名。"
 
 msgid "Nothing: it wasn't sent."
 msgstr "无消耗：请求未发送。"
@@ -7605,7 +7605,7 @@ msgid "The whole account"
 msgstr "整个账号"
 
 msgid "This key pays for the homes your account owns."
-msgstr "此密钥用于支付你账户名下各空间产生的费用。"
+msgstr "此密钥用于支付你账号名下各空间产生的费用。"
 
 msgid "This model can't read photos here. Pick another under Advanced."
 msgstr "此模型不支持在这里识别照片，请在「高级」中更换其他模型。"
@@ -7803,7 +7803,7 @@ msgid "An import takes at most {limit} rows. Split the file and import each part
 msgstr "单次导入最多支持 {limit} 行。请拆分文件后分批导入。"
 
 msgid "As the type's field is written in Settings → Account → Types, like warranty_months."
-msgstr "与“设置 → 账户 → 类型”中字段的写法一致，例如 warranty_months。"
+msgstr "与“设置 → 账号 → 类型”中字段的写法一致，例如 warranty_months。"
 
 msgid "Cancel the import"
 msgstr "取消导入"
@@ -8139,7 +8139,7 @@ msgid "You can leave this page; the import carries on, and Settings → Import s
 msgstr "你可以离开此页面，导入会在后台继续进行，可在“设置 → 导入”中查看进度。"
 
 msgid "{0, plural, one {Shared with 1 location} other {Shared with # locations}}"
-msgstr "{0, plural, one {已共享给 1 个空间} other {已共享给 # 个空间}}"
+msgstr "{0, plural, =1 {已共享给 1 个空间} other {已共享给 # 个空间}}"
 
 msgid "Also the new thing's name, until you type one."
 msgstr "在你输入名称前，这也会作为新物品的名称。"
@@ -8169,7 +8169,7 @@ msgid "New things can start from this one's details. Prices and secret fields st
 msgstr "新建物品时可以此物品的详情作为模板。价格与敏感字段不会被带入。"
 
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
-msgstr "尚无模板共享到此空间。所有者和管理员可在“设置 → 账户 → 模板”中创建。"
+msgstr "尚无模板共享到此空间。所有者和管理员可在“设置 → 账号 → 模板”中创建。"
 
 msgid "No templates yet"
 msgstr "暂无模板"
@@ -8355,7 +8355,7 @@ msgid "Print pending labels ({n})"
 msgstr "打印待处理标签（{n}）"
 
 msgid "Things captured on this phone got their IDs when it synced. Print their labels now."
-msgstr "在此手机上采集的物品已在同步后获得编号。现在可以打印它们的标签。"
+msgstr "在此手机上录入的物品已在同步后获得编号。现在可以打印它们的标签。"
 
 msgid "Print these"
 msgstr "打印这些标签"
@@ -8442,7 +8442,7 @@ msgid "merged from a thing with no name"
 msgstr "合并自一件未命名物品"
 
 msgid "{other, plural, one {# can't be labelled here: it is in the trash or in another location.} other {# can't be labelled here: they are in the trash or in another location.}}"
-msgstr "{other, plural, one {# 项无法在此贴标：它位于回收站或其他空间中。} other {# 项无法在此贴标：它们位于回收站或其他空间中。}}"
+msgstr "{other, plural, =1 {# 项无法在此贴标：它位于回收站或其他空间中。} other {# 项无法在此贴标：它们位于回收站或其他空间中。}}"
 
 msgid "{pending, plural, one {# is waiting to sync: its ID is still pending.} other {# are waiting to sync: their IDs are still pending.}}"
 msgstr "{pending, plural, one {# 项正在等待同步：其 ID 尚待生成。} other {# 项正在等待同步：其 ID 尚待生成。}}"
@@ -8847,7 +8847,7 @@ msgid "{0, plural, one {# day overdue} other {# days overdue}}"
 msgstr "{0, plural, one {已逾期 # 天} other {已逾期 # 天}}"
 
 msgid "{0, plural, one {Every month} other {Every # months}}"
-msgstr "{0, plural, one {每月} other {每 # 个月}}"
+msgstr "{0, plural, =1 {每月} other {每 # 个月}}"
 
 msgid "{0} lent out · {1} borrowed · {2} overdue"
 msgstr "{0} 项借出 · {1} 项借入 · {2} 项逾期"
@@ -8979,7 +8979,7 @@ msgid "Done: {0}"
 msgstr "已完成：{0}"
 
 msgid "Due"
-msgstr "应还 / 到期"
+msgstr "到期"
 
 msgid "Due {day}"
 msgstr "到期时间：{day}"
@@ -9529,7 +9529,7 @@ msgid "{0}: a closed claim reopens only with Undo, from its history."
 msgstr "{0}：已关闭的理赔只能通过历史记录中的“撤销”重新打开。"
 
 msgid "{count, plural, one {the only valuation} other {latest of # valuations}}"
-msgstr "{count, plural, one {唯一一次估值} other {共 # 次估值中的最新一次}}"
+msgstr "{count, plural, =1 {唯一一次估值} other {共 # 次估值中的最新一次}}"
 
 msgid "{months, plural, one {# month} other {# months}}"
 msgstr "{months, plural, one {# 个月} other {# 个月}}"
@@ -10508,10 +10508,10 @@ msgid "{0, plural, one {Ended # thing} other {Ended # things}}"
 msgstr "{0, plural, one {已结束 # 件物品} other {已结束 # 件物品}}"
 
 msgid "{0, plural, one {The thing still in use ends on the day of the incident. It leaves your counts and totals, and stays in the history.} other {The # things still in use end on the day of the incident. They leave your counts and totals, and stay in the history.}}"
-msgstr "{0, plural, one {仍在使用的物品将在事件当天终止使用。它将移出你的数量与总额统计，并保留在历史记录中。} other {仍在使用的 # 件物品将在事件当天终止使用。它们将移出你的数量与总额统计，并保留在历史记录中。}}"
+msgstr "{0, plural, =1 {仍在使用的物品将在事件当天终止使用。它将移出你的数量与总额统计，并保留在历史记录中。} other {仍在使用的 # 件物品将在事件当天终止使用。它们将移出你的数量与总额统计，并保留在历史记录中。}}"
 
 msgid "{0, plural, one {The thing you chose leaves your counts and totals, and stays in the history.} other {The # things you chose leave your counts and totals, and stay in the history.}}"
-msgstr "{0, plural, one {你选择的物品将不再计入数量和总额，并保留在历史记录中。} other {你选择的 # 件物品将不再计入数量和总额，并保留在历史记录中。}}"
+msgstr "{0, plural, =1 {你选择的物品将不再计入数量和总额，并保留在历史记录中。} other {你选择的 # 件物品将不再计入数量和总额，并保留在历史记录中。}}"
 
 msgid "{d, plural, one {# day} other {# days}}"
 msgstr "{d, plural, one {# 天} other {# 天}}"
@@ -11154,10 +11154,10 @@ msgid "{0, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{0, plural, one {# 个早期期限} other {# 个早期期限}}"
 
 msgid "{0, plural, one {a month, over the last month} other {a month, over the last # months}}"
-msgstr "{0, plural, one {每月，近 1 个月} other {每月，近 # 个月}}"
+msgstr "{0, plural, =1 {每月，近 1 个月} other {每月，近 # 个月}}"
 
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"
-msgstr "{0, plural, one {上次加满} other {最近 # 次加满}}"
+msgstr "{0, plural, =1 {上次加满} other {最近 # 次加满}}"
 
 msgid "{amount} per {u}"
 msgstr "{amount} / {u}"
@@ -11763,7 +11763,7 @@ msgid "File imported"
 msgstr "文件已导入"
 
 msgid "This list holds things from more than one account. Filter it to one location to print it."
-msgstr "此列表包含来自多个账户的物品。请先筛选为单个空间再打印。"
+msgstr "此列表包含来自多个账号的物品。请先筛选为单个空间再打印。"
 
 msgid "Low"
 msgstr "偏低"
@@ -12303,7 +12303,7 @@ msgid "A new location"
 msgstr "新建空间"
 
 msgid "Made in your account, with its own Unplaced area."
-msgstr "已在你的账号下创建，并配有独立的「未放置」区域。"
+msgstr "已在你的账号下创建，并配有独立的「未摆放」区域。"
 
 msgid "A Kept export always comes in as a new location."
 msgstr "Kept 导出包在导入时始终会创建为一个新空间。"
@@ -14026,7 +14026,7 @@ msgid "The PINs don’t match. Type the new PIN again."
 msgstr "两次输入的 PIN 码不一致，请重新输入新 PIN 码。"
 
 msgid "This device’s copy and what you kept offline are removed. Captures you haven’t sent yet stay on this phone and go once you sign in again."
-msgstr "此设备上的本地副本和离线缓存内容将被清除。尚未发送的采集内容仍保留在这台手机上，重新登录后会自动上传。"
+msgstr "此设备上的本地副本和离线缓存内容将被清除。尚未发送的录入内容仍保留在这台手机上，重新登录后会自动上传。"
 
 msgid "This document isn’t on this device"
 msgstr "此文档不在当前设备上"
@@ -15337,7 +15337,7 @@ msgid "Share a read-only link"
 msgstr "分享只读链接"
 
 msgid "For someone without an account; it expires"
-msgstr "供无账户人员使用；链接会过期"
+msgstr "供无账号人员使用；链接会过期"
 
 msgid "Share links"
 msgstr "分享链接"
@@ -15346,7 +15346,7 @@ msgid "No longer here"
 msgstr "已不在此处"
 
 msgid "Read-only links to a box, a place or a list, for someone without an account. Make one from a box's or a place's page, or from Search."
-msgstr "指向箱子、位置或列表的只读链接，供没有账户的人查看。可在箱子、位置页面或搜索结果中创建。"
+msgstr "指向箱子、位置或列表的只读链接，供没有账号的人查看。可在箱子、位置页面或搜索结果中创建。"
 
 msgid "Search share links"
 msgstr "搜索共享链接"
@@ -15364,7 +15364,7 @@ msgid "Expired {until}"
 msgstr "已于 {until} 过期"
 
 msgid "{0, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}"
-msgstr "{0, plural, =0 {尚未打开过} one {打开过 1 次} other {打开过 # 次}}"
+msgstr "{0, plural, =0 {尚未打开过} =1 {打开过 1 次} other {打开过 # 次}}"
 
 msgid "Last opened {opened}"
 msgstr "上次打开 {opened}"
@@ -15514,10 +15514,10 @@ msgid "No purchases yet"
 msgstr "暂无购买记录"
 
 msgid "Capture a receipt"
-msgstr "拍摄收据"
+msgstr "录入收据"
 
 msgid "Receipts you capture or add to things show up here, by the year you bought."
-msgstr "你采集或添加到物品上的收据会按购买年份显示在这里。"
+msgstr "你录入或添加到物品上的收据会按购买年份显示在这里。"
 
 msgid "Spent"
 msgstr "已支出"
@@ -16645,7 +16645,7 @@ msgid "Check the highlighted cells."
 msgstr "请检查高亮显示的单元格。"
 
 msgid "Moving"
-msgstr "正在移动"
+msgstr "搬家"
 
 msgid "Scan to unpack"
 msgstr "扫码拆箱"
@@ -16798,7 +16798,7 @@ msgid "Add a box"
 msgstr "添加箱子"
 
 msgid "Contents sheets"
-msgstr "物品清单表"
+msgstr "装箱清单"
 
 msgid "Mark every packed box in transit?"
 msgstr "将所有已装箱的箱子标记为运输中？"
@@ -17050,10 +17050,10 @@ msgid "Add on {0}"
 msgstr "添加于 {0}"
 
 msgid "{max, plural, one {Full: it holds one monitor.} other {Full: it holds # monitors.}}"
-msgstr "{max, plural, one {已满：可容纳 1 台显示器。} other {已满：可容纳 # 台显示器。}}"
+msgstr "{max, plural, =1 {已满：可容纳 1 台显示器。} other {已满：可容纳 # 台显示器。}}"
 
 msgid "{left, plural, one {Room for one more.} other {Room for # more.}}"
-msgstr "{left, plural, one {还能再添 1 项。} other {还能再添 # 项。}}"
+msgstr "{left, plural, =1 {还能再添 1 项。} other {还能再添 # 项。}}"
 
 msgid "Find a thing to add"
 msgstr "查找要添加的物品"
@@ -17119,7 +17119,7 @@ msgid "Asked to delete the account"
 msgstr "已申请删除账号"
 
 msgid "Changed the account email"
-msgstr "已更改账户邮箱"
+msgstr "已更改账号邮箱"
 
 msgid "Reset a password from the command line"
 msgstr "通过命令行重置密码"
@@ -17287,7 +17287,7 @@ msgid "Revoked a calendar feed"
 msgstr "已撤销一个日历订阅源"
 
 msgid "Undid a capture"
-msgstr "已撤销一次采集"
+msgstr "已撤销一次录入"
 
 msgid "Discarded a draft"
 msgstr "已丢弃一份草稿"
@@ -17305,7 +17305,7 @@ msgid "Printed labels"
 msgstr "已打印的标签"
 
 msgid "Captured a receipt"
-msgstr "已采集收据"
+msgstr "已录入收据"
 
 msgid "Confirmed a receipt"
 msgstr "确认了一张收据"
@@ -17599,7 +17599,7 @@ msgid "Basics"
 msgstr "基本信息"
 
 msgid "Capture & Inbox"
-msgstr "采集与收件箱"
+msgstr "录入与收件箱"
 
 msgid "Check what Kept read, fix anything wrong, then tap Accept."
 msgstr "请核对 Kept 识别出的内容，修正有误之处，然后轻点“接受”。"
@@ -17722,7 +17722,7 @@ msgid "Show me"
 msgstr "带我看看"
 
 msgid "Switch between what you captured and what everyone in your locations did."
-msgstr "在你自己采集的内容与空间内所有成员的操作之间切换。"
+msgstr "在你自己录入的内容与空间内所有成员的操作之间切换。"
 
 msgid "Take a photo, or pick one with Gallery. It waits in your Inbox."
 msgstr "拍摄照片或从相册选取。照片会暂存在你的收件箱中等待处理。"
@@ -17767,7 +17767,7 @@ msgid "What runs out soon: warranties, insurance, a passport."
 msgstr "即将到期的事项：保修、保险、护照等。"
 
 msgid "What you're capturing"
-msgstr "当前采集内容"
+msgstr "当前录入内容"
 
 msgid "What's due"
 msgstr "即将到期"
@@ -17866,7 +17866,7 @@ msgid "Kept couldn't read these photos. Retry, or take them again."
 msgstr "Kept 无法读取这些照片。请重试或重新拍摄。"
 
 msgid "AI capture is off here, so nothing was listed. The photos wait on <0>{name}</0>."
-msgstr "此处已关闭 AI 采集，因此未识别清单。照片保留在 <0>{name}</0> 上。"
+msgstr "此处已关闭 AI 录入，因此未识别清单。照片保留在 <0>{name}</0> 上。"
 
 msgid "Nothing found in these photos."
 msgstr "在这些照片中未识别出物品。"
@@ -17896,7 +17896,7 @@ msgid "Add as a place"
 msgstr "添加为位置"
 
 msgid "{0, plural, one {Add # place} other {Add all # places}}"
-msgstr "{0, plural, one {添加 # 个位置} other {添加全部 # 个位置}}"
+msgstr "{0, plural, =1 {添加 # 个位置} other {添加全部 # 个位置}}"
 
 msgid "Seen"
 msgstr "已读"
@@ -18001,7 +18001,7 @@ msgid "Each room photo"
 msgstr "每张房间照片"
 
 msgid "Each room capture of several photos"
-msgstr "每次多张照片的房间采集"
+msgstr "每次多张照片的房间录入"
 
 msgid "Count here"
 msgstr "清点此处"
@@ -18103,7 +18103,7 @@ msgid "Move to {0}"
 msgstr "移至 {0}"
 
 msgid "You're a viewer: nothing is saved"
-msgstr "你当前为访客角色：所做更改不会保存"
+msgstr "你是查看者：所做更改不会保存"
 
 msgid "Scan the next box"
 msgstr "扫描下一个箱子"
@@ -18586,7 +18586,7 @@ msgid "read by <0>{0}</0>"
 msgstr "由 <0>{0}</0> 识别"
 
 msgid "{months, plural, one {Counted every month} other {Counted every # months}}"
-msgstr "{months, plural, one {每月盘点一次} other {每 # 个月盘点一次}}"
+msgstr "{months, plural, =1 {每月盘点一次} other {每 # 个月盘点一次}}"
 
 msgid "Count regularly"
 msgstr "定期清点"
@@ -18694,7 +18694,7 @@ msgid "It is marked lost, never deleted: its history stays."
 msgstr "仅标记为遗失，绝不删除：其历史记录将保留。"
 
 msgid "{lines, plural, one {Lent to {0}} other {Lent to {1}: # things}}"
-msgstr "{lines, plural, one {借给 {0}} other {借给 {1}：# 件物品}}"
+msgstr "{lines, plural, =1 {借给 {0}} other {借给 {1}：# 件物品}}"
 
 msgid "Stayed here: {0}"
 msgstr "留在此处：{0}"
@@ -18850,7 +18850,7 @@ msgid "Lost by {person}"
 msgstr "被 {person} 遗失"
 
 msgid "{count, plural, one {Lent {name} to {person}} other {Lent {name} to {person}, # things}}"
-msgstr "{count, plural, one {已将 {name} 借给 {person}} other {已将 {name} 等 # 件物品借给 {person}}}"
+msgstr "{count, plural, =1 {已将 {name} 借给 {person}} other {已将 {name} 等 # 件物品借给 {person}}}"
 
 msgid "Lent {name} to {person}"
 msgstr "已将 {name} 借给 {person}"
@@ -19003,7 +19003,7 @@ msgid "They add one in Sign-in and security"
 msgstr "请在“登录与安全”中添加"
 
 msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept 会向你发送一封包含登录链接的邮件，打开该链接即可验证邮箱。打开链接同时会清除此账户的密码、通行密钥及其他登录会话，确保此前设置过登录方式的人无法继续访问。随后请在 10 分钟内返回此处。"
+msgstr "Kept 会向你发送一封包含登录链接的邮件，打开该链接即可验证邮箱。打开链接同时会清除此账号的密码、通行密钥及其他登录会话，确保此前设置过登录方式的人无法继续访问。随后请在 10 分钟内返回此处。"
 
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
 msgstr "启用后，通过登录链接或 Google 登录时，还需输入验证器应用（如 1Password、Google Authenticator、Aegis 等）生成的 6 位验证码。"
@@ -19057,7 +19057,7 @@ msgid "Sign in once with a link sent to your email address, then add the passkey
 msgstr "请先通过发送到你邮箱的链接登录一次，然后再添加通行密钥。"
 
 msgid "This device already has a passkey for your account."
-msgstr "此设备已为你的账户创建过通行密钥。"
+msgstr "此设备已为你的账号创建过通行密钥。"
 
 msgid "Rename passkey"
 msgstr "重命名通行密钥"
@@ -20371,7 +20371,7 @@ msgid "What it is, e.g. Insurance 2026. Leave it empty to show its kind."
 msgstr "文档名称，例如“2026 房屋保险”。留空则直接显示文档类型。"
 
 msgid "{others, plural, one {This receipt has # other thing on it: the date and shop change for it too.} other {This receipt has # other things on it: the date and shop change for them too.}}"
-msgstr "{others, plural, one {此收据上还包含另外 # 件物品：更改日期和商店也会一并影响它。} other {此收据上还包含另外 # 件物品：更改日期和商店也会一并影响它们。}}"
+msgstr "{others, plural, =1 {此收据上还包含另外 # 件物品：更改日期和商店也会一并影响它。} other {此收据上还包含另外 # 件物品：更改日期和商店也会一并影响它们。}}"
 
 msgid "Add a receipt"
 msgstr "添加收据"
@@ -20689,7 +20689,7 @@ msgid "Beside the rails (0U)"
 msgstr "导轨旁（0U）"
 
 msgid "Not placed yet"
-msgstr "尚未放置"
+msgstr "尚未摆放"
 
 msgid "Place it"
 msgstr "放置"
@@ -20834,7 +20834,7 @@ msgid "Position"
 msgstr "位置"
 
 msgid "With Suggest where I am on, Capture picks this location when you're here. Your phone's position is compared on the phone and never sent. Only owners and admins see this."
-msgstr "开启“智能推荐当前空间”后，当你身处此地时，“采集”会自动选中此空间。手机位置仅在本地比对，绝不会上传。仅所有者和管理员可见此设置。"
+msgstr "开启“智能推荐当前空间”后，当你身处此地时，“录入”会自动选中此空间。手机位置仅在本地比对，绝不会上传。仅所有者和管理员可见此设置。"
 
 msgid "Latitude"
 msgstr "纬度"
@@ -20989,3 +20989,114 @@ msgstr "所有者或管理员可在空间设置的「追踪内容」中开启此
 
 msgid "Counts are off here: this lists the box checks."
 msgstr "此处未开启盘点功能：下方仅列出箱内核对记录。"
+
+msgid "Corner sofa"
+msgstr "转角沙发"
+
+msgid "Kitchen island"
+msgstr "厨房中岛"
+
+msgid "Oven"
+msgstr "烤箱"
+
+msgid "Stick vacuum"
+msgstr "无线吸尘器"
+
+msgid "Guitar"
+msgstr "吉他"
+
+msgid "Aquarium"
+msgstr "鱼缸"
+
+msgid "Wall guitar"
+msgstr "壁挂吉他"
+
+msgid "Place tree"
+msgstr "位置树"
+
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "窗口宽度达到 1280 px 时显示在页面旁边，窗口较窄时显示在页面内。手机上始终显示在页面内。"
+
+msgid "On wide screens"
+msgstr "宽屏时"
+
+msgid "Always beside"
+msgstr "始终在旁"
+
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, one {已添加 # 张照片} other {已添加 # 张照片}}"
+
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, one {已将 # 个文件添加到文档与单据} other {已将 # 个文件添加到文档与单据}}"
+
+msgid "Drop to add to <0>{name}</0>"
+msgstr "松开即可添加到 <0>{name}</0>"
+
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "照片会加入它的照片，其他文件加入文档与单据。"
+
+msgid "That photo is now the cover."
+msgstr "该照片已设为封面。"
+
+msgid "Photo moved to {0} of {1}"
+msgstr "照片已移到第 {0} 张，共 {1} 张"
+
+msgid "Photo removed"
+msgstr "照片已移除"
+
+msgid "Photos of {0}"
+msgstr "{0} 的照片"
+
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "第一张照片是封面，显示在列表中和页面顶部。拖动照片或使用其按钮即可调整顺序。"
+
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "第一张照片是封面，显示在列表中和页面顶部。"
+
+msgid "Photo {n}"
+msgstr "第 {n} 张照片"
+
+msgid "Cover"
+msgstr "封面"
+
+msgid "Make photo {n} the cover"
+msgstr "将第 {n} 张照片设为封面"
+
+msgid "Make cover"
+msgstr "设为封面"
+
+msgid "Move photo {n} earlier"
+msgstr "将第 {n} 张照片前移"
+
+msgid "Move photo {n} later"
+msgstr "将第 {n} 张照片后移"
+
+msgid "Edit photos"
+msgstr "编辑照片"
+
+msgid "Switch camera"
+msgstr "切换摄像头"
+
+msgid "Counts are off there"
+msgstr "该空间未开启盘点功能"
+
+msgid "Back to top"
+msgstr "回到顶部"
+
+msgid "The QR code holds"
+msgstr "二维码内容"
+
+msgid "The link"
+msgstr "链接"
+
+msgid "Any phone camera opens it."
+msgstr "任何手机相机都能打开。"
+
+msgid "The code only"
+msgstr "仅编码"
+
+msgid "A smaller QR code. Scan it with Kept's scanner."
+msgstr "二维码更小。请用 Kept 的扫码器扫描。"
+
+msgid "Put the photos of {name} in a new order"
+msgstr "调整了 {name} 的照片顺序"

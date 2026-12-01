@@ -27,8 +27,10 @@ export const numberingOf = (locale: ReportLocale, digits: Digits): 'latn' | 'ara
 
 export const dirOf = (locale: ReportLocale): 'ltr' | 'rtl' => (locale === 'ar' ? 'rtl' : 'ltr');
 
-/** Between a line's parts: a comma, the Arabic comma in Arabic; never the middle dot (#459). */
-export const sepOf = (locale: ReportLocale): string => (locale === 'ar' ? '، ' : ', ');
+/** Between a line's parts: a comma, the Arabic comma in Arabic, the fullwidth comma (its own space)
+ * in Chinese; never the middle dot (#459). */
+export const sepOf = (locale: ReportLocale): string =>
+  locale === 'ar' ? '، ' : locale === 'zh' ? '，' : ', ';
 
 /** Between a path's steps, pointing from the outer place to the inner one. */
 export const pathSeparatorOf = (locale: ReportLocale): '›' | '‹' => (locale === 'ar' ? '‹' : '›');
