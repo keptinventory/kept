@@ -40,6 +40,7 @@ import {
   Row,
   Section,
 } from '@/components/page';
+import { usePlaceTreeBeside } from '@/components/page-aside';
 import { AddHere } from '@/components/places/add-here-sheet';
 import { usePlaceTree } from '@/components/places/api';
 import { ContentsList } from '@/components/places/contents-list';
@@ -59,7 +60,7 @@ import { LocationGraphLazy } from '@/graph/lazy';
 import { locationAddress, locationIdOf, useCanonicalLocationAddress } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { useKindLabels, useLocationName, usePresetCopy, useRoleLabels } from '@/lib/labels';
-import { DOCKED, SHEET, useMediaQuery } from '@/lib/media';
+import { SHEET, useMediaQuery } from '@/lib/media';
 import { LocationMapLazy } from '@/map/lazy';
 import { LayoutSwitch, useRememberedLayout } from '@/map/remembered';
 
@@ -121,8 +122,9 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const until = location.membershipExpiresAt ? f.day(location.membershipExpiresAt) : null;
   const preset = presets[location.preset].name;
   const name = nameOf(location);
-  // 1.1: from 1280 px the location's places stay open beside the page.
-  const panel = useMediaQuery(DOCKED);
+  // 1.1: from 1280 px the location's places stay open beside the page; narrower too, when the
+  // person chose Always beside (#505, usePlaceTreeBeside).
+  const panel = usePlaceTreeBeside();
   const places = tree.data?.places ?? [];
   const unplaced = places.find((pl) => pl.isUnplaced) ?? null;
   const access = accessOf(location);

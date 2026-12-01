@@ -234,6 +234,18 @@ describe('Settings → Me → Display', () => {
     expect(document.documentElement.dataset.width).toBe('centered');
   });
 
+  it('keeps the place tree beside the page at any width, as a choice for this device (#505)', async () => {
+    const { user } = await renderApp('/settings');
+    await findHeading('Settings');
+    const tree = screen.getByRole('radiogroup', { name: 'Place tree' });
+    expect(within(tree).getByRole('radio', { name: 'On wide screens' })).toBeChecked();
+    await user.click(within(tree).getByRole('radio', { name: 'Always beside' }));
+    expect(localStorage.getItem('kept.placeTreeBeside')).toBe('always');
+    await user.click(within(tree).getByRole('radio', { name: 'On wide screens' }));
+    expect(localStorage.getItem('kept.placeTreeBeside')).toBeNull();
+    expectLogicalOnly();
+  });
+
   it('lets lists, search, activity and trash use the width; forms keep theirs', async () => {
     for (const path of ['/activity', '/search', '/trash', `/loc/${IDS.home}`]) {
       await renderApp(path);

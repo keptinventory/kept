@@ -29373,6 +29373,26 @@ msgstr "Aquarium"
 msgid "Wall guitar"
 msgstr "Guitare murale"
 
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Arborescence des emplacements"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "À côté de la page à partir de 1280 px, dans la page dans une fenêtre plus étroite. Les téléphones l’affichent toujours dans la page."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "Sur grand écran"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Toujours à côté"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Revenir en haut"
+
 #: src/components/things/photos.tsx
 msgid "Edit photos"
 msgstr "Modifier les photos"
