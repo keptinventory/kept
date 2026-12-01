@@ -16,7 +16,8 @@
  * - Dragging a photo onto another puts it in that one's place (the native drag the place
  *   contents use; a pointer enhancement, the buttons are the accessible path).
  * - Remove asks first, in the app's own dialog, and takes the photo off the thing; the file stays
- *   until it is purged. A member removes their own photos, owners and admins anyone's, as on
+ *   until it is purged. The focus then goes to the Remove of the photo in its place, else the one
+ *   before it, else Done. A member removes their own photos, owners and admins anyone's, as on
  *   Paperwork; the order is the thing's, so anyone who edits the thing sets it.
  *
  * Personal tokens can do none of this (the routes are closed to them): the app does it.
@@ -70,7 +71,13 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const [dropOn, setDropOn] = useState<string | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement | null>());
   const refocus = useRef<string | null>(null);
+  const removeButtons = useRef(new Map<string, HTMLButtonElement | null>());
+  const done = useRef<HTMLButtonElement | null>(null);
+  // A photo just removed, and where it was: once it has left the list, the focus goes to the
+  // Remove of the photo now in its place, else the one before it, else Done.
+  const afterRemove = useRef<{ id: string; at: number } | null>(null);
   const canOrder = can('things.edit');
+  const name = thing.name ?? t`Untitled`;
 
   const byId = new Map(thing.photos.map((ph) => [ph.id, ph]));
   const photos: AttachmentView[] = order
@@ -83,6 +90,16 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
       ]
     : thing.photos;
   const ids = photos.map((ph) => ph.id);
+
+  useEffect(() => {
+    const gone = afterRemove.current;
+    if (!gone || ids.includes(gone.id)) return;
+    afterRemove.current = null;
+    const near = [ids[gone.at], ids[gone.at - 1]].flatMap((id) =>
+      id && removeButtons.current.get(id) ? [removeButtons.current.get(id)] : [],
+    );
+    (near[0] ?? done.current)?.focus();
+  });
   // The cover is the first photo with a thumbnail: lists and the cover cache skip one without
   // (a HEIC with no preview yet, a link-only imported photo; things/view.ts firstThumb, 0147).
   const coverId = photos.find(canCover)?.id;
@@ -155,13 +172,14 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const remove = async (photo: AttachmentView) => {
     const ok = await confirm({
       title: t`Remove this photo?`,
-      body: t`It comes off ${isolate(thing.name ?? '')}. The file itself stays until it's purged.`,
+      body: t`It comes off ${isolate(name)}. The file itself stays until it's purged.`,
       confirmLabel: t`Remove`,
       destructive: true,
     });
     if (!ok) return;
     try {
       await thingApi.deleteAttachment(photo.id);
+      afterRemove.current = { id: photo.id, at: ids.indexOf(photo.id) };
       setOrder((cur) => cur?.filter((id) => id !== photo.id) ?? null);
       toast({ title: t`Photo removed`, tone: 'ok' });
       await reload();
@@ -199,11 +217,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
       : {};
 
   return (
-    <Sheet
-      isOpen
-      onOpenChange={(o) => !o && onClose()}
-      title={t`Photos of ${isolate(thing.name ?? '')}`}
-    >
+    <Sheet isOpen onOpenChange={(o) => !o && onClose()} title={t`Photos of ${isolate(name)}`}>
       {({ close }) => (
         <div className="grid gap-4">
           <p className="m-0 text-small text-ink-2">
@@ -222,7 +236,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
             {said}
           </p>
           <ol
-            aria-label={t`Photos of ${isolate(thing.name ?? '')}`}
+            aria-label={t`Photos of ${isolate(name)}`}
             className="m-0 grid max-h-[55dvh] list-none content-start overflow-y-auto rounded-[10px] border border-line p-0"
           >
             {photos.map((ph, i) => {
@@ -264,7 +278,8 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
                       <Button
                         size="small"
                         variant="secondary"
-                        aria-label={t`Make photo ${n} the cover`}
+                        // The name starts with what the button says (WCAG 2.5.3), then which photo.
+                        aria-label={t`Make cover, photo ${n}`}
                         onPress={() => makeCover(ph.id)}
                       >
                         <Trans>Make cover</Trans>
@@ -302,6 +317,9 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
                   ) : null}
                   {mayChangeAttachment(ph, role, me) ? (
                     <Button
+                      ref={(el) => {
+                        removeButtons.current.set(ph.id, el);
+                      }}
                       size="icon"
                       variant="ghost"
                       aria-label={t`Remove photo ${fmt.num(i + 1)}`}
@@ -315,7 +333,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
             })}
           </ol>
           <DialogFooter>
-            <Button onPress={close}>
+            <Button ref={done} onPress={close}>
               <Trans>Done</Trans>
             </Button>
           </DialogFooter>

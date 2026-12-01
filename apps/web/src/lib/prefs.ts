@@ -152,6 +152,12 @@ export function currentFormatLocale(): string {
   return formatLocale(state.locale, state.digits);
 }
 
+/** The page's `lang` for a language: Chinese is Simplified Chinese, `zh-Hans`, so screen readers
+ * and fonts pick the Simplified script (index.html's pre-paint script does the same). */
+export function langTag(locale: Locale): string {
+  return locale === 'zh' ? 'zh-Hans' : locale;
+}
+
 export function directionOf(locale: Locale): 'ltr' | 'rtl' {
   return locale === 'ar' ? 'rtl' : 'ltr';
 }
@@ -302,7 +308,7 @@ function applyToDocument(s: State): void {
   // index.html's theme-color metas, as its pre-paint script sets them.
   for (const m of document.querySelectorAll('meta[name="theme-color"]'))
     m.setAttribute('content', THEME_COLOR[s.resolvedTheme]);
-  d.setAttribute('lang', s.locale);
+  d.setAttribute('lang', langTag(s.locale));
   d.setAttribute('dir', directionOf(s.locale));
   d.setAttribute('data-width', s.width);
   d.setAttribute('data-sidebar', s.sidebarCollapsed ? 'collapsed' : 'expanded');
