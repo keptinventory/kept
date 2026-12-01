@@ -31304,6 +31304,26 @@ msgstr "Власник або адміністратор вмикає їх у р
 msgid "Counts are off here: this lists the box checks."
 msgstr "Підрахунки тут вимкнено: цей список показує перевірки коробок."
 
+#: src/components/labels/stock-picker.tsx
+msgid "The QR code holds"
+msgstr "QR-код містить"
+
+#: src/components/labels/stock-picker.tsx
+msgid "The link"
+msgstr "Посилання"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Any phone camera opens it."
+msgstr "Його відкриє камера будь-якого телефона."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The code only"
+msgstr "Лише код"
+
+#: src/components/labels/stock-picker.tsx
+msgid "A smaller QR code. Scan it with Kept's scanner."
+msgstr "Менший QR-код. Скануйте його сканером Kept."
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Counts are off there"
 msgstr "Підрахунки там вимкнено"
