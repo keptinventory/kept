@@ -22,6 +22,7 @@ import { useLocation, useMe } from '@/api/queries';
 import { HistoryTimeline } from '@/components/history/timeline';
 import { ChevronStartIcon, LinkIcon, PencilIcon } from '@/components/icons';
 import { ErrorState, LinkButton, LoadingRows, Page, Pill } from '@/components/page';
+import { usePlaceTreeBeside } from '@/components/page-aside';
 import { usePlaceTree } from '@/components/places/api';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { ShareLinkSheet } from '@/components/sharelinks/share-sheet';
@@ -43,7 +44,6 @@ import { hashHref } from '@/lib/base-path';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
-import { DOCKED, useMediaQuery } from '@/lib/media';
 import { cn } from '@/lib/utils';
 import { ActionMenu, type SheetName, useCopyLink, useRunAction } from './action-menu';
 import { ContentsSection } from './contents';
@@ -336,8 +336,9 @@ function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | 
   const locationName = useLocationName();
   const backName = parent ? parent.name : locationName(location);
   const tree = usePlaceTree(location.id);
-  // 1.1: from 1280 px the location's places stay open beside the page, the nearest place marked.
-  const placesPanel = useMediaQuery(DOCKED);
+  // 1.1: from 1280 px the location's places stay open beside the page, the nearest place marked;
+  // narrower too, when the person chose Always beside (#505, usePlaceTreeBeside).
+  const placesPanel = usePlaceTreeBeside();
   const placeAt = [...thing.path].reverse().find((p) => p.kind === 'place');
   // A box's own page marks the box in the tree; any other thing marks its nearest place.
   const boxes = tree.data?.boxes ?? [];

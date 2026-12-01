@@ -21418,6 +21418,26 @@ msgstr "Bể cá"
 msgid "Wall guitar"
 msgstr "Đàn guitar treo tường"
 
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Cây vị trí"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Bên cạnh trang từ 1280 px, trong trang khi cửa sổ hẹp hơn. Điện thoại luôn hiện nó trong trang."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "Trên màn hình rộng"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Luôn bên cạnh"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Lên đầu"
+
 #: src/components/things/photos.tsx
 msgid "Edit photos"
 msgstr "Sửa ảnh"

@@ -11,16 +11,19 @@ import {
   isLocale,
   LOCALES,
   localeOfTag,
+  PLACE_TREE_BESIDE_KEY,
   PLACE_TREE_DEFAULT,
   PLACE_TREE_KEY,
   PLACE_TREE_MAX,
   PLACE_TREE_MIN,
   PLACE_TREE_WIDTH_KEY,
   parsePlaceTreeWidth,
+  setPlaceTreeBeside,
   setPlaceTreeCollapsed,
   setPlaceTreeWidth,
   setThemePref,
   setWidthPref,
+  storedPlaceTreeBeside,
   storedPlaceTreeCollapsed,
   storedPlaceTreeWidth,
   storedWidthPref,
@@ -36,6 +39,7 @@ afterEach(() => {
   setThemePref('system');
   setPlaceTreeWidth(PLACE_TREE_DEFAULT);
   setPlaceTreeCollapsed(false);
+  setPlaceTreeBeside('wide');
 });
 
 describe('languages', () => {
@@ -197,6 +201,19 @@ describe('the place tree (#427)', () => {
       getItem.mockRestore();
       setItem.mockRestore();
     }
+  });
+});
+
+describe('the place tree beside the page (#505)', () => {
+  it('stores Always beside, forgets the default, and reads anything else as the default', () => {
+    expect(storedPlaceTreeBeside()).toBe('wide');
+    setPlaceTreeBeside('always');
+    expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBe('always');
+    expect(storedPlaceTreeBeside()).toBe('always');
+    setPlaceTreeBeside('wide');
+    expect(localStorage.getItem(PLACE_TREE_BESIDE_KEY)).toBeNull();
+    localStorage.setItem(PLACE_TREE_BESIDE_KEY, 'sometimes');
+    expect(storedPlaceTreeBeside()).toBe('wide');
   });
 });
 

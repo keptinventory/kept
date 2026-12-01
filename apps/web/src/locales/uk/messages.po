@@ -31352,6 +31352,26 @@ msgstr "Акваріум"
 msgid "Wall guitar"
 msgstr "Гітара на стіні"
 
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Дерево місць"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Поруч зі сторінкою від 1280 пкс, всередині неї у вужчому вікні. Телефони завжди показують його всередині сторінки."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "На широких екранах"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Завжди поруч"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Нагору"
+
 #: src/components/things/photos.tsx
 msgid "Edit photos"
 msgstr "Редагувати фото"

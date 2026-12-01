@@ -45,10 +45,20 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   junto a un lugar pliega lo que está debajo; **Contraer todo** y **Abrir todo** hacen cada lugar a la vez.
   Kept recuerda tus pliegues para tu cuenta, en cada dispositivo. Los lugares por encima de la página en la que
   estás se quedan abiertos, incluso después de **Contraer todo**.
-- **Su ancho** (en una computadora, desde 1280 px de ancho): arrastra la línea en el borde del árbol, o enfócala
+- **Dónde va:** al lado de la página desde 1280 px de ancho, dentro de ella (**Todos los lugares**)
+  en una ventana más estrecha. **Configuración → Yo → Visualización → Árbol de lugares → Siempre al
+  lado** lo mantiene al lado de la página también en una ventana más estrecha: desde 768 px con la
+  barra lateral contraída, desde 1024 px con ella abierta. Un teléfono siempre lo muestra dentro de
+  la página: a su lado, la página quedaría demasiado estrecha para leerla. Este dispositivo recuerda
+  la elección.
+- **Su ancho** (siempre que esté al lado de la página): arrastra la línea en el borde del árbol, o enfócala
   y usa las teclas de flecha, Inicio y Fin. **Contraer lugares**, el botón en la parte superior del árbol,
   lo pliega para dejar toda la página libre; **Expandir lugares** lo trae de vuelta. Este dispositivo recuerda
   ambos.
+- **Conserva su sitio:** abre un lugar o una caja desde el árbol, y en la página siguiente el árbol sigue
+  desplazado donde estaba, así recorres las cajas de una habitación una tras otra. Si llegas desde la búsqueda,
+  un enlace o una etiqueta escaneada, se desplaza para mostrar la fila de la propia página. Con el teclado, el
+  foco se queda en esa fila. **Volver arriba**, tras la última fila de un árbol largo, vuelve a la ubicación.
 - En una ubicación, **Ordénalos** recorre Sin ubicar un objeto a la vez con un seleccionador de lugares.
 - Una caja abierta desde su etiqueta muestra una cuadrícula de fotos de lo que hay dentro.
 - **Diseños:** la página de una ubicación cambia entre **Lista**, **Cuadrícula**, **Grafo**, **Tabla** y

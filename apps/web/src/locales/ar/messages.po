@@ -29369,6 +29369,26 @@ msgstr "حوض سمك"
 msgid "Wall guitar"
 msgstr "جيتار على الحائط"
 
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "شجرة الأماكن"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "بجانب الصفحة من ١٢٨٠ بكسل، وداخلها في نافذة أضيق. الهواتف تعرضها داخل الصفحة دائمًا."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "على الشاشات العريضة"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "بجانب الصفحة دائمًا"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "العودة إلى الأعلى"
+
 #: src/components/things/photos.tsx
 msgid "Edit photos"
 msgstr "عدّل الصور"
