@@ -41,6 +41,7 @@ import {
   TrashIcon,
 } from '@/components/icons';
 import { placeIcon, useTypeName } from '@/components/places/labels';
+import { BrandMark } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
 import { sep, useFormat } from '@/lib/format';
 import { useLocationName } from '@/lib/labels';
@@ -92,6 +93,11 @@ export function useFilterRegistry() {
     const a = accountList.find((x) => x.id === ownerAccountId);
     return a && !a.isOwn ? a.ownerDisplayName : undefined;
   };
+  /** A brand with a logo shows its mark before the name (#556); nothing is asked for otherwise. */
+  const logoIcon = (x: RegistryItem[RegistryKind]): Pick<FilterOption, 'icon'> =>
+    'logoVersion' in x && x.logoVersion
+      ? { icon: <BrandMark brand={x} className="size-[18px] align-middle" /> }
+      : {};
   const registryValues = (kind: RegistryKind): FilterDef['values'] => ({
     from: 'server',
     queryKey: ['filters', kind, accountIds],
@@ -111,6 +117,7 @@ export function useFilterRegistry() {
           value: x.id,
           label: registryName(kind, x),
           ...(description ? { description } : {}),
+          ...logoIcon(x),
         };
       });
       // The server orders a search by how well it matches; without one, A to Z.
@@ -121,7 +128,9 @@ export function useFilterRegistry() {
         ids.map((id) =>
           api
             .get<RegistryItem[RegistryKind]>(inventoryPaths.registryItem(kind, id))
-            .then((x) => ({ value: x.id, label: registryName(kind, x) }))
+            .then(
+              (x): FilterOption => ({ value: x.id, label: registryName(kind, x), ...logoIcon(x) }),
+            )
             .catch(() => null),
         ),
       );

@@ -228,6 +228,14 @@ export function tagsOf(inv: InventoryState, t: StoredThing): ThingRow['tags'] {
     );
 }
 
+/** A thing's brand with its logo's flag and version, as the server sends it (#556). */
+function brandOf(inv: InventoryState, ref: ThingView['brand']): ThingView['brand'] {
+  if (!ref) return null;
+  const b = inv.brands.find((x) => x.id === ref.id);
+  if (b?.hasLogo === undefined && b?.logoVersion === undefined) return ref;
+  return { ...ref, hasLogo: !!b?.logoVersion, logoVersion: b?.logoVersion ?? null };
+}
+
 export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
   const { deletedAt: _d, trashBatchId: _b, deletedBy: _by, links, rackAt: _r, ...own } = t;
   const contents = contentsOf(inv, t.id);
@@ -245,6 +253,7 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
         }
       : null,
     ...rowOf(inv, t),
+    brand: brandOf(inv, t.brand),
     isContainer: t.isContainer || contents.length > 0,
     contentsCount: contents.length,
     links: links.flatMap((l) => {

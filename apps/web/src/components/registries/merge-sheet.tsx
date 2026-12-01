@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DialogFooter } from '@/components/ui/dialog';
 import { invalidateRegistry, registryApi, useRegistryAll } from './api';
+import { BrandOptionItem } from './brand-mark';
 
 export type MergeSubject = { id: string; name: string; accountId: string; targetId?: string };
 
@@ -65,7 +66,12 @@ function MergeForm({
   const [target, setTarget] = useState<string | null>(subject.targetId ?? null);
   const options = (all.data?.items ?? [])
     .filter((x) => x.id !== subject.id)
-    .map((x) => ({ id: x.id, label: 'displayName' in x ? x.displayName : x.name }));
+    .map((x) => ({
+      id: x.id,
+      label: 'displayName' in x ? x.displayName : x.name,
+      // A brand's logo beside its name (#556).
+      ...('logoVersion' in x && x.logoVersion ? { logoVersion: x.logoVersion } : {}),
+    }));
   const into = options.find((o) => o.id === target)?.label ?? '';
   const merge = useMutation({
     mutationFn: (to: string) => registryApi.mergeInto(kind, subject.id, to),
@@ -98,7 +104,9 @@ function MergeForm({
         items={options}
         selectedKey={target}
         onSelectionChange={(k) => setTarget(k ? String(k) : null)}
-      />
+      >
+        {(item) => <BrandOptionItem item={item} />}
+      </Combobox>
       {merge.error ? <Notice tone="danger">{errorText(merge.error)}</Notice> : null}
       <DialogFooter>
         <Button variant="secondary" onPress={onCancel}>
