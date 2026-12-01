@@ -145,6 +145,9 @@ holds at most 20 of them.
   an odometer in miles. What you've saved never changes: sizes stay in centimetres and readings as
   you entered them. An odometer has its own unit: see [Vehicles](/users/vehicles/#units).
 - **Content width**: **Centered** or **Full width**, on screens 768 px and wider.
+- **Place tree**: **On wide screens** (beside the page from 1280 px, inside it below) or **Always
+  beside** (from 768 px with the sidebar collapsed, from 1024 px with it open), on screens 768 px
+  and wider.
 
 ## 7. Take a tour
 

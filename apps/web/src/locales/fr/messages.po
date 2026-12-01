@@ -29320,3 +29320,151 @@ msgstr "Un propriétaire ou un administrateur les active dans « Ce que vous sui
 #: src/components/counts/counts-list.tsx
 msgid "Counts are off here: this lists the box checks."
 msgstr "Les comptages sont désactivés ici : cette liste montre les vérifications de boîtes."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The QR code holds"
+msgstr "Le code QR contient"
+
+#: src/components/labels/stock-picker.tsx
+msgid "The link"
+msgstr "Le lien"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Any phone camera opens it."
+msgstr "L’appareil photo de n’importe quel téléphone l’ouvre."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The code only"
+msgstr "Le code seul"
+
+#: src/components/labels/stock-picker.tsx
+msgid "A smaller QR code. Scan it with Kept's scanner."
+msgstr "Un code QR plus petit. Scannez-le avec le scanner de Kept."
+
+#: src/components/scan/session/session-screen.tsx
+msgid "Counts are off there"
+msgstr "Les comptages sont désactivés là-bas"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Canapé d’angle"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Îlot central"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Four"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Aspirateur balai"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Guitare"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Aquarium"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Guitare murale"
+
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Arborescence des emplacements"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "À côté de la page à partir de 1280 px, dans la page dans une fenêtre plus étroite. Les téléphones l’affichent toujours dans la page."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "Sur grand écran"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Toujours à côté"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Revenir en haut"
+
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "Modifier les photos"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "Photos de {0}"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "La première photo est la couverture, affichée dans les listes et en haut de la page. Faites glisser une photo, ou utilisez ses boutons, pour changer l’ordre."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "La première photo est la couverture, affichée dans les listes et en haut de la page."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "Photo {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "Couverture"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "Faire de la photo {n} la couverture"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "Mettre en couverture"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "Avancer la photo {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "Reculer la photo {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "Cette photo est maintenant la couverture."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "Photo déplacée en position {0} sur {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "Photo retirée"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "Photos de {name} remises dans un nouvel ordre"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, one {# fichier ajouté aux Documents} other {# fichiers ajoutés aux Documents}}"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, one {# photo ajoutée} other {# photos ajoutées}}"
+
+#: src/components/things/drop-files.tsx
+msgid "Drop to add to <0>{name}</0>"
+msgstr "Déposez pour ajouter à <0>{name}</0>"
+
+#: src/components/things/drop-files.tsx
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "Les photos vont dans ses photos, les autres fichiers dans Documents."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Changer de caméra"

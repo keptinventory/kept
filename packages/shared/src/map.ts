@@ -22,9 +22,9 @@
  * to the wall it faces away from, at a height: `wall` is where its middle hangs until someone
  * says otherwise. Which wall comes from its turn (wallOfTurn); the layout stores the height.
  *
- * Sized shapes (#240, #241, #485): a cube shelf, a bookcase and a shelving unit are drawn from
- * their numbers, which a node's stored model carries after the shape's key (SizedModelKey). Every
- * other model has one size, its catalogue entry's.
+ * Sized shapes (#240, #241, #485, #569): a cube shelf, a bookcase, a shelving unit and a kitchen
+ * island are drawn from their numbers, which a node's stored model carries after the shape's key
+ * (SizedModelKey). Every other model has one size, its catalogue entry's.
  */
 import { ROOM_SIDE_CM } from './length.js';
 
@@ -91,6 +91,9 @@ export type MapModel = Readonly<{
 
 export const MAP_MODELS = {
   sofa: { w: 1.81, d: 0.82, h: 0.71, kind: 'furniture', glb: 'sofa_02', simple: 'sofa' },
+  /** A large L-shaped corner sofa (#571): three seats along its back and a chaise on its right,
+   * coming forward. Drawn in code. */
+  corner_sofa: { w: 2.8, d: 1.6, h: 0.85, kind: 'furniture' },
   armchair: { w: 0.82, d: 0.99, h: 1.02, kind: 'furniture', glb: 'modern_arm_chair_01' },
   coffee_table: {
     w: 1.2,
@@ -223,12 +226,18 @@ export const MAP_MODELS = {
   /** A shelving unit drawn from its size (#485): four posts and its shelves, open on every side;
    * 90 × 50 × 180 cm with 4 shelves, as the built-in shelving unit template has. */
   shelving_unit: { w: 0.9, d: 0.5, h: 1.8, kind: 'storage', holds: true },
+  /** A kitchen island standing free in the room, drawn from its size (#569): cupboards and
+   * drawers under a worktop that overhangs its back for stools; 180 × 90 × 90 cm at first. Small
+   * things stand on its top, at whatever height it is given. */
+  kitchen_island: { w: 1.8, d: 0.9, h: 0.9, kind: 'furniture', top: 0.9, holds: true },
   lamp: { w: 0.4, d: 0.4, kind: 'thing' },
   counter: { w: 1.8, d: 0.62, kind: 'furniture', top: 0.92, holds: true },
   sink: { w: 1.2, d: 0.62, kind: 'furniture', top: 0.92, holds: true },
   fridge: { w: 0.7, d: 0.7, kind: 'thing' },
   coffee_machine: { w: 0.3, d: 0.36, kind: 'thing' },
   microwave: { w: 0.5, d: 0.38, kind: 'thing' },
+  /** A freestanding cooker (#570): an oven with a hob on top, standing on the floor. */
+  oven: { w: 0.6, d: 0.6, h: 0.9, kind: 'thing' },
   dining: { w: 1.6, d: 0.9, kind: 'furniture', top: 0.75 },
   bed: { w: 1.7, d: 2.15, kind: 'furniture' },
   wardrobe: { w: 1.5, d: 0.6, kind: 'storage', holds: true },
@@ -310,7 +319,14 @@ export const MAP_MODELS = {
   washer: { w: 0.6, d: 0.6, kind: 'thing' },
   /** A water purifier standing on the floor (#443): a narrow cabinet, its tap under a panel. */
   water_purifier: { w: 0.31, d: 0.36, h: 1.29, kind: 'thing' },
+  /** A cordless stick vacuum standing upright on its floor head (#568). */
+  stick_vacuum: { w: 0.26, d: 0.22, h: 1.15, kind: 'thing' },
   workbench: { w: 1.8, d: 0.7, kind: 'furniture', top: 0.92, holds: true },
+  /** A guitar on a floor stand (#566), leaning back a little; the stand's legs make it deeper
+   * than the guitar. */
+  guitar: { w: 0.4, d: 0.36, h: 1.04, kind: 'thing' },
+  /** A fish tank on a desk or a cabinet (#567): glass, water, gravel and a lid. */
+  aquarium: { w: 0.6, d: 0.3, h: 0.4, kind: 'thing', small: true },
   // On a wall (#138), drawn at real sizes. The tool wall is a 1.2 × 0.6 m pegboard over a bench:
   // tools hang from its hooks, their tops 5 cm under its top edge.
   tool_wall: {
@@ -341,6 +357,8 @@ export const MAP_MODELS = {
   /** A framed picture or a mirror. */
   picture: { w: 0.7, d: 0.03, h: 0.5, kind: 'thing', wall: 1.5 },
   clock: { w: 0.3, d: 0.05, h: 0.3, kind: 'thing', wall: 1.8 },
+  /** A guitar hung on the wall by its head from a hanger (#566). */
+  wall_guitar: { w: 0.38, d: 0.12, h: 1.01, kind: 'thing', wall: 1.45 },
   /** A coat rail of five hooks: bags and coats hang from it. */
   hooks: {
     w: 0.6,
@@ -367,30 +385,32 @@ export const MAP_MODELS = {
 export type MapModelKey = keyof typeof MAP_MODELS;
 export const MAP_MODEL_KEYS = Object.keys(MAP_MODELS) as MapModelKey[];
 
-// ---- Sized shapes (#240, #241, #485) -----------------------------------------------------------
+// ---- Sized shapes (#240, #241, #485, #569) ------------------------------------------------------
 
 /**
  * A cube shelf's grid, `across` × `up` cubes (lying down is the same unit with the numbers
  * swapped: 1 × 4 standing, 4 × 1 lying); a bookcase's width, depth and height in centimetres and
  * its levels, the spaces things stand in, the bottom one included; a shelving unit's width, depth
  * and height in centimetres and its shelves, the boards things stand on, from the bottom one to
- * the top.
+ * the top; a kitchen island's width, depth and height in centimetres, its worktop's height.
  */
 export type SizedShape =
   | { base: 'cube_grid'; across: number; up: number }
   | { base: 'bookcase'; w: number; d: number; h: number; levels: number }
-  | { base: 'shelving_unit'; w: number; d: number; h: number; shelves: number };
+  | { base: 'shelving_unit'; w: number; d: number; h: number; shelves: number }
+  | { base: 'kitchen_island'; w: number; d: number; h: number };
 
 /**
  * A sized shape as a node stores it, its numbers after its key: `cube_grid_3x2` (3 across, 2 up),
  * `bookcase_60x28x106_3` (centimetres, then levels), `shelving_unit_120x60x200_4` (centimetres,
- * then shelves). Its first size is the bare key. One spelling per size, so the layout's format,
- * the API and the database's check stay as they were.
+ * then shelves), `kitchen_island_240x100x92` (centimetres). Its first size is the bare key. One
+ * spelling per size, so the layout's format, the API and the database's check stay as they were.
  */
 export type SizedModelKey =
   | `cube_grid_${number}x${number}`
   | `bookcase_${number}x${number}x${number}_${number}`
-  | `shelving_unit_${number}x${number}x${number}_${number}`;
+  | `shelving_unit_${number}x${number}x${number}_${number}`
+  | `kitchen_island_${number}x${number}x${number}`;
 
 /** What a node's model may be: a catalogue shape, or a sized shape with its numbers. */
 export type MapShapeKey = MapModelKey | SizedModelKey;
@@ -425,6 +445,15 @@ export const SHELVING_UNIT = {
   start: { w: 90, d: 50, h: 180, shelves: 4 },
 } as const;
 
+/** A kitchen island's limits in centimetres (#569), and its first size: a worktop from a
+ * low table's height to a bar's. */
+export const KITCHEN_ISLAND = {
+  w: [60, 400],
+  d: [50, 150],
+  h: [70, 110],
+  start: { w: 180, d: 90, h: 90 },
+} as const;
+
 /** A cube shelf's side in centimetres for `n` cubes. */
 export const cubeRunCm = (n: number): number =>
   2 * CUBE_GRID.frame + n * CUBE_GRID.cube + (n - 1) * CUBE_GRID.divider;
@@ -451,6 +480,12 @@ function sizedOk(s: SizedShape): boolean {
       within(s.h, SHELVING_UNIT.h) &&
       within(s.shelves, [SHELVING_UNIT.shelves[0], shelvingMaxShelves(s.h)])
     );
+  if (s.base === 'kitchen_island')
+    return (
+      within(s.w, KITCHEN_ISLAND.w) &&
+      within(s.d, KITCHEN_ISLAND.d) &&
+      within(s.h, KITCHEN_ISLAND.h)
+    );
   return (
     within(s.w, BOOKCASE.w) &&
     within(s.d, BOOKCASE.d) &&
@@ -466,6 +501,10 @@ const isStart = (s: SizedShape): boolean => {
     const u = SHELVING_UNIT.start;
     return s.w === u.w && s.d === u.d && s.h === u.h && s.shelves === u.shelves;
   }
+  if (s.base === 'kitchen_island') {
+    const k = KITCHEN_ISLAND.start;
+    return s.w === k.w && s.d === k.d && s.h === k.h;
+  }
   const a = BOOKCASE.start;
   return s.w === a.w && s.d === a.d && s.h === a.h && s.levels === a.levels;
 };
@@ -475,11 +514,12 @@ export function sizedKey(s: SizedShape): MapShapeKey {
   if (isStart(s)) return s.base;
   if (s.base === 'cube_grid') return `cube_grid_${s.across}x${s.up}`;
   if (s.base === 'shelving_unit') return `shelving_unit_${s.w}x${s.d}x${s.h}_${s.shelves}`;
+  if (s.base === 'kitchen_island') return `kitchen_island_${s.w}x${s.d}x${s.h}`;
   return `bookcase_${s.w}x${s.d}x${s.h}_${s.levels}`;
 }
 
 const SIZED_KEY =
-  /^(cube_grid|bookcase|shelving_unit)_([1-9][0-9]{0,2})x([1-9][0-9]{0,2})(?:x([1-9][0-9]{0,2})_([1-9][0-9]?))?$/;
+  /^(cube_grid|bookcase|shelving_unit|kitchen_island)_([1-9][0-9]{0,2})x([1-9][0-9]{0,2})(?:x([1-9][0-9]{0,2})(?:_([1-9][0-9]?))?)?$/;
 
 /** A sized shape's numbers from a stored model (a bare key gives its first size), or null for
  * any other model and for numbers out of range or spelled another way. */
@@ -487,17 +527,21 @@ export function sizedOf(key: string): SizedShape | null {
   if (key === 'cube_grid') return { base: 'cube_grid', ...CUBE_GRID.start };
   if (key === 'bookcase') return { base: 'bookcase', ...BOOKCASE.start };
   if (key === 'shelving_unit') return { base: 'shelving_unit', ...SHELVING_UNIT.start };
+  if (key === 'kitchen_island') return { base: 'kitchen_island', ...KITCHEN_ISLAND.start };
   const m = SIZED_KEY.exec(key);
   if (!m) return null;
   const [, base, a, b, c, count] = m;
+  // Each spells its own numbers: a cube shelf two, a kitchen island three, the others a count too.
   const s: SizedShape | null =
     base === 'cube_grid' && c === undefined
       ? { base, across: Number(a), up: Number(b) }
-      : base === 'bookcase' && c !== undefined
+      : base === 'bookcase' && count !== undefined
         ? { base, w: Number(a), d: Number(b), h: Number(c), levels: Number(count) }
-        : base === 'shelving_unit' && c !== undefined
+        : base === 'shelving_unit' && count !== undefined
           ? { base, w: Number(a), d: Number(b), h: Number(c), shelves: Number(count) }
-          : null;
+          : base === 'kitchen_island' && c !== undefined && count === undefined
+            ? { base, w: Number(a), d: Number(b), h: Number(c) }
+            : null;
   return s && sizedOk(s) && sizedKey(s) === key ? s : null;
 }
 
@@ -509,6 +553,10 @@ export const baseModel = (key: MapShapeKey): MapModelKey =>
 function sizedModel(s: SizedShape): MapModel {
   if (s.base === 'bookcase' || s.base === 'shelving_unit')
     return { ...MAP_MODELS[s.base], w: s.w / 100, d: s.d / 100, h: s.h / 100 };
+  if (s.base === 'kitchen_island') {
+    const h = s.h / 100;
+    return { ...MAP_MODELS.kitchen_island, w: s.w / 100, d: s.d / 100, h, top: h };
+  }
   const h = cubeRunCm(s.up) / 100;
   return { ...MAP_MODELS.cube_grid, w: cubeRunCm(s.across) / 100, h, top: h };
 }
@@ -604,6 +652,10 @@ export const EDGE_FIT = { d: 0.12, h: 0.2 } as const;
  * no wider than the board, and no holder itself. A thing with no height counts as `h`. */
 export const HOOK_FIT = { h: 0.6, unknown: 0.3 } as const;
 
+/** Small things that stand on a desk or a shelf but never hang from hooks or a pegboard: a fish
+ * tank full of water (#567). */
+const NEVER_HUNG: ReadonlySet<MapModelKey> = new Set(['aquarium']);
+
 /** Whether `host` can carry `child` (the server's check and the web's). */
 export function canCarry(host: MapShapeKey, child: MapShapeKey): boolean {
   const h = mapModel(host);
@@ -628,6 +680,7 @@ export function canCarry(host: MapShapeKey, child: MapShapeKey): boolean {
       !c.mount &&
       c.top === undefined &&
       c.wall === undefined &&
+      !NEVER_HUNG.has(baseModel(child)) &&
       (c.h ?? HOOK_FIT.unknown) <= HOOK_FIT.h &&
       c.w <= h.w
     );

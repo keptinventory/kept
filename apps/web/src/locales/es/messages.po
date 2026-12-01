@@ -2140,7 +2140,7 @@ msgstr "Cerrar"
 
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Close box check"
-msgstr "Cerrar verificación de caja"
+msgstr "Cerrar revisión de caja"
 
 #: src/components/scan/scan-screen.tsx
 msgid "Close scanner"
@@ -26108,7 +26108,7 @@ msgstr "Dejar de contar regularmente"
 
 #: src/components/counts/counts-list.tsx
 msgid "Box checks"
-msgstr "Verificaciones de caja"
+msgstr "Revisiones de caja"
 
 #: src/components/counts/counts-list.tsx
 msgid "Had missing"
@@ -26136,7 +26136,7 @@ msgstr "Aún no hay conteos"
 
 #: src/components/counts/counts-list.tsx
 msgid "Count a place or a box from Scan: every count and box check is kept here, with what was found and what was missing."
-msgstr "Cuenta un lugar o una caja desde Escanear: aquí se guardan todos los conteos y verificaciones de caja, con lo que se encontró y lo que faltaba."
+msgstr "Cuenta un lugar o una caja desde Escanear: aquí se guardan todos los conteos y revisiones de caja, con lo que se encontró y lo que faltaba."
 
 #: src/components/counts/counts-list.tsx
 msgid "{missing, plural, one {# missing} other {# missing}}"
@@ -29320,3 +29320,151 @@ msgstr "Un propietario o administrador los activa en «Qué seguir» de una ubic
 #: src/components/counts/counts-list.tsx
 msgid "Counts are off here: this lists the box checks."
 msgstr "Los conteos están desactivados aquí: esta lista muestra las revisiones de caja."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The QR code holds"
+msgstr "El código QR contiene"
+
+#: src/components/labels/stock-picker.tsx
+msgid "The link"
+msgstr "El enlace"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Any phone camera opens it."
+msgstr "Lo abre la cámara de cualquier teléfono."
+
+#: src/components/labels/stock-picker.tsx
+msgid "The code only"
+msgstr "Solo el código"
+
+#: src/components/labels/stock-picker.tsx
+msgid "A smaller QR code. Scan it with Kept's scanner."
+msgstr "Un código QR más pequeño. Escanéalo con el escáner de Kept."
+
+#: src/components/scan/session/session-screen.tsx
+msgid "Counts are off there"
+msgstr "Los conteos están desactivados allí"
+
+#: src/map/labels.ts
+msgid "Corner sofa"
+msgstr "Sofá esquinero"
+
+#: src/map/labels.ts
+msgid "Kitchen island"
+msgstr "Isla de cocina"
+
+#: src/map/labels.ts
+msgid "Oven"
+msgstr "Horno"
+
+#: src/map/labels.ts
+msgid "Stick vacuum"
+msgstr "Aspiradora escoba"
+
+#: src/map/labels.ts
+msgid "Guitar"
+msgstr "Guitarra"
+
+#: src/map/labels.ts
+msgid "Aquarium"
+msgstr "Acuario"
+
+#: src/map/labels.ts
+msgid "Wall guitar"
+msgstr "Guitarra de pared"
+
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Árbol de lugares"
+
+#: src/components/display-prefs.tsx
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Al lado de la página desde 1280 px, dentro de ella en una ventana más estrecha. Los teléfonos siempre lo muestran dentro de la página."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "En pantallas anchas"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Siempre al lado"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Volver arriba"
+
+#: src/components/things/photos.tsx
+msgid "Edit photos"
+msgstr "Editar fotos"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photos of {0}"
+msgstr "Fotos de {0}"
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page. Drag a photo, or use its buttons, to change the order."
+msgstr "La primera foto es la portada, la que se ve en las listas y arriba en la página. Arrastra una foto, o usa sus botones, para cambiar el orden."
+
+#: src/components/things/photo-edit.tsx
+msgid "The first photo is the cover, shown in lists and at the top of the page."
+msgstr "La primera foto es la portada, la que se ve en las listas y arriba en la página."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo {n}"
+msgstr "Foto {n}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Cover"
+msgstr "Portada"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make photo {n} the cover"
+msgstr "Hacer de la foto {n} la portada"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover"
+msgstr "Hacer portada"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} earlier"
+msgstr "Mover la foto {n} antes"
+
+#: src/components/things/photo-edit.tsx
+msgid "Move photo {n} later"
+msgstr "Mover la foto {n} después"
+
+#: src/components/things/photo-edit.tsx
+msgid "That photo is now the cover."
+msgstr "Esa foto es ahora la portada."
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo moved to {0} of {1}"
+msgstr "Foto movida a {0} de {1}"
+
+#: src/components/things/photo-edit.tsx
+msgid "Photo removed"
+msgstr "Foto quitada"
+
+#: src/components/history/labels.ts
+msgid "Put the photos of {name} in a new order"
+msgstr "Fotos de {name} en un nuevo orden"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedFiles, plural, one {# file added to Paperwork} other {# files added to Paperwork}}"
+msgstr "{addedFiles, plural, one {# archivo añadido a Documentación} other {# archivos añadidos a Documentación}}"
+
+#: src/components/things/drop-files.tsx
+msgid "{addedPhotos, plural, one {# photo added} other {# photos added}}"
+msgstr "{addedPhotos, plural, one {# foto añadida} other {# fotos añadidas}}"
+
+#: src/components/things/drop-files.tsx
+msgid "Drop to add to <0>{name}</0>"
+msgstr "Suelta para añadir a <0>{name}</0>"
+
+#: src/components/things/drop-files.tsx
+msgid "Photos go to its photos, other files to Paperwork."
+msgstr "Las fotos van a sus fotos; los demás archivos, a Documentación."
+
+#: src/components/scan/scanner-view.tsx
+msgid "Switch camera"
+msgstr "Cambiar de cámara"

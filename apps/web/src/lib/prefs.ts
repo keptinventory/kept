@@ -66,6 +66,14 @@ export const PLACE_TREE_MIN = 208;
 /** Enough for five levels and a long name. The column also stops at 40% of the page's area. */
 export const PLACE_TREE_MAX = 512;
 
+/**
+ * #505: where the place tree goes. `wide`, the default: beside the page from 1280 px, inside it
+ * below. `always`: beside the page at any width where the sidebar shows (768 px up). A phone
+ * always has it inside the page. Remembered per device; React decides, so no pre-paint step.
+ */
+export type PlaceTreeBesidePref = 'wide' | 'always';
+export const PLACE_TREE_BESIDE_KEY = 'kept.placeTreeBeside';
+
 /** A width within the bounds. `limit` is what fits this page now; it never beats the minimum. */
 export function clampPlaceTreeWidth(px: number, limit: number = PLACE_TREE_MAX): number {
   const max = Math.max(PLACE_TREE_MIN, Math.min(limit, PLACE_TREE_MAX));
@@ -216,6 +224,10 @@ export function storedPlaceTreeCollapsed(): boolean {
   return read(PLACE_TREE_KEY) === 'collapsed';
 }
 
+export function storedPlaceTreeBeside(): PlaceTreeBesidePref {
+  return read(PLACE_TREE_BESIDE_KEY) === 'always' ? 'always' : 'wide';
+}
+
 export function storedPlaceTreeWidth(): number {
   return parsePlaceTreeWidth(read(PLACE_TREE_WIDTH_KEY));
 }
@@ -246,6 +258,7 @@ type State = {
   sidebarCollapsed: boolean;
   placeTreeCollapsed: boolean;
   placeTreeWidth: number;
+  placeTreeBeside: PlaceTreeBesidePref;
 };
 
 let state: State = {
@@ -260,6 +273,7 @@ let state: State = {
   sidebarCollapsed: false,
   placeTreeCollapsed: storedPlaceTreeCollapsed(),
   placeTreeWidth: storedPlaceTreeWidth(),
+  placeTreeBeside: storedPlaceTreeBeside(),
 };
 state = {
   ...state,
@@ -376,6 +390,12 @@ export function toggleSidebar(): void {
 export function setPlaceTreeCollapsed(placeTreeCollapsed: boolean): void {
   write(PLACE_TREE_KEY, placeTreeCollapsed ? 'collapsed' : null);
   set({ placeTreeCollapsed });
+}
+
+/** #505: beside the page at any width, or from 1280 px; the default forgets the choice. */
+export function setPlaceTreeBeside(placeTreeBeside: PlaceTreeBesidePref): void {
+  write(PLACE_TREE_BESIDE_KEY, placeTreeBeside === 'always' ? 'always' : null);
+  set({ placeTreeBeside });
 }
 
 /**

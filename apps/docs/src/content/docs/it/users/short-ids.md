@@ -29,11 +29,13 @@ I tipi di etichetta (con **Unità** su **Imperiale** in Impostazioni → Profilo
 Rotoli e nastro stampano un'etichetta per pagina, alla dimensione dell'etichetta: nella finestra di stampa, scegli la tua stampante di etichette e quella dimensione. Per un'app da etichettatrice che accetta immagini, **Condividi come immagini** genera un PNG per etichetta. Il nastro stretto non ha spazio per un codice QR scansionabile, quindi trasporta l'ID breve ingrandito: lo scanner lo legge dal testo ([Scansione di un codice senza QR
 code](#scansione-di-un-codice-senza-qr-code)).
 
+**Il codice QR contiene**, sotto il supporto per etichette per i supporti con codice QR: **Il link** (predefinito), che la fotocamera di qualsiasi telefono apre, oppure **Solo il codice**: il solo ID breve, un codice QR molto più piccolo, più facile da stampare e da scansionare sulle etichette piccole. Solo lo scanner di Kept legge un'etichetta con il solo codice; la fotocamera di un telefono mostra soltanto il testo. Le etichette di entrambi i tipi continuano a funzionare, e la scelta viene ricordata su questo browser, come il supporto.
+
 Dopo la stampa, **Stampate bene?** chiede conferma sul lotto appena stampato e lo registra; da allora quegli oggetti e posti mostrano il nastro ambra. **Lotti recenti** indica cosa contiene ciascuno, quando e dove è stato realizzato e se ha stampato correttamente; quello non ancora confermato può essere segnato **Stampato bene** o **Non stampato** lì, e ristampato con gli stessi codici. Stampar di nuovo gli stessi oggetti mentre il foglio non è ancora confermato propone quel foglio invece di uno nuovo. Gli oggetti il cui ID è ancora in attesa non possono essere stampate.
 
 ## Scansione
 
-**Scansione** su Home e Ricerca apre la fotocamera.
+**Scansione** su Home e Ricerca apre la fotocamera. Su un telefono con più fotocamere posteriori, **Cambia fotocamera** (il pulsante della fotocamera sul lato dell'immagine) passa alla successiva: se un'etichetta piccola non va a fuoco, provane un'altra. Il telefono ricorda la tua scelta, e anche le [sessioni di scansione](/it/users/scanning-sessions/) la usano.
 
 | Scanni | Kept |
 |---|---|

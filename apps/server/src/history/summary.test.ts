@@ -213,6 +213,16 @@ describe('arrangements in words (#140)', () => {
     ).toEqual([
       'map.shape {"name":"Shelf 2","from":"shelving_unit","to":"bookcase","vocab":"model"}',
     ]);
+    // A kitchen island's new size (#569), by its code.
+    expect(
+      text(
+        arrangeLines(
+          [n('shelf', { model: 'kitchen_island' })],
+          [n('shelf', { model: 'kitchen_island_240x100x92' })],
+          names,
+        ),
+      ),
+    ).toEqual(['map.resize {"name":"Shelf 2"}']);
     // The web says a shape by its code, so the numbers stay out of it.
     expect(
       text(

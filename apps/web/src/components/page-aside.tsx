@@ -8,6 +8,12 @@
  * alone lays out the column. Nothing above this component renders when they change, which is what
  * keeps a selection, a typed search or an open sheet in the page (#336).
  *
+ * Where it shows (#505): from 1280 px by default. With Always beside, from 768 px while the
+ * sidebar is its icon rail and from 1024 px while it is open: either way the page keeps about a
+ * phone's width beside the tree (at 768 px with the open 240 px sidebar it would keep ~250 px).
+ * A phone keeps it inside the page: at 375 px the tree's 208 px minimum would leave the page a
+ * column too narrow for a name.
+ *
  * The width in `PAGE_WITH_ASIDE` is the real limit: 40% of the area, however the sidebar, the
  * assistant or Full width change it. `limit` measures the same thing for the separator's value.
  */
@@ -25,6 +31,7 @@ import { useLocale } from 'react-aria-components';
 import { PanelCollapseIcon, PanelExpandIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
+import { DOCKED, useMediaQuery, WIDE } from '@/lib/media';
 import {
   clampPlaceTreeWidth,
   PLACE_TREE_MAX,
@@ -48,6 +55,17 @@ const BIG_STEP = 48;
  */
 export const PAGE_WITH_ASIDE =
   'grid min-w-0 grid-cols-[max(208px,min(var(--place-tree-width,240px),40%))_minmax(0,1fr)] items-start gap-6 transition-[grid-template-columns] duration-200 ease-out tree-folded:grid-cols-[40px_minmax(0,1fr)] pointer-coarse:tree-folded:grid-cols-[44px_minmax(0,1fr)] motion-reduce:transition-none has-[[data-resizing]]:transition-none';
+
+/** Where Always beside starts while the sidebar is open (#505); with its rail, `WIDE` (768 px). */
+export const BESIDE_WITH_SIDEBAR = '(min-width: 1024px)';
+
+/** Whether a page puts the place tree beside it now (#505), else inside it. */
+export function usePlaceTreeBeside(): boolean {
+  const { placeTreeBeside, sidebarCollapsed } = usePrefs();
+  const docked = useMediaQuery(DOCKED);
+  const wide = useMediaQuery(sidebarCollapsed ? WIDE : BESIDE_WITH_SIDEBAR);
+  return docked || (placeTreeBeside === 'always' && wide);
+}
 
 export function PageAside({ children }: { children: ReactNode }) {
   const { t } = useLingui();
@@ -140,8 +158,11 @@ export function PageAside({ children }: { children: ReactNode }) {
         {/* Laid out at its final width while the column's width animates, so the rows don't
             rewrap, as the sidebar does. Kept mounted when folded: its folds and scroll stay. */}
         <div className="overflow-x-clip tree-folded:hidden">
+          {/* The tree keeps its scroll from page to page (#574, places/tree-scroll.ts): this
+              is the box it finds and scrolls. */}
           <div
             id={panelId}
+            data-place-tree-scroll=""
             style={{ inlineSize: `${width}px` }}
             className="max-h-[calc(100dvh-6rem)] scroll-pt-11 overflow-y-auto"
           >

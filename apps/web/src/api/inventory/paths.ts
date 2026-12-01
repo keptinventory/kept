@@ -87,6 +87,8 @@ export const inventoryPaths = {
   thingLinks: (id: string) => `${V1}/things/${seg(id)}/links`,
   thingLink: (linkId: string) => `${V1}/thing-links/${seg(linkId)}`,
   thingConvertToPlace: (id: string) => `${V1}/things/${seg(id)}/convert-to-place`,
+  /** #503: a thing's photos in a new order; the first is its cover. */
+  thingPhotoOrder: (id: string) => `${V1}/things/${seg(id)}/photo-order`,
   code: (code: string) => `${V1}/codes/${seg(code)}`,
 
   // ----- moves (task 15) -----
@@ -235,6 +237,7 @@ export const METHODS: Record<keyof typeof inventoryPaths, readonly Method[]> = {
   thingLinks: ['POST'],
   thingLink: ['DELETE'],
   thingConvertToPlace: ['POST'],
+  thingPhotoOrder: ['PUT'],
   code: ['GET'],
   movePreview: ['POST'],
   move: ['POST'],

@@ -143,6 +143,8 @@ tiene como máximo 20 de ellas.
   se quedan en centímetros y las lecturas como las introdujiste. Un odómetro tiene su propia unidad: consulta
   [Vehículos](/es/users/vehicles/#unidades).
 - **Ancho del contenido**: **Centrado** o **Ancho completo**, en pantallas de 768 px o más anchas.
+- **Árbol de lugares**: **En pantallas anchas** (al lado de la página desde 1280 px, dentro de ella por debajo)
+  o **Siempre al lado** (desde 768 px con la barra lateral contraída, desde 1024 px con ella abierta), en pantallas de 768 px o más anchas.
 
 ## 7. Toma el tour
 

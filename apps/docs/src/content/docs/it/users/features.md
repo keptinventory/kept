@@ -10,7 +10,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 ## Inventario
 
 - **[Luoghi, stanze e scatole](/it/users/locations/)**: case, garage, unità di deposito; posti
-  dentro altri posti. Sposta una scatola e ciò che contiene si sposta con essa. Un albero di posti che puoi allargare o ridurre.
+  dentro altri posti. Sposta una scatola e ciò che contiene si sposta con essa. Un albero di posti che puoi allargare, ridurre o tenere accanto alla pagina anche in una finestra più stretta (mai su un telefono), e che tiene il suo posto da una pagina all'altra.
 - **[Nascondi personale](/it/users/locations/#nascondi-personale)**: togli il tuo luogo personale dal
   menu, dalla Home, dagli elenchi e dalla ricerca, e mostralo di nuovo quando vuoi.
 - **[La posizione di un luogo](/it/users/locations/#la-sua-posizione)**: dal telefono o
@@ -24,7 +24,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
   cestino da cui ripristinare.
 - **[Foto, ricevute, manuali e garanzie](/it/users/photos-paperwork/)**: su ogni oggetto, con una
-  libreria di documenti; i file mantengono un nome che scegli tu. Modulo: Ricevute e garanzie, Documenti.
+  libreria di documenti; i file mantengono un nome che scegli tu; scegli la foto di copertina e l'ordine. Modulo: Ricevute e garanzie, Documenti.
+- **[Rilascia per aggiungere](/it/users/photos-paperwork/)**: trascina foto e file sulla pagina di un oggetto; le foto vanno tra le sue foto, gli altri file in Documenti.
 - **[Acquisti](/it/users/things/)**: quando e dove un oggetto è stato comprato, il prezzo, il totale e
   le tasse della ricevuta, e le sue ricevute, modificabili dalla pagina dell'oggetto.
 - **[Foto delle stanze](/it/users/room-photos/)**: fotografa una stanza, un armadio o una mensola; Kept elenca
@@ -37,7 +38,10 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 
 - **[La mappa del luogo](/it/users/location-map/)**: ogni luogo in 3D, con piani, stanze alle loro
   dimensioni reali (da 50 cm), mobili e i loro scomparti, e ciò che c'è dentro. Parte da una
-  pianta se ne hai una. Misure in metri o in piedi e pollici.
+  pianta se ne hai una. Misure in metri o in piedi e pollici. Tra le sue
+  [forme](/it/users/map-shapes/) ci sono uno scaffale dimensionato per larghezza, profondità, altezza
+  e ripiani, un’isola cucina dimensionata per larghezza, profondità e altezza, un depuratore d’acqua,
+  un forno, un divano angolare, una chitarra, un acquario e una scopa elettrica.
 - **[Il grafo](/it/users/graph/)**: i posti, le scatole e gli oggetti di un luogo in 2D o 3D.
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Modulo: Etichette e codici QR.
@@ -89,6 +93,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Uno scanner che riparte](/it/users/troubleshooting/#unetichetta-non-viene-scansionata)**: se
   non parte, **Riprova** riavvia la fotocamera e lo scanner, senza chiudere l'app. Le finestre
   restano sopra la tastiera del telefono.
+- **[Scegli la fotocamera posteriore](/it/users/short-ids/#scansione)**: su un telefono con più
+  fotocamere posteriori, **Cambia fotocamera** in Scansiona passa alla successiva, e il telefono
+  ricorda la tua scelta.
 
 ## IA, facoltativa
 
@@ -97,7 +104,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   da una foto; tu la confermi.
 - **L'assistente**: chiedi in parole semplici; le modifiche attendono il tuo OK.
 - **[Claude e altre app di IA](/it/users/mcp-clients/)**: un server MCP su `/mcp`; un'app collegata
-  resta collegata finché non la revochi. Modulo: Collega ChatGPT o Claude.
+  resta collegata finché non la revochi. Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)
+  legge e aggiunge anche garanzie, venditori e tag, e cambia il ciclo di vita di un oggetto, come fa lo
+  strumento `change_lifecycle`. Modulo: Collega ChatGPT o Claude.
 
 ## Funziona con
 

@@ -24,11 +24,13 @@ Los stocks de etiqueta (con **Unidades** en **Imperial** en Configuración → Y
 
 Los rollos y la cinta imprimen una etiqueta por página, del tamaño de la etiqueta: en el diálogo de impresión, elige tu impresora de etiquetas y ese tamaño. Para una app de etiquetadora que acepta imágenes, **Compartir como imágenes** genera una PNG por etiqueta. La cinta estrecha no tiene espacio para un código QR escaneable, así que lleva el ID corto en grande: el escáner lo lee del texto ([Escanear un código sin código QR](#escanear-un-código-sin-código-qr)).
 
+**El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
+
 Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo registra; a partir de entonces esos objetos y lugares muestran la cinta ámbar. **Lotes recientes** muestra lo que contiene cada uno, cuándo y dónde se hizo y si se imprimió; uno sin confirmar aún puede marcarse **Impreso correctamente** o **No impreso** ahí, y se reimprime con los mismos códigos. Imprimir los mismos objetos de nuevo mientras su hoja no está confirmada ofrece esa hoja en vez de una nueva. Los objetos cuyo ID sigue pendiente aún no pueden imprimirse.
 
 ## Escanear
 
-**Escanear** en Inicio y Búsqueda abre la cámara.
+**Escanear** en Inicio y Búsqueda abre la cámara. En un teléfono con más de una cámara trasera, **Cambiar de cámara** (el botón de cámara al lado de la imagen) pasa a la siguiente: si una etiqueta pequeña no se enfoca, prueba otra. El teléfono recuerda la que elegiste, y las [sesiones de escaneo](/es/users/scanning-sessions/) también la usan.
 
 | Escaneas | Kept |
 |---|---|
@@ -72,7 +74,7 @@ Una etiqueta sin código QR (cinta estrecha) se escanea por su ID corto impreso.
 - **Nunca un objeto equivocado.** Kept abre un código solo cuando leyó cada carácter con claridad, dos veces seguidas, y el código es uno de los tuyos. Cuando no está seguro, muestra el código que leyó y lo que abre, y pregunta **¿Es este el código?** antes de abrirlo. Un código que no coincide con ninguna de tus etiquetas no abre nada: **Escanear de nuevo**, o **Escribe el código**.
 - **Solo la impresión de Kept.** Lee el ID corto tal como lo imprime Kept, en su propio tipo de letra. Un código escrito a mano en una etiquetadora, con la fuente de la etiquetadora, puede no leerse: escríbelo en su lugar.
 
-Solo **Escanear** lee códigos impresos. Las sesiones de escaneo, la verificación de caja y la cámara de Capture leen solo códigos QR y códigos de barras.
+Solo **Escanear** lee códigos impresos. Las sesiones de escaneo, la revisión de caja y la cámara de Capture leen solo códigos QR y códigos de barras.
 
 ## Relacionado
 

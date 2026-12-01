@@ -19,12 +19,26 @@ nome ai file che hanno aggiunto, i proprietari e gli amministratori a qualsiasi 
 di un'auto, il contratto d'affitto di una casa e i manuali di una stanza sono nominati allo stesso
 modo.
 
+- **Rilascia per aggiungere:** trascina foto e file dal computer sulla pagina di un oggetto. Mentre
+  trascini, la pagina dice dove vanno: le foto tra le sue foto, come **Aggiungi una foto**, e ogni
+  altro file in Documenti come Documento con il suo nome, come **Aggiungi un file**. Valgono gli
+  stessi limiti e messaggi. Possono farlo proprietari, amministratori e membri; la pagina di chi
+  visualizza non accetta nulla, e **Aggiungi una foto** e **Aggiungi un file** restano per la
+  tastiera.
 - **Una foto a tutto schermo:** tocca la foto in alto nella pagina di un oggetto. Si apre adattata
   allo schermo, tutta la foto, per quanto alta o larga. Scorri, usa i tasti freccia oppure
   **Foto precedente** e **Foto successiva** per passare tra le foto. **+** (Ingrandisci) oppure un
   doppio clic mostra la foto nella dimensione originale, per spostarsi; **−** (Riduci) la riadatta
   allo schermo. Su un telefono un pizzico usa lo zoom del browser. **×** (Chiudi), Escape o Indietro
   la chiudono e la pagina resta sulla foto lasciata. Una foto già sulla pagina si apre anche offline.
+- **La copertina e l'ordine:** **Modifica le foto**, sotto la foto, elenca le foto dell'oggetto in
+  ordine. La prima è la **Copertina**, mostrata negli elenchi e in cima alla pagina. **Rendi
+  copertina** mette una foto per prima; trascina una foto su un'altra, o usa le frecce, per cambiare
+  l'ordine. Il cestino rimuove una foto, dopo che Kept chiede conferma; il file resta finché non
+  viene eliminato. Chi può modificare l'oggetto ne sceglie l'ordine; i membri rimuovono le foto che
+  hanno aggiunto, proprietari e amministratori qualsiasi. Consiglio: fotografa prima la targhetta
+  dati, perché l'acquisizione la legga, poi rendi copertina una foto dell'oggetto intero. I token
+  personali non cambiano le foto; lo fa l'app.
 - **Modalità di acquisizione** (Cosa, Ricevuta, Etichetta, Lettura): con l'AI collegata, una
   ricevuta compila l'acquisto, un'etichetta compila marca, modello e seriale, e i valori suggeriti
   aspettano nell'**In arrivo** da accettare. Prezzi, date e seriali non vengono mai accettati al
@@ -40,7 +54,11 @@ modo.
   lo disattiva finché non viene salvato di nuovo.
 - **Garanzie** (Household e Complete) mostrano una barra di copertura dall'acquisto alla data di
   fine. Una **richiesta** registra una riparazione o una sostituzione, e una richiesta che non è
-  costata nulla mostra "La garanzia ti ha fatto risparmiare".
+  costata nulla mostra "La garanzia ti ha fatto risparmiare". Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)
+  legge le garanzie di un oggetto (`GET /api/v1/things/{id}/warranties`), comprese quelle a vita e quelle scadute, con i
+  dati di ogni documento ma mai un link al suo file. Uno che può modificare gli oggetti aggiunge una
+  garanzia (`POST` allo stesso indirizzo) e può annullarla per 7 giorni finché nessuno l'ha modificata
+  o le ha aggiunto una richiesta o un documento. Modifica, eliminazione e richieste restano nell'app.
 - **Documenti** nel menu sono i documenti propri del luogo (il contratto d'affitto,
   l'assicurazione della casa) e **In scadenza** elenca oggetti, documenti e garanzie per data. Il
   testo dei PDF è ricercabile.

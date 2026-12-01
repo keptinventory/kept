@@ -10,7 +10,9 @@ a location turns them on in **Location settings → What to track**
 ## Inventory
 
 - **[Locations, rooms and boxes](/users/locations/)**: homes, garages, storage units; places
-  inside places. Move a box and what's in it moves too. A place tree you can widen or collapse.
+  inside places. Move a box and what's in it moves too. A place tree you can widen or collapse,
+  keep beside the page on a narrower window (never on a phone), and that keeps its place from page
+  to page.
 - **[Hide Personal](/users/locations/#hide-personal)**: take your Personal location out of the
   menu, Home, lists and search, and show it again any time.
 - **[A location's position](/users/locations/#its-position)**: set it from the phone or
@@ -23,7 +25,10 @@ a location turns them on in **Location settings → What to track**
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
-  paperwork library; files keep a name you choose. Module: Receipts and warranties, Paperwork.
+  paperwork library; files keep a name you choose; you pick the cover photo and the order.
+  Module: Receipts and warranties, Paperwork.
+- **[Drop to add](/users/photos-paperwork/)**: drag photos and files onto a thing's page; photos
+  go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists
@@ -36,7 +41,10 @@ a location turns them on in **Location settings → What to track**
 
 - **[The location map](/users/location-map/)**: each location in 3D, with floors, rooms at their
   real size (from 50 cm), furniture and its compartments, and what's inside. Starts from a floor
-  plan if you have one. Sizes in metres or in feet and inches.
+  plan if you have one. Sizes in metres or in feet and inches. Its [shapes](/users/map-shapes/)
+  include a shelving unit sized by its width, depth, height and shelves, a kitchen island sized by
+  its width, depth and height, a water purifier, an oven, a corner sofa, a guitar, an aquarium and a
+  stick vacuum.
 - **[The graph](/users/graph/)**: a location's places, boxes and things in 2D or 3D.
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. Module: Labels and QR codes.
@@ -91,6 +99,8 @@ a location turns them on in **Location settings → What to track**
 - **[A scanner that starts again](/users/troubleshooting/#a-label-wont-scan)**: if it doesn't
   start, **Try again** restarts the camera and the scanner, with no need to close the app. Sheets
   stay above the phone's keyboard.
+- **[Choose the back camera](/users/short-ids/#scanning)**: on a phone with more than one back
+  camera, **Switch camera** on Scan moves to the next one, and the phone remembers your choice.
 
 ## AI, optional
 
@@ -99,7 +109,9 @@ a location turns them on in **Location settings → What to track**
   from a photo; you confirm it.
 - **The assistant**: ask in plain words; changes wait for your OK.
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
-  stays connected until you revoke it. Module: Connect ChatGPT or Claude.
+  stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)
+  also reads and adds warranties, vendors and tags, and changes a thing's lifecycle, as the tool
+  `change_lifecycle` does. Module: Connect ChatGPT or Claude.
 
 ## Works with
 
