@@ -125,6 +125,7 @@ a location turns them on in **Location settings → What to track**
   own dashboards; events posted to your own services.
 - **[Import and export](/users/import-export/)**: from Homebox, a spreadsheet (CSV) or another
   Kept; a vehicle's history from LubeLogger; full exports.
+  The codes a Homebox import kept can be removed in one go.
 
 ## Running it
 

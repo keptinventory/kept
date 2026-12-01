@@ -178,6 +178,12 @@ too. Homebox's long item and location IDs (the ones in its label links) are reme
 scanning but not listed. Imported things get Kept codes of their own, which stay out of lists until
 you print their labels.
 
+**Don't use the old labels?** Remove the asset IDs: one at a time with the trash icon beside the
+code on the thing, or every one in a location at once with **Remove Homebox codes** in **Settings →
+the location → General → Your own codes**, for owners and admins; it says how many first. One
+**Undo** puts them back. Codes you added stay, and so do Homebox's long IDs, so a label that links
+to one still opens its thing.
+
 ### Coming from an older Homebox
 
 A Homebox older than v0.26 can't make the export ZIP. Two ways in:

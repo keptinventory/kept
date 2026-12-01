@@ -249,6 +249,20 @@ describe('audited()', () => {
     );
   });
 
+  it('writes more subjects than one INSERT can carry (Postgres takes 65,535 parameters)', async () => {
+    const things = Array.from({ length: 22_000 }, () => newId());
+    const { id } = await asUser(t.userId, (tx) =>
+      audited(tx, locationUpdate({ subjects: things })),
+    );
+    const { rows } = await asOwner(db, (c) =>
+      c.query<{ n: number }>(
+        'SELECT count(*)::int AS n FROM public.audit_event_subjects WHERE event_id = $1',
+        [id],
+      ),
+    );
+    expect(rows[0]?.n).toBe(22_000);
+  });
+
   it('writes two events in one transaction without colliding', async () => {
     const ids = await asUser(t.userId, async (tx) => [
       (await audited(tx, locationUpdate({ subjects: [newId()] }))).id,

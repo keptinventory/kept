@@ -105,6 +105,8 @@ Seleziona ciò che vuoi e premi **Ripara**. Un solo **Annulla** torna indietro s
 
 **Le vecchie etichette continuano a funzionare.** Ogni ID risorsa di Homebox (`000-001`) viene ricordato ed elencato sotto **I tuoi codici** sull'oggetto. Lo scanner di Kept riconosce un'etichetta Homebox e apre l'oggetto importato; se punti il vecchio hostname di Homebox su Kept, la scansione con la fotocamera del telefono funziona anche. Gli ID lunghi di Homebox per oggetti e luoghi (quelli nei suoi link di etichetta) vengono ricordati per la scansione ma non elencati. Gli oggetti importati ricevono codici Kept propri, che restano fuori dagli elenchi finché non ne stampi le etichette.
 
+**Non usi le vecchie etichette?** Rimuovi gli ID risorsa: uno alla volta con l'icona del cestino accanto al codice sull'oggetto, oppure tutti quelli di un luogo in una volta con **Rimuovi codici Homebox** in **Impostazioni → il luogo → Generali → I tuoi codici personali**, per proprietari e amministratori; prima dice quanti sono. Un solo **Annulla** li rimette. I codici che hai aggiunto restano, e così gli ID lunghi di Homebox: un'etichetta che rimanda a uno di essi apre ancora il suo oggetto.
+
 ### Provenire da una Homebox più vecchia
 
 Una Homebox più vecchia della v0.26 non può creare lo ZIP di esportazione. Due modi per entrare:

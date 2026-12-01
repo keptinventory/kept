@@ -315,6 +315,8 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
     plural(p.count, `Moved # thing to ${p.name}`, `Moved # things to ${p.name}`),
   'label.claim': (p) => `Gave ${p.name} a label`,
   'location.own_codes': (p) => `Changed how ${p.name} numbers its codes`,
+  'location.homebox_codes': (p) => `Removed the Homebox codes in ${p.name}`,
+  'location.homebox_codes.one': (p) => `Removed the Homebox code ${p.code} from ${p.name}`,
   'location.transfer_ownership': (p) => `Handed ${p.name} to a new owner`,
   'report.generate': (p) => `Made an inventory report of ${p.name}`,
   'report.generate.insurance': (p) => `Made an insurance report for ${p.name}`,
@@ -540,6 +542,9 @@ function keyOf(event: RenderedAuditEvent, ctx: SummaryContext): SummaryKey {
       const counts = afterOf(event, 'counts') as { targets?: unknown } | null | undefined;
       return Number(counts?.targets ?? 1) > 1 ? 'scan.session.pack.many' : 'scan.session.pack';
     }
+    case 'location.homebox_codes':
+      // One thing's or place's single code (its page's remove button): the sentence names it.
+      return event.entity.type !== 'location' && homeboxCodeOf(event) ? `${action}.one` : action;
     case 'label_batch.create': {
       const kind = afterOf(event, 'kind');
       return kind === 'things'
@@ -554,6 +559,12 @@ function keyOf(event: RenderedAuditEvent, ctx: SummaryContext): SummaryKey {
 }
 
 const LEGACY: ReadonlySet<string> = new Set(LEGACY_AUDIT_ACTIONS);
+
+/** The one code a Homebox codes removal took away, as audit/render.ts renders it. */
+function homeboxCodeOf(event: RenderedAuditEvent): string | null {
+  const removed = beforeOf(event, 'homebox_codes') as { code?: unknown } | null | undefined;
+  return typeof removed?.code === 'string' ? removed.code : null;
+}
 
 const countOf = (value: unknown): number | null =>
   Array.isArray(value) ? value.length : typeof value === 'number' ? value : null;
@@ -582,6 +593,17 @@ export function linesOf(event: RenderedAuditEvent): SummaryLine[] {
     case 'capture.batch_undo':
       count('line.things', countOf(afterOf(event, 'trashed') ?? afterOf(event, 'restored')));
       break;
+    case 'location.homebox_codes': {
+      // The removed codes (or, on its undo, the ones put back), rendered as counts
+      // (audit/render.ts): how many things they were on, unless the row is one thing's own.
+      if (event.entity.type !== 'location') break;
+      const side = [beforeOf(event, 'homebox_codes'), afterOf(event, 'homebox_codes')].find(
+        (v): v is { things?: unknown } =>
+          !!v && typeof v === 'object' && Number((v as { codes?: unknown }).codes) > 0,
+      );
+      count('line.things', side ? Number(side.things) || null : null);
+      break;
+    }
     default:
       break;
   }
@@ -630,6 +652,7 @@ export function summarise(event: RenderedAuditEvent, ctx: SummaryContext): Summa
       if (typeof thing === 'string') params.serviceThingId = thing;
       else if (typeof place === 'string') params.servicePlaceId = place;
     }
+    if (key === 'location.homebox_codes.one') params.code = homeboxCodeOf(event) ?? '';
     if (key === 'thing.lifecycle') {
       // The stored code (`given_away`), never English: the web says it in the reader's language.
       // Left out when the row shows no lifecycle change.

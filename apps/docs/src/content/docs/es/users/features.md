@@ -120,7 +120,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Paneles](/es/users/dashboards/)** y **[webhooks](/es/users/webhooks/):** un resumen para tus propios
   paneles; eventos publicados en tus propios servicios.
 - **[Importar y exportar](/es/users/import-export/):** desde Homebox, una hoja de cálculo (CSV) u otro
-  Kept; el historial de un vehículo desde LubeLogger; exportaciones completas.
+  Kept; el historial de un vehículo desde LubeLogger; exportaciones completas. Los códigos que guardó una importación de Homebox se eliminan de una vez.
 
 ## Ejecutándolo
 

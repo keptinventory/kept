@@ -115,6 +115,8 @@ Tích cái bạn muốn và nhấn **Sửa**. Một **Hoàn tác** đưa tất c
 **Nhãn cũ vẫn hoạt động.** Mỗi ID tài sản Homebox (`000-001`) được nhớ và liệt kê dưới
 **Mã của bạn** trên đồ vật. Bộ quét Kept nhận diện nhãn Homebox và mở đồ vật nhập; nếu bạn trỏ hostname Homebox cũ tại Kept, quét bằng camera điện thoại cũng hoạt động. ID mục và vị trí dài của Homebox (cái trong liên kết nhãn của nó) được nhớ để quét nhưng không liệt kê. Đồ vật nhập nhận mã Kept riêng, ở ngoài danh sách cho đến khi bạn in nhãn của chúng.
 
+**Không dùng nhãn cũ?** Xóa các ID tài sản: từng cái bằng biểu tượng thùng rác cạnh mã trên đồ vật, hoặc tất cả trong một địa điểm cùng lúc bằng **Xóa mã Homebox** trong **Cài đặt → địa điểm → Chung → Các mã của riêng bạn**, dành cho chủ sở hữu và quản trị viên; nút này cho biết số lượng trước. Một lần **Hoàn tác** đưa chúng trở lại. Các mã bạn đã thêm vẫn được giữ, cả các ID dài của Homebox cũng vậy, nên nhãn liên kết tới một ID đó vẫn mở đồ vật của nó.
+
 ### Đến từ Homebox cũ hơn
 
 Homebox cũ hơn v0.26 không tạo được ZIP xuất. Hai cách vào:
