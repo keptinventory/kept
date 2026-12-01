@@ -3,14 +3,17 @@
  * shows where they go; a photo dropped goes to the thing's photos and any other file to its
  * Paperwork, through the same upload as Add a photo and Add a file, with the same errors. A
  * viewer can't add, so a drag shows them nothing and a drop adds nothing. A drag that carries no
- * files (text, a thing being moved) is left alone.
+ * files (text, a thing being moved) is left alone, and so is one that started on the page itself
+ * (a photo dragged off the carousel). While a sheet is open a drop belongs to the sheet, never
+ * to the thing: the purchase sheet's receipt must not land in the thing's Paperwork.
  */
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
+import { splitDropped } from '@/components/things/drop-files';
 import { findHeading, renderApp } from '@/test/app';
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -133,5 +136,58 @@ describe('dropping onto a thing', () => {
     fireEvent.drop(document.body, { dataTransfer });
     await new Promise((r) => setTimeout(r, 50));
     expect(mock.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
+  it('while a sheet is open there is no drop target, and a drop adds nothing to the thing', async () => {
+    const { user, mock } = await openTv();
+    const section = (await screen.findByRole('heading', { name: 'Purchase', level: 2 })).closest(
+      'section',
+    ) as HTMLElement;
+    await user.click(within(section).getByRole('button', { name: 'Edit the purchase' }));
+    const sheet = await screen.findByRole('dialog', { name: /^Purchase of/ });
+    const dataTransfer = filesDrag([pdf('Receipt.pdf')]);
+    fireEvent.dragEnter(sheet, { dataTransfer });
+    expect(target()).toBeNull();
+    fireEvent.dragOver(sheet, { dataTransfer });
+    // Still taken from the browser, so it doesn't open the file in place of the app.
+    expect(fireEvent.drop(sheet, { dataTransfer })).toBe(false);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(mock.calls.some((c) => c.method === 'PUT')).toBe(false);
+    expect(attached(mock)).toHaveLength(0);
+  });
+
+  it('a drag that starts on the page (a photo off the carousel) is not uploaded', async () => {
+    const { mock } = await openTv();
+    const heading = screen.getByRole('heading', { name: 'Samsung TV, 55″' });
+    fireEvent.dragStart(heading, { dataTransfer: filesDrag([jpeg()]) });
+    fireEvent.dragEnter(document.body, { dataTransfer: filesDrag([jpeg()]) });
+    expect(target()).toBeNull();
+    drop([jpeg()]);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(mock.calls.some((c) => c.method === 'PUT')).toBe(false);
+    // Once that drag ends, files from outside drop as before.
+    fireEvent.dragEnd(heading, { dataTransfer: filesDrag([]) });
+    drop([pdf()]);
+    await waitFor(() => expect(attached(mock)).toHaveLength(1));
+  });
+});
+
+describe('what a drop is split into', () => {
+  it('images are photos and the rest files; a HEIC the browser gave no type is a photo', () => {
+    const bare = (name: string) => new File([new Uint8Array([1])], name, { type: '' });
+    const { photos, others } = splitDropped([
+      jpeg('a.jpg'),
+      pdf('b.pdf'),
+      bare('IMG_0001.HEIC'),
+      bare('IMG_0002.heif'),
+      bare('notes'),
+      new File([new Uint8Array([1])], 'c.mp4', { type: 'video/mp4' }),
+    ]);
+    expect(photos.map((f) => [f.name, f.type])).toEqual([
+      ['a.jpg', 'image/jpeg'],
+      ['IMG_0001.HEIC', 'image/heic'],
+      ['IMG_0002.heif', 'image/heif'],
+    ]);
+    expect(others.map((f) => f.name)).toEqual(['b.pdf', 'notes', 'c.mp4']);
   });
 });
