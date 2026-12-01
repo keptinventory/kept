@@ -18,6 +18,11 @@ by its name; leave the name empty to show its kind again. Members name the files
 owners and admins any file. A car's papers, a home's lease and a room's manuals are named the
 same way.
 
+- **Drop to add:** drag photos and files from your computer onto a thing's page. While you drag,
+  the page says where they go: photos to its photos, as **Add a photo** does, and every other
+  file under Paperwork as a Document that keeps its own name, as **Add a file** does. The same
+  limits and messages apply. Owners, admins and members can; a viewer's page takes no drop, and
+  **Add a photo** and **Add a file** stay for the keyboard.
 - **A photo full screen:** tap the photo at the top of a thing's page. It opens fitted to the
   screen, the whole photo however tall or wide. Swipe, the arrow keys, or
   **Previous photo** and **Next photo** go through its photos. **+** (Zoom in) or a double-click
