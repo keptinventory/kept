@@ -15,10 +15,11 @@ import {
   useParams,
 } from '@tanstack/react-router';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoxNode, PlaceNode } from '@/api/inventory/types';
 import { Page } from '@/components/page';
+import { setPlaceTreeCollapsed } from '@/lib/prefs';
 import { renderUI } from '@/test/render';
 import { PlacesPanel } from './tree';
 
@@ -73,12 +74,16 @@ const rect = (top: number, height: number) =>
     toJSON: () => ({}),
   }) as DOMRect;
 
+/** Folded to its rail, the tree is hidden: no height, every rect empty. */
+const folded = () => document.documentElement.getAttribute('data-place-tree') === 'collapsed';
+
 /** The panel's layout: a box HEIGHT tall, the rows where `topOf` puts them, as it is scrolled. */
 function layout({ tall = true } = {}) {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
     const box = this.closest<HTMLElement>('[data-place-tree-scroll]');
+    if (box && folded()) return rect(0, 0);
     if (box === this) return rect(0, HEIGHT);
     const top = this.tagName === 'A' ? topOf(this.textContent ?? '') : null;
     if (!box || top === null) return rect(0, 0);
@@ -87,24 +92,47 @@ function layout({ tall = true } = {}) {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
     this: HTMLElement,
   ) {
-    return this.hasAttribute('data-place-tree-scroll') ? HEIGHT : 0;
+    return this.hasAttribute('data-place-tree-scroll') && !folded() ? HEIGHT : 0;
+  });
+  // A hidden box can't be scrolled: it reads 0, and a scroll set on it is lost.
+  const tops = new WeakMap<Element, number>();
+  vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(function (this: Element) {
+    return folded() && this.hasAttribute('data-place-tree-scroll') ? 0 : (tops.get(this) ?? 0);
+  });
+  vi.spyOn(Element.prototype, 'scrollTop', 'set').mockImplementation(function (
+    this: Element,
+    top: number,
+  ) {
+    tops.set(this, folded() && this.hasAttribute('data-place-tree-scroll') ? 0 : top);
   });
   vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
     this: HTMLElement,
   ) {
-    if (!this.hasAttribute('data-place-tree-scroll')) return 0;
+    if (!this.hasAttribute('data-place-tree-scroll') || folded()) return 0;
     return tall ? 60 + 31 * ROW : HEIGHT;
   });
+}
+
+/** A page that puts focus on its own control as it is drawn, before the panel beside it. */
+function FocusingTitle({ children }: { children: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => ref.current?.focus(), []);
+  return (
+    <button ref={ref} type="button">
+      {children}
+    </button>
+  );
 }
 
 /** A place page and a box page, each its own Page and panel, as the app's are. */
 function Screen({ kind }: { kind: 'place' | 'box' }) {
   const { id } = useParams({ strict: false }) as { id: string };
+  const title = kind === 'box' ? `Box ${id}` : `Place ${id}`;
   // Keyed by the page, as a page that loads its data draws a fresh panel when it arrives.
   return (
     <Fragment key={id}>
       <Page
-        title={kind === 'box' ? `Box ${id}` : `Place ${id}`}
+        title={id === 'b23' ? <FocusingTitle>{title}</FocusingTitle> : title}
         aside={
           <PlacesPanel
             places={PLACES}
@@ -168,6 +196,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   sessionStorage.clear();
+  setPlaceTreeCollapsed(false);
 });
 
 describe('the places panel keeps its place (#574)', () => {
@@ -234,6 +263,31 @@ describe('the places panel keeps its place (#574)', () => {
     await router.navigate({ to: '/t/$id', params: { id: 'b22' } });
     await screen.findByRole('heading', { name: 'Box b22' });
     expect(crate(22)).not.toHaveFocus();
+  });
+
+  it('leaves focus where the new page put it, even coming from the tree', async () => {
+    const { user } = await mount('/t/b20');
+    crate(23).focus();
+    await user.keyboard('{Enter}');
+    const own = await screen.findByRole('button', { name: 'Box b23' });
+    expect(own).toHaveFocus();
+    expect(crate(23)).not.toHaveFocus();
+  });
+
+  it('keeps its place through a fold: a folded tree keeps nothing, and unfolding puts it back', async () => {
+    const { user, router } = await mount('/t/b20');
+    const box = scrollBox() as HTMLElement;
+    box.scrollTop = 600;
+    fireEvent.scroll(box);
+    await user.click(screen.getByRole('button', { name: 'Collapse places' }));
+    expect(document.documentElement).toHaveAttribute('data-place-tree', 'collapsed');
+    // Folded, the next page draws its tree hidden.
+    await router.navigate({ to: '/t/$id', params: { id: 'b22' } });
+    await screen.findByRole('heading', { name: 'Box b22' });
+    fireEvent.scroll(scrollBox() as HTMLElement);
+    await user.click(screen.getByRole('button', { name: 'Expand places' }));
+    expect(scrollBox()?.scrollTop).toBe(600);
+    expect(inView(crate(22))).toBe(true);
   });
 });
 

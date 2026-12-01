@@ -175,8 +175,8 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const canEdit = role !== 'viewer';
   const admin = role === 'owner' || role === 'admin';
   const name = nameOf(place);
-  // 1.1: from 1280 px the location's places stay open beside the page; at any width from
-  // 768 px when the person chose Always beside (#505).
+  // 1.1: from 1280 px the location's places stay open beside the page; narrower too, when the
+  // person chose Always beside (#505, usePlaceTreeBeside).
   const panel = usePlaceTreeBeside();
   const parentStep = place.path.at(-2);
   const back = parentStep

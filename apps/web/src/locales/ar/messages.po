@@ -29378,8 +29378,8 @@ msgid "Place tree"
 msgstr "شجرة الأماكن"
 
 #: src/components/display-prefs.tsx
-msgid "On wide screens puts it inside the page when the window is narrower. Phones always show it inside the page."
-msgstr "«على الشاشات العريضة» تضعها داخل الصفحة حين تكون النافذة أضيق. الهواتف تعرضها داخل الصفحة دائمًا."
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "بجانب الصفحة من ١٢٨٠ بكسل، وداخلها في نافذة أضيق. الهواتف تعرضها داخل الصفحة دائمًا."
 
 #: src/components/display-prefs.tsx
 msgid "On wide screens"

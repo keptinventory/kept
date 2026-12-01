@@ -11,7 +11,8 @@ a location turns them on in **Location settings → What to track**
 
 - **[Locations, rooms and boxes](/users/locations/)**: homes, garages, storage units; places
   inside places. Move a box and what's in it moves too. A place tree you can widen or collapse,
-  keep beside the page at any width, and that keeps its place from page to page.
+  keep beside the page on a narrower window (never on a phone), and that keeps its place from page
+  to page.
 - **[Hide Personal](/users/locations/#hide-personal)**: take your Personal location out of the
   menu, Home, lists and search, and show it again any time.
 - **[A location's position](/users/locations/#its-position)**: set it from the phone or

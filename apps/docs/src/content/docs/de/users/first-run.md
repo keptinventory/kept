@@ -146,7 +146,7 @@ nimmt höchstens 20 davon auf.
   eigene Einheit: siehe [Fahrzeuge](/de/users/vehicles/#einheiten).
 - **Inhaltsbreite**: **Zentriert** oder **Volle Breite**, auf Bildschirmen 768 px und breiter.
 - **Ortsbaum**: **Auf breiten Bildschirmen** (neben der Seite ab 1280 px, darunter in der Seite) oder **Immer
-  daneben** (neben der Seite bei jeder Breite ab 768 px), auf Bildschirmen 768 px und breiter.
+  daneben** (ab 768 px mit eingeklappter Seitenleiste, ab 1024 px mit offener), auf Bildschirmen 768 px und breiter.
 
 ## 7. Eine Tour machen
 

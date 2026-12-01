@@ -29378,8 +29378,8 @@ msgid "Place tree"
 msgstr "Albero dei posti"
 
 #: src/components/display-prefs.tsx
-msgid "On wide screens puts it inside the page when the window is narrower. Phones always show it inside the page."
-msgstr "«Su schermi larghi» lo mette nella pagina quando la finestra è più stretta. I telefoni lo mostrano sempre nella pagina."
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Accanto alla pagina da 1280 px, dentro la pagina in una finestra più stretta. I telefoni lo mostrano sempre nella pagina."
 
 #: src/components/display-prefs.tsx
 msgid "On wide screens"

@@ -31361,8 +31361,8 @@ msgid "Place tree"
 msgstr "Дерево місць"
 
 #: src/components/display-prefs.tsx
-msgid "On wide screens puts it inside the page when the window is narrower. Phones always show it inside the page."
-msgstr "«На широких екранах» переносить його всередину сторінки, коли вікно вужче. Телефони завжди показують його всередині сторінки."
+msgid "Beside the page from 1280 px, inside it on a narrower window. Phones always show it inside the page."
+msgstr "Поруч зі сторінкою від 1280 пкс, всередині неї у вужчому вікні. Телефони завжди показують його всередині сторінки."
 
 #: src/components/display-prefs.tsx
 msgid "On wide screens"

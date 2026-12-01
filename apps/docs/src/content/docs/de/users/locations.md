@@ -48,10 +48,11 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   neben einem Ort klappt ein, was darunter ist; **Alle einklappen** und **Alle ausklappen** machen jeden Ort auf
   einmal. Kept merkt sich deine Einklappungen für dein Konto, auf jedem Gerät. Die Orte über der Seite, auf der du bist,
   bleiben auf, auch nach **Alle einklappen**.
-- **Wo er steht:** neben der Seite ab 1280 px Breite, in schmaleren Fenstern in der Seite (**Alle Orte**).
-  **Einstellungen → Profil → Anzeige → Ortsbaum → Immer daneben** hält ihn bei jeder Breite ab 768 px neben
-  der Seite. Ein Telefon zeigt ihn immer in der Seite: daneben wäre die Seite zu schmal zum Lesen. Dieses Gerät
-  merkt sich die Wahl.
+- **Wo er steht:** neben der Seite ab 1280 px Breite, in schmaleren Fenstern in der Seite (**Alle
+  Orte**). **Einstellungen → Profil → Anzeige → Ortsbaum → Immer daneben** hält ihn auch in
+  schmaleren Fenstern neben der Seite: ab 768 px mit eingeklappter Seitenleiste, ab 1024 px mit
+  offener. Ein Telefon zeigt ihn immer in der Seite: daneben wäre die Seite zu schmal zum Lesen.
+  Dieses Gerät merkt sich die Wahl.
 - **Seine Breite** (überall, wo er neben der Seite steht): ziehe die Linie am Rand des Baums, oder fokussiere sie
   und nutze die Pfeiltasten, Home und End. **Orte einklappen**, die Schaltfläche oben am Baum,
   klappt ihn ein, um der Seite den ganzen Platz zu lassen; **Orte ausklappen** holt ihn zurück. Dieses Gerät merkt

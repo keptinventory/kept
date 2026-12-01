@@ -47,9 +47,10 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   Kept remembers your folds for your account, on every device. The places above the page you're
   on stay open, even after **Fold all**.
 - **Where it goes:** beside the page from 1280 px wide, inside it (**All places**) on a narrower
-  window. **Settings → Me → Display → Place tree → Always beside** keeps it beside the page at any
-  width from 768 px. A phone always shows it inside the page: beside it, the page would be too
-  narrow to read. This device remembers the choice.
+  window. **Settings → Me → Display → Place tree → Always beside** keeps it beside the page on a
+  narrower window too: from 768 px with the sidebar collapsed, from 1024 px with it open. A phone
+  always shows it inside the page: beside it, the page would be too narrow to read. This device
+  remembers the choice.
 - **Its width** (wherever it is beside the page): drag the line along the tree's edge, or focus it
   and use the arrow keys, Home and End. **Collapse places**, the button at the top of the tree,
   folds it to leave the page all the room; **Expand places** brings it back. This device remembers

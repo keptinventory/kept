@@ -187,8 +187,8 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
         className="max-md:hidden"
         description={
           <Trans>
-            On wide screens puts it inside the page when the window is narrower. Phones always show
-            it inside the page.
+            Beside the page from 1280 px, inside it on a narrower window. Phones always show it
+            inside the page.
           </Trans>
         }
         options={[

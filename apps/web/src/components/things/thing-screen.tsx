@@ -336,8 +336,8 @@ function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | 
   const locationName = useLocationName();
   const backName = parent ? parent.name : locationName(location);
   const tree = usePlaceTree(location.id);
-  // 1.1: from 1280 px the location's places stay open beside the page, the nearest place marked; at any width from
-  // 768 px when the person chose Always beside (#505).
+  // 1.1: from 1280 px the location's places stay open beside the page, the nearest place marked;
+  // narrower too, when the person chose Always beside (#505, usePlaceTreeBeside).
   const placesPanel = usePlaceTreeBeside();
   const placeAt = [...thing.path].reverse().find((p) => p.kind === 'place');
   // A box's own page marks the box in the tree; any other thing marks its nearest place.

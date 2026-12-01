@@ -122,8 +122,8 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const until = location.membershipExpiresAt ? f.day(location.membershipExpiresAt) : null;
   const preset = presets[location.preset].name;
   const name = nameOf(location);
-  // 1.1: from 1280 px the location's places stay open beside the page; at any width from
-  // 768 px when the person chose Always beside (#505).
+  // 1.1: from 1280 px the location's places stay open beside the page; narrower too, when the
+  // person chose Always beside (#505, usePlaceTreeBeside).
   const panel = usePlaceTreeBeside();
   const places = tree.data?.places ?? [];
   const unplaced = places.find((pl) => pl.isUnplaced) ?? null;

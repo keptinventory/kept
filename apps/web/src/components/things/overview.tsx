@@ -50,7 +50,7 @@ export function Overview({
     // Two columns once the page's column has room for both, not by the window alone: the place
     // tree beside the page (#505) and the docked assistant narrow it.
     <div className="@container">
-      <div className="grid items-start gap-5 lg:@2xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="grid items-start gap-5 lg:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid min-w-0 gap-5">
           <Section
             title={<Trans>Details</Trans>}

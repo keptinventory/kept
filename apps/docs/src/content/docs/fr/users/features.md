@@ -10,7 +10,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 ## Inventaire
 
 - **[Lieux, pièces et boîtes](/fr/users/locations/)** : maisons, garages, unités de stockage ; des emplacements
-  dans des emplacements. Déplacez une boîte et son contenu suit. Un arbre d'emplacements que vous pouvez déplier, replier ou garder à côté de la page à toute largeur, et qui garde sa place d'une page à l'autre.
+  dans des emplacements. Déplacez une boîte et son contenu suit. Un arbre d'emplacements que vous pouvez déplier, replier ou garder à côté de la page dans une fenêtre plus étroite (jamais sur un téléphone), et qui garde sa place d'une page à l'autre.
 - **[Masquer Personnel](/fr/users/locations/#masquer-personnel)** : retirez votre lieu Personnel du
   menu, de l'accueil, des listes et de la recherche, et réaffichez-le à tout moment.
 - **[La position d’un lieu](/fr/users/locations/#sa-position)** : depuis le téléphone ou

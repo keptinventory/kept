@@ -141,7 +141,7 @@ contient au plus 20 comptes gérés.
   enregistré ne change jamais : les tailles restent en centimètres et les relevés tels que vous les avez saisis.
   Un compteur kilométrique a sa propre unité : voir [Véhicules](/fr/users/vehicles/#unités).
 - **Largeur du contenu** : **Centré** ou **Pleine largeur**, sur les écrans de 768 px et plus larges.
-- **Arborescence des emplacements** : **Sur grand écran** (à côté de la page à partir de 1280 px, dans la page en dessous) ou **Toujours à côté** (à côté de la page à toute largeur à partir de 768 px), sur les écrans de 768 px et plus larges.
+- **Arborescence des emplacements** : **Sur grand écran** (à côté de la page à partir de 1280 px, dans la page en dessous) ou **Toujours à côté** (à partir de 768 px avec la barre latérale réduite, de 1024 px avec elle ouverte), sur les écrans de 768 px et plus larges.
 
 ## 7. Faire la visite
 
