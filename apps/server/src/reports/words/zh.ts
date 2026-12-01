@@ -79,7 +79,7 @@ const readable: PdfWords['readable'] = {
     `未附带物品清单报告 (PDF)：报告最多容纳 ${things(n, max)}。所有物品均已列于下方及 things.csv 中。`,
   pdfFailed: '本次未能生成物品清单报告 (PDF)。所有物品均已列于下方。',
   moneyHidden: '已省略价格：导出此副本的成员无权查看价格。',
-  secretsWithheld: '已省略机密字段值：本次导出未包含机密内容。数据文件中仍保留了相关字段名称。',
+  secretsWithheld: '已省略私密字段值：本次导出未包含私密内容。数据文件中仍保留了相关字段名称。',
   empty: '此处暂无内容。',
   fileRole: {
     photo: '照片',

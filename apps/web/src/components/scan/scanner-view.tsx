@@ -11,8 +11,9 @@
  * "Try again", which opens the camera and the decoder afresh (#486).
  *
  * With two or more back cameras, "Switch camera" moves to the next one and the choice is
- * remembered on this device once it opens (#516); with none chosen, the browser's own back camera
- * opens as before. A remembered camera that is gone is found again by its name, or forgotten. One
+ * remembered on this device once it opens (#516); the button keeps its place and the focus while
+ * the next one opens, and a polite status says "Camera switched". With none chosen, the browser's
+ * own back camera opens as before. A remembered camera that is gone is found again by its name, or forgotten. One
  * that opens facing the person is let go, left out of the round and never remembered.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -77,6 +78,10 @@ export function ScannerView({
   if (chosen.current === undefined) chosen.current = savedCamera();
   const [reopen, setReopen] = useState(0);
   const [cameras, setCameras] = useState<CameraChoice[]>([]);
+  // "Switch camera" was pressed and the next camera is opening: the button stays where it was,
+  // with the focus, and a polite status says when the new camera is on.
+  const [switching, setSwitching] = useState(false);
+  const [said, setSaid] = useState('');
   // Cameras that opened facing the person: never offered again on this screen.
   const facesUser = useRef(new Set<string>());
   const stopRef = useRef<(() => void) | null>(null);
@@ -138,6 +143,12 @@ export function ScannerView({
       stopRef.current = null;
     };
   }, [camera, attempt, reopen]);
+
+  useEffect(() => {
+    if (!switching || cam.state === 'opening') return;
+    setSwitching(false);
+    if (cam.state === 'live') setSaid(t`Camera switched`);
+  }, [cam, switching, t]);
 
   useEffect(() => {
     const v = video.current;
@@ -240,14 +251,21 @@ export function ScannerView({
         className="absolute inset-0 size-full object-cover"
       />
       <Viewfinder />
-      {next && !paused ? (
+      <p role="status" aria-live="polite" className="sr-only">
+        {said}
+      </p>
+      {(next || switching) && !paused ? (
         // Icon only, halfway down the inline-end edge: the viewfinder's corners sit at its top and
         // bottom, so even the short box check scanner (h-60) leaves the button clear of them.
         <Tip content={t`Switch camera`}>
           <Button
             aria-label={t`Switch camera`}
             onPress={() => {
+              // Pressed again while the next camera opens: it is already on its way.
+              if (!next) return;
               chosen.current = next;
+              setSwitching(true);
+              setSaid('');
               setCam({ state: 'opening' });
               setReopen((n) => n + 1);
             }}

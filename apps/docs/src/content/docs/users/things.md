@@ -13,6 +13,7 @@ tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loan
 - **Brand**: pick one of the account's brands, or type a new name and choose **Add “…”**. Anyone
   who edits things can add one; owners and admins rename and merge them under **Settings → Account
   → Brands**.
+  On the brand's page, owners and admins **Add a logo**; it shows wherever the brand does.
 - **Type**: Kept's built-in types and the account's own; change it in **Edit**, or tap the type
   at the top of the page (**No type** until it has one). A thing with no type just takes one. From
   one type to another, Kept lists the values that will be archived before you save: they stay

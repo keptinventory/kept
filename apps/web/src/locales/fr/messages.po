@@ -29512,3 +29512,11 @@ msgstr "A retiré le code Homebox {code} de {name}"
 #: src/components/codes/code-settings.tsx
 msgid "The number changed since you looked."
 msgstr "Le nombre a changé depuis que vous avez regardé."
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "Mettre en couverture, photo {n}"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "Caméra changée"

@@ -254,6 +254,9 @@ export async function updateAttachment(
   const seen = await readAttachment(client, id);
   const me = await requireMembership(client, seen.location_id);
   requireOwnOrAny(me.role, seen, userId);
+  // A thing's photo is changed with the thing locked first, as a reorder locks it (D393): the
+  // two take their locks in one order, the thing then the photo, so they can't deadlock.
+  if (seen.thing_id) await lockThingRow(client, seen.thing_id);
   // Then locked (a FOR UPDATE a viewer's policies would answer as a 404, hence the read above)
   // while it is checked and changed: two PATCHes from one version can't both pass the If-Match
   // check and the second overwrite the first (security review #13).
@@ -306,6 +309,8 @@ export async function deleteAttachment(
   const me = await requireMembership(client, row.location_id);
   requireOwnOrAny(me.role, row, userId);
   if (row.condition_room_id) await checkRoomOpen(client, row.condition_room_id);
+  // The thing first, as a reorder locks it (D393): removing its cover changes the thing's row.
+  if (row.thing_id) await lockThingRow(client, row.thing_id);
   await client.query('DELETE FROM public.attachments WHERE id = $1', [id]);
   await audited(tx, {
     locationId: row.location_id,
@@ -335,6 +340,14 @@ async function lockThing(client: pg.ClientBase, thingId: string): Promise<void> 
     [thingId],
   );
   if (!rowCount) throw notFound();
+}
+
+/**
+ * Locks a thing's row (FOR NO KEY UPDATE) before one of its photos is changed or removed, the
+ * lock a reorder takes first. A thing in the Trash is locked too: its photos can still go.
+ */
+export async function lockThingRow(client: pg.ClientBase, thingId: string): Promise<void> {
+  await client.query('SELECT 1 FROM public.things WHERE id = $1 FOR NO KEY UPDATE', [thingId]);
 }
 
 /** The sort a thing's next photo takes: after every photo it has (the thing locked first). */

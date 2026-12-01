@@ -8415,7 +8415,7 @@ msgid "{width} mm tape"
 msgstr "{width} mm 标签带"
 
 msgid "Label maker · QR code, short ID and name"
-msgstr "标签打印机 · 二维码、短编号与名称"
+msgstr "标签打印机 · 二维码、短 ID 与名称"
 
 msgid "Label maker · short ID large, and the name"
 msgstr "标签打印机 · 大号短 ID 与名称"
@@ -9322,7 +9322,7 @@ msgid "Add expiring document"
 msgstr "添加含有效期的文档"
 
 msgid "All of it in Paperwork"
-msgstr "全部收于文档资料"
+msgstr "全部收于文档与单据"
 
 msgid "Borrowed in"
 msgstr "已借入"
@@ -9427,10 +9427,10 @@ msgid "Open Schedules"
 msgstr "打开计划"
 
 msgid "Paperwork is off in every location. An admin turns it on in What to track."
-msgstr "所有空间均未开启单据文书功能。管理员可在“追踪内容”中开启。"
+msgstr "所有空间均未开启文档与单据功能。管理员可在“追踪内容”中开启。"
 
 msgid "Paperwork of {0}"
-msgstr "{0} 的文档资料"
+msgstr "{0} 的文档与单据"
 
 msgid "Pick the day it runs out."
 msgstr "选择到期的日期。"
@@ -9895,7 +9895,7 @@ msgid "Optional. Shown as \"Warranty saved you\" when the repair cost nothing."
 msgstr "可选。当维修费用为零时，将显示为「保修为你省下」。"
 
 msgid "Paperwork and warranties"
-msgstr "单据与保修"
+msgstr "文档与保修"
 
 msgid "Purchase price"
 msgstr "购买价格"
@@ -17683,7 +17683,7 @@ msgid "Packed, on the way and unpacked, counted."
 msgstr "已清点装箱中、运输中和已拆箱的箱子。"
 
 msgid "Paperwork & warranties"
-msgstr "单据与保修"
+msgstr "文档与保修"
 
 msgid "Pick a floor, or All for the whole building."
 msgstr "选择一个楼层，或选择「全部」查看整栋建筑。"
@@ -20404,7 +20404,7 @@ msgid "This purchase is kept in another location; change it there."
 msgstr "此购买记录保存在另一个空间中；请在那个空间里修改。"
 
 msgid "Also in Paperwork"
-msgstr "同时存在于文档资料中"
+msgstr "同时存在于文档与单据中"
 
 msgid "At most 300 characters."
 msgstr "最多 300 个字符。"
@@ -21090,7 +21090,7 @@ msgid "Any phone camera opens it."
 msgstr "任何手机相机都能打开。"
 
 msgid "The code only"
-msgstr "仅编码"
+msgstr "仅短 ID"
 
 msgid "A smaller QR code. Scan it with Kept's scanner."
 msgstr "二维码更小。请用 Kept 的扫码器扫描。"
@@ -21145,3 +21145,11 @@ msgstr "Homebox 导入保留了它们，让旧的 Homebox 标签仍能扫描。�
 #: src/components/codes/code-settings.tsx
 msgid "Remove Homebox codes"
 msgstr "移除 Homebox 编码"
+
+#: src/components/things/photo-edit.tsx
+msgid "Make cover, photo {n}"
+msgstr "设为封面，第 {n} 张照片"
+
+#: src/components/scan/scanner-view.tsx
+msgid "Camera switched"
+msgstr "已切换摄像头"
