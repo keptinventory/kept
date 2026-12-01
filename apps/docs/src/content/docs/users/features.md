@@ -23,7 +23,8 @@ a location turns them on in **Location settings → What to track**
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
-  paperwork library; files keep a name you choose. Module: Receipts and warranties, Paperwork.
+  paperwork library; files keep a name you choose; you pick the cover photo and the order.
+  Module: Receipts and warranties, Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists

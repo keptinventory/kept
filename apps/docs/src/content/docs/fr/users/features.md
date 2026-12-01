@@ -24,7 +24,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez.
 - **[Photos, reçus, manuels et garanties](/fr/users/photos-paperwork/)** : sur chaque objet, avec une
-  bibliothèque de documents ; les fichiers gardent un nom que vous choisissez. Module : Reçus et garanties, Documents.
+  bibliothèque de documents ; les fichiers gardent un nom que vous choisissez ; vous choisissez la photo de couverture et l'ordre. Module : Reçus et garanties, Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
   reçu, et ses reçus, modifiés depuis la page de l'objet.
 - **[Photos de pièce](/fr/users/room-photos/)** : photographiez une pièce, un placard ou une étagère ; Kept y recense

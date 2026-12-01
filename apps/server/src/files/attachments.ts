@@ -6,7 +6,7 @@ import { checkRoomOpen, checkRoomPhoto } from '../condition/service.js';
 import type { Pools } from '../db/pools.js';
 import { type Tx, withSystem } from '../db/scope.js';
 import { checkVersion, pageOf } from '../http/conventions.js';
-import { AppError, forbidden, invalid, notFound } from '../http/errors.js';
+import { AppError, conflict, forbidden, invalid, notFound } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 import type { Gate } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
@@ -198,6 +198,11 @@ export async function createAttachment(
     if (!rowCount) throw notFound();
   }
   const columns = SUBJECT_COLUMNS.map(([c]) => c);
+  // A thing's new photo goes after its others (#503): once they have been put in an order
+  // (0, 1, 2…), a default 0 would land it second, next to the cover.
+  const sort =
+    body.sort ??
+    (subject.thing_id && body.role === 'photo' ? await nextPhotoSort(client, subject.thing_id) : 0);
   const { rows } = await client.query<{ id: string }>(
     `INSERT INTO public.attachments (id, location_id, file_id, url, ${columns.join(', ')}, role,
                                      sort, name, created_by)
@@ -212,7 +217,7 @@ export async function createAttachment(
       body.url ?? null,
       ...columns.map((c) => subject[c]),
       body.role,
-      body.sort ?? 0,
+      sort,
       body.name ?? null,
     ],
   );
@@ -310,6 +315,85 @@ export async function deleteAttachment(
     rootThingId: row.thing_id,
     requestId,
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// A thing's photo order (#503): PUT /api/v1/things/:id/photo-order {order}
+// ---------------------------------------------------------------------------------------------
+
+/** The sort a thing's next photo takes: after every photo it has. */
+async function nextPhotoSort(client: pg.ClientBase, thingId: string): Promise<number> {
+  const { rows } = await client.query<{ next: number }>(
+    `SELECT coalesce(max(sort) + 1, 0)::int AS next FROM public.attachments
+      WHERE thing_id = $1 AND role = 'photo'`,
+    [thingId],
+  );
+  return rows[0]?.next ?? 0;
+}
+
+/**
+ * The photos `order` names go first, in that order, and the thing's other photos after them, as
+ * they were; the first is the cover (the cover cache, 0147, follows `sort`). "Make cover" is
+ * this with one photo. The photos are numbered 0, 1, 2… and only the rows whose `sort` changes
+ * are written. The order is the thing's, not each photo's: a member reorders photos someone else
+ * added, as they edit the thing (`things.edit`), while changing or removing one photo stays
+ * `attachments.delete-own`/`-any`. A photo that isn't the thing's (any more) is a 409: the page
+ * reloads. Audited once on the thing, `thing.photo_order`, with the order before and after; not
+ * undoable (putting them back is the undo), like `place.reorder`. Closed to personal tokens
+ * (tokens/access.ts lists it nowhere; the app does it).
+ */
+export async function reorderThingPhotos(
+  tx: Tx,
+  client: pg.ClientBase,
+  userId: string,
+  thingId: string,
+  order: readonly string[],
+  requestId: string,
+): Promise<{ order: string[] }> {
+  const { rows: found } = await client.query<{ location_id: string }>(
+    'SELECT location_id FROM public.things WHERE id = $1',
+    [thingId],
+  );
+  const locationId = found[0]?.location_id;
+  if (!locationId) throw notFound();
+  const me = await requireMembership(client, locationId);
+  requireCan(me.role, 'things.edit', 'Viewers can look at photos but not change their order.');
+  const { rows } = await client.query<{ id: string; sort: number }>(
+    `SELECT id, sort FROM public.attachments
+      WHERE thing_id = $1 AND role = 'photo'
+      ORDER BY sort, created_at, id FOR UPDATE`,
+    [thingId],
+  );
+  const before = rows.map((r) => r.id);
+  const wanted = order.map((id) => id.toLowerCase());
+  if (wanted.some((id) => !before.includes(id))) {
+    throw conflict('A photo here changed since; reload the thing and try again.');
+  }
+  const after = [...wanted, ...before.filter((id) => !wanted.includes(id))];
+  const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
+  const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
+  if (changed.length > 0) {
+    await client.query(
+      `UPDATE public.attachments a SET sort = x.n
+         FROM unnest($1::uuid[], $2::int[]) AS x(id, n)
+        WHERE a.id = x.id`,
+      [changed.map((x) => x.id), changed.map((x) => x.n)],
+    );
+  }
+  if (after.some((id, n) => id !== before[n])) {
+    await audited(tx, {
+      locationId,
+      actor: { type: 'user', id: userId },
+      action: 'thing.photo_order',
+      entity: { type: 'thing', id: thingId },
+      before: { order: before },
+      after: { order: after },
+      subjects: [thingId],
+      rootThingId: thingId,
+      requestId,
+    });
+  }
+  return { order: after };
 }
 
 // ---------------------------------------------------------------------------------------------

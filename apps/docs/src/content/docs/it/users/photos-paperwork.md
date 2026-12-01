@@ -25,6 +25,14 @@ modo.
   doppio clic mostra la foto nella dimensione originale, per spostarsi; **−** (Riduci) la riadatta
   allo schermo. Su un telefono un pizzico usa lo zoom del browser. **×** (Chiudi), Escape o Indietro
   la chiudono e la pagina resta sulla foto lasciata. Una foto già sulla pagina si apre anche offline.
+- **La copertina e l'ordine:** **Modifica le foto**, sotto la foto, elenca le foto dell'oggetto
+  in ordine. La prima è la **Copertina**, mostrata negli elenchi e in cima alla pagina. **Rendi
+  copertina** mette una foto per prima; trascina una foto su un'altra, o usa **Sposta prima** e
+  **Sposta dopo**, per cambiare l'ordine. Il cestino rimuove una foto, dopo che Kept chiede
+  conferma; il file resta finché non viene eliminato. Chi può modificare l'oggetto ne sceglie
+  l'ordine; i membri rimuovono le foto che hanno aggiunto, proprietari e amministratori qualsiasi.
+  Consiglio: fotografa prima la targhetta dati, perché l'acquisizione la legga, poi rendi copertina
+  una foto dell'oggetto intero. I token personali non cambiano le foto; lo fa l'app.
 - **Modalità di acquisizione** (Cosa, Ricevuta, Etichetta, Lettura): con l'AI collegata, una
   ricevuta compila l'acquisto, un'etichetta compila marca, modello e seriale, e i valori suggeriti
   aspettano nell'**In arrivo** da accettare. Prezzi, date e seriali non vengono mai accettati al

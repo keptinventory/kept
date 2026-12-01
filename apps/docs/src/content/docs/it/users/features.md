@@ -24,7 +24,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
   cestino da cui ripristinare.
 - **[Foto, ricevute, manuali e garanzie](/it/users/photos-paperwork/)**: su ogni oggetto, con una
-  libreria di documenti; i file mantengono un nome che scegli tu. Modulo: Ricevute e garanzie, Documenti.
+  libreria di documenti; i file mantengono un nome che scegli tu; scegli la foto di copertina e l'ordine. Modulo: Ricevute e garanzie, Documenti.
 - **[Acquisti](/it/users/things/)**: quando e dove un oggetto è stato comprato, il prezzo, il totale e
   le tasse della ricevuta, e le sue ricevute, modificabili dalla pagina dell'oggetto.
 - **[Foto delle stanze](/it/users/room-photos/)**: fotografa una stanza, un armadio o una mensola; Kept elenca

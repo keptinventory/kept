@@ -19,6 +19,7 @@ import {
   deleteOriginal,
   deleteUnreferencedBlobs,
   listAttachments,
+  reorderThingPhotos,
   updateAttachment,
 } from './attachments.js';
 import { fileUrl, serveToken } from './serve.js';
@@ -36,6 +37,7 @@ import { AttachmentSubjectSchema } from './views.js';
 // POST   /api/v1/attachments                         → 201 AttachmentView
 // PATCH  /api/v1/attachments/:id (If-Match)          → 200 AttachmentView {role?, sort?, name?}
 // DELETE /api/v1/attachments/:id                     → 204
+// PUT    /api/v1/things/:id/photo-order {order}        → {order}; the first photo is the cover
 // GET    /api/v1/{things|places|purchases|locations}/:id/attachments?role&cursor&limit
 // GET    /f/<token>                                  the bytes; no session is read
 
@@ -338,6 +340,38 @@ export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
       await deleteAttachment(tx, client, scope.userId, req.params.id.toLowerCase(), req.id);
       return { status: 204, body: undefined };
     }),
+  );
+
+  // #503: a thing's photos in a new order; the first is its cover ("Make cover" names one).
+  app.put(
+    '/api/v1/things/:id/photo-order',
+    {
+      schema: {
+        params: Params,
+        body: z.strictObject({
+          order: z
+            .array(Id)
+            .min(1)
+            .max(200)
+            .refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length, {
+              message: 'each photo once',
+            }),
+        }),
+        response: { 200: z.object({ order: z.array(z.uuid()) }) },
+      },
+    },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 200,
+        body: await reorderThingPhotos(
+          tx,
+          client,
+          scope.userId,
+          req.params.id.toLowerCase(),
+          req.body.order,
+          req.id,
+        ),
+      })),
   );
 
   for (const [owner, url] of OWNERS) {
