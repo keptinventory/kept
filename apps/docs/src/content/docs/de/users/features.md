@@ -10,7 +10,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 ## Inventar
 
 - **[Standorte, Räume und Boxen](/de/users/locations/)**: Häuser, Garagen, Lagerräume; Orte
-  in Orten. Bewege eine Box und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen kannst.
+  in Orten. Bewege eine Box und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen und bei jeder Breite neben der Seite halten kannst, und der von Seite zu Seite seine Stelle behält.
 - **[Persönlich ausblenden](/de/users/locations/#persönlich-ausblenden)**: nimm deinen Standort „Persönlich“ aus dem
   Menü, der Startseite, Listen und Suche heraus und zeige ihn jederzeit wieder an.
 - **[Die Position eines Standorts](/de/users/locations/#seine-position)**: vom Telefon oder

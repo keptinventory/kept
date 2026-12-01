@@ -47,50 +47,54 @@ export function Overview({
   const { t } = useLingui();
   const editing = editor.session !== null;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-      <div className="grid min-w-0 gap-5">
-        <Section
-          title={<Trans>Details</Trans>}
-          action={
-            can('things.edit') && !editing && !wide ? (
-              <Button variant="secondary" size="small" onPress={editor.start}>
-                <PencilIcon className="size-4" />
-                <Trans>Edit</Trans>
-              </Button>
-            ) : undefined
-          }
-        >
-          {editing ? (
-            <EditForm editor={editor} />
-          ) : (
-            <Details onSplit={onSplit} onLabel={labels && !wide ? onLabel : undefined} />
-          )}
-        </Section>
-        <ThingTags />
-        {!editing && Object.keys(thing.archivedCustom).length ? <Archived /> : null}
-        {thing.notes && !editing ? (
-          <Section title={t`Notes`}>
-            <p
-              dir="auto"
-              className="m-0 whitespace-pre-wrap rounded-[10px] border border-line bg-surface p-3.5 text-[15px] text-ink [overflow-wrap:anywhere]"
-            >
-              {thing.notes}
-            </p>
+    // Two columns once the page's column has room for both, not by the window alone: the place
+    // tree beside the page (#505) and the docked assistant narrow it.
+    <div className="@container">
+      <div className="grid items-start gap-5 lg:@2xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="grid min-w-0 gap-5">
+          <Section
+            title={<Trans>Details</Trans>}
+            action={
+              can('things.edit') && !editing && !wide ? (
+                <Button variant="secondary" size="small" onPress={editor.start}>
+                  <PencilIcon className="size-4" />
+                  <Trans>Edit</Trans>
+                </Button>
+              ) : undefined
+            }
+          >
+            {editing ? (
+              <EditForm editor={editor} />
+            ) : (
+              <Details onSplit={onSplit} onLabel={labels && !wide ? onLabel : undefined} />
+            )}
           </Section>
-        ) : null}
-      </div>
-      <div className="grid min-w-0 gap-5">
-        {labels && wide ? <LabelCard /> : null}
-        {/* A consumable's minimum, where Consumables is on. */}
-        <KeepAtLeastSection />
-        <OwnCodesSection
-          kind="thing"
-          id={thing.id}
-          locationId={thing.locationId}
-          canEdit={can('things.edit')}
-        />
-        <SecretsSection />
-        <PurchaseSection />
+          <ThingTags />
+          {!editing && Object.keys(thing.archivedCustom).length ? <Archived /> : null}
+          {thing.notes && !editing ? (
+            <Section title={t`Notes`}>
+              <p
+                dir="auto"
+                className="m-0 whitespace-pre-wrap rounded-[10px] border border-line bg-surface p-3.5 text-[15px] text-ink [overflow-wrap:anywhere]"
+              >
+                {thing.notes}
+              </p>
+            </Section>
+          ) : null}
+        </div>
+        <div className="grid min-w-0 gap-5">
+          {labels && wide ? <LabelCard /> : null}
+          {/* A consumable's minimum, where Consumables is on. */}
+          <KeepAtLeastSection />
+          <OwnCodesSection
+            kind="thing"
+            id={thing.id}
+            locationId={thing.locationId}
+            canEdit={can('things.edit')}
+          />
+          <SecretsSection />
+          <PurchaseSection />
+        </div>
       </div>
     </div>
   );

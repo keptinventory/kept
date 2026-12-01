@@ -21420,3 +21420,23 @@ msgstr "Bể cá"
 #: src/map/labels.ts
 msgid "Wall guitar"
 msgstr "Đàn guitar treo tường"
+
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Cây vị trí"
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens puts it inside the page when the window is narrower. Phones always show it inside the page."
+msgstr "«Trên màn hình rộng» đặt nó vào trong trang khi cửa sổ hẹp hơn. Điện thoại luôn hiện nó trong trang."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "Trên màn hình rộng"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Luôn bên cạnh"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Lên đầu"

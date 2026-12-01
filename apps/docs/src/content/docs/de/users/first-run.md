@@ -145,6 +145,8 @@ nimmt höchstens 20 davon auf.
   Größen bleiben in Zentimetern und Ablesungen so, wie du sie eingegeben hast. Ein Kilometerzähler hat seine
   eigene Einheit: siehe [Fahrzeuge](/de/users/vehicles/#einheiten).
 - **Inhaltsbreite**: **Zentriert** oder **Volle Breite**, auf Bildschirmen 768 px und breiter.
+- **Ortsbaum**: **Auf breiten Bildschirmen** (neben der Seite ab 1280 px, darunter in der Seite) oder **Immer
+  daneben** (neben der Seite bei jeder Breite ab 768 px), auf Bildschirmen 768 px und breiter.
 
 ## 7. Eine Tour machen
 

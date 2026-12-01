@@ -1,7 +1,8 @@
 /**
- * Language, theme, digits, region, date format and content width: device preferences kept in
- * localStorage (lib/prefs.ts), applied before first paint by index.html (region and date format
- * when React draws dates, #362). Used on Settings → Me → Display (D203, D204), the sign-in pages
+ * Language, theme, digits, region, date format, content width and where the place tree goes
+ * (#505): device preferences kept in localStorage (lib/prefs.ts), applied before first paint by
+ * index.html (region and date format when React draws dates, #362; the place tree when React
+ * draws the page). Used on Settings → Me → Display (D203, D204), the sign-in pages
  * (language only) and the gallery. Signed in, Units too (#385): metric or imperial, kept on the
  * account rather than the device, so every device and the PDFs follow it.
  */
@@ -23,9 +24,11 @@ import {
   formatLocale,
   type Locale,
   markLocaleSent,
+  type PlaceTreeBesidePref,
   setDateFormat,
   setDigits,
   setLocale,
+  setPlaceTreeBeside,
   setRegion,
   setThemePref,
   setWidthPref,
@@ -72,7 +75,7 @@ export function LanguageToggle() {
 /** `signedIn`: a language chosen here is also kept on the account, which mail goes by. */
 export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
   const { t } = useLingui();
-  const { theme, locale, digits, region, dateFormat, width } = usePrefs();
+  const { theme, locale, digits, region, dateFormat, width, placeTreeBeside } = usePrefs();
   const qc = useQueryClient();
   const change = useSwitchLocale(digits);
   const choose = async (next: Locale) => {
@@ -174,6 +177,23 @@ export function DisplayPrefs({ signedIn = false }: { signedIn?: boolean }) {
         options={[
           { id: 'centered', label: t`Centered` },
           { id: 'full', label: t`Full width` },
+        ]}
+      />
+      {/* #505: from tablets up, as Content width: a phone keeps the tree inside the page. */}
+      <Segmented<PlaceTreeBesidePref>
+        label={t`Place tree`}
+        value={placeTreeBeside}
+        onChange={setPlaceTreeBeside}
+        className="max-md:hidden"
+        description={
+          <Trans>
+            On wide screens puts it inside the page when the window is narrower. Phones always show
+            it inside the page.
+          </Trans>
+        }
+        options={[
+          { id: 'wide', label: t`On wide screens` },
+          { id: 'always', label: t`Always beside` },
         ]}
       />
     </div>

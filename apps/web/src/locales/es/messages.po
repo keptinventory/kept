@@ -29372,3 +29372,23 @@ msgstr "Acuario"
 #: src/map/labels.ts
 msgid "Wall guitar"
 msgstr "Guitarra de pared"
+
+#: src/components/display-prefs.tsx
+msgid "Place tree"
+msgstr "Árbol de lugares"
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens puts it inside the page when the window is narrower. Phones always show it inside the page."
+msgstr "«En pantallas anchas» lo pone dentro de la página cuando la ventana es más estrecha. Los teléfonos siempre lo muestran dentro de la página."
+
+#: src/components/display-prefs.tsx
+msgid "On wide screens"
+msgstr "En pantallas anchas"
+
+#: src/components/display-prefs.tsx
+msgid "Always beside"
+msgstr "Siempre al lado"
+
+#: src/components/places/tree.tsx
+msgid "Back to top"
+msgstr "Volver arriba"

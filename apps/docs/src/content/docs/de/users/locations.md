@@ -48,10 +48,19 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   neben einem Ort klappt ein, was darunter ist; **Alle einklappen** und **Alle ausklappen** machen jeden Ort auf
   einmal. Kept merkt sich deine Einklappungen für dein Konto, auf jedem Gerät. Die Orte über der Seite, auf der du bist,
   bleiben auf, auch nach **Alle einklappen**.
-- **Seine Breite** (auf einem Computer, ab 1280 px breit): ziehe die Linie am Rand des Baums, oder fokussiere sie
+- **Wo er steht:** neben der Seite ab 1280 px Breite, in schmaleren Fenstern in der Seite (**Alle Orte**).
+  **Einstellungen → Profil → Anzeige → Ortsbaum → Immer daneben** hält ihn bei jeder Breite ab 768 px neben
+  der Seite. Ein Telefon zeigt ihn immer in der Seite: daneben wäre die Seite zu schmal zum Lesen. Dieses Gerät
+  merkt sich die Wahl.
+- **Seine Breite** (überall, wo er neben der Seite steht): ziehe die Linie am Rand des Baums, oder fokussiere sie
   und nutze die Pfeiltasten, Home und End. **Orte einklappen**, die Schaltfläche oben am Baum,
   klappt ihn ein, um der Seite den ganzen Platz zu lassen; **Orte ausklappen** holt ihn zurück. Dieses Gerät merkt
   sich beides.
+- **Er behält seine Stelle:** öffne einen Ort oder eine Kiste aus dem Baum, und auf der nächsten Seite ist der
+  Baum dort gescrollt, wo er war, so gehst du die Kisten eines Raums eine nach der anderen durch. Kommst du aus
+  der Suche, über einen Link oder ein gescanntes Etikett, scrollt er zur Zeile der Seite selbst. Mit der Tastatur
+  bleibt der Fokus auf dieser Zeile. **Nach oben**, nach der letzten Zeile eines langen Baums, führt zurück zum
+  Standort.
 - Auf einem Standort geht **Einsortieren** „Ohne Ort“ Gegenstand für Gegenstand durch mit einem Ortsauswähler.
 - Eine Kiste, die über ihr Etikett geöffnet wird, zeigt ein Fotogitter von dem, was drin ist.
 - **Layouts:** Die Seite eines Standorts wechselt zwischen **Liste**, **Raster**, **Graph**, **Tabelle** und

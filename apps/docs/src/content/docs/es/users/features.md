@@ -10,7 +10,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 ## Inventario
 
 - **[Ubicaciones, habitaciones y cajas](/es/users/locations/)**: hogares, garajes, unidades de almacenamiento; lugares
-  dentro de lugares. Mover una caja y lo que contiene también se mueve. Un árbol de ubicaciones que puedes ampliar o colapsar.
+  dentro de lugares. Mover una caja y lo que contiene también se mueve. Un árbol de ubicaciones que puedes ampliar, colapsar o mantener al lado de la página en cualquier ancho, y que conserva su sitio de una página a otra.
 - **[Ocultar Personal](/es/users/locations/#ocultar-personal)**: quita tu ubicación Personal del
   menú, Inicio, listas y búsqueda, y muestra de nuevo cuando quieras.
 - **[La posición de una ubicación](/es/users/locations/#su-posición)**: desde el teléfono o

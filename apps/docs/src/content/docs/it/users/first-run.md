@@ -105,6 +105,7 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
   contachilometri in miglia. Ciò che hai salvato non cambia mai: le misure restano in centimetri e le letture come le
   hai inserite. Un contachilometri ha la sua unità: vedi [Veicoli](/it/users/vehicles/#unità).
 - **Larghezza del contenuto**: **Centrato** o **Tutta larghezza**, su schermi di almeno 768 px.
+- **Albero dei posti**: **Su schermi larghi** (accanto alla pagina da 1280 px, dentro la pagina sotto) o **Sempre accanto** (accanto alla pagina a qualsiasi larghezza da 768 px), su schermi di almeno 768 px.
 
 ## 7. Fai il tour
 
