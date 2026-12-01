@@ -91,10 +91,11 @@ export const thingApi = {
   deleteAttachment: (id: string) => api.del(p.attachment(id)),
   /**
    * #503: the photos named go first, in that order, the others after them as they were; the
-   * first is the cover ("Make cover" names one). Answers the whole order.
+   * first is the cover ("Make cover" names one). With `expected`, the order the caller saw, a
+   * 409 when it has changed since. Answers the whole order.
    */
-  photoOrder: (id: string, order: readonly string[]) =>
-    api.put<{ order: string[] }>(p.thingPhotoOrder(id), { order }),
+  photoOrder: (id: string, order: readonly string[], expected?: readonly string[]) =>
+    api.put<{ order: string[] }>(p.thingPhotoOrder(id), expected ? { order, expected } : { order }),
   // a thing's purchase (#348): the purchase routes, as the thing page uses them
   purchase: (id: string) => api.get<PurchaseView>(p.purchase(id)),
   createPurchase: (body: CreatePurchaseBody) => api.post<PurchaseView>(p.purchases, body),

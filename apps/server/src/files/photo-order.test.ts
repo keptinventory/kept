@@ -56,8 +56,12 @@ async function addPhoto(app: TestApp, as: Person, thingId: string): Promise<Atta
   return res.json() as AttachmentView;
 }
 
-const putOrder = (as: Person, thingId: string, order: string[]) =>
-  call(t, `/api/v1/things/${thingId}/photo-order`, { as, method: 'PUT', body: { order } });
+const putOrder = (as: Person, thingId: string, order: string[], expected?: string[]) =>
+  call(t, `/api/v1/things/${thingId}/photo-order`, {
+    as,
+    method: 'PUT',
+    body: expected ? { order, expected } : { order },
+  });
 
 async function photoIds(thingId: string): Promise<string[]> {
   const res = await call(t, `/api/v1/things/${thingId}`, { as: vic });
@@ -165,6 +169,67 @@ describe('PUT /api/v1/things/:id/photo-order', () => {
     const unknown = '00000000-0000-4000-8000-000000000000';
     expect((await putOrder(ann, unknown, [a.id])).statusCode).toBe(404);
     expect(await photoIds(fan)).toEqual([a.id, b.id]);
+  });
+});
+
+describe('PUT /api/v1/things/:id/photo-order, racing', () => {
+  it('refuses a move made from an order that has changed since (409), and takes a current one', async () => {
+    const shelf = await seedThing(db, home, 'Shelf');
+    const a = await addPhoto(t, ann, shelf);
+    const b = await addPhoto(t, ann, shelf);
+    const c = await addPhoto(t, ann, shelf);
+    const seen = [a.id, b.id, c.id];
+    // Someone else made c the cover meanwhile.
+    expect((await putOrder(bob, shelf, [c.id])).statusCode).toBe(200);
+    const stale = await putOrder(ann, shelf, [b.id, a.id, c.id], seen);
+    expect(stale.statusCode, stale.body).toBe(409);
+    expect(await photoIds(shelf)).toEqual([c.id, a.id, b.id]);
+    // A photo added since makes the order the caller saw stale too.
+    const d = await addPhoto(t, ann, shelf);
+    const now = [c.id, a.id, b.id];
+    expect((await putOrder(ann, shelf, [a.id, c.id, b.id], now)).statusCode).toBe(409);
+    const fresh = await putOrder(ann, shelf, [a.id, c.id, b.id, d.id], [...now, d.id]);
+    expect(fresh.statusCode, fresh.body).toBe(200);
+    expect(await photoIds(shelf)).toEqual([a.id, c.id, b.id, d.id]);
+  });
+
+  /**
+   * Runs `request` while another transaction holds the thing's row (FOR NO KEY UPDATE, what a
+   * reorder and a thing photo's upload take): it must wait until that transaction ends.
+   */
+  async function waitsForTheThing<T>(thingId: string, request: () => Promise<T>): Promise<T> {
+    let pending: Promise<T> | undefined;
+    await ownerTx(db, async (c) => {
+      await c.query('SELECT 1 FROM public.things WHERE id = $1 FOR NO KEY UPDATE', [thingId]);
+      let done = false;
+      pending = request().finally(() => {
+        done = true;
+      });
+      await new Promise((r) => setTimeout(r, 500));
+      expect(done, 'it went ahead while the thing was locked').toBe(false);
+    });
+    return pending as Promise<T>;
+  }
+
+  it('locks the thing before reading its photos, so reorders and uploads take turns', async () => {
+    const desk = await seedThing(db, home, 'Desk');
+    const a = await addPhoto(t, ann, desk);
+    const b = await addPhoto(t, ann, desk);
+    const c = await addPhoto(t, ann, desk);
+    // The cover stays a, so nothing but the lock under test touches the thing's row.
+    const moved = await waitsForTheThing(desk, () => putOrder(ann, desk, [a.id, c.id, b.id]));
+    expect(moved.statusCode, moved.body).toBe(200);
+    const added = await waitsForTheThing(desk, () => addPhoto(t, ann, desk));
+    expect(await photoIds(desk)).toEqual([a.id, c.id, b.id, added.id]);
+  });
+
+  it('is a 404 for a thing in the Trash', async () => {
+    const chair = await seedThing(db, home, 'Chair');
+    const a = await addPhoto(t, ann, chair);
+    const b = await addPhoto(t, ann, chair);
+    const trashed = await call(t, `/api/v1/things/${chair}/trash`, { as: ann, body: {} });
+    expect(trashed.statusCode, trashed.body).toBe(200);
+    expect((await putOrder(ann, chair, [b.id, a.id])).statusCode).toBe(404);
   });
 });
 

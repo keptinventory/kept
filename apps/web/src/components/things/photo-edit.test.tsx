@@ -92,8 +92,10 @@ describe('editing a thing’s photos', () => {
 
     await user.click(within(sheet).getByRole('button', { name: 'Move photo 1 later' }));
     await waitFor(() => expect(order(mock.state)).toEqual(['p2', 'p1', 'p3']));
+    // With the order it was made from, so a stale one is refused.
     expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))?.body).toEqual({
       order: ['p2', 'p1', 'p3'],
+      expected: ['p1', 'p2', 'p3'],
     });
     await waitFor(() =>
       expect(within(sheet).getByRole('button', { name: 'Move photo 2 later' })).toHaveFocus(),
@@ -148,6 +150,45 @@ describe('editing a thing’s photos', () => {
     expect(within(sheet).getByRole('button', { name: 'Remove photo 1' })).toBeInTheDocument();
     expect(within(sheet).queryByRole('button', { name: 'Remove photo 2' })).toBeNull();
     expect(within(sheet).getByRole('button', { name: 'Make photo 2 the cover' })).toBeEnabled();
+  });
+
+  it('a move from an order that changed since is refused, and the sheet shows the current one', async () => {
+    const { user, mock } = await render();
+    const sheet = await openSheet(user);
+    // Someone else made photo 3 the cover meanwhile.
+    const tv = mock.state.inventory.things.find((t) => t.id === TV);
+    if (tv) tv.photos = [tv.photos[2], tv.photos[0], tv.photos[1]] as AttachmentView[];
+    await user.click(within(sheet).getByRole('button', { name: 'Move photo 1 later' }));
+    await waitFor(() => expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))).toBeDefined());
+    expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))?.body).toEqual({
+      order: ['p2', 'p1', 'p3'],
+      expected: ['p1', 'p2', 'p3'],
+    });
+    expect(order(mock.state)).toEqual(['p3', 'p1', 'p2']);
+    await screen.findByText(
+      'That conflicts with a change someone else made. Reload and try again.',
+    );
+    // Reloaded: the next move is made from the current order, and goes through.
+    await user.click(within(sheet).getByRole('button', { name: 'Move photo 1 later' }));
+    await waitFor(() => expect(order(mock.state)).toEqual(['p1', 'p3', 'p2']));
+    expect(mock.lastCall('PUT', p.thingPhotoOrder(TV))?.body).toMatchObject({
+      expected: ['p3', 'p1', 'p2'],
+    });
+  });
+
+  it('offers no Make cover for a photo without a preview, and marks the first one with one', async () => {
+    const state = withPhotos();
+    const tv = state.inventory.things.find((t) => t.id === TV);
+    const heic = photo('p1');
+    if (heic.file) heic.file = { ...heic.file, thumbUrl: null, displayUrl: null };
+    if (tv) tv.photos[0] = heic;
+    const { user } = await render(state);
+    const sheet = await openSheet(user);
+    const [first, second] = rows(sheet) as [HTMLElement, HTMLElement];
+    expect(within(first).queryByText('Cover')).toBeNull();
+    expect(within(sheet).queryByRole('button', { name: 'Make photo 1 the cover' })).toBeNull();
+    expect(within(second).getByText('Cover')).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Make photo 3 the cover' })).toBeEnabled();
   });
 
   it('a viewer gets no Edit photos', async () => {

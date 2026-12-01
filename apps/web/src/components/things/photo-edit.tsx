@@ -4,7 +4,10 @@
  * (./photo-edit-lazy.tsx; vite.config.ts ON_DEMAND_ENTRIES): every change needs a connection.
  *
  * - Make cover puts a photo first (PUT …/photo-order with that one photo; the others keep their
- *   order after it).
+ *   order after it). Cover marks the first photo with a thumbnail, the one lists show; a photo
+ *   without one (a HEIC with no preview yet, a link-only import) offers no Make cover.
+ * - A move or a drag sends the order it was made from; when that has changed since, the server
+ *   answers 409 and the sheet reloads the thing (D393).
  * - Move earlier and Move later step a photo one place, so the order is set with the keyboard, a
  *   screen reader or a tap, never only by dragging; focus stays on the photo that moved, and a
  *   polite status says where it went (as a place's Custom order does, places/sub-places.tsx).
@@ -49,6 +52,9 @@ export function moveTo(ids: readonly string[], id: string, target: string): stri
   return [...rest.slice(0, at), id, ...rest.slice(at)];
 }
 
+/** Whether a photo can be the cover: a file with a thumbnail, as lists show it. */
+const canCover = (ph: AttachmentView): boolean => !!ph.file?.thumbUrl;
+
 export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const { thing, can, role, me, refresh } = useThingCtx();
   const { t } = useLingui();
@@ -75,14 +81,17 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
       ]
     : thing.photos;
   const ids = photos.map((ph) => ph.id);
+  // The cover is the first photo with a thumbnail: lists and the cover cache skip one without
+  // (a HEIC with no preview yet, a link-only imported photo; things/view.ts firstThumb, 0147).
+  const coverId = photos.find(canCover)?.id;
 
   const reload = async () => {
     await Promise.all([invalidate(thing.id), refresh()]);
   };
 
   const save = useMutation({
-    mutationFn: (v: { order: string[]; focus: string; cover?: boolean }) =>
-      thingApi.photoOrder(thing.id, v.order),
+    mutationFn: (v: { order: string[]; focus: string; cover?: boolean; seen?: string[] }) =>
+      thingApi.photoOrder(thing.id, v.order, v.seen),
     onSuccess: async ({ order: next }, v) => {
       setOrder(next);
       const at = next.indexOf(v.focus);
@@ -132,7 +141,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
     const target = ids[to];
     if (target === undefined) return;
     lastMove.current = direction;
-    save.mutate({ order: moveTo(ids, id, target), focus: id });
+    save.mutate({ order: moveTo(ids, id, target), focus: id, seen: ids });
   };
 
   const makeCover = (id: string) => {
@@ -144,7 +153,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
   const remove = async (photo: AttachmentView) => {
     const ok = await confirm({
       title: t`Remove this photo?`,
-      body: t`It comes off ${thing.name ?? ''}. The file itself stays until it's purged.`,
+      body: t`It comes off ${isolate(thing.name ?? '')}. The file itself stays until it's purged.`,
       confirmLabel: t`Remove`,
       destructive: true,
     });
@@ -181,7 +190,7 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
             e.preventDefault();
             if (moved === id || save.isPending) return;
             lastMove.current = ids.indexOf(moved) > ids.indexOf(id) ? 'earlier' : 'later';
-            save.mutate({ order: moveTo(ids, moved, id), focus: moved });
+            save.mutate({ order: moveTo(ids, moved, id), focus: moved, seen: ids });
           },
           onDragEnd: () => setDropOn(null),
         }
@@ -245,11 +254,11 @@ export function PhotoEditSheet({ onClose }: PhotoEditProps) {
                     <span className="font-semibold text-ink">
                       <Trans>Photo {n}</Trans>
                     </span>
-                    {i === 0 ? (
+                    {ph.id === coverId ? (
                       <Pill tone="info">
                         <Trans>Cover</Trans>
                       </Pill>
-                    ) : canOrder ? (
+                    ) : canOrder && canCover(ph) ? (
                       <Button
                         size="small"
                         variant="secondary"

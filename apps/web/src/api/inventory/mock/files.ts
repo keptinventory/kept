@@ -167,7 +167,7 @@ export function filesRoutes(state: MockState): MockRoute[] {
       const t = inv().things.find((x) => x.id === params.id);
       if (!t || !access().visible(t.locationId)) return notFound();
       if (!access().canWrite(t.locationId)) return forbidden();
-      const order = (body as { order?: unknown }).order;
+      const { order, expected } = body as { order?: unknown; expected?: unknown };
       if (
         !Array.isArray(order) ||
         order.length === 0 ||
@@ -176,7 +176,10 @@ export function filesRoutes(state: MockState): MockRoute[] {
       )
         return err(400, 'validation', 'Check body.order: each photo once.');
       const before = t.photos.map((ph) => ph.id);
-      if (order.some((id) => !before.includes(id)))
+      const stale =
+        Array.isArray(expected) &&
+        (expected.length !== before.length || expected.some((id, n) => id !== before[n]));
+      if (stale || order.some((id) => !before.includes(id)))
         return err(409, 'conflict', 'A photo here changed since; reload the thing and try again.');
       const after = [...order, ...before.filter((id) => !order.includes(id))] as string[];
       const byId = new Map(t.photos.map((ph) => [ph.id, ph]));

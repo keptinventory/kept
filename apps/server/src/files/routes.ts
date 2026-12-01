@@ -147,6 +147,14 @@ const OWNERS: readonly (readonly [AttachmentOwner, string])[] = [
 
 const ListKey = z.tuple([z.number().int(), z.uuid()]);
 
+/** A thing's photos, each once (#503). */
+const PhotoIds = z
+  .array(Id)
+  .max(200)
+  .refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length, {
+    message: 'each photo once',
+  });
+
 export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;
   const files = deps.files;
@@ -349,13 +357,10 @@ export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
       schema: {
         params: Params,
         body: z.strictObject({
-          order: z
-            .array(Id)
-            .min(1)
-            .max(200)
-            .refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length, {
-              message: 'each photo once',
-            }),
+          order: PhotoIds.min(1),
+          // The order the caller saw: a 409 when it is no longer the order (a move made from a
+          // stale list would put the photos somewhere nobody chose).
+          expected: PhotoIds.optional(),
         }),
         response: { 200: z.object({ order: z.array(z.uuid()) }) },
       },
@@ -368,7 +373,7 @@ export async function fileRoutes(app: KeptApp, deps: InventoryDeps): Promise<voi
           client,
           scope.userId,
           req.params.id.toLowerCase(),
-          req.body.order,
+          req.body,
           req.id,
         ),
       })),

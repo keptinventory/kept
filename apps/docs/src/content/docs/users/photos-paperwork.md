@@ -24,13 +24,13 @@ same way.
   shows the photo at its full size, to pan around; **−** (Zoom out) fits it to the screen again.
   On a phone a pinch uses the browser's own zoom. **×** (Close), Escape or Back closes it, and the
   page stays on the photo you left at. A photo already on the page opens offline too.
-- **The cover and the order:** **Edit photos**, under the photo, lists the thing's photos in
-  order. The first is the **Cover**, shown in lists and at the top of the page. **Make cover** puts
-  a photo first; drag a photo onto another, or use **Move photo earlier** and **Move photo later**,
-  to change the order. The bin removes a photo, after Kept asks; the file itself stays until it's
-  purged. Anyone who can edit the thing sets the order; members remove the photos they added,
-  owners and admins any. Tip: photograph the rating plate first, for capture to read, then make a
-  photo of the whole thing the cover. Personal tokens can't change photos; the app does.
+- **The cover and the order:** **Edit photos**, under the photo, lists the thing's photos in order.
+  The first is the **Cover**, shown in lists and at the top of the page. **Make cover** puts a photo
+  first; drag a photo onto another, or use the arrows, to change the order. The bin removes a photo,
+  after Kept asks; the file itself stays until it's purged. Anyone who can edit the thing sets the
+  order; members remove the photos they added, owners and admins any. Tip: photograph the rating
+  plate first, for capture to read, then make a photo of the whole thing the cover. Personal tokens
+  can't change photos; the app does.
 - **Capture's modes** (Thing, Receipt, Label, Reading): with AI connected, a receipt fills in the
   purchase, a label fills in brand, model and serial, and suggested values wait in the **Inbox**
   for you to accept. Prices, dates and serials are never accepted for you.
