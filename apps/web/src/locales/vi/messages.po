@@ -19099,8 +19099,8 @@ msgstr "Khóa truy cập đó không phải là khóa mà tài khoản này dùn
 msgid "They add one in Sign-in and security"
 msgstr "Họ thêm một cái trong mục Đăng nhập và bảo mật"
 
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept gửi cho bạn một liên kết đăng nhập qua email; mở liên kết sẽ xác nhận địa chỉ. Mở liên kết cũng sẽ xóa mật khẩu, khóa truy cập và các phiên khác của tài khoản này, để không ai từng thiết lập chúng trước bạn còn đường vào. Sau đó quay lại đây trong vòng mười phút."
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "Kept gửi cho bạn một liên kết đăng nhập qua email. Hãy mở nó trong chính trình duyệt này, khi bạn vẫn đang đăng nhập ở đây: việc đó xác nhận địa chỉ và giữ nguyên mật khẩu của bạn. Nếu mở ở nơi khác, liên kết cũng sẽ xóa mật khẩu, khóa truy cập và các phiên khác của tài khoản này, để không ai từng thiết lập chúng trước bạn còn đường vào. Sau đó quay lại đây."
 
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
 msgstr "Sau bước này, đăng nhập bằng liên kết đăng nhập hoặc Google cũng sẽ yêu cầu mã 6 chữ số từ ứng dụng xác thực (1Password, Google Authenticator, Aegis…)."
@@ -19149,9 +19149,6 @@ msgstr "Để bạn phân biệt được các khóa truy cập của mình."
 
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "Thêm khóa truy cập cần một lần đăng nhập trong mười phút gần nhất."
-
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "Đăng nhập một lần bằng liên kết gửi tới địa chỉ email của bạn, rồi thêm khóa truy cập."
 
 msgid "This device already has a passkey for your account."
 msgstr "Thiết bị này đã có khóa truy cập cho tài khoản của bạn."

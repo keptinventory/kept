@@ -19002,8 +19002,8 @@ msgstr "该通行密钥不是当前账号的登录密钥。设备的应用锁无
 msgid "They add one in Sign-in and security"
 msgstr "请在“登录与安全”中添加"
 
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept 会向你发送一封包含登录链接的邮件，打开该链接即可验证邮箱。打开链接同时会清除此账号的密码、通行密钥及其他登录会话，确保此前设置过登录方式的人无法继续访问。随后请在 10 分钟内返回此处。"
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "Kept 会向你发送一封包含登录链接的邮件。请在当前已登录的这个浏览器中打开它：这样会验证邮箱，并保留你的密码。如果在其他地方打开，链接还会清除此账号的密码、通行密钥及其他登录会话，确保此前设置过登录方式的人无法继续访问。随后请返回此处。"
 
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
 msgstr "启用后，通过登录链接或 Google 登录时，还需输入验证器应用（如 1Password、Google Authenticator、Aegis 等）生成的 6 位验证码。"
@@ -19052,9 +19052,6 @@ msgstr "方便你区分不同的通行密钥。"
 
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "添加通行密钥需要过去 10 分钟内有过登录验证。"
-
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "请先通过发送到你邮箱的链接登录一次，然后再添加通行密钥。"
 
 msgid "This device already has a passkey for your account."
 msgstr "此设备已为你的账号创建过通行密钥。"

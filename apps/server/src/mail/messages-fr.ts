@@ -108,6 +108,15 @@ const FR_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Choisissez un nouveau mot de passe dans les paramètres de votre compte, et configurez à nouveau la double authentification si vous l’utilisez.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Votre adresse e-mail est confirmée',
+    paragraphs: [
+      'Un lien de connexion envoyé à cette boîte mail a été ouvert dans un navigateur déjà connecté à votre compte Kept, ce qui confirme que l’adresse e-mail du compte est bien la vôtre.',
+      'Comme il a été ouvert là, le mot de passe, les clés d’accès, les paramètres de double authentification et les appareils connectés du compte ont été conservés.',
+    ],
+    footnote:
+      'Si vous n’avez pas configuré le mot de passe, les clés d’accès ou les appareils de ce compte, réinitialisez dès maintenant votre mot de passe depuis la page de connexion et vérifiez Paramètres → Connexion et sécurité.',
+  }),
 };
 
 const FR_ADMIN: Record<AdminAction, (locationName: string) => Message> = {

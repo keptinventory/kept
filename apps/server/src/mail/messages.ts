@@ -133,6 +133,15 @@ const EN_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Choose a new password, and set up two-factor again if you use it, in your account settings.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Your email address is confirmed',
+    paragraphs: [
+      'You opened a sign-in link sent to this mailbox in a browser already signed in to your Kept account, which confirms that the account’s email address is yours.',
+      'Because it was opened there, the account’s password, passkeys, two-factor settings and signed-in devices were kept.',
+    ],
+    footnote:
+      'If you didn’t set up this account’s password, passkeys or devices, reset your password now from the sign-in page and check Settings → Sign-in and security.',
+  }),
 };
 
 const EN_ADMIN: Record<AdminAction, (locationName: string) => Message> = {
@@ -636,6 +645,15 @@ const AR_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
       'لم يكن العنوان مؤكَّدًا من قبل، لذا حُذفت احتياطًا كلمة مرور الحساب ومفاتيح المرور وإعدادات التحقق بخطوتين وجميع الأجهزة المسجَّلة الأخرى، تحسّبًا لأن يكون شخص آخر قد أنشأ الحساب.',
     ],
     footnote: 'اختر كلمة مرور جديدة من إعدادات حسابك، وأعد إعداد التحقق بخطوتين إن كنت تستخدمه.',
+  }),
+  'email-confirmed-in-session': () => ({
+    subject: 'تأكّد عنوان بريدك الإلكتروني',
+    paragraphs: [
+      'فتحت رابط دخول أُرسل إلى هذا البريد في متصفح مسجَّل الدخول أصلًا إلى حسابك على Kept، وهذا يؤكد أن عنوان البريد الإلكتروني للحساب يخصّك.',
+      'ولأنه فُتح هناك، بقيت كلمة مرور الحساب ومفاتيح المرور وإعدادات التحقق بخطوتين والأجهزة المسجَّلة كما هي.',
+    ],
+    footnote:
+      'إذا لم تكن أنت من أعدّ كلمة مرور هذا الحساب أو مفاتيح المرور أو الأجهزة، فأعد تعيين كلمة المرور فورًا من صفحة تسجيل الدخول وراجع الإعدادات، قسم «تسجيل الدخول والأمان».',
   }),
 };
 

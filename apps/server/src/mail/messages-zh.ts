@@ -90,6 +90,15 @@ const ZH_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     ],
     footnote: '请在账号设置中设置新密码，并在需要时重新开启双重验证。',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: '你的邮箱地址已验证',
+    paragraphs: [
+      '你在一个已登录你的 Kept 账号的浏览器中打开了发送至此邮箱的登录链接，确认该账号邮箱归你本人所有。',
+      '由于链接是在那里打开的，账号原有的密码、通行密钥、双重验证配置及已登录设备均已保留。',
+    ],
+    footnote:
+      '如果此账号的密码、通行密钥或设备不是你本人设置的，请立即前往登录页重置密码，并检查「设置 → 登录与安全」。',
+  }),
 };
 
 const ZH_ADMIN: Record<AdminAction, (locationName: string) => Message> = {

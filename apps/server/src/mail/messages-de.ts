@@ -103,6 +103,15 @@ const DE_SECURITY: Record<SecurityEvent, (ctx: MessageContext) => Message> = {
     footnote:
       'Wähle in deinen Kontoeinstellungen ein neues Passwort und richte die Zwei-Faktor-Authentifizierung wieder ein, falls du sie nutzt.',
   }),
+  'email-confirmed-in-session': () => ({
+    subject: 'Deine E-Mail-Adresse ist bestätigt',
+    paragraphs: [
+      'Du hast einen Anmeldelink, der an dieses Postfach gesendet wurde, in einem Browser geöffnet, der schon bei deinem Kept-Konto angemeldet war. Damit ist bestätigt, dass die E-Mail-Adresse des Kontos dir gehört.',
+      'Weil er dort geöffnet wurde, sind Passwort, Passkeys, Zwei-Faktor-Einstellungen und angemeldete Geräte des Kontos geblieben.',
+    ],
+    footnote:
+      'Falls du Passwort, Passkeys oder Geräte dieses Kontos nicht eingerichtet hast, setze jetzt dein Passwort über die Anmeldeseite zurück und prüfe Einstellungen → Anmeldung und Sicherheit.',
+  }),
 };
 
 const DE_ADMIN: Record<AdminAction, (locationName: string) => Message> = {

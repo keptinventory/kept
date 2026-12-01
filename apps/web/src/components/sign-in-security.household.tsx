@@ -30,6 +30,7 @@ import {
 import { isApiError } from '@/api/client';
 import { keys } from '@/api/queries';
 import type { PasskeyView, SignInSecurity as SignInState } from '@/api/types';
+import { ConfirmAddressFirst } from '@/components/confirm-address-first';
 import { KeyIcon, ShieldCheckIcon, ShieldIcon } from '@/components/icons';
 import { ReauthSheet } from '@/components/ops/reauth-sheet';
 import { MainAddress } from '@/components/origin-mismatch';
@@ -314,13 +315,7 @@ function AddPasskeySheet({
               <Trans>Adding a passkey needs a sign-in in the last ten minutes.</Trans>
             </Notice>
           ) : null}
-          {refusal === 'unverified' ? (
-            <Notice tone="warn" title={<Trans>Confirm your email address first</Trans>}>
-              <Trans>
-                Sign in once with a link sent to your email address, then add the passkey.
-              </Trans>
-            </Notice>
-          ) : null}
+          {refusal === 'unverified' ? <ConfirmAddressFirst /> : null}
           {refusal === 'exists' ? (
             <Notice tone="info">
               <Trans>This device already has a passkey for your account.</Trans>

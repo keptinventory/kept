@@ -26620,9 +26620,9 @@ msgstr "Mit diesem Passkey meldet sich dieses Konto nicht an. Die App-Sperre ein
 msgid "They add one in Sign-in and security"
 msgstr "Sie fügen einen unter Anmeldung und Sicherheit hinzu"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here within ten minutes."
-msgstr "Kept schickt dir einen Anmeldelink per E-Mail; ihn zu öffnen bestätigt die Adresse. Dabei werden auch Passwort, Passkeys und andere Sitzungen dieses Kontos entfernt, damit niemand, der sie vor dir eingerichtet hat, einen Zugang behält. Komm danach innerhalb von zehn Minuten hierher zurück."
+#: src/components/confirm-address-first.tsx
+msgid "Kept emails you a sign-in link. Open it in this same browser, while you're signed in here: that confirms the address and keeps your password. Opened anywhere else, it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Then come back here."
+msgstr "Kept schickt dir einen Anmeldelink per E-Mail. Öffne ihn in diesem Browser, solange du hier angemeldet bist: Das bestätigt die Adresse, und dein Passwort bleibt. Woanders geöffnet entfernt er auch Passwort, Passkeys und andere Sitzungen dieses Kontos, damit niemand, der sie vor dir eingerichtet hat, einen Zugang behält. Komm danach hierher zurück."
 
 #: src/routes/_app/settings.two-factor.tsx
 msgid "After this, signing in with a sign-in link or Google also asks for a 6-digit code from an authenticator app (1Password, Google Authenticator, Aegis…)."
@@ -26688,10 +26688,6 @@ msgstr "Damit du deine Passkeys auseinanderhalten kannst."
 #: src/components/sign-in-security.household.tsx
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
 msgstr "Um einen Passkey hinzuzufügen, musst du dich in den letzten zehn Minuten angemeldet haben."
-
-#: src/components/sign-in-security.household.tsx
-msgid "Sign in once with a link sent to your email address, then add the passkey."
-msgstr "Melde dich einmal mit einem Link an, der an deine E-Mail-Adresse geschickt wird, und füge dann den Passkey hinzu."
 
 #: src/components/sign-in-security.household.tsx
 msgid "This device already has a passkey for your account."
