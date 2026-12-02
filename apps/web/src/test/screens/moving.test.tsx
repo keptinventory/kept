@@ -145,14 +145,13 @@ describe('Moving', () => {
   });
 
   it("a box's Print its label is the batch builder link without a webhook", async () => {
-    const { user, mock } = await renderApp(`/moving/${MOVE}/boxes/${T.box3}`, { state: seeded() });
+    const { mock } = await renderApp(`/moving/${MOVE}/boxes/${T.box3}`, { state: seeded() });
     await findHeading('Box 1');
     expect(await screen.findByRole('link', { name: 'Print its label' })).toHaveAttribute(
       'href',
       expect.stringContaining('/labels'),
     );
     expect(mock.lastCall('POST', labelWebhookPaths.print(IDS.home))).toBeUndefined();
-    void user;
   });
 
   it('unpacks a box into its room, and the board counts it', async () => {
