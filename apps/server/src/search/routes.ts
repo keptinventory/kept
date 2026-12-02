@@ -93,6 +93,8 @@ const SearchResponse = z.object({
       path: z.array(PathStep),
       /** #484: found by a unit's address (`RACK1-U12`): the unit, as the rack numbers it. */
       unit: z.number().int().optional(),
+      /** #435: its cover photo's thumbnail, or null. */
+      thumbUrl: z.string().nullable(),
     }),
   ),
   people: z.array(z.object({ id: z.uuid(), displayName: z.string(), ownerAccountId: z.uuid() })),

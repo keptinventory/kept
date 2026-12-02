@@ -33,6 +33,45 @@ code](#scansione-di-un-codice-senza-qr-code)).
 
 Dopo la stampa, **Stampate bene?** chiede conferma sul lotto appena stampato e lo registra; da allora quegli oggetti e posti mostrano il nastro ambra. **Lotti recenti** indica cosa contiene ciascuno, quando e dove è stato realizzato e se ha stampato correttamente; quello non ancora confermato può essere segnato **Stampato bene** o **Non stampato** lì, e ristampato con gli stessi codici. Stampar di nuovo gli stessi oggetti mentre il foglio non è ancora confermato propone quel foglio invece di uno nuovo. Gli oggetti il cui ID è ancora in attesa non possono essere stampate.
 
+### I tuoi fogli
+
+Un foglio che non è nell'elenco riceve un modello suo: Impostazioni → Account → **Etichette** →
+**Nuovo modello di foglio** (o **I tuoi fogli e stampanti** sotto il supporto). Inserisci la misura
+della pagina, colonne e righe, larghezza e altezza dell'etichetta, gli spazi orizzontale e
+verticale e i quattro margini, dalla confezione o dal modello del produttore; **Parti da** li
+compila con le misure di un foglio incluso da adattare. Sinistra e destra sono i lati del foglio
+stesso in ogni lingua. Le misure seguono le **Unità**: mm o pollici.
+
+Le misure dicono più di quanto serva a un layout (margine sinistro + etichette + spazi + margine
+destro è la larghezza della pagina), quindi Kept controlla mentre scrivi che tornino e dice di
+quanto non tornano, in larghezza o in altezza. Non cambia mai una misura per farle tornare. I
+produttori arrotondano le misure, quindi mezzo millimetro per asse passa. L'**Anteprima** accanto
+al modulo disegna la pagina e le etichette con le stesse misure. Un foglio contiene al massimo 200
+etichette.
+
+I modelli salvati compaiono nella scelta del supporto accanto a quelli inclusi, in ogni luogo
+dell'account. **Copia** ne avvia uno nuovo da un modello. Cosa porta un'etichetta dipende dalla sua
+misura: sotto i 15 mm per lato solo l'ID breve, come sul nastro stretto, perché un codice QR così
+piccolo non si leggerebbe; sotto i 25 mm di altezza o i 45 mm di larghezza il codice QR e l'ID
+breve; più grande anche nome e posto. Proprietari, amministratori e membri creano e modificano i
+modelli; proprietari e amministratori li eliminano. Un lotto fatto su un modello eliminato in
+seguito si ristampa sul foglio predefinito, e la pagina di stampa lo dice.
+
+### Calibrazione della stampante
+
+Alcune stampanti trascinano la carta un po' spostata, e ogni etichetta finisce a un millimetro o
+due dalla sua cella. Una **stampante** (Impostazioni → Account → **Etichette** → **Nuova
+stampante**) tiene la correzione: **Sposta in orizzontale** e **Sposta in verticale** in mm (un
+valore maggiore sposta a destra o in basso) e, solo se serve, **Scala orizzontale** e **Scala
+verticale** in percentuale. Appartiene alla stampante, non al foglio: sceglila in **Stampante**
+nella pagina di stampa, e sposta ogni foglio stampato con essa. La scelta resta in questo browser.
+
+Per trovare le misure, **Stampa una pagina di prova** su carta normale in scala 100 %: disegna il
+contorno di ogni cella e una croce al centro, con un righello da 100 mm in orizzontale e uno in
+verticale. Appoggiala sul foglio di etichette controluce e guarda quanto le croci distano dal
+centro delle etichette: se escono 1 mm troppo a destra, inserisci −1 mm in orizzontale. Se il
+righello da 100 mm misura 99 mm, inserisci 101 %. Ristampa la pagina di prova per controllare.
+
 ## Scansione
 
 **Scansione** su Home e Ricerca apre la fotocamera. Su un telefono con più fotocamere posteriori, **Cambia fotocamera** (il pulsante della fotocamera sul lato dell'immagine) passa alla successiva: se un'etichetta piccola non va a fuoco, provane un'altra. Il telefono ricorda la tua scelta, e anche le [sessioni di scansione](/it/users/scanning-sessions/) la usano.

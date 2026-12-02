@@ -731,16 +731,18 @@ export const createPlaceTool: Handler<'create_place'> = {
 
 /**
  * Where a person adds a photo or document to a thing or place: the thing's Paperwork tab
- * (routes/_app/t.$id.tsx `tab`), the place's page. The web has no capture target for "attach to
- * this thing" yet (the plan's `/capture?attach=`; capture's `into` means "capture new things
- * into this box"); when T19/T21 add one, it changes here only.
+ * (routes/_app/t.$id.tsx `tab`), the place's page. A place's photo (#435) opens the page on its
+ * cover's sheet (`?cover=add`: camera, gallery, or one of its photos), since a place's photo is its
+ * cover. The web has no capture target for "attach to this thing" yet (the plan's
+ * `/capture?attach=`; capture's `into` means "capture new things into this box"); when T19/T21
+ * add one, it changes here only.
  */
-export function attachPath(subject: {
-  type: 'thing' | 'place';
-  id: string;
-  short_code: string | null;
-}) {
-  return subject.type === 'thing' ? `${thingPath(subject)}?tab=paperwork` : placePath(subject);
+export function attachPath(
+  subject: { type: 'thing' | 'place'; id: string; short_code: string | null },
+  role?: string,
+) {
+  if (subject.type === 'thing') return `${thingPath(subject)}?tab=paperwork`;
+  return role === 'photo' ? `${placePath(subject)}?cover=add` : placePath(subject);
 }
 
 export const attachLink: Handler<'attach_link'> = {
@@ -758,7 +760,9 @@ export const attachLink: Handler<'attach_link'> = {
     const id = await placeIn(op.client, loc.id, input.subject_id);
     const ref = await placeRefOf(op.client, id);
     return {
-      data: { url: op.link(attachPath({ type: 'place', id, short_code: ref.short_code })) },
+      data: {
+        url: op.link(attachPath({ type: 'place', id, short_code: ref.short_code }, input.role)),
+      },
     };
   },
 };

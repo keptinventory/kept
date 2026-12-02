@@ -14,8 +14,12 @@
  *
  * Reprinting a batch prints the same codes (D45). `?stock=` and `?start=` print it on another
  * stock or from another cell without changing the batch.
+ *
+ * #389: the stock may be one of the account's own sheet templates; one deleted since prints on
+ * the default sheet, and the page says so. A printer profile, chosen here and remembered on this
+ * browser, moves and scales the print by its calibration; it is never stored on the batch.
  */
-import { isSheet, LABEL_STOCKS, labelStock } from '@kept/shared';
+import { isCustomStockKey, isSheet, LABEL_STOCKS, labelStock } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
@@ -29,20 +33,35 @@ import { labelPngs, shareOrDownload } from '@/components/labels/png';
 import { NotConfirmedBar, PrintedOkDialog } from '@/components/labels/printed-ok';
 import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { LabelSheets } from '@/components/labels/sheet';
-import { useStockText } from '@/components/labels/stock-picker';
+import { DEFAULT_STOCK, useStockText } from '@/components/labels/stock-picker';
+import {
+  calibrationOf,
+  rememberedPrinter,
+  rememberPrinter,
+  useLabelStocks,
+  useLocationAccountState,
+  usePrinterProfiles,
+} from '@/components/labels/stocks';
 import { ErrorState, LoadingRows, Notice, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
+import { Select, SelectItem } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { canShareType } from '@/lib/files';
 import { useFormat } from '@/lib/format';
 
 type PrintSearch = { print?: 1; stock?: string; start?: number };
 
+/** The printer picker's "no correction". */
+const NO_PRINTER = 'none';
+
 export const Route = createFileRoute('/_print/labels/$batchId')({
   validateSearch: (s: Record<string, unknown>): PrintSearch => {
     const out: PrintSearch = {};
     if (s.print === 1 || s.print === '1') out.print = 1;
-    if (typeof s.stock === 'string' && LABEL_STOCKS.some((x) => x.key === s.stock))
+    if (
+      typeof s.stock === 'string' &&
+      (LABEL_STOCKS.some((x) => x.key === s.stock) || isCustomStockKey(s.stock))
+    )
       out.stock = s.stock;
     const start = Number(s.start);
     if (Number.isInteger(start) && start > 0) out.start = start;
@@ -69,10 +88,19 @@ function PrintLabelsPage() {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const data = batch.data;
-  const stockKey =
-    search.stock ??
-    (data && LABEL_STOCKS.some((s) => s.key === data.stock) ? data.stock : 'a4_24_70x37');
-  const stock = labelStock(stockKey);
+  const account = useLocationAccountState(data?.locationId);
+  const accountId = account.accountId;
+  const own = useLabelStocks(accountId);
+  const printers = usePrinterProfiles(accountId);
+  const [printerId, setPrinterId] = useState(rememberedPrinter);
+  const printer = printers.data?.items.find((p) => p.id === printerId) ?? null;
+  const wanted = search.stock ?? data?.stock ?? DEFAULT_STOCK;
+  const resolved = own.resolve(wanted);
+  // A sheet template deleted since (or one this build doesn't know): the default, said so below.
+  const stock = resolved ?? labelStock(DEFAULT_STOCK);
+  // Until the account's templates are known, a custom stock can't be told from a deleted one.
+  const stocksPending = account.isPending || own.isPending;
+  const lost = !!data && !stocksPending && !resolved;
   const startCell = isSheet(stock)
     ? Math.min(search.start ?? (search.stock ? 1 : (data?.startCell ?? 1)), perPage(stock))
     : 1;
@@ -86,7 +114,7 @@ function PrintLabelsPage() {
 
   // From the builder: open the dialog once, when the QR and the faces are ready.
   useEffect(() => {
-    if (!search.print || !data || !encode || !ready || autoPrinted.current) return;
+    if (!search.print || !data || !encode || !ready || stocksPending || autoPrinted.current) return;
     autoPrinted.current = true;
     void navigate({
       to: '/labels/$batchId',
@@ -127,7 +155,7 @@ function PrintLabelsPage() {
     }
   };
 
-  if (batch.isPending) return <LoadingRows />;
+  if (batch.isPending || stocksPending) return <LoadingRows />;
   if (batch.isError || !data)
     return (
       <div className="mx-auto max-w-lg p-4">
@@ -192,6 +220,36 @@ function PrintLabelsPage() {
         {printedHere && !asking && !data.printedConfirmedAt ? (
           <NotConfirmedBar batch={data} />
         ) : null}
+        {lost ? (
+          <Notice tone="warn">
+            <Trans>
+              The sheet this batch was made for was deleted. It prints on {stockTitle} instead.
+            </Trans>
+          </Notice>
+        ) : null}
+        {printers.data && printers.data.items.length > 0 ? (
+          <div className="grid gap-1 sm:max-w-sm">
+            <Select
+              label={t`Printer`}
+              items={[
+                { id: NO_PRINTER, title: t`No correction` },
+                ...printers.data.items.map((p) => ({ id: p.id, title: p.name })),
+              ]}
+              selectedKey={printer?.id ?? NO_PRINTER}
+              onSelectionChange={(key) => {
+                const id = key === NO_PRINTER ? null : String(key);
+                rememberPrinter(id);
+                setPrinterId(id);
+              }}
+            >
+              {(item) => (
+                <SelectItem id={item.id} textValue={item.title}>
+                  <bdi>{item.title}</bdi>
+                </SelectItem>
+              )}
+            </Select>
+          </div>
+        ) : null}
         <p className="m-0 text-small text-ink-2">
           {isSheet(stock) ? (
             <Trans>
@@ -209,6 +267,7 @@ function PrintLabelsPage() {
         startCell={startCell}
         encode={encode}
         measure={measure}
+        calibration={calibrationOf(printer)}
       />
       <PrintedOkDialog
         batch={data}

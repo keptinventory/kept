@@ -456,7 +456,11 @@ function PlaceResultRow({
       className={rowLink}
     >
       <Tile>
-        <TypeIcon icon={placeIcon({ ...place, isUnplaced: false })} />
+        {place.thumbUrl ? (
+          <img src={place.thumbUrl} alt="" className="size-full object-cover" />
+        ) : (
+          <TypeIcon icon={placeIcon({ ...place, isUnplaced: false })} />
+        )}
       </Tile>
       <span className="grid min-w-0 flex-1 gap-0.5">
         <span className="font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">

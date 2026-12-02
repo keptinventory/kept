@@ -78,6 +78,15 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   deine Größe auf diesem Gerät.
 - Auf Computer oder Tablet markiert die Seitenleiste den Standort, in dem du bist: auf seiner Seite und auf
   seinen Räumen, Gegenständen, Kisten und Einstellungen.
+- **Ein Titelbild:** ein Raum, ein Bereich, ein Möbelstück oder ein Fach hat ein Titelbild, wie ein
+  Gegenstand. Auf der Seite des Orts nimmt **Titelbild hinzufügen** eines mit **Foto aufnehmen**
+  oder **Foto auswählen** auf oder wählt eines der Fotos des Orts; **Titelbild ändern** macht es
+  noch einmal. Das Titelbild erscheint oben auf der Seite des Orts, in seiner Zeile und Kachel in
+  Liste und Raster, in der Suche, auf der Karte im Lageplan und wenn sein Etikett gescannt wird;
+  ohne Titelbild erscheint das Symbol seiner Art. **Fotos bearbeiten** legt Reihenfolge und
+  Titelbild fest ([Fotos](/de/users/photos-paperwork/)). Besitzer, Administratoren und Mitglieder
+  können das; Betrachter sehen es. [Raumfotos](/de/users/room-photos/) können ein Foto als
+  Titelbild des Raums behalten.
 
 ![Ein Standort im Raster mit kleinen Kacheln: die Überschrift Orte, 9 über den Räumen, dann Gegenstände, 20+ über den Gegenständen, sechs Kacheln pro Zeile, jede nur mit ihrem Namen](../../../../assets/screens/grid-desktop-light.webp)
 

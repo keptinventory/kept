@@ -39,6 +39,12 @@ modo.
   l'ordine; i membri rimuovono le foto che hanno aggiunto, proprietari e amministratori qualsiasi.
   Consiglio: fotografa prima la targhetta dati, perché l'acquisizione la legga, poi rendi copertina
   una foto dell'oggetto intero. I token personali non cambiano le foto; lo fa l'app.
+- **La copertina di un posto:** anche stanze, angoli, mobili e scomparti prendono foto, e la prima
+  è la copertina del posto, sulla sua pagina, sul suo riquadro, nella ricerca e sulla mappa. Nella
+  pagina del posto, **Aggiungi una foto di copertina** (o **Cambia la copertina**) offre **Scatta
+  una foto**, **Scegli una foto** o una delle foto del posto; **Modifica le foto** funziona come
+  per un oggetto. L'`attach_link` di un'app di AI per la foto di un posto apre quel pannello;
+  nessuno strumento carica un file.
 - **Modalità di acquisizione** (Cosa, Ricevuta, Etichetta, Lettura): con l'AI collegata, una
   ricevuta compila l'acquisto, un'etichetta compila marca, modello e seriale, e i valori suggeriti
   aspettano nell'**In arrivo** da accettare. Prezzi, date e seriali non vengono mai accettati al

@@ -510,8 +510,13 @@ function TrayAnswer({
   return (
     <AnswerFrame label={t`Scan result`} onCamera>
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-sunken text-ink-2 [&_svg]:size-6">
-          <QrIcon />
+        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-2 [&_svg]:size-6">
+          {/* Its photo, a place's cover (#435), else the label that was read. */}
+          {d?.thumbUrl ? (
+            <img src={d.thumbUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <QrIcon />
+          )}
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
           <div className="flex flex-wrap items-center gap-2">

@@ -34,6 +34,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Rilascia per aggiungere](/it/users/photos-paperwork/)**: trascina foto e file sulla pagina di un oggetto; le foto vanno tra le sue foto, gli altri file in Documenti.
 - **[Acquisti](/it/users/things/)**: quando e dove un oggetto è stato comprato, il prezzo, il totale e
   le tasse della ricevuta, e le sue ricevute, modificabili dalla pagina dell'oggetto.
+- **[Foto di copertina dei posti](/it/users/locations/)**: una stanza, un mobile o uno scomparto
+  mostra la propria foto nella griglia, nella ricerca e sulla mappa.
 - **[Foto delle stanze](/it/users/room-photos/)**: fotografa una stanza, un armadio o una mensola; Kept elenca
   ciò che c'è dentro come bozze da confermare. Serve un fornitore di IA.
 - **[La vista foglio di calcolo](/it/users/spreadsheet/)**: molti oggetti insieme, modificati in una tabella.
@@ -51,7 +53,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Il grafo](/it/users/graph/)**: i posti, le scatole e gli oggetti di un luogo in 2D o 3D.
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Il codice QR contiene il link o **Solo il
-  codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. Modulo: Etichette e codici QR.
+  codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. Modulo: Etichette e codici QR.
 - **[Sessioni di scansione](/it/users/scanning-sessions/)**: conta una mensola, impacchetta una scatola, sposta una pila, una
   scansione dopo l'altra.
 - **[Conteggi e inventari](/it/users/counts/)**: conta un posto, vedi cosa manca, confronta con il

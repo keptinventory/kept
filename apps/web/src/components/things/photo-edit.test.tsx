@@ -257,4 +257,17 @@ describe('editing a thing’s photos', () => {
     await screen.findByRole('button', { name: 'Photo 1 of 3' });
     expect(screen.queryByRole('button', { name: 'Edit photos' })).toBeNull();
   });
+
+  // #435: a box's room photo still under review is never offered as the cover.
+  it('offers no Make cover for a room photo still under review', async () => {
+    const state = withPhotos();
+    const tv = state.inventory.things.find((x) => x.id === TV);
+    const p2 = tv?.photos[1];
+    if (!p2) throw new Error('fixture');
+    p2.inReview = true;
+    const { user } = await render(state);
+    const sheet = await openSheet(user);
+    expect(within(sheet).queryByRole('button', { name: 'Make cover, photo 2' })).toBeNull();
+    expect(within(sheet).getByRole('button', { name: 'Make cover, photo 3' })).toBeInTheDocument();
+  });
 });

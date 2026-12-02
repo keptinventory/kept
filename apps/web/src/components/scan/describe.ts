@@ -22,6 +22,8 @@ export type Described = {
   path: { name: string | null }[];
   /** A decimal (D183) for things; 1 for places. */
   quantity: number;
+  /** Its photo (a place's cover, #435), when read from the server; the phone's copy has none. */
+  thumbUrl?: string | null;
 };
 
 const step = (s: PathStep) => ({ name: s.isUnplaced ? null : s.name });
@@ -83,6 +85,7 @@ export async function describeTarget(
         isContainer: t.isContainer,
         path: t.path.map(step),
         quantity: t.quantity,
+        thumbUrl: t.thumbUrl,
       };
     }
     const p = await inventoryApi.place(target.id);
@@ -96,6 +99,8 @@ export async function describeTarget(
       isContainer: true,
       path: p.path.filter((s) => s.id !== p.id).map(step),
       quantity: 1,
+      thumbUrl:
+        (p.coverId && p.attachments.find((a) => a.id === p.coverId)?.file?.thumbUrl) || null,
     };
   } catch {
     return null;

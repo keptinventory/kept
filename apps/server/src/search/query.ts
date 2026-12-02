@@ -13,6 +13,7 @@ import { PAGE_MAX } from '../http/conventions.js';
 import { type Many, manyOf, matchOf, notOf } from '../http/list-filters.js';
 import { legacyCodeOf } from '../imports/csv.js';
 import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
+import { placeCoverFileSql } from '../places/cover-sql.js';
 import { tagMatchSql, tagsSql } from '../things/tag-sql.js';
 import { typeKeySql } from '../types/graph.js';
 
@@ -477,6 +478,8 @@ export type PlaceHit = {
   kind_key: string;
   icon: string | null;
   path: ThingHit['path'];
+  /** #435: its cover's file (places/cover-sql.ts). */
+  cover_file_id: string | null;
 };
 
 /** Places whose name matches (never the Unplaced area), best first. */
@@ -500,7 +503,8 @@ export async function searchPlaces(
   const { rows } = await client.query<PlaceHit>(
     `WITH ${cte}
      SELECT pl.id, pl.location_id, pl.name, pl.kind_key, pl.icon,
-            ${pathSql('pl.parent_id', 'NULL::uuid')} AS path
+            ${pathSql('pl.parent_id', 'NULL::uuid')} AS path,
+            ${placeCoverFileSql('pl.id')} AS cover_file_id
        FROM public.places pl, terms
       WHERE pl.deleted_at IS NULL AND NOT pl.is_unplaced ${loc}
         AND (${docMatches(doc)} OR kept.normalize(pl.name) % terms.nq

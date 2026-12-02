@@ -327,6 +327,41 @@ describe('PUT /api/v1/things/:id/photo-order, racing', () => {
   });
 });
 
+describe('room photos under review on a box (#435)', () => {
+  it('lets the others move while one is first, never puts one first, and marks them', async () => {
+    // As a member: a viewer doesn't see photos under review at all.
+    const asAnn = async (id: string) =>
+      ((await call(t, `/api/v1/things/${id}`, { as: ann })).json() as ThingView).photos.map(
+        (p) => p.id,
+      );
+    const box = await seedThing(db, home, 'Archive box');
+    const [r0, r1] = (
+      await own<{ id: string }>(
+        `INSERT INTO public.attachments (location_id, url, thing_id, role, sort, in_review,
+                                         created_by)
+         SELECT $1, 'https://example.com/room-' || n || '.jpg', $2, 'photo', n, true, $3
+           FROM generate_series(0, 1) AS n
+         RETURNING id`,
+        [home, box, ann.userId],
+      )
+    ).map((r) => r.id) as [string, string];
+    const plain = await addPhoto(t, ann, box);
+    expect(await asAnn(box)).toEqual([r0, r1, plain.id]);
+    // The room photo already first doesn't stop the others moving.
+    const moved = await putOrder(bob, box, [r0, plain.id, r1], [r0, r1, plain.id]);
+    expect(moved.statusCode, moved.body).toBe(200);
+    // An ordinary photo first is fine; a room photo becoming first is refused.
+    expect((await putOrder(bob, box, [plain.id])).statusCode).toBe(200);
+    const refused = await putOrder(bob, box, [r1]);
+    expect(refused.statusCode, refused.body).toBe(409);
+    expect(await asAnn(box)).toEqual([plain.id, r0, r1]);
+    // Its page marks them for the members who review them, so the app never offers them.
+    const view = await call(t, `/api/v1/things/${box}`, { as: ann });
+    const photos = (view.json() as { photos: { id: string; inReview?: true }[] }).photos;
+    expect(photos.filter((p) => p.inReview).map((p) => p.id)).toEqual([r0, r1]);
+  });
+});
+
 describe('photo edits with a personal token', () => {
   // #503: the app reorders and removes photos; a personal token does neither. Token creation is
   // https only, so this has an app of its own on the same database.

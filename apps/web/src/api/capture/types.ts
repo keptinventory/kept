@@ -457,7 +457,8 @@ export type CreateLabelBatchBody = {
   /** Every thing or container under the place (or the location) whose code was never printed. */
   unprinted?: { placeId?: string };
   blankCount?: number;
-  /** A `LABEL_STOCKS` key (@kept/shared). */
+  /** A `LABEL_STOCKS` key (@kept/shared), or `custom_<id>`: a sheet template of the location's
+   * account (#389). */
   stock: string;
   startCell?: number;
   /**
@@ -530,6 +531,86 @@ export type LabelSummary = {
   blankUnclaimed: number;
   /** Things with a code (in the place asked for, with `placeId`). */
   things?: number;
+};
+
+// ----- sheet templates and printer profiles (#389) ---------------------------------------------
+
+/** An account's own label sheet, in millimetres (@kept/shared `SheetTemplate`). Its stock key is
+ * `customStockKey(id)`. */
+export type LabelTemplate = {
+  id: string;
+  accountId: string;
+  name: string;
+  page: { w: number; h: number };
+  cols: number;
+  rows: number;
+  cell: { w: number; h: number };
+  gap: { x: number; y: number };
+  margin: { top: number; bottom: number; left: number; right: number }; // logical-css-ignore: the paper's own sides
+  rowVersion: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** POST /api/v1/accounts/:accountId/label-templates; PATCH takes any part of it (If-Match). */
+export type LabelTemplateBody = Omit<
+  LabelTemplate,
+  'id' | 'accountId' | 'rowVersion' | 'createdAt' | 'updatedAt'
+>;
+
+/** 400 `validation` when the figures don't add up to the page: which axis, and by how much
+ * (the page less the figures, mm; negative is too wide or too tall). */
+export type LabelTemplateMismatch = {
+  problems: ('size' | 'cells' | 'across' | 'down')[];
+  across: number;
+  down: number;
+};
+
+/** GET …/label-templates: the list standard's parameters (#389). `content` is what a label
+ * prints (`full`, `compact`: the QR and code, `code`: the short ID only), `page` the paper. */
+export type LabelTemplateListParams = {
+  q?: string;
+  content?: string[];
+  page?: string[];
+  not?: string[];
+  group?: 'page' | 'content';
+  sort?: 'name' | 'updated';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  cursor?: string;
+};
+
+/** GET …/printer-profiles: `corrected` is `yes` (an offset or a scale) or `no`. */
+export type PrinterProfileListParams = {
+  q?: string;
+  corrected?: string[];
+  not?: string[];
+  sort?: 'name' | 'updated';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  cursor?: string;
+};
+
+/** A printer's calibration: offsets in mm (+ right, + down), scales in per cent. */
+export type PrinterProfile = {
+  id: string;
+  accountId: string;
+  name: string;
+  offsetX: number;
+  offsetY: number;
+  scaleX: number;
+  scaleY: number;
+  rowVersion: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PrinterProfileBody = {
+  name: string;
+  offsetX?: number;
+  offsetY?: number;
+  scaleX?: number;
+  scaleY?: number;
 };
 
 /** POST /api/v1/codes/:code/claim (D43). */

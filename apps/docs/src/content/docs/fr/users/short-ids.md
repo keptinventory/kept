@@ -52,6 +52,48 @@ a été imprimé ; un lot non confirmé peut y être marqué **Bien imprimée** 
 codes. Réimprimer les mêmes objets pendant que leur feuille n’est pas confirmée propose cette feuille au lieu d’une nouvelle.
 Les objets dont l’identifiant est encore en attente ne peuvent pas encore être imprimés.
 
+### Vos propres planches
+
+Une planche absente de la liste reçoit son propre modèle : Paramètres → Compte → **Étiquettes** →
+**Nouveau modèle de planche** (ou **Vos planches et imprimantes** sous le support). Saisissez la
+taille de la page, les colonnes et rangées, la largeur et la hauteur de l'étiquette, les espaces
+horizontal et vertical et les quatre marges, d'après l'emballage ou le modèle du fabricant ;
+**Partir de** les remplit avec les mesures d'une planche intégrée à ajuster. Gauche et droite sont
+les côtés du papier lui-même, dans toutes les langues. Les mesures suivent les **Unités** : mm ou
+pouces.
+
+Les mesures en disent plus qu'une mise en page n'en demande (marge de gauche + étiquettes +
+espaces + marge de droite font la largeur de la page) : Kept vérifie pendant la saisie qu'elles
+tombent juste et dit de combien elles s'en écartent, en largeur ou en hauteur. Il ne change jamais
+une mesure pour que tout tienne. Les fabricants arrondissent leurs mesures, donc un demi-millimètre
+par axe passe. L'**Aperçu** à côté du formulaire dessine la page et ses étiquettes d'après les
+mêmes mesures. Une planche contient au plus 200 étiquettes.
+
+Les modèles enregistrés apparaissent dans le choix du support à côté des supports intégrés, dans
+tous les lieux du compte. **Copier** part d'un modèle pour en créer un nouveau. Ce qu'une étiquette
+porte dépend de sa taille : sous 15 mm de côté, l'ID court seul, comme sur un ruban étroit, car un
+QR code aussi petit ne se lirait pas ; sous 25 mm de haut ou 45 mm de large, le QR code et l'ID
+court ; plus grande, aussi le nom et l'emplacement. Propriétaires, administrateurs et membres créent
+et modifient les modèles ; propriétaires et administrateurs les suppriment. Un lot fait sur un
+modèle supprimé depuis se réimprime sur la planche par défaut, et la page d'impression le signale.
+
+### Étalonnage de l'imprimante
+
+Certaines imprimantes entraînent le papier un peu de travers, et chaque étiquette tombe à un ou
+deux millimètres de sa case. Une **imprimante** (Paramètres → Compte → **Étiquettes** →
+**Nouvelle imprimante**) garde la correction : **Décaler en largeur** et **Décaler en hauteur** en
+mm (plus la valeur est grande, plus l'impression va à droite ou en bas) et, seulement si besoin,
+**Échelle en largeur** et **Échelle en hauteur** en pourcentage. Elle appartient à l'imprimante,
+pas à la planche : choisissez-la sous **Imprimante** sur la page d'impression, et elle décale
+chaque planche imprimée avec. Le choix est mémorisé dans ce navigateur.
+
+Pour trouver les mesures, **Imprimer une page de test** sur du papier ordinaire à l'échelle 100 % :
+elle trace le contour de chaque case et une croix en son centre, avec une règle de 100 mm en
+largeur et une en hauteur. Posez-la sur la planche d'étiquettes devant une lumière et regardez
+l'écart entre les croix et le centre des étiquettes : si elles sortent 1 mm trop à droite,
+saisissez −1 mm en largeur. Si la règle de 100 mm mesure 99 mm, saisissez 101 %. Réimprimez la page
+de test pour vérifier.
+
 ## Scanner
 
 **Scanner** depuis Accueil et Recherche ouvre la caméra. Sur un téléphone avec plusieurs caméras arrière, **Changer de caméra** (le bouton caméra sur le côté de l'image) passe à la suivante. Si une petite étiquette reste floue, essayez-en une autre. Le téléphone retient votre choix, et les [sessions de scan](/fr/users/scanning-sessions/) l'utilisent aussi.
