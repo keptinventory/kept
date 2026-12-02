@@ -3,6 +3,65 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.9 (2026-12-02)
+
+### Highlights
+
+- **Simplified Chinese, and a region for dates and numbers.** Kept now speaks Simplified Chinese (thanks to X-T-E-R and huhubeibei), and Settings → Me → Display has a Region apart from the language, so English in Germany writes 10.11.2026 and 1.234,50 in the app, emails and PDFs (#562, #565, #500).
+  <!-- whats-new ![settings](region.mp4) -->
+- **Photos where you want them.** Drop photos and files onto a thing, choose its cover and the order, and give rooms, furniture and compartments a cover photo too (#504, #503, #435).
+- **Does it fit here?** Sizes on things and places, and a plain answer when moving a thing ("Too wide by 4 cm"); racks get unit addresses like RACK1-U12, dragging gear, and furniture templates you can copy and manage over MCP (#484, #432).
+  <!-- whats-new ![places](fit.mp4) -->
+- **Labels on your own sheets, and backups from Admin.** Your own sheet templates, printer calibration with a test page, and a smaller QR code that holds the code alone; and backups set up and tested in Admin → Backups (#389, #564, #377).
+  <!-- whats-new ![labels](labels.mp4) -->
+
+### Features
+
+- **backups:** set them up entirely from Admin (#616, closes #377) (a6f3eab)
+- **racks:** unit addresses, dragging gear, and the rest of racks (#619, closes #484) (25c137b)
+- **places:** does it fit here, with sizes on things and places (#618) (6ba5622)
+- **templates:** furniture templates over MCP, copied, with a picture (#615, closes #432, reported by @strausmann) (c6038ac)
+- **labels:** your own sheet templates and printer calibration (#614, closes #389, reported by @strausmann) (47c4478)
+- **places:** a cover photo for rooms, furniture and compartments (#607, closes #435, reported by @strausmann) (11b1b1a)
+- **locations:** an icon for each location (#609, closes #393) (c92ed47)
+- **web:** What's new shows the version you came from, an overview and what you missed (#608) (b561c5f)
+- **display:** a region for dates and numbers, apart from the language (#605, closes #500) (ec5aa1a)
+- **web:** the Simplified Chinese catalogue (#565, closes #532) (72d379d)
+- **imports:** remove the codes a Homebox import kept, in one go (#604, closes #507) (92436ee)
+- **web:** the place tree keeps its place, and can stay beside the page (#599, closes #505, #574, reported by @strausmann) (041980e)
+- **things:** choose the cover photo, remove and reorder photos (#598, closes #503) (dd7578a)
+- **web:** choose which back camera Scan uses (#597, closes #516) (f4ad881)
+- **web:** drop photos and files onto a thing to add them (#596, closes #504) (508f3c8)
+- **map:** six requested shapes: guitar, aquarium, stick vacuum, kitchen island, oven, corner sofa (#595, closes #566, #567, #568, #569, #570, #571, reported by @kaibagley) (7633765)
+- **labels:** a label's QR can hold the code alone (#564) (55e6478)
+
+### Fixes
+
+- the final review before the 1.14.9 tag (#621) (6108637)
+- loose ends before the 1.14.9 tag (#617) (908db54)
+- the 1.14.9 review (#606) (cc4adac)
+- **auth:** confirming your email in your own session keeps your password (#600, closes #558, reported by @strausmann) (d997b89)
+- **web:** a pick list opens when you click into it (#602, closes #549, reported by @strausmann) (19d9f13)
+- **brands:** a brand's logo shows wherever the brand does (#603, closes #556, reported by @strausmann) (87dbb33)
+- **things:** reorder a thing's photos past the fiftieth (#601) (0519600)
+- **web:** the desktop Actions menu scrolls in a short window (#593, closes #591, reported by @strausmann) (f958260)
+
+### Translations
+
+- add Simplified Chinese (zh) translation (#562, closes #532, reported by @huhubeibei) (2aa1902)
+
+### Documentation
+
+- **release:** the 1.14.8 record (#588) (a21cba9)
+
+### Behind the scenes
+
+- **release:** the changelog lists contributors with commas (#589) (4b2a8b3)
+
+### Contributors
+
+@Brandon2255p, @canblmz1, @huhubeibei, @ibrahimroshdy, @X-T-E-R
+
 ## 1.14.8 (2026-11-25)
 
 ### Highlights
