@@ -172,7 +172,7 @@ describe('the stale-reading nudge', () => {
       [odometer],
     );
     // The reading's own day in Cairo after the move, not readOn minus 30: across a change of
-    // clocks (Egypt's summer time) the same instant 30 days earlier can fall on the next day.
+    // clocks (Egypt's summer time) the same instant 30 days earlier can fall on a different day.
     const older = (
       await own<{ d: string }>(
         `SELECT (taken_at AT TIME ZONE 'Africa/Cairo')::date::text AS d
