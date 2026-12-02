@@ -508,8 +508,8 @@ msgstr "+ ảnh vào đồ vật này"
 msgid "× {0}"
 msgstr "× {0}"
 
-msgid "<0>{0}</0> · {when}"
-msgstr "<0>{0}</0> · {when}"
+msgid "<0>{0}</0>, {when}"
+msgstr "<0>{0}</0>, {when}"
 
 msgid "<0>{0}</0> has {inside} inside. What should happen to them?"
 msgstr "<0>{0}</0> có {inside} bên trong. Nên làm gì với chúng?"
@@ -6348,8 +6348,8 @@ msgstr "Người xem chỉ xem quanh và sao chép liên kết. Họ không th�
 msgid "Views"
 msgstr "Dạng xem"
 
-msgid "Waiting · ID pending"
-msgstr "Đang chờ · Chưa có ID"
+msgid "Waiting, ID pending"
+msgstr "Đang chờ, chưa có ID"
 
 msgid "Waiting for {provider} · about {seconds} s"
 msgstr "Đang chờ {provider} · khoảng {seconds} giây"

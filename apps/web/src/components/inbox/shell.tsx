@@ -72,7 +72,7 @@ export function Thumb({
   );
 }
 
-/** "Alfred · 2 hours ago" for someone else's item; nothing for your own. */
+/** "Alfred, 2 hours ago" for someone else's item; nothing for your own. */
 export function WhoWhen({ item }: { item: InboxItem }) {
   const me = useMe();
   const fmt = useFormat();
@@ -82,7 +82,7 @@ export function WhoWhen({ item }: { item: InboxItem }) {
   return (
     <span className="text-small text-ink-3">
       <Trans>
-        <bdi>{item.createdBy.displayName}</bdi> · {when}
+        <bdi>{item.createdBy.displayName}</bdi>, {when}
       </Trans>
     </span>
   );

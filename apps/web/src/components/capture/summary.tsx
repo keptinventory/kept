@@ -104,7 +104,7 @@ export function CaptureSummary({
               )}
               <span
                 role="img"
-                aria-label={s.waiting ? t`Waiting · ID pending` : t`Synced`}
+                aria-label={s.waiting ? t`Waiting, ID pending` : t`Synced`}
                 className={`absolute end-0.5 bottom-0.5 grid size-5 place-items-center rounded-full border border-line bg-surface [&_svg]:size-3 ${s.waiting ? 'text-ink-2' : 'text-ok'}`}
               >
                 {s.waiting ? <ClockIcon /> : <CheckIcon strokeWidth="3" />}

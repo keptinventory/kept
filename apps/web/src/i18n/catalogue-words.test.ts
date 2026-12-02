@@ -82,3 +82,16 @@ describe('the catalogues', () => {
     expect(es.get('{0, plural, one {Kept # file} other {Kept # files}}')).not.toContain('Kept');
   });
 });
+
+/**
+ * The middle dot is not a separator Kept uses: a comma, or two elements, says it. The English
+ * catalogue still has old ones, so this only lets the count go down; lower it as they go.
+ */
+describe('middle dots in messages', () => {
+  it('do not grow', () => {
+    const dotted = [...entries('en').keys()].filter((source) => source.includes('·'));
+    expect(dotted.length).toBeLessThanOrEqual(144);
+    expect(dotted).not.toContain('Waiting · ID pending');
+    expect(dotted).not.toContain('<0>{0}</0> · {when}');
+  });
+});

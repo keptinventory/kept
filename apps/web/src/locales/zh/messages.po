@@ -508,8 +508,8 @@ msgstr "+ 为此物品添加照片"
 msgid "× {0}"
 msgstr "× {0}"
 
-msgid "<0>{0}</0> · {when}"
-msgstr "<0>{0}</0> · {when}"
+msgid "<0>{0}</0>, {when}"
+msgstr "<0>{0}</0>，{when}"
 
 msgid "<0>{0}</0> has {inside} inside. What should happen to them?"
 msgstr "<0>{0}</0> 里面还有 {inside}。要怎么处理里面的内容？"
@@ -6338,8 +6338,8 @@ msgstr "查看者可以浏览并复制链接，无法修改任何内容。"
 msgid "Views"
 msgstr "视图"
 
-msgid "Waiting · ID pending"
-msgstr "等待中 · ID 待分配"
+msgid "Waiting, ID pending"
+msgstr "等待中，ID 待分配"
 
 msgid "Waiting for {provider} · about {seconds} s"
 msgstr "正在等待 {provider} · 约 {seconds} 秒"

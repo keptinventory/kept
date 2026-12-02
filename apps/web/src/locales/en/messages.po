@@ -747,8 +747,8 @@ msgstr "× {0}"
 
 #. placeholder {0}: item.createdBy.displayName
 #: src/components/inbox/shell.tsx
-msgid "<0>{0}</0> · {when}"
-msgstr "<0>{0}</0> · {when}"
+msgid "<0>{0}</0>, {when}"
+msgstr "<0>{0}</0>, {when}"
 
 #. placeholder {0}: place.name
 #: src/components/places/trash-contents-dialog.tsx
@@ -9131,8 +9131,8 @@ msgid "Views"
 msgstr "Views"
 
 #: src/components/capture/summary.tsx
-msgid "Waiting · ID pending"
-msgstr "Waiting · ID pending"
+msgid "Waiting, ID pending"
+msgstr "Waiting, ID pending"
 
 #: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider} · about {seconds} s"
