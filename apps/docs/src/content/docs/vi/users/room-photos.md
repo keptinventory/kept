@@ -34,7 +34,7 @@ Hộp thư đến hiển thị một thẻ Phòng ở đầu đợt chụp, vớ
 
 Con người, động vật nuôi và chính phòng (tường, sàn, cửa sổ, cửa, thiết bị cố định) chưa từng được liệt kê, và chưa từng có ảnh nào được cắt của một người.
 
-**Xong** đóng thẻ. **Hủy bỏ** xóa các ảnh. Khi không ảnh nào được đọc, **Thử lại** đọc chúng lại.
+**Xong** đóng thẻ. **Hủy bỏ** xóa các ảnh. Khi không ảnh nào được đọc, **Thử lại** đọc chúng lại. Trước khi **Xong**, **Giữ làm ảnh bìa** trên một ảnh giữ ảnh đó trên phòng (hoặc hộp) làm ảnh bìa, kể cả nơi các ảnh đầy đủ bị xóa. Ở nơi địa điểm xóa ảnh phòng, chỉ chủ sở hữu và quản trị viên mới giữ lại được một ảnh.
 
 ### Trên bản đồ
 
@@ -49,7 +49,7 @@ Việc đọc phòng được tính vào cùng các ngân sách và giới hạn
 ## Quyền riêng tư
 
 - Nhà cung cấp nhận được giống như mọi lượt chụp: một bản sao của mỗi ảnh đã loại dữ liệu vị trí và máy ảnh, cùng các hướng dẫn cố định.
-- **Các ảnh phòng đầy đủ bị xóa khi bạn đóng thẻ phòng** (Xong hoặc Hủy bỏ). Mỗi nháp chỉ giữ ảnh cắt riêng của nó.
+- **Các ảnh phòng đầy đủ bị xóa khi bạn đóng thẻ phòng** (Xong hoặc Hủy bỏ), trừ ảnh được giữ làm ảnh bìa. Mỗi nháp chỉ giữ ảnh cắt riêng của nó.
 - **Khi thẻ phòng mở, các ảnh của nó riêng tư đối với những người xem xét nó**: chủ sở hữu, quản trị viên và thành viên của địa điểm. Những người chỉ xem không thấy chúng trên trang của phòng hoặc hộp, trong tìm kiếm hoặc trên điện thoại của họ, và cũng không các mã thông báo chỉ đọc API, kết nối chỉ đọc MCP hoặc liên kết chia sẻ. Trong khi đang được xem xét, một ảnh phòng chưa từng là ảnh bìa của một hộp.
 - Để giữ các ảnh đầy đủ thay vào đó, một chủ sở hữu hoặc quản trị viên bật **Giữ ảnh phòng sau khi xem lại** trong **Cài đặt địa điểm → Chung**. Sau **Xong** chúng ở lại trên trang của phòng như ảnh thường, hiển thị cho mọi người thấy địa điểm.
 

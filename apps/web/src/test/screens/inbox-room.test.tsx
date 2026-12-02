@@ -98,4 +98,45 @@ describe('the Room card', () => {
     );
     expectLogicalOnly(document.body);
   });
+
+  // #435: one photo can stay as the room's cover, kept or not.
+  it('keeps the photo chosen as the room’s cover, and says so before closing', async () => {
+    const { state, item } = withRoom();
+    const [, second] = item.room?.photos ?? [];
+    if (!second) throw new Error('two photos');
+    for (const ph of item.room?.photos ?? []) ph.thumbUrl = 'data:image/png;base64,AA';
+    const { user, mock } = await renderApp('/inbox', { state });
+    const card = await screen.findByRole('article', { name: /^Photos of / }, { timeout: 3000 });
+    const keep = within(card).getByRole('button', { name: 'Keep photo 2 as the cover' });
+    expect(keep).toHaveAttribute('aria-pressed', 'false');
+    await user.click(keep);
+    expect(keep).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(card).getByRole('button', { name: 'Done' }));
+    const ask = await screen.findByRole('alertdialog', { name: 'Close this room?' });
+    expect(ask.textContent).toMatch(/Photo 2 stays on .?Office.? as its cover/);
+    await user.click(within(ask).getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxRoomDone(item.id))?.body).toEqual({
+        cover: second.attachmentId,
+      }),
+    );
+  });
+
+  // D396: where room photos are deleted after review, keeping one is for owners and admins.
+  it('offers Keep as cover to a member only where the location keeps room photos', async () => {
+    const asMember = (keepPhotos: boolean) => {
+      const { state, item } = withRoom();
+      for (const ph of item.room?.photos ?? []) ph.thumbUrl = 'data:image/png;base64,AA';
+      if (item.room) item.room.keepPhotos = keepPhotos;
+      for (const l of state.locations) if (l.id === item.locationId) l.role = 'member';
+      return state;
+    };
+    const deleted = await renderApp('/inbox', { state: asMember(false) });
+    let card = await screen.findByRole('article', { name: /^Photos of / }, { timeout: 3000 });
+    expect(within(card).queryByRole('button', { name: /as the cover$/ })).toBeNull();
+    deleted.unmount();
+    await renderApp('/inbox', { state: asMember(true) });
+    card = await screen.findByRole('article', { name: /^Photos of / }, { timeout: 3000 });
+    expect(within(card).getByRole('button', { name: 'Keep photo 2 as the cover' })).toBeVisible();
+  });
 });

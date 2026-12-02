@@ -29521,6 +29521,54 @@ msgstr "Hacer portada, foto {n}"
 msgid "Camera switched"
 msgstr "Cámara cambiada"
 
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Añadir una foto de portada"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Cambiar la portada"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Elegir una foto"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Foto de portada"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "La portada de {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "De sus fotos"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Mantener como portada"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Mantener la foto {0} como portada"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "La foto {n} se queda en {where} como su portada; las demás fotos completas se eliminan. Los borradores y sus propias imágenes permanecen en la bandeja de entrada."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Foto {n}, la portada"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "La portada se muestra arriba en <0>{name}</0>, en su mosaico, en la búsqueda y en el mapa."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "Las fotos permanecen en {where}, la foto {n} como su portada. Los borradores y sus imágenes permanecen en la bandeja de entrada."
+
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"
 msgstr "Actualizado a <0>{version}</0>"

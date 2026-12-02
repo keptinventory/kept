@@ -91,6 +91,8 @@ const SearchResponse = z.object({
       kindKey: z.string(),
       icon: z.string().nullable(),
       path: z.array(PathStep),
+      /** #435: its cover photo's thumbnail, or null. */
+      thumbUrl: z.string().nullable(),
     }),
   ),
   people: z.array(z.object({ id: z.uuid(), displayName: z.string(), ownerAccountId: z.uuid() })),

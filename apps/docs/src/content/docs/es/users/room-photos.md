@@ -34,7 +34,7 @@ La Bandeja de entrada muestra una tarjeta **Sala** al inicio del lote de captura
 
 Las personas, mascotas y la sala misma (paredes, pisos, ventanas, puertas, accesorios) nunca se listan, y nunca se corta una imagen de una persona.
 
-**Listo** cierra la tarjeta. **Descartar** elimina las fotos. Cuando ninguna foto pudo leerse, **Reintentar** las vuelve a leer.
+**Listo** cierra la tarjeta. **Descartar** elimina las fotos. Cuando ninguna foto pudo leerse, **Reintentar** las vuelve a leer. Antes de **Listo**, **Mantener como portada** en una foto la conserva en la habitación (o la caja) como su portada, incluso donde las fotos completas se eliminan. Donde la ubicación elimina las fotos de habitaciones, solo propietarios y administradores pueden conservar una.
 
 ### En el mapa
 
@@ -49,7 +49,7 @@ La lectura de sala cuenta con los mismos presupuestos y límites que otras lectu
 ## Privacidad
 
 - Lo que recibe el proveedor es lo mismo que para cualquier captura: una copia de cada foto con los datos de ubicación y de la cámara eliminados, y las instrucciones fijas.
-- **Las fotos completas de la sala se eliminan cuando cierras la tarjeta de la sala** (Listo o Descartar). Cada borrador mantiene solo su propia imagen recortada.
+- **Las fotos completas de la sala se eliminan cuando cierras la tarjeta de la sala** (Listo o Descartar), salvo la que conserves como portada. Cada borrador mantiene solo su propia imagen recortada.
 - **Mientras la tarjeta de la sala está abierta, sus fotos son privadas para las personas que la revisan**: propietarios, administradores y miembros. Los espectadores no las ven en la página de la sala o de la caja, en búsquedas o en su teléfono, y tampoco lo hace un token de API de solo lectura, una conexión MCP de solo lectura o un enlace compartido. Mientras está bajo revisión, una foto de la sala nunca es la foto de portada de la caja.
 - Para mantener las fotos completas en su lugar, un propietario o administrador activa **Mantener fotos de la habitación después de la revisión** en **Configuración de ubicación → General**. Después de **Listo**, permanecen en la página de la sala como fotos ordinarias, visibles para todos los que ven la ubicación.
 

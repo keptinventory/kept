@@ -207,6 +207,7 @@ export const AUDIT_ACTIONS = [
   'place.merge',
   'place.merge_compartments',
   'place.move',
+  'place.photo_order',
   'place.reorder',
   'place.restore',
   'place.split',
