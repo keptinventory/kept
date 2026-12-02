@@ -497,7 +497,11 @@ describe('what is sent, and how it is authenticated', () => {
     const [unsigned, signed] = rx.received;
     expect(unsigned?.headers['kept-signature']).toBeUndefined();
     expect(
-      verifyWebhook(SECRET, String(signed?.headers['kept-signature']), signed?.body.toString() ?? ''),
+      verifyWebhook(
+        SECRET,
+        String(signed?.headers['kept-signature']),
+        signed?.body.toString() ?? '',
+      ),
     ).toBe(true);
   });
 
