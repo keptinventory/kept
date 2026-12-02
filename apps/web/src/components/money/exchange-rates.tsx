@@ -32,7 +32,7 @@ import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
-import { usePrefs } from '@/lib/prefs';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 
 /** `fx_rates.rate` is numeric(18,8): up to 10 whole digits and 8 decimals, above 0. */
 const RATE = /^(\d{1,10})(?:\.(\d{1,8}))?$/;
@@ -55,13 +55,17 @@ export function parseRate(input: string): string | null {
   return /[1-9]/.test(out) ? out : null;
 }
 
-/** A rate in the reader's digits, every decimal kept (Intl's default would round to 3). */
-function useRateText() {
-  const { locale, digits } = usePrefs();
+/**
+ * A rate in the reader's digits and region's separators (#500), every decimal kept (Intl's
+ * default would round to 3). Exported for its test.
+ */
+export function useRateText() {
+  const { locale, digits, region } = usePrefs();
+  const tag = numberLocale(locale, digits, region);
   return (rate: string) => {
     const decimals = rate.split('.')[1]?.length ?? 0;
     try {
-      return new Intl.NumberFormat(locale, {
+      return new Intl.NumberFormat(tag, {
         numberingSystem: /^ar/.test(locale) && digits === 'eastern' ? 'arab' : 'latn',
         maximumFractionDigits: decimals,
       })
