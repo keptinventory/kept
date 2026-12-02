@@ -1,14 +1,17 @@
 import { randomBytes } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testDb } from '../../test/db.js';
 import { asOwner, seedTenant, type Tenant } from '../../test/tenancy.js';
-import type { Keyring, MasterKey } from '../crypto/envelope.js';
+import { type Keyring, type MasterKey, seal } from '../crypto/envelope.js';
 import { fixedSecretKeys } from '../crypto/keyring.js';
 import { AppError } from '../http/errors.js';
 import {
   headerNameOf,
   type LabelWebhookConfig,
   LabelWebhookTargetMismatch,
+  labelWebhookAad,
   labelWebhookUrl,
   openLabelWebhookConfig,
   paramsOf,
@@ -68,6 +71,59 @@ describe('sealed config', () => {
   });
 });
 
+describe('malformed sealed content', () => {
+  const sealRaw = (content: unknown) => seal(master, JSON.stringify(content), labelWebhookAad(ID));
+  const good = { secret: null, params: {}, url: 'https://a.example.test/', headerName: null };
+
+  it.each([
+    ['no url', { ...good, url: undefined }],
+    ['url a number', { ...good, url: 5 }],
+    ['header name a number', { ...good, headerName: 5 }],
+    ['header name missing', { ...good, headerName: undefined }],
+    ['secret a number', { ...good, secret: 5 }],
+    ['param value a number', { ...good, params: { a: 5 } }],
+    ['params missing', { ...good, params: undefined }],
+  ])('open_rejects_%s', (_name, content) => {
+    expect(() => openLabelWebhookConfig(keyring, ID, sealRaw(content))).toThrow(
+      'The sealed label webhook configuration is malformed.',
+    );
+  });
+
+  it('open_accepts_a_well_formed_one', () => {
+    expect(openLabelWebhookConfig(keyring, ID, sealRaw(good))).toEqual(good);
+  });
+});
+
+describe('where the sealed config is opened', () => {
+  // A source scan: it reads TEXT, so a string or a trailing comment that names these functions counts as a
+  // call (whole-line comments are skipped), and an alias or re-export is invisible to it. No behavioural test can say "nobody else
+  // opens the config"; the sealed target is only checked in openLabelWebhook (connection.ts).
+  it('only_connection_ts_opens_the_config', () => {
+    const root = join(import.meta.dirname, '..');
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, e.name);
+        if (e.isDirectory()) walk(path);
+        else if (/\.ts$/.test(e.name) && !/\.test\.ts$/.test(e.name)) {
+          if (path.endsWith(join('label-webhook', 'connection.ts'))) continue;
+          if (path.endsWith(join('label-webhook', 'config.ts'))) continue;
+          readFileSync(path, 'utf8')
+            .split('\n')
+            .forEach((line, i) => {
+              if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // whole-line comments
+              if (/openLabelWebhookConfig\(|label_webhook_config\(/.test(line)) {
+                hits.push(`${path}:${i + 1}`);
+              }
+            });
+        }
+      }
+    };
+    walk(root);
+    expect(hits, `opened outside label-webhook/connection.ts: ${hits.join(', ')}`).toEqual([]);
+  });
+});
+
 describe('target binding', () => {
   it('resolve_happy_returns_sealed_target', () => {
     const c = base();
@@ -110,6 +166,16 @@ describe('url', () => {
     isInvalid(() => labelWebhookUrl('https://user:pass@print.example.test/'));
     isInvalid(() => labelWebhookUrl('https://user@print.example.test/'));
     isInvalid(() => labelWebhookUrl(`https://print.example.test/${'a'.repeat(500)}`));
+    isInvalid(() => labelWebhookUrl('https://print.example.test/#'));
+    isInvalid(() => labelWebhookUrl('https://print.example.test/a#frag'));
+  });
+
+  it('rejects_a_url_that_grows_past_500_when_normalised', () => {
+    // Raw 480 characters, but each ü becomes %C3%BC (6 characters), so the saved form is longer.
+    const raw = `https://print.example.test/${'ü'.repeat(100)}`;
+    expect(raw.length).toBeLessThan(500);
+    isInvalid(() => labelWebhookUrl(raw));
+    isInvalid(() => labelWebhookUrl(`https://print.example.test/${'a b'.repeat(120)}`));
   });
 });
 
@@ -145,6 +211,12 @@ describe('header name', () => {
 
   it.each(['X-Api-Key', 'Authorization', 'Api-Key'])('header_name_accepts %s', (raw) => {
     expect(headerNameOf(raw)).toBe(raw);
+  });
+
+  it('header_name_of_100_characters_is_ok', () => {
+    const name = `A${'b'.repeat(99)}`;
+    expect(name).toHaveLength(100);
+    expect(headerNameOf(name)).toBe(name);
   });
 
   it('header_name_is_trimmed', () => {

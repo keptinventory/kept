@@ -22,6 +22,7 @@ export type LabelWebhookConfig = {
   headerName: string | null;
 };
 
+const URL_MAX = 500;
 export const MAX_SECRET_CHARS = 512;
 export const MAX_PARAMS = 20;
 export const MAX_PARAM_VALUE_CHARS = 200;
@@ -46,12 +47,14 @@ export function openLabelWebhookConfig(
   sealed: Sealed,
 ): LabelWebhookConfig {
   const parsed = JSON.parse(open(keyring, sealed, labelWebhookAad(id)).toString('utf8'));
-  return {
-    secret: typeof parsed.secret === 'string' ? parsed.secret : null,
-    params: parsed.params && typeof parsed.params === 'object' ? { ...parsed.params } : {},
-    url: String(parsed.url),
-    headerName: typeof parsed.headerName === 'string' ? parsed.headerName : null,
-  };
+  const bad = () => new Error('The sealed label webhook configuration is malformed.');
+  if (!parsed || typeof parsed !== 'object' || typeof parsed.url !== 'string') throw bad();
+  const { secret, params, headerName } = parsed;
+  if (secret !== null && typeof secret !== 'string') throw bad();
+  if (headerName !== null && typeof headerName !== 'string') throw bad();
+  if (!params || typeof params !== 'object' || Array.isArray(params)) throw bad();
+  for (const v of Object.values(params)) if (typeof v !== 'string') throw bad();
+  return { secret, params: { ...params }, url: parsed.url, headerName };
 }
 
 /** Thrown when the plain url/header columns differ from the sealed copy. Carries no value. */
@@ -78,9 +81,15 @@ export function resolveLabelWebhookTarget(
 
 /** The address as saved: http or https (any case), a host, no credentials, no #fragment. */
 export function labelWebhookUrl(raw: string): string {
+  // `https://x/#` parses with an empty hash and would keep the `#`; refuse any `#`.
+  if (raw.includes('#')) throw invalid('url: no #fragment.');
   const url = parseWebhookUrl(raw);
   if (!url.hostname) throw invalid('url: an address with a host name.');
-  return url.toString();
+  // Normalising percent-encodes, so the stored form can be longer than what was typed; the
+  // column's CHECK is on the stored form.
+  const saved = url.toString();
+  if (saved.length > URL_MAX) throw invalid(`url: at most ${URL_MAX} characters.`);
+  return saved;
 }
 
 const HEADER_RE = /^[A-Za-z][A-Za-z0-9-]{0,99}$/;
