@@ -1509,7 +1509,7 @@ msgid "Compares your position with your locations on this phone. It is never sen
 msgstr "仅在此手机本地将你的位置与各空间位置进行比对，绝不会发送或保留你的定位信息。"
 
 msgid "Complete"
-msgstr "完整模式"
+msgstr "完成"
 
 msgctxt "schedule action"
 msgid "Complete"
@@ -21966,3 +21966,8 @@ msgstr "仅短 ID"
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
 msgstr "照片已添加，但无法设为封面。"
+
+#: src/lib/labels.ts
+msgctxt "preset"
+msgid "Complete"
+msgstr "完整模式"

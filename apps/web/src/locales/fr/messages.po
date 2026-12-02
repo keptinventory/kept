@@ -30375,3 +30375,8 @@ msgstr "ID court seul"
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
 msgstr "La photo a été ajoutée, mais n’a pas pu devenir la couverture."
+
+#: src/lib/labels.ts
+msgctxt "preset"
+msgid "Complete"
+msgstr "Complet"

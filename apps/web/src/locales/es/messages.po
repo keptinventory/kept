@@ -30375,3 +30375,8 @@ msgstr "Solo el ID corto"
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
 msgstr "Se añadió la foto, pero no se pudo poner como portada."
+
+#: src/lib/labels.ts
+msgctxt "preset"
+msgid "Complete"
+msgstr "Completar"
