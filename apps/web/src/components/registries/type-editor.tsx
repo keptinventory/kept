@@ -434,12 +434,15 @@ function Editor({
                   )}
                 >
                   {on ? <CheckIcon /> : null}
-                  {capLabels[c]}
-                  {inherited ? (
-                    <span className="font-normal text-ink-3">
-                      <Trans>, inherited</Trans>
-                    </span>
-                  ) : null}
+                  {/* One run of text, so the flex gap doesn't open before the comma. */}
+                  <span>
+                    {label}
+                    {inherited ? (
+                      <span className="font-normal text-ink-3">
+                        <Trans>, inherited</Trans>
+                      </span>
+                    ) : null}
+                  </span>
                 </button>
               );
             })}
