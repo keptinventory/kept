@@ -75,6 +75,7 @@ import { MergePlaceDialog } from '@/components/places/merge-dialog';
 import { type PickedPlace, PlacePicker } from '@/components/places/move-picker';
 import { OfflinePlacePage, useOfflinePage } from '@/components/places/offline-pages';
 import { PlaceFields } from '@/components/places/place-fields';
+import { PlaceSize } from '@/components/places/place-size';
 import { RackSection } from '@/components/places/rack-lazy';
 import { PlaceCounts } from '@/components/places/rows';
 import { Sheet } from '@/components/places/sheet';
@@ -346,6 +347,8 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       ) : null}
 
       <PlaceFields place={place} canEdit={canEdit} />
+      {/* #484: its inside, and furniture's outside. */}
+      <PlaceSize place={place} canEdit={canEdit} />
 
       {/* Scan sessions (#168): every label here in one walk. A viewer's count is a check.
           Counts is a module (#506): with it off here, none of the three rows shows. */}

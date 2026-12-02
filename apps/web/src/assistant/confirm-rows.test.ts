@@ -371,6 +371,35 @@ describe('update_thing rows', () => {
     ]);
     expect(rows({ rack_at: null })).toEqual([['rack', { t: 'rack', at: null }]]);
   });
+
+  it('shows a real size in millimetres, and none when cleared (#484)', () => {
+    const rows = (fields: Record<string, unknown>) =>
+      rowsOf({
+        ...proposal(
+          { thing_id: CAR, fields },
+          { [CAR]: { kind: 'thing', name: 'Storage box', path: [] } },
+        ),
+        tool: 'update_thing',
+      })[0]?.fields.map((f) => [f.key, f.after]);
+    expect(rows({ size: [330, 380, 300], inside: [310, 360, 280] })).toEqual([
+      [
+        'realSize',
+        {
+          t: 'realSize',
+          outside: { w: 330, d: 380, h: 300 },
+          inside: { w: 310, d: 360, h: 280 },
+        },
+      ],
+    ]);
+    // A cleared box is told from one not sent: only what changes shows.
+    expect(rows({ size: null, inside: null })).toEqual([
+      ['realSize', { t: 'realSize', outside: null, inside: null }],
+    ]);
+    expect(rows({ inside: null })).toEqual([['realSize', { t: 'realSize', inside: null }]]);
+    expect(rows({ size: [330, 380, 300] })).toEqual([
+      ['realSize', { t: 'realSize', outside: { w: 330, d: 380, h: 300 } }],
+    ]);
+  });
 });
 
 describe('return_thing rows', () => {

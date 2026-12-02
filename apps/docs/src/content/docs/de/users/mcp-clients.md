@@ -198,6 +198,11 @@ aktiviert und eine Rolle, die Geld sehen kann, wie in der App; ein Minimum brauc
 geht**. Ein Typ, den Kept nicht kennt, wird ausgelassen, und die Antwort sagt das mit `not_set`;
 die Karte des Assistenten zeigt ihn als "nicht gesetzt" mit einem Auswahlfeld. Ein Gerät in einem Serverschrank nimmt `rack_units` (seine Höhe, 0 neben den Schienen) und `rack_at` (die kleinste Einheitennummer, die es belegt, in der Nummerierung des Schranks, wie `get_thing` sie angibt, seine Seite und ob volle Tiefe), abgelehnt wie in der App, wenn die Einheit belegt ist.
 
+**Maße:** `add_thing` und `update_thing` nehmen `size` (die Außenmaße, wie er steht) und
+`inside`, `update_place` nimmt `inside` und `outside` (eines Möbels), jeweils `[Breite, Tiefe,
+Höhe]` in ganzen Millimetern, alle drei, null löscht eines; `get_thing` gibt `size` und `inside`
+zurück und bei Geräten im Serverschrank, ob sie in Breite und Tiefe passen (`fit`).
+
 Die Umzugswerkzeuge, `change_lifecycle`, `create_place_template` und `update_place_template` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
 
 Jedes Werkzeug, das eine ID nimmt, nimmt auch eine 6-stellige Kurz-ID wie `K7D2QX`. Die

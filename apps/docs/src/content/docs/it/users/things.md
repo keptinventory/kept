@@ -59,6 +59,19 @@ traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Pr
 
 Gli spettatori vedono la stessa pagina senza azioni eccetto **Copia link**.
 
+## Dimensioni
+
+**Dettagli → Dimensioni** contiene le sue misure esterne così come sta, larghezza × profondità ×
+altezza, e per qualcosa che contiene cose anche quelle interne, nelle tue unità (**Impostazioni →
+Profilo → Aspetto → Unità**). Membri e superiori usano **Aggiungi le misure** o **Cambia**;
+tutti e tre i lati o nessuno, e **Annulla** le rimette.
+
+- **Spostandolo** in un posto con un interno, la finestra dice se ci sta, girato di un quarto se
+  serve, o di quanto è troppo grande su ogni lato ("Troppo largo di 4 cm"). Non blocca mai lo
+  spostamento. Vedi [Luoghi](/it/users/locations/).
+- **In un rack**, **Nell'armadio rack** dice quando un apparato è troppo largo o troppo profondo.
+- **Sulla mappa** è disegnato alla sua misura.
+
 ## Correlati
 
 - [Uso quotidiano](/it/users/everyday-use/) per una visione più ampia.

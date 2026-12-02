@@ -270,6 +270,8 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       coverId: null,
       furniture: null,
       rack: null,
+      size: null,
+      inside: null,
       templatePicture: null,
       rowVersion: expect.any(Number),
     });

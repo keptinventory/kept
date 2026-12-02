@@ -24,6 +24,9 @@ a location turns them on in **Location settings → What to track**
   compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
 - **[Racks](/users/locations/#racks)**: a server rack in rack units (U), with what sits in which
   unit, on its page and the map. Two pieces in one unit, or past the top, are refused.
+- **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments
+  sized from their furniture, and a plain answer when you move something: **Fits**, or **Too wide
+  by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a

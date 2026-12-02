@@ -190,6 +190,12 @@ veda il denaro, come nell'app; un minimo richiede **Oggetti che si esauriscono**
 lasciato fuori e l'`not_set` della risposta lo dice; la scheda dell'assistente
 lo mostra come "non impostato" con un selettore. Un apparato in un armadio rack prende `rack_units` (la sua altezza, 0 accanto ai montanti) e `rack_at` (il numero di unità più basso che occupa, secondo la numerazione dell’armadio, come lo dà `get_thing`, il lato e se è a profondità piena), rifiutato come nell’app se l’unità è occupata.
 
+**Misure:** `add_thing` e `update_thing` accettano `size` (le misure esterne, così come sta) e
+`inside`, e `update_place` accetta `inside` e `outside` (di un mobile), ciascuno `[larghezza,
+profondità, altezza]` in millimetri interi, tutte e tre, null per cancellarne uno; `get_thing`
+restituisce `size` e `inside` e, per un apparato in un rack, se ci sta in larghezza e profondità
+(`fit`).
+
 Gli strumenti per il trasloco, `change_lifecycle`, `create_place_template` e `update_place_template` sono solo per le app collegate; l'assistente in Kept non li usa.
 
 Ogni strumento che prende un id accetta anche un ID breve di 6 caratteri come `K7D2QX`. I contratti

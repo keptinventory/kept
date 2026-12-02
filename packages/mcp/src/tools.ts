@@ -300,6 +300,21 @@ const moveBox = z.object({
 const moveId = uuid.describe('The move (list_moves lists them)');
 const boxId = idOrCode.describe('The box: its id, or the short ID on its label');
 
+/** A real size (#484): `[width, depth, height]` in whole millimetres (the service checks them);
+ * flat fields, as short as the assistant's tool budget allows. */
+const mmBox = z.array(z.number().int()).length(3);
+
+/** Whether a thing fits a space (#484): as it stands, or turned a quarter; else how many mm too
+ * big on each side that is. */
+const fit = z.object({
+  fits: z.boolean(),
+  turned: z.boolean(),
+  over: z
+    .object({ w: z.number().optional(), d: z.number().optional(), h: z.number().optional() })
+    .optional()
+    .describe('mm too wide, deep or high'),
+});
+
 /** A thing's own fields, as add_thing sets them and update_thing changes them: every field the
  * app's create and edit forms set (fields-parity.test.ts in apps/server checks the two stay
  * together). Each detail goes in its own field, never in `notes`. */
@@ -324,6 +339,8 @@ const thingFields = {
   expiry_lead_days: z.number().int().min(0).max(3650).describe('Days before expiry to remind'),
   keep_at_least: z.number().min(0).max(999_999).describe('A consumable’s minimum stock'),
   custom: z.record(z.string().max(64), z.unknown()).describe('Its type’s own fields, by key'),
+  size: mmBox.describe('mm [W, D, H], as it stands'),
+  inside: mmBox,
 };
 
 /** Each field of a shape, nullable (update_thing: null clears it). */
@@ -636,8 +653,13 @@ export const TOOL_DEFS = Object.freeze({
             u: z.number().nullable().describe('Lowest unit, as the rack numbers them'),
             face: z.enum(RACK_FACES).nullable(),
             full: z.boolean().nullable(),
+            // #484: its width and depth against the rack's.
+            fit: fit.nullable(),
           })
           .optional(),
+        // #484: its real size, as add_thing and update_thing take it.
+        size: mmBox.optional(),
+        inside: mmBox.optional(),
         url: z.string().describe('The thing’s page in Kept'),
       }),
     }),
@@ -981,6 +1003,9 @@ export const TOOL_DEFS = Object.freeze({
             custom: z
               .record(z.string().max(64), z.unknown())
               .describe('Its kind’s own fields, by key; null clears one'),
+            // #484: its inside, and furniture's or a rack's outside, mm [W, D, H].
+            inside: mmBox.nullable(),
+            outside: mmBox.nullable().describe('Furniture, mm [W, D, H]'),
           })
           .partial()
           .optional(),

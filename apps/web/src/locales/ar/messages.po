@@ -29721,6 +29721,116 @@ msgstr "لا يمكن تشغيل النسخ الاحتياطية بعد: لا ي
 msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
 msgstr "لا يملك عامل Kept تسجيل دخول مالك قاعدة البيانات، وهو ما تحتاجه النسخة الاحتياطية. مع Docker Compose، نزّل ملف <0>{composeFile}</0> الخاص بهذا الإصدار وشغّل <1>{command}</1> مرة أخرى. مع Helm، فعّل <2>{helmValue}</2>."
 
+#: src/components/places/rack.tsx
+#: src/components/things/move-sheet.tsx
+msgid "It can still go here."
+msgstr "يمكن وضعه هنا مع ذلك."
+
+#: src/components/things/overview.tsx
+#: src/assistant/confirm-card.tsx
+msgid "Inside {insideBox}"
+msgstr "من الداخل {insideBox}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgctxt "size"
+msgid "Inside"
+msgstr "من الداخل"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Outside"
+msgstr "من الخارج"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Add a size"
+msgstr "أضف مقاسًا"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size of {name}"
+msgstr "مقاس {name}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "As it stands."
+msgstr "كما هو قائم."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "The room inside it, for the things it holds."
+msgstr "المساحة داخله، للأشياء التي يحملها."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size saved"
+msgstr "حُفظ المقاس"
+
+#: src/components/things/size.tsx
+msgid "Fits"
+msgstr "يتّسع"
+
+#: src/components/things/size.tsx
+msgid "Fits turned"
+msgstr "يتّسع بعد تدويره"
+
+#: src/components/things/size.tsx
+msgid "Too wide by {by}"
+msgstr "أعرض بمقدار {by}"
+
+#: src/components/things/size.tsx
+msgid "too wide by {by}"
+msgstr "أعرض بمقدار {by}"
+
+#: src/components/things/size.tsx
+msgid "Too deep by {by}"
+msgstr "أعمق بمقدار {by}"
+
+#: src/components/things/size.tsx
+msgid "too deep by {by}"
+msgstr "أعمق بمقدار {by}"
+
+#: src/components/things/size.tsx
+msgid "Too high by {by}"
+msgstr "أعلى بمقدار {by}"
+
+#: src/components/things/size.tsx
+msgid "too high by {by}"
+msgstr "أعلى بمقدار {by}"
+
+#: src/components/things/size.tsx
+msgid "In inches."
+msgstr "بالبوصة."
+
+#: src/components/things/size.tsx
+msgid "In centimetres."
+msgstr "بالسنتيمتر."
+
+#: src/components/things/size.tsx
+msgid "Give all three, or none."
+msgstr "أدخل الثلاثة كلها، أو لا شيء."
+
+#: src/components/things/size.tsx
+msgid "Enter a number above 0, up to {max}."
+msgstr "أدخل رقمًا أكبر من الصفر، حتى {max}."
+
+#: src/components/places/place-size.tsx
+msgid "From the size of <0><1>{0}</1></0>"
+msgstr "من مقاس <0><1>{0}</1></0>"
+
+#: src/components/places/place-size.tsx
+msgid "Give it a size, and Kept says whether a thing fits when you move it here."
+msgstr "أعطه مقاسًا، وسيخبرك Kept إن كان الشيء يتّسع حين تنقله إلى هنا."
+
+#: src/components/places/place-size.tsx
+msgid "Between the rails and front to back: gear is checked against them."
+msgstr "بين القضبان ومن الأمام إلى الخلف: تُقارَن المعدات بهما."
+
+#: src/components/places/place-size.tsx
+msgid "Leave it empty: each compartment takes its inside from the outside."
+msgstr "اتركه فارغًا: تأخذ كل خانة مقاسها الداخلي من المقاس الخارجي."
+
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "لن تُحفظ معه: هذه الصورة محفوظة في موقع لا يُشارَك معه. أضفها من جديد، أو شاركه مع ذلك الموقع أيضًا."

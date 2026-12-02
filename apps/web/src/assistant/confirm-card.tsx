@@ -17,7 +17,7 @@
  *   Undo in step 3's toast, undoing every event the writes recorded, newest first (D150, D213).
  * - Offline, Confirm is disabled with "Needs a connection".
  */
-import { type Condition, formatRoomSide } from '@kept/shared';
+import { type Condition, formatBox, formatRoomSide } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -231,12 +231,39 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`In the rack`;
       case 'rackUnits':
         return t`Rack units`;
+      case 'realSize':
+        return t`Size`;
       case 'damaged':
         return t`Came back damaged`;
       case 'takenBackBy':
         return t`Taken back by`;
     }
   };
+}
+
+/** A real size (#484) in the reader's units and digits: each box the call sets, "none" for one
+ * it clears. */
+function RealSizeView({
+  outside,
+  inside,
+}: {
+  outside?: { w: number; d: number; h: number } | null | undefined;
+  inside?: { w: number; d: number; h: number } | null | undefined;
+}) {
+  const { t } = useLingui();
+  const { tag, system } = useLengths();
+  const part = (label: string, b: { w: number; d: number; h: number } | null | undefined) =>
+    b === undefined ? null : (
+      <span>
+        {label}: {b ? formatBox(b, tag, system) : t`None`}
+      </span>
+    );
+  return (
+    <span className="inline-flex flex-wrap gap-x-2 tabular-nums">
+      {part(t`Outside`, outside)}
+      {part(t({ message: 'Inside', context: 'size' }), inside)}
+    </span>
+  );
 }
 
 /** A room's size as its map card says it: to the centimetre, in the reader's digits; in feet and
@@ -308,6 +335,8 @@ function ValueView({ v }: { v: Val }) {
       );
     case 'roomSize':
       return <RoomSizeView w={v.w} d={v.d} />;
+    case 'realSize':
+      return <RealSizeView outside={v.outside} inside={v.inside} />;
     case 'rack':
       return v.at ? (
         <span className="inline-flex flex-wrap gap-x-2">

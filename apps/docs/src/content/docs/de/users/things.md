@@ -27,6 +27,19 @@ verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Le
 
 Viewer sehen die gleiche Seite ohne Aktionen außer **Link kopieren**.
 
+## Größe
+
+**Details → Größe** enthält seine Außenmaße, wie er steht, Breite × Tiefe × Höhe, und bei etwas,
+das Dinge aufnimmt, auch die Innenmaße, in deinen Einheiten (**Einstellungen → Profil → Anzeige →
+Einheiten**). Mitglieder und höher nutzen **Maße angeben** oder **Ändern**; alle drei Seiten oder
+keine, und **Rückgängig** stellt sie wieder her.
+
+- **Beim Verschieben** an einen Ort mit Innenmaßen sagt das Fenster, ob er passt, wenn nötig um
+  eine Vierteldrehung gedreht, oder um wie viel er auf jeder Seite zu groß ist ("4 cm zu breit").
+  Das Verschieben hält es nie auf. Siehe [Orte](/de/users/locations/).
+- **In einem Serverschrank** sagt **Im Serverschrank**, wenn ein Gerät zu breit oder zu tief ist.
+- **Auf der Karte** wird er in seiner Größe gezeichnet.
+
 ## Verwandte
 
 - [Tägliche Nutzung](/de/users/everyday-use/) für das größere Bild.

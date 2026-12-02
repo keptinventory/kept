@@ -36,6 +36,8 @@ const AS_TOOL: Record<string, string> = {
   // #373: gear in a rack.
   rackUnits: 'rack_units',
   rackAt: 'rack_at',
+  // #484: its real size: `size` its outside, `inside` the tool's second field.
+  size: 'size',
 };
 
 /** Body fields no tool sets, and why. */
@@ -80,6 +82,9 @@ const PLACE_AS_TOOL: Record<string, string> = {
   childOrder: 'child_order',
   custom: 'custom',
 };
+
+// #484: a place's size is `inside` (and furniture's `outside`, the tool's second field).
+PLACE_AS_TOOL.size = 'inside';
 
 const PLACE_NOT_A_TOOL_FIELD: Record<string, string> = {
   // No form in the app sets a place's icon: its kind gives it one.

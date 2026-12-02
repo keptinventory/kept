@@ -18,6 +18,7 @@ import { useFormat } from '@/lib/format';
 import { useThingCtx } from './context';
 import { isChosen, WherePicker, type WhereValue } from './pickers';
 import { Sheet } from './sheet';
+import { useFitHere, useSizeText } from './size';
 import { currentTarget } from './split-sheet';
 
 export function useLosesSightText() {
@@ -47,6 +48,8 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
   const same =
     JSON.stringify(where.target) === JSON.stringify(currentTarget(thing)) &&
     where.locationId === thing.locationId;
+  const fit = useFitHere(thing.size?.outside, chosen ? where.target : null);
+  const fitText = useSizeText();
   const preview = useQuery({
     queryKey: ['things', 'move-preview', thing.id, where],
     queryFn: () => thingApi.movePreview({ thingIds: [thing.id], to: where.target }),
@@ -96,6 +99,12 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     >
       <div className="grid gap-3.5">
         <WherePicker value={where} onChange={setWhere} exclude={thing.id} />
+        {/* #484: a plain answer, never a block: a soft box squashes, a lid comes off. */}
+        {fit && !same ? (
+          <Notice tone={fit.fits ? 'ok' : 'warn'} title={fitText.fit(fit)}>
+            {fit.fits ? null : <Trans>It can still go here.</Trans>}
+          </Notice>
+        ) : null}
         {p?.crossLocation ? (
           <Notice tone="warn" title={<Trans>It leaves this location</Trans>}>
             {losesSight(p) ? <span className="block">{losesSight(p)}</span> : null}

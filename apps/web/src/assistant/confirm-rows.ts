@@ -42,7 +42,31 @@ export type Val =
   | { t: 'roomSize'; w: number; d: number }
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
    * them, #499), or null: off its unit. */
-  | { t: 'rack'; at: { u: number; face: 'front' | 'rear'; full: boolean } | null };
+  | { t: 'rack'; at: { u: number; face: 'front' | 'rear'; full: boolean } | null }
+  /** add_thing, update_thing, update_place (#484): the boxes of a real size the call sets, in
+   * millimetres: a box it clears is null, one it leaves alone is absent. */
+  | { t: 'realSize'; outside?: SizeBox | null; inside?: SizeBox | null };
+
+type SizeBox = { w: number; d: number; h: number };
+
+/** A tool's size (#484): its outside and inside, each `[w, d, h]` in millimetres, null to clear
+ * one, as a row's value showing only what changes; undefined when the tool sent neither. */
+function realSize(outside: unknown, inside: unknown): Val | undefined {
+  if (outside === undefined && inside === undefined) return undefined;
+  const box = (b: unknown): SizeBox | null | undefined => {
+    if (b === null) return null;
+    return Array.isArray(b) && b.length === 3 && b.every((n) => typeof n === 'number')
+      ? { w: b[0] as number, d: b[1] as number, h: b[2] as number }
+      : undefined;
+  };
+  const o = box(outside);
+  const i = box(inside);
+  return {
+    t: 'realSize',
+    ...(o !== undefined ? { outside: o } : {}),
+    ...(i !== undefined ? { inside: i } : {}),
+  };
+}
 
 export type FieldKey =
   | 'from'
@@ -101,6 +125,7 @@ export type FieldKey =
   | 'places'
   | 'rack'
   | 'rackUnits'
+  | 'realSize'
   | 'damaged'
   | 'takenBackBy';
 
@@ -284,6 +309,7 @@ export function rowsOf(p: Proposal): CardRow[] {
         if (min !== undefined) add('keepAtLeast', { t: 'num', v: min });
         add('manual', text(item.manual_url));
         add('acquiredFrom', text(item.acquired_from));
+        add('realSize', realSize(item.size, item.inside));
         const custom = Object.entries(rec(item.custom)).map(([k, v]) => `${k}: ${String(v)}`);
         add('custom', custom.length ? { t: 'list', v: custom } : undefined);
         add('notes', text(item.notes));
@@ -352,6 +378,8 @@ export function rowsOf(p: Proposal): CardRow[] {
       const custom = rec(f.custom);
       for (const [k, v] of Object.entries(custom))
         push('custom', { t: 'text', v: `${k}: ${v === null ? '' : String(v)}` });
+      // #484: its real size, outside and inside.
+      push('realSize', realSize(f.size, f.inside));
       // #373: gear in a rack, its height and where it is mounted.
       if ('rack_units' in f) {
         const n = f.rack_units;
@@ -403,6 +431,7 @@ export function rowsOf(p: Proposal): CardRow[] {
       if ('child_order' in f) push('order', order(f.child_order), order(b.child_order));
       for (const [k, v] of Object.entries(rec(f.custom)))
         push('custom', { t: 'text', v: `${k}: ${v === null ? '' : String(v)}` });
+      push('realSize', realSize(f.outside, f.inside));
       if (a.move === 'up' || a.move === 'down') push('step', { t: 'step', v: a.move });
       if (a.turn === 'right' || a.turn === 'left')
         push('turn', { t: 'turn', v: a.turn, renumber: a.renumber === true });

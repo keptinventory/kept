@@ -24,6 +24,19 @@ Trang của một đồ vật có ảnh của nó, tên và **ID** của nó, đ
 
 Người xem thấy cùng trang nhưng không có hành động trừ **Sao chép liên kết**.
 
+## Kích thước
+
+**Chi tiết → Kích thước** chứa kích thước bên ngoài theo cách nó đang đặt, rộng × sâu × cao, và
+với món chứa đồ thì cả bên trong, theo đơn vị của bạn (**Cài đặt → Tôi → Hiển thị → Đơn vị**).
+Thành viên trở lên dùng **Thêm kích thước** hoặc **Thay đổi**; cả ba cạnh hoặc không cạnh nào, và
+**Hoàn tác** đặt lại.
+
+- **Khi chuyển nó** tới chỗ có kích thước bên trong, cửa sổ cho biết nó có vừa không, xoay một
+  phần tư nếu cần, hoặc quá lớn bao nhiêu ở mỗi cạnh ("Rộng quá 4 cm"). Nó không bao giờ chặn việc
+  chuyển. Xem [Địa điểm](/vi/users/locations/).
+- **Trong tủ rack**, **Trong tủ rack** cho biết khi thiết bị quá rộng hoặc quá sâu.
+- **Trên bản đồ** nó được vẽ đúng kích thước.
+
 ## Liên quan
 
 - [Sử dụng hàng ngày](/vi/users/everyday-use/) cho bức tranh rộng hơn.

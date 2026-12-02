@@ -10,14 +10,17 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { Disclosure, DisclosurePanel, Heading, Button as RAButton } from 'react-aria-components';
+import { inventoryApi } from '@/api/inventory/queries';
 import { OwnCodesSection } from '@/components/codes/own-codes';
 import { KeepAtLeastSection } from '@/components/consumables/lazy';
+import { useOfferUndo } from '@/components/history/undo';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
 import { Pill, Section } from '@/components/page';
 import { GearSheet } from '@/components/places/rack-lazy';
 import { BrandMark } from '@/components/registries/brand-mark';
 import { ThingTags } from '@/components/tags/thing-tags';
 import { Button } from '@/components/ui/button';
+import { isolate } from '@/lib/bidi';
 import { sep, useFormat } from '@/lib/format';
 import { useThingCtx } from './context';
 import { EditForm, type ThingEditor } from './edit-form';
@@ -27,6 +30,7 @@ import { useConditionLabels } from './labels';
 import { useFieldLabel, useTypeName } from './names';
 import { PurchaseSection } from './purchase-section';
 import { SecretsSection } from './secrets';
+import { FitLine, SizeSheet, useSizeText } from './size';
 import { Bidi, KeyValues, KV, Printed, useFieldValue } from './values';
 
 export function Overview({
@@ -155,6 +159,8 @@ function Details({
   add('barcode', t`Barcode`, thing.barcode ? <Printed>{thing.barcode}</Printed> : null);
   add('colour', t`Colour`, thing.colour ? <Bidi>{thing.colour}</Bidi> : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
+  // #484: its real size; writers may add one (nothing nags anyone else).
+  add('size', t`Size`, thing.size || can('things.edit') ? <SizeValue /> : null);
   // #373: gear in a rack: its units there, or not placed yet.
   add('rack', t`In the rack`, thing.rack ? <RackValue /> : null);
   add(
@@ -295,6 +301,8 @@ function RackValue() {
       ) : (
         <Trans>Not placed yet</Trans>
       )}
+      {/* #484: its width and depth against the rack's. */}
+      {rack.fit ? <FitLine answer={rack.fit} /> : null}
       {can('things.edit') ? (
         <Button variant="ghost" size="small" onPress={() => setOpen(true)}>
           {at ? <Trans>Change</Trans> : <Trans>Place it</Trans>}
@@ -302,6 +310,60 @@ function RackValue() {
       ) : null}
       {open ? (
         <GearSheet rackId={rack.id} thingId={thing.id} onClose={() => setOpen(false)} />
+      ) : null}
+    </span>
+  );
+}
+
+/** #484: its outside, its inside when it holds things, and Change (Add a size). */
+function SizeValue() {
+  const { thing, can, refresh } = useThingCtx();
+  const { t } = useLingui();
+  const text = useSizeText();
+  const offerUndo = useOfferUndo();
+  const [open, setOpen] = useState(false);
+  const size = thing.size ?? null;
+  const holds = thing.isContainer || !!size?.inside;
+  const name = isolate(thing.name ?? '');
+  const insideBox = size?.inside ? text.box(size.inside) : '';
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      {size?.outside ? <span className="tabular-nums">{text.box(size.outside)}</span> : null}
+      {size?.inside ? (
+        <span className="tabular-nums text-ink-2">{t`Inside ${insideBox}`}</span>
+      ) : null}
+      {can('things.edit') ? (
+        <Button variant="ghost" size="small" onPress={() => setOpen(true)}>
+          {size ? <Trans>Change</Trans> : <Trans>Add a size</Trans>}
+        </Button>
+      ) : null}
+      {open ? (
+        <SizeSheet
+          title={t`Size of ${name}`}
+          value={size}
+          boxes={[
+            { which: 'outside', label: t`Outside`, description: t`As it stands.` },
+            ...(holds
+              ? [
+                  {
+                    which: 'inside' as const,
+                    label: t({ message: 'Inside', context: 'size' }),
+                    description: t`The room inside it, for the things it holds.`,
+                  },
+                ]
+              : []),
+          ]}
+          onSave={async (next) => {
+            const { auditEvents } = await inventoryApi.updateThing(
+              thing.id,
+              { size: next },
+              thing.rowVersion,
+            );
+            await refresh();
+            offerUndo({ title: t`Size saved` }, auditEvents);
+          }}
+          onClose={() => setOpen(false)}
+        />
       ) : null}
     </span>
   );

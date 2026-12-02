@@ -5,13 +5,17 @@
  * body, and a small Arabic-aware fold for search. Test and demo data only.
  */
 import {
+  asItStands,
   canTurn,
+  compartmentInside,
   compartmentOf,
+  cubeShelfOutside,
   type FurnitureLayout,
   gridOf,
   isAuditAction,
   naturalCompare,
   type RackLayout,
+  rackFitOf,
   type StoredCell,
   type StoredRackPosition,
 } from '@kept/shared';
@@ -255,8 +259,11 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
           units: rackPlace.rackLayout.units,
           numbering: rackPlace.rackLayout.numbering,
           at: rackAtOf(t),
+          // #484: as the server answers it.
+          fit: rackFitOf(t.size?.outside, rackPlace.rackLayout.width, rackPlace.size?.inside),
         }
       : null,
+    size: t.size ?? null,
     ...rowOf(inv, t),
     brand: brandOf(inv, t.brand),
     isContainer: t.isContainer || contents.length > 0,
@@ -381,8 +388,31 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
     coverId: placeCoverOf(inv, p.id)?.id ?? null,
     furniture: furnitureOf(inv, p),
     rack: rackOf(inv, p),
+    size: p.size ?? null,
+    inside: insideOf(inv, p),
     templatePicture: placeholderOf(inv, p),
   };
+}
+
+/** A place's inside (#484), as the server works it out (apps/server/src/places/sizes.ts): its
+ * own, else, for a compartment, its furniture's outside shared out; a grid with no size is the
+ * cube shelf the map draws for it. */
+function insideOf(inv: InventoryState, p: StoredPlace): PlaceView['inside'] {
+  const own = p.size?.inside;
+  if (own) return { box: own, from: 'own', furniture: null };
+  const f = p.cell && p.parentId ? inv.places.find((x) => x.id === p.parentId) : undefined;
+  if (!f?.layout || !p.cell) return null;
+  const grid = asItStands(f.layout, f.layout.orientation);
+  const outside =
+    f.size?.outside ??
+    (f.layout.kind === 'grid' ? cubeShelfOutside(grid.columns, grid.rows) : null);
+  if (!outside) return null;
+  const box = compartmentInside(f.layout, outside, {
+    row: p.cell.row,
+    ...(p.cell.rows ? { rows: p.cell.rows } : {}),
+    ...(p.cell.cols ? { cols: p.cell.cols } : {}),
+  });
+  return box ? { box, from: 'furniture', furniture: { id: f.id, name: f.name } } : null;
 }
 
 /** The template's picture on furniture made from it, while the furniture has no photo (#432). */
@@ -408,8 +438,11 @@ export function rackOf(inv: InventoryState, p: StoredPlace): PlaceView['rack'] {
         shortCode: t.shortCode,
         units: t.rackUnits ?? null,
         at: rackAtOf(t),
+        size: t.size?.outside ?? null,
+        fit: rackFitOf(t.size?.outside, shape.width, p.size?.inside),
         rowVersion: t.rowVersion,
       })),
+    inside: p.size?.inside ?? null,
   };
 }
 

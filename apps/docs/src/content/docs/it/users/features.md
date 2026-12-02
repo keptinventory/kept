@@ -23,6 +23,10 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Armadi rack](/it/users/locations/#armadi-rack)**: un armadio server in unità rack (U), con
   ciò che occupa ogni unità, sulla sua pagina e sulla mappa. Due apparati in un'unità, o oltre la
   cima, vengono rifiutati.
+- **[Misure](/it/users/locations/)**: misure su oggetti e posti, scomparti con misure prese dal
+  loro mobile, e una risposta chiara quando sposti qualcosa: **Ci sta**, o **Troppo largo di 4
+  cm**. Gli apparati vengono confrontati con il loro rack; la mappa disegna gli oggetti alla loro
+  misura.
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
   cestino da cui ripristinare.
 - **[Foto, ricevute, manuali e garanzie](/it/users/photos-paperwork/)**: su ogni oggetto, con una
