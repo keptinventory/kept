@@ -7,7 +7,7 @@
  * kind of error.
  */
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { api, isApiError } from '../client';
 import { labelWebhookPaths as p } from './paths';
 import type {
@@ -166,19 +166,25 @@ export function usePrintLabel(
     },
   });
   const { mutate, mutateAsync } = m;
-  return {
-    ...m,
-    mutate: ((body, options) => {
+  // Stable between renders (react-query's own are), so an effect or a memo that lists them as a
+  // dependency doesn't run again on every render.
+  const guardedMutate = useCallback(
+    ((body, options) => {
       if (busy.current) return;
       busy.current = true;
       mutate(body, options);
     }) as typeof mutate,
-    mutateAsync: ((body, options) => {
+    [mutate],
+  );
+  const guardedMutateAsync = useCallback(
+    ((body, options) => {
       if (busy.current) return Promise.reject(new PrintBusyError());
       busy.current = true;
       return mutateAsync(body, options);
     }) as typeof mutateAsync,
-  };
+    [mutateAsync],
+  );
+  return { ...m, mutate: guardedMutate, mutateAsync: guardedMutateAsync };
 }
 
 /** A print's failure details, or null when the error is not a delivery failure. */
