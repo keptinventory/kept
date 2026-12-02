@@ -134,7 +134,7 @@ export function Conversation({
   const privateNote = TRY ? (
     <Trans>Sample answers in this demo: no AI is asked.</Trans>
   ) : keys ? (
-    <Trans>Enter to send · this thread is private to you</Trans>
+    <Trans>Enter to send, this thread is private to you</Trans>
   ) : (
     <Trans>This thread is private to you</Trans>
   );

@@ -240,7 +240,7 @@ function PriceRow({ price, edit }: { price: AiPrice; edit: boolean }) {
       </div>
       <span className="text-small text-ink-2 tabular-nums">
         <Trans>
-          Input {money(r.inputPerMtok, price.currency)} · output{' '}
+          Input {money(r.inputPerMtok, price.currency)}, output{' '}
           {money(r.outputPerMtok, price.currency)} per million tokens
         </Trans>
         {r.reasoningPerMtok ? (

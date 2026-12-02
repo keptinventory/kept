@@ -414,7 +414,7 @@ function OtherDevices({ settings }: { settings: NotificationSettings }) {
             <span>
               {last ? (
                 <Trans>
-                  Push on since {added} · last delivered {last}
+                  Push on since {added}, last delivered {last}
                 </Trans>
               ) : (
                 <Trans>Push on since {added}</Trans>

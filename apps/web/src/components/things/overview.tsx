@@ -247,7 +247,7 @@ function Archived() {
           slot="trigger"
           className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-line bg-surface px-3.5 text-start text-small font-semibold text-ink-2 outline-none data-focus-visible:outline-2 data-focus-visible:outline-info"
         >
-          <Trans>Archived fields · {fmt.num(entries.length)}</Trans>
+          <Trans>Archived fields, {fmt.num(entries.length)}</Trans>
           <ChevronDownIcon className="size-4 transition-transform group-aria-expanded:rotate-180" />
         </RAButton>
       </Heading>

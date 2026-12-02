@@ -100,7 +100,7 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     // Read-only until customised: no field or save controls, and the group shown as built in.
     expect(within(tv).queryByRole('button', { name: 'Add a field' })).toBeNull();
     expect(
-      within(tv).getByText(/Built in, read-only, its fields are listed above/),
+      within(tv).getByText(/Built in, read-only\. Its fields are listed above/),
     ).toBeInTheDocument();
     expect(within(tv).getByRole('button', { name: 'Customise' })).toBeInTheDocument();
     // Inherited capabilities show on, from Electronics.

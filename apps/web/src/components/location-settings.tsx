@@ -50,7 +50,7 @@ export function LocationSettingsPage({
   return (
     <Page
       title={title ? title(loc) : t`Location settings`}
-      eyebrow={<Trans>{name} · Location settings</Trans>}
+      eyebrow={<Trans>{name}, Location settings</Trans>}
       back={back}
     >
       <LinkTabs

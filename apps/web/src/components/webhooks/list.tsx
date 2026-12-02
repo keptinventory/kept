@@ -251,7 +251,7 @@ function WebhookRowView({
               last.httpStatus !== null ? (
                 <span>
                   <Trans>
-                    Last: {lastWords} {lastAt} · HTTP <span dir="ltr">{last.httpStatus}</span>
+                    Last: {lastWords} {lastAt}, HTTP <span dir="ltr">{last.httpStatus}</span>
                   </Trans>
                 </span>
               ) : (

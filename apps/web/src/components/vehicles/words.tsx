@@ -110,26 +110,26 @@ export function NextDueText({
   if (next.estimated && advice === 'unknown')
     return at ? (
       <Trans>
-        {name} · at {at} · reading needed
+        {name}, at {at}, reading needed
       </Trans>
     ) : (
-      <Trans>{name} · reading needed</Trans>
+      <Trans>{name}, reading needed</Trans>
     );
   if (next.dueOn) {
     const day = fmt.day(next.dueOn);
     return next.estimated ? (
       <Trans>
-        {name} · estimated ~{day}
+        {name}, estimated ~{day}
       </Trans>
     ) : (
       <Trans>
-        {name} · due {day}
+        {name}, due {day}
       </Trans>
     );
   }
   return at ? (
     <Trans>
-      {name} · at {at}
+      {name}, at {at}
     </Trans>
   ) : (
     name

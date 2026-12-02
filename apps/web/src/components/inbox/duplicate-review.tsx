@@ -90,7 +90,7 @@ export function DuplicateReview({ item, current, blocked }: ItemProps) {
               aria-keyshortcuts="D"
               onPress={notDuplicate}
             >
-              <Trans>Not a duplicate · keep both</Trans>
+              <Trans>Not a duplicate, keep both</Trans>
             </Button>
             <BlockedReason reason={blocked} />
           </>

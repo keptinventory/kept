@@ -450,7 +450,7 @@ describe('the inbox', () => {
     await renderApp('/inbox?f.kind=draft', { state });
     const list = await inboxList();
     await waitFor(() =>
-      expect(list.textContent).toMatch(/Waiting for an AI provider, Connect one in Settings → AI/),
+      expect(list.textContent).toMatch(/Waiting for an AI provider\. Connect one in Settings → AI/),
     );
     expect(
       within(list).getByRole('link', { name: 'Connect one in Settings → AI' }),

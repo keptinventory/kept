@@ -319,7 +319,7 @@ export function ExchangeRatesTab({ scope }: { scope: AccountScope }) {
                       </span>
                       <span className="text-small text-ink-2">
                         <Trans>
-                          From {day} · by <bdi>{who}</bdi>
+                          From {day}, by <bdi>{who}</bdi>
                         </Trans>
                       </span>
                     </span>

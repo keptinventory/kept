@@ -100,9 +100,9 @@ function useReminderTitle() {
     const on = isolate(r.subject.name);
     switch (r.sourceType) {
       case 'warranty':
-        return t`Warranty · ${on}`;
+        return t`Warranty, ${on}`;
       case 'registration':
-        return t`Warranty registration · ${on}`;
+        return t`Warranty registration, ${on}`;
       case 'loan':
       case 'thing_expiry':
       case 'stock':
@@ -117,7 +117,7 @@ function useReminderTitle() {
         return r.title === on ? r.title : `${r.title}${sep()}${on}`;
       // A stale reading: its meter's label, or none.
       case 'reading_stale':
-        return r.title ? `${r.title}${sep()}${on}` : t`Reading needed · ${on}`;
+        return r.title ? `${r.title}${sep()}${on}` : t`Reading needed, ${on}`;
     }
   };
 }

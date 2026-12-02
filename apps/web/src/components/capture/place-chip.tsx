@@ -54,11 +54,11 @@ export function PlaceChip({
   const { t } = useLingui();
   const sub =
     why === 'nearby'
-      ? t`Nearby · tap to change`
+      ? t`Nearby, tap to change`
       : why === 'last'
-        ? t`Last place · tap to change`
+        ? t`Last place, tap to change`
         : why === 'scanned'
-          ? t`From the label · tap to change`
+          ? t`From the label, tap to change`
           : t`Tap to change`;
   return (
     <Button

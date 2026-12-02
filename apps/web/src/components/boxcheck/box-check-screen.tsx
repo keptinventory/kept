@@ -306,7 +306,7 @@ export function BoxCheckScreen({
       <div className="grid gap-2 rounded-xl border border-line bg-surface p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold text-[12.5px] text-ink-3 uppercase tracking-[0.06em]">
-            <Trans>Box check · in progress</Trans>
+            <Trans>Box check, in progress</Trans>
           </span>
           <span className="font-semibold">{t`${fmt.num(ticked)} of ${fmt.num(total)} ticked`}</span>
         </div>

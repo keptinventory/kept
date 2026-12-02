@@ -72,7 +72,7 @@ export function PutOnSheet({
   const subOf = (h: Item) => {
     const on = h.on ? plan.items.find((i) => i.id === h.on)?.name : undefined;
     const shape = names[baseModel(h.model)];
-    return on ? t`${shape} · on ${on}` : shape;
+    return on ? t`${shape}, on ${on}` : shape;
   };
   return (
     <Sheet isOpen onOpenChange={onOpenChange} title={t`Put ${item.name} on…`}>

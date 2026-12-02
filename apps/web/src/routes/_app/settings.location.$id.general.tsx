@@ -32,6 +32,7 @@ import { Select, SelectItem } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
+import { sep } from '@/lib/format';
 
 export const Route = createFileRoute('/_app/settings/location/$id/general')({
   component: GeneralPage,
@@ -335,7 +336,9 @@ function CurrencyForm({ location }: { location: LocationDetail }) {
             renderValue={([item]) =>
               item ? (
                 <span dir="ltr">
-                  {item.id} · {item.label}
+                  {item.id}
+                  {sep()}
+                  {item.label}
                 </span>
               ) : null
             }
@@ -343,7 +346,9 @@ function CurrencyForm({ location }: { location: LocationDetail }) {
             {(item) => (
               <SelectItem id={item.id} textValue={item.label}>
                 <span dir="ltr">
-                  {item.id} · {item.label}
+                  {item.id}
+                  {sep()}
+                  {item.label}
                 </span>
               </SelectItem>
             )}

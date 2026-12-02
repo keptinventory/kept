@@ -220,7 +220,7 @@ function PlaceKindEditor({
           </h2>
           <p className="m-0 text-small text-ink-2">
             {isOriginal ? (
-              <Trans>Built in · Customise it to rename it or give it fields</Trans>
+              <Trans>Built in. Customise it to rename it or give it fields</Trans>
             ) : (
               <Trans>Your account's own kind</Trans>
             )}

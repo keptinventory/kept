@@ -83,7 +83,7 @@ export function FieldList({
   const grouped = live.filter((f) => f.source.via === 'group');
   for (const f of inherited) {
     const from = sourceName(f.source.typeId);
-    push(`in:${f.source.typeId}`, <Trans>From {from} · inherited</Trans>, f, false);
+    push(`in:${f.source.typeId}`, <Trans>From {from}, inherited</Trans>, f, false);
   }
   for (const f of own) push('own', <bdi>{ownerName}</bdi>, f, true);
   for (const f of grouped) {
@@ -94,7 +94,7 @@ export function FieldList({
       `group:${f.source.typeId}`,
       users.length ? (
         <Trans>
-          {group} group · shared by {shared}
+          {group} group, shared by {shared}
         </Trans>
       ) : (
         <Trans>{group} group</Trans>
@@ -174,7 +174,7 @@ export function FieldList({
       ))}
       {archived.length > 0 ? (
         <FieldGroup
-          heading={<Trans>Archived fields · values are kept</Trans>}
+          heading={<Trans>Archived fields, values are kept</Trans>}
           fields={archived}
           muted
           note={() => null}
@@ -279,7 +279,7 @@ function FieldGroup({
                 </div>
                 {f.secret ? (
                   <div className="text-small text-ink-2">
-                    <Trans>Reveal: owner and admins by default · AI: not allowed</Trans>
+                    <Trans>Reveal: owner and admins by default. AI: not allowed</Trans>
                   </div>
                 ) : null}
                 {n ? <div className="text-small text-ink-3">{n}</div> : null}

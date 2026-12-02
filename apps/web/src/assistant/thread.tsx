@@ -71,7 +71,7 @@ function TurnLine({
       const secs = f.num(secondsTo(turn?.pausedUntil ?? null));
       line = turn?.pausedUntil ? (
         <Trans>
-          Waiting for <bdi>{provider}</bdi> · about {secs} s
+          Waiting for <bdi>{provider}</bdi>, about {secs} s
         </Trans>
       ) : (
         <Trans>

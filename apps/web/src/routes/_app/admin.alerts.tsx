@@ -220,7 +220,7 @@ function AlertRow({ alert }: { alert: AdminAlert }) {
         <div className="font-semibold text-[15px]">{title(alert.kind)}</div>
         <div className="text-small text-ink-2">
           <Trans>
-            First {first} · last {last}
+            First {first}, last {last}
           </Trans>
           {sep()}
           <Plural value={alert.count} one="raised once" other="raised # times" />

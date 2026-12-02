@@ -94,7 +94,7 @@ export function SortUnplaced({
       isOpen
       wide
       onOpenChange={(open) => !open && onClose()}
-      title={current ? t`Sort Unplaced · ${n} of ${total}` : t`Sort Unplaced`}
+      title={current ? t`Sort Unplaced, ${n} of ${total}` : t`Sort Unplaced`}
     >
       {({ close }) =>
         queue === null ? (

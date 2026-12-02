@@ -39,16 +39,16 @@ export function useWaitingText(): (status: AiStatus) => string | null {
       case 'rate_limited':
       case 'limits': {
         const secs = fmt.num(secondsUntil(w.until));
-        return t`Waiting for ${provider} · about ${secs} s`;
+        return t`Waiting for ${provider}, about ${secs} s`;
       }
       case 'provider_down': {
         const at = clock(w.until);
-        return t`${provider} isn't answering · retrying at ${at}`;
+        return t`${provider} isn't answering, retrying at ${at}`;
       }
       case 'auth': {
-        if (s.canManage) return t`${provider} rejected the key · Replace key`;
+        if (s.canManage) return t`${provider} rejected the key. Replace key`;
         const who = s.manager?.displayName;
-        return who ? t`AI isn't working here · ask ${who}` : t`AI isn't working here`;
+        return who ? t`AI isn't working here, ask ${who}` : t`AI isn't working here`;
       }
     }
   };
@@ -104,13 +104,13 @@ export function PaidByLine({
   );
 }
 
-/** "Waiting for an AI provider · Connect one in Settings → AI" (or who to ask). */
+/** "Waiting for an AI provider. Connect one in Settings → AI" (or who to ask). */
 export function WaitingForProvider({ canManage }: { canManage: boolean }) {
   return (
     <p className="m-0 text-small text-ink-2 [text-wrap:pretty]">
       {canManage ? (
         <Trans>
-          Waiting for an AI provider ·{' '}
+          Waiting for an AI provider.{' '}
           <Link
             to="/settings/ai"
             className="font-semibold text-ink underline underline-offset-2 outline-none focus-visible:outline-2 focus-visible:outline-info"
@@ -119,7 +119,7 @@ export function WaitingForProvider({ canManage }: { canManage: boolean }) {
           </Link>
         </Trans>
       ) : (
-        <Trans>Waiting for an AI provider · ask an admin to connect one</Trans>
+        <Trans>Waiting for an AI provider, ask an admin to connect one</Trans>
       )}
     </p>
   );

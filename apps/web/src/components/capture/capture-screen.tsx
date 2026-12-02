@@ -1058,11 +1058,11 @@ export function CaptureScreen({
             ) : null}
             {mode === 'receipt' ? (
               <span className="absolute inset-x-2.5 bottom-2.5 w-fit rounded-full bg-[#0F0E0D]/80 px-2.5 py-[7px] font-medium text-[12.5px]">
-                {t`Hold steady · fill the frame · original kept`}
+                {t`Hold steady, fill the frame, original kept`}
               </span>
             ) : last ? (
               <span className="absolute start-2.5 top-2.5 rounded-full bg-[#0F0E0D]/80 px-2.5 py-[7px] font-medium text-[12.5px]">
-                {t`Last saved: ${lastName} · ID pending`}
+                {t`Last saved: ${lastName}, ID pending`}
               </span>
             ) : null}
             {mode !== 'thing' ? (

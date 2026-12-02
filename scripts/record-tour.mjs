@@ -316,7 +316,7 @@ try {
   step('list');
   await wait(1200);
   // Home's things: the type line under each name, a box's count, the tape on printed labels.
-  const things = page.getByRole('button', { name: /^Things ·/ });
+  const things = page.getByRole('button', { name: /^Things,/ });
   const top = await things.evaluate((el) => el.getBoundingClientRect().top + scrollY - 76);
   await scrollTo(top, 1100);
   await glide(860, 520, 700);

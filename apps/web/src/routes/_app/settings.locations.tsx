@@ -169,7 +169,7 @@ function DeletedRow({ location }: { location: DeletedLocation }) {
           {kinds[location.kind] ?? null}
           {sep()}
           <Trans>
-            Deleted {deletedOn} · gone for good on {purgeOn}
+            Deleted {deletedOn}, gone for good on {purgeOn}
           </Trans>
         </>
       }

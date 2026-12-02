@@ -135,7 +135,7 @@ function TrackForm({ location }: { location: LocationDetail }) {
                     {needs ? (
                       <span className="text-small text-ink-3">
                         {missing.length > 0 ? (
-                          <Trans>Needs {needs} · off in this location</Trans>
+                          <Trans>Needs {needs}, off in this location</Trans>
                         ) : (
                           <Trans>Needs {needs}</Trans>
                         )}

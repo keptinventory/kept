@@ -50,7 +50,7 @@ export function SavedViews({ onOpen }: { onOpen: (view: SavedView) => void }) {
     const l = locations.data?.find((x) => x.id === v.sharedLocationId);
     const name = l ? nameOf(l) : '';
     const by = v.createdBy.displayName;
-    return t`Shared with ${name} · by ${by}`;
+    return t`Shared with ${name}, by ${by}`;
   };
 
   return (

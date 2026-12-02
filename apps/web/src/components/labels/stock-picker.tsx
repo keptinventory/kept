@@ -85,18 +85,18 @@ export function useStockText() {
       return { title: stock.names.en, detail: [grid, what].join(fmt.sep) };
     }
     if (!isSheet(stock))
-      return { title: t`${cell} roll`, detail: t`Label printer · one label per thing` };
+      return { title: t`${cell} roll`, detail: t`Label printer, one label per thing` };
     const n = stock.cols * stock.rows;
     const count = plural(n, { one: '# label', other: '# labels' });
     const paper = stock.key.startsWith('letter') ? 'Letter' : 'A4';
     const cols = fmt.num(stock.cols);
     const rows = fmt.num(stock.rows);
     return {
-      title: t`${paper} sheet · ${count}`,
+      title: t`${paper} sheet, ${count}`,
       detail:
         stock.content === 'compact'
-          ? t`${cols} × ${rows}, each ${cell} · QR and code only`
-          : t`${cols} × ${rows}, each ${cell} · any office printer`,
+          ? t`${cols} × ${rows}, each ${cell}, QR and code only`
+          : t`${cols} × ${rows}, each ${cell}, any office printer`,
     };
   };
 }

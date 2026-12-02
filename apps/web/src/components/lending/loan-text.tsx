@@ -40,7 +40,7 @@ export function useLoanText() {
       if (l.direction === 'out' && box)
         return due ? (
           <Trans>
-            With {who} (in {box}) since {since} · due {due}
+            With {who} (in {box}) since {since}, due {due}
           </Trans>
         ) : (
           <Trans>
@@ -50,7 +50,7 @@ export function useLoanText() {
       if (l.direction === 'out')
         return due ? (
           <Trans>
-            With {who} since {since} · due {due}
+            With {who} since {since}, due {due}
           </Trans>
         ) : (
           <Trans>
@@ -59,7 +59,7 @@ export function useLoanText() {
         );
       return due ? (
         <Trans>
-          From {who} since {since} · due back {due}
+          From {who} since {since}, due back {due}
         </Trans>
       ) : (
         <Trans>

@@ -130,7 +130,7 @@ function Status({ locationId, box }: { locationId: string; box: Mailbox }) {
           </span>
           <span className="text-small text-ink-3">
             <Trans>
-              <bdi>{box.host}</bdi> · folder <bdi>{box.folder}</bdi>
+              <bdi>{box.host}</bdi>, folder <bdi>{box.folder}</bdi>
             </Trans>
           </span>
           <span className="text-small text-ink-3">

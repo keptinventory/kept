@@ -114,7 +114,7 @@ export function SuggestedField({
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="inline-flex items-center gap-1 font-semibold text-[12.5px] text-violet">
           <SuggestedMark className="size-3.5" />
-          <Trans>Suggested · {fieldName}</Trans>
+          <Trans>Suggested, {fieldName}</Trans>
         </span>
         <span
           className={cn(

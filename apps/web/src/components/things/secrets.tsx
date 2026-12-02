@@ -145,7 +145,7 @@ function SecretRow({
     try {
       await copyText(revealed.value);
       await thingApi.copied(thing.id, summary.fieldKey).catch(() => undefined);
-      toast({ title: t`Copied · logged`, tone: 'ok' });
+      toast({ title: t`Copied, logged`, tone: 'ok' });
     } catch {
       toast({ title: t`Couldn't copy`, tone: 'danger' });
     }
@@ -184,7 +184,7 @@ function SecretRow({
         </span>
         {revealed ? (
           <Pill tone="info" icon={<EyeIcon />}>
-            <Trans>Revealed · logged</Trans>
+            <Trans>Revealed, logged</Trans>
           </Pill>
         ) : null}
       </div>
@@ -219,7 +219,7 @@ function SecretRow({
             </Button>
           ) : (
             <span className="text-small text-ink-3">
-              <Trans>Secret · you can't reveal this one</Trans>
+              <Trans>Secret, you can't reveal this one</Trans>
             </span>
           )}
         </div>

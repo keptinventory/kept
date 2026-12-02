@@ -153,7 +153,7 @@ function CurrentValueCard({ current, count }: { current: Valuation | null; count
       </div>
       <p className="m-0 text-small text-ink-2">
         <Trans>
-          {source} by <bdi>{by}</bdi> · {on} · {latestOf}
+          {source} by <bdi>{by}</bdi>, {on}, {latestOf}
         </Trans>
       </p>
       {bought ? (

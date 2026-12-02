@@ -133,14 +133,14 @@ export function ReadingChip({
         <span className="font-semibold text-[14.5px] leading-tight [overflow-wrap:anywhere]">
           {value ? (
             <Trans>
-              <bdi>{name}</bdi> · <bdi>{meter}</bdi>
+              <bdi>{name}</bdi>, <bdi>{meter}</bdi>
             </Trans>
           ) : (
             <Trans>Choose what was read</Trans>
           )}
         </span>
         <span className="mt-0.5 font-medium text-[#BDB7AC] text-[12px]">
-          <Trans>Only things with a meter · tap to change</Trans>
+          <Trans>Only things with a meter, tap to change</Trans>
         </span>
       </span>
       <ChevronDownIcon className="size-[18px] shrink-0" />
@@ -253,8 +253,7 @@ export function ReadingSheet({
                       >
                         <span className="[overflow-wrap:anywhere]">
                           <Trans>
-                            <bdi>{name}</bdi> · <bdi>{meterLabel}</bdi> (<bdi dir="ltr">{unit}</bdi>
-                            )
+                            <bdi>{name}</bdi>, <bdi>{meterLabel}</bdi> (<bdi dir="ltr">{unit}</bdi>)
                           </Trans>
                         </span>
                         {thing.path.length ? <PathText path={thing.path} /> : null}

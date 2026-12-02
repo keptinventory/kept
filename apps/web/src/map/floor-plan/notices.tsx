@@ -205,7 +205,7 @@ export function PlanState({
       <Trans>Paused: the AI budget is used up.</Trans>
     );
   } else if (read === 'waiting_provider' || read === 'no_provider') {
-    body = <Trans>Waiting for an AI provider · ask an admin to connect one</Trans>;
+    body = <Trans>Waiting for an AI provider, ask an admin to connect one</Trans>;
   } else {
     body = (
       <>

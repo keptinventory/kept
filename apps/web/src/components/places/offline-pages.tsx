@@ -170,7 +170,7 @@ function AsOf({ asOf }: { asOf: string | null }) {
   return (
     <Notice
       tone="info"
-      title={time ? t`On this phone · as of last sync, ${time}` : t`On this phone`}
+      title={time ? t`On this phone, as of last sync, ${time}` : t`On this phone`}
     >
       <Trans>Details need a connection.</Trans>
     </Notice>
@@ -244,14 +244,14 @@ export function OfflineThingPage({ id }: { id: string }) {
   const loanLine = !loan ? null : loan.direction === 'out' ? (
     due ? (
       <Trans>
-        With {who} · due {due}
+        With {who}, due {due}
       </Trans>
     ) : (
       <Trans>With {who}</Trans>
     )
   ) : due ? (
     <Trans>
-      From {who} · due back {due}
+      From {who}, due back {due}
     </Trans>
   ) : (
     <Trans>From {who}</Trans>

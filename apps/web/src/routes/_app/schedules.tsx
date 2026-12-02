@@ -188,7 +188,7 @@ function SchedulesPage() {
           {counts && (counts.due > 0 || counts.overdue > 0) ? (
             <p className="m-0 text-small text-ink-2">
               <Trans>
-                {fmt.num(counts.overdue)} overdue · {fmt.num(counts.due)} due
+                {fmt.num(counts.overdue)} overdue, {fmt.num(counts.due)} due
               </Trans>
             </p>
           ) : null}

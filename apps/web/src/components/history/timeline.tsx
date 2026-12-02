@@ -146,7 +146,7 @@ export function useDayHeadings(events: HistoryEvent[]): Map<string, string> {
     const long = f.longDay(e.at);
     out.set(
       e.id,
-      key === today ? t`Today · ${long}` : key === yesterday ? t`Yesterday · ${long}` : long,
+      key === today ? t`Today, ${long}` : key === yesterday ? t`Yesterday, ${long}` : long,
     );
   }
   return out;
@@ -448,7 +448,7 @@ function Change({
         ) : 'changed' in change ? (
           <span className="inline-flex items-center gap-1 text-ink-3 [&_svg]:size-3.5">
             <LockIcon aria-hidden="true" />
-            <Trans>changed · value not recorded</Trans>
+            <Trans>changed, value not recorded</Trans>
           </span>
         ) : isNewValue(change.before) ? (
           // New is new (#140): a field set from nothing shows what it got, no "empty →".
