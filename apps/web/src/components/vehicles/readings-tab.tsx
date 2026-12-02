@@ -249,7 +249,7 @@ function ReadingLine({ reading: r, unit }: { reading: ReadingRow; unit: string }
   const reasons = useReviewReasonLabels();
   return (
     <div className="flex min-h-14 items-start gap-3 px-3.5 py-2.5" data-reading={r.id}>
-      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-sunken text-ink-3">
+      <span className="grid grid-cols-1 grid-rows-1 size-10 shrink-0 place-items-center overflow-hidden rounded-[10px] bg-sunken text-ink-3">
         {r.proof?.thumbUrl ? (
           <img src={r.proof.thumbUrl} alt="" className="size-full object-cover" />
         ) : (

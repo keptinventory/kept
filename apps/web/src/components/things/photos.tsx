@@ -80,8 +80,10 @@ export function PhotoCarousel({ className }: { className?: string }) {
         onKeyDown={steps.onKey}
         onTouchStart={steps.onTouchStart}
         onTouchEnd={steps.onTouchEnd}
+        // One definite cell (minmax(0, 1fr)): an implicit auto row grew to a tall photo's height,
+        // so only its top showed; held to the box, object-cover crops around the centre (#628).
         className={cn(
-          'relative grid place-items-center overflow-hidden rounded-[10px] bg-sunken outline-none focus-visible:outline-2 focus-visible:outline-info',
+          'relative grid grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-[10px] bg-sunken outline-none focus-visible:outline-2 focus-visible:outline-info',
           photos.length ? 'aspect-[4/3] max-h-80 md:aspect-square md:max-h-none' : 'h-32 md:h-40',
         )}
       >

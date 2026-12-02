@@ -59,7 +59,7 @@ export function Thumb({
   return (
     <span
       className={cn(
-        'grid size-14 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-sunken text-ink-3 [&_svg]:size-6',
+        'grid grid-cols-1 grid-rows-1 size-14 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-sunken text-ink-3 [&_svg]:size-6',
         className,
       )}
     >

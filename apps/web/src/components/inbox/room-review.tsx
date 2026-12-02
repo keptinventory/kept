@@ -205,7 +205,7 @@ export function RoomReview({ item, location, current, blocked }: ItemProps) {
           <ul aria-label={t`Photos`} className="m-0 grid list-none gap-1.5 p-0">
             {room.photos.map((p, i) => (
               <li key={p.attachmentId} className="flex min-w-0 items-center gap-2">
-                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-line bg-sunken">
+                <span className="grid grid-cols-1 grid-rows-1 size-10 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-line bg-sunken">
                   {p.thumbUrl ? (
                     <img src={p.thumbUrl} alt="" className="size-full object-cover" />
                   ) : null}

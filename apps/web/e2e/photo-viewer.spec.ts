@@ -3,13 +3,14 @@
  * (e2e/instances.ts), at both sizes. The seed's TV has one photo: tapping it opens the photo full
  * screen, Zoom in and Zoom out switch between its full size and the screen, and Escape and Back
  * each close it on the TV's page. Offline, with the page and its photo already loaded, it opens
- * all the same: the viewer's chunk is precached, and its image is the one the header shows.
+ * all the same: the viewer's chunk is precached, and its image is the one the header shows. A
+ * tall photo is cropped around its centre, on the page and in a list row (#628).
  *
  *   KEPT_E2E_INSTANCES=household pnpm --filter @kept/web exec playwright test photo-viewer.spec.ts
  */
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { type Browser, expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 import { INSTANCES, stateDirOf, urlOf } from './instances';
 
 const HOUSEHOLD = INSTANCES.household;
@@ -144,6 +145,65 @@ test('a tall photo fits the screen whole, top to bottom (#183)', async ({ browse
       }),
     )
     .toBe(true);
+  await page.context().close();
+});
+
+/** Swaps a 9:16 picture (450 × 800, a phone held upright) into `img`, as a blob: URL. */
+async function tallPhoto(img: Locator) {
+  await img.evaluate(
+    (el: HTMLImageElement) =>
+      new Promise<void>((done, fail) => {
+        const c = document.createElement('canvas');
+        c.width = 450;
+        c.height = 800;
+        const g = c.getContext('2d');
+        if (g) {
+          g.fillStyle = '#c33';
+          g.fillRect(0, 0, 450, 800);
+        }
+        el.onload = () => done();
+        el.onerror = () => fail(new Error('the tall photo did not load'));
+        c.toBlob((blob) => {
+          if (blob) el.src = URL.createObjectURL(blob);
+          else fail(new Error('no blob'));
+        }, 'image/png');
+      }),
+  );
+}
+
+/** The image's box is its frame's, not taller, so object-fit: cover crops around the centre. */
+async function fillsItsFrame(img: Locator, frame: Locator) {
+  const a = await img.boundingBox();
+  const b = await frame.boundingBox();
+  expect(a && b).toBeTruthy();
+  if (!a || !b) return;
+  expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(2);
+}
+
+test('a tall photo is cropped around its centre, on the page and in a list row (#628)', async ({
+  browser,
+}) => {
+  const page = await tvPage(browser);
+  // The page's photo: before the fix its grid row grew to the photo's height (a 9:16 photo in a
+  // square drew 1.8 times as tall as the box), and only the top showed.
+  const carousel = page.getByRole('region', { name: 'Photos' });
+  const image = carousel.getByRole('img', { name: 'Photo 1 of 1' });
+  await expect(image).toBeVisible();
+  await tallPhoto(image);
+  await fillsItsFrame(image, carousel);
+
+  // A list row's thumbnail, the shared Tile: the TV in its place, the TV unit.
+  await page.getByRole('link', { name: 'TV unit', exact: true }).first().click();
+  const thumb = page
+    .getByRole('link', { name: /^Samsung TV, 55″/ })
+    .first()
+    .locator('img')
+    .first();
+  await expect(thumb).toBeVisible();
+  await tallPhoto(thumb);
+  await fillsItsFrame(thumb, thumb.locator('xpath=..'));
   await page.context().close();
 });
 
