@@ -76,8 +76,14 @@ import type {
   LabelBatch,
   LabelBatchPreview,
   LabelSummary,
+  LabelTemplate,
+  LabelTemplateBody,
+  LabelTemplateListParams,
   Page,
   PauseAiBody,
+  PrinterProfile,
+  PrinterProfileBody,
+  PrinterProfileListParams,
   ProviderScope,
   PutAiCapBody,
   PutAiPriceBody,
@@ -114,6 +120,10 @@ export const captureKeys = {
     batches: (locationId?: string) => ['labels', 'batches', locationId ?? null] as const,
     batch: (id: string) => ['labels', 'batch', id] as const,
     summary: (locationId?: string) => ['labels', 'summary', locationId ?? null] as const,
+    /** An account's sheet templates and printer profiles (#389): not under `all`, so printing
+     * a batch never refetches them. */
+    templates: (accountId: string) => ['label-setup', 'templates', accountId] as const,
+    printers: (accountId: string) => ['label-setup', 'printers', accountId] as const,
   },
   barcode: (code: string) => ['barcode', code] as const,
   boxChecks: (thingId: string) => ['box-checks', thingId] as const,
@@ -259,6 +269,26 @@ export const captureApi = {
   labelSummary: (locationId?: string, placeId?: string) =>
     api.get<LabelSummary>(p.labelSummary + qs({ locationId, placeId })),
   claim: (code: string, body: ClaimBody) => api.post<ClaimResult>(p.codeClaim(code), body),
+  /** A page of the account's sheet templates; without a cursor and at the largest page, all of
+   * them (an account keeps at most 100). */
+  labelTemplates: (accountId: string, params: LabelTemplateListParams = {}) =>
+    api.get<Page<LabelTemplate>>(
+      p.accountLabelTemplates(accountId) + qs({ limit: 200, ...params }),
+    ),
+  createLabelTemplate: (accountId: string, body: LabelTemplateBody) =>
+    api.post<LabelTemplate>(p.accountLabelTemplates(accountId), body),
+  updateLabelTemplate: (id: string, rowVersion: number, body: Partial<LabelTemplateBody>) =>
+    api.patch<LabelTemplate>(p.labelTemplate(id), body, ifMatch(rowVersion)),
+  deleteLabelTemplate: (id: string) => api.del(p.labelTemplate(id)),
+  printerProfiles: (accountId: string, params: PrinterProfileListParams = {}) =>
+    api.get<Page<PrinterProfile>>(
+      p.accountPrinterProfiles(accountId) + qs({ limit: 200, ...params }),
+    ),
+  createPrinterProfile: (accountId: string, body: PrinterProfileBody) =>
+    api.post<PrinterProfile>(p.accountPrinterProfiles(accountId), body),
+  updatePrinterProfile: (id: string, rowVersion: number, body: Partial<PrinterProfileBody>) =>
+    api.patch<PrinterProfile>(p.printerProfile(id), body, ifMatch(rowVersion)),
+  deletePrinterProfile: (id: string) => api.del(p.printerProfile(id)),
 
   // scan, barcodes, box checks
   resolveScan: (body: ScanResolveBody) => api.post<ScanOutcome>(p.scanResolve, body),
@@ -392,6 +422,42 @@ export const useLabelSummary = (locationId?: string) =>
   useQuery({
     queryKey: k.labels.summary(locationId),
     queryFn: () => captureApi.labelSummary(locationId),
+  });
+
+/** An account's sheet templates (#389); nothing while no account is known. */
+export const useLabelTemplates = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: k.labels.templates(accountId ?? ''),
+    queryFn: () => captureApi.labelTemplates(accountId ?? ''),
+    enabled: !!accountId,
+    staleTime: 60_000,
+  });
+/** The settings screen's list of sheet templates (the list standard: search, filters, grouping,
+ * sort, pages). Under the templates' key, so a write refreshes it with the rest. */
+export const useLabelTemplatePages = (accountId: string, params: LabelTemplateListParams) =>
+  useInfiniteQuery({
+    queryKey: [...k.labels.templates(accountId), 'pages', params],
+    queryFn: ({ pageParam }) =>
+      captureApi.labelTemplates(accountId, { ...params, limit: 50, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+  });
+/** The settings screen's list of printers. */
+export const usePrinterProfilePages = (accountId: string, params: PrinterProfileListParams) =>
+  useInfiniteQuery({
+    queryKey: [...k.labels.printers(accountId), 'pages', params],
+    queryFn: ({ pageParam }) =>
+      captureApi.printerProfiles(accountId, { ...params, limit: 50, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: nextCursor,
+  });
+/** An account's printer profiles (#389). */
+export const usePrinterProfiles = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: k.labels.printers(accountId ?? ''),
+    queryFn: () => captureApi.printerProfiles(accountId ?? ''),
+    enabled: !!accountId,
+    staleTime: 60_000,
   });
 
 /** A barcode's lookup (D126): a separate call, only when the scan read a product barcode. */

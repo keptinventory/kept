@@ -1282,6 +1282,20 @@
       "when": 1796157358975,
       "tag": "0182_location_icon_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1796172415100,
+      "tag": "0183_label_templates_printer_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1796172424526,
+      "tag": "0184_label_templates_printer_profiles_rls",
+      "breakpoints": true
     }
   ]
 }
