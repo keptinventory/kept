@@ -162,6 +162,7 @@ const sidebar = [
     page('users/insights'),
     page('users/reports'),
     page('users/webhooks'),
+    page('users/label-webhook'),
     page('integrations'),
     group('Backups and restore', [
       page('admin/backups'),
