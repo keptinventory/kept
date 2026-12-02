@@ -83,4 +83,22 @@ describe('token access', () => {
     });
     expect(warranties.length).toBeGreaterThanOrEqual(10);
   });
+
+  it('token_may_print_but_never_configure', () => {
+    const url = '/api/v1/locations/:id/label-webhook';
+    expect(tokenAccessOf('POST', `${url}/print`)).toBe('write');
+    // Its setup, its status and its test send stay the app's, every method.
+    for (const method of ['GET', 'HEAD', 'PUT', 'POST', 'PATCH', 'DELETE']) {
+      for (const path of [url, `${url}/status`, `${url}/test`]) {
+        expect(tokenAccessOf(method, path), `${method} ${path}`).toBe('none');
+      }
+    }
+    // The routes are real, and none but print is in the table.
+    const real = [...routes].filter((r) => r.includes('/label-webhook'));
+    expect(real.length).toBeGreaterThanOrEqual(6);
+    const open = real.filter(
+      (r) => tokenAccessOf(...(r.split(' ') as [string, string])) !== 'none',
+    );
+    expect(open).toEqual([`POST ${url}/print`]);
+  });
 });

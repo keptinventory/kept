@@ -131,6 +131,8 @@ export type AppOptions = {
   secretKeys?: SecretKeys | null;
   /** 1.4 (D231): where the mailbox routes sign in; omit for imapflow (tests pass a fake). */
   mailSource?: MailSource | null;
+  /** kept#624: how long a label webhook's receiver may take; omit for 10 s (tests shorten it). */
+  labelWebhookTimeoutMs?: number | null;
   /** Step 3's AI layer (ai/routes.ts). Omit for an app without AI (the routes say no provider). */
   ai?: AiDeps | null;
   /** The key that signs sync cursors (sync/cursor.ts syncCursorKey); omit for a key of the
@@ -367,6 +369,7 @@ export async function buildApp(opts: AppOptions): Promise<KeptApp> {
     files: opts.files ?? null,
     secretKeys: opts.secretKeys ?? null,
     mailSource: opts.mailSource ?? null,
+    labelWebhookTimeoutMs: opts.labelWebhookTimeoutMs ?? null,
     ai: opts.ai ?? null,
     syncKey: opts.syncKey ?? null,
     tokenKey,
