@@ -30,6 +30,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Suelta para añadir](/es/users/photos-paperwork/)**: arrastra fotos y archivos a la página de un objeto; las fotos van a sus fotos, los demás archivos a Documentación.
 - **[Compras](/es/users/things/)**: cuándo y dónde se compró un objeto, el precio, el total e impuesto del
   recibo, y sus recibos, editados desde la página del objeto.
+- **[Fotos de portada para lugares](/es/users/locations/)**: una habitación, un mueble o un compartimento muestra su propia foto en la cuadrícula, en la búsqueda y en el mapa.
 - **[Fotos de habitaciones](/es/users/room-photos/)**: fotografía una habitación, un armario o un estante; Kept muestra
   lo que contiene como borradores para que confirmes. Necesita un proveedor de IA.
 - **[La vista de hoja de cálculo](/es/users/spreadsheet/)**: muchos objetos a la vez, editados en una tabla.
@@ -47,7 +48,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Gráfico](/es/users/graph/)**: los lugares, cajas y objetos de una ubicación en 2D o 3D.
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el
-  código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Módulo: Etiquetas y códigos QR.
+  código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
 - **[Conteos e inventarios](/es/users/counts/)**: cuenta una ubicación, ve qué falta, compáralo con

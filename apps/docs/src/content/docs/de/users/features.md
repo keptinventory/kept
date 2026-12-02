@@ -31,6 +31,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Dings ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
 - **[Käufe](/de/users/things/)**: wann und wo ein Ding gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
   und seine Belege, bearbeitbar von der Seite des Dings.
+- **[Titelbilder für Orte](/de/users/locations/)**: ein Raum, ein Möbelstück oder ein Fach zeigt
+  sein eigenes Foto im Raster, in der Suche und auf der Karte.
 - **[Raumfotos](/de/users/room-photos/)**: fotografiere einen Raum, einen Schrank oder ein Regal; Kept listet
   auf, was darin ist, als Entwürfe zur Bestätigung. Benötigt einen KI-Anbieter.
 - **[Die Tabellenansicht](/de/users/spreadsheet/)**: viele Dinge auf einmal, in einer Tabelle bearbeitet.
@@ -46,7 +48,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Der QR-Code enthält den Link oder **Nur den Code**,
-  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Modul: Etiketten und QR-Codes.
+  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
 - **[Zählungen und Inventuren](/de/users/counts/)**: einen Ort zählen, sehen was fehlt, mit der letzten Zählung vergleichen. Ein Standort, der nicht zählt, schaltet sie aus.

@@ -831,11 +831,12 @@ export async function convertToContainer(
   const seen = await requirePlace(c.client, id);
   const me = await requireMembership(c.client, seen.locationId);
   requireCan(me.role, 'things.edit');
-  if (expected !== null) {
-    await lockTree(c.client, seen.locationId);
-    const locked = await requirePlace(c.client, id, { lock: true });
-    checkVersion(locked, expected, [], await lastChangedBy(c.client, id));
-  }
+  if (expected !== null) await lockTree(c.client, seen.locationId);
+  // The place's row is locked before the definer moves its photos onto the new box, with or
+  // without If-Match: the place first, then its photos, as a place's photo order locks them
+  // (D396).
+  const locked = await requirePlace(c.client, id, { lock: true });
+  if (expected !== null) checkVersion(locked, expected, [], await lastChangedBy(c.client, id));
   const { rows: contents } = await c.client.query<{ id: string }>(
     'SELECT id FROM public.things WHERE place_id = $1 AND deleted_at IS NULL',
     [id],

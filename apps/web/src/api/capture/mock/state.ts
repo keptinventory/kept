@@ -38,6 +38,8 @@ import type {
   ImportRun,
   InboxItem,
   LabelBatch,
+  LabelTemplate,
+  PrinterProfile,
   ScanSessionView,
   UndoableEvent,
 } from '../types';
@@ -111,6 +113,9 @@ export type CaptureState = {
   /** Per thing, newest attempt last. */
   extractions: Record<string, ExtractionAttempt[]>;
   labelBatches: LabelBatch[];
+  /** #389: the accounts' sheet templates and printer profiles (none in the fixtures). */
+  labelTemplates?: LabelTemplate[];
+  printerProfiles?: PrinterProfile[];
   codes: StoredCode[];
   /** Old labels that resolve by scan (T17's `legacy_codes`). */
   legacyCodes: StoredLegacyCode[];

@@ -41,6 +41,9 @@ Persone, animali domestici e la stanza stessa (pareti, pavimenti, finestre, port
 
 **Fatto** chiude la scheda. **Scarta** elimina le foto. Quando nessuna foto può essere letta, **Riprova**
 le legge nuovamente.
+Prima di **Fatto**, **Tieni come copertina** su una foto la tiene sulla stanza (o sulla scatola)
+come copertina, anche dove le foto intere vengono eliminate.
+Dove il luogo elimina le foto delle stanze, solo proprietari e amministratori possono tenerne una.
 
 ### Sulla mappa
 
@@ -55,7 +58,7 @@ La lettura della stanza conta dagli stessi budget e limiti delle altre letture d
 ## Privacy
 
 - Ciò che il provider riceve è identico a qualsiasi acquisizione: una copia di ogni foto con dati di posizione e della fotocamera rimossi, e le istruzioni fisse.
-- **Le foto complete della stanza vengono eliminate quando chiudi la scheda della stanza** (Fatto o Scarta). Ogni bozza conserva solo la propria immagine ritagliata.
+- **Le foto complete della stanza vengono eliminate quando chiudi la scheda della stanza** (Fatto o Scarta), tranne quella tenuta come copertina. Ogni bozza conserva solo la propria immagine ritagliata.
 - **Mentre la scheda della stanza è aperta, le sue foto sono private alle persone che la esaminano**: proprietari, amministratori e membri del luogo. Gli spettatori non le vedono né nella pagina della stanza né in quella del contenitore, né nei risultati di ricerca né sul loro telefono, e nemmeno un token API di sola lettura, una connessione MCP di sola lettura o un link di condivisione. Mentre è sotto revisione, una foto della stanza non è mai l'immagine di copertina di un contenitore.
 - Per conservare invece le foto complete, un proprietario o amministratore attiva **Conserva le foto delle stanze dopo la revisione** in **Impostazioni del luogo → Generali**. Dopo **Fatto** rimangono nella pagina della stanza come foto ordinarie, visibili a chiunque visualizzi il luogo.
 

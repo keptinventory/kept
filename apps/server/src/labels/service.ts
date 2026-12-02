@@ -1,4 +1,4 @@
-import { isSheet, LABEL_STOCKS, labelStock, newId, randomShortCode } from '@kept/shared';
+import { isSheet, newId, randomShortCode } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
@@ -10,6 +10,7 @@ import { placeOrderSql, treeWalk } from '../places/order.js';
 import { allocateShortId, SHORT_ID_TRIES } from '../places/short-id.js';
 import { type Ctx, requireRole } from '../things/service.js';
 import { shownCodeSql } from './printed-sql.js';
+import { stockForLocation } from './sheets.js';
 
 // Label batches (D43, D44, D45, D97, D137, D172, D175, D185).
 // The web contract is apps/web/src/api/capture/types.ts "labels".
@@ -56,7 +57,9 @@ export const CreateBatchBody = z.strictObject({
   placeIds: Ids.optional(),
   unprinted: z.strictObject({ placeId: z.uuid().optional() }).optional(),
   blankCount: z.number().int().min(1).max(MAX_BLANKS).optional(),
-  stock: z.string().refine((s) => LABEL_STOCKS.some((x) => x.key === s), 'an unknown stock'),
+  /** A built-in stock's key, or `custom_<id>`: a sheet template of the location's account
+   * (sheets.ts `stockForLocation`, #389). */
+  stock: z.string().regex(/^[a-z0-9_]{1,40}$/, 'an unknown stock'),
   startCell: z.number().int().min(1).max(200).optional(),
   /** The preview: 200 LabelBatchPreview, no batch saved and no blank code allocated (a place
    * with no code is given its own, so the preview shows the codes that print). */
@@ -456,7 +459,7 @@ export async function createBatch(
   const { client, tx, scope } = ctx;
   const locationId = body.locationId.toLowerCase();
   await requireRole(client, locationId, 'labels.use');
-  const stock = labelStock(body.stock);
+  const stock = await stockForLocation(client, locationId, body.stock);
   const startCell = body.startCell ?? 1;
   const perPage = stock.cols * stock.rows;
   if (isSheet(stock) ? startCell > perPage : startCell !== 1) {

@@ -84,6 +84,8 @@ export type AttachmentView = {
   name: string | null;
   /** A purchase's receipt whose file is also the thing's own under Paperwork (#348). */
   alsoInPaperwork?: true;
+  /** #435: a room photo still under review (a thing's or a place's page marks it). */
+  inReview?: true;
   createdBy: { displayName: string };
   /** For PATCH's If-Match (D156). Not in the web contract's type yet; additive. */
   rowVersion: number;

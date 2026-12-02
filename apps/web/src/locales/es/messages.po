@@ -29521,6 +29521,54 @@ msgstr "Hacer portada, foto {n}"
 msgid "Camera switched"
 msgstr "Cámara cambiada"
 
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Añadir una foto de portada"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Cambiar la portada"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Elegir una foto"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Foto de portada"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "La portada de {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "De sus fotos"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Mantener como portada"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Mantener la foto {0} como portada"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "La foto {n} se queda en {where} como su portada; las demás fotos completas se eliminan. Los borradores y sus propias imágenes permanecen en la bandeja de entrada."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Foto {n}, la portada"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "La portada se muestra arriba en <0>{name}</0>, en su mosaico, en la búsqueda y en el mapa."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "Las fotos permanecen en {where}, la foto {n} como su portada. Los borradores y sus imágenes permanecen en la bandeja de entrada."
+
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"
 msgstr "Actualizado a <0>{version}</0>"
@@ -29588,3 +29636,416 @@ msgstr "Las copias de seguridad aún no pueden ejecutarse: el proceso de tareas 
 #: src/routes/_app/admin.backups.tsx
 msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
 msgstr "El proceso de tareas de Kept no tiene el acceso del propietario de la base de datos, que una copia de seguridad necesita. Con Docker Compose, descarga el <0>{composeFile}</0> de esta versión y vuelve a ejecutar <1>{command}</1>. Con Helm, activa <2>{helmValue}</2>."
+
+#: src/components/labels/label-setup.tsx
+msgid "{0} (copy)"
+msgstr "{0} (copia)"
+
+#: src/components/labels/sheet.tsx
+msgid "{0} mm"
+msgstr "{0} mm"
+
+#: src/components/labels/label-setup.tsx
+msgid "{cols} × {rows} labels, each {cell}"
+msgstr "{cols} × {rows} etiquetas, cada una de {cell}"
+
+#: src/components/labels/stock-picker.tsx
+msgid "{cols} × {rows}, each {cell}"
+msgstr "{cols} × {rows}, cada una de {cell}"
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> and its calibration go for everyone who prints with it."
+msgstr "<0>{name}</0> y su calibración desaparecen para todos los que imprimen con ella."
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> goes from the stock picker in every location of this account. Batches printed on it reprint on the default sheet."
+msgstr "<0>{name}</0> desaparece del selector de etiquetas en todas las ubicaciones de esta cuenta. Los lotes impresos en ella se reimprimen en la hoja predeterminada."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A built-in sheet's figures, to adjust to yours."
+msgstr "Las medidas de una hoja incluida, para ajustarlas a la tuya."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A figure is out of range."
+msgstr "Una medida está fuera de rango."
+
+#: src/components/labels/label-setup.tsx
+msgid "A printer's correction, for when its labels land a little off. Choose it when printing; it moves every sheet printed with it."
+msgstr "La corrección de una impresora, para cuando sus etiquetas quedan algo desplazadas. Elígela al imprimir; mueve cada hoja que se imprime con ella."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A sheet holds at most 200 labels."
+msgstr "Una hoja tiene como máximo 200 etiquetas."
+
+#: src/routes/_app/labels.tsx
+msgid "A sheet that was deleted"
+msgstr "Una hoja eliminada"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Across, the margins, labels and gaps come to {sum}; the page is {size} wide."
+msgstr "A lo ancho, márgenes, etiquetas y espacios suman {sum}; la página mide {size} de ancho."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add one for a sheet the built-in stocks don't cover."
+msgstr "Añade una para una hoja que las incluidas no cubren."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add your printer, print the test page, then enter how far off it is."
+msgstr "Añade tu impresora, imprime la página de prueba y escribe cuánto se desvía."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "An empty A4 sheet"
+msgstr "Una hoja A4 vacía"
+
+#: src/routes/_print/label-test.tsx
+msgid "Back to sheets and printers"
+msgstr "Volver a hojas e impresoras"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between a label and the one below."
+msgstr "Entre una etiqueta y la de abajo."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between two labels side by side."
+msgstr "Entre dos etiquetas una al lado de otra."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Bottom margin"
+msgstr "Margen inferior"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change printer"
+msgstr "Cambiar impresora"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change sheet template"
+msgstr "Cambiar plantilla de hoja"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Check the figure that is off; Kept won't change one to make them fit."
+msgstr "Revisa la medida que falla; Kept no cambia ninguna para que cuadre."
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this printer?"
+msgstr "¿Eliminar esta impresora?"
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this sheet template?"
+msgstr "¿Eliminar esta plantilla de hoja?"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Down, the margins, labels and gaps come to {sum}; the page is {size} high."
+msgstr "A lo alto, márgenes, etiquetas y espacios suman {sum}; la página mide {size} de alto."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter a figure."
+msgstr "Escribe una medida."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Fill in every figure to check that they add up to the page."
+msgstr "Completa todas las medidas para comprobar que suman la página."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From {low} to {high} %."
+msgstr "De {low} a {high} %."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From −{most} to {most}."
+msgstr "De −{most} a {most}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap across"
+msgstr "Espacio horizontal"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap down"
+msgstr "Espacio vertical"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "in"
+msgstr "in"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label height"
+msgstr "Alto de la etiqueta"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label width"
+msgstr "Ancho de la etiqueta"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code and the short ID."
+msgstr "Las etiquetas de este tamaño llevan el código QR y el ID corto."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code, the short ID, the name and the place."
+msgstr "Las etiquetas de este tamaño llevan el código QR, el ID corto, el nombre y el lugar."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this small print the short ID only: a QR code wouldn't scan."
+msgstr "Las etiquetas tan pequeñas llevan solo el ID corto: un código QR no se leería."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Leave the scale at 100 % unless the test page's 100 mm ruler measures otherwise: if it measures 99 mm, enter 101 %."
+msgstr "Deja la escala en 100 % salvo que la regla de 100 mm de la página de prueba mida otra cosa: si mide 99 mm, escribe 101 %."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left and right are the paper's own sides, whatever the language: hold the sheet as it goes into the printer."
+msgstr "Izquierda y derecha son los lados del propio papel, sea cual sea el idioma: sostén la hoja como entra en la impresora."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left margin"
+msgstr "Margen izquierdo"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Margins"
+msgstr "Márgenes"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "mm"
+msgstr "mm"
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it down."
+msgstr "Un valor mayor la baja."
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it right."
+msgstr "Un valor mayor la mueve a la derecha."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move across"
+msgstr "Mover en horizontal"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move down"
+msgstr "Mover en vertical"
+
+#: src/components/labels/label-setup.tsx
+msgid "Moved {x} across, {y} down"
+msgstr "Movida {x} en horizontal, {y} en vertical"
+
+#: src/components/labels/label-setup.tsx
+msgid "New printer"
+msgstr "Nueva impresora"
+
+#: src/components/labels/label-setup.tsx
+msgid "New sheet template"
+msgstr "Nueva plantilla de hoja"
+
+#: src/components/labels/label-setup.tsx
+#: src/routes/_print/label-test.tsx
+#: src/routes/_print/labels.$batchId.tsx
+msgid "No correction"
+msgstr "Sin corrección"
+
+#: src/components/labels/label-setup.tsx
+msgid "No printers yet"
+msgstr "Aún no hay impresoras"
+
+#: src/components/labels/label-setup.tsx
+msgid "No sheet templates yet"
+msgstr "Aún no hay plantillas de hoja"
+
+#: src/components/labels/label-setup.tsx
+msgid "None matches the search."
+msgstr "Nada coincide con la búsqueda."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page"
+msgstr "Página"
+
+#: src/components/labels/label-setup.tsx
+msgid "Page {page}"
+msgstr "Página {page}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page height"
+msgstr "Alto de la página"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page width"
+msgstr "Ancho de la página"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Preview"
+msgstr "Vista previa"
+
+#: src/components/labels/label-setup.tsx
+msgid "Print a test page"
+msgstr "Imprimir una página de prueba"
+
+#: src/routes/_print/label-test.tsx
+msgid "Print it on plain paper at scale 100%, hold it against the label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. Enter that in the printer's correction, then print the test page again."
+msgstr "Imprímela en papel normal a escala 100%, ponla sobre la hoja de etiquetas a contraluz y mira cuánto se separan las cruces del centro de las etiquetas. Escríbelo en la corrección de la impresora y vuelve a imprimir la página de prueba."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
+msgstr "Imprime la página de prueba en papel normal, ponla sobre una hoja de etiquetas a contraluz y mira cuánto se separan las cruces del centro de las etiquetas. Si salen 1 mm demasiado a la derecha, mueve la impresión −1 mm en horizontal."
+
+#: src/components/history/labels.ts
+msgid "Printer added"
+msgstr "Impresora añadida"
+
+#: src/components/history/labels.ts
+msgid "Printer calibration changed"
+msgstr "Calibración de impresora cambiada"
+
+#: src/components/history/labels.ts
+msgid "Printer deleted"
+msgstr "Impresora eliminada"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printer saved"
+msgstr "Impresora guardada"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printers"
+msgstr "Impresoras"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code and short ID"
+msgstr "Código QR e ID corto"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code, short ID, name and place"
+msgstr "Código QR, ID corto, nombre y lugar"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Right margin"
+msgstr "Margen derecho"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale across"
+msgstr "Escala horizontal"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale down"
+msgstr "Escala vertical"
+
+#: src/components/labels/label-setup.tsx
+msgid "Scaled {x} % across, {y} % down"
+msgstr "Escalada al {x} % en horizontal, {y} % en vertical"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheets and printers"
+msgstr "Buscar hojas e impresoras"
+
+#: src/components/history/labels.ts
+msgid "Sheet template added"
+msgstr "Plantilla de hoja añadida"
+
+#: src/components/history/labels.ts
+msgid "Sheet template changed"
+msgstr "Plantilla de hoja cambiada"
+
+#: src/components/history/labels.ts
+msgid "Sheet template deleted"
+msgstr "Plantilla de hoja eliminada"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet template saved"
+msgstr "Plantilla de hoja guardada"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet templates"
+msgstr "Plantillas de hoja"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Start from"
+msgstr "Empezar desde"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet.tsx
+#: src/components/on-demand-route-error.tsx
+#: src/routes/_print/label-test.tsx
+msgid "Test page"
+msgstr "Página de prueba"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures add up to the page."
+msgstr "Las medidas suman la página."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures come within {half} of the page: a maker's rounding."
+msgstr "Las medidas quedan a menos de {half} de la página: redondeo del fabricante."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures don't add up"
+msgstr "Las medidas no cuadran"
+
+#: src/components/labels/label-setup.tsx
+msgid "The figures don't add up to the page. Check the one that is off."
+msgstr "Las medidas no suman la página. Revisa la que falla."
+
+#: src/components/labels/printer-editor.tsx
+msgid "The printer, as the household knows it."
+msgstr "La impresora, como la conoce la casa."
+
+#: src/routes/_print/labels.$batchId.tsx
+msgid "The sheet this batch was made for was deleted. It prints on {stockTitle} instead."
+msgstr "Se eliminó la hoja para la que se hizo este lote. Se imprime en {stockTitle} en su lugar."
+
+#: src/components/labels/stock-picker.tsx
+msgid "the short ID only"
+msgstr "solo el ID corto"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Top margin"
+msgstr "Margen superior"
+
+#: src/components/labels/label-setup.tsx
+msgid "Viewers see the sheets and printers; members, admins and owners change them."
+msgstr "Los lectores ven las hojas e impresoras; los miembros, administradores y propietarios las cambian."
+
+#: src/components/labels/label-setup.tsx
+msgid "Your own label sheets, beside the built-in ones when printing in every location of this account. Enter the figures from the sheet's packet or the maker's template."
+msgstr "Tus propias hojas de etiquetas, junto a las incluidas al imprimir en todas las ubicaciones de esta cuenta. Escribe las medidas del paquete o de la plantilla del fabricante."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Your own sheets and printers"
+msgstr "Tus hojas e impresoras"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Corregida"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Corrección"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Carta"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Otro tamaño"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Papel"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Imprime"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Buscar impresoras"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Buscar plantillas de hoja"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Solo el ID corto"

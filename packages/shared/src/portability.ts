@@ -127,6 +127,10 @@ export const EXPORT_ENTITIES = [
   'handovers',
   'kits',
   'kit-parts',
+  // 1.14.9 (#389): the account's sheet templates and printer profiles. No version of its own: an
+  // older reader leaves the two files unread, and an older export simply has none.
+  'label-templates',
+  'printer-profiles',
   'history',
 ] as const;
 export type ExportEntity = (typeof EXPORT_ENTITIES)[number];

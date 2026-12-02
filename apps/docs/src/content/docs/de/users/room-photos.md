@@ -53,6 +53,9 @@ von einer Person wird nie ein Bild ausgeschnitten.
 
 **Erledigt** schließt die Karte. **Verwerfen** verwirft die Fotos. Wenn kein Foto gelesen werden konnte, liest
 **Wiederholen** sie noch einmal.
+Vor **Erledigt** behält **Als Titelbild behalten** bei einem Foto dieses Foto als Titelbild des
+Raums (oder der Kiste), auch wo die ganzen Fotos gelöscht werden.
+Wo der Standort Raumfotos löscht, können nur Besitzer und Administratoren eines behalten.
 
 ### Auf der Karte
 
@@ -77,7 +80,7 @@ wenn die KI wieder verfügbar ist. Jeder Aufruf erscheint in der **KI-Nutzung** 
 
 - Was der Anbieter erhält, ist genauso wie bei jeder Erfassung: eine Kopie jedes Fotos ohne Standort- 
   und Kameradaten, sowie die festen Anweisungen.
-- **Die vollständigen Raumfotos werden gelöscht, wenn du die Raumkarte schließt** (Erledigt oder Verwerfen). 
+- **Die vollständigen Raumfotos werden gelöscht, wenn du die Raumkarte schließt** (Erledigt oder Verwerfen), außer einem Foto, das du als Titelbild behältst. 
   Jeder Entwurf behält nur sein eigenes ausgeschnittenes Bild.
 - **Solange die Raumkarte geöffnet ist, sind ihre Fotos für die Personen privat, die sie überprüfen**: 
   Eigentümer, Administratoren und Mitglieder des Standorts. Zuschauer sehen sie weder auf der Seite des Raums 

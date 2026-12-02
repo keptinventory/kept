@@ -28,6 +28,44 @@ Rollen und Band drucken ein Etikett pro Seite, in der Größe des Etiketts: im D
 
 Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und protokolliert sie; von da an zeigen diese Dinge und Orte das bernsteinfarbene Band. **Letzte Chargen** zeigt, was jede enthält, wann und wo sie erstellt wurde und ob sie gedruckt hat; eine noch nicht bestätigte kann dort als **Gut gedruckt** oder **Nicht gedruckt** markiert werden und druckt mit denselben Codes nach. Druckt man dieselben Dinge erneut, während ihr Blatt noch unbestätigt ist, wird stattdessen dieses Blatt angeboten, nicht ein neues. Dinge, deren ID noch ausstehend ist, können noch nicht gedruckt werden.
 
+### Eigene Bögen
+
+Ein Bogen, der nicht in der Liste steht, bekommt eine eigene Vorlage: Einstellungen → Konto →
+**Etiketten** → **Neue Bogenvorlage** (oder **Eigene Bögen und Drucker** unter dem
+Etikettenmaterial). Trag Seitengröße, Spalten und Zeilen, Breite und Höhe des Etiketts, die
+Abstände quer und längs und die vier Ränder ein, von der Packung oder der Vorlage des Herstellers;
+**Ausgehen von** übernimmt die Maße eines eingebauten Bogens zum Anpassen. Links und rechts sind in
+jeder Sprache die Seiten des Papiers selbst. Die Maße folgen den **Einheiten**: mm oder Zoll.
+
+Die Maße sagen mehr, als ein Layout braucht (linker Rand + Etiketten + Abstände + rechter Rand ist
+die Breite der Seite). Kept prüft beim Tippen, ob sie aufgehen, und sagt, um wie viel nicht, quer
+oder längs. Es ändert nie ein Maß, damit es passt. Hersteller runden ihre Maße, darum geht ein
+halber Millimeter pro Achse durch. Die **Vorschau** neben dem Formular zeichnet Seite und Etiketten
+aus denselben Maßen. Ein Bogen fasst höchstens 200 Etiketten.
+
+Gespeicherte Vorlagen stehen in der Auswahl **Etikettenmaterial** neben den eingebauten, in jedem
+Ort des Kontos. **Kopieren** beginnt eine neue aus einer Vorlage. Was ein Etikett trägt, folgt
+seiner Größe: Unter 15 mm an einer Seite nur die Kurz-ID, wie auf schmalem Band, denn ein so
+kleiner QR-Code wäre nicht lesbar; unter 25 mm Höhe oder 45 mm Breite QR-Code und Kurz-ID; größer
+auch Name und Ort. Eigentümer, Admins und Mitglieder legen Vorlagen an und ändern sie; Eigentümer
+und Admins löschen sie. Ein Stapel auf einer inzwischen gelöschten Vorlage wird auf dem
+Standardbogen nachgedruckt, und die Druckseite sagt das.
+
+### Druckerkalibrierung
+
+Manche Drucker ziehen das Papier etwas schief ein, sodass jedes Etikett ein, zwei Millimeter neben
+seinem Feld landet. Ein **Drucker** (Einstellungen → Konto → **Etiketten** → **Neuer Drucker**)
+hält die Korrektur: **Quer verschieben** und **Längs verschieben** in mm (mehr schiebt nach rechts
+oder unten) und, nur wenn nötig, **Skalierung quer** und **Skalierung längs** in Prozent. Sie
+gehört zum Drucker, nicht zum Bogen: Wähl ihn auf der Druckseite unter **Drucker**, und er
+verschiebt jeden Bogen, der damit gedruckt wird. Die Wahl bleibt in diesem Browser gespeichert.
+
+Für die Maße **Testseite drucken**, auf normalem Papier bei 100 % Skalierung: Sie zeichnet den
+Umriss jedes Feldes, ein Fadenkreuz in seiner Mitte und je ein 100-mm-Lineal quer und längs. Halte
+sie vor einer Lampe an den Etikettenbogen und sieh, wie weit die Fadenkreuze von der Mitte der
+Etiketten liegen: Landen sie 1 mm zu weit rechts, gib quer −1 mm ein. Misst das 100-mm-Lineal
+99 mm, gib 101 % ein. Druck die Testseite zur Kontrolle noch einmal.
+
 ## Scannen
 
 **Scannen** auf der Startseite und der Suche öffnet die Kamera. Hat das Telefon mehr als eine Rückkamera, wechselt **Kamera wechseln** (die Kamera-Schaltfläche am Rand des Bildes) zur nächsten: Wird ein kleines Label nicht scharf, probiere eine andere. Das Telefon merkt sich deine Wahl, und [Scan-Sitzungen](/de/users/scanning-sessions/) nutzen sie auch.
