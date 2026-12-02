@@ -95,7 +95,7 @@ export function CaptureSummary({
           {shots.map((s) => (
             <li
               key={s.key}
-              className="relative grid aspect-square place-items-center overflow-hidden rounded-[10px] bg-sunken text-ink-3"
+              className="relative grid grid-cols-1 grid-rows-1 aspect-square place-items-center overflow-hidden rounded-[10px] bg-sunken text-ink-3"
             >
               {s.thumb ? (
                 <img src={s.thumb} alt="" className="size-full object-cover" />

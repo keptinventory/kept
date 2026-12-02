@@ -510,7 +510,7 @@ function TrayAnswer({
   return (
     <AnswerFrame label={t`Scan result`} onCamera>
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-2 [&_svg]:size-6">
+        <span className="grid grid-cols-1 grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-2 [&_svg]:size-6">
           {/* Its photo, a place's cover (#435), else the label that was read. */}
           {d?.thumbUrl ? (
             <img src={d.thumbUrl} alt="" className="size-full object-cover" />

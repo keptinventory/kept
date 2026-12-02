@@ -84,7 +84,7 @@ function PhotosToReview({ count, readings: n }: { count: number; readings: numbe
                       {...INBOX_LINK}
                       className="group grid gap-[5px] text-[12px] leading-[1.35] text-ink-2 outline-none [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-info"
                     >
-                      <span className="grid aspect-square place-items-center overflow-hidden rounded-lg border border-line bg-sunken text-ink-3 group-hover:border-ink-3 [&_svg]:size-6">
+                      <span className="grid grid-cols-1 grid-rows-1 aspect-square place-items-center overflow-hidden rounded-lg border border-line bg-sunken text-ink-3 group-hover:border-ink-3 [&_svg]:size-6">
                         {src ? (
                           <img src={src} alt="" className="size-full object-cover" />
                         ) : (

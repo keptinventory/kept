@@ -23,12 +23,13 @@ import { TemplateMark } from './template-picture';
 export const rowLink =
   'flex min-h-[60px] min-w-0 flex-1 items-center gap-3 px-3.5 py-2 text-ink outline-none hover:bg-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-info';
 
+/** A row's icon or photo; one definite grid cell keeps a tall photo centred in it (#628). */
 export function Tile({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3 [&_svg]:size-5',
+        'grid grid-cols-1 grid-rows-1 size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3 [&_svg]:size-5',
         className,
       )}
     >
@@ -119,7 +120,7 @@ export function PlaceTile({ place, size = 'medium' }: { place: PlaceNode; size?:
       <span
         aria-hidden="true"
         className={cn(
-          'relative grid w-full place-items-center overflow-hidden rounded-lg border border-line bg-surface text-ink-3',
+          'relative grid grid-cols-1 grid-rows-1 w-full place-items-center overflow-hidden rounded-lg border border-line bg-surface text-ink-3',
           // A place's icon in a Large tile stays a band, not a page of space; its cover photo
           // takes a thing's photo's shape.
           size === 'large' && !place.thumbUrl ? 'aspect-[2/1] [&_svg]:size-10' : tilePicture[size],
@@ -275,7 +276,7 @@ export function PhotoTile({
       <span
         aria-hidden="true"
         className={cn(
-          'grid w-full place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3',
+          'grid grid-cols-1 grid-rows-1 w-full place-items-center overflow-hidden rounded-lg bg-sunken text-ink-3',
           tilePicture[size],
         )}
       >
