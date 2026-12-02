@@ -206,7 +206,9 @@ zurück und bei Geräten im Serverschrank, ob sie in Breite und Tiefe passen (`f
 **Serverschränke:** `update_place` nimmt `rack` (`units`, `numbering`, `width` 19 oder 10, `mount`
 floor oder wall), um einen Ort als Serverschrank einzurichten oder einen zu ändern, abgelehnt wie
 in der App bei weniger Einheiten unter Geräten; `search_things` findet das Gerät an der Adresse
-einer Einheit, etwa `RACK1-U12`.
+einer Einheit, etwa `RACK1-U12`. `create_place_template` und `update_place_template` nehmen ein Schrank-`layout` (`kind` `rack`,
+`units`, `width`, `numbering`, `mount`) ohne Fachfelder, und `from` kopiert eine Schrankvorlage,
+eingebaut oder deine.
 
 Die Umzugswerkzeuge, `change_lifecycle`, `create_place_template` und `update_place_template` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
 

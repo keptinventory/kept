@@ -76,6 +76,11 @@ Une baie de 19 ou de 10 pouces est un meuble mesuré en unités de rack (U). Un 
 - **Hauteur 0** désigne un équipement à côté des rails, comme une multiprise : il n'occupe aucune unité et figure sous **À côté des rails (0U)**.
 - **La page de l'objet** affiche **Dans la baie** : la baie, les unités et la profondeur, avec **Modifier**. **Le retirer de son unité** libère l'unité et laisse l'objet dans la baie.
 - **Sortir un équipement** de la baie libère son unité ; s'il y revient, il est de nouveau **Pas encore placé**. **Annuler** rétablit une position, sauf si quelqu'un a pris cette unité entre-temps.
+- **Vos propres modèles de baie :** dans les modèles de meubles des réglages du compte, choisissez
+  **Baie** sous **Compartiments**, puis ses **Unités**, **Numérotées depuis**, **Largeur de la
+  baie** (19 ou 10 pouces) et **Fixation**. Une baie n’a pas de compartiments, donc ni noms ni
+  codes pour eux. Elle figure avec les baies intégrées quand vous ajoutez un meuble et crée cette
+  baie ; **Partir de** prend une baie intégrée et **Copier** copie la vôtre.
 - **Déplacer un équipement** sur sa page : faites-le glisser sur des unités libres (à la souris),
   ou appuyez sur **Déplacer**, puis les flèches haut et bas, chaque pas lu à voix haute (« U9,
   pleine profondeur »), et Entrée pour le poser ou Échap pour le remettre (quitter le focus le

@@ -108,7 +108,9 @@ functions: owners and admins of every location a template is shared with, accoun
 account change, D180). `create_place_template` with `from` copies a template, its picture too
 where the caller may use it; no tool uploads the picture, the answer's `attach_link` opens the
 template's form. `create_place` resolves a template name to one of the account's templates and
-refuses a name two share, listing their ids.
+refuses a name two share, listing their ids. A template's `layout` may be a rack (#484:
+`{kind: 'rack', units, width, numbering, mount}`, no compartment fields, refused with them), and
+`from` copies a rack template, built in or the account's; furniture made from one is that rack.
 The moving tools call `moving/service.ts`, the routes' own functions: packing is the ordinary move
 into the box's container, and a box's state change and an unpack are undoable for 7 days, as in
 the web.

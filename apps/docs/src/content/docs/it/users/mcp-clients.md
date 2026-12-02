@@ -199,7 +199,9 @@ restituisce `size` e `inside` e, per un apparato in un rack, se ci sta in larghe
 **Armadi rack:** `update_place` accetta `rack` (`units`, `numbering`, `width` 19 o 10, `mount`
 floor o wall) per impostare un luogo come armadio rack o modificarne uno, rifiutato come nell’app
 se resterebbero meno unità degli apparati; `search_things` trova l’apparato all’indirizzo di
-un’unità, come `RACK1-U12`.
+un’unità, come `RACK1-U12`. `create_place_template` e `update_place_template` accettano un `layout` di armadio rack (`kind`
+`rack`, `units`, `width`, `numbering`, `mount`) senza campi dei vani, e `from` copia un modello di
+armadio rack, predefinito o tuo.
 
 Gli strumenti per il trasloco, `change_lifecycle`, `create_place_template` e `update_place_template` sono solo per le app collegate; l'assistente in Kept non li usa.
 

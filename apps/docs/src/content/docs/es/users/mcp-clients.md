@@ -199,7 +199,9 @@ un equipo en un bastidor, si cabe en su ancho y fondo (`fit`).
 **Bastidores:** `update_place` acepta `rack` (`units`, `numbering`, `width` 19 o 10, `mount` floor
 o wall) para configurar un lugar como bastidor o cambiarlo, rechazado como en la app si quedan
 menos unidades que el equipo; `search_things` encuentra el equipo en la dirección de una unidad,
-como `RACK1-U12`.
+como `RACK1-U12`. `create_place_template` y `update_place_template` aceptan un `layout` de bastidor (`kind` `rack`,
+`units`, `width`, `numbering`, `mount`) sin campos de compartimentos, y `from` copia una plantilla
+de bastidor, incluida o tuya.
 
 Las herramientas de mudanza, `change_lifecycle`, `create_place_template` y `update_place_template` son solo para apps conectadas; el asistente en Kept no las usa.
 

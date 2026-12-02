@@ -194,6 +194,11 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
 - **Ein Gerät herausnehmen** gibt seine Einheit frei; zurück im Schrank ist es wieder **Noch nicht
   eingebaut**. **Rückgängig** setzt eine Position zurück, außer jemand hat die Einheit inzwischen
   belegt.
+- **Eigene Serverschrank-Vorlagen:** in den Möbelvorlagen der Kontoeinstellungen wähl
+  **Serverschrank** unter **Fächer**, dann **Höheneinheiten**, **Nummeriert von**, **Breite des
+  Serverschranks** (19 oder 10 Zoll) und **Montiert**. Ein Serverschrank hat keine Fächer, also
+  keine Namen oder Codes dafür. Er steht beim Hinzufügen von Möbeln bei den eingebauten Schränken
+  und macht diesen Schrank; **Ausgehend von** nimmt einen eingebauten, **Kopieren** kopiert deinen.
 - **Geräte verschieben** auf seiner Seite: zieh ein Gerät auf freie Einheiten (mit der Maus),
   oder drück **Verschieben**, dann die Pfeiltasten hoch und runter, jeder Schritt wird vorgelesen
   („U9, volle Tiefe“), und Enter zum Absetzen oder Escape zum Zurücksetzen (verlässt der Fokus

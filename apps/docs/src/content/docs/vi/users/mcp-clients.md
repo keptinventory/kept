@@ -190,7 +190,9 @@ và với thiết bị trong tủ rack thì cho biết có vừa chiều rộng 
 
 **Tủ rack:** `update_place` nhận `rack` (`units`, `numbering`, `width` 19 hoặc 10, `mount` floor
 hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ, bị từ chối như trong ứng dụng khi ít
-đơn vị hơn thiết bị; `search_things` tìm thiết bị tại địa chỉ của một đơn vị, như `RACK1-U12`.
+đơn vị hơn thiết bị; `search_things` tìm thiết bị tại địa chỉ của một đơn vị, như `RACK1-U12`. `create_place_template` và `update_place_template` nhận `layout` của tủ rack (`kind` `rack`,
+`units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
+hoặc của bạn.
 
 Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template` và `update_place_template` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 

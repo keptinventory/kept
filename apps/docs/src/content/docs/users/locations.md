@@ -188,6 +188,11 @@ units it takes, and the unit it starts at.
   **Take it off its unit** frees the unit and leaves the thing in the rack.
 - **Moving gear out** of the rack frees its unit; moved back in, it is **Not placed yet** again.
 - **Undo** puts a position back, unless someone has taken that unit since.
+- **Your own rack templates:** in **Settings → Account → Templates → Furniture**, choose **Rack**
+  under **Compartments**, then its **Units**, **Numbered from**, **Rack width** (19-inch or
+  10-inch) and **Mounted**. A rack has no compartments, so there are no names or codes for them.
+  It is listed with the built-in racks when you add furniture, and makes that rack; **Start from**
+  takes a built-in rack and **Copy** copies yours.
 - **Move gear** on its page: drag a piece onto free units (with a mouse), or press **Move**, then
   the up and down arrow keys, each step read out ("U9, full depth"), and Enter to put it down or
   Escape to put it back (moving the focus away puts it back too). Nothing is saved until it is

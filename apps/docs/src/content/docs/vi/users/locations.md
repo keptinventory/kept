@@ -77,6 +77,11 @@ Tủ rack 19 hoặc 10 inch là đồ nội thất đo bằng đơn vị rack (U
 - **Chiều cao 0** là thiết bị cạnh thanh ray, như ổ cắm điện: không chiếm đơn vị và nằm trong **Cạnh thanh ray (0U)**.
 - **Trang của đồ vật** hiện **Trong tủ rack**: tủ, các đơn vị và chiều sâu, với **Thay đổi**. **Gỡ khỏi vị trí** giải phóng đơn vị và để đồ vật lại trong tủ.
 - **Chuyển thiết bị ra** khỏi tủ giải phóng đơn vị của nó; chuyển lại vào thì lại là **Chưa đặt vị trí**. **Hoàn tác** đặt lại vị trí, trừ khi ai đó đã chiếm đơn vị đó.
+- **Mẫu tủ rack của riêng bạn:** trong mẫu đồ nội thất ở cài đặt tài khoản, chọn **Tủ rack** ở
+  **Các ngăn**, rồi **Số đơn vị**, **Đánh số từ**, **Chiều rộng tủ rack** (19 hoặc 10 inch) và
+  **Lắp đặt**. Tủ rack không có ngăn nên không có tên hay mã cho ngăn. Nó hiện cùng các tủ có sẵn
+  khi bạn thêm đồ nội thất và tạo ra tủ đó; **Bắt đầu từ** lấy một tủ có sẵn, **Sao chép** chép
+  tủ của bạn.
 - **Di chuyển thiết bị** trên trang của nó: kéo một thiết bị vào các đơn vị trống (bằng chuột),
   hoặc bấm **Di chuyển**, rồi phím mũi tên lên xuống, mỗi bước được đọc to ("U9, toàn bộ chiều
   sâu"), và Enter để đặt xuống hoặc Escape để đặt lại (rời tiêu điểm khỏi nó cũng đặt lại). Chưa

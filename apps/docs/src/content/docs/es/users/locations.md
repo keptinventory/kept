@@ -176,6 +176,11 @@ objeto dentro: cuántas unidades ocupa y en qué unidad empieza.
   con **Cambiar**. **Quitarlo de su unidad** libera la unidad y deja el objeto en el bastidor.
 - **Sacar un equipo** del bastidor libera su unidad; si vuelve, queda otra vez **Aún sin colocar**.
   **Deshacer** devuelve una posición, salvo que alguien haya ocupado esa unidad desde entonces.
+- **Tus propias plantillas de bastidor:** en las plantillas de muebles de los ajustes de la
+  cuenta, elige **Bastidor** en **Compartimentos**, luego sus **Unidades**, **Numeradas desde**,
+  **Ancho del bastidor** (19 o 10 pulgadas) y **Montado**. Un bastidor no tiene compartimentos,
+  así que no hay nombres ni códigos para ellos. Aparece con los bastidores incluidos al añadir un
+  mueble y crea ese bastidor; **Empezar a partir de** toma uno incluido y **Copiar** copia el tuyo.
 - **Mover el equipo** en su página: arrastra una pieza a unidades libres (con el ratón), o pulsa
   **Mover**, luego las flechas arriba y abajo, cada paso leído en voz alta («U9, toda la
   profundidad»), y Enter para dejarla o Escape para devolverla (si el foco sale de ella, también

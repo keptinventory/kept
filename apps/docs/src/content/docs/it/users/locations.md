@@ -77,6 +77,11 @@ Un armadio rack da 19 o da 10 pollici è un mobile misurato in unità rack (U). 
 - **Altezza 0** è un apparato accanto ai montanti, come una ciabatta: non occupa unità ed è elencato sotto **Accanto ai montanti (0U)**.
 - **La pagina dell'oggetto** mostra **Nell'armadio rack**: l'armadio, le unità e la profondità, con **Cambia**. **Toglilo dalla sua unità** libera l'unità e lascia l'oggetto nell'armadio.
 - **Togliere un apparato** dall'armadio libera la sua unità; se torna, è di nuovo **Non ancora posizionato**. **Annulla** rimette una posizione, a meno che qualcuno abbia preso quell'unità nel frattempo.
+- **I tuoi modelli di armadio rack:** nei modelli di mobili delle impostazioni dell’account
+  scegli **Armadio rack** in **Vani**, poi **Unità**, **Numerate da**, **Larghezza dell’armadio
+  rack** (19 o 10 pollici) e **Montaggio**. Un armadio rack non ha vani, quindi niente nomi o
+  codici per loro. Compare con gli armadi predefiniti quando aggiungi un mobile e crea
+  quell’armadio; **Parti da** prende uno predefinito e **Copia** copia il tuo.
 - **Sposta gli apparati** nella sua pagina: trascina un apparato su unità libere (col mouse),
   oppure premi **Sposta**, poi le frecce su e giù, ogni passo letto ad alta voce («U9, profondità
   piena»), e Invio per posarlo o Esc per rimetterlo (se il focus esce, torna anche così). Nulla si
