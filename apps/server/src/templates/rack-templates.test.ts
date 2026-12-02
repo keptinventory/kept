@@ -1,18 +1,12 @@
-import {
-  type Envelope,
-  envelopeSchema,
-  isToolError,
-  TOOL_DEFS,
-  type ToolName,
-} from '@kept/mcp';
+import { type Envelope, envelopeSchema, isToolError, TOOL_DEFS, type ToolName } from '@kept/mcp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { createLocation, type Loc, ok, own } from '../../test/things.js';
 import { runTool } from '../tools/context.js';
 import type { ToolContext } from '../tools/types.js';
-import { z } from 'zod';
 import { registerPlaceTemplateUndo } from './place-templates.js';
 
 // Racks in your own templates (#484, the last of it): a template can be a rack (units, numbering,
@@ -123,7 +117,9 @@ describe('a rack template in the template form', () => {
     });
     // Stored with the payload's shape: a rack layout and no compartment fields.
     expect(await payloadOf(made.id)).toEqual({ layout: RACK, kindKey: 'furniture' });
-    const listed = ok(await call(t, `/api/v1/place-templates?locationId=${home.id}`, { as: louis }));
+    const listed = ok(
+      await call(t, `/api/v1/place-templates?locationId=${home.id}`, { as: louis }),
+    );
     expect((listed.items as Json[]).map((x) => x.name)).toContain('Lab rack');
   });
 
