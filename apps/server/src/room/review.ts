@@ -23,7 +23,12 @@
 import type pg from 'pg';
 import { z } from 'zod';
 import { aiCaptureState, queueExtraction } from '../capture/service.js';
-import { deleteAttachment, lockOwner, reorderPhotos } from '../files/attachments.js';
+import {
+  deleteAttachment,
+  lockPlaceRow,
+  lockThingRow,
+  reorderPhotos,
+} from '../files/attachments.js';
 import { AppError, conflict, forbidden, invalid, notFound } from '../http/errors.js';
 import { type Ctx, openItem, resolveItem } from '../inbox/service.js';
 import { requireMembership } from '../locations/access.js';
@@ -154,19 +159,22 @@ export async function closeRoom(
     [room.location_id],
   );
   const keep = how === 'done' && rows[0]?.keep === true;
-  if (cover) {
-    // D396: where the location deletes room photos, keeping one past review is the owners' and
-    // admins' call (they set that rule); where it keeps them, any reviewer's.
-    if (!keep) {
-      const me = await requireMembership(ctx.client, room.location_id);
-      if (me.role !== 'owner' && me.role !== 'admin') {
-        throw forbidden(
-          'This location deletes room photos after review; only owners and admins keep one as the cover.',
-        );
-      }
+  // D396: where the location deletes room photos, keeping one past review is the owners' and
+  // admins' call (they set that rule); where it keeps them, any reviewer's.
+  if (cover && !keep) {
+    const me = await requireMembership(ctx.client, room.location_id);
+    if (me.role !== 'owner' && me.role !== 'admin') {
+      throw forbidden(
+        'This location deletes room photos after review; only owners and admins keep one as the cover.',
+      );
     }
-    // The owner's row first, then its photos: the order a reorder and an upload take (D393).
-    await lockOwner(ctx.client, owner);
+  }
+  // Whenever photos stay (all of them, or the cover), the owner's row is locked first, then its
+  // photos change: the order a reorder and an upload take (D393, D396).
+  if (keep || cover) {
+    await (owner.kind === 'thing' ? lockThingRow : lockPlaceRow)(ctx.client, owner.id);
+  }
+  if (cover) {
     const { rowCount } = await ctx.client.query(
       'SELECT 1 FROM public.attachments WHERE id = $1 AND file_id IS NOT NULL',
       [cover],

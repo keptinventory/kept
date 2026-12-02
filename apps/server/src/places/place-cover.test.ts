@@ -239,9 +239,9 @@ describe("a place's cover", () => {
       [home, reviewFile, bookcase, ann.userId],
     );
     // Nor is a link-only photo, which has no thumbnail.
-    await own(
+    const [link] = await own<{ id: string }>(
       `INSERT INTO public.attachments (location_id, url, place_id, role, sort, created_by)
-       VALUES ($1, 'https://example.com/bookcase.jpg', $2, 'photo', 0, $3)`,
+       VALUES ($1, 'https://example.com/bookcase.jpg', $2, 'photo', 0, $3) RETURNING id`,
       [home, bookcase, ann.userId],
     );
     expect((await childOf(bookcase, bob))?.thumbUrl).toBeNull();
@@ -254,8 +254,20 @@ describe("a place's cover", () => {
     const forBob = await placeView(bookcase, bob);
     expect(forBob.attachments.find((a) => a.id === review?.id)).toMatchObject({ inReview: true });
     expect(forBob.attachments.find((a) => a.id === photo.id)).not.toHaveProperty('inReview');
-    const refused = await putOrder(bob, bookcase, [review?.id as string]);
+    const r = review?.id as string;
+    const l = link?.id as string;
+    // With the room photo first (a fresh room capture's are), the others still move.
+    const moved = await putOrder(bob, bookcase, [r, photo.id, l], [r, l, photo.id]);
+    expect(moved.statusCode, moved.body).toBe(200);
+    // Making an ordinary photo first is fine; making the room photo first again is not.
+    expect((await putOrder(bob, bookcase, [photo.id])).statusCode).toBe(200);
+    const refused = await putOrder(bob, bookcase, [r]);
     expect(refused.statusCode, refused.body).toBe(409);
+    expect(
+      (await placeView(bookcase, bob)).attachments
+        .filter((a) => a.role === 'photo')
+        .map((a) => a.id),
+    ).toEqual([photo.id, r, l]);
     expect((await placeView(bookcase)).coverId).toBe(photo.id);
     const thumb = (photo as unknown as { file: { thumbUrl: string } }).file.thumbUrl;
     expect(thumb).toMatch(/^\/f\//);

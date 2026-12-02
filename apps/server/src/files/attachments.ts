@@ -370,6 +370,15 @@ export async function lockThingRow(client: pg.ClientBase, thingId: string): Prom
   await client.query('SELECT 1 FROM public.things WHERE id = $1 FOR NO KEY UPDATE', [thingId]);
 }
 
+/**
+ * Locks a place's row (FOR NO KEY UPDATE) before photos are numbered onto it outside the photo
+ * routes (a capture's attachFiles), the lock a place's reorder takes first (D396). No trash check,
+ * as lockThingRow.
+ */
+export async function lockPlaceRow(client: pg.ClientBase, placeId: string): Promise<void> {
+  await client.query('SELECT 1 FROM public.places WHERE id = $1 FOR NO KEY UPDATE', [placeId]);
+}
+
 /** The sort the owner's next photo takes: after every photo it has (the owner locked first). */
 async function nextPhotoSort(client: pg.ClientBase, owner: PhotoOwner): Promise<number> {
   const { rows } = await client.query<{ next: number }>(
@@ -432,9 +441,10 @@ export async function reorderPhotos(
     throw conflict(`A photo here changed since; reload the ${owner.kind} and try again.`);
   }
   const after = [...wanted, ...before.filter((id) => !wanted.includes(id))];
-  // A room photo still under review is never a cover (0147): it can't be the photo put first.
+  // A room photo still under review is never a cover (0147): it can't become the first photo.
+  // One already first (a fresh room capture's, numbered 0, 1, 2…) doesn't stop the others moving.
   // Closing its Room card with "Keep as cover" takes it out of review first (room/review.ts).
-  if (rows.find((r) => r.id === wanted[0])?.in_review) {
+  if (after[0] !== before[0] && rows.find((r) => r.id === after[0])?.in_review) {
     throw conflict(
       'A room photo still under review can’t be the cover; close its Room card first.',
     );
