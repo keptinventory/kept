@@ -1,6 +1,6 @@
 {
-  "id": "f69bf765-2334-48ad-ad98-cbb6ecc5b220",
-  "prevId": "9e50c2cd-394f-4b25-aebf-32a610a6480f",
+  "id": "232b2ab0-624f-4e46-8f84-fb165c6acd88",
+  "prevId": "d89e4ec7-7986-4683-9591-f529db5d29ea",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -9528,6 +9528,354 @@
         "label_batches_code_count_chk": {
           "name": "label_batches_code_count_chk",
           "value": "code_count BETWEEN 1 AND 1000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.label_templates": {
+      "name": "label_templates",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "owner_account_id": {
+          "name": "owner_account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "page_w": {
+          "name": "page_w",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "page_h": {
+          "name": "page_h",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cols": {
+          "name": "cols",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rows": {
+          "name": "rows",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cell_w": {
+          "name": "cell_w",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cell_h": {
+          "name": "cell_h",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gap_x": {
+          "name": "gap_x",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "gap_y": {
+          "name": "gap_y",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "margin_top": {
+          "name": "margin_top",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "margin_bottom": {
+          "name": "margin_bottom",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "margin_left": {
+          "name": "margin_left",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "margin_right": {
+          "name": "margin_right",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "row_version": {
+          "name": "row_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "change_seq": {
+          "name": "change_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "label_templates_owner_idx": {
+          "name": "label_templates_owner_idx",
+          "columns": [
+            {
+              "expression": "owner_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "label_templates_owner_account_id_owner_accounts_id_fk": {
+          "name": "label_templates_owner_account_id_owner_accounts_id_fk",
+          "tableFrom": "label_templates",
+          "tableTo": "owner_accounts",
+          "columnsFrom": [
+            "owner_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "label_templates_owner_id_uq": {
+          "name": "label_templates_owner_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_account_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "label_templates_name_chk": {
+          "name": "label_templates_name_chk",
+          "value": "char_length(name) BETWEEN 1 AND 80"
+        },
+        "label_templates_page_chk": {
+          "name": "label_templates_page_chk",
+          "value": "page_w >= 20 AND page_w <= 1000 AND page_h >= 20 AND page_h <= 1000"
+        },
+        "label_templates_cells_chk": {
+          "name": "label_templates_cells_chk",
+          "value": "cols BETWEEN 1 AND 50 AND rows BETWEEN 1 AND 100 AND cols * rows <= 200"
+        },
+        "label_templates_cell_chk": {
+          "name": "label_templates_cell_chk",
+          "value": "cell_w >= 5 AND cell_w <= 1000 AND cell_h >= 5 AND cell_h <= 1000"
+        },
+        "label_templates_space_chk": {
+          "name": "label_templates_space_chk",
+          "value": "gap_x >= 0 AND gap_x <= 200 AND gap_y >= 0 AND gap_y <= 200 AND margin_top >= 0 AND margin_top <= 200\n          AND margin_bottom >= 0 AND margin_bottom <= 200 AND margin_left >= 0 AND margin_left <= 200\n          AND margin_right >= 0 AND margin_right <= 200"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.printer_profiles": {
+      "name": "printer_profiles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "owner_account_id": {
+          "name": "owner_account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offset_x": {
+          "name": "offset_x",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "offset_y": {
+          "name": "offset_y",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "scale_x": {
+          "name": "scale_x",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 100
+        },
+        "scale_y": {
+          "name": "scale_y",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 100
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "row_version": {
+          "name": "row_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "change_seq": {
+          "name": "change_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "printer_profiles_owner_idx": {
+          "name": "printer_profiles_owner_idx",
+          "columns": [
+            {
+              "expression": "owner_account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "printer_profiles_owner_account_id_owner_accounts_id_fk": {
+          "name": "printer_profiles_owner_account_id_owner_accounts_id_fk",
+          "tableFrom": "printer_profiles",
+          "tableTo": "owner_accounts",
+          "columnsFrom": [
+            "owner_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "printer_profiles_owner_id_uq": {
+          "name": "printer_profiles_owner_id_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "owner_account_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "printer_profiles_name_chk": {
+          "name": "printer_profiles_name_chk",
+          "value": "char_length(name) BETWEEN 1 AND 80"
+        },
+        "printer_profiles_offset_chk": {
+          "name": "printer_profiles_offset_chk",
+          "value": "offset_x >= -20 AND offset_x <= 20 AND offset_y >= -20 AND offset_y <= 20"
+        },
+        "printer_profiles_scale_chk": {
+          "name": "printer_profiles_scale_chk",
+          "value": "scale_x >= 90 AND scale_x <= 110 AND scale_y >= 90 AND scale_y <= 110"
         }
       },
       "isRLSEnabled": false

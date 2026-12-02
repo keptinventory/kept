@@ -1286,7 +1286,21 @@
     {
       "idx": 183,
       "version": "7",
-      "when": 1796172419274,
+      "when": 1796172415100,
+      "tag": "0183_label_templates_printer_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1796172424526,
+      "tag": "0184_label_templates_printer_profiles_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 185,
+      "version": "7",
+      "when": 1796177915293,
       "tag": "0185_place_template_pictures",
       "breakpoints": true
     }

@@ -619,6 +619,25 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     omit: 'location_id row_version change_seq',
     thingRefs: ['x.kit_id', 'x.thing_id'],
   },
+  // #389: the account's own label sheets and printers, beside its other registries.
+  {
+    entity: 'label-templates',
+    table: 'label_templates',
+    scope: 'account',
+    key: ['id'],
+    fields:
+      'id:uuid name:text page_w:float page_h:float cols:int rows:int cell_w:float cell_h:float gap_x:float gap_y:float margin_top:float margin_bottom:float margin_left:float margin_right:float created_at:ts updated_at:ts',
+    omit: 'owner_account_id created_by row_version change_seq',
+  },
+  {
+    entity: 'printer-profiles',
+    table: 'printer_profiles',
+    scope: 'account',
+    key: ['id'],
+    fields:
+      'id:uuid name:text offset_x:float offset_y:float scale_x:float scale_y:float created_at:ts updated_at:ts',
+    omit: 'owner_account_id created_by row_version change_seq',
+  },
 ] satisfies EntityDef[]);
 
 /** `history` isn't a table: it is the location's audit events, rendered (exports/history.ts). */

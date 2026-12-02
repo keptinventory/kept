@@ -291,6 +291,18 @@ export async function fillCapture(c: pg.ClientBase, t: Tenant, label: string): P
     `INSERT INTO public.short_ids (code, location_id, state, is_primary) VALUES ($1, $2, 'blank', false)`,
     [randomShortCode(), t.locationId],
   );
+  // The account's own sheet template and printer profile (#389).
+  await c.query(
+    `INSERT INTO public.label_templates (owner_account_id, created_by, name, page_w, page_h, cols,
+                                         rows, cell_w, cell_h, margin_top, margin_bottom)
+     VALUES ($1, $2, $3, 210, 297, 3, 8, 70, 37, 0.5, 0.5)`,
+    [t.accountId, t.userId, `${label} sheet`],
+  );
+  await c.query(
+    `INSERT INTO public.printer_profiles (owner_account_id, created_by, name, offset_x)
+     VALUES ($1, $2, $3, 1.5)`,
+    [t.accountId, t.userId, `${label} printer`],
+  );
 }
 
 /** AI: an account key and a personal key, an account cap, a location cap and a member cap,

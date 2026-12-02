@@ -29712,3 +29712,416 @@ msgstr "تظهر في القائمة وفي الرئيسية وحيثما يُد
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "لن تُحفظ معه: هذه الصورة محفوظة في موقع لا يُشارَك معه. أضفها من جديد، أو شاركه مع ذلك الموقع أيضًا."
+
+#: src/components/labels/label-setup.tsx
+msgid "{0} (copy)"
+msgstr "{0} (نسخة)"
+
+#: src/components/labels/sheet.tsx
+msgid "{0} mm"
+msgstr "{0} مم"
+
+#: src/components/labels/label-setup.tsx
+msgid "{cols} × {rows} labels, each {cell}"
+msgstr "{cols} × {rows} ملصقًا، كلٌّ منها {cell}"
+
+#: src/components/labels/stock-picker.tsx
+msgid "{cols} × {rows}, each {cell}"
+msgstr "{cols} × {rows}، كلٌّ منها {cell}"
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> and its calibration go for everyone who prints with it."
+msgstr "تُحذف <0>{name}</0> وضبطها لكل من يطبع بها."
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> goes from the stock picker in every location of this account. Batches printed on it reprint on the default sheet."
+msgstr "تختفي <0>{name}</0> من قائمة أنواع الملصقات في كل مواقع هذا الحساب. والدفعات التي طُبعت عليها يُعاد طبعها على الورقة الافتراضية."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A built-in sheet's figures, to adjust to yours."
+msgstr "أرقام ورقة جاهزة، لتعدّلها على ورقتك."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A figure is out of range."
+msgstr "أحد الأرقام خارج الحدود المسموح بها."
+
+#: src/components/labels/label-setup.tsx
+msgid "A printer's correction, for when its labels land a little off. Choose it when printing; it moves every sheet printed with it."
+msgstr "تصحيح الطابعة، حين تقع ملصقاتها منحرفة قليلًا. اخترها عند الطباعة، فتُزاح بها كل ورقة تُطبع عليها."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A sheet holds at most 200 labels."
+msgstr "تتسع الورقة لـ 200 ملصق على الأكثر."
+
+#: src/routes/_app/labels.tsx
+msgid "A sheet that was deleted"
+msgstr "ورقة حُذفت"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Across, the margins, labels and gaps come to {sum}; the page is {size} wide."
+msgstr "بالعرض، مجموع الهوامش والملصقات والفواصل {sum}، وعرض الصفحة {size}."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add one for a sheet the built-in stocks don't cover."
+msgstr "أضف واحدة لورقة لا تغطيها الأنواع الجاهزة."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add your printer, print the test page, then enter how far off it is."
+msgstr "أضف طابعتك، واطبع صفحة الاختبار، ثم أدخل مقدار الانحراف."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "An empty A4 sheet"
+msgstr "ورقة A4 فارغة"
+
+#: src/routes/_print/label-test.tsx
+msgid "Back to sheets and printers"
+msgstr "العودة إلى الأوراق والطابعات"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between a label and the one below."
+msgstr "بين ملصق والذي تحته."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between two labels side by side."
+msgstr "بين ملصقين متجاورين."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Bottom margin"
+msgstr "الهامش السفلي"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change printer"
+msgstr "تعديل الطابعة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change sheet template"
+msgstr "تعديل قالب الورقة"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Check the figure that is off; Kept won't change one to make them fit."
+msgstr "راجع الرقم الخاطئ، فـ Kept لا يغيّر أي رقم ليجعلها تتطابق."
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this printer?"
+msgstr "أتحذف هذه الطابعة؟"
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this sheet template?"
+msgstr "أتحذف قالب الورقة هذا؟"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Down, the margins, labels and gaps come to {sum}; the page is {size} high."
+msgstr "بالطول، مجموع الهوامش والملصقات والفواصل {sum}، وطول الصفحة {size}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter a figure."
+msgstr "أدخل رقمًا."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Fill in every figure to check that they add up to the page."
+msgstr "املأ كل الأرقام للتحقق من أنها تطابق الصفحة."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From {low} to {high} %."
+msgstr "من {low} إلى {high} %."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From −{most} to {most}."
+msgstr "من −{most} إلى {most}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap across"
+msgstr "الفاصل بالعرض"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap down"
+msgstr "الفاصل بالطول"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "in"
+msgstr "بوصة"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label height"
+msgstr "طول الملصق"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label width"
+msgstr "عرض الملصق"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code and the short ID."
+msgstr "الملصقات بهذا الحجم تُطبع برمز QR والمعرّف القصير."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code, the short ID, the name and the place."
+msgstr "الملصقات بهذا الحجم تُطبع برمز QR والمعرّف القصير والاسم والمكان."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this small print the short ID only: a QR code wouldn't scan."
+msgstr "الملصقات بهذا الصغر تُطبع بالمعرّف القصير وحده، فرمز QR بهذا الحجم لن يُقرأ."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Leave the scale at 100 % unless the test page's 100 mm ruler measures otherwise: if it measures 99 mm, enter 101 %."
+msgstr "اترك المقياس عند 100 % ما لم تقِس مسطرة صفحة الاختبار ذات 100 مم غير ذلك: إن قاست 99 مم فأدخل 101 %."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left and right are the paper's own sides, whatever the language: hold the sheet as it goes into the printer."
+msgstr "اليسار واليمين هما جانبا الورقة نفسها أيًّا كانت اللغة: أمسك الورقة كما تدخل الطابعة."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left margin"
+msgstr "الهامش الأيسر"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Margins"
+msgstr "الهوامش"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "mm"
+msgstr "مم"
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it down."
+msgstr "القيمة الأكبر تُنزله."
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it right."
+msgstr "القيمة الأكبر تُزيحه يمينًا."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move across"
+msgstr "إزاحة بالعرض"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move down"
+msgstr "إزاحة بالطول"
+
+#: src/components/labels/label-setup.tsx
+msgid "Moved {x} across, {y} down"
+msgstr "مُزاح {x} بالعرض، و{y} بالطول"
+
+#: src/components/labels/label-setup.tsx
+msgid "New printer"
+msgstr "طابعة جديدة"
+
+#: src/components/labels/label-setup.tsx
+msgid "New sheet template"
+msgstr "قالب ورقة جديد"
+
+#: src/components/labels/label-setup.tsx
+#: src/routes/_print/label-test.tsx
+#: src/routes/_print/labels.$batchId.tsx
+msgid "No correction"
+msgstr "بلا تصحيح"
+
+#: src/components/labels/label-setup.tsx
+msgid "No printers yet"
+msgstr "لا طابعات بعد"
+
+#: src/components/labels/label-setup.tsx
+msgid "No sheet templates yet"
+msgstr "لا قوالب أوراق بعد"
+
+#: src/components/labels/label-setup.tsx
+msgid "None matches the search."
+msgstr "لا شيء يطابق البحث."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page"
+msgstr "الصفحة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Page {page}"
+msgstr "الصفحة {page}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page height"
+msgstr "طول الصفحة"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page width"
+msgstr "عرض الصفحة"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Preview"
+msgstr "معاينة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Print a test page"
+msgstr "اطبع صفحة اختبار"
+
+#: src/routes/_print/label-test.tsx
+msgid "Print it on plain paper at scale 100%, hold it against the label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. Enter that in the printer's correction, then print the test page again."
+msgstr "اطبعها على ورق عادي بمقياس 100%، وضعها على ورقة الملصقات أمام ضوء، وانظر كم تبعد علامات التقاطع عن منتصف الملصقات. أدخل ذلك في تصحيح الطابعة، ثم اطبع صفحة الاختبار مرة أخرى."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
+msgstr "اطبع صفحة الاختبار على ورق عادي، وضعها على ورقة ملصقات أمام ضوء، وانظر كم تبعد علامات التقاطع عن منتصف الملصقات. إن طُبعت أبعد يمينًا بـ 1 مم، فأزِح الطباعة −1 مم بالعرض."
+
+#: src/components/history/labels.ts
+msgid "Printer added"
+msgstr "أُضيفت طابعة"
+
+#: src/components/history/labels.ts
+msgid "Printer calibration changed"
+msgstr "تغيّر ضبط الطابعة"
+
+#: src/components/history/labels.ts
+msgid "Printer deleted"
+msgstr "حُذفت طابعة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printer saved"
+msgstr "حُفظت الطابعة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printers"
+msgstr "الطابعات"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code and short ID"
+msgstr "رمز QR والمعرّف القصير"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code, short ID, name and place"
+msgstr "رمز QR والمعرّف القصير والاسم والمكان"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Right margin"
+msgstr "الهامش الأيمن"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale across"
+msgstr "المقياس بالعرض"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale down"
+msgstr "المقياس بالطول"
+
+#: src/components/labels/label-setup.tsx
+msgid "Scaled {x} % across, {y} % down"
+msgstr "بمقياس {x} % بالعرض، و{y} % بالطول"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheets and printers"
+msgstr "ابحث في الأوراق والطابعات"
+
+#: src/components/history/labels.ts
+msgid "Sheet template added"
+msgstr "أُضيف قالب ورقة"
+
+#: src/components/history/labels.ts
+msgid "Sheet template changed"
+msgstr "تغيّر قالب ورقة"
+
+#: src/components/history/labels.ts
+msgid "Sheet template deleted"
+msgstr "حُذف قالب ورقة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet template saved"
+msgstr "حُفظ قالب الورقة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet templates"
+msgstr "قوالب الأوراق"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Start from"
+msgstr "ابدأ من"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet.tsx
+#: src/components/on-demand-route-error.tsx
+#: src/routes/_print/label-test.tsx
+msgid "Test page"
+msgstr "صفحة الاختبار"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures add up to the page."
+msgstr "الأرقام تطابق الصفحة."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures come within {half} of the page: a maker's rounding."
+msgstr "الأرقام تقترب من الصفحة بأقل من {half}: تقريب من الصانع."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures don't add up"
+msgstr "الأرقام لا تتطابق"
+
+#: src/components/labels/label-setup.tsx
+msgid "The figures don't add up to the page. Check the one that is off."
+msgstr "الأرقام لا تطابق الصفحة. راجع الرقم الخاطئ."
+
+#: src/components/labels/printer-editor.tsx
+msgid "The printer, as the household knows it."
+msgstr "الطابعة، بالاسم الذي يعرفها به أهل البيت."
+
+#: src/routes/_print/labels.$batchId.tsx
+msgid "The sheet this batch was made for was deleted. It prints on {stockTitle} instead."
+msgstr "حُذفت الورقة التي صُنعت لها هذه الدفعة. ستُطبع على {stockTitle} بدلًا منها."
+
+#: src/components/labels/stock-picker.tsx
+msgid "the short ID only"
+msgstr "المعرّف القصير وحده"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Top margin"
+msgstr "الهامش العلوي"
+
+#: src/components/labels/label-setup.tsx
+msgid "Viewers see the sheets and printers; members, admins and owners change them."
+msgstr "يرى المشاهدون الأوراق والطابعات، ويعدّلها الأعضاء والمشرفون والمالكون."
+
+#: src/components/labels/label-setup.tsx
+msgid "Your own label sheets, beside the built-in ones when printing in every location of this account. Enter the figures from the sheet's packet or the maker's template."
+msgstr "أوراق ملصقاتك الخاصة، بجانب الأوراق الجاهزة عند الطباعة في كل مواقع هذا الحساب. أدخل الأرقام من علبة الأوراق أو من قالب الصانع."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Your own sheets and printers"
+msgstr "أوراقك وطابعاتك"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "مُصحَّحة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "التصحيح"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "مقاس آخر"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "الورق"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "ما يُطبع"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "ابحث في الطابعات"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "ابحث في قوالب الأوراق"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "المعرّف القصير وحده"

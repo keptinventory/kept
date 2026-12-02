@@ -21753,3 +21753,416 @@ msgstr "Hiện trong menu, ở Trang chủ và ở mọi nơi địa điểm nà
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "Không được lưu cùng: ảnh này được lưu ở một địa điểm mà mẫu không được chia sẻ. Hãy thêm lại ảnh, hoặc chia sẻ mẫu với địa điểm đó."
+
+#: src/components/labels/label-setup.tsx
+msgid "{0} (copy)"
+msgstr "{0} (bản sao)"
+
+#: src/components/labels/sheet.tsx
+msgid "{0} mm"
+msgstr "{0} mm"
+
+#: src/components/labels/label-setup.tsx
+msgid "{cols} × {rows} labels, each {cell}"
+msgstr "{cols} × {rows} nhãn, mỗi nhãn {cell}"
+
+#: src/components/labels/stock-picker.tsx
+msgid "{cols} × {rows}, each {cell}"
+msgstr "{cols} × {rows}, mỗi nhãn {cell}"
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> and its calibration go for everyone who prints with it."
+msgstr "<0>{name}</0> và hiệu chỉnh của nó sẽ mất với mọi người in bằng máy này."
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> goes from the stock picker in every location of this account. Batches printed on it reprint on the default sheet."
+msgstr "<0>{name}</0> sẽ biến khỏi danh sách loại nhãn ở mọi địa điểm của tài khoản này. Các lô đã in trên đó sẽ in lại trên tờ mặc định."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A built-in sheet's figures, to adjust to yours."
+msgstr "Số đo của một tờ có sẵn, để chỉnh cho khớp tờ của bạn."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A figure is out of range."
+msgstr "Một số đo nằm ngoài phạm vi cho phép."
+
+#: src/components/labels/label-setup.tsx
+msgid "A printer's correction, for when its labels land a little off. Choose it when printing; it moves every sheet printed with it."
+msgstr "Hiệu chỉnh của máy in, khi nhãn in ra hơi lệch. Chọn nó khi in; nó dời mọi tờ in bằng máy đó."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A sheet holds at most 200 labels."
+msgstr "Một tờ có tối đa 200 nhãn."
+
+#: src/routes/_app/labels.tsx
+msgid "A sheet that was deleted"
+msgstr "Một tờ đã bị xoá"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Across, the margins, labels and gaps come to {sum}; the page is {size} wide."
+msgstr "Theo chiều ngang, lề, nhãn và khoảng cách cộng lại là {sum}; trang rộng {size}."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add one for a sheet the built-in stocks don't cover."
+msgstr "Thêm một mẫu cho tờ mà các loại có sẵn không có."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add your printer, print the test page, then enter how far off it is."
+msgstr "Thêm máy in của bạn, in trang thử, rồi nhập độ lệch."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "An empty A4 sheet"
+msgstr "Một tờ A4 trống"
+
+#: src/routes/_print/label-test.tsx
+msgid "Back to sheets and printers"
+msgstr "Quay lại tờ nhãn và máy in"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between a label and the one below."
+msgstr "Giữa một nhãn và nhãn bên dưới."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between two labels side by side."
+msgstr "Giữa hai nhãn cạnh nhau."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Bottom margin"
+msgstr "Lề dưới"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change printer"
+msgstr "Sửa máy in"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change sheet template"
+msgstr "Sửa mẫu tờ nhãn"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Check the figure that is off; Kept won't change one to make them fit."
+msgstr "Kiểm tra số đo bị sai; Kept không tự đổi số nào cho khớp."
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this printer?"
+msgstr "Xoá máy in này?"
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this sheet template?"
+msgstr "Xoá mẫu tờ nhãn này?"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Down, the margins, labels and gaps come to {sum}; the page is {size} high."
+msgstr "Theo chiều dọc, lề, nhãn và khoảng cách cộng lại là {sum}; trang cao {size}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter a figure."
+msgstr "Nhập một số."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Fill in every figure to check that they add up to the page."
+msgstr "Điền mọi số đo để kiểm tra chúng có khớp với trang không."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From {low} to {high} %."
+msgstr "Từ {low} đến {high} %."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From −{most} to {most}."
+msgstr "Từ −{most} đến {most}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap across"
+msgstr "Khoảng cách ngang"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap down"
+msgstr "Khoảng cách dọc"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "in"
+msgstr "in"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label height"
+msgstr "Chiều cao nhãn"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label width"
+msgstr "Chiều rộng nhãn"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code and the short ID."
+msgstr "Nhãn cỡ này in mã QR và ID ngắn."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code, the short ID, the name and the place."
+msgstr "Nhãn cỡ này in mã QR, ID ngắn, tên và vị trí."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this small print the short ID only: a QR code wouldn't scan."
+msgstr "Nhãn nhỏ thế này chỉ in ID ngắn: mã QR sẽ không quét được."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Leave the scale at 100 % unless the test page's 100 mm ruler measures otherwise: if it measures 99 mm, enter 101 %."
+msgstr "Để tỉ lệ 100 % trừ khi thước 100 mm trên trang thử đo ra khác: nếu đo được 99 mm, nhập 101 %."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left and right are the paper's own sides, whatever the language: hold the sheet as it goes into the printer."
+msgstr "Trái và phải là hai cạnh của chính tờ giấy, dù ngôn ngữ nào: cầm tờ giấy như khi đưa vào máy in."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left margin"
+msgstr "Lề trái"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Margins"
+msgstr "Lề"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "mm"
+msgstr "mm"
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it down."
+msgstr "Số lớn hơn dời xuống dưới."
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it right."
+msgstr "Số lớn hơn dời sang phải."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move across"
+msgstr "Dời ngang"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move down"
+msgstr "Dời dọc"
+
+#: src/components/labels/label-setup.tsx
+msgid "Moved {x} across, {y} down"
+msgstr "Dời {x} theo ngang, {y} theo dọc"
+
+#: src/components/labels/label-setup.tsx
+msgid "New printer"
+msgstr "Máy in mới"
+
+#: src/components/labels/label-setup.tsx
+msgid "New sheet template"
+msgstr "Mẫu tờ nhãn mới"
+
+#: src/components/labels/label-setup.tsx
+#: src/routes/_print/label-test.tsx
+#: src/routes/_print/labels.$batchId.tsx
+msgid "No correction"
+msgstr "Không hiệu chỉnh"
+
+#: src/components/labels/label-setup.tsx
+msgid "No printers yet"
+msgstr "Chưa có máy in"
+
+#: src/components/labels/label-setup.tsx
+msgid "No sheet templates yet"
+msgstr "Chưa có mẫu tờ nhãn"
+
+#: src/components/labels/label-setup.tsx
+msgid "None matches the search."
+msgstr "Không có gì khớp với tìm kiếm."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page"
+msgstr "Trang"
+
+#: src/components/labels/label-setup.tsx
+msgid "Page {page}"
+msgstr "Trang {page}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page height"
+msgstr "Chiều cao trang"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page width"
+msgstr "Chiều rộng trang"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Preview"
+msgstr "Xem trước"
+
+#: src/components/labels/label-setup.tsx
+msgid "Print a test page"
+msgstr "In trang thử"
+
+#: src/routes/_print/label-test.tsx
+msgid "Print it on plain paper at scale 100%, hold it against the label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. Enter that in the printer's correction, then print the test page again."
+msgstr "In nó trên giấy thường ở tỉ lệ 100%, đặt lên tờ nhãn trước nguồn sáng, rồi xem dấu chữ thập lệch bao xa so với tâm nhãn. Nhập độ lệch đó vào hiệu chỉnh của máy in, rồi in lại trang thử."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
+msgstr "In trang thử trên giấy thường, đặt lên một tờ nhãn trước nguồn sáng, rồi xem dấu chữ thập lệch bao xa so với tâm nhãn. Nếu chúng in lệch sang phải 1 mm, dời bản in −1 mm theo ngang."
+
+#: src/components/history/labels.ts
+msgid "Printer added"
+msgstr "Đã thêm máy in"
+
+#: src/components/history/labels.ts
+msgid "Printer calibration changed"
+msgstr "Đã đổi hiệu chỉnh máy in"
+
+#: src/components/history/labels.ts
+msgid "Printer deleted"
+msgstr "Đã xoá máy in"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printer saved"
+msgstr "Đã lưu máy in"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printers"
+msgstr "Máy in"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code and short ID"
+msgstr "Mã QR và ID ngắn"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code, short ID, name and place"
+msgstr "Mã QR, ID ngắn, tên và vị trí"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Right margin"
+msgstr "Lề phải"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale across"
+msgstr "Tỉ lệ ngang"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale down"
+msgstr "Tỉ lệ dọc"
+
+#: src/components/labels/label-setup.tsx
+msgid "Scaled {x} % across, {y} % down"
+msgstr "Tỉ lệ {x} % theo ngang, {y} % theo dọc"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheets and printers"
+msgstr "Tìm tờ nhãn và máy in"
+
+#: src/components/history/labels.ts
+msgid "Sheet template added"
+msgstr "Đã thêm mẫu tờ nhãn"
+
+#: src/components/history/labels.ts
+msgid "Sheet template changed"
+msgstr "Đã sửa mẫu tờ nhãn"
+
+#: src/components/history/labels.ts
+msgid "Sheet template deleted"
+msgstr "Đã xoá mẫu tờ nhãn"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet template saved"
+msgstr "Đã lưu mẫu tờ nhãn"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet templates"
+msgstr "Mẫu tờ nhãn"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Start from"
+msgstr "Bắt đầu từ"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet.tsx
+#: src/components/on-demand-route-error.tsx
+#: src/routes/_print/label-test.tsx
+msgid "Test page"
+msgstr "Trang thử"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures add up to the page."
+msgstr "Các số đo khớp với trang."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures come within {half} of the page: a maker's rounding."
+msgstr "Các số đo chênh với trang trong vòng {half}: do nhà sản xuất làm tròn."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures don't add up"
+msgstr "Các số đo không khớp"
+
+#: src/components/labels/label-setup.tsx
+msgid "The figures don't add up to the page. Check the one that is off."
+msgstr "Các số đo không khớp với trang. Kiểm tra số bị sai."
+
+#: src/components/labels/printer-editor.tsx
+msgid "The printer, as the household knows it."
+msgstr "Máy in, theo tên mà cả nhà vẫn gọi."
+
+#: src/routes/_print/labels.$batchId.tsx
+msgid "The sheet this batch was made for was deleted. It prints on {stockTitle} instead."
+msgstr "Tờ nhãn mà lô này được tạo cho đã bị xoá. Lô sẽ in trên {stockTitle} thay thế."
+
+#: src/components/labels/stock-picker.tsx
+msgid "the short ID only"
+msgstr "chỉ ID ngắn"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Top margin"
+msgstr "Lề trên"
+
+#: src/components/labels/label-setup.tsx
+msgid "Viewers see the sheets and printers; members, admins and owners change them."
+msgstr "Người xem thấy tờ nhãn và máy in; thành viên, quản trị viên và chủ sở hữu thay đổi chúng."
+
+#: src/components/labels/label-setup.tsx
+msgid "Your own label sheets, beside the built-in ones when printing in every location of this account. Enter the figures from the sheet's packet or the maker's template."
+msgstr "Các tờ nhãn của riêng bạn, bên cạnh các tờ có sẵn khi in ở mọi địa điểm của tài khoản này. Nhập số đo từ bao bì hoặc mẫu của nhà sản xuất."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Your own sheets and printers"
+msgstr "Tờ nhãn và máy in của bạn"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Đã hiệu chỉnh"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Hiệu chỉnh"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Khổ khác"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Giấy"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "In ra"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Tìm máy in"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Tìm mẫu tờ nhãn"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Chỉ ID ngắn"
