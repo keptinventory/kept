@@ -108,9 +108,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   vacuum ([map shapes](https://keptinventory.info/users/map-shapes/)).
 - **Labels and scanning.** Print label sheets with a short ID and a QR code, or a smaller QR code
   holding the code only, on built-in stocks or your own sheet templates, with a printer's
-  calibration and a test page; scan one to open the box it is on. Scan sessions count a shelf, pack a box or move a pile in one go; counts can be
-  turned off where nobody counts. If the scanner doesn't start, Try again starts it afresh; Switch
-  camera picks between a phone's back cameras; on a phone, sheets stay above the keyboard.
+  calibration and a test page; scan one to open the box it is on. Scan sessions count a shelf,
+  pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
+  scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
+  cameras; on a phone, sheets stay above the keyboard.
 - **Lending and borrowing.** Who has what and when it's due back; borrowers need no account.
   Reminders before and after the due date, one list of everything out, and each thing's trail of
   who had it and how it came back ([lending](https://keptinventory.info/users/lending/)).

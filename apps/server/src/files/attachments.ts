@@ -263,6 +263,11 @@ export async function updateAttachment(
   // while it is checked and changed: two PATCHes from one version can't both pass the If-Match
   // check and the second overwrite the first (security review #13).
   const before = await readAttachment(client, id, true);
+  // The thing locked is the one the photo was on at the read above. Moved to another (or onto a
+  // thing) while this waited for that lock, it is refused: the lock would be on the wrong thing.
+  if (before.thing_id !== seen.thing_id) {
+    throw conflict('This photo moved to another thing; reload to see where it is.');
+  }
   if (before.condition_room_id) await checkRoomOpen(client, before.condition_room_id);
   // A hidden receipt is not the caller's to see, let alone change; nor is a new one theirs to make.
   await refuseHiddenMoneyRole(gateOf, before.location_id, before.role);

@@ -80,6 +80,27 @@ describe('the separator', () => {
       .filter((line) => line.startsWith('msgstr') && /\p{L}·\p{L}/u.test(line));
     expect(glued).toEqual([]);
   });
+
+  // The label maker's line and a loan's "overdue" name the separator in the message itself, so no
+  // catalogue writes the dot for these (the #606 review). The rest still rely on the swap above.
+  const NAMED = [
+    'Label maker{separator}QR code, short ID and name',
+    'Label maker{separator}short ID large, and the name',
+    '{line}{separator}overdue',
+  ];
+  it.each(LOCALES)('names the separator in the label maker and overdue lines in %s', (locale) => {
+    const po = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), `../locales/${locale}/messages.po`),
+      'utf8',
+    );
+    for (const id of NAMED) {
+      const at = po.indexOf(`msgid ${JSON.stringify(id)}\nmsgstr `);
+      expect(at, id).toBeGreaterThan(-1);
+      const msgstr = po.slice(at).split('\n')[1] ?? '';
+      expect(msgstr, id).toContain('{separator}');
+      expect(msgstr, id).not.toContain(DOT);
+    }
+  });
 });
 
 /**

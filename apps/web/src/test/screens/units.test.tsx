@@ -45,6 +45,14 @@ describe('Settings: Units', () => {
     await waitFor(() => expect(mock.state.me.profile.units).toBe('metric'));
     expectLogicalOnly();
   });
+
+  // "Units" is two messages (#484): the measurement system here, a rack's height in U there.
+  it('is the measurement units in German, not a rack’s height units', async () => {
+    await renderApp('/settings', { state: scenario('metric'), locale: 'de' });
+    expect(
+      await screen.findByRole('radiogroup', { name: 'Maßeinheiten' }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('room sizes in either setting', () => {

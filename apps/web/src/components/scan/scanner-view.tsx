@@ -12,9 +12,12 @@
  *
  * With two or more back cameras, "Switch camera" moves to the next one and the choice is
  * remembered on this device once it opens (#516); the button keeps its place and the focus while
- * the next one opens, and a polite status says "Camera switched". With none chosen, the browser's
- * own back camera opens as before. A remembered camera that is gone is found again by its name, or forgotten. One
- * that opens facing the person is let go, left out of the round and never remembered.
+ * the next one opens, and a polite status says "Camera switched" once it is on. Where the next
+ * one didn't open (gone, or facing the person) and the usual camera came back, nothing is said,
+ * and the button stays while it has the focus, even with one camera left. With none chosen, the
+ * browser's own back camera opens as before. A remembered camera that is gone is found again by
+ * its name, or forgotten. One that opens facing the person is let go, left out of the round and
+ * never remembered.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useEffect, useRef, useState } from 'react';
@@ -82,6 +85,10 @@ export function ScannerView({
   // with the focus, and a polite status says when the new camera is on.
   const [switching, setSwitching] = useState(false);
   const [said, setSaid] = useState('');
+  // The last camera that opened was the usual one instead of the chosen one: a switch didn't happen.
+  const fellBack = useRef(false);
+  // The button has the focus: it stays where it is until the focus leaves, so it is never lost.
+  const [buttonFocused, setButtonFocused] = useState(false);
   // Cameras that opened facing the person: never offered again on this screen.
   const facesUser = useRef(new Set<string>());
   const stopRef = useRef<(() => void) | null>(null);
@@ -106,6 +113,7 @@ export function ScannerView({
       }
       if (r.ok) {
         stopRef.current = r.stop;
+        fellBack.current = r.fellBack;
         setCam({
           state: 'live',
           stream: r.stream,
@@ -147,8 +155,13 @@ export function ScannerView({
   useEffect(() => {
     if (!switching || cam.state === 'opening') return;
     setSwitching(false);
-    if (cam.state === 'live') setSaid(t`Camera switched`);
+    if (cam.state === 'live' && !fellBack.current) setSaid(t`Camera switched`);
   }, [cam, switching, t]);
+
+  // An answer hides the button, and its focus with it: it doesn't come back held for a focus it lost.
+  useEffect(() => {
+    if (paused) setButtonFocused(false);
+  }, [paused]);
 
   useEffect(() => {
     const v = video.current;
@@ -254,14 +267,16 @@ export function ScannerView({
       <p role="status" aria-live="polite" className="sr-only">
         {said}
       </p>
-      {(next || switching) && !paused ? (
+      {(next || switching || buttonFocused) && !paused ? (
         // Icon only, halfway down the inline-end edge: the viewfinder's corners sit at its top and
         // bottom, so even the short box check scanner (h-60) leaves the button clear of them.
         <Tip content={t`Switch camera`}>
           <Button
             aria-label={t`Switch camera`}
+            onFocusChange={setButtonFocused}
             onPress={() => {
-              // Pressed again while the next camera opens: it is already on its way.
+              // Pressed again while the next camera opens, it is already on its way; with one
+              // camera left, there is nowhere to go.
               if (!next) return;
               chosen.current = next;
               setSwitching(true);
