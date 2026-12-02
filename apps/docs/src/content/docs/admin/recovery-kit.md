@@ -39,9 +39,9 @@ docker compose exec kept kept admin recovery-kit
 
 It prints to the terminal; nothing is written anywhere. `--format html` gives the printable page,
 and `--out <file>` writes it to a file readable by you only. The keys print even when the database
-is down; the backup half needs the database owner's login (`KEPT_OWNER_DATABASE_URL`, the
-`compose.override.yaml` that [backups](/admin/backups/#turning-it-on) use gives it), and without it
-the kit says it is missing. With that login, the print counts as a download (below) and is audited.
+is down; the backup half needs the database owner's login (`KEPT_OWNER_DATABASE_URL`, which
+the `kept` service has: [the owner login](/admin/backups/#the-owner-login)), and without it the kit
+says it is missing. With that login, the print counts as a download (below) and is audited.
 
 From the web: **Admin → Status → Recovery kit → Download recovery kit**, as an instance admin, over
 HTTPS only, after entering your password again (or, for an account without one, within ten minutes
@@ -69,7 +69,7 @@ docker compose exec kept kept admin rotate-key
 ```
 
 makes a new key current and re-wraps every stored secret under it. It needs the database owner's
-login, so the `kept` service must have `KEPT_OWNER_DATABASE_URL` (the `compose.override.yaml` that
-[backups](/admin/backups/#turning-it-on) use gives it). It says what to set if you manage the keys
+login, so the `kept` service must have `KEPT_OWNER_DATABASE_URL`
+([the owner login](/admin/backups/#the-owner-login)). It says what to set if you manage the keys
 yourself. The old key moves to the retired list, so backups made before the
 rotation still open: download a new kit afterwards.

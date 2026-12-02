@@ -29,6 +29,16 @@ auf 1.14.5, das nur `KEPT_IMAGE` ändert, behält die Datei von 1.14.4 bei, die
 setzt. Diese Zeilen in `.env` tun nichts, bis du die `compose.yaml` von 1.14.5 (oder
 `compose.full.yaml`) herunterlädst und `docker compose up -d` ausführst.
 
+### Sicherungen in Admin → Sicherungen einrichten (1.14.9)
+
+Ab 1.14.9 gibt `compose.yaml` dem `kept`-Dienst den Login des Datenbankbesitzers, den das nächtliche
+Backup braucht, sodass ein Bucket- oder SFTP-Ziel in Admin → Sicherungen eingerichtet wird, ohne dass
+sonst etwas zu ändern ist. Lade die `compose.yaml` von 1.14.9 (oder `compose.full.yaml`) herunter, um
+ihn zu bekommen ([oben](#einstellungen-die-die-neue-composeyaml-brauchen)); bis dahin zeigt
+Admin → Sicherungen "Sicherungen können noch nicht laufen". Eine `compose.override.yaml`, die den
+Besitzer-Login für Backups ergänzt hat, kann weg (sie schadet nicht, wenn sie bleibt); ihre
+Verzeichnis-Mounts bleiben.
+
 ### Caddy und Ollama nach compose.full.yaml verschoben
 
 Ab 1.14.5 läuft `compose.yaml` nur noch Kept und seine Datenbank. Caddy (das Profil `https`),
@@ -70,9 +80,9 @@ ein Einmal-`bootstrap`-Dienst legt die Logins bei jedem Start an. Eine früher i
 läuft wie bisher weiter: ihre fünf `KEPT_DB_*_PASSWORD`-Zeilen in `.env` werden wie angegeben
 verwendet ([eine Installation von vor 1.13.0](/de/install/compose/#eine-installation-von-vor-1130)).
 Zwei Dinge zu beachten: Ein leeres `KEPT_IMAGE` baut den Checkout nicht mehr (es führt die
-`compose.yaml` der Version wie genannt aus), und die `compose.override.yaml` des nächtlichen
-Backups liest das Passwort des Besitzers aus dem `kept-owner`-Volume, sobald `.env` es nicht mehr
-enthält ([Backups](/de/admin/backups/#aktivieren)).
+`compose.yaml` der Version wie genannt aus), und das Passwort des Besitzers wird aus dem
+`kept-owner`-Volume gelesen, sobald `.env` es nicht mehr enthält
+([der Besitzer-Login](/de/admin/backups/#aktivieren)).
 
 Der Einmal-`migrate`-Dienst führt zuerst `kept migrate` aus: die Migrationen laufen **einmal
 unter einer Datenbank-Sperre**, bevor die neue Version Anfragen entgegennimmt. Kepts Migrationen

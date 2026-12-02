@@ -12,7 +12,7 @@ import { type Person, peopleApp, person } from '../../test/people.js';
 import { type TestPgTools, testPgTools } from '../../test/pg-tools.js';
 import { asOwner } from '../../test/tenancy.js';
 import { createLocation, createThing, type Loc } from '../../test/things.js';
-import type { AlertDeps } from '../alerts/alerts.js';
+import { type AlertDeps, raiseAlert } from '../alerts/alerts.js';
 import { systemJobs } from '../jobs/system.js';
 import { backupCron } from './config.js';
 import { EXPORT_SKIPPED, runExport } from './export.js';
@@ -345,6 +345,96 @@ describe('the nightly job', () => {
     if (job?.kind === 'system') await job.handler(null);
     expect((await runsOf()).length).toBe(before);
     expect(restic.calls).toEqual([]);
+  });
+
+  it('a worker without the owner login backs up nothing: quiet until set up, then an admin alert', async () => {
+    const restic = new FakeRestic();
+    const alerts = () =>
+      asOwner(db, async (c) => {
+        const { rows } = await c.query<{ payload: { error?: string; lastOk?: string | null } }>(
+          `SELECT payload FROM public.admin_alerts
+            WHERE kind = 'backup_failed' AND resolved_at IS NULL`,
+        );
+        return rows.map((r) => [r.payload.error, r.payload.lastOk]);
+      });
+    // The last good backup as the operations watch recorded it while the login was there.
+    const lastOk = '2026-11-30T02:31:00.000Z';
+    await asOwner(db, (c) =>
+      c.query(
+        `INSERT INTO public.instance_settings (key, value)
+         VALUES ('backup_metrics', jsonb_build_object('lastSuccessAt', $1::text, 'lastStatus', 'ok', 'at', $1::text))
+         ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+        [lastOk],
+      ),
+    );
+    await asOwner(db, (c) =>
+      c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`),
+    );
+    const jobWith = (rawEnv: Record<string, string>) =>
+      systemJobs({
+        ...jobDeps,
+        pools: db.pools,
+        files,
+        backup: { ...backupConfig(rawEnv, restic), ownerUrl: null },
+      }).find((j) => j.name === 'backup');
+    // Not set up: nothing, and no failing job every night.
+    const idle = jobWith({});
+    if (idle?.kind !== 'system') throw new Error('no backup job');
+    await expect(idle.handler(null)).resolves.toBeUndefined();
+    expect(await alerts()).toEqual([]);
+    // Set up (here by the environment; Admin → Backups' settings count the same): an alert
+    // naming why, and still no restic.
+    const set = jobWith({
+      KEPT_BACKUP_DIR: path.join(scratch, 'no-owner'),
+      KEPT_BACKUP_PASSWORD: PASSWORD,
+    });
+    if (set?.kind !== 'system') throw new Error('no backup job');
+    await expect(set.handler(null)).resolves.toBeUndefined();
+    // The mail says when the last good one finished, not "no backup has succeeded yet".
+    expect(await alerts()).toEqual([['backup_no_owner_login', lastOk]]);
+    expect(restic.calls).toEqual([]);
+    // No longer set up: the alert has nothing left to fail, so it resolves.
+    await idle.handler(null);
+    expect(await alerts()).toEqual([]);
+    await asOwner(db, async (c) => {
+      await c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`);
+      await c.query(`DELETE FROM public.instance_settings WHERE key = 'backup_metrics'`);
+    });
+  });
+
+  it('with the owner login, a backup no longer set up resolves an earlier failure alert', async () => {
+    const restic = new FakeRestic();
+    await raiseAlert(
+      { pools: db.pools, mailer: jobDeps.mailer, log: jobDeps.log },
+      'backup_failed',
+      'backup_failed',
+      { error: 'backup_target_unreachable', lastOk: null },
+    );
+    const open = () =>
+      asOwner(
+        db,
+        async (c) =>
+          (
+            await c.query(
+              `SELECT 1 FROM public.admin_alerts WHERE kind = 'backup_failed' AND resolved_at IS NULL`,
+            )
+          ).rowCount,
+      );
+    expect(await open()).toBe(1);
+    // A target with no password: not set up (no password, no backup).
+    const job = systemJobs({
+      ...jobDeps,
+      pools: db.pools,
+      files,
+      backup: backupConfig({ KEPT_BACKUP_DIR: path.join(scratch, 'unset') }, restic),
+    }).find((j) => j.name === 'backup');
+    if (job?.kind !== 'system') throw new Error('no backup job');
+    await job.handler(null);
+    expect(await open()).toBe(0);
+    expect(restic.calls).toEqual([]);
+    await asOwner(db, (c) =>
+      c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`),
+    );
   });
 
   it('runs a nightly snapshot with the settings it reads, and a manual one when asked', async () => {

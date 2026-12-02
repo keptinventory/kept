@@ -136,7 +136,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Installa Kept](/it/install/)**: scegli come esegui Kept (Docker Compose, Kubernetes, dal codice
   sorgente o Home Assistant) e segui i suoi passi in una sola pagina.
 - **[Backup](/it/admin/backups/)**: ogni notte, cifrati, verso una cartella, S3 o SFTP, ognuno con una copia
-  che [si apre senza Kept](/it/admin/read-with-restic/).
+  che [si apre senza Kept](/it/admin/read-with-restic/); configurati e provati in Admin → Backup, senza
+  modifiche a Compose o Helm.
 - **[Di cosa ha bisogno](/it/install/hardware/)**: un container e Postgres; provato su 1 GB di RAM e
   un core della CPU.
 - **[Modello di sicurezza](/it/admin/security-model/)**: nessuna telemetria; nulla esce dal server se non lo attivi tu.

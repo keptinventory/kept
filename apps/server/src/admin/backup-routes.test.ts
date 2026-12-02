@@ -14,6 +14,7 @@ import {
 } from '../../test/people.js';
 import { asOwner, ownerTx } from '../../test/tenancy.js';
 import { FakeRestic } from '../backup/restic/fake.js';
+import { recordBackupRunner } from '../backup/runner.js';
 import { BACKUP_LOCK_KEY } from '../backup/runs.js';
 import type { ResolvedBackupSettings } from '../backup/settings.js';
 import { fixedSecretKeys, keyringOf } from '../crypto/keyring.js';
@@ -21,7 +22,7 @@ import { createLogger } from '../http/logger.js';
 import { createBoss } from '../jobs/boss.js';
 import { JOB_POLICIES, queueOptions } from '../jobs/policies.js';
 import { nightlyBackupTime } from '../jobs/system.js';
-import { configureBackupRoutes } from './backup-routes.js';
+import { configureBackupRoutes, TESTS_PER_TEN_MINUTES } from './backup-routes.js';
 
 // Admin → Backups through the front door, as the web calls it
 // (apps/web/src/api/ops/{paths,types}.ts, mock/backup.ts). Instance admins only (404 for anyone
@@ -95,9 +96,12 @@ beforeEach(async () => {
   await ownerTx(db, async (c) => {
     await c.query(
       `DELETE FROM public.instance_settings
-        WHERE key IN ('backup', 'recovery_kit_acknowledged_at', 'recovery_kit_stale_since')`,
+        WHERE key IN ('backup', 'backup_runner', 'recovery_kit_acknowledged_at',
+                      'recovery_kit_stale_since')`,
     );
     await c.query('DELETE FROM public.backup_runs');
+    // Test's allowance, per admin (TESTS_PER_TEN_MINUTES).
+    await c.query('DELETE FROM auth.sign_in_failures');
   });
 });
 
@@ -167,6 +171,8 @@ describe('GET and PUT /api/v1/admin/backup', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       configured: false,
+      // No worker of this version has said yet whether it can back up.
+      runner: null,
       target: { value: null, locked: false },
       passwordSet: { value: false, locked: false },
       time: { value: '02:30', locked: false },
@@ -485,6 +491,82 @@ describe('test, run, runs and snapshots', () => {
     expect(manual.items).toHaveLength(1);
     const q = (await call(t, '/api/v1/admin/backup/runs?q=unreach', { as: ibrahim })).json();
     expect(q.items).toHaveLength(1);
+  });
+});
+
+// #377: set up entirely from Admin → Backups. The settings were already the database's; what
+// was missing is knowing, on the page, whether the worker can run what was set up, and a Test
+// that can't be used to hammer a target or hang a request.
+describe('set up from the page alone', () => {
+  async function configure() {
+    await acknowledgeKit();
+    expect((await put(body())).statusCode).toBe(200);
+  }
+
+  it('says whether the worker holds the owner login, as the worker recorded it at its start', async () => {
+    await recordBackupRunner(db.pools.system, false);
+    const without = (await call(t, '/api/v1/admin/backup', { as: ibrahim })).json();
+    expect(without.runner).toBe('no_owner_login');
+    // The PUT's answer says it too, so the form's save shows it at once.
+    await acknowledgeKit();
+    const saved = await put(body());
+    expect(saved.json().runner).toBe('no_owner_login');
+    await recordBackupRunner(db.pools.system, true);
+    const withIt = (await call(t, '/api/v1/admin/backup', { as: ibrahim })).json();
+    expect(withIt.runner).toBe('ready');
+    // A boolean and a time, never a login.
+    const stored = await asOwner(db, async (c) => {
+      const { rows } = await c.query<{ value: Record<string, unknown> }>(
+        `SELECT value FROM public.instance_settings WHERE key = 'backup_runner'`,
+      );
+      return rows[0]?.value;
+    });
+    expect(Object.keys(stored ?? {}).sort()).toEqual(['at', 'ownerLogin']);
+    // Nobody but an instance admin reads it.
+    expect((await call(t, '/api/v1/admin/backup', { as: louis })).statusCode).toBe(404);
+  });
+
+  it('Run now: 409 backup_no_owner_login when the worker has no owner login; nothing is queued', async () => {
+    await configure();
+    await recordBackupRunner(db.pools.system, false);
+    const res = await call(t, '/api/v1/admin/backup/run', { as: ibrahim, body: {} });
+    expect([res.statusCode, res.json().code]).toEqual([409, 'backup_no_owner_login']);
+    expect(sent).toEqual([]);
+    await recordBackupRunner(db.pools.system, true);
+    const ok = await call(t, '/api/v1/admin/backup/run', { as: ibrahim, body: {} });
+    expect(ok.statusCode).toBe(202);
+  });
+
+  it('Test is limited per admin, with Retry-After; a refused Test (not set up) does not count', async () => {
+    // Refused before restic: these use none of the allowance.
+    for (let i = 0; i < 3; i++) {
+      const refused = await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });
+      expect([refused.statusCode, refused.json().code]).toEqual([409, 'backup_not_configured']);
+    }
+    await configure();
+    for (let i = 0; i < TESTS_PER_TEN_MINUTES; i++) {
+      const res = await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });
+      expect(res.statusCode).toBe(200);
+    }
+    const over = await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });
+    expect([over.statusCode, over.json().code]).toEqual([429, 'rate_limited']);
+    expect(Number(over.headers['retry-after'])).toBeGreaterThan(0);
+    // Refused before restic: the calls stop at the limit.
+    const tests = restic.calls.filter((c) => c.command === 'snapshots').length;
+    await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });
+    expect(restic.calls.filter((c) => c.command === 'snapshots').length).toBe(tests);
+  });
+
+  it("Test answers with a reason only: restic's words, which may carry a secret, stay out", async () => {
+    await configure();
+    restic.failNext('unreachable', `Fatal: dial tcp: ${PASSWORD} ${S3_SECRET} timed out`);
+    const res = await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });
+    expect(res.json()).toEqual({ ok: false, initialised: false, error: 'unreachable' });
+    for (const secret of [PASSWORD, S3_SECRET]) {
+      expect(res.body).not.toContain(secret);
+      expect(logLines.join('')).not.toContain(secret);
+      expect(JSON.stringify(await auditOf('instance.backup_test'))).not.toContain(secret);
+    }
   });
 });
 

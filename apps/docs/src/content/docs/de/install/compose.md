@@ -156,9 +156,9 @@ das Netzwerk dieses Containers teilt. Über das Netzwerk braucht jeder Login sei
 Port des `db`-Services (kein `ports:` darauf): Kept erreicht ihn über das Compose-Netzwerk.
 
 Kepts Container laufen als Nicht-root-Benutzer (uid 10001) mit einem schreibgeschützten Root-Dateisystem, jeder Linux-
-Capability verworfen und `no-new-privileges`. Der Service `migrate` hält den Login des Datenbank-Owners; der
-bereitstellende Container sieht ihn nie (das Volume `kept-owner` ist dort nicht eingehängt), bis du ihm für das nächtliche
-Backup einen gibst ([Backups](/de/admin/backups/#aktivieren)). `init` ist die einzige Ausnahme von der Nicht-root-Regel:
+Capability verworfen und `no-new-privileges`. Die Services `migrate` und `kept` halten den Login des
+Datenbank-Owners, sein Passwort schreibgeschützt aus dem Volume `kept-owner`, nie in `kept-config`: `kept` führt das
+nächtliche Backup aus ([der Owner-Login](/de/admin/backups/#aktivieren)). Eine Installation von vor 1.13.0 mit `KEPT_DB_OWNER_PASSWORD` in `.env` hat dieses Passwort stattdessen in der Umgebung des `kept`-Containers (`docker inspect` zeigt es). `init` ist die einzige Ausnahme von der Nicht-root-Regel:
 Es läuft als root, ohne Netzwerk und nur mit den Capabilities, die `.env` in deinem Ordner erstellen und dir übergeben,
 und beendet sich dann.
 

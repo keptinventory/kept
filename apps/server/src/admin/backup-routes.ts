@@ -19,9 +19,11 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import type pg from 'pg';
 import { z } from 'zod';
 import { audited } from '../audit/audited.js';
-import { requireScope } from '../auth/http.js';
+import { rateLimited, requireScope } from '../auth/http.js';
+import { limiterKey, reserveInWindow } from '../auth/sign-in-limiter.js';
 import { backupCron } from '../backup/config.js';
 import { type Restic, ResticError, type ResticRepo } from '../backup/restic/restic.js';
+import { readBackupRunner } from '../backup/runner.js';
 import {
   BACKUP_RUN_COLUMNS,
   type BackupRunRow,
@@ -62,9 +64,10 @@ import { markRecoveryKitStale, requireRecoveryKitAck } from '../setup/recovery-k
 // PUT  /api/v1/admin/backup            BackupSettingsInput + If-Match → BackupSettingsView;
 //                                      409 recovery_kit_required, 400 setting_locked,
 //                                      400 backup_password_weak
-// POST /api/v1/admin/backup/test       BackupTestInput → BackupTestResult
+// POST /api/v1/admin/backup/test       BackupTestInput → BackupTestResult; 429 rate_limited
+//                                      past TESTS_PER_TEN_MINUTES
 // POST /api/v1/admin/backup/run        → 202 BackupRun; 409 backup_running,
-//                                      409 backup_not_configured
+//                                      409 backup_not_configured, 409 backup_no_owner_login
 // GET  /api/v1/admin/backup/runs?kind&status&q&cursor → BackupRunsPage
 // GET  /api/v1/admin/backup/snapshots  → BackupSnapshotsPage (restic snapshots, cached 5 min)
 //
@@ -72,6 +75,12 @@ import { markRecoveryKitStale, requireRecoveryKitAck } from '../setup/recovery-k
 // home_assistant_backups first: the serving process never holds the database owner's login a
 // backup needs, and Home Assistant's backups hold the database, the files and the keys instead.
 // The reads stay, so the page loads.
+//
+// Setting backups up needs nothing in Compose or Helm (#377): the settings live in
+// instance_settings, the worker reads them at each run, and the view's `runner` says whether the
+// worker holds the owner login a backup needs (backup/runner.ts), so the page can say so before
+// the night. Test runs restic in this process with a short timeout (BACKUP_REQUEST_RESTIC_MS):
+// an unreachable bucket answers within a request, not after restic's ten minutes.
 //
 // "Run now" sends the `backup` system job with `{kind: 'manual', runId}`; the worker's backup
 // (backup/nightly.ts) records its run under that id, so the 202's row is the one the list shows
@@ -104,8 +113,20 @@ export function configureBackupRoutes(opts: { engine?: BackupEngine | null; env?
   snapshotCache.clear();
 }
 
+/** Tests per instance admin in ten minutes: each one starts restic against the target. */
+export const TESTS_PER_TEN_MINUTES = 10;
+/** How long restic may take for Test and the snapshot list (main.ts's engine): under a reverse
+ * proxy's usual 60-second wait, so an unreachable target is an answer, not a gateway error. */
+export const BACKUP_REQUEST_RESTIC_MS = 45_000;
+
 const notConfigured = () =>
   new AppError('backup_not_configured', 409, 'Choose where backups go and set their password.');
+const noOwnerLogin = () =>
+  new AppError(
+    'backup_no_owner_login',
+    409,
+    "This server can't run backups yet: Kept's worker has no database owner login (KEPT_OWNER_DATABASE_URL).",
+  );
 const noEngine = () =>
   new AppError('restic_failed', 503, 'The backup tool is not available in this process.', {
     reason: 'failed',
@@ -209,10 +230,11 @@ export async function backupRoutes(app: KeptApp, deps: InventoryDeps): Promise<v
     });
 
     admin.get('/api/v1/admin/backup', async (req): Promise<BackupSettingsView> => {
-      const { stored, version } = await scopedRead(pools, req, (_tx, client) =>
-        readStoredBackupSettings(client),
-      );
-      return backupSettingsView(stored, version, backupEnvOverlay(rawEnv));
+      const { stored, version, runner } = await scopedRead(pools, req, async (_tx, client) => ({
+        ...(await readStoredBackupSettings(client)),
+        runner: await readBackupRunner(client),
+      }));
+      return backupSettingsView(stored, version, backupEnvOverlay(rawEnv), runner);
     });
 
     admin.put(
@@ -248,7 +270,8 @@ export async function backupRoutes(app: KeptApp, deps: InventoryDeps): Promise<v
             changed: audit.changed,
           });
           snapshotCache.clear();
-          return { next, nextVersion, timeChanged: audit.changed.time === true };
+          const runner = await readBackupRunner(client);
+          return { next, nextVersion, runner, timeChanged: audit.changed.time === true };
         });
         // A new time moves the nightly schedule now, not at the worker's next start (pg-boss
         // keeps schedules in its tables; the worker's cron reads them). After the commit: a
@@ -259,16 +282,24 @@ export async function backupRoutes(app: KeptApp, deps: InventoryDeps): Promise<v
             req.log.warn({ err, time }, 'backup: the nightly schedule was not moved');
           });
         }
-        return backupSettingsView(saved.next, saved.nextVersion, overlay);
+        return backupSettingsView(saved.next, saved.nextVersion, overlay, saved.runner);
       },
     );
 
     admin.post(
       '/api/v1/admin/backup/test',
       { preHandler: [notInApp, httpsOnly], schema: { body: BackupTestInput.optional() } },
-      async (req): Promise<BackupTestResult> => {
+      async (req, reply): Promise<BackupTestResult> => {
         const init = req.body?.init === true;
         const { settings } = await scopedRead(pools, req, (_tx, client) => resolved(client));
+        // Each test starts restic against the target: a few per admin, then wait.
+        const limit = await reserveInWindow(
+          pools.auth,
+          limiterKey('backup-test', requireScope(req).userId),
+          TESTS_PER_TEN_MINUTES,
+          600,
+        );
+        if (!limit.allowed) throw rateLimited(reply, limit.retryAfter);
         const result = await withRepo(settings, async (restic, repo): Promise<BackupTestResult> => {
           try {
             await restic.snapshots(repo);
@@ -304,6 +335,8 @@ export async function backupRoutes(app: KeptApp, deps: InventoryDeps): Promise<v
         const overlay = backupEnvOverlay(rawEnv);
         const { stored } = await readStoredBackupSettings(client);
         if (!backupSettingsView(stored, 0, overlay).configured) throw notConfigured();
+        // Queued for a worker that can't run it, it would never show up in the list.
+        if ((await readBackupRunner(client)) === 'no_owner_login') throw noOwnerLogin();
         // One press at a time: a second "Run now" waits for this one's commit, then sees its
         // job queued (pg-boss) before the worker has written the run's row.
         await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['kept:backup-run-now']);

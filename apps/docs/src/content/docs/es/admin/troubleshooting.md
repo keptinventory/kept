@@ -30,7 +30,7 @@ Cada entrada es un síntoma, su causa y la solución. Los comandos asumen Docker
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | Configura ambas o desconfigura ambas para usar el par generado en el volumen de configuración |
 | `<path>/secrets.json exists but …; fix or restore it` | El archivo de claves generado está dañado: vuelve a poner las claves de [el kit de recuperación](/es/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | Apunta la copia de seguridad a otro disco |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Dale al worker `KEPT_OWNER_DATABASE_URL` ([copias de seguridad](/es/admin/backups/#activarlo)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Dale al worker `KEPT_OWNER_DATABASE_URL` ([el login del propietario](/es/admin/backups/#activarlo)) |
 | `set one backup target, not …` | Conserva una de `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_BUCKET`, `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | Añade las configuraciones S3 que nombra ([almacenamiento](/es/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | Añade el id de cliente o desconfigura el emisor |
@@ -114,7 +114,7 @@ docker compose exec db psql -U postgres -c "ALTER ROLE kept_app PASSWORD '<the n
 
 ## Las copias de seguridad no se ejecutan, o se activa la alerta "Copia de seguridad desactualizada"
 
-**Causa:** normalmente una de estas: sin destino o sin contraseña (no hay copia de seguridad sin cifrar), el worker sin `KEPT_OWNER_DATABASE_URL`, un destino de directorio no montado en el contenedor o uno que no pertenece al usuario de Kept (uid 10001).
+**Causa:** normalmente una de estas: sin destino o sin contraseña (no hay copia de seguridad sin cifrar), el worker sin `KEPT_OWNER_DATABASE_URL` (Administrador → Copias de seguridad dice "Las copias de seguridad aún no pueden ejecutarse"; un `compose.yaml` más antiguo), un destino de directorio no montado en el contenedor o uno que no pertenece al usuario de Kept (uid 10001).
 
 **Solución:** sigue [copias de seguridad](/es/admin/backups/#activarlo), luego ejecuta una manualmente y lee lo que dice:
 
@@ -147,9 +147,9 @@ Tras un fallo, un bloqueo obsoleto de restic puede bloquear cada ejecución: `ke
 
 ## `kept admin` dice `KEPT_OWNER_DATABASE_URL … is required`
 
-**Causa:** la mayoría de los comandos de administración necesitan el login del propietario de la base de datos, que solo tiene el servicio `migrate`.
+**Causa:** la mayoría de los comandos de administración necesitan el login del propietario de la base de datos, que tiene el servicio `migrate`, y también el servicio `kept` desde el `compose.yaml` de 1.14.9.
 
-**Solución:** ejecútalos como `docker compose run --rm migrate admin <command>`, o para `rotate-key`, `backup`, `restore` y `export`, dale al servicio `kept` el login del propietario en `compose.override.yaml` ([la CLI](/es/admin/cli/#ejecutarlo-bajo-compose)).
+**Solución:** ejecútalos como `docker compose run --rm migrate admin <command>`, o descarga el `compose.yaml` de esta versión, que da al servicio `kept` el login del propietario para `rotate-key`, `backup`, `restore` y `export` ([la CLI](/es/admin/cli/#ejecutarlo-bajo-compose)).
 
 ## Un contenedor solo de worker está no saludable
 

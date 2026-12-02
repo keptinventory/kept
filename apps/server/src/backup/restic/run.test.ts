@@ -2,6 +2,7 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { resticOf } from '../config.js';
 import { BackupSummary, messagesOf, splitLines } from './json.js';
 import { ResticError, type ResticRepo } from './restic.js';
 import { goRuntimeEnv, ResticCli } from './run.js';
@@ -102,6 +103,18 @@ describe('ResticCli', () => {
     const bin = await script('hang.sh', 'echo "retrying after 1.27s" >&2\nexec sleep 30');
     const started = Date.now();
     const err = await new ResticCli({ bin, timeouts: { quick: 300 } })
+      .snapshots(repo)
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ reason: 'unreachable' });
+    expect(Date.now() - started).toBeLessThan(10_000);
+  });
+
+  it("resticOf takes a request's shorter timeouts (Admin → Backups' Test, #377)", async () => {
+    const bin = await script('hang-request.sh', 'exec sleep 30');
+    const started = Date.now();
+    const err = await resticOf({ KEPT_RESTIC_BIN: bin, KEPT_DATA_DIR: dir }, undefined, {
+      quick: 300,
+    })
       .snapshots(repo)
       .catch((e: unknown) => e);
     expect(err).toMatchObject({ reason: 'unreachable' });

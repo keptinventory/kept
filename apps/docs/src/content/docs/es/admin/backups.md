@@ -19,55 +19,94 @@ Las claves **no** están en la copia de seguridad. Guarda [el kit de recuperaci�
 
 ## Dónde puede ir
 
-| Destino | Se configura con | El repositorio restic |
+| Destino | Lo que das | El repositorio restic |
 |---|---|---|
-| Un directorio: otro disco, o un recurso compartido NAS montado en el servidor | `KEPT_BACKUP_DIR` (absoluto, fuera de `KEPT_DATA_DIR`) | `<directory>/restic` |
-| Un bucket compatible con S3: AWS, o el endpoint S3 de otro proveedor | `KEPT_BACKUP_S3_BUCKET` y las demás `KEPT_BACKUP_S3_*` | `restic/` bajo `KEPT_BACKUP_S3_PREFIX` |
-| Un servidor SFTP | `KEPT_BACKUP_SFTP` (la sintaxis `sftp:` de restic), `KEPT_BACKUP_SFTP_KEY_FILE`, `KEPT_BACKUP_SFTP_KNOWN_HOSTS` | la ubicación que das |
+| Un directorio: otro disco, o un recurso compartido NAS montado en el servidor | su ruta, fuera de `KEPT_DATA_DIR` | `<directory>/restic` |
+| Un bucket compatible con S3: AWS, o el endpoint S3 de otro proveedor | el endpoint, la región, el bucket, el prefijo y las claves | `restic/` bajo el prefijo |
+| Un servidor SFTP | host, puerto, usuario, ruta, su clave de host y una clave privada | la ruta que das |
 
-Elige un solo destino. Mejor otra máquina u otro sitio: un directorio en el mismo disco que los datos de Kept se rechaza, y la página de estado avisa si el destino comparte disco con ellos. El endpoint S3 de Cloudflare R2 ya se ha usado con Kept; se espera que el de Backblaze B2 funcione, pero no se ha probado. SFTP fija la clave del host del servidor desde el archivo known-hosts y solo se conecta si coincide.
+Elige un solo destino. Mejor otra máquina u otro sitio: un directorio en el mismo disco que los datos de Kept se rechaza, y la página de estado avisa si el destino comparte disco con ellos. El endpoint S3 de Cloudflare R2 ya se ha usado con Kept; se espera que el de Backblaze B2 funcione, pero no se ha probado. SFTP fija la clave del host del servidor y solo se conecta si coincide.
 
 ## Activarlo
 
-Los administradores de la instancia ponen el destino y la contraseña en **Administrador → Copias de seguridad**, por HTTPS, después de confirmar el kit de recuperación. "Prueba" comprueba que Kept puede abrir (o crear) el repositorio; "Ejecutar ahora" ejecuta una de inmediato. Una variable de entorno supera a la pantalla y aparece ahí como bloqueada, para que un operador pueda corregir el destino en el despliegue.
+Todo se configura en **Administrador → Copias de seguridad**, por un administrador de la instancia, por HTTPS,
+después de confirmar el [kit de recuperación](/es/admin/recovery-kit/):
 
-**La contraseña** tiene al menos 12 caracteres (`KEPT_BACKUP_PASSWORD`, o se configura en la pantalla).
-**Sin contraseña, no hay copia:** Kept nunca escribe una copia sin cifrar. Si pierdes la contraseña, la
-copia será ilegible, por eso está en el kit de recuperación.
+1. **Elige adónde van las copias** y rellena sus campos.
+2. **Pon la contraseña**, de al menos 12 caracteres. **Sin contraseña, no hay copia:** Kept nunca escribe una
+   copia sin cifrar. Si pierdes la contraseña, la copia será ilegible, por eso está en el kit de recuperación.
+3. **Guardar.** La copia se ejecuta cada noche a la hora indicada (UTC).
+4. **Prueba**: Kept abre el repositorio con la contraseña guardada, u ofrece crearlo. Un destino que no
+   responde en 45 segundos se notifica, con el motivo ("No se pudo alcanzar", "Contraseña incorrecta").
+   **Ejecutar ahora** ejecuta una copia de inmediato.
 
-La copia se ejecuta en el worker como propietario de la base de datos, por lo que el worker también necesita `KEPT_OWNER_DATABASE_URL`.
-Con Compose, `compose.yaml` ya pasa todas las variables `KEPT_BACKUP_*` de `.env`
-a Kept y a `migrate` (que toma una instantánea antes de una actualización); un `compose.override.yaml`
-junto a él añade el inicio de sesión del propietario y, para un destino de directorio, el montaje en ambos:
+**Un bucket o SFTP no necesita ningún cambio en Docker Compose ni en Helm.** Un directorio necesita primero ese
+disco montado en el contenedor (abajo), ya que Kept solo puede escribir donde el contenedor ve.
+
+### Qué guarda la página y quién lo ve
+
+- La configuración se guarda en la base de datos de Kept. La contraseña, la clave secreta del bucket y la clave
+  privada SFTP se **cifran con la clave secreta de Kept** antes de guardarse, y nunca se devuelven al navegador:
+  la página muestra "Guardado, nunca se mostrará nuevamente" y un botón "Reemplazar".
+- Nunca se escriben en un registro, y el registro de auditoría anota que un secreto cambió, nunca su valor. Como
+  todo secreto en Kept, la copia de la base de datos los guarda aún cifrados.
+- Solo los administradores de la instancia pueden abrir la página o cambiar algo en ella. "Prueba" está limitada
+  a 10 intentos en 10 minutos por administrador.
+- Un cambio deja obsoleto un kit de recuperación descargado: descárgalo de nuevo.
+
+### Configurado por el servidor en su lugar
+
+Una variable de entorno supera a la página y aparece ahí como "Establecido por el entorno del servidor", de solo
+lectura, para que un operador pueda fijar un campo en el despliegue: `KEPT_BACKUP_DIR`,
+`KEPT_BACKUP_S3_*` o `KEPT_BACKUP_SFTP*` fijan el destino, `KEPT_BACKUP_PASSWORD` la contraseña,
+`KEPT_BACKUP_TIME` y `KEPT_BACKUP_KEEP_*` sus propios campos. Una instalación que las configura sigue
+funcionando como antes. Mira la [referencia de configuración](/es/reference/configuration/).
+
+### El inicio de sesión del propietario
+
+Una copia vuelca todas las tablas, así que se ejecuta como propietario de la base de datos: el proceso que
+ejecuta los trabajos en segundo plano de Kept necesita `KEPT_OWNER_DATABASE_URL`.
+
+- **Docker Compose:** `compose.yaml` da al servicio `kept` el inicio de sesión del propietario desde 1.14.9,
+  con su contraseña de solo lectura desde el volumen `kept-owner`. Con un `compose.yaml` más antiguo, descarga
+  el de esta versión ([actualizaciones](/es/admin/upgrades/)); un `compose.override.yaml` que añadía el inicio
+  de sesión sigue funcionando y se puede quitar.
+  Una instalación anterior a 1.13.0 que mantiene `KEPT_DB_OWNER_PASSWORD` en `.env` tiene esa contraseña en la URL, así que está en el entorno del contenedor `kept` (`docker inspect` la muestra).
+- **Helm:** `backup.enabled` (activado por defecto) se lo da al pod que ejecuta los trabajos.
+- Sin él, Administrador → Copias de seguridad dice "Las copias de seguridad aún no pueden ejecutarse" y
+  **Ejecutar ahora** espera; una copia configurada de todos modos genera una alerta a los administradores cada
+  noche, no un hueco silencioso.
+
+### Un destino de directorio
+
+Monta el disco en `kept` y en `migrate` (que toma la instantánea antes de una actualización), con un
+`compose.override.yaml` junto a `compose.yaml`:
 
 ```yaml
 services:
   kept:
-    environment:
-      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
-      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
     volumes:
-      - kept-owner:/owner:ro
       - /mnt/backup/kept:/backups
   migrate:
     volumes:
       - /mnt/backup/kept:/backups
 ```
 
-La contraseña del propietario proviene del volumen `kept-owner`, donde el bootstrap la guarda (una instalación
-anterior a 1.13.0 con `KEPT_DB_OWNER_PASSWORD` en `.env` usa esa en su lugar, y la línea del archivo
-no hace nada).
-
-Luego pon el destino y la contraseña en la pantalla, o fíjalos en `.env`
-(`KEPT_BACKUP_DIR=/backups`, `KEPT_BACKUP_PASSWORD=…`).
-
-El directorio debe pertenecer al usuario de Kept:
+Luego elige **Directorio** con la ruta `/backups`. El directorio debe pertenecer al usuario de Kept:
 
 ```sh
 sudo mkdir -p /mnt/backup/kept
 sudo chown 10001:10001 /mnt/backup/kept
 sudo chmod 700 /mnt/backup/kept
 ```
+
+Con Helm, `backup.persistence` le da un volumen en `/backups`.
+
+### Home Assistant
+
+La [app de Home Assistant](/es/install/home-assistant/) no ejecuta las copias de seguridad propias de Kept: las
+copias de seguridad de Home Assistant guardan la base de datos, los archivos y las claves de Kept.
+Administrador → Copias de seguridad lo indica ahí, y no ofrece ninguna configuración.
 
 ## Cuándo y cuánto tiempo
 

@@ -23,61 +23,98 @@ The keys are **not** in the backup. Keep [the recovery kit](/admin/recovery-kit/
 
 ## Where it can go
 
-| Target | Set with | The restic repository |
+| Target | What you give | The restic repository |
 |---|---|---|
-| A directory: another disk, or a NAS share mounted on the server | `KEPT_BACKUP_DIR` (absolute, outside `KEPT_DATA_DIR`) | `<directory>/restic` |
-| An S3-compatible bucket: AWS, or another provider's S3 endpoint | `KEPT_BACKUP_S3_BUCKET` and the other `KEPT_BACKUP_S3_*` | `restic/` under `KEPT_BACKUP_S3_PREFIX` |
-| An SFTP server | `KEPT_BACKUP_SFTP` (restic's `sftp:` syntax), `KEPT_BACKUP_SFTP_KEY_FILE`, `KEPT_BACKUP_SFTP_KNOWN_HOSTS` | the location you give |
+| A directory: another disk, or a NAS share mounted on the server | its path, outside `KEPT_DATA_DIR` | `<directory>/restic` |
+| An S3-compatible bucket: AWS, or another provider's S3 endpoint | the endpoint, region, bucket, prefix and keys | `restic/` under the prefix |
+| An SFTP server | host, port, user, path, its host key, and a private key | the path you give |
 
 Set one target. Prefer another machine or another site: a directory on the same disk as Kept's
 data is refused, and the status page warns when the target shares a disk with it. Cloudflare R2's S3
 endpoint has been used with Kept; Backblaze B2's is expected to work but hasn't been tested. SFTP pins the server's
-host key from the known-hosts file and connects only if it matches.
+host key and connects only if it matches.
 
 ## Turning it on
 
-Instance admins set the target and the password in **Admin → Backups**, over HTTPS, after
-acknowledging the recovery kit. "Test" checks Kept can open (or create) the repository; "Run now"
-runs one at once. An environment variable beats the screen and shows there as locked, so an
-operator can fix the target in the deployment.
+Everything is set in **Admin → Backups**, by an instance admin, over HTTPS, after acknowledging the
+[recovery kit](/admin/recovery-kit/):
 
-**The password** is at least 12 characters (`KEPT_BACKUP_PASSWORD`, or set on the screen).
-**No password, no backup:** Kept never writes an unencrypted backup. Lose the password and the
-backup is unreadable, which is why it is in the recovery kit.
+1. **Choose where backups go** and fill in its fields.
+2. **Set the password**, at least 12 characters. **No password, no backup:** Kept never writes an
+   unencrypted backup. Lose the password and the backup is unreadable, which is why it is in the
+   recovery kit.
+3. **Save.** The backup runs every night at the time shown (UTC).
+4. **Test**: Kept opens the repository with the saved password, or offers to create it. A target
+   that doesn't answer in 45 seconds is reported, with the reason ("Couldn't reach it", "Wrong
+   password"). **Run now** runs a backup at once.
 
-The backup runs in the worker as the database owner, so the worker needs `KEPT_OWNER_DATABASE_URL`
-as well. With Compose, `compose.yaml` already passes every `KEPT_BACKUP_*` variable from `.env`
-to Kept and to `migrate` (which takes a snapshot before an upgrade); a `compose.override.yaml`
-next to it adds the owner login and, for a directory target, the mount on both:
+**A bucket or SFTP needs no change to Docker Compose or Helm.** A directory needs that disk mounted
+on the container first (below), since Kept can only write where the container can see.
+
+### What the page keeps, and who sees it
+
+- The settings are stored in Kept's database. The password, the bucket's secret key and the SFTP
+  private key are **encrypted with Kept's secret key** before they are stored, and are never sent
+  back to the browser: the page shows "Saved, never shown again" and a Replace button.
+- They are never written to a log, and the audit log records that a secret changed, never its
+  value. Like every secret in Kept, the database backup holds them still encrypted.
+- Only instance admins can open the page or change anything on it. Test is limited to 10 tries in
+  10 minutes per admin.
+- A change makes a downloaded recovery kit stale: download it again.
+
+### Set by the server instead
+
+An environment variable beats the page and shows there as "Set by the server's environment",
+read-only, so an operator can fix a field in the deployment: `KEPT_BACKUP_DIR`,
+`KEPT_BACKUP_S3_*` or `KEPT_BACKUP_SFTP*` fix the target, `KEPT_BACKUP_PASSWORD` the password,
+`KEPT_BACKUP_TIME` and `KEPT_BACKUP_KEEP_*` their own fields. An install that sets them keeps
+working as before. See the [configuration reference](/reference/configuration/).
+
+### The owner login
+
+A backup dumps every table, so it runs as the database owner: the process that runs Kept's
+background jobs needs `KEPT_OWNER_DATABASE_URL`.
+
+- **Docker Compose:** `compose.yaml` gives the `kept` service the owner login from 1.14.9, its
+  password read-only from the `kept-owner` volume. With an older `compose.yaml`, download this
+  version's ([upgrades](/admin/upgrades/)); a `compose.override.yaml` that added the login still
+  works and can go. An install from before 1.13.0 that keeps `KEPT_DB_OWNER_PASSWORD` in `.env`
+  has that password in the URL instead, so it is in the `kept` container's environment
+  (`docker inspect` shows it).
+- **Helm:** `backup.enabled` (on by default) gives it to the pod that runs the jobs.
+- Without it, Admin → Backups says "Backups can't run yet" and **Run now** waits; a backup set up
+  anyway is an admin alert each night, not a silent gap.
+
+### A directory target
+
+Mount the disk on both `kept` and `migrate` (which takes the snapshot before an upgrade), with a
+`compose.override.yaml` next to `compose.yaml`:
 
 ```yaml
 services:
   kept:
-    environment:
-      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
-      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
     volumes:
-      - kept-owner:/owner:ro
       - /mnt/backup/kept:/backups
   migrate:
     volumes:
       - /mnt/backup/kept:/backups
 ```
 
-The owner's password comes from the `kept-owner` volume, where the bootstrap keeps it (an install
-from before 1.13.0 with `KEPT_DB_OWNER_PASSWORD` in `.env` uses that instead, and the file line
-does nothing).
-
-Then either set the target and the password on the screen, or lock them in `.env`
-(`KEPT_BACKUP_DIR=/backups`, `KEPT_BACKUP_PASSWORD=…`).
-
-The directory must belong to Kept's user:
+Then choose **Directory** with the path `/backups`. The directory must belong to Kept's user:
 
 ```sh
 sudo mkdir -p /mnt/backup/kept
 sudo chown 10001:10001 /mnt/backup/kept
 sudo chmod 700 /mnt/backup/kept
 ```
+
+With Helm, `backup.persistence` gives it a volume at `/backups`.
+
+### Home Assistant
+
+The [Home Assistant app](/install/home-assistant/) doesn't run Kept's own backups: Home
+Assistant's backups hold Kept's database, files and keys. Admin → Backups says so there, and
+offers no settings.
 
 ## When and how long
 

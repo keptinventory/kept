@@ -28,6 +28,15 @@ Anche un rilascio può cambiare `compose.yaml`; le sue note lo indicano. Scarica
 `KEPT_EXTRA_ADDRESSES` e imposta da sé `KEPT_TRUSTED_PROXIES`. Quelle righe in `.env` non fanno nulla finché
 non scarichi il `compose.yaml` (o il `compose.full.yaml`) di 1.14.5 e avvii `docker compose up -d`.
 
+### Backup configurati da Admin → Backup (1.14.9)
+
+Dalla 1.14.9, `compose.yaml` dà al servizio `kept` il login del proprietario del database, di cui il backup
+notturno ha bisogno, così una destinazione bucket o SFTP si configura in Admin → Backup senza nient'altro da cambiare.
+Scarica il `compose.yaml` (o il `compose.full.yaml`) della 1.14.9 per averlo
+([sopra](#impostazioni-che-richiedono-il-nuovo-composeyaml)); fino ad allora Admin → Backup dice "I backup non
+possono ancora essere eseguiti". Un `compose.override.yaml` che aggiungeva il login del proprietario per i backup si può
+togliere (non fa danni se resta); i suoi mount delle directory restano.
+
 ### Caddy e Ollama spostati in compose.full.yaml
 
 Dal 1.14.5, `compose.yaml` avvia solo Kept e il suo database. Caddy (il profilo `https`),
@@ -67,8 +76,8 @@ Dal 1.13.0, `compose.yaml` non ha bisogno di una copia del repository né di pas
 com'è: le sue cinque righe `KEPT_DB_*_PASSWORD` in `.env` vengono usate così come sono
 ([un'installazione da prima del 1.13.0](/it/install/compose/#uninstallazione-precedente-alla-1130)). Due cose da
 sapere: un `KEPT_IMAGE` vuoto non compila più il checkout (avvia il rilascio che nomina `compose.yaml`),
-e il `compose.override.yaml` del backup notturno legge la password del proprietario dal volume
-`kept-owner` una volta che `.env` non la contiene più ([backup](/it/admin/backups/#come-attivarlo)).
+e la password del proprietario viene letta dal volume `kept-owner` una volta che `.env` non la contiene
+più ([il login del proprietario](/it/admin/backups/#come-attivarlo)).
 
 Il servizio `migrate` a esecuzione singola avvia prima `kept migrate`: le migrazioni si applicano **una sola volta, sotto un
 blocco del database**, prima che la nuova versione serva una richiesta. Le migrazioni di Kept aggiungono solo (una colonna o

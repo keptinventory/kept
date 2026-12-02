@@ -6,6 +6,10 @@
  * instance admins" to anyone else; its chunk loads on demand from assets/household/
  * (vite.config.ts), and offline the frame's error screen says "Needs a connection".
  *
+ * The worker records at its start whether it holds the database owner login a backup needs
+ * (`runner`, #377); without it the page says so and Run now waits, so a backup set up here never
+ * silently doesn't run.
+ *
  * In the Home Assistant app (D272; `homeAssistant` on GET /admin/status, as Admin → Status reads)
  * Kept's own backups can't run: the serving process never holds the database owner's login, and the
  * server answers 409 `home_assistant_backups` to the target, Test and Run now. The page says so
@@ -121,9 +125,28 @@ function Summary({
           <Trans>Edit</Trans>
         </Button>
         <TestButton disabled={!https || !view.configured} />
-        <RunNowButton disabled={!view.configured} />
+        <RunNowButton disabled={!view.configured || view.runner === 'no_owner_login'} />
       </div>
     </div>
+  );
+}
+
+/** The worker has no database owner login (#377), which a backup needs: what is set up here
+ * doesn't run until it has one. Compose's file gives it from this version on; Helm's
+ * `backup.enabled` does. */
+function NoOwnerLogin() {
+  const composeFile = 'compose.yaml';
+  const command = 'docker compose up -d';
+  const helmValue = 'backup.enabled';
+  return (
+    <Notice tone="warn" title={<Trans>Backups can’t run yet</Trans>}>
+      <Trans>
+        Kept’s worker has no database owner login, which a backup needs. With Docker Compose,
+        download this version’s <span className="ltr">{composeFile}</span> and run{' '}
+        <span className="ltr">{command}</span> again. With Helm, turn{' '}
+        <span className="ltr">{helmValue}</span> on.
+      </Trans>
+    </Notice>
   );
 }
 
@@ -166,6 +189,7 @@ function AdminBackupsPage() {
           </Trans>
         </Notice>
       ) : null}
+      {view.runner === 'no_owner_login' ? <NoOwnerLogin /> : null}
       {status.data?.backup?.sameVolume ? (
         <Notice tone="warn" title={<Trans>Backups are on the same disk as your data</Trans>}>
           <Trans>

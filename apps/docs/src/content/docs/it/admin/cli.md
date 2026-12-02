@@ -11,8 +11,9 @@ qualcosa viene inserito nel registro di audit, e la persona a cui è legato l'ac
 
 ## Eseguirlo sotto Compose
 
-La maggior parte dei comandi richiede il login del **proprietario** del database (`KEPT_OWNER_DATABASE_URL`), che solo il
-servizio `migrate` una-tantum detiene; il container che serve non lo detiene mai. Il suo entrypoint è `kept`, quindi:
+La maggior parte dei comandi richiede il login del **proprietario** del database (`KEPT_OWNER_DATABASE_URL`). Lo detiene il
+servizio `migrate` una-tantum, e anche il servizio `kept` dal `compose.yaml` della 1.14.9 (per il
+backup notturno). L'entrypoint di `migrate` è `kept`, quindi:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -21,13 +22,13 @@ docker compose run --rm migrate admin <command>
 Due tipi di comando necessitano invece dei volumi del container che serve:
 
 - `recovery-kit` legge le chiavi dal volume di configurazione e le stampa anche senza database:
-  `docker compose exec kept kept admin recovery-kit`. Con `KEPT_OWNER_DATABASE_URL` (sotto) contiene anche
-  il repository di backup, la sua password e le sue credenziali.
+  `docker compose exec kept kept admin recovery-kit`. Con il login del proprietario (il `compose.yaml`
+  della 1.14.9) contiene anche il repository di backup, la sua password e le sue credenziali.
 - `token create` richiede le chiavi e i login del servizio, che il container `kept` possiede:
   `docker compose exec kept kept admin token create …` ([sotto](#un-token-dal-server)).
 - `rotate-key`, `backup`, `restore` e `export` richiedono le chiavi o i file oltre al login
-  del proprietario. Dai al servizio `kept` `KEPT_OWNER_DATABASE_URL` in un `compose.override.yaml`
-  ([come per i backup](/it/admin/backups/#come-attivarlo)), poi eseguili in un container usa-e-getta:
+  del proprietario, che il servizio `kept` possiede ([il login del proprietario](/it/admin/backups/#come-attivarlo)).
+  Eseguili in un container usa-e-getta:
   `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Comandi

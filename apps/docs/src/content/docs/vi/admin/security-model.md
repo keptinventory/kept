@@ -18,7 +18,7 @@ Kept kết nối với Postgres bằng bốn tài khoản đăng nhập, mỗi t
 
 Mọi yêu cầu chạy trong một giao dịch ghi tên người đã đăng nhập, và mọi chính sách hỏi một hàm về các địa điểm người đó thuộc. Khi không ai được thiết lập, các chính sách không trả về gì, nên một đường dẫn mã quên phạm vi bị chặn lại. Một kiểm tra rò rỉ toàn schema kiểm tra các đường dẫn yêu cầu, xác thực và công việc nền. Chi tiết nằm ở [bảo mật cấp dòng](/vi/developers/rls/).
 
-Điều này có nghĩa gì với bạn: vùng chứa phục vụ không bao giờ giữ tài khoản đăng nhập của chủ sở hữu trừ khi bạn cho nó một tài khoản cho sao lưu ([sao lưu](/vi/admin/backups/#bật-lên)). Một quản trị viên máy chủ **không có quyền truy cập trong ứng dụng** đến các địa điểm của người khác; một người vận hành có quyền truy cập cơ sở dữ liệu có thể bỏ qua điều đó, nên chính cơ sở dữ liệu phải được giữ riêng cho máy chủ.
+Điều này có nghĩa gì với bạn: các yêu cầu không bao giờ chạy với tư cách chủ sở hữu. Tiến trình chạy bản sao lưu hằng đêm giữ đăng nhập của chủ sở hữu, vì một bản sao lưu đọc mọi bảng ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)); với Compose đó là container `kept`. Chủ sở hữu làm được điều mà các đăng nhập khác không làm được: thay đổi lược đồ và viết lại nhật ký kiểm toán. Xóa hai dòng biến môi trường và dòng volume khỏi dịch vụ `kept` trong `compose.yaml` sẽ đưa nó ra khỏi container đó, và tắt các bản sao lưu riêng của Kept. Một quản trị viên máy chủ **không có quyền truy cập trong ứng dụng** đến các địa điểm của người khác; một người vận hành có quyền truy cập cơ sở dữ liệu có thể bỏ qua điều đó, nên chính cơ sở dữ liệu phải được giữ riêng cho máy chủ.
 
 ## Khóa và mã hóa
 

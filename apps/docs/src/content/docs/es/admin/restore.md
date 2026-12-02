@@ -17,7 +17,7 @@ Se niega a restaurar en una base de datos que contenga algo, por lo que no se pu
    ```
 
    Esto ejecuta la CLI en un contenedor `kept` desechable, que tiene el volumen de datos, las claves, el inicio de sesión del propietario
-   de tu `compose.override.yaml`, y la configuración de copias de seguridad (la de `.env`, o la guardada en
+   (`compose.yaml` lo da desde 1.14.9), y la configuración de copias de seguridad (la de `.env`, o la guardada en
    Administrador → Copias de seguridad; mira [copias de seguridad](/es/admin/backups/#activarlo)).
 
 2. **Crea una base de datos vacía** junto a la activa, como superusuario de la base de datos:

@@ -29709,6 +29709,18 @@ msgstr "Use the kind's icon"
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 
+#: src/routes/_app/admin.backups.tsx
+msgid "Backups can’t run yet"
+msgstr "Backups can’t run yet"
+
+#: src/components/ops/backup-target-form.tsx
+msgid "Backups can’t run yet: Kept’s worker has no database owner login."
+msgstr "Backups can’t run yet: Kept’s worker has no database owner login."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+msgstr "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+
 #: src/components/places/rack.tsx
 #: src/components/things/move-sheet.tsx
 msgid "It can still go here."

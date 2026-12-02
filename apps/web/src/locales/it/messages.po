@@ -29709,6 +29709,18 @@ msgstr "Usa l’icona del tipo"
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Compare nel menu, nella Home e ovunque questo luogo sia elencato. Senza, compare l’icona del tipo."
 
+#: src/routes/_app/admin.backups.tsx
+msgid "Backups can’t run yet"
+msgstr "I backup non possono ancora essere eseguiti"
+
+#: src/components/ops/backup-target-form.tsx
+msgid "Backups can’t run yet: Kept’s worker has no database owner login."
+msgstr "I backup non possono ancora essere eseguiti: il processo delle attività di Kept non ha l’accesso del proprietario del database."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+msgstr "Il processo delle attività di Kept non ha l’accesso del proprietario del database, che serve a un backup. Con Docker Compose, scarica il <0>{composeFile}</0> di questa versione ed esegui di nuovo <1>{command}</1>. Con Helm, attiva <2>{helmValue}</2>."
+
 #: src/components/places/rack.tsx
 #: src/components/things/move-sheet.tsx
 msgid "It can still go here."

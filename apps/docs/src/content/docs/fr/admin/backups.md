@@ -19,49 +19,72 @@ Les clés ne sont **pas** dans la sauvegarde. Conservez [le kit de récupératio
 
 ## Où cela peut aller
 
-| Cible | Défini avec | Le dépôt restic |
+| Cible | Ce que vous indiquez | Le dépôt restic |
 |---|---|---|
-| Un répertoire : un autre disque, ou un partage NAS monté sur le serveur | `KEPT_BACKUP_DIR` (absolu, en dehors de `KEPT_DATA_DIR`) | `<directory>/restic` |
-| Un compartiment compatible S3 : AWS, ou le point de terminaison S3 d'un autre fournisseur | `KEPT_BACKUP_S3_BUCKET` et les autres `KEPT_BACKUP_S3_*` | `restic/` sous `KEPT_BACKUP_S3_PREFIX` |
-| Un serveur SFTP | `KEPT_BACKUP_SFTP` (la syntaxe `sftp:` de restic), `KEPT_BACKUP_SFTP_KEY_FILE`, `KEPT_BACKUP_SFTP_KNOWN_HOSTS` | l'emplacement que vous indiquez |
+| Un répertoire : un autre disque, ou un partage NAS monté sur le serveur | son chemin, en dehors de `KEPT_DATA_DIR` | `<directory>/restic` |
+| Un compartiment compatible S3 : AWS, ou le point de terminaison S3 d'un autre fournisseur | le point de terminaison, la région, le compartiment, le préfixe et les clés | `restic/` sous le préfixe |
+| Un serveur SFTP | hôte, port, utilisateur, chemin, sa clé d'hôte et une clé privée | le chemin que vous indiquez |
 
-Définissez une seule cible. Privilégiez une autre machine ou un autre site : un répertoire sur le même disque que les données de Kept est refusé, et la page de statut avertit lorsque la cible partage un disque avec lui. Le point de terminaison S3 de Cloudflare R2 a déjà servi avec Kept ; celui de Backblaze B2 devrait fonctionner mais n'a pas été testé. SFTP fige la clé d'hôte du serveur depuis le fichier known-hosts et ne se connecte que si elle correspond.
+Définissez une seule cible. Privilégiez une autre machine ou un autre site : un répertoire sur le même disque que les données de Kept est refusé, et la page de statut avertit lorsque la cible partage un disque avec lui. Le point de terminaison S3 de Cloudflare R2 a déjà servi avec Kept ; celui de Backblaze B2 devrait fonctionner mais n'a pas été testé. SFTP fige la clé d'hôte du serveur et ne se connecte que si elle correspond.
 
 ## L'activer
 
-Les administrateurs d'instance définissent la cible et le mot de passe dans **Administration → Sauvegardes**, en HTTPS, après avoir pris connaissance du kit de récupération. "Tester" vérifie que Kept peut ouvrir (ou créer) le dépôt ; "Lancer maintenant" en lance un immédiatement. Une variable d'environnement prime sur l'écran et apparaît verrouillée, pour qu'un opérateur puisse corriger la cible dans le déploiement.
+Tout se règle dans **Administration → Sauvegardes**, par un administrateur d'instance, en HTTPS, après avoir pris connaissance du [kit de récupération](/fr/admin/recovery-kit/) :
 
-**Le mot de passe** fait au moins 12 caractères (`KEPT_BACKUP_PASSWORD`, ou défini sur l'écran).
-**Pas de mot de passe, pas de sauvegarde :** Kept n'écrit jamais de sauvegarde non chiffrée. Perdez le mot de passe et la sauvegarde devient illisible, c'est pourquoi il figure dans le kit de récupération.
+1. **Choisissez où vont les sauvegardes** et remplissez ses champs.
+2. **Définissez le mot de passe**, d'au moins 12 caractères. **Pas de mot de passe, pas de sauvegarde :** Kept n'écrit jamais de sauvegarde non chiffrée. Perdez le mot de passe et la sauvegarde devient illisible, c'est pourquoi il figure dans le kit de récupération.
+3. **Enregistrer.** La sauvegarde s'exécute chaque nuit à l'heure affichée (UTC).
+4. **Tester** : Kept ouvre le dépôt avec le mot de passe enregistré, ou propose de le créer. Une cible qui ne répond pas en 45 secondes est signalée, avec la raison ("Injoignable", "Mauvais mot de passe"). **Lancer maintenant** lance une sauvegarde immédiatement.
 
-La sauvegarde s'exécute dans le worker en tant que propriétaire de la base de données, le worker a donc aussi besoin de `KEPT_OWNER_DATABASE_URL`. Avec Compose, `compose.yaml` transmet déjà toutes les variables `KEPT_BACKUP_*` depuis `.env` à Kept et à `migrate` (qui prend un instantané avant une mise à jour) ; un `compose.override.yaml` à côté ajoute la connexion du propriétaire et, pour une cible répertoire, le montage sur les deux :
+**Un compartiment ou SFTP ne demande aucune modification de Docker Compose ni de Helm.** Un répertoire demande d'abord que ce disque soit monté dans le conteneur (ci-dessous), puisque Kept ne peut écrire que là où le conteneur voit.
+
+### Ce que la page conserve, et qui le voit
+
+- Les réglages sont stockés dans la base de données de Kept. Le mot de passe, la clé secrète du compartiment et la clé privée SFTP sont **chiffrés avec la clé secrète de Kept** avant d'être stockés, et ne sont jamais renvoyés au navigateur : la page affiche "Enregistré, plus jamais affiché" et un bouton "Remplacer".
+- Ils ne sont jamais écrits dans un journal, et le journal d'audit enregistre qu'un secret a changé, jamais sa valeur. Comme tout secret dans Kept, la sauvegarde de la base de données les contient toujours chiffrés.
+- Seuls les administrateurs d'instance peuvent ouvrir la page ou y modifier quoi que ce soit. "Tester" est limité à 10 essais en 10 minutes par administrateur.
+- Une modification rend obsolète un kit de récupération téléchargé : téléchargez-le à nouveau.
+
+### Défini par le serveur à la place
+
+Une variable d'environnement prime sur la page et y apparaît comme "Défini par l'environnement du serveur", en lecture seule, pour qu'un opérateur puisse fixer un champ dans le déploiement : `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_*` ou `KEPT_BACKUP_SFTP*` fixent la cible, `KEPT_BACKUP_PASSWORD` le mot de passe, `KEPT_BACKUP_TIME` et `KEPT_BACKUP_KEEP_*` leurs propres champs. Une installation qui les définit continue de fonctionner comme avant. Voir la [référence de configuration](/fr/reference/configuration/).
+
+### La connexion du propriétaire
+
+Une sauvegarde exporte chaque table, elle s'exécute donc en tant que propriétaire de la base de données : le processus qui exécute les tâches d'arrière-plan de Kept a besoin de `KEPT_OWNER_DATABASE_URL`.
+
+- **Docker Compose :** `compose.yaml` donne au service `kept` la connexion du propriétaire à partir de la 1.14.9, son mot de passe en lecture seule depuis le volume `kept-owner`. Avec un `compose.yaml` plus ancien, téléchargez celui de cette version ([mises à niveau](/fr/admin/upgrades/)) ; un `compose.override.yaml` qui ajoutait la connexion fonctionne toujours et peut être retiré.
+  Une installation antérieure à la 1.13.0 qui garde `KEPT_DB_OWNER_PASSWORD` dans `.env` a ce mot de passe dans l'URL à la place, donc dans l'environnement du conteneur `kept` (`docker inspect` le montre).
+- **Helm :** `backup.enabled` (activé par défaut) la donne au pod qui exécute les tâches.
+- Sans elle, Administration → Sauvegardes indique "Les sauvegardes ne peuvent pas encore s’exécuter" et **Lancer maintenant** attend ; une sauvegarde configurée malgré tout déclenche une alerte pour les administrateurs chaque nuit, pas un trou silencieux.
+
+### Une cible répertoire
+
+Montez le disque sur `kept` et sur `migrate` (qui prend l'instantané avant une mise à niveau), avec un `compose.override.yaml` à côté de `compose.yaml` :
 
 ```yaml
 services:
   kept:
-    environment:
-      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
-      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
     volumes:
-      - kept-owner:/owner:ro
       - /mnt/backup/kept:/backups
   migrate:
     volumes:
       - /mnt/backup/kept:/backups
 ```
 
-Le mot de passe du propriétaire provient du volume `kept-owner`, où l'amorçage le conserve (une installation antérieure à la 1.13.0 avec `KEPT_DB_OWNER_PASSWORD` dans `.env` utilise plutôt celui-ci, et la ligne du fichier ne fait rien).
-
-Puis définissez la cible et le mot de passe sur l'écran, ou verrouillez-les dans `.env`
-(`KEPT_BACKUP_DIR=/backups`, `KEPT_BACKUP_PASSWORD=…`).
-
-Le répertoire doit appartenir à l'utilisateur de Kept :
+Puis choisissez **Dossier** avec le chemin `/backups`. Le répertoire doit appartenir à l'utilisateur de Kept :
 
 ```sh
 sudo mkdir -p /mnt/backup/kept
 sudo chown 10001:10001 /mnt/backup/kept
 sudo chmod 700 /mnt/backup/kept
 ```
+
+Avec Helm, `backup.persistence` lui donne un volume sur `/backups`.
+
+### Home Assistant
+
+L'[application Home Assistant](/fr/install/home-assistant/) n'exécute pas les sauvegardes propres à Kept : les sauvegardes de Home Assistant contiennent la base de données, les fichiers et les clés de Kept. Administration → Sauvegardes l'indique là, et ne propose aucun réglage.
 
 ## Quand et combien de temps
 

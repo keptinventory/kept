@@ -15,7 +15,7 @@ Kept stellt **nur in eine neue, leere Datenbank** wieder her, prüft sie und üb
    docker compose run --rm --no-deps --entrypoint kept kept admin backup --list
    ```
 
-   Das führt die CLI in einem einmaligen `kept`-Container aus, der das Daten-Volume, die Schlüssel, das Besitzer-Login aus deiner `compose.override.yaml` und die Backup-Einstellungen (die aus `.env` oder die in Admin → Sicherungen gespeicherten; siehe [Sicherungen](/de/admin/backups/#aktivieren)) hat.
+   Das führt die CLI in einem einmaligen `kept`-Container aus, der das Daten-Volume, die Schlüssel, das Besitzer-Login (`compose.yaml` gibt es ab 1.14.9) und die Backup-Einstellungen (die aus `.env` oder die in Admin → Sicherungen gespeicherten; siehe [Sicherungen](/de/admin/backups/#aktivieren)) hat.
 
 2. **Eine leere Datenbank** neben der aktiven Datenbank erstellen, als Datenbank-Superuser:
 

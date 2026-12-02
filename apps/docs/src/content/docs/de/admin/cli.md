@@ -9,7 +9,7 @@ Das Image hat einen `kept`-Befehl für die Person, die den Server betreibt: Migr
 
 ## Unter Compose ausführen
 
-Die meisten Befehle benötigen den Login des **Datenbankinhabers** (`KEPT_OWNER_DATABASE_URL`), den nur der einmalige `migrate`-Dienst hält; der Kept-Container hat ihn nie. Sein Einstiegspunkt ist `kept`, also:
+Die meisten Befehle benötigen den Login des **Datenbankinhabers** (`KEPT_OWNER_DATABASE_URL`). Der einmalige `migrate`-Dienst hält ihn, und ebenso der `kept`-Dienst aus der `compose.yaml` von 1.14.9 (für das nächtliche Backup). Der Einstiegspunkt von `migrate` ist `kept`, also:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -17,9 +17,9 @@ docker compose run --rm migrate admin <command>
 
 Zwei Arten von Befehl benötigen stattdessen die Volumes des Kept-Containers:
 
-- `recovery-kit` liest die Schlüssel aus dem Config-Volume und gibt sie aus, auch ohne Datenbank: `docker compose exec kept kept admin recovery-kit`. Mit `KEPT_OWNER_DATABASE_URL` (unten) enthält er außerdem das Backup-Repository, dessen Passwort und dessen Zugangsdaten.
+- `recovery-kit` liest die Schlüssel aus dem Config-Volume und gibt sie aus, auch ohne Datenbank: `docker compose exec kept kept admin recovery-kit`. Mit dem Login des Datenbankinhabers (die `compose.yaml` von 1.14.9) enthält er außerdem das Backup-Repository, dessen Passwort und dessen Zugangsdaten.
 - `token create` benötigt die Schlüssel und die Zugangsdaten des Dienstes, die der `kept`-Container hat: `docker compose exec kept kept admin token create …` ([unten](#ein-token-vom-server)).
-- `rotate-key`, `backup`, `restore` und `export` benötigen die Schlüssel oder die Dateien sowie den Login des Datenbankinhabers. Gib dem `kept`-Dienst `KEPT_OWNER_DATABASE_URL` in einer `compose.override.yaml` ([wie bei Backups](/de/admin/backups/#aktivieren)), und führe sie dann in einem einmaligen Container aus: `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
+- `rotate-key`, `backup`, `restore` und `export` benötigen die Schlüssel oder die Dateien sowie den Login des Datenbankinhabers, den der `kept`-Dienst hat ([der Besitzer-Login](/de/admin/backups/#aktivieren)). Führe sie in einem einmaligen Container aus: `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Befehle
 

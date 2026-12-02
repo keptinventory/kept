@@ -28,6 +28,16 @@ cambia `KEPT_IMAGE` mantiene el archivo de 1.14.4, que no pasa `KEPT_HTTP_SIGN_I
 `KEPT_EXTRA_ADDRESSES` y establece `KEPT_TRUSTED_PROXIES` por sí mismo. Esas líneas en `.env` no hacen nada hasta
 que descargue el `compose.yaml` de 1.14.5 (o `compose.full.yaml`) y ejecute `docker compose up -d`.
 
+### Copias de seguridad configuradas desde Administrador → Copias de seguridad (1.14.9)
+
+Desde 1.14.9, `compose.yaml` da al servicio `kept` el inicio de sesión del propietario de la base de datos, que
+la copia de seguridad nocturna necesita, así que un destino de bucket o SFTP se configura en
+Administrador → Copias de seguridad sin nada más que cambiar. Descargue el `compose.yaml` de 1.14.9 (o
+`compose.full.yaml`) para obtenerlo ([arriba](#configuraciones-que-necesitan-el-nuevo-composeyaml)); hasta
+entonces Administrador → Copias de seguridad dice "Las copias de seguridad aún no pueden ejecutarse". Un
+`compose.override.yaml` que añadía el inicio de sesión del propietario para las copias de seguridad se puede
+quitar (no hace daño si se queda); sus montajes de directorio se quedan.
+
 ### Caddy y Ollama se movieron a compose.full.yaml
 
 Desde la versión 1.14.5, `compose.yaml` ejecuta únicamente Kept y su base de datos. Caddy (el perfil `https`),
@@ -67,8 +77,8 @@ Desde la versión 1.13.0, `compose.yaml` no necesita una copia del repositorio n
 está: sus cinco líneas `KEPT_DB_*_PASSWORD` en `.env` se usan tal cual
 ([una instalación anterior a 1.13.0](/es/install/compose/#una-instalación-anterior-a-la-1130)). Dos cosas que
 debe saber: un `KEPT_IMAGE` vacío ya no compila el checkout (ejecuta el `compose.yaml` que indica la versión),
-y el `compose.override.yaml` de la copia de seguridad nocturna lee la contraseña del propietario desde el
-volumen `kept-owner` cuando `.env` ya no la contiene ([copias de seguridad](/es/admin/backups/#activarlo)).
+y la contraseña del propietario se lee desde el volumen `kept-owner` cuando `.env` ya no la contiene
+([el inicio de sesión del propietario](/es/admin/backups/#activarlo)).
 
 El servicio `migrate` de un solo disparo ejecuta primero `kept migrate`: las migraciones se aplican **una sola vez, bajo
 un bloqueo de base de datos**, antes de que la nueva versión atienda una solicitud. Las migraciones de Kept solo agregan

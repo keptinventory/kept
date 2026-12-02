@@ -172,6 +172,8 @@ export function useBackupErrorText() {
         return t`A backup is already running. Wait for it to finish.`;
       case 'backup_not_configured':
         return t`Choose where backups go and set their password first.`;
+      case 'backup_no_owner_login':
+        return t`Backups can’t run yet: Kept’s worker has no database owner login.`;
       case 'setting_locked':
         return t`The server's environment sets that, so it can't be changed here.`;
       case 'backup_password_weak':

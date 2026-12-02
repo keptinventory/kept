@@ -28,6 +28,15 @@ changes `KEPT_IMAGE` keeps 1.14.4's file, which doesn't pass `KEPT_HTTP_SIGN_IN_
 `KEPT_EXTRA_ADDRESSES` and sets `KEPT_TRUSTED_PROXIES` itself. Those lines in `.env` do nothing until
 you download 1.14.5's `compose.yaml` (or `compose.full.yaml`) and run `docker compose up -d`.
 
+### Backups set up from Admin → Backups (1.14.9)
+
+From 1.14.9, `compose.yaml` gives the `kept` service the database owner's login, which the nightly
+backup needs, so a bucket or SFTP target is set up in Admin → Backups with nothing else to change.
+Download 1.14.9's `compose.yaml` (or `compose.full.yaml`) to get it
+([above](#settings-that-need-the-new-composeyaml)); until then Admin → Backups says "Backups can't
+run yet". A `compose.override.yaml` that added the owner login for backups can go (it does no harm
+if it stays); its directory mounts stay.
+
 ### Caddy and Ollama moved to compose.full.yaml
 
 From 1.14.5, `compose.yaml` runs Kept and its database only. Caddy (the `https`
@@ -67,8 +76,8 @@ Since 1.13.0 `compose.yaml` needs no copy of the repository and no database pass
 is: its five `KEPT_DB_*_PASSWORD` lines in `.env` are used as given
 ([an install from before 1.13.0](/install/compose/#an-install-from-before-1130)). Two things to
 know: an empty `KEPT_IMAGE` no longer builds the checkout (it runs the release `compose.yaml`
-names), and the nightly backup's `compose.override.yaml` reads the owner's password from the
-`kept-owner` volume once `.env` no longer holds it ([backups](/admin/backups/#turning-it-on)).
+names), and the owner's password is read from the `kept-owner` volume once `.env` no longer holds
+it ([the owner login](/admin/backups/#the-owner-login)).
 
 The one-shot `migrate` service runs `kept migrate` first: the migrations apply **once, under a
 database lock**, before the new version serves a request. Kept's migrations only add (a column or

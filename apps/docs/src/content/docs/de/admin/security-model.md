@@ -18,7 +18,7 @@ Kept verbindet sich mit vier Logins mit Postgres, von denen jede nur das darf, w
 
 Jede Anfrage läuft in einer Transaktion, die die angemeldete Person benennt, und jede Richtlinie fragt eine Funktion, zu welchen Standorten diese Person gehört. Ist keine Person gesetzt, geben die Richtlinien nichts zurück, sodass ein Codepfad, der den Bereich vergisst, sicher fehlschlägt. Ein schema-weiter Lecktest prüft die Anfrage-, Auth- und Worker-Pfade. Die Details stehen bei [Row-Level Security](/de/developers/rls/).
 
-Was das für dich bedeutet: Der bedienende Container hält nie das Login des Eigentümers, es sei denn, du gibst ihm eines für Sicherungen ([Sicherungen](/de/admin/backups/#aktivieren)). Ein Instanz-Admin hat **keinen Zugriff innerhalb der App** auf die Standorte anderer Personen; eine betreibende Person mit Datenbankzugriff kann das umgehen, weshalb die Datenbank selbst nur für den Server erreichbar bleiben darf.
+Was das für dich bedeutet: Anfragen laufen nie als Eigentümer. Der Prozess, der die nächtliche Sicherung ausführt, hält das Login des Eigentümers, weil eine Sicherung jede Tabelle liest ([das Eigentümer-Login](/de/admin/backups/#aktivieren)); mit Compose ist das der `kept`-Container. Der Eigentümer kann, was die anderen Logins nicht können: das Schema ändern und das Audit-Log umschreiben. Wer die zwei Umgebungszeilen und die Volume-Zeile aus dem `kept`-Dienst in `compose.yaml` entfernt, nimmt ihn aus diesem Container, und Kepts eigene Sicherungen sind dann aus. Ein Instanz-Admin hat **keinen Zugriff innerhalb der App** auf die Standorte anderer Personen; eine betreibende Person mit Datenbankzugriff kann das umgehen, weshalb die Datenbank selbst nur für den Server erreichbar bleiben darf.
 
 ## Schlüssel und Verschlüsselung
 

@@ -2,6 +2,7 @@ import path from 'node:path';
 import {
   BACKUP_KEEP_DEFAULT,
   type BackupKeep,
+  type BackupRunner,
   type BackupSettingsInput,
   type BackupSettingsView,
   type BackupStorageMode,
@@ -364,12 +365,15 @@ export function backupSettingsView(
   stored: StoredBackupSettings,
   version: number,
   overlay: BackupEnvOverlay,
+  /** backup/runner.ts readBackupRunner(): whether the worker can back up. */
+  runner: BackupRunner = null,
 ): BackupSettingsView {
   const target = effectiveTargetView(stored, overlay);
   const passwordSet = overlay.password !== null || stored.password !== undefined;
   const keep = backupKeepEffective(stored, overlay);
   return {
     configured: targetComplete(target) && passwordSet,
+    runner,
     target: { value: target, locked: overlay.target !== null },
     passwordSet: { value: passwordSet, locked: overlay.password !== null },
     time: { value: backupTimeEffective(stored, overlay), locked: overlay.time !== null },

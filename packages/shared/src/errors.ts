@@ -157,6 +157,8 @@ export const ErrorCode = Object.freeze({
   backup_not_configured: 'backup_not_configured',
   /** A backup run (nightly, manual or pre-upgrade) already holds the lock. */
   backup_running: 'backup_running',
+  /** The process that runs the jobs has no database owner login, which a backup needs (409). */
+  backup_no_owner_login: 'backup_no_owner_login',
   /** The backup target can't be reached (a directory, a bucket or an SFTP server). */
   backup_target_unreachable: 'backup_target_unreachable',
   /** A backup password shorter than BACKUP_PASSWORD_MIN. */
@@ -344,6 +346,7 @@ export const PORTABILITY_ERROR_MESSAGES: Readonly<Record<PortabilityErrorCode, s
 export type OpsErrorCode =
   | 'backup_not_configured'
   | 'backup_running'
+  | 'backup_no_owner_login'
   | 'backup_target_unreachable'
   | 'backup_password_weak'
   | 'home_assistant_backups'
@@ -357,6 +360,7 @@ export type OpsErrorCode =
 export const OPS_ERROR_MESSAGES: Readonly<Record<OpsErrorCode, string>> = Object.freeze({
   backup_not_configured: 'Backups are not set up yet.',
   backup_running: 'A backup is already running.',
+  backup_no_owner_login: "This server can't run backups yet: it has no database owner login.",
   backup_target_unreachable: "Kept can't reach the backup storage.",
   backup_password_weak: 'Use a backup password of at least 12 characters.',
   home_assistant_backups: "Home Assistant backs up Kept here; Kept's own backups are off.",

@@ -132,7 +132,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Kept installieren](/de/install/)**: wähle, wie du Kept betreibst (Docker Compose, Kubernetes,
   aus dem Quellcode oder Home Assistant), und folge seinen Schritten auf einer Seite.
 - **[Backups](/de/admin/backups/)**: nächtlich, verschlüsselt, in ein Verzeichnis, S3 oder SFTP, jeweils mit einer
-  Kopie, die [ohne Kept geöffnet werden kann](/de/admin/read-with-restic/).
+  Kopie, die [ohne Kept geöffnet werden kann](/de/admin/read-with-restic/); eingerichtet und getestet in
+  Admin → Sicherungen, ohne Änderung an Compose oder Helm.
 - **[Was es braucht](/de/install/hardware/)**: ein Container und Postgres; getestet mit 1 GB RAM und einem CPU-Kern.
 - **[Sicherheitsmodell](/de/admin/security-model/)**: keine Telemetrie; nichts verlässt den Server, es sei denn,
   du schaltest es ein.

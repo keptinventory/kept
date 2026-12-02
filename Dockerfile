@@ -10,7 +10,7 @@
 # with its own Postgres 18 and pgvector, published as ghcr.io/keptinventory/kept-ha.
 # It runs as uid 10001 (user `kept`) with a read-only root filesystem: the only writable paths are
 # /data (local file storage), /config (first-boot keys, D193), /owner (the database owner's
-# password, which Compose's bootstrap writes and only migrate mounts) and /tmp.
+# password, which Compose's bootstrap writes and migrate and kept mount read-only) and /tmp.
 #
 # Both installs share the pnpm store and pnpm's cache directory as BuildKit cache mounts, so a warm
 # build reuses downloaded packages. (The lockfile's supply-chain check still asks the registry for

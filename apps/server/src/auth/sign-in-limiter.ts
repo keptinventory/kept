@@ -49,6 +49,8 @@ export function limiterKey(
     | 'calendar-feed'
     // A location webhook's test ping.
     | 'webhook-test'
+    // Admin → Backups' Test, per instance admin (#377).
+    | 'backup-test'
     // A Kept import's passphrase tries, per run.
     | 'import-passphrase'
     // 1.4 (D231): signing in to a location's mailbox to check it, per person.

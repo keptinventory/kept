@@ -2,7 +2,7 @@ import pg from 'pg';
 import { repairOrphanAccounts } from '../accounts/ensure-account.js';
 import { aiJobs } from '../ai/jobs.js';
 import type { AiDeps } from '../ai/routes.js';
-import { checkAdminAlerts } from '../alerts/alerts.js';
+import { checkAdminAlerts, raiseAlert, resolveAlert } from '../alerts/alerts.js';
 import { backupCron } from '../backup/config.js';
 import {
   BackupRunningError,
@@ -14,13 +14,16 @@ import type { PgTools } from '../backup/pg-tools.js';
 import type { Restic } from '../backup/restic/restic.js';
 import {
   backupEnvOverlay,
+  backupSettingsView,
   backupTimeEffective,
   isResolved,
   loadBackupSettings,
   readStoredBackupSettings,
 } from '../backup/settings.js';
+import { BACKUP_METRICS_KEY } from '../backup/watch.js';
 import type { SecretKeys } from '../crypto/keyring.js';
 import type { Pools } from '../db/pools.js';
+import { withSystem } from '../db/scope.js';
 import { sendInviteMail } from '../invites/mail-job.js';
 import { expireMemberships, notifyOwnerNewMember } from '../locations/membership-jobs.js';
 import type { Mailer } from '../mail/mailer.js';
@@ -135,6 +138,48 @@ export async function nightlyBackupTime(
     onError?.(err);
     return backupTimeEffective({}, overlay);
   }
+}
+
+/** The backup job on a worker without KEPT_OWNER_DATABASE_URL: `backup_failed` with
+ * `backup_no_owner_login` when a target and a password are set (read as kept_system), else
+ * the alert resolved: nothing is set up to fail. */
+async function backupWithoutOwnerLogin(
+  deps: SystemJobDeps,
+  raw: Readonly<Record<string, string | undefined>>,
+): Promise<void> {
+  const { stored, lastOk } = await withSystem(deps.pools.system, async (_tx, client) => ({
+    ...(await readStoredBackupSettings(client)),
+    lastOk: await lastGoodBackupAt(client),
+  }));
+  if (!backupSettingsView(stored, 0, backupEnvOverlay(raw)).configured) {
+    await resolveAlert(deps.pools, 'backup_failed');
+    return;
+  }
+  deps.log.error(
+    { job: 'backup' },
+    'backup: set up, but this worker has no KEPT_OWNER_DATABASE_URL, so nothing was backed up',
+  );
+  await raiseAlert(
+    { pools: deps.pools, mailer: deps.mailer, log: deps.log },
+    'backup_failed',
+    'backup_failed',
+    {
+      error: 'backup_no_owner_login',
+      lastOk,
+    },
+  );
+}
+
+/** When the last good backup finished, as the operations watch last recorded it
+ * (`instance_settings.backup_metrics`, kept_system's): backup_runs is the owner's alone, and a
+ * worker that lost the owner login still knows what the watch saw while it had one. */
+async function lastGoodBackupAt(client: Pick<pg.ClientBase, 'query'>): Promise<string | null> {
+  const { rows } = await client.query<{ value: { lastSuccessAt?: unknown } }>(
+    'SELECT value FROM public.instance_settings WHERE key = $1',
+    [BACKUP_METRICS_KEY],
+  );
+  const at = rows[0]?.value?.lastSuccessAt;
+  return typeof at === 'string' ? at : null;
 }
 
 /** Every system job, scheduled or sent by requests (jobs/queue.ts). Schedules are UTC. */
@@ -264,14 +309,27 @@ export function systemJobs(deps: SystemJobDeps): JobDefinition[] {
       handler: async (data) => {
         const b = deps.backup;
         if (!b) return;
-        if (!b.ownerUrl) throw new Error('backup: KEPT_OWNER_DATABASE_URL is not set');
+        if (!b.ownerUrl) {
+          // No owner login here, so no backup (#377). Set up in Admin → Backups or the
+          // environment, that is an admin alert, not a job failing every night; not set up,
+          // nothing at all. The page says the same (backup/runner.ts).
+          await backupWithoutOwnerLogin(deps, b.rawEnv);
+          return;
+        }
         if (!deps.files) throw new Error('backup: no file storage');
         const ownerUrl = b.ownerUrl;
         const keyring = deps.secretKeys?.get().keyring ?? null;
         const settings = await withOwnerClient(ownerUrl, (client) =>
           loadBackupSettings(client, b.rawEnv, keyring),
         );
-        if (!isResolved(settings)) return;
+        if (!isResolved(settings)) {
+          // No longer set up (no target or no password): a failure alert from before has
+          // nothing left to fail. Saved secrets this process can't open keep theirs.
+          if (settings.reason !== 'no_credentials') {
+            await resolveAlert(deps.pools, 'backup_failed');
+          }
+          return;
+        }
         const job = (data ?? {}) as { kind?: unknown; runId?: unknown };
         const kind = job.kind === 'manual' ? 'manual' : 'nightly';
         // "Run now"'s id (admin/backup-routes.ts), so its 202 row is the one recorded.

@@ -11,8 +11,9 @@ sidebar:
 
 ## التشغيل تحت Compose
 
-معظم الأوامر تحتاج إلى دخول **المالك** (`KEPT_OWNER_DATABASE_URL`)، وهو الوحيد الذي يملكه الخدمة `migrate`
-ذات التشغيل الفردي؛ الحاوية التي تقدّم الخدمة لا تملكه. مدخلها هو `kept`، إذن:
+معظم الأوامر تحتاج إلى دخول **المالك** (`KEPT_OWNER_DATABASE_URL`). تملكه خدمة `migrate` ذات
+التشغيل الفردي، وكذلك خدمة `kept` بدءًا من `compose.yaml` الخاص بالإصدار 1.14.9 (للنسخ الاحتياطي
+الليلي). مدخل `migrate` هو `kept`، إذن:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -21,13 +22,13 @@ docker compose run --rm migrate admin <command>
 نوعان من الأوامر تحتاجان إلى أحجام حاوية التقديم بدلًا من ذلك:
 
 - `recovery-kit` يقرأ المفاتيح من وحدة تخزين الإعدادات ويطبعها حتى إن لم تكن هناك قاعدة بيانات:
-  `docker compose exec kept kept admin recovery-kit`. وبالإضافة إلى `KEPT_OWNER_DATABASE_URL` (في
-  الأسفل) تحتوي أيضًا على مستودع النسخ الاحتياطي وكلمة مروره وبيانات اعتماده.
+  `docker compose exec kept kept admin recovery-kit`. ومع دخول المالك (`compose.yaml` الخاص
+  بالإصدار 1.14.9) تحتوي أيضًا على مستودع النسخ الاحتياطي وكلمة مروره وبيانات اعتماده.
 - `token create` تحتاج إلى المفاتيح وتسجيلات التقديم، التي يملكها الحاوية `kept`:
   `docker compose exec kept kept admin token create …` ([في الأسفل](#رمز-من-الخادم)).
 - `rotate-key` و`backup` و`restore` و`export` تحتاج إلى المفاتيح أو الملفات بالإضافة إلى دخول
-  المالك. أعطِ خدمة `kept` حق `KEPT_OWNER_DATABASE_URL` في `compose.override.yaml`
-  ([كمثل لـ النسخ الاحتياطي](/ar/admin/backups/#التفعيل))، ثم شغّلها في حاوية واحدة:
+  المالك، وهو ما تملكه خدمة `kept` ([بيانات دخول المالك](/ar/admin/backups/#التفعيل)). شغّلها
+  في حاوية واحدة:
   `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## الأوامر

@@ -28,6 +28,15 @@ thay đổi `KEPT_IMAGE` sẽ giữ file của 1.14.4, file đó không truyền
 `KEPT_EXTRA_ADDRESSES` và tự đặt `KEPT_TRUSTED_PROXIES`. Những dòng đó trong `.env` không có tác dụng cho đến khi
 bạn tải `compose.yaml` của 1.14.5 (hoặc `compose.full.yaml`) và chạy `docker compose up -d`.
 
+### Sao lưu được thiết lập từ Quản trị → Sao lưu (1.14.9)
+
+Từ 1.14.9, `compose.yaml` cấp cho dịch vụ `kept` đăng nhập của chủ sở hữu cơ sở dữ liệu, thứ mà bản sao lưu
+hằng đêm cần, nên một đích bucket hoặc SFTP được thiết lập trong Quản trị → Sao lưu mà không cần thay đổi gì khác.
+Tải `compose.yaml` của 1.14.9 (hoặc `compose.full.yaml`) để có nó
+([ở trên](#cài-đặt-cần-composeyaml-mới)); cho đến lúc đó Quản trị → Sao lưu báo "Chưa thể chạy sao lưu".
+Một `compose.override.yaml` đã thêm đăng nhập của chủ sở hữu cho sao lưu có thể bỏ đi (để lại cũng không hại gì);
+các gắn kết thư mục của nó vẫn giữ.
+
 ### Caddy và Ollama chuyển sang compose.full.yaml
 
 Từ 1.14.5, `compose.yaml` chỉ chạy Kept và cơ sở dữ liệu của nó. Caddy (profile `https`),
@@ -66,8 +75,8 @@ Từ 1.13.0 `compose.yaml` không cần bản sao của repository và không c�
 chạy một lần tạo các đăng nhập ở mỗi lần khởi động. Cài đặt làm trước vẫn hoạt động như cũ: năm dòng
 `KEPT_DB_*_PASSWORD` trong `.env` được dùng như đã cho
 ([cài đặt từ trước 1.13.0](/vi/install/compose/#bản-cài-đặt-trước-1130)). Hai điều cần biết: `KEPT_IMAGE` rỗng không còn build checkout nữa
-(nó chạy `compose.yaml` của bản phát hành chỉ định), và `compose.override.yaml` của bản sao lưu đêm đọc mật khẩu
-của chủ sở hữu từ volume `kept-owner` sau khi `.env` không còn giữ nó ([sao lưu](/vi/admin/backups/#bật-lên)).
+(nó chạy `compose.yaml` của bản phát hành chỉ định), và mật khẩu của chủ sở hữu được đọc
+từ volume `kept-owner` sau khi `.env` không còn giữ nó ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)).
 
 Dịch vụ `migrate` chạy một lần thực thi `kept migrate` trước: các migration áp dụng **một lần, dưới khóa cơ sở dữ liệu**,
 trước khi phiên bản mới phục vụ yêu cầu. Migration của Kept chỉ thêm (cột hoặc bảng chỉ bị xóa hoặc đổi tên qua hai bản phát hành),

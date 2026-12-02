@@ -10,7 +10,8 @@ site's "Backups", "Restore and the drill" and "Read your inventory with restic a
 with its swap are in [restore-drill.md](restore-drill.md).
 
 Every command runs the CLI in a one-off `kept` container, which has the data volume, the keys, the
-owner login from `compose.override.yaml` and the backup settings. Load `.env` into the shell first:
+owner login (`compose.yaml` gives it to the `kept` service from 1.14.9; before, a
+`compose.override.yaml` did) and the backup settings. Load `.env` into the shell first:
 
 ```sh
 set -a; . ./.env; set +a
