@@ -155,11 +155,17 @@ export async function setTemplatePicture(
   }
 }
 
-/** The template a piece of furniture was made from (its stored layout's `templateId`), if any. */
+/** A real UUID: anything looser fails the `::uuid[]` cast and breaks the whole list. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The template a piece of furniture was made from (its stored layout's `templateId`), if any.
+ * An imported layout can carry any string here, so only a well-formed UUID counts.
+ */
 export function templateIdOfLayout(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object') return null;
   const id = (raw as { templateId?: unknown }).templateId;
-  return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id.toLowerCase() : null;
+  return typeof id === 'string' && UUID.test(id) ? id.toLowerCase() : null;
 }
 
 /**
