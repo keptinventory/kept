@@ -11,11 +11,15 @@ import {
   fillPattern,
   layoutProblem,
   newId,
+  OUTER_SIZE_MAX_CM,
+  outerSizeProblem,
   PATTERN_MAX,
   PLACE_ORIENTATIONS,
   type PlaceLayout,
   type PlaceOrientation,
+  PRODUCT_URL_MAX,
   patternProblem,
+  productUrlProblem,
   RACK_LIMITS,
   RACK_NUMBERINGS,
   type RackLayout,
@@ -28,8 +32,11 @@ import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
 import { audited } from '../audit/audited.js';
 import {
+  type AccountUndoArgs,
+  changedSince,
   lastChangedBy,
   notUndoable,
+  registerAccountUndo,
   type UndoArgs,
   undoableUntil,
   undoConflict,
@@ -57,7 +64,14 @@ import {
   requireAccount,
   type WriteCtx,
 } from '../registries/account.js';
+import type { FileStorage } from '../storage/blob-store.js';
 import { checkLocations, EDITABLE, locationsOf } from './service.js';
+import {
+  pictureFileOf,
+  setTemplatePicture,
+  type TemplatePicture,
+  templatePictures,
+} from './template-picture.js';
 
 // Place templates (#238): storage furniture and a place for each of its compartments, made in
 // one step. The layout, the counting order and the patterns are packages/shared
@@ -84,7 +98,15 @@ import { checkLocations, EDITABLE, locationsOf } from './service.js';
 // the layout and every compartment. Its Undo (undoFurnitureCreate, through undo/registry.ts's
 // `place.create` handler) puts the furniture and its compartments in the trash as one batch and
 // frees the own codes they were given, unless something was put in one, or any of them changed
-// since. Template writes are account-level rows (`template.create`, `.update`, `.delete`).
+// since. Template writes are account-level rows (`template.create`, `.update`, `.delete`); since
+// #432 a place template's create and update are undoable for 7 days, by the account's owners and
+// admins (registerPlaceTemplateUndo, below), as MCP's template tools are.
+//
+// #432 (1.14.9): a template also keeps an optional product link and outer size (columns
+// `product_url`, `outer_size`) and a picture (template-picture.ts); furniture made from one of the
+// account's templates names it in its layout (`templateId`), so its page can show the picture
+// until it has a photo of its own. A compartment name may use `{parent}` (the furniture's code)
+// and `{parent_name}` (its name), as a code pattern may.
 
 const Whole = z.number().int();
 export const LayoutSchema = z
@@ -99,9 +121,8 @@ export const LayoutSchema = z
   });
 
 const PATTERN_HINTS: Record<string, string> = {
-  unknown: 'A pattern uses {n}, {row}, {col} and, in a code, {parent}.',
+  unknown: 'A pattern uses {n}, {row}, {col}, {parent} (the furniture’s code) and {parent_name}.',
   braces: 'Check the braces: a placeholder is written like {n} or {col:02}.',
-  parent: 'A name has no {parent}; use it in the code pattern.',
   empty: 'The pattern is empty.',
   indistinct: 'Use {n}, or {row} and {col}, so each compartment gets its own code.',
 };
@@ -130,6 +151,19 @@ const CodePattern = z
     if (hint) ctx.addIssue({ code: 'custom', message: hint });
   });
 
+/** A product page (#432): a web link, up to 2,000 characters. */
+const ProductUrl = z
+  .string()
+  .trim()
+  .max(PRODUCT_URL_MAX)
+  .refine((u) => !productUrlProblem(u), { message: 'A product link is a web page: https://…' });
+const Side = z.number().int().min(1).max(OUTER_SIZE_MAX_CM);
+/** The furniture's outside in whole centimetres (#432): any of the three, at least one. */
+export const OuterSizeSchema = z
+  .strictObject({ widthCm: Side.optional(), depthCm: Side.optional(), heightCm: Side.optional() })
+  .refine((s) => !outerSizeProblem(s), { message: 'Give a width, depth or height.' });
+export type OuterSizeBody = z.infer<typeof OuterSizeSchema>;
+
 /** A place template's payload as stored. */
 export const PlaceTemplatePayload = z.strictObject({
   layout: LayoutSchema,
@@ -147,6 +181,10 @@ export const CreatePlaceTemplateBody = PlaceTemplatePayload.extend({
   id: z.uuid().optional(),
   name: TemplateName,
   locationIds: LocationIds,
+  /** #432: the shop's page, the outside, and a picture (a photo uploaded to one of locationIds). */
+  productUrl: ProductUrl.nullable().optional(),
+  outerSize: OuterSizeSchema.nullable().optional(),
+  pictureFileId: z.uuid().nullable().optional(),
 });
 export type CreatePlaceTemplateBody = z.infer<typeof CreatePlaceTemplateBody>;
 
@@ -159,6 +197,9 @@ export const UpdatePlaceTemplateBody = z
     compartmentName: NamePattern,
     codePattern: CodePattern.nullable(),
     locationIds: LocationIds,
+    productUrl: ProductUrl.nullable(),
+    outerSize: OuterSizeSchema.nullable(),
+    pictureFileId: z.uuid().nullable(),
   })
   .partial()
   .refine((b) => Object.keys(b).length > 0, { message: 'Nothing to change.' });
@@ -168,6 +209,18 @@ const LayoutOut = z.union([
   z.object({ kind: z.literal('grid'), across: z.number(), up: z.number() }),
   z.object({ kind: z.enum(['levels', 'drawers']), count: z.number() }),
 ]);
+const OuterSizeOut = z.object({
+  widthCm: z.number().optional(),
+  depthCm: z.number().optional(),
+  heightCm: z.number().optional(),
+});
+const PictureOut = z.object({
+  fileId: z.uuid(),
+  thumbUrl: z.string().nullable(),
+  displayUrl: z.string().nullable(),
+  /** Where its file is kept (the account view only: its editors). */
+  locationId: z.uuid().optional(),
+});
 export const PlaceTemplateSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -176,6 +229,10 @@ export const PlaceTemplateSchema = z.object({
   compartmentKindKey: z.string(),
   compartmentName: z.string(),
   codePattern: z.string().nullable(),
+  /** #432: the shop's page, the outside in centimetres, and its picture (or nulls). */
+  productUrl: z.string().nullable(),
+  outerSize: OuterSizeOut.nullable(),
+  picture: PictureOut.nullable(),
 });
 export const AccountPlaceTemplateSchema = PlaceTemplateSchema.extend({
   locations: z.array(z.object({ id: z.uuid(), name: z.string() })),
@@ -189,15 +246,28 @@ type Row = {
   owner_account_id: string;
   name: string;
   payload: Record<string, unknown>;
+  product_url: string | null;
+  outer_size: unknown;
   row_version: number;
 };
 
-const SELECT = `SELECT t.id, t.owner_account_id, t.name, t.payload, t.row_version
+const SELECT = `SELECT t.id, t.owner_account_id, t.name, t.payload, t.product_url, t.outer_size,
+                       t.row_version
                   FROM public.templates t`;
+
+/** A stored outer size read back, or null. */
+function outerSizeOf(raw: unknown): OuterSizeBody | null {
+  const p = OuterSizeSchema.safeParse(raw);
+  return p.success ? p.data : null;
+}
 
 /** A stored payload as the API shows it, or null when it no longer reads as one (written by
  * hand or an import): such a row is left out rather than failing the list. */
-function viewOf(r: Row): PlaceTemplate | null {
+function viewOf(
+  r: Row,
+  pictures: ReadonlyMap<string, TemplatePicture>,
+  editor = false,
+): PlaceTemplate | null {
   const parsed = PlaceTemplatePayload.safeParse(r.payload);
   if (!parsed.success) return null;
   const p = parsed.data;
@@ -209,20 +279,39 @@ function viewOf(r: Row): PlaceTemplate | null {
     compartmentKindKey: p.compartmentKindKey,
     compartmentName: p.compartmentName,
     codePattern: p.codePattern ?? null,
+    productUrl: r.product_url,
+    outerSize: outerSizeOf(r.outer_size),
+    picture: pictureView(pictures.get(r.id), editor),
   };
 }
 
-const viewsOf = (rows: readonly Row[]) =>
-  rows.map(viewOf).filter((v): v is PlaceTemplate => v !== null);
+/** A picture as a list shows it: where its file is kept only to the template's editors. */
+function pictureView(p: TemplatePicture | undefined, editor: boolean) {
+  if (!p) return null;
+  const { locationId, ...rest } = p;
+  return editor ? { ...rest, locationId } : rest;
+}
 
-async function accountViewsOf(client: pg.ClientBase, rows: readonly Row[]) {
-  const where = await locationsOf(
+async function viewsOf(client: pg.ClientBase, files: FileStorage | null, rows: readonly Row[]) {
+  const pictures = await templatePictures(
     client,
+    files,
     rows.map((r) => r.id),
   );
+  return rows.map((r) => viewOf(r, pictures)).filter((v): v is PlaceTemplate => v !== null);
+}
+
+async function accountViewsOf(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  rows: readonly Row[],
+) {
+  const ids = rows.map((r) => r.id);
+  const where = await locationsOf(client, ids);
+  const pictures = await templatePictures(client, files, ids);
   const out: AccountPlaceTemplate[] = [];
   for (const r of rows) {
-    const v = viewOf(r);
+    const v = viewOf(r, pictures, true);
     if (v) out.push({ ...v, locations: where.get(r.id) ?? [], rowVersion: r.row_version });
   }
   return out;
@@ -230,7 +319,11 @@ async function accountViewsOf(client: pg.ClientBase, rows: readonly Row[]) {
 
 /** GET /api/v1/place-templates?locationId: the account's place templates usable there (members
  * and above; anyone else, and a location they can't write in, gets none). */
-export async function listUsable(client: pg.ClientBase, locationId: string) {
+export async function listUsable(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  locationId: string,
+) {
   const { rows } = await client.query<Row>(
     `${SELECT}
       WHERE t.archived_at IS NULL AND t.applies_to = 'place'
@@ -240,11 +333,15 @@ export async function listUsable(client: pg.ClientBase, locationId: string) {
       ORDER BY t.name COLLATE "und-u-kn-true", t.id`,
     [locationId],
   );
-  return viewsOf(rows);
+  return viewsOf(client, files, rows);
 }
 
 /** GET /api/v1/accounts/:accountId/place-templates: those the caller can change. */
-export async function listAccount(client: pg.ClientBase, accountId: string) {
+export async function listAccount(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  accountId: string,
+) {
   await requireAccount(client, accountId);
   const { rows } = await client.query<Row>(
     `${SELECT}
@@ -253,12 +350,16 @@ export async function listAccount(client: pg.ClientBase, accountId: string) {
       ORDER BY t.name COLLATE "und-u-kn-true", t.id`,
     [accountId],
   );
-  return accountViewsOf(client, rows);
+  return accountViewsOf(client, files, rows);
 }
 
-async function accountView(client: pg.ClientBase, id: string): Promise<AccountPlaceTemplate> {
+export async function accountView(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  id: string,
+): Promise<AccountPlaceTemplate> {
   const { rows } = await client.query<Row>(`${SELECT} WHERE t.id = $1`, [id]);
-  const [view] = await accountViewsOf(client, rows);
+  const [view] = await accountViewsOf(client, files, rows);
   if (!view) throw notFound();
   return view;
 }
@@ -268,9 +369,11 @@ async function imageOf(client: pg.ClientBase, id: string): Promise<Record<string
   const { rows } = await client.query<{
     name: string;
     payload: Record<string, unknown>;
+    product_url: string | null;
+    outer_size: unknown;
     location_ids: string[] | null;
   }>(
-    `SELECT t.name, t.payload,
+    `SELECT t.name, t.payload, t.product_url, t.outer_size,
             (SELECT array_agg(tl.location_id ORDER BY tl.location_id)
                FROM public.template_locations tl WHERE tl.template_id = t.id) AS location_ids
        FROM public.templates t WHERE t.id = $1`,
@@ -278,11 +381,16 @@ async function imageOf(client: pg.ClientBase, id: string): Promise<Record<string
   );
   const r = rows[0];
   if (!r) throw notFound();
+  const picture = await pictureFileOf(client, id);
   return {
     applies_to: 'place',
     name: r.name,
     payload: r.payload,
     location_ids: r.location_ids ?? [],
+    product_url: r.product_url,
+    outer_size: r.outer_size ?? null,
+    // `file_id`: the orphan purge holds a file an undoable event names (0107).
+    picture: picture ? { file_id: picture.file_id } : null,
   };
 }
 
@@ -299,9 +407,12 @@ const payloadOf = (b: PlaceTemplatePayload): PlaceTemplatePayload => ({
   ...(b.codePattern ? { codePattern: b.codePattern } : {}),
 });
 
+const sizeJson = (s: OuterSizeBody | null | undefined) => (s ? JSON.stringify(s) : null);
+
 /** POST /api/v1/accounts/:accountId/place-templates → 201 AccountPlaceTemplate. */
 export async function createPlaceTemplate(
   ctx: WriteCtx,
+  files: FileStorage | null,
   accountId: string,
   body: CreatePlaceTemplateBody,
 ): Promise<AccountPlaceTemplate> {
@@ -312,15 +423,26 @@ export async function createPlaceTemplate(
   await checkKinds(client, accountId, [body.kindKey, body.compartmentKindKey]);
   await client.query(
     `INSERT INTO public.templates (id, owner_account_id, name, type_id, payload, applies_to,
-                                   created_by)
-     VALUES ($1, $2, $3, NULL, $4, 'place', $5)`,
-    [id, accountId, body.name, JSON.stringify(payloadOf(body)), ctx.userId],
+                                   product_url, outer_size, created_by)
+     VALUES ($1, $2, $3, NULL, $4, 'place', $5, $6, $7)`,
+    [
+      id,
+      accountId,
+      body.name,
+      JSON.stringify(payloadOf(body)),
+      body.productUrl ?? null,
+      sizeJson(body.outerSize),
+      ctx.userId,
+    ],
   );
   await client.query(
     `INSERT INTO public.template_locations (template_id, owner_account_id, location_id)
      SELECT $1, $2, x FROM unnest($3::uuid[]) AS x`,
     [id, accountId, locationIds],
   );
+  if (body.pictureFileId) {
+    await setTemplatePicture(client, ctx.userId, id, body.pictureFileId, locationIds);
+  }
   await auditRegistry(ctx.tx, {
     accountId,
     userId: ctx.userId,
@@ -329,8 +451,9 @@ export async function createPlaceTemplate(
     entity: { type: 'template', id },
     after: await imageOf(client, id),
     requestId: ctx.requestId,
+    undoableUntil: undoableUntil(),
   });
-  return accountView(client, id);
+  return accountView(client, files, id);
 }
 
 /** The place template, locked, once the caller may change it (404 when invisible or a thing
@@ -358,6 +481,7 @@ async function editable(client: pg.ClientBase, id: string): Promise<Row> {
 /** PATCH /api/v1/place-templates/:id (If-Match) → AccountPlaceTemplate. */
 export async function updatePlaceTemplate(
   ctx: WriteCtx,
+  files: FileStorage | null,
   id: string,
   expected: number,
   body: UpdatePlaceTemplateBody,
@@ -388,21 +512,32 @@ export async function updatePlaceTemplate(
     await checkKinds(client, accountId, [next.kindKey, next.compartmentKindKey]);
   }
   await client.query(
-    'UPDATE public.templates SET name = coalesce($2, name), payload = $3 WHERE id = $1',
-    [id, body.name ?? null, JSON.stringify(payloadOf(next))],
+    `UPDATE public.templates
+        SET name = coalesce($2, name), payload = $3,
+            product_url = CASE WHEN $4 THEN $5 ELSE product_url END,
+            outer_size = CASE WHEN $6 THEN $7::jsonb ELSE outer_size END
+      WHERE id = $1`,
+    [
+      id,
+      body.name ?? null,
+      JSON.stringify(payloadOf(next)),
+      body.productUrl !== undefined,
+      body.productUrl ?? null,
+      body.outerSize !== undefined,
+      sizeJson(body.outerSize),
+    ],
   );
   if (body.locationIds) {
     const locations = await checkLocations(client, accountId, body.locationIds);
-    await client.query(
-      `DELETE FROM public.template_locations
-        WHERE template_id = $1 AND NOT (location_id = ANY ($2::uuid[]))`,
-      [id, locations],
-    );
-    await client.query(
-      `INSERT INTO public.template_locations (template_id, owner_account_id, location_id)
-       SELECT $1, $2, x FROM unnest($3::uuid[]) AS x
-       ON CONFLICT (template_id, location_id) DO NOTHING`,
-      [id, accountId, locations],
+    await shareWith(client, id, accountId, locations);
+  }
+  if (body.pictureFileId !== undefined) {
+    await setTemplatePicture(
+      client,
+      ctx.userId,
+      id,
+      body.pictureFileId,
+      await sharedWith(client, id),
     );
   }
   await auditRegistry(ctx.tx, {
@@ -414,8 +549,45 @@ export async function updatePlaceTemplate(
     before,
     after: await imageOf(client, id),
     requestId: ctx.requestId,
+    undoableUntil: undoableUntil(),
   });
-  return accountView(client, id);
+  return accountView(client, files, id);
+}
+
+/** The locations the template is shared with now. */
+async function sharedWith(client: pg.ClientBase, id: string): Promise<string[]> {
+  const { rows } = await client.query<{ location_id: string }>(
+    'SELECT location_id FROM public.template_locations WHERE template_id = $1',
+    [id],
+  );
+  return rows.map((r) => r.location_id);
+}
+
+/** Shares the template with exactly these locations. */
+async function shareWith(
+  client: pg.ClientBase,
+  id: string,
+  accountId: string,
+  locations: readonly string[],
+): Promise<void> {
+  // A picture whose location leaves goes with it (#432): it is shown only from a location the
+  // template is shared with (0185).
+  await client.query(
+    `DELETE FROM public.attachments
+      WHERE place_template_id = $1 AND NOT (location_id = ANY ($2::uuid[]))`,
+    [id, locations],
+  );
+  await client.query(
+    `DELETE FROM public.template_locations
+      WHERE template_id = $1 AND NOT (location_id = ANY ($2::uuid[]))`,
+    [id, locations],
+  );
+  await client.query(
+    `INSERT INTO public.template_locations (template_id, owner_account_id, location_id)
+     SELECT $1, $2, x FROM unnest($3::uuid[]) AS x
+     ON CONFLICT (template_id, location_id) DO NOTHING`,
+    [id, accountId, locations],
+  );
 }
 
 /** DELETE /api/v1/place-templates/:id → 204. Furniture made from it stays as it is. */
@@ -479,6 +651,8 @@ export type CompartmentOut = z.infer<typeof CompartmentSchema>;
 
 type Source = {
   ref: string;
+  /** One of the account's templates (#432: the furniture names it, for its picture). */
+  templateId: string | null;
   layout: PlaceLayout;
   kindKey: string;
   compartmentKindKey: string;
@@ -496,6 +670,7 @@ async function sourceOf(
     if (!b) throw invalid('Check body.template: there is no such built-in template.');
     return {
       ref: b.key,
+      templateId: null,
       layout: b.layout,
       kindKey: b.kindKey,
       compartmentKindKey: b.compartmentKindKey,
@@ -513,10 +688,11 @@ async function sourceOf(
     [id, locationId],
   );
   const row = rows[0];
-  const view = row ? viewOf(row) : null;
+  const view = row ? viewOf(row, new Map()) : null;
   if (!view) throw notFound();
   return {
     ref: view.id,
+    templateId: view.id,
     layout: view.layout,
     kindKey: view.kindKey,
     compartmentKindKey: view.compartmentKindKey,
@@ -627,6 +803,10 @@ export async function createFromTemplate(
   if (codePattern && usesParent(codePattern) && !parentCode) {
     throw invalid('Give the furniture its own code: the compartments’ codes start with it.');
   }
+  if (usesParent(namePattern) && !parentCode) {
+    throw invalid('Give the furniture its own code: the compartments’ names use it.');
+  }
+  const parents = { parent: parentCode, parentName: body.name };
   await checkKinds(c.client, accountId, [source.kindKey, source.compartmentKindKey]);
 
   const id = body.id ? assertClientId(body.id) : newId();
@@ -641,12 +821,12 @@ export async function createFromTemplate(
     layout,
     orientation,
   ).map((cell) => {
-    const name = fillPattern(namePattern, cell).trim();
+    const name = fillPattern(namePattern, { ...cell, ...parents }).trim();
     if (name.length === 0 || name.length > 120) {
       throw invalid('Check body.compartmentName: each name is 1 to 120 characters.');
     }
     const code = codePattern
-      ? codeOf(fillPattern(codePattern, { ...cell, parent: parentCode }), 'derived code')
+      ? codeOf(fillPattern(codePattern, { ...cell, ...parents }), 'derived code')
       : null;
     return { ...cell, id: newId(), name, code };
   });
@@ -662,6 +842,7 @@ export async function createFromTemplate(
     orientation,
     compartmentName: namePattern,
     codePattern: codePattern ?? null,
+    ...(source.templateId ? { templateId: source.templateId } : {}),
   };
   await c.client.query(
     `INSERT INTO public.places (id, location_id, parent_id, name, kind_key, sort, child_order,
@@ -895,4 +1076,137 @@ export async function undoFurnitureCreate(args: UndoArgs): Promise<void> {
       own_codes: [],
     },
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Undo of a place template's create and update (#432): account-level, by the account's owners and
+// admins within 7 days (audit/undo.ts registerAccountUndo), refused once it changed since.
+// ---------------------------------------------------------------------------------------------
+
+type Image = {
+  name: string;
+  payload: Record<string, unknown>;
+  location_ids: string[];
+  product_url: string | null;
+  outer_size: unknown;
+  picture: { file_id: string } | null;
+};
+
+/** Whether a later audit event names the template: then it changed since. */
+async function changedAfter(args: AccountUndoArgs, id: string): Promise<boolean> {
+  const { rows } = await args.client.query(
+    `SELECT 1 FROM public.audit_events
+      WHERE entity_type = 'template' AND entity_id = $1 AND at > $2 AND id <> $3 LIMIT 1`,
+    [id, args.event.at, args.event.id],
+  );
+  return rows.length > 0;
+}
+
+/** Locked, and changeable by the caller (403 otherwise, as editable()). */
+async function lockedForUndo(args: AccountUndoArgs, id: string): Promise<void> {
+  await editable(args.client, id).catch((err: unknown) => {
+    if (err instanceof AppError && err.status === 404) {
+      throw conflict("Can't undo: that template is gone.");
+    }
+    throw err;
+  });
+}
+
+const isPlaceEvent = (args: AccountUndoArgs) =>
+  args.event.entityType === 'template' &&
+  !!args.event.entityId &&
+  (args.event.diff.applies_to?.after ?? args.event.diff.applies_to?.before) === 'place';
+
+/** Undo of `template.create`: the template goes (furniture made from it stays as it is). */
+async function undoTemplateCreate(args: AccountUndoArgs): Promise<void> {
+  const id = args.event.entityId;
+  if (!id || !isPlaceEvent(args)) throw notUndoable();
+  await lockedForUndo(args, id);
+  if (await changedAfter(args, id)) throw undoConflict(['template']);
+  const before = await imageOf(args.client, id);
+  await args.client.query('DELETE FROM public.templates WHERE id = $1', [id]);
+  await args.audit({
+    action: 'template.delete',
+    entity: { type: 'template', id },
+    before,
+    after: null,
+  });
+}
+
+/** Undo of `template.update`: each field it changed goes back, if nothing changed it since. */
+async function undoTemplateUpdate(args: AccountUndoArgs): Promise<void> {
+  const { client, event } = args;
+  const id = event.entityId;
+  if (!id) throw notUndoable();
+  await lockedForUndo(args, id);
+  const now = await imageOf(client, id);
+  if (now.applies_to !== 'place') throw notUndoable();
+  const conflicts = changedSince(event.diff, now);
+  if (conflicts.length > 0 || (await changedAfter(args, id))) {
+    throw undoConflict(conflicts.length > 0 ? conflicts : ['template']);
+  }
+  const was = (field: keyof Image): unknown => event.diff[field]?.before;
+  const changed = (field: keyof Image) => field in event.diff;
+  const accountId = event.ownerAccountId;
+  if (changed('name') || changed('payload') || changed('product_url') || changed('outer_size')) {
+    await client.query(
+      `UPDATE public.templates
+          SET name = CASE WHEN $2 THEN $3 ELSE name END,
+              payload = CASE WHEN $4 THEN $5::jsonb ELSE payload END,
+              product_url = CASE WHEN $6 THEN $7 ELSE product_url END,
+              outer_size = CASE WHEN $8 THEN $9::jsonb ELSE outer_size END
+        WHERE id = $1`,
+      [
+        id,
+        changed('name'),
+        was('name') ?? null,
+        changed('payload'),
+        JSON.stringify(was('payload') ?? {}),
+        changed('product_url'),
+        was('product_url') ?? null,
+        changed('outer_size'),
+        was('outer_size') ? JSON.stringify(was('outer_size')) : null,
+      ],
+    );
+  }
+  if (changed('location_ids')) {
+    const ids = was('location_ids');
+    if (!Array.isArray(ids) || ids.length === 0) throw notUndoable();
+    const locations = await checkLocations(client, accountId, ids as string[]);
+    await shareWith(client, id, accountId, locations);
+  }
+  if (changed('picture')) {
+    const picture = was('picture') as { file_id?: unknown } | null | undefined;
+    const fileId = typeof picture?.file_id === 'string' ? picture.file_id : null;
+    // The old picture's file is the uploader's to see once nothing holds it (0020): another
+    // admin's undo can't put it back.
+    await setTemplatePicture(
+      client,
+      args.scope.userId,
+      id,
+      fileId,
+      await sharedWith(client, id),
+    ).catch((err: unknown) => {
+      if (err instanceof AppError && err.status === 400) {
+        throw notUndoable('The old picture can’t be put back. Add it again.');
+      }
+      throw err;
+    });
+  }
+  await args.audit({
+    action: 'template.update',
+    entity: { type: 'template', id },
+    before: now,
+    after: await imageOf(client, id),
+  });
+}
+
+let registered = false;
+
+/** Registers the place template undo handlers (idempotent; templates/routes.ts). */
+export function registerPlaceTemplateUndo(): void {
+  if (registered) return;
+  registered = true;
+  registerAccountUndo('template.create', undoTemplateCreate);
+  registerAccountUndo('template.update', undoTemplateUpdate);
 }

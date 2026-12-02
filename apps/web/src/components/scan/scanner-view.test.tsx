@@ -212,6 +212,53 @@ describe('choosing the back camera (#516)', () => {
     expect(screen.getByRole('button', { name: 'Switch camera' })).toHaveFocus();
   });
 
+  // The #606 review: the switched-to camera drops out, so the usual one opens again and only one
+  // back camera is left. The button keeps its place and the focus, and nothing says it switched.
+  it('keeps Switch camera and its focus, and says nothing, when the next camera turns out to face the person', async () => {
+    const TWO = [dev('c0', 'Rückkamera'), dev('c1', 'Frontkamera')];
+    const { camera, getUserMedia } = fakePhone(TWO, 'c0', { facingUser: ['c1'] });
+    const { user } = await renderUI(view(camera));
+    const button = await screen.findByRole('button', { name: 'Switch camera' });
+    await user.click(button);
+    // c1 opened facing the person, was let go, and c0 opened again.
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(screen.getByLabelText('Camera view')).toBeInTheDocument());
+    await act(async () => {});
+    expect(screen.getByRole('button', { name: 'Switch camera' })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    // Pressed again, there is nowhere to go: nothing opens.
+    await user.click(button);
+    await act(async () => {});
+    expect(getUserMedia).toHaveBeenCalledTimes(3);
+    // Once the focus leaves it, the button goes: one back camera has no switch.
+    await user.tab();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Switch camera' })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('keeps Switch camera and its focus, and says nothing, when the next camera is gone', async () => {
+    const devices = [...PHONE];
+    const { camera, getUserMedia } = fakePhone(devices);
+    const { user } = await renderUI(view(camera));
+    const button = await screen.findByRole('button', { name: 'Switch camera' });
+    // b2 is unplugged, or the browser stops listing it, before the press.
+    devices.splice(2, 1);
+    await user.click(button);
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(3));
+    expect(getUserMedia).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ video: expect.objectContaining({ deviceId: { exact: 'b2' } }) }),
+    );
+    await waitFor(() => expect(screen.getByLabelText('Camera view')).toBeInTheDocument());
+    await act(async () => {});
+    expect(screen.getByRole('button', { name: 'Switch camera' })).toBe(button);
+    expect(button).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    expect(localStorage.getItem('kept.scan.camera')).toBeNull();
+  });
+
   it('opens the remembered camera next time', async () => {
     localStorage.setItem(
       'kept.scan.camera',

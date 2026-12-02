@@ -37,6 +37,7 @@ import {
   RoomSizeFields,
   useRoomSideProblem,
 } from '@/components/places/room-size';
+import { TemplateMark } from '@/components/places/template-picture';
 import { TagChips } from '@/components/tags/chip';
 import { useTypeName } from '@/components/things/names';
 import { QrCode } from '@/components/ui/qr-code';
@@ -293,29 +294,36 @@ function ThingPhoto({ id }: { id: string }) {
   return <Photo url={thing.data?.thumbUrl ?? null} />;
 }
 
-/** #435: a place's cover photo (its page's `coverId`), or the empty frame. */
+/** #435: a place's cover photo (its page's `coverId`), else (#432) its template's picture,
+ * marked, else the empty frame. */
 function PlacePhoto({ id }: { id: string }) {
   const place = usePlace(id);
-  return <Photo url={placeCoverUrl(place.data)} />;
+  return <Photo {...placeCoverUrl(place.data)} />;
 }
 
 /** A room's or a compartment's cover photo (#435), only when it has one: no empty frame. */
 function PlaceCoverPhoto({ id }: { id: string }) {
   const place = usePlace(id);
-  const url = placeCoverUrl(place.data);
-  return url ? <Photo url={url} /> : null;
+  const cover = placeCoverUrl(place.data);
+  return cover.url ? <Photo {...cover} /> : null;
 }
 
-const placeCoverUrl = (place: PlaceView | undefined): string | null => {
+const placeCoverUrl = (
+  place: PlaceView | undefined,
+): { url: string | null; fromTemplate?: boolean } => {
   const cover = place?.coverId ? place.attachments.find((a) => a.id === place.coverId) : null;
-  return cover?.file?.thumbUrl ?? null;
+  const own = cover?.file?.thumbUrl ?? null;
+  if (own) return { url: own };
+  const picture = place?.templatePicture?.thumbUrl ?? null;
+  return picture ? { url: picture, fromTemplate: true } : { url: null };
 };
 
-function Photo({ url }: { url: string | null }) {
+function Photo({ url, fromTemplate = false }: { url: string | null; fromTemplate?: boolean }) {
   const { t } = useLingui();
   return (
-    <div className="kmap-photo" title={url ? undefined : t`No photo yet`}>
+    <div className="kmap-photo relative" title={url ? undefined : t`No photo yet`}>
       {url ? <img src={url} alt="" /> : <CameraIcon aria-hidden="true" />}
+      {url && fromTemplate ? <TemplateMark /> : null}
     </div>
   );
 }

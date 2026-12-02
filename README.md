@@ -94,7 +94,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   thing to add them; you choose the cover photo and the order), a cover photo for each room,
   piece of furniture and compartment, purchases, tags, custom fields, quantities, saved views,
   search, an archive for what you no longer use and a trash you can restore from. Furniture with
-  compartments you can turn, merge and split;
+  compartments you can turn, merge and split, from templates with a picture that you copy or
+  make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units. A place tree you
   can widen, collapse or keep beside the page, which keeps its place as you go. An icon of its own
   for each location. Hide your Personal location if you don't use it.
@@ -105,9 +106,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   vacuum ([map shapes](https://keptinventory.info/users/map-shapes/)).
 - **Labels and scanning.** Print label sheets with a short ID and a QR code, or a smaller QR code
   holding the code only, on built-in stocks or your own sheet templates, with a printer's
-  calibration and a test page; scan one to open the box it is on. Scan sessions count a shelf, pack a box or move a pile in one go; counts can be
-  turned off where nobody counts. If the scanner doesn't start, Try again starts it afresh; Switch
-  camera picks between a phone's back cameras; on a phone, sheets stay above the keyboard.
+  calibration and a test page; scan one to open the box it is on. Scan sessions count a shelf,
+  pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
+  scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
+  cameras; on a phone, sheets stay above the keyboard.
 - **Lending and borrowing.** Who has what and when it's due back; borrowers need no account.
   Reminders before and after the due date, one list of everything out, and each thing's trail of
   who had it and how it came back ([lending](https://keptinventory.info/users/lending/)).

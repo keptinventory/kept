@@ -249,8 +249,10 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
   const cells = layoutOk ? cellsOf(layout, stands) : [];
   const grid = layoutOk ? asItStands(layout, stands) : { columns: 1, rows: 0 };
   const parentCode = code.trim().toUpperCase();
+  // #432: names and codes may use the furniture's code {parent} and its name {parent_name}.
+  const parents = { parent: parentCode, parentName: furnitureName.trim() };
   const codeOf = (cell: (typeof cells)[number]) =>
-    pattern ? fillPattern(pattern, { ...cell, parent: parentCode }).toUpperCase() : null;
+    pattern ? fillPattern(pattern, { ...cell, ...parents }).toUpperCase() : null;
   const first = cells[0];
   const last = cells.at(-1);
 
@@ -317,6 +319,8 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
     }
     if (patternProblem(namePattern, { code: false })) {
       next.names = t`Use ${N} for the number, or ${ROW} and ${COL}.`;
+    } else if (usesParent(namePattern) && !parentCode) {
+      next.names = t`Give the furniture its own code first: these names start with it.`;
     }
     if (pattern.trim()) {
       if (patternProblem(pattern, { code: true, distinct: true })) {
@@ -452,9 +456,9 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
           />
           {first && last && !patternProblem(namePattern, { code: false }) ? (
             <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">
-              <bdi>{fillPattern(namePattern, first)}</bdi>
+              <bdi>{fillPattern(namePattern, { ...first, ...parents })}</bdi>
               {' … '}
-              <bdi>{fillPattern(namePattern, last)}</bdi>
+              <bdi>{fillPattern(namePattern, { ...last, ...parents })}</bdi>
             </p>
           ) : null}
         </>

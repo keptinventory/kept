@@ -169,7 +169,11 @@ function patternsOf(f: Furniture): Patterns {
   const name = f.layout.compartmentName ?? DEFAULT_COMPARTMENT_NAMES[f.layout.kind];
   const code = f.layout.codePattern;
   const norm = (c: string) => legacyCodeOf(c);
-  if (!code || !usesParent(code)) return { name, code, parent: null, norm };
+  // #432: a name may use the furniture's code {parent} and its name {parent_name} too.
+  const parentName = f.place.name;
+  if (!code || !usesParent(code)) {
+    return { name, code, parent: f.own[0] ?? null, parentName, norm };
+  }
   const held = new Set(f.compartments.flatMap((c) => c.codes));
   const used = f.own.find((parent) =>
     f.compartments.some((c) => {
@@ -177,7 +181,7 @@ function patternsOf(f: Furniture): Patterns {
       return mine !== null && held.has(mine);
     }),
   );
-  return { name, code, parent: used ?? f.own[0] ?? null, norm };
+  return { name, code, parent: used ?? f.own[0] ?? null, parentName, norm };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -640,7 +644,12 @@ export async function splitFurnitureCompartment(
     const placeId = part && back.has(part.placeId) ? part.placeId : newId();
     if (!back.has(placeId)) made.add(placeId);
     const name =
-      (part?.name ?? '').trim() || fillPattern(patterns.name ?? 'Cube {n}', piece).trim();
+      (part?.name ?? '').trim() ||
+      fillPattern(patterns.name ?? 'Cube {n}', {
+        ...piece,
+        parent: patterns.parent,
+        parentName: patterns.parentName ?? null,
+      }).trim();
     target.places[placeId] = {
       name,
       sort: now.places[placeId]?.sort ?? piece.n - 1,

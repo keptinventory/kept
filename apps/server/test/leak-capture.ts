@@ -206,6 +206,36 @@ export async function fillCapture(c: pg.ClientBase, t: Tenant, label: string): P
      VALUES ($1, $2, $3)`,
     [template, t.accountId, t.locationId],
   );
+  // #432: a furniture template with its picture, a photo of its own in the location.
+  const furniture = newId();
+  await c.query(
+    `INSERT INTO public.templates (id, owner_account_id, name, payload, applies_to, created_by)
+     VALUES ($1, $2, $3, '{}', 'place', $4)`,
+    [furniture, t.accountId, `${label} furniture template`, t.userId],
+  );
+  await c.query(
+    `INSERT INTO public.template_locations (template_id, owner_account_id, location_id)
+     VALUES ($1, $2, $3)`,
+    [furniture, t.accountId, t.locationId],
+  );
+  const pictureFile = newId();
+  await c.query(
+    `INSERT INTO public.files (id, location_id, storage_key, sha256, bytes, mime, class,
+                               derivative_state, created_by)
+     VALUES ($1, $2, $3, $4, 10, 'image/jpeg', 'photo', 'ready', $5)`,
+    [
+      pictureFile,
+      t.locationId,
+      `f/${t.locationId}/${pictureFile}`,
+      createHash('sha256').update(`${label} template picture`).digest('hex'),
+      t.userId,
+    ],
+  );
+  await c.query(
+    `INSERT INTO public.attachments (location_id, file_id, place_template_id, role, created_by)
+     VALUES ($1, $2, $3, 'photo', $4)`,
+    [t.locationId, pictureFile, furniture, t.userId],
+  );
   const run = newId();
   await c.query(
     `INSERT INTO public.import_runs (id, location_id, source, created_by) VALUES ($1, $2, 'csv', $3)`,

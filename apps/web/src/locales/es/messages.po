@@ -12089,12 +12089,12 @@ msgid "{width} mm tape"
 msgstr "Cinta de {width} mm"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · QR code, short ID and name"
-msgstr "Creador de etiquetas · código QR, ID corto y nombre"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "Creador de etiquetas{separator}código QR, ID corto y nombre"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · short ID large, and the name"
-msgstr "Creador de etiquetas · ID corto grande, y el nombre"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "Creador de etiquetas{separator}ID corto grande, y el nombre"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{paper} sheet · {count}"
@@ -13610,10 +13610,9 @@ msgstr "{0, plural, one {# documento} other {# documentos}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# año} other {# años}}"
 
-#. placeholder {0}: loanText.line(thing.loanLine)
 #: src/components/things/header.tsx
-msgid "{0} · overdue"
-msgstr "{0} · vencido"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}vencido"
 
 #. placeholder {0}: term(w.termMonths)
 #: src/components/warranties/warranties-section.tsx
@@ -28931,7 +28930,7 @@ msgstr "{units, plural, one {Bastidor de 19 pulgadas, #U} other {Bastidor de 19 
 #: src/components/places/furniture.tsx
 msgctxt "rack"
 msgid "Units"
-msgstr "Unidades"
+msgstr "Unidades de rack"
 
 #: src/components/places/furniture.tsx
 msgid "How many rack units (U) high."
@@ -29175,8 +29174,9 @@ msgid "Couldn't change the units"
 msgstr "No se pudieron cambiar las unidades"
 
 #: src/components/display-prefs.tsx
+msgctxt "measurement"
 msgid "Units"
-msgstr "Unidades"
+msgstr "Unidades de medida"
 
 #: src/components/display-prefs.tsx
 msgid "Sizes on the map, label sizes, fuel use and a new vehicle’s odometer. What you’ve saved stays as it is."
@@ -29613,6 +29613,90 @@ msgstr "No se pudo cambiar la región"
 msgid "Automatic ({name})"
 msgstr "Automática ({name})"
 
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} es el número, {ROW} y {COL} dónde está, {PARENT} el código del mueble y {PARENT_NAME} su nombre."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (copia)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "Un enlace de producto es una página web que empieza por https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "Una foto del producto o un dibujo. Los muebles hechos con ella la muestran hasta que tengan una foto propia."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "Añadir una imagen"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "Cambiar la imagen"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "Copiar {0}"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "No se pudo añadir la imagen"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "Rellena el formulario con una plantilla incluida o una tuya."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "De la plantilla"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "Da primero su propio código al mueble: estos nombres comienzan con él."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "Cómo se ven los muebles hechos con esta plantilla"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "Su primera foto propia sustituye esta imagen."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "Medidas exteriores en cm (opcional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "Imagen (opcional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "Enlace del producto (opcional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "Quitar la imagen"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "Compártela primero con una ubicación: la imagen se guarda allí."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "Empezar a partir de (opcional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "La plantilla, tal como se ve"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "Centímetros enteros, de 1 a {max}."
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Location icon"
 msgstr "Icono de la ubicación"
@@ -29636,6 +29720,10 @@ msgstr "Las copias de seguridad aún no pueden ejecutarse: el proceso de tareas 
 #: src/routes/_app/admin.backups.tsx
 msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
 msgstr "El proceso de tareas de Kept no tiene el acceso del propietario de la base de datos, que una copia de seguridad necesita. Con Docker Compose, descarga el <0>{composeFile}</0> de esta versión y vuelve a ejecutar <1>{command}</1>. Con Helm, activa <2>{helmValue}</2>."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "No se guarda con ella: esta imagen está en una ubicación con la que no se comparte. Vuelve a añadirla, o compártela también allí."
 
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"

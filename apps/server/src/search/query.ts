@@ -13,7 +13,7 @@ import { PAGE_MAX } from '../http/conventions.js';
 import { type Many, manyOf, matchOf, notOf } from '../http/list-filters.js';
 import { legacyCodeOf } from '../imports/csv.js';
 import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
-import { placeCoverFileSql } from '../places/cover-sql.js';
+import { placeCoverFileSql, placeTemplateIdSql } from '../places/cover-sql.js';
 import { tagMatchSql, tagsSql } from '../things/tag-sql.js';
 import { typeKeySql } from '../types/graph.js';
 
@@ -471,6 +471,8 @@ export type PlaceHit = {
   path: ThingHit['path'];
   /** #435: its cover's file (places/cover-sql.ts). */
   cover_file_id: string | null;
+  /** #432: the template it was made from, for its picture while it has no cover. */
+  template_id: string | null;
 };
 
 /** Places whose name matches (never the Unplaced area), best first. */
@@ -494,7 +496,8 @@ export async function searchPlaces(
     `WITH ${cte}
      SELECT pl.id, pl.location_id, pl.name, pl.kind_key, pl.icon,
             ${pathSql('pl.parent_id', 'NULL::uuid')} AS path,
-            ${placeCoverFileSql('pl.id')} AS cover_file_id
+            ${placeCoverFileSql('pl.id')} AS cover_file_id,
+            ${placeTemplateIdSql('pl')} AS template_id
        FROM public.places pl, terms
       WHERE pl.deleted_at IS NULL AND NOT pl.is_unplaced ${loc}
         AND (${docMatches(doc)} OR kept.normalize(pl.name) % terms.nq

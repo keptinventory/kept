@@ -45,6 +45,7 @@ import {
   MOVE_STATUSES,
   type ModuleId,
   normaliseInputCode,
+  OUTER_SIZE_MAX_CM,
   PLACE_LAYOUT_LIMITS,
   PLACE_ORIENTATIONS,
   RACK_FACES,
@@ -402,6 +403,75 @@ const updateFields = z
   })
   .partial()
   .refine((f) => Object.keys(f).length > 0, { message: 'at least one field' });
+
+// #432: a furniture template, as Settings → Account → Templates → Furniture shows it. Built-in
+// templates are listed by key, the account's own by id; create_place takes either, or the name.
+const templateLayout = z.union([
+  z.object({
+    kind: z.literal('grid'),
+    across: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side),
+    up: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side),
+  }),
+  z.object({
+    kind: z.enum(['levels', 'drawers']),
+    count: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count),
+  }),
+]);
+const side = z.number().int().min(1).max(OUTER_SIZE_MAX_CM);
+const outerSize = z
+  .object({ width_cm: side.optional(), depth_cm: side.optional(), height_cm: side.optional() })
+  .refine((o) => Object.values(o).some((v) => v !== undefined), {
+    message: 'width_cm, depth_cm or height_cm',
+  })
+  .describe('The outside in whole centimetres');
+/** The form's fields (Settings → Account → Templates → Furniture), as create and update take them. */
+const templateFields = {
+  name: shortText(80),
+  layout: templateLayout.describe(
+    '`grid`: cubes, across × up as it stands upright; `levels`: shelves; `drawers`',
+  ),
+  kind: z.string().max(40).describe('The furniture’s place kind (furniture unless set)'),
+  compartment_kind: z
+    .string()
+    .max(40)
+    .describe('Each compartment’s place kind: cube, shelf, drawer or the account’s own'),
+  compartment_name: z
+    .string()
+    .max(120)
+    .describe('With {n}, {row}, {col}, {parent} (the furniture’s code), {parent_name}'),
+  code_pattern: z
+    .string()
+    .max(100)
+    .nullable()
+    .describe('Each compartment’s code, e.g. {parent}-S{n:02}'),
+  shared_with: z.array(uuid).min(1).max(100).describe('Location ids; this location unless set'),
+  product_url: z.string().max(2000).nullable().describe('The product’s web page'),
+  outer_size: outerSize.nullable(),
+};
+const placeTemplateItem = z.object({
+  id: z.string().describe('The template’s id, or a built-in key'),
+  builtin: z.boolean(),
+  layout: z.union([templateLayout, z.object({ kind: z.literal('rack'), units: z.number().int() })]),
+  kind: z.string(),
+  compartment_kind: z.string().nullable(),
+  outer_size: z
+    .object({
+      width_cm: z.number().int().optional(),
+      depth_cm: z.number().int().optional(),
+      height_cm: z.number().int().optional(),
+    })
+    .nullable(),
+  has_picture: z.boolean(),
+  /** The account's own: where it is shared, and whether the caller may change it. */
+  shared_with: z.array(uuid),
+  can_edit: z.boolean(),
+  untrusted: z.object({
+    name: z.string(),
+    compartment_name: z.string().nullable(),
+    code_pattern: z.string().nullable(),
+    product_url: z.string().nullable(),
+  }),
+});
 
 export const TOOL_DEFS = Object.freeze({
   // --- read, core ----------------------------------------------------------------------------
@@ -867,7 +937,7 @@ export const TOOL_DEFS = Object.freeze({
         .max(80)
         .optional()
         .describe(
-          `${[...BUILTIN_PLACE_TEMPLATE_KEYS, ...BUILTIN_RACK_TEMPLATE_KEYS].join(', ')} or a template id`,
+          `${[...BUILTIN_PLACE_TEMPLATE_KEYS, ...BUILTIN_RACK_TEMPLATE_KEYS].join(', ')}, or a template's id or name (list_place_templates)`,
         ),
       orientation: z.enum(PLACE_ORIENTATIONS).optional(),
       // #373: a rack's height in units, and where U1 is.
@@ -967,6 +1037,77 @@ export const TOOL_DEFS = Object.freeze({
             ),
         }),
       ),
+    }),
+  }),
+  // 1.x (#432): the account's furniture templates, as Settings → Account → Templates → Furniture
+  // lists, makes, copies and changes them, with the same fields and rules (owners and admins of
+  // every location a template is shared with). Listing is offered at both doors; making and
+  // changing one is MCP's only (the assistant's card has no rows for a template). No tool deletes
+  // one or uploads its picture: `attach_link` in the answer opens Kept where the person adds it.
+  list_place_templates: tool({
+    name: 'list_place_templates',
+    title: 'Furniture templates',
+    description:
+      'Which furniture templates are there? Built-in ones and the account’s own usable here, with layout and patterns.',
+    scope: 'read',
+    module: null,
+    since: '1.x',
+    input: z.object({
+      location_id: locationId,
+      query: z.string().trim().max(80).optional().describe('Words from a template’s name'),
+    }),
+    output: list(placeTemplateItem),
+  }),
+  create_place_template: tool({
+    name: 'create_place_template',
+    title: 'Add a furniture template',
+    description:
+      'Add a furniture template, as Settings → Templates → Furniture does. `from` copies one (built-in or own); give only what differs.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    input: z
+      .object({
+        location_id: locationId,
+        from: z
+          .string()
+          .max(80)
+          .optional()
+          .describe('A template to copy: its id, built-in key or name. Its picture comes too'),
+        ...z.object(templateFields).partial().shape,
+      })
+      .refine((i) => i.from !== undefined || (i.name !== undefined && i.layout !== undefined), {
+        message: 'a name and a layout, or `from`',
+        path: ['layout'],
+      }),
+    output: writeResult.extend({
+      template: placeTemplateItem,
+      attach_link: z.string().describe('Opens Kept where the person adds the template’s picture'),
+    }),
+  }),
+  update_place_template: tool({
+    name: 'update_place_template',
+    title: 'Change a furniture template',
+    description:
+      'Change one of the account’s furniture templates, as its form does. Furniture already made from it stays as it is.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    idempotent: true,
+    input: z.object({
+      location_id: locationId,
+      template: z.string().min(1).max(80).describe('Its id or name'),
+      fields: z
+        .object({ ...templateFields, remove_picture: z.literal(true) })
+        .partial()
+        .refine((f) => Object.keys(f).length > 0, { message: 'at least one field' }),
+    }),
+    output: writeResult.extend({
+      template: placeTemplateItem,
+      changed_fields: z.array(z.string()),
+      attach_link: z.string().describe('Opens Kept where the person adds or changes its picture'),
     }),
   }),
   attach_link: tool({

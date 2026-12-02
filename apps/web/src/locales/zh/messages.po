@@ -854,7 +854,7 @@ msgid "Adds fuel, things you run out of, passwords and codes, moving house, and 
 msgstr "开启加油/充电、消耗品、密码与编码、搬家打包，以及「连接 ChatGPT 或 Claude」。"
 
 msgid "Adds receipts and warranties, reminders, lending, paperwork and vehicles."
-msgstr "新增收据与保修、提醒、借出记录、单据文书及车辆管理功能。"
+msgstr "新增收据与保修、提醒、借出记录、文档与单据及车辆管理功能。"
 
 msgid "Admin"
 msgstr "管理员"
@@ -5812,7 +5812,7 @@ msgid "Things you run out of"
 msgstr "易耗物品"
 
 msgid "Things, vehicles and paperwork."
-msgstr "物品、车辆与单据文书。"
+msgstr "物品、车辆、文档与单据。"
 
 msgid "This account runs the server: users, sign-up and backups. It can't see inside anyone's home unless they invite it."
 msgstr "此账号负责管理服务器：用户、注册和备份。除非受邀，否则无法查看任何人的空间内容。"
@@ -8414,11 +8414,11 @@ msgstr "标签打印机 · 每件物品一张标签"
 msgid "{width} mm tape"
 msgstr "{width} mm 标签带"
 
-msgid "Label maker · QR code, short ID and name"
-msgstr "标签打印机 · 二维码、短 ID 与名称"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "标签打印机{separator}二维码、短 ID 与名称"
 
-msgid "Label maker · short ID large, and the name"
-msgstr "标签打印机 · 大号短 ID 与名称"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "标签打印机{separator}大号短 ID 与名称"
 
 msgid "{paper} sheet · {count}"
 msgstr "{paper} 规格 · {count}"
@@ -9475,7 +9475,7 @@ msgid "Runs out soon"
 msgstr "即将到期"
 
 msgid "Search your paperwork"
-msgstr "搜索你的文档资料"
+msgstr "搜索你的文档与单据"
 
 msgid "Share {what}"
 msgstr "共享 {what}"
@@ -9513,8 +9513,8 @@ msgstr "{0, plural, one {# 份文档} other {# 份文档}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# 年} other {# 年}}"
 
-msgid "{0} · overdue"
-msgstr "{0} · 已逾期"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}已逾期"
 
 msgid "{0} from {started}"
 msgstr "{0}（自 {started} 起）"
@@ -13518,7 +13518,7 @@ msgid "Looked through the paperwork in {where}"
 msgstr "已查阅 {where} 中的相关文档"
 
 msgid "Looked through the paperwork"
-msgstr "已查阅文档资料"
+msgstr "已查阅文档与单据"
 
 msgid "Looked in {where}"
 msgstr "已检查 {where}"
@@ -19775,7 +19775,7 @@ msgid "Move it, lend it, print its label or move it to the Trash."
 msgstr "移动、借出、打印标签，或移入回收站。"
 
 msgid "Details, paperwork, history and the rest, each in its own tab. Tap a photo to see it full screen."
-msgstr "详情、文档资料、历史记录等内容各自独立分页。轻点照片可全屏查看。"
+msgstr "详情、文档与单据、历史记录等内容各自独立分页。轻点照片可全屏查看。"
 
 msgid "List, Grid, Graph or Map"
 msgstr "列表、网格、关系图或平面图"
@@ -20702,7 +20702,7 @@ msgstr "{units, plural, one {19 英寸机架，#U} other {19 英寸机架，#U}}
 
 msgctxt "rack"
 msgid "Units"
-msgstr "单位"
+msgstr "机架单位"
 
 msgid "How many rack units (U) high."
 msgstr "高度占多少个机架单位（U）。"
@@ -20881,8 +20881,9 @@ msgstr "小于 {smallest}：尺寸过小，无法在平面图上显示。"
 msgid "Couldn't change the units"
 msgstr "无法更改单位"
 
+msgctxt "measurement"
 msgid "Units"
-msgstr "单位"
+msgstr "计量单位"
 
 msgid "Sizes on the map, label sizes, fuel use and a new vehicle’s odometer. What you’ve saved stays as it is."
 msgstr "用于地图尺寸、标签尺寸、油耗单位以及新车辆的里程表单位。已保存的记录保持不变。"
@@ -21226,6 +21227,69 @@ msgstr "无法更改区域"
 msgid "Automatic ({name})"
 msgstr "自动（{name}）"
 
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} 是编号，{ROW} 和 {COL} 是所在位置，{PARENT} 是家具的编码，{PARENT_NAME} 是家具的名称。"
+
+msgid "{name} (copy)"
+msgstr "{name}（副本）"
+
+msgid "A product link is a web page, starting with https://"
+msgstr "产品链接须为网页地址，以 https:// 开头"
+
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "产品照片或示意图。用此模板创建的家具会显示它，直到拥有自己的照片。"
+
+msgid "Add a picture"
+msgstr "添加图片"
+
+msgid "Change the picture"
+msgstr "更换图片"
+
+msgid "Copy {0}"
+msgstr "复制 {0}"
+
+msgid "Couldn't add the picture"
+msgstr "无法添加图片"
+
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "用内置模板或你自己的模板填写表单。"
+
+msgid "From the template"
+msgstr "来自模板"
+
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "请先为该家具设置编码：这些名称将以其作为前缀。"
+
+msgid "How furniture made from this template looks"
+msgstr "用此模板创建的家具的样子"
+
+msgid "Its first photo of its own replaces this picture."
+msgstr "它的第一张自有照片会替换此图片。"
+
+msgid "Outer size in cm (optional)"
+msgstr "外部尺寸（厘米，可选）"
+
+msgid "Picture (optional)"
+msgstr "图片（可选）"
+
+msgid "Product link (optional)"
+msgstr "产品链接（可选）"
+
+msgid "Remove the picture"
+msgstr "移除图片"
+
+msgid "Share it with a location first: the picture is kept there."
+msgstr "请先共享给一个空间：图片保存在那里。"
+
+msgid "Start from (optional)"
+msgstr "基于（可选）"
+
+msgid "The template, as it looks"
+msgstr "模板的样子"
+
+msgid "Whole centimetres, 1 to {max}."
+msgstr "请填写整数厘米，1 到 {max}。"
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Location icon"
 msgstr "空间图标"
@@ -21249,6 +21313,9 @@ msgstr "备份暂时无法运行：Kept 的后台进程没有数据库所有者�
 #: src/routes/_app/admin.backups.tsx
 msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
 msgstr "Kept 的后台进程没有数据库所有者的登录信息，而备份需要它。使用 Docker Compose 时，请下载此版本的 <0>{composeFile}</0>，然后再次运行 <1>{command}</1>。使用 Helm 时，请开启 <2>{helmValue}</2>。"
+
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "不会随模板保存：此图片保存在模板未共享的空间中。请重新添加，或也共享到该空间。"
 
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"

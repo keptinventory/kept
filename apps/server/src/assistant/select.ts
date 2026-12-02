@@ -78,9 +78,16 @@ const TOPICS: Readonly<Record<string, Topic>> = {
     },
   },
   // #313: changing a place (its name, kind, parent, order) and turning places into boxes.
-  // #238/#372: turning furniture, and a room's size.
+  // #238/#372: turning furniture, and a room's size. #432: the furniture templates there are
+  // (making and changing one is MCP's only).
   places: {
-    tools: ['create_place', 'update_place', 'turn_into_boxes', 'attach_link'],
+    tools: [
+      'create_place',
+      'update_place',
+      'turn_into_boxes',
+      'attach_link',
+      'list_place_templates',
+    ],
     words: {
       ar: 'غرفة|مطبخ|حمام|ممر|شرفة|بلكونة|رف|درج|خزانة|دولاب|مكان|أنشئ|صورة|رابط|تسمية|صندوق|صناديق|ترتيب|دوّر ال|اقلب|على جنبه|على جنبها|على الجنب|أثاث|مكتبة',
       de: 'raum|zimmer|schlafzimmer|badezimmer|wohnzimmer|arbeitszimmer|kinderzimmer|küche|flur|dachboden|keller|regal|schublade|schrank|anlegen|erstell|foto|bild|umbenenn|in kisten|in eine kiste|reihenfolge|drehen|umdreh|auf die seite|auf der seite|möbel|bücherregal',

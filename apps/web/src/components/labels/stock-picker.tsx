@@ -63,11 +63,13 @@ export function useStockText() {
     const cell = size(stock.cell.w, stock.cell.h);
     if (isTape(stock)) {
       const width = fmt.num(imperial ? labelSize(stock.cell.h, units) : stock.cell.h);
+      // The language's own separator (#459), named in the message: no catalogue writes a dot.
+      const separator = fmt.sep;
       return {
         title: imperial ? t`${width} in tape` : t`${width} mm tape`,
         detail: hasQr(stock)
-          ? t`Label maker · QR code, short ID and name`
-          : t`Label maker · short ID large, and the name`,
+          ? t`Label maker${separator}QR code, short ID and name`
+          : t`Label maker${separator}short ID large, and the name`,
       };
     }
     if (isCustomStockKey(stock.key)) {
