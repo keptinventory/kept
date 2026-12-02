@@ -77,15 +77,19 @@ describe('Print to the webhook', () => {
     const { user } = await renderApp(`/t/${T.box3}`, { state: withWebhook() });
     const dialog = await openPrintSheet(user);
     expect(within(dialog).getByText('Box 3')).toBeInTheDocument();
-    expect(within(dialog).getByText(/To the label printer/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/To the printer/)).toBeInTheDocument();
     expect(dialog.textContent).not.toContain('labels.example.com');
     expect(within(dialog).getByRole('textbox', { name: 'Copies' })).toHaveValue('1');
   });
 
   it('dialog_posts_copies: sends the copies, thanks with a toast, closes, marks it printed', async () => {
     const state = withWebhook();
+    const box = state.inventory.things.find((t) => t.id === T.box3);
+    if (box) box.labelPrinted = false;
     const { user, mock } = await renderApp(`/t/${T.box3}`, { state });
     const dialog = await openPrintSheet(user);
+    const chip = () => document.querySelector('[data-variant][aria-label="B0X3AA"]');
+    expect(chip()).toHaveAttribute('data-variant', 'quiet');
     const thingReads = () =>
       mock.calls.filter((c) => c.method === 'GET' && c.path === `/api/v1/things/${T.box3}`).length;
     const before = thingReads();
@@ -101,6 +105,50 @@ describe('Print to the webhook', () => {
     });
     expect(labelsSent(state)).toHaveLength(1);
     // Marked as printed: the thing is read again, so its page drops the "not printed" band.
+    await waitFor(() => expect(thingReads()).toBeGreaterThan(before));
+    // And Kept shows the label as printed: the amber tape instead of the quiet code.
+    await waitFor(() => expect(chip()).toHaveAttribute('data-variant', 'tape'));
+    expect(box?.labelPrinted).toBe(true);
+  });
+
+  it('a refused label stays unprinted', async () => {
+    const state = withWebhook();
+    failLabelWebhook(state, 'http_500');
+    const box = state.inventory.things.find((t) => t.id === T.box3);
+    if (box) box.labelPrinted = false;
+    const { user } = await renderApp(`/t/${T.box3}`, { state });
+    const dialog = await openPrintSheet(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Print' }));
+    await within(dialog).findByRole('alert');
+    expect(box?.labelPrinted).toBe(false);
+  });
+
+  it('the toast and the refresh still happen when the sheet is closed while it sends', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const state = withWebhook();
+    const { user, mock } = await renderApp(`/t/${T.box3}`, {
+      state,
+      setup: (m) =>
+        m.on('POST', PRINT, async () => {
+          await gate;
+          return { ok: true, status: 200 };
+        }),
+    });
+    const dialog = await openPrintSheet(user);
+    const thingReads = () =>
+      mock.calls.filter((c) => c.method === 'GET' && c.path === `/api/v1/things/${T.box3}`).length;
+    const before = thingReads();
+    await user.click(within(dialog).getByRole('button', { name: 'Print' }));
+    await within(dialog).findByRole('button', { name: 'Sending…' });
+    // The sheet under it goes away while the label is on its way.
+    await user.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Print label' })).toBeNull());
+    release();
+    expect(await screen.findByText('1 label sent to the printer')).toBeInTheDocument();
     await waitFor(() => expect(thingReads()).toBeGreaterThan(before));
   });
 
@@ -259,8 +307,12 @@ describe('Print to the webhook', () => {
 
   it('place_row_uses_webhook', async () => {
     const state = withWebhook();
+    const office = state.inventory.places.find((p) => p.id === INV_IDS.place.office);
+    if (office) office.labelPrinted = false;
     const { user, mock } = await renderApp(`/p/${INV_IDS.place.office}`, { state });
     await findHeading('Office');
+    const chip = () => document.querySelector('[data-variant][aria-label="R00M4K"]');
+    expect(chip()).toHaveAttribute('data-variant', 'quiet');
     await user.click(await screen.findByRole('button', { name: /^Print its label/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Print label' });
     expect(within(dialog).getByText('Office')).toBeInTheDocument();
@@ -270,6 +322,7 @@ describe('Print to the webhook', () => {
       target: { kind: 'place', id: INV_IDS.place.office },
       copies: 1,
     });
+    await waitFor(() => expect(chip()).toHaveAttribute('data-variant', 'tape'));
   });
 
   it('place_row_without_webhook_still_opens_batch_builder', async () => {
@@ -302,6 +355,67 @@ describe('Print to the webhook', () => {
     answer();
     expect(await screen.findByRole('dialog', { name: 'Print label' })).toBeInTheDocument();
     expect(pathOf(router)).toBe(here);
+  });
+
+  it('a press on the thing before the status has arrived waits for it and opens the sheet', async () => {
+    let answer: () => void = () => {};
+    const slow = new Promise<void>((r) => {
+      answer = r;
+    });
+    const { user, router } = await renderApp(`/t/${T.box3}`, {
+      state: withWebhook(),
+      setup: (mock) =>
+        mock.on('GET', STATUS, async () => {
+          await slow;
+          return { configured: true };
+        }),
+    });
+    const sheet = await openLabelSheet(user);
+    const here = pathOf(router);
+    await user.click(within(sheet).getByRole('link', { name: 'Print' }));
+    expect(pathOf(router)).toBe(here);
+    answer();
+    expect(await screen.findByRole('dialog', { name: 'Print label' })).toBeInTheDocument();
+    expect(pathOf(router)).toBe(here);
+  });
+
+  it("a Ctrl-click on the link is the browser's, not taken over while the status is on its way", async () => {
+    let answer: () => void = () => {};
+    const slow = new Promise<void>((r) => {
+      answer = r;
+    });
+    const { user } = await renderApp(`/t/${T.box3}`, {
+      state: withWebhook(),
+      setup: (mock) =>
+        mock.on('GET', STATUS, async () => {
+          await slow;
+          return { configured: true };
+        }),
+    });
+    const sheet = await openLabelSheet(user);
+    await user.keyboard('{Control>}');
+    await user.click(within(sheet).getByRole('link', { name: 'Print' }));
+    await user.keyboard('{/Control}');
+    answer();
+    // The status arrives and Print becomes the button; nothing opened by itself.
+    await within(sheet).findByRole('button', { name: 'Print' });
+    expect(screen.queryByRole('dialog', { name: 'Print label' })).toBeNull();
+  });
+
+  it('a viewer never asks whether there is a webhook', async () => {
+    const state = withWebhook();
+    const home = state.locations.find((l) => l.id === IDS.home);
+    if (home) home.role = 'viewer';
+    const { user, mock, router } = await renderApp(`/p/${INV_IDS.place.office}`, { state });
+    await findHeading('Office');
+    // Whatever the row does for a viewer, it neither asks about the webhook nor opens the sheet.
+    const row = screen.queryByRole('button', { name: /^Print its label/ });
+    if (row) {
+      await user.click(row);
+      await waitFor(() => expect(pathOf(router)).toBe('/labels'));
+    }
+    expect(mock.calls.some((c) => c.path === STATUS)).toBe(false);
+    expect(screen.queryByRole('dialog', { name: 'Print label' })).toBeNull();
   });
 
   it('a press before the status has arrived goes to the builder when there is no webhook', async () => {

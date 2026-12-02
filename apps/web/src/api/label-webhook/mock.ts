@@ -13,6 +13,7 @@
  * module is on, the server's `labels.use` role check is not modelled; a malformed print body is a
  * 400 before the key is looked at, the server checks the key's stored request first.
  */
+import { LABEL_WEBHOOK_MAX_COPIES } from '@kept/shared';
 import type { MockState } from '../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, reply, route } from '../mock/kit';
 import { labelWebhookPaths as p } from './paths';
@@ -172,7 +173,7 @@ export function labelWebhookMockRoutes(state: MockState): MockRoute[] {
         (b.target.kind !== 'thing' && b.target.kind !== 'place') ||
         !Number.isInteger(copies) ||
         copies < 1 ||
-        copies > 99
+        copies > LABEL_WEBHOOK_MAX_COPIES
       )
         return err(400, 'validation', 'The request is not valid.');
       const key = headers['idempotency-key'];
@@ -199,6 +200,12 @@ export function labelWebhookMockRoutes(state: MockState): MockRoute[] {
         };
       } else {
         store.sent.push({ locationId: id, body: { target: b.target, copies } });
+        // A label the receiver took counts as printed (the server marks its short ID), the first
+        // time is kept; a refusal leaves it as it was.
+        const rows: { id: string; labelPrinted?: boolean }[] =
+          b.target.kind === 'thing' ? state.inventory.things : state.inventory.places;
+        const row = rows.find((x) => x.id === b.target.id);
+        if (row) row.labelPrinted = true;
         answer = { status: 200, body: { ok: true, status: 200 } };
       }
       if (key) store.replies.set(`${id}|${key}`, { request, ...answer });

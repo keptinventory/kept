@@ -1,6 +1,6 @@
 /**
  * Location settings → Label webhook (kept#624): the address a location's "Print label" presses
- * send a `label.print` request to (a Raspberry Pi, a label-printer bridge, n8n). Owners and admins
+ * send a `label.print` request to (a Raspberry Pi, a print bridge, n8n). Owners and admins
  * only. The secret is write-only: the form never shows it, an empty field keeps the saved one, and
  * "Remove secret" clears it. Saving always sends the whole form: the server replaces, not merges.
  */
@@ -258,7 +258,7 @@ function WebhookForm({
         <p className="m-0 text-ink-2">
           <Trans>
             Print label then sends the label's data (name, short code, place) to an address you run,
-            such as a label printer's bridge or n8n. Kept doesn't talk to the printer itself.
+            such as a print bridge or n8n. Kept doesn't talk to the printer itself.
           </Trans>
         </p>
       )}

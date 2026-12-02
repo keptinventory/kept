@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { canShareType } from '@/lib/files';
 import { useLocationName } from '@/lib/labels';
+import { isPlainClick } from '@/lib/plain-click';
 import { useThingCtx } from './context';
 
 /** The preview's width on screen, in CSS pixels: the label is zoomed to it. */
@@ -139,7 +140,7 @@ export default function LabelPreview() {
             size="small"
             onClick={(e) => {
               // Pressed before the status arrived: wait for it, then go where it says.
-              if (!route.pending) return;
+              if (!route.pending || !isPlainClick(e)) return;
               e.preventDefault();
               route.decide(() => setPrinting(true), toBuilder);
             }}
