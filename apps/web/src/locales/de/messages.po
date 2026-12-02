@@ -29648,3 +29648,19 @@ msgstr "Die Vorlage, wie sie aussieht"
 #: src/components/templates/place-template-list.tsx
 msgid "Whole centimetres, 1 to {max}."
 msgstr "Ganze Zentimeter, 1 bis {max}."
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "Symbol des Ortes"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "Symbol der Art verwenden"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "Erscheint im Menü, auf der Startseite und überall, wo dieser Ort aufgeführt ist. Ohne eigenes Symbol erscheint das der Art."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "Wird nicht mit gespeichert: Dieses Bild liegt an einem Standort, mit dem sie nicht geteilt ist. Füge es erneut hinzu, oder teile sie auch dort."

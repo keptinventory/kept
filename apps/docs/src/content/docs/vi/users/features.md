@@ -10,6 +10,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Các địa điểm, phòng và hộp](/vi/users/locations/)**: nhà, gara, kho chứa; các vị trí bên trong vị trí. Di chuyển một hộp và đồ vật trong nó cũng di chuyển theo. Cây vị trí có thể mở rộng, thu gọn hoặc giữ bên cạnh trang cả khi cửa sổ hẹp hơn (không bao giờ trên điện thoại), và giữ chỗ của nó từ trang này sang trang khác.
 - **[Ẩn Cá nhân](/vi/users/locations/#ẩn-cá-nhân)**: lấy vị trí Cá nhân ra khỏi menu, Trang chủ, danh sách và tìm kiếm, và hiện lại bất cứ khi nào.
 - **[Vị trí của địa điểm](/vi/users/locations/#vị-trí-của-nó)**: đặt từ điện thoại hoặc tự nhập, để Chụp gợi ý địa điểm bạn đang ở.
+- **[Biểu tượng của địa điểm](/vi/users/locations/#biểu-tượng-của-nó)**: mỗi địa điểm một biểu tượng, chọn từ biểu tượng của các loại đồ, hiện trong menu, ở Trang chủ và mọi danh sách. Nếu không chọn, dùng biểu tượng của loại.
 - **[Đồ gia dụng có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)**: kệ khối hoặc bàn có ngăn kéo, mỗi ngăn là một vị trí riêng. Xoay nó ngang, gộp hoặc tách ngăn; nhãn của chúng vẫn hoạt động. Mẫu của bạn có ảnh, liên kết sản phẩm và kích thước ngoài; sao chép một mẫu, hoặc để ứng dụng AI tạo mẫu.
 - **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục.

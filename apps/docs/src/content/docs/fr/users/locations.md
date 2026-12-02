@@ -77,6 +77,22 @@ Une baie de 19 ou de 10 pouces est un meuble mesuré en unités de rack (U). Un 
 - **Sortir un équipement** de la baie libère son unité ; s'il y revient, il est de nouveau **Pas encore placé**. **Annuler** rétablit une position, sauf si quelqu'un a pris cette unité entre-temps.
 - Les **applications IA** peuvent faire de même : `create_place` prend un modèle de baie avec `units` et `numbering`, et `update_thing` prend `rack_units` et `rack_at`.
 
+## Son icône
+
+Chaque lieu peut avoir sa propre icône, pour que Maison, Garage et un box de stockage se
+distinguent.
+
+- **La choisir :** **Paramètres du lieu → Général → Icône**, pour les propriétaires et les
+  administrateurs. **Changer d’icône** ouvre le sélecteur d’icônes des types : d’abord des maisons,
+  des bâtiments et d’autres lieux, et sa recherche trouve n’importe quelle autre icône. En choisir
+  une l’enregistre.
+- **Où elle s’affiche :** le menu, l’accueil, Plus, les lieux dans les paramètres (supprimés
+  compris), la recherche, la page du lieu et le centre de son graphe.
+- **Aucune choisie :** l’icône du type s’affiche, comme avant. **Utiliser l’icône du type** y
+  revient.
+- Tous ceux qui peuvent ouvrir le lieu voient son icône. L’historique dit qui l’a changée et quand.
+  Un export du lieu l’emporte, et importer cet export la rétablit.
+
 ## Sa position
 
 La position d’un lieu permet à **Suggérer où je suis** de la capture de le choisir quand vous y

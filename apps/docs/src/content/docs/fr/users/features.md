@@ -15,6 +15,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   menu, de l'accueil, des listes et de la recherche, et réaffichez-le à tout moment.
 - **[La position d’un lieu](/fr/users/locations/#sa-position)** : depuis le téléphone ou
   saisie, pour que la capture propose le lieu où vous êtes.
+- **[L’icône d’un lieu](/fr/users/locations/#son-icône)** : une pour chaque lieu, parmi les
+  icônes des types, dans le menu, sur l’accueil et dans chaque liste. Sans icône, celle du type.
 - **[Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)** : une étagère cube ou
   une commode, chaque compartiment est un emplacement à part. Tournez-le sur le côté, fusionnez ou scindez
   des compartiments ; leurs étiquettes restent fonctionnelles. Vos modèles ont une image, un lien produit et des dimensions extérieures ; copiez-en un, ou laissez une application IA le créer.

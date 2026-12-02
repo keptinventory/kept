@@ -29648,3 +29648,19 @@ msgstr "القالب كما يبدو"
 #: src/components/templates/place-template-list.tsx
 msgid "Whole centimetres, 1 to {max}."
 msgstr "سنتيمترات كاملة، من ١ إلى {max}."
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "أيقونة الموقع"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "استخدام أيقونة النوع"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "تظهر في القائمة وفي الرئيسية وحيثما يُدرج هذا الموقع. ومن دونها تظهر أيقونة النوع."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "لن تُحفظ معه: هذه الصورة محفوظة في موقع لا يُشارَك معه. أضفها من جديد، أو شاركه مع ذلك الموقع أيضًا."

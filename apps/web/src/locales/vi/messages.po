@@ -21689,3 +21689,19 @@ msgstr "Mẫu, trông như thế nào"
 #: src/components/templates/place-template-list.tsx
 msgid "Whole centimetres, 1 to {max}."
 msgstr "Số cm nguyên, từ 1 đến {max}."
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "Biểu tượng địa điểm"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "Dùng biểu tượng của loại"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "Hiện trong menu, ở Trang chủ và ở mọi nơi địa điểm này được liệt kê. Nếu không chọn, biểu tượng của loại sẽ hiện."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "Không được lưu cùng: ảnh này được lưu ở một địa điểm mà mẫu không được chia sẻ. Hãy thêm lại ảnh, hoặc chia sẻ mẫu với địa điểm đó."

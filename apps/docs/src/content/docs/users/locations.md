@@ -183,6 +183,19 @@ units it takes, and the unit it starts at.
 - **AI apps** can do the same: `create_place` takes a rack template with `units` and `numbering`,
   and `update_thing` takes `rack_units` and `rack_at` ([MCP clients](/users/mcp-clients/#the-tools)).
 
+## Its icon
+
+Each location can have an icon of its own, so Home, Garage and a storage unit look different.
+
+- **Choose it:** **Location settings → General → Icon**, for owners and admins. **Change icon**
+  opens the icon picker types use: houses, buildings and other places first, and its search finds
+  any other icon. Picking one saves it.
+- **Where it shows:** the menu, Home, More, the locations in Settings (deleted ones too), search,
+  the location's page and the centre of its graph.
+- **None chosen:** the kind's icon shows, as before. **Use the kind's icon** goes back to it.
+- Everyone who can open the location sees its icon. The history says who changed it and when. A
+  location export carries it, and importing that export brings it back.
+
 ## Its position
 
 A location's position lets Capture's **Suggest where I am** pick it when you're there

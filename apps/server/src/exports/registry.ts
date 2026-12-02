@@ -103,7 +103,7 @@ export const REGISTRY: readonly EntityDef[] = Object.freeze([
     scope: 'self',
     key: ['id'],
     fields:
-      'id:uuid kind:text name:text timezone:text currency:text languages:texts address:json latitude:float longitude:float suggest_radius_m:int preset:text money_visible_to_viewers:bool require_2fa:bool long_unseen_months:int keep_room_photos:bool created_at:ts updated_at:ts',
+      'id:uuid kind:text name:text icon:text timezone:text currency:text languages:texts address:json latitude:float longitude:float suggest_radius_m:int preset:text money_visible_to_viewers:bool require_2fa:bool long_unseen_months:int keep_room_photos:bool created_at:ts updated_at:ts',
     omit: 'owner_account_id successor_user_id deleted_at purge_after row_version change_seq',
   },
   {

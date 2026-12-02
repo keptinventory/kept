@@ -1,6 +1,6 @@
 {
-  "id": "074ee5d7-750b-47ce-afa0-b7a37082d6c9",
-  "prevId": "040cfe04-5e83-4cd0-880c-902e5097b39c",
+  "id": "f69bf765-2334-48ad-ad98-cbb6ecc5b220",
+  "prevId": "9e50c2cd-394f-4b25-aebf-32a610a6480f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -20498,6 +20498,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "icon": {
+          "name": "icon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "timezone": {
           "name": "timezone",
           "type": "text",
@@ -20726,6 +20732,10 @@
         "locations_longitude_chk": {
           "name": "locations_longitude_chk",
           "value": "longitude BETWEEN -180 AND 180"
+        },
+        "locations_icon_chk": {
+          "name": "locations_icon_chk",
+          "value": "icon IS NULL OR (icon ~ '^(lucide|tabler|kept):[a-z0-9-]+$' AND char_length(icon) <= 80)"
         },
         "locations_suggest_radius_chk": {
           "name": "locations_suggest_radius_chk",

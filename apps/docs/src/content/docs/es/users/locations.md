@@ -178,6 +178,19 @@ objeto dentro: cuántas unidades ocupa y en qué unidad empieza.
 - **Las apps de IA** pueden hacer lo mismo: `create_place` acepta una plantilla de bastidor con
   `units` y `numbering`, y `update_thing` acepta `rack_units` y `rack_at`.
 
+## Su icono
+
+Cada ubicación puede tener su propio icono, para que Casa, Garaje y un trastero se vean distintos.
+
+- **Elegirlo:** **Configuración de ubicación → General → Icono**, para propietarios y
+  administradores. **Cambiar icono** abre el selector de iconos de los tipos: primero casas,
+  edificios y otros lugares, y su búsqueda encuentra cualquier otro icono. Elegir uno lo guarda.
+- **Dónde aparece:** el menú, Inicio, Más, las ubicaciones en Configuración (también las
+  eliminadas), la búsqueda, la página de la ubicación y el centro de su grafo.
+- **Sin elegir:** aparece el icono del tipo, como antes. **Usar el icono del tipo** vuelve a él.
+- Todos los que pueden abrir la ubicación ven su icono. El historial dice quién lo cambió y cuándo.
+  Una exportación de la ubicación lo lleva, e importar esa exportación lo recupera.
+
 ## Su posición
 
 La posición de una ubicación permite que **Sugerir dónde estoy** de Capturar la elija cuando estás

@@ -28,6 +28,9 @@ export const LocationView = z.object({
   id: z.uuid(),
   name: z.string(),
   kind: LocationKind,
+  /** Its icon (#393): `lucide:<name>`, `tabler:<name>` or `kept:<name>`, from the icon set types
+   * use; null shows the kind's icon. Everyone who can see the location sees it. */
+  icon: z.string().nullable(),
   /** The owner account the location belongs to: its registries, types and place kinds. */
   ownerAccountId: z.uuid(),
   /** The caller's role here. */
@@ -73,6 +76,7 @@ type LocationRow = {
   owner_account_id: string;
   name: string;
   kind: z.infer<typeof LocationKind>;
+  icon: string | null;
   preset: Preset;
   timezone: string;
   currency: string;
@@ -153,7 +157,7 @@ async function locationRows(
   page: KeysetPage<LocationKey> | null,
 ): Promise<{ row: LocationRow; view: LocationView }[]> {
   const { rows } = await client.query<LocationRow>(
-    `SELECT l.id, l.owner_account_id, l.name, l.kind, l.preset, l.timezone, l.currency, l.languages, l.require_2fa,
+    `SELECT l.id, l.owner_account_id, l.name, l.kind, l.icon, l.preset, l.timezone, l.currency, l.languages, l.require_2fa,
             l.money_visible_to_viewers, l.long_unseen_months, l.keep_room_photos,
             l.latitude, l.longitude, l.successor_user_id, l.row_version,
             l.id IN (SELECT kept.hidden_location_ids()) AS hidden,
@@ -201,6 +205,7 @@ async function locationRows(
       id: r.id,
       name: r.name,
       kind: r.kind,
+      icon: r.icon,
       ownerAccountId: r.owner_account_id,
       role: r.role,
       membershipExpiresAt: r.membership_expires_at?.toISOString() ?? null,

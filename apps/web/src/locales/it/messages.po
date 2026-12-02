@@ -29648,3 +29648,19 @@ msgstr "Il modello, come appare"
 #: src/components/templates/place-template-list.tsx
 msgid "Whole centimetres, 1 to {max}."
 msgstr "Centimetri interi, da 1 a {max}."
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "Icona del luogo"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "Usa l’icona del tipo"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "Compare nel menu, nella Home e ovunque questo luogo sia elencato. Senza, compare l’icona del tipo."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "Non salvata con esso: questa immagine è in un luogo con cui non è condiviso. Aggiungila di nuovo, o condividilo anche lì."

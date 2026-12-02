@@ -21252,3 +21252,18 @@ msgstr "模板的样子"
 
 msgid "Whole centimetres, 1 to {max}."
 msgstr "请填写整数厘米，1 到 {max}。"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "空间图标"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "使用类型的图标"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "显示在菜单、首页以及列出此空间的所有位置。未选择时显示类型的图标。"
+
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "不会随模板保存：此图片保存在模板未共享的空间中。请重新添加，或也共享到该空间。"

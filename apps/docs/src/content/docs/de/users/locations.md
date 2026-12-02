@@ -188,6 +188,22 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
 - **KI-Apps** können dasselbe: `create_place` nimmt eine Schrankvorlage mit `units` und
   `numbering`, `update_thing` nimmt `rack_units` und `rack_at`.
 
+## Sein Symbol
+
+Jeder Standort kann ein eigenes Symbol haben, damit Zuhause, Garage und Lagerraum verschieden
+aussehen.
+
+- **Wählen:** **Standorteinstellungen → Allgemein → Symbol**, für Eigentümer und Admins. **Symbol
+  ändern** öffnet die Symbolauswahl der Typen: zuerst Häuser, Gebäude und andere Orte, und ihre
+  Suche findet jedes andere Symbol. Ein gewähltes Symbol wird sofort gespeichert.
+- **Wo es erscheint:** im Menü, auf der Startseite, unter Mehr, bei den Standorten in den
+  Einstellungen (auch den gelöschten), in der Suche, auf der Seite des Standorts und in der Mitte
+  seines Graphen.
+- **Keins gewählt:** Das Symbol der Art erscheint, wie bisher. **Symbol der Art verwenden** kehrt
+  dorthin zurück.
+- Alle, die den Standort öffnen können, sehen sein Symbol. Der Verlauf zeigt, wer es wann geändert
+  hat. Ein Export des Standorts nimmt es mit, und der Import dieses Exports bringt es zurück.
+
 ## Seine Position
 
 Mit der Position eines Standorts wählt **Vorschlagen, wo ich bin** in Erfassen ihn, wenn du dort
