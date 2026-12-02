@@ -24,6 +24,7 @@ import {
   listAccount as listAccountPlaceTemplates,
   listUsable as listUsablePlaceTemplates,
   PlaceTemplateSchema,
+  registerPlaceTemplateUndo,
   UpdatePlaceTemplateBody,
   updatePlaceTemplate,
 } from './place-templates.js';
@@ -54,7 +55,9 @@ import {
 // POST   /api/v1/things/:id/save-as-template           → 201 AccountTemplate
 //
 // Place templates (#238, place-templates.ts; web contract apps/web/src/api/inventory/types.ts
-// "place templates"), under the same rules:
+// "place templates"), under the same rules. #432: a template's body also takes `productUrl`,
+// `outerSize` and `pictureFileId` (a photo uploaded to one of its locations; null removes it);
+// its create and update are undoable by the account's owners and admins:
 // GET    /api/v1/place-templates?locationId            → {items: PlaceTemplate[]}
 // GET    /api/v1/accounts/:accountId/place-templates   → {items: AccountPlaceTemplate[]}
 // POST   /api/v1/accounts/:accountId/place-templates   → 201 AccountPlaceTemplate
@@ -78,6 +81,7 @@ const LocationParams = z.object({ locationId: z.uuid() });
 
 export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;
+  registerPlaceTemplateUndo();
 
   app.get(
     '/api/v1/templates',
@@ -177,7 +181,11 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
     },
     (req) =>
       scopedRead(pools, req, async (_tx, client) => ({
-        items: await listUsablePlaceTemplates(client, req.query.locationId.toLowerCase()),
+        items: await listUsablePlaceTemplates(
+          client,
+          deps.files,
+          req.query.locationId.toLowerCase(),
+        ),
       })),
   );
 
@@ -191,7 +199,11 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
     },
     (req) =>
       scopedRead(pools, req, async (_tx, client) => ({
-        items: await listAccountPlaceTemplates(client, req.params.accountId.toLowerCase()),
+        items: await listAccountPlaceTemplates(
+          client,
+          deps.files,
+          req.params.accountId.toLowerCase(),
+        ),
       })),
   );
 
@@ -209,6 +221,7 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
         status: 201,
         body: await createPlaceTemplate(
           writeCtx(deps, req, tx, client, scope),
+          deps.files,
           req.params.accountId.toLowerCase(),
           req.body,
         ),
@@ -230,6 +243,7 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
         status: 200,
         body: await updatePlaceTemplate(
           writeCtx(deps, req, tx, client, scope),
+          deps.files,
           req.params.id.toLowerCase(),
           expected,
           req.body,

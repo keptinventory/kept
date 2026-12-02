@@ -735,6 +735,114 @@ describe('templates', () => {
   });
 });
 
+describe('a furniture template’s picture, link and size (#432)', () => {
+  it('come along: the product link, the outer size, and the picture on the template', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Study');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: {
+        name: 'Alex, 9 drawers',
+        layout: { kind: 'drawers', count: 9 },
+        kindKey: 'furniture',
+        compartmentKindKey: 'drawer',
+        compartmentName: 'S{n:02}',
+        productUrl: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+        outerSize: { widthCm: 36, depthCm: 58, heightCm: 70 },
+        pictureFileId: fileId,
+        locationIds: [source.id],
+      },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Study, imported');
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const [tpl] = await own<{ id: string; product_url: string; outer_size: unknown }>(
+        db,
+        `SELECT id, product_url, outer_size FROM public.templates
+          WHERE owner_account_id = $1 AND name = 'Alex, 9 drawers'`,
+        [target.accountId],
+      );
+      expect(tpl).toMatchObject({
+        product_url: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+        outer_size: { widthCm: 36, depthCm: 58, heightCm: 70 },
+      });
+      const pictures = await own<{ sha256: string; location_id: string }>(
+        db,
+        `SELECT f.sha256, a.location_id FROM public.attachments a
+           JOIN public.files f ON f.id = a.file_id
+          WHERE a.place_template_id = $1`,
+        [tpl?.id],
+      );
+      const [original] = await own<{ sha256: string }>(
+        db,
+        'SELECT sha256 FROM public.files WHERE id = $1',
+        [fileId],
+      );
+      expect(pictures).toEqual([{ sha256: original?.sha256, location_id: target.id }]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
+
+  it('leave a template already in the target alone: its picture is not replaced', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Den');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const body = {
+      name: 'Kallax, matched',
+      layout: { kind: 'grid', across: 2, up: 2 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'cube',
+      compartmentName: 'Cube {n}',
+    };
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: { ...body, pictureFileId: fileId, locationIds: [source.id] },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Den, imported');
+    const theirs = ok(
+      await call(t, `/api/v1/accounts/${target.accountId}/place-templates`, {
+        as: alfred,
+        body: { ...body, locationIds: [target.id] },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      expect(
+        await own(db, 'SELECT 1 FROM public.attachments WHERE place_template_id = $1', [theirs.id]),
+      ).toEqual([]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
+});
+
 describe('label sheets and printers (#389)', () => {
   it("come with the export, a printer of the same name keeping the target's own calibration", async () => {
     const target = await newTarget('Home, with a printer');

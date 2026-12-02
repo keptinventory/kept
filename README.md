@@ -94,7 +94,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   thing to add them; you choose the cover photo and the order), a cover photo for each room,
   piece of furniture and compartment, purchases, tags, custom fields, quantities, saved views,
   search, an archive for what you no longer use and a trash you can restore from. Furniture with
-  compartments you can turn, merge and split;
+  compartments you can turn, merge and split, from templates with a picture that you copy or
+  make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, gear dragged
   between units and unit addresses like `RACK1-U12`.
   [Sizes](https://keptinventory.info/users/locations/#sizes-does-it-fit-here) on things and places, so

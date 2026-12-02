@@ -531,6 +531,8 @@ export type PlaceNode = {
   /** #435: its cover photo's thumbnail; null (or missing, from the phone's copy or a server
    * before 1.14.9) shows its kind's icon. */
   thumbUrl?: string | null;
+  /** #432: `thumbUrl` is the picture of the template it was made from; it has no cover yet. */
+  thumbFromTemplate?: true;
 };
 /** A box in the place tree: a leaf under its place, with how many things are directly in it. */
 export type BoxNode = {
@@ -607,6 +609,9 @@ export type PlaceView = {
   /** #484: drawn on the map as a rack shape and not set up as a rack yet: the rack it stands
    * for ("Set up as a rack"); null or missing otherwise. */
   drawnAsRack?: { units: number; mount: 'floor' | 'wall' } | null;
+  /** #432: furniture made from one of the account's templates, with no photo of its own yet: the
+   * template's picture, shown marked as a placeholder (missing from a server before 1.14.9). */
+  templatePicture?: TemplatePlaceholder | null;
   rowVersion: number;
 };
 
@@ -1407,6 +1412,8 @@ export type PlaceResult = {
   unit?: number;
   /** #435: its cover photo's thumbnail, or null. */
   thumbUrl?: string | null;
+  /** #432: `thumbUrl` is its template's picture (it has no cover yet). */
+  thumbFromTemplate?: true;
 };
 export type PersonResult = { id: string; displayName: string; ownerAccountId: string };
 export type VendorResult = { id: string; name: string; kind: VendorKind; ownerAccountId: string };
@@ -1817,6 +1824,25 @@ export type PlaceTemplateLayout =
   | { kind: 'levels'; count: number }
   | { kind: 'drawers'; count: number };
 
+/** A template's outside in whole centimetres (#432): any of the three. */
+export type OuterSize = { widthCm?: number; depthCm?: number; heightCm?: number };
+
+/** A template's picture (#432): a photo in one of the locations it is shared with. */
+export type TemplatePicture = {
+  fileId: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+  /** Where its file is kept (the account view only): a copy shared elsewhere can't keep it. */
+  locationId?: string;
+};
+
+/** The template's picture on furniture made from it, until the furniture has its own (#432). */
+export type TemplatePlaceholder = {
+  templateId: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
 /** An account's place template, as GET /place-templates?locationId lists it. */
 export type PlaceTemplate = {
   id: string;
@@ -1824,10 +1850,14 @@ export type PlaceTemplate = {
   layout: PlaceTemplateLayout;
   kindKey: string;
   compartmentKindKey: string;
-  /** e.g. "Cube {n}". */
+  /** e.g. "Cube {n}" or "{parent}-F{row:02}{col:02}" (#432). */
   compartmentName: string;
   /** e.g. "{parent}-F{col:02}{row:02}". */
   codePattern: string | null;
+  /** #432 (missing from a server before 1.14.9): the shop's page, the outside, the picture. */
+  productUrl?: string | null;
+  outerSize?: OuterSize | null;
+  picture?: TemplatePicture | null;
 };
 
 /** The admin view (GET /accounts/:accountId/place-templates). */
@@ -1844,6 +1874,10 @@ export type PlaceTemplateBody = {
   compartmentName: string;
   codePattern?: string | null;
   locationIds: string[];
+  /** #432: null clears it; a picture is a photo uploaded to one of locationIds. */
+  productUrl?: string | null;
+  outerSize?: OuterSize | null;
+  pictureFileId?: string | null;
 };
 
 /** POST /locations/:locationId/places/from-template. */

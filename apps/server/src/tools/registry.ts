@@ -20,6 +20,11 @@ import {
   startMoveTool,
   unpackBoxTool,
 } from './handlers/moving.js';
+import {
+  createPlaceTemplateTool,
+  listPlaceTemplatesTool,
+  updatePlaceTemplateTool,
+} from './handlers/place-templates.js';
 import { turnIntoBoxesTool, updatePlaceTool } from './handlers/places.js';
 import {
   capabilities,
@@ -71,6 +76,10 @@ const HANDLERS: HandlerTable = {
   // 1.x (#313): the place form and Turn places into boxes.
   update_place: updatePlaceTool,
   turn_into_boxes: turnIntoBoxesTool,
+  // 1.x (#432): the account's furniture templates; making and changing one is MCP's only.
+  list_place_templates: listPlaceTemplatesTool,
+  create_place_template: createPlaceTemplateTool,
+  update_place_template: updatePlaceTemplateTool,
   attach_link: attachLink,
   log_reading: logReading,
   // Step 4's services (lending, schedules, warranties and claims, the agenda).

@@ -191,6 +191,253 @@ describe('Settings → Account → Templates → Furniture', () => {
       compartmentName: 'Drawer {n}',
       codePattern: null,
       locationIds: [IDS.home],
+      productUrl: null,
+      outerSize: null,
     });
+  });
+
+  // #432: a picture, a product link and an outer size; names with the furniture's code.
+  it('adds a template with a picture, a product link and an outer size', async () => {
+    const { user, mock } = await renderApp('/settings/account/templates?for=places');
+    expect(await screen.findByText('No place templates of your own yet')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'New place template' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New place template' });
+    await user.type(within(dialog).getByLabelText('Name'), 'Alex, 9 drawers');
+    await user.click(within(dialog).getByRole('radio', { name: 'Drawers' }));
+    const names = within(dialog).getByLabelText('Compartment names');
+    await user.clear(names);
+    await user.type(names, '{{parent}-S{{n:02}');
+    await user.click(within(dialog).getByRole('button', { name: /Share with$/ }));
+    await user.click(await screen.findByRole('option', { name: 'Home' }));
+    await user.keyboard('{Escape}');
+    const input = dialog.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement;
+    await user.upload(
+      input,
+      new File([new Uint8Array([0xff, 0xd8, 0xff, 1])], 'alex.jpg', { type: 'image/jpeg' }),
+    );
+    expect(await within(dialog).findByRole('img', { name: /looks/ })).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Change the picture' })).toBeVisible();
+    await user.type(within(dialog).getByLabelText('Product link (optional)'), 'not a link');
+    await user.type(within(dialog).getByLabelText('Width'), '36');
+    await user.type(within(dialog).getByLabelText('Height'), '70');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(dialog).findByText('A product link is a web page, starting with https://'),
+    ).toBeVisible();
+    const link = within(dialog).getByLabelText('Product link (optional)');
+    await user.clear(link);
+    await user.type(link, 'https://www.ikea.com/de/de/p/alex-00473546/');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await within(region()).findByText('Added Alex, 9 drawers')).toBeVisible();
+    const accountId = mock.state.inventory.accountOf[IDS.home] as string;
+    const sent = mock.lastCall('POST', p.accountPlaceTemplates(accountId))?.body as Record<
+      string,
+      unknown
+    >;
+    expect(sent).toMatchObject({
+      compartmentName: '{parent}-S{n:02}',
+      productUrl: 'https://www.ikea.com/de/de/p/alex-00473546/',
+      outerSize: { widthCm: 36, heightCm: 70 },
+      pictureFileId: expect.any(String),
+    });
+    // The picture is the file just uploaded.
+    expect(mock.state.inventory.files[sent.pictureFileId as string]?.mime).toBe('image/jpeg');
+  });
+
+  it('copies a template into the form, picture and all, and starts one from a built-in', async () => {
+    const state = ownerScenario();
+    state.inventory.files['01900000-0000-7000-8000-0000000f11e5'] = {
+      id: '01900000-0000-7000-8000-0000000f11e5',
+      sha256: 'a'.repeat(64),
+      bytes: 4,
+      mime: 'image/jpeg',
+      class: 'photo',
+      hasGps: false,
+      width: 1,
+      height: 1,
+      derivativeState: 'ready',
+      thumbUrl: 'data:image/png;base64,AA==',
+      displayUrl: 'data:image/png;base64,AA==',
+    };
+    mockPlaceTemplates(state.inventory).push({
+      id: '01900000-0000-7000-8000-00000000c0be',
+      name: 'Alex, 5 drawers',
+      layout: { kind: 'drawers', count: 5 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'drawer',
+      compartmentName: 'S{n:02}',
+      codePattern: '{parent}-S{n:02}',
+      productUrl: 'https://www.ikea.com/de/de/p/alex-00473546/',
+      outerSize: { widthCm: 36 },
+      picture: {
+        fileId: '01900000-0000-7000-8000-0000000f11e5',
+        thumbUrl: 'data:image/png;base64,AA==',
+        displayUrl: 'data:image/png;base64,AA==',
+      },
+      locations: [{ id: IDS.home, name: 'Home' }],
+      rowVersion: 1,
+    });
+    const { user, mock } = await renderApp('/settings/account/templates?for=places', { state });
+    await user.click(await screen.findByRole('button', { name: 'Copy Alex, 5 drawers' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New place template' });
+    expect(within(dialog).getByLabelText('Name')).toHaveValue('Alex, 5 drawers (copy)');
+    expect(within(dialog).getByLabelText('Width')).toHaveValue('36');
+    expect(within(dialog).getByRole('img', { name: /looks/ })).toBeVisible();
+    const count = within(dialog).getByLabelText('How many');
+    await user.clear(count);
+    await user.type(count, '9');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await within(region()).findByText('Added Alex, 5 drawers (copy)')).toBeVisible();
+    const accountId = mock.state.inventory.accountOf[IDS.home] as string;
+    expect(mock.lastCall('POST', p.accountPlaceTemplates(accountId))?.body).toMatchObject({
+      name: 'Alex, 5 drawers (copy)',
+      layout: { kind: 'drawers', count: 9 },
+      codePattern: '{parent}-S{n:02}',
+      pictureFileId: '01900000-0000-7000-8000-0000000f11e5',
+      locationIds: [IDS.home],
+    });
+
+    // A new one can start from a built-in.
+    await user.click(screen.getByRole('button', { name: 'New place template' }));
+    const fresh = await screen.findByRole('dialog', { name: 'New place template' });
+    await user.click(within(fresh).getByRole('button', { name: /Start from/ }));
+    await user.click(await screen.findByRole('option', { name: 'Cube shelf 4 × 4' }));
+    expect(within(fresh).getByLabelText('Name')).toHaveValue('Cube shelf 4 × 4 (copy)');
+    expect(within(fresh).getByLabelText('Across')).toHaveValue('4');
+    expect(within(fresh).getByLabelText('Compartment names')).toHaveValue('Cube {n}');
+  });
+
+  it('leaves a copied picture out when it is kept in a location the copy isn’t shared with', async () => {
+    const state = ownerScenario();
+    mockPlaceTemplates(state.inventory).push({
+      id: '01900000-0000-7000-8000-00000000c0c1',
+      name: 'Billy',
+      layout: { kind: 'levels', count: 6 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'shelf',
+      compartmentName: 'Shelf {n}',
+      codePattern: null,
+      picture: {
+        fileId: '01900000-0000-7000-8000-0000000f11e7',
+        thumbUrl: 'data:image/png;base64,AA==',
+        displayUrl: 'data:image/png;base64,AA==',
+        locationId: '01900000-0000-7000-8000-0000000000ff',
+      },
+      locations: [{ id: IDS.home, name: 'Home' }],
+      rowVersion: 1,
+    });
+    const { user, mock } = await renderApp('/settings/account/templates?for=places', { state });
+    await user.click(await screen.findByRole('button', { name: 'Copy Billy' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New place template' });
+    expect(
+      within(dialog).getByText(/Not saved with it: this picture is kept in a location/),
+    ).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await within(region()).findByText('Added Billy (copy)')).toBeVisible();
+    const accountId = mock.state.inventory.accountOf[IDS.home] as string;
+    const sent = mock.lastCall('POST', p.accountPlaceTemplates(accountId))?.body as Record<
+      string,
+      unknown
+    >;
+    expect(sent).not.toHaveProperty('pictureFileId');
+  });
+
+  it('opens a template’s form from a link (MCP’s attach_link for its picture)', async () => {
+    const state = ownerScenario();
+    mockPlaceTemplates(state.inventory).push({
+      id: '01900000-0000-7000-8000-00000000c0bf',
+      name: 'Kallax',
+      layout: { kind: 'grid', across: 2, up: 2 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'cube',
+      compartmentName: 'Cube {n}',
+      codePattern: null,
+      locations: [{ id: IDS.home, name: 'Home' }],
+      rowVersion: 1,
+    });
+    await renderApp(
+      '/settings/account/templates?for=places&edit=01900000-0000-7000-8000-00000000c0bf',
+      { state },
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Edit place template' });
+    expect(within(dialog).getByLabelText('Name')).toHaveValue('Kallax');
+    expect(within(dialog).getByRole('button', { name: 'Add a picture' })).toBeVisible();
+  });
+});
+
+describe('Furniture made from a template with a picture (#432)', () => {
+  it('shows the template’s picture, marked, until it has a photo of its own', async () => {
+    const state = ownerScenario();
+    mockPlaceTemplates(state.inventory).push({
+      id: '01900000-0000-7000-8000-00000000c0c0',
+      name: 'Alex',
+      layout: { kind: 'drawers', count: 3 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'drawer',
+      compartmentName: '{parent_name} {n}',
+      codePattern: null,
+      picture: {
+        fileId: '01900000-0000-7000-8000-0000000f11e6',
+        thumbUrl: 'data:image/png;base64,AA==',
+        displayUrl: 'data:image/png;base64,AA==',
+      },
+      locations: [{ id: IDS.home, name: 'Home' }],
+      rowVersion: 1,
+    });
+    const first = await renderApp(`/loc/${IDS.home}`, { state });
+    const { user, mock } = first;
+    await findHeading('Home');
+    const dialog = await openFurniture(user);
+    await user.click(await within(dialog).findByRole('button', { name: /Template$/ }));
+    await user.click(await screen.findByRole('option', { name: 'Alex' }));
+    expect(within(dialog).getByText('Alex 1')).toBeVisible();
+    expect(within(dialog).getByText('Alex 3')).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(await within(region()).findByText('Added Alex')).toBeVisible();
+    const made = mock.state.inventory.places.find((x) => x.name === 'Alex' && x.layout);
+    const inside = mock.state.inventory.places.filter((x) => x.parentId === made?.id);
+    expect(inside.map((x) => x.name)).toEqual(['Alex 1', 'Alex 2', 'Alex 3']);
+
+    first.unmount();
+    const page = await renderApp(`/p/${made?.id}`, { state: mock.state });
+    expect(await screen.findByText('From the template')).toBeVisible();
+    expect(screen.getByRole('img', { name: /made from this template/ })).toBeVisible();
+    page.unmount();
+
+    // The location's list marks its picture as the template's (#435's tile and row).
+    const list = await renderApp(`/loc/${IDS.home}`, { state: mock.state });
+    await findHeading('Home');
+    expect(await screen.findByTitle('From the template')).toBeInTheDocument();
+    list.unmount();
+
+    // A real photo wins: no mark, no placeholder.
+    const furniture = made as NonNullable<typeof made>;
+    mock.state.inventory.attachments.push({
+      id: 'alex-photo',
+      locationId: furniture.locationId,
+      role: 'photo',
+      sort: 0,
+      file: {
+        id: 'alex-photo-file',
+        sha256: 'b'.repeat(64),
+        bytes: 1,
+        mime: 'image/png',
+        class: 'photo',
+        hasGps: false,
+        width: 1,
+        height: 1,
+        derivativeState: 'ready',
+        thumbUrl: 'data:image/png;base64,AB==',
+        displayUrl: 'data:image/png;base64,AB==',
+      },
+      url: null,
+      subject: { placeId: furniture.id },
+      createdBy: { displayName: 'Ibrahim' },
+      rowVersion: 1,
+    } as never);
+    await renderApp(`/p/${furniture.id}`, { state: mock.state });
+    expect(await screen.findByRole('img', { name: /^The cover of/ })).toBeVisible();
+    expect(screen.queryByText('From the template')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('From the template')).not.toBeInTheDocument();
   });
 });

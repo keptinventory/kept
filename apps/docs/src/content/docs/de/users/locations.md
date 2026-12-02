@@ -110,7 +110,7 @@ Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eig
 - **Zählung:** von oben links, zeilenweise, wie du es vor dir siehst. Ein 4 × 4 ist Fach 1 bis
   Fach 16; ein 2 × 4 liegend hat 1 bis 4 in der oberen Reihe und 5 bis 8 darunter. Das Blatt zeigt
   die Zahlen, bevor du es hinzufügst. **Namen der Fächer** nehmen `{n}` für die Nummer, `{row}` und
-  `{col}` für die Position.
+  `{col}` für die Position. `{parent}` ist der eigene Code des Möbels und `{parent_name}` sein Name: `{parent}-F{row:02}{col:02}` benennt die Würfel `KX06-F0101` und so weiter.
 - **Codes:** **Sein eigener Code** gibt den Möbeln einen Code (`KX01`), und **Fachcodes** ein
   Muster für die Fächer, wie `{parent}-F{col:02}{row:02}`: `{parent}` ist der
   Code der Möbel, `{col:02}` die Spalte mit zwei Ziffern. Ein 4 × 4 bekommt dann `KX01-F0101` bis `KX01-F0404`. Jeder Code wird gegen die
@@ -161,8 +161,9 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
   Ortsvorlagen des Kontos: Würfel quer und hoch (aufrecht), Regalböden oder Schubladen, die Arten, die Namen und
   das Codemuster, geteilt mit den Standorten, die du wählst. Besitzer und Admins machen sie; jeder, der Orte hinzufügen
   kann, nutzt sie.
+- **Bild, Link und Maße einer Vorlage:** Eine Vorlage kann ein Bild (ein Produktfoto oder eine Zeichnung), einen Produktlink und ihre Außenmaße in Zentimetern haben. Möbel aus der Vorlage zeigen das Bild, markiert mit **Aus der Vorlage**, bis sie ein eigenes Foto haben. **Kopieren** bei einer Vorlage öffnet das Formular mit ihren Werten und ihrem Bild, benannt „… (Kopie)“; eine neue Vorlage kann **Ausgehend von** einer eingebauten oder einer eigenen beginnen.
 - **KI-Apps** können dasselbe: `create_place` nimmt ein `template`, und `update_place` ein `turn`
-  ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)). Zusammenführen und Aufteilen bleiben in der App.
+  ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)). Zusammenführen und Aufteilen bleiben in der App. `list_place_templates` listet die eingebauten und eigenen Vorlagen, `create_place_template` legt eine an oder kopiert eine mit `from`, und `update_place_template` ändert eine; `create_place` nimmt eine Vorlage auch beim Namen.
 
 ### Serverschränke
 

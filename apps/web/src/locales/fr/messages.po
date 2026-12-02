@@ -29613,6 +29613,90 @@ msgstr "Impossible de changer la région"
 msgid "Automatic ({name})"
 msgstr "Automatique ({name})"
 
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} est le numéro, {ROW} et {COL} sa place, {PARENT} le code du meuble et {PARENT_NAME} son nom."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (copie)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "Un lien produit est une page web qui commence par https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "Une photo du produit ou un dessin. Les meubles faits à partir de ce modèle l'affichent jusqu'à avoir leur propre photo."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "Ajouter une image"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "Changer l'image"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "Copier {0}"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "Impossible d'ajouter l'image"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "Remplit le formulaire avec un modèle intégré ou l'un des vôtres."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "Du modèle"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "Donnez d'abord son propre code au meuble : ces noms commencent par lui."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "L'aspect des meubles faits à partir de ce modèle"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "Sa première photo à lui remplace cette image."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "Dimensions extérieures en cm (facultatif)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "Image (facultatif)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "Lien du produit (facultatif)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "Retirer l'image"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "Partagez-le d'abord avec un lieu : l'image y est conservée."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "Partir de (facultatif)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "Le modèle, tel qu'il apparaît"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "Centimètres entiers, de 1 à {max}."
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Location icon"
 msgstr "Icône du lieu"
@@ -29858,6 +29942,10 @@ msgstr "Au sol"
 #: src/assistant/confirm-card.tsx
 msgid "Rack width"
 msgstr "Largeur de la baie"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "Non enregistrée avec lui : cette image est conservée dans un lieu avec lequel il n'est pas partagé. Ajoutez-la de nouveau, ou partagez-le aussi avec ce lieu."
 
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"

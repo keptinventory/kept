@@ -53,6 +53,7 @@ import {
   vendorNamed,
 } from '../resolve.js';
 import type { Handler, Op } from '../types.js';
+import { templateRefOf } from './place-templates.js';
 import { ensureTags } from './tags.js';
 
 // The write tools (D58, D124). Each calls the route's own operation, which checks the
@@ -660,8 +661,6 @@ export const changeLifecycleTool: Handler<'change_lifecycle'> = {
   },
 };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export const createPlaceTool: Handler<'create_place'> = {
   action: 'things.edit',
   subjectLocation: (client, input) => locationOfRef(client, input.parent_id),
@@ -674,9 +673,9 @@ export const createPlaceTool: Handler<'create_place'> = {
     if (input.template !== undefined) {
       // #238: furniture and its compartments, as the app's "Furniture with compartments" makes
       // them, with its one undoable event.
-      const template = UUID.test(input.template)
-        ? { id: input.template.toLowerCase() }
-        : { builtin: input.template };
+      // #432: a built-in key, an id, or one of the account's templates by name (a name two
+      // share is refused with their ids, so the caller asks which).
+      const template = await templateRefOf(op, loc.id, input.template);
       const body = FromTemplateBody.safeParse({
         template,
         name: input.name,
@@ -690,7 +689,7 @@ export const createPlaceTool: Handler<'create_place'> = {
       });
       if (!body.success) {
         throw invalid(
-          `Check template: one of ${[...BUILTIN_PLACE_TEMPLATE_KEYS, ...BUILTIN_RACK_TEMPLATE_KEYS].join(', ')}, or a template id; and code_pattern's placeholders.`,
+          `Check template: one of ${[...BUILTIN_PLACE_TEMPLATE_KEYS, ...BUILTIN_RACK_TEMPLATE_KEYS].join(', ')}, or a template's id or name; and code_pattern's placeholders.`,
         );
       }
       const made = await createFromTemplate(op, loc.id, body.data);

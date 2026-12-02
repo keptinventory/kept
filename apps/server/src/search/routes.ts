@@ -95,6 +95,8 @@ const SearchResponse = z.object({
       unit: z.number().int().optional(),
       /** #435: its cover photo's thumbnail, or null. */
       thumbUrl: z.string().nullable(),
+      /** #432: `thumbUrl` is its template's picture (it has no cover yet). */
+      thumbFromTemplate: z.literal(true).optional(),
     }),
   ),
   people: z.array(z.object({ id: z.uuid(), displayName: z.string(), ownerAccountId: z.uuid() })),

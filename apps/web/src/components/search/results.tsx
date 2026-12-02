@@ -39,6 +39,7 @@ import { ListSurface } from '@/components/list-surface';
 import { EmptyState, List, Section } from '@/components/page';
 import { placeIcon, usePlaceName } from '@/components/places/labels';
 import { rowLink, Tile, TypeText } from '@/components/places/rows';
+import { TemplateMark } from '@/components/places/template-picture';
 import { StatusPill } from '@/components/status-pill';
 import { TagChips } from '@/components/tags/chip';
 import { TypeIcon } from '@/components/type-icon';
@@ -455,12 +456,13 @@ function PlaceResultRow({
       onClick={onOpen}
       className={rowLink}
     >
-      <Tile>
+      <Tile className="relative">
         {place.thumbUrl ? (
           <img src={place.thumbUrl} alt="" className="size-full object-cover" />
         ) : (
           <TypeIcon icon={placeIcon({ ...place, isUnplaced: false })} />
         )}
+        {place.thumbUrl && place.thumbFromTemplate ? <TemplateMark /> : null}
       </Tile>
       <span className="grid min-w-0 flex-1 gap-0.5">
         <span className="font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">

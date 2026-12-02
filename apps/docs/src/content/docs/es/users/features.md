@@ -19,7 +19,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   iconos de los tipos, en el menú, en Inicio y en cada lista. Sin uno, el del tipo.
 - **[Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)**: una estantería cúbica o
   una cómoda, cada compartimento su propio lugar. Ponlo de lado, fusiona o divide
-  compartimentos; sus etiquetas siguen funcionando.
+  compartimentos; sus etiquetas siguen funcionando. Tus plantillas tienen imagen, enlace del producto y medidas exteriores; copia una o deja que una app de IA la cree.
 - **[Bastidores](/es/users/locations/#bastidores)**: un bastidor de servidor en unidades de rack
   (U), con lo que ocupa cada unidad, en su página y en el mapa. Se rechazan dos equipos en una
   unidad, o uno que pasa del tope. Mueve el equipo arrastrando o con el teclado, pon algo en unidades libres y escanea o busca la dirección de una unidad, `RACK1-U12`.

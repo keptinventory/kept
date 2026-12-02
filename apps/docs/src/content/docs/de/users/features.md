@@ -19,7 +19,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Symbolen der Typen, im Menü, auf der Startseite und in jeder Liste. Ohne eigenes das der Art.
 - **[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)**: ein Würfelregal oder
   eine Kommode, jedes Fach ist ein eigener Ort. Drehe es auf die Seite, führe Fächer zusammen oder teile sie;
-  ihre Etiketten funktionieren weiter.
+  ihre Etiketten funktionieren weiter. Eigene Vorlagen haben ein Bild, einen Produktlink und Außenmaße; kopiere eine, oder lass eine KI-App sie anlegen.
 - **[Serverschränke](/de/users/locations/#serverschränke)**: ein Serverschrank in Höheneinheiten
   (HE), mit dem, was in welcher Einheit sitzt, auf seiner Seite und der Karte. Zwei Geräte in einer
   Einheit, oder über den oberen Rand hinaus, werden abgelehnt. Geräte per Ziehen oder Tastatur verschieben, etwas auf freie Einheiten einbauen und die Adresse einer Einheit scannen oder suchen, `RACK1-U12`.

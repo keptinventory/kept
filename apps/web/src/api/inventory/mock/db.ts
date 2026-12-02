@@ -68,7 +68,12 @@ export type StoredPlace = Omit<
   /** A label of it was confirmed printed (the labels mock sets it). */
   labelPrinted?: boolean;
   /** Furniture made from a place template (#238): its layout as it stands, and its patterns. */
-  layout?: FurnitureLayout & { compartmentName: string | null; codePattern: string | null };
+  layout?: FurnitureLayout & {
+    compartmentName: string | null;
+    codePattern: string | null;
+    /** #432: the account's template it was made from. */
+    templateId?: string;
+  };
   /** A compartment of furniture: where it sits (packages/shared compartments.ts). */
   cell?: StoredCell;
   /** Its own codes (the furniture mock keeps them; the codes mock has its own). */
@@ -311,8 +316,21 @@ export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
     createdAt: '',
     boxCount: boxesIn(inv, p.id).length,
     childOrder: p.childOrder ?? 'name',
-    thumbUrl: placeCoverOf(inv, p.id)?.file?.thumbUrl ?? null,
+    ...placeThumbOf(inv, p),
   };
+}
+
+/** A place's thumbnail (#435): its cover, else (#432) its template's picture, marked. */
+export function placeThumbOf(
+  inv: InventoryState,
+  p: StoredPlace,
+): { thumbUrl: string | null; thumbFromTemplate?: true } {
+  const cover = placeCoverOf(inv, p.id)?.file?.thumbUrl ?? null;
+  if (cover) return { thumbUrl: cover };
+  const picture = placeholderOf(inv, p);
+  return picture?.thumbUrl
+    ? { thumbUrl: picture.thumbUrl, thumbFromTemplate: true }
+    : { thumbUrl: null };
 }
 
 /** The live boxes directly in a place, A to Z, as the server's tree has them. */
@@ -350,6 +368,13 @@ export function boxNodesOf(inv: InventoryState, locationId: string): BoxNode[] {
     );
 }
 
+/** #432: how the mock finds a template's picture (set by the place templates' routes, which
+ * this module can't import). */
+export const templatePlaceholders = new WeakMap<
+  InventoryState,
+  (templateId: string) => PlaceView['templatePicture']
+>();
+
 export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
   const {
     deletedAt: _d,
@@ -380,6 +405,7 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
     inside: insideOf(inv, p),
     // #484: drawn as a rack shape, not set up yet (templates/rack-setup.ts drawnAsRack).
     drawnAsRack: p.rackLayout || p.layout || p.cell ? null : rackOfShape(p.mapModel),
+    templatePicture: placeholderOf(inv, p),
   };
 }
 
@@ -402,6 +428,15 @@ function insideOf(inv: InventoryState, p: StoredPlace): PlaceView['inside'] {
     ...(p.cell.cols ? { cols: p.cell.cols } : {}),
   });
   return box ? { box, from: 'furniture', furniture: { id: f.id, name: f.name } } : null;
+}
+
+/** The template's picture on furniture made from it, while the furniture has no photo (#432). */
+function placeholderOf(inv: InventoryState, p: StoredPlace): PlaceView['templatePicture'] {
+  const templateId = p.layout?.templateId;
+  if (!templateId) return null;
+  // Only while it has no cover of its own (#435's rule): a real photo always wins.
+  if (placeCoverOf(inv, p.id)) return null;
+  return templatePlaceholders.get(inv)?.(templateId) ?? null;
 }
 
 /** A rack's gear as the server's place view has it (#373), or null. */
@@ -479,7 +514,7 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     code: c.codes[0] ?? null,
     things: inv.things.filter((t) => t.placeId === c.id && !t.deletedAt).length,
   }));
-  const { compartmentName, codePattern, orientation, ...size } = p.layout;
+  const { compartmentName, codePattern, orientation, templateId: _t, ...size } = p.layout;
   return {
     layout: { ...size, orientation },
     columns: grid.columns,

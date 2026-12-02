@@ -18,6 +18,7 @@ import { gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { SIGNED_URL_TTL_SECONDS } from '../storage/signed-url.js';
 import { isRealCode, resolveRackAddress } from '../templates/rack-address.js';
+import { withTemplateFallback } from '../templates/template-picture.js';
 import { isAll, type ThingTag, tagsOfRow } from '../things/tag-sql.js';
 import { type DocumentItem, searchDocuments } from './documents.js';
 import {
@@ -418,20 +419,29 @@ export async function search(
           places.map((pl) => pl.cover_file_id),
         )
       : new Map();
+  // #432: a place with no cover shows its template's picture, read once for every hit.
+  const placeThumbs = await withTemplateFallback(
+    client,
+    files,
+    places.map((pl) => ({ ...pl, templateId: pl.template_id })),
+    (pl) => thumbUrlOf(files, placeKeys, pl.cover_file_id),
+  );
   return {
     things,
-    places: await Promise.all(
-      places.map(async (pl) => ({
+    places: places.map((pl, i) => {
+      const thumb = placeThumbs[i] ?? { thumbUrl: null, fromTemplate: false };
+      return {
         id: pl.id,
         locationId: pl.location_id,
         name: pl.name,
         kindKey: pl.kind_key,
         icon: pl.icon,
         path: pathOf(pl.path),
-        thumbUrl: await thumbUrlOf(files, placeKeys, pl.cover_file_id),
+        thumbUrl: thumb.thumbUrl,
+        ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
         ...(unitOf.has(pl.id) ? { unit: unitOf.get(pl.id) as number } : {}),
-      })),
-    ),
+      };
+    }),
     people: people.map((x) => ({
       id: x.id,
       displayName: x.display_name,

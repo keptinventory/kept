@@ -80,13 +80,14 @@ describe('the tools as the model sees them', () => {
     // `rack_at` and create_place's rack `units` and `numbering`, ranges left to the service: 15,977,
     // so 16,100. Since 1.14.9: real sizes (#484, #215: the thing page's and the place page's
     // Size), add_thing's and update_thing's `size` and `inside` and update_place's `inside` and
-    // `outside`, each a bare `[w, d, h]` array with the ranges left to the service: 16,043 to
-    // 16,590, so 16,700; every tool together 19,900 to 20,447, so 20,600. Then update_place's
-    // `rack` (#484, #215: the rack page's Change rack and Set up as a rack), its ranges left to the
-    // service: 16,794, so 16,900; every tool together 20,651, so 20,800. A step still sends only what fits
-    // the provider's limit (select.ts).
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(16_900);
-    expect(sizeOf()).toBeLessThan(20_800);
+    // `outside`, each a bare `[w, d, h]` array with the ranges left to the service; update_place's
+    // `rack` (#484, the rack page's Change rack and Set up as a rack), its ranges left to the
+    // service too; list_place_templates at the assistant's door (#432, the template list it offers
+    // in the app), and create_place's template by name: 16,932, so 17,000; every tool together
+    // 20,922, so 21,000. A step still sends only what
+    // fits the provider's limit (select.ts).
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_000);
+    expect(sizeOf()).toBeLessThan(21_000);
   });
 
   it('still validate with the full contract', () => {
