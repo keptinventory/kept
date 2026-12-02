@@ -370,6 +370,8 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   // kept_app's checks; and the print dialog's yes/no for members.
   'kept.label_webhook_config(uuid)': SYSTEM_ONLY,
   'kept.label_webhook_configured(uuid)': APP_ONLY,
+  // 1.14.10 (0190): the trigger that binds a webhook's target to its sealed secret.
+  'kept.label_webhooks_bind_target()': OWNER_ONLY,
   // Migration 0080: an archive import's target, the prune-imports doors, and the end of a
   // former admin's unfinished exports and imports.
   'kept.set_import_target(uuid,uuid)': APP_ONLY,

@@ -1324,6 +1324,20 @@
       "when": 1796212597075,
       "tag": "0188_label_webhooks_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1796214062461,
+      "tag": "0189_label_webhooks_url_scheme",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1796214082966,
+      "tag": "0190_label_webhooks_bound_target",
+      "breakpoints": true
     }
   ]
 }

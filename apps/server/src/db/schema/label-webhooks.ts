@@ -4,13 +4,15 @@ import { id, mutable } from './common.js';
 import { locations } from './tenancy.js';
 
 // Print label to a webhook (1.14.10, kept#624): a location's one webhook that receives a label's
-// data when someone prints it. Only the URL is required; the header name is optional and the
-// secret, if any, is sealed with the URL's companions (table 'label_webhooks', row id, field
-// 'config'; key version in `key_version`, so rotate-key finds it). kept_app never reads the
-// sealed config: the server opens it through kept.label_webhook_config() after checking the
-// caller's access. `url` and `header_name` are kept in the clear, for the settings page.
-// Row-level security and the two doors are in the custom migration that follows; see
-// src/label-webhook/rls.test.ts.
+// data when someone prints it. Only the URL is required; the header name is optional. The
+// sealed `config_ciphertext` (table 'label_webhooks', row id, field 'config'; key version in
+// `key_version`, so rotate-key finds it) holds the secret and the print parameters and, from the
+// sending code on, a bound copy of url and header_name; the clear `url` and `header_name` are for
+// the settings page only. kept_app never reads the sealed config: the server opens it through
+// kept.label_webhook_config() after checking the caller's access. A trigger refuses a changed
+// url or header_name unless the sealed config changes in the same update, so a stored secret
+// cannot be pointed at another target without being replaced. Row-level security, the trigger and
+// the two doors are in the custom migrations that follow; see src/label-webhook/rls.test.ts.
 
 /** One per location: where a printed label's data is sent, and who set it up. */
 export const labelWebhooks = pgTable(
@@ -32,6 +34,7 @@ export const labelWebhooks = pgTable(
   (t) => [
     unique('label_webhooks_location_uq').on(t.locationId),
     check('label_webhooks_url_chk', sql`char_length(url) BETWEEN 1 AND 500`),
+    check('label_webhooks_url_scheme_chk', sql`url ~ '^https?://'`),
     check(
       'label_webhooks_header_name_chk',
       sql`header_name IS NULL OR char_length(header_name) BETWEEN 1 AND 100`,
