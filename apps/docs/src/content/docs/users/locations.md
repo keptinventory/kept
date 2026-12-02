@@ -206,7 +206,8 @@ whether a thing fits before you move it.
 - **Furniture** takes its **Outside** too, and each compartment takes its inside from it: the
   width shared between its columns and the height between its rows, less the boards as the map
   draws them (a cube shelf's frame and dividers; a bookcase's or chest's 18 mm boards, plinth and
-  back). A compartment's page says **From the size of** its furniture. Give a compartment its own
+  back; a shelving unit's posts and shelves, open all round, the top shelf given 40 cm at most).
+  A compartment's page says **From the size of** its furniture. Give a compartment its own
   inside when its shelf sits somewhere else; its own wins. A cube shelf with no size takes the
   33 cm cubes the map draws for it.
 - **Moving a thing** that has a size somewhere with an inside, a box's included, the move sheet

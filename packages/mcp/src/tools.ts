@@ -301,7 +301,7 @@ const boxId = idOrCode.describe('The box: its id, or the short ID on its label')
 
 /** A real size (#484): `[width, depth, height]` in whole millimetres (the service checks them);
  * flat fields, as short as the assistant's tool budget allows. */
-const mmBox = z.array(z.number());
+const mmBox = z.array(z.number().int()).length(3);
 
 /** Whether a thing fits a space (#484): as it stands, or turned a quarter; else how many mm too
  * big on each side that is. */

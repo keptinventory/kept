@@ -789,7 +789,7 @@ export class MapEngine {
       const sized = new THREE.Group();
       sized.add(body);
       const sx = it.size.w / m.w;
-      const sy = it.size.h / (m.h ?? 0.3);
+      const sy = it.size.h / (m.h ?? m.top ?? 0.3);
       const sz = it.size.d / m.d;
       const k = Math.min(sx, sy, sz);
       if (real) sized.scale.set(k, k, k);

@@ -296,6 +296,10 @@ export async function updatePlace(
     if (parent.isUnplaced) throw conflict(UNDER_UNPLACED);
   }
   const kindKey = body.kindKey ?? before.kindKey;
+  // #484: a room's or a floor's size is its rectangle on the map, not a size of its own.
+  if (body.size && (kindKey === 'room' || kindKey === 'floor')) {
+    throw invalid("Check body.size: a room's size is its rectangle on the map.");
+  }
   const kind =
     body.kindKey !== undefined && body.kindKey !== before.kindKey
       ? await requireKind(c.client, before.ownerAccountId, body.kindKey)

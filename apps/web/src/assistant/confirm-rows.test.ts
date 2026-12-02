@@ -391,7 +391,14 @@ describe('update_thing rows', () => {
         },
       ],
     ]);
-    expect(rows({ size: null, inside: null })).toEqual([['realSize', { t: 'realSize' }]]);
+    // A cleared box is told from one not sent: only what changes shows.
+    expect(rows({ size: null, inside: null })).toEqual([
+      ['realSize', { t: 'realSize', outside: null, inside: null }],
+    ]);
+    expect(rows({ inside: null })).toEqual([['realSize', { t: 'realSize', inside: null }]]);
+    expect(rows({ size: [330, 380, 300] })).toEqual([
+      ['realSize', { t: 'realSize', outside: { w: 330, d: 380, h: 300 } }],
+    ]);
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * Real sizes, and whether a thing fits (#484, D399). Pure rules, free of map.ts so the thing page
+ * Real sizes, and whether a thing fits (#484, D401). Pure rules, free of map.ts so the thing page
  * and the move sheet (precached) can use them; the server derives a compartment's inside and
  * checks gear against its rack with the same functions.
  *
@@ -8,9 +8,11 @@
  *   stands) and, when it holds things, an `inside`; a place has an `inside` and, when it is
  *   furniture, an `outside`. Stored as `things.size` and `places.size` (jsonb).
  * - **A compartment's inside** is its own when given, else its furniture's outside shared out by
- *   the grid as it stands, the boards taken off as the map draws them: a cube shelf's 4.5 cm frame
- *   and 2 cm dividers, open at the back; a bookcase's or chest's 18 mm boards on a 6 cm plinth,
- *   less its 4 mm back. A merged compartment takes its cells and the dividers between them.
+ *   the grid as it stands, as the map draws the shape it is drawn as (map engine/sized.ts): a cube
+ *   shelf's 4.5 cm frame and 2 cm dividers, open at the back; a bookcase's or chest's 18 mm boards
+ *   on a 6 cm plinth, less its 4 mm back; a shelving unit's 3.5 cm posts and 2 cm shelves, the
+ *   bottom one 8 cm up, open all round, what stands on the top shelf given 40 cm at most. A merged
+ *   compartment takes its cells and the boards between them.
  * - **Fits** compares a thing's outside with a space: as it stands, then turned a quarter (width
  *   and depth swapped). Never on its side: "Outside, as it stands" is how it is kept (a lamp, a
  *   plant, a full box). Zero room to spare fits. A miss names the way round that comes closest
@@ -135,22 +137,52 @@ export const FURNITURE_BOARDS = Object.freeze({
   drawers: { frame: 18, divider: 18, plinth: 60, back: 4 },
 });
 
+/** A shelving unit's parts in millimetres, as the map draws it (engine/sized.ts RACKING): four
+ * posts, its shelves, how high the bottom one stands, and the most room the top one is given. */
+export const SHELVING_PARTS = Object.freeze({ post: 35, shelf: 20, bottom: 80, topRoom: 400 });
+
+/** The shapes a furniture's compartments are measured in: as the map draws it. */
+export type FurnitureShape = 'cube_grid' | 'bookcase' | 'shelving_unit';
+
+/** The shape furniture is drawn as when nobody picked one (the map's furnitureModel): a grid as
+ * a cube shelf, levels as a bookcase; a chest's drawers are measured with a bookcase's boards. */
+export const shapeOfLayout = (kind: FurnitureLayout['kind']): FurnitureShape =>
+  kind === 'grid' ? 'cube_grid' : 'bookcase';
+
+/** Where a compartment is on the grid as it stands: its top row (1 at the top) and its span. */
+export type CompartmentSpan = { row?: number; rows?: number; cols?: number };
+
 /**
- * A compartment's inside from its furniture's `outside`: the grid as it stands shared out, less
- * the boards; `span` is a merged compartment's rows and columns (1 each when absent). Whole
- * millimetres, rounded down. Null when the boards leave no room.
+ * A compartment's inside from its furniture's `outside`, drawn as `shape`: the grid as it stands
+ * shared out, less the boards; `span` is the compartment's top row and a merged one's rows and
+ * columns (1 each when absent). Whole millimetres, rounded down. Null when the boards leave no
+ * room.
  */
 export function compartmentInside(
   layout: FurnitureLayout,
   outside: Box,
-  span: { rows?: number; cols?: number },
+  span: CompartmentSpan,
+  shape: FurnitureShape = shapeOfLayout(layout.kind),
 ): Box | null {
   const { columns, rows } = asItStands(layout, layout.orientation);
-  const b = FURNITURE_BOARDS[layout.kind];
-  const cellW = (outside.w - 2 * b.frame - (columns - 1) * b.divider) / columns;
-  const cellH = (outside.h - b.plinth - 2 * b.frame - (rows - 1) * b.divider) / rows;
   const cols = Math.min(span.cols ?? 1, columns);
   const tall = Math.min(span.rows ?? 1, rows);
+  if (shape === 'shelving_unit') {
+    const { post, shelf, bottom, topRoom } = SHELVING_PARTS;
+    // What stands on each shelf, up to the next one; on the top shelf, 40 cm at most.
+    const step = rows > 1 ? (outside.h - shelf - bottom) / (rows - 1) : outside.h - bottom;
+    const room = step - shelf;
+    const first = Math.max(1, Math.min(span.row ?? 1, rows));
+    let h = (tall - 1) * shelf;
+    for (let r = first; r < first + tall && r <= rows; r++) {
+      h += r === 1 ? Math.min(room, topRoom) : room;
+    }
+    const cellW = (outside.w - 2 * post) / columns;
+    return parseBox({ w: Math.floor(cols * cellW), d: outside.d, h: Math.floor(h) });
+  }
+  const b = FURNITURE_BOARDS[shape === 'cube_grid' ? 'grid' : 'levels'];
+  const cellW = (outside.w - 2 * b.frame - (columns - 1) * b.divider) / columns;
+  const cellH = (outside.h - b.plinth - 2 * b.frame - (rows - 1) * b.divider) / rows;
   const w = Math.floor(cols * cellW + (cols - 1) * b.divider);
   const h = Math.floor(tall * cellH + (tall - 1) * b.divider);
   const d = outside.d - b.back;

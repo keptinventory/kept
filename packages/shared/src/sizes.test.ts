@@ -145,6 +145,20 @@ describe('compartmentInside', () => {
     expect(FURNITURE_BOARDS.grid.divider).toBe(CUBE_GRID.divider * 10);
   });
 
+  it('a shelving unit measures what stands on each shelf, the top one 40 cm at most', () => {
+    const layout = { kind: 'levels' as const, count: 4, orientation: 'upright' as const };
+    const outside = box(900, 500, 1800);
+    // (1800 − 20 − 80) / 3 between shelves, less a shelf: 546 mm; between its 35 mm posts.
+    expect(compartmentInside(layout, outside, { row: 2 }, 'shelving_unit')).toEqual(
+      box(830, 500, 546),
+    );
+    expect(compartmentInside(layout, outside, { row: 1 }, 'shelving_unit')).toEqual(
+      box(830, 500, 400),
+    );
+    // The same numbers measured as a bookcase would be wrong: boards and a plinth it hasn't got.
+    expect(compartmentInside(layout, outside, { row: 2 })).not.toEqual(box(830, 500, 546));
+  });
+
   it('furniture too small for its boards has no inside', () => {
     const layout = { kind: 'drawers' as const, count: 40, orientation: 'upright' as const };
     expect(compartmentInside(layout, box(400, 400, 300), {})).toBeNull();

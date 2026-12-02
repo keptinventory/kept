@@ -13,7 +13,7 @@
  * can't see is its own row, "Moved in from another location", with no old path (D183). A thing's
  * AI calls (D206) are rows of their own, with the AI line (components/ai/ai-history-row.tsx).
  */
-import { printedCode, SUMMARY_LINES_INLINE } from '@kept/shared';
+import { formatBox, printedCode, readSize, type Size, SUMMARY_LINES_INLINE } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -28,6 +28,7 @@ import { Avatar, EmptyState, Pill, Section } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { addressOf } from '@/lib/address';
 import { sep, useBytes, useFormat } from '@/lib/format';
+import { useLengths } from '@/lib/units';
 import { cn } from '@/lib/utils';
 import { fieldShown, isNewValue } from './fields';
 import {
@@ -540,6 +541,19 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const DECIMAL = /^-?\d+(\.\d+)?$/;
 
+/** A real size (#484) as the reader reads one: "33 × 39 × 33 cm", and its inside. */
+function SizeValue({ size }: { size: Size }) {
+  const { t } = useLingui();
+  const { tag, system } = useLengths();
+  const insideBox = size.inside ? formatBox(size.inside, tag, system) : '';
+  return (
+    <span className="inline-flex flex-wrap gap-x-2 tabular-nums">
+      {size.outside ? <span>{formatBox(size.outside, tag, system)}</span> : null}
+      {size.inside ? <span>{t`Inside ${insideBox}`}</span> : null}
+    </span>
+  );
+}
+
 function Value({
   field,
   value,
@@ -560,6 +574,12 @@ function Value({
     </span>
   );
   if (value === null || value === undefined || value === '') return empty;
+  // #484: a real size, its outside and inside, in the reader's units and digits.
+  if (field === 'size' && typeof value === 'object' && !Array.isArray(value)) {
+    const s = readSize(value);
+    if (!s) return empty;
+    return <SizeValue size={s} />;
+  }
   if (Array.isArray(value)) {
     if (value.length === 0) return empty;
     return (

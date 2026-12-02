@@ -123,7 +123,28 @@ describe('sizes through the tools', () => {
   });
 
   it('gives a place its inside', async () => {
-    const hall = await place(db, home, 'Hall cupboard');
+    const [made] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.places (location_id, name, kind_key) VALUES ($1, 'Hall cupboard', 'closet')
+       RETURNING id`,
+      [home.id],
+    );
+    const hall = made?.id as string;
+    // A fourth number is refused, not dropped.
+    const four = await tool(louis, 'update_place', {
+      location_id: home.id,
+      place_id: hall,
+      fields: { inside: [900, 550, 2000, 10] },
+    });
+    expect(isToolError(four)).toBe(true);
+    // A room's size is its rectangle on the map.
+    const roomId = await place(db, home, 'Den');
+    const roomSize = await tool(louis, 'update_place', {
+      location_id: home.id,
+      place_id: roomId,
+      fields: { inside: [4000, 3000, 2500] },
+    });
+    expect(isToolError(roomSize)).toBe(true);
     await data(louis, 'update_place', {
       location_id: home.id,
       place_id: hall,

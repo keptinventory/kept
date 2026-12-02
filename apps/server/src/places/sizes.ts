@@ -4,12 +4,14 @@ import {
   compartmentInside,
   cubeShelfOutside,
   type FitAnswer,
+  type FurnitureShape,
   mapModel,
   parseBox,
   readSize,
   SIDES,
   SIZE_MM,
   type Size,
+  shapeOfLayout,
   sizedOf,
 } from '@kept/shared';
 import type pg from 'pg';
@@ -121,11 +123,21 @@ export function furnitureOutside(
   size: unknown,
   model: string | null,
   hasNode: boolean,
-): { outside: Box; layout: NonNullable<ReturnType<typeof layoutOf>> } | null {
+): {
+  outside: Box;
+  layout: NonNullable<ReturnType<typeof layoutOf>>;
+  shape: FurnitureShape;
+} | null {
   const l = layoutOf(layout);
   if (!l) return null;
+  // Measured as the shape it is drawn as: its stored sized shape, else the one the map picks.
+  const base = hasNode && model ? sizedOf(model)?.base : undefined;
+  const shape: FurnitureShape =
+    base === 'cube_grid' || base === 'bookcase' || base === 'shelving_unit'
+      ? base
+      : shapeOfLayout(l.kind);
   const own = readSize(size)?.outside;
-  if (own) return { outside: own, layout: l };
+  if (own) return { outside: own, layout: l, shape };
   const grid =
     l.kind === 'grid'
       ? l.orientation === 'side'
@@ -134,7 +146,7 @@ export function furnitureOutside(
       : null;
   // A stored shape is the one drawn; with none, a grid is drawn as a cube shelf.
   const outside = shapeOutside(hasNode ? model : null, hasNode && model ? null : grid);
-  return outside ? { outside, layout: l } : null;
+  return outside ? { outside, layout: l, shape } : null;
 }
 
 /** A place's inside: its own, else, for a compartment, the one its furniture gives it. */
@@ -161,12 +173,13 @@ export async function insideOfPlace(
   if (!r.f_id) return null;
   const f = furnitureOutside(r.f_layout, r.f_size, r.f_model, r.f_node);
   if (!f) return null;
-  const cell = (r.cell ?? {}) as { rows?: unknown; cols?: unknown };
+  const cell = (r.cell ?? {}) as { row?: unknown; rows?: unknown; cols?: unknown };
   const span = {
+    ...(typeof cell.row === 'number' ? { row: cell.row } : {}),
     ...(typeof cell.rows === 'number' ? { rows: cell.rows } : {}),
     ...(typeof cell.cols === 'number' ? { cols: cell.cols } : {}),
   };
-  const box = compartmentInside(f.layout, f.outside, span);
+  const box = compartmentInside(f.layout, f.outside, span, f.shape);
   return box ? { box, from: 'furniture', furniture: { id: r.f_id, name: r.f_name ?? '' } } : null;
 }
 
@@ -192,6 +205,10 @@ export function sizeFromTool(
   current: Size | null = null,
 ): z.infer<typeof SizeBody> | undefined {
   if (sent.outside === undefined && sent.inside === undefined) return undefined;
+  // Exactly three numbers: a fourth is a mistake, not something to drop.
+  if ([sent.outside, sent.inside].some((v) => Array.isArray(v) && v.length !== 3)) {
+    throw invalid('Check the size: [w, d, h] in whole millimetres from 1 to 50000, all three.');
+  }
   const box = (v: number[] | null | undefined, now: Box | undefined) =>
     v === undefined ? now : v === null ? undefined : { w: v[0], d: v[1], h: v[2] };
   const outside = box(sent.outside, current?.outside);

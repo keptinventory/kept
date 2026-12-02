@@ -101,7 +101,7 @@ dice se una cosa ci sta prima di spostarla.
 - **Un mobile** prende anche le misure **Esterno**, e ogni scomparto ne ricava l’interno: la
   larghezza divisa tra le colonne e l’altezza tra le file, meno i pannelli come li disegna la mappa
   (cornice e divisori di uno scaffale a cubi; pannelli da 18 mm, zoccolo e schienale di una libreria
-  o di una cassettiera). La pagina di uno scomparto dice **Dalle misure di** il suo mobile. Dai a
+  o di una cassettiera; i montanti e i ripiani di uno scaffale aperto, al massimo 40 cm sopra quello in alto). La pagina di uno scomparto dice **Dalle misure di** il suo mobile. Dai a
   uno scomparto il suo interno se il suo ripiano è altrove; il suo vale di più. Uno scaffale a cubi
   senza misure prende i cubi da 33 cm che la mappa disegna per lui.
 - **Spostando un oggetto** con misure in un posto con un interno, una scatola compresa, la

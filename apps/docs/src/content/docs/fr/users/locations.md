@@ -103,7 +103,7 @@ si un objet rentre avant que vous le déplaciez.
 - **Un meuble** prend aussi ses dimensions **Extérieur**, et chaque compartiment en tire son
   intérieur : la largeur partagée entre ses colonnes et la hauteur entre ses rangées, moins les
   planches comme la carte les dessine (le cadre et les séparations d’une étagère à cubes ; les
-  planches de 18 mm, le socle et le fond d’une bibliothèque ou d’une commode). La page d’un
+  planches de 18 mm, le socle et le fond d’une bibliothèque ou d’une commode ; les montants et les tablettes d’une étagère ouverte, 40 cm au plus sur celle du haut). La page d’un
   compartiment dit **D’après les dimensions de** son meuble. Donnez à un compartiment son propre
   intérieur si son étagère est ailleurs ; le sien l’emporte. Une étagère à cubes sans dimensions
   prend les cubes de 33 cm que la carte dessine pour elle.

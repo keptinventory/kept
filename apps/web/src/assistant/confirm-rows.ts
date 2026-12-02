@@ -43,23 +43,29 @@ export type Val =
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
    * them, #499), or null: off its unit. */
   | { t: 'rack'; at: { u: number; face: 'front' | 'rear'; full: boolean } | null }
-  /** add_thing, update_thing, update_place (#484): a real size in millimetres, `[w, d, h]` as
-   * the tools take it; neither box: no size. */
-  | { t: 'realSize'; outside?: SizeBox; inside?: SizeBox };
+  /** add_thing, update_thing, update_place (#484): the boxes of a real size the call sets, in
+   * millimetres: a box it clears is null, one it leaves alone is absent. */
+  | { t: 'realSize'; outside?: SizeBox | null; inside?: SizeBox | null };
 
 type SizeBox = { w: number; d: number; h: number };
 
-/** A tool's size (#484): its outside and inside, each `[w, d, h]` in millimetres (null clears
- * one), as a row's value; undefined when the tool sent neither. */
+/** A tool's size (#484): its outside and inside, each `[w, d, h]` in millimetres, null to clear
+ * one, as a row's value showing only what changes; undefined when the tool sent neither. */
 function realSize(outside: unknown, inside: unknown): Val | undefined {
   if (outside === undefined && inside === undefined) return undefined;
-  const box = (b: unknown): SizeBox | undefined =>
-    Array.isArray(b) && b.length === 3 && b.every((n) => typeof n === 'number')
+  const box = (b: unknown): SizeBox | null | undefined => {
+    if (b === null) return null;
+    return Array.isArray(b) && b.length === 3 && b.every((n) => typeof n === 'number')
       ? { w: b[0] as number, d: b[1] as number, h: b[2] as number }
       : undefined;
+  };
   const o = box(outside);
   const i = box(inside);
-  return { t: 'realSize', ...(o ? { outside: o } : {}), ...(i ? { inside: i } : {}) };
+  return {
+    t: 'realSize',
+    ...(o !== undefined ? { outside: o } : {}),
+    ...(i !== undefined ? { inside: i } : {}),
+  };
 }
 
 export type FieldKey =

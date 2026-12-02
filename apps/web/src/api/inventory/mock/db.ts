@@ -369,6 +369,7 @@ function insideOf(inv: InventoryState, p: StoredPlace): PlaceView['inside'] {
     (f.layout.kind === 'grid' ? cubeShelfOutside(grid.columns, grid.rows) : null);
   if (!outside) return null;
   const box = compartmentInside(f.layout, outside, {
+    row: p.cell.row,
     ...(p.cell.rows ? { rows: p.cell.rows } : {}),
     ...(p.cell.cols ? { cols: p.cell.cols } : {}),
   });

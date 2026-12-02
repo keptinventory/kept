@@ -101,7 +101,7 @@ món có vừa trước khi bạn chuyển nó.
   kéo, một kệ. Nhập cả ba, hoặc để trống cả ba.
 - **Đồ nội thất** có thêm kích thước **Bên ngoài**, và mỗi ngăn lấy kích thước bên trong từ đó:
   chiều rộng chia cho các cột, chiều cao chia cho các hàng, trừ đi các tấm ván như bản đồ vẽ (khung
-  và vách của kệ ô vuông; ván 18 mm, chân đế và tấm lưng của tủ sách hay tủ ngăn kéo). Trang của
+  và vách của kệ ô vuông; ván 18 mm, chân đế và tấm lưng của tủ sách hay tủ ngăn kéo; trụ và tầng của kệ mở, tầng trên cùng tối đa 40 cm). Trang của
   một ngăn ghi **Theo kích thước của** món nội thất của nó. Hãy cho một ngăn kích thước riêng nếu
   kệ của nó đặt chỗ khác; kích thước riêng được dùng. Kệ ô vuông không có kích thước sẽ lấy các ô
   33 cm mà bản đồ vẽ cho nó.

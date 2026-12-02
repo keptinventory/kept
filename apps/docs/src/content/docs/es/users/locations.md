@@ -201,7 +201,7 @@ si algo cabe antes de moverlo.
 - **Un mueble** toma también sus medidas **Por fuera**, y cada compartimento saca su interior de
   ellas: el ancho repartido entre sus columnas y el alto entre sus filas, menos las tablas como las
   dibuja el mapa (el marco y los separadores de una estantería de cubos; las tablas de 18 mm, el
-  zócalo y el fondo de una librería o una cómoda). La página de un compartimento dice **Según las
+  zócalo y el fondo de una librería o una cómoda; los postes y baldas de una estantería abierta, con 40 cm como mucho sobre la de arriba). La página de un compartimento dice **Según las
   medidas de** su mueble. Dale a un compartimento su propio interior si su estante está en otro
   sitio; el suyo manda. Una estantería de cubos sin medidas toma los cubos de 33 cm que el mapa
   dibuja para ella.

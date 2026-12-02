@@ -195,10 +195,13 @@ export function SizeSheet({ title, value, boxes, onSave, onClose }: SizeSheetPro
     setTried(true);
     if (anyProblem) return;
     const next: Size = {};
-    // A box the sheet doesn't show is kept as it was.
+    // A box the sheet doesn't show, or one nobody touched, is kept as it was: shown in inches to
+    // the quarter and read back, 335 mm would come back as 337.
     for (const which of ['outside', 'inside'] as const) {
       const shown = boxes.some((b) => b.which === which);
-      const box = shown ? read[which]?.box : value?.[which];
+      const start = textsOf(value?.[which], system, tag);
+      const untouched = SIDES.every((s) => texts[which][s] === start[s]);
+      const box = shown && !untouched ? read[which]?.box : value?.[which];
       if (box) next[which] = box;
     }
     setBusy(true);

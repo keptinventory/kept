@@ -214,7 +214,7 @@ ob etwas passt, bevor du es verschiebst.
 - **Möbel** bekommen auch ihre **Außen**maße, und jedes Fach nimmt seine Innenmaße daraus: die
   Breite auf die Spalten verteilt, die Höhe auf die Reihen, abzüglich der Bretter, wie die Karte
   sie zeichnet (Rahmen und Trennwände eines Würfelregals; die 18-mm-Bretter, der Sockel und die
-  Rückwand eines Bücherregals oder einer Kommode). Die Seite eines Fachs sagt **Aus den Maßen von**
+  Rückwand eines Bücherregals oder einer Kommode; die Pfosten und Böden eines offenen Regals, auf dem obersten Boden höchstens 40 cm). Die Seite eines Fachs sagt **Aus den Maßen von**
   seinem Möbel. Gib einem Fach eigene Innenmaße, wenn sein Boden woanders sitzt; die eigenen gelten.
   Ein Würfelregal ohne Maße bekommt die 33-cm-Würfel, die die Karte dafür zeichnet.
 - **Beim Verschieben** eines Gegenstands mit Maßen an einen Ort mit Innenmaßen, auch in eine Kiste,

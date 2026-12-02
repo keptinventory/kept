@@ -36,11 +36,11 @@ afterAll(async () => {
 type Json = Record<string, unknown>;
 const box = (w: number, d: number, h: number) => ({ w, d, h });
 
-async function room(name: string): Promise<string> {
+async function room(name: string, kindKey = 'room'): Promise<string> {
   return ok(
     await call(t, `/api/v1/locations/${home.id}/places`, {
       as: ibrahim,
-      body: { name, kindKey: 'room' },
+      body: { name, kindKey },
     }),
     201,
   ).id as string;
@@ -126,8 +126,16 @@ describe('a thing’s size', () => {
 });
 
 describe('a place’s size and its inside', () => {
+  it('a room or a floor has none: its size is its rectangle on the map', async () => {
+    for (const kind of ['room', 'floor']) {
+      const id = await room(`A ${kind}`, kind);
+      const res = await patchPlace(louis, id, { size: { inside: box(4000, 3000, 2500) } });
+      expect(res.statusCode, kind).toBe(400);
+    }
+  });
+
   it('a place’s own inside, given and undone', async () => {
-    const cupboard = await room('Hall cupboard');
+    const cupboard = await room('Hall cupboard', 'closet');
     expect(ok(await placeOf(talia, cupboard)).inside).toBeNull();
     const res = await patchPlace(louis, cupboard, { size: { inside: box(900, 550, 2000) } });
     const view = ok(res);
@@ -184,6 +192,34 @@ describe('a place’s size and its inside', () => {
     expect(ok(await placeOf(talia, shelf)).inside).toBeNull();
     ok(await patchPlace(ibrahim, made.place.id, { size: { outside: box(800, 280, 2020) } }));
     expect((ok(await placeOf(talia, shelf)).inside as Json).box).toEqual(box(764, 276, 305));
+  });
+});
+
+describe('a shelving unit on the map', () => {
+  it('measures each shelf as the map draws the unit, not as a bookcase', async () => {
+    const parentId = await room('Pantry');
+    const made = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: ibrahim,
+        body: { template: { builtin: 'shelving' }, name: 'Ivar', parentId },
+      }),
+      201,
+    ) as unknown as { place: { id: string }; compartments: { id: string }[] };
+    // Drawn as the shelving unit's first size, 90 × 50 × 180 cm with 4 shelves.
+    await own(
+      db,
+      `INSERT INTO public.map_nodes (location_id, place_id, x_cm, z_cm, model)
+       VALUES ($1, $2, 0, 0, 'shelving_unit')`,
+      [home.id, made.place.id],
+    );
+    const [top, second] = made.compartments;
+    expect((ok(await placeOf(talia, second?.id as string)).inside as Json).box).toEqual(
+      box(830, 500, 546),
+    );
+    // What stands on the top shelf is given 40 cm at most.
+    expect((ok(await placeOf(talia, top?.id as string)).inside as Json).box).toEqual(
+      box(830, 500, 400),
+    );
   });
 });
 

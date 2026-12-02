@@ -50,7 +50,34 @@ describe('a thing’s size', () => {
         size: { outside: box(1235, 80, 720) },
       }),
     );
-    expect(await screen.findByText(text('123.5 × 8 × 72 cm'))).toBeVisible();
+    // On the page, and in its history.
+    expect((await screen.findAllByText(text('123.5 × 8 × 72 cm')))[0]).toBeVisible();
+  });
+});
+
+describe('in inches', () => {
+  it('keeps a box nobody touched exactly as it was', async () => {
+    const state = ownerScenario();
+    state.me.profile = { ...state.me.profile, units: 'imperial' };
+    const tv = state.inventory.things.find((x) => x.id === TV) as StoredThing;
+    tv.isContainer = true;
+    // 335 mm shows as 13.25 in, which reads back as 337 mm.
+    tv.size = { outside: box(335, 390, 330) };
+    const { user, mock } = await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(/TV/);
+    await user.click(await screen.findByRole('button', { name: 'Change' }));
+    const sheet = await screen.findByRole('dialog', { name: /^Size of/ });
+    expect(within(sheet).getByText('In inches.')).toBeVisible();
+    const inside = within(sheet).getByRole('group', { name: 'Inside' });
+    await user.type(within(inside).getByRole('textbox', { name: 'Width' }), '12');
+    await user.type(within(inside).getByRole('textbox', { name: 'Depth' }), '14');
+    await user.type(within(inside).getByRole('textbox', { name: 'Height' }), '12');
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', p.thing(TV))?.body).toEqual({
+        size: { outside: box(335, 390, 330), inside: box(305, 356, 305) },
+      }),
+    );
   });
 });
 

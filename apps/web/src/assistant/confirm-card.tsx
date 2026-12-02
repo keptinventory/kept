@@ -241,22 +241,27 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
   };
 }
 
-/** A real size (#484) in the reader's units and digits: its outside, and its inside. */
+/** A real size (#484) in the reader's units and digits: each box the call sets, "none" for one
+ * it clears. */
 function RealSizeView({
   outside,
   inside,
 }: {
-  outside?: { w: number; d: number; h: number } | undefined;
-  inside?: { w: number; d: number; h: number } | undefined;
+  outside?: { w: number; d: number; h: number } | null | undefined;
+  inside?: { w: number; d: number; h: number } | null | undefined;
 }) {
   const { t } = useLingui();
   const { tag, system } = useLengths();
-  const insideBox = inside ? formatBox(inside, tag, system) : '';
-  if (!outside && !inside) return <span className="text-ink-3">{t`Nothing`}</span>;
+  const part = (label: string, b: { w: number; d: number; h: number } | null | undefined) =>
+    b === undefined ? null : (
+      <span>
+        {label}: {b ? formatBox(b, tag, system) : t`None`}
+      </span>
+    );
   return (
     <span className="inline-flex flex-wrap gap-x-2 tabular-nums">
-      {outside ? <span>{formatBox(outside, tag, system)}</span> : null}
-      {inside ? <span>{t`Inside ${insideBox}`}</span> : null}
+      {part(t`Outside`, outside)}
+      {part(t({ message: 'Inside', context: 'size' }), inside)}
     </span>
   );
 }

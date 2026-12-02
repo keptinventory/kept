@@ -9,6 +9,7 @@ import {
   contentsOf,
   countIn,
   defaultKind,
+  dimsOf,
   drawnRect,
   flagsOf,
   fp,
@@ -24,6 +25,7 @@ import {
   reshape,
   resizeRoom,
   roomAt,
+  seatOn,
   sizeRoom,
   standingOn,
   turn,
@@ -720,5 +722,27 @@ describe('things at their real size (#484)', () => {
     // A place's node never takes a size, and a thing without one keeps its shape's.
     const shelf = planOf(v, NAMES).items.find((i) => i.id === SHELF) as Item;
     expect(shelf.size).toBeUndefined();
+  });
+
+  it('packs a sized thing by its own footprint, and carries things at its own height', () => {
+    const v = view();
+    // The desk with no stored spot is packed into its room: at its real size, 3 m wide.
+    v.nodes = v.nodes.map((n) =>
+      n.id === DESK ? { ...n, layout: null, size: { w: 3000, d: 800, h: 500 } } : n,
+    );
+    const plan = planOf(v, NAMES);
+    const desk = plan.items.find((i) => i.id === DESK) as Item;
+    const others = plan.items.filter((i) => i.id !== DESK && i.roomId === desk.roomId);
+    for (const o of others) {
+      expect(
+        rectsOverlap({ x: desk.x, z: desk.z, ...fp(desk) }, { x: o.x, z: o.z, ...fp(o) }),
+      ).toBe(false);
+    }
+    expect(dimsOf(desk)).toEqual({ w: 3, d: 0.8, h: 0.5 });
+    // A laptop on it sits at the sized desk's top, not the shape's.
+    const plain = seatOn({ model: 'desk' }, { model: 'laptop' });
+    const sized = seatOn({ model: 'desk', size: { w: 3, d: 0.8, h: 0.5 } }, { model: 'laptop' });
+    expect(plain).toBeGreaterThan(0);
+    expect(sized).toBeCloseTo((plain * 0.5) / dimsOf({ model: 'desk' }).h);
   });
 });
