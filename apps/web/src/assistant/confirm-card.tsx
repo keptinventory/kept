@@ -17,7 +17,7 @@
  *   Undo in step 3's toast, undoing every event the writes recorded, newest first (D150, D213).
  * - Offline, Confirm is disabled with "Needs a connection".
  */
-import { type Condition, formatRoomSide } from '@kept/shared';
+import { type Condition, formatBox, formatRoomSide } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -231,12 +231,34 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`In the rack`;
       case 'rackUnits':
         return t`Rack units`;
+      case 'realSize':
+        return t`Size`;
       case 'damaged':
         return t`Came back damaged`;
       case 'takenBackBy':
         return t`Taken back by`;
     }
   };
+}
+
+/** A real size (#484) in the reader's units and digits: its outside, and its inside. */
+function RealSizeView({
+  outside,
+  inside,
+}: {
+  outside?: { w: number; d: number; h: number } | undefined;
+  inside?: { w: number; d: number; h: number } | undefined;
+}) {
+  const { t } = useLingui();
+  const { tag, system } = useLengths();
+  const insideBox = inside ? formatBox(inside, tag, system) : '';
+  if (!outside && !inside) return <span className="text-ink-3">{t`Nothing`}</span>;
+  return (
+    <span className="inline-flex flex-wrap gap-x-2 tabular-nums">
+      {outside ? <span>{formatBox(outside, tag, system)}</span> : null}
+      {inside ? <span>{t`Inside ${insideBox}`}</span> : null}
+    </span>
+  );
 }
 
 /** A room's size as its map card says it: to the centimetre, in the reader's digits; in feet and
@@ -308,6 +330,8 @@ function ValueView({ v }: { v: Val }) {
       );
     case 'roomSize':
       return <RoomSizeView w={v.w} d={v.d} />;
+    case 'realSize':
+      return <RealSizeView outside={v.outside} inside={v.inside} />;
     case 'rack':
       return v.at ? (
         <span className="inline-flex flex-wrap gap-x-2">

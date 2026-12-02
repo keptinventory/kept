@@ -117,6 +117,7 @@ describe('racks through the tools', () => {
       u: 2,
       face: 'front',
       full: true,
+      fit: null,
     });
     const [stored] = await own<{ u: number }>(
       db,

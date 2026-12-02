@@ -70,7 +70,7 @@ describe('the tools as the model sees them', () => {
     }
   });
 
-  it('every tool together stays well under 20,000 characters (a step offers fewer, select.ts)', () => {
+  it('every tool together stays under 20,600 characters (a step offers fewer, select.ts)', () => {
     // Groq's free tier allows 8,000 tokens a minute for openai/gpt-oss-120b, the output
     // allowance included.
     // 15,400 since 1.14.4: update_thing's `purchase` (#348, #215), its schema kept to plain
@@ -78,9 +78,13 @@ describe('the tools as the model sees them', () => {
     // room size (#372) to 15,347. Since 1.14.7: return_thing's damaged, note and taken_back_by
     // (#374, the return dialog's fields, #215), and racks (#373): update_thing's `rack_units` and
     // `rack_at` and create_place's rack `units` and `numbering`, ranges left to the service: 15,977,
-    // so 16,100.
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(16_100);
-    expect(sizeOf()).toBeLessThan(20_000);
+    // so 16,100. Since 1.14.9: real sizes (#484, #215: the thing page's and the place page's
+    // Size), add_thing's and update_thing's `size` and `inside` and update_place's `inside` and
+    // `outside`, each a bare `[w, d, h]` array with the ranges left to the service: 16,043 to
+    // 16,590, so 16,700; every tool together 19,900 to 20,447, so 20,600. A step still sends only
+    // what fits the provider's limit (select.ts).
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(16_700);
+    expect(sizeOf()).toBeLessThan(20_600);
   });
 
   it('still validate with the full contract', () => {

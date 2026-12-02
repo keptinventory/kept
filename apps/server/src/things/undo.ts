@@ -59,7 +59,7 @@ async function refuseIfChanged(args: UndoArgs, conflicts: string[]): Promise<voi
 }
 
 const COLUMNS = new Set<string>(IMAGE_COLUMNS);
-const JSON_COLUMNS = new Set<ImageColumn>(['aliases', 'rack_at']);
+const JSON_COLUMNS = new Set<ImageColumn>(['aliases', 'rack_at', 'size']);
 
 /** Writes `image`'s values for `fields` back to the thing. */
 async function writeFields(
@@ -77,7 +77,14 @@ async function writeFields(
   let tags: string[] | null = null;
   for (const [field, value] of Object.entries(fields)) {
     if (COLUMNS.has(field)) {
-      values.push(JSON_COLUMNS.has(field as ImageColumn) ? JSON.stringify(value ?? {}) : value);
+      values.push(
+        // A size undone to none is none (#484), not an empty object.
+        field === 'size' && (value === null || value === undefined)
+          ? null
+          : JSON_COLUMNS.has(field as ImageColumn)
+            ? JSON.stringify(value ?? {})
+            : value,
+      );
       sets.push(`${field} = $${values.length}`);
     } else if (field.startsWith('custom.') || field.startsWith('archived_custom.')) {
       const into = field.startsWith('custom.') ? custom : archived;

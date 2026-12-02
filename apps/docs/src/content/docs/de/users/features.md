@@ -23,6 +23,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Serverschränke](/de/users/locations/#serverschränke)**: ein Serverschrank in Höheneinheiten
   (HE), mit dem, was in welcher Einheit sitzt, auf seiner Seite und der Karte. Zwei Geräte in einer
   Einheit, oder über den oberen Rand hinaus, werden abgelehnt.
+- **[Maße](/de/users/locations/)**: Maße für Dinge und Orte, Fächer mit Maßen aus ihrem Möbel und
+  eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
+  Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer

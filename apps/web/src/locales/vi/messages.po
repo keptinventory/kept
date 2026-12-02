@@ -21617,3 +21617,113 @@ msgstr "Dùng biểu tượng của loại"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Hiện trong menu, ở Trang chủ và ở mọi nơi địa điểm này được liệt kê. Nếu không chọn, biểu tượng của loại sẽ hiện."
+
+#: src/components/places/rack.tsx
+#: src/components/things/move-sheet.tsx
+msgid "It can still go here."
+msgstr "Vẫn có thể để ở đây."
+
+#: src/components/things/overview.tsx
+#: src/assistant/confirm-card.tsx
+msgid "Inside {insideBox}"
+msgstr "Bên trong {insideBox}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgctxt "size"
+msgid "Inside"
+msgstr "Bên trong"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Outside"
+msgstr "Bên ngoài"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Add a size"
+msgstr "Thêm kích thước"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size of {name}"
+msgstr "Kích thước của {name}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "As it stands."
+msgstr "Theo cách nó đang đặt."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "The room inside it, for the things it holds."
+msgstr "Khoảng trống bên trong, cho những thứ nó chứa."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size saved"
+msgstr "Đã lưu kích thước"
+
+#: src/components/things/size.tsx
+msgid "Fits"
+msgstr "Vừa"
+
+#: src/components/things/size.tsx
+msgid "Fits turned"
+msgstr "Vừa nếu xoay ngang"
+
+#: src/components/things/size.tsx
+msgid "Too wide by {by}"
+msgstr "Rộng quá {by}"
+
+#: src/components/things/size.tsx
+msgid "too wide by {by}"
+msgstr "rộng quá {by}"
+
+#: src/components/things/size.tsx
+msgid "Too deep by {by}"
+msgstr "Sâu quá {by}"
+
+#: src/components/things/size.tsx
+msgid "too deep by {by}"
+msgstr "sâu quá {by}"
+
+#: src/components/things/size.tsx
+msgid "Too high by {by}"
+msgstr "Cao quá {by}"
+
+#: src/components/things/size.tsx
+msgid "too high by {by}"
+msgstr "cao quá {by}"
+
+#: src/components/things/size.tsx
+msgid "In inches."
+msgstr "Tính bằng inch."
+
+#: src/components/things/size.tsx
+msgid "In centimetres."
+msgstr "Tính bằng xentimét."
+
+#: src/components/things/size.tsx
+msgid "Give all three, or none."
+msgstr "Nhập cả ba, hoặc để trống cả ba."
+
+#: src/components/things/size.tsx
+msgid "Enter a number above 0, up to {max}."
+msgstr "Nhập một số lớn hơn 0, tối đa {max}."
+
+#: src/components/places/place-size.tsx
+msgid "From the size of <0><1>{0}</1></0>"
+msgstr "Theo kích thước của <0><1>{0}</1></0>"
+
+#: src/components/places/place-size.tsx
+msgid "Give it a size, and Kept says whether a thing fits when you move it here."
+msgstr "Thêm kích thước, Kept sẽ cho biết một món có vừa khi bạn chuyển nó vào đây."
+
+#: src/components/places/place-size.tsx
+msgid "Between the rails and front to back: gear is checked against them."
+msgstr "Giữa hai thanh ray và từ trước ra sau: thiết bị được so với các số đo này."
+
+#: src/components/places/place-size.tsx
+msgid "Leave it empty: each compartment takes its inside from the outside."
+msgstr "Để trống: mỗi ngăn lấy kích thước bên trong từ kích thước bên ngoài."

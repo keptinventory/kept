@@ -92,6 +92,38 @@ distinguent.
 - Tous ceux qui peuvent ouvrir le lieu voient son icône. L’historique dit qui l’a changée et quand.
   Un export du lieu l’emporte, et importer cet export la rétablit.
 
+## Dimensions : est-ce que ça rentre ?
+
+Un lieu peut avoir des dimensions, un objet aussi ([Objets](/fr/users/things/)), pour que Kept dise
+si un objet rentre avant que vous le déplaciez.
+
+- **L’intérieur d’un emplacement :** sur sa page, **Taille → Ajouter des dimensions** : sa
+  largeur, sa profondeur et sa hauteur intérieures, dans vos unités (**Paramètres → Moi → Affichage →
+  Unités**). Un placard, un tiroir, une étagère. Les trois, ou aucune.
+- **Un meuble** prend aussi ses dimensions **Extérieur**, et chaque compartiment en tire son
+  intérieur : la largeur partagée entre ses colonnes et la hauteur entre ses rangées, moins les
+  planches comme la carte les dessine (le cadre et les séparations d’une étagère à cubes ; les
+  planches de 18 mm, le socle et le fond d’une bibliothèque ou d’une commode). La page d’un
+  compartiment dit **D’après les dimensions de** son meuble. Donnez à un compartiment son propre
+  intérieur si son étagère est ailleurs ; le sien l’emporte. Une étagère à cubes sans dimensions
+  prend les cubes de 33 cm que la carte dessine pour elle.
+- **En déplaçant un objet** qui a des dimensions vers un endroit qui a un intérieur, une boîte
+  comprise, la fenêtre de déplacement dit **Ça rentre**, **Ça rentre tourné** (un quart de tour au
+  sol : largeur et profondeur échangées), ou ce qui dépasse et de combien, dans le sens le plus
+  proche : **Trop large de 4 cm et trop haut de 2 cm**. Kept ne couche jamais un objet sur le côté
+  et n’empêche jamais le déplacement : une boîte souple se tasse, un couvercle s’enlève. Si une
+  dimension manque, il ne dit rien.
+- **Les pièces** n’ont pas de dimensions ici : la taille d’une pièce est son rectangle sur la
+  [carte](/fr/users/location-map/).
+- **Baies :** le matériel qui a des dimensions est comparé à la largeur et à la profondeur de la
+  baie (sa hauteur, ce sont ses unités). L’ouverture d’une baie 19 pouces fait 450 mm, sauf si
+  vous lui donnez un intérieur ; sa profondeur compte dès que vous l’indiquez. La page de la baie,
+  **Le placer** et la page de l’objet disent **Trop profond de 5 cm** ; la position est quand même
+  enregistrée, car un matériel profond peut dépasser à l’arrière.
+- **Applis d’IA :** `add_thing` et `update_thing` prennent `size` (l’extérieur) et `inside`, et
+  `update_place` prend `inside` et `outside`, chacun en `[largeur, profondeur, hauteur]` en
+  millimètres, null pour en effacer un ; `get_thing` les renvoie ([Clients MCP](/fr/users/mcp-clients/)).
+
 ## Sa position
 
 La position d’un lieu permet à **Suggérer où je suis** de la capture de le choisir quand vous y

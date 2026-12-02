@@ -19,11 +19,14 @@ import type {
   ActiveSourceType,
   ActivityKind,
   ChildOrder,
+  FitAnswer,
   LedgerTask,
   ListSurface,
   LoanDirection,
   SavedListQuery,
   DerivedState as SharedDerivedState,
+  Size,
+  Box as SizeBox,
   ValuationSource,
 } from '@kept/shared';
 import type { AiCallSummary } from '../capture/types';
@@ -590,7 +593,19 @@ export type PlaceView = {
   /** A rack (#373): its units and the gear in it; null (or missing, from a server before
    * 1.14.7) for any other place. */
   rack?: RackView | null;
+  /** #484: its real size as given (furniture's outside, any place's inside); null or missing
+   * (a server before 1.14.9) when none. */
+  size?: Size | null;
+  /** #484: its inside, its own or, for a compartment, its furniture's; null when not known. */
+  inside?: PlaceInside | null;
   rowVersion: number;
+};
+
+/** A place's inside (#484) and where it came from: its own, or its furniture's outside. */
+export type PlaceInside = {
+  box: SizeBox;
+  from: 'own' | 'furniture';
+  furniture: { id: string; name: string } | null;
 };
 
 /** Where a piece of gear is mounted in a rack (#373; packages/shared racks.ts): its lowest unit
@@ -610,8 +625,14 @@ export type RackView = {
     shortCode: string | null;
     units: number | null;
     at: RackAt | null;
+    /** #484: its outside, or null; missing from a server before 1.14.9. */
+    size?: SizeBox | null;
+    /** #484: whether it fits the rack's width and depth; null: nothing to compare. */
+    fit?: FitAnswer | null;
     rowVersion: number;
   }[];
+  /** #484: its inside as given, the width and depth gear is checked against; null: none. */
+  inside?: SizeBox | null;
 };
 
 /** The rack a thing is directly in (#373), and its position there. */
@@ -621,6 +642,8 @@ export type ThingRack = {
   units: number;
   numbering: 'bottom' | 'top';
   at: RackAt | null;
+  /** #484: whether it fits the rack's width and depth; null: nothing to compare. */
+  fit?: FitAnswer | null;
 };
 
 /** A furniture place's compartments, on its grid as it stands (#238; apps/server/src/templates/
@@ -676,6 +699,8 @@ export type UpdatePlaceBody = {
   /** Null ⇒ the top level of the location (T25 decision 2). */
   parentId?: string | null;
   custom?: Record<string, unknown | null>;
+  /** #484: its real size; null clears it. */
+  size?: Size | null;
 };
 
 /** GET /api/v1/places/:id/contents: places first, then things. */
@@ -858,6 +883,9 @@ export type ThingView = ThingRow & {
   rackUnits?: number | null;
   /** #373: the rack it is directly in, with its position there (null: not in a rack). */
   rack?: ThingRack | null;
+  /** #484: its real size as given (outside, and inside when it holds things); null or missing
+   * (a server before 1.14.9) when none. */
+  size?: Size | null;
   rowVersion: number;
   createdAt: string;
   updatedAt: string;
@@ -940,6 +968,8 @@ export type CreateThingBody = {
   expiryLeadDays?: number;
   acquiredFrom?: string;
   custom?: Record<string, unknown>;
+  /** #484: its real size. */
+  size?: Size;
   /** Makes a one-line purchase; a price comes with its currency, or neither is sent. */
   purchase?: { purchasedOn: string; vendorId?: string; currency?: string; price?: string };
   /** Quick add: the template's payload is the base, and the fields sent here win. */
@@ -973,6 +1003,8 @@ export type UpdateThingBody = {
   /** #373: gear in a rack. */
   rackUnits?: number | null;
   rackAt?: RackAt | null;
+  /** #484: its real size; null clears it. */
+  size?: Size | null;
 };
 
 /**

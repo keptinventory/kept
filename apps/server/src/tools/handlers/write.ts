@@ -18,6 +18,7 @@ import { AppError, invalid, notFound } from '../../http/errors.js';
 import { personFor } from '../../lending/service.js';
 import { createReading } from '../../meters/service.js';
 import { createPlace } from '../../places/service.js';
+import { currentSize, sizeFromTool } from '../../places/sizes.js';
 import { unplacedOf } from '../../places/view.js';
 import { createPurchase, updatePurchase } from '../../purchases/service.js';
 import { lineRows, type PatchBody } from '../../purchases/view.js';
@@ -245,6 +246,9 @@ export const addThing: Handler<'add_thing'> = {
           ...(item.expiry_lead_days !== undefined ? { expiryLeadDays: item.expiry_lead_days } : {}),
           ...(item.acquired_from?.trim() ? { acquiredFrom: item.acquired_from.trim() } : {}),
           ...(item.custom ? { custom: item.custom } : {}),
+          ...(item.size || item.inside
+            ? { size: sizeFromTool({ outside: item.size, inside: item.inside }) ?? null }
+            : {}),
           ...(p
             ? {
                 purchase: {
@@ -362,6 +366,13 @@ export const updateThingTool: Handler<'update_thing'> = {
     if (f.acquired_from !== undefined) body.acquiredFrom = f.acquired_from;
     if (f.provenance_notes !== undefined) body.provenanceNotes = f.provenance_notes;
     if (f.custom !== undefined) body.custom = f.custom;
+    // #484: its outside and inside, each over the one it has now.
+    if (f.size !== undefined || f.inside !== undefined) {
+      body.size = sizeFromTool(
+        { outside: f.size, inside: f.inside },
+        await currentSize(op.client, 'things', id),
+      );
+    }
     // #373: gear in a rack, checked as the app's position sheet is.
     // The tool's schema leaves the ranges out (the assistant's tools have a size budget): the
     // route's own schemas check them here, so a height past them is a sentence, not the

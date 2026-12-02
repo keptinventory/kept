@@ -708,3 +708,17 @@ describe('sized shapes (#240, #241)', () => {
     expect(shelf.x + fp(shelf).w).toBeLessThanOrEqual(room.w);
   });
 });
+
+describe('things at their real size (#484)', () => {
+  it('a thing with a size stands on its own footprint, turned with it', () => {
+    const v = view();
+    v.nodes = v.nodes.map((n) => (n.id === DESK ? { ...n, size: { w: 1800, d: 800, h: 740 } } : n));
+    const desk = planOf(v, NAMES).items.find((i) => i.id === DESK) as Item;
+    expect(desk.size).toEqual({ w: 1.8, d: 0.8, h: 0.74 });
+    expect(fp(desk)).toEqual({ w: 1.8, d: 0.8 });
+    expect(fp({ ...desk, rot: 90 })).toEqual({ w: 0.8, d: 1.8 });
+    // A place's node never takes a size, and a thing without one keeps its shape's.
+    const shelf = planOf(v, NAMES).items.find((i) => i.id === SHELF) as Item;
+    expect(shelf.size).toBeUndefined();
+  });
+});

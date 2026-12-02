@@ -188,6 +188,11 @@ vea dinero, como en la app; un mínimo necesita **Objetos que se te acaban**. Un
 se omite y la respuesta `not_set` lo dice; la tarjeta del asistente
 lo muestra como "no establecido" con un selector. Un equipo en un bastidor acepta `rack_units` (su altura, 0 junto a los rieles) y `rack_at` (el número de unidad más bajo que ocupa, según la numeración del bastidor, como lo da `get_thing`, su cara y si es de fondo completo), rechazado como en la app si la unidad está ocupada.
 
+**Medidas:** `add_thing` y `update_thing` aceptan `size` (por fuera, tal como está) e `inside`, y
+`update_place` acepta `inside` y `outside` (de un mueble), cada uno `[ancho, fondo, alto]` en
+milímetros enteros, los tres, null para borrar uno; `get_thing` devuelve `size` e `inside` y, para
+un equipo en un bastidor, si cabe en su ancho y fondo (`fit`).
+
 Las herramientas de mudanza y `change_lifecycle` son solo para apps conectadas; el asistente en Kept no las usa.
 
 Toda herramienta que tome un id también toma un ID corto de 6 caracteres como `K7D2QX`. Los

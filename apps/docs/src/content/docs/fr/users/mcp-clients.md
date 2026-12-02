@@ -136,6 +136,12 @@ Une application ne voit que les outils qu’elle peut appeler dans chaque lieu ;
 
 **Les champs d’un objet.** `add_thing` et `update_thing` prennent tous les champs que vous pouvez définir sur un objet dans l’application, chacun dans son propre champ plutôt que dans les notes : nom, quantité, type (par nom, en anglais ou en arabe, ou par identifiant), marque (créée si nouvelle), modèle, numéro de série, code-barres, couleur, état, notes, autres noms, étiquettes (un nouveau nom crée l’étiquette, pour les membres et plus), à qui il est (une personne, créée si nouvelle), le lien du manuel, l’expiration et le nombre de jours avant de rappeler, le minimum d’un consommable, d’où il vient (un cadeau, le travail) et les champs propres au type par clé. `add_thing` prend aussi où il va et l’achat (date, prix d’un avec sa devise, et le magasin ; un prix vient avec sa devise ou pas du tout, donc un achat peut n’être qu’une date et un magasin) ; `update_thing` prend aussi son achat : la date, le magasin, sa ligne sur le reçu, le prix d’un avec sa devise et les notes, en modifiant l’achat qu’il a ou en en enregistrant un, comme le fait la page de l’objet. Un prix nécessite Money activé et un rôle qui voit l’argent, comme dans l’application ; un minimum nécessite **Consommables**. Un type que Kept ne connaît pas est laissé de côté et le `not_set` de la réponse l’indique ; la carte de l’assistant l’affiche comme « non défini » avec un sélecteur. Un équipement dans une baie prend `rack_units` (sa hauteur, 0 à côté des rails) et `rack_at` (le plus petit numéro d’unité qu’il occupe, selon la numérotation de la baie, comme le donne `get_thing`, sa face et s’il est en pleine profondeur), refusé comme dans l’application si l’unité est prise.
 
+**Dimensions :** `add_thing` et `update_thing` prennent `size` (l’extérieur, tel qu’il est posé)
+et `inside`, et `update_place` prend `inside` et `outside` (d’un meuble), chacun en `[largeur,
+profondeur, hauteur]` en millimètres entiers, les trois, null pour en effacer un ; `get_thing`
+renvoie `size` et `inside` et, pour un matériel dans une baie, s’il tient en largeur et en
+profondeur (`fit`).
+
 Les outils de déménagement et `change_lifecycle` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
 
 Tout outil qui prend un identifiant accepte aussi un identifiant court de 6 caractères comme `K7D2QX`. Les contrats complets sont dans

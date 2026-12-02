@@ -25,6 +25,19 @@ La página de un objeto tiene sus fotos, su nombre y **ID**, su ruta completa y 
 
 Los espectadores ven la misma página sin acciones excepto **Copiar enlace**.
 
+## Tamaño
+
+**Detalles → Tamaño** guarda sus medidas por fuera tal como está colocado, ancho × fondo × alto, y
+para algo que guarda cosas también por dentro, en tus unidades (**Configuración → Yo → Visualización →
+Unidades**). Los miembros y superiores usan **Añadir medidas** o **Cambiar**; las tres o ninguna, y
+**Deshacer** las restaura.
+
+- **Al moverlo** a un sitio con interior, la ventana dice si cabe, girado un cuarto si hace falta,
+  o cuánto sobra por cada lado ("Sobran 4 cm de ancho"). Nunca impide el movimiento. Consulta
+  [Ubicaciones](/es/users/locations/).
+- **En un bastidor**, **En el bastidor** avisa si el equipo es demasiado ancho o profundo.
+- **En el mapa** se dibuja a su tamaño.
+
 ## Relacionado
 
 - [Uso diario](/es/users/everyday-use/) para la imagen general.

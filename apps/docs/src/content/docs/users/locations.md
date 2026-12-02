@@ -195,6 +195,35 @@ Each location can have an icon of its own, so Home, Garage and a storage unit lo
 - Everyone who can open the location sees its icon. The history says who changed it and when. A
   location export carries it, and importing that export brings it back.
 
+## Sizes: does it fit here?
+
+A place can have a size, and so can a thing ([Things](/users/things/#size)), so Kept can say
+whether a thing fits before you move it.
+
+- **A place's inside:** on its page, **Size → Add a size**: its width, depth and height inside, in
+  your units (**Settings → Me → Display → Units**). A cupboard, a drawer, a shelf. Give all three,
+  or none.
+- **Furniture** takes its **Outside** too, and each compartment takes its inside from it: the
+  width shared between its columns and the height between its rows, less the boards as the map
+  draws them (a cube shelf's frame and dividers; a bookcase's or chest's 18 mm boards, plinth and
+  back). A compartment's page says **From the size of** its furniture. Give a compartment its own
+  inside when its shelf sits somewhere else; its own wins. A cube shelf with no size takes the
+  33 cm cubes the map draws for it.
+- **Moving a thing** that has a size somewhere with an inside, a box's included, the move sheet
+  says **Fits**, **Fits turned** (a quarter turn on the floor: width and depth swapped), or what is
+  too big and by how much, for the way round that comes closest: **Too wide by 4 cm and too high
+  by 2 cm**. Kept never lays a thing on its side, and never stops the move: a soft box squashes and
+  a lid comes off. With a size unknown on either side, it says nothing.
+- **Rooms** have no size here: a room's size is its rectangle on the
+  [map](/users/location-map/#a-rooms-real-size).
+- **Racks:** gear with a size is checked against the rack's width and depth (its height is its
+  units). A 19-inch rack's opening is 450 mm unless you give the rack an inside; its depth counts
+  once you give one. The rack's page, **Place it** and the thing's page say **Too deep by 5 cm**;
+  the position is still saved, since deep gear can stand out at the back.
+- **AI apps:** `add_thing` and `update_thing` take `size` (its outside) and `inside`, and
+  `update_place` takes `inside` and `outside`, each `[width, depth, height]` in millimetres, null
+  to clear one; `get_thing` gives them back ([MCP clients](/users/mcp-clients/#the-tools)).
+
 ## Its position
 
 A location's position lets Capture's **Suggest where I am** pick it when you're there

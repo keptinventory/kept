@@ -40,7 +40,7 @@ import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 // `place.trash` (T20): the trashed batch comes back, and what the trash moved out goes back in
 // (undoPlaceTrash below).
 
-const COLUMNS = ['name', 'kind_key', 'icon', 'sort', 'child_order', 'parent_id'] as const;
+const COLUMNS = ['name', 'kind_key', 'icon', 'sort', 'child_order', 'parent_id', 'size'] as const;
 type Column = (typeof COLUMNS)[number];
 const IS_COLUMN = new Set<string>(COLUMNS);
 
@@ -53,6 +53,7 @@ function imageOf(p: PlaceRow, customKeys: readonly string[]): Record<string, unk
     sort: p.sort,
     child_order: p.childOrder,
     parent_id: p.parentId,
+    size: p.size ?? null,
   };
   for (const key of customKeys) out[`custom.${key}`] = p.custom[key] ?? null;
   return out;
@@ -128,8 +129,11 @@ async function undoPlace(args: UndoArgs): Promise<void> {
   const values: unknown[] = [id];
   for (const column of COLUMNS) {
     if (!(column in back)) continue;
-    values.push(back[column]);
-    sets.push(`${column} = $${values.length}${column === 'parent_id' ? '::uuid' : ''}`);
+    const value = back[column];
+    // A size (#484) is jsonb: written back as JSON, none as null.
+    values.push(column === 'size' && value !== null ? JSON.stringify(value) : value);
+    const cast = column === 'parent_id' ? '::uuid' : column === 'size' ? '::jsonb' : '';
+    sets.push(`${column} = $${values.length}${cast}`);
   }
   if (customKeys.length > 0) {
     values.push(JSON.stringify(custom));

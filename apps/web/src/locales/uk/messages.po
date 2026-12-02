@@ -31559,3 +31559,113 @@ msgstr "Використати іконку різновиду"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Показується в меню, на «Головній» і всюди, де є ця локація. Без неї показується іконка різновиду."
+
+#: src/components/places/rack.tsx
+#: src/components/things/move-sheet.tsx
+msgid "It can still go here."
+msgstr "Його все одно можна покласти сюди."
+
+#: src/components/things/overview.tsx
+#: src/assistant/confirm-card.tsx
+msgid "Inside {insideBox}"
+msgstr "Усередині {insideBox}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgctxt "size"
+msgid "Inside"
+msgstr "Усередині"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Outside"
+msgstr "Ззовні"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Add a size"
+msgstr "Додати розміри"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size of {name}"
+msgstr "Розміри: {name}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "As it stands."
+msgstr "Так, як стоїть."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "The room inside it, for the things it holds."
+msgstr "Місце всередині, для речей у ньому."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size saved"
+msgstr "Розміри збережено"
+
+#: src/components/things/size.tsx
+msgid "Fits"
+msgstr "Вміщається"
+
+#: src/components/things/size.tsx
+msgid "Fits turned"
+msgstr "Вміщається, якщо повернути"
+
+#: src/components/things/size.tsx
+msgid "Too wide by {by}"
+msgstr "Заширокий на {by}"
+
+#: src/components/things/size.tsx
+msgid "too wide by {by}"
+msgstr "заширокий на {by}"
+
+#: src/components/things/size.tsx
+msgid "Too deep by {by}"
+msgstr "Заглибокий на {by}"
+
+#: src/components/things/size.tsx
+msgid "too deep by {by}"
+msgstr "заглибокий на {by}"
+
+#: src/components/things/size.tsx
+msgid "Too high by {by}"
+msgstr "Зависокий на {by}"
+
+#: src/components/things/size.tsx
+msgid "too high by {by}"
+msgstr "зависокий на {by}"
+
+#: src/components/things/size.tsx
+msgid "In inches."
+msgstr "У дюймах."
+
+#: src/components/things/size.tsx
+msgid "In centimetres."
+msgstr "У сантиметрах."
+
+#: src/components/things/size.tsx
+msgid "Give all three, or none."
+msgstr "Вкажіть усі три або жодного."
+
+#: src/components/things/size.tsx
+msgid "Enter a number above 0, up to {max}."
+msgstr "Введіть число більше 0, до {max}."
+
+#: src/components/places/place-size.tsx
+msgid "From the size of <0><1>{0}</1></0>"
+msgstr "За розмірами <0><1>{0}</1></0>"
+
+#: src/components/places/place-size.tsx
+msgid "Give it a size, and Kept says whether a thing fits when you move it here."
+msgstr "Вкажіть розміри, і Kept скаже, чи вміститься річ, коли ви переносите її сюди."
+
+#: src/components/places/place-size.tsx
+msgid "Between the rails and front to back: gear is checked against them."
+msgstr "Між рейками та від переду до заду: з ними порівнюється обладнання."
+
+#: src/components/places/place-size.tsx
+msgid "Leave it empty: each compartment takes its inside from the outside."
+msgstr "Залиште порожнім: кожне відділення бере внутрішні розміри із зовнішніх."

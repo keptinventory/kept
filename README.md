@@ -94,7 +94,9 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   thing to add them; you choose the cover photo and the order), purchases, tags, custom fields,
   quantities, saved views, search, an archive for what you no longer use and a trash you can
   restore from. Furniture with compartments you can turn, merge and split;
-  [server racks](https://keptinventory.info/users/locations/#racks) in rack units. A place tree you
+  [server racks](https://keptinventory.info/users/locations/#racks) in rack units.
+  [Sizes](https://keptinventory.info/users/locations/#sizes-does-it-fit-here) on things and places, so
+  Kept says "Fits" or "Too wide by 4 cm" before you move something. A place tree you
   can widen, collapse or keep beside the page, which keeps its place as you go. An icon of its own
   for each location. Hide your Personal location if you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan

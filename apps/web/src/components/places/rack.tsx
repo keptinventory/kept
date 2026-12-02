@@ -15,6 +15,7 @@
  */
 import {
   elevationOf,
+  type FitAnswer,
   firstFree,
   type Gear,
   type RackFace,
@@ -35,6 +36,7 @@ import type { PlaceView, RackAt, RackView } from '@/api/inventory/types';
 import { mapKeys } from '@/api/map/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { Notice, Section, useErrorText } from '@/components/page';
+import { FitLine, useSizeText } from '@/components/things/size';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Segmented } from '@/components/ui/segmented';
@@ -205,6 +207,7 @@ export function RackSection({ place, canEdit }: RackSectionProps) {
                       <Trans>Half depth</Trans>
                     </span>
                   ) : null}
+                  {g.fit && !g.fit.fits ? <FitLine answer={g.fit} className="block" /> : null}
                 </span>
                 {change(g)}
               </li>
@@ -253,6 +256,7 @@ function GearList({
           >
             <span dir="auto" className="min-w-0">
               {link(g)}
+              {g.fit && !g.fit.fits ? <FitLine answer={g.fit} className="block" /> : null}
             </span>
             {change(g)}
           </li>
@@ -264,7 +268,15 @@ function GearList({
 
 export type PositionSheetProps = {
   rack: { id: string; name: string; units: number; numbering: 'bottom' | 'top' };
-  thing: { id: string; name: string; units: number | null; at: RackAt | null; rowVersion: number };
+  thing: {
+    id: string;
+    name: string;
+    units: number | null;
+    at: RackAt | null;
+    rowVersion: number;
+    /** #484: its width and depth against the rack's; missing or null: nothing to say. */
+    fit?: FitAnswer | null;
+  };
   /** Every piece in the rack, this one among them (skipped). */
   others: readonly Gear[];
   nameOf: (id: string) => string;
@@ -279,6 +291,7 @@ export function PositionSheet({ rack, thing, others, nameOf, onClose }: Position
   const offerUndo = useOfferUndo();
   const errorText = useErrorText();
   const problemText = useRackProblemText();
+  const fitText = useSizeText();
   const { locale, digits, region } = usePrefs();
   const tag = numberLocale(locale, digits, region);
   const startUnits = thing.units ?? 1;
@@ -393,6 +406,12 @@ export function PositionSheet({ rack, thing, others, nameOf, onClose }: Position
               { id: 'half', label: t`Half depth` },
             ]}
           />
+          {/* #484: never a refusal: deep gear may stand out at the back. */}
+          {thing.fit && !thing.fit.fits ? (
+            <Notice tone="warn" title={fitText.fit(thing.fit)}>
+              <Trans>It can still go here.</Trans>
+            </Notice>
+          ) : null}
           {local || serverProblem ? (
             <Notice tone="danger">
               {problemText((local ?? serverProblem) as Refusal, rack, nameOf)}

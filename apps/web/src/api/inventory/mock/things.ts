@@ -321,6 +321,8 @@ export function thingsRoutes(state: MockState): MockRoute[] {
         notes: b.notes ?? null,
         custom: b.custom ?? {},
         aliases: b.aliases ?? {},
+        // #484: its real size.
+        size: b.size && (b.size.outside || b.size.inside) ? b.size : null,
         isContainer: type?.resolvedCapabilities.includes('container') ?? false,
         // Task 26: what the create sheet sends beyond the basics.
         brand: brandRef(b.brandId),

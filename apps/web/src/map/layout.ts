@@ -128,6 +128,9 @@ export type Item = {
   /** A rack (#373): its units and gear. Its gear on the front (or full depth) is also its
    * `compartments`, half a unit to a row of `grid`, so the engine outlines and picks it. */
   rack?: MapRack;
+  /** #484: a thing's real outside in metres (width, depth, height as it stands): its footprint
+   * and its drawing's size, whatever its shape's catalogue size. */
+  size?: { w: number; d: number; h: number };
 };
 
 /** Furniture's grid as it stands (#238), or a rack's half units (#373). */
@@ -194,7 +197,10 @@ export type PlanNames = { noFloor: string; location: string };
 
 export const levelKeyOf = (id: string | null) => id ?? NO_FLOOR;
 
-export function fp(item: Pick<Item, 'model' | 'rot'>): { w: number; d: number } {
+export function fp(item: Pick<Item, 'model' | 'rot' | 'size'>): { w: number; d: number } {
+  // #484: a thing with a real size stands on its own footprint.
+  const s = item.size;
+  if (s) return item.rot % 180 ? { w: s.d, d: s.w } : { w: s.w, d: s.d };
   return footprintOf(item.model, item.rot);
 }
 
@@ -417,6 +423,10 @@ function itemOf(n: MapNodeView, model: MapShapeKey, x: number, z: number): Item 
     ...(n.layout?.placedByKept ? { placedByKept: true } : {}),
     ...(n.grid && n.compartments?.length ? { grid: n.grid, compartments: n.compartments } : {}),
     ...(n.rack ? { rack: n.rack, ...rackParts(n.rack) } : {}),
+    // #484: drawn at its real size (millimetres from the server, metres here).
+    ...(n.subject === 'thing' && n.size
+      ? { size: { w: n.size.w / 1000, d: n.size.d / 1000, h: n.size.h / 1000 } }
+      : {}),
   };
 }
 

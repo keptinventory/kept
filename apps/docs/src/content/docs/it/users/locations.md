@@ -90,6 +90,37 @@ Ogni luogo può avere una sua icona, così Casa, Garage e un box si distinguono.
 - Chi può aprire il luogo ne vede l’icona. La cronologia dice chi l’ha cambiata e quando.
   Un’esportazione del luogo la porta con sé, e importarla la riporta.
 
+## Misure: ci sta qui?
+
+Un posto può avere delle misure, e anche un oggetto ([Oggetti](/it/users/things/)), così Kept ti
+dice se una cosa ci sta prima di spostarla.
+
+- **L’interno di un posto:** nella sua pagina, **Dimensioni → Aggiungi le misure**: larghezza,
+  profondità e altezza interne, nelle tue unità (**Impostazioni → Profilo → Aspetto → Unità**).
+  Un armadio, un cassetto, un ripiano. Tutte e tre, o nessuna.
+- **Un mobile** prende anche le misure **Esterno**, e ogni scomparto ne ricava l’interno: la
+  larghezza divisa tra le colonne e l’altezza tra le file, meno i pannelli come li disegna la mappa
+  (cornice e divisori di uno scaffale a cubi; pannelli da 18 mm, zoccolo e schienale di una libreria
+  o di una cassettiera). La pagina di uno scomparto dice **Dalle misure di** il suo mobile. Dai a
+  uno scomparto il suo interno se il suo ripiano è altrove; il suo vale di più. Uno scaffale a cubi
+  senza misure prende i cubi da 33 cm che la mappa disegna per lui.
+- **Spostando un oggetto** con misure in un posto con un interno, una scatola compresa, la
+  finestra di spostamento dice **Ci sta**, **Ci sta girato** (un quarto di giro sul pavimento:
+  larghezza e profondità scambiate), oppure cosa è troppo grande e di quanto, nel verso più vicino:
+  **Troppo largo di 4 cm e troppo alto di 2 cm**. Kept non lo mette mai di lato e non blocca mai lo
+  spostamento: una scatola morbida si schiaccia, un coperchio si toglie. Se manca una misura, non
+  dice niente.
+- **Le stanze** qui non hanno misure: la misura di una stanza è il suo rettangolo sulla
+  [mappa](/it/users/location-map/).
+- **Armadi rack:** un apparato con misure viene confrontato con larghezza e profondità del rack
+  (l’altezza sono le sue unità). L’apertura di un rack da 19 pollici è 450 mm, a meno che tu non
+  gli dia un interno; la profondità conta quando la indichi. La pagina del rack, **Posizionalo** e
+  la pagina dell’oggetto dicono **Troppo profondo di 5 cm**; la posizione viene salvata comunque,
+  perché un apparato profondo può sporgere dietro.
+- **App di IA:** `add_thing` e `update_thing` accettano `size` (le misure esterne) e `inside`,
+  e `update_place` accetta `inside` e `outside`, ciascuno `[larghezza, profondità, altezza]` in
+  millimetri, null per cancellarne uno; `get_thing` li restituisce ([Client MCP](/it/users/mcp-clients/)).
+
 ## La sua posizione
 
 La posizione di un luogo permette a **Suggerisci dove sono** di **Acquisisci** di sceglierlo quando

@@ -268,6 +268,8 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       attachments: [],
       furniture: null,
       rack: null,
+      size: null,
+      inside: null,
       rowVersion: expect.any(Number),
     });
     const [event] = await auditEvents(home.id, 'place.create');

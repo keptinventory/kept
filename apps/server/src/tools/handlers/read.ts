@@ -14,6 +14,7 @@ import { invalid } from '../../http/errors.js';
 import { kitView } from '../../kits/service.js';
 import { listPaperwork } from '../../paperwork/library.js';
 import { placeOrderSql } from '../../places/order.js';
+import { sizeForTool } from '../../places/sizes.js';
 import { SearchQuery } from '../../search/query.js';
 import type { SemanticInput } from '../../search/semantic.js';
 import { search } from '../../search/service.js';
@@ -403,9 +404,12 @@ export const getThing: Handler<'get_thing'> = {
                   u: v.rack.at ? shownStart(v.rack, v.rack.at.u, v.rackUnits ?? 1) : null,
                   face: v.rack.at?.face ?? null,
                   full: v.rack.at?.full ?? null,
+                  fit: v.rack.fit,
                 },
               }
             : {}),
+          // #484: its real size, in millimetres.
+          ...(v.size ? sizeForTool(v.size) : {}),
           quantity: v.quantity,
           lifecycle: v.lifecycle as Lifecycle,
           states: v.derivedState,

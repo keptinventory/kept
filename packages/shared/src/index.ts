@@ -48,6 +48,7 @@ export * from './scan.js';
 export * from './services.js';
 export * from './share-links.js';
 export * from './short-code.js';
+export * from './sizes.js';
 export * from './sync.js';
 export * from './tags.js';
 export * from './tokens.js';
