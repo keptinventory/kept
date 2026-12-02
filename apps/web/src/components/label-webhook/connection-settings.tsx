@@ -6,6 +6,7 @@
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type FormEvent, useRef, useState } from 'react';
+import { isApiError } from '@/api/client';
 import {
   useLabelWebhook,
   useRemoveLabelWebhook,
@@ -23,19 +24,38 @@ import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { MAX_PARAMS, type ParamRow, paramProblem, rowsToParams } from './params';
-import { headerNameProblem, sameTarget, useReasonWords } from './words';
+import { headerNameProblem, sameTarget, secretProblem, urlProblem, useReasonWords } from './words';
 
 export function LabelWebhookSettings({ locationId }: { locationId: string }) {
   const query = useLabelWebhook(locationId);
   if (query.isPending) return <LoadingRows rows={3} />;
-  if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.error) {
+    // 409: the saved columns no longer match their secure copy. The answer carries nothing to
+    // fill the form from, so it starts empty; saving it again repairs the row (no secret kept).
+    if (isApiError(query.error) && query.error.status === 409)
+      return (
+        <div className="grid gap-5">
+          <Notice tone="warn" title={<Trans>Saved settings need to be saved again</Trans>}>
+            <Trans>
+              The saved webhook no longer matches its secure copy, so Print label can't send. Fill
+              it in again and save to repair it. The saved secret is not kept: enter it again.
+            </Trans>
+          </Notice>
+          <WebhookForm key="repair" locationId={locationId} webhook={null} repair />
+        </div>
+      );
+    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  }
   const { webhook } = query.data;
   return (
     <div className="grid gap-5">
-      {webhook ? <Status locationId={locationId} webhook={webhook} /> : null}
+      {/* A saved change brings a new `updatedAt`: the last test result is of the old settings. */}
+      {webhook ? (
+        <Status key={`status-${webhook.updatedAt}`} locationId={locationId} webhook={webhook} />
+      ) : null}
       <WebhookForm
         // A saved change brings a new `updatedAt`: the form starts again from what is saved.
-        key={webhook?.updatedAt ?? 'new'}
+        key={`form-${webhook?.updatedAt ?? 'new'}`}
         locationId={locationId}
         webhook={webhook}
       />
@@ -127,9 +147,12 @@ function Status({ locationId, webhook: w }: { locationId: string; webhook: Label
 function WebhookForm({
   locationId,
   webhook,
+  repair = false,
 }: {
   locationId: string;
   webhook: LabelWebhook | null;
+  /** The saved row can't be read (409): the form starts empty and saving repairs it. */
+  repair?: boolean;
 }) {
   const { t } = useLingui();
   const errorText = useErrorText();
@@ -144,15 +167,29 @@ function WebhookForm({
   const [rows, setRows] = useState<ParamRow[]>(() =>
     Object.entries(webhook?.params ?? {}).map(([k, v]) => row(k, v)),
   );
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{
+    text: string;
+    privateAddress: boolean;
+    hadSecret: boolean;
+  } | null>(null);
+  // Any edit takes the last refusal away: it described the form as it was.
+  const edited =
+    <T,>(set: (v: T) => void) =>
+    (v: T) => {
+      setProblem(null);
+      set(v);
+    };
 
-  const typedSecret = secret.trim();
+  // Sent as typed, never trimmed: the server takes printable characters without spaces.
+  const typedSecret = secret;
   // A changed address or header name drops the saved secret (the server's rule): say so first.
   const targetChanged = webhook ? !sameTarget(webhook, url, headerName) : false;
   const keepsSecret = Boolean(webhook?.hasSecret) && !removeSecret && !targetChanged;
   const hasSecret = Boolean(typedSecret) || keepsSecret;
   const losesSecret = Boolean(webhook?.hasSecret) && targetChanged && !typedSecret && !removeSecret;
 
+  const secretBad = typedSecret !== '' && secretProblem(typedSecret);
+  const urlBad = urlProblem(url);
   const headerProblem = headerNameProblem(headerName);
   const rowProblems = rows.map((r, i) => paramProblem(r, rows.slice(0, i)));
   const problemText = (code: string | null) =>
@@ -165,9 +202,14 @@ function WebhookForm({
           : code === 'half'
             ? t`Give the name and its value, or remove the row.`
             : undefined;
-  const ready = url.trim() !== '' && !headerProblem && rowProblems.every((p) => p === null);
+  const ready =
+    url.trim() !== '' &&
+    !urlBad &&
+    !headerProblem &&
+    !secretBad &&
+    rowProblems.every((p) => p === null);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
     const trimmedHeader = headerName.trim();
@@ -179,24 +221,40 @@ function WebhookForm({
       // Empty keeps the saved secret (sent as no `secret`); null clears it.
       ...(typedSecret ? { secret: typedSecret } : removeSecret ? { secret: null } : {}),
     };
-    save.mutate(body, {
-      onSuccess: () => {
-        setSecret('');
-        setRemoveSecret(false);
-        setProblem(null);
-        toast({
-          title: webhook ? t`Label webhook saved` : t`Label webhook set up`,
-          tone: 'ok',
-        });
-      },
-      onError: (err) =>
-        setProblem(isPrivateAddressError(err) ? words('private_address') : errorText(err)),
-    });
+    try {
+      // The form starts again from what is saved (`key` in the parent), which clears the secret
+      // field; awaiting here, not a callback, because that remount drops a callback.
+      await save.mutateAsync(body);
+      toast({
+        title: webhook ? t`Label webhook saved` : t`Label webhook set up`,
+        tone: 'ok',
+      });
+    } catch (err) {
+      const privateAddress = isPrivateAddressError(err);
+      // A refused save doesn't keep the secret in the page either: it is typed again.
+      const hadSecret = secret !== '';
+      setSecret('');
+      setProblem({
+        text: privateAddress ? words('private_address') : errorText(err),
+        privateAddress,
+        hadSecret,
+      });
+    }
   };
 
   return (
-    <Section title={webhook ? <Trans>Change the webhook</Trans> : <Trans>Set up a webhook</Trans>}>
-      {webhook ? null : (
+    <Section
+      title={
+        webhook ? (
+          <Trans>Change the webhook</Trans>
+        ) : repair ? (
+          <Trans>Save the webhook again</Trans>
+        ) : (
+          <Trans>Set up a webhook</Trans>
+        )
+      }
+    >
+      {webhook || repair ? null : (
         <p className="m-0 text-ink-2">
           <Trans>
             Print label then sends the label's data (name, short code, place) to an address you run,
@@ -205,14 +263,22 @@ function WebhookForm({
         </p>
       )}
       <form
-        onSubmit={submit}
+        onSubmit={(e) => void submit(e)}
         className="grid gap-3.5 rounded-[10px] border border-line bg-surface p-3.5 [&_input]:scroll-mb-36"
       >
         <TextField
           label={t`Webhook address`}
           description={t`Where Kept sends the label. For example https://labels.example.com/print.`}
           value={url}
-          onChange={setUrl}
+          onChange={edited(setUrl)}
+          isInvalid={Boolean(urlBad)}
+          errorMessage={
+            urlBad === 'fragment'
+              ? t`No #fragment in the address.`
+              : urlBad === 'long'
+                ? t`At most 500 characters.`
+                : undefined
+          }
           inputMode="url"
           autoComplete="off"
           isRequired
@@ -222,7 +288,7 @@ function WebhookForm({
           description={t`Optional. The header the secret travels in, for example Authorization.`}
           placeholder="Authorization"
           value={headerName}
-          onChange={setHeaderName}
+          onChange={edited(setHeaderName)}
           autoComplete="off"
           inputProps={{ autoCapitalize: 'none', spellCheck: false }}
           isInvalid={Boolean(headerProblem)}
@@ -240,7 +306,15 @@ function WebhookForm({
               : t`Optional. Sent in the header above, and used to sign every request.`
           }
           value={secret}
-          onChange={setSecret}
+          onChange={edited((v: string) => {
+            setSecret(v);
+            // Typed text wins over a pending "Remove secret".
+            if (v !== '') setRemoveSecret(false);
+          })}
+          isInvalid={Boolean(secretBad)}
+          errorMessage={
+            secretBad ? t`Printable characters without spaces, at most 512.` : undefined
+          }
           autoComplete="new-password"
         />
         {webhook?.hasSecret ? (
@@ -248,7 +322,14 @@ function WebhookForm({
             {removeSecret ? (
               <div className="flex flex-wrap items-center gap-2 text-small text-ink-2">
                 <Trans>The secret is removed when you save.</Trans>
-                <Button variant="ghost" size="small" onPress={() => setRemoveSecret(false)}>
+                <Button
+                  variant="ghost"
+                  size="small"
+                  onPress={() => {
+                    setProblem(null);
+                    setRemoveSecret(false);
+                  }}
+                >
                   <Trans>Keep it</Trans>
                 </Button>
               </div>
@@ -257,6 +338,7 @@ function WebhookForm({
                 variant="ghost"
                 size="small"
                 onPress={() => {
+                  setProblem(null);
                   setRemoveSecret(true);
                   setSecret('');
                 }}
@@ -303,7 +385,9 @@ function WebhookForm({
                 aria-label={t`Parameter name ${i + 1}`}
                 placeholder={t`Name`}
                 value={r.key}
-                onChange={(key) => setRows(rows.map((x) => (x.id === r.id ? { ...x, key } : x)))}
+                onChange={edited((key: string) =>
+                  setRows(rows.map((x) => (x.id === r.id ? { ...x, key } : x))),
+                )}
                 autoComplete="off"
                 inputProps={{ autoCapitalize: 'none', spellCheck: false }}
                 isInvalid={rowProblems[i] === 'name' || rowProblems[i] === 'duplicate'}
@@ -313,9 +397,9 @@ function WebhookForm({
                 aria-label={t`Parameter value ${i + 1}`}
                 placeholder={t`Value`}
                 value={r.value}
-                onChange={(value) =>
-                  setRows(rows.map((x) => (x.id === r.id ? { ...x, value } : x)))
-                }
+                onChange={edited((value: string) =>
+                  setRows(rows.map((x) => (x.id === r.id ? { ...x, value } : x))),
+                )}
                 autoComplete="off"
                 isInvalid={rowProblems[i] === 'value' || rowProblems[i] === 'half'}
                 errorMessage={
@@ -328,7 +412,10 @@ function WebhookForm({
                 variant="ghost"
                 size="icon"
                 aria-label={t`Remove parameter ${i + 1}`}
-                onPress={() => setRows(rows.filter((x) => x.id !== r.id))}
+                onPress={() => {
+                  setProblem(null);
+                  setRows(rows.filter((x) => x.id !== r.id));
+                }}
               >
                 <XIcon aria-hidden="true" />
               </Button>
@@ -339,7 +426,10 @@ function WebhookForm({
               variant="secondary"
               size="small"
               isDisabled={rows.length >= MAX_PARAMS}
-              onPress={() => setRows([...rows, row('', '')])}
+              onPress={() => {
+                setProblem(null);
+                setRows([...rows, row('', '')]);
+              }}
             >
               <Trans>Add a parameter</Trans>
             </Button>
@@ -350,9 +440,15 @@ function WebhookForm({
           <Notice
             tone="danger"
             title={<Trans>Kept couldn't save the webhook</Trans>}
-            action={isPrivateAddressError(save.error) ? <PrivateAddressLink /> : undefined}
+            action={problem.privateAddress ? <PrivateAddressLink /> : undefined}
           >
-            {problem}
+            {problem.text}
+            {problem.hadSecret ? (
+              <>
+                {' '}
+                <Trans>The secret field was emptied: enter the secret again.</Trans>
+              </>
+            ) : null}
           </Notice>
         ) : null}
         {/* On a phone Save sticks above the tab bar, so it stays reachable when the on-screen

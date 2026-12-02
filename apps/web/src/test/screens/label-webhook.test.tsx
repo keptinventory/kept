@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { failLabelWebhook, seedLabelWebhook } from '@/api/label-webhook/mock';
 import { labelWebhookPaths } from '@/api/label-webhook/paths';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
+import { err } from '@/api/mock/kit';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -203,13 +204,45 @@ describe('Location settings → Label webhook', () => {
     for (const [reason, words] of cases) {
       failLabelWebhook(state, reason);
       await user.click(test);
-      const notice = (await screen.findByText("The receiver didn't take the sample")).closest(
-        '[role="alert"]',
-      ) as HTMLElement;
-      await waitFor(() => expect(notice).toHaveTextContent(words));
+      // The one alert on the page is the test's notice; wait until it carries this reason's words.
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(words));
+      const notice = screen.getByRole('alert');
+      expect(notice).toHaveTextContent("The receiver didn't take the sample");
       // Nothing of the receiver's answer is shown, only Kept's words.
       expect(notice.textContent).not.toContain(reason);
+      // The way out for a private address is offered (this user is an instance admin).
+      if (reason === 'private_address')
+        expect(within(notice).getByRole('link', { name: /Allow private addresses/ })).toBeVisible();
+      else expect(within(notice).queryByRole('link')).toBeNull();
     }
+  });
+
+  it('says so when the test call itself gets no answer', async () => {
+    const state = ownerScenario();
+    seedLabelWebhook(state, IDS.home);
+    const { user } = await renderApp(PATH, {
+      state,
+      setup: (m) =>
+        m.on('POST', labelWebhookPaths.test(IDS.home), () => {
+          throw new TypeError('Failed to fetch');
+        }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Test webhook' }));
+    const notice = await screen.findByRole('alert');
+    expect(notice).toHaveTextContent("Kept couldn't send the sample");
+    expect(notice).toHaveTextContent(/Needs a connection/);
+  });
+
+  it('forgets the last test result once the settings are saved', async () => {
+    const state = ownerScenario();
+    seedLabelWebhook(state, IDS.home, { params: { printer: 'front' } });
+    const { user, mock } = await renderApp(PATH, { state });
+    await user.click(await screen.findByRole('button', { name: 'Test webhook' }));
+    expect(await screen.findByText('The receiver took the sample')).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Parameter value 1' }), '2');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.lastCall('PUT', CONFIG)).toBeTruthy());
+    await waitFor(() => expect(screen.queryByText('The receiver took the sample')).toBeNull());
   });
 
   it('removes the webhook after asking', async () => {
@@ -243,12 +276,141 @@ describe('Location settings → Label webhook', () => {
     ).toBeInTheDocument();
   });
 
+  it('never_renders_a_typed_secret_after_a_save_or_a_failed_save', async () => {
+    const { user, mock, container } = await renderApp(PATH);
+    const url = await urlField();
+    await user.type(url, 'https://private.example/print');
+    await user.type(screen.getByLabelText(/^Secret/), 'typed-secret-123');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    // A refused save: the error says why, without the value, and the page doesn't hold it.
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/private network/);
+    expect(alert.textContent).not.toContain('typed-secret-123');
+    expect(document.body.innerHTML).not.toContain('typed-secret-123');
+    // The refused secret is gone from the field too, and the error says to type it again.
+    expect(screen.getByLabelText(/^Secret/)).toHaveValue('');
+    expect(alert).toHaveTextContent(/enter the secret again/);
+    // Typing on takes the refusal away.
+    await user.type(url, 'x');
+    expect(screen.queryByRole('alert')).toBeNull();
+    // A saved one: the form starts again from what is saved, the field empty.
+    await user.clear(url);
+    await user.type(url, 'https://labels.example.com/print');
+    await user.type(screen.getByLabelText(/^Secret/), 'typed-secret-123');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByRole('heading', { name: 'Change the webhook' });
+    expect(mock.lastCall('PUT', CONFIG)?.body).toMatchObject({ secret: 'typed-secret-123' });
+    expect(screen.getByLabelText(/^Secret/)).toHaveValue('');
+    expect(screen.getByText('Saved – leave empty to keep it.')).toBeInTheDocument();
+    expect(container.innerHTML).not.toContain('typed-secret-123');
+    expect(document.body.innerHTML).not.toContain('typed-secret-123');
+  });
+
+  it('checks the secret and the address as the server does, without trimming', async () => {
+    const { user, mock } = await renderApp(PATH);
+    const url = await urlField();
+    await user.type(url, 'https://labels.example.com/print');
+    const save = screen.getByRole('button', { name: 'Save' });
+    const secret = screen.getByLabelText(/^Secret/);
+    for (const bad of ['two words', ' lead', 'trail ', 'x'.repeat(513), 'ünï']) {
+      await user.clear(secret);
+      await user.click(secret);
+      await user.paste(bad);
+      expect(save, bad.slice(0, 20)).toBeDisabled();
+      expect(screen.getByText('Printable characters without spaces, at most 512.')).toBeVisible();
+    }
+    await user.clear(secret);
+    await user.click(secret);
+    await user.paste('x'.repeat(512));
+    expect(save).toBeEnabled();
+    await user.clear(secret);
+    await user.clear(url);
+    await user.click(url);
+    await user.paste('https://labels.example.com/print#frag');
+    expect(save).toBeDisabled();
+    expect(screen.getByText('No #fragment in the address.')).toBeVisible();
+    await user.clear(url);
+    await user.click(url);
+    await user.paste(`https://labels.example.com/${'a'.repeat(500)}`);
+    expect(save).toBeDisabled();
+    expect(screen.getByText('At most 500 characters.')).toBeVisible();
+    expect(mock.lastCall('PUT', CONFIG)).toBeUndefined();
+  });
+
+  it('"Keep it" takes back a pending removal; typed text wins over it', async () => {
+    const state = ownerScenario();
+    seedLabelWebhook(state, IDS.home, { secret: 'old-secret', headerName: 'X-Auth' });
+    const { user, mock } = await renderApp(PATH, { state });
+    await screen.findByRole('heading', { name: 'Change the webhook' });
+    await user.click(screen.getByRole('button', { name: 'Remove secret' }));
+    await user.click(screen.getByRole('button', { name: 'Keep it' }));
+    expect(screen.queryByText('The secret is removed when you save.')).toBeNull();
+    await user.type(screen.getByRole('textbox', { name: 'Webhook address' }), '/');
+    await user.type(screen.getByLabelText(/^Secret/), 'kept');
+    await user.clear(screen.getByLabelText(/^Secret/));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.lastCall('PUT', CONFIG)).toBeTruthy());
+    // Nothing was said about the secret, and the address change dropped the saved one.
+    expect(mock.lastCall('PUT', CONFIG)?.body).not.toHaveProperty('secret');
+  });
+
+  it('typing a secret after "Remove secret" sends the text, not null', async () => {
+    const state = ownerScenario();
+    seedLabelWebhook(state, IDS.home, { secret: 'old-secret' });
+    const { user, mock } = await renderApp(PATH, { state });
+    await screen.findByRole('heading', { name: 'Change the webhook' });
+    await user.click(screen.getByRole('button', { name: 'Remove secret' }));
+    expect(screen.getByText('The secret is removed when you save.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Secret/), 'brand-new');
+    expect(screen.queryByText('The secret is removed when you save.')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.lastCall('PUT', CONFIG)).toBeTruthy());
+    expect(mock.lastCall('PUT', CONFIG)?.body).toMatchObject({ secret: 'brand-new' });
+  });
+
+  it('a saved row that no longer matches its secure copy (409) still shows the form', async () => {
+    const { user, mock } = await renderApp(PATH, {
+      setup: (m) =>
+        m.on('GET', CONFIG, () =>
+          err(
+            409,
+            'conflict',
+            'Conflict.',
+            'The saved webhook no longer matches its secure copy. Save it again to repair it.',
+          ),
+        ),
+    });
+    expect(await screen.findByText('Saved settings need to be saved again')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Save the webhook again' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    // Empty, the secret too; Save repairs it.
+    const url = await urlField();
+    expect(url).toHaveValue('');
+    expect(screen.getByLabelText(/^Secret/)).toHaveValue('');
+    await user.type(url, 'https://labels.example.com/print');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mock.lastCall('PUT', CONFIG)).toBeTruthy());
+    expect(mock.lastCall('PUT', CONFIG)?.body).toEqual({
+      url: 'https://labels.example.com/print',
+      params: {},
+    });
+  });
+
+  it('any other failure to load the settings is the usual error state', async () => {
+    await renderApp(PATH, {
+      setup: (m) => m.on('GET', CONFIG, () => err(500, 'internal', 'Boom.')),
+    });
+    expect(await screen.findByRole('button', { name: /Try again/ })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Webhook address/ })).toBeNull();
+  });
+
   it('member_sees_no_tab', async () => {
     const state = ownerScenario();
     const home = state.locations.find((l) => l.id === IDS.home);
     if (home) home.role = 'member';
-    await renderApp(PATH, { state });
+    const { mock } = await renderApp(PATH, { state });
     expect(await screen.findByText('Only the owner and admins change this')).toBeInTheDocument();
+    expect(mock.calls.filter((c) => c.method === 'GET' && c.path === CONFIG)).toHaveLength(0);
     expect(screen.queryByRole('link', { name: 'Label webhook' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: /Webhook address/ })).toBeNull();
   });
