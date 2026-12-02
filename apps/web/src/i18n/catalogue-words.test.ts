@@ -84,14 +84,14 @@ describe('the catalogues', () => {
 });
 
 /**
- * The middle dot is not a separator Kept uses: a comma, or two elements, says it. The English
- * catalogue still has old ones, so this only lets the count go down; lower it as they go.
+ * The middle dot is not a separator Kept uses (#633): a comma in each language's own form (", ",
+ * Arabic "، ", Chinese "，"), or two elements, says it. No message and no translation writes it.
  */
 describe('middle dots in messages', () => {
-  it('do not grow', () => {
-    const dotted = [...entries('en').keys()].filter((source) => source.includes('·'));
-    expect(dotted.length).toBeLessThanOrEqual(144);
-    expect(dotted).not.toContain('Waiting · ID pending');
-    expect(dotted).not.toContain('<0>{0}</0> · {when}');
+  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'])('are none in %s', (locale) => {
+    const dotted = [...entries(locale)].filter(
+      ([source, text]) => source.includes('·') || text.includes('·'),
+    );
+    expect(dotted).toEqual([]);
   });
 });
