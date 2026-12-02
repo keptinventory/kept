@@ -21410,7 +21410,6 @@ msgstr "导轨之间的宽度和前后深度：设备按此检查。"
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "留空即可：每个格子会根据外部尺寸算出内部尺寸。"
-
 #: src/components/places/rack.tsx
 msgid "{0} is above U{1}: move it lower first."
 msgstr "{0} 在 U{1} 以上：请先把它往下移。"
