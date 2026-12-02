@@ -45,11 +45,11 @@ function screen(name) {
 const COPY = {
   en: {
     tagline: 'Everything you own, where it is, and what it needs.',
-    tape: 'Self-hosted · Open source',
+    tape: 'Self-hosted, open source',
   },
   ar: {
     tagline: 'كل ما تملكه، وأين هو، وما يحتاجه.',
-    tape: 'مستضاف ذاتيًا · مفتوح المصدر',
+    tape: 'مستضاف ذاتيًا، مفتوح المصدر',
   },
 };
 
