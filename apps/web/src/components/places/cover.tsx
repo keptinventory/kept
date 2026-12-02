@@ -219,19 +219,32 @@ function CoverSheet({
     const file = files?.[0];
     if (!file) return;
     let made = false;
+    let covered = true;
     await run([file], {
       locationId: place.locationId,
       subject: { placeId: place.id },
       attachAs: 'photo',
       onUploaded: async (a) => {
-        // A photo with no preview (a HEIC) can't be the cover yet; it waits among the photos.
-        if (canOrder && a.file?.thumbUrl) await makeCover(a.id);
         made = true;
+        // A photo with no preview (a HEIC) can't be the cover yet; it waits among the photos.
+        if (!canOrder || !a.file?.thumbUrl) return;
+        // The photo is attached by now: a failed reorder is not a failed upload.
+        try {
+          await makeCover(a.id);
+        } catch (e) {
+          covered = false;
+          toast({
+            title: t`The photo was added, but it couldn't be made the cover.`,
+            description: errorText(e),
+            tone: 'danger',
+          });
+        }
       },
     });
     if (!made) return;
     await reload();
-    close();
+    // Left open when the cover failed, so one of the photos can be chosen again.
+    if (covered) close();
   };
 
   return (
