@@ -23,7 +23,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Serverschränke](/de/users/locations/#serverschränke)**: ein Serverschrank in Höheneinheiten
   (HE), mit dem, was in welcher Einheit sitzt, auf seiner Seite und der Karte. Zwei Geräte in einer
   Einheit, oder über den oberen Rand hinaus, werden abgelehnt. Geräte per Ziehen oder Tastatur verschieben, etwas auf freie Einheiten einbauen und die Adresse einer Einheit scannen oder suchen, `RACK1-U12`.
-- **[Maße](/de/users/locations/)**: Maße für Dinge und Orte, Fächer mit Maßen aus ihrem Möbel und
+- **[Maße](/de/users/locations/#maße-passt-es-hier-hinein)**: Maße für Dinge und Orte, Fächer mit Maßen aus ihrem Möbel und
   eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
@@ -133,7 +133,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   aus dem Quellcode oder Home Assistant), und folge seinen Schritten auf einer Seite.
 - **[Backups](/de/admin/backups/)**: nächtlich, verschlüsselt, in ein Verzeichnis, S3 oder SFTP, jeweils mit einer
   Kopie, die [ohne Kept geöffnet werden kann](/de/admin/read-with-restic/); eingerichtet und getestet in
-  Admin → Sicherungen, ohne Änderung an Compose oder Helm.
+  Admin → Sicherungen. Ein Bucket oder SFTP braucht sonst nichts, sobald Docker Compose die
+  `compose.yaml` von 1.14.9 nutzt; ein Verzeichnis muss weiterhin im Container gemountet sein.
 - **[Was es braucht](/de/install/hardware/)**: ein Container und Postgres; getestet mit 1 GB RAM und einem CPU-Kern.
 - **[Sicherheitsmodell](/de/admin/security-model/)**: keine Telemetrie; nichts verlässt den Server, es sei denn,
   du schaltest es ein.

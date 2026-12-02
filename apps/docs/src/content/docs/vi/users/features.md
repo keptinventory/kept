@@ -13,7 +13,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Biểu tượng của địa điểm](/vi/users/locations/#biểu-tượng-của-nó)**: mỗi địa điểm một biểu tượng, chọn từ biểu tượng của các loại đồ, hiện trong menu, ở Trang chủ và mọi danh sách. Nếu không chọn, dùng biểu tượng của loại.
 - **[Đồ gia dụng có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)**: kệ khối hoặc bàn có ngăn kéo, mỗi ngăn là một vị trí riêng. Xoay nó ngang, gộp hoặc tách ngăn; nhãn của chúng vẫn hoạt động. Mẫu của bạn có ảnh, liên kết sản phẩm và kích thước ngoài; sao chép một mẫu, hoặc để ứng dụng AI tạo mẫu.
 - **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối. Di chuyển thiết bị bằng cách kéo hoặc bằng bàn phím, đặt thứ gì đó vào đơn vị trống, và quét hoặc tìm địa chỉ của một đơn vị, `RACK1-U12`.
-- **[Kích thước](/vi/users/locations/)**: kích thước cho đồ vật và chỗ, ngăn lấy kích thước từ đồ
+- **[Kích thước](/vi/users/locations/#kích-thước-có-vừa-ở-đây-không)**: kích thước cho đồ vật và chỗ, ngăn lấy kích thước từ đồ
   nội thất, và một câu trả lời rõ ràng khi bạn chuyển đồ: **Vừa**, hoặc **Rộng quá 4 cm**. Thiết bị
   được so với tủ rack; bản đồ vẽ đồ vật đúng kích thước.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục.
@@ -75,7 +75,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 ## Chạy nó
 
 - **[Cài đặt Kept](/vi/install/)**: chọn cách bạn chạy Kept (Docker Compose, Kubernetes, từ mã nguồn hoặc Home Assistant) và làm theo các bước trên một trang.
-- **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/); được thiết lập và kiểm tra trong Quản trị → Sao lưu, không cần thay đổi Compose hay Helm.
+- **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/); được thiết lập và kiểm tra trong Quản trị → Sao lưu. Bucket hoặc SFTP không cần gì thêm khi Docker Compose dùng `compose.yaml` của 1.14.9; thư mục vẫn cần được gắn vào container.
 - **[Những gì nó cần](/vi/install/hardware/)**: một container và Postgres; thử nghiệm trên 1 GB RAM và một nhân CPU.
 - **[Mô hình bảo mật](/vi/admin/security-model/)**: không có telemetry; không có gì rời máy chủ trừ khi bạn bật nó.
 - **[Có gì mới](/vi/users/first-run/#7-xem-hướng-dẫn)**: sau khi cập nhật, phiên bản bạn đã dùng trước đó, điểm nhấn của bản phát hành và các bản bạn đã bỏ qua, gộp bên dưới.

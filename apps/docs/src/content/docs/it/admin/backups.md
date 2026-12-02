@@ -50,7 +50,7 @@ atto del [kit di ripristino](/it/admin/recovery-kit/):
    destinazione che non risponde entro 45 secondi viene segnalata, con il motivo ("Non
    raggiungibile", "Password errata"). **Esegui ora** esegue subito un backup.
 
-**Un bucket o SFTP non richiede alcuna modifica a Docker Compose o Helm.** Una directory richiede
+**Un bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9; Helm non richiede nulla.** Una directory richiede
 prima che quel disco sia montato sul container (sotto), perché Kept può scrivere solo dove il
 container vede.
 

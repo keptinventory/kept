@@ -47,7 +47,7 @@ xác nhận [bộ khôi phục](/vi/admin/recovery-kit/):
    hồi trong 45 giây sẽ được báo, kèm lý do ("Không kết nối được tới nó", "Sai mật khẩu"). **Chạy
    ngay** chạy một bản sao lưu lập tức.
 
-**Một bucket hoặc SFTP không cần thay đổi gì trong Docker Compose hay Helm.** Một thư mục cần ổ đĩa
+**Một bucket hoặc SFTP không cần gì thêm khi Docker Compose dùng `compose.yaml` của 1.14.9; Helm không cần gì.** Một thư mục cần ổ đĩa
 đó được gắn vào container trước (bên dưới), vì Kept chỉ có thể ghi ở nơi container nhìn thấy.
 
 ### Trang này giữ những gì, và ai thấy nó

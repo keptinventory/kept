@@ -197,8 +197,9 @@ The camera, installing the app, push and location need HTTPS. Caddy, with a cert
   with each release ([install on Kubernetes](https://keptinventory.info/install/kubernetes/)).
 - **Verify the image:** `cosign verify --key cosign.pub <image>:<version>`, with `cosign.pub` from
   this repository ([verifying a release](https://keptinventory.info/admin/verify-release/)).
-- **Backups:** nightly, encrypted, to a directory, S3 or SFTP, set up in Admin → Backups with no
-  Compose or Helm change ([backups](https://keptinventory.info/admin/backups/)).
+- **Backups:** nightly, encrypted, to a directory, S3 or SFTP, set up in Admin → Backups. A bucket
+  or SFTP needs nothing else once Docker Compose runs 1.14.9's `compose.yaml`; a directory still
+  needs a mount ([backups](https://keptinventory.info/admin/backups/)).
 
 ## Works with
 

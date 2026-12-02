@@ -46,7 +46,7 @@ Bestätigung des [Wiederherstellungskits](/de/admin/recovery-kit/):
    das nicht innerhalb von 45 Sekunden antwortet, wird gemeldet, mit dem Grund ("Nicht erreichbar", "Falsches
    Passwort"). **Jetzt ausführen** startet sofort ein Backup.
 
-**Ein Bucket oder SFTP braucht keine Änderung an Docker Compose oder Helm.** Für ein Verzeichnis muss diese
+**Ein Bucket oder SFTP braucht sonst nichts, sobald Docker Compose die `compose.yaml` von 1.14.9 nutzt; Helm braucht nichts.** Für ein Verzeichnis muss diese
 Festplatte zuerst im Container gemountet sein (siehe unten), denn Kept kann nur dorthin schreiben, wo der Container
 hinsieht.
 

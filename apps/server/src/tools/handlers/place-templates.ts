@@ -145,10 +145,12 @@ async function ownTemplates(op: Op, locationId: string, accountId: string) {
   const byId = new Map(editable.map((e) => [e.id, e]));
   const out = new Map<
     string,
-    { view: PlaceTemplate; editable: AccountPlaceTemplate | undefined }
+    { view: PlaceTemplate; editable: AccountPlaceTemplate | undefined; usable: boolean }
   >();
-  for (const v of usable) out.set(v.id, { view: v, editable: byId.get(v.id) });
-  for (const e of editable) if (!out.has(e.id)) out.set(e.id, { view: e, editable: e });
+  for (const v of usable) out.set(v.id, { view: v, editable: byId.get(v.id), usable: true });
+  for (const e of editable) {
+    if (!out.has(e.id)) out.set(e.id, { view: e, editable: e, usable: false });
+  }
   return [...out.values()];
 }
 
@@ -167,17 +169,18 @@ const rackName = (b: (typeof BUILTIN_RACK_TEMPLATES)[number]) =>
 
 /**
  * One of the account's templates by id or name (normalised). A name two templates share is
- * refused with their ids and layouts, so the caller asks which; none is not found.
+ * refused with their ids and layouts, so the caller asks which; none is not found. `usable`:
+ * only those usable in the location (to make furniture there), not an admin's others.
  */
 export async function ownTemplateNamed(
   op: Op,
   locationId: string,
   ref: string,
-  opts: { editable?: boolean } = {},
+  opts: { editable?: boolean; usable?: boolean } = {},
 ) {
   const accountId = await accountOf(op, locationId);
   const all = (await ownTemplates(op, locationId, accountId)).filter(
-    (x) => !opts.editable || x.editable,
+    (x) => (!opts.editable || x.editable) && (!opts.usable || x.usable),
   );
   if (UUID.test(ref)) {
     const found = all.find((x) => x.view.id === ref.toLowerCase());
@@ -207,7 +210,7 @@ export async function templateRefOf(
 ): Promise<{ builtin: string } | { id: string }> {
   if (builtinPlaceTemplate(ref) || builtinRackTemplate(ref)) return { builtin: ref };
   if (UUID.test(ref)) return { id: ref.toLowerCase() };
-  const found = await ownTemplateNamed(op, locationId, ref);
+  const found = await ownTemplateNamed(op, locationId, ref, { usable: true });
   return { id: found.view.id };
 }
 

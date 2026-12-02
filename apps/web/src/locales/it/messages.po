@@ -30371,3 +30371,7 @@ msgstr "Cerca modelli di foglio"
 #: src/components/labels/label-setup.tsx
 msgid "Short ID only"
 msgstr "Solo l'ID breve"
+
+#: src/components/places/cover.tsx
+msgid "The photo was added, but it couldn't be made the cover."
+msgstr "La foto è stata aggiunta, ma non è stato possibile renderla la copertina."

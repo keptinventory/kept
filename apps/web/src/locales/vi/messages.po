@@ -22413,3 +22413,7 @@ msgstr "Tìm mẫu tờ nhãn"
 #: src/components/labels/label-setup.tsx
 msgid "Short ID only"
 msgstr "Chỉ ID ngắn"
+
+#: src/components/places/cover.tsx
+msgid "The photo was added, but it couldn't be made the cover."
+msgstr "Đã thêm ảnh, nhưng không thể đặt nó làm ảnh bìa."

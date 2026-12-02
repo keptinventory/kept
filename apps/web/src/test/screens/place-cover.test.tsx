@@ -12,6 +12,7 @@ import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { AttachmentView } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { err } from '@/api/mock/kit';
 import { findHeading, renderApp } from '@/test/app';
 
 vi.setConfig({ testTimeout: 20_000 });
@@ -182,6 +183,33 @@ describe('a place’s cover photo', () => {
       }),
     );
     await waitFor(() => expect(mock.lastCall('PUT', p.placePhotoOrder(P.office))).toBeDefined());
+    expect(
+      await screen.findByRole('img', { name: /^The cover of \W?Office\W?$/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('a new photo that can’t be made the cover is still added, and says only that', async () => {
+    vi.spyOn(crypto.subtle, 'digest').mockResolvedValue(new Uint8Array(32).buffer as ArrayBuffer);
+    const { user, mock } = await renderApp(`/p/${P.office}`);
+    mock.on('PUT', p.placePhotoOrder(':id'), () => err(500, 'internal', 'Something broke.'));
+    await findHeading('Office');
+    await user.click(await screen.findByRole('button', { name: 'Add a cover photo' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Cover photo' });
+    const gallery = [...sheet.querySelectorAll<HTMLInputElement>('input[type="file"]')].find(
+      (i) => !i.hasAttribute('capture'),
+    );
+    if (!gallery) throw new Error('no gallery input');
+    await user.upload(
+      gallery,
+      new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1])], 'office.jpg', { type: 'image/jpeg' }),
+    );
+    expect(
+      await screen.findByText("The photo was added, but it couldn't be made the cover."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Couldn't upload office.jpg")).toBeNull();
+    // The sheet stays open to choose again; the place was read again, so behind it the photo,
+    // its only one, is the cover.
+    await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
     expect(
       await screen.findByRole('img', { name: /^The cover of \W?Office\W?$/ }),
     ).toBeInTheDocument();

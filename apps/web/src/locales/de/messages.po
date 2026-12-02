@@ -30371,3 +30371,7 @@ msgstr "Bogenvorlagen durchsuchen"
 #: src/components/labels/label-setup.tsx
 msgid "Short ID only"
 msgstr "Nur die Kurz-ID"
+
+#: src/components/places/cover.tsx
+msgid "The photo was added, but it couldn't be made the cover."
+msgstr "Das Foto wurde hinzugefügt, konnte aber nicht zum Titelbild gemacht werden."

@@ -40,7 +40,7 @@ después de confirmar el [kit de recuperación](/es/admin/recovery-kit/):
    responde en 45 segundos se notifica, con el motivo ("No se pudo alcanzar", "Contraseña incorrecta").
    **Ejecutar ahora** ejecuta una copia de inmediato.
 
-**Un bucket o SFTP no necesita ningún cambio en Docker Compose ni en Helm.** Un directorio necesita primero ese
+**Un bucket o SFTP no necesita nada más una vez que Docker Compose usa el `compose.yaml` de 1.14.9; Helm no necesita nada.** Un directorio necesita primero ese
 disco montado en el contenedor (abajo), ya que Kept solo puede escribir donde el contenedor ve.
 
 ### Qué guarda la página y quién lo ve

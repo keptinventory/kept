@@ -400,4 +400,43 @@ describe('list_place_templates and create_place by name', () => {
     expect(none.error).toBe('validation');
     expect(none.hint).toContain('list_place_templates');
   });
+
+  it('takes a name only from the templates usable here, not an admin’s others', async () => {
+    // Two "Hemnes": one shared with Home, one only with the Garage. Ibrahim may change both.
+    const inHome = await data(ibrahim, 'create_place_template', {
+      location_id: home.id,
+      name: 'Hemnes',
+      layout: { kind: 'drawers', count: 3 },
+    });
+    await data(ibrahim, 'create_place_template', {
+      location_id: garage.id,
+      name: 'Hemnes',
+      layout: { kind: 'drawers', count: 8 },
+    });
+    const made = await data(ibrahim, 'create_place', {
+      location_id: home.id,
+      name: 'Hemnes in the hall',
+      template: 'Hemnes',
+    });
+    expect(made.compartments).toBe(3);
+    const [row] = await own<{ layout: { templateId?: string } }>(
+      db,
+      'SELECT layout FROM public.places WHERE id = $1',
+      [made.place.id],
+    );
+    expect(row?.layout.templateId).toBe(inHome.template.id);
+    // One shared only with Home is no template of the Garage's: not found by name there.
+    await data(ibrahim, 'create_place_template', {
+      location_id: home.id,
+      name: 'Brimnes',
+      layout: { kind: 'drawers', count: 4 },
+    });
+    const elsewhere = await refused(ibrahim, 'create_place', {
+      location_id: garage.id,
+      name: 'Brimnes in the garage',
+      template: 'Brimnes',
+    });
+    expect(elsewhere.error).toBe('validation');
+    expect(elsewhere.hint).toContain('list_place_templates');
+  });
 });
