@@ -30499,11 +30499,6 @@ msgstr "Gib Name und Wert an oder entferne die Zeile."
 msgid "Header name"
 msgstr "Header-Name"
 
-#. placeholder {0}: result.status
-#: src/components/label-webhook/connection-settings.tsx
-msgid "It answered {0}."
-msgstr "Er antwortete mit {0}."
-
 #: src/components/label-webhook/words.ts
 msgid "Kept couldn't reach the receiver."
 msgstr "Kept konnte den Empfänger nicht erreichen."
@@ -30549,10 +30544,6 @@ msgstr "Etiketten-Webhook gespeichert"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook set up"
 msgstr "Etiketten-Webhook eingerichtet"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "Letters, digits and _ . - only, up to 64."
-msgstr "Nur Buchstaben, Ziffern und _ . -, bis zu 64."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
@@ -30610,11 +30601,11 @@ msgstr "Etikett drucken"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
-msgstr "„Etikett drucken“ funktioniert für alle hier nicht mehr, bis du es neu einrichtest. Das gespeicherte Geheimnis wird gelöscht."
+msgstr "„Etikett drucken“ funktioniert dann für niemanden an diesem Standort, bis du den Webhook neu einrichtest. Das gespeicherte Geheimnis wird gelöscht."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr "„Etikett drucken“ sendet dann die Daten des Etiketts (Name, Kurzcode, Ort) an eine Adresse, die du betreibst, etwa eine Druckbrücke oder n8n. Kept spricht nicht selbst mit dem Drucker."
+msgstr "„Etikett drucken“ sendet dann die Daten des Etiketts (Name, Kurz-ID, Ort) an eine Adresse, die du betreibst, etwa eine Druckbrücke oder n8n. Kept spricht nicht selbst mit dem Drucker."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters without spaces, at most 512."
@@ -30697,10 +30688,6 @@ msgstr "Der Empfänger hat mit einer Weiterleitung geantwortet, der Kept nicht f
 msgid "The receiver didn't answer in time."
 msgstr "Der Empfänger hat nicht rechtzeitig geantwortet."
 
-#: src/components/label-webhook/words.ts
-msgid "The receiver didn't take it."
-msgstr "Der Empfänger hat es nicht angenommen."
-
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver didn't take the sample"
 msgstr "Der Empfänger hat das Beispiel nicht angenommen"
@@ -30708,14 +30695,6 @@ msgstr "Der Empfänger hat das Beispiel nicht angenommen"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver took the sample"
 msgstr "Der Empfänger hat das Beispiel angenommen"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved secret goes"
-msgstr "Das gespeicherte Geheimnis entfällt"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its secure copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "Der gespeicherte Webhook stimmt nicht mehr mit seiner gesicherten Kopie überein, deshalb kann „Etikett drucken“ nicht senden. Fülle ihn erneut aus und speichere, um ihn zu reparieren. Das gespeicherte Geheimnis bleibt nicht erhalten: Gib es erneut ein."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret field was emptied: enter the secret again."
@@ -30744,3 +30723,29 @@ msgstr "Wohin Kept das Etikett sendet. Zum Beispiel https://labels.example.com/p
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
 msgstr "Ohne Header-Name signiert das Geheimnis nur die Anfrage (Kept-Signature). Es wird nicht als Header gesendet."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "Nur Buchstaben, Ziffern und _ . -, bis zu 64 Zeichen."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "Geheimnis"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "Der Empfänger antwortete mit {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "Der Empfänger hat das Etikett nicht angenommen."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "Das gespeicherte Geheimnis wird entfernt"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
+msgstr "Der gespeicherte Webhook stimmt nicht mehr mit seiner verschlüsselten Kopie überein, deshalb kann „Etikett drucken“ nicht senden. Fülle ihn erneut aus und speichere, um ihn zu reparieren. Das gespeicherte Geheimnis bleibt nicht erhalten: Gib es erneut ein."

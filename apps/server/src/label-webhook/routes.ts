@@ -125,7 +125,7 @@ async function rowOf(client: pg.ClientBase, locationId: string): Promise<Row | n
 
 /** A saved webhook whose columns no longer match its sealed copy is not sent to. */
 const mismatch = () =>
-  conflict('The saved webhook no longer matches its secure copy. Save it again to repair it.');
+  conflict('The saved webhook no longer matches its sealed copy. Save it again to repair it.');
 
 export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;

@@ -30499,11 +30499,6 @@ msgstr "Indica il nome e il suo valore, oppure rimuovi la riga."
 msgid "Header name"
 msgstr "Nome dell’intestazione"
 
-#. placeholder {0}: result.status
-#: src/components/label-webhook/connection-settings.tsx
-msgid "It answered {0}."
-msgstr "Ha risposto {0}."
-
 #: src/components/label-webhook/words.ts
 msgid "Kept couldn't reach the receiver."
 msgstr "Kept non è riuscito a raggiungere il ricevitore."
@@ -30549,10 +30544,6 @@ msgstr "Webhook delle etichette salvato"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook set up"
 msgstr "Webhook delle etichette configurato"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "Letters, digits and _ . - only, up to 64."
-msgstr "Solo lettere, cifre e _ . -, fino a 64."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
@@ -30697,10 +30688,6 @@ msgstr "Il ricevitore ha risposto con un reindirizzamento, che Kept non segue. U
 msgid "The receiver didn't answer in time."
 msgstr "Il ricevitore non ha risposto in tempo."
 
-#: src/components/label-webhook/words.ts
-msgid "The receiver didn't take it."
-msgstr "Il ricevitore non l’ha accettato."
-
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver didn't take the sample"
 msgstr "Il ricevitore non ha accettato l’esempio"
@@ -30708,14 +30695,6 @@ msgstr "Il ricevitore non ha accettato l’esempio"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver took the sample"
 msgstr "Il ricevitore ha accettato l’esempio"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved secret goes"
-msgstr "Il segreto salvato viene rimosso"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its secure copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "Il webhook salvato non corrisponde più alla sua copia sicura, quindi «Stampa etichetta» non può inviare. Compilalo di nuovo e salva per ripararlo. Il segreto salvato non viene conservato: inseriscilo di nuovo."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret field was emptied: enter the secret again."
@@ -30744,3 +30723,29 @@ msgstr "Dove Kept invia l’etichetta. Per esempio https://labels.example.com/pr
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
 msgstr "Senza nome dell’intestazione, il segreto firma soltanto la richiesta (Kept-Signature). Non viene inviato come intestazione."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "Solo lettere, cifre e _ . -, fino a 64 caratteri."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "Segreto"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "Il ricevitore ha risposto {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "Il ricevitore non ha accettato l’etichetta."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "Il segreto salvato viene rimosso"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
+msgstr "Il webhook salvato non corrisponde più alla sua copia sigillata, quindi «Stampa etichetta» non può inviare. Compilalo di nuovo e salva per ripararlo. Il segreto salvato non viene conservato: inseriscilo di nuovo."
