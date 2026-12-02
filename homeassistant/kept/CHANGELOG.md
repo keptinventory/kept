@@ -3,6 +3,13 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.9
+
+- Simplified Chinese, and a region for dates and numbers. Kept now speaks Simplified Chinese (thanks to X-T-E-R and huhubeibei), and Settings → Me → Display has a Region apart from the language, so English in Germany writes 10.11.2026 and 1.234,50 in the app, emails and PDFs (#562, #565, #500).
+- Photos where you want them. Drop photos and files onto a thing, choose its cover and the order, and give rooms, furniture and compartments a cover photo too (#504, #503, #435).
+- Does it fit here? Sizes on things and places, and a plain answer when moving a thing ("Too wide by 4 cm"); racks get unit addresses like RACK1-U12, dragging gear, and furniture templates you can copy and manage over MCP (#484, #432).
+- Labels on your own sheets, and backups from Admin. Your own sheet templates, printer calibration with a test page, and a smaller QR code that holds the code alone; and backups set up and tested in Admin → Backups (#389, #564, #377).
+
 ## 1.14.8
 
 - Turn Counts off. A location that doesn't count can switch Counts off like Labels or Lending: its menus, reminders and planned counts step aside, box checks stay, and nothing is deleted (#506).
