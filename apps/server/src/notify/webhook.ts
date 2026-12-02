@@ -168,7 +168,9 @@ const OWN_HEADERS = new Set([
  *   something else, as a label's is).
  * - `headers` go first: the standard headers below (content-type, user-agent, kept-*) win a clash,
  *   whatever case the name came in.
- * - An empty `config.secret` sends no `kept-signature`: there is nothing to sign with.
+ * - Every send is signed with `config.secret` unless the caller says `unsigned: true` (a label
+ *   webhook with no secret): then there is no `kept-signature`. An empty secret alone does not
+ *   switch signing off.
  * - `timeoutMs` bounds the whole call (default 10 s). */
 export async function postWebhook(
   config: WebhookConfig,
@@ -178,6 +180,7 @@ export async function postWebhook(
     fetchFor?: WebhookFetch;
     now?: () => number;
     deliveryId?: string;
+    unsigned?: boolean;
     headers?: Record<string, string>;
     timeoutMs?: number;
   },
@@ -188,7 +191,7 @@ export async function postWebhook(
     opts.allowPrivate,
   );
   // Lower-cased, and without the names this function sets itself, so a caller's header can
-  // neither replace one of them nor smuggle in a `kept-signature` when there is no secret.
+  // neither replace one of them nor smuggle in a `kept-signature` of their own.
   const extra = Object.fromEntries(
     Object.entries(opts.headers ?? {})
       .map(([k, v]) => [k.toLowerCase(), v] as const)
@@ -203,7 +206,7 @@ export async function postWebhook(
         'user-agent': 'Kept-Webhook/1',
         'kept-event': envelope.event,
         'kept-delivery': opts.deliveryId ?? envelope.id,
-        ...(config.secret ? { 'kept-signature': signWebhook(config.secret, t, body) } : {}),
+        ...(opts.unsigned ? {} : { 'kept-signature': signWebhook(config.secret, t, body) }),
       },
       body,
       signal: AbortSignal.timeout(opts.timeoutMs ?? WEBHOOK_TIMEOUT_MS),
