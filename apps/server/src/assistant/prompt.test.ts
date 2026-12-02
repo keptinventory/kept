@@ -78,9 +78,11 @@ describe('the tools as the model sees them', () => {
     // room size (#372) to 15,347. Since 1.14.7: return_thing's damaged, note and taken_back_by
     // (#374, the return dialog's fields, #215), and racks (#373): update_thing's `rack_units` and
     // `rack_at` and create_place's rack `units` and `numbering`, ranges left to the service: 15,977,
-    // so 16,100.
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(16_100);
-    expect(sizeOf()).toBeLessThan(20_000);
+    // so 16,100. Since 1.14.9: list_place_templates at the assistant's door (#432, the template
+    // list it offers in the app), and create_place's template by name: 16,181, so 16,300. A step
+    // still sends only what fits the provider's limit (select.ts).
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(16_300);
+    expect(sizeOf()).toBeLessThan(20_300);
   });
 
   it('still validate with the full contract', () => {

@@ -10,8 +10,9 @@
  * - **Counting order** is fixed on the grid as it stands: top left to bottom right, row by row.
  *   Compartment 1 is the top left; row 1 is the top row, column 1 the leftmost.
  * - **Patterns.** A compartment's name and its own code come from patterns with `{n}` (its
- *   number), `{row}` and `{col}`, each optionally zero-padded (`{col:02}`); a code pattern may
- *   also use `{parent}`, the furniture's own code: `{parent}-F{col:02}{row:02}` gives
+ *   number), `{row}` and `{col}`, each optionally zero-padded (`{col:02}`), `{parent}`, the
+ *   furniture's own code, and `{parent_name}`, its name (#432: in a name too, so the cubes of many
+ *   cube shelves don't all read F0101 in search): `{parent}-F{col:02}{row:02}` gives
  *   `KX01-F0101` … `KX01-F0404` on a 4 × 4.
  *
  * The server builds the places (apps/server/src/templates/place-templates.ts); the web shows the
@@ -104,27 +105,34 @@ export const numberAt = (cell: PlaceCell, columns: number): number =>
 // Patterns
 // ---------------------------------------------------------------------------------------------
 
-/** The placeholders a pattern may use; `parent` only in a code pattern. */
-export const PATTERN_TOKENS = ['parent', 'n', 'row', 'col'] as const;
+/** The placeholders a pattern may use: `parent` is the furniture's own code, `parent_name` its
+ * name (#432). */
+export const PATTERN_TOKENS = ['parent', 'parent_name', 'n', 'row', 'col'] as const;
 export type PatternToken = (typeof PATTERN_TOKENS)[number];
 
-export type PatternValues = { n: number; row: number; col: number; parent?: string | null };
+export type PatternValues = {
+  n: number;
+  row: number;
+  col: number;
+  parent?: string | null;
+  parentName?: string | null;
+};
 
 /** The longest pattern a template stores. */
 export const PATTERN_MAX = 100;
 
-const TOKEN = /\{([a-z]+)(?::(0[1-6]))?\}/g;
+const TOKEN = /\{([a-z_]+)(?::(0[1-6]))?\}/g;
 
 export type PatternProblem =
   | { reason: 'unknown'; token: string }
   | { reason: 'braces' }
-  | { reason: 'parent' }
   | { reason: 'empty' }
   | { reason: 'indistinct' };
 
 /**
- * What's wrong with a pattern, or null. A name pattern can't use `{parent}`; a pattern must use
- * at least `{n}` or both `{row}` and `{col}` to tell the compartments apart (`distinct`).
+ * What's wrong with a pattern, or null. A pattern must use at least `{n}` or both `{row}` and
+ * `{col}` to tell the compartments apart (`distinct`). `opts.code` is kept for callers; since
+ * #432 a name may use `{parent}` and `{parent_name}` as a code may.
  */
 export function patternProblem(
   pattern: string,
@@ -137,7 +145,6 @@ export function patternProblem(
     if (!(PATTERN_TOKENS as readonly string[]).includes(name)) {
       return { reason: 'unknown', token: name };
     }
-    if (name === 'parent' && !opts.code) return { reason: 'parent' };
     used.add(name);
   }
   if (/[{}]/.test(pattern.replace(TOKEN, ''))) return { reason: 'braces' };
@@ -147,28 +154,55 @@ export function patternProblem(
   return null;
 }
 
-/** Whether the pattern uses `{parent}`. */
+/** Whether the pattern uses `{parent}`, the furniture's own code. */
 export const usesParent = (pattern: string): boolean =>
   [...pattern.matchAll(TOKEN)].some((m) => m[1] === 'parent');
 
-/** The pattern with each placeholder filled in (pads are digits: `{col:02}` → `03`). A pattern
- * with a problem is filled as far as it can be; check it first. */
+/** The pattern with each placeholder filled in (pads are digits: `{col:02}` → `03`; the
+ * furniture's code and name are never padded). A pattern with a problem is filled as far as it
+ * can be; check it first. */
 export function fillPattern(pattern: string, v: PatternValues): string {
   return pattern.replace(TOKEN, (whole, name: string, pad?: string) => {
-    const raw =
-      name === 'parent'
-        ? (v.parent ?? '')
-        : name === 'n'
-          ? v.n
-          : name === 'row'
-            ? v.row
-            : name === 'col'
-              ? v.col
-              : null;
+    if (name === 'parent') return v.parent ?? '';
+    if (name === 'parent_name') return v.parentName ?? '';
+    const raw = name === 'n' ? v.n : name === 'row' ? v.row : name === 'col' ? v.col : null;
     if (raw === null) return whole;
     const s = String(raw);
-    return pad && name !== 'parent' ? s.padStart(Number(pad), '0') : s;
+    return pad ? s.padStart(Number(pad), '0') : s;
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// A template's product link and outer size (#432): stored with it, for a later map shape
+// ---------------------------------------------------------------------------------------------
+
+/** The longest product link a template keeps. */
+export const PRODUCT_URL_MAX = 2000;
+/** The largest outer side a template gives, in centimetres (100 m). */
+export const OUTER_SIZE_MAX_CM = 10_000;
+
+/** The furniture's outside, in whole centimetres; any of the three, at least one. */
+export type OuterSize = { widthCm?: number; depthCm?: number; heightCm?: number };
+export const OUTER_SIDES = ['widthCm', 'depthCm', 'heightCm'] as const;
+
+/** Whether a product link can't be kept: only an http(s) page, up to PRODUCT_URL_MAX. */
+export function productUrlProblem(url: string): boolean {
+  if (url.length === 0 || url.length > PRODUCT_URL_MAX) return true;
+  try {
+    const u = new URL(url);
+    return !(u.protocol === 'https:' || u.protocol === 'http:') || u.hostname === '';
+  } catch {
+    return true;
+  }
+}
+
+/** Whether an outer size can't be kept: no side given, or a side that isn't 1 to 10,000 cm. */
+export function outerSizeProblem(size: OuterSize): boolean {
+  const given = OUTER_SIDES.map((k) => size[k]).filter((v) => v !== undefined && v !== null);
+  if (given.length === 0) return true;
+  return given.some(
+    (v) => !Number.isInteger(v) || (v as number) < 1 || (v as number) > OUTER_SIZE_MAX_CM,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------

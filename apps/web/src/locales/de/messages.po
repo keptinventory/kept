@@ -29613,6 +29613,90 @@ msgstr "Region konnte nicht geändert werden"
 msgid "Automatic ({name})"
 msgstr "Automatisch ({name})"
 
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} ist die Nummer, {ROW} und {COL} die Stelle, {PARENT} der Code des Möbels und {PARENT_NAME} sein Name."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (Kopie)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "Ein Produktlink ist eine Webseite und beginnt mit https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "Ein Produktfoto oder eine Zeichnung. Möbel aus dieser Vorlage zeigen es, bis sie ein eigenes Foto haben."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "Bild hinzufügen"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "Bild ändern"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "{0} kopieren"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "Bild konnte nicht hinzugefügt werden"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "Füllt das Formular mit einer eingebauten Vorlage oder einer eigenen."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "Aus der Vorlage"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "Gib dem Möbel zuerst einen eigenen Code: Diese Namen beginnen damit."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "So sieht ein Möbel aus dieser Vorlage aus"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "Sein erstes eigenes Foto ersetzt dieses Bild."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "Außenmaße in cm (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "Bild (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "Produktlink (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "Bild entfernen"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "Teile sie zuerst mit einem Standort: Dort wird das Bild gespeichert."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "Ausgehend von (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "Die Vorlage, wie sie aussieht"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "Ganze Zentimeter, 1 bis {max}."
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Location icon"
 msgstr "Symbol des Ortes"
@@ -29624,6 +29708,10 @@ msgstr "Symbol der Art verwenden"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Erscheint im Menü, auf der Startseite und überall, wo dieser Ort aufgeführt ist. Ohne eigenes Symbol erscheint das der Art."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
+msgstr "Wird nicht mit gespeichert: Dieses Bild liegt an einem Standort, mit dem sie nicht geteilt ist. Füge es erneut hinzu, oder teile sie auch dort."
 
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"

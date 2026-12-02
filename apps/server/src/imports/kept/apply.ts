@@ -779,6 +779,14 @@ export async function applyRow(c: ApplyCtx, entity: ExportEntity, row: Row): Pro
       return applyCode(c, row);
     case 'condition-reports':
       return applyConditionReport(c, def, row);
+    case 'attachments':
+      // #432: a template's picture comes only with a template this import made. A template it
+      // matched to one already here keeps its own picture: changing that is for the admins of
+      // every location it is shared with (D177, D399), not for whoever imports.
+      if (typeof row.placeTemplateId === 'string' && c.ids.isMatched(row.placeTemplateId)) {
+        return { status: 'skipped', reason: 'the picture of a template already here' };
+      }
+      return writeGeneric(c, def, row);
     case 'map-nodes':
       return applyMapNode(c, def, row);
     case 'moves':

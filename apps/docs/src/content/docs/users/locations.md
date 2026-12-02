@@ -107,7 +107,7 @@ furniture too, measured in rack units ([Racks](#racks)).
 - **Counting:** from the top left, row by row, as you see it in front of you. A 4 × 4 is Cube 1
   to Cube 16; a 2 × 4 on its side has 1 to 4 on the top row and 5 to 8 below. The sheet shows the
   numbers before you add it. **Compartment names** take `{n}` for the number, `{row}` and
-  `{col}` for where it sits.
+  `{col}` for where it sits. `{parent}` is the furniture's own code and `{parent_name}` its name, so `{parent}-F{row:02}{col:02}` names the cubes `KX06-F0101` and so on.
 - **Codes:** **Its own code** gives the furniture a code (`KX01`), and **Compartment codes** a
   pattern for the compartments, such as `{parent}-F{col:02}{row:02}`: `{parent}` is the
   furniture's code, `{col:02}` the column with two digits. A 4 × 4 then gets `KX01-F0101` to `KX01-F0404`. Each code is checked against
@@ -158,8 +158,9 @@ A cube insert or a removed shelf makes two or more compartments one.
   place templates: cubes across and up (upright), shelves or drawers, the kinds, the names and
   the code pattern, shared with the locations you choose. Owners and admins make them; anyone who
   can add places uses them.
+- **A template's picture, link and size:** a template can have a picture (a product photo or a drawing), a product link and its outer size in centimetres. Furniture made from it shows the picture, marked **From the template**, until it has a photo of its own. **Copy** on a template opens the form filled in with its values and picture, named "… (copy)"; a new template can **Start from** a built-in one or one of yours.
 - **AI apps** can do the same: `create_place` takes a `template`, and `update_place` a `turn`
-  ([MCP clients](/users/mcp-clients/#the-tools)). Merging and splitting stay in the app.
+  ([MCP clients](/users/mcp-clients/#the-tools)). Merging and splitting stay in the app. `list_place_templates` lists the built-in templates and yours, `create_place_template` makes one or copies one with `from`, and `update_place_template` changes one; `create_place` also takes a template by its name.
 
 ### Racks
 
