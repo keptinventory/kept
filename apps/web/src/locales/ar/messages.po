@@ -29564,3 +29564,87 @@ msgstr "تعذّر تغيير المنطقة"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "تلقائي ({name})"
+
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} هو الرقم، و{ROW} و{COL} مكانه، و{PARENT} رمز قطعة الأثاث، و{PARENT_NAME} اسمها."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (نسخة)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "رابط المنتج صفحة ويب تبدأ بـ https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "صورة المنتج أو رسم له. يظهر على الأثاث المصنوع من هذا القالب إلى أن تكون له صورة خاصة به."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "إضافة صورة"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "تغيير الصورة"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "نسخ «{0}»"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "تعذّرت إضافة الصورة"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "يملأ النموذج من قالب مدمج أو من أحد قوالبك."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "من القالب"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "أعطِ قطعة الأثاث رمزها أولًا: هذه الأسماء تبدأ به."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "شكل الأثاث المصنوع من هذا القالب"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "تحلّ أول صورة خاصة به محل هذه الصورة."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "المقاس الخارجي بالسنتيمتر (اختياري)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "الصورة (اختياري)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "رابط المنتج (اختياري)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "إزالة الصورة"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "شاركه مع موقع أولًا: تُحفظ الصورة فيه."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "البدء من (اختياري)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "القالب كما يبدو"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "سنتيمترات كاملة، من ١ إلى {max}."

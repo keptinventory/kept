@@ -150,9 +150,12 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `move_thing` | change | | Move a thing, or some of a quantity, to another place or container. |
 | `mark_seen` | change | | I just saw this thing where Kept says it is. |
 | `change_lifecycle` | change | | Change a thing's lifecycle, as **Change lifecycle** and **Archive** do: sold, given away, lost, thrown away, archived or another end, with when, who it went to, what it sold for and a note, or back in use with `in_use`. Each call sends the whole end, so a detail it leaves out is cleared. Kept keeps the thing and its history, and it can be undone for 7 days. |
-| `create_place` | change | | Add a place under another place, or at the top of the location. With `template`, add furniture and a place for each of its compartments in one step, as [Furniture with compartments](/users/locations/#furniture-with-compartments) does; one Undo takes it all back. A rack template takes `units` and `numbering` ([Racks](/users/locations/#racks)). A room takes its real size, `width_cm` and `length_cm` (50 cm to 100 m), and goes on the [map](/users/location-map/) with it. |
+| `create_place` | change | | Add a place under another place, or at the top of the location. With `template`, add furniture and a place for each of its compartments in one step, as [Furniture with compartments](/users/locations/#furniture-with-compartments) does; one Undo takes it all back. A rack template takes `units` and `numbering` ([Racks](/users/locations/#racks)). A room takes its real size, `width_cm` and `length_cm` (50 cm to 100 m), and goes on the [map](/users/location-map/) with it. `template` also takes one of your templates by name ([`list_place_templates`](#the-tools)); if two share the name, Kept lists them and asks which. |
 | `update_place` | change | | Change a place as its page does: rename it, change its kind, move it into another place or to the top, set its fields, and the order of the places in it (A to Z or Custom order, then Move up or Move down). `turn` (`right` or `left`, where its top went) turns [furniture with compartments](/users/locations/#turning-furniture) onto its side or back, with `renumber` true or false. Undo for 7 days, except a move up or down: the opposite move undoes it. |
 | `turn_into_boxes` | change | | Turn up to 50 places into boxes, as **Turn places into boxes** does. Each keeps its ID, label and what's in it; one with places inside stays a place, and so does one at the top of the location (turn that one in Kept). One Undo turns them all back. |
+| `list_place_templates` | read | | Which furniture templates there are: the built-in ones and your own usable here, each with its layout, kinds, name and code patterns, product link, outer size and whether it has a picture. |
+| `create_place_template` | change | | Add a furniture template with the fields of **Settings → Account → Templates → Furniture**, or copy one with `from` (a built-in or yours, by id or name), giving only what differs; a copy keeps the picture. Owners and admins of every location it is shared with. The answer's `attach_link` opens it in Kept to add its picture. Undo in Kept for 7 days. |
+| `update_place_template` | change | | Change one of your furniture templates, by id or name, as its form does, or remove its picture. Furniture already made from it stays as it is. Undo in Kept for 7 days. |
 | `attach_link` | change | | A link that opens Kept's capture sheet to add a photo, receipt or document. |
 | `log_reading` | change | | Record a meter reading: odometer, hours, electricity. |
 | `lend_thing` | change | Lending | Lend a thing to someone, with an optional due date. A box or a kit goes with everything in it, each on its own line. |
@@ -192,7 +195,7 @@ sees money, as in the app; a minimum needs **Things you run out of**. A type Kep
 left out and the answer's `not_set` says so; the assistant's card
 shows it as "not set" with a picker.
 
-The moving tools and `change_lifecycle` are for connected apps only; the assistant in Kept doesn't use them.
+The moving tools, `change_lifecycle`, `create_place_template` and `update_place_template` are for connected apps only; the assistant in Kept doesn't use them.
 
 Every tool that takes an id also takes a 6-character short ID such as `K7D2QX`. The full
 contracts are in

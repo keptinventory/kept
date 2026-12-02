@@ -17,7 +17,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   scritta a mano, perché Acquisisci suggerisca il luogo in cui sei.
 - **[Mobili con scomparti](/it/users/locations/#mobili-con-vani)**: una scaffalatura a cubi o
   un cassettone, ogni scomparto è un posto a sé. Giralo di lato, unisci o dividi gli
-  scomparti; le loro etichette continuano a funzionare.
+  scomparti; le loro etichette continuano a funzionare. I tuoi modelli hanno un'immagine, un link al prodotto e le misure esterne; copiane uno o lascia che lo crei un'app AI.
 - **[Armadi rack](/it/users/locations/#armadi-rack)**: un armadio server in unità rack (U), con
   ciò che occupa ogni unità, sulla sua pagina e sulla mappa. Due apparati in un'unità, o oltre la
   cima, vengono rifiutati.

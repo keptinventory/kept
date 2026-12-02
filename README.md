@@ -93,7 +93,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Inventory.** Locations, places, boxes and things, with photos and documents (drop them onto a
   thing to add them; you choose the cover photo and the order), purchases, tags, custom fields,
   quantities, saved views, search, an archive for what you no longer use and a trash you can
-  restore from. Furniture with compartments you can turn, merge and split;
+  restore from. Furniture with compartments you can turn, merge and split, from templates with a
+  picture that you copy or make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units. A place tree you
   can widen, collapse or keep beside the page, which keeps its place as you go. Hide your Personal
   location if you don't use it.

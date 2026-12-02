@@ -17,7 +17,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   saisie, pour que la capture propose le lieu où vous êtes.
 - **[Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)** : une étagère cube ou
   une commode, chaque compartiment est un emplacement à part. Tournez-le sur le côté, fusionnez ou scindez
-  des compartiments ; leurs étiquettes restent fonctionnelles.
+  des compartiments ; leurs étiquettes restent fonctionnelles. Vos modèles ont une image, un lien produit et des dimensions extérieures ; copiez-en un, ou laissez une application IA le créer.
 - **[Baies](/fr/users/locations/#baies)** : une baie serveur en unités de rack (U), avec ce qui
   occupe chaque unité, sur sa page et sur la carte. Deux équipements dans une unité, ou au-delà du
   haut, sont refusés.

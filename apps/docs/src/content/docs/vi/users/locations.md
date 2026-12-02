@@ -36,7 +36,7 @@ Một kệ ô vuông, một tủ sách hoặc một bộ ngăn kéo là một v�
 
 - **Thêm tại đây → Phòng hoặc vị trí → Đồ nội thất có ngăn…** tạo đồ nội thất và tất cả ngăn của nó trong một bước. Chọn một mẫu: kệ ô vuông 1 × 4, 2 × 2, 2 × 4, 4 × 4 hoặc 2 × 8, tủ sách (6 kệ), bộ ngăn kéo (9) hoặc kệ đựng (4). Thay đổi số kệ hoặc ngăn kéo trước khi thêm. Loại của đồ nội thất là **Nội thất**; các ngăn của nó là **Ô vuông**, **Kệ** hoặc **Ngăn kéo**.
 - **Cách đặt:** một kệ ô vuông không vuông có thể đứng **Thẳng đứng** hoặc nằm **Nghiêng**. Một 2 × 4 thẳng đứng là 4 hàng 2; nghiêng, 2 hàng 4. Các ngăn được xây dựng như cách nó đứng.
-- **Đếm:** từ góc trên bên trái, hàng theo hàng, như bạn thấy trước mặt. Một 4 × 4 là Ô vuông 1 đến Ô vuông 16; một 2 × 4 nghiêng có 1 đến 4 trên hàng trên và 5 đến 8 bên dưới. Trang tính hiện số trước khi bạn thêm. **Tên ngăn** lấy `{n}` cho số, `{row}` và `{col}` cho nơi nó nằm.
+- **Đếm:** từ góc trên bên trái, hàng theo hàng, như bạn thấy trước mặt. Một 4 × 4 là Ô vuông 1 đến Ô vuông 16; một 2 × 4 nghiêng có 1 đến 4 trên hàng trên và 5 đến 8 bên dưới. Trang tính hiện số trước khi bạn thêm. **Tên ngăn** lấy `{n}` cho số, `{row}` và `{col}` cho nơi nó nằm. `{parent}` là mã riêng của đồ nội thất và `{parent_name}` là tên của nó: `{parent}-F{row:02}{col:02}` đặt tên các ô là `KX06-F0101` và cứ thế.
 - **Mã:** **Mã riêng của nó** cho đồ nội thất một mã (`KX01`), và **Mã ngăn** một mẫu cho các ngăn, như `{parent}-F{col:02}{row:02}`: `{parent}` là mã của đồ nội thất, `{col:02}` cột với hai chữ số. Một 4 × 4 thì nhận `KX01-F0101` đến `KX01-F0404`. Mỗi mã được kiểm tra với quy tắc định dạng của địa điểm (**Cài đặt → địa điểm → Chung → Các mã của riêng bạn**) và với các mã đã có; nếu cái nào không vừa, không cái nào được tạo và Kept báo mã đó. Quét hoặc tìm mã tìm thấy ngăn của nó.
 - **Hoàn tác:** **Hoàn tác** của toast bỏ đồ nội thất và các ngăn của nó vào Thùng rác và giải phóng mã của chúng, miễn là không có thứ gì được đặt vào hoặc thay đổi kể từ đó.
 - **Nhãn:** trên đồ nội thất mới, **Dán nhãn cho mọi thứ ở đây** in nhãn cho nó và cho mọi ngăn, theo thứ tự đếm.
@@ -62,7 +62,8 @@ Một khay ô vuông hoặc một kệ gỡ ra làm hai hoặc nhiều ngăn th�
 - Để tách một ngăn đã gộp, chạm vào nó và **Tách**. Mỗi ô trở lại với mã và nhãn của nó; đồ vật ở lại cái trên trái.
 - **Hoàn tác** đảo ngược cả hai.
 - **Mẫu của riêng bạn:** **Cài đặt → Tài khoản → Mẫu → Nội thất** có mẫu vị trí của tài khoản: ô vuông ngang và dọc (thẳng đứng), kệ hoặc ngăn kéo, các loại, tên và mẫu mã, chia sẻ với địa điểm bạn chọn. Chủ sở hữu và quản trị viên tạo chúng; bất kỳ ai có thể thêm vị trí dùng chúng.
-- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)). Gộp và tách ở trong ứng dụng.
+- **Ảnh, liên kết và kích thước của mẫu:** một mẫu có thể có ảnh (ảnh sản phẩm hoặc bản vẽ), liên kết sản phẩm và kích thước ngoài tính bằng cm. Đồ nội thất tạo từ mẫu hiển thị ảnh đó, đánh dấu **Từ mẫu**, cho đến khi có ảnh riêng. **Sao chép** một mẫu mở biểu mẫu đã điền sẵn giá trị và ảnh của nó, tên là "… (bản sao)"; một mẫu mới có thể **Bắt đầu từ** một mẫu có sẵn hoặc một mẫu của bạn.
+- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)). Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
 
 ### Tủ rack
 

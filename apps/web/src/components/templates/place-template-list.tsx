@@ -5,28 +5,41 @@
  * how their codes derive from the furniture's own code. List-standard (search in the URL);
  * owners and admins add, edit and delete them, shared with locations they administer, as thing
  * templates are (D177).
+ *
+ * #432: a template may have a picture (furniture made from it shows it until it has a photo of
+ * its own), a product link and an outer size. **Copy** opens the form filled with a template's
+ * values ("… (copy)", the same picture); a new one can start from a built-in or one of the
+ * account's. `?edit=<id>` opens a template's form (MCP's `attach_link` for its picture).
  */
 import {
   BUILTIN_PLACE_TEMPLATES,
   layoutProblem,
+  newId,
+  OUTER_SIZE_MAX_CM,
+  type OuterSize,
+  outerSizeProblem,
   PLACE_LAYOUT_LIMITS,
   type PlaceLayout,
   patternProblem,
+  productUrlProblem,
 } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { type FormEvent, useEffect, useState } from 'react';
+import { FileTrigger } from 'react-aria-components';
 import { api, ifMatch } from '@/api/client';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import { usePlaceKinds } from '@/api/inventory/queries';
 import type {
   AccountPlaceTemplate,
+  PlaceTemplate,
   PlaceTemplateBody,
   PlaceTemplateLayout,
 } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
-import { CopyIcon, PlusIcon, TrashIcon } from '@/components/icons';
+import { CameraIcon, CopyIcon, PlusIcon, TrashIcon } from '@/components/icons';
 import { ListSurface } from '@/components/list-surface';
 import { EmptyState, useErrorText } from '@/components/page';
 import {
@@ -38,6 +51,7 @@ import { usePlaceKindName } from '@/components/places/labels';
 import { Tile } from '@/components/places/rows';
 import { Sheet } from '@/components/places/sheet';
 import { type AccountScope, useWholeList } from '@/components/registries/api';
+import { putFile, useUploadErrorText } from '@/components/things/upload';
 import { TypeIcon } from '@/components/type-icon';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -78,6 +92,9 @@ function useLayoutText() {
   };
 }
 
+/** What the sheet is open on: a new template, one to edit, or a copy of one (#432). */
+type Editing = { template: AccountPlaceTemplate | null; mode: 'new' | 'edit' | 'copy' };
+
 export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
   const { t } = useLingui();
   const [list] = useListState();
@@ -86,7 +103,9 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
   const errorText = useErrorText();
   const layoutText = useLayoutText();
   const builtinName = useBuiltinTemplateName();
-  const [editing, setEditing] = useState<AccountPlaceTemplate | null | undefined>(undefined);
+  const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as { edit?: unknown };
+  const [editing, setEditing] = useState<Editing | undefined>(undefined);
   const query = useWholeList(
     placeTemplateKeys.account(scope.accountId),
     () => placeTemplatesApi.list(scope.accountId).then((r) => r.items),
@@ -94,6 +113,22 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
     (x: AccountPlaceTemplate) => x.name,
     !!scope.accountId,
   );
+  const all = query.data?.pages.flatMap((pg) => pg.items) ?? [];
+  // `?edit=<id>` (MCP's attach_link for a template's picture) opens its form once it is loaded.
+  const editId = typeof search.edit === 'string' ? search.edit : null;
+  const linked = editId ? all.find((x) => x.id === editId) : undefined;
+  useEffect(() => {
+    if (!linked || !scope.canManage) return;
+    setEditing({ template: linked, mode: 'edit' });
+    void navigate({
+      to: '.',
+      search: ((prev: Record<string, unknown>) => {
+        const { edit: _e, ...rest } = prev;
+        return rest;
+      }) as never,
+      replace: true,
+    });
+  }, [linked, scope.canManage, navigate]);
   const remove = useMutation({
     mutationFn: (x: AccountPlaceTemplate) => placeTemplatesApi.remove(x.id),
     onSuccess: () => qc.invalidateQueries({ queryKey: placeTemplateKeys.all }),
@@ -112,7 +147,11 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
   };
   const none = !list.q && query.isSuccess && (query.data?.pages[0]?.items.length ?? 0) === 0;
   const newButton = (
-    <Button variant="secondary" className="justify-self-start" onPress={() => setEditing(null)}>
+    <Button
+      variant="secondary"
+      className="justify-self-start"
+      onPress={() => setEditing({ template: null, mode: 'new' })}
+    >
       <PlusIcon className="size-4" />
       <Trans>New place template</Trans>
     </Button>
@@ -147,7 +186,11 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
           return (
             <div className="flex min-h-14 items-center gap-3 px-3.5 py-2.5">
               <Tile>
-                <TypeIcon icon="lucide:library-big" />
+                {x.picture?.thumbUrl ? (
+                  <img src={x.picture.thumbUrl} alt="" className="size-full object-cover" />
+                ) : (
+                  <TypeIcon icon="lucide:library-big" />
+                )}
               </Tile>
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span className="font-semibold text-[15px] [overflow-wrap:anywhere]">
@@ -166,8 +209,20 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
               </span>
               {scope.canManage ? (
                 <span className="flex shrink-0 gap-1">
-                  <Button variant="secondary" size="small" onPress={() => setEditing(x)}>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onPress={() => setEditing({ template: x, mode: 'edit' })}
+                  >
                     <Trans>Edit</Trans>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t`Copy ${x.name}`}
+                    onPress={() => setEditing({ template: x, mode: 'copy' })}
+                  >
+                    <CopyIcon />
                   </Button>
                   <Button
                     variant="ghost"
@@ -189,15 +244,24 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
         onOpenChange={(o) => {
           if (!o) setEditing(undefined);
         }}
-        title={editing ? <Trans>Edit place template</Trans> : <Trans>New place template</Trans>}
+        title={
+          editing?.mode === 'edit' ? (
+            <Trans>Edit place template</Trans>
+          ) : (
+            <Trans>New place template</Trans>
+          )
+        }
         wide
       >
-        <PlaceTemplateForm
-          key={editing ? `${editing.id}:${editing.rowVersion}` : 'new'}
-          accountId={scope.accountId}
-          template={editing ?? null}
-          onDone={() => setEditing(undefined)}
-        />
+        {editing ? (
+          <PlaceTemplateForm
+            key={editing.template ? `${editing.mode}:${editing.template.id}` : 'new'}
+            accountId={scope.accountId}
+            editing={editing}
+            all={all}
+            onDone={() => setEditing(undefined)}
+          />
+        ) : null}
       </Sheet>
     </div>
   );
@@ -214,11 +278,23 @@ type Draft = {
   compartmentName: string | null;
   codePattern: string;
   locationIds: string[];
+  /** #432: the picture (its file and thumbnail), the product link and the outer size. */
+  pictureFileId: string | null;
+  pictureUrl: string | null;
+  productUrl: string;
+  widthCm: string;
+  depthCm: string;
+  heightCm: string;
 };
 
 const COMPARTMENT_KIND = { grid: 'cube', levels: 'shelf', drawers: 'drawer' } as const;
 
-function draftOf(x: AccountPlaceTemplate | null): Draft {
+/** What a template gives a form: its own values, or a built-in's (#432: a starting point). */
+type Source = Omit<PlaceTemplate, 'id'> & { locations?: { id: string }[] };
+
+const side = (v: number | undefined) => (v === undefined ? '' : String(v));
+
+function draftOf(x: Source | null): Draft {
   const l = x?.layout;
   return {
     name: x?.name ?? '',
@@ -230,8 +306,23 @@ function draftOf(x: AccountPlaceTemplate | null): Draft {
     compartmentKindKey: x?.compartmentKindKey ?? 'cube',
     compartmentName: x?.compartmentName ?? null,
     codePattern: x?.codePattern ?? '',
-    locationIds: x?.locations.map((loc) => loc.id) ?? [],
+    locationIds: x?.locations?.map((loc) => loc.id) ?? [],
+    pictureFileId: x?.picture?.fileId ?? null,
+    pictureUrl: x?.picture?.thumbUrl ?? null,
+    productUrl: x?.productUrl ?? '',
+    widthCm: side(x?.outerSize?.widthCm),
+    depthCm: side(x?.outerSize?.depthCm),
+    heightCm: side(x?.outerSize?.heightCm),
   };
+}
+
+/** The outer size the draft gives: the sides filled in, or null for none. */
+function outerSizeOf(d: Draft): OuterSize | null {
+  const out: OuterSize = {};
+  if (d.widthCm) out.widthCm = Number(d.widthCm);
+  if (d.depthCm) out.depthCm = Number(d.depthCm);
+  if (d.heightCm) out.heightCm = Number(d.heightCm);
+  return Object.keys(out).length > 0 ? out : null;
 }
 
 const layoutOf = (d: Draft): PlaceLayout =>
@@ -243,29 +334,42 @@ const layoutOf = (d: Draft): PlaceLayout =>
 const N = '{n}';
 const ROW = '{row}';
 const COL = '{col}';
+const PARENT = '{parent}';
+const PARENT_NAME = '{parent_name}';
 
 function PlaceTemplateForm({
   accountId,
-  template,
+  editing,
+  all,
   onDone,
 }: {
   accountId: string;
-  template: AccountPlaceTemplate | null;
+  editing: Editing;
+  all: AccountPlaceTemplate[];
   onDone: () => void;
 }) {
   const { t } = useLingui();
   const fmt = useFormat();
   const qc = useQueryClient();
   const errorText = useErrorText();
+  const uploadError = useUploadErrorText();
   const kindName = usePlaceKindName();
   const defaultName = useDefaultCompartmentName();
+  const builtinName = useBuiltinTemplateName();
   const locationName = useLocationName();
   const locations = useAllLocations();
   const kinds = usePlaceKinds(accountId);
-  const [d, setD] = useState<Draft>(() => draftOf(template));
+  // Only an edit changes the template itself; a copy is a new one.
+  const template = editing.mode === 'edit' ? editing.template : null;
+  const copyName = (name: string) => t`${name} (copy)`;
+  const [d, setD] = useState<Draft>(() => {
+    const draft = draftOf(editing.template);
+    return editing.mode === 'copy' ? { ...draft, name: copyName(draft.name) } : draft;
+  });
+  const [uploading, setUploading] = useState(false);
   const atOpen = useChosenAtOpen(d.locationIds);
   const [errors, setErrors] = useState<
-    Partial<Record<'name' | 'size' | 'names' | 'codes' | 'locations', string>>
+    Partial<Record<'name' | 'size' | 'names' | 'codes' | 'locations' | 'link' | 'outer', string>>
   >({});
   const set = (patch: Partial<Draft>) => {
     setD((prev) => ({ ...prev, ...patch }));
@@ -283,9 +387,54 @@ function PlaceTemplateForm({
     .filter((k) => !k.archivedAt)
     .map((k) => ({ id: k.key, name: k.name ?? kindName(k.key) }));
   const names = d.compartmentName ?? defaultName(d.kind);
+  // #432: a new template can start from a built-in or one of the account's.
+  const sources = [
+    ...BUILTIN_PLACE_TEMPLATES.map((b) => ({
+      id: `builtin:${b.key}`,
+      name: builtinName(b),
+      source: {
+        name: builtinName(b),
+        layout: b.layout,
+        kindKey: b.kindKey,
+        compartmentKindKey: b.compartmentKindKey,
+        compartmentName: defaultName(b.layout.kind),
+        codePattern: null,
+      } satisfies Source,
+    })),
+    ...all.map((x) => ({ id: x.id, name: x.name, source: x as Source })),
+  ];
+  const startFrom = (id: string) => {
+    const from = sources.find((x) => x.id === id)?.source;
+    if (!from) return;
+    const next = draftOf(from);
+    set({ ...next, name: copyName(next.name), locationIds: d.locationIds });
+  };
+
+  const choosePicture = (file: File | undefined) => {
+    if (!file) return;
+    const at = d.locationIds[0];
+    if (!at) {
+      setErrors({ locations: t`Share it with a location first: the picture is kept there.` });
+      return;
+    }
+    setUploading(true);
+    void putFile({ file, locationId: at, fileId: newId() })
+      .then(
+        (f) => set({ pictureFileId: f.id, pictureUrl: f.thumbUrl }),
+        (e: unknown) =>
+          toast({
+            title: t`Couldn't add the picture`,
+            description: uploadError(e),
+            tone: 'danger',
+          }),
+      )
+      .finally(() => setUploading(false));
+  };
 
   const save = useMutation({
     mutationFn: () => {
+      const productUrl = d.productUrl.trim();
+      const was = template?.picture?.fileId ?? null;
       const body: PlaceTemplateBody = {
         name: d.name.trim(),
         layout: layoutOf(d),
@@ -294,6 +443,15 @@ function PlaceTemplateForm({
         compartmentName: names.trim(),
         codePattern: d.codePattern.trim() ? d.codePattern.trim() : null,
         locationIds: d.locationIds,
+        productUrl: productUrl || null,
+        outerSize: outerSizeOf(d),
+        ...(template
+          ? d.pictureFileId !== was
+            ? { pictureFileId: d.pictureFileId }
+            : {}
+          : d.pictureFileId
+            ? { pictureFileId: d.pictureFileId }
+            : {}),
       };
       return template
         ? placeTemplatesApi.update(template.id, body, template.rowVersion)
@@ -325,6 +483,14 @@ function PlaceTemplateForm({
       next.codes = t`Use ${N}, or ${ROW} and ${COL}, so each one gets its own code.`;
     }
     if (d.locationIds.length === 0) next.locations = t`Share it with at least one location.`;
+    if (d.productUrl.trim() && productUrlProblem(d.productUrl.trim())) {
+      next.link = t`A product link is a web page, starting with https://`;
+    }
+    const outer = outerSizeOf(d);
+    if (outer && outerSizeProblem(outer)) {
+      const max = fmt.num(OUTER_SIZE_MAX_CM);
+      next.outer = t`Whole centimetres, 1 to ${max}.`;
+    }
     setErrors(next);
     if (Object.keys(next).length === 0) save.mutate();
   };
@@ -332,6 +498,21 @@ function PlaceTemplateForm({
   const numeric = { inputMode: 'numeric' as const, dir: 'ltr' as const };
   return (
     <form onSubmit={submit} noValidate className="grid gap-4">
+      {editing.mode === 'new' && sources.length > 0 ? (
+        <Select<(typeof sources)[number]>
+          label={t`Start from (optional)`}
+          items={sources}
+          value={null}
+          onChange={(key) => startFrom(String(key))}
+          description={t`Fills the form with a built-in template or one of yours.`}
+        >
+          {(item) => (
+            <SelectItem id={item.id} textValue={item.name}>
+              <bdi>{item.name}</bdi>
+            </SelectItem>
+          )}
+        </Select>
+      ) : null}
       <TextField
         label={t`Name`}
         value={d.name}
@@ -416,7 +597,7 @@ function PlaceTemplateForm({
         label={t`Compartment names`}
         value={names}
         maxLength={120}
-        description={t`${N} is the number, ${ROW} and ${COL} where it sits.`}
+        description={t`${N} is the number, ${ROW} and ${COL} where it sits, ${PARENT} the furniture’s code and ${PARENT_NAME} its name.`}
         onChange={(v) => set({ compartmentName: v })}
         isInvalid={!!errors.names}
         errorMessage={errors.names}
@@ -432,6 +613,87 @@ function PlaceTemplateForm({
         errorMessage={errors.codes}
         inputProps={{ dir: 'ltr' }}
       />
+      <div className="grid gap-2">
+        <span className="font-medium text-small">
+          <Trans>Picture (optional)</Trans>
+        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          {d.pictureUrl ? (
+            <img
+              src={d.pictureUrl}
+              alt={t`The template, as it looks`}
+              className="size-16 rounded-md border border-line object-cover"
+            />
+          ) : null}
+          <FileTrigger
+            acceptedFileTypes={['image/*']}
+            onSelect={(files) => choosePicture(files?.[0])}
+          >
+            <Button variant="secondary" size="small" isPending={uploading}>
+              <CameraIcon className="size-4" />
+              {d.pictureFileId ? <Trans>Change the picture</Trans> : <Trans>Add a picture</Trans>}
+            </Button>
+          </FileTrigger>
+          {d.pictureFileId ? (
+            <Button
+              variant="ghost"
+              size="small"
+              onPress={() => set({ pictureFileId: null, pictureUrl: null })}
+            >
+              <Trans>Remove the picture</Trans>
+            </Button>
+          ) : null}
+        </div>
+        <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">
+          <Trans>
+            A product photo or a drawing. Furniture made from it shows it until it has a photo of
+            its own.
+          </Trans>
+        </p>
+      </div>
+      <TextField
+        label={t`Product link (optional)`}
+        value={d.productUrl}
+        maxLength={2000}
+        placeholder="https://"
+        onChange={(v) => set({ productUrl: v })}
+        isInvalid={!!errors.link}
+        errorMessage={errors.link}
+        inputProps={{ dir: 'ltr', inputMode: 'url' }}
+      />
+      <div className="grid gap-2">
+        <span className="font-medium text-small">
+          <Trans>Outer size in cm (optional)</Trans>
+        </span>
+        <div className="grid grid-cols-3 gap-3">
+          <TextField
+            label={t`Width`}
+            value={d.widthCm}
+            onChange={(v) => set({ widthCm: v.replace(/\D/g, '') })}
+            isInvalid={!!errors.outer}
+            inputProps={numeric}
+          />
+          <TextField
+            label={t`Depth`}
+            value={d.depthCm}
+            onChange={(v) => set({ depthCm: v.replace(/\D/g, '') })}
+            isInvalid={!!errors.outer}
+            inputProps={numeric}
+          />
+          <TextField
+            label={t`Height`}
+            value={d.heightCm}
+            onChange={(v) => set({ heightCm: v.replace(/\D/g, '') })}
+            isInvalid={!!errors.outer}
+            inputProps={numeric}
+          />
+        </div>
+        {errors.outer ? (
+          <p className="m-0 text-small text-danger" role="alert">
+            {errors.outer}
+          </p>
+        ) : null}
+      </div>
       <Select<(typeof locationItems)[number], 'multiple'>
         label={t`Share with`}
         selectionMode="multiple"

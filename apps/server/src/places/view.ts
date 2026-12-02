@@ -29,6 +29,7 @@ import { customForView, type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { FurnitureViewSchema, furnitureViewOf } from '../templates/furniture-view.js';
 import { RackViewSchema, rackViewOf } from '../templates/rack-view.js';
+import { templateIdOfLayout, templatePictures } from '../templates/template-picture.js';
 import {
   isAll,
   ThingTagSchema,
@@ -169,6 +170,16 @@ export const PlaceViewSchema = z.object({
   furniture: FurnitureViewSchema.nullable(),
   /** A rack (#373): its units and the gear in it, or null. */
   rack: RackViewSchema.nullable(),
+  /** #432: furniture made from one of the account's templates that has no photo of its own yet:
+   * the template's picture, shown marked as a placeholder (templates/template-picture.ts); null
+   * otherwise. A real photo always wins. */
+  templatePicture: z
+    .object({
+      templateId: z.uuid(),
+      thumbUrl: z.string().nullable(),
+      displayUrl: z.string().nullable(),
+    })
+    .nullable(),
   rowVersion: z.number().int(),
 });
 export type PlaceView = z.infer<typeof PlaceViewSchema>;
@@ -562,6 +573,24 @@ async function attachmentsOf(
   }));
 }
 
+/** The picture of the template a piece of furniture was made from, as its placeholder (#432). */
+async function placeholderOf(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  placeId: string,
+): Promise<PlaceView['templatePicture']> {
+  const { rows } = await client.query<{ layout: unknown }>(
+    'SELECT layout FROM public.places WHERE id = $1',
+    [placeId],
+  );
+  const templateId = templateIdOfLayout(rows[0]?.layout);
+  if (!templateId) return null;
+  const picture = (await templatePictures(client, files, [templateId])).get(templateId);
+  return picture
+    ? { templateId, thumbUrl: picture.thumbUrl, displayUrl: picture.displayUrl }
+    : null;
+}
+
 /** GET /api/v1/places/:id: the whole view, gated for the caller (money in custom, secrets). */
 export async function placeView(
   tx: Tx,
@@ -580,6 +609,7 @@ export async function placeView(
               WHERE t.place_id = $1 AND t.deleted_at IS NULL)::int AS things`,
     [place.id],
   );
+  const attachments = await attachmentsOf(client, files, place.id);
   return {
     id: place.id,
     locationId: place.locationId,
@@ -595,9 +625,12 @@ export async function placeView(
     custom: customForView(gate, fields, place.custom),
     secrets: await secretsOf(client, gate, place.id, fields),
     counts: { places: rows[0]?.places ?? 0, things: rows[0]?.things ?? 0 },
-    attachments: await attachmentsOf(client, files, place.id),
+    attachments,
     furniture: await furnitureViewOf(client, place.id),
     rack: await rackViewOf(client, place.id),
+    templatePicture: attachments.some((a) => a.role === 'photo' && a.file)
+      ? null
+      : await placeholderOf(client, files, place.id),
     rowVersion: place.rowVersion,
   };
 }

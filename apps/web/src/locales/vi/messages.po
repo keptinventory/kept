@@ -21605,3 +21605,87 @@ msgstr "Không thể đổi vùng"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "Tự động ({name})"
+
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} là số, {ROW} và {COL} là vị trí, {PARENT} là mã của đồ nội thất và {PARENT_NAME} là tên của nó."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (bản sao)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "Liên kết sản phẩm là một trang web, bắt đầu bằng https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "Ảnh sản phẩm hoặc bản vẽ. Đồ nội thất tạo từ mẫu này hiển thị ảnh đó cho đến khi có ảnh riêng."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "Thêm ảnh"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "Đổi ảnh"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "Sao chép {0}"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "Không thể thêm ảnh"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "Điền biểu mẫu từ một mẫu có sẵn hoặc một mẫu của bạn."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "Từ mẫu"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "Hãy đặt mã riêng cho đồ nội thất trước: các tên này bắt đầu bằng mã đó."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "Đồ nội thất tạo từ mẫu này trông như thế nào"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "Ảnh riêng đầu tiên của nó sẽ thay thế ảnh này."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "Kích thước ngoài, tính bằng cm (không bắt buộc)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "Ảnh (không bắt buộc)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "Liên kết sản phẩm (không bắt buộc)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "Gỡ ảnh"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "Hãy chia sẻ nó với một địa điểm trước: ảnh được lưu ở đó."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "Bắt đầu từ (không bắt buộc)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "Mẫu, trông như thế nào"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "Số cm nguyên, từ 1 đến {max}."

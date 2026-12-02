@@ -61,6 +61,10 @@ const TABLE: Record<
   turn_into_boxes: ['write', null, '1.x'],
   // A thing's lifecycle (1.x): sold, given away, put away, and back in use. MCP only.
   change_lifecycle: ['write', null, '1.x'],
+  // Furniture templates (1.x, #432): listed at both doors; made and changed over MCP only.
+  list_place_templates: ['read', null, '1.x'],
+  create_place_template: ['write', null, '1.x'],
+  update_place_template: ['write', null, '1.x'],
 };
 
 const MCP_ONLY = [
@@ -72,16 +76,18 @@ const MCP_ONLY = [
   'set_box_status',
   'unpack_box',
   'change_lifecycle',
+  'create_place_template',
+  'update_place_template',
 ];
 
 describe('TOOL_DEFS', () => {
   it('is exactly the plan’s table: scope, module and step', () => {
     expect(Object.keys(TOOL_DEFS).sort()).toEqual(Object.keys(TABLE).sort());
     for (const [name, d] of defs) expect([d.scope, d.module, d.since]).toEqual(TABLE[name]);
-    expect(TOOL_NAMES).toHaveLength(39);
+    expect(TOOL_NAMES).toHaveLength(42);
   });
 
-  it('offers every tool at both doors but Moving mode’s and change_lifecycle, which only MCP is offered', () => {
+  it('offers every tool at both doors but Moving mode’s, change_lifecycle and the template writes, which only MCP is offered', () => {
     for (const [name, d] of defs) {
       expect([...d.doors].sort(), name).toEqual(
         MCP_ONLY.includes(name) ? ['mcp'] : ['assistant', 'mcp'],
@@ -249,6 +255,45 @@ describe('TOOL_DEFS', () => {
     const refused = TOOL_DEFS.turn_into_boxes.output.shape.refused.element.shape;
     expect(refused.reason.options).toEqual(['has_places', 'top_level', 'not_here']);
     expect(Object.keys(refused.place.shape.untrusted.shape)).toEqual(['name', 'path']);
+  });
+
+  // #432: the app's furniture template form over MCP, the same fields; a copy with `from`.
+  it('place templates: the form’s fields, a copy with from, names under untrusted, a picture by link', () => {
+    const create = TOOL_DEFS.create_place_template.input;
+    const alex = {
+      name: 'Alex, 9 drawers',
+      layout: { kind: 'drawers', count: 9 },
+      compartment_kind: 'drawer',
+      compartment_name: 'S{n:02}',
+      code_pattern: '{parent}-S{n:02}',
+      product_url: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+      outer_size: { width_cm: 36, depth_cm: 58, height_cm: 70 },
+    };
+    expect(create.safeParse(alex).success).toBe(true);
+    // A copy needs only what differs; a new one needs a name and a layout.
+    expect(
+      create.safeParse({ from: 'Alex, 9 drawers', layout: { kind: 'drawers', count: 5 } }).success,
+    ).toBe(true);
+    expect(create.safeParse({ name: 'No layout' }).success).toBe(false);
+    expect(create.safeParse({ layout: { kind: 'drawers', count: 5 } }).success).toBe(false);
+    expect(create.safeParse({ ...alex, outer_size: {} }).success).toBe(false);
+    expect(create.safeParse({ ...alex, layout: { kind: 'grid', across: 2 } }).success).toBe(false);
+    const update = TOOL_DEFS.update_place_template.input;
+    expect(
+      update.safeParse({ template: 'Alex, 9 drawers', fields: { name: 'Alex' } }).success,
+    ).toBe(true);
+    expect(update.safeParse({ template: 'Alex', fields: {} }).success).toBe(false);
+    expect(
+      update.safeParse({ template: 'Alex', fields: { remove_picture: true, product_url: null } })
+        .success,
+    ).toBe(true);
+    const item = TOOL_DEFS.list_place_templates.output.shape.items.element.shape;
+    expect(Object.keys(item)).not.toContain('name');
+    expect(Object.keys(item.untrusted.shape)).toEqual(
+      expect.arrayContaining(['name', 'compartment_name', 'code_pattern', 'product_url']),
+    );
+    expect(TOOL_DEFS.create_place_template.output.shape).toHaveProperty('attach_link');
+    expect(TOOL_DEFS.create_place.input.shape.template.description).toMatch(/name/);
   });
 
   it('refuses an empty update and a zero stock delta', () => {

@@ -1268,6 +1268,13 @@
       "when": 1796135533132,
       "tag": "0180_region_for_dates_and_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1796159220690,
+      "tag": "0185_place_template_pictures",
+      "breakpoints": true
     }
   ]
 }

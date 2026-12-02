@@ -29564,3 +29564,87 @@ msgstr "Couldn't change the region"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "Automatic ({name})"
+
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (copy)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "A product link is a web page, starting with https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "Add a picture"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "Change the picture"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "Copy {0}"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "Couldn't add the picture"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "Fills the form with a built-in template or one of yours."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "From the template"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "Give the furniture its own code first: these names start with it."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "How furniture made from this template looks"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "Its first photo of its own replaces this picture."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "Outer size in cm (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "Picture (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "Product link (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "Remove the picture"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "Share it with a location first: the picture is kept there."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "Start from (optional)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "The template, as it looks"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "Whole centimetres, 1 to {max}."

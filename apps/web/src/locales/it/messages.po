@@ -29564,3 +29564,87 @@ msgstr "Impossibile cambiare la regione"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "Automatica ({name})"
+
+#: src/components/templates/place-template-list.tsx
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} è il numero, {ROW} e {COL} dove si trova, {PARENT} il codice del mobile e {PARENT_NAME} il suo nome."
+
+#: src/components/templates/place-template-list.tsx
+msgid "{name} (copy)"
+msgstr "{name} (copia)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product link is a web page, starting with https://"
+msgstr "Un link al prodotto è una pagina web che inizia con https://"
+
+#: src/components/templates/place-template-list.tsx
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "Una foto del prodotto o un disegno. I mobili creati da questo modello la mostrano finché non hanno una foto propria."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Add a picture"
+msgstr "Aggiungi un'immagine"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Change the picture"
+msgstr "Cambia l'immagine"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Copy {0}"
+msgstr "Copia {0}"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Couldn't add the picture"
+msgstr "Impossibile aggiungere l'immagine"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "Compila il modulo con un modello integrato o uno dei tuoi."
+
+#: src/components/places/template-picture.tsx
+msgid "From the template"
+msgstr "Dal modello"
+
+#: src/components/places/furniture.tsx
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "Dai prima al mobile un suo codice: questi nomi iniziano con quello."
+
+#: src/components/places/template-picture.tsx
+msgid "How furniture made from this template looks"
+msgstr "Come appaiono i mobili creati da questo modello"
+
+#: src/components/places/template-picture.tsx
+msgid "Its first photo of its own replaces this picture."
+msgstr "La sua prima foto propria sostituisce questa immagine."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Outer size in cm (optional)"
+msgstr "Misure esterne in cm (facoltativo)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Picture (optional)"
+msgstr "Immagine (facoltativo)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Product link (optional)"
+msgstr "Link al prodotto (facoltativo)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Remove the picture"
+msgstr "Rimuovi l'immagine"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Share it with a location first: the picture is kept there."
+msgstr "Condividilo prima con un luogo: l'immagine viene salvata lì."
+
+#: src/components/templates/place-template-list.tsx
+msgid "Start from (optional)"
+msgstr "Parti da (facoltativo)"
+
+#: src/components/templates/place-template-list.tsx
+msgid "The template, as it looks"
+msgstr "Il modello, come appare"
+
+#: src/components/templates/place-template-list.tsx
+msgid "Whole centimetres, 1 to {max}."
+msgstr "Centimetri interi, da 1 a {max}."

@@ -21189,3 +21189,66 @@ msgstr "无法更改区域"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "自动（{name}）"
+
+msgid "{N} is the number, {ROW} and {COL} where it sits, {PARENT} the furniture’s code and {PARENT_NAME} its name."
+msgstr "{N} 是编号，{ROW} 和 {COL} 是所在位置，{PARENT} 是家具的编码，{PARENT_NAME} 是家具的名称。"
+
+msgid "{name} (copy)"
+msgstr "{name}（副本）"
+
+msgid "A product link is a web page, starting with https://"
+msgstr "产品链接须为网页地址，以 https:// 开头"
+
+msgid "A product photo or a drawing. Furniture made from it shows it until it has a photo of its own."
+msgstr "产品照片或示意图。用此模板创建的家具会显示它，直到拥有自己的照片。"
+
+msgid "Add a picture"
+msgstr "添加图片"
+
+msgid "Change the picture"
+msgstr "更换图片"
+
+msgid "Copy {0}"
+msgstr "复制 {0}"
+
+msgid "Couldn't add the picture"
+msgstr "无法添加图片"
+
+msgid "Fills the form with a built-in template or one of yours."
+msgstr "用内置模板或你自己的模板填写表单。"
+
+msgid "From the template"
+msgstr "来自模板"
+
+msgid "Give the furniture its own code first: these names start with it."
+msgstr "请先为该家具设置编码：这些名称将以其作为前缀。"
+
+msgid "How furniture made from this template looks"
+msgstr "用此模板创建的家具的样子"
+
+msgid "Its first photo of its own replaces this picture."
+msgstr "它的第一张自有照片会替换此图片。"
+
+msgid "Outer size in cm (optional)"
+msgstr "外部尺寸（厘米，可选）"
+
+msgid "Picture (optional)"
+msgstr "图片（可选）"
+
+msgid "Product link (optional)"
+msgstr "产品链接（可选）"
+
+msgid "Remove the picture"
+msgstr "移除图片"
+
+msgid "Share it with a location first: the picture is kept there."
+msgstr "请先共享给一个空间：图片保存在那里。"
+
+msgid "Start from (optional)"
+msgstr "基于（可选）"
+
+msgid "The template, as it looks"
+msgstr "模板的样子"
+
+msgid "Whole centimetres, 1 to {max}."
+msgstr "请填写整数厘米，1 到 {max}。"

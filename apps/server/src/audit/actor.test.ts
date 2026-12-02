@@ -263,6 +263,7 @@ describe.each<Who>(['token', 'session'])('audited as the caller: %s', (who) => {
     const rows = await as(who, (r) =>
       createPlaceTemplate(
         r.write,
+        null,
         home.accountId,
         CreatePlaceTemplateBody.parse({
           name: `Wide cube shelf ${who}`,

@@ -590,6 +590,9 @@ export type PlaceView = {
   /** A rack (#373): its units and the gear in it; null (or missing, from a server before
    * 1.14.7) for any other place. */
   rack?: RackView | null;
+  /** #432: furniture made from one of the account's templates, with no photo of its own yet: the
+   * template's picture, shown marked as a placeholder (missing from a server before 1.14.9). */
+  templatePicture?: TemplatePlaceholder | null;
   rowVersion: number;
 };
 
@@ -1762,6 +1765,23 @@ export type PlaceTemplateLayout =
   | { kind: 'levels'; count: number }
   | { kind: 'drawers'; count: number };
 
+/** A template's outside in whole centimetres (#432): any of the three. */
+export type OuterSize = { widthCm?: number; depthCm?: number; heightCm?: number };
+
+/** A template's picture (#432): a photo in one of the locations it is shared with. */
+export type TemplatePicture = {
+  fileId: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
+/** The template's picture on furniture made from it, until the furniture has its own (#432). */
+export type TemplatePlaceholder = {
+  templateId: string;
+  thumbUrl: string | null;
+  displayUrl: string | null;
+};
+
 /** An account's place template, as GET /place-templates?locationId lists it. */
 export type PlaceTemplate = {
   id: string;
@@ -1769,10 +1789,14 @@ export type PlaceTemplate = {
   layout: PlaceTemplateLayout;
   kindKey: string;
   compartmentKindKey: string;
-  /** e.g. "Cube {n}". */
+  /** e.g. "Cube {n}" or "{parent}-F{row:02}{col:02}" (#432). */
   compartmentName: string;
   /** e.g. "{parent}-F{col:02}{row:02}". */
   codePattern: string | null;
+  /** #432 (missing from a server before 1.14.9): the shop's page, the outside, the picture. */
+  productUrl?: string | null;
+  outerSize?: OuterSize | null;
+  picture?: TemplatePicture | null;
 };
 
 /** The admin view (GET /accounts/:accountId/place-templates). */
@@ -1789,6 +1813,10 @@ export type PlaceTemplateBody = {
   compartmentName: string;
   codePattern?: string | null;
   locationIds: string[];
+  /** #432: null clears it; a picture is a photo uploaded to one of locationIds. */
+  productUrl?: string | null;
+  outerSize?: OuterSize | null;
+  pictureFileId?: string | null;
 };
 
 /** POST /locations/:locationId/places/from-template. */

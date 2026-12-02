@@ -78,6 +78,7 @@ import { RackSection } from '@/components/places/rack-lazy';
 import { PlaceCounts } from '@/components/places/rows';
 import { Sheet } from '@/components/places/sheet';
 import { BoxesSheet, OrderSheet } from '@/components/places/sub-places-lazy';
+import { TemplatePicture } from '@/components/places/template-picture';
 import { TrashPlaceDialog } from '@/components/places/trash-contents-dialog';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { SortUnplaced } from '@/components/places/unplaced-sort';
@@ -365,6 +366,11 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
           />
         </List>
       ) : null}
+
+      {/* #432: the template's picture, until the furniture has a photo of its own. */}
+      {map || graph || !place.templatePicture ? null : (
+        <TemplatePicture picture={place.templatePicture} />
+      )}
 
       {/* #238: furniture's compartments, as it stands: turned, merged or split here. */}
       {map || graph || !place.furniture ? null : (
