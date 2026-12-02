@@ -58,6 +58,9 @@ test("a box's Actions menu scrolls inside its panel in a short window", async ({
   const panel = page.locator('[data-trigger="MenuTrigger"]');
   const last = menu.getByRole('menuitem', { name: 'Move to Trash' });
 
+  // The menu is taller than its panel here, so the test covers the scroll and not a menu that fits.
+  expect(await panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
   // The panel ends inside the window, and the menu scrolls to its last item.
   const box = await panel.boundingBox();
   expect(box).not.toBeNull();
