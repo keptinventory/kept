@@ -14,6 +14,7 @@ import { rotateKey } from '../cli/rotate-key.js';
 import { loadEnv, readKeyMaterial } from '../config/env.js';
 import { open, type Sealed, seal } from '../crypto/envelope.js';
 import { keyringOfMaterial, type SecretKeys, secretKeysOf } from '../crypto/keyring.js';
+import { openLabelWebhookConfig } from '../label-webhook/config.js';
 import { CIPHERTEXTS } from './rotate.js';
 import { aadOf } from './service.js';
 
@@ -301,6 +302,44 @@ describe('kept admin rotate-key: AI provider keys', () => {
     expect(open(ring.keyring, row?.key_ciphertext as Sealed, providerKeyAad(id)).toString()).toBe(
       apiKey,
     );
+  });
+});
+
+describe('kept admin rotate-key: label webhooks', () => {
+  it('re-wraps a label webhook, which still opens under its own row with its secret', async () => {
+    const url = `/api/v1/locations/${home.id}/label-webhook`;
+    const secret = `whsec_rotate_${randomBytes(8).toString('hex')}`;
+    ok(
+      await call(t, url, {
+        as: ann,
+        method: 'PUT',
+        body: { url: 'https://hook.example/label', headerName: 'X-Api-Key', secret },
+      }),
+    );
+    const read = () =>
+      own<{ id: string; config_ciphertext: Sealed; key_version: number }>(
+        db,
+        'SELECT id, config_ciphertext, key_version FROM public.label_webhooks',
+      );
+    const [before] = await read();
+    const lines: string[] = [];
+    expect(await rotateKey(source(), { batchSize: 10 }, (l) => lines.push(l))).toBe(0);
+    expect(lines.join('\n')).toContain('label webhooks: 1 re-wrapped');
+    const [row] = await read();
+    expect(row?.key_version).toBe((before?.key_version ?? 0) + 1);
+    expect(row?.config_ciphertext.kv).toBe(row?.key_version);
+    // Only the data key moved: the sealed config's own ciphertext is the same.
+    expect(row?.config_ciphertext.ct).toBe(before?.config_ciphertext.ct);
+    const ring = keyringOfMaterial(await readKeyMaterial({ KEPT_CONFIG_DIR: configDir }));
+    const opened = openLabelWebhookConfig(
+      ring.keyring,
+      row?.id as string,
+      row?.config_ciphertext as Sealed,
+    );
+    expect(opened).toMatchObject({ secret, url: 'https://hook.example/label' });
+    // The running server meets the new version and still answers: the secret is there.
+    const got = ok(await call(t, url, { as: ann }));
+    expect(got.webhook).toMatchObject({ hasSecret: true });
   });
 });
 
