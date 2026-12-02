@@ -23,6 +23,9 @@ export class LabelCodePendingError extends Error {
   }
 }
 
+/** The public URL without a trailing slash, the one way every URL here is built on it. */
+const baseOf = (publicUrl: string) => publicUrl.replace(/\/+$/, '');
+
 const Location = z.strictObject({ id: z.string(), name: z.string() });
 
 const Envelope = {
@@ -147,7 +150,7 @@ const envelopeOf = async (
     id: r.id,
     short_code: r.short_code,
     label_url: labelUrl(args.publicUrl, r.short_code),
-    url: `${args.publicUrl.replace(/\/+$/, '')}${urlPath}`,
+    url: `${baseOf(args.publicUrl)}${urlPath}`,
     own_codes: await ownCodesOf(client, { kind: own, id: r.id }),
     name: r.name ?? '',
     path: pathOf(r.location_name, r.path),
@@ -253,7 +256,7 @@ export function labelPayloadSample(
   publicUrl: string,
   params: Record<string, string>,
 ): LabelPayload {
-  const base = publicUrl.replace(/\/+$/, '');
+  const base = baseOf(publicUrl);
   return {
     event: 'label.print',
     kind: 'thing',
@@ -279,6 +282,6 @@ export function labelPayloadSample(
       purchase: { purchased_on: '2026-01-15' },
     },
     params: { ...params },
-    sent_at: '2026-11-26T12:00:00Z',
+    sent_at: '2026-11-26T12:00:00.000Z', // as a real one: toISOString, with milliseconds
   };
 }

@@ -260,6 +260,44 @@ describe('label payload', () => {
     expect(parent).toBeInstanceOf(LabelCodePendingError);
   });
 
+  it('a_place_directly_under_the_location_has_only_the_location_in_its_path', async () => {
+    const attic = await place(db, home, 'Attic');
+    await own(
+      db,
+      `INSERT INTO public.short_ids (code, location_id, place_id) VALUES ('A7T1CW', $1, $2)`,
+      [home.id, attic],
+    );
+    const { json } = await raw({ kind: 'place', id: attic });
+    expect(json.path).toEqual(['Home']);
+    expect(json).toMatchObject({ kind: 'place', name: 'Attic', short_code: 'A7T1CW' });
+    expect(LabelPayloadSchema.safeParse(json).success).toBe(true);
+  });
+
+  it('a_thing_in_a_container_has_the_container_in_its_path', async () => {
+    const bolts = (await createThing(t, ivy, home, { name: 'Washers', containerId: crate })).id;
+    const { json } = await raw({ kind: 'thing', id: bolts });
+    expect(json.path).toEqual(['Home', 'Garage', 'Shelf 2', 'Crate']);
+    expect(json.kind).toBe('thing');
+  });
+
+  it('a_places_own_kind_is_sent_by_its_key', async () => {
+    await own(
+      db,
+      `INSERT INTO public.place_kinds (owner_account_id, key, name, icon)
+       VALUES ($1, 'wine_cellar', 'Wine cellar', 'lucide:wine')`,
+      [home.accountId],
+    );
+    const cellar = await place(db, home, 'Cellar');
+    await own(db, `UPDATE public.places SET kind_key = 'wine_cellar' WHERE id = $1`, [cellar]);
+    await own(
+      db,
+      `INSERT INTO public.short_ids (code, location_id, place_id) VALUES ('C3L7RA', $1, $2)`,
+      [home.id, cellar],
+    );
+    const { json } = await raw({ kind: 'place', id: cellar });
+    expect(json.details).toMatchObject({ place_kind: 'wine_cellar' });
+  });
+
   it('own_codes_follow_ownCodesOf', async () => {
     const code = await shortCodeOf(drill, 'thing_id');
     expect(code).toBeTruthy();
@@ -340,6 +378,15 @@ describe('label payload', () => {
     expect(json.name).toBe(name);
     expect(text.includes('\n')).toBe(false); // escaped, so the JSON stays on one line
     expect((json.name as string).length).toBe(200);
+  });
+
+  it('the_sample_sent_at_has_the_same_form_as_a_real_one', async () => {
+    const real = (await raw({ kind: 'thing', id: drill })).json.sent_at as string;
+    const sample = labelPayloadSample(PUBLIC_URL, PARAMS).sent_at;
+    // Both are a UTC `toISOString()` with milliseconds, as the documentation's examples show.
+    expect(sample).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+    expect(real).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+    expect(new Date(sample).toISOString()).toBe(sample);
   });
 
   it('sent_at_is_utc_iso', async () => {
