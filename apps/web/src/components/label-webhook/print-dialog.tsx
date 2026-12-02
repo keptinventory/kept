@@ -176,19 +176,11 @@ export function PrintToWebhookDialog({
             <span className="text-small text-ink-2">{failure.body}</span>
           </div>
         ) : null}
-        {/* The link first in the DOM so Tab goes the way the eye does on a wide screen; on a phone the
-            button sits above it (flex-col-reverse). */}
-        <div className="flex flex-col-reverse gap-1 md:flex-row md:items-center md:justify-between">
-          <button
-            type="button"
-            onClick={() => {
-              onOpenChange(false);
-              onPrintInBrowser();
-            }}
-            className="min-h-11 cursor-pointer self-center md:self-auto rounded-sm bg-transparent px-1 text-small text-ink-2 underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-info [@media(hover:hover)]:hover:text-ink"
-          >
-            <Trans>Print in browser instead</Trans>
-          </button>
+        {/* The button first in the DOM, so Tab goes the way the eye does on a phone, where it sits
+            above the link (flex-col). From md up the row is reversed: the link is on the left and
+            the button on the right, and Tab reaches the button first (the main action, as in the
+            other dialogs). */}
+        <div className="flex flex-col gap-1 md:flex-row-reverse md:items-center md:justify-between">
           <Button
             variant="primary"
             isPending={pending}
@@ -203,6 +195,16 @@ export function PrintToWebhookDialog({
               <Trans>Print</Trans>
             )}
           </Button>
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              onPrintInBrowser();
+            }}
+            className="min-h-11 cursor-pointer self-center md:self-auto rounded-sm bg-transparent px-1 text-small text-ink-2 underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-info [@media(hover:hover)]:hover:text-ink"
+          >
+            <Trans>Print in browser instead</Trans>
+          </button>
         </div>
       </div>
     </Sheet>
