@@ -1,0 +1,244 @@
+/**
+ * The label webhook's web layer answers the server's contract through the real fetchers and hooks
+ * (./queries.ts): every path in ./paths.ts has a mock handler; a member asks the status and never
+ * sees the address; the configuration never carries the secret and follows the server's PUT rules
+ * (omitted = empty, empty secret keeps, null clears, a moved address drops it); a failed print is
+ * an ApiError with the server's `reason`; and a print sends one Idempotency-Key per click, the
+ * same one on a retry.
+ */
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type ApiError, isApiError } from '../client';
+import { IDS, type MockState, memberScenario, ownerScenario } from '../mock/fixtures';
+import { createMockApi } from '../mock/server';
+import { failLabelWebhook, labelsSent, labelWebhookMockRoutes, seedLabelWebhook } from './mock';
+import { LABEL_WEBHOOK_METHODS, labelWebhookPaths } from './paths';
+import {
+  labelWebhookApi as api,
+  printFailure,
+  usePrintLabel,
+  useSaveLabelWebhook,
+} from './queries';
+
+const THING = { kind: 'thing', id: '01926f00-0000-7000-8000-000000000001' } as const;
+const L = IDS.home;
+
+let calls: ReturnType<typeof createMockApi>['calls'];
+const use = (state: MockState) => {
+  const mock = createMockApi(state);
+  calls = mock.calls;
+  vi.stubGlobal('fetch', mock.fetch);
+  return state;
+};
+beforeEach(() => use(ownerScenario()));
+afterEach(() => vi.unstubAllGlobals());
+
+const fail = async (p: Promise<unknown>) => {
+  const e = await p.catch((x: unknown) => x);
+  if (!isApiError(e)) throw new Error('expected an ApiError');
+  return e as ApiError;
+};
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <QueryClientProvider
+    client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}
+  >
+    {children}
+  </QueryClientProvider>
+);
+
+describe('the label webhook mock', () => {
+  it('has a handler for every path and method the web calls', () => {
+    const routes = labelWebhookMockRoutes(ownerScenario());
+    const matches = (template: string, path: string) =>
+      new RegExp(
+        `^${template
+          .split('/')
+          .map((part) => (part.startsWith('%3A') ? '[^/]+' : part))
+          .join('/')}$`,
+      ).test(path);
+    const missing: string[] = [];
+    for (const [key, methods] of Object.entries(LABEL_WEBHOOK_METHODS)) {
+      const path = labelWebhookPaths[key as keyof typeof labelWebhookPaths]('a');
+      for (const method of methods)
+        if (!routes.some((r) => r.method === method && matches(r.template, path)))
+          missing.push(`${method} ${path}`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('status_works_for_member_and_hides_url', async () => {
+    const state = use(memberScenario());
+    const home = state.locations.find((l) => l.role === 'member' && l.modules.includes('labels'));
+    if (!home) throw new Error('the member scenario has no labels location');
+    expect(await api.status(home.id)).toEqual({ configured: false });
+    seedLabelWebhook(state, home.id, {
+      url: 'https://labels.example.com/hook',
+      headerName: 'X-Token',
+      secret: 's3cret',
+    });
+    const status = await api.status(home.id);
+    expect(status).toEqual({ configured: true });
+    expect(JSON.stringify(status)).not.toMatch(/labels\.example|X-Token|s3cret/);
+    // …and the configuration stays closed to a member.
+    expect((await fail(api.config(home.id))).status).toBe(403);
+  });
+
+  it('config_hides_secret', async () => {
+    expect(await api.config(L)).toEqual({ webhook: null });
+    const saved = await api.save(L, {
+      url: 'https://labels.example.com/hook',
+      headerName: 'X-Token',
+      secret: 'top-secret-value',
+      params: { printer: 'front' },
+    });
+    expect(saved.webhook).toMatchObject({
+      url: 'https://labels.example.com/hook',
+      headerName: 'X-Token',
+      params: { printer: 'front' },
+      hasSecret: true,
+    });
+    const read = await api.config(L);
+    expect(read.webhook?.hasSecret).toBe(true);
+    expect(JSON.stringify([saved, read])).not.toContain('top-secret-value');
+    expect(Object.keys(read.webhook ?? {}).sort()).toEqual([
+      'hasSecret',
+      'headerName',
+      'params',
+      'updatedAt',
+      'url',
+    ]);
+  });
+
+  it('follows the PUT rules for the secret', async () => {
+    const url = 'https://labels.example.com/hook';
+    await api.save(L, { url, headerName: 'X-Token', secret: 'one' });
+    // An empty field keeps it …
+    expect((await api.save(L, { url, headerName: 'X-Token', secret: '' })).webhook.hasSecret).toBe(
+      true,
+    );
+    // … a moved address drops it (the form must say "enter the secret again") …
+    expect(
+      (await api.save(L, { url: 'https://other.example.com/x', headerName: 'X-Token', secret: '' }))
+        .webhook.hasSecret,
+    ).toBe(false);
+    // … null clears it, and a left-out header name/params are saved as empty.
+    await api.save(L, { url, headerName: 'X-Token', secret: 'two' });
+    const cleared = await api.save(L, { url, headerName: 'X-Token', secret: null });
+    expect(cleared.webhook.hasSecret).toBe(false);
+    const bare = await api.save(L, { url });
+    expect(bare.webhook).toMatchObject({ headerName: null, params: {} });
+  });
+
+  it('refuses a private address and removes the webhook', async () => {
+    const e = await fail(api.save(L, { url: 'https://private.example/x' }));
+    expect([e.status, e.code]).toEqual([400, 'private_address']);
+    await api.save(L, { url: 'https://labels.example.com/hook' });
+    await api.remove(L);
+    expect(await api.config(L)).toEqual({ webhook: null });
+    expect((await fail(api.remove(L))).status).toBe(404);
+  });
+
+  it('tests the receiver with a sample', async () => {
+    const state = use(ownerScenario());
+    expect((await fail(api.test(L))).status).toBe(404);
+    seedLabelWebhook(state, L);
+    expect(await api.test(L)).toEqual({ ok: true, status: 200 });
+    failLabelWebhook(state, 'http_500');
+    expect(await api.test(L)).toEqual({ ok: false, status: 500, error: 'http_500' });
+  });
+
+  it('print_error_exposes_code', async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    failLabelWebhook(state, 'http_500');
+    const refused = await fail(api.print(L, { target: THING }, 'k1'));
+    expect([refused.status, refused.code]).toEqual([502, 'webhook_failed']);
+    expect(refused.hint).toBe('The receiver refused the label.');
+    expect(refused.details).toMatchObject({ reason: 'http_500', status: 500 });
+    expect(printFailure(refused.details)).toEqual({ reason: 'http_500', status: 500 });
+
+    failLabelWebhook(state, 'timeout');
+    const slow = await fail(api.print(L, { target: THING }, 'k2'));
+    expect(slow.details).toEqual({ reason: 'timeout' });
+    expect(slow.hint).toBe('The receiver did not answer in time.');
+    expect(printFailure(slow.details)).toEqual({ reason: 'timeout' });
+    expect(printFailure({})).toBeNull();
+    expect(labelsSent(state)).toEqual([]);
+  });
+
+  it('prints, bounds the copies and answers a repeated key from its first answer', async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    expect(await api.print(L, { target: THING, copies: 2 }, 'same')).toEqual({
+      ok: true,
+      status: 200,
+    });
+    expect(await api.print(L, { target: THING, copies: 2 }, 'same')).toEqual({
+      ok: true,
+      status: 200,
+    });
+    expect(labelsSent(state)).toHaveLength(1);
+    expect((await fail(api.print(L, { target: THING, copies: 3 }, 'same'))).code).toBe(
+      'idempotency_mismatch',
+    );
+    expect((await fail(api.print(L, { target: THING, copies: 100 }, 'x'))).status).toBe(400);
+    expect((await fail(api.print(L, { target: THING, copies: 0 }, 'y'))).status).toBe(400);
+  });
+});
+
+describe('the label webhook hooks', () => {
+  it('sends one Idempotency-Key per click, the same one only when no answer came', async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    const mock = createMockApi(state);
+    let offline = true;
+    // Every attempt's key, including the one that never got an answer.
+    const keys: string[] = [];
+    vi.stubGlobal('fetch', ((input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      if (String(input) === labelWebhookPaths.print(L)) keys.push(headers['idempotency-key'] ?? '');
+      return offline ? Promise.reject(new TypeError('Failed to fetch')) : mock.fetch(input, init);
+    }) as typeof fetch);
+    const { result } = renderHook(() => usePrintLabel(L), { wrapper });
+    const click = async (body: Parameters<typeof result.current.mutateAsync>[0]) => {
+      await act(async () => {
+        await result.current.mutateAsync(body).catch(() => undefined);
+      });
+    };
+
+    // No answer (offline): the retry of the same label is the same request, so the same key.
+    await click({ target: THING });
+    await waitFor(() => expect(result.current.error).toMatchObject({ code: 'offline' }));
+    offline = false;
+    await click({ target: THING });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(labelsSent(state)).toHaveLength(1);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keys[1]).toBe(keys[0]);
+
+    // A success ends the click: the next one is a new key, and so is another copy count.
+    await click({ target: THING });
+    await click({ target: THING, copies: 2 });
+    // A refusal is an answer, stored under its key by the server: "Try again" is a new key.
+    failLabelWebhook(state, 'http_500');
+    await click({ target: THING });
+    await click({ target: THING });
+    expect(keys).toHaveLength(6);
+    expect(new Set(keys).size).toBe(5);
+  });
+
+  it('save refreshes the configuration and status', async () => {
+    use(ownerScenario());
+    const { result } = renderHook(() => useSaveLabelWebhook(L), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync({ url: 'https://labels.example.com/hook' });
+    });
+    expect(calls.some((c) => c.method === 'PUT' && c.path === labelWebhookPaths.config(L))).toBe(
+      true,
+    );
+  });
+});
