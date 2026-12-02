@@ -138,7 +138,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Copias de seguridad](/es/admin/backups/):** nocturnas, encriptadas, a un directorio, S3 o SFTP,
   cada una con una copia que [se abre sin Kept](/es/admin/read-with-restic/); se configuran y se prueban en
   Administrador → Copias de seguridad. Un bucket o SFTP no necesita nada más una vez que Docker
-  Compose usa el `compose.yaml` de 1.14.9; un directorio sigue necesitando que su disco esté montado en el contenedor.
+  Compose usa el `compose.yaml` de 1.14.9 ([actualizaciones](/es/admin/upgrades/)); un directorio sigue necesitando
+  que su disco esté [montado](/es/admin/backups/#un-destino-de-directorio) en el contenedor.
 - **[Qué necesita](/es/install/hardware/):** un contenedor y Postgres; probado con 1 GB de RAM y
   un núcleo de CPU.
 - **[Modelo de seguridad](/es/admin/security-model/):** sin telemetría; nada sale del servidor a menos

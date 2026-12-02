@@ -143,7 +143,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Sauvegardes](/fr/admin/backups/)** : quotidiennes, chiffrées, vers un répertoire, S3 ou SFTP,
   chacune avec une copie qui [s'ouvre sans Kept](/fr/admin/read-with-restic/) ; configurées et testées dans
   Administration → Sauvegardes. Un compartiment ou SFTP n'a besoin de rien d'autre dès que Docker Compose
-  utilise le `compose.yaml` de 1.14.9 ; un répertoire doit toujours être monté dans le conteneur.
+  utilise le `compose.yaml` de 1.14.9 ([mises à niveau](/fr/admin/upgrades/)) ; un répertoire doit toujours être
+  [monté](/fr/admin/backups/#une-cible-répertoire) dans le conteneur.
 - **[Ce qu'il faut](/fr/install/hardware/)** : un conteneur et Postgres ; testé avec 1 Go de RAM et un
   cœur de CPU.
 - **[Modèle de sécurité](/fr/admin/security-model/)** : aucune télémétrie ; rien ne quitte le serveur

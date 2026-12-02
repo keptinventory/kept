@@ -75,7 +75,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 ## Chạy nó
 
 - **[Cài đặt Kept](/vi/install/)**: chọn cách bạn chạy Kept (Docker Compose, Kubernetes, từ mã nguồn hoặc Home Assistant) và làm theo các bước trên một trang.
-- **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/); được thiết lập và kiểm tra trong Quản trị → Sao lưu. Bucket hoặc SFTP không cần gì thêm khi Docker Compose dùng `compose.yaml` của 1.14.9; thư mục vẫn cần được gắn vào container.
+- **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/); được thiết lập và kiểm tra trong Quản trị → Sao lưu. Bucket hoặc SFTP không cần gì thêm khi Docker Compose dùng `compose.yaml` của 1.14.9 ([nâng cấp](/vi/admin/upgrades/)); thư mục vẫn cần được [gắn vào container](/vi/admin/backups/#một-đích-thư-mục).
 - **[Những gì nó cần](/vi/install/hardware/)**: một container và Postgres; thử nghiệm trên 1 GB RAM và một nhân CPU.
 - **[Mô hình bảo mật](/vi/admin/security-model/)**: không có telemetry; không có gì rời máy chủ trừ khi bạn bật nó.
 - **[Có gì mới](/vi/users/first-run/#7-xem-hướng-dẫn)**: sau khi cập nhật, phiên bản bạn đã dùng trước đó, điểm nhấn của bản phát hành và các bản bạn đã bỏ qua, gộp bên dưới.

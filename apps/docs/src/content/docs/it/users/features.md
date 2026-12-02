@@ -137,8 +137,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   sorgente o Home Assistant) e segui i suoi passi in una sola pagina.
 - **[Backup](/it/admin/backups/)**: ogni notte, cifrati, verso una cartella, S3 o SFTP, ognuno con una copia
   che [si apre senza Kept](/it/admin/read-with-restic/); configurati e provati in Admin → Backup. Un
-  bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9; una
-  cartella va ancora montata sul container.
+  bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9
+  ([aggiornamenti](/it/admin/upgrades/)); una cartella va ancora
+  [montata](/it/admin/backups/#una-destinazione-directory) sul container.
 - **[Di cosa ha bisogno](/it/install/hardware/)**: un container e Postgres; provato su 1 GB di RAM e
   un core della CPU.
 - **[Modello di sicurezza](/it/admin/security-model/)**: nessuna telemetria; nulla esce dal server se non lo attivi tu.
