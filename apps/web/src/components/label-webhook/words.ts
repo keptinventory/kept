@@ -59,3 +59,14 @@ export function useReasonWords() {
     return t`The receiver didn't take it.`;
   };
 }
+
+/** The secret as the server takes it: printable ASCII without spaces, at most 512 characters. */
+export const secretProblem = (raw: string): boolean =>
+  raw.length > 512 || !/^[\x21-\x7e]+$/.test(raw);
+
+/** What the server refuses about an address before it looks at the rest: a #fragment, over 500. */
+export function urlProblem(raw: string): 'fragment' | 'long' | null {
+  const url = raw.trim();
+  if (url.includes('#')) return 'fragment';
+  return url.length > 500 ? 'long' : null;
+}
