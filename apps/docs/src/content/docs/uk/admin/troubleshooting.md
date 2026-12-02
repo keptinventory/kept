@@ -30,7 +30,7 @@ description: Реальні режими збою сервера Kept, що сп
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | Встановіть обидва або зніміть обидва, щоб використовувати згенеровану пару у томі конфігурації |
 | `<path>/secrets.json exists but …; fix or restore it` | Файл згенерованих ключів пошкоджено: поверніть ключі з [набору відновлення](/uk/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | Вкажіть резервну копію на інший диск |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Надайте воркеру `KEPT_OWNER_DATABASE_URL` ([бекапи](/uk/admin/backups/#увімкнення)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Надайте воркеру `KEPT_OWNER_DATABASE_URL` ([логін власника](/uk/admin/backups/#увімкнення)) |
 | `set one backup target, not …` | Залиште один з `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_BUCKET`, `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | Додайте налаштування S3, які він називає ([сховище](/uk/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | Додайте ідентифікатор клієнта або зніміть видавця |
@@ -114,7 +114,7 @@ docker compose exec db psql -U postgres -c "ALTER ROLE kept_app PASSWORD '<the n
 
 ## Бекапи не запускаються, або спрацьовує сповіщення "Backup stale"
 
-**Причина:** зазвичай одне з: немає цілі чи пароля (немає незашифрованого бекапу), воркер без `KEPT_OWNER_DATABASE_URL`, ціль-директорія не змонтована на контейнері, або така, що не належить користувачеві Kept (uid 10001).
+**Причина:** зазвичай одне з: немає цілі чи пароля (немає незашифрованого бекапу), воркер без `KEPT_OWNER_DATABASE_URL` (Адміністрування → Резервні копії показує «Резервні копії ще не можуть запускатися»; старіший `compose.yaml`), ціль-директорія не змонтована на контейнері, або така, що не належить користувачеві Kept (uid 10001).
 
 **Виправлення:** дотримуйтесь [бекапів](/uk/admin/backups/#увімкнення), потім запустіть один вручну і прочитайте, що він каже:
 
@@ -147,9 +147,9 @@ docker compose run --rm --no-deps --entrypoint kept kept admin backup
 
 ## `kept admin` каже `KEPT_OWNER_DATABASE_URL … is required`
 
-**Причина:** більшості команд admin потрібен вхід власника бази даних, який має лише сервіс `migrate`.
+**Причина:** більшості команд admin потрібен вхід власника бази даних, який має сервіс `migrate`, а з `compose.yaml` версії 1.14.9 також сервіс `kept`.
 
-**Виправлення:** запустіть їх як `docker compose run --rm migrate admin <command>`, або для `rotate-key`, `backup`, `restore` і `export` надайте сервісу `kept` вхід власника у `compose.override.yaml` ([CLI](/uk/admin/cli/#запуск-під-compose)).
+**Виправлення:** запустіть їх як `docker compose run --rm migrate admin <command>`, або завантажте `compose.yaml` цієї версії, який дає сервісу `kept` вхід власника для `rotate-key`, `backup`, `restore` і `export` ([CLI](/uk/admin/cli/#запуск-під-compose)).
 
 ## Контейнер лише воркера нездоровий
 

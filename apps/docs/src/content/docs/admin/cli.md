@@ -11,8 +11,9 @@ something is audited, and a person whose account it touches is told by mail.
 
 ## Running it under Compose
 
-Most commands need the database **owner's** login (`KEPT_OWNER_DATABASE_URL`), which only the
-one-shot `migrate` service holds; the serving container never does. Its entrypoint is `kept`, so:
+Most commands need the database **owner's** login (`KEPT_OWNER_DATABASE_URL`). The one-shot
+`migrate` service holds it, and so does the `kept` service from 1.14.9's `compose.yaml` (for the
+nightly backup). `migrate`'s entrypoint is `kept`, so:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -21,13 +22,13 @@ docker compose run --rm migrate admin <command>
 Two kinds of command need the serving container's volumes instead:
 
 - `recovery-kit` reads the keys from the config volume and prints them even with no database:
-  `docker compose exec kept kept admin recovery-kit`. With `KEPT_OWNER_DATABASE_URL` (below) it
-  also holds the backup repository, its password and its credentials.
+  `docker compose exec kept kept admin recovery-kit`. With the owner login (1.14.9's
+  `compose.yaml`) it also holds the backup repository, its password and its credentials.
 - `token create` needs the keys and the serving logins, which the `kept` container has:
   `docker compose exec kept kept admin token create …` ([below](#a-token-from-the-server)).
 - `rotate-key`, `backup`, `restore` and `export` need the keys or the files as well as the owner
-  login. Give the `kept` service `KEPT_OWNER_DATABASE_URL` in a `compose.override.yaml`
-  ([as for backups](/admin/backups/#turning-it-on)), then run them in a one-off container:
+  login, which the `kept` service has ([the owner login](/admin/backups/#the-owner-login)). Run
+  them in a one-off container:
   `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Commands

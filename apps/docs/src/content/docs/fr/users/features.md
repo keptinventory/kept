@@ -135,7 +135,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Installer Kept](/fr/install/)** : choisissez comment vous faites tourner Kept (Docker Compose,
   Kubernetes, depuis les sources ou Home Assistant) et suivez ses étapes sur une seule page.
 - **[Sauvegardes](/fr/admin/backups/)** : quotidiennes, chiffrées, vers un répertoire, S3 ou SFTP,
-  chacune avec une copie qui [s'ouvre sans Kept](/fr/admin/read-with-restic/).
+  chacune avec une copie qui [s'ouvre sans Kept](/fr/admin/read-with-restic/) ; configurées et testées dans
+  Administration → Sauvegardes, sans modification de Compose ni de Helm.
 - **[Ce qu'il faut](/fr/install/hardware/)** : un conteneur et Postgres ; testé avec 1 Go de RAM et un
   cœur de CPU.
 - **[Modèle de sécurité](/fr/admin/security-model/)** : aucune télémétrie ; rien ne quitte le serveur

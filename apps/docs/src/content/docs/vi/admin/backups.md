@@ -23,57 +23,97 @@ loại bỏ trùng lặp (một đêm không có gì mới gần như không th�
 
 ## Nó có thể đi đến đâu
 
-| Đích | Thiết lập bằng | Kho lưu trữ restic |
+| Đích | Những gì bạn cung cấp | Kho lưu trữ restic |
 |---|---|---|
-| Một thư mục: một đĩa khác, hoặc một chia sẻ NAS gắn trên máy chủ | `KEPT_BACKUP_DIR` (tuyệt đối, bên ngoài `KEPT_DATA_DIR`) | `<directory>/restic` |
-| Một bucket tương thích S3: AWS, hoặc điểm cuối S3 của một nhà cung cấp khác | `KEPT_BACKUP_S3_BUCKET` và các biến khác `KEPT_BACKUP_S3_*` | `restic/` trong `KEPT_BACKUP_S3_PREFIX` |
-| Một máy chủ SFTP | `KEPT_BACKUP_SFTP` (cú pháp `sftp:` của restic), `KEPT_BACKUP_SFTP_KEY_FILE`, `KEPT_BACKUP_SFTP_KNOWN_HOSTS` | đường dẫn bạn cung cấp |
+| Một thư mục: một đĩa khác, hoặc một chia sẻ NAS gắn trên máy chủ | đường dẫn của nó, bên ngoài `KEPT_DATA_DIR` | `<directory>/restic` |
+| Một bucket tương thích S3: AWS, hoặc điểm cuối S3 của một nhà cung cấp khác | điểm cuối, vùng, bucket, tiền tố và các khóa | `restic/` trong tiền tố |
+| Một máy chủ SFTP | máy chủ, cổng, người dùng, đường dẫn, khóa máy chủ của nó, và một khóa riêng | đường dẫn bạn cung cấp |
 
 Thiết lập một đích. Nên chọn một máy khác hoặc một nơi khác: một thư mục trên cùng một ổ đĩa với dữ
 liệu của Kept bị từ chối, và trang trạng thái cảnh báo khi đích chia sẻ một ổ đĩa với nó. Điểm cuối S3 của Cloudflare R2
-đã được dùng với Kept; điểm cuối của Backblaze B2 dự kiến sẽ hoạt động nhưng chưa được kiểm tra. SFTP ghim khóa máy chủ từ tệp known-hosts và chỉ kết nối nếu nó khớp.
+đã được dùng với Kept; điểm cuối của Backblaze B2 dự kiến sẽ hoạt động nhưng chưa được kiểm tra. SFTP ghim khóa máy chủ và chỉ kết nối nếu nó khớp.
 
 ## Bật lên
 
-Quản trị viên máy chủ thiết lập đích và mật khẩu trong **Quản trị → Sao lưu**, qua HTTPS, sau
-khi xác nhận bộ khôi phục. "Kiểm tra" kiểm tra xem Kept có thể mở (hoặc tạo) kho lưu trữ; "Sao lưu
-ngay" chạy một lần lập tức. Một biến môi trường ưu tiên hơn màn hình và hiển thị ở đó là bị khóa, nên một
-người vận hành có thể cố định đích trong phần triển khai.
+Mọi thứ được thiết lập trong **Quản trị → Sao lưu**, bởi một quản trị viên máy chủ, qua HTTPS, sau khi
+xác nhận [bộ khôi phục](/vi/admin/recovery-kit/):
 
-**Mật khẩu** có ít nhất 12 ký tự (`KEPT_BACKUP_PASSWORD`, hoặc thiết lập trên màn hình).
-**Không mật khẩu, không sao lưu:** Kept không bao giờ ghi một bản sao lưu chưa được mã hóa. Nếu mất mật khẩu,
-bản sao lưu sẽ không thể đọc được, đó là lý do mật khẩu nằm trong bộ khôi phục.
+1. **Chọn nơi bản sao lưu được gửi đến** và điền các trường của nó.
+2. **Đặt mật khẩu**, ít nhất 12 ký tự. **Không mật khẩu, không sao lưu:** Kept không bao giờ ghi một
+   bản sao lưu chưa được mã hóa. Nếu mất mật khẩu, bản sao lưu sẽ không thể đọc được, đó là lý do mật
+   khẩu nằm trong bộ khôi phục.
+3. **Lưu.** Bản sao lưu chạy mỗi đêm vào giờ được hiển thị (UTC).
+4. **Kiểm tra**: Kept mở kho lưu trữ bằng mật khẩu đã lưu, hoặc đề nghị tạo nó. Một đích không phản
+   hồi trong 45 giây sẽ được báo, kèm lý do ("Không kết nối được tới nó", "Sai mật khẩu"). **Chạy
+   ngay** chạy một bản sao lưu lập tức.
 
-Bản sao lưu chạy trong worker với tư cách là chủ sở hữu cơ sở dữ liệu, do đó worker cũng cần `KEPT_OWNER_DATABASE_URL`.
-Với Compose, `compose.yaml` đã chuyển mọi biến `KEPT_BACKUP_*` từ `.env` đến Kept và đến `migrate` (dịch vụ này lấy một ảnh chụp nhanh trước khi nâng cấp); một `compose.override.yaml`
-bên cạnh nó thêm đăng nhập của chủ sở hữu và, đối với đích thư mục, việc gắn kết trên cả hai:
+**Một bucket hoặc SFTP không cần thay đổi gì trong Docker Compose hay Helm.** Một thư mục cần ổ đĩa
+đó được gắn vào container trước (bên dưới), vì Kept chỉ có thể ghi ở nơi container nhìn thấy.
+
+### Trang này giữ những gì, và ai thấy nó
+
+- Các cài đặt được lưu trong cơ sở dữ liệu của Kept. Mật khẩu, khóa bí mật của bucket và khóa riêng
+  SFTP được **mã hóa bằng khóa bí mật của Kept** trước khi được lưu, và không bao giờ được gửi trở
+  lại trình duyệt: trang hiển thị "Đã lưu, không hiển thị lại nữa" và một nút Thay thế.
+- Chúng không bao giờ được ghi vào nhật ký, và nhật ký kiểm toán ghi lại rằng một bí mật đã thay
+  đổi, không bao giờ ghi giá trị của nó. Như mọi bí mật trong Kept, bản sao lưu cơ sở dữ liệu vẫn giữ
+  chúng ở dạng mã hóa.
+- Chỉ quản trị viên máy chủ mới có thể mở trang hoặc thay đổi bất cứ điều gì trên đó. Kiểm tra bị
+  giới hạn ở 10 lần thử trong 10 phút cho mỗi quản trị viên.
+- Một thay đổi làm cho bộ khôi phục đã tải xuống trở nên lỗi thời: hãy tải lại nó.
+
+### Do máy chủ thiết lập thay thế
+
+Một biến môi trường ưu tiên hơn trang này và hiển thị ở đó là "Được đặt bởi môi trường của máy chủ",
+chỉ đọc, để một người vận hành có thể cố định một trường trong phần triển khai: `KEPT_BACKUP_DIR`,
+`KEPT_BACKUP_S3_*` hoặc `KEPT_BACKUP_SFTP*` cố định đích, `KEPT_BACKUP_PASSWORD` cố định mật khẩu,
+`KEPT_BACKUP_TIME` và `KEPT_BACKUP_KEEP_*` cố định các trường của riêng chúng. Một bản cài đặt thiết
+lập chúng vẫn hoạt động như trước. Xem [tài liệu tham khảo cấu hình](/vi/reference/configuration/).
+
+### Đăng nhập của chủ sở hữu
+
+Một bản sao lưu xuất mọi bảng, nên nó chạy với tư cách là chủ sở hữu cơ sở dữ liệu: tiến trình chạy
+các công việc nền của Kept cần `KEPT_OWNER_DATABASE_URL`.
+
+- **Docker Compose:** từ 1.14.9, `compose.yaml` cấp cho dịch vụ `kept` đăng nhập của chủ sở hữu,
+  mật khẩu của nó được đọc từ volume `kept-owner` ở chế độ chỉ đọc. Với một `compose.yaml` cũ hơn, hãy tải về tệp
+  của phiên bản này ([nâng cấp](/vi/admin/upgrades/)); một `compose.override.yaml` đã thêm đăng nhập
+  này vẫn hoạt động và có thể bỏ đi.
+- **Helm:** `backup.enabled` (bật theo mặc định) cấp nó cho pod chạy các công việc.
+- Nếu không có nó, Quản trị → Sao lưu báo "Chưa thể chạy sao lưu" và **Chạy ngay** phải chờ; một bản
+  sao lưu vẫn được thiết lập dù vậy sẽ thành một cảnh báo cho quản trị viên mỗi đêm, không phải một
+  khoảng trống im lặng.
+
+### Một đích thư mục
+
+Gắn ổ đĩa vào cả `kept` và `migrate` (dịch vụ lấy ảnh chụp nhanh trước khi nâng cấp), bằng một
+`compose.override.yaml` bên cạnh `compose.yaml`:
 
 ```yaml
 services:
   kept:
-    environment:
-      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
-      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
     volumes:
-      - kept-owner:/owner:ro
       - /mnt/backup/kept:/backups
   migrate:
     volumes:
       - /mnt/backup/kept:/backups
 ```
 
-Mật khẩu của chủ sở hữu đến từ volume `kept-owner`, nơi quá trình khởi tạo giữ nó (một bản cài từ trước phiên bản 1.13.0 có `KEPT_DB_OWNER_PASSWORD` trong `.env` thì dùng giá trị đó, và dòng tệp không có tác dụng gì).
-
-Sau đó, hãy thiết lập đích và mật khẩu trên màn hình, hoặc khóa chúng trong `.env`
-(`KEPT_BACKUP_DIR=/backups`, `KEPT_BACKUP_PASSWORD=…`).
-
-Thư mục phải thuộc về người dùng của Kept:
+Sau đó chọn **Thư mục** với đường dẫn `/backups`. Thư mục phải thuộc về người dùng của Kept:
 
 ```sh
 sudo mkdir -p /mnt/backup/kept
 sudo chown 10001:10001 /mnt/backup/kept
 sudo chmod 700 /mnt/backup/kept
 ```
+
+Với Helm, `backup.persistence` cấp cho nó một volume tại `/backups`.
+
+### Home Assistant
+
+[Ứng dụng Home Assistant](/vi/install/home-assistant/) không chạy các bản sao lưu riêng của Kept: các
+bản sao lưu của Home Assistant giữ cơ sở dữ liệu, các tệp và các khóa của Kept. Quản trị → Sao lưu
+nói điều đó ở đó, và không đưa ra cài đặt nào.
 
 ## Khi nào và trong bao lâu
 

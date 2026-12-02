@@ -138,8 +138,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Install.** Pick how you run Kept (Docker Compose, Kubernetes, from source or Home Assistant)
   and follow its steps on one page ([install](https://keptinventory.info/install/)). After an
   update, What's new shows what changed since the version you last used.
-- **Backups you can read.** Nightly restic backups to a directory, S3 or SFTP, each with a copy
-  that opens in a browser without Kept; imports from Homebox (a past import can be repaired, the
+- **Backups you can read.** Nightly restic backups to a directory, S3 or SFTP, set up and tested
+  in Admin → Backups, each with a copy that opens in a browser without Kept; imports from Homebox (a past import can be repaired, the
   codes it kept removed in one go) and CSV, full exports.
 - **Your own network or HTTPS.** Works over plain http at home, with sign-ins as long as you set
   and more than one address; an export with secret values needs HTTPS.
@@ -190,8 +190,8 @@ The camera, installing the app, push and location need HTTPS. Caddy, with a cert
   with each release ([install on Kubernetes](https://keptinventory.info/install/kubernetes/)).
 - **Verify the image:** `cosign verify --key cosign.pub <image>:<version>`, with `cosign.pub` from
   this repository ([verifying a release](https://keptinventory.info/admin/verify-release/)).
-- **Backups:** nightly, encrypted, to a directory, S3 or SFTP
-  ([backups](https://keptinventory.info/admin/backups/)).
+- **Backups:** nightly, encrypted, to a directory, S3 or SFTP, set up in Admin → Backups with no
+  Compose or Helm change ([backups](https://keptinventory.info/admin/backups/)).
 
 ## Works with
 

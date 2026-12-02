@@ -4,7 +4,7 @@ import { KEPT_VERSION } from '@kept/shared';
 import type { FastifyBaseLogger } from 'fastify';
 import type { PgBoss } from 'pg-boss';
 import { accountEnsurer } from './accounts/ensure-account.js';
-import { configureBackupRoutes } from './admin/backup-routes.js';
+import { BACKUP_REQUEST_RESTIC_MS, configureBackupRoutes } from './admin/backup-routes.js';
 import { aiNoticeHooks } from './ai/notices.js';
 import { createAiDeps } from './ai/routes.js';
 import { allowPrivateAddresses } from './ai/runtime.js';
@@ -15,6 +15,7 @@ import { resticOf } from './backup/config.js';
 import { pgTools } from './backup/pg-tools.js';
 import { readableCopy } from './backup/readable/run.js';
 import { openRepo } from './backup/restic/repo.js';
+import { recordBackupRunner } from './backup/runner.js';
 import { isEntrypoint } from './cli/index.js';
 import { applyDatabasePasswordFiles } from './config/db-passwords.js';
 import { backupTargetSet, type Env, EnvError, loadEnv } from './config/env.js';
@@ -262,6 +263,11 @@ export async function startKept(env: Env, opts: StartOptions = {}): Promise<Runn
         }),
         { pools },
       );
+      // Whether this worker can back up, for Admin → Backups (#377, backup/runner.ts).
+      await recordBackupRunner(pools.system, Boolean(env.KEPT_OWNER_DATABASE_URL)).catch(
+        (err: unknown) =>
+          logger.warn({ err }, 'backup: whether this worker can back up was not recorded'),
+      );
       // A worker-only process serves no /readyz; its liveness is a heartbeat file
       // the image's healthcheck reads (jobs/liveness.ts, docker/healthcheck.mjs).
       if (env.KEPT_ROLE === 'worker') {
@@ -328,7 +334,10 @@ export async function startKept(env: Env, opts: StartOptions = {}): Promise<Runn
       // the settings' locks are read from process.env (backup/settings.ts).
       configureBackupRoutes({
         engine: {
-          restic: resticOf(env),
+          restic: resticOf(env, undefined, {
+            quick: BACKUP_REQUEST_RESTIC_MS,
+            long: BACKUP_REQUEST_RESTIC_MS,
+          }),
           open: (settings) =>
             openRepo(settings.target, settings.password, {
               tmpDir: path.join(env.KEPT_DATA_DIR, 'tmp'),

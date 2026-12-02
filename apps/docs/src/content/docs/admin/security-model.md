@@ -23,8 +23,10 @@ function which locations that person belongs to. When no person is set, the poli
 nothing, so a code path that forgets the scope fails closed. A schema-wide leak test checks the
 request, auth and worker paths. The depth is in [row-level security](/developers/rls/).
 
-What this means for you: the serving container never holds the owner's login unless you give it
-one for backups ([backups](/admin/backups/#turning-it-on)). An instance admin has **no in-app
+What this means for you: requests never run as the owner. The process that runs the nightly
+backup holds the owner's login, because a backup reads every table
+([the owner login](/admin/backups/#the-owner-login)); with Compose that is the `kept` container,
+and leaving it out turns Kept's own backups off. An instance admin has **no in-app
 access** to other people's locations; an operator with database access can bypass that, which is
 why the database itself must stay private to the server.
 

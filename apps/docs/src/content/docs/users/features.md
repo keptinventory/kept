@@ -137,7 +137,8 @@ a location turns them on in **Location settings → What to track**
 - **[Install Kept](/install/)**: pick how you run it (Docker Compose, Kubernetes, from source or
   Home Assistant) and follow its steps on one page.
 - **[Backups](/admin/backups/)**: nightly, encrypted, to a directory, S3 or SFTP, each with a copy
-  that [opens without Kept](/admin/read-with-restic/).
+  that [opens without Kept](/admin/read-with-restic/); set up and tested in Admin → Backups, with
+  no Compose or Helm change.
 - **[What it needs](/install/hardware/)**: one container and Postgres; tested on 1 GB of RAM and
   one CPU core.
 - **[Security model](/admin/security-model/)**: no telemetry; nothing leaves the server unless you

@@ -23,8 +23,10 @@ funzione a quali luoghi quella persona appartiene. Quando nessuna persona è imp
 nulla, quindi un percorso di codice che dimentica il contesto fallisce in modo sicuro. Un test anti-perdita a livello di schema verifica i
 percorsi di richiesta, autenticazione e worker. I dettagli sono in [sicurezza a livello di riga](/it/developers/rls/).
 
-Cosa significa per te: il container di servizio non conserva mai l'account del proprietario, a meno che non gliene dia uno
-per i backup ([Backup](/it/admin/backups/#come-attivarlo)). Un amministratore dell'istanza non ha **nessun accesso dall'app**
+Cosa significa per te: le richieste non vengono mai eseguite come proprietario. Il processo che esegue il backup
+notturno conserva il login del proprietario, perché un backup legge ogni tabella
+([il login del proprietario](/it/admin/backups/#come-attivarlo)); con Compose è il container `kept`,
+e toglierglielo disattiva i backup di Kept. Un amministratore dell'istanza non ha **nessun accesso dall'app**
 ai luoghi di altre persone; un operatore con accesso al database può aggirarlo, ed è per questo che il database stesso
 deve restare privato al server.
 

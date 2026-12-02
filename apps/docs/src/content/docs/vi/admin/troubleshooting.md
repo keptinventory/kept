@@ -30,7 +30,7 @@ Mỗi mục là một triệu chứng, nguyên nhân và cách khắc phục. C�
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | Đặt cả hai, hoặc bỏ đặt cả hai để dùng cặp được tạo trong ổ cấu hình |
 | `<path>/secrets.json exists but …; fix or restore it` | Tệp khóa được tạo bị hỏng: đặt lại khóa từ [bộ khôi phục](/vi/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | Trỏ sao lưu sang ổ đĩa khác |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Cung cấp cho worker `KEPT_OWNER_DATABASE_URL` ([sao lưu](/vi/admin/backups/#bật-lên)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Cung cấp cho worker `KEPT_OWNER_DATABASE_URL` ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)) |
 | `set one backup target, not …` | Giữ một trong `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_BUCKET`, `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | Thêm các cài đặt S3 mà nó nêu ([lưu trữ](/vi/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | Thêm ID ứng dụng, hoặc bỏ đặt issuer |
@@ -114,7 +114,7 @@ docker compose exec db psql -U postgres -c "ALTER ROLE kept_app PASSWORD '<the n
 
 ## Sao lưu không chạy, hoặc cảnh báo "Sao lưu cũ" kích hoạt
 
-**Nguyên nhân:** thường là một trong: không có mục tiêu hoặc không có mật khẩu (không có sao lưu không mã hóa), worker không có `KEPT_OWNER_DATABASE_URL`, mục tiêu thư mục không được gắn trên bộ chứa, hoặc không thuộc về người dùng của Kept (uid 10001).
+**Nguyên nhân:** thường là một trong: không có mục tiêu hoặc không có mật khẩu (không có sao lưu không mã hóa), worker không có `KEPT_OWNER_DATABASE_URL` (Quản trị → Sao lưu báo "Chưa thể chạy sao lưu"; một `compose.yaml` cũ hơn), mục tiêu thư mục không được gắn trên bộ chứa, hoặc không thuộc về người dùng của Kept (uid 10001).
 
 **Khắc phục:** làm theo [sao lưu](/vi/admin/backups/#bật-lên), sau đó chạy một cái bằng tay và đọc nó nói gì:
 
@@ -147,9 +147,9 @@ Sau sập, một khóa restic cũ có thể chặn mọi lần chạy: `kept adm
 
 ## `kept admin` nói `KEPT_OWNER_DATABASE_URL … is required`
 
-**Nguyên nhân:** hầu hết lệnh quản trị cần đăng nhập của chủ cơ sở dữ liệu, mà chỉ dịch vụ `migrate` giữ.
+**Nguyên nhân:** hầu hết lệnh quản trị cần đăng nhập của chủ cơ sở dữ liệu, mà dịch vụ `migrate` giữ, và cả dịch vụ `kept` từ `compose.yaml` của 1.14.9.
 
-**Khắc phục:** chạy chúng như `docker compose run --rm migrate admin <command>`, hoặc cho `rotate-key`, `backup`, `restore` và `export`, cung cấp cho dịch vụ `kept` đăng nhập chủ trong `compose.override.yaml` ([CLI](/vi/admin/cli/#chạy-nó-trong-compose)).
+**Khắc phục:** chạy chúng như `docker compose run --rm migrate admin <command>`, hoặc tải về `compose.yaml` của phiên bản này, tệp cấp cho dịch vụ `kept` đăng nhập chủ cho `rotate-key`, `backup`, `restore` và `export` ([CLI](/vi/admin/cli/#chạy-nó-trong-compose)).
 
 ## Bộ chứa chỉ-worker không khỏe
 

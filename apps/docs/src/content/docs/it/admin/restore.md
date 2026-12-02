@@ -16,7 +16,7 @@ Kept ripristina **solo in un nuovo database vuoto**, lo verifica e lascia a te l
    ```
 
    Questo esegue la CLI in un container `kept` usa e getta, che ha il volume dati, le chiavi, il login
-   del proprietario dal tuo `compose.override.yaml` e le impostazioni di backup (quelle del `.env`, o quelle salvate in
+   del proprietario (`compose.yaml` lo fornisce dalla 1.14.9) e le impostazioni di backup (quelle del `.env`, o quelle salvate in
    Admin → Backup; vedi [backup](/it/admin/backups/#come-attivarlo)).
 
 2. **Crea un database vuoto accanto a quello live, come superutente del database:**

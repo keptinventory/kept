@@ -24,63 +24,100 @@ Le chiavi **non** sono nel backup. Conserva [il kit di ripristino](/it/admin/rec
 
 ## Dove può andare
 
-| Destinazione | Impostato con | Il repository restic |
+| Destinazione | Cosa indichi | Il repository restic |
 |---|---|---|
-| Una directory: un altro disco, o una condivisione NAS montata sul server | `KEPT_BACKUP_DIR` (assoluto, fuori da `KEPT_DATA_DIR`) | `<directory>/restic` |
-| Un bucket compatibile S3: AWS, o l'endpoint S3 di un altro provider | `KEPT_BACKUP_S3_BUCKET` e gli altri `KEPT_BACKUP_S3_*` | `restic/` sotto `KEPT_BACKUP_S3_PREFIX` |
-| Un server SFTP | `KEPT_BACKUP_SFTP` (sintassi `sftp:` di restic), `KEPT_BACKUP_SFTP_KEY_FILE`, `KEPT_BACKUP_SFTP_KNOWN_HOSTS` | la posizione che indichi |
+| Una directory: un altro disco, o una condivisione NAS montata sul server | il suo percorso, fuori da `KEPT_DATA_DIR` | `<directory>/restic` |
+| Un bucket compatibile S3: AWS, o l'endpoint S3 di un altro provider | endpoint, regione, bucket, prefisso e chiavi | `restic/` sotto il prefisso |
+| Un server SFTP | host, porta, utente, percorso, la sua chiave host e una chiave privata | il percorso che indichi |
 
 Imposta una sola destinazione. Meglio un'altra macchina o un altro sito: una directory sullo stesso
 disco dei dati di Kept viene rifiutata, e la pagina di stato avvisa quando la destinazione condivide
 un disco con essi. L'endpoint S3 di Cloudflare R2 è già stato usato con Kept;
-quello di Backblaze B2 dovrebbe funzionare ma non è stato testato. SFTP fissa la chiave host del server dal file known-hosts e si connette solo se
+quello di Backblaze B2 dovrebbe funzionare ma non è stato testato. SFTP fissa la chiave host del server e si connette solo se
 corrisponde.
 
 ## Come attivarlo
 
-Gli amministratori dell'istanza impostano destinazione e password in **Admin → Backup**, via HTTPS,
-dopo aver preso atto del kit di ripristino. "Test" verifica che Kept possa aprire (o creare) il
-repository; "Esegui ora" esegue subito un backup. Una variabile d'ambiente ha precedenza sulla
-schermata e lì risulta bloccata, così un operatore può sistemare la destinazione nel deployment.
+Tutto si imposta in **Admin → Backup**, da un amministratore dell'istanza, via HTTPS, dopo aver preso
+atto del [kit di ripristino](/it/admin/recovery-kit/):
 
-**La password** è di almeno 12 caratteri (`KEPT_BACKUP_PASSWORD`, oppure impostata sulla schermata).
-**Nessuna password, nessun backup:** Kept non scrive mai un backup non cifrato. Se perdi la
-password, il backup è illeggibile, ed è per questo che è nel kit di ripristino.
+1. **Scegli dove vanno i backup** e compilane i campi.
+2. **Imposta la password**, di almeno 12 caratteri. **Nessuna password, nessun backup:** Kept non
+   scrive mai un backup non cifrato. Se perdi la password, il backup è illeggibile, ed è per questo
+   che è nel kit di ripristino.
+3. **Salva.** Il backup viene eseguito ogni notte all'orario mostrato (UTC).
+4. **Prova**: Kept apre il repository con la password salvata, oppure propone di crearlo. Una
+   destinazione che non risponde entro 45 secondi viene segnalata, con il motivo ("Non
+   raggiungibile", "Password errata"). **Esegui ora** esegue subito un backup.
 
-Il backup viene eseguito nel worker come proprietario del database, quindi il worker ha bisogno anche
-di `KEPT_OWNER_DATABASE_URL`. Con Compose, `compose.yaml` passa già ogni variabile `KEPT_BACKUP_*`
-da `.env` a Kept e a `migrate` (che fa un'istantanea prima di un aggiornamento); un
-`compose.override.yaml` accanto aggiunge il login del proprietario e, per una destinazione
-directory, il mount su entrambi:
+**Un bucket o SFTP non richiede alcuna modifica a Docker Compose o Helm.** Una directory richiede
+prima che quel disco sia montato sul container (sotto), perché Kept può scrivere solo dove il
+container vede.
+
+### Cosa conserva la pagina, e chi la vede
+
+- Le impostazioni sono memorizzate nel database di Kept. La password, la chiave segreta del bucket e
+  la chiave privata SFTP sono **cifrate con la chiave segreta di Kept** prima di essere memorizzate,
+  e non vengono mai rimandate al browser: la pagina mostra "Salvato, mai più mostrato" e un pulsante
+  Sostituisci.
+- Non vengono mai scritte in un log, e il registro di audit annota che un segreto è cambiato, mai il
+  suo valore. Come ogni segreto in Kept, il backup del database li contiene ancora cifrati.
+- Solo gli amministratori dell'istanza possono aprire la pagina o modificarvi qualcosa. Prova è
+  limitata a 10 tentativi in 10 minuti per amministratore.
+- Una modifica rende superato un kit di ripristino già scaricato: scaricalo di nuovo.
+
+### Impostato invece dal server
+
+Una variabile d'ambiente ha precedenza sulla pagina e lì risulta come "Impostato dall'ambiente del
+server", in sola lettura, così un operatore può fissare un campo nel deployment: `KEPT_BACKUP_DIR`,
+`KEPT_BACKUP_S3_*` o `KEPT_BACKUP_SFTP*` fissano la destinazione, `KEPT_BACKUP_PASSWORD` la password,
+`KEPT_BACKUP_TIME` e `KEPT_BACKUP_KEEP_*` i rispettivi campi. Un'installazione che le imposta
+continua a funzionare come prima. Vedi il [riferimento della configurazione](/it/reference/configuration/).
+
+### Il login del proprietario
+
+Un backup esporta ogni tabella, quindi viene eseguito come proprietario del database: il processo che
+esegue i job in background di Kept ha bisogno di `KEPT_OWNER_DATABASE_URL`.
+
+- **Docker Compose:** dalla 1.14.9 `compose.yaml` dà al servizio `kept` il login del proprietario,
+  con la password letta in sola lettura dal volume `kept-owner`. Con un `compose.yaml` più vecchio,
+  scarica quello di questa versione ([aggiornamenti](/it/admin/upgrades/)); un `compose.override.yaml`
+  che aggiungeva il login funziona ancora e si può togliere.
+- **Helm:** `backup.enabled` (attivo per impostazione predefinita) lo dà al pod che esegue i job.
+- Senza di esso, Admin → Backup dice "I backup non possono ancora essere eseguiti" e **Esegui ora**
+  resta in attesa; un backup configurato comunque genera ogni notte un avviso per gli amministratori,
+  non un vuoto silenzioso.
+
+### Una destinazione directory
+
+Monta il disco sia su `kept` sia su `migrate` (che fa l'istantanea prima di un aggiornamento), con un
+`compose.override.yaml` accanto a `compose.yaml`:
 
 ```yaml
 services:
   kept:
-    environment:
-      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
-      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
     volumes:
-      - kept-owner:/owner:ro
       - /mnt/backup/kept:/backups
   migrate:
     volumes:
       - /mnt/backup/kept:/backups
 ```
 
-La password del proprietario proviene dal volume `kept-owner`, dove il bootstrap la conserva (un'installazione
-precedente alla 1.13.0 con `KEPT_DB_OWNER_PASSWORD` in `.env` usa invece quella, e la riga del file non
-fa nulla).
-
-Poi imposta la destinazione e la password sulla schermata, oppure bloccale in `.env`
-(`KEPT_BACKUP_DIR=/backups`, `KEPT_BACKUP_PASSWORD=…`).
-
-La directory deve appartenere all'utente di Kept:
+Poi scegli **Cartella** con il percorso `/backups`. La directory deve appartenere all'utente di Kept:
 
 ```sh
 sudo mkdir -p /mnt/backup/kept
 sudo chown 10001:10001 /mnt/backup/kept
 sudo chmod 700 /mnt/backup/kept
 ```
+
+Con Helm, `backup.persistence` le dà un volume in `/backups`.
+
+### Home Assistant
+
+L'[app di Home Assistant](/it/install/home-assistant/) non esegue i backup di Kept: sono i backup di
+Home Assistant a contenere il database, i file e le chiavi di Kept. Admin → Backup lo dice lì, e non
+offre impostazioni.
 
 ## Quando e per quanto tempo
 

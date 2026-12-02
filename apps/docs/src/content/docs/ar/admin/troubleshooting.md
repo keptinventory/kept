@@ -30,7 +30,7 @@ description: "أوضاع الفشل الحقيقية لخادم Kept، وما ي
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | اضبط كلاهما، أو ألغِ كلاهما لاستخدام الزوج المولَّد في وحدة تخزين الإعدادات |
 | `<path>/secrets.json exists but …; fix or restore it` | ملف المفاتيح المولَّد تالف: أعد المفاتيح من [مجموعة الاسترداد](/ar/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | وجّه النسخ الاحتياطي لقرص آخر |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | أعطِ العامل `KEPT_OWNER_DATABASE_URL` ([النسخ الاحتياطية](/ar/admin/backups/#التفعيل)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | أعطِ العامل `KEPT_OWNER_DATABASE_URL` ([بيانات دخول المالك](/ar/admin/backups/#التفعيل)) |
 | `set one backup target, not …` | احتفظ بواحد من `KEPT_BACKUP_DIR`، `KEPT_BACKUP_S3_BUCKET`، `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | أضف إعدادات S3 التي يسميها ([التخزين](/ar/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | أضف معرّف العميل، أو ألغِ المُصدِر (issuer) |
@@ -114,7 +114,7 @@ docker compose exec db psql -U postgres -c "ALTER ROLE kept_app PASSWORD '<the n
 
 ## النسخ الاحتياطية لا تشغّل، أو تنبيه "Backup stale" يُطلق
 
-**السبب:** عادةً أحد: لا هدف أو لا كلمة مرور (لا يوجد نسخ احتياطي غير مشفّر)، العامل بدون `KEPT_OWNER_DATABASE_URL`، هدف دليل غير محمّل على الحاوية، أو هدف غير مملوك لمستخدم Kept (uid 10001).
+**السبب:** عادةً أحد: لا هدف أو لا كلمة مرور (لا يوجد نسخ احتياطي غير مشفّر)، العامل بدون `KEPT_OWNER_DATABASE_URL` (تقول الإدارة ← النسخ الاحتياطية «لا يمكن تشغيل النسخ الاحتياطية بعد»؛ `compose.yaml` أقدم)، هدف دليل غير محمّل على الحاوية، أو هدف غير مملوك لمستخدم Kept (uid 10001).
 
 **الإصلاح:** اتبع [النسخ الاحتياطية](/ar/admin/backups/#التفعيل)، ثم شغّل واحدة يدوياً واقرأ ماذا تقول:
 
@@ -147,9 +147,9 @@ docker compose run --rm --no-deps --entrypoint kept kept admin backup
 
 ## `kept admin` يقول `KEPT_OWNER_DATABASE_URL … is required`
 
-**السبب:** معظم أوامر الإدارة تحتاج تسجيل دخول مالك قاعدة البيانات، الذي تملكه خدمة `migrate` فقط.
+**السبب:** معظم أوامر الإدارة تحتاج تسجيل دخول مالك قاعدة البيانات، الذي تملكه خدمة `migrate`، وخدمة `kept` أيضاً بدءًا من `compose.yaml` الخاص بالإصدار 1.14.9.
 
-**الإصلاح:** شغّلها كـ `docker compose run --rm migrate admin <command>`، أو لـ `rotate-key`، `backup`، `restore` و `export`، أعطِ خدمة `kept` تسجيل دخول المالك في `compose.override.yaml` ([واجهة سطر الأوامر](/ar/admin/cli/#التشغيل-تحت-compose)).
+**الإصلاح:** شغّلها كـ `docker compose run --rm migrate admin <command>`، أو نزّل `compose.yaml` الخاص بهذا الإصدار، الذي يعطي خدمة `kept` تسجيل دخول المالك لـ `rotate-key`، `backup`، `restore` و `export` ([واجهة سطر الأوامر](/ar/admin/cli/#التشغيل-تحت-compose)).
 
 ## حاوية عامل فقط (worker-only) غير سليمة (unhealthy)
 

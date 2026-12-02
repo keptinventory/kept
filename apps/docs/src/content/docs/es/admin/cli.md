@@ -11,8 +11,9 @@ algo se audita y la persona a quien se le toca la cuenta recibe un aviso por cor
 
 ## Ejecutarlo bajo Compose
 
-La mayoría de los comandos necesitan el inicio de sesión del **propietario** de la base de datos (`KEPT_OWNER_DATABASE_URL`), que solo tiene el
-servicio de un solo uso `migrate`; el contenedor que sirve nunca lo tiene. Su punto de entrada es `kept`, así que:
+La mayoría de los comandos necesitan el inicio de sesión del **propietario** de la base de datos (`KEPT_OWNER_DATABASE_URL`). Lo tiene el
+servicio de un solo uso `migrate`, y también el servicio `kept` desde el `compose.yaml` de 1.14.9 (para la copia de seguridad
+nocturna). El punto de entrada de `migrate` es `kept`, así que:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -21,13 +22,13 @@ docker compose run --rm migrate admin <command>
 Dos tipos de comando necesitan en cambio los volúmenes del contenedor que sirve:
 
 - `recovery-kit` lee las claves del volumen de configuración y las imprime aunque no haya base de datos:
-  `docker compose exec kept kept admin recovery-kit`. Con `KEPT_OWNER_DATABASE_URL` (abajo) también
+  `docker compose exec kept kept admin recovery-kit`. Con el inicio de sesión del propietario (el `compose.yaml` de 1.14.9) también
   incluye el repositorio de copias de seguridad, su contraseña y sus credenciales.
 - `token create` necesita las claves y los inicios de sesión del servidor, que tiene el contenedor `kept`:
   `docker compose exec kept kept admin token create …` ([abajo](#un-token-desde-el-servidor)).
 - `rotate-key`, `backup`, `restore` y `export` necesitan las claves o los archivos además del
-  inicio de sesión del propietario. Dale a `kept` el valor `KEPT_OWNER_DATABASE_URL` en un
-  `compose.override.yaml` ([como en las copias de seguridad](/es/admin/backups/#activarlo)), y luego ejecútalos en un contenedor de un solo uso:
+  inicio de sesión del propietario, que tiene el servicio `kept`
+  ([el inicio de sesión del propietario](/es/admin/backups/#activarlo)). Ejecútalos en un contenedor de un solo uso:
   `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Comandos

@@ -111,6 +111,7 @@ export function backupRoutes(state: MockState): MockRoute[] {
       const passwordSet = cur.passwordSet.value || input.password !== undefined;
       s().settings = {
         configured: passwordSet,
+        runner: cur.runner,
         target: { value: target, locked: cur.target.locked },
         passwordSet: { value: passwordSet, locked: cur.passwordSet.locked },
         time: { value: input.time, locked: cur.time.locked },
@@ -141,6 +142,13 @@ export function backupRoutes(state: MockState): MockRoute[] {
       if (gate) return gate;
       if (!s().settings.configured) {
         return err(409, 'backup_not_configured', 'Backups are not set up yet.');
+      }
+      if (s().settings.runner === 'no_owner_login') {
+        return err(
+          409,
+          'backup_no_owner_login',
+          "This server can't run backups yet: it has no database owner login.",
+        );
       }
       if (s().runs.some((r) => r.status === 'running')) {
         return err(409, 'backup_running', 'A backup is already running.');

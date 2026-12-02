@@ -347,6 +347,46 @@ describe('the nightly job', () => {
     expect(restic.calls).toEqual([]);
   });
 
+  it('a worker without the owner login backs up nothing: quiet until set up, then an admin alert', async () => {
+    const restic = new FakeRestic();
+    const alerts = () =>
+      asOwner(db, async (c) => {
+        const { rows } = await c.query<{ payload: { error?: string } }>(
+          `SELECT payload FROM public.admin_alerts
+            WHERE kind = 'backup_failed' AND resolved_at IS NULL`,
+        );
+        return rows.map((r) => r.payload.error);
+      });
+    await asOwner(db, (c) =>
+      c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`),
+    );
+    const jobWith = (rawEnv: Record<string, string>) =>
+      systemJobs({
+        ...jobDeps,
+        pools: db.pools,
+        files,
+        backup: { ...backupConfig(rawEnv, restic), ownerUrl: null },
+      }).find((j) => j.name === 'backup');
+    // Not set up: nothing, and no failing job every night.
+    const idle = jobWith({});
+    if (idle?.kind !== 'system') throw new Error('no backup job');
+    await expect(idle.handler(null)).resolves.toBeUndefined();
+    expect(await alerts()).toEqual([]);
+    // Set up (here by the environment; Admin → Backups' settings count the same): an alert
+    // naming why, and still no restic.
+    const set = jobWith({
+      KEPT_BACKUP_DIR: path.join(scratch, 'no-owner'),
+      KEPT_BACKUP_PASSWORD: PASSWORD,
+    });
+    if (set?.kind !== 'system') throw new Error('no backup job');
+    await expect(set.handler(null)).resolves.toBeUndefined();
+    expect(await alerts()).toEqual(['backup_no_owner_login']);
+    expect(restic.calls).toEqual([]);
+    await asOwner(db, (c) =>
+      c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`),
+    );
+  });
+
   it('runs a nightly snapshot with the settings it reads, and a manual one when asked', async () => {
     const restic = new FakeRestic();
     const dir = path.join(scratch, 'job');

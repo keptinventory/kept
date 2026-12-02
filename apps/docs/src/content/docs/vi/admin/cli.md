@@ -9,7 +9,7 @@ Hình ảnh có lệnh `kept` cho người vận hành máy chủ: các bản di
 
 ## Chạy nó trong Compose
 
-Hầu hết các lệnh cần thông tin đăng nhập của chủ sở hữu cơ sở dữ liệu (`KEPT_OWNER_DATABASE_URL`), chỉ dịch vụ một lần `migrate` nắm giữ; container phục vụ không bao giờ nắm giữ. Điểm vào của nó là `kept`, nên:
+Hầu hết các lệnh cần thông tin đăng nhập của chủ sở hữu cơ sở dữ liệu (`KEPT_OWNER_DATABASE_URL`). Dịch vụ một lần `migrate` nắm giữ nó, và dịch vụ `kept` cũng vậy từ `compose.yaml` của 1.14.9 (cho bản sao lưu hằng đêm). Điểm vào của `migrate` là `kept`, nên:
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -18,10 +18,10 @@ docker compose run --rm migrate admin <command>
 Hai loại lệnh cần các volume của container phục vụ thay vào đó:
 
 - `recovery-kit` đọc các khóa từ volume cấu hình và in chúng ra ngay cả khi không có cơ sở dữ liệu:
-  `docker compose exec kept kept admin recovery-kit`. Với `KEPT_OWNER_DATABASE_URL` (dưới đây) nó cũng nắm giữ kho lưu trữ sao lưu, mật khẩu và thông tin xác thực của nó.
+  `docker compose exec kept kept admin recovery-kit`. Với thông tin đăng nhập của chủ sở hữu (`compose.yaml` của 1.14.9) nó cũng nắm giữ kho lưu trữ sao lưu, mật khẩu và thông tin xác thực của nó.
 - `token create` cần các khóa và thông tin đăng nhập phục vụ, mà container `kept` có:
   `docker compose exec kept kept admin token create …` ([dưới đây](#mã-thông-báo-từ-máy-chủ)).
-- `rotate-key`, `backup`, `restore` và `export` cần các khóa hoặc các tệp cũng như thông tin đăng nhập của chủ sở hữu. Hãy cho dịch vụ `kept` có `KEPT_OWNER_DATABASE_URL` trong một `compose.override.yaml` ([như với sao lưu](/vi/admin/backups/#bật-lên)), sau đó chạy chúng trong một container một lần:
+- `rotate-key`, `backup`, `restore` và `export` cần các khóa hoặc các tệp cũng như thông tin đăng nhập của chủ sở hữu, mà dịch vụ `kept` có ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)). Hãy chạy chúng trong một container một lần:
   `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Lệnh

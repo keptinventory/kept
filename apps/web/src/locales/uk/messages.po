@@ -31559,3 +31559,15 @@ msgstr "Використати іконку різновиду"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Показується в меню, на «Головній» і всюди, де є ця локація. Без неї показується іконка різновиду."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Backups can’t run yet"
+msgstr "Резервні копії ще не можуть запускатися"
+
+#: src/components/ops/backup-target-form.tsx
+msgid "Backups can’t run yet: Kept’s worker has no database owner login."
+msgstr "Резервні копії ще не можуть запускатися: фоновий процес Kept не має входу власника бази даних."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+msgstr "Фоновий процес Kept не має входу власника бази даних, потрібного для резервної копії. З Docker Compose завантажте <0>{composeFile}</0> цієї версії й знову виконайте <1>{command}</1>. З Helm увімкніть <2>{helmValue}</2>."

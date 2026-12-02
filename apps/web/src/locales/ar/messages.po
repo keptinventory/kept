@@ -29576,3 +29576,15 @@ msgstr "استخدام أيقونة النوع"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "تظهر في القائمة وفي الرئيسية وحيثما يُدرج هذا الموقع. ومن دونها تظهر أيقونة النوع."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Backups can’t run yet"
+msgstr "لا يمكن تشغيل النسخ الاحتياطية بعد"
+
+#: src/components/ops/backup-target-form.tsx
+msgid "Backups can’t run yet: Kept’s worker has no database owner login."
+msgstr "لا يمكن تشغيل النسخ الاحتياطية بعد: لا يملك عامل Kept تسجيل دخول مالك قاعدة البيانات."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+msgstr "لا يملك عامل Kept تسجيل دخول مالك قاعدة البيانات، وهو ما تحتاجه النسخة الاحتياطية. مع Docker Compose، نزّل ملف <0>{composeFile}</0> الخاص بهذا الإصدار وشغّل <1>{command}</1> مرة أخرى. مع Helm، فعّل <2>{helmValue}</2>."

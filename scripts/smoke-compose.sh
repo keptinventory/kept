@@ -10,8 +10,9 @@
 #   1. fresh: only compose.yaml in the folder; `docker compose run --rm init --url …` writes
 #      .env (no password in it) and prints a setup code; `up -d` reaches /readyz 200; setup is
 #      needed, a wrong code is refused and the printed one makes the first admin. The serving
-#      container holds no owner login and sees no owner password file; its three password files
-#      are 0600 and uid 10001; the database container holds no Kept password.
+#      container holds the owner login for the nightly backup (#377), its password read-only from
+#      the kept-owner volume and never in kept-config; its three password files are 0600 and uid
+#      10001; the database container holds no Kept password.
 #   2. again: a second `up -d` keeps every password file byte for byte; the admin signs in.
 #   3. .env written again: `init` over the existing .env keeps it working; deleting .env and
 #      running `init` again does too. The admin signs in after each.
@@ -188,11 +189,15 @@ status=$(setup_with "$code")
 echo "setup needed; a wrong code refused; the printed code made the first admin"
 sign_in
 
-# The serving container: no owner login, no owner password, its own files private.
+# The serving container: the owner login for the nightly backup (#377), its password only in
+# the read-only kept-owner volume and not in the URL; its own files private.
 kept_env=$(cd "$dir" && compose exec -T kept env)
-if grep -q '^KEPT_OWNER_DATABASE_URL=' <<<"$kept_env"; then fail "kept holds KEPT_OWNER_DATABASE_URL"; fi
-owner_seen=$(cd "$dir" && compose exec -T kept sh -c 'ls -A /owner')
-[[ -z $owner_seen ]] || fail "kept sees files in /owner: $owner_seen"
+grep -q '^KEPT_OWNER_DATABASE_URL=postgres://kept_owner:@db:5432/kept$' <<<"$kept_env" ||
+  fail "kept has no owner login, or one with its password in the URL"
+(cd "$dir" && compose exec -T kept test -s /owner/kept_owner) || fail "kept can't read the owner's password file"
+if (cd "$dir" && compose exec -T kept sh -c 'touch /owner/probe' 2>/dev/null); then
+  fail "kept can write to the kept-owner volume"
+fi
 modes=$(cd "$dir" && compose exec -T kept sh -c 'stat -c "%a %u %n" /config/database /config/database/kept_*')
 echo "$modes" | sed 's/^/  /'
 [[ $(grep -c '^600 10001 /config/database/kept_' <<<"$modes") == 3 ]] || fail "the three password files are not 600 and uid 10001"
@@ -200,7 +205,7 @@ grep -q '^700 10001 /config/database$' <<<"$modes" || fail "/config/database is 
 if (cd "$dir" && compose exec -T kept test -e /config/database/kept_owner); then fail "the owner's password is in kept-config"; fi
 db_env=$(cd "$dir" && compose exec -T db env)
 if grep -qE '^KEPT_DB_|^POSTGRES_PASSWORD=.' <<<"$db_env"; then fail "the database container holds a password in its environment"; fi
-echo "kept holds no owner login; the database container holds no password"
+echo "kept holds the owner login read-only, never in kept-config; the database container holds no password"
 digests=$(file_digests)
 
 step "2. up again: nothing changes"

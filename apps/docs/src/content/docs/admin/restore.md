@@ -17,7 +17,7 @@ refuses a database that has anything in it, so it can't be pointed at the live o
    ```
 
    This runs the CLI in a one-off `kept` container, which has the data volume, the keys, the owner
-   login from your `compose.override.yaml`, and the backup settings (`.env`'s, or those saved in
+   login (`compose.yaml` gives it from 1.14.9), and the backup settings (`.env`'s, or those saved in
    Admin → Backups; see [backups](/admin/backups/#turning-it-on)).
 
 2. **Make an empty database** beside the live one, as the database superuser:

@@ -159,9 +159,9 @@ rete di quel container. Sulla rete ogni login richiede la propria password. Non 
 del servizio `db` (niente `ports:` su di esso): Kept lo raggiunge attraverso la rete di compose.
 
 I container di Kept girano come utente non-root (uid 10001) con filesystem root in sola lettura, tutte
-le capability Linux revocate e `no-new-privileges`. Il servizio `migrate` detiene il login del
-proprietario del database; il container che serve non lo vede mai (il volume `kept-owner` non è montato
-lì) finché non gliene dai uno per il backup notturno ([backup](/it/admin/backups/#come-attivarlo)). `init`
+le capability Linux revocate e `no-new-privileges`. I servizi `migrate` e `kept` detengono il login del
+proprietario del database, con la password letta in sola lettura dal volume `kept-owner`, mai in `kept-config`:
+`kept` esegue il backup notturno ([il login del proprietario](/it/admin/backups/#come-attivarlo)). `init`
 è l'unica eccezione alla regola non-root: gira come root, senza rete e con solo le capability che creano
 `.env` nella tua cartella e te lo danno, poi esce.
 

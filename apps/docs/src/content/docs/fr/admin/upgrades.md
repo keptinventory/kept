@@ -28,6 +28,15 @@ modifier `KEPT_IMAGE` conserve le fichier de la 1.14.4, qui ne transmet pas `KEP
 `KEPT_EXTRA_ADDRESSES` et définit `KEPT_TRUSTED_PROXIES` lui-même. Ces lignes dans `.env` ne font rien tant que
 vous n'avez pas téléchargé le `compose.yaml` de la 1.14.5 (ou `compose.full.yaml`) et exécuté `docker compose up -d`.
 
+### Sauvegardes configurées depuis Administration → Sauvegardes (1.14.9)
+
+À partir de la 1.14.9, `compose.yaml` donne au service `kept` la connexion du propriétaire de la base de données, dont
+la sauvegarde nocturne a besoin, de sorte qu'une cible compartiment ou SFTP se configure dans Administration → Sauvegardes
+sans rien d'autre à changer. Téléchargez le `compose.yaml` de la 1.14.9 (ou `compose.full.yaml`) pour l'obtenir
+([ci-dessus](#paramètres-nécessitant-le-nouveau-composeyaml)) ; d'ici là, Administration → Sauvegardes indique
+"Les sauvegardes ne peuvent pas encore s’exécuter". Un `compose.override.yaml` qui ajoutait la connexion du
+propriétaire pour les sauvegardes peut être retiré (il ne gêne pas s'il reste) ; ses montages de répertoire restent.
+
 ### Caddy et Ollama déplacés vers compose.full.yaml
 
 À partir de la 1.14.5, `compose.yaml` exécute uniquement Kept et sa base de données. Caddy (le profil `https`),
@@ -67,8 +76,8 @@ Depuis la 1.13.0, `compose.yaml` n'a besoin ni d'une copie du dépôt ni de mots
 telle quelle : ses cinq lignes `KEPT_DB_*_PASSWORD` dans `.env` sont utilisées telles quelles
 ([une installation antérieure à la 1.13.0](/fr/install/compose/#une-installation-datant-davant-la-1130)). Deux objets à
 savoir : un `KEPT_IMAGE` vide ne compile plus la copie locale (il exécute le `compose.yaml`
-nommé par la version), et le `compose.override.yaml` de la sauvegarde nocturne lit le mot de passe du propriétaire depuis le
-volume `kept-owner` une fois que `.env` ne le contient plus ([sauvegardes](/fr/admin/backups/#lactiver)).
+nommé par la version), et le mot de passe du propriétaire est lu depuis le volume `kept-owner` une fois que
+`.env` ne le contient plus ([la connexion du propriétaire](/fr/admin/backups/#lactiver)).
 
 Le service `migrate` à usage unique exécute d'abord `kept migrate` : les migrations s'appliquent **une fois, sous un
 verrou de base de données**, avant que la nouvelle version ne réponde à une requête. Les migrations de Kept n'ajoutent que

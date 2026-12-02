@@ -36,11 +36,14 @@ export function backupCron(time: string): string {
 export function resticOf(
   env: Pick<EnvSchema, 'KEPT_RESTIC_BIN' | 'KEPT_RESTIC_CACHE_DIR' | 'KEPT_DATA_DIR'>,
   onLog?: (line: string, command: string) => void,
+  /** Shorter than restic/run.ts's defaults where a request waits (Admin → Backups' Test). */
+  timeouts?: { quick?: number; long?: number },
 ): ResticCli {
   return new ResticCli({
     bin: env.KEPT_RESTIC_BIN ?? 'restic',
     cacheDir: resticCacheDir(env),
     ...(onLog ? { onLog } : {}),
+    ...(timeouts ? { timeouts } : {}),
   });
 }
 

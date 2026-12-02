@@ -156,9 +156,9 @@ comparte la red de ese contenedor. A través de la red cada inicio de sesión ne
 el puerto del servicio `db` (sin `ports:` en él): Kept lo alcanza a través de la red de compose.
 
 Los contenedores de Kept se ejecutan como un usuario sin privilegios de root (uid 10001) con un sistema de archivos raíz de solo lectura, todas las capacidades de Linux
-eliminadas y `no-new-privileges`. El servicio `migrate` tiene el inicio de sesión del propietario
-de la base de datos; el contenedor que sirve no lo ve (el volumen `kept-owner` no está montado allí) hasta que le
-das uno para la copia de seguridad nocturna ([copias de seguridad](/es/admin/backups/#activarlo)). `init` es la única
+eliminadas y `no-new-privileges`. Los servicios `migrate` y `kept` tienen el inicio de sesión del
+propietario de la base de datos, con su contraseña de solo lectura desde el volumen `kept-owner`, nunca en `kept-config`:
+`kept` ejecuta la copia de seguridad nocturna ([el inicio de sesión del propietario](/es/admin/backups/#activarlo)). `init` es la única
 excepción a la regla de no-root: se ejecuta como root, sin red y solo con las capacidades que
 crean `.env` en tu carpeta y te lo dan, y luego termina.
 

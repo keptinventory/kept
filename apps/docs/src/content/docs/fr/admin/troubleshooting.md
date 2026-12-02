@@ -40,7 +40,7 @@ autant de fois qu'il faut.
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | Définissez les deux, ou supprimez les deux pour utiliser la paire générée dans le volume de configuration |
 | `<path>/secrets.json exists but …; fix or restore it` | Le fichier de clés généré est endommagé : remettez les clés depuis [le kit de récupération](/fr/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | Pointez la sauvegarde vers un autre disque |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Donnez au worker `KEPT_OWNER_DATABASE_URL` ([sauvegardes](/fr/admin/backups/#lactiver)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Donnez au worker `KEPT_OWNER_DATABASE_URL` ([l'accès propriétaire](/fr/admin/backups/#lactiver)) |
 | `set one backup target, not …` | Gardez une seule cible parmi `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_BUCKET`, `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | Ajoutez les paramètres S3 qu'il nomme ([stockage](/fr/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | Ajoutez l'identifiant client, ou désactivez l'émetteur |
@@ -157,7 +157,8 @@ Statut indique que la messagerie n'est pas configurée.
 ## Les sauvegardes ne s'exécutent pas, ou l'alerte « Sauvegarde périmée » se déclenche
 
 **Cause :** généralement l'un des cas suivants : aucune cible ou aucun mot de passe (il n'y a pas de sauvegarde non chiffrée), le
-worker sans `KEPT_OWNER_DATABASE_URL`, une cible de répertoire non montée dans le conteneur, ou une cible qui
+worker sans `KEPT_OWNER_DATABASE_URL` (Administration → Sauvegardes indique « Les sauvegardes ne peuvent pas encore s’exécuter » ;
+un `compose.yaml` plus ancien), une cible de répertoire non montée dans le conteneur, ou une cible qui
 n'appartient pas à l'utilisateur de Kept (uid 10001).
 
 **Correctif :** suivez [les sauvegardes](/fr/admin/backups/#lactiver), puis lancez-en une à la main et lisez ce
@@ -197,12 +198,12 @@ majeure Postgres du serveur et que les extensions existent.
 
 ## `kept admin` dit `KEPT_OWNER_DATABASE_URL … is required`
 
-**Cause :** la plupart des commandes d'administration ont besoin de l'accès propriétaire de la base de données, que seul
-le service `migrate` détient.
+**Cause :** la plupart des commandes d'administration ont besoin de l'accès propriétaire de la base de données, que le
+service `migrate` détient, et le service `kept` aussi à partir du `compose.yaml` de la 1.14.9.
 
-**Correctif :** exécutez-les avec `docker compose run --rm migrate admin <command>`, ou pour `rotate-key`,
-`backup`, `restore` et `export`, donnez au service `kept` l'accès propriétaire dans
-`compose.override.yaml` ([la CLI](/fr/admin/cli/#lexécuter-sous-compose)).
+**Correctif :** exécutez-les avec `docker compose run --rm migrate admin <command>`, ou téléchargez le
+`compose.yaml` de cette version, qui donne au service `kept` l'accès propriétaire pour `rotate-key`, `backup`,
+`restore` et `export` ([la CLI](/fr/admin/cli/#lexécuter-sous-compose)).
 
 ## Un conteneur dédié au worker n'est pas en bon état
 

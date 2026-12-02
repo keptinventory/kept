@@ -132,7 +132,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Instalar Kept](/es/install/):** elige cómo ejecutas Kept (Docker Compose, Kubernetes, desde el
   código fuente o Home Assistant) y sigue sus pasos en una sola página.
 - **[Copias de seguridad](/es/admin/backups/):** nocturnas, encriptadas, a un directorio, S3 o SFTP,
-  cada una con una copia que [se abre sin Kept](/es/admin/read-with-restic/).
+  cada una con una copia que [se abre sin Kept](/es/admin/read-with-restic/); se configuran y se prueban en
+  Administrador → Copias de seguridad, sin cambiar Compose ni Helm.
 - **[Qué necesita](/es/install/hardware/):** un contenedor y Postgres; probado con 1 GB de RAM y
   un núcleo de CPU.
 - **[Modelo de seguridad](/es/admin/security-model/):** sin telemetría; nada sale del servidor a menos

@@ -25,14 +25,14 @@ x-kept-image: &kept-image
   security_opt: [no-new-privileges:true]
 
 # What both the serving process and `migrate` read: the keys, the downgrade switch and the backup
-# settings. Backups (D64, D66) are restic, to a directory, an S3 bucket or SFTP. Every
-# backup variable set in .env locks its field in Admin → Backups; empty ones leave it to the
-# screen. The serving process runs the nightly backup, as the database owner, so it also needs
-# KEPT_OWNER_DATABASE_URL from a compose.override.yaml (the docs' Backups page); `migrate` takes
-# the snapshot before an upgrade.
+# settings. Backups (D64, D66) are restic, to a directory, an S3 bucket or SFTP, set up in
+# Admin → Backups with nothing to change here. Every backup variable set in .env locks its field
+# on that page; empty ones leave it to the page. Kept runs the nightly backup as the database
+# owner, so the kept service holds the owner login below; `migrate` takes the snapshot before an
+# upgrade.
 # A directory target is a path inside the container: bind-mount the host directory on both
-# services (the commented `/backups` lines), owned by uid 10001. SFTP's key and known-hosts files
-# are mounted the same way, read-only. compose.env.example explains each variable.
+# services (the commented `/backups` lines), owned by uid 10001. A bucket or SFTP needs no mount:
+# its key is set on the page. compose.env.example explains each variable.
 x-ops-env: &ops-env
   KEPT_BACKUP_DIR: ${KEPT_BACKUP_DIR:-}
   KEPT_BACKUP_PASSWORD: ${KEPT_BACKUP_PASSWORD:-}
@@ -133,7 +133,7 @@ services:
     entrypoint: ["kept"]
     command: ["migrate"]
     restart: "no"
-    # Only the owner login: the serving process never holds it. The
+    # The owner login, as the kept service has it too (for the nightly backup). The
     # public URL and mail settings are for `migrate admin <command>`, whose notices are mailed
     # to the people they concern (D180). The keys (the config volume, read-only, or the two
     # variables) and the backup settings are for the snapshot `kept migrate` takes before it
@@ -176,6 +176,12 @@ services:
       KEPT_DB_APP_PASSWORD_FILE: /config/database/kept_app
       KEPT_DB_AUTH_PASSWORD_FILE: /config/database/kept_auth
       KEPT_DB_SYSTEM_PASSWORD_FILE: /config/database/kept_system
+      # The database owner's login, for the nightly backup (a dump of every table) and
+      # `docker compose exec kept kept admin`: its password comes from the kept-owner volume,
+      # read-only, as for migrate. Remove these two lines and that volume below to keep the owner
+      # login out of this container; Kept's own backups then can't run, and Admin → Backups says so.
+      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
+      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
       # Required; Kept refuses to start without it (`kept: invalid environment: KEPT_PUBLIC_URL`).
       # Not `:?` here, so `docker compose run --rm init` works before .env exists.
       KEPT_PUBLIC_URL: ${KEPT_PUBLIC_URL:-}
@@ -236,6 +242,7 @@ services:
     volumes:
       - kept-data:/data
       - kept-config:/config
+      - kept-owner:/owner:ro
       # - /mnt/backup/kept:/backups
     ports:
       - "${KEPT_HTTP_PORT:-8080}:8080"

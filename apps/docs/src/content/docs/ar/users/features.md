@@ -89,7 +89,8 @@ description: "كل ما يفعله Kept، في قائمة واحدة: الجرد
 
 - **[تثبيت Kept](/ar/install/)**: اختر كيف تشغّل Kept (Docker Compose أو Kubernetes أو من الشيفرة المصدرية أو Home Assistant) واتبع خطواته في صفحة واحدة.
 - **[النسخ الاحتياطي](/ar/admin/backups/)**: ليلي، مشفَّر، إلى دليل، S3 أو SFTP، لكلٍّ نسخة
-  [تُفتح بدون Kept](/ar/admin/read-with-restic/).
+  [تُفتح بدون Kept](/ar/admin/read-with-restic/)؛ يُضبط ويُختبر في الإدارة ← النسخ الاحتياطية، دون
+  أي تغيير في Compose أو Helm.
 - **[ما يحتاجه](/ar/install/hardware/)**: حاوية واحدة و Postgres؛ مُجرَّب على ١ جيجابايت ذاكرة و
   نواة CPU واحدة.
 - **[نموذج الأمان](/ar/admin/security-model/)**: لا تلتمتري؛ لا شيء يغادر الخادم إلا إن فعَّلته.

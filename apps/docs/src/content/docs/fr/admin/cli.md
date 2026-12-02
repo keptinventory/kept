@@ -9,7 +9,7 @@ L'image contient une commande `kept` pour la personne qui fait tourner le serveu
 
 ## L'exécuter sous Compose
 
-La plupart des commandes ont besoin de l'identifiant de connexion **du propriétaire** de la base (`KEPT_OWNER_DATABASE_URL`), que seul le service ponctuel `migrate` détient ; le conteneur de service ne l'a jamais. Son point d'entrée est `kept`, donc :
+La plupart des commandes ont besoin de l'identifiant de connexion **du propriétaire** de la base (`KEPT_OWNER_DATABASE_URL`). Le service ponctuel `migrate` le détient, et le service `kept` aussi à partir du `compose.yaml` de la 1.14.9 (pour la sauvegarde nocturne). Le point d'entrée de `migrate` est `kept`, donc :
 
 ```sh
 docker compose run --rm migrate admin <command>
@@ -17,9 +17,9 @@ docker compose run --rm migrate admin <command>
 
 Deux types de commande ont besoin des volumes du conteneur de service :
 
-- `recovery-kit` lit les clés du volume de configuration et les affiche même sans base de données : `docker compose exec kept kept admin recovery-kit`. avec `KEPT_OWNER_DATABASE_URL` (ci-dessous) il détient aussi le dépôt de sauvegarde, son mot de passe et ses identifiants.
+- `recovery-kit` lit les clés du volume de configuration et les affiche même sans base de données : `docker compose exec kept kept admin recovery-kit`. Avec l'identifiant du propriétaire (le `compose.yaml` de la 1.14.9) il détient aussi le dépôt de sauvegarde, son mot de passe et ses identifiants.
 - `token create` a besoin des clés et des identifiants de connexion du service, que le conteneur `kept` possède : `docker compose exec kept kept admin token create …` ([ci-dessous](#un-jeton-depuis-le-serveur)).
-- `rotate-key`, `backup`, `restore` et `export` ont besoin des clés ou des fichiers ainsi que de l'identifiant du propriétaire. Donnez `KEPT_OWNER_DATABASE_URL` au service `kept` dans un `compose.override.yaml` ([comme pour les sauvegardes](/fr/admin/backups/#lactiver)), puis exécutez-les dans un conteneur ponctuel : `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
+- `rotate-key`, `backup`, `restore` et `export` ont besoin des clés ou des fichiers ainsi que de l'identifiant du propriétaire, que le service `kept` détient ([la connexion du propriétaire](/fr/admin/backups/#lactiver)). Exécutez-les dans un conteneur ponctuel : `docker compose run --rm --no-deps --entrypoint kept kept admin <command>`.
 
 ## Commandes
 

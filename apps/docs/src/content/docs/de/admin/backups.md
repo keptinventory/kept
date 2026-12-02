@@ -22,60 +22,96 @@ Die Schlüssel sind **nicht** im Backup. Bewahre [das Wiederherstellungskit](/de
 
 ## Wohin es gehen kann
 
-| Ziel | Festgelegt mit | Das restic-Repository |
+| Ziel | Was du angibst | Das restic-Repository |
 |---|---|---|
-| Ein Verzeichnis: eine andere Festplatte oder eine auf dem Server gemountete NAS-Freigabe | `KEPT_BACKUP_DIR` (absolut, außerhalb von `KEPT_DATA_DIR`) | `<directory>/restic` |
-| Ein S3-kompatibler Bucket: AWS oder der S3-Endpoint eines anderen Anbieters | `KEPT_BACKUP_S3_BUCKET` und die anderen `KEPT_BACKUP_S3_*` | `restic/` unter `KEPT_BACKUP_S3_PREFIX` |
-| Ein SFTP-Server | `KEPT_BACKUP_SFTP` (`sftp:`-Syntax von restic), `KEPT_BACKUP_SFTP_KEY_FILE`, `KEPT_BACKUP_SFTP_KNOWN_HOSTS` | der Ort, den du angibst |
+| Ein Verzeichnis: eine andere Festplatte oder eine auf dem Server gemountete NAS-Freigabe | seinen Pfad, außerhalb von `KEPT_DATA_DIR` | `<directory>/restic` |
+| Ein S3-kompatibler Bucket: AWS oder der S3-Endpoint eines anderen Anbieters | Endpoint, Region, Bucket, Präfix und Schlüssel | `restic/` unter dem Präfix |
+| Ein SFTP-Server | Host, Port, Benutzer, Pfad, seinen Host-Key und einen privaten Schlüssel | der Pfad, den du angibst |
 
 Setze genau ein Ziel. Bevorzuge einen anderen Rechner oder einen anderen Standort: Ein Verzeichnis auf derselben Festplatte wie Kepts
 Daten wird abgelehnt, und die Statusseite warnt, wenn das Ziel sich eine Festplatte mit ihnen teilt. Der S3-Endpoint von Cloudflare R2
-wurde mit Kept schon genutzt; der von Backblaze B2 sollte funktionieren, wurde aber nicht getestet. SFTP pinnt den Host-Key des Servers aus der known-hosts-Datei und verbindet sich nur, wenn er übereinstimmt.
+wurde mit Kept schon genutzt; der von Backblaze B2 sollte funktionieren, wurde aber nicht getestet. SFTP pinnt den Host-Key des Servers und verbindet sich nur, wenn er übereinstimmt.
 
 ## Aktivieren
 
-Instanz-Admins setzen das Ziel und das Passwort in **Admin → Sicherungen**, über HTTPS, nach
-der Bestätigung des Wiederherstellungskits. "Testen" prüft, ob Kept das Repository öffnen (oder erstellen) kann; "Jetzt ausführen"
-führt eine sofort aus. Eine Umgebungsvariable hat Vorrang vor dieser Seite und erscheint dort als gesperrt, damit ein
-Operator das Ziel im Deployment fest vorgeben kann.
+Alles wird in **Admin → Sicherungen** eingestellt, von einem Instanz-Admin, über HTTPS, nach der
+Bestätigung des [Wiederherstellungskits](/de/admin/recovery-kit/):
 
-**Das Passwort** besteht aus mindestens 12 Zeichen (`KEPT_BACKUP_PASSWORD` oder auf der Seite eingestellt).
-**Kein Passwort, kein Backup:** Kept schreibt niemals ein unverschlüsseltes Backup. Verlierst du das Passwort, ist das
-Backup unlesbar – darum steht das Passwort im Wiederherstellungskit.
+1. **Wähle, wohin die Sicherungen gehen**, und fülle die Felder dafür aus.
+2. **Setze das Passwort**, mindestens 12 Zeichen. **Kein Passwort, kein Backup:** Kept schreibt niemals ein
+   unverschlüsseltes Backup. Verlierst du das Passwort, ist das Backup unlesbar – darum steht das Passwort im
+   Wiederherstellungskit.
+3. **Speichern.** Das Backup läuft jede Nacht zur angezeigten Zeit (UTC).
+4. **Testen**: Kept öffnet das Repository mit dem gespeicherten Passwort oder bietet an, es zu erstellen. Ein Ziel,
+   das nicht innerhalb von 45 Sekunden antwortet, wird gemeldet, mit dem Grund ("Nicht erreichbar", "Falsches
+   Passwort"). **Jetzt ausführen** startet sofort ein Backup.
 
-Das Backup läuft im Worker als Datenbankbesitzer, daher braucht der Worker auch `KEPT_OWNER_DATABASE_URL`.
-Mit Compose übergibt `compose.yaml` bereits jede `KEPT_BACKUP_*`-Variable aus `.env`
-an Kept und an `migrate` (das vor einem Upgrade einen Snapshot macht); eine `compose.override.yaml`
-nebenan ergänzt den Besitzer-Login und, für ein Verzeichnisziel, den Mount bei beiden:
+**Ein Bucket oder SFTP braucht keine Änderung an Docker Compose oder Helm.** Für ein Verzeichnis muss diese
+Festplatte zuerst im Container gemountet sein (siehe unten), denn Kept kann nur dorthin schreiben, wo der Container
+hinsieht.
+
+### Was die Seite speichert, und wer es sieht
+
+- Die Einstellungen liegen in Kepts Datenbank. Das Passwort, der geheime Schlüssel des Buckets und der private
+  SFTP-Schlüssel werden vor dem Speichern **mit Kepts geheimem Schlüssel verschlüsselt** und nie an den Browser
+  zurückgeschickt: Die Seite zeigt "Gespeichert, nie wieder angezeigt" und einen Button "Ersetzen".
+- Sie werden nie in ein Log geschrieben, und das Audit-Log hält fest, dass sich ein Geheimnis geändert hat, nie
+  seinen Wert. Wie jedes Geheimnis in Kept liegen sie auch im Datenbank-Backup weiterhin verschlüsselt.
+- Nur Instanz-Admins können die Seite öffnen oder darauf etwas ändern. "Testen" ist auf 10 Versuche in 10 Minuten
+  pro Admin begrenzt.
+- Eine Änderung macht ein heruntergeladenes Wiederherstellungskit veraltet: Lade es erneut herunter.
+
+### Stattdessen vom Server gesetzt
+
+Eine Umgebungsvariable hat Vorrang vor der Seite und erscheint dort als "Durch die Serverumgebung gesetzt",
+schreibgeschützt, damit ein Operator ein Feld im Deployment fest vorgeben kann: `KEPT_BACKUP_DIR`,
+`KEPT_BACKUP_S3_*` oder `KEPT_BACKUP_SFTP*` legen das Ziel fest, `KEPT_BACKUP_PASSWORD` das Passwort,
+`KEPT_BACKUP_TIME` und `KEPT_BACKUP_KEEP_*` ihre eigenen Felder. Eine Installation, die sie setzt, läuft weiter wie
+bisher. Siehe die [Konfigurationsreferenz](/de/reference/configuration/).
+
+### Der Besitzer-Login
+
+Ein Backup dumpt jede Tabelle, deshalb läuft es als Datenbankbesitzer: Der Prozess, der Kepts
+Hintergrundjobs ausführt, braucht `KEPT_OWNER_DATABASE_URL`.
+
+- **Docker Compose:** `compose.yaml` gibt dem `kept`-Dienst ab 1.14.9 den Besitzer-Login, sein
+  Passwort schreibgeschützt aus dem `kept-owner`-Volume. Mit einer älteren `compose.yaml` lade die
+  dieser Version herunter ([Upgrades](/de/admin/upgrades/)); eine `compose.override.yaml`, die den Login
+  ergänzt hat, funktioniert weiter und kann weg.
+- **Helm:** `backup.enabled` (standardmäßig an) gibt ihn dem Pod, der die Jobs ausführt.
+- Ohne ihn zeigt Admin → Sicherungen "Sicherungen können noch nicht laufen", und **Jetzt ausführen** wartet;
+  ein trotzdem eingerichtetes Backup löst jede Nacht eine Admin-Warnung aus, statt still auszufallen.
+
+### Ein Verzeichnisziel
+
+Mounte die Festplatte bei `kept` und bei `migrate` (das vor einem Upgrade den Snapshot macht), mit einer
+`compose.override.yaml` neben `compose.yaml`:
 
 ```yaml
 services:
   kept:
-    environment:
-      KEPT_OWNER_DATABASE_URL: postgres://kept_owner:${KEPT_DB_OWNER_PASSWORD:-}@db:5432/kept
-      KEPT_DB_OWNER_PASSWORD_FILE: /owner/kept_owner
     volumes:
-      - kept-owner:/owner:ro
       - /mnt/backup/kept:/backups
   migrate:
     volumes:
       - /mnt/backup/kept:/backups
 ```
 
-Das Passwort des Besitzers stammt aus dem `kept-owner`-Volume, wo der Bootstrap es aufbewahrt (eine Installation
-vor 1.13.0 mit `KEPT_DB_OWNER_PASSWORD` in `.env` nutzt stattdessen dieses, und die Dateizeile
-bewirkt nichts).
-
-Dann setze entweder das Ziel und das Passwort auf der Seite, oder fixiere sie in `.env`
-(`KEPT_BACKUP_DIR=/backups`, `KEPT_BACKUP_PASSWORD=…`).
-
-Das Verzeichnis muss Kepts Benutzer gehören:
+Dann wähle **Verzeichnis** mit dem Pfad `/backups`. Das Verzeichnis muss Kepts Benutzer gehören:
 
 ```sh
 sudo mkdir -p /mnt/backup/kept
 sudo chown 10001:10001 /mnt/backup/kept
 sudo chmod 700 /mnt/backup/kept
 ```
+
+Mit Helm gibt `backup.persistence` ihm ein Volume unter `/backups`.
+
+### Home Assistant
+
+Die [Home Assistant-App](/de/install/home-assistant/) führt Kepts eigene Backups nicht aus: Die Backups von
+Home Assistant enthalten Kepts Datenbank, Dateien und Schlüssel. Admin → Sicherungen sagt das dort und bietet
+keine Einstellungen an.
 
 ## Wann und wie lange
 

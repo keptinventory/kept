@@ -41,7 +41,7 @@ process with one line naming it. Common ones:
 | `KEPT_SECRET_KEY and KEPT_AUTH_SECRET are set together or not at all` | Set both, or unset both to use the generated pair in the config volume |
 | `<path>/secrets.json exists but …; fix or restore it` | The generated keys file is damaged: put back the keys from [the recovery kit](/admin/recovery-kit/) |
 | `KEPT_BACKUP_DIR is inside KEPT_DATA_DIR …` | Point the backup at another disk |
-| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Give the worker `KEPT_OWNER_DATABASE_URL` ([backups](/admin/backups/#turning-it-on)) |
+| `a backup target is set, and the nightly backup dumps the database as kept_owner …` | Give the worker `KEPT_OWNER_DATABASE_URL` ([the owner login](/admin/backups/#the-owner-login)) |
 | `set one backup target, not …` | Keep one of `KEPT_BACKUP_DIR`, `KEPT_BACKUP_S3_BUCKET`, `KEPT_BACKUP_SFTP` |
 | `KEPT_STORAGE=s3 needs …` | Add the S3 settings it names ([storage](/admin/storage/)) |
 | `KEPT_OIDC_ISSUER is set without KEPT_OIDC_CLIENT_ID` | Add the client id, or unset the issuer |
@@ -163,8 +163,9 @@ Status says mail isn't configured.
 ## Backups don't run, or the "Backup stale" alert fires
 
 **Cause:** usually one of: no target or no password (there is no unencrypted backup), the worker
-without `KEPT_OWNER_DATABASE_URL`, a directory target not mounted on the container, or one not
-owned by Kept's user (uid 10001).
+without `KEPT_OWNER_DATABASE_URL` (Admin → Backups says "Backups can't run yet"; an older
+`compose.yaml`), a directory target not mounted on the container, or one not owned by Kept's user
+(uid 10001).
 
 **Fix:** follow [backups](/admin/backups/#turning-it-on), then run one by hand and read what it
 says:
@@ -203,12 +204,12 @@ never point the restore at the live one.
 
 ## `kept admin` says `KEPT_OWNER_DATABASE_URL … is required`
 
-**Cause:** most admin commands need the database owner's login, which only the `migrate` service
-holds.
+**Cause:** most admin commands need the database owner's login, which the `migrate` service holds,
+and the `kept` service too from 1.14.9's `compose.yaml`.
 
-**Fix:** run them as `docker compose run --rm migrate admin <command>`, or for `rotate-key`,
-`backup`, `restore` and `export`, give the `kept` service the owner login in
-`compose.override.yaml` ([the CLI](/admin/cli/#running-it-under-compose)).
+**Fix:** run them as `docker compose run --rm migrate admin <command>`, or download this version's
+`compose.yaml`, which gives the `kept` service the owner login for `rotate-key`, `backup`,
+`restore` and `export` ([the CLI](/admin/cli/#running-it-under-compose)).
 
 ## A worker-only container is unhealthy
 

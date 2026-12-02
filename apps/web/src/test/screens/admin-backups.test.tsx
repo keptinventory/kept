@@ -234,6 +234,47 @@ describe('Admin → Backups', () => {
     });
   });
 
+  // #377: set up from this page alone, so the page says when the worker can't run it.
+  describe('when the worker has no database owner login', () => {
+    it('says why backups can’t run and what fixes it; Run now waits, Test still works', async () => {
+      const state = ownerScenario();
+      ops(state).settings.runner = 'no_owner_login';
+      await renderApp('/admin/backups', { state });
+      const title = await screen.findByText('Backups can’t run yet');
+      // The title's sibling is the notice's body.
+      const notice = title.parentElement;
+      expect(notice?.textContent).toContain('Kept’s worker has no database owner login');
+      expect(notice?.textContent).toContain(
+        'download this version’s compose.yaml and run docker compose up -d again',
+      );
+      expect(notice?.textContent).toContain('With Helm, turn backup.enabled on.');
+      expect(screen.getByRole('button', { name: 'Run now' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Test' })).toBeEnabled();
+    });
+
+    it('says nothing when the worker can back up, or before one has said', async () => {
+      for (const runner of ['ready', null] as const) {
+        const state = ownerScenario();
+        ops(state).settings.runner = runner;
+        const view = await renderApp('/admin/backups', { state });
+        expect(await screen.findByRole('button', { name: 'Run now' })).toBeEnabled();
+        expect(screen.queryByText('Backups can’t run yet')).not.toBeInTheDocument();
+        view.unmount();
+      }
+    });
+
+    it('puts the server’s refusal in words', async () => {
+      await activateLocale('en');
+      const wrapper = ({ children }: { children: ReactNode }) => (
+        <AppProviders locale="en">{children}</AppProviders>
+      );
+      const { result } = renderHook(() => useBackupErrorText(), { wrapper });
+      expect(result.current(new ApiError(409, 'backup_no_owner_login', 'x'))).toBe(
+        'Backups can’t run yet: Kept’s worker has no database owner login.',
+      );
+    });
+  });
+
   it('is for instance admins only', async () => {
     await renderApp('/admin/backups', { state: memberScenario() });
     expect(await screen.findByText('For instance admins')).toBeInTheDocument();

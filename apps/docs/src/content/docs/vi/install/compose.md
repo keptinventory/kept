@@ -156,9 +156,9 @@ chia sẻ mạng của container đó. Qua mạng mọi đăng nhập đều c�
 cổng của dịch vụ `db` (không `ports:` trên nó): Kept truy cập nó qua mạng compose.
 
 Các container của Kept chạy với người dùng không phải root (uid 10001) với hệ thống tệp gốc chỉ đọc, mọi
-khả năng Linux bị loại bỏ và `no-new-privileges`. Dịch vụ `migrate` nắm đăng nhập của chủ sở hữu
-cơ sở dữ liệu; container phục vụ không bao giờ thấy nó (volume `kept-owner` không được gắn đó) cho đến khi bạn
-cấp cho nó một cái cho sao lưu đêm ([sao lưu](/vi/admin/backups/#bật-lên)). `init` là một
+khả năng Linux bị loại bỏ và `no-new-privileges`. Các dịch vụ `migrate` và `kept` nắm đăng nhập của chủ sở hữu
+cơ sở dữ liệu, mật khẩu của nó được đọc từ volume `kept-owner` ở chế độ chỉ đọc, không bao giờ nằm trong `kept-config`:
+`kept` chạy bản sao lưu đêm ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)). `init` là một
 ngoại lệ duy nhất đối với quy tắc không phải root: nó chạy với quyền root, không có mạng và chỉ những khả năng
 tạo `.env` trong thư mục của bạn và đưa nó cho bạn, và thoát.
 

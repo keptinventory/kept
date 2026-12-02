@@ -29576,3 +29576,15 @@ msgstr "Usar el icono del tipo"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Aparece en el menú, en Inicio y dondequiera que se liste esta ubicación. Sin uno, aparece el icono del tipo."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Backups can’t run yet"
+msgstr "Las copias de seguridad aún no pueden ejecutarse"
+
+#: src/components/ops/backup-target-form.tsx
+msgid "Backups can’t run yet: Kept’s worker has no database owner login."
+msgstr "Las copias de seguridad aún no pueden ejecutarse: el proceso de tareas de Kept no tiene el acceso del propietario de la base de datos."
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+msgstr "El proceso de tareas de Kept no tiene el acceso del propietario de la base de datos, que una copia de seguridad necesita. Con Docker Compose, descarga el <0>{composeFile}</0> de esta versión y vuelve a ejecutar <1>{command}</1>. Con Helm, activa <2>{helmValue}</2>."

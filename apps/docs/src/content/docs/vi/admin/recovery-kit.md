@@ -27,7 +27,7 @@ Từ máy chủ, vào bất cứ lúc nào:
 docker compose exec kept kept admin recovery-kit
 ```
 
-Nó in ra thiết bị đầu cuối; không có gì được ghi ở bất cứ đâu. `--format html` cho trang có thể in, và `--out <file>` ghi nó vào một tập tin chỉ bạn có thể đọc. Các khóa vẫn in ra ngay cả khi cơ sở dữ liệu bị sập; phần bản sao lưu cần đăng nhập của chủ sở hữu cơ sở dữ liệu (`KEPT_OWNER_DATABASE_URL`, `compose.override.yaml` mà [bản sao lưu](/vi/admin/backups/#bật-lên) sử dụng cung cấp nó), và nếu không có nó, bộ khôi phục sẽ báo là thiếu. Với đăng nhập đó, việc in được tính là một lần tải xuống (dưới đây) và được kiểm toán.
+Nó in ra thiết bị đầu cuối; không có gì được ghi ở bất cứ đâu. `--format html` cho trang có thể in, và `--out <file>` ghi nó vào một tập tin chỉ bạn có thể đọc. Các khóa vẫn in ra ngay cả khi cơ sở dữ liệu bị sập; phần bản sao lưu cần đăng nhập của chủ sở hữu cơ sở dữ liệu (`KEPT_OWNER_DATABASE_URL`, mà dịch vụ `kept` có: [đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)), và nếu không có nó, bộ khôi phục sẽ báo là thiếu. Với đăng nhập đó, việc in được tính là một lần tải xuống (dưới đây) và được kiểm toán.
 
 Từ web: **Quản trị → Trạng thái → Bộ khôi phục → Tải bộ khôi phục**, với tư cách là quản trị viên phiên bản, chỉ qua HTTPS, sau khi nhập lại mật khẩu của bạn (hoặc, đối với tài khoản không có mật khẩu, trong vòng mười phút sau khi đăng nhập: đăng nhập bằng khóa truy cập được tính; nếu không thì "Đăng nhập lại"). Chọn một tập tin văn bản hoặc một trang có thể in. Mỗi lần tải xuống đều được kiểm toán, và không có gì của bộ khôi phục được giữ ở bất cứ đâu mà một khách truy cập sau này có thể mở nó.
 
@@ -45,4 +45,4 @@ Với `KEPT_SECRET_KEY` và `KEPT_AUTH_SECRET` trong môi trường của bạn 
 docker compose exec kept kept admin rotate-key
 ```
 
-tạo một khóa mới thành khóa hiện tại và gói lại mọi bí mật đã lưu trữ dưới khóa đó. Nó cần đăng nhập của chủ sở hữu cơ sở dữ liệu, nên dịch vụ `kept` phải có `KEPT_OWNER_DATABASE_URL` (`compose.override.yaml` mà [bản sao lưu](/vi/admin/backups/#bật-lên) sử dụng cung cấp nó). Nó nói những gì cần đặt nếu bạn tự quản lý khóa. Khóa cũ chuyển sang danh sách đã nghỉ hưu, vì vậy các bản sao lưu được tạo trước khi xoay khóa vẫn mở được: hãy tải xuống một bộ khôi phục mới sau đó.
+tạo một khóa mới thành khóa hiện tại và gói lại mọi bí mật đã lưu trữ dưới khóa đó. Nó cần đăng nhập của chủ sở hữu cơ sở dữ liệu, nên dịch vụ `kept` phải có `KEPT_OWNER_DATABASE_URL` ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)). Nó nói những gì cần đặt nếu bạn tự quản lý khóa. Khóa cũ chuyển sang danh sách đã nghỉ hưu, vì vậy các bản sao lưu được tạo trước khi xoay khóa vẫn mở được: hãy tải xuống một bộ khôi phục mới sau đó.

@@ -21201,3 +21201,15 @@ msgstr "使用类型的图标"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "显示在菜单、首页以及列出此空间的所有位置。未选择时显示类型的图标。"
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Backups can’t run yet"
+msgstr "备份暂时无法运行"
+
+#: src/components/ops/backup-target-form.tsx
+msgid "Backups can’t run yet: Kept’s worker has no database owner login."
+msgstr "备份暂时无法运行：Kept 的后台进程没有数据库所有者的登录信息。"
+
+#: src/routes/_app/admin.backups.tsx
+msgid "Kept’s worker has no database owner login, which a backup needs. With Docker Compose, download this version’s <0>{composeFile}</0> and run <1>{command}</1> again. With Helm, turn <2>{helmValue}</2> on."
+msgstr "Kept 的后台进程没有数据库所有者的登录信息，而备份需要它。使用 Docker Compose 时，请下载此版本的 <0>{composeFile}</0>，然后再次运行 <1>{command}</1>。使用 Helm 时，请开启 <2>{helmValue}</2>。"
