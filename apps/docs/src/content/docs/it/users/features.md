@@ -47,7 +47,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Il grafo](/it/users/graph/)**: i posti, le scatole e gli oggetti di un luogo in 2D o 3D.
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Il codice QR contiene il link o **Solo il
-  codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. Modulo: Etichette e codici QR.
+  codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. Modulo: Etichette e codici QR.
 - **[Sessioni di scansione](/it/users/scanning-sessions/)**: conta una mensola, impacchetta una scatola, sposta una pila, una
   scansione dopo l'altra.
 - **[Conteggi e inventari](/it/users/counts/)**: conta un posto, vedi cosa manca, confronta con il

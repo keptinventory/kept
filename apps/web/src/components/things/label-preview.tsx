@@ -20,7 +20,8 @@ import { useLabelMeasure } from '@/components/labels/fit';
 import { LabelCell } from '@/components/labels/label-cell';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
 import { useQrContent, useQrEncoder } from '@/components/labels/qr';
-import { rememberedStock, useStockText } from '@/components/labels/stock-picker';
+import { DEFAULT_STOCK, rememberedStock, useStockText } from '@/components/labels/stock-picker';
+import { useLabelStocks, useLocationAccount } from '@/components/labels/stocks';
 import { LinkButton, LoadingRows, Notice, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
@@ -39,12 +40,13 @@ export default function LabelPreview() {
   const qr = useQrContent();
   const { measure } = useLabelMeasure();
   const [stockKey] = useState(rememberedStock);
-  const stock = labelStock(stockKey);
+  const own = useLabelStocks(useLocationAccount(thing.locationId));
+  const stock = own.resolve(stockKey) ?? labelStock(DEFAULT_STOCK);
   const body: CreateLabelBatchBody = {
     locationId: thing.locationId,
     kind: 'things',
     thingIds: [thing.id],
-    stock: stockKey,
+    stock: stock.key,
     startCell: 1,
   };
   const preview = useQuery({

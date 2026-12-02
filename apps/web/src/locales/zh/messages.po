@@ -21201,3 +21201,376 @@ msgstr "使用类型的图标"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "显示在菜单、首页以及列出此空间的所有位置。未选择时显示类型的图标。"
+
+#: src/components/labels/label-setup.tsx
+msgid "{0} (copy)"
+msgstr "{0}（副本）"
+
+#: src/components/labels/sheet.tsx
+msgid "{0} mm"
+msgstr "{0} 毫米"
+
+#: src/components/labels/label-setup.tsx
+msgid "{cols} × {rows} labels, each {cell}"
+msgstr "{cols} × {rows} 张标签，每张 {cell}"
+
+#: src/components/labels/stock-picker.tsx
+msgid "{cols} × {rows}, each {cell}"
+msgstr "{cols} × {rows}，每张 {cell}"
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> and its calibration go for everyone who prints with it."
+msgstr "<0>{name}</0> 及其校准将对所有用它打印的人删除。"
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> goes from the stock picker in every location of this account. Batches printed on it reprint on the default sheet."
+msgstr "<0>{name}</0> 将从此账户所有地点的标签纸选择中消失。用它打印过的批次将在默认标签纸上重新打印。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A built-in sheet's figures, to adjust to yours."
+msgstr "内置标签纸的尺寸，可按你的纸张调整。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A figure is out of range."
+msgstr "有一个数值超出范围。"
+
+#: src/components/labels/label-setup.tsx
+msgid "A printer's correction, for when its labels land a little off. Choose it when printing; it moves every sheet printed with it."
+msgstr "打印机的校正，用于标签印得略有偏差时。打印时选择它，它会移动用这台打印机打印的每一张纸。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A sheet holds at most 200 labels."
+msgstr "一张标签纸最多 200 张标签。"
+
+#: src/routes/_app/labels.tsx
+msgid "A sheet that was deleted"
+msgstr "已删除的标签纸"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Across, the margins, labels and gaps come to {sum}; the page is {size} wide."
+msgstr "横向上，边距、标签和间距合计 {sum}；页面宽 {size}。"
+
+#: src/components/labels/label-setup.tsx
+msgid "Add one for a sheet the built-in stocks don't cover."
+msgstr "为内置规格未覆盖的标签纸添加一个。"
+
+#: src/components/labels/label-setup.tsx
+msgid "Add your printer, print the test page, then enter how far off it is."
+msgstr "添加你的打印机，打印测试页，然后填入偏差多少。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "An empty A4 sheet"
+msgstr "空白 A4 纸"
+
+#: src/routes/_print/label-test.tsx
+msgid "Back to sheets and printers"
+msgstr "返回标签纸和打印机"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between a label and the one below."
+msgstr "标签与下方标签之间。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between two labels side by side."
+msgstr "左右相邻两张标签之间。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Bottom margin"
+msgstr "下边距"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change printer"
+msgstr "修改打印机"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change sheet template"
+msgstr "修改标签纸模板"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Check the figure that is off; Kept won't change one to make them fit."
+msgstr "检查出错的那个数值；Kept 不会为了对齐而修改任何数值。"
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this printer?"
+msgstr "删除这台打印机？"
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this sheet template?"
+msgstr "删除这个标签纸模板？"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Down, the margins, labels and gaps come to {sum}; the page is {size} high."
+msgstr "纵向上，边距、标签和间距合计 {sum}；页面高 {size}。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter a figure."
+msgstr "请输入数值。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Fill in every figure to check that they add up to the page."
+msgstr "填写所有数值，以检查它们是否与页面相符。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "From {low} to {high} %."
+msgstr "从 {low} 到 {high} %。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "From −{most} to {most}."
+msgstr "从 −{most} 到 {most}。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap across"
+msgstr "横向间距"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap down"
+msgstr "纵向间距"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "in"
+msgstr "英寸"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label height"
+msgstr "标签高度"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label width"
+msgstr "标签宽度"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code and the short ID."
+msgstr "这个尺寸的标签打印二维码和短 ID。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code, the short ID, the name and the place."
+msgstr "这个尺寸的标签打印二维码、短 ID、名称和位置。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this small print the short ID only: a QR code wouldn't scan."
+msgstr "这么小的标签只打印短 ID：二维码将无法扫描。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Leave the scale at 100 % unless the test page's 100 mm ruler measures otherwise: if it measures 99 mm, enter 101 %."
+msgstr "除非测试页上的 100 毫米标尺量出来不同，否则保持 100 %：若量得 99 毫米，就填 101 %。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left and right are the paper's own sides, whatever the language: hold the sheet as it goes into the printer."
+msgstr "左和右指纸张本身的两边，与语言无关：按纸张送入打印机的方向拿着它。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left margin"
+msgstr "左边距"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Margins"
+msgstr "边距"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "mm"
+msgstr "毫米"
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it down."
+msgstr "数值越大越往下移。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it right."
+msgstr "数值越大越往右移。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move across"
+msgstr "横向移动"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move down"
+msgstr "纵向移动"
+
+#: src/components/labels/label-setup.tsx
+msgid "Moved {x} across, {y} down"
+msgstr "横向移动 {x}，纵向移动 {y}"
+
+#: src/components/labels/label-setup.tsx
+msgid "New printer"
+msgstr "新打印机"
+
+#: src/components/labels/label-setup.tsx
+msgid "New sheet template"
+msgstr "新标签纸模板"
+
+#: src/components/labels/label-setup.tsx
+#: src/routes/_print/label-test.tsx
+#: src/routes/_print/labels.$batchId.tsx
+msgid "No correction"
+msgstr "不校正"
+
+#: src/components/labels/label-setup.tsx
+msgid "No printers yet"
+msgstr "还没有打印机"
+
+#: src/components/labels/label-setup.tsx
+msgid "No sheet templates yet"
+msgstr "还没有标签纸模板"
+
+#: src/components/labels/label-setup.tsx
+msgid "None matches the search."
+msgstr "没有符合搜索的结果。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page"
+msgstr "页面"
+
+#: src/components/labels/label-setup.tsx
+msgid "Page {page}"
+msgstr "页面 {page}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page height"
+msgstr "页面高度"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page width"
+msgstr "页面宽度"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Preview"
+msgstr "预览"
+
+#: src/components/labels/label-setup.tsx
+msgid "Print a test page"
+msgstr "打印测试页"
+
+#: src/routes/_print/label-test.tsx
+msgid "Print it on plain paper at scale 100%, hold it against the label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. Enter that in the printer's correction, then print the test page again."
+msgstr "用普通纸按 100% 比例打印，对着光贴在标签纸上，看十字线离标签中心有多远。把偏差填入打印机的校正，然后再打印一次测试页。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
+msgstr "用普通纸打印测试页，对着光贴在标签纸上，看十字线离标签中心有多远。若偏右 1 毫米，就把横向移动设为 −1 毫米。"
+
+#: src/components/history/labels.ts
+msgid "Printer added"
+msgstr "已添加打印机"
+
+#: src/components/history/labels.ts
+msgid "Printer calibration changed"
+msgstr "打印机校准已更改"
+
+#: src/components/history/labels.ts
+msgid "Printer deleted"
+msgstr "已删除打印机"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printer saved"
+msgstr "打印机已保存"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printers"
+msgstr "打印机"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code and short ID"
+msgstr "二维码和短 ID"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code, short ID, name and place"
+msgstr "二维码、短 ID、名称和位置"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Right margin"
+msgstr "右边距"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale across"
+msgstr "横向缩放"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale down"
+msgstr "纵向缩放"
+
+#: src/components/labels/label-setup.tsx
+msgid "Scaled {x} % across, {y} % down"
+msgstr "横向缩放 {x} %，纵向缩放 {y} %"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheets and printers"
+msgstr "搜索标签纸和打印机"
+
+#: src/components/history/labels.ts
+msgid "Sheet template added"
+msgstr "已添加标签纸模板"
+
+#: src/components/history/labels.ts
+msgid "Sheet template changed"
+msgstr "标签纸模板已更改"
+
+#: src/components/history/labels.ts
+msgid "Sheet template deleted"
+msgstr "已删除标签纸模板"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet template saved"
+msgstr "标签纸模板已保存"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet templates"
+msgstr "标签纸模板"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Start from"
+msgstr "从这里开始"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet.tsx
+#: src/components/on-demand-route-error.tsx
+#: src/routes/_print/label-test.tsx
+msgid "Test page"
+msgstr "测试页"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures add up to the page."
+msgstr "数值与页面相符。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures come within {half} of the page: a maker's rounding."
+msgstr "数值与页面相差不超过 {half}：属于厂商的四舍五入。"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures don't add up"
+msgstr "数值不相符"
+
+#: src/components/labels/label-setup.tsx
+msgid "The figures don't add up to the page. Check the one that is off."
+msgstr "数值与页面不符。请检查出错的那个。"
+
+#: src/components/labels/printer-editor.tsx
+msgid "The printer, as the household knows it."
+msgstr "打印机，用家里人熟悉的名字。"
+
+#: src/routes/_print/labels.$batchId.tsx
+msgid "The sheet this batch was made for was deleted. It prints on {stockTitle} instead."
+msgstr "这一批原本使用的标签纸已被删除，将改用 {stockTitle} 打印。"
+
+#: src/components/labels/stock-picker.tsx
+msgid "the short ID only"
+msgstr "仅短 ID"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Top margin"
+msgstr "上边距"
+
+#: src/components/labels/label-setup.tsx
+msgid "Viewers see the sheets and printers; members, admins and owners change them."
+msgstr "查看者可以看到标签纸和打印机；成员、管理员和所有者可以修改。"
+
+#: src/components/labels/label-setup.tsx
+msgid "Your own label sheets, beside the built-in ones when printing in every location of this account. Enter the figures from the sheet's packet or the maker's template."
+msgstr "你自己的标签纸，在此账户所有地点打印时与内置规格并列。请按包装或厂商模板填写数值。"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Your own sheets and printers"
+msgstr "你的标签纸和打印机"

@@ -52,6 +52,46 @@ and scans more easily on small labels. Only Kept's own scanner reads a code-only
 camera shows just the text. Labels of both kinds keep working, and the choice is remembered on this
 browser, like the stock.
 
+### Your own sheets
+
+A sheet that isn't in the list gets a template of its own: Settings → Account → **Labels** →
+**New sheet template** (or **Your own sheets and printers** under the stocks). Enter the page size,
+the columns and rows, the label's width and height, the gap across and down, and the four margins,
+from the packet or the maker's template; **Start from** fills them in from a built-in sheet to
+adjust. Left and right are the paper's own sides in every language. The sizes follow **Units**: mm,
+or inches.
+
+The figures say more than a layout needs (left margin + labels + gaps + right margin is the page's
+width), so Kept checks that they add up as you type and says by how much they don't, across or
+down. It never changes a figure to make them fit. Makers round their figures, so half a millimetre
+per axis passes. The **Preview** beside the form draws the page and its labels from the same
+figures. A sheet holds at most 200 labels.
+
+Saved templates show in the **Label stock** picker beside the built-in stocks, in every location
+of the account. **Copy** starts a new one from a template. What a label prints follows its size:
+a label under 15 mm on a side prints **the short ID only**, as narrow tape does, since a QR code
+that small wouldn't scan; under 25 mm high or 45 mm wide, the QR code and the short ID; larger,
+the name and place too. Owners, admins and members make and change templates; owners and admins
+delete them. A batch made on a template that was deleted since reprints on the default sheet, and
+the print page says so.
+
+### Printer calibration
+
+Some printers feed the paper a little off, so every label lands a millimetre or two away from its
+cell. A **printer** (Settings → Account → **Labels** → **New printer**) holds the correction:
+**Move across** and **Move down** in mm (more moves the print right or down), and, only if needed,
+**Scale across** and **Scale down** in per cent. It belongs to the printer, not the sheet: choose
+it under **Printer** on the print page, and it moves every sheet printed with it. The choice is
+remembered on this browser.
+
+To find the figures, **Print a test page** on plain paper at scale 100 %: it draws every cell's
+outline and a crosshair at its centre, with a 100 mm ruler across and one down. Hold it against
+the label sheet in front of a light and see how far the crosshairs sit from the middle of the
+labels: if they print 1 mm too far right, enter −1 mm across. If the 100 mm ruler measures 99 mm,
+enter 101 %. Print the test page again to check.
+
+### After printing
+
 Afterwards, **Printed OK?** asks about the batch you just printed and records it; from then on
 those things and places show the amber tape. **Recent
 batches** shows what each one holds, when and where it was made and whether it printed; one not

@@ -31559,3 +31559,376 @@ msgstr "Використати іконку різновиду"
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Показується в меню, на «Головній» і всюди, де є ця локація. Без неї показується іконка різновиду."
+
+#: src/components/labels/label-setup.tsx
+msgid "{0} (copy)"
+msgstr "{0} (копія)"
+
+#: src/components/labels/sheet.tsx
+msgid "{0} mm"
+msgstr "{0} мм"
+
+#: src/components/labels/label-setup.tsx
+msgid "{cols} × {rows} labels, each {cell}"
+msgstr "{cols} × {rows} етикеток, кожна {cell}"
+
+#: src/components/labels/stock-picker.tsx
+msgid "{cols} × {rows}, each {cell}"
+msgstr "{cols} × {rows}, кожна {cell}"
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> and its calibration go for everyone who prints with it."
+msgstr "<0>{name}</0> і її калібрування зникнуть для всіх, хто з нею друкує."
+
+#: src/components/labels/label-setup.tsx
+msgid "<0>{name}</0> goes from the stock picker in every location of this account. Batches printed on it reprint on the default sheet."
+msgstr "<0>{name}</0> зникне з вибору носія в усіх місцях цього облікового запису. Партії, надруковані на ньому, передрукуються на типовому аркуші."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A built-in sheet's figures, to adjust to yours."
+msgstr "Розміри вбудованого аркуша, щоб підлаштувати під ваш."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A figure is out of range."
+msgstr "Один із розмірів поза допустимими межами."
+
+#: src/components/labels/label-setup.tsx
+msgid "A printer's correction, for when its labels land a little off. Choose it when printing; it moves every sheet printed with it."
+msgstr "Поправка принтера, коли його етикетки лягають трохи не там. Виберіть її під час друку; вона зсуває кожен аркуш, надрукований нею."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "A sheet holds at most 200 labels."
+msgstr "На аркуші щонайбільше 200 етикеток."
+
+#: src/routes/_app/labels.tsx
+msgid "A sheet that was deleted"
+msgstr "Видалений аркуш"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Across, the margins, labels and gaps come to {sum}; the page is {size} wide."
+msgstr "По ширині поля, етикетки й проміжки дають {sum}; сторінка завширшки {size}."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add one for a sheet the built-in stocks don't cover."
+msgstr "Додайте шаблон для аркуша, якого немає серед вбудованих."
+
+#: src/components/labels/label-setup.tsx
+msgid "Add your printer, print the test page, then enter how far off it is."
+msgstr "Додайте свій принтер, надрукуйте тестову сторінку й укажіть, наскільки він зсуває друк."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "An empty A4 sheet"
+msgstr "Порожній аркуш A4"
+
+#: src/routes/_print/label-test.tsx
+msgid "Back to sheets and printers"
+msgstr "Назад до аркушів і принтерів"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between a label and the one below."
+msgstr "Між етикеткою та тією, що нижче."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Between two labels side by side."
+msgstr "Між двома етикетками поруч."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Bottom margin"
+msgstr "Нижнє поле"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change printer"
+msgstr "Змінити принтер"
+
+#: src/components/labels/label-setup.tsx
+msgid "Change sheet template"
+msgstr "Змінити шаблон аркуша"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Check the figure that is off; Kept won't change one to make them fit."
+msgstr "Перевірте неправильний розмір; Kept не змінює жодного, щоб усе зійшлося."
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this printer?"
+msgstr "Видалити цей принтер?"
+
+#: src/components/labels/label-setup.tsx
+msgid "Delete this sheet template?"
+msgstr "Видалити цей шаблон аркуша?"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Down, the margins, labels and gaps come to {sum}; the page is {size} high."
+msgstr "По висоті поля, етикетки й проміжки дають {sum}; сторінка заввишки {size}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Enter a figure."
+msgstr "Введіть значення."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Fill in every figure to check that they add up to the page."
+msgstr "Заповніть усі розміри, щоб перевірити, чи вони дають сторінку."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From {low} to {high} %."
+msgstr "Від {low} до {high} %."
+
+#: src/components/labels/printer-editor.tsx
+msgid "From −{most} to {most}."
+msgstr "Від −{most} до {most}."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap across"
+msgstr "Проміжок по горизонталі"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Gap down"
+msgstr "Проміжок по вертикалі"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "in"
+msgstr "дюйм"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label height"
+msgstr "Висота етикетки"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Label width"
+msgstr "Ширина етикетки"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code and the short ID."
+msgstr "Етикетки такого розміру мають QR-код і короткий ID."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this size print the QR code, the short ID, the name and the place."
+msgstr "Етикетки такого розміру мають QR-код, короткий ID, назву й місце."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Labels this small print the short ID only: a QR code wouldn't scan."
+msgstr "Такі малі етикетки мають лише короткий ID: QR-код не зчитався б."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Leave the scale at 100 % unless the test page's 100 mm ruler measures otherwise: if it measures 99 mm, enter 101 %."
+msgstr "Залиште масштаб 100 %, якщо 100-мм лінійка тестової сторінки не показує інше: якщо вона має 99 мм, введіть 101 %."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left and right are the paper's own sides, whatever the language: hold the sheet as it goes into the printer."
+msgstr "Ліво й право — це боки самого паперу, хоч би якою була мова: тримайте аркуш так, як він входить у принтер."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Left margin"
+msgstr "Ліве поле"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Margins"
+msgstr "Поля"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/printer-editor.tsx
+#: src/components/labels/sheet-editor.tsx
+msgid "mm"
+msgstr "мм"
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it down."
+msgstr "Більше значення зсуває донизу."
+
+#: src/components/labels/printer-editor.tsx
+msgid "More moves it right."
+msgstr "Більше значення зсуває праворуч."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move across"
+msgstr "Зсув по горизонталі"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Move down"
+msgstr "Зсув по вертикалі"
+
+#: src/components/labels/label-setup.tsx
+msgid "Moved {x} across, {y} down"
+msgstr "Зсув {x} по горизонталі, {y} по вертикалі"
+
+#: src/components/labels/label-setup.tsx
+msgid "New printer"
+msgstr "Новий принтер"
+
+#: src/components/labels/label-setup.tsx
+msgid "New sheet template"
+msgstr "Новий шаблон аркуша"
+
+#: src/components/labels/label-setup.tsx
+#: src/routes/_print/label-test.tsx
+#: src/routes/_print/labels.$batchId.tsx
+msgid "No correction"
+msgstr "Без поправки"
+
+#: src/components/labels/label-setup.tsx
+msgid "No printers yet"
+msgstr "Принтерів ще немає"
+
+#: src/components/labels/label-setup.tsx
+msgid "No sheet templates yet"
+msgstr "Шаблонів аркушів ще немає"
+
+#: src/components/labels/label-setup.tsx
+msgid "None matches the search."
+msgstr "Нічого не відповідає пошуку."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page"
+msgstr "Сторінка"
+
+#: src/components/labels/label-setup.tsx
+msgid "Page {page}"
+msgstr "Сторінка {page}"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page height"
+msgstr "Висота сторінки"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Page width"
+msgstr "Ширина сторінки"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Preview"
+msgstr "Попередній перегляд"
+
+#: src/components/labels/label-setup.tsx
+msgid "Print a test page"
+msgstr "Надрукувати тестову сторінку"
+
+#: src/routes/_print/label-test.tsx
+msgid "Print it on plain paper at scale 100%, hold it against the label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. Enter that in the printer's correction, then print the test page again."
+msgstr "Надрукуйте її на звичайному папері в масштабі 100%, прикладіть до аркуша етикеток проти світла й подивіться, наскільки перехрестя віддалені від середини етикеток. Внесіть це в поправку принтера й надрукуйте тестову сторінку знову."
+
+#: src/components/labels/printer-editor.tsx
+msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
+msgstr "Надрукуйте тестову сторінку на звичайному папері, прикладіть до аркуша етикеток проти світла й подивіться, наскільки перехрестя віддалені від середини етикеток. Якщо вони на 1 мм правіше, зсуньте друк на −1 мм по горизонталі."
+
+#: src/components/history/labels.ts
+msgid "Printer added"
+msgstr "Принтер додано"
+
+#: src/components/history/labels.ts
+msgid "Printer calibration changed"
+msgstr "Калібрування принтера змінено"
+
+#: src/components/history/labels.ts
+msgid "Printer deleted"
+msgstr "Принтер видалено"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printer saved"
+msgstr "Принтер збережено"
+
+#: src/components/labels/label-setup.tsx
+msgid "Printers"
+msgstr "Принтери"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code and short ID"
+msgstr "QR-код і короткий ID"
+
+#: src/components/labels/stock-picker.tsx
+msgid "QR code, short ID, name and place"
+msgstr "QR-код, короткий ID, назва й місце"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Right margin"
+msgstr "Праве поле"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale across"
+msgstr "Масштаб по горизонталі"
+
+#: src/components/labels/printer-editor.tsx
+msgid "Scale down"
+msgstr "Масштаб по вертикалі"
+
+#: src/components/labels/label-setup.tsx
+msgid "Scaled {x} % across, {y} % down"
+msgstr "Масштаб {x} % по горизонталі, {y} % по вертикалі"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheets and printers"
+msgstr "Шукати аркуші й принтери"
+
+#: src/components/history/labels.ts
+msgid "Sheet template added"
+msgstr "Шаблон аркуша додано"
+
+#: src/components/history/labels.ts
+msgid "Sheet template changed"
+msgstr "Шаблон аркуша змінено"
+
+#: src/components/history/labels.ts
+msgid "Sheet template deleted"
+msgstr "Шаблон аркуша видалено"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet template saved"
+msgstr "Шаблон аркуша збережено"
+
+#: src/components/labels/label-setup.tsx
+msgid "Sheet templates"
+msgstr "Шаблони аркушів"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Start from"
+msgstr "Почати з"
+
+#: src/components/labels/label-setup.tsx
+#: src/components/labels/sheet.tsx
+#: src/components/on-demand-route-error.tsx
+#: src/routes/_print/label-test.tsx
+msgid "Test page"
+msgstr "Тестова сторінка"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures add up to the page."
+msgstr "Розміри дають сторінку."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures come within {half} of the page: a maker's rounding."
+msgstr "Розміри відрізняються від сторінки не більше ніж на {half}: округлення виробника."
+
+#: src/components/labels/sheet-editor.tsx
+msgid "The figures don't add up"
+msgstr "Розміри не сходяться"
+
+#: src/components/labels/label-setup.tsx
+msgid "The figures don't add up to the page. Check the one that is off."
+msgstr "Розміри не дають сторінку. Перевірте неправильний."
+
+#: src/components/labels/printer-editor.tsx
+msgid "The printer, as the household knows it."
+msgstr "Принтер, як його називають удома."
+
+#: src/routes/_print/labels.$batchId.tsx
+msgid "The sheet this batch was made for was deleted. It prints on {stockTitle} instead."
+msgstr "Аркуш, для якого зроблено цю партію, видалено. Вона друкується на {stockTitle}."
+
+#: src/components/labels/stock-picker.tsx
+msgid "the short ID only"
+msgstr "лише короткий ID"
+
+#: src/components/labels/sheet-editor.tsx
+msgid "Top margin"
+msgstr "Верхнє поле"
+
+#: src/components/labels/label-setup.tsx
+msgid "Viewers see the sheets and printers; members, admins and owners change them."
+msgstr "Глядачі бачать аркуші й принтери; учасники, адміністратори й власники їх змінюють."
+
+#: src/components/labels/label-setup.tsx
+msgid "Your own label sheets, beside the built-in ones when printing in every location of this account. Enter the figures from the sheet's packet or the maker's template."
+msgstr "Ваші власні аркуші етикеток, поруч із вбудованими під час друку в усіх місцях цього облікового запису. Введіть розміри з упаковки або шаблону виробника."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Your own sheets and printers"
+msgstr "Ваші аркуші й принтери"

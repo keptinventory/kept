@@ -735,6 +735,81 @@ describe('templates', () => {
   });
 });
 
+describe('label sheets and printers (#389)', () => {
+  it("come with the export, a printer of the same name keeping the target's own calibration", async () => {
+    const target = await newTarget('Home, with a printer');
+    const sheet = newId();
+    const printer = newId();
+    const theirs = newId();
+    await own(
+      db,
+      `INSERT INTO public.label_templates (id, owner_account_id, created_by, name, page_w, page_h,
+                                           cols, rows, cell_w, cell_h, gap_x, margin_top,
+                                           margin_bottom, margin_left, margin_right)
+       VALUES ($1, $2, $3, 'Hall cupboard sheet', 210, 297, 4, 12, 45.7, 21.2, 2.5, 21.3, 21.3,
+               9.85, 9.85)`,
+      [sheet, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name, offset_x,
+                                            scale_y)
+       VALUES ($1, $2, $3, 'Hall laser printer', -1.25, 99.5)`,
+      [printer, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name, offset_y)
+       VALUES ($1, $2, $3, 'Hall laser printer', 2)`,
+      [theirs, target.accountId, alfred.userId],
+    );
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const sheets = await own<Record<string, unknown>>(
+        db,
+        `SELECT name, page_w, cols, rows, cell_w, cell_h, gap_x, margin_left, margin_right,
+                created_by
+           FROM public.label_templates WHERE owner_account_id = $1`,
+        [target.accountId],
+      );
+      expect(sheets).toEqual([
+        {
+          name: 'Hall cupboard sheet',
+          page_w: 210,
+          cols: 4,
+          rows: 12,
+          cell_w: 45.7,
+          cell_h: 21.2,
+          gap_x: 2.5,
+          margin_left: 9.85,
+          margin_right: 9.85,
+          created_by: alfred.userId,
+        },
+      ]);
+      const printers = await own<{ id: string; offset_x: number; offset_y: number }>(
+        db,
+        'SELECT id, offset_x, offset_y FROM public.printer_profiles WHERE owner_account_id = $1',
+        [target.accountId],
+      );
+      expect(printers).toEqual([{ id: theirs, offset_x: 0, offset_y: 2 }]);
+    } finally {
+      await forged.cleanup();
+      await own(db, 'DELETE FROM public.label_templates WHERE id = $1', [sheet]);
+      await own(db, 'DELETE FROM public.printer_profiles WHERE id = $1', [printer]);
+    }
+  });
+});
+
 describe('merged compartments (#425)', () => {
   type Cell = { cols?: number; parts?: { placeId: string; name: string; codes: string[] }[] };
 

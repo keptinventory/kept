@@ -50,7 +50,8 @@ a location turns them on in **Location settings → What to track**
 - **[The graph](/users/graph/)**: a location's places, boxes and things in 2D or 3D.
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
-  smaller QR code for small labels that Kept's scanner reads. Module: Labels and QR codes.
+  smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
+  printer's calibration with a test page. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.
 - **[Counts and stocktakes](/users/counts/)**: count a place, see what's missing, compare with the

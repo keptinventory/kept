@@ -76,8 +76,12 @@ import type {
   LabelBatch,
   LabelBatchPreview,
   LabelSummary,
+  LabelTemplate,
+  LabelTemplateBody,
   Page,
   PauseAiBody,
+  PrinterProfile,
+  PrinterProfileBody,
   ProviderScope,
   PutAiCapBody,
   PutAiPriceBody,
@@ -114,6 +118,10 @@ export const captureKeys = {
     batches: (locationId?: string) => ['labels', 'batches', locationId ?? null] as const,
     batch: (id: string) => ['labels', 'batch', id] as const,
     summary: (locationId?: string) => ['labels', 'summary', locationId ?? null] as const,
+    /** An account's sheet templates and printer profiles (#389): not under `all`, so printing
+     * a batch never refetches them. */
+    templates: (accountId: string) => ['label-setup', 'templates', accountId] as const,
+    printers: (accountId: string) => ['label-setup', 'printers', accountId] as const,
   },
   barcode: (code: string) => ['barcode', code] as const,
   boxChecks: (thingId: string) => ['box-checks', thingId] as const,
@@ -254,6 +262,20 @@ export const captureApi = {
   labelSummary: (locationId?: string, placeId?: string) =>
     api.get<LabelSummary>(p.labelSummary + qs({ locationId, placeId })),
   claim: (code: string, body: ClaimBody) => api.post<ClaimResult>(p.codeClaim(code), body),
+  labelTemplates: (accountId: string) =>
+    api.get<{ items: LabelTemplate[] }>(p.accountLabelTemplates(accountId)),
+  createLabelTemplate: (accountId: string, body: LabelTemplateBody) =>
+    api.post<LabelTemplate>(p.accountLabelTemplates(accountId), body),
+  updateLabelTemplate: (id: string, rowVersion: number, body: Partial<LabelTemplateBody>) =>
+    api.patch<LabelTemplate>(p.labelTemplate(id), body, ifMatch(rowVersion)),
+  deleteLabelTemplate: (id: string) => api.del(p.labelTemplate(id)),
+  printerProfiles: (accountId: string) =>
+    api.get<{ items: PrinterProfile[] }>(p.accountPrinterProfiles(accountId)),
+  createPrinterProfile: (accountId: string, body: PrinterProfileBody) =>
+    api.post<PrinterProfile>(p.accountPrinterProfiles(accountId), body),
+  updatePrinterProfile: (id: string, rowVersion: number, body: Partial<PrinterProfileBody>) =>
+    api.patch<PrinterProfile>(p.printerProfile(id), body, ifMatch(rowVersion)),
+  deletePrinterProfile: (id: string) => api.del(p.printerProfile(id)),
 
   // scan, barcodes, box checks
   resolveScan: (body: ScanResolveBody) => api.post<ScanOutcome>(p.scanResolve, body),
@@ -387,6 +409,23 @@ export const useLabelSummary = (locationId?: string) =>
   useQuery({
     queryKey: k.labels.summary(locationId),
     queryFn: () => captureApi.labelSummary(locationId),
+  });
+
+/** An account's sheet templates (#389); nothing while no account is known. */
+export const useLabelTemplates = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: k.labels.templates(accountId ?? ''),
+    queryFn: () => captureApi.labelTemplates(accountId ?? ''),
+    enabled: !!accountId,
+    staleTime: 60_000,
+  });
+/** An account's printer profiles (#389). */
+export const usePrinterProfiles = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: k.labels.printers(accountId ?? ''),
+    queryFn: () => captureApi.printerProfiles(accountId ?? ''),
+    enabled: !!accountId,
+    staleTime: 60_000,
   });
 
 /** A barcode's lookup (D126): a separate call, only when the scan read a product barcode. */

@@ -89,6 +89,9 @@ export const APPLY_ORDER: readonly ExportEntity[] = [
   // Version 6 (1.14, #170): kits, after the things that are kits and their parts.
   'kits',
   'kit-parts',
+  // #389: the account's label sheets and printers, matched by name.
+  'label-templates',
+  'printer-profiles',
 ];
 
 /**
@@ -108,6 +111,8 @@ export const REGISTRY_ENTITIES: ReadonlySet<ExportEntity> = new Set([
   'templates',
   'template-locations',
   'fx-rates',
+  'label-templates',
+  'printer-profiles',
 ]);
 
 /** Not written: own_code_counters moves only through kept.next_own_code(), which skips a number
@@ -701,6 +706,13 @@ export async function applyRow(c: ApplyCtx, entity: ExportEntity, row: Row): Pro
             ORDER BY id LIMIT 1`,
           [c.accountId, row.name, row.appliesTo === 'place' ? 'place' : 'thing'],
         ),
+      );
+    case 'label-templates':
+    case 'printer-profiles':
+      // Matched by name, like the account's other registries: importing into an account that
+      // already has "Hall laser printer" keeps its own calibration.
+      return matchOrMake(c, def, row, () =>
+        findInAccount(c, byName(def.table), [c.accountId, row.name]),
       );
     case 'people':
       return matchOrMake(c, def, row, () =>
