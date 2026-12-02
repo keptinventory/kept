@@ -162,7 +162,7 @@ Les conteneurs de Kept fonctionnent sous un utilisateur non root (uid 10001) ave
 en lecture seule, toutes les capacités Linux retirées et `no-new-privileges`. Les services `migrate` et `kept` détiennent la
 connexion du propriétaire de la base de données, son mot de passe en lecture seule depuis le volume `kept-owner`,
 jamais dans `kept-config` : `kept` exécute la sauvegarde nocturne
-([la connexion du propriétaire](/fr/admin/backups/#lactiver)). `init` est la seule exception à la règle du non-root : il
+([la connexion du propriétaire](/fr/admin/backups/#lactiver)). Une installation antérieure à la 1.13.0 avec `KEPT_DB_OWNER_PASSWORD` dans `.env` a ce mot de passe dans l'environnement du conteneur `kept` à la place (`docker inspect` le montre). `init` est la seule exception à la règle du non-root : il
 fonctionne en root, sans réseau et seulement avec les capacités nécessaires pour créer `.env` dans votre dossier
 et vous le remettre, puis se termine.
 

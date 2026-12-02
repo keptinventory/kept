@@ -25,8 +25,10 @@ percorsi di richiesta, autenticazione e worker. I dettagli sono in [sicurezza a 
 
 Cosa significa per te: le richieste non vengono mai eseguite come proprietario. Il processo che esegue il backup
 notturno conserva il login del proprietario, perché un backup legge ogni tabella
-([il login del proprietario](/it/admin/backups/#come-attivarlo)); con Compose è il container `kept`,
-e toglierglielo disattiva i backup di Kept. Un amministratore dell'istanza non ha **nessun accesso dall'app**
+([il login del proprietario](/it/admin/backups/#come-attivarlo)); con Compose è il container `kept`.
+Il proprietario può ciò che gli altri login non possono: cambiare lo schema e riscrivere il registro di audit.
+Togliere le due righe di ambiente e la riga del volume dal servizio `kept` in `compose.yaml` lo toglie da quel
+container, e disattiva i backup di Kept. Un amministratore dell'istanza non ha **nessun accesso dall'app**
 ai luoghi di altre persone; un operatore con accesso al database può aggirarlo, ed è per questo che il database stesso
 deve restare privato al server.
 

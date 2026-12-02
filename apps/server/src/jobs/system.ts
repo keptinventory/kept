@@ -2,7 +2,7 @@ import pg from 'pg';
 import { repairOrphanAccounts } from '../accounts/ensure-account.js';
 import { aiJobs } from '../ai/jobs.js';
 import type { AiDeps } from '../ai/routes.js';
-import { checkAdminAlerts, raiseAlert } from '../alerts/alerts.js';
+import { checkAdminAlerts, raiseAlert, resolveAlert } from '../alerts/alerts.js';
 import { backupCron } from '../backup/config.js';
 import {
   BackupRunningError,
@@ -20,6 +20,7 @@ import {
   loadBackupSettings,
   readStoredBackupSettings,
 } from '../backup/settings.js';
+import { BACKUP_METRICS_KEY } from '../backup/watch.js';
 import type { SecretKeys } from '../crypto/keyring.js';
 import type { Pools } from '../db/pools.js';
 import { withSystem } from '../db/scope.js';
@@ -141,15 +142,19 @@ export async function nightlyBackupTime(
 
 /** The backup job on a worker without KEPT_OWNER_DATABASE_URL: `backup_failed` with
  * `backup_no_owner_login` when a target and a password are set (read as kept_system), else
- * nothing. */
+ * the alert resolved: nothing is set up to fail. */
 async function backupWithoutOwnerLogin(
   deps: SystemJobDeps,
   raw: Readonly<Record<string, string | undefined>>,
 ): Promise<void> {
-  const { stored } = await withSystem(deps.pools.system, (_tx, client) =>
-    readStoredBackupSettings(client),
-  );
-  if (!backupSettingsView(stored, 0, backupEnvOverlay(raw)).configured) return;
+  const { stored, lastOk } = await withSystem(deps.pools.system, async (_tx, client) => ({
+    ...(await readStoredBackupSettings(client)),
+    lastOk: await lastGoodBackupAt(client),
+  }));
+  if (!backupSettingsView(stored, 0, backupEnvOverlay(raw)).configured) {
+    await resolveAlert(deps.pools, 'backup_failed');
+    return;
+  }
   deps.log.error(
     { job: 'backup' },
     'backup: set up, but this worker has no KEPT_OWNER_DATABASE_URL, so nothing was backed up',
@@ -160,9 +165,21 @@ async function backupWithoutOwnerLogin(
     'backup_failed',
     {
       error: 'backup_no_owner_login',
-      lastOk: null,
+      lastOk,
     },
   );
+}
+
+/** When the last good backup finished, as the operations watch last recorded it
+ * (`instance_settings.backup_metrics`, kept_system's): backup_runs is the owner's alone, and a
+ * worker that lost the owner login still knows what the watch saw while it had one. */
+async function lastGoodBackupAt(client: Pick<pg.ClientBase, 'query'>): Promise<string | null> {
+  const { rows } = await client.query<{ value: { lastSuccessAt?: unknown } }>(
+    'SELECT value FROM public.instance_settings WHERE key = $1',
+    [BACKUP_METRICS_KEY],
+  );
+  const at = rows[0]?.value?.lastSuccessAt;
+  return typeof at === 'string' ? at : null;
 }
 
 /** Every system job, scheduled or sent by requests (jobs/queue.ts). Schedules are UTC. */
@@ -305,7 +322,14 @@ export function systemJobs(deps: SystemJobDeps): JobDefinition[] {
         const settings = await withOwnerClient(ownerUrl, (client) =>
           loadBackupSettings(client, b.rawEnv, keyring),
         );
-        if (!isResolved(settings)) return;
+        if (!isResolved(settings)) {
+          // No longer set up (no target or no password): a failure alert from before has
+          // nothing left to fail. Saved secrets this process can't open keep theirs.
+          if (settings.reason !== 'no_credentials') {
+            await resolveAlert(deps.pools, 'backup_failed');
+          }
+          return;
+        }
         const job = (data ?? {}) as { kind?: unknown; runId?: unknown };
         const kind = job.kind === 'manual' ? 'manual' : 'nightly';
         // "Run now"'s id (admin/backup-routes.ts), so its 202 row is the one recorded.

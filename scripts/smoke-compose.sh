@@ -12,7 +12,8 @@
 #      needed, a wrong code is refused and the printed one makes the first admin. The serving
 #      container holds the owner login for the nightly backup (#377), its password read-only from
 #      the kept-owner volume and never in kept-config; its three password files are 0600 and uid
-#      10001; the database container holds no Kept password.
+#      10001; the database container holds no Kept password; `kept admin backup` in the kept
+#      container takes a snapshot to a scratch directory with nothing but compose.yaml.
 #   2. again: a second `up -d` keeps every password file byte for byte; the admin signs in.
 #   3. .env written again: `init` over the existing .env keeps it working; deleting .env and
 #      running `init` again does too. The admin signs in after each.
@@ -206,6 +207,16 @@ if (cd "$dir" && compose exec -T kept test -e /config/database/kept_owner); then
 db_env=$(cd "$dir" && compose exec -T db env)
 if grep -qE '^KEPT_DB_|^POSTGRES_PASSWORD=.' <<<"$db_env"; then fail "the database container holds a password in its environment"; fi
 echo "kept holds the owner login read-only, never in kept-config; the database container holds no password"
+# A backup from compose.yaml alone (#377): the owner login it gives kept is enough for a snapshot,
+# here to a scratch directory on the container's /tmp (outside /data, gone with the container).
+smoke_backup=(-e KEPT_BACKUP_DIR=/tmp/kept-smoke-backup -e "KEPT_BACKUP_PASSWORD=$(pw)")
+backup_out=$(cd "$dir" && compose exec -T "${smoke_backup[@]}" kept kept admin backup 2>&1) ||
+  { echo "$backup_out" >&2; fail "kept admin backup failed with compose.yaml alone"; }
+grep -q '^Snapshot [0-9a-f]\{8\}:' <<<"$backup_out" || { echo "$backup_out" >&2; fail "kept admin backup took no snapshot"; }
+list_out=$(cd "$dir" && compose exec -T "${smoke_backup[@]}" kept kept admin backup --list 2>&1) ||
+  { echo "$list_out" >&2; fail "kept admin backup --list failed"; }
+grep -q 'manual' <<<"$list_out" || { echo "$list_out" >&2; fail "the snapshot is not in the repository"; }
+echo "a backup ran from compose.yaml alone: $(grep '^Snapshot' <<<"$backup_out")"
 digests=$(file_digests)
 
 step "2. up again: nothing changes"

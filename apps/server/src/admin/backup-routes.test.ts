@@ -537,7 +537,12 @@ describe('set up from the page alone', () => {
     expect(ok.statusCode).toBe(202);
   });
 
-  it('Test is limited per admin, with Retry-After; the limit is not reached by a refusal', async () => {
+  it('Test is limited per admin, with Retry-After; a refused Test (not set up) does not count', async () => {
+    // Refused before restic: these use none of the allowance.
+    for (let i = 0; i < 3; i++) {
+      const refused = await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });
+      expect([refused.statusCode, refused.json().code]).toEqual([409, 'backup_not_configured']);
+    }
     await configure();
     for (let i = 0; i < TESTS_PER_TEN_MINUTES; i++) {
       const res = await call(t, '/api/v1/admin/backup/test', { as: ibrahim, body: {} });

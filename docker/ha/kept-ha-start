@@ -12,8 +12,9 @@
 #   4. Postgres as `postgres`, on 127.0.0.1 and a socket only root and postgres can reach;
 #   5. `kept bootstrap` as root (the four logins, their passwords into files under /data);
 #   6. a restore's pg_restore, then `kept migrate` as Kept's user with the owner login, from a copy
-#      removed before Kept starts (the serving process never holds the owner login, as in Compose,
-#      where only migrate mounts /owner);
+#      removed before Kept starts (the app's serving process never holds the owner login: Kept's
+#      own backups, which need it, are off here, and Home Assistant's backups hold Kept instead;
+#      Compose, from 1.14.9, gives it to the kept service for the nightly backup);
 #   7. Kept as uid 10001;
 #   8. on TERM: Kept first, then a dump for the next backup (kept-ha-backup: the Supervisor runs
 #      backup_pre only while the app runs, so a backup of a stopped app holds its last stop's

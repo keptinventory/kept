@@ -158,7 +158,7 @@ el puerto del servicio `db` (sin `ports:` en él): Kept lo alcanza a través de 
 Los contenedores de Kept se ejecutan como un usuario sin privilegios de root (uid 10001) con un sistema de archivos raíz de solo lectura, todas las capacidades de Linux
 eliminadas y `no-new-privileges`. Los servicios `migrate` y `kept` tienen el inicio de sesión del
 propietario de la base de datos, con su contraseña de solo lectura desde el volumen `kept-owner`, nunca en `kept-config`:
-`kept` ejecuta la copia de seguridad nocturna ([el inicio de sesión del propietario](/es/admin/backups/#activarlo)). `init` es la única
+`kept` ejecuta la copia de seguridad nocturna ([el inicio de sesión del propietario](/es/admin/backups/#activarlo)). Una instalación anterior a 1.13.0 con `KEPT_DB_OWNER_PASSWORD` en `.env` tiene esa contraseña en el entorno del contenedor `kept` (`docker inspect` la muestra). `init` es la única
 excepción a la regla de no-root: se ejecuta como root, sin red y solo con las capacidades que
 crean `.env` en tu carpeta y te lo dan, y luego termina.
 

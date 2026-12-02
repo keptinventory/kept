@@ -161,7 +161,7 @@ del servizio `db` (niente `ports:` su di esso): Kept lo raggiunge attraverso la 
 I container di Kept girano come utente non-root (uid 10001) con filesystem root in sola lettura, tutte
 le capability Linux revocate e `no-new-privileges`. I servizi `migrate` e `kept` detengono il login del
 proprietario del database, con la password letta in sola lettura dal volume `kept-owner`, mai in `kept-config`:
-`kept` esegue il backup notturno ([il login del proprietario](/it/admin/backups/#come-attivarlo)). `init`
+`kept` esegue il backup notturno ([il login del proprietario](/it/admin/backups/#come-attivarlo)). Un'installazione precedente alla 1.13.0 con `KEPT_DB_OWNER_PASSWORD` in `.env` ha invece quella password nell'ambiente del container `kept` (`docker inspect` la mostra). `init`
 è l'unica eccezione alla regola non-root: gira come root, senza rete e con solo le capability che creano
 `.env` nella tua cartella e te lo danno, poi esce.
 

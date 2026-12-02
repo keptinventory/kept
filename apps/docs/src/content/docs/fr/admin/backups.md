@@ -54,6 +54,7 @@ Une variable d'environnement prime sur la page et y apparaît comme "Défini par
 Une sauvegarde exporte chaque table, elle s'exécute donc en tant que propriétaire de la base de données : le processus qui exécute les tâches d'arrière-plan de Kept a besoin de `KEPT_OWNER_DATABASE_URL`.
 
 - **Docker Compose :** `compose.yaml` donne au service `kept` la connexion du propriétaire à partir de la 1.14.9, son mot de passe en lecture seule depuis le volume `kept-owner`. Avec un `compose.yaml` plus ancien, téléchargez celui de cette version ([mises à niveau](/fr/admin/upgrades/)) ; un `compose.override.yaml` qui ajoutait la connexion fonctionne toujours et peut être retiré.
+  Une installation antérieure à la 1.13.0 qui garde `KEPT_DB_OWNER_PASSWORD` dans `.env` a ce mot de passe dans l'URL à la place, donc dans l'environnement du conteneur `kept` (`docker inspect` le montre).
 - **Helm :** `backup.enabled` (activé par défaut) la donne au pod qui exécute les tâches.
 - Sans elle, Administration → Sauvegardes indique "Les sauvegardes ne peuvent pas encore s’exécuter" et **Lancer maintenant** attend ; une sauvegarde configurée malgré tout déclenche une alerte pour les administrateurs chaque nuit, pas un trou silencieux.
 

@@ -83,6 +83,7 @@ esegue i job in background di Kept ha bisogno di `KEPT_OWNER_DATABASE_URL`.
   con la password letta in sola lettura dal volume `kept-owner`. Con un `compose.yaml` più vecchio,
   scarica quello di questa versione ([aggiornamenti](/it/admin/upgrades/)); un `compose.override.yaml`
   che aggiungeva il login funziona ancora e si può togliere.
+  Un'installazione precedente alla 1.13.0 che tiene `KEPT_DB_OWNER_PASSWORD` in `.env` ha invece quella password nell'URL, quindi nell'ambiente del container `kept` (`docker inspect` la mostra).
 - **Helm:** `backup.enabled` (attivo per impostazione predefinita) lo dà al pod che esegue i job.
 - Senza di esso, Admin → Backup dice "I backup non possono ancora essere eseguiti" e **Esegui ora**
   resta in attesa; un backup configurato comunque genera ogni notte un avviso per gli amministratori,

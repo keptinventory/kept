@@ -78,7 +78,9 @@ background jobs needs `KEPT_OWNER_DATABASE_URL`.
 - **Docker Compose:** `compose.yaml` gives the `kept` service the owner login from 1.14.9, its
   password read-only from the `kept-owner` volume. With an older `compose.yaml`, download this
   version's ([upgrades](/admin/upgrades/)); a `compose.override.yaml` that added the login still
-  works and can go.
+  works and can go. An install from before 1.13.0 that keeps `KEPT_DB_OWNER_PASSWORD` in `.env`
+  has that password in the URL instead, so it is in the `kept` container's environment
+  (`docker inspect` shows it).
 - **Helm:** `backup.enabled` (on by default) gives it to the pod that runs the jobs.
 - Without it, Admin → Backups says "Backups can't run yet" and **Run now** waits; a backup set up
   anyway is an admin alert each night, not a silent gap.

@@ -158,7 +158,7 @@ cổng của dịch vụ `db` (không `ports:` trên nó): Kept truy cập nó q
 Các container của Kept chạy với người dùng không phải root (uid 10001) với hệ thống tệp gốc chỉ đọc, mọi
 khả năng Linux bị loại bỏ và `no-new-privileges`. Các dịch vụ `migrate` và `kept` nắm đăng nhập của chủ sở hữu
 cơ sở dữ liệu, mật khẩu của nó được đọc từ volume `kept-owner` ở chế độ chỉ đọc, không bao giờ nằm trong `kept-config`:
-`kept` chạy bản sao lưu đêm ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)). `init` là một
+`kept` chạy bản sao lưu đêm ([đăng nhập của chủ sở hữu](/vi/admin/backups/#bật-lên)). Một bản cài đặt từ trước 1.13.0 có `KEPT_DB_OWNER_PASSWORD` trong `.env` thì có mật khẩu đó trong môi trường của container `kept` (`docker inspect` hiển thị nó). `init` là một
 ngoại lệ duy nhất đối với quy tắc không phải root: nó chạy với quyền root, không có mạng và chỉ những khả năng
 tạo `.env` trong thư mục của bạn và đưa nó cho bạn, và thoát.
 

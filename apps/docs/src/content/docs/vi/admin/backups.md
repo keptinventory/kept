@@ -79,6 +79,7 @@ các công việc nền của Kept cần `KEPT_OWNER_DATABASE_URL`.
   mật khẩu của nó được đọc từ volume `kept-owner` ở chế độ chỉ đọc. Với một `compose.yaml` cũ hơn, hãy tải về tệp
   của phiên bản này ([nâng cấp](/vi/admin/upgrades/)); một `compose.override.yaml` đã thêm đăng nhập
   này vẫn hoạt động và có thể bỏ đi.
+  Một bản cài đặt từ trước 1.13.0 giữ `KEPT_DB_OWNER_PASSWORD` trong `.env` thì có mật khẩu đó trong URL, nên nó nằm trong môi trường của container `kept` (`docker inspect` hiển thị nó).
 - **Helm:** `backup.enabled` (bật theo mặc định) cấp nó cho pod chạy các công việc.
 - Nếu không có nó, Quản trị → Sao lưu báo "Chưa thể chạy sao lưu" và **Chạy ngay** phải chờ; một bản
   sao lưu vẫn được thiết lập dù vậy sẽ thành một cảnh báo cho quản trị viên mỗi đêm, không phải một

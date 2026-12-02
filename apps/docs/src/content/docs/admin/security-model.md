@@ -25,8 +25,10 @@ request, auth and worker paths. The depth is in [row-level security](/developers
 
 What this means for you: requests never run as the owner. The process that runs the nightly
 backup holds the owner's login, because a backup reads every table
-([the owner login](/admin/backups/#the-owner-login)); with Compose that is the `kept` container,
-and leaving it out turns Kept's own backups off. An instance admin has **no in-app
+([the owner login](/admin/backups/#the-owner-login)); with Compose that is the `kept` container.
+The owner can do what the other logins can't: change the schema and rewrite the audit log.
+Removing the two environment lines and the volume line from the `kept` service in `compose.yaml`
+takes it out of that container, and turns Kept's own backups off. An instance admin has **no in-app
 access** to other people's locations; an operator with database access can bypass that, which is
 why the database itself must stay private to the server.
 

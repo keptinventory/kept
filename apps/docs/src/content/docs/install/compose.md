@@ -158,7 +158,9 @@ the `db` service's port (no `ports:` on it): Kept reaches it over the compose ne
 Kept's containers run as a non-root user (uid 10001) with a read-only root filesystem, every Linux
 capability dropped and `no-new-privileges`. The `migrate` and `kept` services hold the database
 owner's login, its password read-only from the `kept-owner` volume, never in `kept-config`: `kept`
-runs the nightly backup ([the owner login](/admin/backups/#the-owner-login)). `init` is the one
+runs the nightly backup ([the owner login](/admin/backups/#the-owner-login)). An install from
+before 1.13.0 with `KEPT_DB_OWNER_PASSWORD` in `.env` has that password in the `kept` container's
+environment instead (`docker inspect` shows it). `init` is the one
 exception to the non-root rule: it runs as root, with no network and only the capabilities that
 create `.env` in your folder and give it to you, and exits.
 

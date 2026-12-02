@@ -71,6 +71,7 @@ ejecuta los trabajos en segundo plano de Kept necesita `KEPT_OWNER_DATABASE_URL`
   con su contraseña de solo lectura desde el volumen `kept-owner`. Con un `compose.yaml` más antiguo, descarga
   el de esta versión ([actualizaciones](/es/admin/upgrades/)); un `compose.override.yaml` que añadía el inicio
   de sesión sigue funcionando y se puede quitar.
+  Una instalación anterior a 1.13.0 que mantiene `KEPT_DB_OWNER_PASSWORD` en `.env` tiene esa contraseña en la URL, así que está en el entorno del contenedor `kept` (`docker inspect` la muestra).
 - **Helm:** `backup.enabled` (activado por defecto) se lo da al pod que ejecuta los trabajos.
 - Sin él, Administrador → Copias de seguridad dice "Las copias de seguridad aún no pueden ejecutarse" y
   **Ejecutar ahora** espera; una copia configurada de todos modos genera una alerta a los administradores cada
