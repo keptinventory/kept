@@ -124,9 +124,9 @@ export function SyncStatus() {
         tone: 'neutral',
         text:
           waiting > 0
-            ? t`Offline · ${queue}`
+            ? t`Offline, ${queue}`
             : time
-              ? t`Offline · as of last sync, ${time}`
+              ? t`Offline, as of last sync, ${time}`
               : t`Offline`,
       });
     else if (waiting > 0 && appleMobile())

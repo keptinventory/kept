@@ -79,11 +79,11 @@ export function CapBar({ cap }: { cap: AiCap }) {
           {cap.monthlyCap ? (
             <Trans>
               {money(used, cap.monthlyCap.currency)} of{' '}
-              {money(cap.monthlyCap.amount, cap.monthlyCap.currency)} · {fmt.num(percent)}% so far
+              {money(cap.monthlyCap.amount, cap.monthlyCap.currency)}, {fmt.num(percent)}% so far
             </Trans>
           ) : cap.tokensPerMonth ? (
             <Trans>
-              {tokens(cap.used.tokens)} of {tokens(cap.tokensPerMonth)} tokens · {fmt.num(percent)}%
+              {tokens(cap.used.tokens)} of {tokens(cap.tokensPerMonth)} tokens, {fmt.num(percent)}%
               so far
             </Trans>
           ) : (

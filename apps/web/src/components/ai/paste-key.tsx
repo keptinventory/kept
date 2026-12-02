@@ -160,18 +160,18 @@ export function PasteKey({
         <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-line bg-surface p-3.5">
           <KeyIcon aria-hidden="true" className="size-5 text-ink-2" />
           {/* At least 12rem for the name and hint: on a phone Test and Replace key take the row
-              under them rather than squeezing "Key saved · ••••x7Qa" to three lines. */}
+              under them rather than squeezing "Key saved, ••••x7Qa" to three lines. */}
           <div className="grid min-w-0 flex-1 basis-48 gap-0.5">
             <span className="font-semibold text-[15px] text-ink">
               {providerName(provider.kind)}
             </span>
             <span className="text-small text-ink-2">
               <Trans>
-                Key saved ·{' '}
+                Key saved,{' '}
                 <bdi dir="ltr" className="font-mono">
                   ••••{provider.keyHint ?? ''}
-                </bdi>{' '}
-                · never shown again
+                </bdi>
+                , never shown again
               </Trans>
             </span>
           </div>

@@ -340,7 +340,7 @@ function ReadingSheet({
       onOpenChange={(o) => {
         if (!o) onClose();
       }}
-      title={reading ? t`Edit the reading` : t`Log a reading · ${name(meter)}`}
+      title={reading ? t`Edit the reading` : t`Log a reading, ${name(meter)}`}
     >
       <form
         noValidate

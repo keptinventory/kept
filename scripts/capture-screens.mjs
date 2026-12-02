@@ -363,7 +363,7 @@ try {
     await shot('phone', '/', { theme, lang: 'en', phone: true });
     // Home's things as a list: the type line under each name, the tape on a printed label, and
     // how many things each box holds.
-    const things = /^Things\s*·/;
+    const things = /^Things\s*,/;
     // Its Things heading just under the top bar (66 and 58 px), nothing of the places above it.
     await shot('list', `/loc/${ID.home}?view=list`, {
       theme,

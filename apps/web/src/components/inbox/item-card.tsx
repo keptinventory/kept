@@ -143,20 +143,20 @@ export function ExtractionLine({
       if (why === 'no_provider') return <WaitingForProvider canManage={ai?.canManage ?? false} />;
       if (why === 'auth')
         return ai?.canManage
-          ? line(t`${provider} rejected the key · Replace it in AI settings`, 'warn')
+          ? line(t`${provider} rejected the key. Replace it in AI settings`, 'warn')
           : line(
               ai?.manager
-                ? t`AI isn't working here · ask ${ai.manager.displayName}`
-                : t`AI isn't working here · ask an admin`,
+                ? t`AI isn't working here, ask ${ai.manager.displayName}`
+                : t`AI isn't working here, ask an admin`,
               'warn',
             );
       if (why === 'provider_down' && wait)
-        return line(t`${provider} isn't answering · retrying at ${clock(wait.until)}`);
+        return line(t`${provider} isn't answering, retrying at ${clock(wait.until)}`);
       const seconds = wait ? Math.round((Date.parse(wait.until) - Date.now()) / 1000) : 0;
       return line(
         seconds > 0
-          ? t`Waiting for ${provider} · about ${seconds} s`
-          : t`Waiting for ${provider} · next in line`,
+          ? t`Waiting for ${provider}, about ${seconds} s`
+          : t`Waiting for ${provider}, next in line`,
       );
     }
     case 'failed':

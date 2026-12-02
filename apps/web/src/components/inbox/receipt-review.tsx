@@ -226,7 +226,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
       ) : null}
       <p className="m-0 inline-flex items-center gap-1.5 text-small text-violet">
         <SuggestedMark className="size-3.5" />
-        <Trans>Suggested · read from the receipt. Check it before you accept.</Trans>
+        <Trans>Suggested, read from the receipt. Check it before you accept.</Trans>
       </p>
       <div className="grid gap-3 @lg:grid-cols-2">
         <div className="grid gap-2">

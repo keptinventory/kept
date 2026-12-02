@@ -92,7 +92,7 @@ export function BackupRuns() {
     const long = f.longDay(iso);
     return {
       key,
-      label: key === today ? t`Today · ${long}` : key === yesterday ? t`Yesterday · ${long}` : long,
+      label: key === today ? t`Today, ${long}` : key === yesterday ? t`Yesterday, ${long}` : long,
     };
   };
   return (

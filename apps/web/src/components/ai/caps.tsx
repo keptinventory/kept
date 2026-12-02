@@ -626,7 +626,7 @@ export function Caps({
               budget
               cap={find((c) => c.scope === 'instance' && c.task === task)}
               target={{ scope: 'instance', label: '', task }}
-              title={<Trans>Budget · {taskName(task)}</Trans>}
+              title={<Trans>Budget, {taskName(task)}</Trans>}
               placeholder={none}
             />
           ))}

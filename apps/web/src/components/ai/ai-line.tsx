@@ -84,7 +84,7 @@ export function AiLine({ call, className }: { call: AiCallSummary; className?: s
     ? null
     : [
         <Trans key="read">
-          AI · {provider} · {tokens} tokens
+          AI, {provider}, {tokens} tokens
         </Trans>,
         // Its own direction: "≈ US$ 0.004" stays in order inside an Arabic line.
         ...(cost ? [<bdi key="cost">{cost}</bdi>] : []),
@@ -116,7 +116,7 @@ export function AiLine({ call, className }: { call: AiCallSummary; className?: s
   ) : (
     // A failed read says why in words: "Couldn't read this photo · the provider timed out".
     <>
-      <Trans>Couldn't read this photo · {why(call.outcome, call.errorCode)}</Trans>
+      <Trans>Couldn't read this photo, {why(call.outcome, call.errorCode)}</Trans>
       {chevron}
     </>
   );

@@ -79,12 +79,12 @@ export function ReadingReview({ item, current, blocked }: ItemProps) {
   return (
     <ItemShell
       item={item}
-      label={t`${thingName} · ${meterName}`}
+      label={t`${thingName}, ${meterName}`}
       current={current}
       photo={r.proofThumbUrl ? { fileId: '', thumbUrl: r.proofThumbUrl } : undefined}
       title={
         <Trans>
-          <bdi>{thingName}</bdi> · {meterName}
+          <bdi>{thingName}</bdi>, {meterName}
         </Trans>
       }
       meta={
@@ -110,7 +110,7 @@ export function ReadingReview({ item, current, blocked }: ItemProps) {
               <Trans>Fix the reading</Trans>
             </Button>
             <OverflowActions
-              title={t`${thingName} · ${meterName}`}
+              title={t`${thingName}, ${meterName}`}
               isDisabled={!!blocked}
               actions={[
                 { id: 'replaced', label: t`Meter replaced`, onAction: () => setMode('replaced') },

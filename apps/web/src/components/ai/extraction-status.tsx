@@ -80,7 +80,7 @@ export function ExtractionStatus({
       break;
     case 'failed':
       line = latest.call ? null : (
-        <Trans>Couldn't read this photo · {why('provider_error', latest.statusReason)}</Trans>
+        <Trans>Couldn't read this photo, {why('provider_error', latest.statusReason)}</Trans>
       );
       break;
     default:

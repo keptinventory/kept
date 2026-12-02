@@ -14,6 +14,7 @@ import { Description } from '@/components/ui/field';
 import { ChoiceCards, Segmented } from '@/components/ui/segmented';
 import { Select, SelectItem } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { sep } from '@/lib/format';
 
 const UNPLACED = 'unplaced';
 const LOCATION_CURRENCY = 'location';
@@ -126,7 +127,9 @@ export function ChoicesStep({
             renderValue={([item]) =>
               item ? (
                 <span dir="ltr">
-                  {item.label} · {item.example}
+                  {item.label}
+                  {sep()}
+                  {item.example}
                 </span>
               ) : null
             }
@@ -134,7 +137,9 @@ export function ChoicesStep({
             {(item) => (
               <SelectItem id={item.id} textValue={item.label}>
                 <span dir="ltr">
-                  {item.label} · {item.example}
+                  {item.label}
+                  {sep()}
+                  {item.example}
                 </span>
               </SelectItem>
             )}

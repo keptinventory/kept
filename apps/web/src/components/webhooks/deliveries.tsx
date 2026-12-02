@@ -99,12 +99,12 @@ function DeliveryRow({ delivery: d }: { delivery: WebhookDelivery }) {
       <div className="text-small text-ink-2">
         {d.httpStatus !== null ? (
           <Trans>
-            {at} · HTTP <span dir="ltr">{d.httpStatus}</span> ·{' '}
+            {at}, HTTP <span dir="ltr">{d.httpStatus}</span>,{' '}
             <Plural value={d.attempts} one="# attempt" other="# attempts" />
           </Trans>
         ) : (
           <Trans>
-            {at} · no answer · <Plural value={d.attempts} one="# attempt" other="# attempts" />
+            {at}, no answer, <Plural value={d.attempts} one="# attempt" other="# attempts" />
           </Trans>
         )}
       </div>

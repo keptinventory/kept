@@ -26,29 +26,29 @@ msgstr "…цей"
 #. placeholder {0}: fmt.num(call.attempt)
 #. placeholder {1}: call.requestId
 #: src/components/ai/call-detail.tsx
-msgid "· attempt {0} of request <0>{1}</0>"
-msgstr "· спроба {0} запиту <0>{1}</0>"
+msgid ", attempt {0} of request <0>{1}</0>"
+msgstr ", спроба {0} запиту <0>{1}</0>"
 
 #: src/components/ai/call-detail.tsx
-msgid "· from the price table"
-msgstr "· з таблиці цін"
+msgid ", from the price table"
+msgstr ", з таблиці цін"
 
 #. placeholder {0}: fmt.num(call.cost.priceVersion)
 #: src/components/ai/call-detail.tsx
-msgid "· from the price table (version {0})"
-msgstr "· з таблиці цін (версія {0})"
+msgid ", from the price table (version {0})"
+msgstr ", з таблиці цін (версія {0})"
 
 #: src/components/ai/call-detail.tsx
-msgid "· from the price table, added later"
-msgstr "· з таблиці цін, додано пізніше"
+msgid ", from the price table, added later"
+msgstr ", з таблиці цін, додано пізніше"
 
 #: src/components/registries/type-editor.tsx
-msgid "· inherited"
-msgstr "· успадковано"
+msgid ", inherited"
+msgstr ", успадковано"
 
 #: src/components/ai/call-detail.tsx
-msgid "· reported by the provider"
-msgstr "· повідомлено провайдером"
+msgid ", reported by the provider"
+msgstr ", повідомлено провайдером"
 
 #. placeholder {0}: page.label
 #: src/assistant/context-chip.tsx
@@ -502,8 +502,8 @@ msgstr "{0, plural, one {вкладення в ньому} few {вкладенн
 
 #. placeholder {0}: line.inside
 #: src/components/boxcheck/checklist.tsx
-msgid "{0, plural, one {Box inside · # thing, not opened} other {Box inside · # things, not opened}}"
-msgstr "{0, plural, one {Усередині коробки · # річ, не відкрито} few {Усередині коробки · # речі, не відкрито} many {Усередині коробки · # речей, не відкрито} other {Усередині коробки · # речі, не відкрито}}"
+msgid "{0, plural, one {Box inside, # thing, not opened} other {Box inside, # things, not opened}}"
+msgstr "{0, plural, one {Усередині коробки, # річ, не відкрито} few {Усередині коробки, # речі, не відкрито} many {Усередині коробки, # речей, не відкрито} other {Усередині коробки, # речі, не відкрито}}"
 
 #. placeholder {0}: carried.length
 #: src/components/scan/scan-screen.tsx
@@ -888,8 +888,8 @@ msgstr "У {0} є речі"
 #. placeholder {1}: tokens(totals.tokens.output)
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-totals.tsx
-msgid "{0} in · {1} out"
-msgstr "{0} вхідних · {1} вихідних"
+msgid "{0} in, {1} out"
+msgstr "{0} вхідних, {1} вихідних"
 
 #. placeholder {0}: words.things(tagged.length)
 #. placeholder {1}: tree.root.name
@@ -937,8 +937,8 @@ msgstr "{0} тепер секрет"
 #. placeholder {1}: fmt.num(counts.in)
 #. placeholder {2}: fmt.num(counts.overdue)
 #: src/routes/_app/lending.tsx
-msgid "{0} lent out · {1} borrowed · {2} overdue"
-msgstr "{0} позичено іншим · {1} позичено · {2} прострочено"
+msgid "{0} lent out, {1} borrowed, {2} overdue"
+msgstr "{0} позичено іншим, {1} позичено, {2} прострочено"
 
 #. placeholder {0}: b.defaultWarrantyMonths
 #: src/components/registries/registry-page.tsx
@@ -961,8 +961,8 @@ msgstr "{0} переміщено в {1} з {2}"
 #. placeholder {1}: money(cap.monthlyCap.amount, cap.monthlyCap.currency)
 #. placeholder {2}: fmt.num(percent)
 #: src/components/ai/cap-bars.tsx
-msgid "{0} of {1} · {2}% so far"
-msgstr "{0} з {1} · {2}% наразі"
+msgid "{0} of {1}, {2}% so far"
+msgstr "{0} з {1}, {2}% наразі"
 
 #. placeholder {0}: f.num(left)
 #. placeholder {1}: f.num(BACKUP_CODES)
@@ -986,8 +986,8 @@ msgstr "Позначено {0} з {1}"
 #. placeholder {1}: tokens(cap.tokensPerMonth)
 #. placeholder {2}: fmt.num(percent)
 #: src/components/ai/cap-bars.tsx
-msgid "{0} of {1} tokens · {2}% so far"
-msgstr "{0} з {1} токенів · {2}% наразі"
+msgid "{0} of {1} tokens, {2}% so far"
+msgstr "{0} з {1} токенів, {2}% наразі"
 
 #. placeholder {0}: fmt.num(p.valued ?? 0)
 #. placeholder {1}: fmt.num(p.things)
@@ -1008,8 +1008,8 @@ msgstr "{0} увімкнено"
 #. placeholder {0}: fmt.num(counts.overdue)
 #. placeholder {1}: fmt.num(counts.due)
 #: src/routes/_app/schedules.tsx
-msgid "{0} overdue · {1} due"
-msgstr "{0} прострочено · {1} строк настав"
+msgid "{0} overdue, {1} due"
+msgstr "{0} прострочено, {1} строк настав"
 
 #. placeholder {0}: bytes(call.images.bytes)
 #: src/components/ai/call-detail.tsx
@@ -1201,13 +1201,13 @@ msgstr "{amount}/{unit}"
 #. placeholder {0}: d.httpStatus
 #. placeholder {1}: d.attempts
 #: src/components/webhooks/deliveries.tsx
-msgid "{at} · HTTP <0>{0}</0> · {1, plural, one {# attempt} other {# attempts}}"
-msgstr "{at} · HTTP <0>{0}</0> · {1, plural, one {# спроба} few {# спроби} many {# спроб} other {# спроби}}"
+msgid "{at}, HTTP <0>{0}</0>, {1, plural, one {# attempt} other {# attempts}}"
+msgstr "{at}, HTTP <0>{0}</0>, {1, plural, one {# спроба} few {# спроби} many {# спроб} other {# спроби}}"
 
 #. placeholder {0}: d.attempts
 #: src/components/webhooks/deliveries.tsx
-msgid "{at} · no answer · {0, plural, one {# attempt} other {# attempts}}"
-msgstr "{at} · немає відповіді · {0, plural, one {# спроба} few {# спроби} many {# спроб} other {# спроби}}"
+msgid "{at}, no answer, {0, plural, one {# attempt} other {# attempts}}"
+msgstr "{at}, немає відповіді, {0, plural, one {# спроба} few {# спроби} many {# спроб} other {# спроби}}"
 
 #: src/components/lending/handover-return.tsx
 #: src/components/lending/thing-loans.tsx
@@ -1279,12 +1279,12 @@ msgid "{code} would be on two places. Change the code pattern."
 msgstr "{code} був би на двох місцях. Змініть шаблон коду."
 
 #: src/components/labels/stock-picker.tsx
-msgid "{cols} × {rows}, each {cell} · any office printer"
-msgstr "{cols} × {rows}, кожна {cell} · будь-який офісний принтер"
+msgid "{cols} × {rows}, each {cell}, any office printer"
+msgstr "{cols} × {rows}, кожна {cell}, будь-який офісний принтер"
 
 #: src/components/labels/stock-picker.tsx
-msgid "{cols} × {rows}, each {cell} · QR and code only"
-msgstr "{cols} × {rows}, кожна {cell} · лише QR і код"
+msgid "{cols} × {rows}, each {cell}, QR and code only"
+msgstr "{cols} × {rows}, кожна {cell}, лише QR і код"
 
 #: src/components/import/mapping-step.tsx
 msgid "{column} goes to"
@@ -1588,8 +1588,8 @@ msgid "{group} group"
 msgstr "Група {group}"
 
 #: src/components/registries/field-list.tsx
-msgid "{group} group · shared by {shared}"
-msgstr "Група {group} · від {shared}"
+msgid "{group} group, shared by {shared}"
+msgstr "Група {group}, від {shared}"
 
 #: src/components/ai/usage-totals.tsx
 msgid "{held, plural, one {# held back by Kept} other {# held back by Kept}}"
@@ -1911,28 +1911,28 @@ msgid "{n} rows in llm_calls_default. Move them into their month's partition as 
 msgstr "{n} рядків у llm_calls_default. Перемістіть їх до розділу відповідного місяця від імені kept_owner; тоді попередження зникне."
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · at {at}"
-msgstr "{name} · о {at}"
+msgid "{name}, at {at}"
+msgstr "{name}, о {at}"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · at {at} · reading needed"
-msgstr "{name} · о {at} · потрібен показник"
+msgid "{name}, at {at}, reading needed"
+msgstr "{name}, о {at}, потрібен показник"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · due {day}"
-msgstr "{name} · строк {day}"
+msgid "{name}, due {day}"
+msgstr "{name}, строк {day}"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · estimated ~{day}"
-msgstr "{name} · приблизно ~{day}"
+msgid "{name}, estimated ~{day}"
+msgstr "{name}, приблизно ~{day}"
 
 #: src/components/location-settings.tsx
-msgid "{name} · Location settings"
-msgstr "{name} · Налаштування локації"
+msgid "{name}, Location settings"
+msgstr "{name}, Налаштування локації"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · reading needed"
-msgstr "{name} · потрібен показник"
+msgid "{name}, reading needed"
+msgstr "{name}, потрібен показник"
 
 #: src/components/moving/move-screen.tsx
 msgid "{name} added"
@@ -2067,8 +2067,8 @@ msgid "{others, plural, one {with # other} other {with # others}}"
 msgstr "{others, plural, one {з # іншою} few {з # іншими} many {з # іншими} other {з # іншими}}"
 
 #: src/components/labels/stock-picker.tsx
-msgid "{paper} sheet · {count}"
-msgstr "{paper} аркуш · {count}"
+msgid "{paper} sheet, {count}"
+msgstr "{paper} аркуш, {count}"
 
 #: src/components/places/furniture.tsx
 msgid "{PARENT} is its own code; {PADDED} pads to two digits."
@@ -2109,20 +2109,20 @@ msgstr "{price} за {unit}"
 
 #. placeholder {0}: clock(wait.until)
 #: src/components/inbox/item-card.tsx
-msgid "{provider} isn't answering · retrying at {0}"
-msgstr "{provider} не відповідає · повторна спроба о {0}"
+msgid "{provider} isn't answering, retrying at {0}"
+msgstr "{provider} не відповідає, повторна спроба о {0}"
 
 #: src/components/ai/status-line.tsx
-msgid "{provider} isn't answering · retrying at {at}"
-msgstr "{provider} не відповідає · повторна спроба о {at}"
+msgid "{provider} isn't answering, retrying at {at}"
+msgstr "{provider} не відповідає, повторна спроба о {at}"
 
 #: src/components/inbox/item-card.tsx
-msgid "{provider} rejected the key · Replace it in AI settings"
-msgstr "{provider} відхилив ключ · Замініть його в налаштуваннях ШІ"
+msgid "{provider} rejected the key. Replace it in AI settings"
+msgstr "{provider} відхилив ключ. Замініть його в налаштуваннях ШІ"
 
 #: src/components/ai/status-line.tsx
-msgid "{provider} rejected the key · Replace key"
-msgstr "{provider} відхилив ключ · Замінити ключ"
+msgid "{provider} rejected the key. Replace key"
+msgstr "{provider} відхилив ключ. Замінити ключ"
 
 #: src/components/agenda/agenda-row.tsx
 msgid "{provider} warranty"
@@ -2162,40 +2162,40 @@ msgid "{rows, plural, one {# row. Say what each column is; the guesses come from
 msgstr "{rows, plural, one {# рядок. Скажіть, що означає кожна колонка; припущення походять із заголовків.} few {# рядки. Скажіть, що означає кожна колонка; припущення походять із заголовків.} many {# рядків. Скажіть, що означає кожна колонка; припущення походять із заголовків.} other {# рядки. Скажіть, що означає кожна колонка; припущення походять із заголовків.}}"
 
 #: src/components/connections/oauth-apps.tsx
-msgid "{scope} · <0>{where}</0> · allowed {granted} · not used yet"
-msgstr "{scope} · <0>{where}</0> · дозволено {granted} · ще не використано"
+msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
+msgstr "{scope}, <0>{where}</0>, дозволено {granted}, ще не використано"
 
 #: src/components/connections/oauth-apps.tsx
-msgid "{scope} · <0>{where}</0> · allowed {granted} · used {used}"
-msgstr "{scope} · <0>{where}</0> · дозволено {granted} · використано {used}"
+msgid "{scope}, <0>{where}</0>, allowed {granted}, used {used}"
+msgstr "{scope}, <0>{where}</0>, дозволено {granted}, використано {used}"
 
 #: src/components/connections/token-create.tsx
-msgid "{scope} · <0>{where}</0> · expires {expires}"
-msgstr "{scope} · <0>{where}</0> · дійсний до {expires}"
+msgid "{scope}, <0>{where}</0>, expires {expires}"
+msgstr "{scope}, <0>{where}</0>, дійсний до {expires}"
 
 #: src/components/connections/token-create.tsx
-msgid "{scope} · <0>{where}</0> · no expiry"
-msgstr "{scope} · <0>{where}</0> · без строку дії"
+msgid "{scope}, <0>{where}</0>, no expiry"
+msgstr "{scope}, <0>{where}</0>, без строку дії"
 
 #: src/components/connections/tokens.tsx
-msgid "{scope} · <0>{where}</0> · not used yet"
-msgstr "{scope} · <0>{where}</0> · ще не використано"
+msgid "{scope}, <0>{where}</0>, not used yet"
+msgstr "{scope}, <0>{where}</0>, ще не використано"
 
 #: src/components/connections/tokens.tsx
-msgid "{scope} · <0>{where}</0> · used {used}"
-msgstr "{scope} · <0>{where}</0> · використано {used}"
+msgid "{scope}, <0>{where}</0>, used {used}"
+msgstr "{scope}, <0>{where}</0>, використано {used}"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "{seen} receipt"
 msgstr "Чек від {seen}"
 
 #: src/map/put-on.tsx
-msgid "{shape} · on {on}"
-msgstr "{shape} · на {on}"
+msgid "{shape}, on {on}"
+msgstr "{shape}, на {on}"
 
 #: src/components/lending/loan-row.tsx
-msgid "{since} to {back} · returned"
-msgstr "{since} до {back} · повернуто"
+msgid "{since} to {back}, returned"
+msgstr "{since} до {back}, повернуто"
 
 #: src/components/reports/claim-pack.tsx
 msgid "{size}, kept until {keptUntil}."
@@ -2206,8 +2206,8 @@ msgid "{snapshots} snapshots"
 msgstr "Знімків: {snapshots}"
 
 #: src/components/money/value-section.tsx
-msgid "{source} by <0>{by}</0> · {on} · {latestOf}"
-msgstr "{source} від <0>{by}</0> · {on} · {latestOf}"
+msgid "{source} by <0>{by}</0>, {on}, {latestOf}"
+msgstr "{source} від <0>{by}</0>, {on}, {latestOf}"
 
 #: src/routes/_app/help.tsx
 msgid "{steps, plural, one {# step} other {# steps}}"
@@ -2222,8 +2222,8 @@ msgid "{target} belongs to someone else's account: its type, tags and purchase a
 msgstr "{target} належить чужому обліковому запису: його тип, теги й покупку скопійовано туди."
 
 #: src/components/inbox/reading-review.tsx
-msgid "{thingName} · {meterName}"
-msgstr "{thingName} · {meterName}"
+msgid "{thingName}, {meterName}"
+msgstr "{thingName}, {meterName}"
 
 #: src/components/places/rows.tsx
 msgid "{things, plural, one {# thing} other {# things}}"
@@ -2353,8 +2353,8 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: прострочено з {when}"
 
 #: src/components/inbox/inbox-list.tsx
-msgid "{when} · {count} captured · <0>{where}</0>"
-msgstr "{when} · {count} додано · <0>{where}</0>"
+msgid "{when}, {count} captured, <0>{where}</0>"
+msgstr "{when}, {count} додано, <0>{where}</0>"
 
 #: src/components/page.tsx
 msgid "{where} already has the code {code}, on {holder}. Change or remove it on one of them, then move again."
@@ -2499,8 +2499,8 @@ msgstr "× {0}"
 
 #. placeholder {0}: call.location.name
 #: src/components/ai/call-detail.tsx
-msgid "<0>{0}</0> · {person}"
-msgstr "<0>{0}</0> · {person}"
+msgid "<0>{0}</0>, {person}"
+msgstr "<0>{0}</0>, {person}"
 
 #. placeholder {0}: item.createdBy.displayName
 #: src/components/inbox/shell.tsx
@@ -2510,8 +2510,8 @@ msgstr "<0>{0}</0>, {when}"
 #. placeholder {0}: box.host
 #. placeholder {1}: box.folder
 #: src/components/mailin/mailbox-settings.tsx
-msgid "<0>{0}</0> · folder <1>{1}</1>"
-msgstr "<0>{0}</0> · тека <1>{1}</1>"
+msgid "<0>{0}</0>, folder <1>{1}</1>"
+msgstr "<0>{0}</0>, тека <1>{1}</1>"
 
 #. placeholder {0}: conflict.by
 #: src/assistant/confirm-card.tsx
@@ -2579,12 +2579,12 @@ msgid "<0>{model}</0> is no longer offered by {provName}. Pick another."
 msgstr "<0>{model}</0> більше не пропонує {provName}. Виберіть інший."
 
 #: src/components/capture/reading-target.tsx
-msgid "<0>{name}</0> · <1>{meter}</1>"
-msgstr "<0>{name}</0> · <1>{meter}</1>"
+msgid "<0>{name}</0>, <1>{meter}</1>"
+msgstr "<0>{name}</0>, <1>{meter}</1>"
 
 #: src/components/capture/reading-target.tsx
-msgid "<0>{name}</0> · <1>{meterLabel}</1> (<2>{unit}</2>)"
-msgstr "<0>{name}</0> · <1>{meterLabel}</1> (<2>{unit}</2>)"
+msgid "<0>{name}</0>, <1>{meterLabel}</1> (<2>{unit}</2>)"
+msgstr "<0>{name}</0>, <1>{meterLabel}</1> (<2>{unit}</2>)"
 
 #: src/components/two-factor-hidden.tsx
 msgid "<0>{name}</0> asks for two-factor"
@@ -2659,12 +2659,12 @@ msgid "<0>{seen}</0> receipt"
 msgstr "Чек від <0>{seen}</0>"
 
 #: src/components/inbox/reading-review.tsx
-msgid "<0>{thingName}</0> · {meterName}"
-msgstr "<0>{thingName}</0> · {meterName}"
+msgid "<0>{thingName}</0>, {meterName}"
+msgstr "<0>{thingName}</0>, {meterName}"
 
 #: src/routes/_app/locations.new.tsx
-msgid "<0>{timezone} · {currency}</0> from this device. Change these and single modules in Location settings."
-msgstr "<0>{timezone} · {currency}</0> з цього пристрою. Змініть їх і окремі модулі в налаштуваннях локації."
+msgid "<0>{timezone}, {currency}</0> from this device. Change these and single modules in Location settings."
+msgstr "<0>{timezone}, {currency}</0> з цього пристрою. Змініть їх і окремі модулі в налаштуваннях локації."
 
 #: src/components/home/location-card.tsx
 msgid "<0>{value}</0> value"
@@ -3090,8 +3090,8 @@ msgstr "Назва або причина"
 #. placeholder {0}: tokens(f.extract_label)
 #. placeholder {1}: approx(f.extract_label.cost, REFERENCE_FIGURES.currency)
 #: src/components/ai/recommended.tsx
-msgid "A nameplate: {0} tokens · {1}"
-msgstr "Табличка з назвою: {0} токенів · {1}"
+msgid "A nameplate: {0} tokens, {1}"
+msgstr "Табличка з назвою: {0} токенів, {1}"
 
 #: src/map/floor-plan/panel.tsx
 msgid "A new floor"
@@ -3276,8 +3276,8 @@ msgstr "Показнику потрібен лічильник: одометр �
 #. placeholder {0}: tokens(f.extract_receipt)
 #. placeholder {1}: approx(f.extract_receipt.cost, REFERENCE_FIGURES.currency)
 #: src/components/ai/recommended.tsx
-msgid "A receipt: {0} tokens · {1}"
-msgstr "Чек: {0} токенів · {1}"
+msgid "A receipt: {0} tokens, {1}"
+msgstr "Чек: {0} токенів, {1}"
 
 #: src/components/codes/code-settings.tsx
 msgid "A regular expression the whole code must match. Capital and small letters count as the same."
@@ -3625,8 +3625,8 @@ msgid "Account"
 msgstr "Обліковий запис"
 
 #: src/routes/_app/types.$id.tsx
-msgid "Account settings · Types"
-msgstr "Налаштування облікового запису · Типи"
+msgid "Account settings, Types"
+msgstr "Налаштування облікового запису, Типи"
 
 #: src/components/registries/impact-preview.tsx
 msgid "Account-wide"
@@ -3656,8 +3656,8 @@ msgid "Active"
 msgstr "Активний"
 
 #: src/routes/_app/settings.index.tsx
-msgid "Active {active} · signed in {since}"
-msgstr "Активність {active} · вхід {since}"
+msgid "Active {active}, signed in {since}"
+msgstr "Активність {active}, вхід {since}"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Active {when}"
@@ -4271,8 +4271,8 @@ msgid "AI"
 msgstr "ШІ"
 
 #: src/components/ai/ai-line.tsx
-msgid "AI · {provider} · {tokens} tokens"
-msgstr "ШІ · {provider} · {tokens} токенів"
+msgid "AI, {provider}, {tokens} tokens"
+msgstr "ШІ, {provider}, {tokens} токенів"
 
 #: src/routes/setup.tsx
 msgid "AI and barcode lookup can be connected later, from Settings. Kept works without them."
@@ -4372,16 +4372,16 @@ msgstr "ШІ тут не працює"
 
 #. placeholder {0}: ai.manager.displayName
 #: src/components/inbox/item-card.tsx
-msgid "AI isn't working here · ask {0}"
-msgstr "ШІ тут не працює · запитайте в {0}"
+msgid "AI isn't working here, ask {0}"
+msgstr "ШІ тут не працює, запитайте в {0}"
 
 #: src/components/ai/status-line.tsx
-msgid "AI isn't working here · ask {who}"
-msgstr "ШІ тут не працює · запитайте {who}"
+msgid "AI isn't working here, ask {who}"
+msgstr "ШІ тут не працює, запитайте {who}"
 
 #: src/components/inbox/item-card.tsx
-msgid "AI isn't working here · ask an admin"
-msgstr "ШІ тут не працює · зверніться до адміністратора"
+msgid "AI isn't working here, ask an admin"
+msgstr "ШІ тут не працює, зверніться до адміністратора"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "AI monthly summary"
@@ -4673,8 +4673,8 @@ msgstr "Посилання для запрошення діє один раз п
 #. placeholder {0}: tokens(f.extract_reading)
 #. placeholder {1}: approx(f.extract_reading.cost, REFERENCE_FIGURES.currency)
 #: src/components/ai/recommended.tsx
-msgid "An odometer: {0} tokens · {1}"
-msgstr "Одометр: {0} токенів · {1}"
+msgid "An odometer: {0} tokens, {1}"
+msgstr "Одометр: {0} токенів, {1}"
 
 #: src/components/import/labels.ts
 msgid "An old label's code (from another app)"
@@ -4868,12 +4868,12 @@ msgstr "Архівовані поля"
 
 #. placeholder {0}: fmt.num(entries.length)
 #: src/components/things/overview.tsx
-msgid "Archived fields · {0}"
-msgstr "Архівовані поля · {0}"
+msgid "Archived fields, {0}"
+msgstr "Архівовані поля, {0}"
 
 #: src/components/registries/field-list.tsx
-msgid "Archived fields · values are kept"
-msgstr "Архівовані поля · значення зберігаються"
+msgid "Archived fields, values are kept"
+msgstr "Архівовані поля, значення зберігаються"
 
 #: src/components/import/labels.ts
 msgid "Archived in Homebox, left out."
@@ -5191,8 +5191,8 @@ msgstr "спроба {0}"
 #. placeholder {1}: fmt.dateTime(a.at)
 #. placeholder {2}: outcome(a.outcome)
 #: src/components/ai/call-detail.tsx
-msgid "Attempt {0} · {1} · {2}"
-msgstr "Спроба {0} · {1} · {2}"
+msgid "Attempt {0}, {1}, {2}"
+msgstr "Спроба {0}, {1}, {2}"
 
 #: src/components/sign-in-security.household.tsx
 msgid "Authenticator app"
@@ -5588,8 +5588,8 @@ msgid "Box check"
 msgstr "Перевірка коробки"
 
 #: src/components/boxcheck/box-check-screen.tsx
-msgid "Box check · in progress"
-msgstr "Перевірка коробки · виконується"
+msgid "Box check, in progress"
+msgstr "Перевірка коробки, виконується"
 
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Box check done"
@@ -5604,8 +5604,8 @@ msgid "Box checks"
 msgstr "Перевірки коробок"
 
 #: src/components/boxcheck/checklist.tsx
-msgid "Box inside · not opened"
-msgstr "Коробка всередині · не відкрито"
+msgid "Box inside, not opened"
+msgstr "Коробка всередині, не відкрито"
 
 #: src/components/history/labels.ts
 msgid "Box unpacked"
@@ -5719,8 +5719,8 @@ msgstr "Сховище"
 
 #. placeholder {0}: taskName(task)
 #: src/components/ai/caps.tsx
-msgid "Budget · {0}"
-msgstr "Бюджет · {0}"
+msgid "Budget, {0}"
+msgstr "Бюджет, {0}"
 
 #: src/components/ai/caps.tsx
 msgid "Budgets per task"
@@ -5733,24 +5733,24 @@ msgid "Built in"
 msgstr "Вбудовано"
 
 #: src/components/registries/place-kinds.tsx
-msgid "Built in · Customise it to rename it or give it fields"
-msgstr "Вбудовано · Налаштуйте, щоб перейменувати або додати поля"
+msgid "Built in. Customise it to rename it or give it fields"
+msgstr "Вбудовано. Налаштуйте, щоб перейменувати або додати поля"
 
 #: src/components/registries/type-editor.tsx
-msgid "Built in · read-only · its fields are listed above"
-msgstr "Вбудовано · лише читання · його поля наведено вище"
+msgid "Built in, read-only. Its fields are listed above"
+msgstr "Вбудовано, лише читання. Його поля наведено вище"
 
 #: src/components/registries/type-editor.tsx
-msgid "Built in · read-only until you customise it"
-msgstr "Вбудовано · лише читання, доки ви не налаштуєте"
+msgid "Built in, read-only until you customise it"
+msgstr "Вбудовано, лише читання, доки ви не налаштуєте"
 
 #: src/components/templates/place-template-list.tsx
 msgid "Built in: {builtins}."
 msgstr "Вбудовано: {builtins}."
 
 #: src/components/registries/type-editor.tsx
-msgid "Built-in field group · read-only"
-msgstr "Вбудована група полів · лише читання"
+msgid "Built-in field group, read-only"
+msgstr "Вбудована група полів, лише читання"
 
 #: src/components/registries/field-sheet.tsx
 #: src/components/registries/type-editor.tsx
@@ -5775,8 +5775,8 @@ msgid "Buttons"
 msgstr "Кнопки"
 
 #: src/routes/_app/settings.location.$id.members.tsx
-msgid "By {by} · link expires {expires}"
-msgstr "Від {by} · посилання діє до {expires}"
+msgid "By {by}, link expires {expires}"
+msgstr "Від {by}, посилання діє до {expires}"
 
 #: src/components/filters/display.tsx
 msgid "by {groupName}"
@@ -6353,8 +6353,8 @@ msgid "Changed"
 msgstr "Змінено"
 
 #: src/components/history/timeline.tsx
-msgid "changed · value not recorded"
-msgstr "змінено · значення не записано"
+msgid "changed, value not recorded"
+msgstr "змінено, значення не записано"
 
 #: src/components/codes/own-codes.tsx
 msgid "Changed {code} to {to}"
@@ -6616,8 +6616,8 @@ msgid "Checked {0}"
 msgstr "Перевірено {0}"
 
 #: src/routes/_app/admin.status.tsx
-msgid "Checked {at} · {n} new"
-msgstr "Перевірено {at} · {n} нових"
+msgid "Checked {at}, {n} new"
+msgstr "Перевірено {at}, {n} нових"
 
 #: src/components/ops/status-tiles.tsx
 msgid "Checked {checkedAt}"
@@ -6912,12 +6912,12 @@ msgid "Claim"
 msgstr "Закріпити"
 
 #: src/components/claims/claims-section.tsx
-msgid "Claim · closed"
-msgstr "Претензія · закрита"
+msgid "Claim, closed"
+msgstr "Претензія, закрита"
 
 #: src/components/claims/claims-section.tsx
-msgid "Claim · open"
-msgstr "Претензія · відкрита"
+msgid "Claim, open"
+msgstr "Претензія, відкрита"
 
 #: src/components/history/labels.ts
 msgid "Claim changed"
@@ -6990,8 +6990,8 @@ msgstr "Претензії"
 
 #. placeholder {0}: fmt.num(openClaims)
 #: src/components/things/thing-screen.tsx
-msgid "Claims · {0}"
-msgstr "Претензії · {0}"
+msgid "Claims, {0}"
+msgstr "Претензії, {0}"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Claims under {name}"
@@ -7582,8 +7582,8 @@ msgid "Copied"
 msgstr "Скопійовано"
 
 #: src/components/things/secrets.tsx
-msgid "Copied · logged"
-msgstr "Скопійовано · записано в журнал"
+msgid "Copied, logged"
+msgstr "Скопійовано, записано в журнал"
 
 #: src/components/paperless/documents.tsx
 msgid "Copied into Kept"
@@ -7991,8 +7991,8 @@ msgstr "Не вдалося розпізнати фото"
 #. placeholder {0}: why(call.outcome, call.errorCode)
 #: src/components/ai/ai-line.tsx
 #: src/components/ai/extraction-status.tsx
-msgid "Couldn't read this photo · {0}"
-msgstr "Не вдалося прочитати це фото · {0}"
+msgid "Couldn't read this photo, {0}"
+msgstr "Не вдалося прочитати це фото, {0}"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (provider error)"
@@ -8817,8 +8817,8 @@ msgid "Deleted {0}. It can be restored for 30 days."
 msgstr "Видалено {0}. Його можна відновити протягом 30 днів."
 
 #: src/routes/_app/settings.locations.tsx
-msgid "Deleted {deletedOn} · gone for good on {purgeOn}"
-msgstr "Видалено {deletedOn} · остаточно зникне {purgeOn}"
+msgid "Deleted {deletedOn}, gone for good on {purgeOn}"
+msgstr "Видалено {deletedOn}, остаточно зникне {purgeOn}"
 
 #: src/components/filters/views.tsx
 #: src/components/incidents/incident-screen.tsx
@@ -10108,8 +10108,8 @@ msgid "Enter this key in the app instead:"
 msgstr "Натомість введіть цей ключ у застосунку:"
 
 #: src/assistant/conversation.tsx
-msgid "Enter to send · this thread is private to you"
-msgstr "Enter для надсилання · ця гілка розмови приватна для вас"
+msgid "Enter to send, this thread is private to you"
+msgstr "Enter для надсилання, ця гілка розмови приватна для вас"
 
 #: src/components/device/app-lock-settings.tsx
 msgid "Enter your current PIN."
@@ -10352,8 +10352,8 @@ msgstr "Усіх"
 
 #. placeholder {0}: fmt.num(counts.everyone)
 #: src/components/inbox/inbox-list.tsx
-msgid "Everyone's · {0}"
-msgstr "Усіх · {0}"
+msgid "Everyone's, {0}"
+msgstr "Усіх, {0}"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -10470,8 +10470,8 @@ msgid "Expired"
 msgstr "Прострочено"
 
 #: src/assistant/confirm-card.tsx
-msgid "Expired · ask again"
-msgstr "Термін минув · запитайте знову"
+msgid "Expired, ask again"
+msgstr "Термін минув, запитайте знову"
 
 #: src/components/agenda/agenda-row.tsx
 #: src/components/notifications/notification-row.tsx
@@ -11021,8 +11021,8 @@ msgid "Fire"
 msgstr "Пожежа"
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "First {first} · last {last}"
-msgstr "Перший {first} · останній {last}"
+msgid "First {first}, last {last}"
+msgstr "Перший {first}, останній {last}"
 
 #: src/routes/setup.tsx
 msgid "First account"
@@ -11261,8 +11261,8 @@ msgid "Found elsewhere ({0})"
 msgstr "Знайдено десь-інде ({0})"
 
 #: src/components/boxcheck/checklist.tsx
-msgid "Found here · moves into this box"
-msgstr "Знайдено тут · переміститься до цієї коробки"
+msgid "Found here, moves into this box"
+msgstr "Знайдено тут, переміститься до цієї коробки"
 
 #: src/components/boxcheck/checklist.tsx
 msgid "Found here, from elsewhere"
@@ -11318,16 +11318,16 @@ msgid "From {0} to {1}. To change the pair or the day, add a new rate."
 msgstr "З {0} до {1}. Щоб змінити пару або день, додайте новий курс."
 
 #: src/components/money/exchange-rates.tsx
-msgid "From {day} · by <0>{who}</0>"
-msgstr "З {day} · <0>{who}</0>"
+msgid "From {day}, by <0>{who}</0>"
+msgstr "З {day}, <0>{who}</0>"
 
 #: src/components/filters/strip.tsx
 msgid "From {from}"
 msgstr "Від {from}"
 
 #: src/components/registries/field-list.tsx
-msgid "From {from} · inherited"
-msgstr "Від {from} · успадковано"
+msgid "From {from}, inherited"
+msgstr "Від {from}, успадковано"
 
 #: src/components/warranties/warranties-section.tsx
 msgid "from {started}"
@@ -11338,16 +11338,16 @@ msgid "From {who}"
 msgstr "Від {who}"
 
 #: src/components/places/offline-pages.tsx
-msgid "From {who} · due back {due}"
-msgstr "Від {who} · повернути до {due}"
+msgid "From {who}, due back {due}"
+msgstr "Від {who}, повернути до {due}"
 
 #: src/components/lending/loan-text.tsx
 msgid "From {who} since {since}"
 msgstr "Від {who} з {since}"
 
 #: src/components/lending/loan-text.tsx
-msgid "From {who} since {since} · due back {due}"
-msgstr "Від {who} з {since} · повернути {due}"
+msgid "From {who} since {since}, due back {due}"
+msgstr "Від {who} з {since}, повернути {due}"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "From @BotFather in Telegram, when you make the bot."
@@ -11404,8 +11404,8 @@ msgid "From the floor to its middle"
 msgstr "Від підлоги до його середини"
 
 #: src/components/capture/place-chip.tsx
-msgid "From the label · tap to change"
-msgstr "З етикетки · торкніться, щоб змінити"
+msgid "From the label, tap to change"
+msgstr "З етикетки, торкніться, щоб змінити"
 
 #: src/components/ai/prices.tsx
 msgid "From the listing"
@@ -12064,8 +12064,8 @@ msgid "History rows landed outside a monthly partition"
 msgstr "Рядки історії опинилися поза місячним розділом"
 
 #: src/components/capture/capture-screen.tsx
-msgid "Hold steady · fill the frame · original kept"
-msgstr "Тримайте нерухомо · заповніть кадр · оригінал збережено"
+msgid "Hold steady, fill the frame, original kept"
+msgstr "Тримайте нерухомо, заповніть кадр, оригінал збережено"
 
 #: src/components/app-shell.tsx
 #: src/routes/_app/index.tsx
@@ -12663,8 +12663,8 @@ msgstr "Успадковано"
 #. placeholder {0}: money(r.inputPerMtok, price.currency)
 #. placeholder {1}: money(r.outputPerMtok, price.currency)
 #: src/components/ai/prices.tsx
-msgid "Input {0} · output {1} per million tokens"
-msgstr "Введення {0} · виведення {1} на мільйон токенів"
+msgid "Input {0}, output {1} per million tokens"
+msgstr "Введення {0}, виведення {1} на мільйон токенів"
 
 #: src/components/ai/prices.tsx
 msgid "Input, per million tokens"
@@ -12679,8 +12679,8 @@ msgid "Inside"
 msgstr "Усередині"
 
 #: src/map/card.tsx
-msgid "Inside · {n}"
-msgstr "Усередині · {n}"
+msgid "Inside, {n}"
+msgstr "Усередині, {n}"
 
 #. placeholder {0}: thing.name ?? ''
 #: src/components/places/offline-pages.tsx
@@ -14001,8 +14001,8 @@ msgstr "Ключ"
 #. placeholder {0}: editing.key
 #. placeholder {1}: kindLabels[editing.kind]
 #: src/components/registries/field-sheet.tsx
-msgid "Key <0>{0}</0> · {1}"
-msgstr "Ключ <0>{0}</0> · {1}"
+msgid "Key <0>{0}</0>, {1}"
+msgstr "Ключ <0>{0}</0>, {1}"
 
 #: src/components/ai/paste-key.tsx
 msgid "Key saved"
@@ -14010,8 +14010,8 @@ msgstr "Ключ збережено"
 
 #. placeholder {0}: provider.keyHint ?? ''
 #: src/components/ai/paste-key.tsx
-msgid "Key saved · <0>••••{0}</0> · never shown again"
-msgstr "Ключ збережено · <0>••••{0}</0> · більше не показується"
+msgid "Key saved, <0>••••{0}</0>, never shown again"
+msgstr "Ключ збережено, <0>••••{0}</0>, більше не показується"
 
 #: src/map/labels.ts
 msgid "Keyboard"
@@ -14229,8 +14229,8 @@ msgid "Label preview"
 msgstr "Попередній перегляд етикетки"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label printer · one label per thing"
-msgstr "Принтер для етикеток · одна етикетка на річ"
+msgid "Label printer, one label per thing"
+msgstr "Принтер для етикеток, одна етикетка на річ"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Label stock"
@@ -14363,8 +14363,8 @@ msgid "Last opened {opened}"
 msgstr "Востаннє відкрито {opened}"
 
 #: src/components/capture/place-chip.tsx
-msgid "Last place · tap to change"
-msgstr "Останнє місце · торкніться, щоб змінити"
+msgid "Last place, tap to change"
+msgstr "Останнє місце, торкніться, щоб змінити"
 
 #. placeholder {0}: fmt.num(Number(x.meter.latest.value))
 #. placeholder {1}: unitOf(x.meter.unit)
@@ -14396,8 +14396,8 @@ msgid "Last restore drill {last}. A new drill resolves this alert."
 msgstr "Останнє тренування відновлення {last}. Нове тренування зніме це попередження."
 
 #: src/components/capture/capture-screen.tsx
-msgid "Last saved: {lastName} · ID pending"
-msgstr "Востаннє збережено: {lastName} · ID в очікуванні"
+msgid "Last saved: {lastName}, ID pending"
+msgstr "Востаннє збережено: {lastName}, ID в очікуванні"
 
 #: src/components/history/labels.ts
 #: src/components/places/contents-list.tsx
@@ -14431,8 +14431,8 @@ msgstr "Останнє: {lastWords} {lastAt}"
 
 #. placeholder {0}: last.httpStatus
 #: src/components/webhooks/list.tsx
-msgid "Last: {lastWords} {lastAt} · HTTP <0>{0}</0>"
-msgstr "Останнє: {lastWords} {lastAt} · HTTP <0>{0}</0>"
+msgid "Last: {lastWords} {lastAt}, HTTP <0>{0}</0>"
+msgstr "Останнє: {lastWords} {lastAt}, HTTP <0>{0}</0>"
 
 #: src/components/agenda/agenda-row.tsx
 msgid "Later"
@@ -15096,8 +15096,8 @@ msgstr "Позики"
 
 #. placeholder {0}: fmt.num(1)
 #: src/components/things/thing-screen.tsx
-msgid "Loans · {0} open"
-msgstr "Позики · {0} відкрито"
+msgid "Loans, {0} open"
+msgstr "Позики, {0} відкрито"
 
 #: src/components/lending/person-loans.tsx
 msgid "Loans with {name} that ended"
@@ -15206,8 +15206,8 @@ msgstr "Записати показник"
 
 #. placeholder {0}: name(meter)
 #: src/components/things/meters-section.tsx
-msgid "Log a reading · {0}"
-msgstr "Записати показник · {0}"
+msgid "Log a reading, {0}"
+msgstr "Записати показник, {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Log a reading, a service or fuel from here."
@@ -15682,8 +15682,8 @@ msgid "Managed account"
 msgstr "Керований обліковий запис"
 
 #: src/routes/_app/settings.location.$id.members.tsx
-msgid "Managed account · by {by}"
-msgstr "Керований обліковий запис · від {by}"
+msgid "Managed account, by {by}"
+msgstr "Керований обліковий запис, від {by}"
 
 #: src/components/history/labels.ts
 msgid "Managed account created"
@@ -15910,8 +15910,8 @@ msgstr "Я"
 #. placeholder {0}: fmt.day(`${refDate}T12:00:00Z`)
 #. placeholder {1}: REFERENCE_FIGURES.model
 #: src/components/ai/what-uses-ai.tsx
-msgid "Measured by Kept on {0} with Groq · <0>{1}</0>"
-msgstr "Виміряно Kept {0} із Groq · <0>{1}</0>"
+msgid "Measured by Kept on {0} with Groq, <0>{1}</0>"
+msgstr "Виміряно Kept {0} із Groq, <0>{1}</0>"
 
 #: src/components/ai/advanced.tsx
 #: src/components/places/contents-list.tsx
@@ -16156,8 +16156,8 @@ msgstr "Мої"
 
 #. placeholder {0}: fmt.num(counts.mine)
 #: src/components/inbox/inbox-list.tsx
-msgid "Mine · {0}"
-msgstr "Мої · {0}"
+msgid "Mine, {0}"
+msgstr "Мої, {0}"
 
 #: src/map/labels.ts
 msgid "Mini PC"
@@ -16661,8 +16661,8 @@ msgid "Name {title}"
 msgstr "Назвати {title}"
 
 #: src/components/inbox/inbox-list.tsx
-msgid "Name accepted by AI · ready"
-msgstr "Назву прийнято ШІ · готово"
+msgid "Name accepted by AI, ready"
+msgstr "Назву прийнято ШІ, готово"
 
 #: src/components/paperwork/rename-sheet.tsx
 msgid "Name cleared"
@@ -16735,8 +16735,8 @@ msgid "NAS"
 msgstr "NAS"
 
 #: src/components/capture/place-chip.tsx
-msgid "Nearby · tap to change"
-msgstr "Поблизу · торкніться, щоб змінити"
+msgid "Nearby, tap to change"
+msgstr "Поблизу, торкніться, щоб змінити"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Nearly full: a session holds 5,000 labels."
@@ -16747,8 +16747,8 @@ msgid "Needs {needs}"
 msgstr "Потрібно: {needs}"
 
 #: src/routes/_app/settings.location.$id.track.tsx
-msgid "Needs {needs} · off in this location"
-msgstr "Потрібно: {needs} · вимкнено в цій локації"
+msgid "Needs {needs}, off in this location"
+msgstr "Потрібно: {needs}, вимкнено в цій локації"
 
 #: src/assistant/confirm-card.tsx
 #: src/assistant/conversation.tsx
@@ -17382,8 +17382,8 @@ msgid "No location"
 msgstr "Без локації"
 
 #: src/components/ai/call-detail.tsx
-msgid "No location · {person}"
-msgstr "Без локації · {person}"
+msgid "No location, {person}"
+msgstr "Без локації, {person}"
 
 #: src/routes/_app/labels.tsx
 msgid "No location to print labels for"
@@ -17818,8 +17818,8 @@ msgid "Not a date written as {format}; kept in the notes."
 msgstr "Не дата, записана як {format}; збережено в нотатках."
 
 #: src/components/inbox/duplicate-review.tsx
-msgid "Not a duplicate · keep both"
-msgstr "Не дублікат · залишити обидва"
+msgid "Not a duplicate, keep both"
+msgstr "Не дублікат, залишити обидва"
 
 #: src/components/import/labels.ts
 msgid "Not a field of this row's type; kept in the notes."
@@ -18044,8 +18044,8 @@ msgid "Not recorded"
 msgstr "Не записано"
 
 #: src/components/warranties/warranties-section.tsx
-msgid "Not registered yet · register by {deadline}"
-msgstr "Ще не зареєстровано · зареєструйте до {deadline}"
+msgid "Not registered yet, register by {deadline}"
+msgstr "Ще не зареєстровано, зареєструйте до {deadline}"
 
 #: src/routes/gallery.tsx
 msgid "Not removed"
@@ -18620,12 +18620,12 @@ msgstr "Офлайн"
 
 #: src/components/capture/counter.tsx
 #: src/components/sync-status.tsx
-msgid "Offline · {queue}"
-msgstr "Офлайн · {queue}"
+msgid "Offline, {queue}"
+msgstr "Офлайн, {queue}"
 
 #: src/components/sync-status.tsx
-msgid "Offline · as of last sync, {time}"
-msgstr "Офлайн · станом на останню синхронізацію, {time}"
+msgid "Offline, as of last sync, {time}"
+msgstr "Офлайн, станом на останню синхронізацію, {time}"
 
 #: src/pwa/diagnostics.tsx
 msgid "Offline support (service worker)"
@@ -18787,12 +18787,12 @@ msgstr "На цьому телефоні"
 
 #: src/components/places/offline-pages.tsx
 #: src/components/search/offline-results.tsx
-msgid "On this phone · as of last sync, {time}"
-msgstr "На цьому телефоні · станом на останню синхронізацію, {time}"
+msgid "On this phone, as of last sync, {time}"
+msgstr "На цьому телефоні, станом на останню синхронізацію, {time}"
 
 #: src/components/inbox/inbox-list.tsx
-msgid "On this phone · waiting to sync"
-msgstr "На цьому телефоні · очікує синхронізації"
+msgid "On this phone, waiting to sync"
+msgstr "На цьому телефоні, очікує синхронізації"
 
 #: src/components/device/app-lock-settings.tsx
 msgid "On this phone Face ID or fingerprint opens Kept, but prices and documents kept offline still ask for the PIN."
@@ -19089,8 +19089,8 @@ msgid "Only the owner of a location sets its secret policies."
 msgstr "Лише власник локації встановлює її політики щодо секретів."
 
 #: src/components/capture/reading-target.tsx
-msgid "Only things with a meter · tap to change"
-msgstr "Лише речі з лічильником · торкніться, щоб змінити"
+msgid "Only things with a meter, tap to change"
+msgstr "Лише речі з лічильником, торкніться, щоб змінити"
 
 #: src/components/filters/panel.tsx
 msgid "Only this"
@@ -19112,8 +19112,8 @@ msgid "Only you"
 msgstr "Лише ви"
 
 #: src/components/home/location-card.tsx
-msgid "Only you · nothing yet · captures with no location land here"
-msgstr "Лише ви · ще нічого · сюди потрапляє захоплене без локації"
+msgid "Only you, nothing yet. Captures with no location land here"
+msgstr "Лише ви, ще нічого. Сюди потрапляє захоплене без локації"
 
 #: src/routes/_app/settings.locations.tsx
 msgid "Only you see these. Restore one to bring it back with everything in it and everyone who had access."
@@ -20476,8 +20476,8 @@ msgid "Places"
 msgstr "Місця"
 
 #: src/components/places/contents-list.tsx
-msgid "Places · <0>{placeCount}</0>"
-msgstr "Місця · <0>{placeCount}</0>"
+msgid "Places, <0>{placeCount}</0>"
+msgstr "Місця, <0>{placeCount}</0>"
 
 #: src/components/places/offline-pages.tsx
 #: src/components/places/tree.tsx
@@ -21004,8 +21004,8 @@ msgid "Push on since {added}"
 msgstr "Push увімкнено {added}"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Push on since {added} · last delivered {last}"
-msgstr "Push увімкнено {added} · востаннє доставлено {last}"
+msgid "Push on since {added}, last delivered {last}"
+msgstr "Push увімкнено {added}, востаннє доставлено {last}"
 
 #. placeholder {0}: item.name
 #: src/map/put-on.tsx
@@ -21384,8 +21384,8 @@ msgid "Reading needed"
 msgstr "Потрібен показник"
 
 #: src/components/notifications/notification-row.tsx
-msgid "Reading needed · {on}"
-msgstr "Потрібен показник · {on}"
+msgid "Reading needed, {on}"
+msgstr "Потрібен показник, {on}"
 
 #. placeholder {0}: fmt.num(room.progress.done + 1)
 #. placeholder {1}: fmt.num(room.progress.total)
@@ -22420,12 +22420,12 @@ msgid "Reveal"
 msgstr "Показати"
 
 #: src/components/registries/field-list.tsx
-msgid "Reveal: owner and admins by default · AI: not allowed"
-msgstr "Показ: власник і адміністратори за замовчуванням · ШІ: заборонено"
+msgid "Reveal: owner and admins by default. AI: not allowed"
+msgstr "Показ: власник і адміністратори за замовчуванням. ШІ: заборонено"
 
 #: src/components/things/secrets.tsx
-msgid "Revealed · logged"
-msgstr "Показано · записано в журнал"
+msgid "Revealed, logged"
+msgstr "Показано, записано в журнал"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/history/labels.ts
@@ -23535,8 +23535,8 @@ msgid "Secret"
 msgstr "Секрет"
 
 #: src/components/things/secrets.tsx
-msgid "Secret · you can't reveal this one"
-msgstr "Секрет · цей показати не можна"
+msgid "Secret, you can't reveal this one"
+msgstr "Секрет, цей показати не можна"
 
 #: src/components/ops/backup-target-form.tsx
 msgid "Secret access key"
@@ -23704,20 +23704,20 @@ msgid "Semantic search"
 msgstr "Семантичний пошук"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search is off on this server · keyword results"
-msgstr "Семантичний пошук вимкнено на цьому сервері · результати за ключовими словами"
+msgid "Semantic search is off on this server, keyword results"
+msgstr "Семантичний пошук вимкнено на цьому сервері, результати за ключовими словами"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search is waiting for the AI provider · keyword results"
-msgstr "Семантичний пошук очікує на ШІ-провайдера · результати за ключовими словами"
+msgid "Semantic search is waiting for the AI provider, keyword results"
+msgstr "Семантичний пошук очікує на ШІ-провайдера, результати за ключовими словами"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search paused · keyword results"
-msgstr "Семантичний пошук призупинено · результати за ключовими словами"
+msgid "Semantic search paused, keyword results"
+msgstr "Семантичний пошук призупинено, результати за ключовими словами"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search paused until {until} · keyword results"
-msgstr "Семантичний пошук призупинено до {until} · результати за ключовими словами"
+msgid "Semantic search paused until {until}, keyword results"
+msgstr "Семантичний пошук призупинено до {until}, результати за ключовими словами"
 
 #: src/components/history/labels.ts
 msgid "Semantic search source changed"
@@ -24236,8 +24236,8 @@ msgid "Shared files"
 msgstr "Спільні файли"
 
 #: src/routes/s.$token.tsx
-msgid "Shared from Kept · read-only"
-msgstr "Поділився Kept · лише для читання"
+msgid "Shared from Kept, read-only"
+msgstr "Поділився Kept, лише для читання"
 
 #: src/components/capture/shared-sheet.tsx
 msgid "Shared into Kept"
@@ -24249,8 +24249,8 @@ msgstr "Спільний доступ: {name}"
 
 #: src/components/filters/views.tsx
 #: src/components/search/saved-views.tsx
-msgid "Shared with {name} · by {by}"
-msgstr "Спільний доступ: {name} · автор: {by}"
+msgid "Shared with {name}, by {by}"
+msgstr "Спільний доступ: {name}, автор: {by}"
 
 #: src/routes/s.$token.tsx
 msgid "Shared with you"
@@ -24595,12 +24595,12 @@ msgid "Since {0}"
 msgstr "Від {0}"
 
 #: src/components/lending/loan-row.tsx
-msgid "Since {since} · due {due}"
-msgstr "З {since} · строк {due}"
+msgid "Since {since}, due {due}"
+msgstr "З {since}, строк {due}"
 
 #: src/components/lending/loan-row.tsx
-msgid "Since {since} · no due date"
-msgstr "З {since} · без строку"
+msgid "Since {since}, no due date"
+msgstr "З {since}, без строку"
 
 #: src/components/moving/box-screen.tsx
 msgid "Since {when}"
@@ -24916,8 +24916,8 @@ msgid "Sort Unplaced"
 msgstr "Посортувати «Без місця»"
 
 #: src/components/places/unplaced-sort.tsx
-msgid "Sort Unplaced · {n} of {total}"
-msgstr "Посортувати «Без місця» · {n} з {total}"
+msgid "Sort Unplaced, {n} of {total}"
+msgstr "Посортувати «Без місця», {n} з {total}"
 
 #: src/map/labels.ts
 msgid "Soundbar"
@@ -25340,12 +25340,12 @@ msgid "Suggested"
 msgstr "Запропоновано"
 
 #: src/components/inbox/suggested-field.tsx
-msgid "Suggested · {fieldName}"
-msgstr "Запропоновано · {fieldName}"
+msgid "Suggested, {fieldName}"
+msgstr "Запропоновано, {fieldName}"
 
 #: src/components/inbox/receipt-review.tsx
-msgid "Suggested · read from the receipt. Check it before you accept."
-msgstr "Запропоновано · прочитано з чека. Перевірте, перш ніж прийняти."
+msgid "Suggested, read from the receipt. Check it before you accept."
+msgstr "Запропоновано, прочитано з чека. Перевірте, перш ніж прийняти."
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Suggested {fieldName}"
@@ -27014,8 +27014,8 @@ msgid "Things"
 msgstr "Речі"
 
 #: src/components/places/contents-list.tsx
-msgid "Things · <0>{thingCount}</0>"
-msgstr "Речі · <0>{thingCount}</0>"
+msgid "Things, <0>{thingCount}</0>"
+msgstr "Речі, <0>{thingCount}</0>"
 
 #: src/components/hints/hint-copy.ts
 msgid "Things & places"
@@ -27047,8 +27047,8 @@ msgid "Things found"
 msgstr "Знайдені речі"
 
 #: src/components/places/contents-list.tsx
-msgid "Things here · <0>{thingCount}</0>"
-msgstr "Речі тут · <0>{thingCount}</0>"
+msgid "Things here, <0>{thingCount}</0>"
+msgstr "Речі тут, <0>{thingCount}</0>"
 
 #: src/components/incidents/incident-screen.tsx
 #: src/components/places/offline-pages.tsx
@@ -27748,8 +27748,8 @@ msgstr "Сьогодні"
 
 #: src/components/history/timeline.tsx
 #: src/components/ops/backup-runs.tsx
-msgid "Today · {long}"
-msgstr "Сьогодні · {long}"
+msgid "Today, {long}"
+msgstr "Сьогодні, {long}"
 
 #: src/components/ai/paused-banner.tsx
 msgid "Today's AI budget is used up"
@@ -29289,37 +29289,37 @@ msgid "Waiting, ID pending"
 msgstr "Очікування, ID ще не готовий"
 
 #: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider} · about {seconds} s"
-msgstr "Очікування на {provider} · близько {seconds} с"
+msgid "Waiting for {provider}, about {seconds} s"
+msgstr "Очікування на {provider}, близько {seconds} с"
 
 #: src/components/ai/status-line.tsx
-msgid "Waiting for {provider} · about {secs} s"
-msgstr "Очікування на {provider} · близько {secs} с"
+msgid "Waiting for {provider}, about {secs} s"
+msgstr "Очікування на {provider}, близько {secs} с"
 
 #: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider} · next in line"
-msgstr "Очікування на {provider} · наступний у черзі"
+msgid "Waiting for {provider}, next in line"
+msgstr "Очікування на {provider}, наступний у черзі"
 
 #: src/assistant/thread.tsx
 msgid "Waiting for <0>{provider}</0>"
 msgstr "Очікування на <0>{provider}</0>"
 
 #: src/assistant/thread.tsx
-msgid "Waiting for <0>{provider}</0> · about {secs} s"
-msgstr "Очікування на <0>{provider}</0> · близько {secs} с"
+msgid "Waiting for <0>{provider}</0>, about {secs} s"
+msgstr "Очікування на <0>{provider}</0>, близько {secs} с"
 
 #: src/components/filters/registry.tsx
 msgid "Waiting for a place"
 msgstr "Очікує місця"
 
 #: src/components/ai/status-line.tsx
-msgid "Waiting for an AI provider · <0>Connect one in Settings → AI</0>"
-msgstr "Очікування на ШІ-провайдера · <0>Підключіть його в «Налаштування → ШІ»</0>"
+msgid "Waiting for an AI provider. <0>Connect one in Settings → AI</0>"
+msgstr "Очікування на ШІ-провайдера. <0>Підключіть його в «Налаштування → ШІ»</0>"
 
 #: src/components/ai/status-line.tsx
 #: src/map/floor-plan/notices.tsx
-msgid "Waiting for an AI provider · ask an admin to connect one"
-msgstr "Очікування на ШІ-провайдера · попросіть адміністратора підключити його"
+msgid "Waiting for an AI provider, ask an admin to connect one"
+msgstr "Очікування на ШІ-провайдера, попросіть адміністратора підключити його"
 
 #. placeholder {0}: fmt.dateTime(room.pausedUntil)
 #: src/components/inbox/room-review.tsx
@@ -29405,8 +29405,8 @@ msgstr "Гарантії"
 
 #. placeholder {0}: fmt.num(count)
 #: src/components/warranties/warranties-section.tsx
-msgid "Warranties · {0}"
-msgstr "Гарантії · {0}"
+msgid "Warranties, {0}"
+msgstr "Гарантії, {0}"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Warranties running out"
@@ -29425,8 +29425,8 @@ msgid "Warranty"
 msgstr "Гарантія"
 
 #: src/components/notifications/notification-row.tsx
-msgid "Warranty · {on}"
-msgstr "Гарантія · {on}"
+msgid "Warranty, {on}"
+msgstr "Гарантія, {on}"
 
 #: src/components/history/labels.ts
 #: src/components/warranties/warranty-sheet.tsx
@@ -29471,8 +29471,8 @@ msgid "Warranty ends {day}"
 msgstr "Гарантія закінчується {day}"
 
 #: src/components/notifications/notification-row.tsx
-msgid "Warranty registration · {on}"
-msgstr "Реєстрація гарантії · {on}"
+msgid "Warranty registration, {on}"
+msgstr "Реєстрація гарантії, {on}"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Warranty registration deadlines"
@@ -29849,8 +29849,8 @@ msgstr "Що тут"
 
 #. placeholder {0}: inside.length
 #: src/map/card.tsx
-msgid "What’s here · {0}"
-msgstr "Що тут є · {0}"
+msgid "What’s here, {0}"
+msgstr "Що тут є, {0}"
 
 #: src/map/whats-in.tsx
 msgid "What’s in {name}"
@@ -30156,24 +30156,24 @@ msgid "With {who}"
 msgstr "У {who}"
 
 #: src/components/places/offline-pages.tsx
-msgid "With {who} · due {due}"
-msgstr "У {who} · термін {due}"
+msgid "With {who}, due {due}"
+msgstr "У {who}, термін {due}"
 
 #: src/components/lending/loan-text.tsx
 msgid "With {who} (in {box}) since {since}"
 msgstr "У {who} (у {box}) з {since}"
 
 #: src/components/lending/loan-text.tsx
-msgid "With {who} (in {box}) since {since} · due {due}"
-msgstr "У {who} (у {box}) з {since} · термін {due}"
+msgid "With {who} (in {box}) since {since}, due {due}"
+msgstr "У {who} (у {box}) з {since}, термін {due}"
 
 #: src/components/lending/loan-text.tsx
 msgid "With {who} since {since}"
 msgstr "У {who} з {since}"
 
 #: src/components/lending/loan-text.tsx
-msgid "With {who} since {since} · due {due}"
-msgstr "У {who} з {since} · термін {due}"
+msgid "With {who} since {since}, due {due}"
+msgstr "У {who} з {since}, термін {due}"
 
 #. placeholder {0}: l.with.name ?? ''
 #. placeholder {0}: p.with.person
@@ -30314,8 +30314,8 @@ msgstr "Учора"
 
 #: src/components/history/timeline.tsx
 #: src/components/ops/backup-runs.tsx
-msgid "Yesterday · {long}"
-msgstr "Учора · {long}"
+msgid "Yesterday, {long}"
+msgstr "Учора, {long}"
 
 #: src/components/filters/registry.tsx
 msgid "You"

@@ -141,7 +141,7 @@ export function LocationCard({
         <span className="-mt-1 text-[13px] text-ink-2">
           {personal ? (
             things === 0 ? (
-              <Trans>Only you · nothing yet · captures with no location land here</Trans>
+              <Trans>Only you, nothing yet. Captures with no location land here</Trans>
             ) : (
               <Trans>Only you</Trans>
             )

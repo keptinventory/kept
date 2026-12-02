@@ -88,8 +88,8 @@ msgstr "yêu cầu vượt quá giới hạn gói cho phép trong một phút"
 msgid "…this one"
 msgstr "…cái này"
 
-msgid "· inherited"
-msgstr "· được kế thừa"
+msgid ", inherited"
+msgstr ", được kế thừa"
 
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
 msgstr "“{clash}” đã là một trường của loại này, một trường nó kế thừa, hoặc một trường bên dưới nó. Hãy chọn khóa khác."
@@ -136,8 +136,8 @@ msgstr "{0, plural, one {# đồ vật} other {# đồ vật}}"
 msgid "{0, plural, one {Also affects # location you can't see.} other {Also affects # locations you can't see.}}"
 msgstr "{0, plural, one {Cũng ảnh hưởng đến # địa điểm bạn không thấy.} other {Cũng ảnh hưởng đến # địa điểm bạn không thấy.}}"
 
-msgid "{0, plural, one {Box inside · # thing, not opened} other {Box inside · # things, not opened}}"
-msgstr "{0, plural, one {Hộp bên trong · # đồ vật, chưa mở} other {Hộp bên trong · # đồ vật, chưa mở}}"
+msgid "{0, plural, one {Box inside, # thing, not opened} other {Box inside, # things, not opened}}"
+msgstr "{0, plural, one {Hộp bên trong, # đồ vật, chưa mở} other {Hộp bên trong, # đồ vật, chưa mở}}"
 
 msgid "{0, plural, one {Carrying #} other {Carrying #}}"
 msgstr "{0, plural, one {Đang mang #} other {Đang mang #}}"
@@ -265,8 +265,8 @@ msgstr "{first} sẽ không còn thấy {it}."
 msgid "{group} group"
 msgstr "Nhóm {group}"
 
-msgid "{group} group · shared by {shared}"
-msgstr "Nhóm {group} · được chia sẻ bởi {shared}"
+msgid "{group} group, shared by {shared}"
+msgstr "Nhóm {group}, được chia sẻ bởi {shared}"
 
 msgid "{inviter} invites you to"
 msgstr "{inviter} mời bạn tham gia"
@@ -337,8 +337,8 @@ msgstr "{n} dòng cần liên kết"
 msgid "{n} rows in audit_events_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} hàng trong audit_events_default. Hãy chuyển chúng vào phân vùng theo tháng của chúng với vai trò kept_owner; cảnh báo sẽ được giải quyết sau đó."
 
-msgid "{name} · Location settings"
-msgstr "{name} · Cài đặt địa điểm"
+msgid "{name}, Location settings"
+msgstr "{name}, Cài đặt địa điểm"
 
 msgid "{name} asks for two-factor. You can join now; it stays hidden until you add a passkey or an authenticator app."
 msgstr "{name} yêu cầu xác thực hai yếu tố. Bạn có thể tham gia ngay; nó vẫn ẩn cho đến khi bạn thêm khóa truy cập hoặc ứng dụng xác thực."
@@ -388,11 +388,11 @@ msgstr "{place} yêu cầu mọi người dùng xác thực hai yếu tố. Họ
 msgid "{places, plural, one {# place} other {# places}}"
 msgstr "{places, plural, one {# vị trí} other {# vị trí}}"
 
-msgid "{provider} isn't answering · retrying at {0}"
-msgstr "{provider} không phản hồi · đang thử lại lúc {0}"
+msgid "{provider} isn't answering, retrying at {0}"
+msgstr "{provider} không phản hồi, đang thử lại lúc {0}"
 
-msgid "{provider} rejected the key · Replace it in AI settings"
-msgstr "{provider} đã từ chối khóa · Hãy thay nó trong cài đặt AI"
+msgid "{provider} rejected the key. Replace it in AI settings"
+msgstr "{provider} đã từ chối khóa. Hãy thay nó trong cài đặt AI"
 
 msgid "{repointed, plural, one {# thing changed type.} other {# things changed type.}}"
 msgstr "{repointed, plural, one {# đồ vật đã đổi loại.} other {# đồ vật đã đổi loại.}}"
@@ -415,8 +415,8 @@ msgstr "{synced, plural, one {# đã đồng bộ} other {# đã đồng bộ}}"
 msgid "{target} belongs to someone else's account: its type, tags and purchase are copied there."
 msgstr "{target} thuộc về tài khoản của người khác: loại, thẻ và thông tin mua hàng của nó được sao chép sang đó."
 
-msgid "{thingName} · {meterName}"
-msgstr "{thingName} · {meterName}"
+msgid "{thingName}, {meterName}"
+msgstr "{thingName}, {meterName}"
 
 msgid "{things, plural, one {# thing} other {# things}}"
 msgstr "{things, plural, one {# đồ vật} other {# đồ vật}}"
@@ -442,8 +442,8 @@ msgstr "{waiting, plural, one {# đang chờ đồng bộ} other {# đang chờ 
 msgid "{waiting, plural, one {Open to finish syncing (#).} other {Open to finish syncing (#).}}"
 msgstr "{waiting, plural, one {Mở ra để hoàn tất đồng bộ (#).} other {Mở ra để hoàn tất đồng bộ (#).}}"
 
-msgid "{when} · {count} captured · <0>{where}</0>"
-msgstr "{when} · {count} đã chụp · <0>{where}</0>"
+msgid "{when}, {count} captured, <0>{where}</0>"
+msgstr "{when}, {count} đã chụp, <0>{where}</0>"
 
 msgid "{who} (you)"
 msgstr "{who} (bạn)"
@@ -529,11 +529,11 @@ msgstr "<0>{entity}</0> đã bị đưa vào thùng rác bởi <1>{by}</1>."
 msgid "<0>{seen}</0> receipt"
 msgstr "Biên lai <0>{seen}</0>"
 
-msgid "<0>{thingName}</0> · {meterName}"
-msgstr "<0>{thingName}</0> · {meterName}"
+msgid "<0>{thingName}</0>, {meterName}"
+msgstr "<0>{thingName}</0>, {meterName}"
 
-msgid "<0>{timezone} · {currency}</0> from this device. Change these and single modules in Location settings."
-msgstr "<0>{timezone} · {currency}</0> từ thiết bị này. Hãy thay đổi các mục này và từng mô-đun trong Cài đặt địa điểm."
+msgid "<0>{timezone}, {currency}</0> from this device. Change these and single modules in Location settings."
+msgstr "<0>{timezone}, {currency}</0> từ thiết bị này. Hãy thay đổi các mục này và từng mô-đun trong Cài đặt địa điểm."
 
 msgid "<0>{vendor}</0> receipt"
 msgstr "Biên lai <0>{vendor}</0>"
@@ -724,8 +724,8 @@ msgstr "Phụ kiện của"
 msgid "Account"
 msgstr "Tài khoản"
 
-msgid "Account settings · Types"
-msgstr "Cài đặt tài khoản · Các loại"
+msgid "Account settings, Types"
+msgstr "Cài đặt tài khoản, Các loại"
 
 msgid "Account-wide"
 msgstr "Toàn tài khoản"
@@ -739,8 +739,8 @@ msgstr "Hành động"
 msgid "Actions for {name}"
 msgstr "Hành động cho {name}"
 
-msgid "Active {active} · signed in {since}"
-msgstr "Đang hoạt động {active} · đã đăng nhập từ {since}"
+msgid "Active {active}, signed in {since}"
+msgstr "Đang hoạt động {active}, đã đăng nhập từ {since}"
 
 msgid "Active {when}"
 msgstr "Đang hoạt động {when}"
@@ -907,11 +907,11 @@ msgstr "AI trong địa điểm này"
 msgid "AI is paused"
 msgstr "AI đã tạm dừng"
 
-msgid "AI isn't working here · ask {0}"
-msgstr "AI không hoạt động ở đây · hãy hỏi {0}"
+msgid "AI isn't working here, ask {0}"
+msgstr "AI không hoạt động ở đây, hãy hỏi {0}"
 
-msgid "AI isn't working here · ask an admin"
-msgstr "AI không hoạt động ở đây · hãy hỏi quản trị viên"
+msgid "AI isn't working here, ask an admin"
+msgstr "AI không hoạt động ở đây, hãy hỏi quản trị viên"
 
 msgid "AI paused"
 msgstr "AI đã tạm dừng"
@@ -1006,11 +1006,11 @@ msgstr "Lưu trữ hoặc xóa nhà này."
 msgid "Archived fields"
 msgstr "Các trường đã lưu trữ"
 
-msgid "Archived fields · {0}"
-msgstr "Các trường đã lưu trữ · {0}"
+msgid "Archived fields, {0}"
+msgstr "Các trường đã lưu trữ, {0}"
 
-msgid "Archived fields · values are kept"
-msgstr "Các trường đã lưu trữ · giá trị vẫn được giữ"
+msgid "Archived fields, values are kept"
+msgstr "Các trường đã lưu trữ, giá trị vẫn được giữ"
 
 msgid "As a room or spot it can't keep its {lost}. They are removed; its history stays."
 msgstr "Là một phòng hoặc vị trí, nó không thể giữ {lost} của nó. Chúng sẽ bị xóa; lịch sử của nó vẫn còn."
@@ -1141,14 +1141,14 @@ msgstr "Hộp 3"
 msgid "Box check"
 msgstr "Kiểm tra hộp"
 
-msgid "Box check · in progress"
-msgstr "Kiểm tra hộp · đang thực hiện"
+msgid "Box check, in progress"
+msgstr "Kiểm tra hộp, đang thực hiện"
 
 msgid "Box check done"
 msgstr "Kiểm tra hộp xong"
 
-msgid "Box inside · not opened"
-msgstr "Hộp bên trong · chưa mở"
+msgid "Box inside, not opened"
+msgstr "Hộp bên trong, chưa mở"
 
 msgid "Boxes"
 msgstr "Các hộp"
@@ -1195,17 +1195,17 @@ msgstr "Trình duyệt chỉ cho phép máy ảnh, cài đặt ứng dụng, th�
 msgid "Built in"
 msgstr "Tích hợp sẵn"
 
-msgid "Built in · Customise it to rename it or give it fields"
-msgstr "Tích hợp sẵn · Tùy chỉnh nó để đổi tên hoặc thêm trường"
+msgid "Built in. Customise it to rename it or give it fields"
+msgstr "Tích hợp sẵn. Tùy chỉnh nó để đổi tên hoặc thêm trường"
 
-msgid "Built in · read-only · its fields are listed above"
-msgstr "Tích hợp sẵn · chỉ đọc · các trường của nó được liệt kê ở trên"
+msgid "Built in, read-only. Its fields are listed above"
+msgstr "Tích hợp sẵn, chỉ đọc. Các trường của nó được liệt kê ở trên"
 
-msgid "Built in · read-only until you customise it"
-msgstr "Tích hợp sẵn · chỉ đọc cho đến khi bạn tùy chỉnh nó"
+msgid "Built in, read-only until you customise it"
+msgstr "Tích hợp sẵn, chỉ đọc cho đến khi bạn tùy chỉnh nó"
 
-msgid "Built-in field group · read-only"
-msgstr "Nhóm trường tích hợp sẵn · chỉ đọc"
+msgid "Built-in field group, read-only"
+msgstr "Nhóm trường tích hợp sẵn, chỉ đọc"
 
 msgid "Built-in types are customised first: use Customise to make an editable copy."
 msgstr "Các loại tích hợp sẵn được tùy chỉnh trước: hãy dùng Tùy chỉnh để tạo một bản sao có thể chỉnh sửa."
@@ -1219,8 +1219,8 @@ msgstr "Đi kèm với"
 msgid "Buttons"
 msgstr "Các nút"
 
-msgid "By {by} · link expires {expires}"
-msgstr "Bởi {by} · liên kết hết hạn {expires}"
+msgid "By {by}, link expires {expires}"
+msgstr "Bởi {by}, liên kết hết hạn {expires}"
 
 msgid "by {groupName}"
 msgstr "bởi {groupName}"
@@ -1361,8 +1361,8 @@ msgstr "Đổi email của bạn"
 msgid "Changed"
 msgstr "Đã thay đổi"
 
-msgid "changed · value not recorded"
-msgstr "đã thay đổi · giá trị không được ghi lại"
+msgid "changed, value not recorded"
+msgstr "đã thay đổi, giá trị không được ghi lại"
 
 msgid "Changed a file on {name}"
 msgstr "Đã thay đổi một tệp trên {name}"
@@ -1611,8 +1611,8 @@ msgstr "Chuyển thành phòng hoặc vị trí"
 msgid "Copied"
 msgstr "Đã sao chép"
 
-msgid "Copied · logged"
-msgstr "Đã sao chép · đã ghi nhật ký"
+msgid "Copied, logged"
+msgstr "Đã sao chép, đã ghi nhật ký"
 
 msgid "Copy"
 msgstr "Sao chép"
@@ -1860,8 +1860,8 @@ msgstr "Xóa chúng"
 msgid "Deleted {0}"
 msgstr "Đã xóa {0}"
 
-msgid "Deleted {deletedOn} · gone for good on {purgeOn}"
-msgstr "Đã xóa {deletedOn} · sẽ mất vĩnh viễn vào {purgeOn}"
+msgid "Deleted {deletedOn}, gone for good on {purgeOn}"
+msgstr "Đã xóa {deletedOn}, sẽ mất vĩnh viễn vào {purgeOn}"
 
 msgid "Deleted {name}"
 msgstr "Đã xóa {name}"
@@ -2173,8 +2173,8 @@ msgstr "Mọi người có thể làm quản trị viên thì đã là quản tr
 msgid "Everyone's"
 msgstr "Của mọi người"
 
-msgid "Everyone's · {0}"
-msgstr "Của mọi người · {0}"
+msgid "Everyone's, {0}"
+msgstr "Của mọi người, {0}"
 
 msgid "Everything else"
 msgstr "Mọi thứ khác"
@@ -2315,8 +2315,8 @@ msgstr "Hoàn tất kiểm tra"
 msgid "Finish setup"
 msgstr "Hoàn tất thiết lập"
 
-msgid "First {first} · last {last}"
-msgstr "Lần đầu {first} · lần cuối {last}"
+msgid "First {first}, last {last}"
+msgstr "Lần đầu {first}, lần cuối {last}"
 
 msgid "First account"
 msgstr "Tài khoản đầu tiên"
@@ -2354,8 +2354,8 @@ msgstr "Quên mật khẩu của bạn?"
 msgid "Found"
 msgstr "Đã tìm thấy"
 
-msgid "Found here · moves into this box"
-msgstr "Tìm thấy ở đây · chuyển vào hộp này"
+msgid "Found here, moves into this box"
+msgstr "Tìm thấy ở đây, chuyển vào hộp này"
 
 msgid "Found here, from elsewhere"
 msgstr "Tìm thấy ở đây, từ nơi khác"
@@ -2375,14 +2375,14 @@ msgstr "Từ {0}"
 msgid "From {from}"
 msgstr "Từ {from}"
 
-msgid "From {from} · inherited"
-msgstr "Từ {from} · được kế thừa"
+msgid "From {from}, inherited"
+msgstr "Từ {from}, được kế thừa"
 
 msgid "From the {kindLabel} template. Rename, remove or add; change them any time."
 msgstr "Từ mẫu {kindLabel}. Đổi tên, xóa hoặc thêm; thay đổi chúng bất cứ lúc nào."
 
-msgid "From the label · tap to change"
-msgstr "Từ nhãn · chạm để thay đổi"
+msgid "From the label, tap to change"
+msgstr "Từ nhãn, chạm để thay đổi"
 
 msgid "From this phone, as of last sync {0}"
 msgstr "Từ điện thoại này, tính đến lần đồng bộ cuối {0}"
@@ -2570,8 +2570,8 @@ msgstr "Chưa có lần sao lưu nào thành công. Lần chạy thành công ti
 msgid "History rows landed outside a monthly partition"
 msgstr "Các hàng lịch sử rơi ra ngoài phân vùng theo tháng"
 
-msgid "Hold steady · fill the frame · original kept"
-msgstr "Giữ máy ổn định · lấp đầy khung hình · giữ lại bản gốc"
+msgid "Hold steady, fill the frame, original kept"
+msgstr "Giữ máy ổn định, lấp đầy khung hình, giữ lại bản gốc"
 
 msgid "Home"
 msgstr "Trang chủ"
@@ -3002,8 +3002,8 @@ msgstr "Kept chưa sẵn sàng nhận tệp trên thiết bị này. Giờ thì 
 msgid "Key"
 msgstr "Khóa"
 
-msgid "Key <0>{0}</0> · {1}"
-msgstr "Khóa <0>{0}</0> · {1}"
+msgid "Key <0>{0}</0>, {1}"
+msgstr "Khóa <0>{0}</0>, {1}"
 
 msgid "Keyboard shortcuts"
 msgstr "Phím tắt"
@@ -3087,11 +3087,11 @@ msgstr "Trả lời gần nhất: {lastConfirm}"
 msgid "Last day"
 msgstr "Ngày cuối"
 
-msgid "Last place · tap to change"
-msgstr "Vị trí gần nhất · chạm để thay đổi"
+msgid "Last place, tap to change"
+msgstr "Vị trí gần nhất, chạm để thay đổi"
 
-msgid "Last saved: {lastName} · ID pending"
-msgstr "Lưu gần nhất: {lastName} · ID đang chờ"
+msgid "Last saved: {lastName}, ID pending"
+msgstr "Lưu gần nhất: {lastName}, ID đang chờ"
 
 msgid "Last seen"
 msgstr "Lần thấy gần nhất"
@@ -3274,8 +3274,8 @@ msgstr "Địa điểm"
 msgid "Log a reading"
 msgstr "Ghi một chỉ số"
 
-msgid "Log a reading · {0}"
-msgstr "Ghi một chỉ số · {0}"
+msgid "Log a reading, {0}"
+msgstr "Ghi một chỉ số, {0}"
 
 msgid "Log the first one to start its history."
 msgstr "Ghi chỉ số đầu tiên để bắt đầu lịch sử của nó."
@@ -3352,8 +3352,8 @@ msgstr "Quản lý {who}"
 msgid "Managed account"
 msgstr "Tài khoản được quản lý"
 
-msgid "Managed account · by {by}"
-msgstr "Tài khoản được quản lý · bởi {by}"
+msgid "Managed account, by {by}"
+msgstr "Tài khoản được quản lý, bởi {by}"
 
 msgid "Managed account created"
 msgstr "Đã tạo tài khoản được quản lý"
@@ -3493,8 +3493,8 @@ msgstr "Đồng hồ đo"
 msgid "Mine"
 msgstr "Của tôi"
 
-msgid "Mine · {0}"
-msgstr "Của tôi · {0}"
+msgid "Mine, {0}"
+msgstr "Của tôi, {0}"
 
 msgid "model"
 msgstr "mẫu"
@@ -3620,8 +3620,8 @@ msgstr "Tên"
 msgid "Name (optional)"
 msgstr "Tên (tùy chọn)"
 
-msgid "Name accepted by AI · ready"
-msgstr "Tên đã được AI chấp nhận · sẵn sàng"
+msgid "Name accepted by AI, ready"
+msgstr "Tên đã được AI chấp nhận, sẵn sàng"
 
 msgid "name matches"
 msgstr "tên trùng khớp"
@@ -3638,14 +3638,14 @@ msgstr "Tên được so khớp không phân biệt chữ hoa/thường, dấu v
 msgid "Naming…"
 msgstr "Đang đặt tên…"
 
-msgid "Nearby · tap to change"
-msgstr "Gần đây · chạm để thay đổi"
+msgid "Nearby, tap to change"
+msgstr "Gần đây, chạm để thay đổi"
 
 msgid "Needs {needs}"
 msgstr "Cần {needs}"
 
-msgid "Needs {needs} · off in this location"
-msgstr "Cần {needs} · đã tắt tại địa điểm này"
+msgid "Needs {needs}, off in this location"
+msgstr "Cần {needs}, đã tắt tại địa điểm này"
 
 msgid "Needs a connection"
 msgstr "Cần kết nối"
@@ -3827,8 +3827,8 @@ msgstr "Không có địa điểm nào của bạn ở gần đây."
 msgid "None open"
 msgstr "Không có mục nào đang mở"
 
-msgid "Not a duplicate · keep both"
-msgstr "Không phải trùng lặp · giữ cả hai"
+msgid "Not a duplicate, keep both"
+msgstr "Không phải trùng lặp, giữ cả hai"
 
 msgid "Not a Kept label"
 msgstr "Không phải nhãn Kept"
@@ -3989,11 +3989,11 @@ msgstr "Văn phòng"
 msgid "Offline"
 msgstr "Ngoại tuyến"
 
-msgid "Offline · {queue}"
-msgstr "Ngoại tuyến · {queue}"
+msgid "Offline, {queue}"
+msgstr "Ngoại tuyến, {queue}"
 
-msgid "Offline · as of last sync, {time}"
-msgstr "Ngoại tuyến · tính đến lần đồng bộ cuối, {time}"
+msgid "Offline, as of last sync, {time}"
+msgstr "Ngoại tuyến, tính đến lần đồng bộ cuối, {time}"
 
 msgid "Offline support (service worker)"
 msgstr "Hỗ trợ ngoại tuyến (service worker)"
@@ -4031,11 +4031,11 @@ msgstr "Trên biên lai"
 msgid "On this phone"
 msgstr "Trên điện thoại này"
 
-msgid "On this phone · as of last sync, {time}"
-msgstr "Trên điện thoại này · tính đến lần đồng bộ gần nhất, {time}"
+msgid "On this phone, as of last sync, {time}"
+msgstr "Trên điện thoại này, tính đến lần đồng bộ gần nhất, {time}"
 
-msgid "On this phone · waiting to sync"
-msgstr "Trên điện thoại này · đang chờ đồng bộ"
+msgid "On this phone, waiting to sync"
+msgstr "Trên điện thoại này, đang chờ đồng bộ"
 
 msgid "On this phone; it syncs when you're online."
 msgstr "Trên điện thoại này; nó sẽ đồng bộ khi bạn trực tuyến."
@@ -4127,8 +4127,8 @@ msgstr "Chỉ mục này"
 msgid "Only you"
 msgstr "Chỉ bạn"
 
-msgid "Only you · nothing yet · captures with no location land here"
-msgstr "Chỉ bạn · chưa có gì · các bản chụp không có địa điểm sẽ về đây"
+msgid "Only you, nothing yet. Captures with no location land here"
+msgstr "Chỉ bạn, chưa có gì. Các bản chụp không có địa điểm sẽ về đây"
 
 msgid "Only you see these. Restore one to bring it back with everything in it and everyone who had access."
 msgstr "Chỉ bạn thấy những mục này. Khôi phục một mục để đưa nó trở lại cùng mọi thứ bên trong và mọi người từng có quyền truy cập."
@@ -4386,8 +4386,8 @@ msgstr "Các loại vị trí"
 msgid "Places"
 msgstr "Các vị trí"
 
-msgid "Places · <0>{placeCount}</0>"
-msgstr "Vị trí · <0>{placeCount}</0>"
+msgid "Places, <0>{placeCount}</0>"
+msgstr "Vị trí, <0>{placeCount}</0>"
 
 msgid "Point at a Kept label"
 msgstr "Hướng vào một nhãn Kept"
@@ -4780,11 +4780,11 @@ msgstr "Đã trả lại cho chủ sở hữu"
 msgid "Reveal"
 msgstr "Hiển thị"
 
-msgid "Reveal: owner and admins by default · AI: not allowed"
-msgstr "Hiển thị: mặc định cho chủ sở hữu và quản trị viên · AI: không được phép"
+msgid "Reveal: owner and admins by default. AI: not allowed"
+msgstr "Hiển thị: mặc định cho chủ sở hữu và quản trị viên. AI: không được phép"
 
-msgid "Revealed · logged"
-msgstr "Đã hiển thị · đã ghi nhật ký"
+msgid "Revealed, logged"
+msgstr "Đã hiển thị, đã ghi nhật ký"
 
 msgid "Review"
 msgstr "Xem lại"
@@ -5047,8 +5047,8 @@ msgstr "Tầng hai"
 msgid "Secret"
 msgstr "Bí mật"
 
-msgid "Secret · you can't reveal this one"
-msgstr "Bí mật · bạn không thể tiết lộ mục này"
+msgid "Secret, you can't reveal this one"
+msgstr "Bí mật, bạn không thể tiết lộ mục này"
 
 msgid "Secret changed"
 msgstr "Đã thay đổi bí mật"
@@ -5197,8 +5197,8 @@ msgstr "Đã chia sẻ vào Kept"
 msgid "Shared with {name}"
 msgstr "Đã chia sẻ với {name}"
 
-msgid "Shared with {name} · by {by}"
-msgstr "Đã chia sẻ với {name} · bởi {by}"
+msgid "Shared with {name}, by {by}"
+msgstr "Đã chia sẻ với {name}, bởi {by}"
 
 msgid "She will lose access straight away. Things she added stay."
 msgstr "Cô ấy sẽ mất quyền truy cập ngay lập tức. Những thứ cô ấy đã thêm vẫn còn."
@@ -5374,8 +5374,8 @@ msgstr "Sắp xếp chúng"
 msgid "Sort Unplaced"
 msgstr "Sắp xếp đồ chưa có vị trí"
 
-msgid "Sort Unplaced · {n} of {total}"
-msgstr "Sắp xếp đồ chưa có vị trí · {n} trên {total}"
+msgid "Sort Unplaced, {n} of {total}"
+msgstr "Sắp xếp đồ chưa có vị trí, {n} trên {total}"
 
 msgid "Source"
 msgstr "Nguồn"
@@ -5449,11 +5449,11 @@ msgstr "Gợi ý vị trí của tôi"
 msgid "Suggested"
 msgstr "Được gợi ý"
 
-msgid "Suggested · {fieldName}"
-msgstr "Được gợi ý · {fieldName}"
+msgid "Suggested, {fieldName}"
+msgstr "Được gợi ý, {fieldName}"
 
-msgid "Suggested · read from the receipt. Check it before you accept."
-msgstr "Được gợi ý · đọc từ biên lai. Hãy kiểm tra trước khi chấp nhận."
+msgid "Suggested, read from the receipt. Check it before you accept."
+msgstr "Được gợi ý, đọc từ biên lai. Hãy kiểm tra trước khi chấp nhận."
 
 msgid "Suggested {fieldName}"
 msgstr "{fieldName} được gợi ý"
@@ -5962,8 +5962,8 @@ msgstr "Để xác nhận: {list}"
 msgid "Today"
 msgstr "Hôm nay"
 
-msgid "Today · {long}"
-msgstr "Hôm nay · {long}"
+msgid "Today, {long}"
+msgstr "Hôm nay, {long}"
 
 msgid "Today's AI budget is used up"
 msgstr "Ngân sách AI hôm nay đã dùng hết"
@@ -6351,20 +6351,20 @@ msgstr "Dạng xem"
 msgid "Waiting, ID pending"
 msgstr "Đang chờ, chưa có ID"
 
-msgid "Waiting for {provider} · about {seconds} s"
-msgstr "Đang chờ {provider} · khoảng {seconds} giây"
+msgid "Waiting for {provider}, about {seconds} s"
+msgstr "Đang chờ {provider}, khoảng {seconds} giây"
 
-msgid "Waiting for {provider} · next in line"
-msgstr "Đang chờ {provider} · tiếp theo trong hàng đợi"
+msgid "Waiting for {provider}, next in line"
+msgstr "Đang chờ {provider}, tiếp theo trong hàng đợi"
 
 msgid "Waiting for a place"
 msgstr "Đang chờ một vị trí"
 
-msgid "Waiting for an AI provider · <0>Connect one in Settings → AI</0>"
-msgstr "Đang chờ nhà cung cấp AI · <0>Kết nối một nhà cung cấp trong Cài đặt → AI</0>"
+msgid "Waiting for an AI provider. <0>Connect one in Settings → AI</0>"
+msgstr "Đang chờ nhà cung cấp AI. <0>Kết nối một nhà cung cấp trong Cài đặt → AI</0>"
 
-msgid "Waiting for an AI provider · ask an admin to connect one"
-msgstr "Đang chờ nhà cung cấp AI · hãy nhờ quản trị viên kết nối một nhà cung cấp"
+msgid "Waiting for an AI provider, ask an admin to connect one"
+msgstr "Đang chờ nhà cung cấp AI, hãy nhờ quản trị viên kết nối một nhà cung cấp"
 
 msgid "Waiting for the AI provider"
 msgstr "Đang chờ nhà cung cấp AI"
@@ -6543,8 +6543,8 @@ msgstr "Có hoặc không"
 msgid "Yesterday"
 msgstr "Hôm qua"
 
-msgid "Yesterday · {long}"
-msgstr "Hôm qua · {long}"
+msgid "Yesterday, {long}"
+msgstr "Hôm qua, {long}"
 
 msgid "You"
 msgstr "Bạn"
@@ -6675,20 +6675,20 @@ msgstr "Của bạn"
 msgid "Z to A"
 msgstr "Z đến A"
 
-msgid "· attempt {0} of request <0>{1}</0>"
-msgstr "· lần thử {0} của yêu cầu <0>{1}</0>"
+msgid ", attempt {0} of request <0>{1}</0>"
+msgstr ", lần thử {0} của yêu cầu <0>{1}</0>"
 
-msgid "· from the price table"
-msgstr "· từ bảng giá"
+msgid ", from the price table"
+msgstr ", từ bảng giá"
 
-msgid "· from the price table (version {0})"
-msgstr "· từ bảng giá (phiên bản {0})"
+msgid ", from the price table (version {0})"
+msgstr ", từ bảng giá (phiên bản {0})"
 
-msgid "· from the price table, added later"
-msgstr "· từ bảng giá, thêm sau"
+msgid ", from the price table, added later"
+msgstr ", từ bảng giá, thêm sau"
 
-msgid "· reported by the provider"
-msgstr "· do nhà cung cấp báo cáo"
+msgid ", reported by the provider"
+msgstr ", do nhà cung cấp báo cáo"
 
 msgid "\"Test connection\""
 msgstr "\"Kiểm tra kết nối\""
@@ -6738,14 +6738,14 @@ msgstr "{0} mỗi hình ảnh"
 msgid "{0} cached"
 msgstr "{0} đã lưu trong bộ nhớ đệm"
 
-msgid "{0} in · {1} out"
-msgstr "{0} đầu vào · {1} đầu ra"
+msgid "{0} in, {1} out"
+msgstr "{0} đầu vào, {1} đầu ra"
 
-msgid "{0} of {1} · {2}% so far"
-msgstr "{0} trên {1} · {2}% tính đến nay"
+msgid "{0} of {1}, {2}% so far"
+msgstr "{0} trên {1}, {2}% tính đến nay"
 
-msgid "{0} of {1} tokens · {2}% so far"
-msgstr "{0} trên {1} token · {2}% tính đến nay"
+msgid "{0} of {1} tokens, {2}% so far"
+msgstr "{0} trên {1} token, {2}% tính đến nay"
 
 msgid "{0} sent"
 msgstr "{0} đã gửi"
@@ -6774,11 +6774,11 @@ msgstr "{held, plural, one {# bị Kept giữ lại} other {# bị Kept giữ l�
 msgid "{name}'s terms, checked {0}"
 msgstr "Điều khoản của {name}, đã kiểm tra {0}"
 
-msgid "{provider} isn't answering · retrying at {at}"
-msgstr "{provider} không phản hồi · sẽ thử lại lúc {at}"
+msgid "{provider} isn't answering, retrying at {at}"
+msgstr "{provider} không phản hồi, sẽ thử lại lúc {at}"
 
-msgid "{provider} rejected the key · Replace key"
-msgstr "{provider} đã từ chối khóa · Thay khóa"
+msgid "{provider} rejected the key. Replace key"
+msgstr "{provider} đã từ chối khóa. Thay khóa"
 
 msgid "{who} in the account"
 msgstr "{who} trong tài khoản"
@@ -6789,8 +6789,8 @@ msgstr "{who} dùng khóa của máy chủ này"
 msgid "{who}'s account"
 msgstr "Tài khoản của {who}"
 
-msgid "<0>{0}</0> · {person}"
-msgstr "<0>{0}</0> · {person}"
+msgid "<0>{0}</0>, {person}"
+msgstr "<0>{0}</0>, {person}"
 
 msgid "<0>{model}</0> is no longer offered by {provName}. Pick another."
 msgstr "<0>{model}</0> không còn được {provName} cung cấp nữa. Hãy chọn mô hình khác."
@@ -6831,8 +6831,8 @@ msgstr "vài token"
 msgid "A model you chose is no longer offered by {0}"
 msgstr "Một mô hình bạn đã chọn không còn được {0} cung cấp nữa"
 
-msgid "A nameplate: {0} tokens · {1}"
-msgstr "Một tem thông số: {0} token · {1}"
+msgid "A nameplate: {0} tokens, {1}"
+msgstr "Một tem thông số: {0} token, {1}"
 
 msgid "a personal key"
 msgstr "một khóa cá nhân"
@@ -6840,8 +6840,8 @@ msgstr "một khóa cá nhân"
 msgid "A personal key"
 msgstr "Một khóa cá nhân"
 
-msgid "A receipt: {0} tokens · {1}"
-msgstr "Một biên lai: {0} token · {1}"
+msgid "A receipt: {0} tokens, {1}"
+msgstr "Một biên lai: {0} token, {1}"
 
 msgid "A server on your own network (an address like 192.168.x.x) needs private addresses allowed on this server."
 msgstr "Một máy chủ trong mạng của riêng bạn (địa chỉ dạng 192.168.x.x) cần cho phép địa chỉ riêng tư trên máy chủ này."
@@ -6864,8 +6864,8 @@ msgstr "Cài đặt quản trị"
 msgid "Advanced"
 msgstr "Nâng cao"
 
-msgid "AI · {provider} · {tokens} tokens"
-msgstr "AI · {provider} · {tokens} token"
+msgid "AI, {provider}, {tokens} tokens"
+msgstr "AI, {provider}, {tokens} token"
 
 msgid "AI call"
 msgstr "Cuộc gọi AI"
@@ -6897,8 +6897,8 @@ msgstr "AI đang tắt trong <0>{locationName}</0>: chưa kết nối nhà cung 
 msgid "AI isn't working here"
 msgstr "AI không hoạt động ở đây"
 
-msgid "AI isn't working here · ask {who}"
-msgstr "AI không hoạt động ở đây · hỏi {who}"
+msgid "AI isn't working here, ask {who}"
+msgstr "AI không hoạt động ở đây, hỏi {who}"
 
 msgid "AI resumed"
 msgstr "Đã tiếp tục AI"
@@ -6918,8 +6918,8 @@ msgstr "AI sẽ đọc lại ảnh"
 msgid "An account's key"
 msgstr "Khóa của một tài khoản"
 
-msgid "An odometer: {0} tokens · {1}"
-msgstr "Một công-tơ-mét: {0} token · {1}"
+msgid "An odometer: {0} tokens, {1}"
+msgstr "Một công-tơ-mét: {0} token, {1}"
 
 msgid "and {0} of {1} tokens"
 msgstr "và {0} trên {1} token"
@@ -6948,14 +6948,14 @@ msgstr "Theo tốc độ 30 ngày qua của bạn: ~{0} token mỗi tháng ({1, 
 msgid "attempt {0}"
 msgstr "lần thử {0}"
 
-msgid "Attempt {0} · {1} · {2}"
-msgstr "Lần thử {0} · {1} · {2}"
+msgid "Attempt {0}, {1}, {2}"
+msgstr "Lần thử {0}, {1}, {2}"
 
 msgid "Base URL"
 msgstr "URL cơ sở"
 
-msgid "Budget · {0}"
-msgstr "Ngân sách · {0}"
+msgid "Budget, {0}"
+msgstr "Ngân sách, {0}"
 
 msgid "Budgets per task"
 msgstr "Ngân sách cho mỗi tác vụ"
@@ -7002,8 +7002,8 @@ msgstr "Chi phí chưa rõ: không có giá cho mô hình này khi nó chạy."
 msgid "Costed {0} calls with this price"
 msgstr "Đã tính chi phí {0} cuộc gọi với giá này"
 
-msgid "Couldn't read this photo · {0}"
-msgstr "Không đọc được ảnh này · {0}"
+msgid "Couldn't read this photo, {0}"
+msgstr "Không đọc được ảnh này, {0}"
 
 msgid "Custom"
 msgstr "Tùy chỉnh"
@@ -7119,8 +7119,8 @@ msgstr "Hình ảnh"
 msgid "In Kept's test on {date}, it read receipts, labels and nameplates correctly for the least money of any model measured:"
 msgstr "Trong thử nghiệm của Kept vào {date}, nó đọc biên lai, nhãn và tem thông số chính xác với chi phí thấp nhất trong các mô hình đã đo:"
 
-msgid "Input {0} · output {1} per million tokens"
-msgstr "Đầu vào {0} · đầu ra {1} cho mỗi triệu token"
+msgid "Input {0}, output {1} per million tokens"
+msgstr "Đầu vào {0}, đầu ra {1} cho mỗi triệu token"
 
 msgid "Input, per million tokens"
 msgstr "Đầu vào, cho mỗi triệu token"
@@ -7152,8 +7152,8 @@ msgstr "Kept đọc nhà cung cấp từ khóa. Nó gửi khóa lên máy chủ 
 msgid "Key saved"
 msgstr "Đã lưu khóa"
 
-msgid "Key saved · <0>••••{0}</0> · never shown again"
-msgstr "Đã lưu khóa · <0>••••{0}</0> · không bao giờ hiển thị lại"
+msgid "Key saved, <0>••••{0}</0>, never shown again"
+msgstr "Đã lưu khóa, <0>••••{0}</0>, không bao giờ hiển thị lại"
 
 msgid "Keyword only (no embeddings model)"
 msgstr "Chỉ từ khóa (không có mô hình embeddings)"
@@ -7188,8 +7188,8 @@ msgstr "Trông giống khóa {0}."
 msgid "Low (the default)"
 msgstr "Thấp (mặc định)"
 
-msgid "Measured by Kept on {0} with Groq · <0>{1}</0>"
-msgstr "Kept đo vào {0} với Groq · <0>{1}</0>"
+msgid "Measured by Kept on {0} with Groq, <0>{1}</0>"
+msgstr "Kept đo vào {0} với Groq, <0>{1}</0>"
 
 msgid "Medium"
 msgstr "Trung bình"
@@ -7248,8 +7248,8 @@ msgstr "Không giới hạn"
 msgid "No location"
 msgstr "Không có địa điểm"
 
-msgid "No location · {person}"
-msgstr "Không có địa điểm · {person}"
+msgid "No location, {person}"
+msgstr "Không có địa điểm, {person}"
 
 msgid "No monthly limit. Set one under Advanced."
 msgstr "Không có giới hạn hàng tháng. Đặt một giới hạn trong Nâng cao."
@@ -7689,8 +7689,8 @@ msgstr "Đang dùng"
 msgid "Version {0}"
 msgstr "Phiên bản {0}"
 
-msgid "Waiting for {provider} · about {secs} s"
-msgstr "Đang chờ {provider} · khoảng {secs} giây"
+msgid "Waiting for {provider}, about {secs} s"
+msgstr "Đang chờ {provider}, khoảng {secs} giây"
 
 msgid "What for"
 msgstr "Để làm gì"
@@ -8301,8 +8301,8 @@ msgstr "{n, plural, one {# nhãn} other {# nhãn}}"
 msgid "Recent batches"
 msgstr "Các đợt gần đây"
 
-msgid "<0>{where}</0> · {stock} · {when}"
-msgstr "<0>{where}</0> · {stock} · {when}"
+msgid "<0>{where}</0>, {stock}, {when}"
+msgstr "<0>{where}</0>, {stock}, {when}"
 
 msgid "Printed"
 msgstr "Đã in"
@@ -8424,8 +8424,8 @@ msgstr "{a} × {b} mm"
 msgid "{cell} roll"
 msgstr "Cuộn {cell}"
 
-msgid "Label printer · one label per thing"
-msgstr "Máy in nhãn · một nhãn cho mỗi đồ vật"
+msgid "Label printer, one label per thing"
+msgstr "Máy in nhãn, một nhãn cho mỗi đồ vật"
 
 msgid "{width} mm tape"
 msgstr "Băng {width} mm"
@@ -8436,14 +8436,14 @@ msgstr "Máy làm nhãn{separator}mã QR, ID ngắn và tên"
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "Máy làm nhãn{separator}ID ngắn lớn, và tên"
 
-msgid "{paper} sheet · {count}"
-msgstr "Tờ {paper} · {count}"
+msgid "{paper} sheet, {count}"
+msgstr "Tờ {paper}, {count}"
 
-msgid "{cols} × {rows}, each {cell} · QR and code only"
-msgstr "{cols} × {rows}, mỗi ô {cell} · chỉ mã QR và mã"
+msgid "{cols} × {rows}, each {cell}, QR and code only"
+msgstr "{cols} × {rows}, mỗi ô {cell}, chỉ mã QR và mã"
 
-msgid "{cols} × {rows}, each {cell} · any office printer"
-msgstr "{cols} × {rows}, mỗi ô {cell} · bất kỳ máy in văn phòng nào"
+msgid "{cols} × {rows}, each {cell}, any office printer"
+msgstr "{cols} × {rows}, mỗi ô {cell}, bất kỳ máy in văn phòng nào"
 
 msgid "Label stock"
 msgstr "Loại nhãn"
@@ -8571,11 +8571,11 @@ msgstr "Chọn đồ vật"
 msgid "Couldn't pick them up on this phone."
 msgstr "Không thể lấy chúng trên điện thoại này."
 
-msgid "<0>{name}</0> · <1>{meter}</1>"
-msgstr "<0>{name}</0> · <1>{meter}</1>"
+msgid "<0>{name}</0>, <1>{meter}</1>"
+msgstr "<0>{name}</0>, <1>{meter}</1>"
 
-msgid "<0>{name}</0> · <1>{meterLabel}</1> (<2>{unit}</2>)"
-msgstr "<0>{name}</0> · <1>{meterLabel}</1> (<2>{unit}</2>)"
+msgid "<0>{name}</0>, <1>{meterLabel}</1> (<2>{unit}</2>)"
+msgstr "<0>{name}</0>, <1>{meterLabel}</1> (<2>{unit}</2>)"
 
 msgid "A reading goes on the thing whose meter it is, with the photo as proof. Only things with a meter are listed."
 msgstr "Chỉ số được ghi vào đồ vật có đồng hồ đó, kèm ảnh làm bằng chứng. Chỉ những đồ vật có đồng hồ mới được liệt kê."
@@ -8595,8 +8595,8 @@ msgstr "Đang tìm đồ vật có đồng hồ…"
 msgid "Nothing here has a meter yet"
 msgstr "Chưa có gì ở đây có đồng hồ"
 
-msgid "Only things with a meter · tap to change"
-msgstr "Chỉ đồ vật có đồng hồ · nhấn để thay đổi"
+msgid "Only things with a meter, tap to change"
+msgstr "Chỉ đồ vật có đồng hồ, nhấn để thay đổi"
 
 msgid "Reading {meter} of {name}. Change"
 msgstr "Chỉ số {meter} của {name}. Thay đổi"
@@ -8865,11 +8865,11 @@ msgstr "{0, plural, one {# ngày quá hạn} other {# ngày quá hạn}}"
 msgid "{0, plural, one {Every month} other {Every # months}}"
 msgstr "{0, plural, one {Mỗi tháng} other {Mỗi # tháng}}"
 
-msgid "{0} lent out · {1} borrowed · {2} overdue"
-msgstr "{0} đã cho mượn · {1} đã mượn · {2} quá hạn"
+msgid "{0} lent out, {1} borrowed, {2} overdue"
+msgstr "{0} đã cho mượn, {1} đã mượn, {2} quá hạn"
 
-msgid "{0} overdue · {1} due"
-msgstr "{0} quá hạn · {1} đến hạn"
+msgid "{0} overdue, {1} due"
+msgstr "{0} quá hạn, {1} đến hạn"
 
 msgid "{0}, {1}"
 msgstr "{0}, {1}"
@@ -8886,8 +8886,8 @@ msgstr "{months, plural, one {Mỗi {every} hoặc # tháng} other {Mỗi {every
 msgid "{n, plural, one {In # day} other {In # days}}"
 msgstr "{n, plural, one {Trong # ngày} other {Trong # ngày}}"
 
-msgid "{since} to {back} · returned"
-msgstr "{since} đến {back} · đã trả"
+msgid "{since} to {back}, returned"
+msgstr "{since} đến {back}, đã trả"
 
 msgid "10% of the interval past the due reading, unless you change it."
 msgstr "10% của chu kỳ, tính sau chỉ số đến hạn, trừ khi bạn thay đổi."
@@ -9241,11 +9241,11 @@ msgstr "Đặt tần suất: mỗi bao nhiêu tháng hoặc đơn vị, hoặc m
 msgid "Since"
 msgstr "Từ"
 
-msgid "Since {since} · due {due}"
-msgstr "Từ {since} · hạn {due}"
+msgid "Since {since}, due {due}"
+msgstr "Từ {since}, hạn {due}"
 
-msgid "Since {since} · no due date"
-msgstr "Từ {since} · không có ngày đến hạn"
+msgid "Since {since}, no due date"
+msgstr "Từ {since}, không có ngày đến hạn"
 
 msgid "Skip once"
 msgstr "Bỏ qua một lần"
@@ -9553,8 +9553,8 @@ msgstr "{months, plural, one {# tháng} other {# tháng}}"
 msgid "{n, plural, one {Due in # day} other {Due in # days}}"
 msgstr "{n, plural, one {Đến hạn trong # ngày} other {Đến hạn trong # ngày}}"
 
-msgid "{source} by <0>{by}</0> · {on} · {latestOf}"
-msgstr "{source} bởi <0>{by}</0> · {on} · {latestOf}"
+msgid "{source} by <0>{by}</0>, {on}, {latestOf}"
+msgstr "{source} bởi <0>{by}</0>, {on}, {latestOf}"
 
 msgid "+ New person: {typed}"
 msgstr "+ Người mới: {typed}"
@@ -9673,8 +9673,8 @@ msgstr "Yêu cầu: {0}"
 msgid "Claims"
 msgstr "Yêu cầu bảo hành"
 
-msgid "Claims · {0}"
-msgstr "Yêu cầu · {0}"
+msgid "Claims, {0}"
+msgstr "Yêu cầu, {0}"
 
 msgid "claims:"
 msgstr "yêu cầu:"
@@ -9757,8 +9757,8 @@ msgstr "từ {started}"
 msgid "From {who} since {since}"
 msgstr "Mượn của {who} từ {since}"
 
-msgid "From {who} since {since} · due back {due}"
-msgstr "Mượn của {who} từ {since} · hạn trả {due}"
+msgid "From {who} since {since}, due back {due}"
+msgstr "Mượn của {who} từ {since}, hạn trả {due}"
 
 msgid "From the purchase date; change it if it started later."
 msgstr "Từ ngày mua; đổi lại nếu nó bắt đầu muộn hơn."
@@ -9847,8 +9847,8 @@ msgstr "Khoản cho mượn"
 msgid "Loan removed"
 msgstr "Đã xóa khoản cho mượn"
 
-msgid "Loans · {0} open"
-msgstr "Các khoản cho mượn · {0} đang mở"
+msgid "Loans, {0} open"
+msgstr "Các khoản cho mượn, {0} đang mở"
 
 msgid "Longest cover"
 msgstr "Bảo hành dài nhất"
@@ -9886,8 +9886,8 @@ msgstr "Không có bảo hành"
 msgid "Not lent out"
 msgstr "Chưa cho mượn"
 
-msgid "Not registered yet · register by {deadline}"
-msgstr "Chưa đăng ký · đăng ký trước {deadline}"
+msgid "Not registered yet, register by {deadline}"
+msgstr "Chưa đăng ký, đăng ký trước {deadline}"
 
 msgid "Of {0}. Lending some splits them off; they merge back when returned."
 msgstr "Của {0}. Cho mượn một phần sẽ tách chúng ra; chúng sẽ gộp lại khi được trả."
@@ -10028,8 +10028,8 @@ msgstr "Giá trị"
 msgid "Valued on"
 msgstr "Định giá vào"
 
-msgid "Warranties · {0}"
-msgstr "Bảo hành · {0}"
+msgid "Warranties, {0}"
+msgstr "Bảo hành, {0}"
 
 msgid "Warranty added"
 msgstr "Đã thêm bảo hành"
@@ -10085,8 +10085,8 @@ msgstr "Ai đã cho bạn mượn nó?"
 msgid "With {who} since {since}"
 msgstr "Đang ở chỗ {who} từ {since}"
 
-msgid "With {who} since {since} · due {due}"
-msgstr "Đang ở chỗ {who} từ {since} · hạn trả {due}"
+msgid "With {who} since {since}, due {due}"
+msgstr "Đang ở chỗ {who} từ {since}, hạn trả {due}"
 
 msgid "search word ({language})"
 msgstr "từ tìm kiếm ({language})"
@@ -10097,8 +10097,8 @@ msgstr "Cần có kết nối để xem chi tiết."
 msgid "From {who}"
 msgstr "Từ {who}"
 
-msgid "From {who} · due back {due}"
-msgstr "Từ {who} · hạn trả lại {due}"
+msgid "From {who}, due back {due}"
+msgstr "Từ {who}, hạn trả lại {due}"
 
 msgid "Inside {0}"
 msgstr "Bên trong {0}"
@@ -10118,8 +10118,8 @@ msgstr "Các đồ vật trong {name}"
 msgid "With {who}"
 msgstr "Đang ở chỗ {who}"
 
-msgid "With {who} · due {due}"
-msgstr "Đang ở chỗ {who} · hạn {due}"
+msgid "With {who}, due {due}"
+msgstr "Đang ở chỗ {who}, hạn {due}"
 
 msgid "{browser} on {os}"
 msgstr "{browser} trên {os}"
@@ -10175,8 +10175,8 @@ msgstr "Liên kết lịch"
 msgid "Calendars subscribed to it stop updating. A new link can be made any time."
 msgstr "Các lịch đã đăng ký nó sẽ ngừng cập nhật. Bạn có thể tạo liên kết mới bất cứ lúc nào."
 
-msgid "Checked {at} · {n} new"
-msgstr "Đã kiểm tra lúc {at} · {n} mới"
+msgid "Checked {at}, {n} new"
+msgstr "Đã kiểm tra lúc {at}, {n} mới"
 
 msgid "Complete {heading}"
 msgstr "Hoàn thành {heading}"
@@ -10376,8 +10376,8 @@ msgstr "Thông báo đẩy cần HTTPS. Trên HTTP thường, email và trung t�
 msgid "Push on since {added}"
 msgstr "Đã bật thông báo đẩy từ {added}"
 
-msgid "Push on since {added} · last delivered {last}"
-msgstr "Đã bật thông báo đẩy từ {added} · lần gửi gần nhất {last}"
+msgid "Push on since {added}, last delivered {last}"
+msgstr "Đã bật thông báo đẩy từ {added}, lần gửi gần nhất {last}"
 
 msgid "Quiet hours"
 msgstr "Giờ yên lặng"
@@ -10466,11 +10466,11 @@ msgstr "Chưa đọc:"
 msgid "Warranties running out"
 msgstr "Bảo hành sắp hết"
 
-msgid "Warranty · {on}"
-msgstr "Bảo hành · {on}"
+msgid "Warranty, {on}"
+msgstr "Bảo hành, {on}"
 
-msgid "Warranty registration · {on}"
-msgstr "Đăng ký bảo hành · {on}"
+msgid "Warranty registration, {on}"
+msgstr "Đăng ký bảo hành, {on}"
 
 msgid "Warranty registration deadlines"
 msgstr "Hạn đăng ký bảo hành"
@@ -10682,8 +10682,8 @@ msgstr "Cho công ty bảo hiểm"
 msgid "From {0} to {1}. To change the pair or the day, add a new rate."
 msgstr "Từ {0} đến {1}. Để đổi cặp tiền tệ hoặc ngày, hãy thêm một tỷ giá mới."
 
-msgid "From {day} · by <0>{who}</0>"
-msgstr "Từ ngày {day} · bởi <0>{who}</0>"
+msgid "From {day}, by <0>{who}</0>"
+msgstr "Từ ngày {day}, bởi <0>{who}</0>"
 
 msgid "Gathering the files…"
 msgstr "Đang thu thập các tệp…"
@@ -11145,11 +11145,11 @@ msgstr "Được nhập bởi"
 msgid "Why it needs a look"
 msgstr "Vì sao cần xem lại"
 
-msgid "Claim · open"
-msgstr "Yêu cầu bảo hành · đang mở"
+msgid "Claim, open"
+msgstr "Yêu cầu bảo hành, đang mở"
 
-msgid "Claim · closed"
-msgstr "Yêu cầu bảo hành · đã đóng"
+msgid "Claim, closed"
+msgstr "Yêu cầu bảo hành, đã đóng"
 
 msgid "{provider} warranty"
 msgstr "Bảo hành {provider}"
@@ -11169,8 +11169,8 @@ msgstr "Cần đọc chỉ số"
 msgid "Reading due {day}"
 msgstr "Chỉ số đến hạn {day}"
 
-msgid "Reading needed · {on}"
-msgstr "Cần đọc chỉ số · {on}"
+msgid "Reading needed, {on}"
+msgstr "Cần đọc chỉ số, {on}"
 
 msgid "{0, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{0, plural, one {# kỳ hạn trước} other {# kỳ hạn trước}}"
@@ -12606,20 +12606,20 @@ msgstr "{days, plural, one {Khoảng {perDay} {unit} mỗi ngày trong # ngày q
 msgid "{n, plural, one {Added # schedule} other {Added # schedules}}"
 msgstr "{n, plural, one {Đã thêm # lịch trình} other {Đã thêm # lịch trình}}"
 
-msgid "{name} · at {at}"
-msgstr "{name} · lúc {at}"
+msgid "{name}, at {at}"
+msgstr "{name}, lúc {at}"
 
-msgid "{name} · at {at} · reading needed"
-msgstr "{name} · lúc {at} · cần chỉ số"
+msgid "{name}, at {at}, reading needed"
+msgstr "{name}, lúc {at}, cần chỉ số"
 
-msgid "{name} · due {day}"
-msgstr "{name} · đến hạn {day}"
+msgid "{name}, due {day}"
+msgstr "{name}, đến hạn {day}"
 
-msgid "{name} · estimated ~{day}"
-msgstr "{name} · ước tính ~{day}"
+msgid "{name}, estimated ~{day}"
+msgstr "{name}, ước tính ~{day}"
 
-msgid "{name} · reading needed"
-msgstr "{name} · cần chỉ số"
+msgid "{name}, reading needed"
+msgstr "{name}, cần chỉ số"
 
 msgid "{name} ran out on {day}"
 msgstr "{name} đã hết vào {day}"
@@ -12885,11 +12885,11 @@ msgstr "Tính năng Xe đang tắt trong các địa điểm của bạn"
 msgid "Whichever comes first. These are common defaults, not your maker's advice: check the handbook and edit them to match."
 msgstr "Tùy điều kiện nào đến trước. Đây là các mặc định phổ biến, không phải lời khuyên của hãng xe: hãy xem sổ tay và sửa cho khớp."
 
-msgid "{at} · HTTP <0>{0}</0> · {1, plural, one {# attempt} other {# attempts}}"
-msgstr "{at} · HTTP <0>{0}</0> · {1, plural, one {# lần thử} other {# lần thử}}"
+msgid "{at}, HTTP <0>{0}</0>, {1, plural, one {# attempt} other {# attempts}}"
+msgstr "{at}, HTTP <0>{0}</0>, {1, plural, one {# lần thử} other {# lần thử}}"
 
-msgid "{at} · no answer · {0, plural, one {# attempt} other {# attempts}}"
-msgstr "{at} · không có phản hồi · {0, plural, one {# lần thử} other {# lần thử}}"
+msgid "{at}, no answer, {0, plural, one {# attempt} other {# attempts}}"
+msgstr "{at}, không có phản hồi, {0, plural, one {# lần thử} other {# lần thử}}"
 
 msgid "{got} of {size}"
 msgstr "{got} trên {size}"
@@ -12900,23 +12900,23 @@ msgstr "{label}: {plain}"
 msgid "{name} can't reach your Kept any more"
 msgstr "{name} không còn kết nối được tới Kept của bạn nữa"
 
-msgid "{scope} · <0>{where}</0> · allowed {granted} · not used yet"
-msgstr "{scope} · <0>{where}</0> · đã cấp {granted} · chưa dùng lần nào"
+msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
+msgstr "{scope}, <0>{where}</0>, đã cấp {granted}, chưa dùng lần nào"
 
-msgid "{scope} · <0>{where}</0> · allowed {granted} · used {used}"
-msgstr "{scope} · <0>{where}</0> · đã cấp {granted} · đã dùng {used}"
+msgid "{scope}, <0>{where}</0>, allowed {granted}, used {used}"
+msgstr "{scope}, <0>{where}</0>, đã cấp {granted}, đã dùng {used}"
 
-msgid "{scope} · <0>{where}</0> · expires {expires}"
-msgstr "{scope} · <0>{where}</0> · hết hạn {expires}"
+msgid "{scope}, <0>{where}</0>, expires {expires}"
+msgstr "{scope}, <0>{where}</0>, hết hạn {expires}"
 
-msgid "{scope} · <0>{where}</0> · no expiry"
-msgstr "{scope} · <0>{where}</0> · không có hạn"
+msgid "{scope}, <0>{where}</0>, no expiry"
+msgstr "{scope}, <0>{where}</0>, không có hạn"
 
-msgid "{scope} · <0>{where}</0> · not used yet"
-msgstr "{scope} · <0>{where}</0> · chưa dùng lần nào"
+msgid "{scope}, <0>{where}</0>, not used yet"
+msgstr "{scope}, <0>{where}</0>, chưa dùng lần nào"
 
-msgid "{scope} · <0>{where}</0> · used {used}"
-msgstr "{scope} · <0>{where}</0> · đã dùng {used}"
+msgid "{scope}, <0>{where}</0>, used {used}"
+msgstr "{scope}, <0>{where}</0>, đã dùng {used}"
 
 msgid "<0>{name}</0> wants to use your Kept"
 msgstr "<0>{name}</0> muốn dùng Kept của bạn"
@@ -13161,8 +13161,8 @@ msgstr "Chỉ từ khóa (tìm kiếm ngữ nghĩa đang tắt trên máy chủ 
 msgid "Last: {lastWords} {lastAt}"
 msgstr "Lần cuối: {lastWords} {lastAt}"
 
-msgid "Last: {lastWords} {lastAt} · HTTP <0>{0}</0>"
-msgstr "Lần cuối: {lastWords} {lastAt} · HTTP <0>{0}</0>"
+msgid "Last: {lastWords} {lastAt}, HTTP <0>{0}</0>"
+msgstr "Lần cuối: {lastWords} {lastAt}, HTTP <0>{0}</0>"
 
 msgid "Leave empty to keep it until you revoke it."
 msgstr "Để trống để giữ nó cho đến khi bạn thu hồi."
@@ -13314,17 +13314,17 @@ msgstr "Tìm kiếm token và ứng dụng"
 msgid "Search webhooks"
 msgstr "Tìm kiếm webhook"
 
-msgid "Semantic search is off on this server · keyword results"
-msgstr "Tìm kiếm ngữ nghĩa đang tắt trên máy chủ này · kết quả từ khóa"
+msgid "Semantic search is off on this server, keyword results"
+msgstr "Tìm kiếm ngữ nghĩa đang tắt trên máy chủ này, kết quả từ khóa"
 
-msgid "Semantic search is waiting for the AI provider · keyword results"
-msgstr "Tìm kiếm ngữ nghĩa đang chờ nhà cung cấp AI · kết quả từ khóa"
+msgid "Semantic search is waiting for the AI provider, keyword results"
+msgstr "Tìm kiếm ngữ nghĩa đang chờ nhà cung cấp AI, kết quả từ khóa"
 
-msgid "Semantic search paused · keyword results"
-msgstr "Tìm kiếm ngữ nghĩa đã tạm dừng · kết quả từ khóa"
+msgid "Semantic search paused, keyword results"
+msgstr "Tìm kiếm ngữ nghĩa đã tạm dừng, kết quả từ khóa"
 
-msgid "Semantic search paused until {until} · keyword results"
-msgstr "Tìm kiếm ngữ nghĩa tạm dừng đến {until} · kết quả từ khóa"
+msgid "Semantic search paused until {until}, keyword results"
+msgstr "Tìm kiếm ngữ nghĩa tạm dừng đến {until}, kết quả từ khóa"
 
 msgid "Send a test"
 msgstr "Gửi bản thử"
@@ -13686,8 +13686,8 @@ msgstr "{0, plural, one {Đã lưu # thay đổi} other {Đã lưu # thay đổi
 msgid "Some changes couldn't be saved. Ask again."
 msgstr "Một số thay đổi không thể lưu được. Hãy hỏi lại."
 
-msgid "Expired · ask again"
-msgstr "Đã hết hạn · hỏi lại"
+msgid "Expired, ask again"
+msgstr "Đã hết hạn, hỏi lại"
 
 msgid "Nothing was changed"
 msgstr "Không có gì thay đổi"
@@ -13749,8 +13749,8 @@ msgstr "AI chưa được thiết lập ở đây"
 msgid "The assistant is still answering here. Wait for it, or cancel it."
 msgstr "Trợ lý vẫn đang trả lời ở đây. Hãy chờ hoặc hủy."
 
-msgid "Enter to send · this thread is private to you"
-msgstr "Enter để gửi · cuộc trò chuyện này chỉ riêng bạn"
+msgid "Enter to send, this thread is private to you"
+msgstr "Enter để gửi, cuộc trò chuyện này chỉ riêng bạn"
 
 msgid "This thread is private to you"
 msgstr "Cuộc trò chuyện này chỉ riêng bạn"
@@ -13782,8 +13782,8 @@ msgstr "Giới thiệu"
 msgid "Thinking…"
 msgstr "Đang suy nghĩ…"
 
-msgid "Waiting for <0>{provider}</0> · about {secs} s"
-msgstr "Đang chờ <0>{provider}</0> · khoảng {secs} giây"
+msgid "Waiting for <0>{provider}</0>, about {secs} s"
+msgstr "Đang chờ <0>{provider}</0>, khoảng {secs} giây"
 
 msgid "Waiting for <0>{provider}</0>"
 msgstr "Đang chờ <0>{provider}</0>"
@@ -15163,8 +15163,8 @@ msgstr "Lưu lại để bật lại."
 msgid "The last check failed"
 msgstr "Lần kiểm tra gần nhất đã thất bại"
 
-msgid "<0>{0}</0> · folder <1>{1}</1>"
-msgstr "<0>{0}</0> · thư mục <1>{1}</1>"
+msgid "<0>{0}</0>, folder <1>{1}</1>"
+msgstr "<0>{0}</0>, thư mục <1>{1}</1>"
 
 msgid "Checked {0}"
 msgstr "Đã kiểm tra {0}"
@@ -15385,8 +15385,8 @@ msgstr "Báo cáo bắt đầu với các phòng của địa điểm. Thêm ph�
 msgid "Day of the walk-through"
 msgstr "Ngày kiểm tra"
 
-msgid "Shared from Kept · read-only"
-msgstr "Được chia sẻ từ Kept · chỉ đọc"
+msgid "Shared from Kept, read-only"
+msgstr "Được chia sẻ từ Kept, chỉ đọc"
 
 msgid "Shared with you"
 msgstr "Được chia sẻ với bạn"
@@ -15730,8 +15730,8 @@ msgstr "Không có kết quả phù hợp."
 msgid "{w} × {d} m"
 msgstr "{w} × {d} m"
 
-msgid "What’s here · {0}"
-msgstr "Có gì ở đây · {0}"
+msgid "What’s here, {0}"
+msgstr "Có gì ở đây, {0}"
 
 msgid "Put on the map"
 msgstr "Đặt lên bản đồ"
@@ -15760,8 +15760,8 @@ msgstr "{c} sắp đến hạn bên trong"
 msgid "Down to {0}"
 msgstr "Còn {0}"
 
-msgid "Inside · {n}"
-msgstr "Bên trong · {n}"
+msgid "Inside, {n}"
+msgstr "Bên trong, {n}"
 
 msgid "Turn"
 msgstr "Xoay"
@@ -17068,11 +17068,11 @@ msgstr "Ổ đĩa ngoài"
 msgid "Large"
 msgstr "Lớn"
 
-msgid "Things · <0>{thingCount}</0>"
-msgstr "Đồ vật · <0>{thingCount}</0>"
+msgid "Things, <0>{thingCount}</0>"
+msgstr "Đồ vật, <0>{thingCount}</0>"
 
-msgid "Things here · <0>{thingCount}</0>"
-msgstr "Đồ vật ở đây · <0>{thingCount}</0>"
+msgid "Things here, <0>{thingCount}</0>"
+msgstr "Đồ vật ở đây, <0>{thingCount}</0>"
 
 msgid "Put on…"
 msgstr "Đặt lên…"
@@ -17098,8 +17098,8 @@ msgstr "Tai nghe có mic"
 msgid "Earbuds"
 msgstr "Tai nghe nhét tai"
 
-msgid "{shape} · on {on}"
-msgstr "{shape} · trên {on}"
+msgid "{shape}, on {on}"
+msgstr "{shape}, trên {on}"
 
 msgid "Put {0} on…"
 msgstr "Đặt {0} lên…"
@@ -18973,8 +18973,8 @@ msgstr "Một bộ nhớ những gì nên có trong nó. Các bộ phận của 
 msgid "Incomplete kits"
 msgstr "Các bộ chưa đầy đủ"
 
-msgid "With {who} (in {box}) since {since} · due {due}"
-msgstr "Ở chỗ {who} (trong {box}) từ {since} · hạn {due}"
+msgid "With {who} (in {box}) since {since}, due {due}"
+msgstr "Ở chỗ {who} (trong {box}) từ {since}, hạn {due}"
 
 msgid "With {who} (in {box}) since {since}"
 msgstr "Ở chỗ {who} (trong {box}) từ {since}"

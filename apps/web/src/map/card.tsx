@@ -537,7 +537,7 @@ export function MapCard(p: CardProps) {
           onPick={(id) => p.setPart?.(id === compartment.id ? null : id)}
         />
         <div className="kmap-sub">
-          <Trans>Inside · {n}</Trans>
+          <Trans>Inside, {n}</Trans>
         </div>
         {inside.length ? (
           <InsideList
@@ -609,7 +609,7 @@ export function MapCard(p: CardProps) {
           )}
           {full ? null : (
             <button type="button" className="kmap-btn" onClick={() => p.setDetail(true)}>
-              <Trans>What’s here · {inside.length}</Trans>
+              <Trans>What’s here, {inside.length}</Trans>
             </button>
           )}
           {p.here === r.id ? null : (
@@ -785,7 +785,7 @@ export function MapCard(p: CardProps) {
           className={`kmap-btn${stairs.length ? '' : ' primary'}`}
           onClick={() => p.setDetail(true)}
         >
-          <Trans>Inside · {n}</Trans>
+          <Trans>Inside, {n}</Trans>
         </button>
       ) : null}
       {p.detail ? null : (
@@ -976,7 +976,7 @@ export function MapCard(p: CardProps) {
       {n !== null ? (
         <>
           <div className="kmap-sub">
-            <Trans>Inside · {n}</Trans>
+            <Trans>Inside, {n}</Trans>
           </div>
           {under.length > 5 ? (
             <input

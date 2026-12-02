@@ -3,7 +3,7 @@
  * usernames and URLs are never passed through here: they stay as printed, Western and LTR.
  */
 import type { RegionTags } from '@kept/shared';
-import { i18n, type Messages } from '@lingui/core';
+import { i18n } from '@lingui/core';
 import { useMemo } from 'react';
 import { type DateFormatPref, formatLocale, numberLocale, usePrefs } from './prefs';
 
@@ -22,27 +22,8 @@ export function separatorFor(locale: string): string {
 }
 
 /** The separator in the language being read (Lingui's active locale): for a line built in JSX or
- * a string. A translated message gets it from its catalogue (`localiseSeparators`). */
+ * a string. A translated message writes its own language's comma (#633). */
 export const sep = (): string => separatorFor(i18n.locale ?? 'en');
-
-/**
- * The catalogue's messages with the language's separator (`separatorFor`) in place of the " · "
- * their source text still writes, in every language, so no translated line shows a middle dot and
- * no translator writes the separator (Lingui's compiled messages: strings, or tokens whose plural
- * and select choices are messages too).
- */
-export function localiseSeparators(messages: Messages, locale: string): Messages {
-  const to = separatorFor(locale);
-  const text = (s: string) => s.replace(/[ \u00a0]*\u00b7[ \u00a0]*/g, to);
-  const walk = (m: unknown): unknown => {
-    if (typeof m === 'string') return text(m);
-    if (Array.isArray(m)) return m.map(walk);
-    if (m && typeof m === 'object')
-      return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, walk(v)]));
-    return m;
-  };
-  return Object.fromEntries(Object.entries(messages).map(([id, m]) => [id, walk(m)])) as Messages;
-}
 
 export type Formatter = {
   /** The separator between a line's parts (`separatorFor`). */

@@ -37,7 +37,7 @@ export function WarrantiesBlock() {
     <section className="grid gap-2" aria-labelledby="thing-warranties">
       <div className="flex min-h-8 items-center justify-between gap-2">
         <h3 id="thing-warranties" className="m-0 font-semibold text-[15px] text-ink">
-          {count ? t`Warranties · ${fmt.num(count)}` : t`Warranties`}
+          {count ? t`Warranties, ${fmt.num(count)}` : t`Warranties`}
         </h3>
         {edit && thing.quantity === 1 ? (
           <Button
@@ -154,7 +154,7 @@ function WarrantyCard({
       </p>
       {!w.registered && deadline ? (
         <p className="m-0 text-small text-warn">
-          <Trans>Not registered yet · register by {deadline}</Trans>
+          <Trans>Not registered yet, register by {deadline}</Trans>
         </p>
       ) : null}
       {w.state !== 'ended' ? (

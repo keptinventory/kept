@@ -194,7 +194,7 @@ export function OfflineResults({
   return (
     <div className="grid gap-3">
       <p className="m-0 text-small text-ink-2">
-        {time ? t`On this phone · as of last sync, ${time}` : t`On this phone`}
+        {time ? t`On this phone, as of last sync, ${time}` : t`On this phone`}
       </p>
       {partial ? (
         <p className="m-0 text-small text-ink-2">

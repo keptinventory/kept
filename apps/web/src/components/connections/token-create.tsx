@@ -420,11 +420,11 @@ function CreatedView({ created, onDone }: { created: CreatedToken; onDone: () =>
         <p className="m-0 text-small text-ink-2">
           {expires ? (
             <Trans>
-              {scope} · <bdi>{where}</bdi> · expires {expires}
+              {scope}, <bdi>{where}</bdi>, expires {expires}
             </Trans>
           ) : (
             <Trans>
-              {scope} · <bdi>{where}</bdi> · no expiry
+              {scope}, <bdi>{where}</bdi>, no expiry
             </Trans>
           )}
         </p>

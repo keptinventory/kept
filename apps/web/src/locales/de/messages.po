@@ -80,8 +80,8 @@ msgid "…this one"
 msgstr "…diesen hier"
 
 #: src/components/registries/type-editor.tsx
-msgid "· inherited"
-msgstr "· geerbt"
+msgid ", inherited"
+msgstr ", geerbt"
 
 #: src/components/registries/field-sheet.tsx
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
@@ -207,8 +207,8 @@ msgstr "{0, plural, one {Betrifft auch # Standort, den du nicht sehen kannst.} o
 
 #. placeholder {0}: line.inside
 #: src/components/boxcheck/checklist.tsx
-msgid "{0, plural, one {Box inside · # thing, not opened} other {Box inside · # things, not opened}}"
-msgstr "{0, plural, one {Kiste darin · # Ding, nicht geöffnet} other {Kiste darin · # Dinge, nicht geöffnet}}"
+msgid "{0, plural, one {Box inside, # thing, not opened} other {Box inside, # things, not opened}}"
+msgstr "{0, plural, one {Kiste darin, # Ding, nicht geöffnet} other {Kiste darin, # Dinge, nicht geöffnet}}"
 
 #. placeholder {0}: carried.length
 #: src/components/scan/scan-screen.tsx
@@ -417,8 +417,8 @@ msgid "{group} group"
 msgstr "Gruppe {group}"
 
 #: src/components/registries/field-list.tsx
-msgid "{group} group · shared by {shared}"
-msgstr "Gruppe {group} · gemeinsam genutzt von {shared}"
+msgid "{group} group, shared by {shared}"
+msgstr "Gruppe {group}, gemeinsam genutzt von {shared}"
 
 #: src/routes/invite.tsx
 msgid "{inviter} invites you to"
@@ -513,8 +513,8 @@ msgid "{n} rows in audit_events_default. Move them into their month's partition 
 msgstr "{n} Zeilen in audit_events_default. Verschiebe sie als kept_owner in die Partition ihres Monats; danach wird die Warnung aufgehoben."
 
 #: src/components/location-settings.tsx
-msgid "{name} · Location settings"
-msgstr "{name} · Standorteinstellungen"
+msgid "{name}, Location settings"
+msgstr "{name}, Standorteinstellungen"
 
 #: src/routes/invite.tsx
 msgid "{name} asks for two-factor. You can join now; it stays hidden until you add a passkey or an authenticator app."
@@ -582,12 +582,12 @@ msgstr "{places, plural, one {# Ort} other {# Orte}}"
 
 #. placeholder {0}: clock(wait.until)
 #: src/components/inbox/item-card.tsx
-msgid "{provider} isn't answering · retrying at {0}"
-msgstr "{provider} antwortet nicht · neuer Versuch um {0}"
+msgid "{provider} isn't answering, retrying at {0}"
+msgstr "{provider} antwortet nicht, neuer Versuch um {0}"
 
 #: src/components/inbox/item-card.tsx
-msgid "{provider} rejected the key · Replace it in AI settings"
-msgstr "{provider} hat den Schlüssel abgelehnt · In den KI-Einstellungen ersetzen"
+msgid "{provider} rejected the key. Replace it in AI settings"
+msgstr "{provider} hat den Schlüssel abgelehnt. In den KI-Einstellungen ersetzen"
 
 #: src/components/registries/type-editor.tsx
 msgid "{repointed, plural, one {# thing changed type.} other {# things changed type.}}"
@@ -618,8 +618,8 @@ msgid "{target} belongs to someone else's account: its type, tags and purchase a
 msgstr "{target} gehört zum Konto einer anderen Person: Typ, Schlagwörter und Kauf werden dorthin kopiert."
 
 #: src/components/inbox/reading-review.tsx
-msgid "{thingName} · {meterName}"
-msgstr "{thingName} · {meterName}"
+msgid "{thingName}, {meterName}"
+msgstr "{thingName}, {meterName}"
 
 #: src/components/places/rows.tsx
 msgid "{things, plural, one {# thing} other {# things}}"
@@ -655,8 +655,8 @@ msgid "{waiting, plural, one {Open to finish syncing (#).} other {Open to finish
 msgstr "{waiting, plural, one {Öffnen, um die Synchronisierung abzuschließen (#).} other {Öffnen, um die Synchronisierung abzuschließen (#).}}"
 
 #: src/components/inbox/inbox-list.tsx
-msgid "{when} · {count} captured · <0>{where}</0>"
-msgstr "{when} · {count} erfasst · <0>{where}</0>"
+msgid "{when}, {count} captured, <0>{where}</0>"
+msgstr "{when}, {count} erfasst, <0>{where}</0>"
 
 #: src/routes/_app/admin.admins.tsx
 #: src/routes/_app/admin.users.tsx
@@ -779,12 +779,12 @@ msgid "<0>{seen}</0> receipt"
 msgstr "Beleg von <0>{seen}</0>"
 
 #: src/components/inbox/reading-review.tsx
-msgid "<0>{thingName}</0> · {meterName}"
-msgstr "<0>{thingName}</0> · {meterName}"
+msgid "<0>{thingName}</0>, {meterName}"
+msgstr "<0>{thingName}</0>, {meterName}"
 
 #: src/routes/_app/locations.new.tsx
-msgid "<0>{timezone} · {currency}</0> from this device. Change these and single modules in Location settings."
-msgstr "<0>{timezone} · {currency}</0> von diesem Gerät. Diese und einzelne Module änderst du in den Standorteinstellungen."
+msgid "<0>{timezone}, {currency}</0> from this device. Change these and single modules in Location settings."
+msgstr "<0>{timezone}, {currency}</0> von diesem Gerät. Diese und einzelne Module änderst du in den Standorteinstellungen."
 
 #: src/components/inbox/currency-item.tsx
 msgid "<0>{vendor}</0> receipt"
@@ -1049,8 +1049,8 @@ msgid "Account"
 msgstr "Konto"
 
 #: src/routes/_app/types.$id.tsx
-msgid "Account settings · Types"
-msgstr "Kontoeinstellungen · Typen"
+msgid "Account settings, Types"
+msgstr "Kontoeinstellungen, Typen"
 
 #: src/components/registries/impact-preview.tsx
 msgid "Account-wide"
@@ -1070,8 +1070,8 @@ msgid "Actions for {name}"
 msgstr "Aktionen für {name}"
 
 #: src/routes/_app/settings.index.tsx
-msgid "Active {active} · signed in {since}"
-msgstr "Aktiv {active} · angemeldet {since}"
+msgid "Active {active}, signed in {since}"
+msgstr "Aktiv {active}, angemeldet {since}"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Active {when}"
@@ -1307,12 +1307,12 @@ msgstr "KI ist pausiert"
 
 #. placeholder {0}: ai.manager.displayName
 #: src/components/inbox/item-card.tsx
-msgid "AI isn't working here · ask {0}"
-msgstr "KI funktioniert hier nicht · frag {0}"
+msgid "AI isn't working here, ask {0}"
+msgstr "KI funktioniert hier nicht, frag {0}"
 
 #: src/components/inbox/item-card.tsx
-msgid "AI isn't working here · ask an admin"
-msgstr "KI funktioniert hier nicht · frag einen Admin"
+msgid "AI isn't working here, ask an admin"
+msgstr "KI funktioniert hier nicht, frag einen Admin"
 
 #: src/components/capture/capture-screen.tsx
 msgid "AI paused"
@@ -1445,12 +1445,12 @@ msgstr "Archivierte Felder"
 
 #. placeholder {0}: fmt.num(entries.length)
 #: src/components/things/overview.tsx
-msgid "Archived fields · {0}"
-msgstr "Archivierte Felder · {0}"
+msgid "Archived fields, {0}"
+msgstr "Archivierte Felder, {0}"
 
 #: src/components/registries/field-list.tsx
-msgid "Archived fields · values are kept"
-msgstr "Archivierte Felder · Werte bleiben erhalten"
+msgid "Archived fields, values are kept"
+msgstr "Archivierte Felder, Werte bleiben erhalten"
 
 #: src/components/things/action-menu.tsx
 msgid "As a room or spot it can't keep its {lost}. They are removed; its history stays."
@@ -1642,16 +1642,16 @@ msgid "Box check"
 msgstr "Kistencheck"
 
 #: src/components/boxcheck/box-check-screen.tsx
-msgid "Box check · in progress"
-msgstr "Kistenprüfung · läuft"
+msgid "Box check, in progress"
+msgstr "Kistenprüfung, läuft"
 
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Box check done"
 msgstr "Kistenprüfung fertig"
 
 #: src/components/boxcheck/checklist.tsx
-msgid "Box inside · not opened"
-msgstr "Kiste darin · nicht geöffnet"
+msgid "Box inside, not opened"
+msgstr "Kiste darin, nicht geöffnet"
 
 #: src/routes/gallery.tsx
 msgid "Boxes"
@@ -1727,20 +1727,20 @@ msgid "Built in"
 msgstr "Integriert"
 
 #: src/components/registries/place-kinds.tsx
-msgid "Built in · Customise it to rename it or give it fields"
-msgstr "Integriert · Passe sie an, um sie umzubenennen oder ihr Felder zu geben"
+msgid "Built in. Customise it to rename it or give it fields"
+msgstr "Integriert. Passe sie an, um sie umzubenennen oder ihr Felder zu geben"
 
 #: src/components/registries/type-editor.tsx
-msgid "Built in · read-only · its fields are listed above"
-msgstr "Integriert · schreibgeschützt · seine Felder stehen oben"
+msgid "Built in, read-only. Its fields are listed above"
+msgstr "Integriert, schreibgeschützt. Seine Felder stehen oben"
 
 #: src/components/registries/type-editor.tsx
-msgid "Built in · read-only until you customise it"
-msgstr "Integriert · schreibgeschützt, bis du ihn anpasst"
+msgid "Built in, read-only until you customise it"
+msgstr "Integriert, schreibgeschützt, bis du ihn anpasst"
 
 #: src/components/registries/type-editor.tsx
-msgid "Built-in field group · read-only"
-msgstr "Integrierte Feldgruppe · schreibgeschützt"
+msgid "Built-in field group, read-only"
+msgstr "Integrierte Feldgruppe, schreibgeschützt"
 
 #: src/components/registries/field-sheet.tsx
 #: src/components/registries/type-editor.tsx
@@ -1760,8 +1760,8 @@ msgid "Buttons"
 msgstr "Schaltflächen"
 
 #: src/routes/_app/settings.location.$id.members.tsx
-msgid "By {by} · link expires {expires}"
-msgstr "Von {by} · Link läuft ab: {expires}"
+msgid "By {by}, link expires {expires}"
+msgstr "Von {by}, Link läuft ab: {expires}"
 
 #: src/components/filters/display.tsx
 msgid "by {groupName}"
@@ -1982,8 +1982,8 @@ msgid "Changed"
 msgstr "Geändert"
 
 #: src/components/history/timeline.tsx
-msgid "changed · value not recorded"
-msgstr "geändert · Wert nicht erfasst"
+msgid "changed, value not recorded"
+msgstr "geändert, Wert nicht erfasst"
 
 #: src/components/history/labels.ts
 msgid "Changed a file on {name}"
@@ -2328,8 +2328,8 @@ msgid "Copied"
 msgstr "Kopiert"
 
 #: src/components/things/secrets.tsx
-msgid "Copied · logged"
-msgstr "Kopiert · protokolliert"
+msgid "Copied, logged"
+msgstr "Kopiert, protokolliert"
 
 #: src/components/things/secrets.tsx
 msgid "Copy"
@@ -2687,8 +2687,8 @@ msgid "Deleted {0}"
 msgstr "{0} gelöscht"
 
 #: src/routes/_app/settings.locations.tsx
-msgid "Deleted {deletedOn} · gone for good on {purgeOn}"
-msgstr "Gelöscht am {deletedOn} · wird am {purgeOn} endgültig entfernt"
+msgid "Deleted {deletedOn}, gone for good on {purgeOn}"
+msgstr "Gelöscht am {deletedOn}, wird am {purgeOn} endgültig entfernt"
 
 #: src/components/filters/views.tsx
 #: src/components/registries/registry-list.tsx
@@ -3161,8 +3161,8 @@ msgstr "Alle"
 
 #. placeholder {0}: fmt.num(counts.everyone)
 #: src/components/inbox/inbox-list.tsx
-msgid "Everyone's · {0}"
-msgstr "Alle · {0}"
+msgid "Everyone's, {0}"
+msgstr "Alle, {0}"
 
 #: src/routes/_app/more.tsx
 msgid "Everything else"
@@ -3361,8 +3361,8 @@ msgid "Finish setup"
 msgstr "Einrichtung abschließen"
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "First {first} · last {last}"
-msgstr "Zuerst {first} · zuletzt {last}"
+msgid "First {first}, last {last}"
+msgstr "Zuerst {first}, zuletzt {last}"
 
 #: src/routes/setup.tsx
 msgid "First account"
@@ -3414,8 +3414,8 @@ msgid "Found"
 msgstr "Gefunden"
 
 #: src/components/boxcheck/checklist.tsx
-msgid "Found here · moves into this box"
-msgstr "Hier gefunden · kommt in diese Kiste"
+msgid "Found here, moves into this box"
+msgstr "Hier gefunden, kommt in diese Kiste"
 
 #: src/components/boxcheck/checklist.tsx
 msgid "Found here, from elsewhere"
@@ -3444,16 +3444,16 @@ msgid "From {from}"
 msgstr "Ab {from}"
 
 #: src/components/registries/field-list.tsx
-msgid "From {from} · inherited"
-msgstr "Von {from} · geerbt"
+msgid "From {from}, inherited"
+msgstr "Von {from}, geerbt"
 
 #: src/routes/_app/locations.new.tsx
 msgid "From the {kindLabel} template. Rename, remove or add; change them any time."
 msgstr "Aus der Vorlage „{kindLabel}“. Umbenennen, entfernen oder hinzufügen – jederzeit änderbar."
 
 #: src/components/capture/place-chip.tsx
-msgid "From the label · tap to change"
-msgstr "Vom Etikett · zum Ändern tippen"
+msgid "From the label, tap to change"
+msgstr "Vom Etikett, zum Ändern tippen"
 
 #. placeholder {0}: fmt.dateTime(data.asOf)
 #: src/components/boxcheck/box-check-screen.tsx
@@ -3716,8 +3716,8 @@ msgid "History rows landed outside a monthly partition"
 msgstr "Verlaufseinträge sind außerhalb einer Monatspartition gelandet"
 
 #: src/components/capture/capture-screen.tsx
-msgid "Hold steady · fill the frame · original kept"
-msgstr "Ruhig halten · Bild füllen · Original bleibt erhalten"
+msgid "Hold steady, fill the frame, original kept"
+msgstr "Ruhig halten, Bild füllen, Original bleibt erhalten"
 
 #: src/components/app-shell.tsx
 #: src/routes/_app/index.tsx
@@ -4319,8 +4319,8 @@ msgstr "Schlüssel"
 #. placeholder {0}: editing.key
 #. placeholder {1}: kindLabels[editing.kind]
 #: src/components/registries/field-sheet.tsx
-msgid "Key <0>{0}</0> · {1}"
-msgstr "Schlüssel <0>{0}</0> · {1}"
+msgid "Key <0>{0}</0>, {1}"
+msgstr "Schlüssel <0>{0}</0>, {1}"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Keyboard shortcuts"
@@ -4453,12 +4453,12 @@ msgid "Last day"
 msgstr "Letzter Tag"
 
 #: src/components/capture/place-chip.tsx
-msgid "Last place · tap to change"
-msgstr "Letzter Ort · zum Ändern tippen"
+msgid "Last place, tap to change"
+msgstr "Letzter Ort, zum Ändern tippen"
 
 #: src/components/capture/capture-screen.tsx
-msgid "Last saved: {lastName} · ID pending"
-msgstr "Zuletzt gespeichert: {lastName} · ID ausstehend"
+msgid "Last saved: {lastName}, ID pending"
+msgstr "Zuletzt gespeichert: {lastName}, ID ausstehend"
 
 #: src/components/history/labels.ts
 #: src/components/places/contents-list.tsx
@@ -4719,8 +4719,8 @@ msgstr "Zählerstand eintragen"
 
 #. placeholder {0}: name(meter)
 #: src/components/things/meters-section.tsx
-msgid "Log a reading · {0}"
-msgstr "Zählerstand eintragen · {0}"
+msgid "Log a reading, {0}"
+msgstr "Zählerstand eintragen, {0}"
 
 #: src/components/things/meters-section.tsx
 msgid "Log the first one to start its history."
@@ -4828,8 +4828,8 @@ msgid "Managed account"
 msgstr "Verwaltetes Konto"
 
 #: src/routes/_app/settings.location.$id.members.tsx
-msgid "Managed account · by {by}"
-msgstr "Verwaltetes Konto · von {by}"
+msgid "Managed account, by {by}"
+msgstr "Verwaltetes Konto, von {by}"
 
 #: src/components/history/labels.ts
 msgid "Managed account created"
@@ -5036,8 +5036,8 @@ msgstr "Meine"
 
 #. placeholder {0}: fmt.num(counts.mine)
 #: src/components/inbox/inbox-list.tsx
-msgid "Mine · {0}"
-msgstr "Meine · {0}"
+msgid "Mine, {0}"
+msgstr "Meine, {0}"
 
 #: src/components/inbox/labels.ts
 msgid "model"
@@ -5232,8 +5232,8 @@ msgid "Name (optional)"
 msgstr "Name (optional)"
 
 #: src/components/inbox/inbox-list.tsx
-msgid "Name accepted by AI · ready"
-msgstr "Name von KI übernommen · bereit"
+msgid "Name accepted by AI, ready"
+msgstr "Name von KI übernommen, bereit"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "name matches"
@@ -5259,16 +5259,16 @@ msgid "Naming…"
 msgstr "Wird benannt…"
 
 #: src/components/capture/place-chip.tsx
-msgid "Nearby · tap to change"
-msgstr "In der Nähe · zum Ändern tippen"
+msgid "Nearby, tap to change"
+msgstr "In der Nähe, zum Ändern tippen"
 
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "Needs {needs}"
 msgstr "Benötigt {needs}"
 
 #: src/routes/_app/settings.location.$id.track.tsx
-msgid "Needs {needs} · off in this location"
-msgstr "Benötigt {needs} · an diesem Standort aus"
+msgid "Needs {needs}, off in this location"
+msgstr "Benötigt {needs}, an diesem Standort aus"
 
 #: src/components/inbox/inbox-list.tsx
 #: src/components/reports/print-sheet.tsx
@@ -5530,8 +5530,8 @@ msgid "None open"
 msgstr "Keine offen"
 
 #: src/components/inbox/duplicate-review.tsx
-msgid "Not a duplicate · keep both"
-msgstr "Kein Duplikat · beide behalten"
+msgid "Not a duplicate, keep both"
+msgstr "Kein Duplikat, beide behalten"
 
 #: src/components/scan/outcome-sheet.tsx
 msgid "Not a Kept label"
@@ -5765,12 +5765,12 @@ msgid "Offline"
 msgstr "Offline"
 
 #: src/components/capture/counter.tsx
-msgid "Offline · {queue}"
-msgstr "Offline · {queue}"
+msgid "Offline, {queue}"
+msgstr "Offline, {queue}"
 
 #: src/components/sync-status.tsx
-msgid "Offline · as of last sync, {time}"
-msgstr "Offline · Stand der letzten Synchronisierung, {time}"
+msgid "Offline, as of last sync, {time}"
+msgstr "Offline, Stand der letzten Synchronisierung, {time}"
 
 #: src/pwa/diagnostics.tsx
 msgid "Offline support (service worker)"
@@ -5822,12 +5822,12 @@ msgid "On this phone"
 msgstr "Auf diesem Telefon"
 
 #: src/components/search/offline-results.tsx
-msgid "On this phone · as of last sync, {time}"
-msgstr "Auf diesem Telefon · Stand der letzten Synchronisierung, {time}"
+msgid "On this phone, as of last sync, {time}"
+msgstr "Auf diesem Telefon, Stand der letzten Synchronisierung, {time}"
 
 #: src/components/inbox/inbox-list.tsx
-msgid "On this phone · waiting to sync"
-msgstr "Auf diesem Handy · wartet auf Synchronisierung"
+msgid "On this phone, waiting to sync"
+msgstr "Auf diesem Handy, wartet auf Synchronisierung"
 
 #: src/components/tray/tray.tsx
 msgid "On this phone; it syncs when you're online."
@@ -5956,8 +5956,8 @@ msgid "Only you"
 msgstr "Nur du"
 
 #: src/components/home/location-card.tsx
-msgid "Only you · nothing yet · captures with no location land here"
-msgstr "Nur du · noch nichts · Erfasstes ohne Standort landet hier"
+msgid "Only you, nothing yet. Captures with no location land here"
+msgstr "Nur du, noch nichts. Erfasstes ohne Standort landet hier"
 
 #: src/routes/_app/settings.locations.tsx
 msgid "Only you see these. Restore one to bring it back with everything in it and everyone who had access."
@@ -6321,8 +6321,8 @@ msgid "Places"
 msgstr "Orte"
 
 #: src/components/places/contents-list.tsx
-msgid "Places · <0>{placeCount}</0>"
-msgstr "Orte · <0>{placeCount}</0>"
+msgid "Places, <0>{placeCount}</0>"
+msgstr "Orte, <0>{placeCount}</0>"
 
 #: src/components/hints/hint-copy.ts
 msgid "Point at a Kept label"
@@ -6884,12 +6884,12 @@ msgid "Reveal"
 msgstr "Anzeigen"
 
 #: src/components/registries/field-list.tsx
-msgid "Reveal: owner and admins by default · AI: not allowed"
-msgstr "Anzeigen: standardmäßig Eigentümer und Admins · KI: nicht erlaubt"
+msgid "Reveal: owner and admins by default. AI: not allowed"
+msgstr "Anzeigen: standardmäßig Eigentümer und Admins. KI: nicht erlaubt"
 
 #: src/components/things/secrets.tsx
-msgid "Revealed · logged"
-msgstr "Angezeigt · protokolliert"
+msgid "Revealed, logged"
+msgstr "Angezeigt, protokolliert"
 
 #: src/components/history/labels.ts
 #: src/components/registries/type-editor.tsx
@@ -7287,8 +7287,8 @@ msgid "Secret"
 msgstr "Geheim"
 
 #: src/components/things/secrets.tsx
-msgid "Secret · you can't reveal this one"
-msgstr "Geheim · du kannst dies nicht anzeigen"
+msgid "Secret, you can't reveal this one"
+msgstr "Geheim, du kannst dies nicht anzeigen"
 
 #: src/components/history/labels.ts
 msgid "Secret changed"
@@ -7503,8 +7503,8 @@ msgstr "Geteilt mit {name}"
 
 #: src/components/filters/views.tsx
 #: src/components/search/saved-views.tsx
-msgid "Shared with {name} · by {by}"
-msgstr "Geteilt mit {name} · von {by}"
+msgid "Shared with {name}, by {by}"
+msgstr "Geteilt mit {name}, von {by}"
 
 #: src/routes/gallery.tsx
 msgid "She will lose access straight away. Things she added stay."
@@ -7751,8 +7751,8 @@ msgid "Sort Unplaced"
 msgstr "„Ohne Ort“ einsortieren"
 
 #: src/components/places/unplaced-sort.tsx
-msgid "Sort Unplaced · {n} of {total}"
-msgstr "„Ohne Ort“ einsortieren · {n} von {total}"
+msgid "Sort Unplaced, {n} of {total}"
+msgstr "„Ohne Ort“ einsortieren, {n} von {total}"
 
 #: src/components/history/labels.ts
 msgid "Source"
@@ -7858,12 +7858,12 @@ msgid "Suggested"
 msgstr "Vorgeschlagen"
 
 #: src/components/inbox/suggested-field.tsx
-msgid "Suggested · {fieldName}"
-msgstr "Vorschlag · {fieldName}"
+msgid "Suggested, {fieldName}"
+msgstr "Vorschlag, {fieldName}"
 
 #: src/components/inbox/receipt-review.tsx
-msgid "Suggested · read from the receipt. Check it before you accept."
-msgstr "Vorschlag · vom Beleg gelesen. Vor dem Übernehmen prüfen."
+msgid "Suggested, read from the receipt. Check it before you accept."
+msgstr "Vorschlag, vom Beleg gelesen. Vor dem Übernehmen prüfen."
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Suggested {fieldName}"
@@ -8571,8 +8571,8 @@ msgid "Today"
 msgstr "Heute"
 
 #: src/components/history/timeline.tsx
-msgid "Today · {long}"
-msgstr "Heute · {long}"
+msgid "Today, {long}"
+msgstr "Heute, {long}"
 
 #: src/components/ai/paused-banner.tsx
 msgid "Today's AI budget is used up"
@@ -9135,24 +9135,24 @@ msgid "Waiting, ID pending"
 msgstr "Wartet, ID ausstehend"
 
 #: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider} · about {seconds} s"
-msgstr "Warten auf {provider} · etwa {seconds} s"
+msgid "Waiting for {provider}, about {seconds} s"
+msgstr "Warten auf {provider}, etwa {seconds} s"
 
 #: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider} · next in line"
-msgstr "Warten auf {provider} · als Nächstes dran"
+msgid "Waiting for {provider}, next in line"
+msgstr "Warten auf {provider}, als Nächstes dran"
 
 #: src/components/filters/registry.tsx
 msgid "Waiting for a place"
 msgstr "Wartet auf einen Ort"
 
 #: src/components/ai/status-line.tsx
-msgid "Waiting for an AI provider · <0>Connect one in Settings → AI</0>"
-msgstr "Wartet auf einen KI-Anbieter · <0>Verbinde einen unter Einstellungen → KI</0>"
+msgid "Waiting for an AI provider. <0>Connect one in Settings → AI</0>"
+msgstr "Wartet auf einen KI-Anbieter. <0>Verbinde einen unter Einstellungen → KI</0>"
 
 #: src/components/ai/status-line.tsx
-msgid "Waiting for an AI provider · ask an admin to connect one"
-msgstr "Wartet auf einen KI-Anbieter · bitte einen Admin, einen zu verbinden"
+msgid "Waiting for an AI provider, ask an admin to connect one"
+msgstr "Wartet auf einen KI-Anbieter, bitte einen Admin, einen zu verbinden"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Waiting for the AI provider"
@@ -9405,8 +9405,8 @@ msgid "Yesterday"
 msgstr "Gestern"
 
 #: src/components/history/timeline.tsx
-msgid "Yesterday · {long}"
-msgstr "Gestern · {long}"
+msgid "Yesterday, {long}"
+msgstr "Gestern, {long}"
 
 #: src/components/filters/registry.tsx
 msgid "You"
@@ -9586,25 +9586,25 @@ msgstr "Z bis A"
 #. placeholder {0}: fmt.num(call.attempt)
 #. placeholder {1}: call.requestId
 #: src/components/ai/call-detail.tsx
-msgid "· attempt {0} of request <0>{1}</0>"
-msgstr "· Versuch {0} der Anfrage <0>{1}</0>"
+msgid ", attempt {0} of request <0>{1}</0>"
+msgstr ", Versuch {0} der Anfrage <0>{1}</0>"
 
 #: src/components/ai/call-detail.tsx
-msgid "· from the price table"
-msgstr "· aus der Preistabelle"
+msgid ", from the price table"
+msgstr ", aus der Preistabelle"
 
 #. placeholder {0}: fmt.num(call.cost.priceVersion)
 #: src/components/ai/call-detail.tsx
-msgid "· from the price table (version {0})"
-msgstr "· aus der Preistabelle (Version {0})"
+msgid ", from the price table (version {0})"
+msgstr ", aus der Preistabelle (Version {0})"
 
 #: src/components/ai/call-detail.tsx
-msgid "· from the price table, added later"
-msgstr "· aus der Preistabelle, später ergänzt"
+msgid ", from the price table, added later"
+msgstr ", aus der Preistabelle, später ergänzt"
 
 #: src/components/ai/call-detail.tsx
-msgid "· reported by the provider"
-msgstr "· vom Anbieter gemeldet"
+msgid ", reported by the provider"
+msgstr ", vom Anbieter gemeldet"
 
 #: src/components/ai/labels.ts
 msgid "\"Test connection\""
@@ -9691,22 +9691,22 @@ msgstr "{0} zwischengespeichert"
 #. placeholder {1}: tokens(totals.tokens.output)
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-totals.tsx
-msgid "{0} in · {1} out"
-msgstr "{0} rein · {1} raus"
+msgid "{0} in, {1} out"
+msgstr "{0} rein, {1} raus"
 
 #. placeholder {0}: money(used, cap.monthlyCap.currency)
 #. placeholder {1}: money(cap.monthlyCap.amount, cap.monthlyCap.currency)
 #. placeholder {2}: fmt.num(percent)
 #: src/components/ai/cap-bars.tsx
-msgid "{0} of {1} · {2}% so far"
-msgstr "{0} von {1} · bisher {2} %"
+msgid "{0} of {1}, {2}% so far"
+msgstr "{0} von {1}, bisher {2} %"
 
 #. placeholder {0}: tokens(cap.used.tokens)
 #. placeholder {1}: tokens(cap.tokensPerMonth)
 #. placeholder {2}: fmt.num(percent)
 #: src/components/ai/cap-bars.tsx
-msgid "{0} of {1} tokens · {2}% so far"
-msgstr "{0} von {1} Tokens · bisher {2} %"
+msgid "{0} of {1} tokens, {2}% so far"
+msgstr "{0} von {1} Tokens, bisher {2} %"
 
 #. placeholder {0}: bytes(call.images.bytes)
 #: src/components/ai/call-detail.tsx
@@ -9754,12 +9754,12 @@ msgid "{name}'s terms, checked {0}"
 msgstr "Bedingungen von {name}, geprüft am {0}"
 
 #: src/components/ai/status-line.tsx
-msgid "{provider} isn't answering · retrying at {at}"
-msgstr "{provider} antwortet nicht · neuer Versuch um {at}"
+msgid "{provider} isn't answering, retrying at {at}"
+msgstr "{provider} antwortet nicht, neuer Versuch um {at}"
 
 #: src/components/ai/status-line.tsx
-msgid "{provider} rejected the key · Replace key"
-msgstr "{provider} hat den Schlüssel abgelehnt · Schlüssel ersetzen"
+msgid "{provider} rejected the key. Replace key"
+msgstr "{provider} hat den Schlüssel abgelehnt. Schlüssel ersetzen"
 
 #: src/components/ai/cap-bars.tsx
 msgid "{who} in the account"
@@ -9775,8 +9775,8 @@ msgstr "Konto von {who}"
 
 #. placeholder {0}: call.location.name
 #: src/components/ai/call-detail.tsx
-msgid "<0>{0}</0> · {person}"
-msgstr "<0>{0}</0> · {person}"
+msgid "<0>{0}</0>, {person}"
+msgstr "<0>{0}</0>, {person}"
 
 #: src/components/ai/model-picker.tsx
 msgid "<0>{model}</0> is no longer offered by {provName}. Pick another."
@@ -9841,8 +9841,8 @@ msgstr "Ein gewähltes Modell wird von {0} nicht mehr angeboten"
 #. placeholder {0}: tokens(f.extract_label)
 #. placeholder {1}: approx(f.extract_label.cost, REFERENCE_FIGURES.currency)
 #: src/components/ai/recommended.tsx
-msgid "A nameplate: {0} tokens · {1}"
-msgstr "Ein Typenschild: {0} Tokens · {1}"
+msgid "A nameplate: {0} tokens, {1}"
+msgstr "Ein Typenschild: {0} Tokens, {1}"
 
 #: src/components/ai/labels.ts
 msgid "a personal key"
@@ -9855,8 +9855,8 @@ msgstr "Ein persönlicher Schlüssel"
 #. placeholder {0}: tokens(f.extract_receipt)
 #. placeholder {1}: approx(f.extract_receipt.cost, REFERENCE_FIGURES.currency)
 #: src/components/ai/recommended.tsx
-msgid "A receipt: {0} tokens · {1}"
-msgstr "Ein Kassenbon: {0} Tokens · {1}"
+msgid "A receipt: {0} tokens, {1}"
+msgstr "Ein Kassenbon: {0} Tokens, {1}"
 
 #: src/components/ai/advanced.tsx
 msgid "A server on your own network (an address like 192.168.x.x) needs private addresses allowed on this server."
@@ -9892,8 +9892,8 @@ msgid "AI"
 msgstr "KI"
 
 #: src/components/ai/ai-line.tsx
-msgid "AI · {provider} · {tokens} tokens"
-msgstr "KI · {provider} · {tokens} Token"
+msgid "AI, {provider}, {tokens} tokens"
+msgstr "KI, {provider}, {tokens} Token"
 
 #: src/components/ai/call-detail.tsx
 msgid "AI call"
@@ -9937,8 +9937,8 @@ msgid "AI isn't working here"
 msgstr "Die KI funktioniert hier nicht"
 
 #: src/components/ai/status-line.tsx
-msgid "AI isn't working here · ask {who}"
-msgstr "Die KI funktioniert hier nicht · fragen Sie {who}"
+msgid "AI isn't working here, ask {who}"
+msgstr "Die KI funktioniert hier nicht, fragen Sie {who}"
 
 #: src/components/ai/resume-sheet.tsx
 msgid "AI resumed"
@@ -9967,8 +9967,8 @@ msgstr "Schlüssel eines Kontos"
 #. placeholder {0}: tokens(f.extract_reading)
 #. placeholder {1}: approx(f.extract_reading.cost, REFERENCE_FIGURES.currency)
 #: src/components/ai/recommended.tsx
-msgid "An odometer: {0} tokens · {1}"
-msgstr "Ein Kilometerzähler: {0} Tokens · {1}"
+msgid "An odometer: {0} tokens, {1}"
+msgstr "Ein Kilometerzähler: {0} Tokens, {1}"
 
 #. placeholder {0}: tokens(cap.used.tokens)
 #. placeholder {1}: tokens(cap.tokensPerMonth)
@@ -10018,8 +10018,8 @@ msgstr "Versuch {0}"
 #. placeholder {1}: fmt.dateTime(a.at)
 #. placeholder {2}: outcome(a.outcome)
 #: src/components/ai/call-detail.tsx
-msgid "Attempt {0} · {1} · {2}"
-msgstr "Versuch {0} · {1} · {2}"
+msgid "Attempt {0}, {1}, {2}"
+msgstr "Versuch {0}, {1}, {2}"
 
 #: src/components/ai/advanced.tsx
 msgid "Base URL"
@@ -10027,8 +10027,8 @@ msgstr "Basis-URL"
 
 #. placeholder {0}: taskName(task)
 #: src/components/ai/caps.tsx
-msgid "Budget · {0}"
-msgstr "Budget · {0}"
+msgid "Budget, {0}"
+msgstr "Budget, {0}"
 
 #: src/components/ai/caps.tsx
 msgid "Budgets per task"
@@ -10100,8 +10100,8 @@ msgstr "{0} Aufrufe mit diesem Preis berechnet"
 #. placeholder {0}: why(call.outcome, call.errorCode)
 #: src/components/ai/ai-line.tsx
 #: src/components/ai/extraction-status.tsx
-msgid "Couldn't read this photo · {0}"
-msgstr "Dieses Foto konnte nicht gelesen werden · {0}"
+msgid "Couldn't read this photo, {0}"
+msgstr "Dieses Foto konnte nicht gelesen werden, {0}"
 
 #: src/components/ai/usage-page.tsx
 msgid "Custom"
@@ -10266,8 +10266,8 @@ msgstr "Im Test von Kept am {date} las es Kassenbons, Etiketten und Typenschilde
 #. placeholder {0}: money(r.inputPerMtok, price.currency)
 #. placeholder {1}: money(r.outputPerMtok, price.currency)
 #: src/components/ai/prices.tsx
-msgid "Input {0} · output {1} per million tokens"
-msgstr "Eingabe {0} · Ausgabe {1} pro Million Tokens"
+msgid "Input {0}, output {1} per million tokens"
+msgstr "Eingabe {0}, Ausgabe {1} pro Million Tokens"
 
 #: src/components/ai/prices.tsx
 msgid "Input, per million tokens"
@@ -10318,8 +10318,8 @@ msgstr "Schlüssel gespeichert"
 
 #. placeholder {0}: provider.keyHint ?? ''
 #: src/components/ai/paste-key.tsx
-msgid "Key saved · <0>••••{0}</0> · never shown again"
-msgstr "Schlüssel gespeichert · <0>••••{0}</0> · wird nie wieder angezeigt"
+msgid "Key saved, <0>••••{0}</0>, never shown again"
+msgstr "Schlüssel gespeichert, <0>••••{0}</0>, wird nie wieder angezeigt"
 
 #: src/components/ai/key-scope.tsx
 msgid "Keyword only (no embeddings model)"
@@ -10371,8 +10371,8 @@ msgstr "Niedrig (Standard)"
 #. placeholder {0}: fmt.day(`${refDate}T12:00:00Z`)
 #. placeholder {1}: REFERENCE_FIGURES.model
 #: src/components/ai/what-uses-ai.tsx
-msgid "Measured by Kept on {0} with Groq · <0>{1}</0>"
-msgstr "Von Kept am {0} mit Groq gemessen · <0>{1}</0>"
+msgid "Measured by Kept on {0} with Groq, <0>{1}</0>"
+msgstr "Von Kept am {0} mit Groq gemessen, <0>{1}</0>"
 
 #: src/components/ai/advanced.tsx
 msgid "Medium"
@@ -10460,8 +10460,8 @@ msgid "No location"
 msgstr "Kein Ort"
 
 #: src/components/ai/call-detail.tsx
-msgid "No location · {person}"
-msgstr "Kein Ort · {person}"
+msgid "No location, {person}"
+msgstr "Kein Ort, {person}"
 
 #: src/components/ai/settings-page.tsx
 msgid "No monthly limit. Set one under Advanced."
@@ -11079,8 +11079,8 @@ msgid "Version {0}"
 msgstr "Version {0}"
 
 #: src/components/ai/status-line.tsx
-msgid "Waiting for {provider} · about {secs} s"
-msgstr "Warten auf {provider} · etwa {secs} s"
+msgid "Waiting for {provider}, about {secs} s"
+msgstr "Warten auf {provider}, etwa {secs} s"
 
 #: src/components/ai/call-detail.tsx
 msgid "What for"
@@ -11916,8 +11916,8 @@ msgid "Recent batches"
 msgstr "Letzte Druckaufträge"
 
 #: src/routes/_app/labels.tsx
-msgid "<0>{where}</0> · {stock} · {when}"
-msgstr "<0>{where}</0> · {stock} · {when}"
+msgid "<0>{where}</0>, {stock}, {when}"
+msgstr "<0>{where}</0>, {stock}, {when}"
 
 #: src/routes/_app/labels.tsx
 msgid "Printed"
@@ -12081,8 +12081,8 @@ msgid "{cell} roll"
 msgstr "Rolle {cell}"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label printer · one label per thing"
-msgstr "Etikettendrucker · ein Etikett pro Ding"
+msgid "Label printer, one label per thing"
+msgstr "Etikettendrucker, ein Etikett pro Ding"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{width} mm tape"
@@ -12097,16 +12097,16 @@ msgid "Label maker{separator}short ID large, and the name"
 msgstr "Beschriftungsgerät{separator}Kurz-ID groß, dazu der Name"
 
 #: src/components/labels/stock-picker.tsx
-msgid "{paper} sheet · {count}"
-msgstr "{paper}-Bogen · {count}"
+msgid "{paper} sheet, {count}"
+msgstr "{paper}-Bogen, {count}"
 
 #: src/components/labels/stock-picker.tsx
-msgid "{cols} × {rows}, each {cell} · QR and code only"
-msgstr "{cols} × {rows}, je {cell} · nur QR und Code"
+msgid "{cols} × {rows}, each {cell}, QR and code only"
+msgstr "{cols} × {rows}, je {cell}, nur QR und Code"
 
 #: src/components/labels/stock-picker.tsx
-msgid "{cols} × {rows}, each {cell} · any office printer"
-msgstr "{cols} × {rows}, je {cell} · jeder Bürodrucker"
+msgid "{cols} × {rows}, each {cell}, any office printer"
+msgstr "{cols} × {rows}, je {cell}, jeder Bürodrucker"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Label stock"
@@ -12278,12 +12278,12 @@ msgid "Couldn't pick them up on this phone."
 msgstr "Mitnehmen hat auf diesem Telefon nicht geklappt."
 
 #: src/components/capture/reading-target.tsx
-msgid "<0>{name}</0> · <1>{meter}</1>"
-msgstr "<0>{name}</0> · <1>{meter}</1>"
+msgid "<0>{name}</0>, <1>{meter}</1>"
+msgstr "<0>{name}</0>, <1>{meter}</1>"
 
 #: src/components/capture/reading-target.tsx
-msgid "<0>{name}</0> · <1>{meterLabel}</1> (<2>{unit}</2>)"
-msgstr "<0>{name}</0> · <1>{meterLabel}</1> (<2>{unit}</2>)"
+msgid "<0>{name}</0>, <1>{meterLabel}</1> (<2>{unit}</2>)"
+msgstr "<0>{name}</0>, <1>{meterLabel}</1> (<2>{unit}</2>)"
 
 #: src/components/capture/reading-target.tsx
 msgid "A reading goes on the thing whose meter it is, with the photo as proof. Only things with a meter are listed."
@@ -12310,8 +12310,8 @@ msgid "Nothing here has a meter yet"
 msgstr "Hier hat noch nichts einen Zähler"
 
 #: src/components/capture/reading-target.tsx
-msgid "Only things with a meter · tap to change"
-msgstr "Nur Gegenstände mit Zähler · zum Ändern tippen"
+msgid "Only things with a meter, tap to change"
+msgstr "Nur Gegenstände mit Zähler, zum Ändern tippen"
 
 #: src/components/capture/reading-target.tsx
 msgid "Reading {meter} of {name}. Change"
@@ -12679,14 +12679,14 @@ msgstr "{0, plural, one {Jeden Monat} other {Alle # Monate}}"
 #. placeholder {1}: counts.in
 #. placeholder {2}: counts.overdue
 #: src/routes/_app/lending.tsx
-msgid "{0} lent out · {1} borrowed · {2} overdue"
-msgstr "{0} verliehen · {1} geliehen · {2} überfällig"
+msgid "{0} lent out, {1} borrowed, {2} overdue"
+msgstr "{0} verliehen, {1} geliehen, {2} überfällig"
 
 #. placeholder {0}: counts.overdue
 #. placeholder {1}: counts.due
 #: src/routes/_app/schedules.tsx
-msgid "{0} overdue · {1} due"
-msgstr "{0} überfällig · {1} fällig"
+msgid "{0} overdue, {1} due"
+msgstr "{0} überfällig, {1} fällig"
 
 #. placeholder {0}: meter.label
 #. placeholder {0}: meter.label ?? meter.kind
@@ -12713,8 +12713,8 @@ msgid "{n, plural, one {In # day} other {In # days}}"
 msgstr "{n, plural, one {In # Tag} other {In # Tagen}}"
 
 #: src/components/lending/loan-row.tsx
-msgid "{since} to {back} · returned"
-msgstr "{since} bis {back} · zurückgegeben"
+msgid "{since} to {back}, returned"
+msgstr "{since} bis {back}, zurückgegeben"
 
 #: src/components/schedules/snooze-sheet.tsx
 msgid "10% of the interval past the due reading, unless you change it."
@@ -13202,12 +13202,12 @@ msgid "Since"
 msgstr "Seit"
 
 #: src/components/lending/loan-row.tsx
-msgid "Since {since} · due {due}"
-msgstr "Seit {since} · zurück bis {due}"
+msgid "Since {since}, due {due}"
+msgstr "Seit {since}, zurück bis {due}"
 
 #: src/components/lending/loan-row.tsx
-msgid "Since {since} · no due date"
-msgstr "Seit {since} · ohne Rückgabedatum"
+msgid "Since {since}, no due date"
+msgstr "Seit {since}, ohne Rückgabedatum"
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Skip once"
@@ -13649,8 +13649,8 @@ msgid "{n, plural, one {Due in # day} other {Due in # days}}"
 msgstr "{n, plural, one {Fällig in # Tag} other {Fällig in # Tagen}}"
 
 #: src/components/money/value-section.tsx
-msgid "{source} by <0>{by}</0> · {on} · {latestOf}"
-msgstr "{source} von <0>{by}</0> · {on} · {latestOf}"
+msgid "{source} by <0>{by}</0>, {on}, {latestOf}"
+msgstr "{source} von <0>{by}</0>, {on}, {latestOf}"
 
 #: src/components/lending/person-picker.tsx
 msgid "+ New person: {typed}"
@@ -13823,8 +13823,8 @@ msgstr "Ansprüche"
 
 #. placeholder {0}: fmt.num(openClaims)
 #: src/components/things/thing-screen.tsx
-msgid "Claims · {0}"
-msgstr "Ansprüche · {0}"
+msgid "Claims, {0}"
+msgstr "Ansprüche, {0}"
 
 #: src/components/warranties/warranties-section.tsx
 msgid "claims:"
@@ -13942,8 +13942,8 @@ msgid "From {who} since {since}"
 msgstr "Von {who} seit {since}"
 
 #: src/components/lending/loan-text.ts
-msgid "From {who} since {since} · due back {due}"
-msgstr "Von {who} seit {since} · zurück bis {due}"
+msgid "From {who} since {since}, due back {due}"
+msgstr "Von {who} seit {since}, zurück bis {due}"
 
 #: src/components/warranties/warranty-sheet.tsx
 msgid "From the purchase date; change it if it started later."
@@ -14078,8 +14078,8 @@ msgstr "Ausleihe entfernt"
 
 #. placeholder {0}: fmt.num(1)
 #: src/components/things/thing-screen.tsx
-msgid "Loans · {0} open"
-msgstr "Ausleihen · {0} offen"
+msgid "Loans, {0} open"
+msgstr "Ausleihen, {0} offen"
 
 #: src/components/warranties/warranties-section.tsx
 msgid "Longest cover"
@@ -14131,8 +14131,8 @@ msgid "Not lent out"
 msgstr "Nicht verliehen"
 
 #: src/components/warranties/warranties-section.tsx
-msgid "Not registered yet · register by {deadline}"
-msgstr "Noch nicht registriert · bis {deadline} registrieren"
+msgid "Not registered yet, register by {deadline}"
+msgstr "Noch nicht registriert, bis {deadline} registrieren"
 
 #. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
@@ -14343,8 +14343,8 @@ msgstr "Bewertet am"
 
 #. placeholder {0}: fmt.num(count)
 #: src/components/warranties/warranties-section.tsx
-msgid "Warranties · {0}"
-msgstr "Garantien · {0}"
+msgid "Warranties, {0}"
+msgstr "Garantien, {0}"
 
 #: src/components/warranties/warranty-sheet.tsx
 msgid "Warranty added"
@@ -14419,8 +14419,8 @@ msgid "With {who} since {since}"
 msgstr "Bei {who} seit {since}"
 
 #: src/components/lending/loan-text.ts
-msgid "With {who} since {since} · due {due}"
-msgstr "Bei {who} seit {since} · fällig am {due}"
+msgid "With {who} since {since}, due {due}"
+msgstr "Bei {who} seit {since}, fällig am {due}"
 
 #: src/components/inbox/labels.ts
 msgid "search word ({language})"
@@ -14435,8 +14435,8 @@ msgid "From {who}"
 msgstr "Von {who}"
 
 #: src/components/places/offline-pages.tsx
-msgid "From {who} · due back {due}"
-msgstr "Von {who} · zurück bis {due}"
+msgid "From {who}, due back {due}"
+msgstr "Von {who}, zurück bis {due}"
 
 #. placeholder {0}: thing.name ?? ''
 #: src/components/places/offline-pages.tsx
@@ -14465,8 +14465,8 @@ msgid "With {who}"
 msgstr "Bei {who}"
 
 #: src/components/places/offline-pages.tsx
-msgid "With {who} · due {due}"
-msgstr "Bei {who} · fällig am {due}"
+msgid "With {who}, due {due}"
+msgstr "Bei {who}, fällig am {due}"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "{browser} on {os}"
@@ -14541,8 +14541,8 @@ msgid "Calendars subscribed to it stop updating. A new link can be made any time
 msgstr "Kalender, die ihn abonniert haben, werden nicht mehr aktualisiert. Ein neuer Link lässt sich jederzeit erstellen."
 
 #: src/routes/_app/admin.status.tsx
-msgid "Checked {at} · {n} new"
-msgstr "Geprüft {at} · {n} neu"
+msgid "Checked {at}, {n} new"
+msgstr "Geprüft {at}, {n} neu"
 
 #: src/components/notifications/notification-row.tsx
 #: src/components/schedules/complete-sheet.tsx
@@ -14821,8 +14821,8 @@ msgid "Push on since {added}"
 msgstr "Push an seit {added}"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "Push on since {added} · last delivered {last}"
-msgstr "Push an seit {added} · zuletzt zugestellt {last}"
+msgid "Push on since {added}, last delivered {last}"
+msgstr "Push an seit {added}, zuletzt zugestellt {last}"
 
 #: src/components/notifications/settings/notification-settings.tsx
 msgid "Quiet hours"
@@ -14942,12 +14942,12 @@ msgid "Warranties running out"
 msgstr "Ablaufende Garantien"
 
 #: src/components/notifications/notification-row.tsx
-msgid "Warranty · {on}"
-msgstr "Garantie · {on}"
+msgid "Warranty, {on}"
+msgstr "Garantie, {on}"
 
 #: src/components/notifications/notification-row.tsx
-msgid "Warranty registration · {on}"
-msgstr "Garantieregistrierung · {on}"
+msgid "Warranty registration, {on}"
+msgstr "Garantieregistrierung, {on}"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Warranty registration deadlines"
@@ -15241,8 +15241,8 @@ msgid "From {0} to {1}. To change the pair or the day, add a new rate."
 msgstr "Von {0} nach {1}. Um das Paar oder den Tag zu ändern, fügen Sie einen neuen Kurs hinzu."
 
 #: src/components/money/exchange-rates.tsx
-msgid "From {day} · by <0>{who}</0>"
-msgstr "Ab {day} · von <0>{who}</0>"
+msgid "From {day}, by <0>{who}</0>"
+msgstr "Ab {day}, von <0>{who}</0>"
 
 #: src/components/reports/claim-pack.tsx
 msgid "Gathering the files…"
@@ -15876,12 +15876,12 @@ msgid "Why it needs a look"
 msgstr "Warum prüfen"
 
 #: src/components/claims/claims-section.tsx
-msgid "Claim · open"
-msgstr "Anspruch · offen"
+msgid "Claim, open"
+msgstr "Anspruch, offen"
 
 #: src/components/claims/claims-section.tsx
-msgid "Claim · closed"
-msgstr "Anspruch · abgeschlossen"
+msgid "Claim, closed"
+msgstr "Anspruch, abgeschlossen"
 
 #: src/components/agenda/agenda-row.tsx
 msgid "{provider} warranty"
@@ -15909,8 +15909,8 @@ msgid "Reading due {day}"
 msgstr "Ablesung fällig am {day}"
 
 #: src/components/notifications/notification-row.tsx
-msgid "Reading needed · {on}"
-msgstr "Ablesung fällig · {on}"
+msgid "Reading needed, {on}"
+msgstr "Ablesung fällig, {on}"
 
 #. placeholder {0}: d.history.length
 #: src/components/vehicles/documents-tab.tsx
@@ -17856,24 +17856,24 @@ msgid "{n, plural, one {Added # schedule} other {Added # schedules}}"
 msgstr "{n, plural, one {# Termin hinzugefügt} other {# Termine hinzugefügt}}"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · at {at}"
-msgstr "{name} · bei {at}"
+msgid "{name}, at {at}"
+msgstr "{name}, bei {at}"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · at {at} · reading needed"
-msgstr "{name} · bei {at} · Ablesung nötig"
+msgid "{name}, at {at}, reading needed"
+msgstr "{name}, bei {at}, Ablesung nötig"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · due {day}"
-msgstr "{name} · fällig am {day}"
+msgid "{name}, due {day}"
+msgstr "{name}, fällig am {day}"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · estimated ~{day}"
-msgstr "{name} · geschätzt ~{day}"
+msgid "{name}, estimated ~{day}"
+msgstr "{name}, geschätzt ~{day}"
 
 #: src/components/vehicles/words.tsx
-msgid "{name} · reading needed"
-msgstr "{name} · Ablesung nötig"
+msgid "{name}, reading needed"
+msgstr "{name}, Ablesung nötig"
 
 #: src/components/vehicles/overview.tsx
 msgid "{name} ran out on {day}"
@@ -18230,12 +18230,12 @@ msgid "Whichever comes first. These are common defaults, not your maker's advice
 msgstr "Was zuerst eintritt. Das sind übliche Vorgaben, keine Herstellerangaben: prüfe das Handbuch und passe sie an."
 
 #: src/components/webhooks/deliveries.tsx
-msgid "{at} · HTTP <0>{0}</0> · {1, plural, one {# attempt} other {# attempts}}"
-msgstr "{at} · HTTP <0>{0}</0> · {1, plural, one {# Versuch} other {# Versuche}}"
+msgid "{at}, HTTP <0>{0}</0>, {1, plural, one {# attempt} other {# attempts}}"
+msgstr "{at}, HTTP <0>{0}</0>, {1, plural, one {# Versuch} other {# Versuche}}"
 
 #: src/components/webhooks/deliveries.tsx
-msgid "{at} · no answer · {0, plural, one {# attempt} other {# attempts}}"
-msgstr "{at} · keine Antwort · {0, plural, one {# Versuch} other {# Versuche}}"
+msgid "{at}, no answer, {0, plural, one {# attempt} other {# attempts}}"
+msgstr "{at}, keine Antwort, {0, plural, one {# Versuch} other {# Versuche}}"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "{got} of {size}"
@@ -18250,28 +18250,28 @@ msgid "{name} can't reach your Kept any more"
 msgstr "{name} kann nicht mehr auf dein Kept zugreifen"
 
 #: src/components/connections/oauth-apps.tsx
-msgid "{scope} · <0>{where}</0> · allowed {granted} · not used yet"
-msgstr "{scope} · <0>{where}</0> · erlaubt am {granted} · noch nicht benutzt"
+msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
+msgstr "{scope}, <0>{where}</0>, erlaubt am {granted}, noch nicht benutzt"
 
 #: src/components/connections/oauth-apps.tsx
-msgid "{scope} · <0>{where}</0> · allowed {granted} · used {used}"
-msgstr "{scope} · <0>{where}</0> · erlaubt am {granted} · benutzt {used}"
+msgid "{scope}, <0>{where}</0>, allowed {granted}, used {used}"
+msgstr "{scope}, <0>{where}</0>, erlaubt am {granted}, benutzt {used}"
 
 #: src/components/connections/token-create.tsx
-msgid "{scope} · <0>{where}</0> · expires {expires}"
-msgstr "{scope} · <0>{where}</0> · läuft am {expires} ab"
+msgid "{scope}, <0>{where}</0>, expires {expires}"
+msgstr "{scope}, <0>{where}</0>, läuft am {expires} ab"
 
 #: src/components/connections/token-create.tsx
-msgid "{scope} · <0>{where}</0> · no expiry"
-msgstr "{scope} · <0>{where}</0> · läuft nicht ab"
+msgid "{scope}, <0>{where}</0>, no expiry"
+msgstr "{scope}, <0>{where}</0>, läuft nicht ab"
 
 #: src/components/connections/tokens.tsx
-msgid "{scope} · <0>{where}</0> · not used yet"
-msgstr "{scope} · <0>{where}</0> · noch nicht benutzt"
+msgid "{scope}, <0>{where}</0>, not used yet"
+msgstr "{scope}, <0>{where}</0>, noch nicht benutzt"
 
 #: src/components/connections/tokens.tsx
-msgid "{scope} · <0>{where}</0> · used {used}"
-msgstr "{scope} · <0>{where}</0> · benutzt {used}"
+msgid "{scope}, <0>{where}</0>, used {used}"
+msgstr "{scope}, <0>{where}</0>, benutzt {used}"
 
 #: src/routes/oauth/consent.tsx
 msgid "<0>{name}</0> wants to use your Kept"
@@ -18601,8 +18601,8 @@ msgid "Last: {lastWords} {lastAt}"
 msgstr "Zuletzt: {lastWords} {lastAt}"
 
 #: src/components/webhooks/list.tsx
-msgid "Last: {lastWords} {lastAt} · HTTP <0>{0}</0>"
-msgstr "Zuletzt: {lastWords} {lastAt} · HTTP <0>{0}</0>"
+msgid "Last: {lastWords} {lastAt}, HTTP <0>{0}</0>"
+msgstr "Zuletzt: {lastWords} {lastAt}, HTTP <0>{0}</0>"
 
 #: src/components/connections/token-create.tsx
 msgid "Leave empty to keep it until you revoke it."
@@ -18808,20 +18808,20 @@ msgid "Search webhooks"
 msgstr "Webhooks durchsuchen"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search is off on this server · keyword results"
-msgstr "Semantische Suche ist auf diesem Server aus · Stichwort-Ergebnisse"
+msgid "Semantic search is off on this server, keyword results"
+msgstr "Semantische Suche ist auf diesem Server aus, Stichwort-Ergebnisse"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search is waiting for the AI provider · keyword results"
-msgstr "Semantische Suche wartet auf den KI-Anbieter · Stichwort-Ergebnisse"
+msgid "Semantic search is waiting for the AI provider, keyword results"
+msgstr "Semantische Suche wartet auf den KI-Anbieter, Stichwort-Ergebnisse"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search paused · keyword results"
-msgstr "Semantische Suche pausiert · Stichwort-Ergebnisse"
+msgid "Semantic search paused, keyword results"
+msgstr "Semantische Suche pausiert, Stichwort-Ergebnisse"
 
 #: src/components/search/semantic-note.tsx
-msgid "Semantic search paused until {until} · keyword results"
-msgstr "Semantische Suche pausiert bis {until} · Stichwort-Ergebnisse"
+msgid "Semantic search paused until {until}, keyword results"
+msgstr "Semantische Suche pausiert bis {until}, Stichwort-Ergebnisse"
 
 #: src/components/webhooks/list.tsx
 msgid "Send a test"
@@ -19328,8 +19328,8 @@ msgid "Some changes couldn't be saved. Ask again."
 msgstr "Einige Änderungen konnten nicht gespeichert werden. Frag noch einmal."
 
 #: src/assistant/confirm-card.tsx
-msgid "Expired · ask again"
-msgstr "Abgelaufen · frag noch einmal"
+msgid "Expired, ask again"
+msgstr "Abgelaufen, frag noch einmal"
 
 #: src/assistant/confirm-card.tsx
 msgid "Nothing was changed"
@@ -19416,8 +19416,8 @@ msgid "The assistant is still answering here. Wait for it, or cancel it."
 msgstr "Der Assistent antwortet hier noch. Warte oder brich ab."
 
 #: src/assistant/conversation.tsx
-msgid "Enter to send · this thread is private to you"
-msgstr "Eingabe zum Senden · dieser Verlauf ist privat"
+msgid "Enter to send, this thread is private to you"
+msgstr "Eingabe zum Senden, dieser Verlauf ist privat"
 
 #: src/assistant/conversation.tsx
 msgid "This thread is private to you"
@@ -19466,8 +19466,8 @@ msgstr "Denkt nach…"
 #. placeholder {provider}: provider
 #. placeholder {secs}: secs
 #: src/assistant/thread.tsx
-msgid "Waiting for <0>{provider}</0> · about {secs} s"
-msgstr "Warten auf <0>{provider}</0> · etwa {secs} s"
+msgid "Waiting for <0>{provider}</0>, about {secs} s"
+msgstr "Warten auf <0>{provider}</0>, etwa {secs} s"
 
 #. placeholder {provider}: provider
 #: src/assistant/thread.tsx
@@ -21325,8 +21325,8 @@ msgid "The last check failed"
 msgstr "Die letzte Prüfung ist fehlgeschlagen"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "<0>{0}</0> · folder <1>{1}</1>"
-msgstr "<0>{0}</0> · Ordner <1>{1}</1>"
+msgid "<0>{0}</0>, folder <1>{1}</1>"
+msgstr "<0>{0}</0>, Ordner <1>{1}</1>"
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "Checked {0}"
@@ -21621,8 +21621,8 @@ msgid "Day of the walk-through"
 msgstr "Tag der Begehung"
 
 #: src/routes/s.$token.tsx
-msgid "Shared from Kept · read-only"
-msgstr "Aus Kept geteilt · nur lesen"
+msgid "Shared from Kept, read-only"
+msgstr "Aus Kept geteilt, nur lesen"
 
 #: src/routes/s.$token.tsx
 msgid "Shared with you"
@@ -22082,8 +22082,8 @@ msgid "{w} × {d} m"
 msgstr "{w} × {d} m"
 
 #: src/map/card.tsx
-msgid "What’s here · {0}"
-msgstr "Was hier ist · {0}"
+msgid "What’s here, {0}"
+msgstr "Was hier ist, {0}"
 
 #: src/map/card.tsx
 msgid "Put on the map"
@@ -22122,8 +22122,8 @@ msgid "Down to {0}"
 msgstr "Hinunter zu {0}"
 
 #: src/map/card.tsx
-msgid "Inside · {n}"
-msgstr "Darin · {n}"
+msgid "Inside, {n}"
+msgstr "Darin, {n}"
 
 #: src/map/card.tsx
 msgid "Turn"
@@ -23891,12 +23891,12 @@ msgid "Large"
 msgstr "Groß"
 
 #: src/components/places/contents-list.tsx
-msgid "Things · <0>{thingCount}</0>"
-msgstr "Gegenstände · <0>{thingCount}</0>"
+msgid "Things, <0>{thingCount}</0>"
+msgstr "Gegenstände, <0>{thingCount}</0>"
 
 #: src/components/places/contents-list.tsx
-msgid "Things here · <0>{thingCount}</0>"
-msgstr "Gegenstände hier · <0>{thingCount}</0>"
+msgid "Things here, <0>{thingCount}</0>"
+msgstr "Gegenstände hier, <0>{thingCount}</0>"
 
 #: src/map/card.tsx
 msgid "Put on…"
@@ -23931,8 +23931,8 @@ msgid "Earbuds"
 msgstr "Ohrhörer"
 
 #: src/map/put-on.tsx
-msgid "{shape} · on {on}"
-msgstr "{shape} · auf {on}"
+msgid "{shape}, on {on}"
+msgstr "{shape}, auf {on}"
 
 #: src/map/put-on.tsx
 msgid "Put {0} on…"
@@ -26442,8 +26442,8 @@ msgid "Incomplete kits"
 msgstr "Unvollständige Sets"
 
 #: src/components/lending/loan-text.tsx
-msgid "With {who} (in {box}) since {since} · due {due}"
-msgstr "Bei {who} (in {box}) seit {since} · fällig am {due}"
+msgid "With {who} (in {box}) since {since}, due {due}"
+msgstr "Bei {who} (in {box}) seit {since}, fällig am {due}"
 
 #: src/components/lending/loan-text.tsx
 msgid "With {who} (in {box}) since {since}"

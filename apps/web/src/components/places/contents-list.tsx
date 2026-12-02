@@ -570,7 +570,7 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
                 key: '__places',
                 label: (
                   <Trans>
-                    Places · <span className="tabular-nums">{placeCount}</span>
+                    Places, <span className="tabular-nums">{placeCount}</span>
                   </Trans>
                 ),
               }
@@ -580,11 +580,11 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
                   label:
                     parent.kind === 'location' ? (
                       <Trans>
-                        Things · <span className="tabular-nums">{thingCount}</span>
+                        Things, <span className="tabular-nums">{thingCount}</span>
                       </Trans>
                     ) : (
                       <Trans>
-                        Things here · <span className="tabular-nums">{thingCount}</span>
+                        Things here, <span className="tabular-nums">{thingCount}</span>
                       </Trans>
                     ),
                 }

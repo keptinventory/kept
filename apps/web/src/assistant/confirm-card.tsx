@@ -945,7 +945,7 @@ export function ConfirmCard({
     state === 'expired'
       ? {
           icon: <ClockIcon />,
-          title: <Trans>Expired · ask again</Trans>,
+          title: <Trans>Expired, ask again</Trans>,
           sub: <Trans>Nothing was changed</Trans>,
           tone: 'border-line',
         }

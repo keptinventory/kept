@@ -325,7 +325,7 @@ function ViewsMenu({
     const l = locations.data?.find((x) => x.id === v.sharedLocationId);
     const name = l ? nameOf(l) : '';
     const by = v.createdBy.displayName;
-    return v.mine ? t`Shared with ${name}` : t`Shared with ${name} · by ${by}`;
+    return v.mine ? t`Shared with ${name}` : t`Shared with ${name}, by ${by}`;
   };
   const { pinned, defaultViewId } = state.prefs;
   const setPrefs = (next: Partial<SavedViewPrefs>) =>

@@ -207,7 +207,7 @@ describe('Home', () => {
       '/locations/new',
     );
     expect(await screen.findByText(/^Then: add 3 things/)).toBeInTheDocument();
-    expect(screen.getByText(/captures with no location land here/)).toBeInTheDocument();
+    expect(screen.getByText(/Captures with no location land here/)).toBeInTheDocument();
     // No checklist: its first step is the button. Nothing to count yet.
     expect(screen.queryByRole('region', { name: 'Get started' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Needs you' })).not.toBeInTheDocument();

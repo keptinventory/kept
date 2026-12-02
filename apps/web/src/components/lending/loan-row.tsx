@@ -150,14 +150,14 @@ export function LoanRowView({
             {open ? (
               due ? (
                 <Trans>
-                  Since {since} · due {due}
+                  Since {since}, due {due}
                 </Trans>
               ) : (
-                <Trans>Since {since} · no due date</Trans>
+                <Trans>Since {since}, no due date</Trans>
               )
             ) : (
               <Trans>
-                {since} to {back} · returned
+                {since} to {back}, returned
               </Trans>
             )}
           </div>

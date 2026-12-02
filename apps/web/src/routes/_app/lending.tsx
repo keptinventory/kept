@@ -191,7 +191,7 @@ function LendingPage() {
           {counts && (counts.out > 0 || counts.in > 0) ? (
             <p className="m-0 text-small text-ink-2">
               <Trans>
-                {fmt.num(counts.out)} lent out · {fmt.num(counts.in)} borrowed ·{' '}
+                {fmt.num(counts.out)} lent out, {fmt.num(counts.in)} borrowed,{' '}
                 {fmt.num(counts.overdue)} overdue
               </Trans>
             </p>
