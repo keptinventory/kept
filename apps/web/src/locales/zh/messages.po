@@ -22010,11 +22010,6 @@ msgstr "请填写名称及其值，或删除该行。"
 msgid "Header name"
 msgstr "请求头名称"
 
-#. placeholder {0}: result.status
-#: src/components/label-webhook/connection-settings.tsx
-msgid "It answered {0}."
-msgstr "它返回了 {0}。"
-
 #: src/components/label-webhook/words.ts
 msgid "Kept couldn't reach the receiver."
 msgstr "Kept 无法连接到接收端。"
@@ -22060,10 +22055,6 @@ msgstr "标签 Webhook 已保存"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook set up"
 msgstr "标签 Webhook 已设置"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "Letters, digits and _ . - only, up to 64."
-msgstr "仅限字母、数字和 _ . -，最多 64 个。"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
@@ -22208,10 +22199,6 @@ msgstr "接收端返回了重定向，Kept 不会跟随。请改用它指向的�
 msgid "The receiver didn't answer in time."
 msgstr "接收端未在时限内响应。"
 
-#: src/components/label-webhook/words.ts
-msgid "The receiver didn't take it."
-msgstr "接收端未接收。"
-
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver didn't take the sample"
 msgstr "接收端未接收示例"
@@ -22219,14 +22206,6 @@ msgstr "接收端未接收示例"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver took the sample"
 msgstr "接收端已接收示例"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved secret goes"
-msgstr "已保存的密钥将被移除"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its secure copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "已保存的 Webhook 与其安全副本不再一致，因此“打印标签”无法发送。请重新填写并保存以修复。已保存的密钥不会保留：请重新输入。"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret field was emptied: enter the secret again."
@@ -22255,3 +22234,29 @@ msgstr "Kept 将标签发送到的地址。例如 https://labels.example.com/pri
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
 msgstr "没有请求头名称时，密钥只用于为请求签名（Kept-Signature），不会作为请求头发送。"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "仅限字母、数字和 _ . -，最多 64 个字符。"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "密钥"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "接收端返回了 {0}。"
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "接收端未接收该标签。"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "已保存的密钥将被移除"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
+msgstr "已保存的 Webhook 与其密封副本不再一致，因此“打印标签”无法发送。请重新填写并保存以修复。已保存的密钥不会保留：请重新输入。"

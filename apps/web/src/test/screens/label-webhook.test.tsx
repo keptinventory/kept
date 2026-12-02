@@ -118,20 +118,20 @@ describe('Location settings → Label webhook', () => {
     seedLabelWebhook(state, IDS.home, { secret: 'old-secret', headerName: 'X-Auth' });
     const { user } = await renderApp(PATH, { state });
     const url = await urlField();
-    expect(screen.queryByText('The saved secret goes')).toBeNull();
+    expect(screen.queryByText('The saved secret is removed')).toBeNull();
     await user.type(url, '2');
     expect(screen.getByText(/Changing the URL or header removes the saved secret/)).toBeVisible();
     // Entering the secret again takes the warning away.
     await user.type(screen.getByLabelText(/^Secret/), 'new-secret');
-    expect(screen.queryByText('The saved secret goes')).toBeNull();
+    expect(screen.queryByText('The saved secret is removed')).toBeNull();
     await user.clear(screen.getByLabelText(/^Secret/));
-    expect(screen.getByText('The saved secret goes')).toBeVisible();
+    expect(screen.getByText('The saved secret is removed')).toBeVisible();
     // Putting the address back does too.
     await user.type(url, '{Backspace}');
-    expect(screen.queryByText('The saved secret goes')).toBeNull();
+    expect(screen.queryByText('The saved secret is removed')).toBeNull();
     // A changed header name is the same case.
     await user.type(screen.getByRole('textbox', { name: /Header name/ }), 'Y');
-    expect(screen.getByText('The saved secret goes')).toBeVisible();
+    expect(screen.getByText('The saved secret is removed')).toBeVisible();
   });
 
   it('secret_never_rendered', async () => {
@@ -194,7 +194,7 @@ describe('Location settings → Label webhook', () => {
 
     await user.click(test);
     expect(await screen.findByText('The receiver took the sample')).toBeInTheDocument();
-    expect(screen.getByText('It answered 200.')).toBeInTheDocument();
+    expect(screen.getByText('The receiver answered 200.')).toBeInTheDocument();
 
     const cases: [string, string][] = [
       ['http_500', 'The receiver answered 500 and refused the label.'],
@@ -368,7 +368,7 @@ describe('Location settings → Label webhook', () => {
     expect(mock.lastCall('PUT', CONFIG)?.body).toMatchObject({ secret: 'brand-new' });
   });
 
-  it('a saved row that no longer matches its secure copy (409) still shows the form', async () => {
+  it('a saved row that no longer matches its sealed copy (409) still shows the form', async () => {
     const { user, mock } = await renderApp(PATH, {
       setup: (m) =>
         m.on('GET', CONFIG, () =>
@@ -376,7 +376,7 @@ describe('Location settings → Label webhook', () => {
             409,
             'conflict',
             'Conflict.',
-            'The saved webhook no longer matches its secure copy. Save it again to repair it.',
+            'The saved webhook no longer matches its sealed copy. Save it again to repair it.',
           ),
         ),
     });

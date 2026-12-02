@@ -47,7 +47,7 @@ export function sameTarget(saved: LabelWebhook, url: string, headerName: string)
 export function useReasonWords() {
   const { t } = useLingui();
   return (reason: string | undefined): string => {
-    if (!reason) return t`The receiver didn't take it.`;
+    if (!reason) return t`The receiver didn't take the label.`;
     if (reason === 'timeout') return t`The receiver didn't answer in time.`;
     if (reason === 'network') return t`Kept couldn't reach the receiver.`;
     if (reason === 'private_address')
@@ -56,7 +56,7 @@ export function useReasonWords() {
       return t`The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to.`;
     const status = /^http_(\d+)$/.exec(reason)?.[1];
     if (status) return t`The receiver answered ${status} and refused the label.`;
-    return t`The receiver didn't take it.`;
+    return t`The receiver didn't take the label.`;
   };
 }
 

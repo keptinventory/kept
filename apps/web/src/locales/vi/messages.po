@@ -22461,11 +22461,6 @@ msgstr "Hãy nhập tên và giá trị của nó, hoặc xóa dòng này."
 msgid "Header name"
 msgstr "Tên tiêu đề"
 
-#. placeholder {0}: result.status
-#: src/components/label-webhook/connection-settings.tsx
-msgid "It answered {0}."
-msgstr "Nó phản hồi {0}."
-
 #: src/components/label-webhook/words.ts
 msgid "Kept couldn't reach the receiver."
 msgstr "Kept không kết nối được với bộ nhận."
@@ -22511,10 +22506,6 @@ msgstr "Đã lưu webhook nhãn"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook set up"
 msgstr "Đã thiết lập webhook nhãn"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "Letters, digits and _ . - only, up to 64."
-msgstr "Chỉ gồm chữ cái, chữ số và _ . -, tối đa 64."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
@@ -22659,10 +22650,6 @@ msgstr "Bộ nhận trả lời bằng một chuyển hướng mà Kept không �
 msgid "The receiver didn't answer in time."
 msgstr "Bộ nhận không phản hồi kịp thời."
 
-#: src/components/label-webhook/words.ts
-msgid "The receiver didn't take it."
-msgstr "Bộ nhận không nhận nó."
-
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver didn't take the sample"
 msgstr "Bộ nhận không nhận mẫu"
@@ -22670,14 +22657,6 @@ msgstr "Bộ nhận không nhận mẫu"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver took the sample"
 msgstr "Bộ nhận đã nhận mẫu"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved secret goes"
-msgstr "Mã bí mật đã lưu sẽ bị xóa"
-
-#: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its secure copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "Webhook đã lưu không còn khớp với bản sao bảo mật của nó, nên «In nhãn» không thể gửi. Hãy điền lại và lưu để sửa. Mã bí mật đã lưu không được giữ lại: hãy nhập lại."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret field was emptied: enter the secret again."
@@ -22706,3 +22685,29 @@ msgstr "Nơi Kept gửi nhãn. Ví dụ https://labels.example.com/print."
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
 msgstr "Không có tên tiêu đề, mã bí mật chỉ ký yêu cầu (Kept-Signature). Nó không được gửi dưới dạng tiêu đề."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "Chỉ gồm chữ cái, chữ số và _ . -, tối đa 64 ký tự."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "Mã bí mật"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "Bộ nhận phản hồi {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "Bộ nhận không nhận nhãn."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "Mã bí mật đã lưu sẽ bị xóa"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
+msgstr "Webhook đã lưu không còn khớp với bản sao niêm phong của nó, nên «In nhãn» không thể gửi. Hãy điền lại và lưu để sửa. Mã bí mật đã lưu không được giữ lại: hãy nhập lại."

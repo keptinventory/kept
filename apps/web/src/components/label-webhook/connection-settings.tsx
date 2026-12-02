@@ -37,7 +37,7 @@ export function LabelWebhookSettings({ locationId }: { locationId: string }) {
         <div className="grid gap-5">
           <Notice tone="warn" title={<Trans>Saved settings need to be saved again</Trans>}>
             <Trans>
-              The saved webhook no longer matches its secure copy, so Print label can't send. Fill
+              The saved webhook no longer matches its sealed copy, so Print label can't send. Fill
               it in again and save to repair it. The saved secret is not kept: enter it again.
             </Trans>
           </Notice>
@@ -129,7 +129,7 @@ function Status({ locationId, webhook: w }: { locationId: string; webhook: Label
         </Notice>
       ) : result?.ok ? (
         <Notice tone="ok" title={<Trans>The receiver took the sample</Trans>}>
-          {result.status ? <Trans>It answered {result.status}.</Trans> : null}
+          {result.status ? <Trans>The receiver answered {result.status}.</Trans> : null}
         </Notice>
       ) : result ? (
         <Notice
@@ -194,7 +194,7 @@ function WebhookForm({
   const rowProblems = rows.map((r, i) => paramProblem(r, rows.slice(0, i)));
   const problemText = (code: string | null) =>
     code === 'name'
-      ? t`Letters, digits and _ . - only, up to 64.`
+      ? t`Letters, digits and _ . - only, up to 64 characters.`
       : code === 'value'
         ? t`At most 200 characters.`
         : code === 'duplicate'
@@ -299,7 +299,7 @@ function WebhookForm({
           }
         />
         <PasswordField
-          label={t`Secret`}
+          label={t({ message: 'Secret', context: 'webhook secret' })}
           description={
             webhook?.hasSecret && !removeSecret
               ? t`Saved – leave empty to keep it.`
@@ -349,7 +349,7 @@ function WebhookForm({
           </div>
         ) : null}
         {losesSecret ? (
-          <Notice tone="warn" title={<Trans>The saved secret goes</Trans>}>
+          <Notice tone="warn" title={<Trans>The saved secret is removed</Trans>}>
             <Trans>
               Changing the URL or header removes the saved secret — enter it again to keep signing.
             </Trans>
