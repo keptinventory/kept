@@ -15,6 +15,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   menu, dalla Home, dagli elenchi e dalla ricerca, e mostralo di nuovo quando vuoi.
 - **[La posizione di un luogo](/it/users/locations/#la-sua-posizione)**: dal telefono o
   scritta a mano, perché Acquisisci suggerisca il luogo in cui sei.
+- **[L’icona di un luogo](/it/users/locations/#la-sua-icona)**: una per ogni luogo, tra le icone
+  dei tipi, nel menu, nella Home e in ogni elenco. Senza, quella del tipo.
 - **[Mobili con scomparti](/it/users/locations/#mobili-con-vani)**: una scaffalatura a cubi o
   un cassettone, ogni scomparto è un posto a sé. Giralo di lato, unisci o dividi gli
   scomparti; le loro etichette continuano a funzionare.

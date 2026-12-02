@@ -18,22 +18,31 @@ import {
   BatteryFull,
   Bike,
   Box,
+  Boxes,
+  Briefcase,
   BriefcaseMedical,
+  Building,
+  Building2,
   Cable,
   Camera,
   Car,
+  Caravan,
   CarFront,
+  Castle,
   CircleDashed,
   Cpu,
   Dices,
   DoorOpen,
   Drill,
+  Factory,
   FireExtinguisher,
   Funnel,
   Gamepad2,
   Gem,
   Grid2x2,
   HardHat,
+  Hotel,
+  House,
   Laptop,
   Layers,
   LibraryBig,
@@ -43,24 +52,32 @@ import {
   Microwave,
   MonitorSmartphone,
   Motorbike,
+  MountainSnow,
   Package,
   PlugZap,
   Refrigerator,
   Router,
   Rows3,
+  Sailboat,
+  School,
   ShieldPlus,
   ShoppingBasket,
   Smartphone,
   Sofa,
   SquareDashed,
+  Store,
   Tablet,
+  Tent,
+  TreePalm,
   Trophy,
   Tv,
+  UserRound,
   Vault,
+  Warehouse,
   WashingMachine,
   Wrench,
 } from 'lucide-react';
-import { type ComponentType, lazy, Suspense, type SVGProps } from 'react';
+import { type ComponentType, lazy, type ReactNode, Suspense, type SVGProps } from 'react';
 import { cn } from '@/lib/utils';
 
 type IconComponent = ComponentType<{ className?: string; strokeWidth?: number | string }>;
@@ -87,8 +104,9 @@ function KeptSafe(props: SVGProps<SVGSVGElement>) {
 
 const lucide = (C: LucideIcon): IconComponent => C as unknown as IconComponent;
 
-/** Every built-in icon, by its `set:name` reference. Keep in step with builtin-types.ts. */
-export const STATIC_ICONS: Record<string, IconComponent> = {
+/** The built-in library's icons, by their `set:name` reference: what the icon picker shows a type
+ * before anything is typed. Keep in step with builtin-types.ts. */
+const LIBRARY: Record<string, IconComponent> = {
   // types (D154, D192)
   'lucide:sofa': lucide(Sofa),
   'lucide:refrigerator': lucide(Refrigerator),
@@ -144,6 +162,35 @@ export const STATIC_ICONS: Record<string, IconComponent> = {
   'kept:safe': KeptSafe as IconComponent,
 };
 
+/** The icons a location is offered first (#393), in the picker's order: static too, so they show
+ * at once and offline in the menu and on Home. */
+export const LOCATION_STATIC_ICONS: Readonly<Record<string, IconComponent>> = {
+  'lucide:house': lucide(House),
+  'lucide:building-2': lucide(Building2),
+  'lucide:building': lucide(Building),
+  'lucide:warehouse': lucide(Warehouse),
+  'lucide:store': lucide(Store),
+  'lucide:briefcase': lucide(Briefcase),
+  'lucide:school': lucide(School),
+  'lucide:factory': lucide(Factory),
+  'lucide:hotel': lucide(Hotel),
+  'lucide:castle': lucide(Castle),
+  'lucide:tree-palm': lucide(TreePalm),
+  'lucide:mountain-snow': lucide(MountainSnow),
+  'lucide:tent': lucide(Tent),
+  'lucide:caravan': lucide(Caravan),
+  'lucide:sailboat': lucide(Sailboat),
+  'lucide:car-front': lucide(CarFront),
+  'lucide:boxes': lucide(Boxes),
+  'lucide:user-round': lucide(UserRound),
+};
+
+/** The library's references, in order (the icon picker's first view for a type). */
+export const LIBRARY_ICONS: readonly string[] = Object.keys(LIBRARY);
+
+/** Every icon that renders without loading anything: the library's and the locations'. */
+export const STATIC_ICONS: Record<string, IconComponent> = { ...LIBRARY, ...LOCATION_STATIC_ICONS };
+
 /** What an unknown or missing reference renders as. */
 export const FALLBACK_ICON = 'lucide:box';
 
@@ -158,17 +205,21 @@ export function resolveIcon(ref: string | null | undefined): { source: IconSourc
 }
 
 // The Lucide map and icon chunks are cached on first use, not precached (sw.ts): offline, one never
-// loaded before can't load, so the generic box stands in instead of an error.
+// loaded before can't load, so the caller's fallback (or the generic box) stands in instead of an
+// error.
 const LazyLucide = lazy(() =>
   import('./type-icon-dynamic').catch(() => ({
     default: ({
       name: _name,
+      fallback,
       ...props
     }: {
       name: string;
+      fallback?: ReactNode;
       className?: string;
       strokeWidth?: number;
     }) => {
+      if (fallback !== undefined) return fallback;
       const Box = STATIC_ICONS[FALLBACK_ICON] as IconComponent;
       return <Box {...props} />;
     },
@@ -178,19 +229,24 @@ const LazyLucide = lazy(() =>
 export function TypeIcon({
   icon,
   className,
+  fallback,
 }: {
   /** `lucide:cable`, `tabler:engine`, `kept:safe`; null ⇒ the generic box. */
   icon: string | null | undefined;
   className?: string;
+  /** What stands in, instead of the generic box, for a reference that doesn't resolve and while
+   * a Lucide icon loads: a location's kind icon (#393). */
+  fallback?: ReactNode;
 }) {
   const r = resolveIcon(icon);
   const cls = cn('size-5 shrink-0', className);
   const Fallback = STATIC_ICONS[FALLBACK_ICON] as IconComponent;
   const common = { className: cls, strokeWidth: 1.8, 'aria-hidden': true, 'data-icon': icon ?? '' };
+  if (r.source === 'fallback' && fallback !== undefined) return fallback;
   if (r.source === 'dynamic') {
     return (
-      <Suspense fallback={<Fallback {...common} data-icon-loading="" />}>
-        <LazyLucide name={r.name} {...common} />
+      <Suspense fallback={fallback ?? <Fallback {...common} data-icon-loading="" />}>
+        <LazyLucide name={r.name} fallback={fallback} {...common} />
       </Suspense>
     );
   }

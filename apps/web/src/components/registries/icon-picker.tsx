@@ -12,7 +12,7 @@ import { iconNames } from 'lucide-react/dynamic';
 import { useId, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import { SearchIcon } from '@/components/icons';
-import { STATIC_ICONS, TypeIcon } from '@/components/type-icon';
+import { LIBRARY_ICONS, STATIC_ICONS, TypeIcon } from '@/components/type-icon';
 import { cn } from '@/lib/utils';
 
 const LIMIT = 60;
@@ -30,9 +30,13 @@ export const iconWords = (ref: string) => ref.replace(/^[a-z]+:/, '').replace(/-
 export default function IconPicker({
   value,
   onChange,
+  suggested,
 }: {
   value: string;
   onChange: (icon: string) => void;
+  /** What shows before anything is typed, instead of the built-in library's icons: a
+   * location's buildings and places (#393). Typing searches every icon either way. */
+  suggested?: readonly string[] | undefined;
 }) {
   const { t } = useLingui();
   const [q, setQ] = useState('');
@@ -44,10 +48,12 @@ export default function IconPicker({
           const w = iconWords(ref);
           return words.every((x) => w.includes(x));
         })
-      : ALL.slice(0, Object.keys(STATIC_ICONS).length);
+      : suggested
+        ? [...suggested]
+        : [...LIBRARY_ICONS];
     // The current icon stays in view, so the grid always shows what is chosen.
     return found.includes(value) || !value ? found : [value, ...found];
-  }, [q, value]);
+  }, [q, value, suggested]);
   const shown = matches.slice(0, LIMIT);
   const more = matches.length - shown.length;
 

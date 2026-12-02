@@ -631,7 +631,7 @@ function Sidebar({ locations, counts }: { locations: LocationSummary[]; counts: 
                         'data-[status=active]:font-normal data-inside:bg-sunken data-inside:text-ink',
                       )}
                     >
-                      <KindIcon kind={l.kind} />
+                      <KindIcon kind={l.kind} icon={l.icon} />
                       <NavLabel rail={rail}>{nameOf(l)}</NavLabel>
                     </Link>
                   </RailTip>

@@ -324,6 +324,101 @@ describe('PATCH /api/v1/locations/:id', () => {
   });
 });
 
+// #393: an icon for each location, from the icon set types use; none shows the kind's icon.
+describe('a location icon', () => {
+  let home: { id: string; rowVersion: number } & Record<string, unknown>;
+  let admin: Person;
+  let member: Person;
+  let viewer: Person;
+
+  beforeEach(async () => {
+    home = await create(owner);
+    admin = await person(t, db, 'admin');
+    member = await person(t, db, 'member');
+    viewer = await person(t, db, 'viewer');
+    await join(db, home.id, admin.userId, 'admin');
+    await join(db, home.id, member.userId, 'member');
+    await join(db, home.id, viewer.userId, 'viewer');
+  });
+
+  const patch = (as: Person, icon: unknown, ifMatch: number) =>
+    call(t, `/api/v1/locations/${home.id}`, {
+      method: 'PATCH',
+      as,
+      body: { icon },
+      headers: { 'if-match': String(ifMatch) },
+    });
+
+  it('has none until one is chosen, so the kind shows', () => {
+    expect(home).toMatchObject({ icon: null });
+  });
+
+  it('is set and cleared by owners and admins, shown to everyone, and audited', async () => {
+    expect((await patch(member, 'lucide:warehouse', 1)).statusCode).toBe(403);
+    expect((await patch(viewer, 'lucide:warehouse', 1)).statusCode).toBe(403);
+    const set = await patch(admin, 'lucide:warehouse', 1);
+    expect(set.statusCode, set.body).toBe(200);
+    expect(set.json()).toMatchObject({ icon: 'lucide:warehouse', rowVersion: 2 });
+    for (const as of [owner, admin, member, viewer]) {
+      const one = await call(t, `/api/v1/locations/${home.id}`, { as });
+      expect(one.json().icon).toBe('lucide:warehouse');
+      const list = await call(t, '/api/v1/locations', { as });
+      const inList = list.json().locations.find((l: { id: string }) => l.id === home.id);
+      expect(inList.icon).toBe('lucide:warehouse');
+    }
+    const changed = await patch(owner, 'kept:safe', 2);
+    expect(changed.statusCode, changed.body).toBe(200);
+    const cleared = await patch(owner, null, 3);
+    expect(cleared.statusCode, cleared.body).toBe(200);
+    expect(cleared.json().icon).toBeNull();
+    const events = (await auditOf(db, home.id)).filter((e) => e.action === 'location.update');
+    expect(events.map((e) => e.diff)).toEqual([
+      { icon: { before: null, after: 'lucide:warehouse', class: 'plain' } },
+      { icon: { before: 'lucide:warehouse', after: 'kept:safe', class: 'plain' } },
+      { icon: { before: 'kept:safe', after: null, class: 'plain' } },
+    ]);
+  });
+
+  it('takes only an icon reference, and the database refuses anything else', async () => {
+    for (const bad of [
+      'warehouse',
+      'emoji:house',
+      'lucide:Warehouse',
+      'lucide:ware house',
+      `lucide:${'a'.repeat(80)}`,
+      '',
+      42,
+    ]) {
+      expect((await patch(admin, bad, 1)).statusCode, String(bad)).toBe(400);
+    }
+    await expect(
+      ownerTx(db, (c) =>
+        c.query(`UPDATE public.locations SET icon = 'emoji:house' WHERE id = $1`, [home.id]),
+      ),
+    ).rejects.toThrow(/locations_icon_chk/);
+  });
+
+  it('can be chosen for Personal too', async () => {
+    const personal = await call(t, `/api/v1/locations/${owner.personalLocationId}`, { as: owner });
+    const res = await call(t, `/api/v1/locations/${owner.personalLocationId}`, {
+      method: 'PATCH',
+      as: owner,
+      body: { icon: 'lucide:user-round' },
+      headers: { 'if-match': String(personal.json().rowVersion) },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toMatchObject({ kind: 'personal', icon: 'lucide:user-round' });
+  });
+
+  it('stays on the location in the deleted list', async () => {
+    await patch(owner, 'lucide:warehouse', 1);
+    const del = await call(t, `/api/v1/locations/${home.id}`, { method: 'DELETE', as: owner });
+    expect(del.statusCode, del.body).toBe(200);
+    const deleted = (await call(t, '/api/v1/locations/deleted', { as: owner })).json().locations;
+    expect(deleted).toEqual([expect.objectContaining({ id: home.id, icon: 'lucide:warehouse' })]);
+  });
+});
+
 describe('DELETE and restore', () => {
   // catalogue: DELETE /api/v1/locations/:id
   // catalogue: POST /api/v1/locations/:id/restore

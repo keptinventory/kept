@@ -21605,3 +21605,15 @@ msgstr "Không thể đổi vùng"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "Tự động ({name})"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "Biểu tượng địa điểm"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "Dùng biểu tượng của loại"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "Hiện trong menu, ở Trang chủ và ở mọi nơi địa điểm này được liệt kê. Nếu không chọn, biểu tượng của loại sẽ hiện."

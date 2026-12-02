@@ -36,6 +36,8 @@ export type GraphProps = {
   locationId: string;
   /** The location's name, the graph's root. */
   name: string;
+  /** The location's own icon (#393), the root's glyph; null: the house. */
+  icon?: string | null | undefined;
   /** The location's address, for its links. */
   address: string;
   /** A place's page: the graph opens focused on that place. */
@@ -50,8 +52,11 @@ export default function LocationGraph(props: GraphProps) {
     queryFn: ({ signal }) => api.get<GraphData>(graphPaths.graph(props.locationId), signal),
   });
   const tree = useMemo(
-    () => (q.data ? buildTree(q.data, { id: props.locationId, name: props.name }) : null),
-    [q.data, props.locationId, props.name],
+    () =>
+      q.data
+        ? buildTree(q.data, { id: props.locationId, name: props.name, icon: props.icon })
+        : null,
+    [q.data, props.locationId, props.name, props.icon],
   );
   if (!tree) {
     // Like the map, the graph reads the server: offline it says so instead of a spinner.
