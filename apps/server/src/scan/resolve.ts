@@ -12,6 +12,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { legacyCodeOf } from '../imports/csv.js';
 import { callerMembership } from '../locations/access.js';
+import { resolveRackAddress } from '../templates/rack-address.js';
 
 // What a scan means (D120, D137, D146, D208). The web contract is
 // apps/web/src/api/capture/types.ts `ScanOutcome`; the phone answers from its snapshot first and
@@ -58,6 +59,8 @@ const Target = z.object({
   kind: z.enum(['thing', 'place']),
   id: z.uuid(),
   locationId: z.uuid(),
+  /** #484: a rack opened at a free unit by its address (`RACK1-U12`), as the rack numbers it. */
+  unit: z.number().int().optional(),
 });
 
 export const ScanOutcomeSchema = z.union([
@@ -232,6 +235,21 @@ async function byThingCode(
   };
 }
 
+/**
+ * A unit's address (#484, templates/rack-address.ts), read only after every real code missed: the
+ * gear in that unit, else the rack at that unit.
+ */
+async function byRackAddress(client: pg.ClientBase, text: string): Promise<ScanOutcome | null> {
+  const hit = await resolveRackAddress(client, text);
+  if (!hit) return null;
+  return {
+    outcome: 'open',
+    target: hit.gearId
+      ? { kind: 'thing', id: hit.gearId, locationId: hit.locationId }
+      : { kind: 'place', id: hit.rackId, locationId: hit.locationId, unit: hit.unit },
+  };
+}
+
 /** The legacy codes a scan's text may be, as typed (every source). */
 const anyLegacy = (client: pg.ClientBase, text: string) =>
   byLegacy(client, legacyCodeOf(text), null);
@@ -265,13 +283,15 @@ const RESOLVERS: {
       client,
       isProductCode(scan) ? productCodeForms(scan.code, format) : [scan.code],
       serialsOf(scan),
-    )) ?? {
+    )) ??
+    (await byRackAddress(client, text)) ?? {
       outcome: 'barcode',
       barcode: { code: scan.code, lookupEnabled: await deps.lookupEnabled() },
     },
   other: async (client, scan, text) =>
     (await anyLegacy(client, text)) ??
-    (await byThingCode(client, [scan.text], [scan.text])) ?? {
+    (await byThingCode(client, [scan.text], [scan.text])) ??
+    (await byRackAddress(client, text)) ?? {
       outcome: 'not_kept',
       text: scan.text,
     },

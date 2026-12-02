@@ -13,7 +13,7 @@ import {
   serialsOf,
 } from '@kept/shared';
 import { storedCode } from '../../inventory/mock/codes';
-import { accessOf, liveThing, newId, now } from '../../inventory/mock/db';
+import { accessOf, liveThing, newId, now, rackAddressOf } from '../../inventory/mock/db';
 import type { MockState } from '../../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, route, sessionGate } from '../../mock/kit';
 import { capturePaths as p } from '../paths';
@@ -57,6 +57,19 @@ export function scanRoutes(state: MockState): MockRoute[] {
         })),
       };
     return null;
+  };
+
+  /** #484: a unit's address, after every real code missed: the gear there, else the rack. */
+  const byAddress = (text: string): ScanOutcome | null => {
+    const hit = rackAddressOf(inv(), text, (l) => access().visible(l));
+    if (!hit) return null;
+    const { rack, unit, gearId } = hit;
+    return {
+      outcome: 'open',
+      target: gearId
+        ? { kind: 'thing', id: gearId, locationId: rack.locationId }
+        : { kind: 'place', id: rack.id, locationId: rack.locationId, unit },
+    };
   };
 
   const resolveOne = (b: ScanResolveBody): ScanOutcome => {
@@ -151,13 +164,17 @@ export function scanRoutes(state: MockState): MockRoute[] {
           byThingCode(
             isProductCode(scan) ? productCodeForms(scan.code, b.format) : [scan.code],
             serialsOf(scan),
-          ) ?? {
+          ) ??
+          byAddress(b.text) ?? {
             outcome: 'barcode',
             barcode: { code: scan.code, lookupEnabled: cap().barcodeLookup },
           }
         );
       default:
-        return byThingCode([scan.text], [scan.text]) ?? { outcome: 'not_kept', text: scan.text };
+        return (
+          byThingCode([scan.text], [scan.text]) ??
+          byAddress(b.text) ?? { outcome: 'not_kept', text: scan.text }
+        );
     }
   };
 

@@ -577,7 +577,11 @@ export type ScanSessionView = {
  * the phone. `not_in_your_kept` is identical for a missing, forbidden or retired code.
  */
 export type ScanOutcome =
-  | { outcome: 'open'; target: { kind: 'thing' | 'place'; id: string; locationId: string } }
+  | {
+      outcome: 'open';
+      /** `unit` (#484): a rack opened at a free unit by its address, as the rack numbers it. */
+      target: { kind: 'thing' | 'place'; id: string; locationId: string; unit?: number };
+    }
   | { outcome: 'claim'; locationId: string }
   | { outcome: 'not_in_your_kept' }
   | {

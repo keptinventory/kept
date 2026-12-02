@@ -208,4 +208,45 @@ describe('racks through the tools', () => {
       expect(again).toEqual(first);
     }
   });
+
+  it('renumbers a rack and refuses fewer units below its gear, as the rack’s page does (#484)', async () => {
+    const office = await place(db, home, 'Lab');
+    const made = await data(louis, 'create_place', {
+      location_id: home.id,
+      parent_id: office,
+      name: 'Lab rack',
+      template: 'rack_19_wall_12',
+      code: 'LAB1',
+    });
+    const rack = made.place.id as string;
+    const sw = (await createThing(t, ibrahim, home, { name: 'Lab switch', placeId: rack })) as {
+      id: string;
+    };
+    await data(louis, 'update_thing', {
+      location_id: home.id,
+      thing_id: sw.id,
+      fields: { rack_units: 1, rack_at: { u: 10, face: 'front', full: true } },
+    });
+    const changed = await data(louis, 'update_place', {
+      location_id: home.id,
+      place_id: rack,
+      fields: { rack: { numbering: 'top', units: 16 } },
+    });
+    expect(changed.changed_fields).toEqual(['rack']);
+    const [row] = await own<{ layout: Record<string, unknown> }>(
+      db,
+      'SELECT layout FROM public.places WHERE id = $1',
+      [rack],
+    );
+    expect(row?.layout).toMatchObject({ kind: 'rack', units: 16, numbering: 'top' });
+    const refused = await tool(louis, 'update_place', {
+      location_id: home.id,
+      place_id: rack,
+      fields: { rack: { units: 8 } },
+    });
+    expect(isToolError(refused) && refused.hint).toMatch(/Lab switch is above U8/);
+    // A unit's address finds the gear there: U7 from the top of 16 is U10 from the bottom.
+    const found = await data(louis, 'search_things', { query: 'LAB1-U7' });
+    expect(found.items[0]?.id).toBe(sw.id);
+  });
 });

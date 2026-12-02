@@ -598,6 +598,9 @@ export type PlaceView = {
   size?: Size | null;
   /** #484: its inside, its own or, for a compartment, its furniture's; null when not known. */
   inside?: PlaceInside | null;
+  /** #484: drawn on the map as a rack shape and not set up as a rack yet: the rack it stands
+   * for ("Set up as a rack"); null or missing otherwise. */
+  drawnAsRack?: { units: number; mount: 'floor' | 'wall' } | null;
   rowVersion: number;
 };
 
@@ -701,6 +704,14 @@ export type UpdatePlaceBody = {
   custom?: Record<string, unknown | null>;
   /** #484: its real size; null clears it. */
   size?: Size | null;
+  /** #484: a rack's units, numbering, width or mount changed, or a place set up as a rack. Fewer
+   * units are refused while gear sits above the new top (409, `rack.reason: 'gear_above'`). */
+  rack?: {
+    units?: number;
+    numbering?: 'bottom' | 'top';
+    width?: 19 | 10;
+    mount?: 'floor' | 'wall';
+  };
 };
 
 /** GET /api/v1/places/:id/contents: places first, then things. */
@@ -1384,6 +1395,8 @@ export type PlaceResult = {
   kindKey: string;
   icon: IconRef | null;
   path: PathStep[];
+  /** #484: found by a unit's address (`RACK1-U12`): the rack opens at this unit. */
+  unit?: number;
 };
 export type PersonResult = { id: string; displayName: string; ownerAccountId: string };
 export type VendorResult = { id: string; name: string; kind: VendorKind; ownerAccountId: string };

@@ -174,6 +174,26 @@ objeto dentro: cuántas unidades ocupa y en qué unidad empieza.
   con **Cambiar**. **Quitarlo de su unidad** libera la unidad y deja el objeto en el bastidor.
 - **Sacar un equipo** del bastidor libera su unidad; si vuelve, queda otra vez **Aún sin colocar**.
   **Deshacer** devuelve una posición, salvo que alguien haya ocupado esa unidad desde entonces.
+- **Mover el equipo** en su página: arrastra una pieza a unidades libres (con el ratón), o pulsa
+  **Mover**, luego las flechas arriba y abajo, cada paso leído en voz alta («U9, toda la
+  profundidad»), y Enter para dejarla o Escape para devolverla. No se guarda nada hasta dejarla;
+  **Deshacer** la devuelve.
+- **Poner algo aquí** en unidades libres: busca una cosa de esta ubicación por nombre o código, u
+  **O añade una cosa nueva**, y **Colocarlo** se abre en esas unidades. Una cosa de otro sitio
+  entra en el rack al guardar.
+- **Cambiar el rack** cambia sus **Unidades** y **Numeradas desde**. El equipo se queda donde
+  está; solo cambian los números de sus unidades. Menos unidades se rechazan mientras haya equipo
+  por encima del nuevo tope («Switch está por encima de U10: bájalo primero.»).
+- **Configurar como rack:** un lugar dibujado en el mapa como rack de servidores o de pared
+  muestra **Configurar como rack** en su página, con las unidades de su forma. Lo que tiene
+  dentro se queda, **Aún sin colocar**.
+- **Direcciones de unidad:** un rack con código propio tiene una dirección por unidad, su código y
+  la unidad: `RACK1-U12`. Escanéala o búscala para abrir el equipo de esa unidad, o el rack en esa
+  unidad si está libre. Las direcciones necesitan conexión.
+- **Sin conexión**, la página de un rack se lee de la copia del teléfono; mover equipo espera a
+  la conexión.
+- **Apps de IA:** `update_place` acepta `rack` (`units`, `numbering`) para configurar un lugar
+  como rack o cambiarlo, y `search_things` encuentra el equipo en una dirección.
 - **Las apps de IA** pueden hacer lo mismo: `create_place` acepta una plantilla de bastidor con
   `units` y `numbering`, y `update_thing` acepta `rack_units` y `rack_at`.
 

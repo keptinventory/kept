@@ -75,7 +75,7 @@ import { type PickedPlace, PlacePicker } from '@/components/places/move-picker';
 import { OfflinePlacePage, useOfflinePage } from '@/components/places/offline-pages';
 import { PlaceFields } from '@/components/places/place-fields';
 import { PlaceSize } from '@/components/places/place-size';
-import { RackSection } from '@/components/places/rack-lazy';
+import { RackSection, RackSetup } from '@/components/places/rack-lazy';
 import { PlaceCounts } from '@/components/places/rows';
 import { Sheet } from '@/components/places/sheet';
 import { BoxesSheet, OrderSheet } from '@/components/places/sub-places-lazy';
@@ -195,6 +195,10 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const map = !place.isUnplaced && remembered === 'map';
   // #207: the graph, focused on this place.
   const graph = !place.isUnplaced && remembered === 'graph';
+  // #484: a rack opened at a unit by its address (`RACK1-U12`).
+  const unit = Route.useSearch({
+    select: (s) => (typeof s.u === 'number' ? Math.floor(s.u) : undefined),
+  });
 
   return (
     <Page
@@ -383,7 +387,11 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       )}
 
       {/* #373: a rack's elevation, each piece of gear at its units. */}
-      {map || graph || !place.rack ? null : <RackSection place={place} canEdit={canEdit} />}
+      {map || graph || !place.rack ? null : (
+        <RackSection place={place} canEdit={canEdit} marked={unit} />
+      )}
+      {/* #484: drawn on the map as a rack shape, not set up yet. */}
+      {map || graph || !canEdit ? null : <RackSetup place={place} />}
 
       {map || graph ? null : (
         <ContentsList

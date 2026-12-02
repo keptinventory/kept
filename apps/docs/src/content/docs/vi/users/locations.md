@@ -75,6 +75,26 @@ Tủ rack 19 hoặc 10 inch là đồ nội thất đo bằng đơn vị rack (U
 - **Chiều cao 0** là thiết bị cạnh thanh ray, như ổ cắm điện: không chiếm đơn vị và nằm trong **Cạnh thanh ray (0U)**.
 - **Trang của đồ vật** hiện **Trong tủ rack**: tủ, các đơn vị và chiều sâu, với **Thay đổi**. **Gỡ khỏi vị trí** giải phóng đơn vị và để đồ vật lại trong tủ.
 - **Chuyển thiết bị ra** khỏi tủ giải phóng đơn vị của nó; chuyển lại vào thì lại là **Chưa đặt vị trí**. **Hoàn tác** đặt lại vị trí, trừ khi ai đó đã chiếm đơn vị đó.
+- **Di chuyển thiết bị** trên trang của nó: kéo một thiết bị vào các đơn vị trống (bằng chuột),
+  hoặc bấm **Di chuyển**, rồi phím mũi tên lên xuống, mỗi bước được đọc to ("U9, toàn bộ chiều
+  sâu"), và Enter để đặt xuống hoặc Escape để đặt lại. Chưa lưu gì cho đến khi đặt xuống;
+  **Hoàn tác** đặt nó lại.
+- **Đặt thứ gì đó vào đây** trên các đơn vị trống: tìm một đồ vật ở địa điểm này theo tên hoặc mã,
+  hoặc **Hoặc thêm một đồ vật mới**, và **Đặt vị trí** mở ra ở các đơn vị đó. Đồ vật từ nơi khác
+  được chuyển vào tủ khi bạn lưu.
+- **Sửa tủ rack** đổi **Số đơn vị** và **Đánh số từ**. Thiết bị vẫn ở nguyên chỗ; chỉ số của các
+  đơn vị thay đổi. Ít đơn vị hơn bị từ chối khi còn thiết bị nằm trên đỉnh mới ("Switch nằm trên
+  U10: hạ nó xuống trước.").
+- **Thiết lập thành tủ rack:** một chỗ được vẽ trên bản đồ là tủ máy chủ hoặc tủ treo tường có
+  **Thiết lập thành tủ rack** trên trang của nó, với số đơn vị theo hình. Những gì bên trong vẫn
+  ở đó, **Chưa đặt vị trí**.
+- **Địa chỉ đơn vị:** tủ rack có mã riêng có một địa chỉ cho mỗi đơn vị, mã của nó rồi đến đơn
+  vị: `RACK1-U12`. Quét hoặc tìm nó để mở thiết bị ở đơn vị đó, hoặc tủ ở đơn vị đó nếu còn trống.
+  Địa chỉ cần có kết nối.
+- **Ngoại tuyến**, trang của tủ rack đọc từ bản sao trên điện thoại; di chuyển thiết bị phải chờ
+  kết nối.
+- **Ứng dụng AI:** `update_place` nhận `rack` (`units`, `numbering`) để thiết lập một chỗ thành
+  tủ rack hoặc sửa tủ, và `search_things` tìm thiết bị tại một địa chỉ.
 - **Ứng dụng AI** có thể làm tương tự: `create_place` nhận mẫu tủ với `units` và `numbering`, `update_thing` nhận `rack_units` và `rack_at`.
 
 ## Biểu tượng của nó

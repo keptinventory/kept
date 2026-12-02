@@ -64,6 +64,8 @@ export const updatePlaceTool: Handler<'update_place'> = {
         await currentSize(op.client, 'places', id),
       );
     }
+    // #484: a rack set up or changed, as the rack's page does.
+    if (f.rack !== undefined) body.rack = f.rack;
     if (f.parent_id !== undefined) {
       body.parentId = f.parent_id === null ? null : await placeIn(op.client, loc.id, f.parent_id);
     }

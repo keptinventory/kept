@@ -48,6 +48,8 @@ import {
   PLACE_LAYOUT_LIMITS,
   PLACE_ORIENTATIONS,
   RACK_FACES,
+  RACK_LIMITS,
+  RACK_MOUNTS,
   RACK_NUMBERINGS,
   ROLES,
   SEMANTIC_STATES,
@@ -936,6 +938,16 @@ export const TOOL_DEFS = Object.freeze({
             // #484: its inside, and furniture's or a rack's outside, mm [W, D, H].
             inside: mmBox.nullable(),
             outside: mmBox.nullable().describe('Furniture, mm [W, D, H]'),
+            // #484: a rack's units or numbering changed, or a place set up as a rack.
+            rack: z
+              .object({
+                units: z.number().int().min(1).max(RACK_LIMITS.units),
+                numbering: z.enum(RACK_NUMBERINGS),
+                width: z.union([z.literal(19), z.literal(10)]).describe('Inches'),
+                mount: z.enum(RACK_MOUNTS),
+              })
+              .partial()
+              .describe('Set up as a rack, or change one; fewer units are refused below gear'),
           })
           .partial()
           .optional(),

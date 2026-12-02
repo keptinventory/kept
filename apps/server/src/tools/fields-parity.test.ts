@@ -85,6 +85,8 @@ const PLACE_AS_TOOL: Record<string, string> = {
 
 // #484: a place's size is `inside` (and furniture's `outside`, the tool's second field).
 PLACE_AS_TOOL.size = 'inside';
+// #484: a rack set up or changed after it was made.
+PLACE_AS_TOOL.rack = 'rack';
 
 const PLACE_NOT_A_TOOL_FIELD: Record<string, string> = {
   // No form in the app sets a place's icon: its kind gives it one.

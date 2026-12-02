@@ -91,6 +91,8 @@ const SearchResponse = z.object({
       kindKey: z.string(),
       icon: z.string().nullable(),
       path: z.array(PathStep),
+      /** #484: found by a unit's address (`RACK1-U12`): the unit, as the rack numbers it. */
+      unit: z.number().int().optional(),
     }),
   ),
   people: z.array(z.object({ id: z.uuid(), displayName: z.string(), ownerAccountId: z.uuid() })),

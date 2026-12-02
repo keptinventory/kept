@@ -185,6 +185,10 @@ hiện nó như "chưa đặt" với bộ chọn. Thiết bị trong tủ rack n
 cao]` theo milimét nguyên, đủ cả ba, null để xoá một cái; `get_thing` trả lại `size` và `inside`,
 và với thiết bị trong tủ rack thì cho biết có vừa chiều rộng và sâu không (`fit`).
 
+**Tủ rack:** `update_place` nhận `rack` (`units`, `numbering`) để thiết lập một chỗ thành tủ rack
+hoặc sửa tủ, bị từ chối như trong ứng dụng khi ít đơn vị hơn thiết bị; `search_things` tìm thiết bị
+tại địa chỉ của một đơn vị, như `RACK1-U12`.
+
 Các công cụ chuyển nhà và `change_lifecycle` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở

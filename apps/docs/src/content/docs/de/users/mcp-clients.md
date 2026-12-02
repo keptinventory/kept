@@ -200,6 +200,10 @@ die Karte des Assistenten zeigt ihn als "nicht gesetzt" mit einem Auswahlfeld. E
 Höhe]` in ganzen Millimetern, alle drei, null löscht eines; `get_thing` gibt `size` und `inside`
 zurück und bei Geräten im Serverschrank, ob sie in Breite und Tiefe passen (`fit`).
 
+**Racks:** `update_place` nimmt `rack` (`units`, `numbering`), um einen Ort als Rack einzurichten
+oder eines zu ändern, abgelehnt wie in der App bei weniger Einheiten unter Geräten; `search_things`
+findet das Gerät an der Adresse einer Einheit, etwa `RACK1-U12`.
+
 Die Umzugswerkzeuge und `change_lifecycle` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
 
 Jedes Werkzeug, das eine ID nimmt, nimmt auch eine 6-stellige Kurz-ID wie `K7D2QX`. Die

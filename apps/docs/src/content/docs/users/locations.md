@@ -179,6 +179,23 @@ units it takes, and the unit it starts at.
   **Take it off its unit** frees the unit and leaves the thing in the rack.
 - **Moving gear out** of the rack frees its unit; moved back in, it is **Not placed yet** again.
 - **Undo** puts a position back, unless someone has taken that unit since.
+- **Move gear** on its page: drag a piece onto free units (with a mouse), or press **Move**, then
+  the up and down arrow keys, each step read out ("U9, full depth"), and Enter to put it down or
+  Escape to put it back. Nothing is saved until it is down; **Undo** puts it back.
+- **Put something here** on free units: find a thing in this location by its name or code, or
+  **Or add a new thing**, and **Place it** opens at those units. A thing from elsewhere moves into
+  the rack when you save.
+- **Change rack** changes its **Units** and **Numbered from**. Gear stays where it is; only the
+  numbers on its units change. Fewer units are refused while gear sits above the new top ("Switch
+  is above U10: move it lower first.").
+- **Set up as a rack:** a place drawn on the map as a server rack or a wall rack gets **Set up as
+  a rack** on its page, with the units of its shape. What is in it stays, **Not placed yet**.
+- **Unit addresses:** a rack with its own code has an address for each unit, its code then the
+  unit: `RACK1-U12`. Scan or search it to open the gear in that unit, or the rack at that unit
+  when it is free. Addresses need a connection.
+- **Offline**, a rack's page reads from the phone's copy; moving gear waits for a connection.
+- **AI apps:** `update_place` takes `rack` (`units`, `numbering`) to set a place up as a rack or
+  change one, and `search_things` finds the gear at an address.
 - **AI apps** can do the same: `create_place` takes a rack template with `units` and `numbering`,
   and `update_thing` takes `rack_units` and `rack_at` ([MCP clients](/users/mcp-clients/#the-tools)).
 

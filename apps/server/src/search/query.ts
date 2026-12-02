@@ -111,6 +111,9 @@ export type Terms = {
   code: string | null;
   /** The query as a legacy or own code is stored (`upper(btrim())`, D146, D208), or null. */
   legacy: string | null;
+  /** #484: the query read as a unit's address (`RACK1-U12`, templates/rack-address.ts): the gear
+   * in that unit and the rack, each found as a code is. Set by the search, absent otherwise. */
+  address?: { thingId: string | null; placeId: string } | null;
 };
 
 export function termsOf(q: string | undefined): Terms {
@@ -145,7 +148,9 @@ export function termsCte(p: Params, t: Terms): string {
                            LATERAL kept.strip_prefixes(l) s) x) AS ptsq,
            kept.normalize(${raw}::text) AS nq,
            ${p.add(t.code)}::text AS code,
-           ${p.add(t.legacy)}::text AS legacy
+           ${p.add(t.legacy)}::text AS legacy,
+           ${p.add(t.address?.thingId ?? null)}::uuid AS address_thing,
+           ${p.add(t.address?.placeId ?? null)}::uuid AS address_place
   )`;
 }
 
@@ -395,7 +400,8 @@ export async function searchThings(
   const codeHit = `(t.id IN (SELECT s.thing_id FROM public.short_ids s
                               WHERE s.code = terms.code AND s.state = 'assigned')
                     OR t.id IN (SELECT g.thing_id FROM public.legacy_codes g
-                                 WHERE g.code = terms.legacy))`;
+                                 WHERE g.code = terms.legacy)
+                    OR t.id = terms.address_thing)`;
   let score: string;
   if (withQ) {
     // The text match through the index door (see the header), and the code match: one IN, so
@@ -412,7 +418,9 @@ export async function searchThings(
                    WHERE s.code = (SELECT code FROM terms) AND s.state = 'assigned'
                   UNION ALL
                   SELECT g.thing_id FROM public.legacy_codes g
-                   WHERE g.code = (SELECT legacy FROM terms) AND g.thing_id IS NOT NULL)`);
+                   WHERE g.code = (SELECT legacy FROM terms) AND g.thing_id IS NOT NULL
+                  UNION ALL
+                  SELECT address_thing FROM terms WHERE address_thing IS NOT NULL)`);
     score = `(CASE WHEN (terms.code IS NOT NULL OR terms.legacy IS NOT NULL) AND ${codeHit}
                    THEN 100 ELSE 0 END
               + ${docRank('t.search_tsv')}
@@ -486,7 +494,8 @@ export async function searchPlaces(
   const codeHit = `(pl.id IN (SELECT s.place_id FROM public.short_ids s
                                WHERE s.code = terms.code AND s.state = 'assigned')
                      OR pl.id IN (SELECT g.place_id FROM public.legacy_codes g
-                                   WHERE g.code = terms.legacy))`;
+                                   WHERE g.code = terms.legacy)
+                     OR pl.id = terms.address_place)`;
   const { rows } = await client.query<PlaceHit>(
     `WITH ${cte}
      SELECT pl.id, pl.location_id, pl.name, pl.kind_key, pl.icon,

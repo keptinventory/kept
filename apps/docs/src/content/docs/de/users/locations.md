@@ -184,6 +184,26 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
 - **Ein Gerät herausnehmen** gibt seine Einheit frei; zurück im Schrank ist es wieder **Noch nicht
   eingebaut**. **Rückgängig** setzt eine Position zurück, außer jemand hat die Einheit inzwischen
   belegt.
+- **Geräte verschieben** auf seiner Seite: zieh ein Gerät auf freie Einheiten (mit der Maus),
+  oder drück **Verschieben**, dann die Pfeiltasten hoch und runter, jeder Schritt wird vorgelesen
+  („U9, volle Tiefe“), und Enter zum Absetzen oder Escape zum Zurücksetzen. Gespeichert wird erst
+  beim Absetzen; **Rückgängig** setzt es zurück.
+- **Hier etwas einbauen** auf freien Einheiten: such ein Ding an diesem Standort nach Name oder
+  Code, oder **Oder ein neues Ding hinzufügen**, und **Einbauen** öffnet sich an diesen
+  Einheiten. Ein Ding von woanders kommt beim Speichern ins Rack.
+- **Rack ändern** ändert **Höheneinheiten** und **Nummeriert von**. Die Geräte bleiben, wo sie
+  sind; nur die Nummern ihrer Einheiten ändern sich. Weniger Einheiten werden abgelehnt, solange
+  ein Gerät über der neuen Oberkante sitzt („Switch sitzt über U10: Bau es erst tiefer ein.“).
+- **Als Rack einrichten:** ein Ort, der auf dem Plan als Serverrack oder Wandrack gezeichnet ist,
+  bekommt auf seiner Seite **Als Rack einrichten**, mit den Einheiten seiner Form. Was darin ist,
+  bleibt, **Noch nicht eingebaut**.
+- **Adressen der Einheiten:** ein Rack mit eigenem Code hat für jede Einheit eine Adresse, sein
+  Code und die Einheit: `RACK1-U12`. Scanne oder suche sie, um das Gerät in dieser Einheit zu
+  öffnen, oder das Rack an dieser Einheit, wenn sie frei ist. Adressen brauchen eine Verbindung.
+- **Offline** liest die Seite eines Racks die Kopie auf dem Telefon; Geräte verschieben wartet
+  auf eine Verbindung.
+- **KI-Apps:** `update_place` nimmt `rack` (`units`, `numbering`), um einen Ort als Rack
+  einzurichten oder eines zu ändern, und `search_things` findet das Gerät an einer Adresse.
 - **KI-Apps** können dasselbe: `create_place` nimmt eine Schrankvorlage mit `units` und
   `numbering`, `update_thing` nimmt `rack_units` und `rack_at`.
 

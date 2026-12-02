@@ -29686,3 +29686,104 @@ msgstr "Entre les rails et de l’avant à l’arrière : le matériel y est com
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Laissez vide : chaque compartiment prend son intérieur des dimensions extérieures."
+
+#: src/components/places/rack.tsx
+msgid "{0} is above U{1}: move it lower first."
+msgstr "{0} est au-dessus de U{1} : descendez-le d’abord."
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the front"
+msgstr "{label}, à l’avant"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the rear"
+msgstr "{label}, à l’arrière"
+
+#: src/components/places/rack.tsx
+msgid "{label}, full depth"
+msgstr "{label}, pleine profondeur"
+
+#: src/components/places/rack.tsx
+msgid "1 to {0}."
+msgstr "De 1 à {0}."
+
+#: src/components/places/rack.tsx
+msgid "A rack is 1 to {0} units high."
+msgstr "Une baie fait de 1 à {0} unités."
+
+#: src/components/places/rack.tsx
+msgid "Add it here"
+msgstr "L’ajouter ici"
+
+#: src/components/places/rack.tsx
+msgid "Change {name}"
+msgstr "Modifier {name}"
+
+#: src/components/places/rack.tsx
+msgid "Change rack"
+msgstr "Modifier la baie"
+
+#: src/components/places/rack.tsx
+msgid "Changed {name}"
+msgstr "{name} modifié"
+
+#: src/components/places/rack.tsx
+msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+msgstr "Faites glisser un équipement sur des unités libres, ou appuyez sur Déplacer, puis les flèches haut et bas et Entrée."
+
+#: src/components/places/rack.tsx
+msgid "Drawn as a {size} rack on the map"
+msgstr "Dessiné sur le plan comme une baie {size}"
+
+#: src/components/places/rack.tsx
+msgid "Gear stays where it is; only the numbers on its units change."
+msgstr "Les équipements restent en place ; seuls les numéros de leurs unités changent."
+
+#: src/components/places/rack.tsx
+msgid "It is as high as it goes."
+msgstr "Il ne peut pas monter plus haut."
+
+#: src/components/places/rack.tsx
+msgid "It is as low as it goes."
+msgstr "Il ne peut pas descendre plus bas."
+
+#: src/components/places/rack.tsx
+msgid "Or add a new thing"
+msgstr "Ou ajoutez une nouvelle chose"
+
+#: src/components/places/rack.tsx
+msgid "Picked up {0}. Up and down arrows move it, Enter puts it down."
+msgstr "{0} pris. Les flèches haut et bas le déplacent, Entrée le pose."
+
+#: src/components/places/rack.tsx
+msgid "Put {0} down here"
+msgstr "Poser {0} ici"
+
+#: src/components/places/rack.tsx
+msgid "Put back at {0}."
+msgstr "Remis en {0}."
+
+#: src/components/places/rack.tsx
+msgid "Put down"
+msgstr "Poser"
+
+#: src/components/places/rack.tsx
+msgid "Put something here"
+msgstr "Mettre quelque chose ici"
+
+#: src/components/places/rack.tsx
+msgid "Put something in {where}"
+msgstr "Mettre quelque chose en {where}"
+
+#: src/components/places/rack.tsx
+msgid "Set it up as a rack to put gear at its units."
+msgstr "Configurez-la comme baie pour placer des équipements dans ses unités."
+
+#: src/components/places/rack.tsx
+msgid "Set up {name} as a rack"
+msgstr "Configurer {name} comme baie"
+
+#: src/components/places/rack.tsx
+msgid "Set up as a rack"
+msgstr "Configurer comme baie"
+

@@ -29686,3 +29686,104 @@ msgstr "بين القضبان ومن الأمام إلى الخلف: تُقار�
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "اتركه فارغًا: تأخذ كل خانة مقاسها الداخلي من المقاس الخارجي."
+
+#: src/components/places/rack.tsx
+msgid "{0} is above U{1}: move it lower first."
+msgstr "{0} فوق U{1}: أنزله أولًا."
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the front"
+msgstr "{label}، من الأمام"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the rear"
+msgstr "{label}، من الخلف"
+
+#: src/components/places/rack.tsx
+msgid "{label}, full depth"
+msgstr "{label}، بكامل العمق"
+
+#: src/components/places/rack.tsx
+msgid "1 to {0}."
+msgstr "من ١ إلى {0}."
+
+#: src/components/places/rack.tsx
+msgid "A rack is 1 to {0} units high."
+msgstr "ارتفاع الحامل من ١ إلى {0} وحدة."
+
+#: src/components/places/rack.tsx
+msgid "Add it here"
+msgstr "أضفه هنا"
+
+#: src/components/places/rack.tsx
+msgid "Change {name}"
+msgstr "غيّر {name}"
+
+#: src/components/places/rack.tsx
+msgid "Change rack"
+msgstr "غيّر الحامل"
+
+#: src/components/places/rack.tsx
+msgid "Changed {name}"
+msgstr "تغيّر {name}"
+
+#: src/components/places/rack.tsx
+msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+msgstr "اسحب المعدّات إلى وحدات فارغة، أو اضغط «نقل» ثم سهمَي الأعلى والأسفل ثم Enter."
+
+#: src/components/places/rack.tsx
+msgid "Drawn as a {size} rack on the map"
+msgstr "مرسوم على الخريطة كحامل {size}"
+
+#: src/components/places/rack.tsx
+msgid "Gear stays where it is; only the numbers on its units change."
+msgstr "تبقى المعدّات في مكانها؛ تتغيّر أرقام وحداتها فقط."
+
+#: src/components/places/rack.tsx
+msgid "It is as high as it goes."
+msgstr "وصل إلى أعلى ما يمكن."
+
+#: src/components/places/rack.tsx
+msgid "It is as low as it goes."
+msgstr "وصل إلى أدنى ما يمكن."
+
+#: src/components/places/rack.tsx
+msgid "Or add a new thing"
+msgstr "أو أضف شيئًا جديدًا"
+
+#: src/components/places/rack.tsx
+msgid "Picked up {0}. Up and down arrows move it, Enter puts it down."
+msgstr "رُفع {0}. سهما الأعلى والأسفل يحرّكانه، وEnter يضعه."
+
+#: src/components/places/rack.tsx
+msgid "Put {0} down here"
+msgstr "ضع {0} هنا"
+
+#: src/components/places/rack.tsx
+msgid "Put back at {0}."
+msgstr "أُعيد إلى {0}."
+
+#: src/components/places/rack.tsx
+msgid "Put down"
+msgstr "ضعه"
+
+#: src/components/places/rack.tsx
+msgid "Put something here"
+msgstr "ضع شيئًا هنا"
+
+#: src/components/places/rack.tsx
+msgid "Put something in {where}"
+msgstr "ضع شيئًا في {where}"
+
+#: src/components/places/rack.tsx
+msgid "Set it up as a rack to put gear at its units."
+msgstr "اجعله حاملًا لتضع المعدّات في وحداته."
+
+#: src/components/places/rack.tsx
+msgid "Set up {name} as a rack"
+msgstr "اجعل {name} حاملًا"
+
+#: src/components/places/rack.tsx
+msgid "Set up as a rack"
+msgstr "اجعله حاملًا"
+

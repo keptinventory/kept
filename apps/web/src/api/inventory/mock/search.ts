@@ -32,6 +32,7 @@ import {
   now,
   paginate,
   placePath,
+  rackAddressOf,
   rowOf,
   type StoredThing,
 } from './db';
@@ -110,6 +111,8 @@ export function searchRoutes(state: MockState): MockRoute[] {
       const kind = query.get('kind');
       const inScope = (loc: string) => visible.has(loc);
       const code = q.toUpperCase();
+      // #484: a unit's address finds the gear there and the rack, opened at that unit.
+      const address = q ? rackAddressOf(inv(), q, inScope) : null;
 
       let things = inv().things.filter((t) => !t.deletedAt && inScope(t.locationId));
       things = narrow(things, query, 'locationId', (t, v) => t.locationId === v);
@@ -151,6 +154,7 @@ export function searchRoutes(state: MockState): MockRoute[] {
           const alias = q ? aliases.find((a) => searchMatches(a, q)) : undefined;
           const hit =
             !q ||
+            t.id === address?.gearId ||
             (SHORT_CODE.test(code) && t.shortCode === code) ||
             searchMatches(
               [t.name ?? '', t.brand?.name ?? '', t.model ?? '', ...t.tags.map((g) => g.name)].join(
@@ -160,7 +164,8 @@ export function searchRoutes(state: MockState): MockRoute[] {
             ) ||
             (t.serial && fold(t.serial) === fold(q)) ||
             alias !== undefined;
-          const exactCode = SHORT_CODE.test(code) && t.shortCode === code;
+          const exactCode =
+            (SHORT_CODE.test(code) && t.shortCode === code) || t.id === address?.gearId;
           return hit ? { t, alias, score: exactCode ? 2 : 1 } : null;
         })
         .filter((x) => x !== null)
@@ -179,7 +184,7 @@ export function searchRoutes(state: MockState): MockRoute[] {
       const places = inLocations(
         inv().places.filter((pl) => !pl.deletedAt && !pl.isUnplaced && inScope(pl.locationId)),
       )
-        .filter((pl) => q && searchMatches(pl.name, q))
+        .filter((pl) => q && (searchMatches(pl.name, q) || pl.id === address?.rack.id))
         .map((pl) => ({
           id: pl.id,
           locationId: pl.locationId,
@@ -187,6 +192,7 @@ export function searchRoutes(state: MockState): MockRoute[] {
           kindKey: pl.kindKey,
           icon: pl.icon,
           path: placePath(inv(), pl.parentId),
+          ...(pl.id === address?.rack.id ? { unit: address.unit } : {}),
         }));
       const chosen = valuesOf(query, 'locationId');
       const none = query.getAll('not').includes('locationId');

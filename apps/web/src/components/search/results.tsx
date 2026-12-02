@@ -447,7 +447,14 @@ function PlaceResultRow({
   onOpen?: () => void;
 }) {
   return (
-    <Link to="/p/$id" params={{ id: place.id }} onClick={onOpen} className={rowLink}>
+    <Link
+      to="/p/$id"
+      params={{ id: place.id }}
+      // #484: found by a unit's address: the rack opens at that unit.
+      search={place.unit ? { u: place.unit } : {}}
+      onClick={onOpen}
+      className={rowLink}
+    >
       <Tile>
         <TypeIcon icon={placeIcon({ ...place, isUnplaced: false })} />
       </Tile>
@@ -456,6 +463,11 @@ function PlaceResultRow({
           <bdi>
             <Marked text={place.name} forms={forms} />
           </bdi>
+          {place.unit ? (
+            <span dir="ltr" className="ms-2 font-normal text-ink-2 tabular-nums">
+              U{place.unit}
+            </span>
+          ) : null}
         </span>
         <span className="text-small text-ink-2">
           <FullPath location={locationName} steps={place.path} />

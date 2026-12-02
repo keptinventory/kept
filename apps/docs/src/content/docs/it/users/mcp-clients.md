@@ -193,6 +193,10 @@ profondità, altezza]` in millimetri interi, tutte e tre, null per cancellarne u
 restituisce `size` e `inside` e, per un apparato in un rack, se ci sta in larghezza e profondità
 (`fit`).
 
+**Rack:** `update_place` accetta `rack` (`units`, `numbering`) per impostare un luogo come rack o
+modificarne uno, rifiutato come nell’app se resterebbero meno unità degli apparati; `search_things`
+trova l’apparato all’indirizzo di un’unità, come `RACK1-U12`.
+
 Gli strumenti per il trasloco e `change_lifecycle` sono solo per le app collegate; l'assistente in Kept non li usa.
 
 Ogni strumento che prende un id accetta anche un ID breve di 6 caratteri come `K7D2QX`. I contratti

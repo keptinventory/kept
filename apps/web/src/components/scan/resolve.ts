@@ -43,7 +43,13 @@ import { inventoryApi, inventoryKeys } from '@/api/inventory/queries';
 import type { LegacyHit, OfflineStore, SyncNotice } from '@/offline/store';
 import type { SyncStore } from '@/offline/sync-store';
 
-export type ScanTarget = { kind: 'thing' | 'place'; id: string; locationId: string };
+export type ScanTarget = {
+  kind: 'thing' | 'place';
+  id: string;
+  locationId: string;
+  /** #484: a rack opened at a free unit by its address (`RACK1-U12`), as the rack numbers it. */
+  unit?: number;
+};
 export type LegacyCandidate = {
   kind: 'thing' | 'place';
   id: string;
