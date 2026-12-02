@@ -77,7 +77,37 @@ Un armadio rack da 19 o da 10 pollici è un mobile misurato in unità rack (U). 
 - **Altezza 0** è un apparato accanto ai montanti, come una ciabatta: non occupa unità ed è elencato sotto **Accanto ai montanti (0U)**.
 - **La pagina dell'oggetto** mostra **Nell'armadio rack**: l'armadio, le unità e la profondità, con **Cambia**. **Toglilo dalla sua unità** libera l'unità e lascia l'oggetto nell'armadio.
 - **Togliere un apparato** dall'armadio libera la sua unità; se torna, è di nuovo **Non ancora posizionato**. **Annulla** rimette una posizione, a meno che qualcuno abbia preso quell'unità nel frattempo.
-- Le **app AI** possono fare lo stesso: `create_place` prende un modello di armadio con `units` e `numbering`, e `update_thing` prende `rack_units` e `rack_at`.
+- **I tuoi modelli di armadio rack:** nei modelli di mobili delle impostazioni dell’account
+  scegli **Armadio rack** in **Vani**, poi **Unità**, **Numerate da**, **Larghezza dell’armadio
+  rack** (19 o 10 pollici) e **Montaggio**. Un armadio rack non ha vani, quindi niente nomi o
+  codici per loro. Compare con gli armadi predefiniti quando aggiungi un mobile e crea
+  quell’armadio; **Parti da** prende uno predefinito e **Copia** copia il tuo.
+- **Sposta gli apparati** nella sua pagina: trascina un apparato su unità libere (col mouse),
+  oppure premi **Sposta**, poi le frecce su e giù, ogni passo letto ad alta voce («U9, profondità
+  piena»), e Invio per posarlo o Esc per rimetterlo (se il focus esce, torna anche così). Nulla si
+  salva finché non è posato; **Annulla** lo rimette.
+- **Metti qualcosa qui** su unità libere: cerca una cosa di questo luogo per nome o codice, oppure
+  scrivi un nome in **Oppure aggiungi una cosa nuova**, poi di’ dove va nella finestra che si apre
+  su quelle unità. Una cosa che sta altrove entra nell’armadio rack al salvataggio; se intanto la
+  sua unità è stata presa, torna dov’era.
+- **Modifica l’armadio rack** cambia **Unità** e **Numerate da**. Gli apparati restano dove sono;
+  cambiano solo i numeri delle loro unità. Meno unità sono rifiutate finché un apparato sta sopra
+  la nuova cima («Switch è sopra U10: abbassalo prima.»).
+- **Imposta come armadio rack:** un luogo disegnato sulla mappa come armadio per server o a muro
+  mostra **Imposta come armadio rack** nella sua pagina, con le unità della sua forma. Ciò che
+  contiene resta, **Non ancora posizionato**. **Annulla** lo disfa finché non vi si posiziona un
+  apparato.
+- **Indirizzi delle unità:** un armadio rack con un codice suo ha un indirizzo per ogni unità, il
+  codice e poi l’unità: `RACK1-U12`. Scansionalo o cercalo per aprire l’apparato in quell’unità, o
+  l’armadio a quell’unità se è libera; lo stesso codice in due luoghi chiede quale. Un vero
+  codice, numero di serie o codice a barre con quel testo vince sempre. Gli indirizzi richiedono
+  una connessione.
+- **Offline**, la pagina di un armadio rack si legge dalla copia del telefono; spostare gli
+  apparati aspetta una connessione.
+- Le **app AI** possono fare lo stesso: `create_place` prende un modello di armadio con `units` e
+  `numbering`; `update_place` prende `rack` (`units`, `numbering`, `width` 19 o 10, `mount` floor
+  o wall) per impostare un luogo come armadio rack o modificarne uno; `update_thing` prende
+  `rack_units` e `rack_at`; e `search_things` trova l’apparato a un indirizzo.
 
 ## La sua icona
 

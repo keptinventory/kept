@@ -51,7 +51,13 @@ function ScanPage() {
     (target: ScanTarget) => {
       // Returned, so the scan screen can close up when the navigation commits rather than
       // before it starts (scan-screen.tsx: a sheet's history entry must not pop mid-resolve).
-      if (target.kind === 'place') return navigate({ to: '/p/$id', params: { id: target.id } });
+      if (target.kind === 'place')
+        return navigate({
+          to: '/p/$id',
+          params: { id: target.id },
+          // #484: a rack opened at a unit by its address.
+          search: target.unit ? { u: target.unit } : {},
+        });
       return openSearch(target, store, qc).then((search) =>
         navigate({ to: '/t/$id', params: { id: target.id }, search }),
       );

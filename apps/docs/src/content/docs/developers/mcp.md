@@ -73,8 +73,10 @@ thing page's purchase sheet does with the purchase routes (#348).
 
 **A place's form.** `update_place` takes what the place page changes: its name and kind
 (Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
-`child_order` (Order of the places here); `move: 'up' | 'down'` is Move up / Move down in its
-parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
+`child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
+rack page's Change rack, or Set up as a rack on a place with no layout, refused with
+`rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is Move up /
+Move down in its parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
 `apps/server/src/places/service.ts`, so the role check, If-Match (the assistant's card sends the
 place's version), the custom-field validation and the audit are the route's own: `place.update` or
 `place.move`, undoable, and `place.reorder`, not (the opposite step is its undo). `turn_into_boxes`
@@ -106,7 +108,9 @@ functions: owners and admins of every location a template is shared with, accoun
 account change, D180). `create_place_template` with `from` copies a template, its picture too
 where the caller may use it; no tool uploads the picture, the answer's `attach_link` opens the
 template's form. `create_place` resolves a template name to one of the account's templates and
-refuses a name two share, listing their ids.
+refuses a name two share, listing their ids. A template's `layout` may be a rack (#484:
+`{kind: 'rack', units, width, numbering, mount}`, no compartment fields, refused with them), and
+`from` copies a rack template, built in or the account's; furniture made from one is that rack.
 The moving tools call `moving/service.ts`, the routes' own functions: packing is the ordinary move
 into the box's container, and a box's state change and an unpack are undoable for 7 days, as in
 the web.

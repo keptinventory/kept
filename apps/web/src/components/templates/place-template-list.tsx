@@ -13,6 +13,8 @@
  */
 import {
   BUILTIN_PLACE_TEMPLATES,
+  BUILTIN_RACK_TEMPLATES,
+  FURNITURE_KIND,
   layoutProblem,
   newId,
   OUTER_SIZE_MAX_CM,
@@ -22,6 +24,10 @@ import {
   type PlaceLayout,
   patternProblem,
   productUrlProblem,
+  RACK_LIMITS,
+  type RackMount,
+  type RackNumbering,
+  rackUnitsProblem,
 } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -36,7 +42,7 @@ import type {
   AccountPlaceTemplate,
   PlaceTemplate,
   PlaceTemplateBody,
-  PlaceTemplateLayout,
+  TemplateLayout,
 } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { CameraIcon, CopyIcon, PlusIcon, TrashIcon } from '@/components/icons';
@@ -46,8 +52,10 @@ import {
   placeTemplateKeys,
   useBuiltinTemplateName,
   useDefaultCompartmentName,
+  useRackTemplateName,
 } from '@/components/places/furniture';
 import { usePlaceKindName } from '@/components/places/labels';
+import { useRackCaption } from '@/components/places/rack-elevation';
 import { Tile } from '@/components/places/rows';
 import { Sheet } from '@/components/places/sheet';
 import { type AccountScope, useWholeList } from '@/components/registries/api';
@@ -79,7 +87,10 @@ const placeTemplatesApi = {
 function useLayoutText() {
   const { t } = useLingui();
   const fmt = useFormat();
-  return (layout: PlaceTemplateLayout): string => {
+  const rackCaption = useRackCaption();
+  return (layout: TemplateLayout): string => {
+    // #484: a rack, in its units and numbering.
+    if (layout.kind === 'rack') return rackCaption(layout);
     if (layout.kind === 'grid') {
       const across = fmt.num(layout.across);
       const up = fmt.num(layout.up);
@@ -269,7 +280,12 @@ export function PlaceTemplateList({ scope }: { scope: AccountScope }) {
 
 type Draft = {
   name: string;
-  kind: PlaceTemplateLayout['kind'];
+  kind: TemplateLayout['kind'];
+  /** #484: a rack's units, numbering, width (inches) and mount. */
+  units: string;
+  numbering: RackNumbering;
+  width: 19 | 10;
+  mount: RackMount;
   across: string;
   up: string;
   count: string;
@@ -303,7 +319,11 @@ function draftOf(x: Source | null): Draft {
     kind: l?.kind ?? 'grid',
     across: l?.kind === 'grid' ? String(l.across) : '2',
     up: l?.kind === 'grid' ? String(l.up) : '4',
-    count: l && l.kind !== 'grid' ? String(l.count) : '6',
+    count: l && (l.kind === 'levels' || l.kind === 'drawers') ? String(l.count) : '6',
+    units: l?.kind === 'rack' ? String(l.units) : '12',
+    numbering: l?.kind === 'rack' ? l.numbering : 'bottom',
+    width: l?.kind === 'rack' ? l.width : 19,
+    mount: l?.kind === 'rack' ? l.mount : 'floor',
     kindKey: x?.kindKey ?? 'furniture',
     compartmentKindKey: x?.compartmentKindKey ?? 'cube',
     compartmentName: x?.compartmentName ?? null,
@@ -331,7 +351,19 @@ function outerSizeOf(d: Draft): OuterSize | null {
 const layoutOf = (d: Draft): PlaceLayout =>
   d.kind === 'grid'
     ? { kind: 'grid', across: Number(d.across), up: Number(d.up) }
-    : { kind: d.kind, count: Number(d.count) };
+    : { kind: d.kind === 'rack' ? 'levels' : d.kind, count: Number(d.count) };
+
+/** What the draft describes: its furniture, or its rack (#484). */
+const templateLayoutOf = (d: Draft): TemplateLayout =>
+  d.kind === 'rack'
+    ? {
+        kind: 'rack',
+        units: Number(d.units),
+        width: d.width,
+        numbering: d.numbering,
+        mount: d.mount,
+      }
+    : layoutOf(d);
 
 /** Placeholders, put into sentences as values so the catalogues never parse them. */
 const N = '{n}';
@@ -389,7 +421,10 @@ function PlaceTemplateForm({
   const kindItems = (kinds.data?.placeKinds ?? [])
     .filter((k) => !k.archivedAt)
     .map((k) => ({ id: k.key, name: k.name ?? kindName(k.key) }));
-  const names = d.compartmentName ?? defaultName(d.kind);
+  const rackName = useRackTemplateName();
+  const inches = (width: number) => t`${width}-inch`;
+  const isRack = d.kind === 'rack';
+  const names = d.compartmentName ?? (d.kind === 'rack' ? '' : defaultName(d.kind));
   // #432: a new template can start from a built-in or one of the account's.
   const sources = [
     ...BUILTIN_PLACE_TEMPLATES.map((b) => ({
@@ -401,6 +436,19 @@ function PlaceTemplateForm({
         kindKey: b.kindKey,
         compartmentKindKey: b.compartmentKindKey,
         compartmentName: defaultName(b.layout.kind),
+        codePattern: null,
+      } satisfies Source,
+    })),
+    // #484: a built-in rack is a starting point too.
+    ...BUILTIN_RACK_TEMPLATES.map((b) => ({
+      id: `builtin:${b.key}`,
+      name: rackName(b),
+      source: {
+        name: rackName(b),
+        layout: b.layout,
+        kindKey: FURNITURE_KIND,
+        compartmentKindKey: null,
+        compartmentName: null,
         codePattern: null,
       } satisfies Source,
     })),
@@ -444,11 +492,16 @@ function PlaceTemplateForm({
       const picture = pictureKept ? d.pictureFileId : null;
       const body: PlaceTemplateBody = {
         name: d.name.trim(),
-        layout: layoutOf(d),
+        layout: templateLayoutOf(d),
         kindKey: d.kindKey,
-        compartmentKindKey: d.compartmentKindKey,
-        compartmentName: names.trim(),
-        codePattern: d.codePattern.trim() ? d.codePattern.trim() : null,
+        // #484: a rack has no compartments: no kind, names or codes for them.
+        ...(isRack
+          ? {}
+          : {
+              compartmentKindKey: d.compartmentKindKey,
+              compartmentName: names.trim(),
+              codePattern: d.codePattern.trim() ? d.codePattern.trim() : null,
+            }),
         locationIds: d.locationIds,
         productUrl: productUrl || null,
         outerSize: outerSizeOf(d),
@@ -477,16 +530,24 @@ function PlaceTemplateForm({
     e.preventDefault();
     const next: typeof errors = {};
     if (!d.name.trim()) next.name = t`Give it a name, like Wide cube shelf.`;
-    if (layoutProblem(layoutOf(d))) {
+    if (isRack) {
+      if (rackUnitsProblem(Number(d.units))) {
+        next.size = t`A rack is 1 to ${RACK_LIMITS.units} units high.`;
+      }
+    } else if (layoutProblem(layoutOf(d))) {
       const side = fmt.num(PLACE_LAYOUT_LIMITS.side);
       const most = fmt.num(PLACE_LAYOUT_LIMITS.cells);
       const count = fmt.num(PLACE_LAYOUT_LIMITS.count);
       next.size = t`A grid is 1 to ${side} across and up, at most ${most} cubes; shelves and drawers 1 to ${count}.`;
     }
-    if (patternProblem(names, { code: false })) {
+    if (!isRack && patternProblem(names, { code: false })) {
       next.names = t`Use ${N} for the number, or ${ROW} and ${COL}.`;
     }
-    if (d.codePattern.trim() && patternProblem(d.codePattern, { code: true, distinct: true })) {
+    if (
+      !isRack &&
+      d.codePattern.trim() &&
+      patternProblem(d.codePattern, { code: true, distinct: true })
+    ) {
       next.codes = t`Use ${N}, or ${ROW} and ${COL}, so each one gets its own code.`;
     }
     if (d.locationIds.length === 0) next.locations = t`Share it with at least one location.`;
@@ -535,7 +596,7 @@ function PlaceTemplateForm({
         onChange={(kind) =>
           set({
             kind,
-            compartmentKindKey: COMPARTMENT_KIND[kind],
+            ...(kind === 'rack' ? {} : { compartmentKindKey: COMPARTMENT_KIND[kind] }),
             compartmentName: d.compartmentName,
           })
         }
@@ -543,9 +604,52 @@ function PlaceTemplateForm({
           { id: 'grid', label: t`Cubes` },
           { id: 'levels', label: t`Shelves` },
           { id: 'drawers', label: t`Drawers` },
+          // #484: a rack, measured in rack units, with no compartments.
+          { id: 'rack', label: t`Rack` },
         ]}
       />
-      {d.kind === 'grid' ? (
+      {isRack ? (
+        <>
+          <TextField
+            label={t({ message: 'Units', context: 'rack' })}
+            description={t`How many rack units (U) high.`}
+            value={d.units}
+            onChange={(v) => set({ units: v.replace(/\D/g, '') })}
+            isInvalid={!!errors.size}
+            inputProps={numeric}
+          />
+          <Segmented<RackNumbering>
+            label={t`Numbered from`}
+            value={d.numbering}
+            onChange={(numbering) => set({ numbering })}
+            oneRow
+            options={[
+              { id: 'bottom', label: t`The bottom` },
+              { id: 'top', label: t`The top` },
+            ]}
+          />
+          <Segmented<'19' | '10'>
+            label={t`Rack width`}
+            value={d.width === 10 ? '10' : '19'}
+            onChange={(w) => set({ width: w === '10' ? 10 : 19 })}
+            oneRow
+            options={[
+              { id: '19', label: inches(19) },
+              { id: '10', label: inches(10) },
+            ]}
+          />
+          <Segmented<RackMount>
+            label={t`Mounted`}
+            value={d.mount}
+            onChange={(mount) => set({ mount })}
+            oneRow
+            options={[
+              { id: 'floor', label: t`On the floor` },
+              { id: 'wall', label: t`On the wall` },
+            ]}
+          />
+        </>
+      ) : d.kind === 'grid' ? (
         <div className="grid grid-cols-2 gap-3">
           <TextField
             label={t`Across`}
@@ -588,38 +692,43 @@ function PlaceTemplateForm({
           </SelectItem>
         )}
       </Select>
-      <Select<(typeof kindItems)[number]>
-        label={t`Kind of each compartment`}
-        items={kindItems}
-        value={d.compartmentKindKey}
-        onChange={(key) => set({ compartmentKindKey: String(key) })}
-      >
-        {(item) => (
-          <SelectItem id={item.id} textValue={item.name}>
-            <bdi>{item.name}</bdi>
-          </SelectItem>
-        )}
-      </Select>
-      <TextField
-        label={t`Compartment names`}
-        value={names}
-        maxLength={120}
-        description={t`${N} is the number, ${ROW} and ${COL} where it sits, ${PARENT} the furniture’s code and ${PARENT_NAME} its name.`}
-        onChange={(v) => set({ compartmentName: v })}
-        isInvalid={!!errors.names}
-        errorMessage={errors.names}
-        inputProps={{ dir: 'auto' }}
-      />
-      <TextField
-        label={t`Compartment codes (optional)`}
-        value={d.codePattern}
-        maxLength={100}
-        placeholder="{parent}-F{col:02}{row:02}"
-        onChange={(v) => set({ codePattern: v })}
-        isInvalid={!!errors.codes}
-        errorMessage={errors.codes}
-        inputProps={{ dir: 'ltr' }}
-      />
+      {/* #484: a rack has no compartments to kind, name or code. */}
+      {isRack ? null : (
+        <>
+          <Select<(typeof kindItems)[number]>
+            label={t`Kind of each compartment`}
+            items={kindItems}
+            value={d.compartmentKindKey}
+            onChange={(key) => set({ compartmentKindKey: String(key) })}
+          >
+            {(item) => (
+              <SelectItem id={item.id} textValue={item.name}>
+                <bdi>{item.name}</bdi>
+              </SelectItem>
+            )}
+          </Select>
+          <TextField
+            label={t`Compartment names`}
+            value={names}
+            maxLength={120}
+            description={t`${N} is the number, ${ROW} and ${COL} where it sits, ${PARENT} the furniture’s code and ${PARENT_NAME} its name.`}
+            onChange={(v) => set({ compartmentName: v })}
+            isInvalid={!!errors.names}
+            errorMessage={errors.names}
+            inputProps={{ dir: 'auto' }}
+          />
+          <TextField
+            label={t`Compartment codes (optional)`}
+            value={d.codePattern}
+            maxLength={100}
+            placeholder="{parent}-F{col:02}{row:02}"
+            onChange={(v) => set({ codePattern: v })}
+            isInvalid={!!errors.codes}
+            errorMessage={errors.codes}
+            inputProps={{ dir: 'ltr' }}
+          />
+        </>
+      )}
       <div className="grid gap-2">
         <span className="font-medium text-small">
           <Trans>Picture (optional)</Trans>

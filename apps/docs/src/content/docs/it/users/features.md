@@ -22,7 +22,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   scomparti; le loro etichette continuano a funzionare. I tuoi modelli hanno un'immagine, un link al prodotto e le misure esterne; copiane uno o lascia che lo crei un'app AI.
 - **[Armadi rack](/it/users/locations/#armadi-rack)**: un armadio server in unità rack (U), con
   ciò che occupa ogni unità, sulla sua pagina e sulla mappa. Due apparati in un'unità, o oltre la
-  cima, vengono rifiutati.
+  cima, vengono rifiutati. Sposta gli apparati trascinandoli o con la tastiera, metti qualcosa su unità libere e scansiona o cerca l’indirizzo di un’unità, `RACK1-U12`.
 - **[Misure](/it/users/locations/)**: misure su oggetti e posti, scomparti con misure prese dal
   loro mobile, e una risposta chiara quando sposti qualcosa: **Ci sta**, o **Troppo largo di 4
   cm**. Gli apparati vengono confrontati con il loro rack; la mappa disegna gli oggetti alla loro

@@ -272,6 +272,7 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       rack: null,
       size: null,
       inside: null,
+      drawnAsRack: null,
       templatePicture: null,
       rowVersion: expect.any(Number),
     });

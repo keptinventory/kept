@@ -49,6 +49,7 @@ import {
   PLACE_LAYOUT_LIMITS,
   PLACE_ORIENTATIONS,
   RACK_FACES,
+  RACK_MOUNTS,
   RACK_NUMBERINGS,
   ROLES,
   SEMANTIC_STATES,
@@ -433,6 +434,14 @@ const templateLayout = z.union([
     kind: z.enum(['levels', 'drawers']),
     count: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count),
   }),
+  // #484: a rack; its ranges are the service's, as create_place's.
+  z.object({
+    kind: z.literal('rack'),
+    units: z.number().int(),
+    width: z.number().int(),
+    numbering: z.enum(RACK_NUMBERINGS),
+    mount: z.enum(RACK_MOUNTS),
+  }),
 ]);
 const side = z.number().int().min(1).max(OUTER_SIZE_MAX_CM);
 const outerSize = z
@@ -445,7 +454,7 @@ const outerSize = z
 const templateFields = {
   name: shortText(80),
   layout: templateLayout.describe(
-    '`grid`: cubes, across × up as it stands upright; `levels`: shelves; `drawers`',
+    '`grid`: cubes, across × up as it stands upright; `levels`: shelves; `drawers`; `rack` (no compartments)',
   ),
   kind: z.string().max(40).describe('The furniture’s place kind (furniture unless set)'),
   compartment_kind: z
@@ -468,7 +477,7 @@ const templateFields = {
 const placeTemplateItem = z.object({
   id: z.string().describe('The template’s id, or a built-in key'),
   builtin: z.boolean(),
-  layout: z.union([templateLayout, z.object({ kind: z.literal('rack'), units: z.number().int() })]),
+  layout: templateLayout,
   kind: z.string(),
   compartment_kind: z.string().nullable(),
   outer_size: z
@@ -983,7 +992,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields or the order inside it. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
+      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -1006,6 +1015,15 @@ export const TOOL_DEFS = Object.freeze({
             // #484: its inside, and furniture's or a rack's outside, mm [W, D, H].
             inside: mmBox.nullable(),
             outside: mmBox.nullable().describe('Furniture, mm [W, D, H]'),
+            // #484: a rack set up or changed; ranges left to the service, as create_place's.
+            rack: z
+              .object({
+                units: z.number().int(),
+                numbering: z.enum(RACK_NUMBERINGS),
+                width: z.number().int(),
+                mount: z.enum(RACK_MOUNTS),
+              })
+              .partial(),
           })
           .partial()
           .optional(),

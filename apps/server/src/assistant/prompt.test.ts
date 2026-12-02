@@ -83,10 +83,12 @@ describe('the tools as the model sees them', () => {
     // real sizes (#484, #215: the thing page's and the place page's Size): add_thing's and
     // update_thing's `size` and `inside` and update_place's `inside` and `outside`, each a bare
     // `[w, d, h]` array with the ranges left to the service: 16,734, so 16,800; every tool
-    // together 20,724, so 20,800. A step still sends only what fits the provider's limit
-    // (select.ts).
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(16_800);
-    expect(sizeOf()).toBeLessThan(20_800);
+    // together 20,724, so 20,800. Then the rest of racks (#484): update_place's `rack` (the rack
+    // page's Change rack and Set up as a rack) and a rack layout in the template tools, their
+    // ranges left to the service: 16,932, so 17,000; every tool together 20,922, so 21,000. A step still sends only what fits the provider's
+    // limit (select.ts).
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_000);
+    expect(sizeOf()).toBeLessThan(21_000);
   });
 
   it('still validate with the full contract', () => {

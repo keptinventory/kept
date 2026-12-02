@@ -1024,6 +1024,32 @@ describe('writes are proposals the person confirms', () => {
     expect(event?.undoable_until).not.toBeNull();
   });
 
+  // #484: a rack card shows the rack as it was; a place set up as one, nothing before.
+  it('an update_place card on a rack holds the rack as it was', async () => {
+    const rack = await place(db, home, 'Hall rack');
+    await own(db, 'UPDATE public.places SET layout = $2 WHERE id = $1', [
+      rack,
+      JSON.stringify({ kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'wall' }),
+    ]);
+    const p = await proposePlace(
+      { place_id: rack, fields: { rack: { units: 24, numbering: 'top' } } },
+      'Make the hall rack 24 units, numbered from the top',
+    );
+    expect(p.before).toMatchObject({
+      callId: 'pl1',
+      rack: { units: 12, numbering: 'bottom', width: 19, mount: 'wall' },
+    });
+  });
+
+  it('an update_place card setting a place up as a rack holds nothing before', async () => {
+    const plain = await place(db, home, 'Cellar cabinet');
+    const setUp = await proposePlace(
+      { place_id: plain, fields: { rack: { units: 6 } } },
+      'Set the cellar cabinet up as a 6U rack',
+    );
+    expect(setUp.before).toMatchObject({ rack: null });
+  });
+
   it('a place Bruce renamed meanwhile is a conflict naming him, not applied', async () => {
     const shelf = await place(db, home, 'Garden shelf');
     const p = await proposePlace(

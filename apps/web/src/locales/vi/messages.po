@@ -21873,6 +21873,130 @@ msgstr "Giữa hai thanh ray và từ trước ra sau: thiết bị được so 
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Để trống: mỗi ngăn lấy kích thước bên trong từ kích thước bên ngoài."
 
+#: src/components/places/rack.tsx
+msgid "{0} is above U{1}: move it lower first."
+msgstr "{0} nằm trên U{1}: hạ nó xuống trước."
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the front"
+msgstr "{label}, mặt trước"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the rear"
+msgstr "{label}, mặt sau"
+
+#: src/components/places/rack.tsx
+msgid "{label}, full depth"
+msgstr "{label}, toàn bộ chiều sâu"
+
+#: src/components/places/rack.tsx
+msgid "1 to {0}."
+msgstr "Từ 1 đến {0}."
+
+#: src/components/places/rack.tsx
+msgid "A rack is 1 to {0} units high."
+msgstr "Tủ rack cao từ 1 đến {0} đơn vị."
+
+#: src/components/places/rack.tsx
+msgid "Add it here"
+msgstr "Thêm vào đây"
+
+#: src/components/places/rack.tsx
+msgid "Change {name}"
+msgstr "Sửa {name}"
+
+#: src/components/places/rack.tsx
+msgid "Change rack"
+msgstr "Sửa tủ rack"
+
+#: src/components/places/rack.tsx
+msgid "Changed {name}"
+msgstr "Đã sửa {name}"
+
+#: src/components/places/rack.tsx
+msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+msgstr "Kéo thiết bị vào các đơn vị trống, hoặc bấm Di chuyển, rồi phím mũi tên lên xuống và Enter."
+
+#: src/components/places/rack.tsx
+msgid "Drawn as a {size} rack on the map"
+msgstr "Được vẽ trên bản đồ là tủ rack {size}"
+
+#: src/components/places/rack.tsx
+msgid "Gear stays where it is; only the numbers on its units change."
+msgstr "Thiết bị vẫn ở nguyên chỗ; chỉ số của các đơn vị thay đổi."
+
+#: src/components/places/rack.tsx
+msgid "It is as high as it goes."
+msgstr "Không lên cao hơn được nữa."
+
+#: src/components/places/rack.tsx
+msgid "It is as low as it goes."
+msgstr "Không xuống thấp hơn được nữa."
+
+#: src/components/places/rack.tsx
+msgid "Or add a new thing"
+msgstr "Hoặc thêm một đồ vật mới"
+
+#: src/components/places/rack.tsx
+msgid "Picked up {0}. Up and down arrows move it, Enter puts it down."
+msgstr "Đã nhấc {0}. Phím mũi tên lên xuống di chuyển nó, Enter đặt xuống."
+
+#: src/components/places/rack.tsx
+msgid "Put {0} down here"
+msgstr "Đặt {0} xuống đây"
+
+#: src/components/places/rack.tsx
+msgid "Put back at {0}."
+msgstr "Đã đặt lại ở {0}."
+
+#: src/components/places/rack.tsx
+msgid "Put down"
+msgstr "Đặt xuống"
+
+#: src/components/places/rack.tsx
+msgid "Put something here"
+msgstr "Đặt thứ gì đó vào đây"
+
+#: src/components/places/rack.tsx
+msgid "Put something in {where}"
+msgstr "Đặt thứ gì đó vào {where}"
+
+#: src/components/places/rack.tsx
+msgid "Set it up as a rack to put gear at its units."
+msgstr "Thiết lập nó thành tủ rack để đặt thiết bị vào các đơn vị."
+
+#: src/components/places/rack.tsx
+msgid "Set up {name} as a rack"
+msgstr "Thiết lập {name} thành tủ rack"
+
+#: src/components/places/rack.tsx
+msgid "Set up as a rack"
+msgstr "Thiết lập thành tủ rack"
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} inch"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Không thể hoàn tác: đã có thiết bị được đặt vào tủ rack từ đó"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Không thể hoàn tác: hiện có thiết bị nằm trên U{top}"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Lắp đặt"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "Trên sàn"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Chiều rộng tủ rack"
+
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "Không được lưu cùng: ảnh này được lưu ở một địa điểm mà mẫu không được chia sẻ. Hãy thêm lại ảnh, hoặc chia sẻ mẫu với địa điểm đó."

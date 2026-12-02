@@ -21423,6 +21423,129 @@ msgstr "导轨之间的宽度和前后深度：设备按此检查。"
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "留空即可：每个格子会根据外部尺寸算出内部尺寸。"
+#: src/components/places/rack.tsx
+msgid "{0} is above U{1}: move it lower first."
+msgstr "{0} 在 U{1} 以上：请先把它往下移。"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the front"
+msgstr "{label}，前面"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the rear"
+msgstr "{label}，后面"
+
+#: src/components/places/rack.tsx
+msgid "{label}, full depth"
+msgstr "{label}，全深度"
+
+#: src/components/places/rack.tsx
+msgid "1 to {0}."
+msgstr "1 到 {0}。"
+
+#: src/components/places/rack.tsx
+msgid "A rack is 1 to {0} units high."
+msgstr "机架高 1 到 {0}U。"
+
+#: src/components/places/rack.tsx
+msgid "Add it here"
+msgstr "添加到这里"
+
+#: src/components/places/rack.tsx
+msgid "Change {name}"
+msgstr "更改{name}"
+
+#: src/components/places/rack.tsx
+msgid "Change rack"
+msgstr "更改机架"
+
+#: src/components/places/rack.tsx
+msgid "Changed {name}"
+msgstr "已更改{name}"
+
+#: src/components/places/rack.tsx
+msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+msgstr "把设备拖到空闲单位上，或按“移动”，再按上下方向键和 Enter。"
+
+#: src/components/places/rack.tsx
+msgid "Drawn as a {size} rack on the map"
+msgstr "地图上画成 {size} 机架"
+
+#: src/components/places/rack.tsx
+msgid "Gear stays where it is; only the numbers on its units change."
+msgstr "设备留在原处；只是它所在单位的编号会变。"
+
+#: src/components/places/rack.tsx
+msgid "It is as high as it goes."
+msgstr "已经到最高处。"
+
+#: src/components/places/rack.tsx
+msgid "It is as low as it goes."
+msgstr "已经到最低处。"
+
+#: src/components/places/rack.tsx
+msgid "Or add a new thing"
+msgstr "或添加新物品"
+
+#: src/components/places/rack.tsx
+msgid "Picked up {0}. Up and down arrows move it, Enter puts it down."
+msgstr "已拿起{0}。上下方向键移动它，Enter 放下。"
+
+#: src/components/places/rack.tsx
+msgid "Put {0} down here"
+msgstr "把{0}放在这里"
+
+#: src/components/places/rack.tsx
+msgid "Put back at {0}."
+msgstr "已放回 {0}。"
+
+#: src/components/places/rack.tsx
+msgid "Put down"
+msgstr "放下"
+
+#: src/components/places/rack.tsx
+msgid "Put something here"
+msgstr "在这里放点东西"
+
+#: src/components/places/rack.tsx
+msgid "Put something in {where}"
+msgstr "在 {where} 放点东西"
+
+#: src/components/places/rack.tsx
+msgid "Set it up as a rack to put gear at its units."
+msgstr "把它设为机架，就能把设备放进各个单位。"
+
+#: src/components/places/rack.tsx
+msgid "Set up {name} as a rack"
+msgstr "把{name}设为机架"
+
+#: src/components/places/rack.tsx
+msgid "Set up as a rack"
+msgstr "设为机架"
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} 英寸"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "无法撤销：此后已有设备放入机架"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "无法撤销：现在有设备在 U{top} 以上"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "安装方式"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "落地"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "机架宽度"
 
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "不会随模板保存：此图片保存在模板未共享的空间中。请重新添加，或也共享到该空间。"

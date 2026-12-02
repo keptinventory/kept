@@ -13,7 +13,7 @@ import {
   serialsOf,
 } from '@kept/shared';
 import { storedCode } from '../../inventory/mock/codes';
-import { accessOf, liveThing, newId, now } from '../../inventory/mock/db';
+import { accessOf, liveThing, newId, now, rackAddressOf } from '../../inventory/mock/db';
 import type { MockState } from '../../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, route, sessionGate } from '../../mock/kit';
 import { capturePaths as p } from '../paths';
@@ -57,6 +57,37 @@ export function scanRoutes(state: MockState): MockRoute[] {
         })),
       };
     return null;
+  };
+
+  /** #484: a unit's address, after every real code missed: the gear there, else the rack; the
+   * same code on racks in two locations asks which. */
+  const byAddress = (text: string): ScanOutcome | null => {
+    const hits = rackAddressOf(inv(), text, (l) => access().visible(l));
+    const targetOf = (h: (typeof hits)[number]) =>
+      h.gearId
+        ? { kind: 'thing' as const, id: h.gearId, locationId: h.rack.locationId }
+        : { kind: 'place' as const, id: h.rack.id, locationId: h.rack.locationId, unit: h.unit };
+    const [only] = hits;
+    if (!only) return null;
+    if (hits.length === 1) return { outcome: 'open', target: targetOf(only) };
+    return {
+      outcome: 'legacy_ambiguous',
+      candidates: hits.map((h) => {
+        const target = targetOf(h);
+        const name =
+          target.kind === 'thing'
+            ? (inv().things.find((x) => x.id === target.id)?.name ?? '')
+            : h.rack.name;
+        return {
+          locationName: state.locations.find((l) => l.id === h.rack.locationId)?.name ?? '',
+          locationId: h.rack.locationId,
+          name,
+          kind: target.kind,
+          id: target.id,
+          ...(target.kind === 'place' ? { unit: h.unit } : {}),
+        };
+      }),
+    };
   };
 
   const resolveOne = (b: ScanResolveBody): ScanOutcome => {
@@ -151,13 +182,17 @@ export function scanRoutes(state: MockState): MockRoute[] {
           byThingCode(
             isProductCode(scan) ? productCodeForms(scan.code, b.format) : [scan.code],
             serialsOf(scan),
-          ) ?? {
+          ) ??
+          byAddress(b.text) ?? {
             outcome: 'barcode',
             barcode: { code: scan.code, lookupEnabled: cap().barcodeLookup },
           }
         );
       default:
-        return byThingCode([scan.text], [scan.text]) ?? { outcome: 'not_kept', text: scan.text };
+        return (
+          byThingCode([scan.text], [scan.text]) ??
+          byAddress(b.text) ?? { outcome: 'not_kept', text: scan.text }
+        );
     }
   };
 

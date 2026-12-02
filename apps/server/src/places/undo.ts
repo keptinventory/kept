@@ -13,6 +13,7 @@ import { AppError, conflict } from '../http/errors.js';
 import { requireCan } from '../locations/access.js';
 import { enqueueReindex } from '../search/jobs.js';
 import { gateFor } from '../serialize/gates.js';
+import { rackUndoProblem } from '../templates/rack-setup.js';
 import { conversionLosses } from '../things/losses.js';
 import {
   auditPlaceRelocations,
@@ -40,7 +41,18 @@ import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 // `place.trash` (T20): the trashed batch comes back, and what the trash moved out goes back in
 // (undoPlaceTrash below).
 
-const COLUMNS = ['name', 'kind_key', 'icon', 'sort', 'child_order', 'parent_id', 'size'] as const;
+const COLUMNS = [
+  'name',
+  'kind_key',
+  'icon',
+  'sort',
+  'child_order',
+  'parent_id',
+  'size',
+  'layout',
+] as const;
+/** Columns written back as JSON (#484). */
+const JSONB = new Set<string>(['size', 'layout']);
 type Column = (typeof COLUMNS)[number];
 const IS_COLUMN = new Set<string>(COLUMNS);
 
@@ -54,6 +66,7 @@ function imageOf(p: PlaceRow, customKeys: readonly string[]): Record<string, unk
     child_order: p.childOrder,
     parent_id: p.parentId,
     size: p.size ?? null,
+    layout: p.layout ?? null,
   };
   for (const key of customKeys) out[`custom.${key}`] = p.custom[key] ?? null;
   return out;
@@ -116,6 +129,11 @@ async function undoPlace(args: UndoArgs): Promise<void> {
       throw conflict("Can't undo: the place kind it had is archived or no longer exists.");
     }
   }
+  // #484: a rack going back to fewer units leaves no gear above its top.
+  if ('layout' in back) {
+    const problem = await rackUndoProblem(client, id, back.layout);
+    if (problem) throw problem;
+  }
   const parent = back.parent_id;
   if (typeof parent === 'string') {
     const under = await findPlace(client, parent, { trashed: 'any' });
@@ -130,9 +148,9 @@ async function undoPlace(args: UndoArgs): Promise<void> {
   for (const column of COLUMNS) {
     if (!(column in back)) continue;
     const value = back[column];
-    // A size (#484) is jsonb: written back as JSON, none as null.
-    values.push(column === 'size' && value !== null ? JSON.stringify(value) : value);
-    const cast = column === 'parent_id' ? '::uuid' : column === 'size' ? '::jsonb' : '';
+    // A size and a rack's layout (#484) are jsonb: written back as JSON, none as null.
+    values.push(JSONB.has(column) && value !== null ? JSON.stringify(value) : value);
+    const cast = column === 'parent_id' ? '::uuid' : JSONB.has(column) ? '::jsonb' : '';
     sets.push(`${column} = $${values.length}${cast}`);
   }
   if (customKeys.length > 0) {

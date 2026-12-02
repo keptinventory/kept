@@ -57,5 +57,8 @@ export const placeSearch = listSearch(CONTENTS_FILTERS, {
   show: z.optional(z.catch(z.enum(['room', 'attention']), 'room')),
   debug: word,
   dim: z.optional(z.catch(z.enum(['2d', '3d']), '2d')),
+  /** #484: a rack opened at a unit (its address scanned or searched), as the rack numbers it;
+   * 1 to 60 (RACK_LIMITS, not imported: this module is in the entry chunk). */
+  u: z.optional(z.catch(z.optional(z.number().check(z.minimum(1), z.maximum(60))), undefined)),
   cover: word,
 });

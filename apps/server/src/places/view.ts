@@ -5,6 +5,7 @@ import {
   DERIVED_STATES,
   type DerivedState,
   FIELD_KINDS,
+  RACK_MOUNTS,
   tsQuery,
 } from '@kept/shared';
 import type pg from 'pg';
@@ -28,6 +29,7 @@ import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { customForView, type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { FurnitureViewSchema, furnitureViewOf } from '../templates/furniture-view.js';
+import { drawnAsRack } from '../templates/rack-setup.js';
 import { RackViewSchema, rackViewOf } from '../templates/rack-view.js';
 import {
   templateIdOfLayout,
@@ -188,6 +190,8 @@ export const PlaceViewSchema = z.object({
   size: SizeSchema.nullable(),
   /** Its inside: its own, or, for a compartment, its furniture's (#484); null: not known. */
   inside: PlaceInsideSchema.nullable(),
+  /** #484: drawn on the map as a rack shape and not set up yet: the rack it stands for. */
+  drawnAsRack: z.object({ units: z.number().int(), mount: z.enum(RACK_MOUNTS) }).nullable(),
   /** #432: furniture made from one of the account's templates that has no photo of its own yet:
    * the template's picture, shown marked as a placeholder (templates/template-picture.ts); null
    * otherwise. A real photo always wins. */
@@ -252,14 +256,16 @@ export type PlaceRow = {
   custom: Record<string, unknown>;
   /** Its real size as stored (#484), or null. */
   size: unknown;
+  /** Furniture's or a rack's layout as stored (#238, #373), or null. */
+  layout: unknown;
   deletedAt: Date | null;
   trashBatchId: string | null;
   rowVersion: number;
 };
 
 const PLACE_COLUMNS = `p.id, p.location_id, l.owner_account_id, p.parent_id, p.name, p.kind_key,
-  p.icon, p.sort, p.is_unplaced, p.child_order, p.custom, p.size, p.deleted_at, p.trash_batch_id,
-  p.row_version`;
+  p.icon, p.sort, p.is_unplaced, p.child_order, p.custom, p.size, p.layout, p.deleted_at,
+  p.trash_batch_id, p.row_version`;
 
 type RawPlace = {
   id: string;
@@ -274,6 +280,7 @@ type RawPlace = {
   child_order: ChildOrder;
   custom: Record<string, unknown>;
   size: unknown;
+  layout: unknown;
   deleted_at: Date | null;
   trash_batch_id: string | null;
   row_version: number;
@@ -292,6 +299,7 @@ const placeRowOf = (r: RawPlace): PlaceRow => ({
   childOrder: r.child_order,
   custom: r.custom ?? {},
   size: r.size ?? null,
+  layout: r.layout ?? null,
   deletedAt: r.deleted_at,
   trashBatchId: r.trash_batch_id,
   rowVersion: r.row_version,
@@ -695,6 +703,7 @@ export async function placeView(
     rack: await rackViewOf(client, place.id),
     size: sizeForView(place.size),
     inside: await insideOfPlace(client, place.id),
+    drawnAsRack: await drawnAsRack(client, place.id),
     // #432: only while it has no cover of its own (#435's rule): a real photo always wins.
     templatePicture: rows[0]?.cover_id ? null : await placeholderOf(client, files, place.id),
     rowVersion: place.rowVersion,

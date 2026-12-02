@@ -43,6 +43,10 @@ export type Val =
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
    * them, #499), or null: off its unit. */
   | { t: 'rack'; at: { u: number; face: 'front' | 'rear'; full: boolean } | null }
+  /** update_place (#484): a rack's numbering, width (inches) and mount. */
+  | { t: 'numbering'; v: 'bottom' | 'top' }
+  | { t: 'rackWidth'; v: 19 | 10 }
+  | { t: 'mount'; v: 'floor' | 'wall' }
   /** add_thing, update_thing, update_place (#484): the boxes of a real size the call sets, in
    * millimetres: a box it clears is null, one it leaves alone is absent. */
   | { t: 'realSize'; outside?: SizeBox | null; inside?: SizeBox | null };
@@ -125,6 +129,9 @@ export type FieldKey =
   | 'places'
   | 'rack'
   | 'rackUnits'
+  | 'numbering'
+  | 'rackWidth'
+  | 'mount'
   | 'realSize'
   | 'damaged'
   | 'takenBackBy';
@@ -432,6 +439,23 @@ export function rowsOf(p: Proposal): CardRow[] {
       for (const [k, v] of Object.entries(rec(f.custom)))
         push('custom', { t: 'text', v: `${k}: ${v === null ? '' : String(v)}` });
       push('realSize', realSize(f.outside, f.inside));
+      // #484: a rack set up or changed, each part it sets as it was (nothing: not a rack yet).
+      if ('rack' in f) {
+        const r = rec(f.rack);
+        const was = b.rack === null || b.rack === undefined ? null : rec(b.rack);
+        const units = (v: unknown): Val | undefined =>
+          typeof v === 'number' ? { t: 'text', v: `${v}U` } : undefined;
+        const numbering = (v: unknown): Val | undefined =>
+          v === 'bottom' || v === 'top' ? { t: 'numbering', v } : undefined;
+        const width = (v: unknown): Val | undefined =>
+          v === 19 || v === 10 ? { t: 'rackWidth', v } : undefined;
+        const mount = (v: unknown): Val | undefined =>
+          v === 'floor' || v === 'wall' ? { t: 'mount', v } : undefined;
+        push('rackUnits', units(r.units), units(was?.units));
+        push('numbering', numbering(r.numbering), numbering(was?.numbering));
+        push('rackWidth', width(r.width), width(was?.width));
+        push('mount', mount(r.mount), mount(was?.mount));
+      }
       if (a.move === 'up' || a.move === 'down') push('step', { t: 'step', v: a.move });
       if (a.turn === 'right' || a.turn === 'left')
         push('turn', { t: 'turn', v: a.turn, renumber: a.renumber === true });

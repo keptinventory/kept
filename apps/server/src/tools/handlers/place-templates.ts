@@ -120,7 +120,7 @@ const builtinItems = (): Item[] => [
     (b): Item => ({
       id: b.key,
       builtin: true,
-      layout: { kind: 'rack', units: b.layout.units },
+      layout: b.layout,
       kind: FURNITURE_KIND,
       compartment_kind: null,
       outer_size: null,
@@ -128,7 +128,7 @@ const builtinItems = (): Item[] => [
       shared_with: [],
       can_edit: false,
       untrusted: {
-        name: `${b.layout.width}-inch rack, ${b.layout.units}U${b.layout.mount === 'wall' ? ' on a wall' : ''}`,
+        name: rackName(b),
         compartment_name: null,
         code_pattern: null,
         product_url: null,
@@ -157,7 +157,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const layoutWords = (v: PlaceTemplate) =>
   v.layout.kind === 'grid'
     ? `${v.layout.across} × ${v.layout.up} cubes`
-    : `${v.layout.count} ${v.layout.kind === 'levels' ? 'shelves' : 'drawers'}`;
+    : v.layout.kind === 'rack'
+      ? `a ${v.layout.units}U rack`
+      : `${v.layout.count} ${v.layout.kind === 'levels' ? 'shelves' : 'drawers'}`;
+
+/** A built-in rack template's name, in English. */
+const rackName = (b: (typeof BUILTIN_RACK_TEMPLATES)[number]) =>
+  `${b.layout.width}-inch rack, ${b.layout.units}U${b.layout.mount === 'wall' ? ' on a wall' : ''}`;
 
 /**
  * One of the account's templates by id or name (normalised). A name two templates share is
@@ -225,7 +231,8 @@ export const listPlaceTemplatesTool: Handler<'list_place_templates'> = {
 
 type Fields = Partial<{
   name: string;
-  layout: PlaceTemplate['layout'];
+  /** Checked by the form's schema (the rack's width and units are the service's, #484). */
+  layout: { kind: string };
   kind: string;
   compartment_kind: string;
   compartment_name: string;
@@ -292,8 +299,17 @@ async function sourceOf(op: Op, locationId: string, ref: string) {
       pictureFileId: null,
     };
   }
-  if (builtinRackTemplate(ref)) {
-    throw invalid('Check from: a rack template isn’t copied; create_place makes a rack.');
+  // #484: a built-in rack copies as one of the account's rack templates.
+  const rack = builtinRackTemplate(ref);
+  if (rack) {
+    return {
+      fields: {
+        name: `${rackName(rack)} (copy)`,
+        layout: rack.layout,
+        kindKey: FURNITURE_KIND,
+      } as Record<string, unknown>,
+      pictureFileId: null,
+    };
   }
   const { view } = await ownTemplateNamed(op, locationId, ref);
   return {
@@ -330,13 +346,22 @@ export const createPlaceTemplateTool: Handler<'create_place_template'> = {
       ...bodyOf(fields),
       locationIds,
     };
-    if (merged.compartmentName === undefined && merged.layout) {
-      merged.compartmentName =
-        DEFAULT_COMPARTMENT_NAMES[(merged.layout as PlaceTemplate['layout']).kind];
-    }
-    if (merged.compartmentKindKey === undefined && merged.layout) {
-      const kind = (merged.layout as PlaceTemplate['layout']).kind;
-      merged.compartmentKindKey = kind === 'grid' ? 'cube' : kind === 'levels' ? 'shelf' : 'drawer';
+    const kind = (merged.layout as PlaceTemplate['layout'] | undefined)?.kind;
+    if (kind === 'rack') {
+      // #484: a rack has no compartments: a copy of furniture made a rack drops them, and only
+      // the ones asked for here are kept, for the form's own refusal.
+      const asked = bodyOf(fields);
+      for (const key of ['compartmentKindKey', 'compartmentName', 'codePattern']) {
+        if (!(key in asked)) delete merged[key];
+      }
+    } else if (kind) {
+      if (merged.compartmentName === undefined || merged.compartmentName === null) {
+        merged.compartmentName = DEFAULT_COMPARTMENT_NAMES[kind];
+      }
+      if (merged.compartmentKindKey === undefined || merged.compartmentKindKey === null) {
+        merged.compartmentKindKey =
+          kind === 'grid' ? 'cube' : kind === 'levels' ? 'shelf' : 'drawer';
+      }
     }
     // A copy keeps the source's picture where the caller may use it for these locations.
     if (

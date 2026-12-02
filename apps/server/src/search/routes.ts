@@ -91,6 +91,8 @@ const SearchResponse = z.object({
       kindKey: z.string(),
       icon: z.string().nullable(),
       path: z.array(PathStep),
+      /** #484: found by a unit's address (`RACK1-U12`): the unit, as the rack numbers it. */
+      unit: z.number().int().optional(),
       /** #435: its cover photo's thumbnail, or null. */
       thumbUrl: z.string().nullable(),
       /** #432: `thumbUrl` is its template's picture (it has no cover yet). */

@@ -20,6 +20,9 @@
  * - **Shown in the rack's numbering**: U1 at the bottom (the usual way), or at the top.
  */
 
+import { layoutProblem, type PlaceLayout } from './place-templates.js';
+import { storedCodeOf } from './short-code.js';
+
 export const RACK_WIDTHS = [19, 10] as const;
 export type RackWidth = (typeof RACK_WIDTHS)[number];
 
@@ -264,6 +267,119 @@ export function elevationOf(
   if (run) rows.push({ kind: 'empty', ...run });
   return rows;
 }
+
+/**
+ * The units a piece of gear is moved to by one step of the keyboard (#484): `dir` 1 is up the
+ * rack, -1 down, in whole units, skipping past what is in the way to the next spot it fits.
+ * Counted from the bottom; null when no spot that way fits (it stays where it is).
+ */
+export function nextSpot(
+  rack: Pick<RackLayout, 'units'>,
+  gear: Gear & { at: RackPosition },
+  others: readonly Gear[],
+  dir: 1 | -1,
+): number | null {
+  for (let u = gear.at.u + dir; u >= 1 && u + unitsOf(gear) <= rack.units + 1; u += dir) {
+    if (!rackProblem(rack, { ...gear, at: { ...gear.at, u } }, others)) return u;
+  }
+  return null;
+}
+
+/**
+ * Where a piece dropped on a run of free units goes (#484): its top at the unit under the pointer
+ * (`fraction` 0 is the run's top edge, 1 its bottom), kept inside the run where it fits, in whole
+ * units. `from` and `to` count from the bottom, `to` the higher.
+ */
+export function dropStart(run: { from: number; to: number }, fraction: number, units: number) {
+  const span = run.to - run.from + 1;
+  const f = Number.isFinite(fraction) ? Math.min(Math.max(fraction, 0), 0.999) : 0;
+  const under = run.to - Math.floor(f * span);
+  const tall = Math.max(Math.ceil(units), 1);
+  return Math.max(run.from, Math.min(under, run.to) - tall + 1);
+}
+
+/** The gear that would end past the top of a rack `units` high (#484), ids from the highest. */
+export function gearAbove(units: number, gear: readonly Gear[]): string[] {
+  return gear
+    .filter(
+      (g): g is Gear & { at: RackPosition } =>
+        g.at !== null && unitsOf(g) > 0 && g.at.u + unitsOf(g) > units + 1,
+    )
+    .sort((a, b) => b.at.u - a.at.u)
+    .map((g) => g.id);
+}
+
+/**
+ * The piece of gear in unit `shown` (the rack's numbering) (#484): the one on the front first,
+ * else the one on the rear; null when the unit is free.
+ */
+export function gearAtUnit(
+  rack: Pick<RackLayout, 'units' | 'numbering'>,
+  gear: readonly Gear[],
+  shown: number,
+): string | null {
+  const u = shownUnit(rack, shown);
+  const halves = [2 * (u - 1), 2 * (u - 1) + 1];
+  const covering = gear.filter(
+    (g) => g.at && unitsOf(g) > 0 && halvesOf(g.at.u, unitsOf(g)).some((h) => halves.includes(h)),
+  );
+  const front = covering.find((g) => g.at && (g.at.full || g.at.face === 'front'));
+  return (front ?? covering[0])?.id ?? null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Unit addresses
+// ---------------------------------------------------------------------------------------------
+
+/** A unit's address (#484): the rack's own code, then the unit as the rack numbers it, `RACK1-U12`.
+ * Western digits, left to right, in every language: the rails print it so. */
+export const rackAddress = (code: string, shown: number): string => `${code}-U${shown}`;
+
+/**
+ * Text read as a unit address (#484): the rack's code as stored (`storedCodeOf`: upper case,
+ * Eastern digits folded) and the unit as the rack numbers it, or null. `RACK1-U12`, `rack1-u012`
+ * and `RACK1–U12` (a dash a phone keyboard types) all read as RACK1, U12. Whole units only, 1 to
+ * the most a rack has.
+ */
+export function parseRackAddress(text: string): { code: string; unit: number } | null {
+  const m = /^(.+?)\s*[-\u2010-\u2015]\s*U0*(\d{1,3})$/.exec(storedCodeOf(text));
+  if (!m) return null;
+  const code = (m[1] as string).trim();
+  const unit = Number(m[2]);
+  if (!code || unit < 1 || unit > RACK_LIMITS.units) return null;
+  return { code, unit };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rack shapes on the map
+// ---------------------------------------------------------------------------------------------
+
+/** The map's fixed rack shapes (#171) and the rack each stands for (#484): drawn as one of these,
+ * a place can be set up as a rack with these units and mount. */
+export const RACK_SHAPES: Readonly<Record<string, Pick<RackLayout, 'units' | 'mount'>>> = {
+  rack_wall_6u: { units: 6, mount: 'wall' },
+  rack_wall_12u: { units: 12, mount: 'wall' },
+  rack_24u: { units: 24, mount: 'floor' },
+  rack_42u: { units: 42, mount: 'floor' },
+};
+
+/** The rack a map shape stands for, or null when it isn't one of the rack shapes. */
+export const rackOfShape = (model: string | null | undefined) =>
+  (model && Object.hasOwn(RACK_SHAPES, model) ? RACK_SHAPES[model] : null) ?? null;
+
+// ---------------------------------------------------------------------------------------------
+// Racks in your own templates
+// ---------------------------------------------------------------------------------------------
+
+/** A place template's layout (#238, #484): furniture with compartments, or a rack. */
+export type TemplateLayout = PlaceLayout | RackLayout;
+
+export const isRackLayout = (layout: TemplateLayout): layout is RackLayout =>
+  layout.kind === 'rack';
+
+/** Why a template's layout can't be made, or null: a rack's units, or furniture's sizes. */
+export const templateLayoutProblem = (layout: TemplateLayout): string | null =>
+  isRackLayout(layout) ? rackUnitsProblem(layout.units) : layoutProblem(layout);
 
 // ---------------------------------------------------------------------------------------------
 // Built-in rack templates
