@@ -48,7 +48,6 @@ import {
   PLACE_LAYOUT_LIMITS,
   PLACE_ORIENTATIONS,
   RACK_FACES,
-  RACK_LIMITS,
   RACK_MOUNTS,
   RACK_NUMBERINGS,
   ROLES,
@@ -915,7 +914,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields or the order inside it; `rack` sets it up as a rack or changes one. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
+      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -938,16 +937,15 @@ export const TOOL_DEFS = Object.freeze({
             // #484: its inside, and furniture's or a rack's outside, mm [W, D, H].
             inside: mmBox.nullable(),
             outside: mmBox.nullable().describe('Furniture, mm [W, D, H]'),
-            // #484: a rack's units or numbering changed, or a place set up as a rack.
+            // #484: a rack set up or changed; ranges left to the service, as create_place's.
             rack: z
               .object({
-                units: z.number().int().min(1).max(RACK_LIMITS.units),
+                units: z.number().int(),
                 numbering: z.enum(RACK_NUMBERINGS),
-                width: z.union([z.literal(19), z.literal(10)]).describe('Inches'),
+                width: z.number().int(),
                 mount: z.enum(RACK_MOUNTS),
               })
-              .partial()
-              .describe('Set up as a rack, or change one; fewer units are refused below gear'),
+              .partial(),
           })
           .partial()
           .optional(),
