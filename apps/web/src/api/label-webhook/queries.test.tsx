@@ -194,6 +194,21 @@ describe('the label webhook mock', () => {
 });
 
 describe('the label webhook hooks', () => {
+  it('usePrintLabel hands out the same mutate functions on every render', async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    vi.stubGlobal('fetch', createMockApi(state).fetch as typeof fetch);
+    const { result, rerender } = renderHook(() => usePrintLabel(L), { wrapper });
+    const { mutate, mutateAsync } = result.current;
+    rerender();
+    await act(async () => {
+      await result.current.mutateAsync({ target: THING });
+    });
+    rerender();
+    expect(result.current.mutate).toBe(mutate);
+    expect(result.current.mutateAsync).toBe(mutateAsync);
+  });
+
   it('sends one Idempotency-Key per click, the same one only when no answer came', async () => {
     const state = use(ownerScenario());
     seedLabelWebhook(state, L);
