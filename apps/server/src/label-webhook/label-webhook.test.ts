@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb, withSuperuser } from '../../test/db.js';
@@ -860,6 +861,185 @@ describe('the audit', () => {
     ).rows;
     expect(open[0]?.n).toBe(0);
     expect((await pending).statusCode).toBe(502);
+  });
+});
+
+describe('a repeated print, a failed audit and races', () => {
+  const printKeyed = (key: string, extra: Record<string, unknown> = {}) =>
+    call(t, `/api/v1/locations/${home.id}/label-webhook/print`, {
+      as: ivy,
+      method: 'POST',
+      headers: { 'idempotency-key': key },
+      body: { target: { kind: 'thing', id: drill }, ...extra },
+    });
+  const printAudits = async () =>
+    (await auditOf()).filter((a) => a.action === 'label_webhook.print');
+
+  it('same_idempotency_key_replays_without_a_second_send_or_audit', async () => {
+    ok(await put(ivy));
+    const one = await printKeyed('print-key-1');
+    const two = await printKeyed('print-key-1');
+    expect(one.statusCode).toBe(200);
+    expect(two.statusCode).toBe(200);
+    expect(two.body).toBe(one.body);
+    expect(two.headers['idempotent-replayed']).toBe('true');
+    expect(one.headers['idempotent-replayed']).toBeUndefined();
+    expect(rx.received).toHaveLength(1);
+    expect(await printAudits()).toHaveLength(1);
+    // Another key is another request.
+    expect((await printKeyed('print-key-2')).statusCode).toBe(200);
+    expect(rx.received).toHaveLength(2);
+    expect(await printAudits()).toHaveLength(2);
+    // The same key for a different request is refused, and sends nothing.
+    const mismatch = await printKeyed('print-key-1', { copies: 5 });
+    expect(mismatch.statusCode).toBe(409);
+    expect(mismatch.json()).toMatchObject({ code: 'idempotency_mismatch' });
+    expect(rx.received).toHaveLength(2);
+  });
+
+  it('a_failed_send_replays_as_the_same_502', async () => {
+    rx.reply(500);
+    ok(await put(ivy));
+    const one = await printKeyed('print-key-fail');
+    rx.reply(201); // the receiver has recovered; the repeat is still the first answer
+    const two = await printKeyed('print-key-fail');
+    expect(one.statusCode).toBe(502);
+    expect(two.statusCode).toBe(502);
+    expect(two.json()).toEqual(one.json());
+    expect(rx.received).toHaveLength(1);
+    expect(await printAudits()).toHaveLength(1);
+  });
+
+  const unprinted = async () =>
+    ok(await call(t, `/api/v1/labels/summary?locationId=${home.id}`, { as: ivy }))
+      .unprinted as number;
+  const printedAt = async () =>
+    (
+      await own<{ printed_at: Date | null }>(
+        db,
+        `SELECT printed_at FROM public.short_ids WHERE thing_id = $1 AND state = 'assigned' AND is_primary`,
+        [drill],
+      )
+    )[0]?.printed_at ?? null;
+
+  it('a_taken_label_counts_as_printed_once_and_a_repeat_keeps_the_first_time', async () => {
+    ok(await put(ivy));
+    await own(db, 'UPDATE public.short_ids SET printed_at = NULL WHERE thing_id = $1', [drill]);
+    const before = await unprinted();
+    expect(await printedAt()).toBeNull();
+    ok(await printKeyed('print-key-printed'));
+    const first = await printedAt();
+    expect(first).not.toBeNull();
+    expect(await unprinted()).toBe(before - 1);
+    // A repeat of the request, and a new one, change nothing about when it was printed.
+    ok(await printKeyed('print-key-printed'));
+    ok(await printKeyed('print-key-printed-2'));
+    expect((await printedAt())?.getTime()).toBe(first?.getTime());
+  });
+
+  it('a_refused_or_timed_out_label_stays_unprinted', async () => {
+    ok(await put(ivy));
+    await own(db, 'UPDATE public.short_ids SET printed_at = NULL WHERE thing_id = $1', [drill]);
+    const before = await unprinted();
+    rx.reply(500);
+    expect((await printDrill()).statusCode).toBe(502);
+    rx.reply(201);
+    rx.hang(true);
+    expect((await printDrill()).statusCode).toBe(502);
+    expect(await printedAt()).toBeNull();
+    expect(await unprinted()).toBe(before);
+  });
+
+  it('an_audit_failure_after_a_send_still_answers_200_and_says_so', async () => {
+    ok(await put(ivy));
+    await own(
+      db,
+      `CREATE FUNCTION public.t_refuse_print_audit() RETURNS trigger LANGUAGE plpgsql AS
+       $$ BEGIN RAISE EXCEPTION 'audit refused'; END $$`,
+    );
+    await own(
+      db,
+      `CREATE TRIGGER t_refuse_print_audit BEFORE INSERT ON public.audit_events
+         FOR EACH ROW WHEN (NEW.action = 'label_webhook.print')
+         EXECUTE FUNCTION public.t_refuse_print_audit()`,
+    );
+    try {
+      const res = await printKeyed('print-key-audit');
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toEqual({ ok: true, status: 201, auditRecorded: false });
+      expect(rx.received).toHaveLength(1); // the label went out
+      expect(await printAudits()).toHaveLength(0);
+      expect(res.body).not.toContain(SECRET);
+      expect(logLines.join('\n')).toContain('label webhook audit failed');
+      expect(logLines.join('\n')).not.toContain(SECRET);
+    } finally {
+      await own(db, 'DROP TRIGGER t_refuse_print_audit ON public.audit_events');
+      await own(db, 'DROP FUNCTION public.t_refuse_print_audit()');
+    }
+  });
+
+  it('another_locations_object_without_a_code_is_404_not_409', async () => {
+    ok(await put(ivy));
+    const bare = (await createThing(t, ivy, second, { name: 'Bare elsewhere' })).id;
+    await own(db, `UPDATE public.short_ids SET state = 'retired' WHERE thing_id = $1`, [bare]);
+    const res = await printLabel(ivy, { kind: 'thing', id: bare });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toMatchObject({ code: 'not_found' });
+    expect(rx.received).toHaveLength(0);
+  });
+
+  /** A save that has to wait for a row another transaction holds, then loses to it. */
+  async function racing<T>(hold: (c: pg.Client) => Promise<void>, rival: () => Promise<T>) {
+    const holder = new pg.Client({ connectionString: db.urls.owner });
+    await holder.connect();
+    try {
+      await holder.query('BEGIN');
+      await hold(holder);
+      const pending = rival();
+      await new Promise((r) => setTimeout(r, 600)); // it is now waiting on the held row
+      await holder.query('COMMIT');
+      return await pending;
+    } finally {
+      await holder.end();
+    }
+  }
+
+  it('two_first_puts_at_once_the_loser_is_a_409', async () => {
+    const id = randomUUID();
+    const config = { secret: null, params: {}, url: hookUrl(), headerName: null };
+    const res = await racing(
+      async (c) => {
+        await c.query(
+          `INSERT INTO public.label_webhooks (id, location_id, url, header_name, config_ciphertext,
+                                              key_version, created_by)
+           VALUES ($1, $2, $3, NULL, $4::jsonb, 1, $5)`,
+          [
+            id,
+            home.id,
+            hookUrl(),
+            JSON.stringify(sealLabelWebhookConfig(master, id, config)),
+            ivy.userId,
+          ],
+        );
+      },
+      () => put(ivy, { url: hookUrl() }),
+    );
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({ code: 'conflict' });
+    expect(await own(db, 'SELECT 1 FROM public.label_webhooks')).toHaveLength(1);
+  });
+
+  it('a_put_whose_row_was_deleted_meanwhile_is_a_409_not_a_500', async () => {
+    ok(await put(ivy));
+    const res = await racing(
+      async (c) => {
+        await c.query('DELETE FROM public.label_webhooks');
+      },
+      () => put(ivy, base({ params: { printer: 'x' } })),
+    );
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({ code: 'conflict' });
+    expect(await own(db, 'SELECT 1 FROM public.label_webhooks')).toHaveLength(0);
   });
 });
 
