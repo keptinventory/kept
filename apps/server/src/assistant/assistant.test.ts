@@ -1039,6 +1039,9 @@ describe('writes are proposals the person confirms', () => {
       callId: 'pl1',
       rack: { units: 12, numbering: 'bottom', width: 19, mount: 'wall' },
     });
+  });
+
+  it('an update_place card setting a place up as a rack holds nothing before', async () => {
     const plain = await place(db, home, 'Cellar cabinet');
     const setUp = await proposePlace(
       { place_id: plain, fields: { rack: { units: 6 } } },
