@@ -17,7 +17,7 @@ Chủ sở hữu hoặc quản trị viên của địa điểm: **Cài đặt �
 |---|---|
 | **Địa chỉ webhook** | Bắt buộc. Nơi Kept gửi nhãn, như `https://labels.example.com/print`. `http` hoặc `https`, tối đa 500 ký tự, không có `#fragment`. |
 | **Tên tiêu đề** | Tùy chọn. Tiêu đề mang mã bí mật, như `Authorization`. Chữ cái, chữ số và dấu gạch ngang, bắt đầu bằng một chữ cái. Không phải tên mà HTTP hoặc chính Kept sử dụng, như `Host`, `Cookie`, `Content-*`, `Proxy-*` hay `Kept-*`. |
-| **Bí mật** | Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu. Ký tự in được, không có khoảng trắng, tối đa 512. |
+| **Mã bí mật** | Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu. Ký tự in được, không có khoảng trắng, tối đa 512. |
 | **Tham số** | Tùy chọn. Tối đa 20 cặp tên và giá trị, gửi kèm mỗi yêu cầu dưới dạng `params`: tên máy in, khổ nhãn, bất cứ thứ gì bộ nhận của bạn cần. Tên gồm chữ cái, chữ số và `_ . -`; một giá trị dài tối đa 200 ký tự. |
 
 **Kiểm tra webhook** gửi một nhãn mẫu đến địa chỉ đã lưu và hiển thị trạng thái mà bộ nhận phản hồi. Mẫu là một yêu cầu `label.print` thật với dữ liệu bịa («Cordless drill» trong «Home»): bộ nhận của bạn không phân biệt được nó với một lần in, nên **nó có thể in nhãn thật**. Tối đa sáu lần kiểm tra mỗi phút.
@@ -63,7 +63,7 @@ Một POST cho mỗi lần in, dạng JSON. Một đồ vật và một vật ch
 | `quantity` | Chỉ đồ vật và vật chứa |
 | `details` | Xem bên dưới |
 
-`details` của một **đồ vật** hoặc **vật chứa**: `type`, `brand`, `model`, `serial` và `condition` (văn bản hoặc `null`), `lifecycle` (như `in_use`), `container` (`true` với vật chứa), `tags` (tên) và `purchase`, là `null` hoặc chỉ chứa `purchased_on`, một ngày. **Vật chứa** còn có `contents`, số đồ vật nằm trực tiếp trong nó. `details` của một **địa điểm**: `place_kind`, `children` (các nơi con trực tiếp) và `things` (đồ vật nằm trực tiếp ở đó).
+`details` của một **đồ vật** hoặc **vật chứa**: `type`, `brand`, `model`, `serial` và `condition` (văn bản hoặc `null`), `lifecycle` (như `in_use`), `container` (`true` với vật chứa), `tags` (tên) và `purchase`, là `null` hoặc chỉ chứa `purchased_on` (một ngày hoặc `null`). **Vật chứa** còn có `contents`, số đồ vật nằm trực tiếp trong nó. `details` của một **địa điểm**: `place_kind`, `children` (các nơi con trực tiếp) và `things` (đồ vật nằm trực tiếp ở đó).
 
 **Những gì không bao giờ được gửi:** ghi chú, giá, biên lai và tệp, ảnh, và bất cứ thứ gì của đồ vật không được liệt kê ở đây. Kept chọn các trường từ một danh sách cố định; nó không chuyển tiếp bản ghi.
 
@@ -178,13 +178,15 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` là `thing` (vật chứa cũng là một đồ vật) hoặc `place`; `copies` là tùy chọn, từ 1 đến 99, mặc định 1. Phản hồi là `{"ok": true, "status": 200}`, trong đó `status` là điều bộ nhận của bạn đã trả lời.
+`kind` là `thing` (vật chứa cũng là một đồ vật) hoặc `place`; `copies` là tùy chọn, từ 1 đến 99, mặc định 1. Phản hồi là `{"ok": true, "status": 200}`, trong đó `status` là điều bộ nhận của bạn đã trả lời. Nếu nhãn đã được gửi đi nhưng Kept không ghi được dòng lịch sử, phản hồi có thêm `"auditRecorded": false`; nhãn đã được gửi, và lặp lại với cùng khóa sẽ gửi lần nữa.
 
 Hãy gửi một `Idempotency-Key`: một lần lặp lại cùng yêu cầu với cùng khóa được trả lời từ lần đầu, kèm `Idempotent-Replayed: true`, và không gửi nhãn thứ hai cũng không ghi dòng lịch sử thứ hai ([tính idempotent](/developers/api/#idempotency)). Không có khóa thì mỗi lệnh gọi đều in.
 
 | Phản hồi | Nghĩa là |
 |---|---|
+| `403` | Người dùng của token không được in nhãn trong địa điểm này (không có `labels.use`) |
 | `404` | Địa điểm không có webhook nhãn, hoặc đồ vật hay nơi đó không phải thứ bạn thấy được |
+| `409 conflict` | Webhook đã lưu không còn khớp với bản sao niêm phong của nó: hãy lưu lại trong ứng dụng |
 | `409 label_code_pending` | Nhãn chưa có ID ngắn |
 | `429` | Hơn 30 lần in mỗi phút trong địa điểm này |
 | `502 webhook_failed` | Bộ nhận không nhận. `reason` là `timeout`, `network`, `private_address`, `redirect_refused` hoặc `http_<status>` |

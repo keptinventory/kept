@@ -63,7 +63,7 @@ Un POST par impression, en JSON. Un objet et un contenant ont la même forme, le
 | `quantity` | Objets et contenants seulement |
 | `details` | Voir ci-dessous |
 
-`details` d’un **objet** ou d’un **contenant** : `type`, `brand`, `model`, `serial` et `condition` (texte ou `null`), `lifecycle` (comme `in_use`), `container` (`true` pour un contenant), `tags` (noms) et `purchase`, qui vaut `null` ou contient seulement `purchased_on`, une date. Un **contenant** a aussi `contents`, le nombre d’objets directement dedans. `details` d’un **emplacement** : `place_kind`, `children` (ses sous-emplacements directs) et `things` (les objets qui s’y trouvent directement).
+`details` d’un **objet** ou d’un **contenant** : `type`, `brand`, `model`, `serial` et `condition` (texte ou `null`), `lifecycle` (comme `in_use`), `container` (`true` pour un contenant), `tags` (noms) et `purchase`, qui vaut `null` ou contient seulement `purchased_on` (une date ou `null`). Un **contenant** a aussi `contents`, le nombre d’objets directement dedans. `details` d’un **emplacement** : `place_kind`, `children` (ses sous-emplacements directs) et `things` (les objets qui s’y trouvent directement).
 
 **Ce qui n’est jamais envoyé :** les notes, les prix, les reçus et fichiers, les photos, ni rien d’un objet qui ne figure pas ici. Kept choisit des champs dans une liste fixe ; il ne transmet pas l’enregistrement.
 
@@ -178,13 +178,15 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` vaut `thing` (un contenant est un objet) ou `place` ; `copies` est facultatif, de 1 à 99, et vaut 1 par défaut. La réponse est `{"ok": true, "status": 200}`, où `status` est ce que votre récepteur a répondu.
+`kind` vaut `thing` (un contenant est un objet) ou `place` ; `copies` est facultatif, de 1 à 99, et vaut 1 par défaut. La réponse est `{"ok": true, "status": 200}`, où `status` est ce que votre récepteur a répondu. Si l’étiquette est partie mais que Kept n’a pas pu écrire sa ligne d’historique, la réponse porte en plus `"auditRecorded": false` ; l’étiquette a été envoyée, et une répétition avec la même clé envoie de nouveau.
 
 Envoyez une `Idempotency-Key` : une répétition de la même requête avec la même clé reçoit la réponse de la première, avec `Idempotent-Replayed: true`, et n’envoie pas une seconde étiquette ni n’écrit une seconde ligne d’historique ([idempotence](/developers/api/#idempotency)). Sans clé, chaque appel imprime.
 
 | Réponse | Signification |
 |---|---|
+| `403` | L’utilisateur du jeton n’a pas le droit d’imprimer des étiquettes dans ce lieu (pas de `labels.use`) |
 | `404` | Le lieu n’a pas de webhook d’étiquettes, ou l’objet ou l’emplacement n’est pas de ceux que vous pouvez voir |
+| `409 conflict` | Le webhook enregistré ne correspond plus à sa copie scellée : enregistrez-le de nouveau dans l’application |
 | `409 label_code_pending` | L’étiquette n’a pas encore d’ID court |
 | `429` | Plus de 30 impressions par minute dans ce lieu |
 | `502 webhook_failed` | Le récepteur ne l’a pas pris. `reason` vaut `timeout`, `network`, `private_address`, `redirect_refused` ou `http_<status>` |

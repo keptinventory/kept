@@ -3,7 +3,7 @@ title: Etiketten-Webhook
 description: "Ein Etikett an einen eigenen Druckdienst schicken statt im Browser zu drucken: einrichten, was Kept sendet, wie es signiert wird und Drucken über die API."
 ---
 
-Ein **Etiketten-Webhook** sorgt dafür, dass **Drucken** bei einem Etikett dieses Etikett an eine Adresse sendet, die du betreibst, etwa eine Druckbrücke, einen kleinen Dienst vor einem Etikettendrucker oder eine Automatisierung in n8n. Kept spricht nicht selbst mit dem Drucker und zeichnet das Etikett auch nicht: Es sendet die Daten des Etiketts, und dein Empfänger bestimmt Layout und Drucker.
+Ein **Etiketten-Webhook** sorgt dafür, dass **Drucken** bei einem Etikett dieses Etikett an eine Adresse sendet, die du betreibst, etwa eine Druckbrücke, einen kleinen Dienst vor einem Drucker oder eine Automatisierung in n8n. Kept spricht nicht selbst mit dem Drucker und erstellt das Etikett auch nicht selbst: Es sendet die Daten des Etiketts, und dein Empfänger bestimmt Layout und Drucker.
 
 Ein Standort hat höchstens einen. Sobald er einen hat, öffnet **Drucken** bei einem Etikett nicht mehr den Druckdialog des Browsers: Es fragt nach der Anzahl der Kopien und sendet das Etikett an den Webhook. **Stattdessen im Browser drucken** im selben Dialog bietet weiterhin den alten Weg. Ohne Etiketten-Webhook ändert sich nichts.
 
@@ -11,16 +11,16 @@ Optional: nur, wenn Etiketten von etwas anderem als dem Browser gedruckt werden 
 
 ## Einrichten
 
-Ein Eigentümer oder Admin des Standorts: **Standorteinstellungen → Etiketten-Webhook**, dann **Webhook einrichten**.
+Das geht für Eigentümer und Admins des Standorts: **Standorteinstellungen → Etiketten-Webhook**, dann **Webhook einrichten**.
 
 | Feld | Was es ist |
 |---|---|
 | **Webhook-Adresse** | Pflicht. Wohin Kept das Etikett sendet, etwa `https://labels.example.com/print`. `http` oder `https`, bis zu 500 Zeichen, kein `#Fragment`. |
 | **Header-Name** | Optional. Der Header, in dem das Geheimnis mitgeschickt wird, etwa `Authorization`. Buchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben. Kein Name, den HTTP oder Kept selbst verwendet, etwa `Host`, `Cookie`, `Content-*`, `Proxy-*` oder `Kept-*`. |
-| **Geheim** | Optional: das Geheimnis. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Druckbare Zeichen ohne Leerzeichen, höchstens 512. |
+| **Geheimnis** | Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Druckbare Zeichen ohne Leerzeichen, höchstens 512. |
 | **Parameter** | Optional. Bis zu 20 Name-Wert-Paare, die mit jeder Anfrage als `params` gesendet werden: ein Druckername, eine Etikettengröße, alles, was dein Empfänger braucht. Namen bestehen aus Buchstaben, Ziffern und `_ . -`; ein Wert hat bis zu 200 Zeichen. |
 
-**Webhook testen** sendet ein Beispieletikett an die gespeicherte Adresse und zeigt den Status, mit dem der Empfänger geantwortet hat. Das Beispiel ist eine echte `label.print`-Anfrage mit erfundenen Daten (eine „Cordless drill“ in „Home“): Dein Empfänger kann sie nicht von einem Druck unterscheiden, **er druckt möglicherweise wirklich ein Etikett**. Bis zu sechs Tests pro Minute.
+**Webhook testen** sendet ein Beispieletikett an die gespeicherte Adresse und zeigt den Status, mit dem der Empfänger geantwortet hat. Das Beispiel ist eine echte `label.print`-Anfrage mit erfundenen Daten (eine „Cordless drill“ in „Home“): Der Empfänger kann sie nicht von einem echten Druck unterscheiden und druckt deshalb möglicherweise wirklich ein Etikett. Bis zu sechs Tests pro Minute.
 
 ## Signatur und Authentifizierung sind optional
 
@@ -33,7 +33,7 @@ Nur die Adresse ist Pflicht. Was Kept sendet, hängt davon ab, was du ausgefüll
 | gesetzt | leer | Nichts zusätzlich: Ein Header ohne Geheimnis wird nie gesendet |
 | leer | leer | Nichts zusätzlich |
 
-Ohne Geheimnis geht eine Anfrage **unsigniert und ohne jede Authentifizierung** hinaus, und die Einstellungsseite weist darauf hin. Wer die Adresse erfährt, könnte dann dorthin senden; nimm also ein Geheimnis, außer der Empfänger steht in einem Netz, das nur du erreichst.
+Ohne Geheimnis geht eine Anfrage **unsigniert und ohne jede Authentifizierung** hinaus, und die Einstellungsseite weist darauf hin. Wer die Adresse kennt, kann dann Anfragen dorthin schicken; nimm also ein Geheimnis, außer der Empfänger steht in einem Netz, das nur du erreichst.
 
 `Kept-Signature` wird so geprüft wie bei [jedem Webhook](/de/users/webhooks/#die-signatur-prüfen): `t=<Unix-Sekunden>,v1=<HMAC-SHA256 von "<t>.<body>">`. Jede Anfrage trägt außerdem `Content-Type: application/json`, `Kept-Event: label.print` und eine `Kept-Delivery`-ID, die für dasselbe Etikett im selben Moment gleich ist; so kann ein Empfänger eine Wiederholung verwerfen.
 
@@ -63,7 +63,7 @@ Ein POST pro Druck, als JSON. Ein Gegenstand und ein Behälter haben dieselbe Fo
 | `quantity` | Nur bei Gegenständen und Behältern |
 | `details` | Siehe unten |
 
-`details` eines **Gegenstands** oder **Behälters**: `type`, `brand`, `model`, `serial` und `condition` (Text oder `null`), `lifecycle` (etwa `in_use`), `container` (`true` bei einem Behälter), `tags` (Namen) und `purchase`, das `null` ist oder nur `purchased_on` enthält, ein Datum. Ein **Behälter** hat zusätzlich `contents`, die Anzahl der Gegenstände direkt darin. `details` eines **Ortes**: `place_kind`, `children` (seine direkten Unterorte) und `things` (Gegenstände, die direkt darin liegen).
+`details` eines **Gegenstands** oder **Behälters**: `type`, `brand`, `model`, `serial` und `condition` (Text oder `null`), `lifecycle` (etwa `in_use`), `container` (`true` bei einem Behälter), `tags` (Namen) und `purchase`, das `null` ist oder nur `purchased_on` enthält (ein Datum oder `null`). Ein **Behälter** hat zusätzlich `contents`, die Anzahl der Gegenstände direkt darin. `details` eines **Ortes**: `place_kind`, `children` (seine direkten Unterorte) und `things` (Gegenstände, die direkt darin liegen).
 
 **Was nie gesendet wird:** Notizen, Preise, Belege und Dateien, Fotos und alles an einem Gegenstand, das hier nicht aufgeführt ist. Kept wählt Felder aus einer festen Liste aus; es leitet den Datensatz nicht weiter.
 
@@ -159,7 +159,7 @@ Ein Ort:
 
 - **Dein Empfänger antwortet mit 2xx.** Das Etikett gilt als gedruckt, genauso wie bei **Gut gedruckt?** für einen Bogen: Das erste Mal bleibt erhalten.
 - **Alles andere.** Eine Ablehnung, eine Weiterleitung (Kept folgt keinen Weiterleitungen), keine Antwort innerhalb von 10 Sekunden oder eine Adresse, die nicht erreichbar ist, erscheint als „Der Drucker hat das Etikett nicht angenommen“, mit dem Status, den dein Empfänger geantwortet hat, sofern es einen gab. Kept zeigt nie, was der Empfänger zurückgeschrieben hat. Das Etikett bleibt ungedruckt.
-- **Kein Wiederholen.** Kept sendet einmal pro Klick. Ein fehlgeschlagener Druck wird nicht in eine Warteschlange gestellt; wähle **Erneut versuchen**.
+- **Keine automatische Wiederholung.** Kept sendet einmal pro Klick. Ein fehlgeschlagener Druck wird nicht in eine Warteschlange gestellt; wähle **Erneut versuchen**.
 - **Grenzen.** Höchstens 30 Drucke pro Minute und Standort.
 - **Ein Etikett ohne Kurz-ID** (eine, die noch erzeugt wird) lässt sich nicht senden. Versuche es gleich noch einmal.
 
@@ -178,13 +178,15 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` ist `thing` (ein Behälter ist ein Gegenstand) oder `place`; `copies` ist optional, 1 bis 99, und beträgt standardmäßig 1. Die Antwort lautet `{"ok": true, "status": 200}`, wobei `status` das ist, was dein Empfänger geantwortet hat.
+`kind` ist `thing` (ein Behälter ist ein Gegenstand) oder `place`; `copies` ist optional, 1 bis 99, und beträgt standardmäßig 1. Die Antwort lautet `{"ok": true, "status": 200}`, wobei `status` das ist, was dein Empfänger geantwortet hat. Ging das Etikett hinaus, aber Kept konnte seine Verlaufszeile nicht schreiben, enthält die Antwort zusätzlich `"auditRecorded": false`; das Etikett wurde gesendet, und eine Wiederholung mit demselben Key sendet erneut.
 
 Sende einen `Idempotency-Key`: Eine Wiederholung derselben Anfrage mit demselben Key wird aus der ersten beantwortet, mit `Idempotent-Replayed: true`, und sendet weder ein zweites Etikett noch schreibt sie eine zweite Verlaufszeile ([Idempotenz](/developers/api/#idempotency)). Ohne Key druckt jeder Aufruf.
 
 | Antwort | Bedeutung |
 |---|---|
+| `403` | Der Benutzer des Tokens darf in diesem Standort keine Etiketten drucken (kein `labels.use`) |
 | `404` | Der Standort hat keinen Etiketten-Webhook, oder der Gegenstand oder Ort ist keiner, den du sehen kannst |
+| `409 conflict` | Der gespeicherte Webhook stimmt nicht mehr mit seiner verschlüsselten Kopie überein: in der App erneut speichern |
 | `409 label_code_pending` | Das Etikett hat noch keine Kurz-ID |
 | `429` | Mehr als 30 Drucke pro Minute in diesem Standort |
 | `502 webhook_failed` | Der Empfänger hat es nicht angenommen. `reason` ist `timeout`, `network`, `private_address`, `redirect_refused` oder `http_<status>` |
@@ -193,10 +195,10 @@ Ein Token kann die Einstellungen des Webhooks weder lesen noch ändern: Das gesc
 
 ## Adressen in deinem eigenen Netzwerk
 
-Kept verweigert das Senden an private Adressen (wie `192.168.x.x`). Für einen Empfänger in deinem eigenen Netzwerk erlaubt ein Instanz-Admin sie in **Admin → Registrierung** (**Private Adressen erlauben**). Derselbe Schalter lässt einen KI-Anbieter, einen Homebox-Import, eine OIDC-Anmeldung und jeden anderen Webhook dieses Netzwerk erreichen, also aktiviere ihn bewusst, wer solche hinzufügen kann. Siehe das [Sicherheitsmodell](/de/admin/security-model/#ausgehende-anfragen-ssrf).
+Kept verweigert das Senden an private Adressen (wie `192.168.x.x`). Für einen Empfänger in deinem eigenen Netzwerk erlaubt ein Instanz-Admin sie in **Admin → Registrierung** (**Private Adressen erlauben**). Derselbe Schalter lässt einen KI-Anbieter, einen Homebox-Import, eine OIDC-Anmeldung und jeden anderen Webhook dieses Netzwerk erreichen, also schalte ihn nur ein, wenn du weißt, wer solche hinzufügen darf. Siehe das [Sicherheitsmodell](/de/admin/security-model/#ausgehende-anfragen-ssrf).
 
 ## Wenn etwas nicht stimmt
 
-- **„Gespeicherte Einstellungen müssen erneut gespeichert werden“.** Der gespeicherte Webhook stimmt nicht mehr mit seiner versiegelten Kopie überein, was passiert, wenn seine Zeile außerhalb von Kept geändert wurde, etwa bei einer Datenbankwiederherstellung. Das Drucken stoppt, bis du **Standorteinstellungen → Etiketten-Webhook** öffnest und **Webhook erneut speichern** wählst. Das gespeicherte Geheimnis bleibt nicht erhalten: Gib es erneut ein.
+- **„Gespeicherte Einstellungen müssen erneut gespeichert werden“.** Der gespeicherte Webhook stimmt nicht mehr mit seiner verschlüsselten Kopie überein, was passiert, wenn seine Zeile außerhalb von Kept geändert wurde, etwa bei einer Datenbankwiederherstellung. Das Drucken stoppt, bis du **Standorteinstellungen → Etiketten-Webhook** öffnest und **Webhook erneut speichern** wählst. Das gespeicherte Geheimnis bleibt nicht erhalten: Gib es erneut ein.
 - **Kept lehnt die Adresse als privat ab.** Siehe oben.
 - **Der Test klappt, ein Druck nicht.** Ein Druck sendet die Daten eines echten Gegenstands: Sieh in den Logs des Empfängers nach der ID in `Kept-Delivery`.
