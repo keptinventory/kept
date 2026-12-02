@@ -54,7 +54,7 @@ export function BrandMark({
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-[10px] border border-line bg-white p-1',
+          'grid size-10 shrink-0 grid-cols-1 grid-rows-1 place-items-center rounded-[10px] border border-line bg-white p-1',
           className,
         )}
       >
