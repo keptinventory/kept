@@ -307,6 +307,41 @@ describe('Settings → Account → Templates → Furniture', () => {
     expect(within(fresh).getByLabelText('Compartment names')).toHaveValue('Cube {n}');
   });
 
+  it('leaves a copied picture out when it is kept in a location the copy isn’t shared with', async () => {
+    const state = ownerScenario();
+    mockPlaceTemplates(state.inventory).push({
+      id: '01900000-0000-7000-8000-00000000c0c1',
+      name: 'Billy',
+      layout: { kind: 'levels', count: 6 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'shelf',
+      compartmentName: 'Shelf {n}',
+      codePattern: null,
+      picture: {
+        fileId: '01900000-0000-7000-8000-0000000f11e7',
+        thumbUrl: 'data:image/png;base64,AA==',
+        displayUrl: 'data:image/png;base64,AA==',
+        locationId: '01900000-0000-7000-8000-0000000000ff',
+      },
+      locations: [{ id: IDS.home, name: 'Home' }],
+      rowVersion: 1,
+    });
+    const { user, mock } = await renderApp('/settings/account/templates?for=places', { state });
+    await user.click(await screen.findByRole('button', { name: 'Copy Billy' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New place template' });
+    expect(
+      within(dialog).getByText(/Not saved with it: this picture is kept in a location/),
+    ).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await within(region()).findByText('Added Billy (copy)')).toBeVisible();
+    const accountId = mock.state.inventory.accountOf[IDS.home] as string;
+    const sent = mock.lastCall('POST', p.accountPlaceTemplates(accountId))?.body as Record<
+      string,
+      unknown
+    >;
+    expect(sent).not.toHaveProperty('pictureFileId');
+  });
+
   it('opens a template’s form from a link (MCP’s attach_link for its picture)', async () => {
     const state = ownerScenario();
     mockPlaceTemplates(state.inventory).push({

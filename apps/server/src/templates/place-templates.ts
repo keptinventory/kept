@@ -218,6 +218,8 @@ const PictureOut = z.object({
   fileId: z.uuid(),
   thumbUrl: z.string().nullable(),
   displayUrl: z.string().nullable(),
+  /** Where its file is kept (the account view only: its editors). */
+  locationId: z.uuid().optional(),
 });
 export const PlaceTemplateSchema = z.object({
   id: z.uuid(),
@@ -261,7 +263,11 @@ function outerSizeOf(raw: unknown): OuterSizeBody | null {
 
 /** A stored payload as the API shows it, or null when it no longer reads as one (written by
  * hand or an import): such a row is left out rather than failing the list. */
-function viewOf(r: Row, pictures: ReadonlyMap<string, TemplatePicture>): PlaceTemplate | null {
+function viewOf(
+  r: Row,
+  pictures: ReadonlyMap<string, TemplatePicture>,
+  editor = false,
+): PlaceTemplate | null {
   const parsed = PlaceTemplatePayload.safeParse(r.payload);
   if (!parsed.success) return null;
   const p = parsed.data;
@@ -275,8 +281,15 @@ function viewOf(r: Row, pictures: ReadonlyMap<string, TemplatePicture>): PlaceTe
     codePattern: p.codePattern ?? null,
     productUrl: r.product_url,
     outerSize: outerSizeOf(r.outer_size),
-    picture: pictures.get(r.id) ?? null,
+    picture: pictureView(pictures.get(r.id), editor),
   };
+}
+
+/** A picture as a list shows it: where its file is kept only to the template's editors. */
+function pictureView(p: TemplatePicture | undefined, editor: boolean) {
+  if (!p) return null;
+  const { locationId, ...rest } = p;
+  return editor ? { ...rest, locationId } : rest;
 }
 
 async function viewsOf(client: pg.ClientBase, files: FileStorage | null, rows: readonly Row[]) {
@@ -298,7 +311,7 @@ async function accountViewsOf(
   const pictures = await templatePictures(client, files, ids);
   const out: AccountPlaceTemplate[] = [];
   for (const r of rows) {
-    const v = viewOf(r, pictures);
+    const v = viewOf(r, pictures, true);
     if (v) out.push({ ...v, locations: where.get(r.id) ?? [], rowVersion: r.row_version });
   }
   return out;
@@ -557,6 +570,13 @@ async function shareWith(
   accountId: string,
   locations: readonly string[],
 ): Promise<void> {
+  // A picture whose location leaves goes with it (#432): it is shown only from a location the
+  // template is shared with (0185).
+  await client.query(
+    `DELETE FROM public.attachments
+      WHERE place_template_id = $1 AND NOT (location_id = ANY ($2::uuid[]))`,
+    [id, locations],
+  );
   await client.query(
     `DELETE FROM public.template_locations
       WHERE template_id = $1 AND NOT (location_id = ANY ($2::uuid[]))`,

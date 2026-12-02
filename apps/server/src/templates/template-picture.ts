@@ -22,11 +22,14 @@ export type TemplatePicture = {
   fileId: string;
   thumbUrl: string | null;
   displayUrl: string | null;
+  /** Where its file is kept: one of the template's locations (shown to its editors only). */
+  locationId: string;
 };
 
 type PictureRow = {
   template_id: string;
   file_id: string;
+  location_id: string;
   mime: string;
   thumb_key: string | null;
   display_key: string | null;
@@ -52,7 +55,7 @@ export async function templatePictures(
   const ids = [...new Set(templateIds)];
   if (ids.length === 0) return out;
   const { rows } = await client.query<PictureRow>(
-    `SELECT template_id, file_id, mime, thumb_key, display_key
+    `SELECT template_id, file_id, location_id, mime, thumb_key, display_key
        FROM kept.place_template_pictures($1::uuid[])`,
     [ids],
   );
@@ -61,6 +64,7 @@ export async function templatePictures(
       fileId: r.file_id,
       thumbUrl: await signed(files, r.thumb_key),
       displayUrl: await signed(files, r.display_key),
+      locationId: r.location_id,
     });
   }
   return out;

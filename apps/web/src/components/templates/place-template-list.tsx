@@ -281,6 +281,8 @@ type Draft = {
   /** #432: the picture (its file and thumbnail), the product link and the outer size. */
   pictureFileId: string | null;
   pictureUrl: string | null;
+  /** Where the picture's file is kept: it is saved only with a template shared there. */
+  pictureLocationId: string | null;
   productUrl: string;
   widthCm: string;
   depthCm: string;
@@ -309,6 +311,7 @@ function draftOf(x: Source | null): Draft {
     locationIds: x?.locations?.map((loc) => loc.id) ?? [],
     pictureFileId: x?.picture?.fileId ?? null,
     pictureUrl: x?.picture?.thumbUrl ?? null,
+    pictureLocationId: x?.picture?.locationId ?? null,
     productUrl: x?.productUrl ?? '',
     widthCm: side(x?.outerSize?.widthCm),
     depthCm: side(x?.outerSize?.depthCm),
@@ -410,6 +413,8 @@ function PlaceTemplateForm({
     set({ ...next, name: copyName(next.name), locationIds: d.locationIds });
   };
 
+  const pictureKept =
+    !!d.pictureFileId && (!d.pictureLocationId || d.locationIds.includes(d.pictureLocationId));
   const choosePicture = (file: File | undefined) => {
     if (!file) return;
     const at = d.locationIds[0];
@@ -420,7 +425,7 @@ function PlaceTemplateForm({
     setUploading(true);
     void putFile({ file, locationId: at, fileId: newId() })
       .then(
-        (f) => set({ pictureFileId: f.id, pictureUrl: f.thumbUrl }),
+        (f) => set({ pictureFileId: f.id, pictureUrl: f.thumbUrl, pictureLocationId: at }),
         (e: unknown) =>
           toast({
             title: t`Couldn't add the picture`,
@@ -435,6 +440,8 @@ function PlaceTemplateForm({
     mutationFn: () => {
       const productUrl = d.productUrl.trim();
       const was = template?.picture?.fileId ?? null;
+      // A picture kept in a location the template isn't shared with can't come along (#432).
+      const picture = pictureKept ? d.pictureFileId : null;
       const body: PlaceTemplateBody = {
         name: d.name.trim(),
         layout: layoutOf(d),
@@ -446,11 +453,11 @@ function PlaceTemplateForm({
         productUrl: productUrl || null,
         outerSize: outerSizeOf(d),
         ...(template
-          ? d.pictureFileId !== was
-            ? { pictureFileId: d.pictureFileId }
+          ? picture !== was
+            ? { pictureFileId: picture }
             : {}
-          : d.pictureFileId
-            ? { pictureFileId: d.pictureFileId }
+          : picture
+            ? { pictureFileId: picture }
             : {}),
       };
       return template
@@ -638,12 +645,22 @@ function PlaceTemplateForm({
             <Button
               variant="ghost"
               size="small"
-              onPress={() => set({ pictureFileId: null, pictureUrl: null })}
+              onPress={() =>
+                set({ pictureFileId: null, pictureUrl: null, pictureLocationId: null })
+              }
             >
               <Trans>Remove the picture</Trans>
             </Button>
           ) : null}
         </div>
+        {d.pictureFileId && !pictureKept ? (
+          <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]" role="status">
+            <Trans>
+              Not saved with it: this picture is kept in a location it isn’t shared with. Add it
+              again, or share it there too.
+            </Trans>
+          </p>
+        ) : null}
         <p className="m-0 text-small text-ink-2 [overflow-wrap:anywhere]">
           <Trans>
             A product photo or a drawing. Furniture made from it shows it until it has a photo of

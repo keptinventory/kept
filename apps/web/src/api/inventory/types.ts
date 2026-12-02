@@ -1773,6 +1773,8 @@ export type TemplatePicture = {
   fileId: string;
   thumbUrl: string | null;
   displayUrl: string | null;
+  /** Where its file is kept (the account view only): a copy shared elsewhere can't keep it. */
+  locationId?: string;
 };
 
 /** The template's picture on furniture made from it, until the furniture has its own (#432). */

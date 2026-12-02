@@ -796,6 +796,51 @@ describe('a furniture template’s picture, link and size (#432)', () => {
       await forged.cleanup();
     }
   });
+
+  it('leave a template already in the target alone: its picture is not replaced', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Den');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const body = {
+      name: 'Kallax, matched',
+      layout: { kind: 'grid', across: 2, up: 2 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'cube',
+      compartmentName: 'Cube {n}',
+    };
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: { ...body, pictureFileId: fileId, locationIds: [source.id] },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Den, imported');
+    const theirs = ok(
+      await call(t, `/api/v1/accounts/${target.accountId}/place-templates`, {
+        as: alfred,
+        body: { ...body, locationIds: [target.id] },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      expect(
+        await own(db, 'SELECT 1 FROM public.attachments WHERE place_template_id = $1', [theirs.id]),
+      ).toEqual([]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
 });
 
 describe('merged compartments (#425)', () => {

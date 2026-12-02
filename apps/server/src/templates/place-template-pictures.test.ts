@@ -4,6 +4,7 @@ import { type TestDb, testDb } from '../../test/db.js';
 import { type TestFiles, testFiles, uniqueJpeg, upload } from '../../test/files.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { createLocation, type Loc, ok, own } from '../../test/things.js';
+import { withScope } from '../db/scope.js';
 
 // Furniture templates (#432, 1.14.9): a product link, an outer size and a picture on a template;
 // furniture made from it shows the picture until it has a photo of its own; a copy keeps the
@@ -334,6 +335,82 @@ describe('a template’s picture', () => {
     expect(gone.statusCode).toBe(204);
     const [listed] = (await accountList(ibrahim)).filter((x) => x.id === copy.id);
     expect(listed?.picture?.fileId).toBe(fileId);
+  });
+});
+
+describe('who sets a template’s picture (D177, D399)', () => {
+  it('only an admin of every location it is shared with, through the route or straight in SQL', async () => {
+    const tpl = await template({ name: 'Alex, two places' }, [home, garage]);
+    const bruces = await photo(bruce);
+    const asBruce = await patch(bruce, tpl, { pictureFileId: bruces });
+    expect(asBruce.statusCode).toBe(403);
+    // Bruce administers Home only: the database refuses the row itself.
+    const direct = await withScope(db.pools.app, { userId: bruce.userId, mfa: true }, (_tx, c) =>
+      c.query(
+        `INSERT INTO public.attachments (location_id, file_id, place_template_id, role, created_by)
+         VALUES ($1, $2, $3, 'photo', $4)`,
+        [home.id, bruces, tpl.id, bruce.userId],
+      ),
+    ).catch((err: { code?: string }) => err);
+    expect((direct as { code?: string }).code).toBe('42501');
+    expect(
+      await own(db, 'SELECT 1 FROM public.attachments WHERE place_template_id = $1', [tpl.id]),
+    ).toEqual([]);
+    // Ibrahim, who administers both, can.
+    const mine = await photo(ibrahim, garage);
+    const set = ok(await patch(ibrahim, tpl, { pictureFileId: mine })) as unknown as Template;
+    expect(set.picture?.fileId).toBe(mine);
+  });
+
+  it('stops showing once its location is no longer one the template is shared with', async () => {
+    const inGarage = await photo(ibrahim, garage);
+    const tpl = await template({ name: 'Alex, picture in the Garage', pictureFileId: inGarage }, [
+      home,
+      garage,
+    ]);
+    const made = await furniture(louis, tpl.id, 'Alex in the hall', 'AL05');
+    expect((await placeView(talia, made.place.id)).templatePicture?.thumbUrl).toEqual(
+      expect.any(String),
+    );
+    const unshared = ok(
+      await patch(ibrahim, tpl, { locationIds: [home.id] }),
+    ) as unknown as Template;
+    expect(unshared.picture).toBeNull();
+    expect(
+      await own(db, 'SELECT 1 FROM public.attachments WHERE place_template_id = $1', [tpl.id]),
+    ).toEqual([]);
+    expect((await placeView(talia, made.place.id)).templatePicture).toBeNull();
+  });
+});
+
+describe('turning furniture named with its code and name (#432)', () => {
+  it('renumbers names that use {parent} and {parent_name} by where they now stand', async () => {
+    const tpl = await template({
+      name: 'Alex 2 × 3',
+      layout: { kind: 'grid', across: 2, up: 3 },
+      compartmentKindKey: 'cube',
+      compartmentName: '{parent_name} {parent}-{n}',
+      codePattern: null,
+    });
+    const made = await furniture(louis, tpl.id, 'Alex', 'AL09');
+    const before = new Map(made.compartments.map((c) => [c.name, c]));
+    expect([...before.keys()]).toEqual([
+      'Alex AL09-1',
+      'Alex AL09-2',
+      'Alex AL09-3',
+      'Alex AL09-4',
+      'Alex AL09-5',
+      'Alex AL09-6',
+    ]);
+    const turned = ok(
+      await call(t, `/api/v1/places/${made.place.id}/turn`, {
+        as: louis,
+        body: { direction: 'right', renumber: true },
+      }),
+    ) as unknown as { place: { furniture: { compartments: { n: number; name: string }[] } } };
+    for (const c of turned.place.furniture.compartments) {
+      expect(c.name).toBe(`Alex AL09-${c.n}`);
+    }
   });
 });
 
