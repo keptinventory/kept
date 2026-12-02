@@ -10,9 +10,10 @@ import { limiterKey, reserveInWindow } from '../auth/sign-in-limiter.js';
 import type { SecretKeys } from '../crypto/keyring.js';
 import { type Scope, withScope } from '../db/scope.js';
 import type { KeptApp } from '../http/app.js';
+import { hashRequest, storedResponse, withIdempotency } from '../http/conventions.js';
 import { AppError, conflict, forbidden, notFound } from '../http/errors.js';
 import type { InventoryDeps } from '../http/routes.js';
-import { scopedRead, scopedWrite } from '../http/write.js';
+import { IDEMPOTENCY_HEADER, REPLAYED_HEADER, scopedRead, scopedWrite } from '../http/write.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 import { checkWebhookUrl } from '../webhooks/service.js';
 import {
@@ -235,19 +236,29 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
         const sealedId = id ?? newId();
         const sealed = JSON.stringify(sealLabelWebhookConfig(keys.current, sealedId, config));
         if (id) {
-          await client.query(
+          const res = await client.query(
             `UPDATE public.label_webhooks
                 SET url = $2, header_name = $3, config_ciphertext = $4::jsonb, key_version = $5
               WHERE id = $1`,
             [id, url, headerName, sealed, keys.current.keyVersion],
           );
+          // Removed between the read and this write: nothing to change, and not a new row either.
+          if (res.rowCount === 0) throw conflict('The label webhook was removed. Save it again.');
         } else {
-          await client.query(
-            `INSERT INTO public.label_webhooks (id, location_id, url, header_name,
+          await client
+            .query(
+              `INSERT INTO public.label_webhooks (id, location_id, url, header_name,
                                                 config_ciphertext, key_version, created_by)
              VALUES ($1, $2, $3, $4, $5::jsonb, $6, kept.current_user_id())`,
-            [sealedId, locationId, url, headerName, sealed, keys.current.keyVersion],
-          );
+              [sealedId, locationId, url, headerName, sealed, keys.current.keyVersion],
+            )
+            .catch((e: unknown) => {
+              // Two first saves at once: the other one won the one-per-location row.
+              if ((e as { code?: string }).code === '23505') {
+                throw conflict('Someone else just set up the label webhook. Reload and try again.');
+              }
+              throw e;
+            });
         }
         const row = (await rowOf(client, locationId)) as Row;
         // What changed, never a value: no address, no header, no parameter, no secret.
@@ -360,7 +371,13 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       schema: {
         params: IdParams,
         body: PrintBody,
-        response: { 200: z.object({ ok: z.literal(true), status: z.number().int() }) },
+        response: {
+          200: z.object({
+            ok: z.literal(true),
+            status: z.number().int(),
+            auditRecorded: z.literal(false).optional(),
+          }),
+        },
       },
     },
     async (req, reply) => {
@@ -369,22 +386,44 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       const { target } = req.body;
       const copies = req.body.copies ?? 1;
 
-      // 1. As the caller: may they print here, is a webhook set up?
-      await scopedRead(pools, req, async (_tx, client) => {
+      const keyHeader = req.headers[IDEMPOTENCY_HEADER];
+      const key = (Array.isArray(keyHeader) ? keyHeader[0] : keyHeader)?.trim() || undefined;
+      const requestHash = hashRequest(req.method, req.url, req.body);
+
+      // 1. As the caller: may they print here, is a webhook set up, and did this very request
+      //    (same Idempotency-Key) already go out? Then its answer is replayed: no second send,
+      //    no second audit row.
+      const replay = await scopedRead(pools, req, async (tx, client) => {
         const { role } = await requireMembership(client, locationId);
         requireCan(role, 'labels.use');
+        const stored = key ? await storedResponse(tx, scope.userId, key, requestHash) : null;
+        if (stored) return stored;
         const { rows } = await client.query<{ configured: boolean }>(
           'SELECT kept.label_webhook_configured($1) AS configured',
           [locationId],
         );
         if (rows[0]?.configured !== true) throw notFound();
+        return null;
       });
+      if (replay) {
+        reply.header(REPLAYED_HEADER, 'true');
+        reply.code(replay.status as 200); // a stored 502 replays as itself
+        return replay.body as { ok: true; status: number };
+      }
       // 2. The sealed target and parameters (kept_system, now that the checks have passed).
       const opened = await openOf(locationId);
       if (!opened) throw notFound();
       // 3. The label's data, read as the caller: an object they can't see, or one in another
       //    location, is a 404 whatever the id.
       const payload = await scopedRead(pools, req, async (_tx, client) => {
+        // The object's location first: a label of another location is a 404 whatever else is
+        // true of it (no short code yet, say), never a 409 that confirms it exists.
+        const { rows } = await client.query<{ location_id: string }>(
+          `SELECT location_id FROM public.${target.kind === 'place' ? 'places' : 'things'}
+            WHERE id = $1 AND deleted_at IS NULL`,
+          [target.id.toLowerCase()],
+        );
+        if (rows[0]?.location_id !== locationId) throw notFound();
         try {
           return await labelPayload(client, {
             target,
@@ -420,32 +459,78 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
         ...(timeoutMs ? { timeoutMs } : {}),
       });
 
-      // 5. The audit, afterwards and on its own, for a failure as much as for a success. Not
-      //    through scopedWrite: an Idempotency-Key replay must not skip it or answer for a send
-      //    that went out again.
-      await withScope(pools.app, scope, async (tx) => {
-        await audited(tx, {
-          locationId,
-          actor: actorOf(scope),
-          action: 'label_webhook.print',
-          entity: { type: 'label_webhook', id: opened.id },
-          after: {
-            kind: target.kind,
-            id: target.id,
-            copies,
-            status: result.ok ? 'sent' : result.error,
-          },
-          requestId: req.id,
+      // 5. The audit and the Idempotency-Key row, afterwards, in ONE transaction of their own,
+      //    for a failure as much as for a success. Not scopedWrite: that would run the send inside
+      //    it. Once this commits, a repeat with the key is answered from the stored row.
+      const failure = result.ok
+        ? null
+        : new AppError('webhook_failed', 502, hintOf(result.error), {
+            reason: result.error,
+            ...(result.status !== undefined ? { status: result.status } : {}),
+          });
+      const answer = failure
+        ? {
+            status: 502,
+            body: {
+              ...failure.extra,
+              error: failure.message,
+              code: failure.code,
+              ...(failure.hint !== undefined ? { hint: failure.hint } : {}),
+            },
+          }
+        : { status: 200, body: { ok: true as const, status: result.ok ? result.status : 0 } };
+      let auditRecorded = true;
+      try {
+        const written = await withScope(pools.app, scope, async (tx, client) => {
+          const record = async () => {
+            // A label the receiver took counts as printed, as "Printed OK?" on a batch makes it:
+            // the first time is kept. A refusal or a timeout leaves it unprinted. Same transaction
+            // as the audit and the key, so a repeat of this request never gets here again.
+            if (result.ok) {
+              await client.query(
+                `UPDATE public.short_ids SET printed_at = coalesce(printed_at, now())
+                  WHERE code = $1 AND location_id = $2 AND state = 'assigned'`,
+                [payload.short_code, locationId],
+              );
+            }
+            await audited(tx, {
+              locationId,
+              actor: actorOf(scope),
+              action: 'label_webhook.print',
+              entity: { type: 'label_webhook', id: opened.id },
+              after: {
+                kind: target.kind,
+                id: target.id,
+                copies,
+                status: result.ok ? 'sent' : result.error,
+              },
+              requestId: req.id,
+            });
+            return answer;
+          };
+          return key ? withIdempotency(tx, scope.userId, key, requestHash, record) : record();
         });
-      });
-
-      if (!result.ok) {
-        throw new AppError('webhook_failed', 502, hintOf(result.error), {
-          reason: result.error,
-          ...(result.status !== undefined ? { status: result.status } : {}),
-        });
+        // A concurrent twin committed its answer first: this one is its replay.
+        if ('replayed' in written && written.replayed) {
+          reply.header(REPLAYED_HEADER, 'true');
+          reply.code(written.status as 200);
+          return written.body as { ok: true; status: number };
+        }
+      } catch (err) {
+        if (err instanceof AppError) throw err;
+        // The label has gone out and cannot be taken back: say so rather than 500, and keep the
+        // reason in the log (never the secret). Nothing is stored for the key, so a repeat sends
+        // again.
+        auditRecorded = false;
+        req.log.error({ err }, 'label webhook audit failed after the send');
       }
-      return { ok: true as const, status: result.status };
+
+      if (failure) throw failure;
+      return {
+        ok: true as const,
+        status: result.ok ? result.status : 0,
+        ...(auditRecorded ? {} : { auditRecorded: false as const }),
+      };
     },
   );
 }
