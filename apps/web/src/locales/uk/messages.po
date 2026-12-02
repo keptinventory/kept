@@ -797,10 +797,9 @@ msgstr "{0, plural, one {тип для додавання} few {типи для 
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {гарантія для додавання} few {гарантії для додавання} many {гарантій для додавання} other {гарантії для додавання}}"
 
-#. placeholder {0}: loanText.line(thing.loanLine)
 #: src/components/things/header.tsx
-msgid "{0} · overdue"
-msgstr "{0} · прострочено"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}прострочено"
 
 #. placeholder {0}: num(r.value)
 #: src/components/inbox/reading-review.tsx
@@ -14201,12 +14200,12 @@ msgid "Label ID {code} is ready"
 msgstr "ID етикетки {code} готовий"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · QR code, short ID and name"
-msgstr "Пристрій для етикеток · QR-код, короткий ID і назва"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "Пристрій для етикеток{separator}QR-код, короткий ID і назва"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · short ID large, and the name"
-msgstr "Пристрій для етикеток · великий короткий ID і назва"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "Пристрій для етикеток{separator}великий короткий ID і назва"
 
 #: src/map/card.tsx
 msgid "Label of this place"
@@ -31158,8 +31157,9 @@ msgid "Couldn't change the units"
 msgstr "Не вдалося змінити одиниці"
 
 #: src/components/display-prefs.tsx
+msgctxt "measurement"
 msgid "Units"
-msgstr "Одиниці"
+msgstr "Одиниці виміру"
 
 #: src/components/display-prefs.tsx
 msgid "Sizes on the map, label sizes, fuel use and a new vehicle’s odometer. What you’ve saved stays as it is."

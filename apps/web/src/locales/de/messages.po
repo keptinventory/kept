@@ -12089,12 +12089,12 @@ msgid "{width} mm tape"
 msgstr "Schriftband {width} mm"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · QR code, short ID and name"
-msgstr "Beschriftungsgerät · QR-Code, Kurz-ID und Name"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "Beschriftungsgerät{separator}QR-Code, Kurz-ID und Name"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · short ID large, and the name"
-msgstr "Beschriftungsgerät · Kurz-ID groß, dazu der Name"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "Beschriftungsgerät{separator}Kurz-ID groß, dazu der Name"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{paper} sheet · {count}"
@@ -13610,10 +13610,9 @@ msgstr "{0, plural, one {# Dokument} other {# Dokumente}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# Jahr} other {# Jahre}}"
 
-#. placeholder {0}: loanText.line(thing.loanLine)
 #: src/components/things/header.tsx
-msgid "{0} · overdue"
-msgstr "{0} · überfällig"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}überfällig"
 
 #. placeholder {0}: term(w.termMonths)
 #: src/components/warranties/warranties-section.tsx
@@ -29175,8 +29174,9 @@ msgid "Couldn't change the units"
 msgstr "Einheiten konnten nicht geändert werden"
 
 #: src/components/display-prefs.tsx
+msgctxt "measurement"
 msgid "Units"
-msgstr "Einheiten"
+msgstr "Maßeinheiten"
 
 #: src/components/display-prefs.tsx
 msgid "Sizes on the map, label sizes, fuel use and a new vehicle’s odometer. What you’ve saved stays as it is."

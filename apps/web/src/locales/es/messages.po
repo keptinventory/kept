@@ -12089,12 +12089,12 @@ msgid "{width} mm tape"
 msgstr "Cinta de {width} mm"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · QR code, short ID and name"
-msgstr "Creador de etiquetas · código QR, ID corto y nombre"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "Creador de etiquetas{separator}código QR, ID corto y nombre"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · short ID large, and the name"
-msgstr "Creador de etiquetas · ID corto grande, y el nombre"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "Creador de etiquetas{separator}ID corto grande, y el nombre"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{paper} sheet · {count}"
@@ -13610,10 +13610,9 @@ msgstr "{0, plural, one {# documento} other {# documentos}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# año} other {# años}}"
 
-#. placeholder {0}: loanText.line(thing.loanLine)
 #: src/components/things/header.tsx
-msgid "{0} · overdue"
-msgstr "{0} · vencido"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}vencido"
 
 #. placeholder {0}: term(w.termMonths)
 #: src/components/warranties/warranties-section.tsx
@@ -28931,7 +28930,7 @@ msgstr "{units, plural, one {Bastidor de 19 pulgadas, #U} other {Bastidor de 19 
 #: src/components/places/furniture.tsx
 msgctxt "rack"
 msgid "Units"
-msgstr "Unidades"
+msgstr "Unidades de rack"
 
 #: src/components/places/furniture.tsx
 msgid "How many rack units (U) high."
@@ -29175,8 +29174,9 @@ msgid "Couldn't change the units"
 msgstr "No se pudieron cambiar las unidades"
 
 #: src/components/display-prefs.tsx
+msgctxt "measurement"
 msgid "Units"
-msgstr "Unidades"
+msgstr "Unidades de medida"
 
 #: src/components/display-prefs.tsx
 msgid "Sizes on the map, label sizes, fuel use and a new vehicle’s odometer. What you’ve saved stays as it is."

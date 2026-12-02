@@ -8430,11 +8430,11 @@ msgstr "Máy in nhãn · một nhãn cho mỗi đồ vật"
 msgid "{width} mm tape"
 msgstr "Băng {width} mm"
 
-msgid "Label maker · QR code, short ID and name"
-msgstr "Máy làm nhãn · mã QR, ID ngắn và tên"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "Máy làm nhãn{separator}mã QR, ID ngắn và tên"
 
-msgid "Label maker · short ID large, and the name"
-msgstr "Máy làm nhãn · ID ngắn lớn, và tên"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "Máy làm nhãn{separator}ID ngắn lớn, và tên"
 
 msgid "{paper} sheet · {count}"
 msgstr "Tờ {paper} · {count}"
@@ -9529,8 +9529,8 @@ msgstr "{0, plural, one {# tài liệu} other {# tài liệu}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# năm} other {# năm}}"
 
-msgid "{0} · overdue"
-msgstr "{0} · quá hạn"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}quá hạn"
 
 msgid "{0} from {started}"
 msgstr "{0} từ {started}"
@@ -20980,7 +20980,7 @@ msgstr "{units, plural, one {Tủ rack 19 inch, #U} other {Tủ rack 19 inch, #U
 #: src/components/places/furniture.tsx
 msgctxt "rack"
 msgid "Units"
-msgstr "Số đơn vị"
+msgstr "Đơn vị rack"
 
 #: src/components/places/furniture.tsx
 msgid "How many rack units (U) high."
@@ -21224,6 +21224,7 @@ msgid "Couldn't change the units"
 msgstr "Không thể đổi đơn vị"
 
 #: src/components/display-prefs.tsx
+msgctxt "measurement"
 msgid "Units"
 msgstr "Đơn vị đo"
 
