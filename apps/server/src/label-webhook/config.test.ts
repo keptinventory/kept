@@ -89,15 +89,31 @@ describe('malformed sealed content', () => {
     );
   });
 
+  it('open_rejects_content_that_is_not_json_with_the_fixed_message_only', () => {
+    const notJson = seal(master, 'plain text, whsec_NOT_JSON_ZZ', labelWebhookAad(ID));
+    let err: unknown;
+    try {
+      openLabelWebhookConfig(keyring, ID, notJson);
+    } catch (e) {
+      err = e;
+    }
+    expect((err as Error).message).toBe('The sealed label webhook configuration is malformed.');
+    expect(err).not.toBeInstanceOf(SyntaxError);
+  });
+
   it('open_accepts_a_well_formed_one', () => {
     expect(openLabelWebhookConfig(keyring, ID, sealRaw(good))).toEqual(good);
   });
 });
 
 describe('where the sealed config is opened', () => {
-  // A source scan: it reads TEXT, so a string or a trailing comment that names these functions counts as a
-  // call (whole-line comments are skipped), and an alias or re-export is invisible to it. No behavioural test can say "nobody else
-  // opens the config"; the sealed target is only checked in openLabelWebhook (connection.ts).
+  // A source scan: it reads TEXT, not syntax. Limits: whole-line comments and `/* ... */` spans
+  // on one line are removed before the check, but a string or a trailing `//` comment that names
+  // these functions still counts as a call; a call split over several lines
+  // (`openLabelWebhookConfig` and `(` on different lines), an alias (`const o = openLabel...`) and a
+  // re-export are invisible to it. No behavioural test can say "nobody else opens the config"
+  // (the sealed target is only checked in openLabelWebhook, connection.ts), so this stays a
+  // second-best guard that a reviewer reads alongside the grep.
   it('only_connection_ts_opens_the_config', () => {
     const root = join(import.meta.dirname, '..');
     const hits: string[] = [];
@@ -111,8 +127,9 @@ describe('where the sealed config is opened', () => {
           readFileSync(path, 'utf8')
             .split('\n')
             .forEach((line, i) => {
-              if (/^\s*(\/\/|\*|\/\*)/.test(line)) return; // whole-line comments
-              if (/openLabelWebhookConfig\(|label_webhook_config\(/.test(line)) {
+              const code = line.replace(/\/\*.*?\*\//g, ''); // `/* ... */` on one line
+              if (/^\s*(\/\/|\*|\/\*)/.test(code)) return; // whole-line comments
+              if (/openLabelWebhookConfig\(|label_webhook_config\(/.test(code)) {
                 hits.push(`${path}:${i + 1}`);
               }
             });

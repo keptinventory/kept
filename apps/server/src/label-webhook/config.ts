@@ -46,8 +46,16 @@ export function openLabelWebhookConfig(
   id: string,
   sealed: Sealed,
 ): LabelWebhookConfig {
-  const parsed = JSON.parse(open(keyring, sealed, labelWebhookAad(id)).toString('utf8'));
   const bad = () => new Error('The sealed label webhook configuration is malformed.');
+  const plain = open(keyring, sealed, labelWebhookAad(id)).toString('utf8');
+  // Not JSON at all is the same fault as JSON of the wrong shape, with the same fixed message
+  // (a SyntaxError's own text could quote the opened content).
+  let parsed: ReturnType<typeof JSON.parse>;
+  try {
+    parsed = JSON.parse(plain);
+  } catch {
+    throw bad();
+  }
   if (!parsed || typeof parsed !== 'object' || typeof parsed.url !== 'string') throw bad();
   const { secret, params, headerName } = parsed;
   if (secret !== null && typeof secret !== 'string') throw bad();
