@@ -30747,5 +30747,5 @@ msgid "The saved secret is removed"
 msgstr "Le secret enregistré est retiré"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "Le webhook enregistré ne correspond plus à sa copie scellée : « Imprimer l’étiquette » ne peut donc plus envoyer. Remplissez-le de nouveau et enregistrez pour le réparer. Le secret enregistré n’est pas conservé : saisissez-le de nouveau."
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret and parameters are not kept: enter them again."
+msgstr "Le webhook enregistré ne correspond plus à sa copie scellée : « Imprimer l’étiquette » ne peut donc plus envoyer. Remplissez-le de nouveau et enregistrez pour le réparer. Le secret enregistré et les paramètres ne sont pas conservés : saisissez-les de nouveau."

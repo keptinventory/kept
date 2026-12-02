@@ -30747,5 +30747,5 @@ msgid "The saved secret is removed"
 msgstr "يُزال السر المحفوظ"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "لم يعد خطاف الويب المحفوظ مطابقًا لنسخته المختومة، لذا لا يستطيع «اطبع الملصق» الإرسال. املأه من جديد واحفظه لإصلاحه. السر المحفوظ لم يُحتفظ به: أدخله مجددًا."
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret and parameters are not kept: enter them again."
+msgstr "لم يعد خطاف الويب المحفوظ مطابقًا لنسخته المختومة، لذا لا يستطيع «اطبع الملصق» الإرسال. املأه من جديد واحفظه لإصلاحه. السر المحفوظ والمعلمات لم يُحتفظ بهما: أدخلهما مجددًا."

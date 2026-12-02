@@ -32734,5 +32734,5 @@ msgid "The saved secret is removed"
 msgstr "Збережений секрет буде видалено"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
-msgstr "Збережений вебхук більше не збігається зі своєю запечатаною копією, тому «Друкувати етикетку» не може надсилати. Заповніть його знову й збережіть, щоб виправити. Збережений секрет не зберігається: введіть його знову."
+msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret and parameters are not kept: enter them again."
+msgstr "Збережений вебхук більше не збігається зі своєю запечатаною копією, тому «Друкувати етикетку» не може надсилати. Заповніть його знову й збережіть, щоб виправити. Збережений секрет і параметри не зберігаються: введіть їх знову."
