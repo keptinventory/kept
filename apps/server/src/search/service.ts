@@ -17,6 +17,7 @@ import { shownFilter } from '../locations/hidden.js';
 import { gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { SIGNED_URL_TTL_SECONDS } from '../storage/signed-url.js';
+import { withTemplateFallback } from '../templates/template-picture.js';
 import { isAll, type ThingTag, tagsOfRow } from '../things/tag-sql.js';
 import { type DocumentItem, searchDocuments } from './documents.js';
 import {
@@ -104,6 +105,8 @@ export type SearchResult = {
     kindKey: string;
     icon: string | null;
     path: PathStep[];
+    /** #435: its cover photo's thumbnail, or null. */
+    thumbUrl: string | null;
   }[];
   people: { id: string; displayName: string; ownerAccountId: string }[];
   vendors: { id: string; name: string; kind: VendorKind; ownerAccountId: string }[];
@@ -393,16 +396,35 @@ export async function search(
   const suggestions =
     nothing && withQ && !query.cursor ? await didYouMean(client, terms, { location }) : [];
 
+  const placeKeys =
+    files && places.length > 0
+      ? await thumbKeysOf(
+          client,
+          places.map((pl) => pl.cover_file_id),
+        )
+      : new Map();
+  // #432: a place with no cover shows its template's picture, read once for every hit.
+  const placeThumbs = await withTemplateFallback(
+    client,
+    files,
+    places.map((pl) => ({ ...pl, templateId: pl.template_id })),
+    (pl) => thumbUrlOf(files, placeKeys, pl.cover_file_id),
+  );
   return {
     things,
-    places: places.map((pl) => ({
-      id: pl.id,
-      locationId: pl.location_id,
-      name: pl.name,
-      kindKey: pl.kind_key,
-      icon: pl.icon,
-      path: pathOf(pl.path),
-    })),
+    places: places.map((pl, i) => {
+      const thumb = placeThumbs[i] ?? { thumbUrl: null, fromTemplate: false };
+      return {
+        id: pl.id,
+        locationId: pl.location_id,
+        name: pl.name,
+        kindKey: pl.kind_key,
+        icon: pl.icon,
+        path: pathOf(pl.path),
+        thumbUrl: thumb.thumbUrl,
+        ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
+      };
+    }),
     people: people.map((x) => ({
       id: x.id,
       displayName: x.display_name,

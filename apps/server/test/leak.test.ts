@@ -231,6 +231,8 @@ const FUNCTIONS: Record<string, { roles: string[]; definer: boolean }> = {
   'kept.guard_inventory_id()': { roles: NOBODY, definer: true },
   'kept.thing_receipt_file(uuid,uuid)': { roles: APP, definer: true },
   'kept.thing_receipts(uuid)': { roles: APP, definer: true },
+  // (0185, #432) A furniture template's picture, for whoever sees a location it is shared with.
+  'kept.place_template_pictures(uuid[])': { roles: APP, definer: true },
   // (0021) The inventory's definer paths: moves across locations and accounts, place/container
   // conversions, merges, customising a built-in type and its impact.
   'kept.convert_container_to_place(uuid,uuid)': { roles: APP, definer: true },
@@ -1788,7 +1790,8 @@ type Ids = Record<
   | 'importDraft'
   | 'keptImport'
   | 'token'
-  | 'shareLink',
+  | 'shareLink'
+  | 'placeTemplate',
   string
 >;
 
@@ -1810,6 +1813,9 @@ async function victimIds(t: Tenant, label: string): Promise<Ids> {
     ]),
     person: await one('SELECT id FROM public.people WHERE display_name = $1', [`${label} person`]),
     tag: await one('SELECT id FROM public.tags WHERE name = $1', [`${label} tag`]),
+    placeTemplate: await one('SELECT id FROM public.templates WHERE name = $1', [
+      `${label} furniture template`,
+    ]),
     tag2: await one('SELECT id FROM public.tags WHERE name = $1', [`${label} other tag`]),
     purchase: await one('SELECT id FROM public.purchases WHERE location_id = $1 LIMIT 1', [
       t.locationId,
@@ -1861,6 +1867,13 @@ const PROBES: Probe[] = [
     name: 'thing_receipts',
     sql: 'SELECT * FROM kept.thing_receipts($1)',
     args: (i) => [i.thing],
+    viewer: 'rows',
+  },
+  {
+    name: 'place_template_pictures',
+    sql: 'SELECT * FROM kept.place_template_pictures(ARRAY[$1]::uuid[])',
+    args: (i) => [i.placeTemplate],
+    // A viewer of the location sees the picture on furniture made from it (D399).
     viewer: 'rows',
   },
   {

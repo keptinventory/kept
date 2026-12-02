@@ -4,12 +4,13 @@ import { z } from 'zod';
 import type { Pools } from '../db/pools.js';
 import { type Scope, type Tx, withScope } from '../db/scope.js';
 import type { KeptApp } from '../http/app.js';
-import { paginate, paginationQuery } from '../http/conventions.js';
+import { paginate, paginationQuery, requireIfMatch } from '../http/conventions.js';
 import { AppError } from '../http/errors.js';
 import { locationModuleSet } from '../http/modules.js';
 import type { InventoryDeps } from '../http/routes.js';
 import { scopedRead, scopedWrite } from '../http/write.js';
 import { requireMembership } from '../locations/access.js';
+import { writeCtx } from '../registries/routes.js';
 import type { Ctx } from '../things/service.js';
 import { ClaimTarget, claimableCode, claimLabel, labelClaimed } from './claim.js';
 import { formerHostHook } from './former-hosts.js';
@@ -26,6 +27,24 @@ import {
   markPrinted,
   SummarySchema,
 } from './service.js';
+import {
+  createPrinter,
+  createTemplate,
+  deletePrinter,
+  deleteTemplate,
+  LabelTemplateSchema,
+  listPrinters,
+  listTemplates,
+  PrinterBody,
+  PrinterListQuery,
+  PrinterPatch,
+  PrinterProfileSchema,
+  TemplateBody,
+  TemplateListQuery,
+  TemplatePatch,
+  updatePrinter,
+  updateTemplate,
+} from './sheets.js';
 
 // Labels (D43, D44, D45, D120, D137, D172, D175).
 // The web contract is apps/web/src/api/capture/{paths,types}.ts "labels".
@@ -50,6 +69,9 @@ import {
 // claim both answer a code the caller can't see as not found (D137).
 //
 // The former-hostname redirect (former-hosts.ts) is an onRequest hook on the whole app.
+//
+// Sheet templates and printer profiles (#389) are the account's: their routes are in sheets.ts's
+// header, registered below.
 
 const Id = z.uuid();
 const CodeParam = z.object({ code: z.string().min(1).max(32) });
@@ -214,6 +236,124 @@ export async function labelRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
         const placeId = locationId ? (req.query.placeId?.toLowerCase() ?? null) : null;
         return labelSummary(client, locationId, placeId);
       }),
+  );
+
+  // Sheet templates (#389).
+  const AccountParams = z.object({ accountId: Id });
+  const IdParams = z.object({ id: Id });
+  app.get(
+    '/api/v1/accounts/:accountId/label-templates',
+    {
+      schema: {
+        params: AccountParams,
+        querystring: TemplateListQuery,
+        response: {
+          200: z.object({
+            items: z.array(LabelTemplateSchema),
+            next_cursor: z.string().nullable(),
+          }),
+        },
+      },
+    },
+    (req) =>
+      scopedRead(pools, req, (_tx, client) =>
+        listTemplates(client, req.params.accountId.toLowerCase(), req.query),
+      ),
+  );
+  app.post(
+    '/api/v1/accounts/:accountId/label-templates',
+    {
+      schema: { params: AccountParams, body: TemplateBody, response: { 201: LabelTemplateSchema } },
+    },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 201,
+        body: await createTemplate(
+          writeCtx(deps, req, tx, client, scope),
+          req.params.accountId.toLowerCase(),
+          req.body,
+        ),
+      })),
+  );
+  app.patch(
+    '/api/v1/label-templates/:id',
+    { schema: { params: IdParams, body: TemplatePatch, response: { 200: LabelTemplateSchema } } },
+    (req, reply) => {
+      const expected = requireIfMatch(req);
+      return scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 200,
+        body: await updateTemplate(
+          writeCtx(deps, req, tx, client, scope),
+          req.params.id.toLowerCase(),
+          expected,
+          req.body,
+        ),
+      }));
+    },
+  );
+  app.delete('/api/v1/label-templates/:id', { schema: { params: IdParams } }, (req, reply) =>
+    scopedWrite(pools, req, reply, async (tx, client, scope) => {
+      await deleteTemplate(writeCtx(deps, req, tx, client, scope), req.params.id.toLowerCase());
+      return { status: 204, body: undefined };
+    }),
+  );
+
+  // Printer profiles (#389).
+  app.get(
+    '/api/v1/accounts/:accountId/printer-profiles',
+    {
+      schema: {
+        params: AccountParams,
+        querystring: PrinterListQuery,
+        response: {
+          200: z.object({
+            items: z.array(PrinterProfileSchema),
+            next_cursor: z.string().nullable(),
+          }),
+        },
+      },
+    },
+    (req) =>
+      scopedRead(pools, req, (_tx, client) =>
+        listPrinters(client, req.params.accountId.toLowerCase(), req.query),
+      ),
+  );
+  app.post(
+    '/api/v1/accounts/:accountId/printer-profiles',
+    {
+      schema: { params: AccountParams, body: PrinterBody, response: { 201: PrinterProfileSchema } },
+    },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 201,
+        body: await createPrinter(
+          writeCtx(deps, req, tx, client, scope),
+          req.params.accountId.toLowerCase(),
+          req.body,
+        ),
+      })),
+  );
+  app.patch(
+    '/api/v1/printer-profiles/:id',
+    { schema: { params: IdParams, body: PrinterPatch, response: { 200: PrinterProfileSchema } } },
+    (req, reply) => {
+      const expected = requireIfMatch(req);
+      return scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 200,
+        body: await updatePrinter(
+          writeCtx(deps, req, tx, client, scope),
+          req.params.id.toLowerCase(),
+          expected,
+          req.body,
+        ),
+      }));
+    },
+  );
+  app.delete('/api/v1/printer-profiles/:id', { schema: { params: IdParams } }, (req, reply) =>
+    scopedWrite(pools, req, reply, async (tx, client, scope) => {
+      await deletePrinter(writeCtx(deps, req, tx, client, scope), req.params.id.toLowerCase());
+      return { status: 204, body: undefined };
+    }),
   );
 
   app.post(

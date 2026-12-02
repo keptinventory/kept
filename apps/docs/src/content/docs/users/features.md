@@ -21,7 +21,7 @@ a location turns them on in **Location settings → What to track**
   use, in the menu, on Home and in every list. Without one, the kind's icon.
 - **[Furniture with compartments](/users/locations/#furniture-with-compartments)**: a cube shelf or
   a chest of drawers, each compartment its own place. Turn it on its side, merge or split
-  compartments; their labels keep working.
+  compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
 - **[Racks](/users/locations/#racks)**: a server rack in rack units (U), with what sits in which
   unit, on its page and the map. Two pieces in one unit, or past the top, are refused.
 - **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments
@@ -36,6 +36,8 @@ a location turns them on in **Location settings → What to track**
   go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
+- **[Cover photos for places](/users/locations/)**: a room, a piece of furniture or a compartment
+  shows its own photo in the grid, in search and on the map.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists
   what's in it as drafts for you to confirm. Needs an AI provider.
 - **[The spreadsheet view](/users/spreadsheet/)**: many things at once, edited in a table.
@@ -53,7 +55,8 @@ a location turns them on in **Location settings → What to track**
 - **[The graph](/users/graph/)**: a location's places, boxes and things in 2D or 3D.
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
-  smaller QR code for small labels that Kept's scanner reads. Module: Labels and QR codes.
+  smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
+  printer's calibration with a test page. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.
 - **[Counts and stocktakes](/users/counts/)**: count a place, see what's missing, compare with the

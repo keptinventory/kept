@@ -546,3 +546,63 @@ describe('/mcp names a brand over a token', () => {
     expect(await brandCreates(w.id)).toEqual([{ entity_id: ids[0] }]);
   });
 });
+
+// #432: furniture templates over a real write token scoped to Home only. Ibrahim also
+// administers Office, but the token can't reach it: it can't share a template there, and a
+// template shared only with Office is never listed. The template's account-level audit row names
+// the token.
+describe('/mcp furniture templates over a token scoped to one location', () => {
+  it('stays inside the token’s locations, and the audit names the token', async () => {
+    const officeOnly = ok(
+      await call(t, `/api/v1/accounts/${home.accountId}/place-templates`, {
+        as: ibrahim,
+        body: {
+          name: 'Office pigeonholes',
+          layout: { kind: 'grid', across: 3, up: 3 },
+          kindKey: 'furniture',
+          compartmentKindKey: 'cube',
+          compartmentName: 'Cube {n}',
+          locationIds: [office.id],
+        },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const { token: made, secret } = await token(ibrahim, 'write', [home.id]);
+    const client = await connect(secret);
+    const run = async (name: string, args: Record<string, unknown>) => {
+      const res = await client.callTool({ name, arguments: args });
+      return { error: res.isError === true, body: answer(res) };
+    };
+
+    const both = await run('create_place_template', {
+      location_id: home.id,
+      name: 'Alex everywhere',
+      layout: { kind: 'drawers', count: 9 },
+      shared_with: [home.id, office.id],
+    });
+    expect(both.error).toBe(true);
+    expect(await own(db, `SELECT 1 FROM public.templates WHERE name = 'Alex everywhere'`)).toEqual(
+      [],
+    );
+
+    const here = await run('create_place_template', {
+      location_id: home.id,
+      name: 'Alex at home',
+      layout: { kind: 'drawers', count: 9 },
+    });
+    expect(here.error, JSON.stringify(here.body)).toBe(false);
+    const id = (here.body.data as Json).template as Json;
+    const [event] = await own<{ action: string; actor_type: string; actor_id: string }>(
+      db,
+      `SELECT action, actor_type, actor_id FROM public.audit_events
+        WHERE entity_type = 'template' AND entity_id = $1`,
+      [id.id],
+    );
+    expect(event).toEqual({ action: 'template.create', actor_type: 'token', actor_id: made.id });
+
+    const listed = await run('list_place_templates', { location_id: home.id });
+    const ids = ((listed.body.data as Json).items as Json[]).map((i) => i.id);
+    expect(ids).toContain(id.id);
+    expect(ids).not.toContain(officeOnly.id);
+  });
+});

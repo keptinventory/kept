@@ -11,7 +11,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Ẩn Cá nhân](/vi/users/locations/#ẩn-cá-nhân)**: lấy vị trí Cá nhân ra khỏi menu, Trang chủ, danh sách và tìm kiếm, và hiện lại bất cứ khi nào.
 - **[Vị trí của địa điểm](/vi/users/locations/#vị-trí-của-nó)**: đặt từ điện thoại hoặc tự nhập, để Chụp gợi ý địa điểm bạn đang ở.
 - **[Biểu tượng của địa điểm](/vi/users/locations/#biểu-tượng-của-nó)**: mỗi địa điểm một biểu tượng, chọn từ biểu tượng của các loại đồ, hiện trong menu, ở Trang chủ và mọi danh sách. Nếu không chọn, dùng biểu tượng của loại.
-- **[Đồ gia dụng có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)**: kệ khối hoặc bàn có ngăn kéo, mỗi ngăn là một vị trí riêng. Xoay nó ngang, gộp hoặc tách ngăn; nhãn của chúng vẫn hoạt động.
+- **[Đồ gia dụng có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)**: kệ khối hoặc bàn có ngăn kéo, mỗi ngăn là một vị trí riêng. Xoay nó ngang, gộp hoặc tách ngăn; nhãn của chúng vẫn hoạt động. Mẫu của bạn có ảnh, liên kết sản phẩm và kích thước ngoài; sao chép một mẫu, hoặc để ứng dụng AI tạo mẫu.
 - **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối.
 - **[Kích thước](/vi/users/locations/)**: kích thước cho đồ vật và chỗ, ngăn lấy kích thước từ đồ
   nội thất, và một câu trả lời rõ ràng khi bạn chuyển đồ: **Vừa**, hoặc **Rộng quá 4 cm**. Thiết bị
@@ -20,6 +20,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn; bạn chọn ảnh bìa và thứ tự ảnh. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
 - **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.
 - **[Mua sắm](/vi/users/things/)**: khi và nơi đồ vật được mua, giá, tổng và thuế trên hóa đơn, và các hóa đơn, chỉnh sửa từ trang của đồ vật.
+- **[Ảnh bìa cho vị trí](/vi/users/locations/)**: một phòng, món đồ nội thất hay ngăn hiện ảnh riêng của nó trong lưới, trong tìm kiếm và trên bản đồ.
 - **[Ảnh phòng](/vi/users/room-photos/)**: chụp một phòng, tủ hoặc kệ; Kept liệt kê đồ vật trong đó như bản nháp để bạn xác nhận. Cần nhà cung cấp AI.
 - **[Chế độ xem bảng tính](/vi/users/spreadsheet/)**: nhiều đồ vật cùng lúc, chỉnh sửa trong bảng.
 - **[Tìm kiếm](/vi/users/search/)**: một phần tên, số serial, văn bản hóa đơn; vị trí của mỗi kết quả.
@@ -29,7 +30,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Bản đồ địa điểm](/vi/users/location-map/)**: mỗi địa điểm trong 3D, với các tầng, phòng kích thước thực (từ 50 cm), đồ gia dụng và ngăn, và đồ vật bên trong. Bắt đầu từ bản mặt bằng nếu bạn có. Kích thước bằng mét hoặc bằng feet và inch. Trong các [hình dạng](/vi/users/map-shapes/) của nó có tủ kệ đo theo chiều rộng, chiều sâu, chiều cao và số tầng kệ, đảo bếp đo theo chiều rộng, chiều sâu và chiều cao, máy lọc nước, lò nướng, sofa góc, đàn guitar, bể cá và máy hút bụi không dây.
 - **[Sơ đồ](/vi/users/graph/)**: vị trí, hộp và đồ vật của một địa điểm trong 2D hoặc 3D.
-- **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mã QR chứa liên kết hoặc **Chỉ mã**, một mã QR nhỏ hơn cho nhãn nhỏ mà máy quét của Kept đọc được. Mô-đun: Nhãn và mã QR.
+- **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mã QR chứa liên kết hoặc **Chỉ mã**, một mã QR nhỏ hơn cho nhãn nhỏ mà máy quét của Kept đọc được. Mẫu tờ nhãn của riêng bạn, và hiệu chỉnh máy in với trang thử. Mô-đun: Nhãn và mã QR.
 - **[Phiên quét](/vi/users/scanning-sessions/)**: đếm một kệ, đóng gói một hộp, di chuyển một đống, lần quét sau lần quét.
 - **[Đếm và kiểm kê](/vi/users/counts/)**: đếm một vị trí, xem cái gì thiếu, so sánh với lần đếm cuối. Địa điểm không kiểm kê có thể tắt nó.
 

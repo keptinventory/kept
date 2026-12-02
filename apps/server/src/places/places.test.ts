@@ -222,6 +222,7 @@ describe('GET /api/v1/locations/:locationId/places (the tree)', () => {
         createdAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
         boxCount: 0,
         childOrder: 'name',
+        thumbUrl: null,
       });
       expect(byId.get(shelf)).toMatchObject({
         parentId: study,
@@ -266,10 +267,12 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       secrets: [],
       counts: { places: 0, things: 0 },
       attachments: [],
+      coverId: null,
       furniture: null,
       rack: null,
       size: null,
       inside: null,
+      templatePicture: null,
       rowVersion: expect.any(Number),
     });
     const [event] = await auditEvents(home.id, 'place.create');

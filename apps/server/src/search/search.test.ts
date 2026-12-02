@@ -346,6 +346,7 @@ describe('GET /api/v1/search', () => {
           kindKey: 'room',
           icon: null,
           path: [{ id: office, name: 'Office', kind: 'place', isUnplaced: false, shortCode: null }],
+          thumbUrl: null,
         },
       ]);
       const c = await find(ann, { q: 'cable' });

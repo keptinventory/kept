@@ -19,7 +19,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   icônes des types, dans le menu, sur l’accueil et dans chaque liste. Sans icône, celle du type.
 - **[Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)** : une étagère cube ou
   une commode, chaque compartiment est un emplacement à part. Tournez-le sur le côté, fusionnez ou scindez
-  des compartiments ; leurs étiquettes restent fonctionnelles.
+  des compartiments ; leurs étiquettes restent fonctionnelles. Vos modèles ont une image, un lien produit et des dimensions extérieures ; copiez-en un, ou laissez une application IA le créer.
 - **[Baies](/fr/users/locations/#baies)** : une baie serveur en unités de rack (U), avec ce qui
   occupe chaque unité, sur sa page et sur la carte. Deux équipements dans une unité, ou au-delà du
   haut, sont refusés.
@@ -34,6 +34,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
   reçu, et ses reçus, modifiés depuis la page de l'objet.
+- **[Photos de couverture des emplacements](/fr/users/locations/)** : une pièce, un meuble ou un
+  compartiment affiche sa propre photo dans la grille, dans la recherche et sur la carte.
 - **[Photos de pièce](/fr/users/room-photos/)** : photographiez une pièce, un placard ou une étagère ; Kept y recense
   ce qu'il y a sous forme de brouillons à confirmer. Nécessite un fournisseur d'IA.
 - **[La vue tableur](/fr/users/spreadsheet/)** : beaucoup d'objets à la fois, modifiés dans un tableau.
@@ -53,7 +55,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code
   QR contient le lien ou **Le code seul**, un code QR plus petit pour les petites étiquettes, que lit le
-  scanner de Kept. Module : Étiquettes et QR codes.
+  scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.
 - **[Comptages et inventaires](/fr/users/counts/)** : comptez un emplacement, voyez ce qui manque, comparez au

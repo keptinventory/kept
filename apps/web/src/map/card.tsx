@@ -24,6 +24,7 @@ import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useMemo, useState } from 'react';
 import { usePlace, useThing } from '@/api/inventory/queries';
+import type { PlaceView } from '@/api/inventory/types';
 import type { MapAttention, MapAttentionKind, MapThingView, MapView } from '@/api/map/types';
 import { captureRoomSearch } from '@/components/capture/links';
 import { ThingCount } from '@/components/counts';
@@ -36,6 +37,7 @@ import {
   RoomSizeFields,
   useRoomSideProblem,
 } from '@/components/places/room-size';
+import { TemplateMark } from '@/components/places/template-picture';
 import { TagChips } from '@/components/tags/chip';
 import { useTypeName } from '@/components/things/names';
 import { QrCode } from '@/components/ui/qr-code';
@@ -292,11 +294,36 @@ function ThingPhoto({ id }: { id: string }) {
   return <Photo url={thing.data?.thumbUrl ?? null} />;
 }
 
-function Photo({ url }: { url: string | null }) {
+/** #435: a place's cover photo (its page's `coverId`), else (#432) its template's picture,
+ * marked, else the empty frame. */
+function PlacePhoto({ id }: { id: string }) {
+  const place = usePlace(id);
+  return <Photo {...placeCoverUrl(place.data)} />;
+}
+
+/** A room's or a compartment's cover photo (#435), only when it has one: no empty frame. */
+function PlaceCoverPhoto({ id }: { id: string }) {
+  const place = usePlace(id);
+  const cover = placeCoverUrl(place.data);
+  return cover.url ? <Photo {...cover} /> : null;
+}
+
+const placeCoverUrl = (
+  place: PlaceView | undefined,
+): { url: string | null; fromTemplate?: boolean } => {
+  const cover = place?.coverId ? place.attachments.find((a) => a.id === place.coverId) : null;
+  const own = cover?.file?.thumbUrl ?? null;
+  if (own) return { url: own };
+  const picture = place?.templatePicture?.thumbUrl ?? null;
+  return picture ? { url: picture, fromTemplate: true } : { url: null };
+};
+
+function Photo({ url, fromTemplate = false }: { url: string | null; fromTemplate?: boolean }) {
   const { t } = useLingui();
   return (
-    <div className="kmap-photo" title={url ? undefined : t`No photo yet`}>
+    <div className="kmap-photo relative" title={url ? undefined : t`No photo yet`}>
       {url ? <img src={url} alt="" /> : <CameraIcon aria-hidden="true" />}
+      {url && fromTemplate ? <TemplateMark /> : null}
     </div>
   );
 }
@@ -503,6 +530,7 @@ export function MapCard(p: CardProps) {
           }
           onClose={p.onClose}
         />
+        <PlaceCoverPhoto id={compartment.id} />
         <CompartmentGrid
           it={furniture}
           part={compartment.id}
@@ -572,6 +600,7 @@ export function MapCard(p: CardProps) {
           }
           onClose={p.onClose}
         />
+        <PlaceCoverPhoto id={r.id} />
         <div className="kmap-row">
           {p.focused === r.id ? null : (
             <button type="button" className="kmap-btn primary" onClick={() => p.onOpenRoom(r.id)}>
@@ -890,7 +919,7 @@ export function MapCard(p: CardProps) {
     <aside data-map-obstacle className="kmap-panel full" aria-live="polite">
       {headEl}
       <div className="kmap-card-head">
-        {it.subject === 'thing' ? <ThingPhoto id={it.id} /> : <Photo url={null} />}
+        {it.subject === 'thing' ? <ThingPhoto id={it.id} /> : <PlacePhoto id={it.id} />}
         <div className="grid min-w-0 gap-1 text-[13px] text-ink-2">
           <span>
             {models[baseModel(it.model)]}

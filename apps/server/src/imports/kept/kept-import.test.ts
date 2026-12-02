@@ -735,6 +735,258 @@ describe('templates', () => {
   });
 });
 
+describe('a furniture template’s picture, link and size (#432)', () => {
+  it('come along: the product link, the outer size, and the picture on the template', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Study');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: {
+        name: 'Alex, 9 drawers',
+        layout: { kind: 'drawers', count: 9 },
+        kindKey: 'furniture',
+        compartmentKindKey: 'drawer',
+        compartmentName: 'S{n:02}',
+        productUrl: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+        outerSize: { widthCm: 36, depthCm: 58, heightCm: 70 },
+        pictureFileId: fileId,
+        locationIds: [source.id],
+      },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Study, imported');
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const [tpl] = await own<{ id: string; product_url: string; outer_size: unknown }>(
+        db,
+        `SELECT id, product_url, outer_size FROM public.templates
+          WHERE owner_account_id = $1 AND name = 'Alex, 9 drawers'`,
+        [target.accountId],
+      );
+      expect(tpl).toMatchObject({
+        product_url: 'https://www.ikea.com/de/de/p/alex-schubladenelement-weiss-00473546/',
+        outer_size: { widthCm: 36, depthCm: 58, heightCm: 70 },
+      });
+      const pictures = await own<{ sha256: string; location_id: string }>(
+        db,
+        `SELECT f.sha256, a.location_id FROM public.attachments a
+           JOIN public.files f ON f.id = a.file_id
+          WHERE a.place_template_id = $1`,
+        [tpl?.id],
+      );
+      const [original] = await own<{ sha256: string }>(
+        db,
+        'SELECT sha256 FROM public.files WHERE id = $1',
+        [fileId],
+      );
+      expect(pictures).toEqual([{ sha256: original?.sha256, location_id: target.id }]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
+
+  it('leave a template already in the target alone: its picture is not replaced', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Den');
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const fileId = (up.json() as { id: string }).id;
+    const body = {
+      name: 'Kallax, matched',
+      layout: { kind: 'grid', across: 2, up: 2 },
+      kindKey: 'furniture',
+      compartmentKindKey: 'cube',
+      compartmentName: 'Cube {n}',
+    };
+    const made = await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+      as: ibrahim,
+      body: { ...body, pictureFileId: fileId, locationIds: [source.id] },
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    const target = await newTarget('Den, imported');
+    const theirs = ok(
+      await call(t, `/api/v1/accounts/${target.accountId}/place-templates`, {
+        as: alfred,
+        body: { ...body, locationIds: [target.id] },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      expect(
+        await own(db, 'SELECT 1 FROM public.attachments WHERE place_template_id = $1', [theirs.id]),
+      ).toEqual([]);
+    } finally {
+      await forged.cleanup();
+    }
+  });
+});
+
+describe('label sheets and printers (#389)', () => {
+  it("come with the export, a printer of the same name keeping the target's own calibration", async () => {
+    const target = await newTarget('Home, with a printer');
+    const sheet = newId();
+    const printer = newId();
+    const theirs = newId();
+    await own(
+      db,
+      `INSERT INTO public.label_templates (id, owner_account_id, created_by, name, page_w, page_h,
+                                           cols, rows, cell_w, cell_h, gap_x, margin_top,
+                                           margin_bottom, margin_left, margin_right)
+       VALUES ($1, $2, $3, 'Hall cupboard sheet', 210, 297, 4, 12, 45.7, 21.2, 2.5, 21.3, 21.3,
+               9.85, 9.85)`,
+      [sheet, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name, offset_x,
+                                            scale_y)
+       VALUES ($1, $2, $3, 'Hall laser printer', -1.25, 99.5)`,
+      [printer, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name, offset_y)
+       VALUES ($1, $2, $3, 'Hall laser printer', 2)`,
+      [theirs, target.accountId, alfred.userId],
+    );
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const sheets = await own<Record<string, unknown>>(
+        db,
+        `SELECT name, page_w, cols, rows, cell_w, cell_h, gap_x, margin_left, margin_right,
+                created_by
+           FROM public.label_templates WHERE owner_account_id = $1`,
+        [target.accountId],
+      );
+      expect(sheets).toEqual([
+        {
+          name: 'Hall cupboard sheet',
+          page_w: 210,
+          cols: 4,
+          rows: 12,
+          cell_w: 45.7,
+          cell_h: 21.2,
+          gap_x: 2.5,
+          margin_left: 9.85,
+          margin_right: 9.85,
+          created_by: alfred.userId,
+        },
+      ]);
+      const printers = await own<{ id: string; offset_x: number; offset_y: number }>(
+        db,
+        'SELECT id, offset_x, offset_y FROM public.printer_profiles WHERE owner_account_id = $1',
+        [target.accountId],
+      );
+      expect(printers).toEqual([{ id: theirs, offset_x: 0, offset_y: 2 }]);
+    } finally {
+      await forged.cleanup();
+      await own(db, 'DELETE FROM public.label_templates WHERE id = $1', [sheet]);
+      await own(db, 'DELETE FROM public.printer_profiles WHERE id = $1', [printer]);
+    }
+  });
+});
+
+describe('label sheets and printers the routes would refuse (#389)', () => {
+  it('skips a sheet whose figures do not add up, and a printer past the account cap', async () => {
+    const target = await newTarget('Home, full of printers');
+    const bad = newId();
+    const printer = newId();
+    // Written past the routes (an export from elsewhere could hold it): 4 × 45.7 mm of labels
+    // with 20 mm margins each side make 222.8 mm on a 210 mm page.
+    await own(
+      db,
+      `INSERT INTO public.label_templates (id, owner_account_id, created_by, name, page_w, page_h,
+                                           cols, rows, cell_w, cell_h, margin_top, margin_bottom,
+                                           margin_left, margin_right)
+       VALUES ($1, $2, $3, 'Too wide sheet', 210, 297, 4, 12, 45.7, 21.2, 21.3, 21.3, 20, 20)`,
+      [bad, home.accountId, ibrahim.userId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (id, owner_account_id, created_by, name)
+       VALUES ($1, $2, $3, 'One printer too many')`,
+      [printer, home.accountId, ibrahim.userId],
+    );
+    // The target account already keeps the most printers it may (other tests here may have left
+    // one in Alfred's account: fill it up to the cap).
+    const printersOf = () =>
+      count('SELECT count(*) AS n FROM public.printer_profiles WHERE owner_account_id = $1', [
+        target.accountId,
+      ]);
+    await own(
+      db,
+      `INSERT INTO public.printer_profiles (owner_account_id, created_by, name)
+       SELECT $1, $2, 'Printer ' || n FROM generate_series(1, $3::int) n`,
+      [target.accountId, alfred.userId, 100 - (await printersOf())],
+    );
+    expect(await printersOf()).toBe(100);
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: home.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      expect(
+        await count(
+          `SELECT count(*) AS n FROM public.label_templates
+            WHERE owner_account_id = $1 AND name = 'Too wide sheet'`,
+          [target.accountId],
+        ),
+      ).toBe(0);
+      expect(await printersOf()).toBe(100);
+      expect(
+        await count(
+          `SELECT count(*) AS n FROM public.printer_profiles
+            WHERE owner_account_id = $1 AND name = 'One printer too many'`,
+          [target.accountId],
+        ),
+      ).toBe(0);
+    } finally {
+      await forged.cleanup();
+      await own(db, 'DELETE FROM public.label_templates WHERE id = $1', [bad]);
+      await own(db, 'DELETE FROM public.printer_profiles WHERE id = $1', [printer]);
+    }
+  });
+});
+
 describe('merged compartments (#425)', () => {
   type Cell = { cols?: number; parts?: { placeId: string; name: string; codes: string[] }[] };
 

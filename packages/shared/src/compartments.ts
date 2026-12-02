@@ -226,6 +226,8 @@ export type Patterns = {
   code: string | null;
   /** The furniture's own code, `{parent}`. */
   parent: string | null;
+  /** The furniture's name, `{parent_name}` (#432). */
+  parentName?: string | null;
   /** A code as stored (the server's upper case, trimmed, Eastern digits folded). */
   norm?: (code: string) => string;
 };
@@ -257,13 +259,17 @@ function patternCode(p: Patterns, v: { n: number; row: number; col: number }): s
 
 /** A name that still is its pattern's for these values gets the new values' name. */
 function renamed(
-  pattern: string | null,
+  p: Patterns,
   name: string,
   was: { n: number; row: number; col: number },
   now: { n: number; row: number; col: number },
 ): string {
+  const pattern = p.name;
   if (!pattern) return name;
-  return fillPattern(pattern, was).trim() === name.trim() ? fillPattern(pattern, now).trim() : name;
+  const parents = { parent: p.parent, parentName: p.parentName ?? null };
+  return fillPattern(pattern, { ...was, ...parents }).trim() === name.trim()
+    ? fillPattern(pattern, { ...now, ...parents }).trim()
+    : name;
 }
 
 export type Turned = {
@@ -347,7 +353,7 @@ export function turnCompartments(
     return {
       ...c,
       n: top.n,
-      name: renamed(patterns.name, c.name, { n: old.n, row: old.row, col: old.col }, top),
+      name: renamed(patterns, c.name, { n: old.n, row: old.row, col: old.col }, top),
       codes: sorted(`${c.id}:top`),
       parts: c.parts.map((p, i) => {
         const was = old.parts[i] as CompartmentPart;
@@ -355,7 +361,7 @@ export function turnCompartments(
         return {
           ...p,
           n: v.n,
-          name: renamed(patterns.name, p.name, { n: was.n, row: was.row, col: was.col }, v),
+          name: renamed(patterns, p.name, { n: was.n, row: was.row, col: was.col }, v),
           codes: sorted(`${c.id}:${i}`),
         };
       }),

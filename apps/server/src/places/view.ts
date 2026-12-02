@@ -30,6 +30,11 @@ import type { FileStorage } from '../storage/blob-store.js';
 import { FurnitureViewSchema, furnitureViewOf } from '../templates/furniture-view.js';
 import { RackViewSchema, rackViewOf } from '../templates/rack-view.js';
 import {
+  templateIdOfLayout,
+  templatePictures,
+  withTemplateFallback,
+} from '../templates/template-picture.js';
+import {
   isAll,
   ThingTagSchema,
   tagGroupSql,
@@ -38,6 +43,7 @@ import {
   tagsSql,
 } from '../things/tag-sql.js';
 import { typeKeySql } from '../types/graph.js';
+import { placeCoverAttachmentSql, placeCoverFileSql, placeTemplateIdSql } from './cover-sql.js';
 import { placeOrderSql, thingNameSql } from './order.js';
 import { insideOfPlace, PlaceInsideSchema, SizeSchema, sizeForView } from './sizes.js';
 
@@ -79,6 +85,10 @@ export const PlaceNodeSchema = z.object({
   boxCount: z.number().int(),
   /** How the places inside it are ordered: A to Z, or its own order (places/order.ts). */
   childOrder: z.enum(CHILD_ORDERS),
+  /** #435: its cover photo's thumbnail (places/cover-sql.ts), or null: its kind's icon shows. */
+  thumbUrl: z.string().nullable(),
+  /** #432: `thumbUrl` is the picture of the template it was made from (it has no cover yet). */
+  thumbFromTemplate: z.literal(true).optional(),
 });
 export type PlaceNode = z.infer<typeof PlaceNodeSchema>;
 
@@ -142,6 +152,8 @@ const AttachmentViewSchema = z.object({
   subject: z.object({ placeId: z.uuid() }),
   /** What people named it (#183); null shows its role. */
   name: z.string().nullable().optional(),
+  /** #435: a room photo still under review (only its reviewers see it): never the cover. */
+  inReview: z.literal(true).optional(),
   createdBy: z.object({ displayName: z.string() }),
   rowVersion: z.number().int(),
 });
@@ -165,6 +177,8 @@ export const PlaceViewSchema = z.object({
   secrets: z.array(SecretSummarySchema),
   counts: z.object({ places: z.number().int(), things: z.number().int() }),
   attachments: z.array(AttachmentViewSchema),
+  /** #435: which of its photos (in `attachments`) is its cover, or null (places/cover-sql.ts). */
+  coverId: z.uuid().nullable(),
   /** Furniture made from a place template (#238): its grid as it stands and its compartments;
    * null for any other place. */
   furniture: FurnitureViewSchema.nullable(),
@@ -174,6 +188,16 @@ export const PlaceViewSchema = z.object({
   size: SizeSchema.nullable(),
   /** Its inside: its own, or, for a compartment, its furniture's (#484); null: not known. */
   inside: PlaceInsideSchema.nullable(),
+  /** #432: furniture made from one of the account's templates that has no photo of its own yet:
+   * the template's picture, shown marked as a placeholder (templates/template-picture.ts); null
+   * otherwise. A real photo always wins. */
+  templatePicture: z
+    .object({
+      templateId: z.uuid(),
+      thumbUrl: z.string().nullable(),
+      displayUrl: z.string().nullable(),
+    })
+    .nullable(),
   rowVersion: z.number().int(),
 });
 export type PlaceView = z.infer<typeof PlaceViewSchema>;
@@ -330,7 +354,9 @@ const NODE_COLUMNS = `p.id, p.parent_id, p.name, p.kind_key, p.icon, p.sort, p.i
   p.created_at,
   (SELECT count(*) FROM public.things t
     WHERE t.place_id = p.id AND t.deleted_at IS NULL
-      AND ${isContainerSql('t.id', 't.type_id')})::int AS box_count`;
+      AND ${isContainerSql('t.id', 't.type_id')})::int AS box_count,
+  ${placeCoverFileSql('p.id')} AS cover_file_id,
+  ${placeTemplateIdSql('p')} AS template_id`;
 
 type RawNode = {
   id: string;
@@ -346,9 +372,14 @@ type RawNode = {
   created_at: Date;
   box_count: number;
   child_order: ChildOrder;
+  cover_file_id: string | null;
+  template_id: string | null;
 };
 
-const nodeOf = (r: RawNode): PlaceNode => ({
+const nodeOf = (
+  r: RawNode,
+  thumb: { thumbUrl: string | null; fromTemplate: boolean },
+): PlaceNode => ({
   id: r.id,
   parentId: r.parent_id,
   name: r.name,
@@ -362,17 +393,45 @@ const nodeOf = (r: RawNode): PlaceNode => ({
   createdAt: r.created_at.toISOString(),
   boxCount: r.box_count,
   childOrder: r.child_order,
+  thumbUrl: thumb.thumbUrl,
+  ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
 });
 
+/** The nodes of `rows`, each with its cover's signed thumbnail (#435), read in one go. */
+async function nodesOf(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  rows: readonly RawNode[],
+): Promise<PlaceNode[]> {
+  const keys = files
+    ? await thumbKeysOf(
+        client,
+        rows.map((r) => r.cover_file_id),
+      )
+    : new Map();
+  // #432: a place with no cover shows its template's picture, read once for the whole list.
+  const thumbs = await withTemplateFallback(
+    client,
+    files,
+    rows.map((r) => ({ ...r, templateId: r.template_id })),
+    (r) => thumbUrlOf(files, keys, r.cover_file_id),
+  );
+  return rows.map((r, i) => nodeOf(r, thumbs[i] as (typeof thumbs)[number]));
+}
+
 /** Every live place of a location, flat (`parentId` makes the tree), in the tree's order. */
-export async function placeNodes(client: pg.ClientBase, locationId: string): Promise<PlaceNode[]> {
+export async function placeNodes(
+  client: pg.ClientBase,
+  locationId: string,
+  files: FileStorage | null,
+): Promise<PlaceNode[]> {
   const { rows } = await client.query<RawNode>(
     `SELECT ${NODE_COLUMNS} FROM public.places p
       WHERE p.location_id = $1 AND p.deleted_at IS NULL
       ORDER BY ${placeOrderSql('p')}`,
     [locationId],
   );
-  return rows.map(nodeOf);
+  return nodesOf(client, files, rows);
 }
 
 /** How many boxes the tree shows under one place; `boxCount` says how many more there are. */
@@ -564,11 +623,35 @@ async function attachmentsOf(
     `${ATTACHMENT_SELECT} WHERE a.place_id = $1 ORDER BY a.sort, a.created_at, a.id`,
     [placeId],
   );
+  const { rows: inReview } = await client.query<{ id: string }>(
+    'SELECT id FROM public.attachments WHERE place_id = $1 AND in_review',
+    [placeId],
+  );
+  const reviewed = new Set(inReview.map((r) => r.id));
   return (await attachmentViews(client, files, rows)).map((a) => ({
     ...a,
+    ...(reviewed.has(a.id) ? { inReview: true as const } : {}),
     subject: { placeId },
     createdBy: { displayName: a.createdBy.displayName || 'A former member' },
   }));
+}
+
+/** The picture of the template a piece of furniture was made from, as its placeholder (#432). */
+async function placeholderOf(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  placeId: string,
+): Promise<PlaceView['templatePicture']> {
+  const { rows } = await client.query<{ layout: unknown }>(
+    'SELECT layout FROM public.places WHERE id = $1',
+    [placeId],
+  );
+  const templateId = templateIdOfLayout(rows[0]?.layout);
+  if (!templateId) return null;
+  const picture = (await templatePictures(client, files, [templateId])).get(templateId);
+  return picture
+    ? { templateId, thumbUrl: picture.thumbUrl, displayUrl: picture.displayUrl }
+    : null;
 }
 
 /** GET /api/v1/places/:id: the whole view, gated for the caller (money in custom, secrets). */
@@ -582,13 +665,15 @@ export async function placeView(
   const gate = await gateFor(tx, place.locationId, scope);
   const kind = await placeKindOf(client, place.ownerAccountId, place.kindKey);
   const fields = await kindFields(client, kind);
-  const { rows } = await client.query<{ places: number; things: number }>(
+  const { rows } = await client.query<{ places: number; things: number; cover_id: string | null }>(
     `SELECT (SELECT count(*) FROM public.places c
               WHERE c.parent_id = $1 AND c.deleted_at IS NULL)::int AS places,
             (SELECT count(*) FROM public.things t
-              WHERE t.place_id = $1 AND t.deleted_at IS NULL)::int AS things`,
+              WHERE t.place_id = $1 AND t.deleted_at IS NULL)::int AS things,
+            ${placeCoverAttachmentSql('$1::uuid')} AS cover_id`,
     [place.id],
   );
+  const attachments = await attachmentsOf(client, files, place.id);
   return {
     id: place.id,
     locationId: place.locationId,
@@ -604,11 +689,14 @@ export async function placeView(
     custom: customForView(gate, fields, place.custom),
     secrets: await secretsOf(client, gate, place.id, fields),
     counts: { places: rows[0]?.places ?? 0, things: rows[0]?.things ?? 0 },
-    attachments: await attachmentsOf(client, files, place.id),
+    attachments,
+    coverId: rows[0]?.cover_id ?? null,
     furniture: await furnitureViewOf(client, place.id),
     rack: await rackViewOf(client, place.id),
     size: sizeForView(place.size),
     inside: await insideOfPlace(client, place.id),
+    // #432: only while it has no cover of its own (#435's rule): a real photo always wins.
+    templatePicture: rows[0]?.cover_id ? null : await placeholderOf(client, files, place.id),
     rowVersion: place.rowVersion,
   };
 }
@@ -829,7 +917,7 @@ export async function placeContents(
     })),
   );
   return {
-    places: placeRows.map(nodeOf),
+    places: await nodesOf(client, files, placeRows),
     things: {
       items,
       next_cursor:

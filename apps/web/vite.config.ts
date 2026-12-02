@@ -147,6 +147,8 @@ const HOUSEHOLD_ROUTES = [
   '/src/routes/_app/counts.box.$id.tsx?tsr-split=component',
   // 1.x (#209): a tag's page reads the server; its chips and filter work offline elsewhere.
   '/src/routes/_app/tags.$id.tsx?tsr-split=component',
+  // #389: the printer test page reads the account's sheets and printers.
+  '/src/routes/_print/label-test.tsx?tsr-split=component',
   // 1.5 (D233): a share link's public page needs the server; its error screen stays precached.
   '/src/routes/s.$token.tsx?tsr-split=component',
   // Settings, admin, imports and history need a connection, so they come on demand
@@ -168,6 +170,8 @@ const HOUSEHOLD_ROUTES = [
     'settings.account',
     'settings.account.index',
     'settings.account.brands',
+    // #389: the account's sheet templates and printers.
+    'settings.account.labels',
     'settings.account.people',
     'settings.account.place-kinds',
     'settings.account.tags',

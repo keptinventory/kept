@@ -74,6 +74,7 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   dispositivo.
 - En una computadora o tableta, la barra lateral marca la ubicación en la que estás: en su página, y en sus
   salas, objetos, cajas y configuración.
+- **Una foto de portada:** una habitación, un rincón, un mueble o un compartimento tiene foto de portada, como un objeto. En la página del lugar, **Añadir una foto de portada** toma una con **Tomar una foto** o **Elegir una foto**, o elige una de las fotos del lugar; **Cambiar la portada** lo hace de nuevo. La portada se ve arriba en la página del lugar, en su fila y su ficha en Lista y Cuadrícula, en la búsqueda, en la tarjeta del mapa y al escanear su etiqueta; sin ella se ve el icono de su tipo. **Editar fotos** fija el orden y la portada ([Fotos](/es/users/photos-paperwork/)). Pueden hacerlo propietarios, administradores y miembros; los espectadores la ven. Las [fotos de habitaciones](/es/users/room-photos/) pueden conservar una foto como portada de la habitación.
 
 ![Una ubicación en Cuadrícula con fichas Pequeñas: el encabezado Lugares, 9 sobre las salas, luego el encabezado Objetos, 20+ sobre los objetos, seis fichas por fila, cada una solo con su nombre](../../../../assets/screens/grid-desktop-light.webp)
 
@@ -96,7 +97,7 @@ lugar dentro de él, con su propio nombre, etiqueta y, si quieres, su propio có
 - **Conteo:** desde la esquina superior izquierda, fila por fila, como lo ves frente a ti. Un 4 × 4 es Cubo 1
   hasta Cubo 16; un 2 × 4 de lado tiene del 1 al 4 en la fila superior y del 5 al 8 debajo. La hoja muestra los
   números antes de que lo agregues. **Nombres de compartimento** usan `{n}` para el número, `{row}` y
-  `{col}` para dónde está.
+  `{col}` para dónde está. `{parent}` es el código propio del mueble y `{parent_name}` su nombre: `{parent}-F{row:02}{col:02}` nombra los cubos `KX06-F0101` y así sucesivamente.
 - **Códigos:** **Su propio código** le da al mueble un código (`KX01`), y **Códigos de compartimento** un
   patrón para los compartimentos, como `{parent}-F{col:02}{row:02}`: `{parent}` es el
   código del mueble, `{col:02}` la columna con dos dígitos. Un 4 × 4 obtiene entonces `KX01-F0101` hasta `KX01-F0404`. Cada código se verifica contra la regla de formato de la ubicación (**Configuración → la ubicación → General → Tus propios códigos**) y
@@ -144,8 +145,9 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
   de la cuenta: cubos a lo ancho y hacia arriba (de pie), estantes o cajones, los tipos, los nombres y
   el patrón de código, compartidos con las ubicaciones que elijas. Los dueños y administradores las crean; cualquiera que
   pueda agregar lugares las usa.
+- **Imagen, enlace y medidas de una plantilla:** una plantilla puede tener una imagen (una foto del producto o un dibujo), un enlace del producto y sus medidas exteriores en centímetros. Los muebles hechos con ella muestran la imagen, marcada **De la plantilla**, hasta que tengan una foto propia. **Copiar** en una plantilla abre el formulario con sus valores y su imagen, con el nombre «… (copia)»; una plantilla nueva puede **Empezar a partir de** una incluida o una tuya.
 - **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn`
-  ([clientes MCP](/es/users/mcp-clients/#las-herramientas)). Combinar y dividir se quedan en la app.
+  ([clientes MCP](/es/users/mcp-clients/#las-herramientas)). Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
 
 ### Bastidores
 

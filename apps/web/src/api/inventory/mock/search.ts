@@ -32,6 +32,7 @@ import {
   now,
   paginate,
   placePath,
+  placeThumbOf,
   rowOf,
   type StoredThing,
 } from './db';
@@ -187,6 +188,7 @@ export function searchRoutes(state: MockState): MockRoute[] {
           kindKey: pl.kindKey,
           icon: pl.icon,
           path: placePath(inv(), pl.parentId),
+          ...placeThumbOf(inv(), pl),
         }));
       const chosen = valuesOf(query, 'locationId');
       const none = query.getAll('not').includes('locationId');
