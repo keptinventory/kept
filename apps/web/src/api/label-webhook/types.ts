@@ -3,14 +3,12 @@
  * The secret is write-only: sent in a PUT, never answered (`hasSecret` says whether one is saved).
  */
 
-/** What the receiver's delivery code means (`reason` on a 502, `error` on a test). */
-export type LabelWebhookReason =
-  | 'timeout'
-  | 'network'
-  | 'private_address'
-  | 'redirect_refused'
-  /** The receiver answered with this HTTP status, e.g. `http_500`. */
-  | `http_${number}`;
+/**
+ * What the receiver's delivery code means (`reason` on a 502, `error` on a test): today
+ * `timeout`, `network`, `private_address`, `redirect_refused` or `http_<status>`. A plain string
+ * because the server may add reasons; unknown ones still carry a `hint`.
+ */
+export type LabelWebhookReason = string;
 
 /** GET /api/v1/locations/:id/label-webhook → `{webhook}` (owners and admins; never a secret). */
 export type LabelWebhook = {
@@ -55,4 +53,4 @@ export type PrintResult = { ok: true; status: number; auditRecorded?: false };
  * wrong (the field is `reason`, not `error`), `status` is the receiver's HTTP status when it
  * answered. The person-facing sentence is the error's `hint`.
  */
-export type PrintFailureDetails = { reason: LabelWebhookReason | string; status?: number };
+export type PrintFailureDetails = { reason: LabelWebhookReason; status?: number };

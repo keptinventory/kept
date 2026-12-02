@@ -32,6 +32,15 @@ export const IDEMPOTENCY_KEY = 'idempotency-key';
 /** A fresh key for one print click. */
 export const newPrintKey = (): string => crypto.randomUUID();
 
+/**
+ * The body as it is sent: `copies` always set, so the server's request hash (over the body) and
+ * this client's fingerprint describe the same request whether or not the caller named a count.
+ */
+const normalized = (body: PrintLabelBody): Required<PrintLabelBody> => ({
+  target: { kind: body.target.kind, id: body.target.id },
+  copies: body.copies ?? 1,
+});
+
 export const labelWebhookApi = {
   config: (locationId: string) => api.get<LabelWebhookResponse>(p.config(locationId)),
   save: (locationId: string, body: LabelWebhookInput) =>
@@ -41,7 +50,9 @@ export const labelWebhookApi = {
   test: (locationId: string) => api.post<LabelWebhookTestResult>(p.test(locationId)),
   /** The same `idempotencyKey` on a retry: a label that already went out is answered, not resent. */
   print: (locationId: string, body: PrintLabelBody, idempotencyKey: string) =>
-    api.post<PrintResult>(p.print(locationId), body, { [IDEMPOTENCY_KEY]: idempotencyKey }),
+    api.post<PrintResult>(p.print(locationId), normalized(body), {
+      [IDEMPOTENCY_KEY]: idempotencyKey,
+    }),
 };
 
 /** The configuration, for owners and admins only (the server answers anyone else 403). */
@@ -74,6 +85,9 @@ const refresh = (qc: QueryClient, locationId: string) =>
 export function useSaveLabelWebhook(locationId: string) {
   const qc = useQueryClient();
   return useMutation({
+    // The variables hold the secret just typed: drop the mutation (and them) as soon as it is
+    // not observed, rather than keeping them for the cache's default five minutes.
+    gcTime: 0,
     mutationFn: (body: LabelWebhookInput) => labelWebhookApi.save(locationId, body),
     onSuccess: () => refresh(qc, locationId),
   });
@@ -96,14 +110,37 @@ const fingerprint = (body: PrintLabelBody) =>
   JSON.stringify([body.target.kind, body.target.id, body.copies ?? 1]);
 
 /**
- * Print a label. One click is one Idempotency-Key. The same key is sent again only when the
- * request got no answer at all (`offline`: it may have reached the server, so a repeat must not
- * print twice) and for the very same label and copies. Any answer ends the click: the server
- * stores a 502 under its key and replays it, so "Try again" after a refusal needs a new key.
+ * Whether Kept itself answered (a 200, or an error with a Kept code such as 502 `webhook_failed`
+ * or a 409), so the server has stored the reply under the key. No answer (`offline`), or a 5xx
+ * that carries no Kept code (a proxy's 502/504 page, which maps to `internal`), says nothing about
+ * whether the server sent the label: the key must be kept for the retry.
+ */
+export function keptAnswered(e: unknown): boolean {
+  return isApiError(e) && e.status > 0 && e.code !== 'offline' && e.code !== 'internal';
+}
+
+export class PrintBusyError extends Error {
+  constructor() {
+    super('A label is already being sent.');
+    this.name = 'PrintBusyError';
+  }
+}
+
+/**
+ * Print a label. One click is one Idempotency-Key. The same key is sent again only when Kept gave
+ * no answer (`keptAnswered`: offline, or a proxy's 5xx; the label may have gone out, so a repeat
+ * must not print twice) and for the very same label and copies. Any Kept answer ends the click:
+ * the server stores a 502 under its key and replays it, so "Try again" after a refusal needs a
+ * new key.
+ *
+ * One print at a time: while one is running, `mutate`/`mutateAsync` do nothing (the latter
+ * rejects with `PrintBusyError`). The caller still has to disable its button while `isPending`;
+ * this guard is for the double click that lands before React has re-rendered.
  */
 export function usePrintLabel(locationId: string) {
   const last = useRef<{ fingerprint: string; key: string } | null>(null);
-  return useMutation<PrintResult, Error, PrintLabelBody>({
+  const busy = useRef(false);
+  const m = useMutation<PrintResult, Error, PrintLabelBody>({
     mutationFn: (body) => {
       const f = fingerprint(body);
       if (last.current?.fingerprint !== f) last.current = { fingerprint: f, key: newPrintKey() };
@@ -113,10 +150,26 @@ export function usePrintLabel(locationId: string) {
       last.current = null;
     },
     onError: (e) => {
-      // An answer (even a refusal) is stored under its key by the server: the next try is a new click.
-      if (!(isApiError(e) && e.code === 'offline')) last.current = null;
+      if (keptAnswered(e)) last.current = null;
+    },
+    onSettled: () => {
+      busy.current = false;
     },
   });
+  const { mutate, mutateAsync } = m;
+  return {
+    ...m,
+    mutate: ((body, options) => {
+      if (busy.current) return;
+      busy.current = true;
+      mutate(body, options);
+    }) as typeof mutate,
+    mutateAsync: ((body, options) => {
+      if (busy.current) return Promise.reject(new PrintBusyError());
+      busy.current = true;
+      return mutateAsync(body, options);
+    }) as typeof mutateAsync,
+  };
 }
 
 /** A print's failure details, or null when the error is not a delivery failure. */

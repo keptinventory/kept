@@ -7,6 +7,11 @@
  * Test hooks: `failLabelWebhook(state, 'http_500' | 'timeout' | …)` makes the receiver fail from
  * now on (`null` ends it); a URL with `private.example` in it is refused as a private address.
  * A print repeated with the same Idempotency-Key is answered from the first answer.
+ *
+ * Where it is simpler than the server (a test must not rely on these): the key is scoped by
+ * location, the server scopes it by user; "may print" is any member of a location whose `labels`
+ * module is on, the server's `labels.use` role check is not modelled; a malformed print body is a
+ * 400 before the key is looked at, the server checks the key's stored request first.
  */
 import type { MockState } from '../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, reply, route } from '../mock/kit';
