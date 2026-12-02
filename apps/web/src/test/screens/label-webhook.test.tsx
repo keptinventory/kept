@@ -396,6 +396,56 @@ describe('Location settings → Label webhook', () => {
     });
   });
 
+  it('after the repairing save the page is the normal one again, not the repair state', async () => {
+    let repaired = false;
+    const { user } = await renderApp(PATH, {
+      setup: (m) => {
+        m.on('PUT', CONFIG, () => {
+          repaired = true;
+          return {
+            webhook: {
+              url: 'https://labels.example.com/print',
+              headerName: null,
+              params: {},
+              hasSecret: false,
+              updatedAt: new Date().toISOString(),
+            },
+          };
+        });
+        m.on('GET', CONFIG, () =>
+          repaired
+            ? {
+                webhook: {
+                  url: 'https://labels.example.com/print',
+                  headerName: null,
+                  params: {},
+                  hasSecret: false,
+                  updatedAt: new Date().toISOString(),
+                },
+              }
+            : err(409, 'conflict', 'Conflict.', 'The saved webhook no longer matches.'),
+        );
+      },
+    });
+    expect(await screen.findByText('Saved settings need to be saved again')).toBeVisible();
+    await user.type(await urlField(), 'https://labels.example.com/print');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('heading', { name: 'Change the webhook' })).toBeVisible();
+    expect(screen.queryByText('Saved settings need to be saved again')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Save the webhook again' })).toBeNull();
+    // The saved state is shown, with its test button.
+    expect(screen.getByRole('button', { name: 'Test webhook' })).toBeVisible();
+  });
+
+  it('the repair hint names the secret and the parameters, both of which are lost', async () => {
+    await renderApp(PATH, {
+      setup: (m) => m.on('GET', CONFIG, () => err(409, 'conflict', 'Conflict.', 'Mismatch.')),
+    });
+    expect(
+      await screen.findByText(/The saved secret and parameters are not kept: enter them again\./),
+    ).toBeVisible();
+  });
+
   it('any other failure to load the settings is the usual error state', async () => {
     await renderApp(PATH, {
       setup: (m) => m.on('GET', CONFIG, () => err(500, 'internal', 'Boom.')),

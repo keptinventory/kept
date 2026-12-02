@@ -30,7 +30,7 @@ export function LabelWebhookSettings({ locationId }: { locationId: string }) {
   const query = useLabelWebhook(locationId);
   if (query.isPending) return <LoadingRows rows={3} />;
   if (query.error) {
-    // 409: the saved columns no longer match their secure copy. The answer carries nothing to
+    // 409: the saved columns no longer match their sealed copy. The answer carries nothing to
     // fill the form from, so it starts empty; saving it again repairs the row (no secret kept).
     if (isApiError(query.error) && query.error.status === 409)
       return (
@@ -38,7 +38,8 @@ export function LabelWebhookSettings({ locationId }: { locationId: string }) {
           <Notice tone="warn" title={<Trans>Saved settings need to be saved again</Trans>}>
             <Trans>
               The saved webhook no longer matches its sealed copy, so Print label can't send. Fill
-              it in again and save to repair it. The saved secret is not kept: enter it again.
+              it in again and save to repair it. The saved secret and parameters are not kept: enter
+              them again.
             </Trans>
           </Notice>
           <WebhookForm key="repair" locationId={locationId} webhook={null} repair />
