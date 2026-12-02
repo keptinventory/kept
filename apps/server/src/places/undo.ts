@@ -132,7 +132,7 @@ async function undoPlace(args: UndoArgs): Promise<void> {
   // #484: a rack going back to fewer units leaves no gear above its top.
   if ('layout' in back) {
     const problem = await rackUndoProblem(client, id, back.layout);
-    if (problem) throw conflict(problem);
+    if (problem) throw problem;
   }
   const parent = back.parent_id;
   if (typeof parent === 'string') {

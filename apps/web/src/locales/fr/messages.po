@@ -29787,3 +29787,27 @@ msgstr "Configurer {name} comme baie"
 msgid "Set up as a rack"
 msgstr "Configurer comme baie"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} pouces"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Impossible d’annuler : un équipement a été placé dans la baie depuis"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Impossible d’annuler : un équipement est au-dessus de U{top} maintenant"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Fixation"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "Au sol"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Largeur de la baie"

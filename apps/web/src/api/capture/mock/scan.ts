@@ -59,16 +59,33 @@ export function scanRoutes(state: MockState): MockRoute[] {
     return null;
   };
 
-  /** #484: a unit's address, after every real code missed: the gear there, else the rack. */
+  /** #484: a unit's address, after every real code missed: the gear there, else the rack; the
+   * same code on racks in two locations asks which. */
   const byAddress = (text: string): ScanOutcome | null => {
-    const hit = rackAddressOf(inv(), text, (l) => access().visible(l));
-    if (!hit) return null;
-    const { rack, unit, gearId } = hit;
+    const hits = rackAddressOf(inv(), text, (l) => access().visible(l));
+    const targetOf = (h: (typeof hits)[number]) =>
+      h.gearId
+        ? { kind: 'thing' as const, id: h.gearId, locationId: h.rack.locationId }
+        : { kind: 'place' as const, id: h.rack.id, locationId: h.rack.locationId, unit: h.unit };
+    const [only] = hits;
+    if (!only) return null;
+    if (hits.length === 1) return { outcome: 'open', target: targetOf(only) };
     return {
-      outcome: 'open',
-      target: gearId
-        ? { kind: 'thing', id: gearId, locationId: rack.locationId }
-        : { kind: 'place', id: rack.id, locationId: rack.locationId, unit },
+      outcome: 'legacy_ambiguous',
+      candidates: hits.map((h) => {
+        const target = targetOf(h);
+        const name =
+          target.kind === 'thing'
+            ? (inv().things.find((x) => x.id === target.id)?.name ?? '')
+            : h.rack.name;
+        return {
+          locationName: state.locations.find((l) => l.id === h.rack.locationId)?.name ?? '',
+          locationId: h.rack.locationId,
+          name,
+          kind: target.kind,
+          id: target.id,
+        };
+      }),
     };
   };
 

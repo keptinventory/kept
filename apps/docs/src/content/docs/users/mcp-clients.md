@@ -197,9 +197,9 @@ shows it as "not set" with a picker.
 millimetres with all three, null to clear one; `get_thing` gives `size` and `inside` back, and for
 gear in a rack whether it fits the rack's width and depth (`fit`).
 
-**Racks:** `update_place` takes `rack` (`units`, `numbering`) to set a place up as a rack or change
-one, refused as the app refuses fewer units below gear; `search_things` finds the gear at a unit's
-address, such as `RACK1-U12`.
+**Racks:** `update_place` takes `rack` (`units`, `numbering`, `width` 19 or 10, `mount` floor or
+wall) to set a place up as a rack or change one, refused as the app refuses fewer units below
+gear; `search_things` finds the gear at a unit's address, such as `RACK1-U12`.
 
 The moving tools and `change_lifecycle` are for connected apps only; the assistant in Kept doesn't use them.
 

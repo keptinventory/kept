@@ -21334,7 +21334,7 @@ msgstr "1 到 {0}。"
 
 #: src/components/places/rack.tsx
 msgid "A rack is 1 to {0} units high."
-msgstr "机柜高 1 到 {0}U。"
+msgstr "机架高 1 到 {0}U。"
 
 #: src/components/places/rack.tsx
 msgid "Add it here"
@@ -21346,7 +21346,7 @@ msgstr "更改{name}"
 
 #: src/components/places/rack.tsx
 msgid "Change rack"
-msgstr "更改机柜"
+msgstr "更改机架"
 
 #: src/components/places/rack.tsx
 msgid "Changed {name}"
@@ -21358,7 +21358,7 @@ msgstr "把设备拖到空闲单位上，或按“移动”，再按上下方向
 
 #: src/components/places/rack.tsx
 msgid "Drawn as a {size} rack on the map"
-msgstr "地图上画成 {size} 机柜"
+msgstr "地图上画成 {size} 机架"
 
 #: src/components/places/rack.tsx
 msgid "Gear stays where it is; only the numbers on its units change."
@@ -21402,13 +21402,37 @@ msgstr "在 {where} 放点东西"
 
 #: src/components/places/rack.tsx
 msgid "Set it up as a rack to put gear at its units."
-msgstr "把它设为机柜，就能把设备放进各个单位。"
+msgstr "把它设为机架，就能把设备放进各个单位。"
 
 #: src/components/places/rack.tsx
 msgid "Set up {name} as a rack"
-msgstr "把{name}设为机柜"
+msgstr "把{name}设为机架"
 
 #: src/components/places/rack.tsx
 msgid "Set up as a rack"
-msgstr "设为机柜"
+msgstr "设为机架"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} 英寸"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "无法撤销：此后已有设备放入机架"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "无法撤销：现在有设备在 U{top} 以上"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "安装方式"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "落地"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "机架宽度"

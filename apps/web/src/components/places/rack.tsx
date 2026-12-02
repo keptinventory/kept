@@ -39,13 +39,20 @@ import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type DragEvent, type KeyboardEvent, useEffect, useState } from 'react';
+import {
+  type DragEvent,
+  type KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { isApiError } from '@/api/client';
 import { inventoryApi, usePlace } from '@/api/inventory/queries';
 import type { PlaceView, RackAt, RackView } from '@/api/inventory/types';
 import { mapKeys } from '@/api/map/queries';
-import { useOfferUndo } from '@/components/history/undo';
+import { undoEvents, useOfferUndo } from '@/components/history/undo';
 import { LabelTape } from '@/components/id-chip';
 import { Notice, Section, useErrorText } from '@/components/page';
 import { FitLine, useSizeText } from '@/components/things/size';
@@ -178,6 +185,16 @@ export function RackSection({ place, canEdit, marked }: RackSectionProps) {
   const [over, setOver] = useState<string | null>(null);
   const [refused, setRefused] = useState<Refused | null>(null);
   const [said, setSaid] = useState('');
+  // The Move buttons, so a piece picked up keeps the focus as its row moves, and the one moving
+  // now, for a blur that lands after a render.
+  const moveButtons = useRef(new Map<string, HTMLButtonElement>());
+  const movingNow = useRef<Moving | null>(null);
+  movingNow.current = moving;
+  useLayoutEffect(() => {
+    if (!moving) return;
+    const el = moveButtons.current.get(moving.id);
+    if (el && document.activeElement !== el) el.focus();
+  }, [moving]);
   const rack = place.rack;
 
   const move = useMutation({
@@ -269,7 +286,22 @@ export function RackSection({ place, canEdit, marked }: RackSectionProps) {
         aria-label={picked ? t`Put ${g.name} down here` : t`Move ${g.name}`}
         aria-describedby={`rack-keys-${place.id}`}
         isDisabled={move.isPending}
+        ref={(el: HTMLButtonElement | null) => {
+          if (el) moveButtons.current.set(g.id, el);
+          else moveButtons.current.delete(g.id);
+        }}
         onKeyDown={(e) => moveKeys(g, e as unknown as KeyboardEvent)}
+        onBlur={() => {
+          if (movingNow.current?.id !== g.id) return;
+          // After the render that moved its row (which refocuses it): focus that really left
+          // puts the piece back where it was, as Escape does.
+          setTimeout(() => {
+            if (movingNow.current?.id !== g.id) return;
+            if (document.activeElement === moveButtons.current.get(g.id)) return;
+            setMoving(null);
+            if (g.at) setSaid(t`Put back at ${unitsLabel(rack, g.at.u, g.units ?? 1)}.`);
+          }, 0);
+        }}
         onPress={() => {
           if (!g.at) return;
           if (!picked) {
@@ -602,9 +634,17 @@ export function PositionSheet({
       // #484: a thing from elsewhere goes into the rack first, then to its unit; one Undo
       // takes back both, the position first.
       const moved = await inventoryApi.move({ thingIds: [thing.id], to: { placeId: rack.id } });
-      const now = await inventoryApi.thing(thing.id);
-      const placed = await inventoryApi.updateThing(thing.id, body, now.rowVersion);
-      return { ...placed, auditEvents: [...moved.auditEvents, ...placed.auditEvents] };
+      try {
+        const now = await inventoryApi.thing(thing.id);
+        const placed = await inventoryApi.updateThing(thing.id, body, now.rowVersion);
+        return { ...placed, auditEvents: [...moved.auditEvents, ...placed.auditEvents] };
+      } catch (e) {
+        // The unit was refused (taken since, say): the move is taken back, so nothing is left
+        // half done, and the sheet says why.
+        await undoEvents(moved.auditEvents).catch(() => {});
+        await refresh();
+        throw e;
+      }
     },
     onSuccess: async ({ auditEvents }, body) => {
       await refresh();
@@ -916,7 +956,7 @@ function RackFields({
   return (
     <>
       <TextField
-        label={t`Units`}
+        label={t({ message: 'Units', context: 'rack' })}
         description={t`1 to ${RACK_LIMITS.units}.`}
         value={units}
         onChange={onUnits}

@@ -295,6 +295,28 @@ describe('update_place rows (#313)', () => {
     const [odd] = change({ move: 'sideways', fields: { child_order: 'newest' } }, {});
     expect(odd?.fields).toEqual([]);
   });
+
+  it('shows a rack changed, each part as it was and as it will be (#484)', () => {
+    const [row] = change(
+      { fields: { rack: { units: 24, numbering: 'top', width: 10, mount: 'wall' } } },
+      { rack: { units: 12, numbering: 'bottom', width: 19, mount: 'floor' } },
+    );
+    expect(row?.fields).toEqual([
+      { key: 'rackUnits', before: { t: 'text', v: '12U' }, after: { t: 'text', v: '24U' } },
+      {
+        key: 'numbering',
+        before: { t: 'numbering', v: 'bottom' },
+        after: { t: 'numbering', v: 'top' },
+      },
+      { key: 'rackWidth', before: { t: 'rackWidth', v: 19 }, after: { t: 'rackWidth', v: 10 } },
+      { key: 'mount', before: { t: 'mount', v: 'floor' }, after: { t: 'mount', v: 'wall' } },
+    ]);
+  });
+
+  it('shows a place set up as a rack with nothing before (#484)', () => {
+    const [row] = change({ fields: { rack: { units: 6 } } }, { rack: null });
+    expect(row?.fields).toEqual([{ key: 'rackUnits', after: { t: 'text', v: '6U' } }]);
+  });
 });
 
 describe('turn_into_boxes rows (#313)', () => {

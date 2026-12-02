@@ -331,6 +331,20 @@ describe('moving gear (#484)', () => {
     expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeUndefined();
   });
 
+  it('puts a picked-up piece back when the focus leaves it, and says so', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    (await screen.findByRole('button', { name: 'Move Switch' })).focus();
+    await user.keyboard('{Enter}{ArrowDown}');
+    expect(rows()).toEqual(['U11–U12Empty', 'U10Switch', 'U1–U9Empty']);
+    // The row moved, and the piece kept the focus.
+    expect(screen.getByRole('button', { name: 'Put Switch down here' })).toHaveFocus();
+    await user.tab();
+    expect(await screen.findByText('Put back at U11.')).toBeInTheDocument();
+    expect(rows()).toEqual(['U12Empty', 'U11Switch', 'U1–U10Empty']);
+    expect(mock.lastCall('PATCH', p.thing(SWITCH))).toBeUndefined();
+  });
+
   it('steps past other gear to the next spot it fits', async () => {
     const state = withRack();
     const pc = state.inventory.things.find((x) => x.id === MINI_PC) as StoredThing;
@@ -422,6 +436,28 @@ describe('putting something on free units (#484)', () => {
       placeId: RACK,
       rackAt: { rackId: RACK, u: 12 },
     });
+  });
+
+  it('takes the move back when the unit is refused after a thing moved in', async () => {
+    const { user, mock } = await renderApp(`/p/${RACK}`, { state: withRack(), digits: 'western' });
+    await findHeading('Wall rack');
+    const tv = stored(mock, INV_IDS.thing.tv);
+    const was = tv.placeId;
+    await user.click(await screen.findByRole('button', { name: 'Put something in U12' }));
+    const put = await screen.findByRole('dialog', { name: 'Put something in U12' });
+    await user.type(within(put).getByRole('searchbox', { name: 'Find a thing' }), tv.name ?? '');
+    await user.click(await within(put).findByRole('button', { name: new RegExp(tv.name ?? '') }));
+    const sheet = await screen.findByRole('dialog', { name: /in.*Wall rack/ });
+    // Someone puts the switch at U12 before this sheet saves.
+    stored(mock, SWITCH).rackAt = { rackId: RACK, u: 12, face: 'front', full: true };
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    expect(
+      await within(sheet).findByText(
+        (t) => plainText(t) === 'U12 is taken by Switch at the front.',
+      ),
+    ).toBeVisible();
+    await waitFor(() => expect(stored(mock, tv.id).placeId).toBe(was));
+    expect(stored(mock, tv.id).rackAt ?? null).toBeNull();
   });
 
   it('adds a new thing at the units asked on', async () => {

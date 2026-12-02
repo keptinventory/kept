@@ -144,7 +144,13 @@ export const UNDO_WINDOW_MS = 7 * 24 * 60 * 60 * 1000 - 5 * 60 * 1000;
 /** `undoableUntil` for an audited() call that should be undoable. */
 export const undoableUntil = (now: number = Date.now()): Date => new Date(now + UNDO_WINDOW_MS);
 
-export type UndoRefusal = 'changed_since' | 'already_undone' | 'expired' | 'not_undoable';
+export type UndoRefusal =
+  | 'changed_since'
+  | 'already_undone'
+  | 'expired'
+  | 'not_undoable'
+  /** #484: a rack's units or set-up undone while gear needs them (`top`: above that unit). */
+  | 'rack_gear';
 
 /** 409 `undo_refused` with its `reason` (see the header) and any extra fields. */
 export function undoRefused(

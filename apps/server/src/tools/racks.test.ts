@@ -244,7 +244,10 @@ describe('racks through the tools', () => {
       place_id: rack,
       fields: { rack: { units: 8 } },
     });
-    expect(isToolError(refused) && refused.hint).toMatch(/Lab switch is above U8/);
+    // The hint names the gear by id: a name people wrote never reaches the client's hint.
+    expect(isToolError(refused) && refused.hint).toBe(
+      `Gear (id ${sw.id}) is above U8: move it lower first.`,
+    );
     // A unit's address finds the gear there: U7 from the top of 16 is U10 from the bottom.
     const found = await data(louis, 'search_things', { query: 'LAB1-U7' });
     expect(found.items[0]?.id).toBe(sw.id);

@@ -17,7 +17,7 @@ import { shownFilter } from '../locations/hidden.js';
 import { gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { SIGNED_URL_TTL_SECONDS } from '../storage/signed-url.js';
-import { resolveRackAddress } from '../templates/rack-address.js';
+import { isRealCode, resolveRackAddress } from '../templates/rack-address.js';
 import { isAll, type ThingTag, tagsOfRow } from '../things/tag-sql.js';
 import { type DocumentItem, searchDocuments } from './documents.js';
 import {
@@ -335,9 +335,19 @@ export async function search(
   const terms = termsOf(query.q);
   const kind = query.kind;
   const withQ = terms.raw !== '';
-  // #484: a unit's address finds the gear in that unit and the rack, opened at that unit.
-  const address = withQ ? await resolveRackAddress(client, terms.raw) : null;
-  if (address) terms.address = { thingId: address.gearId, placeId: address.rackId };
+  // #484: a unit's address finds the gear in that unit and the rack, opened at that unit, for
+  // every rack with that code; never when the text is a real code, serial or barcode (D403).
+  const addresses =
+    withQ && !(await isRealCode(client, terms.raw, terms.code, terms.legacy))
+      ? await resolveRackAddress(client, terms.raw)
+      : [];
+  const unitOf = new Map(addresses.map((a) => [a.rackId, a.unit]));
+  if (addresses.length > 0) {
+    terms.address = {
+      thingIds: addresses.flatMap((a) => (a.gearId ? [a.gearId] : [])),
+      placeIds: addresses.map((a) => a.rackId),
+    };
+  }
   const wants = (k: NonNullable<SearchQuery['kind']>) => !kind || kind === k;
   const others = kind ? (query.limit ?? GROUP_MAX) : FIRST_OTHERS;
 
@@ -408,7 +418,7 @@ export async function search(
       kindKey: pl.kind_key,
       icon: pl.icon,
       path: pathOf(pl.path),
-      ...(address && pl.id === address.rackId ? { unit: address.unit } : {}),
+      ...(unitOf.has(pl.id) ? { unit: unitOf.get(pl.id) as number } : {}),
     })),
     people: people.map((x) => ({
       id: x.id,

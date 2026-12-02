@@ -754,8 +754,11 @@ export type UndoableResponse = { items: UndoableEvent[] };
 
 /** 409 `undo_refused`'s extra fields: "Can't undo: Bruce changed the location since". */
 export type UndoRefusedDetails = {
-  reason: 'changed_since' | 'already_undone' | 'expired' | 'not_undoable';
+  /** `rack_gear` (#484): a rack's units or its set-up undone while gear needs them. */
+  reason: 'changed_since' | 'already_undone' | 'expired' | 'not_undoable' | 'rack_gear';
   field?: string;
+  /** `rack_gear`: gear sits above this unit; absent, gear was placed in it since. */
+  top?: number;
   changedBy?: ActorRef;
 };
 

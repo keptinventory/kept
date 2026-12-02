@@ -21828,3 +21828,27 @@ msgstr "Thiết lập {name} thành tủ rack"
 msgid "Set up as a rack"
 msgstr "Thiết lập thành tủ rack"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} inch"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Không thể hoàn tác: đã có thiết bị được đặt vào tủ rack từ đó"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Không thể hoàn tác: hiện có thiết bị nằm trên U{top}"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Lắp đặt"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "Trên sàn"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Chiều rộng tủ rack"

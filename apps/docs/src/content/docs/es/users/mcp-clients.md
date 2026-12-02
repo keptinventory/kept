@@ -193,9 +193,10 @@ lo muestra como "no establecido" con un selector. Un equipo en un bastidor acept
 milímetros enteros, los tres, null para borrar uno; `get_thing` devuelve `size` e `inside` y, para
 un equipo en un bastidor, si cabe en su ancho y fondo (`fit`).
 
-**Racks:** `update_place` acepta `rack` (`units`, `numbering`) para configurar un lugar como rack o
-cambiarlo, rechazado como en la app si quedan menos unidades que el equipo; `search_things`
-encuentra el equipo en la dirección de una unidad, como `RACK1-U12`.
+**Bastidores:** `update_place` acepta `rack` (`units`, `numbering`, `width` 19 o 10, `mount` floor
+o wall) para configurar un lugar como bastidor o cambiarlo, rechazado como en la app si quedan
+menos unidades que el equipo; `search_things` encuentra el equipo en la dirección de una unidad,
+como `RACK1-U12`.
 
 Las herramientas de mudanza y `change_lifecycle` son solo para apps conectadas; el asistente en Kept no las usa.
 

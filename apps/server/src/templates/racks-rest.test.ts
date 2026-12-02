@@ -17,6 +17,7 @@ let louis: Person;
 let talia: Person;
 let alfred: Person;
 let home: Loc;
+let garage: Loc;
 
 beforeAll(async () => {
   db = await testDb();
@@ -27,6 +28,7 @@ beforeAll(async () => {
   talia = await person(t, db, 'talia');
   alfred = await person(t, db, 'alfred');
   home = await createLocation(t, db, ibrahim, 'household', 'Home');
+  garage = await createLocation(t, db, ibrahim, 'household', 'Garage');
   await createLocation(t, db, alfred, 'household', 'Family home');
   await join(db, home.id, louis.userId, 'member');
   await join(db, home.id, talia.userId, 'viewer');
@@ -38,9 +40,9 @@ afterAll(async () => {
 
 type Json = Record<string, unknown>;
 
-async function room(name: string): Promise<string> {
+async function room(name: string, loc: Loc = home): Promise<string> {
   return ok(
-    await call(t, `/api/v1/locations/${home.id}/places`, {
+    await call(t, `/api/v1/locations/${loc.id}/places`, {
       as: ibrahim,
       body: { name, kindKey: 'room' },
     }),
@@ -48,10 +50,10 @@ async function room(name: string): Promise<string> {
   ).id as string;
 }
 
-async function makeRack(name: string, body: Json = {}): Promise<string> {
-  const parentId = await room(`${name} room`);
+async function makeRack(name: string, body: Json = {}, loc: Loc = home): Promise<string> {
+  const parentId = await room(`${name} room`, loc);
   const res = ok(
-    await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+    await call(t, `/api/v1/locations/${loc.id}/places/from-template`, {
       as: ibrahim,
       body: { template: { builtin: 'rack_19_wall_12' }, name, parentId, ...body },
     }),
@@ -60,8 +62,8 @@ async function makeRack(name: string, body: Json = {}): Promise<string> {
   return (res.place as { id: string }).id;
 }
 
-const thing = async (name: string, placeId: string, body: Json = {}) =>
-  (await createThing(t, ibrahim, home, { name, placeId, ...body })) as {
+const thing = async (name: string, placeId: string, body: Json = {}, loc: Loc = home) =>
+  (await createThing(t, ibrahim, loc, { name, placeId, ...body })) as {
     id: string;
     shortCode: string;
   };
@@ -168,6 +170,48 @@ describe('unit addresses', () => {
   });
 });
 
+describe('one address on racks in two locations', () => {
+  it('asks which, and a search finds both racks at that unit', async () => {
+    const inHome = await makeRack('Home rack', { code: 'DUP1' });
+    const inGarage = await makeRack('Garage rack', { code: 'DUP1' }, garage);
+    const sw = await thing('Garage switch', inGarage, {}, garage);
+    await patchThing(sw.id, { rackUnits: 1, rackAt: { u: 3, face: 'front', full: true } });
+    const answer = await scan(ibrahim, 'DUP1-U3');
+    expect(answer.outcome).toBe('legacy_ambiguous');
+    expect(answer.candidates).toEqual(
+      expect.arrayContaining([
+        { locationName: 'Home', locationId: home.id, name: 'Home rack', kind: 'place', id: inHome },
+        {
+          locationName: 'Garage',
+          locationId: garage.id,
+          name: 'Garage switch',
+          kind: 'thing',
+          id: sw.id,
+        },
+      ]),
+    );
+    expect(answer.candidates).toHaveLength(2);
+    const found = await search(ibrahim, 'DUP1-U3');
+    expect(found.places.filter((p) => p.unit === 3).map((p) => p.id)).toEqual(
+      expect.arrayContaining([inHome, inGarage]),
+    );
+    expect(found.things.items.map((x) => x.id)).toContain(sw.id);
+    // Louis sees only Home: one rack, so it opens.
+    expect(await scan(louis, 'DUP1-U3')).toMatchObject({
+      outcome: 'open',
+      target: { kind: 'place', id: inHome, unit: 3 },
+    });
+  });
+
+  it('leaves the address alone in a search when the text is a serial number', async () => {
+    const rack = await makeRack('Serial rack', { code: 'SER1' });
+    const tagged = await thing('Tagged NAS', await room('Serial shelf'), { serial: 'SER1-U3' });
+    const found = await search(ibrahim, 'SER1-U3');
+    expect(found.things.items[0]?.id).toBe(tagged.id);
+    expect(found.places.find((p) => p.id === rack)).toBeUndefined();
+  });
+});
+
 describe('a place drawn as a rack', () => {
   async function drawn(model: string): Promise<string> {
     const parentId = await room(`${model} room`);
@@ -219,6 +263,32 @@ describe('a place drawn as a rack', () => {
     expect(await rackOf(id)).toMatchObject({ units: 6, mount: 'wall', numbering: 'bottom' });
   });
 
+  it('refuses to undo a set-up once gear is placed in it (42U, U30)', async () => {
+    const id = await drawn('rack_42u');
+    const setUp = await patchPlace(ibrahim, id, { rack: {} });
+    ok(setUp);
+    const ups = await thing('UPS', id);
+    await patchThing(ups.id, { rackUnits: 2, rackAt: { u: 30, face: 'front', full: true } });
+    const refused = await undo(setUp);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ code: 'undo_refused', reason: 'rack_gear' });
+    expect(await rackOf(id)).toMatchObject({ units: 42 });
+  });
+
+  it('refuses a set-up that would leave a kept position above its top', async () => {
+    const id = await drawn('rack_wall_12u');
+    const ups = await thing('Old UPS', id);
+    // A position kept from an earlier time it was a 42U rack.
+    await own(db, 'UPDATE public.things SET rack_units = 2, rack_at = $2 WHERE id = $1', [
+      ups.id,
+      JSON.stringify({ rackId: id, u: 30, face: 'front', full: true }),
+    ]);
+    const res = await patchPlace(ibrahim, id, { rack: {} });
+    expect(res.statusCode).toBe(409);
+    expect((res.json() as { rack: Json }).rack).toMatchObject({ reason: 'gear_above', top: 12 });
+    expect(await rackOf(id)).toBeNull();
+  });
+
   it('refuses furniture with compartments, a rack with no units, and a viewer', async () => {
     const parentId = await room('Study');
     const shelf = ok(
@@ -258,6 +328,10 @@ describe('changing a rack after it is made', () => {
     await patchThing(sw.id, { rackUnits: 2, rackAt: { u: 10, face: 'front', full: true } });
     const refused = await patchPlace(ibrahim, rack, { rack: { units: 10 } });
     expect(refused.statusCode).toBe(409);
+    // The sentence names the gear by id only; its name is in the details.
+    expect((refused.json() as { hint: string }).hint).toBe(
+      `Gear (id ${sw.id}) is above U10: move it lower first.`,
+    );
     expect((refused.json() as { rack: Json }).rack).toEqual({
       reason: 'gear_above',
       top: 10,
@@ -270,7 +344,9 @@ describe('changing a rack after it is made', () => {
     // Gear put up high since: undoing back to 11 units would leave it above the top.
     const pc = await thing('Mini PC', rack);
     await patchThing(pc.id, { rackUnits: 1, rackAt: { u: 18, face: 'front', full: true } });
-    expect((await undo(grown)).statusCode).toBe(409);
+    const refusedUndo = await undo(grown);
+    expect(refusedUndo.statusCode).toBe(409);
+    expect(refusedUndo.json()).toMatchObject({ reason: 'rack_gear', top: 11 });
     expect(await rackOf(rack)).toMatchObject({ units: 20 });
   });
 

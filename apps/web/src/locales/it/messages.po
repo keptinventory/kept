@@ -29709,7 +29709,7 @@ msgstr "Da 1 a {0}."
 
 #: src/components/places/rack.tsx
 msgid "A rack is 1 to {0} units high."
-msgstr "Un rack ha da 1 a {0} unità."
+msgstr "Un armadio rack ha da 1 a {0} unità."
 
 #: src/components/places/rack.tsx
 msgid "Add it here"
@@ -29721,7 +29721,7 @@ msgstr "Modifica {name}"
 
 #: src/components/places/rack.tsx
 msgid "Change rack"
-msgstr "Modifica il rack"
+msgstr "Modifica l’armadio rack"
 
 #: src/components/places/rack.tsx
 msgid "Changed {name}"
@@ -29733,7 +29733,7 @@ msgstr "Trascina un apparato su unità libere, oppure premi Sposta, poi le frecc
 
 #: src/components/places/rack.tsx
 msgid "Drawn as a {size} rack on the map"
-msgstr "Disegnato sulla mappa come rack da {size}"
+msgstr "Disegnato sulla mappa come armadio rack da {size}"
 
 #: src/components/places/rack.tsx
 msgid "Gear stays where it is; only the numbers on its units change."
@@ -29777,13 +29777,37 @@ msgstr "Metti qualcosa in {where}"
 
 #: src/components/places/rack.tsx
 msgid "Set it up as a rack to put gear at its units."
-msgstr "Impostalo come rack per mettere apparati nelle sue unità."
+msgstr "Impostalo come armadio rack per mettere apparati nelle sue unità."
 
 #: src/components/places/rack.tsx
 msgid "Set up {name} as a rack"
-msgstr "Imposta {name} come rack"
+msgstr "Imposta {name} come armadio rack"
 
 #: src/components/places/rack.tsx
 msgid "Set up as a rack"
-msgstr "Imposta come rack"
+msgstr "Imposta come armadio rack"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} pollici"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Impossibile annullare: da allora è stato posizionato un apparato nell’armadio rack"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Impossibile annullare: ora c’è un apparato sopra U{top}"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Montaggio"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "A terra"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Larghezza dell’armadio rack"

@@ -915,7 +915,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields or the order inside it. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
+      'Change a place: its name, kind, parent, fields or the order inside it; `rack` sets it up as a rack or changes one. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
     scope: 'write',
     module: null,
     since: '1.x',

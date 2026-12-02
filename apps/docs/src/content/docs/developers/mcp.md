@@ -71,8 +71,10 @@ thing page's purchase sheet does with the purchase routes (#348).
 
 **A place's form.** `update_place` takes what the place page changes: its name and kind
 (Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
-`child_order` (Order of the places here); `move: 'up' | 'down'` is Move up / Move down in its
-parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
+`child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
+rack page's Change rack, or Set up as a rack on a place with no layout, refused with
+`rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is Move up /
+Move down in its parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
 `apps/server/src/places/service.ts`, so the role check, If-Match (the assistant's card sends the
 place's version), the custom-field validation and the audit are the route's own: `place.update` or
 `place.move`, undoable, and `place.reorder`, not (the opposite step is its undo). `turn_into_boxes`

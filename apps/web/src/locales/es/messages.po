@@ -29709,7 +29709,7 @@ msgstr "De 1 a {0}."
 
 #: src/components/places/rack.tsx
 msgid "A rack is 1 to {0} units high."
-msgstr "Un rack tiene de 1 a {0} unidades."
+msgstr "Un bastidor tiene de 1 a {0} unidades."
 
 #: src/components/places/rack.tsx
 msgid "Add it here"
@@ -29721,7 +29721,7 @@ msgstr "Cambiar {name}"
 
 #: src/components/places/rack.tsx
 msgid "Change rack"
-msgstr "Cambiar el rack"
+msgstr "Cambiar el bastidor"
 
 #: src/components/places/rack.tsx
 msgid "Changed {name}"
@@ -29733,7 +29733,7 @@ msgstr "Arrastra el equipo a unidades libres, o pulsa Mover, luego las flechas a
 
 #: src/components/places/rack.tsx
 msgid "Drawn as a {size} rack on the map"
-msgstr "Dibujado en el mapa como un rack de {size}"
+msgstr "Dibujado en el mapa como un bastidor de {size}"
 
 #: src/components/places/rack.tsx
 msgid "Gear stays where it is; only the numbers on its units change."
@@ -29777,13 +29777,37 @@ msgstr "Poner algo en {where}"
 
 #: src/components/places/rack.tsx
 msgid "Set it up as a rack to put gear at its units."
-msgstr "Configúralo como rack para poner equipo en sus unidades."
+msgstr "Configúralo como bastidor para poner equipo en sus unidades."
 
 #: src/components/places/rack.tsx
 msgid "Set up {name} as a rack"
-msgstr "Configurar {name} como rack"
+msgstr "Configurar {name} como bastidor"
 
 #: src/components/places/rack.tsx
 msgid "Set up as a rack"
-msgstr "Configurar como rack"
+msgstr "Configurar como bastidor"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} pulgadas"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "No se puede deshacer: desde entonces se colocó equipo en el bastidor"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "No se puede deshacer: hay equipo por encima de U{top} ahora"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Montado"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "En el suelo"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Ancho del bastidor"

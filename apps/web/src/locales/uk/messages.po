@@ -31770,3 +31770,27 @@ msgstr "Налаштувати {name} як стійку"
 msgid "Set up as a rack"
 msgstr "Налаштувати як стійку"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} дюймів"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Неможливо скасувати: відтоді в стійці розміщено обладнання"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Неможливо скасувати: обладнання тепер вище за U{top}"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Кріплення"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "На підлозі"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Ширина стійки"

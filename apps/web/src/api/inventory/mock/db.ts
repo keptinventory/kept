@@ -414,28 +414,32 @@ export function rackOf(inv: InventoryState, p: StoredPlace): PlaceView['rack'] {
 }
 
 /**
- * A unit's address (#484) as the server reads it (templates/rack-address.ts): a rack with that
- * own code, among the places `visible`, and the gear in the unit (the front first), or null.
+ * A unit's address (#484) as the server reads it (templates/rack-address.ts): every rack with that
+ * own code among the places `visible` (codes are unique per location, not across them), each with
+ * the gear in the unit (the front first).
  */
 export function rackAddressOf(
   inv: InventoryState,
   text: string,
   visible: (locationId: string) => boolean,
-): { rack: StoredPlace; unit: number; gearId: string | null } | null {
+): { rack: StoredPlace; unit: number; gearId: string | null }[] {
   const address = parseRackAddress(text);
-  if (!address) return null;
-  const rack = inv.places.find(
-    (x) =>
-      x.rackLayout &&
-      !x.deletedAt &&
-      visible(x.locationId) &&
-      (x.ownCodes ?? []).includes(address.code),
-  );
-  if (!rack?.rackLayout || address.unit > rack.rackLayout.units) return null;
-  const gear = inv.things
-    .filter((t) => t.placeId === rack.id && !t.containerId && !t.deletedAt)
-    .map((t) => ({ id: t.id, units: t.rackUnits ?? null, at: rackAtOf(t) }));
-  return { rack, unit: address.unit, gearId: gearAtUnit(rack.rackLayout, gear, address.unit) };
+  if (!address) return [];
+  return inv.places.flatMap((rack) => {
+    const layout = rack.rackLayout;
+    if (
+      !layout ||
+      rack.deletedAt ||
+      !visible(rack.locationId) ||
+      !(rack.ownCodes ?? []).includes(address.code) ||
+      address.unit > layout.units
+    )
+      return [];
+    const gear = inv.things
+      .filter((t) => t.placeId === rack.id && !t.containerId && !t.deletedAt)
+      .map((t) => ({ id: t.id, units: t.rackUnits ?? null, at: rackAtOf(t) }));
+    return [{ rack, unit: address.unit, gearId: gearAtUnit(layout, gear, address.unit) }];
+  });
 }
 
 /** A thing's position, while it is in the rack it was given in. */

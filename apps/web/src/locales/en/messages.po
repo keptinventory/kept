@@ -29787,3 +29787,27 @@ msgstr "Set up {name} as a rack"
 msgid "Set up as a rack"
 msgstr "Set up as a rack"
 
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width}-inch"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Can't undo: gear has been placed in the rack since"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Can't undo: gear sits above U{top} now"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Mounted"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "On the floor"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Rack width"
