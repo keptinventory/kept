@@ -134,7 +134,7 @@ Detalle completo: [recordatorios y notificaciones](/es/users/reminders/).
 Kept te recuerda sobre horarios vencidos, garantías que están por vencer, plazos de registro,
 documentos y objetos que expiran, préstamos vencidos, medidores no leídos recientemente, bajo stock,
 miembros que se unen y se van, y límites de gasto de IA. El **Te necesita** del Hogar muestra lo
-que vence o está atrasado; la campanita abre el centro de notificaciones, donde **Completo**,
+que vence o está atrasado; la campanita abre el centro de notificaciones, donde **Completar**,
 **Posponer**, **Renovar** y **Marcar como devuelto** actúan en el lugar. **Configuración → Yo →
 Notificaciones** elige qué te llega y cómo, incluyendo un **Resumen diario**, **Horas silenciosas**
 y un enlace privado de fuente de calendario.

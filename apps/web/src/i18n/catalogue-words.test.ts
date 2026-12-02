@@ -1,6 +1,7 @@
 /**
  * Words a catalogue got wrong once, read from the catalogues themselves: the layout switch's
- * "Table" is no piece of furniture, and Spanish says one word for a passkey.
+ * "Table" is no piece of furniture, Spanish says one word for a passkey, and Chinese tells the
+ * Complete preset from a finished schedule.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -17,7 +18,30 @@ const entries = (locale: string) =>
     ),
   );
 
+/** Each message's translation, by its context and source (Lingui's key: context\u0004source). */
+const contextual = (locale: string) =>
+  new Map(
+    [...catalogue(locale).matchAll(/^(?:msgctxt "(.*)"\n)?msgid "(.*)"\nmsgstr "(.*)"$/gm)].map(
+      (m) =>
+        [m[1] === undefined ? (m[2] as string) : `${m[1]}\u0004${m[2]}`, m[3] as string] as const,
+    ),
+  );
+
 describe('the catalogues', () => {
+  it('give the Complete preset its own Chinese word, apart from a finished schedule or kit', () => {
+    const zh = contextual('zh');
+    expect(zh.get('preset\u0004Complete')).toBe('完整模式');
+    expect(zh.get('schedule action\u0004Complete')).toBe('完成');
+    expect(zh.get('Complete')).toBe('完成');
+  });
+
+  it('give Spanish the adjective for the preset and a full kit, the verb for the schedule button', () => {
+    const es = contextual('es');
+    expect(es.get('preset\u0004Complete')).toBe('Completo');
+    expect(es.get('Complete')).toBe('Completo');
+    expect(es.get('schedule action\u0004Complete')).toBe('Completar');
+  });
+
   it.each([
     ['es', 'Tabla', 'Enlace del manual'],
     ['uk', 'Таблиця', 'Посилання на інструкцію'],

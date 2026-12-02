@@ -6095,7 +6095,7 @@ msgid "Type merged"
 msgstr "类型已合并"
 
 msgid "Type the code"
-msgstr "输入验证码"
+msgstr "输入编码"
 
 msgid "Type the code printed under the QR code instead."
 msgstr "改为输入二维码下方印制的编码。"
@@ -7194,7 +7194,7 @@ msgid "Model or request id"
 msgstr "模型或请求 ID"
 
 msgid "Models"
-msgstr "型号"
+msgstr "模型"
 
 msgid "Models saved"
 msgstr "模型设置已保存"
@@ -16225,7 +16225,7 @@ msgid "Nothing checked yet."
 msgstr "尚未清点任何物品。"
 
 msgid "Shortcuts"
-msgstr "快捷键"
+msgstr "快捷方式"
 
 msgid "Type part of a name, a brand, a serial or a short ID. Each result says where it is."
 msgstr "输入名称、品牌、序列号或短 ID 的一部分。每条结果都会显示其所在位置。"
@@ -21966,3 +21966,8 @@ msgstr "仅短 ID"
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
 msgstr "照片已添加，但无法设为封面。"
+
+#: src/lib/labels.ts
+msgctxt "preset"
+msgid "Complete"
+msgstr "完整模式"

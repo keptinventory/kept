@@ -30375,3 +30375,8 @@ msgstr "المعرّف القصير وحده"
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
 msgstr "أُضيفت الصورة، لكن تعذّر جعلها الغلاف."
+
+#: src/lib/labels.ts
+msgctxt "preset"
+msgid "Complete"
+msgstr "كاملة"

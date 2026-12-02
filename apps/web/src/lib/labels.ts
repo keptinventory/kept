@@ -117,7 +117,7 @@ export function usePresetCopy(): Record<Preset, { name: string; outcome: string 
       outcome: t`Adds receipts and warranties, reminders, lending, paperwork and vehicles.`,
     },
     complete: {
-      name: t`Complete`,
+      name: t({ message: 'Complete', context: 'preset' }),
       outcome: t`Adds fuel, things you run out of, passwords and codes, moving house, and "Connect ChatGPT or Claude".`,
     },
   };

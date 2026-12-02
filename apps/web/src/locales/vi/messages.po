@@ -22417,3 +22417,8 @@ msgstr "Chỉ ID ngắn"
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
 msgstr "Đã thêm ảnh, nhưng không thể đặt nó làm ảnh bìa."
+
+#: src/lib/labels.ts
+msgctxt "preset"
+msgid "Complete"
+msgstr "Đầy đủ"

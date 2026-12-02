@@ -6,7 +6,7 @@ description: Lo que Kept te recuerda, cómo funciona el centro de notificaciones
 Kept te recuerda las programaciones vencidas, las garantías que están por vencer y las fechas límite de registro, los documentos
 y los objetos que caducan, los préstamos vencidos, los contadores que no se han leído lately, el stock bajo, los miembros que se unen y
 se van, y los límites de gasto de IA. La pantalla principal **Te necesita** muestra lo que está por vencer o vencido; la campana abre
-el centro de notificaciones, donde **Completo**, **Posponer**, **Renovar** y **Marcar como devuelto** actúan en
+el centro de notificaciones, donde **Completar**, **Posponer**, **Renovar** y **Marcar como devuelto** actúan en
 el lugar.
 
 Esta página cubre lo que te llega, cómo configurar canales y la configuración por ubicación. Para notificaciones
@@ -20,7 +20,7 @@ La pantalla principal **Te necesita** muestra seis conteos, siempre en el mismo 
 su elemento más urgente. Toca uno para abrir esa lista, ya filtrada.
 
 El centro de notificaciones (la campana) enumera todo lo que está por vencer o vencido, agrupado por tipo. Desde
-ahí puedes usar **Completo**, **Posponer**, **Renovar** o **Marcar como devuelto** sin salir de la página.
+ahí puedes usar **Completar**, **Posponer**, **Renovar** o **Marcar como devuelto** sin salir de la página.
 
 ## Configuración
 
