@@ -30460,3 +30460,287 @@ msgstr "L'IA non ha trovato nulla in questa foto"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Lavastoviglie"
+
+#. placeholder {0}: sent.copies ?? 1
+#: src/components/label-webhook/print-dialog.tsx
+msgid "{0, plural, one {# label sent to the printer} other {# labels sent to the printer}}"
+msgstr "{0, plural, one {# etichetta inviata alla stampante} other {# etichette inviate alla stampante}}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Add a parameter"
+msgstr "Aggiungi un parametro"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "At most 500 characters."
+msgstr "Al massimo 500 caratteri."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Change the webhook"
+msgstr "Modifica il webhook"
+
+#. placeholder {0}: fmt.relative(w.updatedAt)
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changed {0}"
+msgstr "Modificato {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changing the URL or header removes the saved secret — enter it again to keep signing."
+msgstr "Cambiare l’URL o l’intestazione rimuove il segreto salvato: inseriscilo di nuovo per continuare a firmare."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Copies"
+msgstr "Copie"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Give the name and its value, or remove the row."
+msgstr "Indica il nome e il suo valore, oppure rimuovi la riga."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Header name"
+msgstr "Nome dell’intestazione"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "It answered {0}."
+msgstr "Ha risposto {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "Kept couldn't reach the receiver."
+msgstr "Kept non è riuscito a raggiungere il ricevitore."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't save the webhook"
+msgstr "Kept non è riuscito a salvare il webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't send the sample"
+msgstr "Kept non è riuscito a inviare l’esempio"
+
+#: src/components/history/labels.ts
+msgid "Label sent to the webhook"
+msgstr "Etichetta inviata al webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+#: src/components/location-settings.tsx
+#: src/routes/_app/settings.location.$id.label-webhook.tsx
+msgid "Label webhook"
+msgstr "Webhook delle etichette"
+
+#: src/components/history/labels.ts
+msgid "Label webhook changed"
+msgstr "Webhook delle etichette modificato"
+
+#: src/components/history/labels.ts
+msgid "Label webhook connected"
+msgstr "Webhook delle etichette collegato"
+
+#: src/components/history/labels.ts
+msgid "Label webhook disconnected"
+msgstr "Webhook delle etichette scollegato"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook removed"
+msgstr "Webhook delle etichette rimosso"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook saved"
+msgstr "Webhook delle etichette salvato"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook set up"
+msgstr "Webhook delle etichette configurato"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64."
+msgstr "Solo lettere, cifre e _ . -, fino a 64."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
+msgstr "Lettere, cifre e trattini, a partire da una lettera. Non un nome che HTTP o Kept usa per sé, come Host, Cookie, Content-* o Kept-*."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No #fragment in the address."
+msgstr "Nessun #frammento nell’indirizzo."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No authentication"
+msgstr "Nessuna autenticazione"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No header"
+msgstr "Nessuna intestazione"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No secret"
+msgstr "Nessun segreto"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional name and value pairs, sent in every request. For example a printer name or a label size."
+msgstr "Coppie facoltative di nome e valore, inviate a ogni richiesta. Per esempio il nome di una stampante o un formato di etichetta."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. Sent in the header above, and used to sign every request."
+msgstr "Facoltativo. Viene inviato nell’intestazione qui sopra e usato per firmare ogni richiesta."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. The header the secret travels in, for example Authorization."
+msgstr "Facoltativo. L’intestazione in cui viaggia il segreto, per esempio Authorization."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter name {0}"
+msgstr "Nome del parametro {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter value {0}"
+msgstr "Valore del parametro {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameters"
+msgstr "Parametri"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print in browser instead"
+msgstr "Stampa invece nel browser"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print label"
+msgstr "Stampa etichetta"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
+msgstr "«Stampa etichetta» smette di funzionare per tutti qui finché non lo configuri di nuovo. Il segreto salvato viene eliminato."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "«Stampa etichetta» invia quindi i dati dell’etichetta (nome, codice breve, luogo) a un indirizzo che gestisci tu, come un ponte di stampa o n8n. Kept non comunica da solo con la stampante."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Printable characters without spaces, at most 512."
+msgstr "Caratteri stampabili senza spazi, al massimo 512."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove parameter {0}"
+msgstr "Rimuovi il parametro {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove secret"
+msgstr "Rimuovi il segreto"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove the label webhook?"
+msgstr "Rimuovere il webhook delle etichette?"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove webhook"
+msgstr "Rimuovi webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Requests are sent unsigned and without authentication."
+msgstr "Le richieste vengono inviate senza firma e senza autenticazione."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Save the webhook again"
+msgstr "Salva di nuovo il webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved – leave empty to keep it."
+msgstr "Salvato: lascia vuoto per mantenerlo."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved settings need to be saved again"
+msgstr "Le impostazioni salvate vanno salvate di nuovo"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Secret saved"
+msgstr "Segreto salvato"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Sending…"
+msgstr "Invio…"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Set up a webhook"
+msgstr "Configura un webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Signature only"
+msgstr "Solo firma"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Test webhook"
+msgstr "Prova il webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "That name is used twice."
+msgstr "Quel nome è usato due volte."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The label wasn't sent"
+msgstr "L’etichetta non è stata inviata"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The printer didn't take the label"
+msgstr "La stampante non ha accettato l’etichetta"
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered {status} and refused the label."
+msgstr "Il ricevitore ha risposto {status} e ha rifiutato l’etichetta."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to."
+msgstr "Il ricevitore ha risposto con un reindirizzamento, che Kept non segue. Usa l’indirizzo a cui porta."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't answer in time."
+msgstr "Il ricevitore non ha risposto in tempo."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take it."
+msgstr "Il ricevitore non l’ha accettato."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver didn't take the sample"
+msgstr "Il ricevitore non ha accettato l’esempio"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver took the sample"
+msgstr "Il ricevitore ha accettato l’esempio"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret goes"
+msgstr "Il segreto salvato viene rimosso"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook no longer matches its secure copy, so Print label can't send. Fill it in again and save to repair it. The saved secret is not kept: enter it again."
+msgstr "Il webhook salvato non corrisponde più alla sua copia sicura, quindi «Stampa etichetta» non può inviare. Compilalo di nuovo e salva per ripararlo. Il segreto salvato non viene conservato: inseriscilo di nuovo."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret field was emptied: enter the secret again."
+msgstr "Il campo del segreto è stato svuotato: inserisci di nuovo il segreto."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is removed when you save."
+msgstr "Il segreto viene rimosso al salvataggio."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The test sends a real sample label to the saved address. The receiver may really print a label."
+msgstr "Il test invia una vera etichetta di esempio all’indirizzo salvato. Il ricevitore potrebbe stampare davvero un’etichetta."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "To the printer"
+msgstr "Alla stampante"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Webhook address"
+msgstr "Indirizzo del webhook"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Where Kept sends the label. For example https://labels.example.com/print."
+msgstr "Dove Kept invia l’etichetta. Per esempio https://labels.example.com/print."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
+msgstr "Senza nome dell’intestazione, il segreto firma soltanto la richiesta (Kept-Signature). Non viene inviato come intestazione."
