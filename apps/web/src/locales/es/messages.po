@@ -2187,7 +2187,7 @@ msgstr "Compara tu posición con tus ubicaciones en este teléfono. Nunca se env
 
 #: src/lib/labels.ts
 msgid "Complete"
-msgstr "Completar"
+msgstr "Completo"
 
 #: src/components/home/install-sheet.tsx
 msgid "Computer"
@@ -14549,7 +14549,7 @@ msgstr "Revisado {at} · {n} nuevos"
 #: src/components/schedules/schedule-row.tsx
 msgctxt "schedule action"
 msgid "Complete"
-msgstr "Completo"
+msgstr "Completar"
 
 #: src/components/notifications/notification-row.tsx
 msgid "Complete {heading}"
@@ -30379,4 +30379,4 @@ msgstr "Se añadió la foto, pero no se pudo poner como portada."
 #: src/lib/labels.ts
 msgctxt "preset"
 msgid "Complete"
-msgstr "Completar"
+msgstr "Completo"
