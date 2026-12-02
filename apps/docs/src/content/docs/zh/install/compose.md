@@ -26,8 +26,7 @@ docker compose up -d
 版本发布到 `ghcr.io/keptinventory/kept`，标签为 `1`、`1.2` 和 `1.2.3`，从不使用
 `latest`；`1.0.0` 是第一个签名的版本。相同的镜像以相同的密钥签名，也发布在 Docker Hub 上，名为
 `keptinventory/kept`。`compose.yaml` 运行与它一同发布的版本，除非 `.env` 中的 `KEPT_IMAGE`
-指定了另一个；`init` 会把它运行时的版本写在那里。
-如果愿意，可以先 [验证它](/zh/admin/verify-release/)。要运行你自己构建的镜像，在代码检出目录中运行：
+指定了另一个；`init` 会把它运行时的版本写在那里。如果愿意，可以先 [验证它](/zh/admin/verify-release/)。要运行你自己构建的镜像，在代码检出目录中运行：
 `docker build -t kept:local .`，并设置 `KEPT_IMAGE=kept:local`。
 :::
 
@@ -67,8 +66,7 @@ docker compose run --rm init
 IP 地址。** 家用路由器某天可能给这台机器分配新地址，你打印的标签就会失效。请在路由器的 DNS
 或每台设备的 hosts 文件中设置这个名称。如果你确认，IP 地址也能用。
 
-然后它会在 `compose.yaml` 旁边写入 `.env`，其中包含该地址（`KEPT_PUBLIC_URL`）、端口
-（`KEPT_HTTP_PORT`，取自 `http://` 地址）、镜像和一个设置码（`KEPT_SETUP_CODE`），并显示设置码。`.env`
+然后它会在 `compose.yaml` 旁边写入 `.env`，其中包含该地址（`KEPT_PUBLIC_URL`）、端口（`KEPT_HTTP_PORT`，取自 `http://` 地址）、镜像和一个设置码（`KEPT_SETUP_CODE`），并显示设置码。`.env`
 不包含任何密码，且只有你能读取。要更改地址，再次运行 `init`：它会更新这几行，并保留你添加的其他内容。没有交互式终端时，在命令行中给出地址：`docker compose run --rm init --url http://kept.home.arpa:8080`。
 
 其余都是可选的；`compose.env.example` 和
@@ -156,8 +154,7 @@ Portainer、Dockge 等工具可以直接使用 `compose.yaml`（或 `compose.ful
 
 ## 1.13.0 之前的安装
 
-使用仓库副本完成的安装，`.env` 中有五行 `KEPT_DB_*_PASSWORD`。
-在这个 `compose.yaml` 下，它们会按原样使用，不会生成任何密码：更新代码检出（或把新的 `compose.yaml`
+使用仓库副本完成的安装，`.env` 中有五行 `KEPT_DB_*_PASSWORD`。在这个 `compose.yaml` 下，它们会按原样使用，不会生成任何密码：更新代码检出（或把新的 `compose.yaml`
 下载到旧的 `.env` 旁边）并运行 `docker compose up -d`。之后删除这几行，或用 `init` 重新写入
 `.env`，也是安全的：下次启动会生成新密码并设置到 Postgres 中。以前，`KEPT_IMAGE` 为空表示构建代码检出；现在它运行
 `compose.yaml` 指定的版本，所以如果你自己构建镜像，请设置 `KEPT_IMAGE=kept:local`。

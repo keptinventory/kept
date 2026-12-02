@@ -46,8 +46,7 @@ Docker Compose，不需要自己设置密码，Home Assistant 的备份也会包
 
 ## 首次启动
 
-- 从 Home Assistant 中打开 Kept 的 Home Assistant **管理员** 无需设置码即可完成设置
-  （需要 Supervisor 2026.10.4 或更高版本；更早的版本仍需要设置码）。
+- 从 Home Assistant 中打开 Kept 的 Home Assistant **管理员** 无需设置码即可完成设置（需要 Supervisor 2026.10.4 或更高版本；更早的版本仍需要设置码）。
 - 其他人需要输入应用 **日志** 标签页中的设置码（`KEPT SETUP CODE: XXX-XXX`）。
 - Kept 有自己的账号。用户需要登录 Kept 一次，在 Home Assistant 内也一样；家庭成员不需要是 Home Assistant
   管理员，也能从侧边栏使用它。
@@ -77,8 +76,7 @@ Docker Compose，不需要自己设置密码，Home Assistant 的备份也会包
 内，**使用……登录** 会在新标签页中打开 Kept 的地址。
 
 Google 拒绝使用 http、`.local` 名称或 IP 地址的重定向 URL
-（[Google 的规则](https://developers.google.com/identity/protocols/oauth2/web-server#uri-validation)）：请把 **Kept 访问地址** 设为使用公网域名的 https 地址，
-例如配合 **在 Kept 端口启用 https** 使用 DuckDNS 域名。地址不符合要求时，**日志** 标签页会发出警告。
+（[Google 的规则](https://developers.google.com/identity/protocols/oauth2/web-server#uri-validation)）：请把 **Kept 访问地址** 设为使用公网域名的 https 地址，例如配合 **在 Kept 端口启用 https** 使用 DuckDNS 域名。地址不符合要求时，**日志** 标签页会发出警告。
 
 关闭 8080 端口（配置 → 网络）后只剩侧边栏：标签和手机应用将无法打开。
 
@@ -91,8 +89,7 @@ Google 拒绝使用 http、`.local` 名称或 IP 地址的重定向 URL
 | 个人令牌（脚本）、显示机密、导出 | 不行 | 可以 |
 | 通行密钥、相机、安装手机应用、推送 | 不行 | 可以 |
 
-在 Home Assistant 内，只有当 Home Assistant 本身通过 https 提供服务时，Kept 才算作 https。
-在 Home Assistant 前面终止 TLS 的代理必须发送 `X-Forwarded-Proto: https`，否则 Kept 看到的是普通
+在 Home Assistant 内，只有当 Home Assistant 本身通过 https 提供服务时，Kept 才算作 https。在 Home Assistant 前面终止 TLS 的代理必须发送 `X-Forwarded-Proto: https`，否则 Kept 看到的是普通
 http。通行密钥属于 Kept 自己的地址：请在那里用通行密钥登录。更多内容见
 [家庭网络](/zh/install/home-network/)。
 
@@ -104,8 +101,7 @@ http。通行密钥属于 Kept 自己的地址：请在那里用通行密钥登�
   Assistant 只会向正在运行的应用请求新的转储。崩溃之后，请先启动 Kept 再备份。
 - **Kept 自己的备份** 在应用中不可用：它们需要数据库所有者的登录角色，而应用不让正在运行的服务器持有它。管理员
   → 备份 会说明这一点，并链接到 Home Assistant 的备份。
-- **存到本机以外：** 在 Home Assistant 的备份设置中添加网络共享或云端位置
-  （[Home Assistant 的备份](https://www.home-assistant.io/common-tasks/general/backups/)）。
+- **存到本机以外：** 在 Home Assistant 的备份设置中添加网络共享或云端位置（[Home Assistant 的备份](https://www.home-assistant.io/common-tasks/general/backups/)）。
 - **更新：** 应用的版本就是 Kept 的版本。更新会保留 Kept 的数据，并在启动时升级它的数据库。在 Home Assistant
   的更新对话框中开启 **保留上一版本的备份**：应用中 Kept 自己的升级前快照是关闭的。
 
@@ -115,6 +111,5 @@ http。通行密钥属于 Kept 自己的地址：请在那里用通行密钥登�
 （[应用和集成](/zh/users/home-assistant/#应用与集成)）。
 
 用 HACS 安装 [Kept 集成](/zh/users/home-assistant/) 并重启 Home Assistant：Kept
-会作为已发现的设备出现在 **设置 → 设备与服务** 中。添加它，然后在 Kept 中允许它
-（**设置 → 外部连接**）。无需复制令牌，也不需要 https：Kept 和 Home Assistant 通过 Home Assistant
+会作为已发现的设备出现在 **设置 → 设备与服务** 中。添加它，然后在 Kept 中允许它（**设置 → 外部连接**）。无需复制令牌，也不需要 https：Kept 和 Home Assistant 通过 Home Assistant
 的内部网络通信（[从应用中设置](/zh/users/home-assistant/#从应用设置)）。

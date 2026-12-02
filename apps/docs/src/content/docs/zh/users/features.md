@@ -73,7 +73,7 @@ Kept 的所有功能，每项都附有讲解它的页面。部分功能属于某
 ## 运行
 
 - **[安装 Kept](/zh/install/)**：选择运行方式（Docker Compose、Kubernetes、从源码运行或 Home Assistant），并在同一页面上按步骤操作。
-- **[备份](/zh/admin/backups/)**：每晚加密备份到某个目录、S3 或 SFTP，每份都附有一个[无需 Kept 即可打开](/zh/admin/read-with-restic/)的副本；在“管理 → 备份”中设置和测试。只要 Docker Compose 运行的是 1.14.9 的 `compose.yaml`，存储桶或 SFTP 就无需其他配置（[升级](/zh/admin/upgrades/)）；目录仍需要[挂载](/zh/admin/backups/#目录目标)。
+- **[备份](/zh/admin/backups/)**：每晚加密备份到某个目录、S3 或 SFTP，每份都附有一个[无需 Kept 即可打开](/zh/admin/read-with-restic/)的副本；在“管理员 → 备份”中设置和测试。只要 Docker Compose 运行的是 1.14.9 的 `compose.yaml`，存储桶或 SFTP 就无需其他配置（[升级](/zh/admin/upgrades/)）；目录仍需要[挂载](/zh/admin/backups/#目录目标)。
 - **[运行需求](/zh/install/hardware/)**：一个容器加 Postgres；已在 1 GB 内存和单个 CPU 核心上测试。
 - **[安全模型](/zh/admin/security-model/)**：没有遥测；除非你开启，否则任何数据都不会离开服务器。
 - **[更新内容](/zh/users/first-run/#7-跟着导览走一遍)**：更新后显示你之前的版本、该版本的亮点，以及你跳过的版本（收在它下面）。

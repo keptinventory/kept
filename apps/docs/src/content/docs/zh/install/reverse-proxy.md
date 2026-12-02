@@ -55,8 +55,7 @@ Kept 从右往左读取 `X-Forwarded-For`，在第一个它不信任的地址处
 - **原因：** Kept 只接受来自 `KEPT_PUBLIC_URL` 中地址的写入，依据是浏览器的
   `Origin`：协议、主机和端口，必须完全一致。代理不起任何作用；它自己的地址和
   `X-Forwarded-*` 头都不会改变这一点。
-- **解决：** 把 `KEPT_PUBLIC_URL` 设为大家实际打开的地址（`https://kept.example.org`，
-  而不是代理的上游地址 `http://kept:8080`），然后重启 Kept。
+- **解决：** 把 `KEPT_PUBLIC_URL` 设为大家实际打开的地址（`https://kept.example.org`，而不是代理的上游地址 `http://kept:8080`），然后重启 Kept。
 - **多个地址：** `KEPT_EXTRA_ADDRESSES` 列出其他地址，每个地址也都必须通过你的代理访问到
   Kept（[多个地址](/zh/install/home-network/#多个地址)）。
 
@@ -64,8 +63,7 @@ Kept 从右往左读取 `X-Forwarded-For`，在第一个它不信任的地址处
 
 ## HSTS
 
-当 `KEPT_PUBLIC_URL` 为 `https:` 时，Kept 发送 `Strict-Transport-Security: max-age=31536000`：
-之后一年内，浏览器只会通过 https 打开这个主机名。使用 `http:` 时它什么都不发送。
+当 `KEPT_PUBLIC_URL` 为 `https:` 时，Kept 发送 `Strict-Transport-Security: max-age=31536000`：之后一年内，浏览器只会通过 https 打开这个主机名。使用 `http:` 时它什么都不发送。
 
 - **整个主机名，所有端口：** 浏览器把该策略应用于主机名，而不是 Kept 的端口。同一名称上使用普通 http 的服务，例如
   `https://server.lan` 上的 Kept 旁边的 `http://server.lan:8081`，会被强制改用 https 而无法加载。浏览器会忽略来自 IP
@@ -84,7 +82,6 @@ Kept 从右往左读取 `X-Forwarded-For`，在第一个它不信任的地址处
   `edge://net-internals/#hsts`），在 **Delete domain security policies** 下输入主机名，然后选择
   **Delete**。
 - **Firefox：** 历史 → 管理历史记录，找到该网站，右键单击并选择 **忘记此网站**。这也会删除它的历史记录、cookie 和已保存的登录信息。
-- **Mac 上的 Safari：** 没有 HSTS 页面。删除该网站的数据（设置 → 隐私 → 管理网站数据，选中它，点击 **移除**）；如果普通 http 仍然变成 https，请同时清除历史记录
-  （历史记录 → 清除历史记录）。
+- **Mac 上的 Safari：** 没有 HSTS 页面。删除该网站的数据（设置 → 隐私 → 管理网站数据，选中它，点击 **移除**）；如果普通 http 仍然变成 https，请同时清除历史记录（历史记录 → 清除历史记录）。
 - **iPhone 或 iPad 上的 Safari：** 设置 → App → Safari 浏览器（iOS 18 之前为设置 → Safari 浏览器）→
   高级 → 网站数据，找到该网站并删除；如果还不够，在 Safari 浏览器页面上点击 **清除历史记录与网站数据**。

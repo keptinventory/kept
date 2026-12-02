@@ -77,14 +77,12 @@ netbird expose 8080
 ```
 
 它会打印这个地址。把 `KEPT_PUBLIC_URL` 设为它（或设为你自己的域名，使用
-`--with-custom-domain kept.example.org`，需先在 NetBird 中配置）。除非你在控制台中为该服务选择 **NetBird-Only Access**（这会把访问限制在你的节点内），否则这个地址是公开的。
-账号管理员需要先在 Settings → Clients 下开启 **Peer Expose**。
+`--with-custom-domain kept.example.org`，需先在 NetBird 中配置）。除非你在控制台中为该服务选择 **NetBird-Only Access**（这会把访问限制在你的节点内），否则这个地址是公开的。账号管理员需要先在 Settings → Clients 下开启 **Peer Expose**。
 
 ## Twingate
 
 Twingate 让你的设备无需开放端口就能访问 Kept，但证书要你自己准备：在你拥有的域名下给 Kept 一个主机名（`kept.example.org`），用
-DNS 验证为它获取证书（Caddy、Traefik 或 cert-manager 都可以），并把该主机名添加为 Twingate 资源。
-把 `KEPT_PUBLIC_URL` 设为 `https://kept.example.org`。
+DNS 验证为它获取证书（Caddy、Traefik 或 cert-manager 都可以），并把该主机名添加为 Twingate 资源。把 `KEPT_PUBLIC_URL` 设为 `https://kept.example.org`。
 
 ## Cloudflare Tunnel
 

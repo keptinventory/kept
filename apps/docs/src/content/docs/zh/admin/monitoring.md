@@ -50,8 +50,7 @@ scrape_configs:
       - targets: ['kept:8080']
 ```
 
-`kept:8080` 是 Compose 网络中 Kept 的服务；从其他地方访问时，请使用 Prometheus 访问 Kept 的地址和端口。
-重新加载 Prometheus：它的 targets 页面应显示 `kept` 为 up。
+`kept:8080` 是 Compose 网络中 Kept 的服务；从其他地方访问时，请使用 Prometheus 访问 Kept 的地址和端口。重新加载 Prometheus：它的 targets 页面应显示 `kept` 为 up。
 
 ## 3. 要关注什么
 
@@ -126,9 +125,7 @@ groups:
           summary: A new Kept release is available
 ```
 
-36 小时和 85% 与 Kept 自己的管理员告警一致
-（[监视备份](/zh/admin/backups/#监控备份)）。`> 0` 让备份过期规则在
-还没做过第一次备份的 Kept 上保持安静：在那之前该指标为 0。
+36 小时和 85% 与 Kept 自己的管理员告警一致（[监视备份](/zh/admin/backups/#监控备份)）。`> 0` 让备份过期规则在还没做过第一次备份的 Kept 上保持安静：在那之前该指标为 0。
 
 ## 相关内容
 

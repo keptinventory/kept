@@ -61,8 +61,7 @@ docker compose run --rm --no-deps --entrypoint kept kept admin restore <snapshot
 docker compose up -d
 ```
 
-新安装的 `kept` 数据库此时仍是空的（`migrate` 服务还没有运行），所以可以直接恢复进去，无需替换。
-没有密钥时，除私密值和 AI 密钥外的所有内容都能恢复，这两者将保持无法读取。
+新安装的 `kept` 数据库此时仍是空的（`migrate` 服务还没有运行），所以可以直接恢复进去，无需替换。没有密钥时，除私密值和 AI 密钥外的所有内容都能恢复，这两者将保持无法读取。
 
 ## 每月演练
 
