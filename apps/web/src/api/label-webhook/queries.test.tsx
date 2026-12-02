@@ -3,8 +3,9 @@
  * (./queries.ts): every path in ./paths.ts has a mock handler; a member asks the status and never
  * sees the address; the configuration never carries the secret and follows the server's PUT rules
  * (omitted = empty, empty secret keeps, null clears, a moved address drops it); a failed print is
- * an ApiError with the server's `reason`; and a print sends one Idempotency-Key per click, the
- * same one on a retry.
+ * an ApiError with the server's `reason`; a print sends one Idempotency-Key per click, kept for a
+ * retry only when Kept gave no answer (offline, a proxy's 5xx) and renewed after any Kept answer;
+ * one print runs at a time; and save/remove refresh the configuration and the status.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -17,8 +18,11 @@ import { failLabelWebhook, labelsSent, labelWebhookMockRoutes, seedLabelWebhook 
 import { LABEL_WEBHOOK_METHODS, labelWebhookPaths } from './paths';
 import {
   labelWebhookApi as api,
+  keptAnswered,
+  PrintBusyError,
   printFailure,
   usePrintLabel,
+  useRemoveLabelWebhook,
   useSaveLabelWebhook,
 } from './queries';
 
@@ -231,14 +235,137 @@ describe('the label webhook hooks', () => {
     expect(new Set(keys).size).toBe(5);
   });
 
-  it('save refreshes the configuration and status', async () => {
+  it('keeps the key when a proxy answers 5xx without a Kept body, renews it after a Kept answer', async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    const mock = createMockApi(state);
+    let proxy = true;
+    const keys: string[] = [];
+    vi.stubGlobal('fetch', ((input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      if (String(input) === labelWebhookPaths.print(L)) keys.push(headers['idempotency-key'] ?? '');
+      return proxy
+        ? Promise.resolve(new Response('<html>Bad Gateway</html>', { status: 504 }))
+        : mock.fetch(input, init);
+    }) as typeof fetch);
+    const { result } = renderHook(() => usePrintLabel(L), { wrapper });
+    const click = async () => {
+      await act(async () => {
+        await result.current.mutateAsync({ target: THING }).catch(() => undefined);
+      });
+    };
+
+    await click();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(keptAnswered(result.current.error)).toBe(false);
+    await click(); // the proxy again: still the same key
+    proxy = false;
+    failLabelWebhook(state, 'http_500'); // now Kept answers, with a 502 webhook_failed
+    await click();
+    await waitFor(() => expect(result.current.error).toMatchObject({ code: 'webhook_failed' }));
+    expect(keptAnswered(result.current.error)).toBe(true);
+    await click(); // after Kept's own answer: a new key
+    expect(keys).toHaveLength(4);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).toBe(keys[0]);
+    expect(keys[3]).not.toBe(keys[0]);
+  });
+
+  it("refuses a second print while one is running and keeps the first one's key", async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    const mock = createMockApi(state);
+    const keys: string[] = [];
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    vi.stubGlobal('fetch', (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      keys.push(headers['idempotency-key'] ?? '');
+      await gate;
+      return mock.fetch(input, init);
+    }) as typeof fetch);
+    const { result } = renderHook(() => usePrintLabel(L), { wrapper });
+    let first: Promise<unknown> = Promise.resolve();
+    let second: unknown;
+    await act(async () => {
+      first = result.current.mutateAsync({ target: THING });
+      // Same tick, before any re-render: another click, another label.
+      second = await result.current
+        .mutateAsync({ target: THING, copies: 5 })
+        .catch((e: unknown) => e);
+      result.current.mutate({ target: THING, copies: 6 });
+      release();
+      await first;
+    });
+    expect(second).toBeInstanceOf(PrintBusyError);
+    expect(keys).toHaveLength(1);
+    expect(labelsSent(state)).toEqual([{ locationId: L, body: { target: THING, copies: 1 } }]);
+    // Free again once it settled.
+    await act(async () => {
+      await result.current.mutateAsync({ target: THING, copies: 2 });
+    });
+    expect(keys).toHaveLength(2);
+  });
+
+  it("sends copies always, so the body matches the key's fingerprint", async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    await api.print(L, { target: THING }, 'n1');
+    expect(calls.find((c) => c.path === labelWebhookPaths.print(L))?.body).toEqual({
+      target: THING,
+      copies: 1,
+    });
+  });
+});
+
+describe('save and remove refresh what the screens read', () => {
+  const clientWith = () => {
+    const qc = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const spy = vi.spyOn(qc, 'invalidateQueries');
+    const wrap = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    );
+    return { qc, spy, wrap };
+  };
+  const invalidated = (spy: ReturnType<typeof clientWith>['spy']) =>
+    spy.mock.calls.map((c) => JSON.stringify((c[0] as { queryKey: unknown }).queryKey)).sort();
+  const BOTH = [
+    JSON.stringify(['label-webhook', 'config', L]),
+    JSON.stringify(['label-webhook', 'status', L]),
+  ].sort();
+
+  it('save invalidates the configuration and the status', async () => {
     use(ownerScenario());
-    const { result } = renderHook(() => useSaveLabelWebhook(L), { wrapper });
+    const { spy, wrap } = clientWith();
+    const { result } = renderHook(() => useSaveLabelWebhook(L), { wrapper: wrap });
     await act(async () => {
       await result.current.mutateAsync({ url: 'https://labels.example.com/hook' });
     });
-    expect(calls.some((c) => c.method === 'PUT' && c.path === labelWebhookPaths.config(L))).toBe(
-      true,
-    );
+    expect(invalidated(spy)).toEqual(BOTH);
+  });
+
+  it('remove invalidates the configuration and the status', async () => {
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    const { spy, wrap } = clientWith();
+    const { result } = renderHook(() => useRemoveLabelWebhook(L), { wrapper: wrap });
+    await act(async () => {
+      await result.current.mutateAsync();
+    });
+    expect(invalidated(spy)).toEqual(BOTH);
+    expect(await api.status(L)).toEqual({ configured: false });
+  });
+
+  it('does not keep the typed secret in the mutation cache', async () => {
+    use(ownerScenario());
+    const { qc, wrap } = clientWith();
+    const { result, unmount } = renderHook(() => useSaveLabelWebhook(L), { wrapper: wrap });
+    await act(async () => {
+      await result.current.mutateAsync({ url: 'https://labels.example.com/hook', secret: 'typed' });
+    });
+    unmount();
+    await waitFor(() => expect(qc.getMutationCache().getAll()).toHaveLength(0));
   });
 });
