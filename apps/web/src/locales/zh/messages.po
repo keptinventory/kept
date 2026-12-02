@@ -21302,6 +21302,115 @@ msgstr "使用类型的图标"
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "显示在菜单、首页以及列出此空间的所有位置。未选择时显示类型的图标。"
 
+#: src/components/places/rack.tsx
+#: src/components/things/move-sheet.tsx
+msgid "It can still go here."
+msgstr "仍然可以放在这里。"
+
+#: src/components/things/overview.tsx
+#: src/assistant/confirm-card.tsx
+msgid "Inside {insideBox}"
+msgstr "内部 {insideBox}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgctxt "size"
+msgid "Inside"
+msgstr "内部"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Outside"
+msgstr "外部"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Add a size"
+msgstr "添加尺寸"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size of {name}"
+msgstr "{name} 的尺寸"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "As it stands."
+msgstr "按摆放方向。"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "The room inside it, for the things it holds."
+msgstr "内部空间，用来放东西。"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size saved"
+msgstr "尺寸已保存"
+
+#: src/components/things/size.tsx
+msgid "Fits"
+msgstr "放得下"
+
+#: src/components/things/size.tsx
+msgid "Fits turned"
+msgstr "转个方向放得下"
+
+#: src/components/things/size.tsx
+msgid "Too wide by {by}"
+msgstr "宽了 {by}"
+
+#: src/components/things/size.tsx
+msgid "too wide by {by}"
+msgstr "宽了 {by}"
+
+#: src/components/things/size.tsx
+msgid "Too deep by {by}"
+msgstr "深了 {by}"
+
+#: src/components/things/size.tsx
+msgid "too deep by {by}"
+msgstr "深了 {by}"
+
+#: src/components/things/size.tsx
+msgid "Too high by {by}"
+msgstr "高了 {by}"
+
+#: src/components/things/size.tsx
+msgid "too high by {by}"
+msgstr "高了 {by}"
+
+#: src/components/things/size.tsx
+msgid "In inches."
+msgstr "单位：英寸。"
+
+#: src/components/things/size.tsx
+msgid "In centimetres."
+msgstr "单位：厘米。"
+
+#: src/components/things/size.tsx
+msgid "Give all three, or none."
+msgstr "三项都填，或都不填。"
+
+#: src/components/things/size.tsx
+msgid "Enter a number above 0, up to {max}."
+msgstr "请输入大于 0、不超过 {max} 的数字。"
+
+#: src/components/places/place-size.tsx
+msgid "From the size of <0><1>{0}</1></0>"
+msgstr "根据<0><1>{0}</1></0>的尺寸"
+
+#: src/components/places/place-size.tsx
+msgid "Give it a size, and Kept says whether a thing fits when you move it here."
+msgstr "填上尺寸后，把东西移到这里时 Kept 会告诉你放不放得下。"
+
+#: src/components/places/place-size.tsx
+msgid "Between the rails and front to back: gear is checked against them."
+msgstr "导轨之间的宽度和前后深度：设备按此检查。"
+
+#: src/components/places/place-size.tsx
+msgid "Leave it empty: each compartment takes its inside from the outside."
+msgstr "留空即可：每个格子会根据外部尺寸算出内部尺寸。"
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "不会随模板保存：此图片保存在模板未共享的空间中。请重新添加，或也共享到该空间。"
 

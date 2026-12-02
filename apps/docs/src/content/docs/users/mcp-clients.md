@@ -195,6 +195,11 @@ sees money, as in the app; a minimum needs **Things you run out of**. A type Kep
 left out and the answer's `not_set` says so; the assistant's card
 shows it as "not set" with a picker.
 
+**Sizes:** `add_thing` and `update_thing` take `size` (its outside as it stands) and `inside`, and
+`update_place` takes `inside` and `outside` (furniture's), each `[width, depth, height]` in whole
+millimetres with all three, null to clear one; `get_thing` gives `size` and `inside` back, and for
+gear in a rack whether it fits the rack's width and depth (`fit`).
+
 The moving tools, `change_lifecycle`, `create_place_template` and `update_place_template` are for connected apps only; the assistant in Kept doesn't use them.
 
 Every tool that takes an id also takes a 6-character short ID such as `K7D2QX`. The full

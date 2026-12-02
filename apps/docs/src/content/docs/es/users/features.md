@@ -23,6 +23,9 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Bastidores](/es/users/locations/#bastidores)**: un bastidor de servidor en unidades de rack
   (U), con lo que ocupa cada unidad, en su página y en el mapa. Se rechazan dos equipos en una
   unidad, o uno que pasa del tope.
+- **[Medidas](/es/users/locations/)**: medidas en objetos y lugares, compartimentos con medidas
+  sacadas de su mueble y una respuesta clara al mover algo: **Cabe**, o **Sobran 4 cm de ancho**.
+  El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar.
 - **[Fotos, recibos, manuales y garantías](/es/users/photos-paperwork/)**: en cada objeto, con una

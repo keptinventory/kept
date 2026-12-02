@@ -24,6 +24,19 @@ La page d'un objet contient ses photos, son nom et son **ID**, son chemin comple
 
 Les lecteurs voient la même page sans actions sauf **Copier le lien**.
 
+## Taille
+
+**Détails → Taille** garde ses dimensions extérieures telles qu’il est posé, largeur × profondeur
+× hauteur, et pour un objet qui en contient d’autres son intérieur aussi, dans vos unités
+(**Paramètres → Moi → Affichage → Unités**). Les membres et au-delà utilisent **Ajouter des
+dimensions** ou **Modifier** ; les trois côtés, ou aucun, et **Annuler** les remet.
+
+- **En le déplaçant** vers un endroit qui a un intérieur, la fenêtre dit s’il rentre, tourné d’un
+  quart de tour s’il le faut, ou de combien il dépasse de chaque côté (« Trop large de 4 cm »).
+  Elle n’empêche jamais le déplacement. Voir [Lieux](/fr/users/locations/).
+- **Dans une baie**, **Dans la baie** dit quand un matériel est trop large ou trop profond.
+- **Sur la carte**, il est dessiné à sa taille.
+
 ## Voir aussi
 
 - [Usage quotidien](/fr/users/everyday-use/) pour la vue d'ensemble.

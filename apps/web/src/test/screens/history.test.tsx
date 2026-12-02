@@ -424,6 +424,40 @@ describe('activity', () => {
     expect(label.textContent).toContain('3CB\u20118WN');
   });
 
+  it('reads a real size in the reader’s units (#484)', async () => {
+    const state = ownerScenario();
+    state.inventory.events.push({
+      id: '01926f00-0000-7000-8000-0000000efa90',
+      at: new Date(Date.now() - 3_600_000).toISOString(),
+      location_id: INV_IDS.loc.garage,
+      action: 'thing.update',
+      actor: { type: 'user' as const, id: null, displayName: 'Ibrahim' },
+      entity: { type: 'thing', id: T.pump },
+      root_thing_id: T.pump,
+      diff: {
+        size: {
+          before: null,
+          after: { outside: { w: 330, d: 390, h: 330 }, inside: { w: 310, d: 360, h: 280 } },
+          class: 'plain' as const,
+        },
+      },
+      undo_of: null,
+      undoable_until: null,
+      summaryKey: 'thing.update',
+      summaryParams: { name: 'Storage box' },
+      summary: 'English, never shown',
+    });
+    await renderApp('/activity', { state, digits: 'western' });
+    const list = await feed();
+    const row = within(list)
+      .getAllByRole('article')
+      .find((a) => a.textContent?.includes('Storage box')) as HTMLElement;
+    expect(row.textContent).toContain('Size');
+    expect(row.textContent).toContain('33 × 39 × 33 cm');
+    expect(row.textContent).toContain('Inside 31 × 36 × 28 cm');
+    expect(row.textContent).not.toMatch(/"w"|outside/);
+  });
+
   it('the household records read in words: their event, their fields and their codes', async () => {
     const state = ownerScenario();
     const event = (n: number, action: string, type: string, diff: Record<string, unknown>) => ({

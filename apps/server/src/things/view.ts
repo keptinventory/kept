@@ -6,6 +6,7 @@ import {
   type LinkKind,
   LOAN_DIRECTIONS,
   type LoanDirection,
+  type Size,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -25,6 +26,7 @@ import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
 import { type Estimate, EstimateSchema, estimatesOf } from '../meters/estimate.js';
 import { currentValueOf } from '../money/valuations.js';
 import { type CurrentValue, CurrentValueSchema } from '../money/view.js';
+import { SizeSchema, sizeForView } from '../places/sizes.js';
 import { brandLogoVersion, logoFieldsOf } from '../registries/view.js';
 import { derivedStatesOf, householdStateSql, isContainerSql, pathSql } from '../search/query.js';
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
@@ -315,6 +317,8 @@ export type ThingView = ThingRow & {
    * its position there (null: not in a rack). */
   rackUnits: number | null;
   rack: ThingRack | null;
+  /** #484: its real size as given (outside, and inside when it holds things), or null. */
+  size: Size | null;
   rowVersion: number;
   createdAt: string;
   updatedAt: string;
@@ -351,6 +355,7 @@ type DetailRecord = RowRecord & {
   purchase_line_id: string | null;
   rack_units: number | null;
   rack_at: unknown;
+  size: unknown;
   row_version: number;
   created_at: Date;
   updated_at: Date;
@@ -379,7 +384,7 @@ export async function viewOf(
             t.ended_currency::text AS ended_currency, t.ended_to, t.ended_notes,
             t.acquired_from, t.provenance_notes, t.field_status, t.custom, t.archived_custom,
             t.purchase_line_id, t.rack_units::float8 AS rack_units, t.rack_at,
-            t.row_version, t.created_at, t.updated_at,
+            t.size, t.row_version, t.created_at, t.updated_at,
             (SELECT count(*)::int FROM public.things c
               WHERE c.container_id = t.id AND c.deleted_at IS NULL) AS contents_count,
             (SELECT count(*)::int FROM public.attachments a WHERE a.thing_id = t.id)
@@ -475,6 +480,7 @@ export async function viewOf(
     loanLine,
     rackUnits: r.rack_units,
     rack,
+    size: sizeForView(r.size),
     rowVersion: r.row_version,
     createdAt: r.created_at.toISOString(),
     updatedAt: r.updated_at.toISOString(),
@@ -1086,6 +1092,7 @@ export const ThingViewSchema = ThingRowSchema.extend({
     .nullable(),
   rackUnits: z.number().nullable(),
   rack: ThingRackSchema.nullable(),
+  size: SizeSchema.nullable(),
   rowVersion: z.number(),
   createdAt: Iso,
   updatedAt: Iso,

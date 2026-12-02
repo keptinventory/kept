@@ -159,6 +159,8 @@ export function useFieldLabel() {
     is_full: t`Full tank`,
     missed_before: t`Missed a fill-up before it`,
     names: t`Schedules`,
+    // #484: a thing's or place's real size.
+    size: t`Size`,
   };
   // A valuation's `value` is money, not a meter's reading.
   const byEntity: Record<string, Record<string, string>> = { valuation: { value: t`Value` } };

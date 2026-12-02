@@ -192,6 +192,37 @@ Cada ubicación puede tener su propio icono, para que Casa, Garaje y un trastero
 - Todos los que pueden abrir la ubicación ven su icono. El historial dice quién lo cambió y cuándo.
   Una exportación de la ubicación lo lleva, e importar esa exportación lo recupera.
 
+## Medidas: ¿cabe aquí?
+
+Un lugar puede tener medidas, y un objeto también ([Objetos](/es/users/things/)), así Kept te dice
+si algo cabe antes de moverlo.
+
+- **El interior de un lugar:** en su página, **Tamaño → Añadir medidas**: su ancho, fondo y alto
+  por dentro, en tus unidades (**Configuración → Yo → Visualización → Unidades**). Un armario, un cajón, un
+  estante. Indica las tres o ninguna.
+- **Un mueble** toma también sus medidas **Por fuera**, y cada compartimento saca su interior de
+  ellas: el ancho repartido entre sus columnas y el alto entre sus filas, menos las tablas como las
+  dibuja el mapa (el marco y los separadores de una estantería de cubos; las tablas de 18 mm, el
+  zócalo y el fondo de una librería o una cómoda; los postes y baldas de una estantería abierta, con 40 cm como mucho sobre la de arriba). La página de un compartimento dice **Según las
+  medidas de** su mueble. Dale a un compartimento su propio interior si su estante está en otro
+  sitio; el suyo manda. Una estantería de cubos sin medidas toma los cubos de 33 cm que el mapa
+  dibuja para ella.
+- **Al mover un objeto** con medidas a un sitio con interior, una caja incluida, la ventana de
+  mover dice **Cabe**, **Cabe girado** (un cuarto de vuelta en el suelo: ancho y fondo
+  intercambiados), o qué sobra y cuánto, en la posición que más se acerca: **Sobran 4 cm de ancho y
+  sobran 2 cm de alto**. Kept nunca lo tumba de lado ni impide el movimiento: una caja blanda cede
+  y una tapa se quita. Si falta una medida, no dice nada.
+- **Las habitaciones** no tienen medidas aquí: su tamaño es su rectángulo en el
+  [mapa](/es/users/location-map/).
+- **Bastidores:** el equipo con medidas se compara con el ancho y el fondo del bastidor (su alto son
+  sus unidades). La abertura de un bastidor de 19 pulgadas es de 450 mm salvo que le des un
+  interior; su fondo cuenta cuando se lo das. La página del bastidor, **Colocarlo** y la del objeto
+  dicen **Sobran 5 cm de fondo**; la posición se guarda igual, porque un equipo profundo puede
+  sobresalir por detrás.
+- **Apps de IA:** `add_thing` y `update_thing` aceptan `size` (sus medidas por fuera) e
+  `inside`, y `update_place` acepta `inside` y `outside`, cada uno `[ancho, fondo, alto]` en
+  milímetros, null para borrar uno; `get_thing` los devuelve ([Clientes MCP](/es/users/mcp-clients/)).
+
 ## Su posición
 
 La posición de una ubicación permite que **Sugerir dónde estoy** de Capturar la elija cuando estás

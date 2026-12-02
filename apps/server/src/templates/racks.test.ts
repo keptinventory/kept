@@ -102,7 +102,14 @@ describe('making a rack', () => {
     expect(res.compartments).toEqual([]);
     const id = (res.place as { id: string }).id;
     const view = ok(await place(talia, id));
-    expect(view.rack).toEqual({ units: 24, width: 19, numbering: 'top', mount: 'floor', gear: [] });
+    expect(view.rack).toEqual({
+      units: 24,
+      width: 19,
+      numbering: 'top',
+      mount: 'floor',
+      gear: [],
+      inside: null,
+    });
     expect(view.furniture).toBeNull();
     const kids = await own(db, 'SELECT id FROM public.places WHERE parent_id = $1', [id]);
     expect(kids).toEqual([]);
@@ -170,6 +177,8 @@ describe('gear in a rack', () => {
         shortCode: expect.any(String),
         units: 1,
         at: { u: 11, face: 'front', full: true },
+        size: null,
+        fit: null,
         rowVersion: expect.any(Number),
       },
     ]);

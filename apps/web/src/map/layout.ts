@@ -128,6 +128,9 @@ export type Item = {
   /** A rack (#373): its units and gear. Its gear on the front (or full depth) is also its
    * `compartments`, half a unit to a row of `grid`, so the engine outlines and picks it. */
   rack?: MapRack;
+  /** #484: a thing's real outside in metres (width, depth, height as it stands): its footprint
+   * and its drawing's size, whatever its shape's catalogue size. */
+  size?: { w: number; d: number; h: number };
 };
 
 /** Furniture's grid as it stands (#238), or a rack's half units (#373). */
@@ -194,7 +197,37 @@ export type PlanNames = { noFloor: string; location: string };
 
 export const levelKeyOf = (id: string | null) => id ?? NO_FLOOR;
 
-export function fp(item: Pick<Item, 'model' | 'rot'>): { w: number; d: number } {
+/** #484: a node's real size in metres, a thing's only. */
+const nodeSize = (n: MapNodeView): Item['size'] =>
+  n.subject === 'thing' && n.size
+    ? { w: n.size.w / 1000, d: n.size.d / 1000, h: n.size.h / 1000 }
+    : undefined;
+
+/** #484: an item's width, depth and height: its real size, else its shape's. */
+export function dimsOf(it: Pick<Item, 'model' | 'size'>): { w: number; d: number; h: number } {
+  if (it.size) return it.size;
+  const m = mapModel(it.model);
+  return { w: m.w, d: m.d, h: m.h ?? m.top ?? 0.3 };
+}
+
+/** #484: where what `host` carries stands, above its base: the shape's seat, raised or lowered
+ * with a sized holder's height; hung from a hook, so that its top (its own real height when it
+ * has one) is at the hook line. */
+export function seatOn(host: Pick<Item, 'model' | 'size'>, child: Pick<Item, 'model' | 'size'>) {
+  const m = mapModel(host.model);
+  if (m.mount?.on === 'hook') {
+    if (!child.size) return seatFor(host.model, child.model);
+    return Math.max(0, m.mount.h - child.size.h);
+  }
+  const seat = seatFor(host.model, child.model);
+  const h = m.h ?? m.top;
+  return host.size && h ? (seat * host.size.h) / h : seat;
+}
+
+export function fp(item: Pick<Item, 'model' | 'rot' | 'size'>): { w: number; d: number } {
+  // #484: a thing with a real size stands on its own footprint.
+  const s = item.size;
+  if (s) return item.rot % 180 ? { w: s.d, d: s.w } : { w: s.w, d: s.d };
   return footprintOf(item.model, item.rot);
 }
 
@@ -262,7 +295,10 @@ export function planOf(view: MapView, names: PlanNames): Plan {
     const placed = nodes.filter((n) => n.layout);
     const loose = nodes.filter((n) => !n.layout);
     const models = loose.map(modelOf);
-    const sizes = models.map((m) => footprintOf(m, 0));
+    // #484: a sized thing packs at its own footprint.
+    const sizes = loose.map((n, i) =>
+      fp({ model: models[i] as MapShapeKey, rot: 0, size: nodeSize(n) }),
+    );
     let w: number;
     if (r.layout) w = cmToM(r.layout.w);
     else {
@@ -271,7 +307,7 @@ export function planOf(view: MapView, names: PlanNames): Plan {
       w = Math.min(12, Math.max(4, Math.ceil(Math.sqrt(area * 3)), Math.ceil(widest + 2 * WALL)));
     }
     const taken: MapRect[] = placed.map((n) => {
-      const f = footprintOf(modelOf(n), n.layout?.rot ?? 0);
+      const f = fp({ model: modelOf(n), rot: n.layout?.rot ?? 0, size: nodeSize(n) });
       return { x: cmToM(n.layout?.x ?? 0), z: cmToM(n.layout?.z ?? 0), w: f.w, d: f.d };
     });
     const { at, depth } = pack(sizes, w, taken);
@@ -417,6 +453,8 @@ function itemOf(n: MapNodeView, model: MapShapeKey, x: number, z: number): Item 
     ...(n.layout?.placedByKept ? { placedByKept: true } : {}),
     ...(n.grid && n.compartments?.length ? { grid: n.grid, compartments: n.compartments } : {}),
     ...(n.rack ? { rack: n.rack, ...rackParts(n.rack) } : {}),
+    // #484: drawn at its real size (millimetres from the server, metres here).
+    ...(nodeSize(n) ? { size: nodeSize(n) } : {}),
   };
 }
 
@@ -624,10 +662,11 @@ export function roomOn(items: readonly Item[], host: Item, except?: string): num
 export function freeSpot(
   items: readonly Item[],
   host: Item,
-  it: Pick<Item, 'id' | 'model'>,
+  it: Pick<Item, 'id' | 'model' | 'size'>,
   near = 0,
 ): { along: number; depth: number } | null {
-  const m = mapModel(host.model);
+  // #484: sized things take their own room on a holder, and a sized holder offers its own.
+  const m = { ...mapModel(host.model), ...(host.size ? { w: host.size.w, d: host.size.d } : {}) };
   const others = childrenOn(items, host.id).filter((c) => c.id !== it.id);
   if (m.mount?.on === 'arm') {
     const free = m.mount.slots.filter(
@@ -637,12 +676,12 @@ export function freeSpot(
     const a = [...free].sort((x, y) => Math.abs(x - near) - Math.abs(y - near))[0] ?? 0;
     return { along: a, depth: 0 };
   }
-  const mine = mapModel(it.model);
+  const mine = dimsOf(it);
   const hw = mine.w / 2;
   const hd = mine.d / 2;
   const taken = others.map((o) => {
     const at = localOf(host, o);
-    const om = mapModel(o.model);
+    const om = dimsOf(o);
     const turned = (o.rot - host.rot) % 180 !== 0;
     return { ...at, hw: (turned ? om.d : om.w) / 2, hd: (turned ? om.w : om.d) / 2 };
   });
@@ -688,7 +727,7 @@ export const clampsAtBack = (model: MapShapeKey): boolean => carryOf(model) === 
 export function freeAlong(
   items: readonly Item[],
   host: Item,
-  it: Pick<Item, 'id' | 'model'>,
+  it: Pick<Item, 'id' | 'model' | 'size'>,
   near = 0,
 ): number | null {
   return freeSpot(items, host, it, near)?.along ?? null;
@@ -1223,10 +1262,10 @@ export function baseOf(items: readonly Item[], it: Item): number {
     seen.add(cur.id);
     const host = cur.on ? items.find((i) => i.id === cur.on) : undefined;
     if (!host || seen.has(host.id)) break;
-    y += seatFor(host.model, cur.model);
+    y += seatOn(host, cur);
     cur = host;
   }
-  if (cur.hang !== undefined) y += cur.hang - (mapModel(cur.model).h ?? 0.3) / 2;
+  if (cur.hang !== undefined) y += cur.hang - dimsOf(cur).h / 2;
   return y;
 }
 

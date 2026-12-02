@@ -29709,6 +29709,116 @@ msgstr "Usa l’icona del tipo"
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Compare nel menu, nella Home e ovunque questo luogo sia elencato. Senza, compare l’icona del tipo."
 
+#: src/components/places/rack.tsx
+#: src/components/things/move-sheet.tsx
+msgid "It can still go here."
+msgstr "Può comunque andare qui."
+
+#: src/components/things/overview.tsx
+#: src/assistant/confirm-card.tsx
+msgid "Inside {insideBox}"
+msgstr "Interno {insideBox}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgctxt "size"
+msgid "Inside"
+msgstr "Interno"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Outside"
+msgstr "Esterno"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Add a size"
+msgstr "Aggiungi le misure"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size of {name}"
+msgstr "Misure di {name}"
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "As it stands."
+msgstr "Così come sta."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "The room inside it, for the things it holds."
+msgstr "Lo spazio interno, per le cose che contiene."
+
+#: src/components/places/place-size.tsx
+#: src/components/things/overview.tsx
+msgid "Size saved"
+msgstr "Misure salvate"
+
+#: src/components/things/size.tsx
+msgid "Fits"
+msgstr "Ci sta"
+
+#: src/components/things/size.tsx
+msgid "Fits turned"
+msgstr "Ci sta girato"
+
+#: src/components/things/size.tsx
+msgid "Too wide by {by}"
+msgstr "Troppo largo di {by}"
+
+#: src/components/things/size.tsx
+msgid "too wide by {by}"
+msgstr "troppo largo di {by}"
+
+#: src/components/things/size.tsx
+msgid "Too deep by {by}"
+msgstr "Troppo profondo di {by}"
+
+#: src/components/things/size.tsx
+msgid "too deep by {by}"
+msgstr "troppo profondo di {by}"
+
+#: src/components/things/size.tsx
+msgid "Too high by {by}"
+msgstr "Troppo alto di {by}"
+
+#: src/components/things/size.tsx
+msgid "too high by {by}"
+msgstr "troppo alto di {by}"
+
+#: src/components/things/size.tsx
+msgid "In inches."
+msgstr "In pollici."
+
+#: src/components/things/size.tsx
+msgid "In centimetres."
+msgstr "In centimetri."
+
+#: src/components/things/size.tsx
+msgid "Give all three, or none."
+msgstr "Indica tutte e tre, o nessuna."
+
+#: src/components/things/size.tsx
+msgid "Enter a number above 0, up to {max}."
+msgstr "Inserisci un numero maggiore di 0, fino a {max}."
+
+#: src/components/places/place-size.tsx
+msgid "From the size of <0><1>{0}</1></0>"
+msgstr "Dalle misure di <0><1>{0}</1></0>"
+
+#: src/components/places/place-size.tsx
+msgid "Give it a size, and Kept says whether a thing fits when you move it here."
+msgstr "Dagli delle misure e Kept ti dice se una cosa ci sta quando la sposti qui."
+
+#: src/components/places/place-size.tsx
+msgid "Between the rails and front to back: gear is checked against them."
+msgstr "Tra i montanti e dal fronte al retro: gli apparati vengono confrontati con queste misure."
+
+#: src/components/places/place-size.tsx
+msgid "Leave it empty: each compartment takes its inside from the outside."
+msgstr "Lascia vuoto: ogni scomparto prende le misure interne da quelle esterne."
+
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "Non salvata con esso: questa immagine è in un luogo con cui non è condiviso. Aggiungila di nuovo, o condividilo anche lì."

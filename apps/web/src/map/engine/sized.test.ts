@@ -1,4 +1,11 @@
-import { mapModel, sizedKey, sizedOf } from '@kept/shared';
+import {
+  asItStands,
+  compartmentInside,
+  type MapShapeKey,
+  mapModel,
+  sizedKey,
+  sizedOf,
+} from '@kept/shared';
 import { describe, expect, it } from 'vitest';
 import { type Box, sizedParts } from './sized';
 
@@ -69,7 +76,7 @@ describe('a cube shelf drawn from its grid (#240)', () => {
     const key = sizedKey({ base: 'cube_grid', across, up });
     const { boards, spaces } = partsOf(key);
     expect(bounds(boards)).toEqual({ w, h, d: 39, floor: 0 });
-    const m = mapModel(key);
+    const m = mapModel(key as MapShapeKey);
     expect([cm(m.w), cm(m.d), cm(m.h ?? 0)]).toEqual([w, 39, h]);
     // A frame of four boards, a divider between each two cubes, no back: one space per cube.
     expect(boards).toHaveLength(4 + (across - 1) + (up - 1));
@@ -183,5 +190,33 @@ describe('a kitchen island drawn from its size (#569)', () => {
     };
     expect(overhang('kitchen_island')).toBeGreaterThanOrEqual(20);
     expect(overhang('kitchen_island_180x60x90')).toBeLessThanOrEqual(3);
+  });
+});
+
+// #484: a compartment's inside (packages/shared sizes.ts) is the space the map draws for it.
+describe('compartment insides match the drawn spaces', () => {
+  const mm = (m: number) => Math.floor(Math.round(m * 1e6) / 1e3);
+  const cases = [
+    { key: 'shelving_unit', layout: { kind: 'levels' as const, count: 4 } },
+    { key: 'shelving_unit_120x60x200_5', layout: { kind: 'levels' as const, count: 5 } },
+    { key: 'bookcase', layout: { kind: 'levels' as const, count: 6 } },
+    { key: 'cube_grid_2x4', layout: { kind: 'grid' as const, across: 2, up: 4 } },
+  ];
+  it.each(cases)('$key', ({ key, layout }) => {
+    const shape = sizedOf(key);
+    if (!shape || shape.base === 'kitchen_island') throw new Error(key);
+    const m = mapModel(key as MapShapeKey);
+    const outside = { w: mm(m.w), d: mm(m.d), h: mm(m.h ?? 0) };
+    const furniture = { ...layout, orientation: 'upright' as const };
+    const { columns, rows } = asItStands(furniture, 'upright');
+    const { spaces } = sizedParts(shape);
+    for (let row = 1; row <= rows; row++) {
+      for (let col = 1; col <= columns; col++) {
+        // The engine's spaces go up from the bottom row, left to right.
+        const s = spaces[(rows - row) * columns + (col - 1)] as Box;
+        const inside = compartmentInside(furniture, outside, { row }, shape.base);
+        expect(inside, `${key} row ${row}`).toEqual({ w: mm(s.w), d: mm(s.d), h: mm(s.h) });
+      }
+    }
   });
 });

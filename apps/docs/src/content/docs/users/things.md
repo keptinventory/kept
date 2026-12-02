@@ -60,6 +60,18 @@ tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loan
 
 Viewers see the same page with no actions except **Copy link**.
 
+## Size
+
+**Details → Size** holds its outside as it stands, width × depth × height, and for something that
+holds things its inside too, in your units (**Settings → Me → Display → Units**). Members and up
+use **Add a size** or **Change**; give all three sides, or none, and **Undo** puts it back.
+
+- **Moving it** somewhere with an inside, the move sheet says whether it fits, turned a quarter if
+  need be, or how much it is too big on each side ("Too wide by 4 cm"). It never stops the move.
+  See [Sizes: does it fit here?](/users/locations/#sizes-does-it-fit-here).
+- **In a rack**, **In the rack** says when gear is too wide or too deep for it.
+- **On the map** it is drawn at its size.
+
 ## Related
 
 - [Everyday use](/users/everyday-use/) for the wider picture.

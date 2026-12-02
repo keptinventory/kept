@@ -435,9 +435,9 @@ export async function insertThing(
                                 brand_id, model, serial, barcode, colour, condition, notes,
                                 aliases, belongs_to_person_id, purchase_line_id, manual_url,
                                 expires_on, expiry_lead_days, custom, created_via, review_state,
-                                field_status, capture_batch_id, acquired_from)
+                                field_status, capture_batch_id, acquired_from, size)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
-             $19, $20, $21, $25, $22, $23, $24, $26)`,
+             $19, $20, $21, $25, $22, $23, $24, $26, $27)`,
     [
       id,
       locationId,
@@ -465,6 +465,7 @@ export async function insertThing(
       extras.captureBatchId?.toLowerCase() ?? null,
       extras.createdVia ?? 'app',
       body.acquiredFrom ?? null,
+      body.size ? JSON.stringify(body.size) : null,
     ],
   );
   if (body.tagIds?.length) await setTags(client, locationId, id, body.tagIds);
@@ -688,6 +689,8 @@ export async function writeThingUpdate(
     if (body.rackUnits !== undefined) put('rack_units', body.rackUnits);
     if (rackAt !== undefined) put('rack_at', rackAt === null ? null : JSON.stringify(rackAt));
   }
+  // #484: its real size, as one value (an outside and an inside together).
+  if (body.size !== undefined) put('size', body.size === null ? null : JSON.stringify(body.size));
   if (extras.reviewState) put('review_state', extras.reviewState);
   if (extras.fieldStatus) put('field_status', JSON.stringify(extras.fieldStatus));
   if (sets.length > 0) {

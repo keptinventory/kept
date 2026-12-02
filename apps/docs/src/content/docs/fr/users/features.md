@@ -23,6 +23,10 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Baies](/fr/users/locations/#baies)** : une baie serveur en unités de rack (U), avec ce qui
   occupe chaque unité, sur sa page et sur la carte. Deux équipements dans une unité, ou au-delà du
   haut, sont refusés.
+- **[Dimensions](/fr/users/locations/)** : des dimensions sur les objets et les lieux, des
+  compartiments dimensionnés d’après leur meuble, et une réponse claire quand vous déplacez quelque
+  chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
+  dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez.
 - **[Photos, reçus, manuels et garanties](/fr/users/photos-paperwork/)** : sur chaque objet, avec une

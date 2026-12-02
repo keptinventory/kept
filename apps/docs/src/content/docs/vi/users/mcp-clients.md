@@ -183,6 +183,11 @@ tên khác, thẻ (tên mới tạo thẻ, cho thành viên trở lên), của a
 hết hạn và bao nhiêu ngày trước để nhắc, tối thiểu của tiêu hao, nó từ đâu đến (quà tặng, công việc), và các trường riêng của loại theo khóa. `add_thing` cũng lấy nó đi đâu và mua (ngày, giá một cái với tiền tệ, và cửa hàng; giá đi cùng tiền tệ của nó hoặc không có gì, nên một lần mua có thể chỉ là ngày và cửa hàng); `update_thing` cũng lấy mua của nó: ngày, cửa hàng, dòng của nó trên hóa đơn, giá một cái với tiền tệ và ghi chú, thay đổi mua nó có hoặc ghi một cái, như trang đồ vật làm. Giá cần Bật tiền và vai trò thấy tiền, như trong ứng dụng; tối thiểu cần **Đồ vật bạn dùng hết**. Loại Kept không biết bị bỏ qua và `not_set` trong câu trả lời nói vậy; thẻ của trợ lý
 hiện nó như "chưa đặt" với bộ chọn. Thiết bị trong tủ rack nhận `rack_units` (chiều cao, 0 là cạnh thanh ray) và `rack_at` (số đơn vị nhỏ nhất nó chiếm, theo cách đánh số của chính tủ, như `get_thing` trả về, mặt của nó và có hết chiều sâu không), bị từ chối như trong ứng dụng nếu đơn vị đã có thiết bị.
 
+**Kích thước:** `add_thing` và `update_thing` nhận `size` (bên ngoài, theo cách đang đặt) và
+`inside`, còn `update_place` nhận `inside` và `outside` (của đồ nội thất), mỗi cái là `[rộng, sâu,
+cao]` theo milimét nguyên, đủ cả ba, null để xoá một cái; `get_thing` trả lại `size` và `inside`,
+và với thiết bị trong tủ rack thì cho biết có vừa chiều rộng và sâu không (`fit`).
+
 Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template` và `update_place_template` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở

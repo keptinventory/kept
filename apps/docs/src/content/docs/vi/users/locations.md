@@ -93,6 +93,35 @@ Mỗi địa điểm có thể có biểu tượng riêng, để Nhà, Gara và 
 - Ai mở được địa điểm đều thấy biểu tượng của nó. Lịch sử ghi ai đã đổi và khi nào. Bản xuất của
   địa điểm mang theo biểu tượng, và nhập bản xuất đó sẽ khôi phục nó.
 
+## Kích thước: có vừa ở đây không?
+
+Một chỗ có thể có kích thước, đồ vật cũng vậy ([Đồ vật](/vi/users/things/)), để Kept cho biết một
+món có vừa trước khi bạn chuyển nó.
+
+- **Bên trong của một chỗ:** trên trang của nó, **Kích thước → Thêm kích thước**: chiều rộng, sâu
+  và cao bên trong, theo đơn vị của bạn (**Cài đặt → Tôi → Hiển thị → Đơn vị**). Một tủ, một ngăn
+  kéo, một kệ. Nhập cả ba, hoặc để trống cả ba.
+- **Đồ nội thất** có thêm kích thước **Bên ngoài**, và mỗi ngăn lấy kích thước bên trong từ đó:
+  chiều rộng chia cho các cột, chiều cao chia cho các hàng, trừ đi các tấm ván như bản đồ vẽ (khung
+  và vách của kệ ô vuông; ván 18 mm, chân đế và tấm lưng của tủ sách hay tủ ngăn kéo; trụ và tầng của kệ mở, tầng trên cùng tối đa 40 cm). Trang của
+  một ngăn ghi **Theo kích thước của** món nội thất của nó. Hãy cho một ngăn kích thước riêng nếu
+  kệ của nó đặt chỗ khác; kích thước riêng được dùng. Kệ ô vuông không có kích thước sẽ lấy các ô
+  33 cm mà bản đồ vẽ cho nó.
+- **Khi chuyển một món** có kích thước tới chỗ có kích thước bên trong, kể cả một hộp, cửa sổ
+  chuyển sẽ ghi **Vừa**, **Vừa nếu xoay ngang** (xoay một phần tư vòng trên sàn: đổi chiều rộng và
+  sâu), hoặc phần nào quá lớn và bao nhiêu, theo cách đặt gần vừa nhất: **Rộng quá 4 cm và cao quá
+  2 cm**. Kept không bao giờ đặt nằm nghiêng và không bao giờ chặn việc chuyển: hộp mềm thì ép
+  được, nắp thì tháo được. Nếu thiếu một kích thước, nó không nói gì.
+- **Phòng** không có kích thước ở đây: kích thước phòng là hình chữ nhật của nó trên
+  [bản đồ](/vi/users/location-map/).
+- **Tủ rack:** thiết bị có kích thước được so với chiều rộng và sâu của tủ (chiều cao là số U của
+  nó). Khoảng mở của tủ 19 inch là 450 mm nếu bạn không cho tủ kích thước bên trong; chiều sâu được
+  tính khi bạn nhập. Trang của tủ, **Đặt vị trí** và trang của đồ vật ghi **Sâu quá 5 cm**; vị trí vẫn
+  được lưu, vì thiết bị sâu có thể nhô ra phía sau.
+- **Ứng dụng AI:** `add_thing` và `update_thing` nhận `size` (kích thước bên ngoài) và
+  `inside`, còn `update_place` nhận `inside` và `outside`, mỗi cái là `[rộng, sâu, cao]` theo
+  milimét, null để xoá một cái; `get_thing` trả chúng lại ([Ứng dụng MCP](/vi/users/mcp-clients/)).
+
 ## Vị trí của nó
 
 Vị trí của một địa điểm giúp **Gợi ý vị trí của tôi** trong Chụp chọn địa điểm đó khi bạn ở đó
