@@ -1,6 +1,7 @@
 import {
   type DerivedState,
   normalize,
+  parseRackAddress,
   type SemanticState,
   searchVariants,
   type VendorKind,
@@ -341,7 +342,9 @@ export async function search(
   // #484: a unit's address finds the gear in that unit and the rack, opened at that unit, for
   // every rack with that code; never when the text is a real code, serial or barcode (D403).
   const addresses =
-    withQ && !(await isRealCode(client, terms.raw, terms.code, terms.legacy))
+    withQ &&
+    parseRackAddress(terms.raw) !== null &&
+    !(await isRealCode(client, terms.raw, terms.code, terms.legacy))
       ? await resolveRackAddress(client, terms.raw)
       : [];
   const unitOf = new Map(addresses.map((a) => [a.rackId, a.unit]));

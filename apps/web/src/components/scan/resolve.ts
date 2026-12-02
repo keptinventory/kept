@@ -57,6 +57,8 @@ export type LegacyCandidate = {
   locationName: string;
   /** Carried by the phone's answers and the server's alike. */
   locationId?: string;
+  /** #484: a rack at a free unit, named by its address: choosing it marks the unit. */
+  unit?: number;
 };
 
 /** Where an answer came from: the phone's snapshot, or the server. */

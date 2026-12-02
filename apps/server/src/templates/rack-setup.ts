@@ -94,7 +94,7 @@ export async function rackLayoutFor(
   client: pg.ClientBase,
   place: { id: string; layout: unknown; isUnplaced: boolean },
   body: RackBody,
-): Promise<RackLayout> {
+): Promise<RackLayout & { templateId?: string }> {
   const now = parseRack(place.layout);
   if (!now) {
     if (place.layout !== null && place.layout !== undefined) {
@@ -127,7 +127,9 @@ export async function rackLayoutFor(
     mount: body.mount ?? now.mount,
   };
   if (next.units < now.units) await refuseAbove(client, place.id, next.units);
-  return next;
+  // Made from one of the account's templates, it keeps naming it (its picture, #432).
+  const templateId = (place.layout as { templateId?: unknown }).templateId;
+  return typeof templateId === 'string' ? { ...next, templateId } : next;
 }
 
 /**

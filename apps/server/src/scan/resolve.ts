@@ -76,6 +76,8 @@ export const ScanOutcomeSchema = z.union([
         name: z.string(),
         kind: z.enum(['thing', 'place']),
         id: z.uuid(),
+        /** #484: a rack at a free unit, named by its address. */
+        unit: z.number().int().optional(),
       }),
     ),
   }),
@@ -269,6 +271,8 @@ async function byRackAddress(client: pg.ClientBase, text: string): Promise<ScanO
         name: row?.name ?? '',
         kind: target.kind,
         id: target.id,
+        // A free unit: choosing it opens the rack at that unit.
+        ...(target.kind === 'place' ? { unit: h.unit } : {}),
       };
     }),
   };

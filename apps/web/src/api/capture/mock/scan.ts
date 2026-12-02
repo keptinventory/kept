@@ -84,6 +84,7 @@ export function scanRoutes(state: MockState): MockRoute[] {
           name,
           kind: target.kind,
           id: target.id,
+          ...(target.kind === 'place' ? { unit: h.unit } : {}),
         };
       }),
     };

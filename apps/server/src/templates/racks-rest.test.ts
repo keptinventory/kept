@@ -180,7 +180,15 @@ describe('one address on racks in two locations', () => {
     expect(answer.outcome).toBe('legacy_ambiguous');
     expect(answer.candidates).toEqual(
       expect.arrayContaining([
-        { locationName: 'Home', locationId: home.id, name: 'Home rack', kind: 'place', id: inHome },
+        {
+          locationName: 'Home',
+          locationId: home.id,
+          name: 'Home rack',
+          kind: 'place',
+          id: inHome,
+          // Chosen, the rack opens at that unit.
+          unit: 3,
+        },
         {
           locationName: 'Garage',
           locationId: garage.id,

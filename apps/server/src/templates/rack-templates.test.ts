@@ -218,6 +218,27 @@ describe('a rack template in the template form', () => {
       await call(t, `/api/v1/places/${(overridden.place as { id: string }).id}`, { as: louis }),
     );
     expect(b.rack).toMatchObject({ units: 20, numbering: 'bottom' });
+    // Changed after it is made, it keeps naming its template (its picture, #432).
+    const [before] = await own<{ layout: Json; row_version: number }>(
+      db,
+      'SELECT layout, row_version FROM public.places WHERE id = $1',
+      [id],
+    );
+    expect(before?.layout).toMatchObject({ templateId: template.id });
+    ok(
+      await call(t, `/api/v1/places/${id}`, {
+        as: louis,
+        method: 'PATCH',
+        headers: { 'if-match': String(before?.row_version) },
+        body: { rack: { units: 16 } },
+      }),
+    );
+    const [after] = await own<{ layout: Json }>(
+      db,
+      'SELECT layout FROM public.places WHERE id = $1',
+      [id],
+    );
+    expect(after?.layout).toMatchObject({ units: 16, templateId: template.id });
     // A rack made from a template has no compartment codes.
     const refused = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
       as: louis,

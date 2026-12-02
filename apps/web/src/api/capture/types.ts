@@ -674,6 +674,8 @@ export type ScanOutcome =
         name: string;
         kind: 'thing' | 'place';
         id: string;
+        /** #484: a rack at a free unit, named by its address. */
+        unit?: number;
       }[];
     }
   | { outcome: 'barcode'; barcode: { code: string; lookupEnabled: boolean } }
