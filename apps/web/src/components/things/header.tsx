@@ -7,7 +7,7 @@
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import type { PathStep } from '@/api/inventory/types';
 import { ExtractionStatus } from '@/components/ai/extraction-status';
 import { ChevronDownIcon, ChevronEndIcon, ClockIcon } from '@/components/icons';
@@ -88,6 +88,17 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
   const typeName = useTypeName();
   const loanText = useLoanText();
   const setArchived = useSetArchived();
+  // "With Murdock since 3 Oct, due 17 Oct, overdue": the language's own separator (#459), named
+  // in the message, so no catalogue writes a middle dot.
+  const overdueLine = (line: ReactNode) => {
+    const separator = fmt.sep;
+    return (
+      <Trans>
+        {line}
+        {separator}overdue
+      </Trans>
+    );
+  };
   return (
     // Two columns once the page's column has room, not by the window alone: with the place tree
     // beside the page on a tablet (#505) the column is a phone's width, and stacks as a phone's.
@@ -146,11 +157,9 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
                     thing.loanLine.overdue && 'border-danger text-danger',
                   )}
                   label={
-                    thing.loanLine.overdue ? (
-                      <Trans>{loanText.line(thing.loanLine)} · overdue</Trans>
-                    ) : (
-                      loanText.line(thing.loanLine)
-                    )
+                    thing.loanLine.overdue
+                      ? overdueLine(loanText.line(thing.loanLine))
+                      : loanText.line(thing.loanLine)
                   }
                 />
               ) : s === 'in_repair' ? (

@@ -12089,12 +12089,12 @@ msgid "{width} mm tape"
 msgstr "{width} mm tape"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · QR code, short ID and name"
-msgstr "Label maker · QR code, short ID and name"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "Label maker{separator}QR code, short ID and name"
 
 #: src/components/labels/stock-picker.tsx
-msgid "Label maker · short ID large, and the name"
-msgstr "Label maker · short ID large, and the name"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "Label maker{separator}short ID large, and the name"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{paper} sheet · {count}"
@@ -13610,10 +13610,9 @@ msgstr "{0, plural, one {# document} other {# documents}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# year} other {# years}}"
 
-#. placeholder {0}: loanText.line(thing.loanLine)
 #: src/components/things/header.tsx
-msgid "{0} · overdue"
-msgstr "{0} · overdue"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}overdue"
 
 #. placeholder {0}: term(w.termMonths)
 #: src/components/warranties/warranties-section.tsx
@@ -29175,6 +29174,7 @@ msgid "Couldn't change the units"
 msgstr "Couldn't change the units"
 
 #: src/components/display-prefs.tsx
+msgctxt "measurement"
 msgid "Units"
 msgstr "Units"
 

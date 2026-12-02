@@ -840,6 +840,56 @@ describe('the Room card', () => {
     }
   });
 
+  // The #606 review: a box's room photos kept on Done lock the box first, as a box's photo order
+  // and an upload to it do (D393).
+  it('Done locks the box before its photos where the location keeps room photos', async () => {
+    await own(db, 'UPDATE public.locations SET keep_room_photos = true WHERE id = $1', [home.id]);
+    try {
+      const box = await seedThing('Cable box');
+      // Left unread, as where AI capture is off: the lock is what's under test, and one more read
+      // would take this file past the provider's tokens a minute (the later rooms wait for it).
+      const out = ok(
+        await capture(louis, {
+          target: { containerId: box },
+          files: [{ fileId: (await photo()).fileId, role: 'photo' }],
+        }),
+        201,
+      ) as Json & { room: { id: string } };
+      await own(db, `UPDATE public.room_captures SET status = 'off' WHERE id = $1`, [out.room.id]);
+      const [room] = await own<{ attachment_ids: string[] }>(
+        db,
+        'SELECT attachment_ids FROM public.room_captures WHERE id = $1',
+        [out.room.id],
+      );
+      const card = await cardOf(out.room.id);
+      let pending: ReturnType<typeof act> | undefined;
+      await ownerTx(db, async (c) => {
+        await c.query('SELECT 1 FROM public.things WHERE id = $1 FOR NO KEY UPDATE', [box]);
+        pending = act(louis, card, 'done');
+        // Until the Done waits on a lock: keeping the photos writes the box's cover too, so it
+        // waits either way. What tells the order apart is what it holds while it waits.
+        for (let i = 0; i < 100; i++) {
+          const { rows } = await c.query<{ n: number }>(
+            `SELECT count(*)::int AS n FROM pg_stat_activity
+              WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+          );
+          if ((rows[0]?.n ?? 0) > 0) break;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        // The box first, then its photos: none of them is held yet (NOWAIT fails if one is).
+        await c.query(
+          'SELECT 1 FROM public.attachments WHERE id = ANY ($1::uuid[]) FOR NO KEY UPDATE NOWAIT',
+          [room?.attachment_ids ?? []],
+        );
+      });
+      expect(ok(await (pending as ReturnType<typeof act>))).toEqual({ photosKept: true });
+    } finally {
+      await own(db, 'UPDATE public.locations SET keep_room_photos = false WHERE id = $1', [
+        home.id,
+      ]);
+    }
+  });
+
   it('Done keeps the chosen photo as a box’s cover', async () => {
     const box = await seedThing('Shoe box');
     const r = await roomOf([[obj('Sandals', [0.1, 0.1, 0.2, 0.3])]], {
