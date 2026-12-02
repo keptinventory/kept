@@ -153,31 +153,60 @@ export type WebhookResult =
 export type WebhookFetch = (allowPrivate: boolean) => typeof fetch;
 
 const WEBHOOK_TIMEOUT_MS = 10_000;
+const OWN_HEADERS = new Set([
+  'content-type',
+  'user-agent',
+  'kept-event',
+  'kept-delivery',
+  'kept-signature',
+]);
 
 /** POSTs one envelope, signed. Never throws. Step 6's location webhooks (webhooks/deliver.ts)
- * send their webhook payload through it too: anything with an `id` and an `event`. */
+ * send their webhook payload through it too: anything with an `id` and an `event`.
+ *
+ * - `deliveryId` stands for `envelope.id` in `kept-delivery` (a payload whose own `id` is
+ *   something else, as a label's is).
+ * - `headers` go first: the standard headers below (content-type, user-agent, kept-*) win a clash,
+ *   whatever case the name came in.
+ * - An empty `config.secret` sends no `kept-signature`: there is nothing to sign with.
+ * - `timeoutMs` bounds the whole call (default 10 s). */
 export async function postWebhook(
   config: WebhookConfig,
   envelope: Pick<WebhookEnvelope, 'id'> & { event: string },
-  opts: { allowPrivate: boolean; fetchFor?: WebhookFetch; now?: () => number },
+  opts: {
+    allowPrivate: boolean;
+    fetchFor?: WebhookFetch;
+    now?: () => number;
+    deliveryId?: string;
+    headers?: Record<string, string>;
+    timeoutMs?: number;
+  },
 ): Promise<WebhookResult> {
   const body = JSON.stringify(envelope);
   const t = Math.floor((opts.now?.() ?? Date.now()) / 1000);
   const fetcher = (opts.fetchFor ?? ((allow) => guardedFetch({ allowPrivate: allow })))(
     opts.allowPrivate,
   );
+  // Lower-cased, and without the names this function sets itself, so a caller's header can
+  // neither replace one of them nor smuggle in a `kept-signature` when there is no secret.
+  const extra = Object.fromEntries(
+    Object.entries(opts.headers ?? {})
+      .map(([k, v]) => [k.toLowerCase(), v] as const)
+      .filter(([k]) => !OWN_HEADERS.has(k)),
+  );
   try {
     const res = await fetcher(config.url, {
       method: 'POST',
       headers: {
+        ...extra,
         'content-type': 'application/json',
         'user-agent': 'Kept-Webhook/1',
         'kept-event': envelope.event,
-        'kept-delivery': envelope.id,
-        'kept-signature': signWebhook(config.secret, t, body),
+        'kept-delivery': opts.deliveryId ?? envelope.id,
+        ...(config.secret ? { 'kept-signature': signWebhook(config.secret, t, body) } : {}),
       },
       body,
-      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? WEBHOOK_TIMEOUT_MS),
     });
     // The body is never read beyond what it takes to free the connection.
     await res.body?.cancel().catch(() => {});
