@@ -263,6 +263,32 @@ describe('rack gear against its rack', () => {
   });
 });
 
+describe('a share link', () => {
+  it('opens on a place with sized things, and shows no size: only its public fields', async () => {
+    const shelf = await room('Shared shelf', 'closet');
+    ok(await patchPlace(ibrahim, shelf, { size: { inside: box(901, 551, 2001) } }));
+    await createThing(t, ibrahim, home, {
+      name: 'Sized crate',
+      placeId: shelf,
+      size: { outside: box(4321, 3210, 2109), inside: box(4001, 3001, 2001) },
+    });
+    const made = ok(
+      await call(t, `/api/v1/locations/${home.id}/share-links`, {
+        as: ibrahim,
+        body: { placeId: shelf },
+      }),
+      201,
+    ) as unknown as { url: string };
+    const token = new URL(made.url).pathname.slice('/s/'.length);
+    const page = await t.app.inject({ method: 'GET', url: `/api/v1/shared/${token}` });
+    expect(page.statusCode, page.body).toBe(200);
+    expect(page.body).toContain('Sized crate');
+    for (const leak of ['"size"', '"inside"', '"outside"', '4321', '901']) {
+      expect(page.body).not.toContain(leak);
+    }
+  });
+});
+
 describe('the map', () => {
   it('carries a thing’s outside on its node', async () => {
     const den = await room('Den');
