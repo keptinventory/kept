@@ -32354,3 +32354,7 @@ msgstr "Шукати шаблони аркушів"
 #: src/components/labels/label-setup.tsx
 msgid "Short ID only"
 msgstr "Лише короткий ID"
+
+#: src/components/places/cover.tsx
+msgid "The photo was added, but it couldn't be made the cover."
+msgstr "Фото додано, але не вдалося зробити його обкладинкою."

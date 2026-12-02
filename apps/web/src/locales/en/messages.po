@@ -30371,3 +30371,7 @@ msgstr "Search sheet templates"
 #: src/components/labels/label-setup.tsx
 msgid "Short ID only"
 msgstr "Short ID only"
+
+#: src/components/places/cover.tsx
+msgid "The photo was added, but it couldn't be made the cover."
+msgstr "The photo was added, but it couldn't be made the cover."

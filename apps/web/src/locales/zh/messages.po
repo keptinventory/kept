@@ -21962,3 +21962,7 @@ msgstr "搜索标签纸模板"
 #: src/components/labels/label-setup.tsx
 msgid "Short ID only"
 msgstr "仅短 ID"
+
+#: src/components/places/cover.tsx
+msgid "The photo was added, but it couldn't be made the cover."
+msgstr "照片已添加，但无法设为封面。"
