@@ -29,6 +29,7 @@ export function sendLabel(args: SendLabelArgs): Promise<WebhookResult> {
   const { config, payload } = args;
   return postWebhook({ url: args.url, secret: config.secret ?? '' }, payload, {
     allowPrivate: args.allowPrivate,
+    unsigned: !config.secret,
     deliveryId: eventId('label', payload.id, payload.sent_at),
     ...(config.secret && args.headerName ? { headers: { [args.headerName]: config.secret } } : {}),
     ...(args.timeoutMs !== undefined ? { timeoutMs: args.timeoutMs } : {}),

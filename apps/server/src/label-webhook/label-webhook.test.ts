@@ -324,6 +324,22 @@ describe('the configuration', () => {
     expect((await put(otto)).statusCode).toBe(404);
   });
 
+  it('put_on_a_server_without_secret_keys_is_403_for_a_member_and_503_for_an_admin', async () => {
+    // The rights come first: a member learns nothing about the server's setup.
+    const bare = await peopleApp(db, { publicUrl: 'https://kept.example' });
+    try {
+      const url = `/api/v1/locations/${home.id}/label-webhook`;
+      expect((await call(bare, url, { as: louis, method: 'PUT', body: base() })).statusCode).toBe(
+        403,
+      );
+      expect((await call(bare, url, { as: ivy, method: 'PUT', body: base() })).statusCode).toBe(
+        503,
+      );
+    } finally {
+      await bare.app.close();
+    }
+  });
+
   it('delete_removes_row', async () => {
     ok(await put(ivy));
     expect((await remove(bruce)).statusCode).toBe(204);
@@ -448,6 +464,7 @@ describe('what is sent, and how it is authenticated', () => {
       { id: 'evt_1', event: 'label.print' },
       {
         allowPrivate: true,
+        unsigned: true,
         headers: {
           'kept-event': 'x',
           'Kept-Delivery': 'y',
@@ -466,6 +483,22 @@ describe('what is sent, and how it is authenticated', () => {
     expect(got.headers['user-agent']).toBe('Kept-Webhook/1');
     expect(got.headers['kept-signature']).toBeUndefined();
     expect(got.headers['x-ok']).toBe('kept');
+  });
+
+  it('postWebhook_signs_unless_told_unsigned', async () => {
+    // The option decides, not the secret: a non-empty secret with `unsigned` sends no signature,
+    // and the same call without it (every other caller) is signed.
+    const envelope = { id: 'evt_2', event: 'label.print' };
+    await postWebhook({ url: hookUrl(), secret: SECRET }, envelope, {
+      allowPrivate: true,
+      unsigned: true,
+    });
+    await postWebhook({ url: hookUrl(), secret: SECRET }, envelope, { allowPrivate: true });
+    const [unsigned, signed] = rx.received;
+    expect(unsigned?.headers['kept-signature']).toBeUndefined();
+    expect(
+      verifyWebhook(SECRET, String(signed?.headers['kept-signature']), signed?.body.toString() ?? ''),
+    ).toBe(true);
   });
 
   it('payload_is_exactly_the_approved_envelope', async () => {
@@ -996,7 +1029,26 @@ describe('a repeated print, a failed audit and races', () => {
       await holder.query('BEGIN');
       await hold(holder);
       const pending = rival();
-      await new Promise((r) => setTimeout(r, 600)); // it is now waiting on the held row
+      let settled = false;
+      pending.then(
+        () => (settled = true),
+        () => (settled = true),
+      );
+      // Wait until the rival is queued behind the held row: an ungranted transactionid lock on
+      // the holder's own transaction (pg_locks is readable by every role). Polling the state
+      // rather than sleeping, so a slow machine can't commit before the rival has started.
+      const deadline = Date.now() + 15_000;
+      for (;;) {
+        const { rows } = await holder.query<{ n: number }>(
+          `SELECT count(*)::int AS n FROM pg_locks
+            WHERE locktype = 'transactionid' AND NOT granted
+              AND transactionid = pg_current_xact_id()::xid`,
+        );
+        if ((rows[0]?.n ?? 0) > 0) break;
+        if (settled) throw new Error('the rival finished without ever waiting on the held row');
+        if (Date.now() > deadline) throw new Error('the rival never waited on the held row');
+        await new Promise((r) => setTimeout(r, 25));
+      }
       await holder.query('COMMIT');
       return await pending;
     } finally {

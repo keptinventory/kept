@@ -184,13 +184,15 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
     '/api/v1/locations/:id/label-webhook',
     { schema: { params: IdParams, body: PutBody, response: { 200: z.object({ webhook: View }) } } },
     async (req, reply) => {
-      const keys = keysOf().get();
       const locationId = req.params.id.toLowerCase();
       const existing = await scopedRead(pools, req, async (_tx, client, scope) => {
         requireNoToken(scope);
         await requireSettings(client, locationId);
         return rowOf(client, locationId);
       });
+      // After the rights check: a caller who may not change the webhook is told 403 whether or
+      // not this server has its secret keys, and never learns about the server's setup.
+      const keys = keysOf().get();
       // The values as they will be saved: the column and the sealed copy get the same ones, or the
       // send would stop at a false mismatch.
       const body = req.body;
@@ -450,6 +452,11 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       if (!decision.allowed) throw rateLimited(reply, decision.retryAfter);
 
       // 4. The POST, with no database transaction of ours open.
+      //    Known limits: two concurrent requests with the same Idempotency-Key both pass step 1
+      //    (nothing is stored yet) and may both send; the key row is written only in step 5, so
+      //    the second one then replays the first's answer but the label has gone out twice. And
+      //    when the audit write fails (`auditRecorded: false` below) no key is stored, so a
+      //    repeat with that key sends again.
       const result = await sendLabel({
         url: opened.url,
         headerName: opened.headerName,
