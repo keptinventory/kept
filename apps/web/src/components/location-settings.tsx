@@ -20,7 +20,15 @@ export function LocationSettingsPage({
 }: {
   id: string;
   /** Which tab a sub-page belongs to (Invite belongs to Members). */
-  section?: 'general' | 'members' | 'track' | 'webhooks' | 'email-in' | 'paperless' | 'share-links';
+  section?:
+    | 'general'
+    | 'members'
+    | 'track'
+    | 'webhooks'
+    | 'email-in'
+    | 'paperless'
+    | 'label-webhook'
+    | 'share-links';
   /** The page title; defaults to "Location settings". */
   title?: (location: LocationDetail) => ReactNode;
   children: (location: LocationDetail) => ReactNode;
@@ -95,6 +103,12 @@ export function LocationSettingsPage({
                   key: 'paperless',
                   label: <Trans>Paperless</Trans>,
                   link: { to: '/settings/location/$id/paperless' as const, params: { id } },
+                },
+                // Label webhook (kept#624): where Print label sends a label.
+                {
+                  key: 'label-webhook',
+                  label: <Trans>Label webhook</Trans>,
+                  link: { to: '/settings/location/$id/label-webhook' as const, params: { id } },
                 },
               ]
             : []),
