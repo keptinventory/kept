@@ -48,7 +48,7 @@ Everything is set in **Admin → Backups**, by an instance admin, over HTTPS, af
    that doesn't answer in 45 seconds is reported, with the reason ("Couldn't reach it", "Wrong
    password"). **Run now** runs a backup at once.
 
-**A bucket or SFTP needs no change to Docker Compose or Helm.** A directory needs that disk mounted
+**A bucket or SFTP needs nothing else once Docker Compose runs 1.14.9's `compose.yaml`; Helm needs nothing.** A directory needs that disk mounted
 on the container first (below), since Kept can only write where the container can see.
 
 ### What the page keeps, and who sees it

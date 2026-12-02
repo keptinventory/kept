@@ -36,7 +36,7 @@ Tout se règle dans **Administration → Sauvegardes**, par un administrateur d'
 3. **Enregistrer.** La sauvegarde s'exécute chaque nuit à l'heure affichée (UTC).
 4. **Tester** : Kept ouvre le dépôt avec le mot de passe enregistré, ou propose de le créer. Une cible qui ne répond pas en 45 secondes est signalée, avec la raison ("Injoignable", "Mauvais mot de passe"). **Lancer maintenant** lance une sauvegarde immédiatement.
 
-**Un compartiment ou SFTP ne demande aucune modification de Docker Compose ni de Helm.** Un répertoire demande d'abord que ce disque soit monté dans le conteneur (ci-dessous), puisque Kept ne peut écrire que là où le conteneur voit.
+**Un compartiment ou SFTP n'a besoin de rien d'autre dès que Docker Compose utilise le `compose.yaml` de 1.14.9 ; Helm n'a besoin de rien.** Un répertoire demande d'abord que ce disque soit monté dans le conteneur (ci-dessous), puisque Kept ne peut écrire que là où le conteneur voit.
 
 ### Ce que la page conserve, et qui le voit
 
