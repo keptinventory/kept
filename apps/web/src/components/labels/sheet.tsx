@@ -166,7 +166,7 @@ export function CalibrationSheet({
   stock: LabelStock;
   calibration: PrinterCalibration;
   /** The sheet and the printer, printed in the corner. */
-  caption: string;
+  caption: ReactNode;
 }) {
   const { t } = useLingui();
   const fmt = useFormat();

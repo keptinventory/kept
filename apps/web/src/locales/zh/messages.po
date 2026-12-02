@@ -21574,3 +21574,43 @@ msgstr "你自己的标签纸，在此账户所有地点打印时与内置规格
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "你的标签纸和打印机"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "已校正"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "校正"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "其他尺寸"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "纸张"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "打印内容"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "搜索打印机"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "搜索标签纸模板"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "仅短 ID"

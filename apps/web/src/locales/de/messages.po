@@ -29949,3 +29949,43 @@ msgstr "Deine eigenen Etikettenbögen, neben den eingebauten beim Drucken in all
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "Eigene Bögen und Drucker"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Korrigiert"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Korrektur"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Anderes Format"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Papier"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Druckt"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Drucker durchsuchen"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Bogenvorlagen durchsuchen"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Nur die Kurz-ID"

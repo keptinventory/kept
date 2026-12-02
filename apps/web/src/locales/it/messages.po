@@ -29949,3 +29949,43 @@ msgstr "I tuoi fogli di etichette, accanto a quelli inclusi quando stampi in tut
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "I tuoi fogli e stampanti"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Corretta"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Correzione"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Altro formato"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Carta"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Stampa"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Cerca stampanti"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Cerca modelli di foglio"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Solo l'ID breve"

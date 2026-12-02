@@ -7,6 +7,8 @@
 --   - made and changed by whoever may print labels in one (owners, admins and members,
 --     `labels.use`: a member who prints tunes the printer after a test page);
 --   - deleted by the account's owners and admins, as its other registries.
+--   - their audit rows (account-level) written by whoever may write them and read by the
+--     account's admins, as the other registries' rows (0070's insert and 0056's select policies).
 -- The routes check the same roles (labels/sheets.ts); src/labels/sheets.test.ts tests them, and
 -- test/leak-capture.ts fills the tables.
 DO $$
@@ -77,4 +79,20 @@ CREATE POLICY app_insert ON public.audit_events FOR INSERT TO kept_app
           AND entity_type = ANY (ARRAY['template', 'fx_rate'])
           AND owner_account_id IN (SELECT kept.admin_account_ids()))
     )
+  );
+--> statement-breakpoint
+-- And the account's admins read them, as the other registries' account-level rows: 0056's
+-- `app_select` with the two entity types added, otherwise unchanged.
+DROP POLICY app_select ON public.audit_events;
+--> statement-breakpoint
+CREATE POLICY app_select ON public.audit_events FOR SELECT TO kept_app
+  USING (
+    location_id IN (SELECT kept.visible_location_ids())
+    OR (location_id IS NULL
+        AND owner_account_id = (SELECT kept.current_owner_account_id()))
+    OR (location_id IS NULL
+        AND entity_type = ANY (ARRAY['type', 'type_field', 'place_kind', 'brand', 'vendor',
+                                     'person', 'tag', 'template', 'fx_rate', 'label_template',
+                                     'printer_profile'])
+        AND owner_account_id IN (SELECT kept.admin_account_ids()))
   );

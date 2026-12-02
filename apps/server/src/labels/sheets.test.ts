@@ -213,6 +213,149 @@ describe('printer profiles', () => {
   });
 });
 
+describe('the lists (the list standard)', () => {
+  it('page, search, filter by what a label prints and by paper, group and sort', async () => {
+    const bruce = await person(t, db, 'bruce');
+    const garage = await createLocation(t, db, bruce, 'household', 'Garage');
+    const make = async (body: Record<string, unknown>) =>
+      ok(await call(t, templates(garage.accountId), { as: bruce, body }), 201);
+    const hall = await make(SHEET);
+    // 7 × 27 cells of 25.4 × 10 mm: the short ID only.
+    const tiny = await make({
+      ...SHEET,
+      name: 'Tiny cupboard labels',
+      cols: 7,
+      rows: 27,
+      cell: { w: 25.4, h: 10 },
+      margin: { top: 13.5, bottom: 13.5, left: 8.35, right: 8.35 },
+    });
+    // A Letter page: 3 × 10 of 66.675 × 25.4 mm (full labels).
+    const letter = await make({
+      name: 'Box labels',
+      page: { w: 215.9, h: 279.4 },
+      cols: 3,
+      rows: 10,
+      cell: { w: 66.675, h: 25.4 },
+      gap: { x: 3.175, y: 0 },
+      margin: { top: 12.7, bottom: 12.7, left: 4.7625, right: 4.7625 },
+    });
+    type Page = { items: { id: string }[]; next_cursor: string | null };
+    const list = async (qs: string) =>
+      ok(await call(t, `${templates(garage.accountId)}?${qs}`, { as: bruce })) as unknown as Page;
+    const ids = (page: Page) => page.items.map((i) => i.id);
+
+    // By name, a page at a time.
+    const first = await list('limit=2');
+    expect(ids(first)).toEqual([letter.id, hall.id]);
+    expect(first.next_cursor).not.toBeNull();
+    const second = await list(`limit=2&cursor=${first.next_cursor}`);
+    expect(ids(second)).toEqual([tiny.id]);
+    expect(second.next_cursor).toBeNull();
+
+    expect(ids(await list('q=cupboard'))).toEqual([hall.id, tiny.id]);
+    expect(ids(await list('content=code'))).toEqual([tiny.id]);
+    expect(ids(await list('content=code&content=compact'))).toEqual([hall.id, tiny.id]);
+    expect(ids(await list('content=code&not=content'))).toEqual([letter.id, hall.id]);
+    expect(ids(await list('page=letter'))).toEqual([letter.id]);
+    expect(ids(await list('page=a4&content=full'))).toEqual([]);
+    // Grouped by paper: A4 (210 × 297) before Letter (215.9 × 279.4), by name inside.
+    expect(ids(await list('group=page'))).toEqual([hall.id, tiny.id, letter.id]);
+    // Grouped by what prints: code, compact, full (the key's order).
+    expect(ids(await list('group=content'))).toEqual([tiny.id, hall.id, letter.id]);
+    // The newest change first.
+    await own(db, `UPDATE public.label_templates SET name = name WHERE id = $1`, [hall.id]);
+    expect(ids(await list('sort=updated'))[0]).toBe(hall.id);
+    expect(ids(await list('sort=name&dir=desc'))).toEqual([tiny.id, hall.id, letter.id]);
+
+    const p1 = ok(
+      await call(t, printers(garage.accountId), { as: bruce, body: { name: 'Garage laser' } }),
+      201,
+    );
+    const p2 = ok(
+      await call(t, printers(garage.accountId), {
+        as: bruce,
+        body: { name: 'Workshop inkjet', offsetY: 1 },
+      }),
+      201,
+    );
+    const plist = async (qs: string) =>
+      ids(
+        ok(await call(t, `${printers(garage.accountId)}?${qs}`, { as: bruce })) as unknown as Page,
+      );
+    expect(await plist('corrected=yes')).toEqual([p2.id]);
+    expect(await plist('corrected=no')).toEqual([p1.id]);
+    expect(await plist('q=inkjet')).toEqual([p2.id]);
+    const paged = ok(
+      await call(t, `${printers(garage.accountId)}?limit=1`, { as: bruce }),
+    ) as unknown as Page;
+    expect(ids(paged)).toEqual([p1.id]);
+    expect(paged.next_cursor).not.toBeNull();
+  });
+});
+
+describe('writes that race or reach too far', () => {
+  it('two changes from the same version: one lands, the other is a 412', async () => {
+    const made = ok(await call(t, templates(home.accountId), { as: ibrahim, body: SHEET }), 201);
+    const printer = ok(
+      await call(t, printers(home.accountId), { as: ibrahim, body: { name: 'Race printer' } }),
+      201,
+    );
+    for (const [url, a, b] of [
+      [`/api/v1/label-templates/${made.id}`, { name: 'Left one' }, { name: 'Right one' }],
+      [`/api/v1/printer-profiles/${printer.id}`, { offsetX: 1 }, { offsetX: -1 }],
+    ] as const) {
+      const both = await Promise.all(
+        [a, b].map((body) =>
+          call(t, url, { as: louis, method: 'PATCH', headers: { 'if-match': '1' }, body }),
+        ),
+      );
+      expect(both.map((r) => r.statusCode).sort()).toEqual([200, 412]);
+    }
+  });
+
+  it('another household can neither change nor delete them; a viewer can’t change them', async () => {
+    const sheet = ok(await call(t, templates(home.accountId), { as: ibrahim, body: SHEET }), 201);
+    const printer = ok(
+      await call(t, printers(home.accountId), { as: ibrahim, body: { name: 'Study printer' } }),
+      201,
+    );
+    const patch = (as: Person, url: string, body: Record<string, unknown>) =>
+      call(t, url, { as, method: 'PATCH', headers: { 'if-match': '1' }, body });
+    const sheetUrl = `/api/v1/label-templates/${sheet.id}`;
+    const printerUrl = `/api/v1/printer-profiles/${printer.id}`;
+    expect((await patch(alfred, sheetUrl, { name: 'Mine now' })).statusCode).toBe(404);
+    expect((await patch(alfred, printerUrl, { offsetX: 5 })).statusCode).toBe(404);
+    expect((await call(t, printerUrl, { as: alfred, method: 'DELETE' })).statusCode).toBe(404);
+    expect((await patch(talia, sheetUrl, { name: 'Viewer was here' })).statusCode).toBe(403);
+    expect((await patch(talia, printerUrl, { offsetX: 5 })).statusCode).toBe(403);
+    const rows = await own<{ name: string; offset_x: number }>(
+      db,
+      `SELECT t.name, p.offset_x FROM public.label_templates t, public.printer_profiles p
+        WHERE t.id = $1 AND p.id = $2`,
+      [sheet.id, printer.id],
+    );
+    expect(rows).toEqual([{ name: SHEET.name, offset_x: 0 }]);
+  });
+
+  it('a batch can’t print on a template the caller sees in another account', async () => {
+    // Louis is a member of Alfred's household too: he sees its sheets, but Home's batches print
+    // on Home's account's sheets only.
+    await join(db, family.id, louis.userId, 'member');
+    const theirs = ok(await call(t, templates(family.accountId), { as: louis, body: SHEET }), 201);
+    const thing = await createThing(t, ibrahim, home, { name: 'Ladder' });
+    const res = await call(t, '/api/v1/labels/batches', {
+      as: louis,
+      body: {
+        locationId: home.id,
+        kind: 'things',
+        thingIds: [thing.id],
+        stock: customStockKey(theirs.id as string),
+      },
+    });
+    expect(res.statusCode, res.body).toBe(400);
+  });
+});
+
 describe('tokens', () => {
   it('stay closed: label printing is not an MCP form, and making a batch is closed to them', () => {
     for (const [method, url] of [

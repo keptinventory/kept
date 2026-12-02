@@ -36,9 +36,11 @@ import {
   listPrinters,
   listTemplates,
   PrinterBody,
+  PrinterListQuery,
   PrinterPatch,
   PrinterProfileSchema,
   TemplateBody,
+  TemplateListQuery,
   TemplatePatch,
   updatePrinter,
   updateTemplate,
@@ -244,12 +246,18 @@ export async function labelRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
     {
       schema: {
         params: AccountParams,
-        response: { 200: z.object({ items: z.array(LabelTemplateSchema) }) },
+        querystring: TemplateListQuery,
+        response: {
+          200: z.object({
+            items: z.array(LabelTemplateSchema),
+            next_cursor: z.string().nullable(),
+          }),
+        },
       },
     },
     (req) =>
       scopedRead(pools, req, (_tx, client) =>
-        listTemplates(client, req.params.accountId.toLowerCase()),
+        listTemplates(client, req.params.accountId.toLowerCase(), req.query),
       ),
   );
   app.post(
@@ -296,12 +304,18 @@ export async function labelRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
     {
       schema: {
         params: AccountParams,
-        response: { 200: z.object({ items: z.array(PrinterProfileSchema) }) },
+        querystring: PrinterListQuery,
+        response: {
+          200: z.object({
+            items: z.array(PrinterProfileSchema),
+            next_cursor: z.string().nullable(),
+          }),
+        },
       },
     },
     (req) =>
       scopedRead(pools, req, (_tx, client) =>
-        listPrinters(client, req.params.accountId.toLowerCase()),
+        listPrinters(client, req.params.accountId.toLowerCase(), req.query),
       ),
   );
   app.post(

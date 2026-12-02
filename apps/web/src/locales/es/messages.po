@@ -29949,3 +29949,43 @@ msgstr "Tus propias hojas de etiquetas, junto a las incluidas al imprimir en tod
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "Tus hojas e impresoras"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Corregida"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Corrección"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Carta"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Otro tamaño"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Papel"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Imprime"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Buscar impresoras"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Buscar plantillas de hoja"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Solo el ID corto"

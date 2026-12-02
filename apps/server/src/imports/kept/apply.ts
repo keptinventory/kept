@@ -1,6 +1,13 @@
-import { type ExportEntity, type ImportEntityType, MODULE_IDS, type ModuleId } from '@kept/shared';
+import {
+  type ExportEntity,
+  type ImportEntityType,
+  MODULE_IDS,
+  type ModuleId,
+  sheetCheck,
+} from '@kept/shared';
 import type pg from 'pg';
 import { type EntityDef, entityDef, type Field, fieldsOf } from '../../exports/registry.js';
+import { MAX_PER_ACCOUNT } from '../../labels/sheets.js';
 import { adoptCode, type CodeOutcome, type ImportedCode } from './codes.js';
 import { type IdMap, importedId, isUuid } from './ids.js';
 
@@ -368,6 +375,8 @@ async function matchOrMake(
   def: EntityDef,
   row: Row,
   find: () => Promise<string | null>,
+  /** Why a row that matched nothing can't be made here, or null when it can. */
+  refuse?: () => Promise<string | null>,
 ): Promise<Applied> {
   const oldId = String(row.id);
   const mine = c.ids.of(oldId);
@@ -379,6 +388,8 @@ async function matchOrMake(
     c.ids.match(oldId, found);
     return { status: 'matched', newId: found };
   }
+  const reason = refuse ? await refuse() : null;
+  if (reason) return { status: 'skipped', reason };
   return writeGeneric(c, def, row);
 }
 
@@ -672,6 +683,40 @@ export async function finishMove(
   return (rowCount ?? 0) > 0;
 }
 
+/** Why a sheet template or printer profile of the export can't be made in the account, or
+ * null. */
+async function refuseLabelSetup(
+  c: ApplyCtx,
+  entity: 'label-templates' | 'printer-profiles',
+  table: string,
+  row: Row,
+): Promise<string | null> {
+  const { rows } = await c.client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public."${table}" WHERE owner_account_id = $1`,
+    [c.accountId],
+  );
+  if ((rows[0]?.n ?? 0) >= MAX_PER_ACCOUNT) {
+    return `the account keeps at most ${MAX_PER_ACCOUNT} of these`;
+  }
+  if (entity === 'printer-profiles') return null;
+  const n = (k: string) => (typeof row[k] === 'number' ? (row[k] as number) : Number.NaN);
+  const check = sheetCheck({
+    name: String(row.name ?? ''),
+    page: { w: n('pageW'), h: n('pageH') },
+    cols: n('cols'),
+    rows: n('rows'),
+    cell: { w: n('cellW'), h: n('cellH') },
+    gap: { x: n('gapX'), y: n('gapY') },
+    margin: {
+      top: n('marginTop'),
+      bottom: n('marginBottom'),
+      left: n('marginLeft'),
+      right: n('marginRight'),
+    },
+  });
+  return check.ok ? null : `its figures don't add up to its page (${check.problems.join(', ')})`;
+}
+
 /**
  * Writes one row of `entity`. Throws when the database refuses it (the caller rolls the row's
  * savepoint back and reports it).
@@ -710,9 +755,15 @@ export async function applyRow(c: ApplyCtx, entity: ExportEntity, row: Row): Pro
     case 'label-templates':
     case 'printer-profiles':
       // Matched by name, like the account's other registries: importing into an account that
-      // already has "Hall laser printer" keeps its own calibration.
-      return matchOrMake(c, def, row, () =>
-        findInAccount(c, byName(def.table), [c.accountId, row.name]),
+      // already has "Hall laser printer" keeps its own calibration. One that matches nothing is
+      // made only under the account's cap, and a sheet only when its figures add up, as the
+      // routes require (labels/sheets.ts).
+      return matchOrMake(
+        c,
+        def,
+        row,
+        () => findInAccount(c, byName(def.table), [c.accountId, row.name]),
+        () => refuseLabelSetup(c, entity, def.table, row),
       );
     case 'people':
       return matchOrMake(c, def, row, () =>

@@ -29949,3 +29949,43 @@ msgstr "Vos propres planches d'étiquettes, à côté des planches intégrées �
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "Vos planches et imprimantes"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Corrigée"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Correction"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Lettre US"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Autre format"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Papier"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Imprime"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Rechercher des imprimantes"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Rechercher des modèles de planche"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "ID court seul"

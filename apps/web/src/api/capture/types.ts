@@ -566,6 +566,31 @@ export type LabelTemplateMismatch = {
   down: number;
 };
 
+/** GET …/label-templates: the list standard's parameters (#389). `content` is what a label
+ * prints (`full`, `compact`: the QR and code, `code`: the short ID only), `page` the paper. */
+export type LabelTemplateListParams = {
+  q?: string;
+  content?: string[];
+  page?: string[];
+  not?: string[];
+  group?: 'page' | 'content';
+  sort?: 'name' | 'updated';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  cursor?: string;
+};
+
+/** GET …/printer-profiles: `corrected` is `yes` (an offset or a scale) or `no`. */
+export type PrinterProfileListParams = {
+  q?: string;
+  corrected?: string[];
+  not?: string[];
+  sort?: 'name' | 'updated';
+  dir?: 'asc' | 'desc';
+  limit?: number;
+  cursor?: string;
+};
+
 /** A printer's calibration: offsets in mm (+ right, + down), scales in per cent. */
 export type PrinterProfile = {
   id: string;

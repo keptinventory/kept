@@ -29949,3 +29949,43 @@ msgstr "Your own label sheets, beside the built-in ones when printing in every l
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "Your own sheets and printers"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Corrected"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Correction"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Other size"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Paper"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Prints"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Search printers"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Search sheet templates"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Short ID only"

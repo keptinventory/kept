@@ -31932,3 +31932,43 @@ msgstr "Ваші власні аркуші етикеток, поруч із в�
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "Ваші аркуші й принтери"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "З поправкою"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Поправка"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Інший розмір"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Папір"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "Друкує"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Шукати принтери"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Шукати шаблони аркушів"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Лише короткий ID"

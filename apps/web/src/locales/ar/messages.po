@@ -29949,3 +29949,43 @@ msgstr "أوراق ملصقاتك الخاصة، بجانب الأوراق ال�
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "أوراقك وطابعاتك"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "مُصحَّحة"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "التصحيح"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "مقاس آخر"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "الورق"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "ما يُطبع"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "ابحث في الطابعات"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "ابحث في قوالب الأوراق"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "المعرّف القصير وحده"

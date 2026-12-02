@@ -1,4 +1,4 @@
-import { type SheetTemplate, sheetCheck } from '@kept/shared';
+import { contentForCell, type SheetTemplate, sheetCheck } from '@kept/shared';
 
 /**
  * Mock handlers for label batches, blank sheets, "Printed OK?" and claims (T16). A thing without
@@ -426,11 +426,44 @@ function labelSetupRoutes(state: MockState): MockRoute[] {
         });
   };
   const stamp = () => now();
+  const named = (name: string, q: string | null) =>
+    !q || name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
+  const paperOf = (page: { w: number; h: number }) =>
+    page.w === 210 && page.h === 297
+      ? 'a4'
+      : page.w === 215.9 && page.h === 279.4
+        ? 'letter'
+        : 'other';
+  /** By name A to Z, or the newest change first, as the server sorts. */
+  const sorted = <T extends { name: string; updatedAt: string }>(
+    items: T[],
+    sort: string | null,
+    dir: string | null,
+  ) => {
+    const updated = sort === 'updated';
+    const desc = dir ? dir === 'desc' : updated;
+    const out = [...items].sort((a, b) =>
+      updated ? a.updatedAt.localeCompare(b.updatedAt) : a.name.localeCompare(b.name),
+    );
+    return desc ? out.reverse() : out;
+  };
   return [
-    route('GET', p.accountLabelTemplates(':accountId'), ({ params }) => {
+    route('GET', p.accountLabelTemplates(':accountId'), ({ params, query }) => {
       const id = params.accountId ?? '';
       if (!sees(id)) return notFound();
-      return { items: templates().filter((t) => t.accountId === id) };
+      const content = query.getAll('content');
+      const paper = query.getAll('page');
+      const not = query.getAll('not');
+      const pick = (want: string[], key: string, value: string) =>
+        want.length === 0 || want.includes(value) !== not.includes(key);
+      const items = templates().filter(
+        (t) =>
+          t.accountId === id &&
+          named(t.name, query.get('q')) &&
+          pick(content, 'content', contentForCell(t.cell)) &&
+          pick(paper, 'page', paperOf(t.page)),
+      );
+      return { items: sorted(items, query.get('sort'), query.get('dir')), next_cursor: null };
     }),
     route('POST', p.accountLabelTemplates(':accountId'), ({ params, body }) => {
       const id = params.accountId ?? '';
@@ -468,10 +501,21 @@ function labelSetupRoutes(state: MockState): MockRoute[] {
       templates().splice(at, 1);
       return reply(204);
     }),
-    route('GET', p.accountPrinterProfiles(':accountId'), ({ params }) => {
+    route('GET', p.accountPrinterProfiles(':accountId'), ({ params, query }) => {
       const id = params.accountId ?? '';
       if (!sees(id)) return notFound();
-      return { items: printers().filter((x) => x.accountId === id) };
+      const want = query.getAll('corrected');
+      const not = query.getAll('not').includes('corrected');
+      const items = printers().filter((x) => {
+        const state =
+          x.offsetX === 0 && x.offsetY === 0 && x.scaleX === 100 && x.scaleY === 100 ? 'no' : 'yes';
+        return (
+          x.accountId === id &&
+          named(x.name, query.get('q')) &&
+          (want.length === 0 || want.includes(state) !== not)
+        );
+      });
+      return { items: sorted(items, query.get('sort'), query.get('dir')), next_cursor: null };
     }),
     route('POST', p.accountPrinterProfiles(':accountId'), ({ params, body }) => {
       const id = params.accountId ?? '';

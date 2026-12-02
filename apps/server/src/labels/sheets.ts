@@ -11,8 +11,9 @@ import {
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
-import { checkVersion } from '../http/conventions.js';
+import { checkVersion, encodeCursor, paginate, paginationQuery } from '../http/conventions.js';
 import { AppError, invalid, notFound } from '../http/errors.js';
+import { filterOf, manyOf, matchOf, notOf } from '../http/list-filters.js';
 import {
   auditRegistry,
   lastChangedBy,
@@ -23,11 +24,13 @@ import {
 // Sheet templates and printer profiles (#389). The web contract is
 // apps/web/src/api/capture/types.ts "label templates".
 //
-// GET    /api/v1/accounts/:accountId/label-templates    → {items: LabelTemplate[]}
+// GET    /api/v1/accounts/:accountId/label-templates    → {items: LabelTemplate[], next_cursor}
+//        ?q&content&page&not&group&sort&dir&limit&cursor (the list standard)
 // POST   /api/v1/accounts/:accountId/label-templates    → 201 LabelTemplate
 // PATCH  /api/v1/label-templates/:id (If-Match)         → LabelTemplate
 // DELETE /api/v1/label-templates/:id                    → 204
-// GET    /api/v1/accounts/:accountId/printer-profiles   → {items: PrinterProfile[]}
+// GET    /api/v1/accounts/:accountId/printer-profiles   → {items: PrinterProfile[], next_cursor}
+//        ?q&corrected&not&sort&dir&limit&cursor
 // POST   /api/v1/accounts/:accountId/printer-profiles   → 201 PrinterProfile
 // PATCH  /api/v1/printer-profiles/:id (If-Match)        → PrinterProfile
 // DELETE /api/v1/printer-profiles/:id                   → 204
@@ -40,7 +43,7 @@ import {
 // names a template by `custom_<id>` and prints only on one of its location's account. A
 // printer profile is chosen when printing; nothing stores it on a batch.
 
-/** At most this many of each per account: the lists aren't paged. */
+/** At most this many of each per account (a create past it is a 400; an import skips it). */
 export const MAX_PER_ACCOUNT = 100;
 
 const DELETE_HINT = 'Only owners and admins delete sheet templates and printers.';
@@ -250,6 +253,13 @@ const sheetValues = (s: SheetTemplate) => [
   s.margin.right,
 ];
 
+/** 412: the row moved on between the version check and the write (the lock makes this a
+ * backstop). */
+const stale = (fields: string[]) =>
+  new AppError('precondition_failed', 412, 'Reload to see the latest version.', {
+    conflicts: fields,
+  });
+
 async function requireRoom(client: pg.ClientBase, table: string, accountId: string) {
   const { rows } = await client.query<{ n: number }>(
     `SELECT count(*)::int AS n FROM public.${table} WHERE owner_account_id = $1`,
@@ -264,17 +274,94 @@ async function requireRoom(client: pg.ClientBase, table: string, accountId: stri
 // Sheet templates
 // ---------------------------------------------------------------------------------------------
 
+/** What a label of a template prints, in SQL (label-templates.ts `contentForCell`). */
+const CONTENT_SQL = `CASE WHEN least(t.cell_w, t.cell_h) < 15 THEN 'code'
+                          WHEN t.cell_h < 25 OR t.cell_w < 45 THEN 'compact'
+                          ELSE 'full' END`;
+/** A template's paper, by name where it has one (layout.ts `pageSize`). */
+const PAGE_SQL = `CASE WHEN t.page_w = 210 AND t.page_h = 297 THEN 'a4'
+                       WHEN t.page_w = 215.9 AND t.page_h = 279.4 THEN 'letter'
+                       ELSE 'other' END`;
+/** A search by name: every account's lists are short, so a normalised substring will do. */
+const NAME_SQL = `($2 = '' OR kept.normalize(t.name) LIKE '%' || kept.normalize($2) || '%')`;
+
+export const TEMPLATE_CONTENTS = ['full', 'compact', 'code'] as const;
+export const TEMPLATE_PAGES = ['a4', 'letter', 'other'] as const;
+const LIST_SORTS = ['name', 'updated'] as const;
+
+/** GET …/label-templates: the list standard's query (search, filters, grouping, sort, pages). */
+export const TemplateListQuery = paginationQuery.extend({
+  q: z.string().trim().max(200).optional(),
+  content: manyOf(z.enum(TEMPLATE_CONTENTS)).optional(),
+  page: manyOf(z.enum(TEMPLATE_PAGES)).optional(),
+  not: notOf(['content', 'page'] as const).optional(),
+  group: z.enum(['page', 'content']).optional(),
+  sort: z.enum(LIST_SORTS).optional(),
+  dir: z.enum(['asc', 'desc']).optional(),
+});
+export type TemplateListQuery = z.infer<typeof TemplateListQuery>;
+
+/** GET …/printer-profiles: search, with a correction or none, sort, pages. */
+export const PrinterListQuery = paginationQuery.extend({
+  q: z.string().trim().max(200).optional(),
+  corrected: manyOf(z.enum(['yes', 'no'])).optional(),
+  not: notOf(['corrected'] as const).optional(),
+  sort: z.enum(LIST_SORTS).optional(),
+  dir: z.enum(['asc', 'desc']).optional(),
+});
+export type PrinterListQuery = z.infer<typeof PrinterListQuery>;
+
+/** The ORDER BY of a list: the grouping's key first (so a group's rows are together), then the
+ * sort (name A to Z, or the newest change first), then the id. */
+function orderOf(group: string | null, sort: string | undefined, dir: string | undefined) {
+  const updated = sort === 'updated';
+  const desc = dir ? dir === 'desc' : updated;
+  const by = updated ? 't.updated_at' : 't.name COLLATE "und-x-icu"';
+  return `${group ? `${group}, ` : ''}${by} ${desc ? 'DESC' : 'ASC'}, t.id`;
+}
+
+/** The page's rows: at most a hundred a list, so an offset in the cursor pages it. */
+function pageOfRows<T>(rows: T[], limit: number, offset: number) {
+  return {
+    items: rows.slice(0, limit),
+    next_cursor: rows.length > limit ? encodeCursor(offset + limit) : null,
+  };
+}
+
+const offsetOf = (after: unknown): number =>
+  typeof after === 'number' && Number.isInteger(after) && after >= 0 ? after : 0;
+
 export async function listTemplates(
   client: pg.ClientBase,
   accountId: string,
-): Promise<{ items: LabelTemplate[] }> {
+  query: TemplateListQuery,
+): Promise<{ items: LabelTemplate[]; next_cursor: string | null }> {
   await requireAccount(client, accountId);
+  const page = paginate(query);
+  const offset = offsetOf(page.after);
+  const content = filterOf(query.content, 'content', query.not);
+  const paper = filterOf(query.page, 'page', query.not);
+  const values: unknown[] = [accountId, query.q ?? '', page.limit + 1, offset];
+  const where = ['t.owner_account_id = $1', NAME_SQL];
+  if (content) {
+    values.push(content.values);
+    where.push(matchOf(`${CONTENT_SQL} = ANY ($${values.length}::text[])`, content.not));
+  }
+  if (paper) {
+    values.push(paper.values);
+    where.push(matchOf(`${PAGE_SQL} = ANY ($${values.length}::text[])`, paper.not));
+  }
+  const group =
+    query.group === 'page' ? 't.page_w, t.page_h' : query.group === 'content' ? CONTENT_SQL : null;
   const { rows } = await client.query<TemplateRow>(
-    `SELECT * FROM public.label_templates WHERE owner_account_id = $1
-      ORDER BY name COLLATE "und-x-icu", id`,
-    [accountId],
+    `SELECT t.* FROM public.label_templates t
+      WHERE ${where.join(' AND ')}
+      ORDER BY ${orderOf(group, query.sort, query.dir)}
+      LIMIT $3 OFFSET $4`,
+    values,
   );
-  return { items: rows.map(templateOf) };
+  const out = pageOfRows(rows, page.limit, offset);
+  return { items: out.items.map(templateOf), next_cursor: out.next_cursor };
 }
 
 export async function createTemplate(
@@ -308,9 +395,11 @@ export async function createTemplate(
   return templateOf(row);
 }
 
-async function templateRow(client: pg.ClientBase, id: string): Promise<TemplateRow> {
+/** The row the caller can see, or 404; `lock` takes it FOR UPDATE, so two writes to it wait
+ * on each other and the second sees the first's row_version. */
+async function templateRow(client: pg.ClientBase, id: string, lock = false): Promise<TemplateRow> {
   const { rows } = await client.query<TemplateRow>(
-    'SELECT * FROM public.label_templates WHERE id = $1',
+    `SELECT * FROM public.label_templates WHERE id = $1${lock ? ' FOR UPDATE' : ''}`,
     [id],
   );
   const row = rows[0];
@@ -325,8 +414,9 @@ export async function updateTemplate(
   body: Partial<z.infer<typeof TemplateBody>>,
 ): Promise<LabelTemplate> {
   const { client } = ctx;
-  const before = await templateRow(client, id);
-  await requireAccount(client, before.owner_account_id, 'labels.use', WRITE_HINT);
+  const seen = await templateRow(client, id);
+  await requireAccount(client, seen.owner_account_id, 'labels.use', WRITE_HINT);
+  const before = await templateRow(client, id, true);
   if (before.row_version !== expected) {
     checkVersion(
       { rowVersion: before.row_version },
@@ -342,11 +432,11 @@ export async function updateTemplate(
         SET name = $2, page_w = $3, page_h = $4, cols = $5, rows = $6, cell_w = $7, cell_h = $8,
             gap_x = $9, gap_y = $10, margin_top = $11, margin_bottom = $12, margin_left = $13,
             margin_right = $14
-      WHERE id = $1 RETURNING *`,
-    [id, ...sheetValues(sheet)],
+      WHERE id = $1 AND row_version = $15 RETURNING *`,
+    [id, ...sheetValues(sheet), expected],
   );
   const after = rows[0];
-  if (!after) throw notFound();
+  if (!after) throw stale(Object.keys(body));
   await auditRegistry(ctx.tx, {
     accountId: before.owner_account_id,
     userId: ctx.userId,
@@ -362,8 +452,9 @@ export async function updateTemplate(
 
 export async function deleteTemplate(ctx: WriteCtx, id: string): Promise<void> {
   const { client } = ctx;
-  const before = await templateRow(client, id);
-  await requireAccount(client, before.owner_account_id, 'registries-types.manage', DELETE_HINT);
+  const seen = await templateRow(client, id);
+  await requireAccount(client, seen.owner_account_id, 'registries-types.manage', DELETE_HINT);
+  const before = await templateRow(client, id, true);
   const { rowCount } = await client.query('DELETE FROM public.label_templates WHERE id = $1', [id]);
   if (!rowCount) throw notFound();
   await auditRegistry(ctx.tx, {
@@ -410,14 +501,29 @@ export async function stockForLocation(
 export async function listPrinters(
   client: pg.ClientBase,
   accountId: string,
-): Promise<{ items: PrinterProfile[] }> {
+  query: PrinterListQuery,
+): Promise<{ items: PrinterProfile[]; next_cursor: string | null }> {
   await requireAccount(client, accountId);
+  const page = paginate(query);
+  const offset = offsetOf(page.after);
+  const corrected = filterOf(query.corrected, 'corrected', query.not);
+  const values: unknown[] = [accountId, query.q ?? '', page.limit + 1, offset];
+  const where = ['t.owner_account_id = $1', NAME_SQL];
+  if (corrected) {
+    values.push(corrected.values);
+    const state = `CASE WHEN t.offset_x = 0 AND t.offset_y = 0 AND t.scale_x = 100
+                             AND t.scale_y = 100 THEN 'no' ELSE 'yes' END`;
+    where.push(matchOf(`${state} = ANY ($${values.length}::text[])`, corrected.not));
+  }
   const { rows } = await client.query<PrinterRow>(
-    `SELECT * FROM public.printer_profiles WHERE owner_account_id = $1
-      ORDER BY name COLLATE "und-x-icu", id`,
-    [accountId],
+    `SELECT t.* FROM public.printer_profiles t
+      WHERE ${where.join(' AND ')}
+      ORDER BY ${orderOf(null, query.sort, query.dir)}
+      LIMIT $3 OFFSET $4`,
+    values,
   );
-  return { items: rows.map(printerOf) };
+  const out = pageOfRows(rows, page.limit, offset);
+  return { items: out.items.map(printerOf), next_cursor: out.next_cursor };
 }
 
 export async function createPrinter(
@@ -455,9 +561,11 @@ export async function createPrinter(
   return printerOf(row);
 }
 
-async function printerRow(client: pg.ClientBase, id: string): Promise<PrinterRow> {
+/** The row the caller can see, or 404; `lock` takes it FOR UPDATE, so two writes to it wait
+ * on each other and the second sees the first's row_version. */
+async function printerRow(client: pg.ClientBase, id: string, lock = false): Promise<PrinterRow> {
   const { rows } = await client.query<PrinterRow>(
-    'SELECT * FROM public.printer_profiles WHERE id = $1',
+    `SELECT * FROM public.printer_profiles WHERE id = $1${lock ? ' FOR UPDATE' : ''}`,
     [id],
   );
   const row = rows[0];
@@ -472,8 +580,9 @@ export async function updatePrinter(
   body: Partial<z.infer<typeof PrinterBody>>,
 ): Promise<PrinterProfile> {
   const { client } = ctx;
-  const before = await printerRow(client, id);
-  await requireAccount(client, before.owner_account_id, 'labels.use', WRITE_HINT);
+  const seen = await printerRow(client, id);
+  await requireAccount(client, seen.owner_account_id, 'labels.use', WRITE_HINT);
+  const before = await printerRow(client, id, true);
   if (before.row_version !== expected) {
     checkVersion(
       { rowVersion: before.row_version },
@@ -485,7 +594,7 @@ export async function updatePrinter(
   const { rows } = await client.query<PrinterRow>(
     `UPDATE public.printer_profiles
         SET name = $2, offset_x = $3, offset_y = $4, scale_x = $5, scale_y = $6
-      WHERE id = $1 RETURNING *`,
+      WHERE id = $1 AND row_version = $7 RETURNING *`,
     [
       id,
       body.name?.trim() ?? before.name,
@@ -493,10 +602,11 @@ export async function updatePrinter(
       r2(body.offsetY ?? before.offset_y),
       r2(body.scaleX ?? before.scale_x),
       r2(body.scaleY ?? before.scale_y),
+      expected,
     ],
   );
   const after = rows[0];
-  if (!after) throw notFound();
+  if (!after) throw stale(Object.keys(body));
   await auditRegistry(ctx.tx, {
     accountId: before.owner_account_id,
     userId: ctx.userId,
@@ -512,8 +622,9 @@ export async function updatePrinter(
 
 export async function deletePrinter(ctx: WriteCtx, id: string): Promise<void> {
   const { client } = ctx;
-  const before = await printerRow(client, id);
-  await requireAccount(client, before.owner_account_id, 'registries-types.manage', DELETE_HINT);
+  const seen = await printerRow(client, id);
+  await requireAccount(client, seen.owner_account_id, 'registries-types.manage', DELETE_HINT);
+  const before = await printerRow(client, id, true);
   const { rowCount } = await client.query('DELETE FROM public.printer_profiles WHERE id = $1', [
     id,
   ]);

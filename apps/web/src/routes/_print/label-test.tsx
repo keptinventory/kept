@@ -18,6 +18,7 @@ import { LabelTestRouteError } from '@/components/on-demand-route-error';
 import { LoadingRows } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Select, SelectItem } from '@/components/ui/select';
+import { useFormat } from '@/lib/format';
 
 const NONE = 'none';
 
@@ -39,6 +40,7 @@ function LabelTestPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const stockText = useStockText();
+  const fmt = useFormat();
   const own = useLabelStocks(search.account);
   const printers = usePrinterProfiles(search.account);
   if (own.isPending || (search.account && printers.isPending)) return <LoadingRows />;
@@ -53,7 +55,15 @@ function LabelTestPage() {
       replace: true,
     });
   const stockTitle = stockText(stock).title;
-  const caption = printer ? `${stockTitle}, ${printer.name}` : stockTitle;
+  const caption = printer ? (
+    <>
+      {stockTitle}
+      {fmt.sep}
+      <bdi>{printer.name}</bdi>
+    </>
+  ) : (
+    stockTitle
+  );
 
   return (
     <>

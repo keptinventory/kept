@@ -21990,3 +21990,43 @@ msgstr "Các tờ nhãn của riêng bạn, bên cạnh các tờ có sẵn khi 
 #: src/components/labels/stock-picker.tsx
 msgid "Your own sheets and printers"
 msgstr "Tờ nhãn và máy in của bạn"
+
+#: src/components/labels/label-setup.tsx
+msgid "A4"
+msgstr "A4"
+
+#: src/components/labels/label-setup.tsx
+msgid "Corrected"
+msgstr "Đã hiệu chỉnh"
+
+#: src/components/labels/label-setup.tsx
+msgid "Correction"
+msgstr "Hiệu chỉnh"
+
+#: src/components/labels/label-setup.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#: src/components/labels/label-setup.tsx
+msgid "Other size"
+msgstr "Khổ khác"
+
+#: src/components/labels/label-setup.tsx
+msgid "Paper"
+msgstr "Giấy"
+
+#: src/components/labels/label-setup.tsx
+msgid "Prints"
+msgstr "In ra"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search printers"
+msgstr "Tìm máy in"
+
+#: src/components/labels/label-setup.tsx
+msgid "Search sheet templates"
+msgstr "Tìm mẫu tờ nhãn"
+
+#: src/components/labels/label-setup.tsx
+msgid "Short ID only"
+msgstr "Chỉ ID ngắn"
