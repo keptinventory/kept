@@ -190,15 +190,29 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
         template: { builtin: b.key },
         rack: b.layout,
       })),
-      ...(own.data?.items ?? []).map((x) => ({
-        id: `own:${x.id}`,
-        name: x.name,
-        layout: x.layout,
-        adjustable: x.layout.kind !== 'grid',
-        compartmentName: x.compartmentName,
-        codePattern: x.codePattern,
-        template: { id: x.id },
-      })),
+      ...(own.data?.items ?? []).map((x) =>
+        // #484: one of the account's rack templates makes a rack, as a built-in one does.
+        x.layout.kind === 'rack'
+          ? {
+              id: `own:${x.id}`,
+              name: x.name,
+              layout: { kind: 'levels' as const, count: 1 },
+              adjustable: false,
+              compartmentName: null,
+              codePattern: null,
+              template: { id: x.id },
+              rack: x.layout,
+            }
+          : {
+              id: `own:${x.id}`,
+              name: x.name,
+              layout: x.layout,
+              adjustable: x.layout.kind !== 'grid',
+              compartmentName: x.compartmentName,
+              codePattern: x.codePattern,
+              template: { id: x.id },
+            },
+      ),
     ],
     [own.data, builtinName, rackName],
   );
@@ -230,7 +244,8 @@ export function FurnitureForm({ locationId, parentId, onDone }: FurnitureFormPro
     setCodePattern(null);
     setOrientation('upright');
     setUnitsText(null);
-    setNumbering('bottom');
+    // A rack template says where U1 is (#484: your own may say the top).
+    setNumbering(choices.find((c) => c.id === id)?.rack?.numbering ?? 'bottom');
     setErrors({});
   };
 

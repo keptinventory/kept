@@ -434,6 +434,14 @@ const templateLayout = z.union([
     kind: z.enum(['levels', 'drawers']),
     count: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count),
   }),
+  // #484: a rack; its ranges are the service's, as create_place's.
+  z.object({
+    kind: z.literal('rack'),
+    units: z.number().int(),
+    width: z.number().int(),
+    numbering: z.enum(RACK_NUMBERINGS),
+    mount: z.enum(RACK_MOUNTS),
+  }),
 ]);
 const side = z.number().int().min(1).max(OUTER_SIZE_MAX_CM);
 const outerSize = z
@@ -446,7 +454,7 @@ const outerSize = z
 const templateFields = {
   name: shortText(80),
   layout: templateLayout.describe(
-    '`grid`: cubes, across × up as it stands upright; `levels`: shelves; `drawers`',
+    '`grid`: cubes, across × up as it stands upright; `levels`: shelves; `drawers`; `rack` (no compartments)',
   ),
   kind: z.string().max(40).describe('The furniture’s place kind (furniture unless set)'),
   compartment_kind: z
@@ -469,7 +477,7 @@ const templateFields = {
 const placeTemplateItem = z.object({
   id: z.string().describe('The template’s id, or a built-in key'),
   builtin: z.boolean(),
-  layout: z.union([templateLayout, z.object({ kind: z.literal('rack'), units: z.number().int() })]),
+  layout: templateLayout,
   kind: z.string(),
   compartment_kind: z.string().nullable(),
   outer_size: z

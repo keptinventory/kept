@@ -20,6 +20,7 @@
  * - **Shown in the rack's numbering**: U1 at the bottom (the usual way), or at the top.
  */
 
+import { layoutProblem, type PlaceLayout } from './place-templates.js';
 import { storedCodeOf } from './short-code.js';
 
 export const RACK_WIDTHS = [19, 10] as const;
@@ -365,6 +366,20 @@ export const RACK_SHAPES: Readonly<Record<string, Pick<RackLayout, 'units' | 'mo
 /** The rack a map shape stands for, or null when it isn't one of the rack shapes. */
 export const rackOfShape = (model: string | null | undefined) =>
   (model && Object.hasOwn(RACK_SHAPES, model) ? RACK_SHAPES[model] : null) ?? null;
+
+// ---------------------------------------------------------------------------------------------
+// Racks in your own templates
+// ---------------------------------------------------------------------------------------------
+
+/** A place template's layout (#238, #484): furniture with compartments, or a rack. */
+export type TemplateLayout = PlaceLayout | RackLayout;
+
+export const isRackLayout = (layout: TemplateLayout): layout is RackLayout =>
+  layout.kind === 'rack';
+
+/** Why a template's layout can't be made, or null: a rack's units, or furniture's sizes. */
+export const templateLayoutProblem = (layout: TemplateLayout): string | null =>
+  isRackLayout(layout) ? rackUnitsProblem(layout.units) : layoutProblem(layout);
 
 // ---------------------------------------------------------------------------------------------
 // Built-in rack templates

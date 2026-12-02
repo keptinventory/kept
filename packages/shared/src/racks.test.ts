@@ -8,6 +8,7 @@ import {
   gearAbove,
   gearAtUnit,
   halvesOf,
+  isRackLayout,
   nextSpot,
   parseRack,
   parseRackAddress,
@@ -19,6 +20,7 @@ import {
   shownStart,
   shownUnit,
   startFromShown,
+  templateLayoutProblem,
 } from './racks.js';
 
 const rack12 = { units: 12, numbering: 'bottom' as const };
@@ -309,5 +311,17 @@ describe('rack shapes (#484)', () => {
     expect(rackOfShape('bookcase')).toBeNull();
     expect(rackOfShape(null)).toBeNull();
     expect(rackOfShape('toString')).toBeNull();
+  });
+});
+
+describe('racks in your own templates (#484)', () => {
+  it('checks a template’s layout, a rack or furniture', () => {
+    const rack = { kind: 'rack', units: 12, width: 19, numbering: 'top', mount: 'wall' } as const;
+    expect(templateLayoutProblem(rack)).toBeNull();
+    expect(templateLayoutProblem({ ...rack, units: 61 })).toBe('A rack is 1 to 60 units high.');
+    expect(templateLayoutProblem({ kind: 'grid', across: 2, up: 4 })).toBeNull();
+    expect(templateLayoutProblem({ kind: 'levels', count: 0 })).toBe('Choose 1 to 40.');
+    expect(isRackLayout(rack)).toBe(true);
+    expect(isRackLayout({ kind: 'drawers', count: 4 })).toBe(false);
   });
 });

@@ -1824,6 +1824,18 @@ export type PlaceTemplateLayout =
   | { kind: 'levels'; count: number }
   | { kind: 'drawers'; count: number };
 
+/** A rack in your own templates (#484): its units, width (inches), numbering and mount. */
+export type RackTemplateLayout = {
+  kind: 'rack';
+  units: number;
+  width: 19 | 10;
+  numbering: 'bottom' | 'top';
+  mount: 'floor' | 'wall';
+};
+
+/** What a place template describes: furniture with compartments, or a rack (#484). */
+export type TemplateLayout = PlaceTemplateLayout | RackTemplateLayout;
+
 /** A template's outside in whole centimetres (#432): any of the three. */
 export type OuterSize = { widthCm?: number; depthCm?: number; heightCm?: number };
 
@@ -1847,11 +1859,12 @@ export type TemplatePlaceholder = {
 export type PlaceTemplate = {
   id: string;
   name: string;
-  layout: PlaceTemplateLayout;
+  layout: TemplateLayout;
   kindKey: string;
-  compartmentKindKey: string;
-  /** e.g. "Cube {n}" or "{parent}-F{row:02}{col:02}" (#432). */
-  compartmentName: string;
+  /** Null for a rack (#484): it has no compartments. */
+  compartmentKindKey: string | null;
+  /** e.g. "Cube {n}" or "{parent}-F{row:02}{col:02}" (#432); null for a rack. */
+  compartmentName: string | null;
   /** e.g. "{parent}-F{col:02}{row:02}". */
   codePattern: string | null;
   /** #432 (missing from a server before 1.14.9): the shop's page, the outside, the picture. */
@@ -1868,10 +1881,11 @@ export type AccountPlaceTemplate = PlaceTemplate & {
 
 export type PlaceTemplateBody = {
   name: string;
-  layout: PlaceTemplateLayout;
+  layout: TemplateLayout;
   kindKey: string;
-  compartmentKindKey: string;
-  compartmentName: string;
+  /** Furniture's; a rack (#484) sends neither. */
+  compartmentKindKey?: string;
+  compartmentName?: string;
   codePattern?: string | null;
   locationIds: string[];
   /** #432: null clears it; a picture is a photo uploaded to one of locationIds. */

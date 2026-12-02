@@ -14,6 +14,7 @@ import {
   layoutProblem,
   type PlaceLayout,
   rackUnitsProblem,
+  templateLayoutProblem,
   withCount,
 } from '@kept/shared';
 import type { MockState } from '../../mock/fixtures';
@@ -84,15 +85,15 @@ export function placeTemplatesRoutes(state: MockState): MockRoute[] {
       const b = body as PlaceTemplateBody;
       if (!b.locationIds?.length || b.locationIds.some((id) => !access().isAdmin(id)))
         return forbidden();
-      if (layoutProblem(b.layout as PlaceLayout))
+      if (templateLayoutProblem(b.layout))
         return err(400, 'validation', 'The request is not valid.', 'Check the layout.');
       const made: AccountPlaceTemplate = {
         id: newId(),
         name: b.name,
         layout: b.layout,
         kindKey: b.kindKey,
-        compartmentKindKey: b.compartmentKindKey,
-        compartmentName: b.compartmentName,
+        compartmentKindKey: b.compartmentKindKey ?? null,
+        compartmentName: b.compartmentName ?? null,
         codePattern: b.codePattern ?? null,
         productUrl: b.productUrl ?? null,
         outerSize: b.outerSize ?? null,
@@ -144,8 +145,17 @@ export function placeTemplatesRoutes(state: MockState): MockRoute[] {
       if (!access().visible(locationId)) return notFound();
       if (!access().canWrite(locationId)) return forbidden();
       const b = body as FromTemplateBody;
-      // #373: a rack, with no compartments.
-      const rack = 'builtin' in b.template ? builtinRackTemplate(b.template.builtin) : undefined;
+      // #373: a rack, with no compartments; #484: from one of the account's templates too.
+      const ownRack =
+        'id' in b.template
+          ? usableIn(locationId).find((x) => x.id === (b.template as { id: string }).id)?.layout
+          : undefined;
+      const rack =
+        'builtin' in b.template
+          ? builtinRackTemplate(b.template.builtin)
+          : ownRack?.kind === 'rack'
+            ? { layout: ownRack }
+            : undefined;
       if (rack) {
         const units = b.units ?? rack.layout.units;
         if (rackUnitsProblem(units)) return err(400, 'validation', 'The request is not valid.');
@@ -197,7 +207,7 @@ export function placeTemplatesRoutes(state: MockState): MockRoute[] {
       const parentId = b.parentId ?? null;
       if (parentId && livePlace(inv(), parentId)?.locationId !== locationId) return notFound();
       const pattern =
-        b.compartmentName ?? (own ? own.compartmentName : DEFAULT_COMPARTMENT_NAMES[layout.kind]);
+        b.compartmentName ?? own?.compartmentName ?? DEFAULT_COMPARTMENT_NAMES[layout.kind];
       const codePattern = b.codePattern !== undefined ? b.codePattern : (own?.codePattern ?? null);
       const base = (over: Partial<StoredPlace>): StoredPlace => ({
         id: newId(),
@@ -240,7 +250,7 @@ export function placeTemplatesRoutes(state: MockState): MockRoute[] {
         return base({
           parentId: furniture.id,
           name: fillPattern(pattern, { ...cell, ...parents }),
-          kindKey: source.compartmentKindKey,
+          kindKey: source.compartmentKindKey ?? 'shelf',
           sort: cell.n - 1,
           cell: { row: cell.row, col: cell.col, n: cell.n },
           ...(code ? { ownCodes: [code] } : {}),
