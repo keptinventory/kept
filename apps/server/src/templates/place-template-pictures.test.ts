@@ -338,6 +338,74 @@ describe('a template’s picture', () => {
   });
 });
 
+describe('the template’s picture as a cover (#435’s covers)', () => {
+  type Node = { id: string; thumbUrl: string | null; thumbFromTemplate?: true };
+  it('stands in, marked, in the parent’s contents, the tree and search, until a real photo wins', async () => {
+    const fileId = await photo(ibrahim);
+    const tpl = await template({ name: 'Alex for the hall', pictureFileId: fileId });
+    const hall = ok(
+      await call(t, `/api/v1/locations/${home.id}/places`, {
+        as: ibrahim,
+        body: { name: 'Hall', kindKey: 'room' },
+      }),
+      201,
+    ).id as string;
+    const made = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: louis,
+        body: { template: { id: tpl.id }, name: 'Zebrawood chest', code: 'ZW01', parentId: hall },
+      }),
+      201,
+    ) as unknown as { place: { id: string } };
+    const id = made.place.id;
+    const child = async () =>
+      (
+        ok(await call(t, `/api/v1/places/${hall}/contents`, { as: talia })) as unknown as {
+          places: Node[];
+        }
+      ).places.find((x) => x.id === id);
+    const node = async () =>
+      (
+        ok(await call(t, `/api/v1/locations/${home.id}/places`, { as: talia })) as unknown as {
+          places: Node[];
+        }
+      ).places.find((x) => x.id === id);
+    const hit = async () =>
+      (
+        ok(await call(t, '/api/v1/search?q=zebrawood&kind=places', { as: talia })) as unknown as {
+          places: Node[];
+        }
+      ).places.find((x) => x.id === id);
+    for (const n of [await child(), await node(), await hit()]) {
+      expect(n).toMatchObject({ thumbUrl: expect.any(String), thumbFromTemplate: true });
+    }
+    // Its compartments have no picture of their own and are no furniture: none.
+    const tree = (
+      ok(await call(t, `/api/v1/locations/${home.id}/places`, { as: talia })) as unknown as {
+        places: (Node & { parentId: string | null })[];
+      }
+    ).places.filter((x) => x.parentId === id);
+    expect(tree.length).toBeGreaterThan(0);
+    for (const c of tree) expect(c.thumbUrl).toBeNull();
+
+    // A real photo wins everywhere.
+    const realPhoto = await photo(louis);
+    ok(
+      await call(t, '/api/v1/attachments', {
+        as: louis,
+        body: { locationId: home.id, fileId: realPhoto, subject: { placeId: id }, role: 'photo' },
+      }),
+      201,
+    );
+    for (const n of [await child(), await node(), await hit()]) {
+      expect(n?.thumbUrl).toEqual(expect.any(String));
+      expect(n).not.toHaveProperty('thumbFromTemplate');
+    }
+    const view = await placeView(talia, id);
+    expect(view.templatePicture).toBeNull();
+  });
+});
+
 describe('who sets a template’s picture (D177, D399)', () => {
   it('only an admin of every location it is shared with, through the route or straight in SQL', async () => {
     const tpl = await template({ name: 'Alex, two places' }, [home, garage]);

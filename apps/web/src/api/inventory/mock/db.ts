@@ -297,8 +297,21 @@ export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
     createdAt: '',
     boxCount: boxesIn(inv, p.id).length,
     childOrder: p.childOrder ?? 'name',
-    thumbUrl: placeCoverOf(inv, p.id)?.file?.thumbUrl ?? null,
+    ...placeThumbOf(inv, p),
   };
+}
+
+/** A place's thumbnail (#435): its cover, else (#432) its template's picture, marked. */
+export function placeThumbOf(
+  inv: InventoryState,
+  p: StoredPlace,
+): { thumbUrl: string | null; thumbFromTemplate?: true } {
+  const cover = placeCoverOf(inv, p.id)?.file?.thumbUrl ?? null;
+  if (cover) return { thumbUrl: cover };
+  const picture = placeholderOf(inv, p);
+  return picture?.thumbUrl
+    ? { thumbUrl: picture.thumbUrl, thumbFromTemplate: true }
+    : { thumbUrl: null };
 }
 
 /** The live boxes directly in a place, A to Z, as the server's tree has them. */
@@ -376,10 +389,8 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
 function placeholderOf(inv: InventoryState, p: StoredPlace): PlaceView['templatePicture'] {
   const templateId = p.layout?.templateId;
   if (!templateId) return null;
-  const hasPhoto = inv.attachments.some(
-    (a) => 'placeId' in a.subject && a.subject.placeId === p.id && a.role === 'photo' && a.file,
-  );
-  if (hasPhoto) return null;
+  // Only while it has no cover of its own (#435's rule): a real photo always wins.
+  if (placeCoverOf(inv, p.id)) return null;
   return templatePlaceholders.get(inv)?.(templateId) ?? null;
 }
 

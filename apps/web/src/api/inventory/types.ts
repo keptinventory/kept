@@ -528,6 +528,8 @@ export type PlaceNode = {
   /** #435: its cover photo's thumbnail; null (or missing, from the phone's copy or a server
    * before 1.14.9) shows its kind's icon. */
   thumbUrl?: string | null;
+  /** #432: `thumbUrl` is the picture of the template it was made from; it has no cover yet. */
+  thumbFromTemplate?: true;
 };
 /** A box in the place tree: a leaf under its place, with how many things are directly in it. */
 export type BoxNode = {
@@ -1365,6 +1367,8 @@ export type PlaceResult = {
   path: PathStep[];
   /** #435: its cover photo's thumbnail, or null. */
   thumbUrl?: string | null;
+  /** #432: `thumbUrl` is its template's picture (it has no cover yet). */
+  thumbFromTemplate?: true;
 };
 export type PersonResult = { id: string; displayName: string; ownerAccountId: string };
 export type VendorResult = { id: string; name: string; kind: VendorKind; ownerAccountId: string };

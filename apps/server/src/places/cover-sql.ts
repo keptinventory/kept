@@ -5,8 +5,10 @@
  * grid, the location's tree and search show a few hundred places at most, so there is no cover
  * column to keep (a thing's `cover_file_id` exists for the phone's copy and share links).
  *
- * #432 (place templates, not built): furniture made from a template shows the template's picture
- * while this is null; that fallback belongs here, and a real photo always wins.
+ * #432: furniture made from one of the account's templates shows the template's picture while
+ * this is null, marked as the template's (`thumbFromTemplate`); a real photo always wins. The
+ * picture is read through kept.place_template_pictures() (templates/template-picture.ts), once
+ * per list for every template its places name (`placeTemplateIdSql`), never per place.
  */
 const coverOf = (column: 'a.file_id' | 'a.id', place: string) => `(
   SELECT ${column} FROM public.attachments a
@@ -19,3 +21,6 @@ export const placeCoverFileSql = (place: string) => coverOf('a.file_id', place);
 
 /** The cover's attachment id: which of the place's photos is its cover. */
 export const placeCoverAttachmentSql = (place: string) => coverOf('a.id', place);
+
+/** The template a piece of furniture was made from (its layout's `templateId`), as text. */
+export const placeTemplateIdSql = (alias: string) => `(${alias}.layout->>'templateId')`;

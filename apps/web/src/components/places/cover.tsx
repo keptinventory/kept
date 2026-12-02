@@ -12,9 +12,9 @@
  * - Tapping the cover opens the photos full screen, on the cover.
  * - `?cover=add` on the address opens the sheet (the MCP's attach_link for a place's photo, #435).
  *
- * #432 (place templates, not built): furniture made from a template shows the template's picture
- * until a real photo is added; that placeholder goes where `cover` is null below (and in
- * places/cover-sql.ts on the server), and a real photo always wins.
+ * #432: furniture made from a template with a picture shows that picture, marked From the
+ * template, where `cover` is null below (the server sends `templatePicture` only then); a real
+ * photo always wins.
  */
 import { can, type Role } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -35,6 +35,7 @@ import { useFormat } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { placeApi, useInvalidateBrowse } from './api';
 import { Sheet } from './sheet';
+import { TemplatePicture } from './template-picture';
 
 const PhotoViewer = lazy(() => import('@/components/things/photo-viewer'));
 
@@ -98,7 +99,7 @@ export function PlaceCover({
   }, [startOpen, mayAdd, onStarted]);
 
   if (place.isUnplaced) return null;
-  if (!cover && !mayAdd) return null;
+  if (!cover && !mayAdd && !place.templatePicture) return null;
   const src = cover ? photoSrc(cover) : null;
   const name = place.name;
   return (
@@ -119,6 +120,8 @@ export function PlaceCover({
             className="size-full object-cover"
           />
         </button>
+      ) : place.templatePicture ? (
+        <TemplatePicture picture={place.templatePicture} />
       ) : null}
       {mayAdd || mayEdit ? (
         <div className="flex flex-wrap items-start gap-2">

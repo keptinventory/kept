@@ -161,3 +161,28 @@ export function templateIdOfLayout(raw: unknown): string | null {
   const id = (raw as { templateId?: unknown }).templateId;
   return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id.toLowerCase() : null;
 }
+
+/**
+ * Thumbnails for places with no cover of their own (#432 on #435's covers): for each row whose
+ * `cover` is null and whose layout names a template, the template's picture, read in one call
+ * for the whole list. Answers each row's thumbnail and whether it is the template's.
+ */
+export async function withTemplateFallback<T extends { templateId: string | null }>(
+  client: pg.ClientBase,
+  files: FileStorage | null,
+  rows: readonly T[],
+  coverOf: (row: T) => Promise<string | null>,
+): Promise<{ thumbUrl: string | null; fromTemplate: boolean }[]> {
+  const covers = await Promise.all(rows.map(coverOf));
+  const wanted = rows
+    .map((r, i) => (covers[i] ? null : templateIdOfLayout({ templateId: r.templateId })))
+    .filter((id): id is string => id !== null);
+  const pictures = wanted.length > 0 ? await templatePictures(client, files, wanted) : new Map();
+  return rows.map((r, i) => {
+    const own = covers[i] ?? null;
+    if (own) return { thumbUrl: own, fromTemplate: false };
+    const id = templateIdOfLayout({ templateId: r.templateId });
+    const thumb = id ? (pictures.get(id)?.thumbUrl ?? null) : null;
+    return { thumbUrl: thumb, fromTemplate: thumb !== null };
+  });
+}

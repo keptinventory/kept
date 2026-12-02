@@ -384,10 +384,11 @@ describe('Furniture made from a template with a picture (#432)', () => {
       locations: [{ id: IDS.home, name: 'Home' }],
       rowVersion: 1,
     });
-    const { user, mock } = await renderApp(`/loc/${IDS.home}`, { state });
+    const first = await renderApp(`/loc/${IDS.home}`, { state });
+    const { user, mock } = first;
     await findHeading('Home');
     const dialog = await openFurniture(user);
-    await user.click(within(dialog).getByRole('button', { name: /Template$/ }));
+    await user.click(await within(dialog).findByRole('button', { name: /Template$/ }));
     await user.click(await screen.findByRole('option', { name: 'Alex' }));
     expect(within(dialog).getByText('Alex 1')).toBeVisible();
     expect(within(dialog).getByText('Alex 3')).toBeVisible();
@@ -397,8 +398,46 @@ describe('Furniture made from a template with a picture (#432)', () => {
     const inside = mock.state.inventory.places.filter((x) => x.parentId === made?.id);
     expect(inside.map((x) => x.name)).toEqual(['Alex 1', 'Alex 2', 'Alex 3']);
 
-    await renderApp(`/p/${made?.id}`, { state: mock.state });
+    first.unmount();
+    const page = await renderApp(`/p/${made?.id}`, { state: mock.state });
     expect(await screen.findByText('From the template')).toBeVisible();
     expect(screen.getByRole('img', { name: /made from this template/ })).toBeVisible();
+    page.unmount();
+
+    // The location's list marks its picture as the template's (#435's tile and row).
+    const list = await renderApp(`/loc/${IDS.home}`, { state: mock.state });
+    await findHeading('Home');
+    expect(await screen.findByTitle('From the template')).toBeInTheDocument();
+    list.unmount();
+
+    // A real photo wins: no mark, no placeholder.
+    const furniture = made as NonNullable<typeof made>;
+    mock.state.inventory.attachments.push({
+      id: 'alex-photo',
+      locationId: furniture.locationId,
+      role: 'photo',
+      sort: 0,
+      file: {
+        id: 'alex-photo-file',
+        sha256: 'b'.repeat(64),
+        bytes: 1,
+        mime: 'image/png',
+        class: 'photo',
+        hasGps: false,
+        width: 1,
+        height: 1,
+        derivativeState: 'ready',
+        thumbUrl: 'data:image/png;base64,AB==',
+        displayUrl: 'data:image/png;base64,AB==',
+      },
+      url: null,
+      subject: { placeId: furniture.id },
+      createdBy: { displayName: 'Ibrahim' },
+      rowVersion: 1,
+    } as never);
+    await renderApp(`/p/${furniture.id}`, { state: mock.state });
+    expect(await screen.findByRole('img', { name: /^The cover of/ })).toBeVisible();
+    expect(screen.queryByText('From the template')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('From the template')).not.toBeInTheDocument();
   });
 });
