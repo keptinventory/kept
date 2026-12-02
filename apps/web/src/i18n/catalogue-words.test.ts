@@ -35,6 +35,13 @@ describe('the catalogues', () => {
     expect(zh.get('Complete')).toBe('完成');
   });
 
+  it('give Spanish the adjective for the preset and a full kit, the verb for the schedule button', () => {
+    const es = contextual('es');
+    expect(es.get('preset\u0004Complete')).toBe('Completo');
+    expect(es.get('Complete')).toBe('Completo');
+    expect(es.get('schedule action\u0004Complete')).toBe('Completar');
+  });
+
   it.each([
     ['es', 'Tabla', 'Enlace del manual'],
     ['uk', 'Таблиця', 'Посилання на інструкцію'],
