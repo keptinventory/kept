@@ -843,6 +843,166 @@ describe('a furniture template’s picture, link and size (#432)', () => {
   });
 });
 
+describe('furniture made from an own template, and sizes', () => {
+  const alex = {
+    name: 'Alex, office',
+    layout: { kind: 'drawers', count: 5 },
+    kindKey: 'furniture',
+    compartmentKindKey: 'drawer',
+    compartmentName: 'D{n}',
+  };
+
+  /** A location with a piece of furniture made from its account's own template, with a picture. */
+  async function officeWithFurniture(name: string, template = alex) {
+    const source = await createLocation(t, db, ibrahim, 'complete', name);
+    const up = await upload(t, ibrahim, source.id, await uniqueJpeg());
+    expect(up.statusCode, up.body).toBe(201);
+    const made = ok(
+      await call(t, `/api/v1/accounts/${source.accountId}/place-templates`, {
+        as: ibrahim,
+        body: {
+          ...template,
+          pictureFileId: (up.json() as { id: string }).id,
+          locationIds: [source.id],
+        },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const room = ok(
+      await call(t, `/api/v1/locations/${source.id}/places`, {
+        as: ibrahim,
+        body: { parentId: null, name: 'Office room', kindKey: 'room' },
+      }),
+      201,
+    ).id as string;
+    const furniture = ok(
+      await call(t, `/api/v1/locations/${source.id}/places/from-template`, {
+        as: ibrahim,
+        body: { parentId: room, template: { id: made.id }, name: 'Alex 01' },
+      }),
+      201,
+    ) as unknown as { place: { id: string } };
+    const before = ok(await call(t, `/api/v1/places/${furniture.place.id}`, { as: ibrahim }));
+    expect(before.templatePicture).toMatchObject({ templateId: made.id });
+    return { source, templateId: made.id };
+  }
+
+  /** The source imported into `target` by Alfred: the imported furniture's layout and view. */
+  async function importedFurniture(source: Loc, target: Loc) {
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+    } finally {
+      await forged.cleanup();
+    }
+    const [copy] = await own<{ id: string; layout: { templateId?: string } }>(
+      db,
+      `SELECT id, layout FROM public.places WHERE location_id = $1 AND name = 'Alex 01'`,
+      [target.id],
+    );
+    const view = ok(await call(t, `/api/v1/places/${copy?.id}`, { as: alfred }));
+    return { layout: copy?.layout, templatePicture: view.templatePicture };
+  }
+
+  it('the imported furniture names the imported template, so its picture comes along', async () => {
+    const { source, templateId } = await officeWithFurniture('Office');
+    const target = await newTarget('Office, imported');
+    const copy = await importedFurniture(source, target);
+    const [tpl] = await own<{ id: string }>(
+      db,
+      `SELECT id FROM public.templates WHERE owner_account_id = $1 AND name = 'Alex, office'`,
+      [target.accountId],
+    );
+    expect(tpl?.id).toBeDefined();
+    expect(tpl?.id).not.toBe(templateId);
+    expect(copy.layout?.templateId).toBe(tpl?.id);
+    expect(copy.templatePicture).toMatchObject({ templateId: tpl?.id });
+  });
+
+  it('names the target’s template when one of that name was matched', async () => {
+    // A name of its own: every target is in Alfred's account, where the test above made one.
+    const matched = { ...alex, name: 'Alex, matched' };
+    const { source } = await officeWithFurniture('Office 2', matched);
+    const target = await newTarget('Office 2, imported');
+    const theirs = ok(
+      await call(t, `/api/v1/accounts/${target.accountId}/place-templates`, {
+        as: alfred,
+        body: { ...matched, locationIds: [target.id] },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const copy = await importedFurniture(source, target);
+    expect(copy.layout?.templateId).toBe(theirs.id);
+  });
+
+  it('a thing’s and a place’s size survive export and import', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Pantry');
+    const box = (w: number, d: number, h: number) => ({ w, d, h });
+    const thingSize = { outside: box(330, 380, 300), inside: box(310, 360, 280) };
+    const cupboardSize = { inside: box(900, 550, 2000) };
+    const cupboard = ok(
+      await call(t, `/api/v1/locations/${source.id}/places`, {
+        as: ibrahim,
+        body: { parentId: null, name: 'Tall cupboard', kindKey: 'closet' },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const now = ok(await call(t, `/api/v1/places/${cupboard.id}`, { as: ibrahim })) as unknown as {
+      rowVersion: number;
+    };
+    ok(
+      await call(t, `/api/v1/places/${cupboard.id}`, {
+        as: ibrahim,
+        method: 'PATCH',
+        headers: { 'if-match': String(now.rowVersion) },
+        body: { size: cupboardSize },
+      }),
+    );
+    await createThing(t, ibrahim, source, { name: 'Cool box', size: thingSize });
+    const target = await newTarget('Pantry, imported');
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+    } finally {
+      await forged.cleanup();
+    }
+    const [thing] = await own<{ id: string }>(
+      db,
+      `SELECT id FROM public.things WHERE location_id = $1 AND name = 'Cool box'`,
+      [target.id],
+    );
+    const [place] = await own<{ id: string }>(
+      db,
+      `SELECT id FROM public.places WHERE location_id = $1 AND name = 'Tall cupboard'`,
+      [target.id],
+    );
+    expect(ok(await call(t, `/api/v1/things/${thing?.id}`, { as: alfred })).size).toEqual(
+      thingSize,
+    );
+    expect(ok(await call(t, `/api/v1/places/${place?.id}`, { as: alfred })).size).toEqual(
+      cupboardSize,
+    );
+  });
+});
+
 describe('label sheets and printers (#389)', () => {
   it("come with the export, a printer of the same name keeping the target's own calibration", async () => {
     const target = await newTarget('Home, with a printer');
