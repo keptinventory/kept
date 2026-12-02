@@ -95,7 +95,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   y vietnamita; escribe para encontrar el tuyo en el selector, y elige una región aparte del idioma
   para las fechas, los números y los importes (inglés con `10.11.2026` y `1.234,50` para Alemania),
   guardada en tu cuenta para que los correos, los recordatorios y los PDF la sigan; o elige un
-  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas, salvo el chino simplificado por ahora.
+  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
 
 ## En tu teléfono
 
@@ -138,7 +138,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Copias de seguridad](/es/admin/backups/):** nocturnas, encriptadas, a un directorio, S3 o SFTP,
   cada una con una copia que [se abre sin Kept](/es/admin/read-with-restic/); se configuran y se prueban en
   Administrador → Copias de seguridad. Un bucket o SFTP no necesita nada más una vez que Docker
-  Compose usa el `compose.yaml` de 1.14.9; un directorio sigue necesitando que su disco esté montado en el contenedor.
+  Compose usa el `compose.yaml` de 1.14.9 ([actualizaciones](/es/admin/upgrades/)); un directorio sigue necesitando
+  que su disco esté [montado](/es/admin/backups/#un-destino-de-directorio) en el contenedor.
 - **[Qué necesita](/es/install/hardware/):** un contenedor y Postgres; probado con 1 GB de RAM y
   un núcleo de CPU.
 - **[Modelo de seguridad](/es/admin/security-model/):** sin telemetría; nada sale del servidor a menos

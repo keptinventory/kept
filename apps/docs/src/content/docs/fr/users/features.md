@@ -99,7 +99,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   indépendante de la langue pour les dates, les nombres et les montants (l’anglais avec
   `10.11.2026` et `1.234,50` pour l’Allemagne), enregistrée sur votre compte pour que les e-mails,
   les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants sont lus comme
-  votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues, sauf le chinois simplifié pour l'instant.
+  votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
 
 ## Sur votre téléphone
 
@@ -143,7 +143,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Sauvegardes](/fr/admin/backups/)** : quotidiennes, chiffrées, vers un répertoire, S3 ou SFTP,
   chacune avec une copie qui [s'ouvre sans Kept](/fr/admin/read-with-restic/) ; configurées et testées dans
   Administration → Sauvegardes. Un compartiment ou SFTP n'a besoin de rien d'autre dès que Docker Compose
-  utilise le `compose.yaml` de 1.14.9 ; un répertoire doit toujours être monté dans le conteneur.
+  utilise le `compose.yaml` de 1.14.9 ([mises à niveau](/fr/admin/upgrades/)) ; un répertoire doit toujours être
+  [monté](/fr/admin/backups/#une-cible-répertoire) dans le conteneur.
 - **[Ce qu'il faut](/fr/install/hardware/)** : un conteneur et Postgres ; testé avec 1 Go de RAM et un
   cœur de CPU.
 - **[Modèle de sécurité](/fr/admin/security-model/)** : aucune télémétrie ; rien ne quitte le serveur

@@ -1,0 +1,148 @@
+---
+title: Home Assistant
+description: "Home Assistant 中的 Kept：已逾期、到期和即将过期内容的传感器，每辆车的读数和下次保养，一个日历，以及回传的里程表读数。"
+---
+
+import { Image } from 'astro:assets';
+import diagramLight from '../../../../assets/diagrams/home-assistant-light.svg';
+import diagramDark from '../../../../assets/diagrams/home-assistant-dark.svg';
+
+[Home Assistant](https://www.home-assistant.io/) 的 Kept 集成会显示每个空间里需要你处理的事项，并把读数回传给 Kept，例如汽车集成已经知道的里程表读数。它通过 [个人令牌](/zh/users/mcp-clients/#生成个人令牌) 读取 Kept。
+
+集成：[keptinventory/kept-homeassistant](https://github.com/keptinventory/kept-homeassistant)，以自定义存储库的方式通过 [HACS](https://hacs.xyz/) 安装。
+
+可选：仅当你已经在运行 [Home Assistant](https://www.home-assistant.io/installation/) 时才需要。没有它，Kept 照常工作。
+
+## 应用与集成
+
+<Image src={diagramLight} alt="Kept 运行在你的服务器上或作为 Home Assistant 应用，Home Assistant 中装有 Kept 集成：集成每 5 分钟读取一次 Kept 并回传读数，它的传感器、日历和动作供仪表盘、自动化和日历使用" class="kd-only-light" />
+<Image src={diagramDark} alt="Kept 运行在你的服务器上或作为 Home Assistant 应用，Home Assistant 中装有 Kept 集成：集成每 5 分钟读取一次 Kept 并回传读数，它的传感器、日历和动作供仪表盘、自动化和日历使用" class="kd-only-dark" />
+
+- **应用** 在 Home Assistant OS 上运行 Kept（[安装它](/zh/install/home-assistant/)）。在你自己服务器上运行的 Kept 也一样。
+- **集成** 把 Kept 带进 Home Assistant：传感器、日历和动作。只有集成能添加实体，应用不能。
+- **使用应用时，无需复制任何东西：** Home Assistant 会自动发现 Kept 应用并请求连接；你在 Kept 中允许即可。无需创建令牌，也不需要 https（[从应用设置](#从应用设置)）。
+
+## 开始之前
+
+| 你需要 | 原因 |
+|---|---|
+| **Home Assistant 2026.10 或更高版本** | 集成基于它构建和测试 |
+| Home Assistant 中的 **HACS** | 用它安装集成。[下载 HACS](https://hacs.xyz/docs/use/download/download/)（[所需条件](https://hacs.xyz/docs/use/download/prerequisites/)） |
+| **Kept 1.8.0 或更高版本** | 它提供传感器读取的摘要 |
+| **个人令牌** | 应用只在 HTTPS 下创建令牌（[HTTPS](/zh/install/https/)）；在通过 `http` 访问的家庭网络中，请[在服务器上创建](/zh/admin/cli/#从服务器生成令牌) |
+| **Home Assistant 能访问 Kept** | 同一网络、Tailscale 之类的 VPN，或公网地址。测试方法：在运行 Home Assistant 的机器上打开 Kept 的地址 |
+
+## 你会得到什么
+
+每个空间在 Home Assistant 中是一个设备：
+
+| 实体 | 显示内容 |
+|---|---|
+| **已逾期**、**到期**、**即将过期** | Kept 首页上的数量。`items` 属性列出前 10 项，最紧急的在前 |
+| **已借出**、**已借入** | 未结束的借用。仅在开启了借出的空间 |
+| **不确定**、**长期未见到** | 位置存疑的物品，或超过该空间设定月数未见到的物品 |
+| **库存不足** | 低于最低库存的物品。仅在开启了耗材的空间 |
+| **未摆放**、**物品** | 默认关闭；可在 Home Assistant 中开启 |
+| **到期日期**（日历） | 每个有到期日的事项，作为全天事件 |
+
+每辆车（带计量表的物品，在 **车辆** 下）是其所在空间中的一个设备：
+
+| 实体 | 显示内容 |
+|---|---|
+| **读数** | 最新读数，单位为 km、mi 或小时 |
+| **下次保养** | 到期的日期，或 Kept 根据你的读数估算的日期 |
+| **下次保养读数** | 到期时的读数 |
+
+之后在 Kept 中添加的空间或车辆，会在你重新加载集成后出现。
+
+## 从应用设置
+
+如果 [Kept 应用](/zh/install/home-assistant/) 装在同一个 Home Assistant 中，就无需创建或复制令牌，也不需要 https。
+
+1. 用 HACS **安装** 集成（[设置](#设置) 的第 2 步），然后重启 Home Assistant。
+2. **添加。** **设置 → 设备与服务** 会显示已发现 Kept。添加并确认。
+3. **在 Kept 中允许。** Home Assistant 会显示一个代码并等待。打开 Kept（侧边栏也可以）的 **设置 → 外部连接**：**Home Assistant 请求连接** 会显示同一个代码。点击 **允许**，勾选空间并选择它能做什么，和令牌一样。
+4. **完成。** Home Assistant 会自行完成，并列出你的 Kept 版本和空间。
+
+Home Assistant 得到的是：一个名为 **Home Assistant** 的普通个人令牌，由你创建并以你的身份行事，作用于你勾选的空间。它通过 Home Assistant 的内部网络从 Kept 传到 Home Assistant，从不显示在任何页面上。在 **设置 → 外部连接** 中撤销它。10 分钟内无人允许的请求会结束：从 Home Assistant 重新开始。Kept 只在 Home Assistant 来领取时才创建令牌：如果 Home Assistant 先停止等待，或 Kept 重启，就不会创建令牌。
+
+## 设置
+
+1. **创建令牌。** 在 Kept 中，**设置 → 外部连接 → 新建令牌**。勾选 Home Assistant 应该看到的空间。**只读** 足以支持传感器和日历；**读取与修改** 还允许下面的动作发送读数并将计划标为完成。只有当 Kept 通过 `https` 提供服务时，应用才会创建令牌（[HTTPS](/zh/install/https/)）；通过 `http` 时，由运行服务器的人用 [`kept admin token create`](/zh/admin/cli/#从服务器生成令牌) 创建。
+2. **安装。** 在 HACS 中，**⋮ → 自定义存储库**（[方法](https://hacs.xyz/docs/faq/custom_repositories/)）：添加 `https://github.com/keptinventory/kept-homeassistant`，类型选 **集成**。安装 **Kept**，然后重启 Home Assistant。
+3. **添加。** **设置 → 设备与服务 → 添加集成 → Kept**。输入 Kept 的地址（`https://kept.example.org`）和令牌。只有在你自己网络中使用自签名证书时，才关闭 **检查 HTTPS 证书**。
+4. **检查。** 下一步会列出你的 Kept 版本和令牌能访问的空间。**提交** 即添加它们。
+
+出错时设置过程会告诉你：
+
+| 消息 | 怎么办 |
+|---|---|
+| 无法访问 Kept | 检查地址，以及 Home Assistant 能否访问该主机 |
+| 这不是 Kept | 地址有响应，但来自别的东西：代理页面或其他应用 |
+| 该地址重定向到 HTTPS | 使用它给出的 `https://` 地址 |
+| HTTPS 证书不受信任 | 使用受信任的证书，或针对自签名证书关闭检查 |
+| HTTPS 失败 | Kept 在该端口上通过普通 `http` 提供服务：使用 `http://` |
+| Kept 拒绝了令牌 | 令牌已被撤销、已过期或输错了：创建一个新的 |
+| 这个 Kept 不提供摘要 | 更新 Kept |
+
+集成上的 **配置** 用于选择显示令牌的哪些空间，以及多久读取一次 Kept（每 5 分钟；1 到 60）。令牌被撤销或过期时，Home Assistant 会要求提供新的令牌。
+
+## 在仪表盘上
+
+实体 id 来自 Kept 中的名称。对于名为 **Home** 的空间和名为 **Corolla** 的车：`sensor.home_overdue`、`sensor.home_due`、`sensor.home_expiring`、`sensor.home_lent_out`、`sensor.home_low_stock`、`calendar.home_due_dates`、`sensor.corolla_reading`、`sensor.corolla_next_service`。在 **设置 → 设备与服务 → Kept** 下查看你自己的。
+
+每个数量一张 [磁贴卡片](https://www.home-assistant.io/dashboards/tile/)，或者一张 [实体卡片](https://www.home-assistant.io/dashboards/entities/)：
+
+```yaml
+type: entities
+title: Kept, Home
+entities:
+  - sensor.home_overdue
+  - sensor.home_due
+  - sensor.home_expiring
+  - sensor.home_lent_out
+  - sensor.home_low_stock
+  - sensor.corolla_next_service
+```
+
+**到期日期** 日历显示在 Home Assistant 的 **日历** 面板中。
+
+## 动作
+
+**Kept：记录读数**（`kept.log_reading`）为车辆（或按 id 指定的计量表：**读数** 传感器的 `meter_id`）发送一个读数。它在 Kept 中显示为来自 Home Assistant 的读数。Kept 会拒绝比上一个读数更低的读数，动作会失败并附上 Kept 给出的原因；Kept 认为不太可能的跳变会在收件箱中等待审核。
+
+**Kept：将计划标为完成**（`kept.complete_schedule`）将某个计划在某天（今天，按该空间的时区）标为完成，并记录这次保养；对于按计量表的计划，会附上读数。一次性计划随后即完成并从数量中移除；再次标为完成会失败。
+
+两者都需要 **读取与修改** 令牌。
+
+### 汽车里程表，发送到 Kept
+
+当汽车里程表 10 分钟内不再变化（车已停好）时：
+
+```yaml
+alias: Odometer to Kept
+triggers:
+  - trigger: state
+    entity_id: sensor.my_car_odometer
+    for: "00:10:00"
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state | is_number }}"
+actions:
+  - action: kept.log_reading
+    data:
+      device_id: YOUR_KEPT_VEHICLE_DEVICE_ID
+      value: "{{ trigger.to_state.state | float }}"
+mode: queued
+```
+
+`sensor.my_car_odometer` 是你的汽车集成提供的传感器。在自动化编辑器中，在动作的 **车辆** 字段里选择 Kept 车辆来填写 `device_id`。按 Kept 中该车辆计量表的单位发送读数。
+
+## 更新或移除
+
+- **更新：** 新版本会出现在 **设置 → 更新** 下（由 HACS 添加到那里）。安装它并重启 Home Assistant。
+- **移除：** **设置 → 设备与服务 → Kept → ⋮ → 删除**，然后在 HACS 中移除 **Kept** 并重启。在 Kept 中撤销令牌：**设置 → 外部连接**。
+
+## 它读取什么
+
+每隔几分钟，使用令牌读取：`GET /api/v1/summary`（每个空间的数量）、`GET /api/v1/vehicles` 和 `GET /api/v1/agenda` 的第一页。日历按显示的日期读取 `GET /api/v1/agenda`。动作使用 `POST /api/v1/meters/{id}/readings` 和 `POST /api/v1/schedules/{id}/complete`。令牌只能看到它自己的空间，且绝不会超过你能看到的范围。同一份摘要也供 [仪表盘小组件](/zh/users/dashboards/) 使用。

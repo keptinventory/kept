@@ -6,6 +6,8 @@
  * words and the logo in a dark ink: white on that blue is under 3:1. The label is the page's
  * language; the logo is decoration (the link's name is the label).
  */
+import { langOf } from '../i18n';
+
 const MY_LINK =
   'https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fkeptinventory%2Fkept';
 
@@ -18,8 +20,9 @@ const labels: Record<string, string> = {
   vi: 'Thêm Kept vào Home Assistant',
   uk: 'Додати Kept до Home Assistant',
   es: 'Añade Kept a Home Assistant',
+  zh: '将 Kept 添加到 Home Assistant',
 };
-const lang = Astro.locals.starlightRoute?.lang ?? 'en';
+const lang = langOf(Astro.locals.starlightRoute?.lang);
 const label = labels[lang] ?? labels.en;
 ---
 

@@ -51,7 +51,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Chia sẻ một địa điểm](/vi/users/sharing/)**: mời mọi người với vai trò (quản trị, thành viên, người xem) và ngày kết thúc tùy chọn; tài khoản được quản lý cho người không có email; liên kết chỉ đọc cho người không có tài khoản.
 - **[Đăng nhập và bảo mật](/vi/users/sign-in-security/)**: khóa truy cập và xác thực hai yếu tố; trên mạng nhà qua http thường, [đăng nhập miễn là quản trị viên đặt](/vi/install/home-network/#giữ-trong-mạng-của-bạn); một Kept trên [nhiều hơn một địa chỉ](/vi/install/home-network/#hơn-một-địa-chỉ), như tên LAN và tên Tailscale.
-- **Ngôn ngữ**: tiếng Ả Rập (phải sang trái), tiếng Anh, tiếng Đức, tiếng Pháp, tiếng Tây Ban Nha, tiếng Trung giản thể, tiếng Ukraina, tiếng Việt và tiếng Ý; gõ để tìm ngôn ngữ của bạn trong bộ chọn, và chọn một vùng tách khỏi ngôn ngữ cho ngày, số và số tiền (tiếng Anh với `10.11.2026` và `1.234,50` cho Đức), được lưu trong tài khoản để email, lời nhắc và PDF theo nó; hoặc chọn một định dạng ngày. Số tiền được đọc theo cách vùng của bạn viết. [PDF](/vi/users/reports/), gói yêu cầu bồi thường và bản sao đọc được đều xuất ra bằng ngôn ngữ của bạn. Tài liệu về sử dụng, quản trị và cài đặt cũng có ở tất cả các ngôn ngữ này, trừ tiếng Trung giản thể (tạm thời chưa có).
+- **Ngôn ngữ**: tiếng Ả Rập (phải sang trái), tiếng Anh, tiếng Đức, tiếng Pháp, tiếng Tây Ban Nha, tiếng Trung giản thể, tiếng Ukraina, tiếng Việt và tiếng Ý; gõ để tìm ngôn ngữ của bạn trong bộ chọn, và chọn một vùng tách khỏi ngôn ngữ cho ngày, số và số tiền (tiếng Anh với `10.11.2026` và `1.234,50` cho Đức), được lưu trong tài khoản để email, lời nhắc và PDF theo nó; hoặc chọn một định dạng ngày. Số tiền được đọc theo cách vùng của bạn viết. [PDF](/vi/users/reports/), gói yêu cầu bồi thường và bản sao đọc được đều xuất ra bằng ngôn ngữ của bạn. Tài liệu về sử dụng, quản trị và cài đặt cũng có ở tất cả các ngôn ngữ này.
 
 ## Trên điện thoại của bạn
 
@@ -75,7 +75,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 ## Chạy nó
 
 - **[Cài đặt Kept](/vi/install/)**: chọn cách bạn chạy Kept (Docker Compose, Kubernetes, từ mã nguồn hoặc Home Assistant) và làm theo các bước trên một trang.
-- **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/); được thiết lập và kiểm tra trong Quản trị → Sao lưu. Bucket hoặc SFTP không cần gì thêm khi Docker Compose dùng `compose.yaml` của 1.14.9; thư mục vẫn cần được gắn vào container.
+- **[Sao lưu](/vi/admin/backups/)**: hàng đêm, được mã hóa, đến thư mục, S3 hoặc SFTP, mỗi cái với một bản sao [mở không cần Kept](/vi/admin/read-with-restic/); được thiết lập và kiểm tra trong Quản trị → Sao lưu. Bucket hoặc SFTP không cần gì thêm khi Docker Compose dùng `compose.yaml` của 1.14.9 ([nâng cấp](/vi/admin/upgrades/)); thư mục vẫn cần được [gắn vào container](/vi/admin/backups/#một-đích-thư-mục).
 - **[Những gì nó cần](/vi/install/hardware/)**: một container và Postgres; thử nghiệm trên 1 GB RAM và một nhân CPU.
 - **[Mô hình bảo mật](/vi/admin/security-model/)**: không có telemetry; không có gì rời máy chủ trừ khi bạn bật nó.
 - **[Có gì mới](/vi/users/first-run/#7-xem-hướng-dẫn)**: sau khi cập nhật, phiên bản bạn đã dùng trước đó, điểm nhấn của bản phát hành và các bản bạn đã bỏ qua, gộp bên dưới.

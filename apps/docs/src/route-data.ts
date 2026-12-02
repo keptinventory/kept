@@ -96,13 +96,14 @@ const OG_LOCALES: Record<string, string> = {
   it: 'it_IT',
   uk: 'uk_UA',
   vi: 'vi_VN',
+  zh: 'zh_CN',
 };
 
 export const onRequest = defineRouteMiddleware(async (context, next) => {
   await next();
   const route = context.locals.starlightRoute;
   const { head } = route;
-  const apiLabel = (sidebarLabels[API_GROUP] as Record<string, string>)[route.lang];
+  const apiLabel = (sidebarLabels[API_GROUP] as Record<string, string>)[langOf(route.lang)];
   if (apiLabel) {
     route.sidebar = route.sidebar.map((entry) =>
       entry.type === 'group' && entry.label === API_GROUP ? { ...entry, label: apiLabel } : entry,
@@ -117,7 +118,7 @@ export const onRequest = defineRouteMiddleware(async (context, next) => {
     else head.push({ tag: 'meta', attrs: { [key]: value, content }, content: '' });
   };
 
-  meta('property', 'og:locale', OG_LOCALES[route.lang] ?? route.lang);
+  meta('property', 'og:locale', OG_LOCALES[langOf(route.lang)] ?? route.lang);
 
   // The page's path with no base and no locale ('install/compose', '' for a landing page).
   let path = context.url.pathname;

@@ -19,6 +19,7 @@ const ITALIAN: Record<string, RegExp> = {
   it: /italiano/i,
   uk: /італійськ/i,
   vi: /tiếng Anh|\bÝ\b/,
+  zh: /意大利/,
 };
 
 describe('the map shapes description', () => {
