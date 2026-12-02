@@ -291,7 +291,7 @@ describe('label payload', () => {
     await own(db, `UPDATE public.places SET kind_key = 'wine_cellar' WHERE id = $1`, [cellar]);
     await own(
       db,
-      `INSERT INTO public.short_ids (code, location_id, place_id) VALUES ('C3L7RA', $1, $2)`,
+      `INSERT INTO public.short_ids (code, location_id, place_id) VALUES ('C3M7RA', $1, $2)`,
       [home.id, cellar],
     );
     const { json } = await raw({ kind: 'place', id: cellar });
