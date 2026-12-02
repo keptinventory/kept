@@ -104,7 +104,8 @@ instead of a new one. Things whose ID is still pending can't be printed yet.
 **Scan** on Home and Search opens the camera. On a phone with more than one back camera,
 **Switch camera** (the camera button at the side of the view) moves to the next one: if a small
 label won't come into focus, try another. The phone remembers the one you chose, and
-[scan sessions](/users/scanning-sessions/) use it too.
+[scan sessions](/users/scanning-sessions/) use it too. If the next one doesn't open (it is gone,
+or turns out to face you), the usual back camera comes back and nothing is remembered.
 
 | You scan | Kept |
 |---|---|

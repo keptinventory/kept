@@ -304,6 +304,35 @@ describe('PUT /api/v1/things/:id/photo-order, racing', () => {
     expect(await photoIds(lamp)).toEqual([a.id, b.id]);
   });
 
+  // The #606 review: the thing locked is the one the photo was on when it was read. A photo that
+  // moved to another thing while the change waited for that lock is refused, not changed under a
+  // lock on the wrong thing. The change names the version the move left (2), so the version
+  // check alone can't refuse it.
+  it('refuses a photo change (409) when the photo moved to another thing while it waited', async () => {
+    const lamp = await seedThing(db, home, 'Floor lamp');
+    const shade = await seedThing(db, home, 'Lamp shade');
+    const a = await addPhoto(t, ann, lamp);
+    let pending: Promise<Awaited<ReturnType<typeof call>>> | undefined;
+    await ownerTx(db, async (c) => {
+      await c.query('SELECT 1 FROM public.things WHERE id = $1 FOR NO KEY UPDATE', [lamp]);
+      pending = call(t, `/api/v1/attachments/${a.id}`, {
+        as: ann,
+        method: 'PATCH',
+        body: { name: 'Front' },
+        headers: { 'if-match': '2' },
+      });
+      await new Promise((r) => setTimeout(r, 500));
+      await c.query('UPDATE public.attachments SET thing_id = $2 WHERE id = $1', [a.id, shade]);
+    });
+    const res = await (pending as NonNullable<typeof pending>);
+    expect(res.statusCode, res.body).toBe(409);
+    const [row] = await own<{ name: string | null; thing_id: string }>(
+      'SELECT name, thing_id FROM public.attachments WHERE id = $1',
+      [a.id],
+    );
+    expect(row).toEqual({ name: null, thing_id: shade });
+  });
+
   it('locks the thing before a capture numbers the photos it attaches', async () => {
     const tent = await seedThing(db, home, 'Tent');
     const a = await addPhoto(t, ann, tent);

@@ -854,7 +854,7 @@ msgid "Adds fuel, things you run out of, passwords and codes, moving house, and 
 msgstr "开启加油/充电、消耗品、密码与编码、搬家打包，以及「连接 ChatGPT 或 Claude」。"
 
 msgid "Adds receipts and warranties, reminders, lending, paperwork and vehicles."
-msgstr "新增收据与保修、提醒、借出记录、单据文书及车辆管理功能。"
+msgstr "新增收据与保修、提醒、借出记录、文档与单据及车辆管理功能。"
 
 msgid "Admin"
 msgstr "管理员"
@@ -5812,7 +5812,7 @@ msgid "Things you run out of"
 msgstr "易耗物品"
 
 msgid "Things, vehicles and paperwork."
-msgstr "物品、车辆与单据文书。"
+msgstr "物品、车辆、文档与单据。"
 
 msgid "This account runs the server: users, sign-up and backups. It can't see inside anyone's home unless they invite it."
 msgstr "此账号负责管理服务器：用户、注册和备份。除非受邀，否则无法查看任何人的空间内容。"
@@ -8414,11 +8414,11 @@ msgstr "标签打印机 · 每件物品一张标签"
 msgid "{width} mm tape"
 msgstr "{width} mm 标签带"
 
-msgid "Label maker · QR code, short ID and name"
-msgstr "标签打印机 · 二维码、短 ID 与名称"
+msgid "Label maker{separator}QR code, short ID and name"
+msgstr "标签打印机{separator}二维码、短 ID 与名称"
 
-msgid "Label maker · short ID large, and the name"
-msgstr "标签打印机 · 大号短 ID 与名称"
+msgid "Label maker{separator}short ID large, and the name"
+msgstr "标签打印机{separator}大号短 ID 与名称"
 
 msgid "{paper} sheet · {count}"
 msgstr "{paper} 规格 · {count}"
@@ -9475,7 +9475,7 @@ msgid "Runs out soon"
 msgstr "即将到期"
 
 msgid "Search your paperwork"
-msgstr "搜索你的文档资料"
+msgstr "搜索你的文档与单据"
 
 msgid "Share {what}"
 msgstr "共享 {what}"
@@ -9513,8 +9513,8 @@ msgstr "{0, plural, one {# 份文档} other {# 份文档}}"
 msgid "{0, plural, one {# year} other {# years}}"
 msgstr "{0, plural, one {# 年} other {# 年}}"
 
-msgid "{0} · overdue"
-msgstr "{0} · 已逾期"
+msgid "{line}{separator}overdue"
+msgstr "{line}{separator}已逾期"
 
 msgid "{0} from {started}"
 msgstr "{0}（自 {started} 起）"
@@ -13518,7 +13518,7 @@ msgid "Looked through the paperwork in {where}"
 msgstr "已查阅 {where} 中的相关文档"
 
 msgid "Looked through the paperwork"
-msgstr "已查阅文档资料"
+msgstr "已查阅文档与单据"
 
 msgid "Looked in {where}"
 msgstr "已检查 {where}"
@@ -19775,7 +19775,7 @@ msgid "Move it, lend it, print its label or move it to the Trash."
 msgstr "移动、借出、打印标签，或移入回收站。"
 
 msgid "Details, paperwork, history and the rest, each in its own tab. Tap a photo to see it full screen."
-msgstr "详情、文档资料、历史记录等内容各自独立分页。轻点照片可全屏查看。"
+msgstr "详情、文档与单据、历史记录等内容各自独立分页。轻点照片可全屏查看。"
 
 msgid "List, Grid, Graph or Map"
 msgstr "列表、网格、关系图或平面图"
@@ -20702,7 +20702,7 @@ msgstr "{units, plural, one {19 英寸机架，#U} other {19 英寸机架，#U}}
 
 msgctxt "rack"
 msgid "Units"
-msgstr "单位"
+msgstr "机架单位"
 
 msgid "How many rack units (U) high."
 msgstr "高度占多少个机架单位（U）。"
@@ -20881,8 +20881,9 @@ msgstr "小于 {smallest}：尺寸过小，无法在平面图上显示。"
 msgid "Couldn't change the units"
 msgstr "无法更改单位"
 
+msgctxt "measurement"
 msgid "Units"
-msgstr "单位"
+msgstr "计量单位"
 
 msgid "Sizes on the map, label sizes, fuel use and a new vehicle’s odometer. What you’ve saved stays as it is."
 msgstr "用于地图尺寸、标签尺寸、油耗单位以及新车辆的里程表单位。已保存的记录保持不变。"

@@ -250,7 +250,7 @@ function UnitsChoice() {
   };
   return (
     <Segmented<Units>
-      label={t`Units`}
+      label={t({ message: 'Units', context: 'measurement' })}
       value={units}
       onChange={choose}
       description={
