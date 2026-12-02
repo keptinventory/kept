@@ -95,7 +95,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   y vietnamita; escribe para encontrar el tuyo en el selector, y elige una región aparte del idioma
   para las fechas, los números y los importes (inglés con `10.11.2026` y `1.234,50` para Alemania),
   guardada en tu cuenta para que los correos, los recordatorios y los PDF la sigan; o elige un
-  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas, salvo el chino simplificado por ahora.
+  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
 
 ## En tu teléfono
 
