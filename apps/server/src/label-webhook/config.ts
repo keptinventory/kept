@@ -1,0 +1,142 @@
+import {
+  type Aad,
+  type Keyring,
+  type MasterKey,
+  open,
+  type Sealed,
+  seal,
+} from '../crypto/envelope.js';
+import { invalid } from '../http/errors.js';
+import { parseWebhookUrl } from '../webhooks/service.js';
+
+// A location's label webhook (kept#624): the secret (optional), the free parameters and a bound
+// copy of the target (url, header name), sealed together as `label_webhooks|<id>|config`. The
+// plain `url` and `header_name` columns stay for the settings page; what is sent to comes from
+// the sealed copy, and a column that no longer matches it stops the send
+// (`resolveLabelWebhookTarget`). The secret is never answered, logged or audited.
+
+export type LabelWebhookConfig = {
+  secret: string | null;
+  params: Record<string, string>;
+  url: string;
+  headerName: string | null;
+};
+
+export const MAX_SECRET_CHARS = 512;
+export const MAX_PARAMS = 20;
+export const MAX_PARAM_VALUE_CHARS = 200;
+
+export const labelWebhookAad = (id: string): Aad => ({
+  table: 'label_webhooks',
+  rowId: id,
+  fieldKey: 'config',
+});
+
+export function sealLabelWebhookConfig(
+  master: MasterKey,
+  id: string,
+  config: LabelWebhookConfig,
+): Sealed {
+  return seal(master, JSON.stringify(config), labelWebhookAad(id));
+}
+
+export function openLabelWebhookConfig(
+  keyring: Keyring,
+  id: string,
+  sealed: Sealed,
+): LabelWebhookConfig {
+  const parsed = JSON.parse(open(keyring, sealed, labelWebhookAad(id)).toString('utf8'));
+  return {
+    secret: typeof parsed.secret === 'string' ? parsed.secret : null,
+    params: parsed.params && typeof parsed.params === 'object' ? { ...parsed.params } : {},
+    url: String(parsed.url),
+    headerName: typeof parsed.headerName === 'string' ? parsed.headerName : null,
+  };
+}
+
+/** Thrown when the plain url/header columns differ from the sealed copy. Carries no value. */
+export class LabelWebhookTargetMismatch extends Error {
+  constructor() {
+    super('The label webhook target no longer matches its sealed configuration.');
+    this.name = 'LabelWebhookTargetMismatch';
+  }
+}
+
+/**
+ * The target to send to, taken from the OPENED (sealed) config, never from the plain columns.
+ * A row whose columns were changed without resealing (database access, a restore) fails here.
+ */
+export function resolveLabelWebhookTarget(
+  row: { url: string; headerName: string | null },
+  opened: LabelWebhookConfig,
+): { url: string; headerName: string | null } {
+  if (row.url !== opened.url || row.headerName !== opened.headerName) {
+    throw new LabelWebhookTargetMismatch();
+  }
+  return { url: opened.url, headerName: opened.headerName };
+}
+
+/** The address as saved: http or https (any case), a host, no credentials, no #fragment. */
+export function labelWebhookUrl(raw: string): string {
+  const url = parseWebhookUrl(raw);
+  if (!url.hostname) throw invalid('url: an address with a host name.');
+  return url.toString();
+}
+
+const HEADER_RE = /^[A-Za-z][A-Za-z0-9-]{0,99}$/;
+const BLOCKED_HEADERS = new Set([
+  'host',
+  'transfer-encoding',
+  'connection',
+  'keep-alive',
+  'expect',
+  'upgrade',
+  'te',
+  'trailer',
+  'user-agent',
+  'accept-encoding',
+  'cookie',
+]);
+const BLOCKED_PREFIXES = ['content-', 'kept-', 'proxy-'];
+
+/** The header the secret travels in; empty means none. Allowlist plus names Kept or HTTP own. */
+export function headerNameOf(raw: string | null | undefined): string | null {
+  const name = (raw ?? '').trim();
+  if (name === '') return null;
+  const lower = name.toLowerCase();
+  if (
+    !HEADER_RE.test(name) ||
+    BLOCKED_HEADERS.has(lower) ||
+    BLOCKED_PREFIXES.some((p) => lower.startsWith(p))
+  ) {
+    throw invalid('header name: letters, digits and hyphens, not one Kept or HTTP itself uses.');
+  }
+  return name;
+}
+
+/** Free parameters sent along in every payload: at most 20, short names and values. */
+export function paramsOf(raw: unknown): Record<string, string> {
+  if (raw === undefined || raw === null) return {};
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw invalid('params: an object.');
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length > MAX_PARAMS) throw invalid(`params: at most ${MAX_PARAMS}.`);
+  const out: Record<string, string> = {};
+  for (const [key, value] of entries) {
+    if (!/^[A-Za-z0-9_.-]{1,64}$/.test(key)) {
+      throw invalid('params: names of letters, digits, _ . - (at most 64).');
+    }
+    if (typeof value !== 'string' || value.length > MAX_PARAM_VALUE_CHARS) {
+      throw invalid(`params: values are text of at most ${MAX_PARAM_VALUE_CHARS} characters.`);
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
+/** The secret as given: printable ASCII, no spaces, at most 512 characters. */
+export function secretOf(raw: string): string {
+  if (!raw || raw.length > MAX_SECRET_CHARS || !/^[\x21-\x7e]+$/.test(raw)) {
+    throw invalid(`secret: printable characters without spaces, at most ${MAX_SECRET_CHARS}.`);
+  }
+  return raw;
+}
