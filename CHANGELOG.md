@@ -3,6 +3,26 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.10 (2026-12-02)
+
+### Highlights
+
+- **Kept's docs in Simplified Chinese.** Every user, admin and install page at keptinventory.info is now in Simplified Chinese too, so the docs speak every language the app does (#626).
+- **Clearer words in Chinese and Spanish.** In Chinese, AI models read 模型, the Complete preset 完整模式, the home screen's Shortcuts 快捷方式, and Type the code 输入编码. In Spanish, the preset and a full kit read Completo and the schedule button Completar (#627).
+
+### Fixes
+
+- **i18n:** Chinese words for AI models, the Complete preset, Shortcuts and Type the code (#627) (2c57a46)
+
+### Documentation
+
+- Kept's docs in Simplified Chinese (#626) (c86e930)
+- **release:** the 1.14.9 record (#625) (7915ba5)
+
+### Contributors
+
+@canblmz1, @ibrahimroshdy
+
 ## 1.14.9 (2026-12-02)
 
 ### Highlights

@@ -38,9 +38,9 @@ KEPT_PUBLIC_URL=https://kept.example.org
 Caddy 读取 Compose 文件旁边的 `docker/caddy/Caddyfile`。仓库的代码检出中两个文件都有；没有检出的安装只需下载一次：
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.9/compose.full.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.10/compose.full.yaml
 mkdir -p docker/caddy
-curl -fsSLo docker/caddy/Caddyfile https://raw.githubusercontent.com/keptinventory/kept/v1.14.9/docker/caddy/Caddyfile
+curl -fsSLo docker/caddy/Caddyfile https://raw.githubusercontent.com/keptinventory/kept/v1.14.10/docker/caddy/Caddyfile
 docker compose --profile https up -d
 ```
 
