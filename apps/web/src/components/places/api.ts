@@ -61,6 +61,13 @@ export const placeApi = {
   /** One of its places a step up or down, while `id` is in Custom order. */
   reorder: (id: string, body: ReorderBody) => api.post<ReorderResult>(p.placeReorder(id), body),
   label: (id: string) => api.post<LabelResult>(p.placeLabel(id)),
+  /**
+   * #435: the photos named go first, in that order, the others after them as they were; the
+   * first is the place's cover ("Make cover" names one). With `expected`, the order the caller saw
+   * (the first 50), a 409 when the order no longer starts with it. As a thing's (#503).
+   */
+  photoOrder: (id: string, order: readonly string[], expected?: readonly string[]) =>
+    api.put<{ order: string[] }>(p.placePhotoOrder(id), expected ? { order, expected } : { order }),
   emptyInto: (thingId: string, body: EmptyIntoBody) =>
     api.post<MoveResult>(p.thingEmptyInto(thingId), body),
 };

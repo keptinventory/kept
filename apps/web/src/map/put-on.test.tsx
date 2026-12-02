@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -442,13 +443,19 @@ describe('Add on it with things not on the map yet (#152)', () => {
       view: v,
       contents: contentsOf(v),
     });
-    // The room's card links to the place, so it renders inside a router.
+    // The room's card links to the place, so it renders inside a router, and reads the room's
+    // cover photo (#435), so it has a query client.
     const root = createRootRoute({ component: () => <MapCard {...props} /> });
     const router = createRouter({
       routeTree: root,
       history: createMemoryHistory({ initialEntries: ['/'] }),
     });
-    await renderUI(<RouterProvider router={router} />);
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await renderUI(
+      <QueryClientProvider client={qc}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
     expect(await screen.findByText('Put on the map')).toBeTruthy();
     const offered = screen
       .getAllByRole('button')

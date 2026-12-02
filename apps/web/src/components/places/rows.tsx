@@ -56,7 +56,11 @@ export function PlaceRowView({ place, trailing }: { place: PlaceNode; trailing?:
     <div className="flex items-center">
       <Link to="/p/$id" params={{ id: addressOf(place) }} className={rowLink}>
         <Tile>
-          <TypeIcon icon={placeIcon(place)} />
+          {place.thumbUrl ? (
+            <img src={place.thumbUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <TypeIcon icon={placeIcon(place)} />
+          )}
         </Tile>
         <span className="grid min-w-0 flex-1 gap-0.5">
           <span className="font-semibold text-[15px] leading-snug [overflow-wrap:anywhere]">
@@ -98,8 +102,8 @@ const tileName: Record<TileSize, string> = {
 };
 
 /**
- * A place as a grid tile (1.1): its kind's icon in a square, its name and what it holds. Small
- * is the name alone; Large is a wider picture (#139).
+ * A place as a grid tile (1.1): its cover photo (#435), else its kind's icon, in a square, its
+ * name and what it holds. Small is the name alone; Large is a wider picture (#139).
  */
 export function PlaceTile({ place, size = 'medium' }: { place: PlaceNode; size?: TileSize }) {
   const nameOf = usePlaceName();
@@ -113,12 +117,17 @@ export function PlaceTile({ place, size = 'medium' }: { place: PlaceNode; size?:
       <span
         aria-hidden="true"
         className={cn(
-          'grid w-full place-items-center rounded-lg border border-line bg-surface text-ink-3',
-          // A place has an icon, never a photo: a Large one stays a band, not a page of space.
-          size === 'large' ? 'aspect-[2/1] [&_svg]:size-10' : tilePicture[size],
+          'grid w-full place-items-center overflow-hidden rounded-lg border border-line bg-surface text-ink-3',
+          // A place's icon in a Large tile stays a band, not a page of space; its cover photo
+          // takes a thing's photo's shape.
+          size === 'large' && !place.thumbUrl ? 'aspect-[2/1] [&_svg]:size-10' : tilePicture[size],
         )}
       >
-        <TypeIcon icon={placeIcon(place)} />
+        {place.thumbUrl ? (
+          <img src={place.thumbUrl} alt="" className="size-full object-cover" />
+        ) : (
+          <TypeIcon icon={placeIcon(place)} />
+        )}
       </span>
       <span className={cn('font-semibold [overflow-wrap:anywhere]', tileName[size])}>
         <bdi>{nameOf(place)}</bdi>

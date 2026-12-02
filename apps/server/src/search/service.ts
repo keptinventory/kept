@@ -104,6 +104,8 @@ export type SearchResult = {
     kindKey: string;
     icon: string | null;
     path: PathStep[];
+    /** #435: its cover photo's thumbnail, or null. */
+    thumbUrl: string | null;
   }[];
   people: { id: string; displayName: string; ownerAccountId: string }[];
   vendors: { id: string; name: string; kind: VendorKind; ownerAccountId: string }[];
@@ -393,16 +395,26 @@ export async function search(
   const suggestions =
     nothing && withQ && !query.cursor ? await didYouMean(client, terms, { location }) : [];
 
+  const placeKeys =
+    files && places.length > 0
+      ? await thumbKeysOf(
+          client,
+          places.map((pl) => pl.cover_file_id),
+        )
+      : new Map();
   return {
     things,
-    places: places.map((pl) => ({
-      id: pl.id,
-      locationId: pl.location_id,
-      name: pl.name,
-      kindKey: pl.kind_key,
-      icon: pl.icon,
-      path: pathOf(pl.path),
-    })),
+    places: await Promise.all(
+      places.map(async (pl) => ({
+        id: pl.id,
+        locationId: pl.location_id,
+        name: pl.name,
+        kindKey: pl.kind_key,
+        icon: pl.icon,
+        path: pathOf(pl.path),
+        thumbUrl: await thumbUrlOf(files, placeKeys, pl.cover_file_id),
+      })),
+    ),
     people: people.map((x) => ({
       id: x.id,
       displayName: x.display_name,

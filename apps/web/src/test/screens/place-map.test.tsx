@@ -8,6 +8,7 @@
  */
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PIXEL } from '@/api/inventory/mock/files';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { mockMapView } from '@/api/map/mock';
 import { mapPaths } from '@/api/map/paths';
@@ -212,6 +213,43 @@ describe("a place's map", () => {
     );
     expect(within(await mapCrumb()).getByText('Kitchen')).toBeInTheDocument();
     expect(screen.queryByText(/isn’t/)).not.toBeInTheDocument();
+  });
+
+  // #435: the room's card shows its cover photo.
+  it('shows the room’s cover photo on its card', async () => {
+    const state = ownerScenario();
+    const kitchen = state.inventory.places.find((x) => x.id === P.kitchen);
+    if (!kitchen) throw new Error('the fixtures have a Kitchen');
+    const thumb = `${PIXEL}#kitchen`;
+    state.inventory.attachments.push({
+      id: 'kitchen-photo',
+      role: 'photo',
+      sort: 0,
+      file: {
+        id: 'kitchen-photo-file',
+        sha256: '0'.repeat(64),
+        bytes: 1,
+        mime: 'image/png',
+        class: 'photo',
+        hasGps: false,
+        width: 1,
+        height: 1,
+        derivativeState: 'ready',
+        thumbUrl: thumb,
+        displayUrl: thumb,
+      },
+      url: null,
+      subject: { placeId: P.kitchen },
+      createdBy: { displayName: 'Ibrahim' },
+      rowVersion: 1,
+      locationId: kitchen.locationId,
+    });
+    await renderApp(`/p/${P.kitchen}?view=map`, { state });
+    await findHeading('Kitchen');
+    const map = await screen.findByRole('region', { name: 'Map of Home' });
+    await waitFor(() =>
+      expect([...map.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toContain(thumb),
+    );
   });
 
   it('opens a floor on that floor', async () => {

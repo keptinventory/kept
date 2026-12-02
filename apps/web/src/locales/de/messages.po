@@ -29521,6 +29521,54 @@ msgstr "Zum Titelbild machen, Foto {n}"
 msgid "Camera switched"
 msgstr "Kamera gewechselt"
 
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Titelbild hinzufügen"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Titelbild ändern"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Foto auswählen"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Titelbild"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "Das Titelbild von {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "Aus seinen Fotos"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Als Titelbild behalten"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Foto {0} als Titelbild behalten"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "Foto {n} bleibt als Titelbild bei {where}; die anderen ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Posteingang."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Foto {n}, das Titelbild"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "Das Titelbild erscheint oben bei <0>{name}</0>, auf seiner Kachel, in der Suche und auf der Karte."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "Die Fotos bleiben bei {where}, Foto {n} als Titelbild. Die Entwürfe und ihre Bilder bleiben im Posteingang."
+
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"
 msgstr "Aktualisiert auf <0>{version}</0>"

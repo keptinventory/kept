@@ -1206,6 +1206,20 @@ describe('writes', () => {
       { subject_type: 'thing', subject_id: thing.id },
     );
     expect(mcp.url).toMatch(/^https:\/\/kept\.test\/t\//);
+    // #435: a place's photo opens its page on the cover's sheet; anything else, the page.
+    const porch = await data(louis, 'create_place', { location_id: home.id, name: 'Porch' });
+    const cover = await data(louis, 'attach_link', {
+      subject_type: 'place',
+      subject_id: porch.place.id,
+      role: 'photo',
+    });
+    expect(cover.url).toMatch(/^\/p\/[0-9A-Za-z-]+\?cover=add$/);
+    const page = await data(louis, 'attach_link', {
+      subject_type: 'place',
+      subject_id: porch.place.id,
+      role: 'manual',
+    });
+    expect(page.url).toMatch(/^\/p\/[0-9A-Za-z-]+$/);
   });
 
   it('log_reading logs on the thing’s one meter; a reading that runs backwards goes to the Inbox', async () => {

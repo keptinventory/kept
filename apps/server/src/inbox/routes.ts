@@ -7,6 +7,7 @@ import { scopedRead, scopedWrite } from '../http/write.js';
 import {
   addPlaces,
   closeRoom,
+  DoneBody,
   markRoomSeen,
   PlacesBody,
   retryRoom,
@@ -172,8 +173,11 @@ export async function inboxRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
   );
   app.post(
     '/api/v1/inbox/:id/room/done',
-    item(Empty, z.object({ photosKept: z.boolean() })),
-    (req, reply) => act(req, reply, (ctx, id, v) => closeRoom(ctx, id, v, 'done')),
+    item(DoneBody, z.object({ photosKept: z.boolean() })),
+    (req, reply) =>
+      act(req, reply, (ctx, id, v) =>
+        closeRoom(ctx, id, v, 'done', req.body as z.infer<typeof DoneBody>),
+      ),
   );
   app.post(
     '/api/v1/inbox/:id/room/discard',

@@ -132,6 +132,8 @@ export async function resolveItem(
   item: ItemRow,
   resolution: 'accepted' | 'edited' | 'discarded' | 'merged' | 'linked' | 'restored' | 'dismissed',
   undoable: Date | null = null,
+  /** More of what the resolution did, on the audit row (a Room card's kept cover, #435). */
+  more: Record<string, string> = {},
 ): Promise<void> {
   await ctx.client.query(
     `UPDATE public.inbox_items
@@ -144,8 +146,12 @@ export async function resolveItem(
     actor: actor(ctx.scope),
     action: 'inbox.resolve',
     entity: { type: 'inbox_item', id: item.id },
-    before: { kind: item.kind, resolution: null },
-    after: { kind: item.kind, resolution },
+    before: {
+      kind: item.kind,
+      resolution: null,
+      ...Object.fromEntries(Object.keys(more).map((k) => [k, null])),
+    },
+    after: { kind: item.kind, resolution, ...more },
     requestId: ctx.requestId,
     undoableUntil: undoable,
   });

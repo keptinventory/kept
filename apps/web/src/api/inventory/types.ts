@@ -525,6 +525,9 @@ export type PlaceNode = {
   boxCount: number;
   /** How the places inside it are ordered: A to Z (the default) or its own order. */
   childOrder: ChildOrder;
+  /** #435: its cover photo's thumbnail; null (or missing, from the phone's copy or a server
+   * before 1.14.9) shows its kind's icon. */
+  thumbUrl?: string | null;
 };
 /** A box in the place tree: a leaf under its place, with how many things are directly in it. */
 export type BoxNode = {
@@ -584,6 +587,9 @@ export type PlaceView = {
   secrets: SecretSummary[];
   counts: { places: number; things: number };
   attachments: AttachmentView[];
+  /** #435: which of its photos (in `attachments`) is its cover; null, or missing from a server
+   * before 1.14.9, when it has none. */
+  coverId?: string | null;
   /** Furniture made from a place template (#238): its grid and compartments; null (or missing,
    * from a server before 1.14.4) for any other place. */
   furniture?: FurnitureView | null;
@@ -1265,6 +1271,8 @@ export type AttachmentView = {
   subject: AttachmentSubject;
   /** What people named it (#183): "Insurance 2026". Null or absent: it shows as its role. */
   name?: string | null;
+  /** #435: a room photo still under review (a place's page marks it): never the cover. */
+  inReview?: true;
   /** #348: a purchase's receipt whose file is also the thing's own (Paperwork, a warranty). */
   alsoInPaperwork?: true;
   createdBy: ActorRef;
@@ -1352,6 +1360,8 @@ export type PlaceResult = {
   kindKey: string;
   icon: IconRef | null;
   path: PathStep[];
+  /** #435: its cover photo's thumbnail, or null. */
+  thumbUrl?: string | null;
 };
 export type PersonResult = { id: string; displayName: string; ownerAccountId: string };
 export type VendorResult = { id: string; name: string; kind: VendorKind; ownerAccountId: string };
