@@ -1,4 +1,4 @@
-import { newId } from '@kept/shared';
+import { LABEL_WEBHOOK_MAX_COPIES, newId } from '@kept/shared';
 import type { FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -56,7 +56,7 @@ import { sendLabel } from './send.js';
 
 export const TESTS_PER_MINUTE = 6;
 export const PRINTS_PER_MINUTE = 30;
-export const MAX_COPIES = 99;
+export const MAX_COPIES = LABEL_WEBHOOK_MAX_COPIES;
 
 const IdParams = z.object({ id: z.uuid() });
 const Iso = z.iso.datetime({ offset: true });

@@ -19,6 +19,8 @@ export function useWebhookRoute(locationId: string, enabled = true) {
   const qc = useQueryClient();
   const status = useLabelWebhookStatus(locationId, enabled);
   const ask = async (): Promise<boolean> => {
+    // Not asked for here (the module is off, or the person may not print): never a webhook.
+    if (!enabled) return false;
     if (status.data) return status.data.configured;
     try {
       const s = await qc.fetchQuery({
@@ -33,11 +35,15 @@ export function useWebhookRoute(locationId: string, enabled = true) {
   };
   return {
     /** A webhook is set up (known). */
-    configured: status.data?.configured === true,
+    configured: enabled && status.data?.configured === true,
     /** The answer has not arrived yet. */
     pending: enabled && status.isPending,
     /** Run `webhook` or `browser`, after the answer when it is still on its way. */
     decide: (webhook: () => void, browser: () => void) => {
+      if (!enabled) {
+        browser();
+        return;
+      }
       if (status.data) {
         (status.data.configured ? webhook : browser)();
         return;

@@ -9,9 +9,8 @@
  * 3. A receiver that answers 500: the sheet stays open and says so in Kept's words, never the
  *    receiver's address; "Try again" sends the label once the receiver is back.
  * 4. "Print in browser instead" opens the batch builder for the same thing.
- * 5. Phone only: with the screen as short as one with the keyboard open (375 × 320), the copies
- *    and the Print button are both inside the visible screen, or reachable by scrolling the sheet,
- *    and the page behind does not scroll.
+ * 5. Phone only: on a screen 320 px high (as with the keyboard up), the copies field and the Print
+ *    button are inside the visible screen.
  *
  *   KEPT_E2E_INSTANCES=labelWebhook pnpm --filter @kept/web exec playwright test label-webhook.spec.ts
  *
@@ -220,15 +219,34 @@ test('a thing: three copies reach the receiver as one label, the sheet closes an
 }) => {
   const { context, page } = await person(browser);
   const dialog = await openThingPrint(page);
+  // Not printed yet: the quiet code. Printed: the amber tape (IdChip's two variants).
+  const chip = (variant: 'quiet' | 'tape') =>
+    page.locator(`[data-variant="${variant}"][aria-label="${thing.code}"]`);
+  await expect(chip('quiet').first()).toBeAttached();
   await expect(dialog.getByText(thing.name)).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Copies' })).toHaveValue('1');
-  await page.waitForTimeout(400);
+  // The sheet has settled: its entrance animation is over.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))),
+  );
   await shot(page, 'open');
   await dialog.getByRole('button', { name: /^More/ }).click();
   await dialog.getByRole('button', { name: /^More/ }).click();
   await dialog.getByRole('button', { name: 'Print', exact: true }).click();
   await expect(page.getByText('3 labels sent to the printer')).toBeVisible();
   await expect(dialog).toBeHidden();
+  // Kept holds it as printed now: the thing says so, and so does the page.
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (await page.request.get(`/api/v1/things/${thing.id}`)).json()) as {
+            labelPrinted: boolean;
+          }
+        ).labelPrinted,
+    )
+    .toBe(true);
+  await expect(chip('tape').first()).toBeAttached();
 
   expect(rx.got).toHaveLength(1);
   const body = JSON.parse(rx.got[0]?.raw ?? '{}') as Record<string, unknown>;
@@ -250,6 +268,19 @@ test('a place: "Print its label" sends the place', async ({ browser }) => {
   await expect(dialog.getByText(place.name)).toBeVisible();
   await dialog.getByRole('button', { name: 'Print', exact: true }).click();
   await expect(page.getByText('1 label sent to the printer')).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (await page.request.get(`/api/v1/places/${place.id}`)).json()) as {
+            labelPrinted: boolean;
+          }
+        ).labelPrinted,
+    )
+    .toBe(true);
+  await expect(
+    page.locator(`[data-variant="tape"][aria-label="${place.code}"]`).first(),
+  ).toBeAttached();
   expect(rx.got).toHaveLength(1);
   expect(JSON.parse(rx.got[0]?.raw ?? '{}')).toMatchObject({
     event: 'label.print',
@@ -306,7 +337,6 @@ test('with the screen as short as one with the keyboard open, copies and Print s
   const copies = dialog.getByRole('textbox', { name: 'Copies' });
   await copies.focus();
   const print = dialog.getByRole('button', { name: 'Print', exact: true });
-  // Both inside the visible screen, as they are with the keyboard up.
   for (const el of [copies, print]) {
     await el.scrollIntoViewIfNeeded();
     const box = await el.boundingBox();

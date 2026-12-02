@@ -136,8 +136,14 @@ export class PrintBusyError extends Error {
  * One print at a time: while one is running, `mutate`/`mutateAsync` do nothing (the latter
  * rejects with `PrintBusyError`). The caller still has to disable its button while `isPending`;
  * this guard is for the double click that lands before React has re-rendered.
+ *
+ * `opts.onSuccess` runs with the answer and the body that was sent, even when the component has
+ * unmounted meanwhile.
  */
-export function usePrintLabel(locationId: string) {
+export function usePrintLabel(
+  locationId: string,
+  opts: { onSuccess?: (result: PrintResult, body: PrintLabelBody) => void } = {},
+) {
   const last = useRef<{ fingerprint: string; key: string } | null>(null);
   const busy = useRef(false);
   const m = useMutation<PrintResult, Error, PrintLabelBody>({
@@ -146,8 +152,11 @@ export function usePrintLabel(locationId: string) {
       if (last.current?.fingerprint !== f) last.current = { fingerprint: f, key: newPrintKey() };
       return labelWebhookApi.print(locationId, body, last.current.key);
     },
-    onSuccess: () => {
+    // Options of the hook, not of one `mutate` call: they still run when the component that
+    // asked has gone by the time Kept answers (a sheet closed while the label was sending).
+    onSuccess: (result, body) => {
       last.current = null;
+      opts.onSuccess?.(result, body);
     },
     onError: (e) => {
       if (keptAnswered(e)) last.current = null;

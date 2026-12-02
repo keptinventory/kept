@@ -12,6 +12,7 @@
  * The sheet only needs `labels.use`. Whether a webhook exists is the caller's question
  * (`useLabelWebhookStatus`, which every member may ask), not the settings'.
  */
+import { LABEL_WEBHOOK_MAX_COPIES } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Fragment, useEffect, useState } from 'react';
@@ -29,6 +30,7 @@ import type { PathStep } from '@/api/inventory/types';
 import { printFailure, usePrintLabel } from '@/api/label-webhook/queries';
 import { ChevronEndIcon } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
+import { markJustPrinted } from '@/components/labels/just-printed';
 import { useErrorText } from '@/components/page';
 import { useInvalidateBrowse } from '@/components/places/api';
 import { usePlaceName } from '@/components/places/labels';
@@ -37,8 +39,6 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { formatLocale, usePrefs } from '@/lib/prefs';
 import { useReasonWords } from './words';
-
-export const MAX_COPIES = 99;
 
 export type PrintTarget = { kind: 'thing' | 'place'; id: string };
 
@@ -95,7 +95,23 @@ export function PrintToWebhookDialog({
   const failureText = useFailureText();
   const invalidateThing = useInvalidateThing();
   const invalidateBrowse = useInvalidateBrowse();
-  const print = usePrintLabel(locationId);
+  const print = usePrintLabel(locationId, {
+    // Here, not in a `mutate` call: it has to happen when the sheet was closed while sending.
+    onSuccess: (_result, sent) => {
+      // Kept now holds the label as printed: its page and lists show the amber tape.
+      markJustPrinted([code]);
+      if (target.kind === 'thing') void invalidateThing(target.id);
+      void invalidateBrowse();
+      toast({
+        title: plural(sent.copies ?? 1, {
+          one: '# label sent to the printer',
+          other: '# labels sent to the printer',
+        }),
+        tone: 'ok',
+      });
+      onOpenChange(false);
+    },
+  });
   const [copies, setCopies] = useState(1);
   const { reset } = print;
 
@@ -107,27 +123,7 @@ export function PrintToWebhookDialog({
     }
   }, [isOpen, reset]);
 
-  const send = () => {
-    const count = copies;
-    print.mutate(
-      { target: { kind: target.kind, id: target.id }, copies: count },
-      {
-        onSuccess: () => {
-          // Kept now holds the label as printed: its page and lists lose the "not printed" band.
-          if (target.kind === 'thing') void invalidateThing(target.id);
-          void invalidateBrowse();
-          toast({
-            title: plural(count, {
-              one: '# label sent to the printer',
-              other: '# labels sent to the printer',
-            }),
-            tone: 'ok',
-          });
-          onOpenChange(false);
-        },
-      },
-    );
-  };
+  const send = () => print.mutate({ target: { kind: target.kind, id: target.id }, copies });
 
   const failure = print.isError ? failureText(print.error) : null;
   const pending = print.isPending;
@@ -144,14 +140,14 @@ export function PrintToWebhookDialog({
         <What name={name} code={code ?? null} path={path ?? []} locationName={locationName} />
         <p className="m-0 flex items-center gap-2 text-small text-ink-2">
           <span aria-hidden="true" className="size-2 flex-none rounded-full bg-ok" />
-          <Trans>To the label printer</Trans>
+          <Trans>To the printer</Trans>
         </p>
         {/* The field formats its own digits: follow the person's digit setting like the rest. */}
         <I18nProvider locale={formatLocale(locale, digits, region)}>
           <NumberField
             value={copies}
             minValue={1}
-            maxValue={MAX_COPIES}
+            maxValue={LABEL_WEBHOOK_MAX_COPIES}
             step={1}
             isDisabled={pending}
             onChange={(n) => setCopies(Number.isFinite(n) ? Math.round(n) : 1)}
@@ -180,7 +176,19 @@ export function PrintToWebhookDialog({
             <span className="text-small text-ink-2">{failure.body}</span>
           </div>
         ) : null}
-        <div className="grid gap-1 md:flex md:flex-row-reverse md:items-center md:justify-between">
+        {/* The link first in the DOM so Tab goes the way the eye does on a wide screen; on a phone the
+            button sits above it (flex-col-reverse). */}
+        <div className="flex flex-col-reverse gap-1 md:flex-row md:items-center md:justify-between">
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              onPrintInBrowser();
+            }}
+            className="min-h-11 cursor-pointer self-center md:self-auto rounded-sm bg-transparent px-1 text-small text-ink-2 underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-info [@media(hover:hover)]:hover:text-ink"
+          >
+            <Trans>Print in browser instead</Trans>
+          </button>
           <Button
             variant="primary"
             isPending={pending}
@@ -195,16 +203,6 @@ export function PrintToWebhookDialog({
               <Trans>Print</Trans>
             )}
           </Button>
-          <button
-            type="button"
-            onClick={() => {
-              onOpenChange(false);
-              onPrintInBrowser();
-            }}
-            className="min-h-11 cursor-pointer justify-self-center rounded-sm bg-transparent px-1 text-small text-ink-2 underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-info [@media(hover:hover)]:hover:text-ink"
-          >
-            <Trans>Print in browser instead</Trans>
-          </button>
         </div>
       </div>
     </Sheet>
