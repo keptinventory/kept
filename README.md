@@ -153,7 +153,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Languages:** Arabic (right to left), English, French, German, Italian, Simplified Chinese,
   Spanish, Ukrainian and Vietnamese; type to find yours, and a region for dates, numbers and money
   apart from the language, which mail, reminders and PDFs follow too. The user, admin and install
-  docs are in each of them but Simplified Chinese, for now.
+  docs are in each of them.
 
 <p align="center">
   <img src="docs/assets/claude-mcp.webp" alt="Claude Code connected to Kept over MCP: asked to add a TV with its serial number, it puts it in Home › Living room" width="720">
@@ -167,7 +167,7 @@ included; Kept and its database use about 200–400 MB
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.8/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.9/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```

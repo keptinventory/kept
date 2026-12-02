@@ -1,0 +1,115 @@
+---
+title: 作为 Home Assistant 应用安装
+description: 从 Home Assistant 的应用商店安装 Kept，自带数据库，由 Home Assistant 的备份一并备份，并从侧边栏打开。
+sidebar:
+  order: 2
+  label: Home Assistant
+---
+
+import HomeAssistantButton from '../../../../components/HomeAssistantButton.astro';
+
+Kept 可以作为 Home Assistant 应用运行：Kept 和它自己的数据库在同一个应用中，运行在 Home Assistant OS 上。不需要
+Docker Compose，不需要自己设置密码，Home Assistant 的备份也会包含它。
+
+## Home Assistant 应用还是普通安装？
+
+同样的 Kept、同样的版本、同样的功能：物品、位置、平面地图和关系图、扫码、标签、AI、MCP、导入、Paperless、多人使用。
+
+| | Home Assistant 应用 | [Compose](/zh/install/compose/) 或 [Kubernetes](/zh/install/kubernetes/) |
+|---|---|---|
+| 打开方式 | Home Assistant 的侧边栏，以及 Kept 自己的地址（8080 端口） | Kept 自己的地址 |
+| 安装、更新 | Home Assistant 的应用商店 | `docker compose`、`helm` |
+| 第一个账号 | Home Assistant 管理员无需设置码即可完成设置 | 使用 Kept 日志中的设置码 |
+| 配置 | 应用的 **配置** 标签页 | `.env` 或 chart 的配置值 |
+| 离线、安装手机应用、推送 | 通过 https 访问 Kept 自己的地址；侧边栏中不行 | 通过 https |
+| 通行密钥、OIDC、Google | Kept 自己的地址（通行密钥需要 https；Google 需要 https 和公网域名） | Kept 的地址 |
+| 备份 | Home Assistant 的备份；通过它的 [备份位置](https://www.home-assistant.io/common-tasks/general/backups/) 存到本机以外 | Kept 自己的每晚备份：用 restic 备份到文件夹、S3 或 SFTP |
+| 照片和文件 | 在应用的数据中 | 在磁盘上，或 S3 |
+
+- **应用：** 你已经在运行 Home Assistant OS。
+- **Compose 或 Kubernetes：** 其他所有情况；或者照片和文件要存到 S3；或者需要 Kept 自己的异地备份。
+
+## 安装
+
+<HomeAssistantButton />
+
+1. **设置 → 应用 → 安装应用 → ⋮ → 仓库**，添加
+   `https://github.com/keptinventory/kept`（或使用上面的按钮）。
+2. 找到 **Kept**，点击 **安装**，然后点击 **启动**。
+3. **打开 Web UI**。Kept 在 Home Assistant 内打开，也会出现在侧边栏中。
+
+| 你需要 | |
+|---|---|
+| Home Assistant OS | 应用需要 Supervisor：Home Assistant Container 和 Core 不行。Supervisor 2026.10.4 或更高版本 |
+| `aarch64` 或 `amd64` | 运行 64 位系统的 Raspberry Pi 4 或 5、迷你主机、虚拟机 |
+| 4 GB 内存 | 其他应用不多时 2 GB 也可以；Kept 连同数据库空闲时约占 250–320 MB |
+
+## 首次启动
+
+- 从 Home Assistant 中打开 Kept 的 Home Assistant **管理员** 无需设置码即可完成设置（需要 Supervisor 2026.10.4 或更高版本；更早的版本仍需要设置码）。
+- 其他人需要输入应用 **日志** 标签页中的设置码（`KEPT SETUP CODE: XXX-XXX`）。
+- Kept 有自己的账号。用户需要登录 Kept 一次，在 Home Assistant 内也一样；家庭成员不需要是 Home Assistant
+  管理员，也能从侧边栏使用它。
+
+## Kept 的地址
+
+在 Home Assistant 内，Kept 从侧边栏打开。手机、打印的二维码标签、邮件链接、集成和 AI
+应用需要一个在 Home Assistant 会话之外也能用的地址，所以应用还会在 **8080 端口** 上提供 Kept。**日志**
+标签页会写明这个地址，例如 `Kept is at http://homeassistant.local:8080`。
+
+| 选项 | 作用 |
+|---|---|
+| Kept 访问地址 | 当你的网络无法解析 `homeassistant.local`，或端口已更改时设置。`http(s)://host[:port]`，不带路径。 |
+| 在 Kept 端口启用 https | 用 `/ssl` 中 Home Assistant 的证书（来自 DuckDNS 或 Let's Encrypt 应用）通过 https 提供该端口。证书续期后请重启应用。 |
+| HSTS | 默认 `on`。当 Home Assistant 本身或同一主机名上的其他应用使用普通 http 时设为 `off`：Kept 的 HSTS 覆盖该主机名的所有端口，包括 8123（[HSTS](/zh/install/reverse-proxy/#hsts)）。 |
+| 明文 http 登录有效期 | 留空：12 小时，不续期。填写后为通过普通 http 登录的有效天数，1 到 30，使用时自动续期。启用 https 时无效；代价见 [留在你的网络中](/zh/install/home-network/#留在你的网络中)。 |
+| 额外访问地址 | 这个 Kept 还会响应的其他地址，用逗号分隔，例如 `http://192.0.2.20:8080`。留空：只有一个。这些地址是在 Home Assistant 自己的地址之外添加的，不会取代它（[多个地址](/zh/install/home-network/#多个地址)）。 |
+| 发件服务器 | 一个 `smtps://` URL：通过邮件发送登录链接、邀请和提醒。 |
+| OIDC、Google | 使用你自己的身份提供商或 Google 登录。留空：关闭。 |
+| Apprise 服务器 | 供 Apprise 通知渠道使用的 Apprise API 服务器。留空：无。 |
+| 开放注册 | `true` 或 `false` 将其锁定为开放或关闭；不设置时由管理员决定。 |
+| 上传大小上限 (MB) | 1 到 2048；默认 25。 |
+
+身份提供商会把用户送回 Kept 自己的地址，而不是 Home Assistant。需要注册的重定向 URL：OIDC 为
+`<Kept's address>/api/v1/auth/callback/oidc`，Google 为
+`<Kept's address>/api/v1/auth/callback/google`。配置好登录后，**日志** 标签页会打印它。在 Home Assistant
+内，**使用……登录** 会在新标签页中打开 Kept 的地址。
+
+Google 拒绝使用 http、`.local` 名称或 IP 地址的重定向 URL
+（[Google 的规则](https://developers.google.com/identity/protocols/oauth2/web-server#uri-validation)）：请把 **Kept 访问地址** 设为使用公网域名的 https 地址，例如配合 **在 Kept 端口启用 https** 使用 DuckDNS 域名。地址不符合要求时，**日志** 标签页会发出警告。
+
+关闭 8080 端口（配置 → 网络）后只剩侧边栏：标签和手机应用将无法打开。
+
+## 哪些需要 https
+
+| | 普通 http | https |
+|---|---|---|
+| 物品、位置、搜索、标签、从文件添加照片 | 可以 | 可以 |
+| Kept 集成，从应用中设置 | 可以 | 可以 |
+| 个人令牌（脚本）、显示机密、导出 | 不行 | 可以 |
+| 通行密钥、相机、安装手机应用、推送 | 不行 | 可以 |
+
+在 Home Assistant 内，只有当 Home Assistant 本身通过 https 提供服务时，Kept 才算作 https。在 Home Assistant 前面终止 TLS 的代理必须发送 `X-Forwarded-Proto: https`，否则 Kept 看到的是普通
+http。通行密钥属于 Kept 自己的地址：请在那里用通行密钥登录。更多内容见
+[家庭网络](/zh/install/home-network/)。
+
+## 备份和更新
+
+- **备份：** Home Assistant 的备份包含 Kept：数据库转储、照片、文件和 Kept
+  的密钥。请保持 Home Assistant 的备份加密开启。恢复备份即可找回 Kept；恢复后的首次启动会稍慢一些。
+- **Kept 停止时做的备份** 包含 Kept 上次正常停止时写入的转储：Home
+  Assistant 只会向正在运行的应用请求新的转储。崩溃之后，请先启动 Kept 再备份。
+- **Kept 自己的备份** 在应用中不可用：它们需要数据库所有者的登录角色，而应用不让正在运行的服务器持有它。管理员
+  → 备份 会说明这一点，并链接到 Home Assistant 的备份。
+- **存到本机以外：** 在 Home Assistant 的备份设置中添加网络共享或云端位置（[Home Assistant 的备份](https://www.home-assistant.io/common-tasks/general/backups/)）。
+- **更新：** 应用的版本就是 Kept 的版本。更新会保留 Kept 的数据，并在启动时升级它的数据库。在 Home Assistant
+  的更新对话框中开启 **保留上一版本的备份**：应用中 Kept 自己的升级前快照是关闭的。
+
+## 集成
+
+这个应用运行 Kept；另有一个集成把它接入 Home Assistant
+（[应用和集成](/zh/users/home-assistant/#应用与集成)）。
+
+用 HACS 安装 [Kept 集成](/zh/users/home-assistant/) 并重启 Home Assistant：Kept
+会作为已发现的设备出现在 **设置 → 设备与服务** 中。添加它，然后在 Kept 中允许它（**设置 → 外部连接**）。无需复制令牌，也不需要 https：Kept 和 Home Assistant 通过 Home Assistant
+的内部网络通信（[从应用中设置](/zh/users/home-assistant/#从应用设置)）。

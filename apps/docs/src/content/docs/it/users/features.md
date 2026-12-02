@@ -95,7 +95,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   ucraino e vietnamita; scrivi per trovare la tua nel selettore, e scegli una regione a parte
   dalla lingua per date, numeri e importi (l'inglese con `10.11.2026` e `1.234,50` per la Germania),
   salvata nel tuo account così che email, promemoria e PDF la seguano; oppure scegli un formato di
-  data. Gli importi si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue, tranne il cinese semplificato per ora.
+  data. Gli importi si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue.
 
 ## Sul telefono
 
@@ -137,8 +137,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   sorgente o Home Assistant) e segui i suoi passi in una sola pagina.
 - **[Backup](/it/admin/backups/)**: ogni notte, cifrati, verso una cartella, S3 o SFTP, ognuno con una copia
   che [si apre senza Kept](/it/admin/read-with-restic/); configurati e provati in Admin → Backup. Un
-  bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9; una
-  cartella va ancora montata sul container.
+  bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9
+  ([aggiornamenti](/it/admin/upgrades/)); una cartella va ancora
+  [montata](/it/admin/backups/#una-destinazione-directory) sul container.
 - **[Di cosa ha bisogno](/it/install/hardware/)**: un container e Postgres; provato su 1 GB di RAM e
   un core della CPU.
 - **[Modello di sicurezza](/it/admin/security-model/)**: nessuna telemetria; nulla esce dal server se non lo attivi tu.

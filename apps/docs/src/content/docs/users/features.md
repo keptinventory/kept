@@ -101,7 +101,7 @@ a location turns them on in **Location settings → What to track**
   the language for dates, numbers and money (English with `10.11.2026` and `1.234,50` for Germany), kept on your
   account so emails, reminders and PDFs follow it; or choose a date format. Amounts are read as
   your region writes them. [PDFs](/users/reports/), claim packs and the readable copy
-  come out in your language. The user, admin and install docs are in each of them but Simplified Chinese, for now.
+  come out in your language. The user, admin and install docs are in each of them.
 
 ## On your phone
 

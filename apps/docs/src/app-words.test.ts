@@ -36,6 +36,7 @@ const CAPTURE_HEADING: Record<Lang, string> = {
   it: '## Acquisire e In arrivo',
   uk: '## Додавання та Вхідні',
   vi: '## Chụp và Hộp thư đến',
+  zh: '## 录入与收件箱',
 };
 
 /** The labels the section quotes, as the app's English strings (its catalogue's msgids). */

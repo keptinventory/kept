@@ -1,0 +1,16 @@
+---
+title: '集成：导入、通知、登录和 AI'
+sidebar:
+  label: 集成
+description: '适用于自托管 homelab 的 Kept 集成：从 Homebox 和 LubeLogger 导入、CSV、邮件录入、ntfy、Telegram、Apprise、OIDC、OpenAI、Anthropic、Ollama、MCP。'
+---
+
+import IntegrationList from '../../../components/landing/IntegrationList.astro';
+import { Image } from 'astro:assets';
+import integrations from '../../../assets/landing/kept-integrations.webp';
+
+Kept 接收什么、通知谁、大家如何登录，以及它与什么对接。每项一条，附上设置它的页面。这里列出的一切，Kept 现在都已具备。
+
+<Image src={integrations} alt="Kept 位于中间，与 Home Assistant 和 Paperless-ngx 双向连接；从 Homebox、LubeLogger 和电子表格导入；通过 ntfy、Telegram、Slack、Discord、Matrix、Signal、电子邮件和 webhook 发送通知；为 Claude 和 ChatGPT 提供的 Kept MCP 服务器；来自 OpenAI、Anthropic、Gemini、Groq、OpenRouter 和 Ollama 的 AI 模型" widths={[800, 1600]} sizes="(min-width: 50rem) 48rem, 100vw" loading="eager" />
+
+<IntegrationList />

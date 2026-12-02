@@ -4,8 +4,17 @@ import { locales } from './locales.mjs';
 
 describe('the site languages', () => {
   it('are the ones in locales.mjs, in alphabetical order', () => {
-    expect(LANGS).toEqual(Object.values(locales).map((l) => l.lang));
+    expect(LANGS).toEqual(Object.keys(locales).map((code) => (code === 'root' ? 'en' : code)));
     expect(LANGS).toEqual([...LANGS].sort());
+  });
+
+  it('are the folder codes, with each page tag in locales.mjs read back to its code', () => {
+    for (const [code, { lang }] of Object.entries(locales)) {
+      expect(langOf(lang)).toBe(code === 'root' ? 'en' : code);
+    }
+    expect(locales.zh.lang).toBe('zh-CN');
+    expect(langOf('zh-CN')).toBe('zh');
+    expect(langOf('zh')).toBe('zh');
   });
 
   it('read a page language, and treat an unknown one as English', () => {

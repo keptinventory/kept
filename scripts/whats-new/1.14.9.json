@@ -1,0 +1,371 @@
+{
+  "media": [
+    {
+      "file": "region.mp4",
+      "path": "/settings",
+      "setup": [
+        {
+          "waitFor": {
+            "role": "combobox",
+            "name": "Region"
+          }
+        },
+        {
+          "glide": [900, 560]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "combobox",
+            "name": "Region"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "type": "Germ"
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/^Germany/"
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "glide": [1010, 430]
+        }
+      ],
+      "crop": [388, 232, 720, 450],
+      "hold": 1800
+    },
+    {
+      "file": "fit.mp4",
+      "path": "/t/01926f00-0000-7000-8000-0000000d0003",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Add a size"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Size of/"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Width",
+            "in": {
+              "role": "group",
+              "name": "Outside"
+            }
+          },
+          "text": "123.5"
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Depth",
+            "in": {
+              "role": "group",
+              "name": "Outside"
+            }
+          },
+          "text": "8"
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Height",
+            "in": {
+              "role": "group",
+              "name": "Outside"
+            }
+          },
+          "text": "72"
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "clickAll": {
+            "role": "button",
+            "name": "Close",
+            "in": {
+              "role": "region",
+              "name": "Notifications"
+            }
+          }
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Hallway closet/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "Hallway closet"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Add a size"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Size of/"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Width",
+            "in": {
+              "role": "group",
+              "name": "Inside"
+            }
+          },
+          "text": "119.5"
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Depth",
+            "in": {
+              "role": "group",
+              "name": "Inside"
+            }
+          },
+          "text": "60"
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Height",
+            "in": {
+              "role": "group",
+              "name": "Inside"
+            }
+          },
+          "text": "200"
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "clickAll": {
+            "role": "button",
+            "name": "Close",
+            "in": {
+              "role": "region",
+              "name": "Notifications"
+            }
+          }
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Living room/"
+          }
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Samsung TV/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "/^Samsung TV/"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Move"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Move/"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "glide": [560, 470]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "combobox",
+            "name": "Room, spot or box"
+          }
+        },
+        {
+          "type": "Hall"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/Hallway closet/"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "glide": [560, 540]
+        }
+      ],
+      "crop": [320, 200, 640, 400],
+      "hold": 1800
+    },
+    {
+      "file": "labels.mp4",
+      "path": "/settings/account/labels",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "New sheet template"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Name"
+          },
+          "text": "Pantry jar labels"
+        },
+        {
+          "click": {
+            "text": "An empty A4 sheet"
+          }
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "Letter sheet, 30 labels"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save"
+          }
+        },
+        {
+          "waitFor": {
+            "text": "Sheet template saved"
+          }
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "Labels"
+          }
+        },
+        {
+          "click": {
+            "text": "6 things have no printed label"
+          }
+        },
+        {
+          "waitFor": {
+            "text": "Pantry jar labels"
+          }
+        },
+        {
+          "clickAll": {
+            "role": "button",
+            "name": "Close",
+            "in": {
+              "role": "region",
+              "name": "Notifications"
+            }
+          }
+        },
+        {
+          "scroll": 5000
+        },
+        {
+          "wait": 600
+        },
+        {
+          "glide": [856, 420]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "text": "Pantry jar labels"
+          }
+        },
+        {
+          "wait": 1100
+        },
+        {
+          "click": {
+            "text": "The code only"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "glide": [856, 600]
+        }
+      ],
+      "crop": [244, 262, 648, 405],
+      "hold": 1600
+    }
+  ]
+}
