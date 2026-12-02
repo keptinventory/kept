@@ -23,7 +23,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Bastidores](/es/users/locations/#bastidores)**: un bastidor de servidor en unidades de rack
   (U), con lo que ocupa cada unidad, en su página y en el mapa. Se rechazan dos equipos en una
   unidad, o uno que pasa del tope. Mueve el equipo arrastrando o con el teclado, pon algo en unidades libres y escanea o busca la dirección de una unidad, `RACK1-U12`.
-- **[Medidas](/es/users/locations/)**: medidas en objetos y lugares, compartimentos con medidas
+- **[Medidas](/es/users/locations/#medidas-cabe-aquí)**: medidas en objetos y lugares, compartimentos con medidas
   sacadas de su mueble y una respuesta clara al mover algo: **Cabe**, o **Sobran 4 cm de ancho**.
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
@@ -137,7 +137,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   código fuente o Home Assistant) y sigue sus pasos en una sola página.
 - **[Copias de seguridad](/es/admin/backups/):** nocturnas, encriptadas, a un directorio, S3 o SFTP,
   cada una con una copia que [se abre sin Kept](/es/admin/read-with-restic/); se configuran y se prueban en
-  Administrador → Copias de seguridad, sin cambiar Compose ni Helm.
+  Administrador → Copias de seguridad. Un bucket o SFTP no necesita nada más una vez que Docker
+  Compose usa el `compose.yaml` de 1.14.9; un directorio sigue necesitando que su disco esté montado en el contenedor.
 - **[Qué necesita](/es/install/hardware/):** un contenedor y Postgres; probado con 1 GB de RAM y
   un núcleo de CPU.
 - **[Modelo de seguridad](/es/admin/security-model/):** sin telemetría; nada sale del servidor a menos

@@ -23,7 +23,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Baies](/fr/users/locations/#baies)** : une baie serveur en unités de rack (U), avec ce qui
   occupe chaque unité, sur sa page et sur la carte. Deux équipements dans une unité, ou au-delà du
   haut, sont refusés. Déplacez un équipement en le faisant glisser ou au clavier, mettez quelque chose sur des unités libres, et scannez ou cherchez l’adresse d’une unité, `RACK1-U12`.
-- **[Dimensions](/fr/users/locations/)** : des dimensions sur les objets et les lieux, des
+- **[Dimensions](/fr/users/locations/#dimensions--est-ce-que-ça-rentre-)** : des dimensions sur les objets et les lieux, des
   compartiments dimensionnés d’après leur meuble, et une réponse claire quand vous déplacez quelque
   chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
   dessine les objets à leur taille.
@@ -142,7 +142,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   Kubernetes, depuis les sources ou Home Assistant) et suivez ses étapes sur une seule page.
 - **[Sauvegardes](/fr/admin/backups/)** : quotidiennes, chiffrées, vers un répertoire, S3 ou SFTP,
   chacune avec une copie qui [s'ouvre sans Kept](/fr/admin/read-with-restic/) ; configurées et testées dans
-  Administration → Sauvegardes, sans modification de Compose ni de Helm.
+  Administration → Sauvegardes. Un compartiment ou SFTP n'a besoin de rien d'autre dès que Docker Compose
+  utilise le `compose.yaml` de 1.14.9 ; un répertoire doit toujours être monté dans le conteneur.
 - **[Ce qu'il faut](/fr/install/hardware/)** : un conteneur et Postgres ; testé avec 1 Go de RAM et un
   cœur de CPU.
 - **[Modèle de sécurité](/fr/admin/security-model/)** : aucune télémétrie ; rien ne quitte le serveur

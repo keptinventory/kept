@@ -23,7 +23,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Armadi rack](/it/users/locations/#armadi-rack)**: un armadio server in unità rack (U), con
   ciò che occupa ogni unità, sulla sua pagina e sulla mappa. Due apparati in un'unità, o oltre la
   cima, vengono rifiutati. Sposta gli apparati trascinandoli o con la tastiera, metti qualcosa su unità libere e scansiona o cerca l’indirizzo di un’unità, `RACK1-U12`.
-- **[Misure](/it/users/locations/)**: misure su oggetti e posti, scomparti con misure prese dal
+- **[Misure](/it/users/locations/#misure-ci-sta-qui)**: misure su oggetti e posti, scomparti con misure prese dal
   loro mobile, e una risposta chiara quando sposti qualcosa: **Ci sta**, o **Troppo largo di 4
   cm**. Gli apparati vengono confrontati con il loro rack; la mappa disegna gli oggetti alla loro
   misura.
@@ -136,8 +136,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Installa Kept](/it/install/)**: scegli come esegui Kept (Docker Compose, Kubernetes, dal codice
   sorgente o Home Assistant) e segui i suoi passi in una sola pagina.
 - **[Backup](/it/admin/backups/)**: ogni notte, cifrati, verso una cartella, S3 o SFTP, ognuno con una copia
-  che [si apre senza Kept](/it/admin/read-with-restic/); configurati e provati in Admin → Backup, senza
-  modifiche a Compose o Helm.
+  che [si apre senza Kept](/it/admin/read-with-restic/); configurati e provati in Admin → Backup. Un
+  bucket o SFTP non richiede altro quando Docker Compose usa il `compose.yaml` della 1.14.9; una
+  cartella va ancora montata sul container.
 - **[Di cosa ha bisogno](/it/install/hardware/)**: un container e Postgres; provato su 1 GB di RAM e
   un core della CPU.
 - **[Modello di sicurezza](/it/admin/security-model/)**: nessuna telemetria; nulla esce dal server se non lo attivi tu.
