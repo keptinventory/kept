@@ -63,7 +63,7 @@ Un POST por impresión, en JSON. Un objeto y un contenedor tienen la misma forma
 | `quantity` | Solo objetos y contenedores |
 | `details` | Véase abajo |
 
-`details` de un **objeto** o **contenedor**: `type`, `brand`, `model`, `serial` y `condition` (texto o `null`), `lifecycle` (como `in_use`), `container` (`true` en un contenedor), `tags` (nombres) y `purchase`, que es `null` o contiene solo `purchased_on`, una fecha. Un **contenedor** tiene además `contents`, el número de objetos directamente dentro. `details` de un **lugar**: `place_kind`, `children` (sus sublugares directos) y `things` (objetos que están directamente en él).
+`details` de un **objeto** o **contenedor**: `type`, `brand`, `model`, `serial` y `condition` (texto o `null`), `lifecycle` (como `in_use`), `container` (`true` en un contenedor), `tags` (nombres) y `purchase`, que es `null` o contiene solo `purchased_on` (una fecha o `null`). Un **contenedor** tiene además `contents`, el número de objetos directamente dentro. `details` de un **lugar**: `place_kind`, `children` (sus sublugares directos) y `things` (objetos que están directamente en él).
 
 **Lo que nunca se envía:** notas, precios, recibos y archivos, fotos, ni nada de un objeto que no figure aquí. Kept elige campos de una lista fija; no reenvía el registro.
 
@@ -178,13 +178,15 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` es `thing` (un contenedor es un objeto) o `place`; `copies` es opcional, de 1 a 99, y por defecto 1. La respuesta es `{"ok": true, "status": 200}`, donde `status` es lo que respondió tu receptor.
+`kind` es `thing` (un contenedor es un objeto) o `place`; `copies` es opcional, de 1 a 99, y por defecto 1. La respuesta es `{"ok": true, "status": 200}`, donde `status` es lo que respondió tu receptor. Si la etiqueta salió pero Kept no pudo escribir su fila de historial, la respuesta incluye además `"auditRecorded": false`; la etiqueta se envió, y una repetición con la misma clave vuelve a enviar.
 
 Envía un `Idempotency-Key`: una repetición de la misma solicitud con la misma clave se responde a partir de la primera, con `Idempotent-Replayed: true`, y no envía una segunda etiqueta ni escribe una segunda fila de historial ([idempotencia](/developers/api/#idempotency)). Sin clave, cada llamada imprime.
 
 | Respuesta | Significa |
 |---|---|
+| `403` | El usuario del token no puede imprimir etiquetas en esta ubicación (sin `labels.use`) |
 | `404` | La ubicación no tiene webhook de etiquetas, o el objeto o lugar no es uno que puedas ver |
+| `409 conflict` | El webhook guardado ya no coincide con su copia sellada: guárdalo de nuevo en la app |
 | `409 label_code_pending` | La etiqueta aún no tiene ID corto |
 | `429` | Más de 30 impresiones por minuto en esta ubicación |
 | `502 webhook_failed` | El receptor no lo aceptó. `reason` es `timeout`, `network`, `private_address`, `redirect_refused` o `http_<status>` |

@@ -81,7 +81,7 @@ One POST per print, as JSON. A thing and a container have the same shape, a cont
 
 `details` of a **thing** or **container**: `type`, `brand`, `model`, `serial` and `condition` (text
 or `null`), `lifecycle` (such as `in_use`), `container` (`true` for a container), `tags` (names) and
-`purchase`, which is `null` or holds only `purchased_on`, a date. A **container** also has
+`purchase`, which is `null` or holds only `purchased_on` (a date, or `null`). A **container** also has
 `contents`, the number of things directly in it. `details` of a **place**: `place_kind`, `children`
 (its direct sub-places) and `things` (things lying directly in it).
 
@@ -211,7 +211,7 @@ Content-Type: application/json
 ```
 
 `kind` is `thing` (a container is a thing) or `place`; `copies` is optional, 1 to 99, and defaults
-to 1. The answer is `{"ok": true, "status": 200}`, where `status` is what your receiver answered.
+to 1. The answer is `{"ok": true, "status": 200}`, where `status` is what your receiver answered. If the label went out but Kept couldn't write its history row, the answer also has `"auditRecorded": false`; the label was sent, and a repeat with the same key sends again.
 
 Send an `Idempotency-Key`: a repeat of the same request with the same key is answered from the
 first one, with `Idempotent-Replayed: true`, and neither sends a second label nor writes a second
@@ -219,7 +219,9 @@ history row ([idempotency](/developers/api/#idempotency)). Without a key every c
 
 | Answer | Meant |
 |---|---|
+| `403` | The token's user may not print labels in this location (no `labels.use`) |
 | `404` | The location has no label webhook, or the thing or place isn't one you can see |
+| `409 conflict` | The saved webhook no longer matches its sealed copy: save it again in the app to repair it |
 | `409 label_code_pending` | The label has no short ID yet |
 | `429` | More than 30 prints a minute in this location |
 | `502 webhook_failed` | The receiver didn't take it. `reason` is `timeout`, `network`, `private_address`, `redirect_refused` or `http_<status>` |
