@@ -119,8 +119,9 @@ async function readAttachment(
   id: string,
   lock = false,
 ): Promise<AttachmentRow> {
+  // A template's picture (#432) is changed through its template, never here.
   const { rows } = await client.query<AttachmentRow>(
-    `${ATTACHMENT_SELECT} WHERE a.id = $1${lock ? ' FOR UPDATE OF a' : ''}`,
+    `${ATTACHMENT_SELECT} WHERE a.id = $1 AND a.place_template_id IS NULL${lock ? ' FOR UPDATE OF a' : ''}`,
     [id],
   );
   const row = rows[0];

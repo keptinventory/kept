@@ -9,8 +9,10 @@ import {
   fillPattern,
   layoutProblem,
   numberAt,
+  outerSizeProblem,
   type PlaceLayout,
   patternProblem,
+  productUrlProblem,
   usesParent,
   withCount,
 } from './place-templates.js';
@@ -121,14 +123,13 @@ describe('patterns', () => {
     expect(fillPattern('R{row}C{col}', { n: 5, row: 2, col: 1 })).toBe('R2C1');
   });
 
-  it('refuses unknown placeholders, stray braces and {parent} in a name', () => {
+  it('refuses unknown placeholders and stray braces', () => {
     expect(patternProblem('Cube {n}', { code: false })).toBeNull();
     expect(patternProblem('{parent}-F{col:02}{row:02}', { code: true, distinct: true })).toBeNull();
     expect(patternProblem('Cube {x}', { code: false })).toEqual({ reason: 'unknown', token: 'x' });
     expect(patternProblem('Cube {n', { code: false })).toEqual({ reason: 'braces' });
     expect(patternProblem('Cube n}', { code: false })).toEqual({ reason: 'braces' });
     expect(patternProblem('{n:7}', { code: false })).toEqual({ reason: 'braces' });
-    expect(patternProblem('{parent} {n}', { code: false })).toEqual({ reason: 'parent' });
     expect(patternProblem('  ', { code: true })).toEqual({ reason: 'empty' });
   });
 
@@ -146,6 +147,47 @@ describe('patterns', () => {
   it('knows when a pattern needs the parent’s code', () => {
     expect(usesParent('{parent}-{n}')).toBe(true);
     expect(usesParent('F{n:02}')).toBe(false);
+    expect(usesParent('{parent_name} {n}')).toBe(false);
+  });
+
+  // #432 (strausmann): the furniture's code and its name in compartment names, so many cube
+  // shelves' cubes don't all read F0101 … F0204 in search.
+  it('lets a name use the furniture’s code {parent} and its name {parent_name}', () => {
+    expect(patternProblem('{parent}-F{row:02}{col:02}', { code: false })).toBeNull();
+    expect(patternProblem('{parent_name} {n}', { code: false })).toBeNull();
+    expect(patternProblem('{parent_name}-{n}', { code: true, distinct: true })).toBeNull();
+    expect(patternProblem('{parent_names} {n}', { code: false })).toEqual({
+      reason: 'unknown',
+      token: 'parent_names',
+    });
+    const cell = { n: 5, row: 2, col: 1 };
+    expect(fillPattern('{parent}-F{row:02}{col:02}', { ...cell, parent: 'HH-AK-KX06' })).toBe(
+      'HH-AK-KX06-F0201',
+    );
+    expect(fillPattern('{parent_name}, drawer {n}', { ...cell, parentName: 'Alex' })).toBe(
+      'Alex, drawer 5',
+    );
+    // A pad never touches the name.
+    expect(fillPattern('{parent_name:02}', { ...cell, parentName: 'Alex' })).toBe('Alex');
+  });
+});
+
+describe('a template’s product link and outer size (#432)', () => {
+  it('takes a web page link only', () => {
+    expect(productUrlProblem('https://www.ikea.com/de/de/p/alex-schubladenelement')).toBe(false);
+    expect(productUrlProblem('http://example.com/kallax')).toBe(false);
+    expect(productUrlProblem('javascript:alert(1)')).toBe(true);
+    expect(productUrlProblem('ftp://example.com/x')).toBe(true);
+    expect(productUrlProblem('not a link')).toBe(true);
+    expect(productUrlProblem(`https://example.com/${'a'.repeat(2000)}`)).toBe(true);
+  });
+  it('takes whole centimetres, any of width, depth and height, at least one', () => {
+    expect(outerSizeProblem({ widthCm: 36, depthCm: 58, heightCm: 70 })).toBe(false);
+    expect(outerSizeProblem({ heightCm: 147 })).toBe(false);
+    expect(outerSizeProblem({})).toBe(true);
+    expect(outerSizeProblem({ widthCm: 0 })).toBe(true);
+    expect(outerSizeProblem({ widthCm: 12.5 })).toBe(true);
+    expect(outerSizeProblem({ widthCm: 10_001 })).toBe(true);
   });
 });
 

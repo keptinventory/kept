@@ -286,6 +286,11 @@ export const templates = pgTable(
     payload: jsonb('payload').notNull().default(sql`'{}'::jsonb`),
     /** What it makes (#238): a thing (quick add) or a place with its compartments. */
     appliesTo: text('applies_to').notNull().default('thing'),
+    /** A place template's product page (#432), e.g. the shop's; null: none. Columns, not payload:
+     * the release before reads a place template's payload strictly. */
+    productUrl: text('product_url'),
+    /** A place template's outside in whole centimetres (#432), `{widthCm?, depthCm?, heightCm?}`. */
+    outerSize: jsonb('outer_size'),
     createdBy: uuid('created_by').notNull(),
     archivedAt: tstz('archived_at'),
     ...mutable(),
@@ -295,6 +300,14 @@ export const templates = pgTable(
     check('templates_applies_to_chk', sql`applies_to IN ('thing', 'place')`),
     check('templates_name_chk', sql`char_length(name) BETWEEN 1 AND 80`),
     check('templates_payload_chk', sql`jsonb_typeof(payload) = 'object'`),
+    check(
+      'templates_product_url_chk',
+      sql`product_url IS NULL OR (product_url ~ '^https?://' AND char_length(product_url) <= 2000)`,
+    ),
+    check(
+      'templates_outer_size_chk',
+      sql`outer_size IS NULL OR jsonb_typeof(outer_size) = 'object'`,
+    ),
     index('templates_type_idx').on(t.typeId),
   ],
 );

@@ -56,6 +56,8 @@ User-written strings in outputs sit under an `untrusted` key. Lists default to 2
 | `adjust_stock` | write | consumables |
 | `list_tags` | read | core |
 | `tag_things` | write | core |
+| `list_place_templates` | read | core |
+| `create_place_template`, `update_place_template` | write | core (MCP only) |
 | `list_moves`, `get_move` | read | moving (MCP only) |
 | `start_move`, `add_box`, `pack_into_box`, `set_box_status`, `unpack_box` | write | moving (MCP only) |
 
@@ -96,8 +98,15 @@ principal may write. `capabilities` lists what each location allows. Roles are c
 call, never cached in a token (D180).
 
 A tool's `doors` say who is offered it: MCP and the in-app assistant, unless it names fewer. The
-Moving mode tools (D251) and `change_lifecycle` are MCP's only; `runTool()` answers
-`tool_unavailable` at the other door.
+Moving mode tools (D251), `change_lifecycle` and the furniture template writes are MCP's only;
+`runTool()` answers `tool_unavailable` at the other door.
+The furniture template tools (#432) call `templates/place-templates.ts`, the Settings form's own
+functions: owners and admins of every location a template is shared with, account-level
+`template.create` / `template.update`, undoable in Kept for 7 days (a connection never undoes an
+account change, D180). `create_place_template` with `from` copies a template, its picture too
+where the caller may use it; no tool uploads the picture, the answer's `attach_link` opens the
+template's form. `create_place` resolves a template name to one of the account's templates and
+refuses a name two share, listing their ids.
 The moving tools call `moving/service.ts`, the routes' own functions: packing is the ordinary move
 into the box's container, and a box's state change and an unpack are undoable for 7 days, as in
 the web.
