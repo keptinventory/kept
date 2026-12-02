@@ -29819,6 +29819,130 @@ msgstr "Between the rails and front to back: gear is checked against them."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Leave it empty: each compartment takes its inside from the outside."
 
+#: src/components/places/rack.tsx
+msgid "{0} is above U{1}: move it lower first."
+msgstr "{0} is above U{1}: move it lower first."
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the front"
+msgstr "{label}, at the front"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the rear"
+msgstr "{label}, at the rear"
+
+#: src/components/places/rack.tsx
+msgid "{label}, full depth"
+msgstr "{label}, full depth"
+
+#: src/components/places/rack.tsx
+msgid "1 to {0}."
+msgstr "1 to {0}."
+
+#: src/components/places/rack.tsx
+msgid "A rack is 1 to {0} units high."
+msgstr "A rack is 1 to {0} units high."
+
+#: src/components/places/rack.tsx
+msgid "Add it here"
+msgstr "Add it here"
+
+#: src/components/places/rack.tsx
+msgid "Change {name}"
+msgstr "Change {name}"
+
+#: src/components/places/rack.tsx
+msgid "Change rack"
+msgstr "Change rack"
+
+#: src/components/places/rack.tsx
+msgid "Changed {name}"
+msgstr "Changed {name}"
+
+#: src/components/places/rack.tsx
+msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+msgstr "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+
+#: src/components/places/rack.tsx
+msgid "Drawn as a {size} rack on the map"
+msgstr "Drawn as a {size} rack on the map"
+
+#: src/components/places/rack.tsx
+msgid "Gear stays where it is; only the numbers on its units change."
+msgstr "Gear stays where it is; only the numbers on its units change."
+
+#: src/components/places/rack.tsx
+msgid "It is as high as it goes."
+msgstr "It is as high as it goes."
+
+#: src/components/places/rack.tsx
+msgid "It is as low as it goes."
+msgstr "It is as low as it goes."
+
+#: src/components/places/rack.tsx
+msgid "Or add a new thing"
+msgstr "Or add a new thing"
+
+#: src/components/places/rack.tsx
+msgid "Picked up {0}. Up and down arrows move it, Enter puts it down."
+msgstr "Picked up {0}. Up and down arrows move it, Enter puts it down."
+
+#: src/components/places/rack.tsx
+msgid "Put {0} down here"
+msgstr "Put {0} down here"
+
+#: src/components/places/rack.tsx
+msgid "Put back at {0}."
+msgstr "Put back at {0}."
+
+#: src/components/places/rack.tsx
+msgid "Put down"
+msgstr "Put down"
+
+#: src/components/places/rack.tsx
+msgid "Put something here"
+msgstr "Put something here"
+
+#: src/components/places/rack.tsx
+msgid "Put something in {where}"
+msgstr "Put something in {where}"
+
+#: src/components/places/rack.tsx
+msgid "Set it up as a rack to put gear at its units."
+msgstr "Set it up as a rack to put gear at its units."
+
+#: src/components/places/rack.tsx
+msgid "Set up {name} as a rack"
+msgstr "Set up {name} as a rack"
+
+#: src/components/places/rack.tsx
+msgid "Set up as a rack"
+msgstr "Set up as a rack"
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width}-inch"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Can't undo: gear has been placed in the rack since"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Can't undo: gear sits above U{top} now"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Mounted"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "On the floor"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Rack width"
+
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."

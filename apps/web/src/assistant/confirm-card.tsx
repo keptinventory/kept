@@ -231,6 +231,12 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`In the rack`;
       case 'rackUnits':
         return t`Rack units`;
+      case 'numbering':
+        return t`Numbered from`;
+      case 'rackWidth':
+        return t`Rack width`;
+      case 'mount':
+        return t`Mounted`;
       case 'realSize':
         return t`Size`;
       case 'damaged':
@@ -337,6 +343,14 @@ function ValueView({ v }: { v: Val }) {
       return <RoomSizeView w={v.w} d={v.d} />;
     case 'realSize':
       return <RealSizeView outside={v.outside} inside={v.inside} />;
+    case 'numbering':
+      return <span>{v.v === 'top' ? t`The top` : t`The bottom`}</span>;
+    case 'rackWidth': {
+      const width = v.v;
+      return <span>{t`${width}-inch`}</span>;
+    }
+    case 'mount':
+      return <span>{v.v === 'wall' ? t`On the wall` : t`On the floor`}</span>;
     case 'rack':
       return v.at ? (
         <span className="inline-flex flex-wrap gap-x-2">

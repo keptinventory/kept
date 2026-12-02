@@ -169,6 +169,17 @@ export function useUndoRefusal() {
           return { title: t`Can't undo: it's more than 7 days old`, changed: false };
         case 'not_undoable':
           return { title: t`That change can't be undone`, changed: false };
+        case 'rack_gear': {
+          // #484: the rack's units or its set-up, undone while gear needs them.
+          const top = d.top;
+          return {
+            title:
+              top !== undefined
+                ? t`Can't undo: gear sits above U${top} now`
+                : t`Can't undo: gear has been placed in the rack since`,
+            changed: true,
+          };
+        }
         default:
           return { title: t`Couldn't undo that`, changed: false };
       }

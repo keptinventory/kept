@@ -176,8 +176,37 @@ objeto dentro: cuántas unidades ocupa y en qué unidad empieza.
   con **Cambiar**. **Quitarlo de su unidad** libera la unidad y deja el objeto en el bastidor.
 - **Sacar un equipo** del bastidor libera su unidad; si vuelve, queda otra vez **Aún sin colocar**.
   **Deshacer** devuelve una posición, salvo que alguien haya ocupado esa unidad desde entonces.
+- **Tus propias plantillas de bastidor:** en las plantillas de muebles de los ajustes de la
+  cuenta, elige **Bastidor** en **Compartimentos**, luego sus **Unidades**, **Numeradas desde**,
+  **Ancho del bastidor** (19 o 10 pulgadas) y **Montado**. Un bastidor no tiene compartimentos,
+  así que no hay nombres ni códigos para ellos. Aparece con los bastidores incluidos al añadir un
+  mueble y crea ese bastidor; **Empezar a partir de** toma uno incluido y **Copiar** copia el tuyo.
+- **Mover el equipo** en su página: arrastra una pieza a unidades libres (con el ratón), o pulsa
+  **Mover**, luego las flechas arriba y abajo, cada paso leído en voz alta («U9, toda la
+  profundidad»), y Enter para dejarla o Escape para devolverla (si el foco sale de ella, también
+  vuelve). No se guarda nada hasta dejarla; **Deshacer** la devuelve.
+- **Poner algo aquí** en unidades libres: busca una cosa de esta ubicación por nombre o código, o
+  escribe un nombre en **O añade una cosa nueva**, y di dónde va en la ventana que se abre en esas
+  unidades. Una cosa de otro sitio entra en el bastidor al guardar; si su unidad se ocupó
+  mientras tanto, vuelve a donde estaba.
+- **Cambiar el bastidor** cambia sus **Unidades** y **Numeradas desde**. El equipo se queda donde
+  está; solo cambian los números de sus unidades. Menos unidades se rechazan mientras haya equipo
+  por encima del nuevo tope («Switch está por encima de U10: bájalo primero.»).
+- **Configurar como bastidor:** un lugar dibujado en el mapa como bastidor de servidores o de
+  pared muestra **Configurar como bastidor** en su página, con las unidades de su forma. Lo que
+  tiene dentro se queda, **Aún sin colocar**. **Deshacer** lo revierte mientras no se coloque
+  equipo en él.
+- **Direcciones de unidad:** un bastidor con código propio tiene una dirección por unidad, su
+  código y la unidad: `RACK1-U12`. Escanéala o búscala para abrir el equipo de esa unidad, o el
+  bastidor en esa unidad si está libre; el mismo código en dos ubicaciones pregunta cuál. Un
+  código real, número de serie o código de barras con ese texto siempre gana. Las direcciones
+  necesitan conexión.
+- **Sin conexión**, la página de un bastidor se lee de la copia del teléfono; mover equipo espera
+  a la conexión.
 - **Las apps de IA** pueden hacer lo mismo: `create_place` acepta una plantilla de bastidor con
-  `units` y `numbering`, y `update_thing` acepta `rack_units` y `rack_at`.
+  `units` y `numbering`; `update_place` acepta `rack` (`units`, `numbering`, `width` 19 o 10,
+  `mount` floor o wall) para configurar un lugar como bastidor o cambiarlo; `update_thing` acepta
+  `rack_units` y `rack_at`; y `search_things` encuentra el equipo en una dirección.
 
 ## Su icono
 

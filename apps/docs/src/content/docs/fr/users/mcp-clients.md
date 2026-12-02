@@ -145,6 +145,13 @@ profondeur, hauteur]` en millimètres entiers, les trois, null pour en effacer u
 renvoie `size` et `inside` et, pour un matériel dans une baie, s’il tient en largeur et en
 profondeur (`fit`).
 
+**Baies :** `update_place` prend `rack` (`units`, `numbering`, `width` 19 ou 10, `mount` floor ou
+wall) pour configurer un lieu comme baie ou en modifier une, refusé comme dans l’appli quand il
+resterait moins d’unités que d’équipements ; `search_things` trouve l’équipement à l’adresse d’une
+unité, comme `RACK1-U12`. `create_place_template` et `update_place_template` prennent un `layout` de baie (`kind` `rack`,
+`units`, `width`, `numbering`, `mount`) sans champs de compartiments, et `from` copie un modèle de
+baie, intégré ou à vous.
+
 Les outils de déménagement, `change_lifecycle`, `create_place_template` et `update_place_template` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
 
 Tout outil qui prend un identifiant accepte aussi un identifiant court de 6 caractères comme `K7D2QX`. Les contrats complets sont dans

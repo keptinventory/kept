@@ -13,6 +13,7 @@ import {
   PROPOSAL_TTL_MS,
   type ProposalRef,
   type ProposalStatus,
+  parseRack,
 } from '@kept/shared';
 import type pg from 'pg';
 import type { Scope, Tx } from '../db/scope.js';
@@ -285,6 +286,13 @@ function placeBeforeOf(
     for (const k of Object.keys((asked.custom ?? {}) as object))
       custom[k] = place.custom[k] ?? null;
     out.custom = custom;
+  }
+  // #484: a rack as it is (null: not a rack yet, so the call sets one up).
+  if ('rack' in asked) {
+    const rack = parseRack(place.layout);
+    out.rack = rack
+      ? { units: rack.units, numbering: rack.numbering, width: rack.width, mount: rack.mount }
+      : null;
   }
   return out;
 }

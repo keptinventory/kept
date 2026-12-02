@@ -658,7 +658,11 @@ export type ScanSessionView = {
  * the phone. `not_in_your_kept` is identical for a missing, forbidden or retired code.
  */
 export type ScanOutcome =
-  | { outcome: 'open'; target: { kind: 'thing' | 'place'; id: string; locationId: string } }
+  | {
+      outcome: 'open';
+      /** `unit` (#484): a rack opened at a free unit by its address, as the rack numbers it. */
+      target: { kind: 'thing' | 'place'; id: string; locationId: string; unit?: number };
+    }
   | { outcome: 'claim'; locationId: string }
   | { outcome: 'not_in_your_kept' }
   | {
@@ -670,6 +674,8 @@ export type ScanOutcome =
         name: string;
         kind: 'thing' | 'place';
         id: string;
+        /** #484: a rack at a free unit, named by its address. */
+        unit?: number;
       }[];
     }
   | { outcome: 'barcode'; barcode: { code: string; lookupEnabled: boolean } }
@@ -831,8 +837,11 @@ export type UndoableResponse = { items: UndoableEvent[] };
 
 /** 409 `undo_refused`'s extra fields: "Can't undo: Bruce changed the location since". */
 export type UndoRefusedDetails = {
-  reason: 'changed_since' | 'already_undone' | 'expired' | 'not_undoable';
+  /** `rack_gear` (#484): a rack's units or its set-up undone while gear needs them. */
+  reason: 'changed_since' | 'already_undone' | 'expired' | 'not_undoable' | 'rack_gear';
   field?: string;
+  /** `rack_gear`: gear sits above this unit; absent, gear was placed in it since. */
+  top?: number;
   changedBy?: ActorRef;
 };
 

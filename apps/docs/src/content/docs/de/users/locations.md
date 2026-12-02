@@ -194,8 +194,39 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
 - **Ein Gerät herausnehmen** gibt seine Einheit frei; zurück im Schrank ist es wieder **Noch nicht
   eingebaut**. **Rückgängig** setzt eine Position zurück, außer jemand hat die Einheit inzwischen
   belegt.
+- **Eigene Serverschrank-Vorlagen:** in den Möbelvorlagen der Kontoeinstellungen wähl
+  **Serverschrank** unter **Fächer**, dann **Höheneinheiten**, **Nummeriert von**, **Breite des
+  Serverschranks** (19 oder 10 Zoll) und **Montiert**. Ein Serverschrank hat keine Fächer, also
+  keine Namen oder Codes dafür. Er steht beim Hinzufügen von Möbeln bei den eingebauten Schränken
+  und macht diesen Schrank; **Ausgehend von** nimmt einen eingebauten, **Kopieren** kopiert deinen.
+- **Geräte verschieben** auf seiner Seite: zieh ein Gerät auf freie Einheiten (mit der Maus),
+  oder drück **Verschieben**, dann die Pfeiltasten hoch und runter, jeder Schritt wird vorgelesen
+  („U9, volle Tiefe“), und Enter zum Absetzen oder Escape zum Zurücksetzen (verlässt der Fokus
+  es, kommt es auch zurück). Gespeichert wird erst beim Absetzen; **Rückgängig** setzt es zurück.
+- **Hier etwas einbauen** auf freien Einheiten: such ein Ding an diesem Standort nach Name oder
+  Code, oder gib unter **Oder ein neues Ding hinzufügen** einen Namen ein, und sag im Fenster, das
+  sich an diesen Einheiten öffnet, wo es sitzt. Ein Ding von woanders kommt beim Speichern in den
+  Serverschrank; war seine Einheit inzwischen belegt, kommt es dorthin zurück, wo es war.
+- **Serverschrank ändern** ändert **Höheneinheiten** und **Nummeriert von**. Die Geräte bleiben,
+  wo sie sind; nur die Nummern ihrer Einheiten ändern sich. Weniger Einheiten werden abgelehnt,
+  solange ein Gerät über der neuen Oberkante sitzt („Switch sitzt über U10: Bau es erst tiefer
+  ein.“).
+- **Als Serverschrank einrichten:** ein Ort, der auf dem Plan als Serverschrank oder Wandschrank
+  gezeichnet ist, bekommt auf seiner Seite **Als Serverschrank einrichten**, mit den Einheiten
+  seiner Form. Was darin ist, bleibt, **Noch nicht eingebaut**. **Rückgängig** nimmt das zurück,
+  bis ein Gerät darin eingebaut ist.
+- **Adressen der Einheiten:** ein Serverschrank mit eigenem Code hat für jede Einheit eine
+  Adresse, sein Code und die Einheit: `RACK1-U12`. Scanne oder suche sie, um das Gerät in dieser
+  Einheit zu öffnen, oder den Schrank an dieser Einheit, wenn sie frei ist; derselbe Code an zwei
+  Standorten fragt, welcher. Ein echter Code, eine Seriennummer oder ein Barcode mit diesem Text
+  gewinnt immer. Adressen brauchen eine Verbindung.
+- **Offline** liest die Seite eines Serverschranks die Kopie auf dem Telefon; Geräte verschieben
+  wartet auf eine Verbindung.
 - **KI-Apps** können dasselbe: `create_place` nimmt eine Schrankvorlage mit `units` und
-  `numbering`, `update_thing` nimmt `rack_units` und `rack_at`.
+  `numbering`; `update_place` nimmt `rack` (`units`, `numbering`, `width` 19 oder 10, `mount`
+  floor oder wall), um einen Ort als Serverschrank einzurichten oder einen zu ändern;
+  `update_thing` nimmt `rack_units` und `rack_at`; `search_things` findet das Gerät an einer
+  Adresse.
 
 ## Sein Symbol
 

@@ -7,7 +7,9 @@ import {
   MIN_PAYLOAD_VERSION,
   PAYLOAD_VERSION,
   type Preset,
+  parseRack,
   type Role,
+  parseRackPosition as rackAtOf,
   type SnapCode,
   type SnapLegacyCode,
   type SnapLocation,
@@ -18,6 +20,7 @@ import {
   type SnapTag,
   type SnapThing,
   type SnapType,
+  type StoredRackPosition,
   SYNC_LIMITS,
 } from '@kept/shared';
 import type pg from 'pg';
@@ -313,10 +316,11 @@ async function readPlaces({ client, out }: PageContext, q: Slice): Promise<Read>
     sort: number;
     created_at: Date;
     child_order: ChildOrder;
+    layout: unknown;
     deleted: boolean;
   }>(
     `SELECT p.id, p.location_id, p.parent_id, p.name, p.kind_key, p.icon, p.is_unplaced, p.sort,
-            p.created_at, p.child_order, p.deleted_at IS NOT NULL AS deleted
+            p.created_at, p.child_order, p.layout, p.deleted_at IS NOT NULL AS deleted
        FROM public.places p
       WHERE ${w.where}
       ORDER BY ${w.order}
@@ -324,6 +328,8 @@ async function readPlaces({ client, out }: PageContext, q: Slice): Promise<Read>
     w.values,
   );
   for (const r of rows) {
+    // #484: a rack's units and numbering, so its elevation reads offline.
+    const rack = parseRack(r.layout);
     out.places.push({
       id: r.id,
       locationId: r.location_id,
@@ -335,6 +341,7 @@ async function readPlaces({ client, out }: PageContext, q: Slice): Promise<Read>
       sort: r.sort,
       createdAt: r.created_at.toISOString(),
       childOrder: r.child_order,
+      ...(rack ? { rack } : {}),
       deleted: r.deleted,
     });
   }
@@ -366,6 +373,8 @@ type ThingRow = {
   in_repair: boolean;
   kit_parts: string[] | null;
   tag_ids: string[] | null;
+  rack_units: number | null;
+  rack_at: unknown;
 };
 
 async function readThings(ctx: PageContext, q: Slice): Promise<Read> {
@@ -380,6 +389,7 @@ async function readThings(ctx: PageContext, q: Slice): Promise<Read> {
     `SELECT t.id, t.location_id, s.code AS short_code, t.name, t.type_id, t.place_id,
             t.container_id, t.quantity::text AS quantity, t.aliases, t.lifecycle, t.review_state,
             t.location_uncertain, t.last_seen_at, t.cover_file_id, t.barcode,
+            t.rack_units::float8 AS rack_units, t.rack_at,
             t.deleted_at IS NOT NULL AS deleted,
             ln.direction AS loan_direction, ln.person AS loan_person, ln.due_on AS loan_due_on,
             ln.since AS loan_since, ln.with_name AS loan_with,
@@ -478,6 +488,9 @@ async function readThings(ctx: PageContext, q: Slice): Promise<Read> {
       ...(r.barcode ? { barcode: r.barcode } : {}),
       // #209: its tags, for chips and the tag filter offline.
       ...(r.tag_ids?.length ? { tagIds: r.tag_ids } : {}),
+      // #484: gear's height and position, for a rack's elevation offline.
+      ...(r.rack_units !== null ? { rackUnits: r.rack_units } : {}),
+      ...(rackAtOf(r.rack_at) ? { rackAt: rackAtOf(r.rack_at) as StoredRackPosition } : {}),
       ...(derived.length > 0 ? { derived } : {}),
       ...(r.loan_direction
         ? {

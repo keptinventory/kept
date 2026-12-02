@@ -76,7 +76,37 @@ Une baie de 19 ou de 10 pouces est un meuble mesuré en unités de rack (U). Un 
 - **Hauteur 0** désigne un équipement à côté des rails, comme une multiprise : il n'occupe aucune unité et figure sous **À côté des rails (0U)**.
 - **La page de l'objet** affiche **Dans la baie** : la baie, les unités et la profondeur, avec **Modifier**. **Le retirer de son unité** libère l'unité et laisse l'objet dans la baie.
 - **Sortir un équipement** de la baie libère son unité ; s'il y revient, il est de nouveau **Pas encore placé**. **Annuler** rétablit une position, sauf si quelqu'un a pris cette unité entre-temps.
-- Les **applications IA** peuvent faire de même : `create_place` prend un modèle de baie avec `units` et `numbering`, et `update_thing` prend `rack_units` et `rack_at`.
+- **Vos propres modèles de baie :** dans les modèles de meubles des réglages du compte, choisissez
+  **Baie** sous **Compartiments**, puis ses **Unités**, **Numérotées depuis**, **Largeur de la
+  baie** (19 ou 10 pouces) et **Fixation**. Une baie n’a pas de compartiments, donc ni noms ni
+  codes pour eux. Elle figure avec les baies intégrées quand vous ajoutez un meuble et crée cette
+  baie ; **Partir de** prend une baie intégrée et **Copier** copie la vôtre.
+- **Déplacer un équipement** sur sa page : faites-le glisser sur des unités libres (à la souris),
+  ou appuyez sur **Déplacer**, puis les flèches haut et bas, chaque pas lu à voix haute (« U9,
+  pleine profondeur »), et Entrée pour le poser ou Échap pour le remettre (quitter le focus le
+  remet aussi). Rien n’est enregistré avant qu’il soit posé ; **Annuler** le remet.
+- **Mettre quelque chose ici** sur des unités libres : cherchez une chose de ce lieu par son nom
+  ou son code, ou tapez un nom sous **Ou ajoutez une nouvelle chose**, puis dites où elle va dans
+  la fenêtre qui s’ouvre sur ces unités. Une chose venue d’ailleurs entre dans la baie à
+  l’enregistrement ; si son unité a été prise entre-temps, elle retourne là où elle était.
+- **Modifier la baie** change ses **Unités** et **Numérotées depuis**. Les équipements restent en
+  place ; seuls les numéros de leurs unités changent. Moins d’unités sont refusées tant qu’un
+  équipement est au-dessus du nouveau haut (« Switch est au-dessus de U10 : descendez-le
+  d’abord. »).
+- **Configurer comme baie :** un lieu dessiné sur le plan comme baie serveur ou baie murale a
+  **Configurer comme baie** sur sa page, avec les unités de sa forme. Ce qu’il contient reste,
+  **Pas encore placé**. **Annuler** défait la configuration tant qu’aucun équipement n’y est placé.
+- **Adresses d’unité :** une baie avec son propre code a une adresse par unité, son code puis
+  l’unité : `RACK1-U12`. Scannez-la ou cherchez-la pour ouvrir l’équipement de cette unité, ou la
+  baie à cette unité si elle est libre ; le même code sur deux lieux demande laquelle. Un vrai
+  code, numéro de série ou code-barres avec ce texte l’emporte toujours. Les adresses demandent
+  une connexion.
+- **Hors ligne**, la page d’une baie se lit dans la copie du téléphone ; déplacer un équipement
+  attend une connexion.
+- Les **applications IA** peuvent faire de même : `create_place` prend un modèle de baie avec
+  `units` et `numbering` ; `update_place` prend `rack` (`units`, `numbering`, `width` 19 ou 10,
+  `mount` floor ou wall) pour configurer un lieu comme baie ou en modifier une ; `update_thing`
+  prend `rack_units` et `rack_at` ; et `search_things` trouve l’équipement à une adresse.
 
 ## Son icône
 

@@ -38,6 +38,7 @@ import { asOfTime } from '@/offline/as-of';
 import { useOffline } from '@/offline/provider';
 import type { OfflineStore } from '@/offline/store';
 import { usePlaceName } from './labels';
+import { ReadOnlyRack } from './rack-elevation';
 import { PathText, rowLink, ThingRowView } from './rows';
 import { PlaceTree } from './tree';
 
@@ -316,6 +317,21 @@ export function OfflinePlacePage({ id }: { id: string }) {
           .sort(siblingOrder(place.childOrder)),
         tree: await offlineTree(store, places),
         things: things.filter((x) => !x.deleted && !x.containerId).map((x) => rowOf(x, [], tags)),
+        // #484: a rack's gear, each with its height and its position in this rack.
+        gear: place.rack
+          ? things
+              .filter((x) => !x.deleted && !x.containerId)
+              .map((x) => ({
+                id: x.id,
+                name: x.name ?? '',
+                shortCode: x.shortCode,
+                units: x.rackUnits ?? null,
+                at:
+                  x.rackAt && x.rackAt.rackId === id
+                    ? { u: x.rackAt.u, face: x.rackAt.face, full: x.rackAt.full }
+                    : null,
+              }))
+          : [],
         ...(await copyOf(store, loc.id)),
       };
     }
@@ -329,7 +345,7 @@ export function OfflinePlacePage({ id }: { id: string }) {
     );
   const found = q.data;
   if (!found) return <Missing title={t`Place`} />;
-  const { place, path, children, tree, things, asOf, locationName } = found;
+  const { place, path, children, tree, things, gear, asOf, locationName } = found;
   const name = placeName(stepOf(place));
   return (
     <Page title={<bdi>{name}</bdi>} back="/">
@@ -348,6 +364,8 @@ export function OfflinePlacePage({ id }: { id: string }) {
           currentId={place.id}
           locationId={place.locationId}
         />
+        {/* #484: a rack reads offline from the phone's copy; changing it needs a connection. */}
+        {place.rack ? <ReadOnlyRack rack={place.rack} gear={gear} /> : null}
         {children.length ? (
           <Section title={<Trans>Places</Trans>}>
             <List aria-label={t`Places in ${name}`}>

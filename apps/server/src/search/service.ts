@@ -1,6 +1,7 @@
 import {
   type DerivedState,
   normalize,
+  parseRackAddress,
   type SemanticState,
   searchVariants,
   type VendorKind,
@@ -17,6 +18,7 @@ import { shownFilter } from '../locations/hidden.js';
 import { gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { SIGNED_URL_TTL_SECONDS } from '../storage/signed-url.js';
+import { isRealCode, resolveRackAddress } from '../templates/rack-address.js';
 import { withTemplateFallback } from '../templates/template-picture.js';
 import { isAll, type ThingTag, tagsOfRow } from '../things/tag-sql.js';
 import { type DocumentItem, searchDocuments } from './documents.js';
@@ -105,6 +107,8 @@ export type SearchResult = {
     kindKey: string;
     icon: string | null;
     path: PathStep[];
+    /** #484: found by a unit's address: the unit, as the rack numbers it. */
+    unit?: number;
     /** #435: its cover photo's thumbnail, or null. */
     thumbUrl: string | null;
   }[];
@@ -335,6 +339,21 @@ export async function search(
   const terms = termsOf(query.q);
   const kind = query.kind;
   const withQ = terms.raw !== '';
+  // #484: a unit's address finds the gear in that unit and the rack, opened at that unit, for
+  // every rack with that code; never when the text is a real code, serial or barcode (D403).
+  const addresses =
+    withQ &&
+    parseRackAddress(terms.raw) !== null &&
+    !(await isRealCode(client, terms.raw, terms.code, terms.legacy))
+      ? await resolveRackAddress(client, terms.raw)
+      : [];
+  const unitOf = new Map(addresses.map((a) => [a.rackId, a.unit]));
+  if (addresses.length > 0) {
+    terms.address = {
+      thingIds: addresses.flatMap((a) => (a.gearId ? [a.gearId] : [])),
+      placeIds: addresses.map((a) => a.rackId),
+    };
+  }
   const wants = (k: NonNullable<SearchQuery['kind']>) => !kind || kind === k;
   const others = kind ? (query.limit ?? GROUP_MAX) : FIRST_OTHERS;
 
@@ -423,6 +442,7 @@ export async function search(
         path: pathOf(pl.path),
         thumbUrl: thumb.thumbUrl,
         ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
+        ...(unitOf.has(pl.id) ? { unit: unitOf.get(pl.id) as number } : {}),
       };
     }),
     people: people.map((x) => ({

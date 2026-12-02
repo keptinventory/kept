@@ -29819,6 +29819,130 @@ msgstr "Tra i montanti e dal fronte al retro: gli apparati vengono confrontati c
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Lascia vuoto: ogni scomparto prende le misure interne da quelle esterne."
 
+#: src/components/places/rack.tsx
+msgid "{0} is above U{1}: move it lower first."
+msgstr "{0} è sopra U{1}: abbassalo prima."
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the front"
+msgstr "{label}, davanti"
+
+#: src/components/places/rack.tsx
+msgid "{label}, at the rear"
+msgstr "{label}, dietro"
+
+#: src/components/places/rack.tsx
+msgid "{label}, full depth"
+msgstr "{label}, profondità piena"
+
+#: src/components/places/rack.tsx
+msgid "1 to {0}."
+msgstr "Da 1 a {0}."
+
+#: src/components/places/rack.tsx
+msgid "A rack is 1 to {0} units high."
+msgstr "Un armadio rack ha da 1 a {0} unità."
+
+#: src/components/places/rack.tsx
+msgid "Add it here"
+msgstr "Aggiungilo qui"
+
+#: src/components/places/rack.tsx
+msgid "Change {name}"
+msgstr "Modifica {name}"
+
+#: src/components/places/rack.tsx
+msgid "Change rack"
+msgstr "Modifica l’armadio rack"
+
+#: src/components/places/rack.tsx
+msgid "Changed {name}"
+msgstr "{name} modificato"
+
+#: src/components/places/rack.tsx
+msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
+msgstr "Trascina un apparato su unità libere, oppure premi Sposta, poi le frecce su e giù e Invio."
+
+#: src/components/places/rack.tsx
+msgid "Drawn as a {size} rack on the map"
+msgstr "Disegnato sulla mappa come armadio rack da {size}"
+
+#: src/components/places/rack.tsx
+msgid "Gear stays where it is; only the numbers on its units change."
+msgstr "Gli apparati restano dove sono; cambiano solo i numeri delle loro unità."
+
+#: src/components/places/rack.tsx
+msgid "It is as high as it goes."
+msgstr "Più in alto non va."
+
+#: src/components/places/rack.tsx
+msgid "It is as low as it goes."
+msgstr "Più in basso non va."
+
+#: src/components/places/rack.tsx
+msgid "Or add a new thing"
+msgstr "Oppure aggiungi una cosa nuova"
+
+#: src/components/places/rack.tsx
+msgid "Picked up {0}. Up and down arrows move it, Enter puts it down."
+msgstr "{0} preso. Le frecce su e giù lo spostano, Invio lo posa."
+
+#: src/components/places/rack.tsx
+msgid "Put {0} down here"
+msgstr "Posa {0} qui"
+
+#: src/components/places/rack.tsx
+msgid "Put back at {0}."
+msgstr "Rimesso in {0}."
+
+#: src/components/places/rack.tsx
+msgid "Put down"
+msgstr "Posa"
+
+#: src/components/places/rack.tsx
+msgid "Put something here"
+msgstr "Metti qualcosa qui"
+
+#: src/components/places/rack.tsx
+msgid "Put something in {where}"
+msgstr "Metti qualcosa in {where}"
+
+#: src/components/places/rack.tsx
+msgid "Set it up as a rack to put gear at its units."
+msgstr "Impostalo come armadio rack per mettere apparati nelle sue unità."
+
+#: src/components/places/rack.tsx
+msgid "Set up {name} as a rack"
+msgstr "Imposta {name} come armadio rack"
+
+#: src/components/places/rack.tsx
+msgid "Set up as a rack"
+msgstr "Imposta come armadio rack"
+
+#: src/assistant/confirm-card.tsx
+msgid "{width}-inch"
+msgstr "{width} pollici"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear has been placed in the rack since"
+msgstr "Impossibile annullare: da allora è stato posizionato un apparato nell’armadio rack"
+
+#: src/components/history/undo.ts
+msgid "Can't undo: gear sits above U{top} now"
+msgstr "Impossibile annullare: ora c’è un apparato sopra U{top}"
+
+#: src/assistant/confirm-card.tsx
+msgid "Mounted"
+msgstr "Montaggio"
+
+#: src/assistant/confirm-card.tsx
+msgid "On the floor"
+msgstr "A terra"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rack width"
+msgstr "Larghezza dell’armadio rack"
+
 #: src/components/templates/place-template-list.tsx
 msgid "Not saved with it: this picture is kept in a location it isn’t shared with. Add it again, or share it there too."
 msgstr "Non salvata con esso: questa immagine è in un luogo con cui non è condiviso. Aggiungila di nuovo, o condividilo anche lì."

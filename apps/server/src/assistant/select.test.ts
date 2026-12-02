@@ -111,6 +111,10 @@ describe('choosing the tools a step offers', () => {
     ['ضع وسم التخييم على الخيمة', 'tag_things'],
     ['Quels tags avons-nous ?', 'list_tags'],
     ['Turn the Kallax on its side', 'update_place'],
+    // #484: a rack set up or changed.
+    ['Make the hall rack 24 units, numbered from the top', 'update_place'],
+    ['Nummeriere den Serverschrank von oben', 'update_place'],
+    ['把机架改成 24U', 'update_place'],
     ['Add a kitchen, 4 by 3 metres', 'create_place'],
     ['Tourne la bibliothèque sur le côté', 'update_place'],
     ['Ajoute une cuisine de 4 mètres sur 3', 'create_place'],

@@ -9,6 +9,7 @@ import {
   DEFAULT_COMPARTMENT_NAMES,
   FURNITURE_KIND,
   fillPattern,
+  isRackLayout,
   layoutProblem,
   newId,
   OUTER_SIZE_MAX_CM,
@@ -21,9 +22,12 @@ import {
   patternProblem,
   productUrlProblem,
   RACK_LIMITS,
+  RACK_MOUNTS,
   RACK_NUMBERINGS,
   type RackLayout,
   rackUnitsProblem,
+  type TemplateLayout,
+  templateLayoutProblem,
   usesParent,
   withCount,
 } from '@kept/shared';
@@ -114,9 +118,17 @@ export const LayoutSchema = z
     z.strictObject({ kind: z.literal('grid'), across: Whole, up: Whole }),
     z.strictObject({ kind: z.literal('levels'), count: Whole }),
     z.strictObject({ kind: z.literal('drawers'), count: Whole }),
+    // #484: a rack in your own templates, as the built-in rack templates describe one.
+    z.strictObject({
+      kind: z.literal('rack'),
+      units: Whole,
+      width: z.union([z.literal(19), z.literal(10)]),
+      numbering: z.enum(RACK_NUMBERINGS),
+      mount: z.enum(RACK_MOUNTS),
+    }),
   ])
   .superRefine((layout, ctx) => {
-    const problem = layoutProblem(layout);
+    const problem = templateLayoutProblem(layout);
     if (problem) ctx.addIssue({ code: 'custom', message: problem });
   });
 
@@ -164,20 +176,53 @@ export const OuterSizeSchema = z
   .refine((s) => !outerSizeProblem(s), { message: 'Give a width, depth or height.' });
 export type OuterSizeBody = z.infer<typeof OuterSizeSchema>;
 
-/** A place template's payload as stored. */
-export const PlaceTemplatePayload = z.strictObject({
+/**
+ * A place template's payload as stored. Furniture names its compartments' kind and names; a rack
+ * (#484) has no compartments, so it has neither, nor a code pattern. A rack template keeps this
+ * shape (a rack layout, no compartment fields, no new key), so 1.14.8's strict reader, which
+ * leaves out a payload it can't read, leaves out just that template.
+ */
+const PayloadShape = z.strictObject({
   layout: LayoutSchema,
   kindKey: KIND_KEY,
-  compartmentKindKey: KIND_KEY,
-  compartmentName: NamePattern,
+  compartmentKindKey: KIND_KEY.optional(),
+  compartmentName: NamePattern.optional(),
   codePattern: CodePattern.nullable().optional(),
 });
-export type PlaceTemplatePayload = z.infer<typeof PlaceTemplatePayload>;
+
+/** Compartment fields on furniture, none on a rack (#484). */
+function compartmentsRule(
+  p: {
+    layout?: { kind: string } | undefined;
+    compartmentKindKey?: string | undefined;
+    compartmentName?: string | undefined;
+    codePattern?: string | null | undefined;
+  },
+  ctx: z.RefinementCtx,
+): void {
+  if (!p.layout) return;
+  if (p.layout.kind === 'rack') {
+    for (const key of ['compartmentKindKey', 'compartmentName', 'codePattern'] as const) {
+      if (p[key] !== undefined && p[key] !== null) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'A rack has no compartments.' });
+      }
+    }
+    return;
+  }
+  for (const key of ['compartmentKindKey', 'compartmentName'] as const) {
+    if (p[key] === undefined) {
+      ctx.addIssue({ code: 'custom', path: [key], message: 'Name the compartments.' });
+    }
+  }
+}
+
+export const PlaceTemplatePayload = PayloadShape.superRefine(compartmentsRule);
+export type PlaceTemplatePayload = z.infer<typeof PayloadShape>;
 
 const TemplateName = z.string().trim().min(1).max(80);
 const LocationIds = z.array(z.uuid()).min(1, 'Share it with a location.').max(100);
 
-export const CreatePlaceTemplateBody = PlaceTemplatePayload.extend({
+export const CreatePlaceTemplateBody = PayloadShape.extend({
   id: z.uuid().optional(),
   name: TemplateName,
   locationIds: LocationIds,
@@ -185,7 +230,7 @@ export const CreatePlaceTemplateBody = PlaceTemplatePayload.extend({
   productUrl: ProductUrl.nullable().optional(),
   outerSize: OuterSizeSchema.nullable().optional(),
   pictureFileId: z.uuid().nullable().optional(),
-});
+}).superRefine(compartmentsRule);
 export type CreatePlaceTemplateBody = z.infer<typeof CreatePlaceTemplateBody>;
 
 export const UpdatePlaceTemplateBody = z
@@ -208,6 +253,13 @@ export type UpdatePlaceTemplateBody = z.infer<typeof UpdatePlaceTemplateBody>;
 const LayoutOut = z.union([
   z.object({ kind: z.literal('grid'), across: z.number(), up: z.number() }),
   z.object({ kind: z.enum(['levels', 'drawers']), count: z.number() }),
+  z.object({
+    kind: z.literal('rack'),
+    units: z.number(),
+    width: z.union([z.literal(19), z.literal(10)]),
+    numbering: z.enum(RACK_NUMBERINGS),
+    mount: z.enum(RACK_MOUNTS),
+  }),
 ]);
 const OuterSizeOut = z.object({
   widthCm: z.number().optional(),
@@ -226,8 +278,9 @@ export const PlaceTemplateSchema = z.object({
   name: z.string(),
   layout: LayoutOut,
   kindKey: z.string(),
-  compartmentKindKey: z.string(),
-  compartmentName: z.string(),
+  /** Null for a rack (#484): it has no compartments. */
+  compartmentKindKey: z.string().nullable(),
+  compartmentName: z.string().nullable(),
   codePattern: z.string().nullable(),
   /** #432: the shop's page, the outside in centimetres, and its picture (or nulls). */
   productUrl: z.string().nullable(),
@@ -276,8 +329,8 @@ function viewOf(
     name: r.name,
     layout: p.layout,
     kindKey: p.kindKey,
-    compartmentKindKey: p.compartmentKindKey,
-    compartmentName: p.compartmentName,
+    compartmentKindKey: p.compartmentKindKey ?? null,
+    compartmentName: p.compartmentName ?? null,
     codePattern: p.codePattern ?? null,
     productUrl: r.product_url,
     outerSize: outerSizeOf(r.outer_size),
@@ -395,15 +448,19 @@ async function imageOf(client: pg.ClientBase, id: string): Promise<Record<string
 }
 
 /** 400 unless both kinds are offered in the account. */
-async function checkKinds(client: pg.ClientBase, accountId: string, keys: readonly string[]) {
-  for (const key of new Set(keys)) await requireKind(client, accountId, key);
+async function checkKinds(
+  client: pg.ClientBase,
+  accountId: string,
+  keys: readonly (string | undefined)[],
+) {
+  for (const key of new Set(keys)) if (key) await requireKind(client, accountId, key);
 }
 
 const payloadOf = (b: PlaceTemplatePayload): PlaceTemplatePayload => ({
   layout: b.layout,
   kindKey: b.kindKey,
-  compartmentKindKey: b.compartmentKindKey,
-  compartmentName: b.compartmentName,
+  ...(b.compartmentKindKey ? { compartmentKindKey: b.compartmentKindKey } : {}),
+  ...(b.compartmentName ? { compartmentName: b.compartmentName } : {}),
   ...(b.codePattern ? { codePattern: b.codePattern } : {}),
 });
 
@@ -500,14 +557,25 @@ export async function updatePlaceTemplate(
   const before = await imageOf(client, id);
   const stored = PlaceTemplatePayload.safeParse(row.payload);
   if (!stored.success) throw conflict('This template can’t be read. Delete it and make it again.');
+  // #484: turned into a rack, it drops its compartments' fields; turned into furniture, the
+  // change names them.
+  const base =
+    body.layout?.kind === 'rack'
+      ? { layout: stored.data.layout, kindKey: stored.data.kindKey }
+      : stored.data;
   const next: PlaceTemplatePayload = {
-    ...stored.data,
+    ...base,
     ...(body.layout ? { layout: body.layout } : {}),
     ...(body.kindKey ? { kindKey: body.kindKey } : {}),
     ...(body.compartmentKindKey ? { compartmentKindKey: body.compartmentKindKey } : {}),
     ...(body.compartmentName ? { compartmentName: body.compartmentName } : {}),
     ...(body.codePattern !== undefined ? { codePattern: body.codePattern } : {}),
   };
+  const checked = PlaceTemplatePayload.safeParse(next);
+  if (!checked.success) {
+    const issue = checked.error.issues[0];
+    throw invalid(`Check body.${String(issue?.path[0] ?? 'layout')}: ${issue?.message ?? ''}`);
+  }
   if (body.kindKey || body.compartmentKindKey) {
     await checkKinds(client, accountId, [next.kindKey, next.compartmentKindKey]);
   }
@@ -653,9 +721,9 @@ type Source = {
   ref: string;
   /** One of the account's templates (#432: the furniture names it, for its picture). */
   templateId: string | null;
-  layout: PlaceLayout;
+  layout: TemplateLayout;
   kindKey: string;
-  compartmentKindKey: string;
+  compartmentKindKey: string | null;
   compartmentName: string | null;
   codePattern: string | null;
 };
@@ -781,10 +849,20 @@ export async function createFromTemplate(
   if (!accountId) throw notFound();
   const rack = 'builtin' in body.template ? builtinRackTemplate(body.template.builtin) : undefined;
   if (rack) return createRack(c, locationId, accountId, body, rack.key, rack.layout);
+  const found = await sourceOf(c.client, locationId, body.template);
+  // #484: one of the account's rack templates makes a rack, naming the template.
+  if (isRackLayout(found.layout)) {
+    return createRack(c, locationId, accountId, body, found.ref, found.layout, found.templateId);
+  }
   if (body.units !== undefined || body.numbering !== undefined) {
     throw invalid('Check body.units: only a rack takes units and a numbering.');
   }
-  const source = await sourceOf(c.client, locationId, body.template);
+  // Furniture always names its compartments' kind (compartmentsRule).
+  const source = {
+    ...found,
+    layout: found.layout as PlaceLayout,
+    compartmentKindKey: found.compartmentKindKey as string,
+  };
 
   if (body.count !== undefined && source.layout.kind === 'grid') {
     throw invalid('Check body.count: only levels and drawers take a count.');
@@ -935,6 +1013,7 @@ async function createRack(
   body: FromTemplateBody,
   ref: string,
   base: RackLayout,
+  templateId: string | null = null,
 ): Promise<MadeFurniture> {
   if (body.count !== undefined) throw invalid('Check body.count: a rack takes units.');
   if (body.orientation === 'side') throw invalid('Check body.orientation: a rack stands upright.');
@@ -959,7 +1038,16 @@ async function createRack(
   await c.client.query(
     `INSERT INTO public.places (id, location_id, parent_id, name, kind_key, layout, created_by)
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [id, locationId, parentId, body.name, FURNITURE_KIND, JSON.stringify(layout), c.scope.userId],
+    [
+      id,
+      locationId,
+      parentId,
+      body.name,
+      FURNITURE_KIND,
+      // #484: made from one of the account's templates, it names it (its picture, #432).
+      JSON.stringify(templateId ? { ...layout, templateId } : layout),
+      c.scope.userId,
+    ],
   );
   await lastInCustomOrder(c.client, id);
   if (code) {

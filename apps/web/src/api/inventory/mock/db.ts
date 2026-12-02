@@ -11,11 +11,14 @@ import {
   compartmentOf,
   cubeShelfOutside,
   type FurnitureLayout,
+  gearAtUnit,
   gridOf,
   isAuditAction,
   naturalCompare,
+  parseRackAddress,
   type RackLayout,
   rackFitOf,
+  rackOfShape,
   type StoredCell,
   type StoredRackPosition,
 } from '@kept/shared';
@@ -49,10 +52,19 @@ import type {
 
 export type StoredPlace = Omit<
   PlaceView,
-  'path' | 'counts' | 'attachments' | 'labelPrinted' | 'childOrder' | 'furniture' | 'rack'
+  | 'path'
+  | 'counts'
+  | 'attachments'
+  | 'labelPrinted'
+  | 'childOrder'
+  | 'furniture'
+  | 'rack'
+  | 'drawnAsRack'
 > & {
   /** A rack (#373): its units, numbering and mount. */
   rackLayout?: RackLayout;
+  /** #484: the shape the map draws it as (the map mock keeps it in step when a map is saved). */
+  mapModel?: string | null;
   /** A label of it was confirmed printed (the labels mock sets it). */
   labelPrinted?: boolean;
   /** Furniture made from a place template (#238): its layout as it stands, and its patterns. */
@@ -373,6 +385,7 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
     cell: _c,
     ownCodes: _o,
     rackLayout: _r,
+    mapModel: _m,
     ...own
   } = p;
   const node = placeNodeOf(inv, p);
@@ -390,6 +403,8 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
     rack: rackOf(inv, p),
     size: p.size ?? null,
     inside: insideOf(inv, p),
+    // #484: drawn as a rack shape, not set up yet (templates/rack-setup.ts drawnAsRack).
+    drawnAsRack: p.rackLayout || p.layout || p.cell ? null : rackOfShape(p.mapModel),
     templatePicture: placeholderOf(inv, p),
   };
 }
@@ -444,6 +459,35 @@ export function rackOf(inv: InventoryState, p: StoredPlace): PlaceView['rack'] {
       })),
     inside: p.size?.inside ?? null,
   };
+}
+
+/**
+ * A unit's address (#484) as the server reads it (templates/rack-address.ts): every rack with that
+ * own code among the places `visible` (codes are unique per location, not across them), each with
+ * the gear in the unit (the front first).
+ */
+export function rackAddressOf(
+  inv: InventoryState,
+  text: string,
+  visible: (locationId: string) => boolean,
+): { rack: StoredPlace; unit: number; gearId: string | null }[] {
+  const address = parseRackAddress(text);
+  if (!address) return [];
+  return inv.places.flatMap((rack) => {
+    const layout = rack.rackLayout;
+    if (
+      !layout ||
+      rack.deletedAt ||
+      !visible(rack.locationId) ||
+      !(rack.ownCodes ?? []).includes(address.code) ||
+      address.unit > layout.units
+    )
+      return [];
+    const gear = inv.things
+      .filter((t) => t.placeId === rack.id && !t.containerId && !t.deletedAt)
+      .map((t) => ({ id: t.id, units: t.rackUnits ?? null, at: rackAtOf(t) }));
+    return [{ rack, unit: address.unit, gearId: gearAtUnit(layout, gear, address.unit) }];
+  });
 }
 
 /** A thing's position, while it is in the rack it was given in. */

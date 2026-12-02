@@ -1,5 +1,11 @@
 /** Mock handlers for places (task 13's routes). Task 25 extends these as its screens need. */
-import { comparePlaceSiblings, naturalCompare, siblingOrder } from '@kept/shared';
+import {
+  comparePlaceSiblings,
+  gearAbove,
+  naturalCompare,
+  rackOfShape,
+  siblingOrder,
+} from '@kept/shared';
 import { placeMockRoom } from '../../map/mock';
 import type { MockState } from '../../mock/fixtures';
 import {
@@ -40,6 +46,7 @@ import {
   paginate,
   placeNodeOf,
   placeViewOf,
+  rackAtOf,
   recordEvent,
   rowOf,
   type StoredPlace,
@@ -236,7 +243,38 @@ export function placesRoutes(state: MockState): MockRoute[] {
             'Nothing goes inside Unplaced.',
           );
       }
-      const { custom, ...rest } = b;
+      const { custom, rack, ...rest } = b;
+      // #484: a rack changed, or a place set up as one (templates/rack-setup.ts).
+      if (rack) {
+        const shape = rackOfShape(pl.mapModel);
+        if (!pl.rackLayout && (pl.layout || pl.cell))
+          return err(409, 'conflict', 'That conflicts with the current state.');
+        const units = rack.units ?? pl.rackLayout?.units ?? shape?.units;
+        if (!units) return err(400, 'validation', 'The request is not valid.');
+        if (pl.rackLayout && units < pl.rackLayout.units) {
+          const gear = inv()
+            .things.filter((t) => t.placeId === pl.id && !t.containerId && !t.deletedAt)
+            .map((t) => ({
+              id: t.id,
+              name: t.name ?? '',
+              units: t.rackUnits ?? null,
+              at: rackAtOf(t),
+            }));
+          const [first] = gearAbove(units, gear);
+          const by = gear.find((g) => g.id === first);
+          if (by)
+            return err(409, 'conflict', 'That conflicts with the current state.', undefined, {
+              rack: { reason: 'gear_above', top: units, by: { id: by.id, name: by.name } },
+            });
+        }
+        pl.rackLayout = {
+          kind: 'rack',
+          units,
+          width: rack.width ?? pl.rackLayout?.width ?? 19,
+          numbering: rack.numbering ?? pl.rackLayout?.numbering ?? 'bottom',
+          mount: rack.mount ?? pl.rackLayout?.mount ?? shape?.mount ?? 'floor',
+        };
+      }
       Object.assign(pl, rest);
       if (custom) {
         for (const [key, value] of Object.entries(custom)) {

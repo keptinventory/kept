@@ -13,6 +13,7 @@ import { lockLayout, placeNewRoom, RoomSize } from '../map/service.js';
 import { enqueueReindex } from '../search/jobs.js';
 import { gateFor } from '../serialize/gates.js';
 import { compartmentIdsOf } from '../templates/furniture-view.js';
+import { RackBody, rackLayoutFor } from '../templates/rack-setup.js';
 import {
   auditPlaceRelocations,
   auditRelocations,
@@ -201,6 +202,9 @@ export const UpdatePlaceBody = z
     custom: z.record(z.string(), z.unknown()).optional(),
     /** Its real size (#484): furniture's outside, any place's inside; null clears it. */
     size: SizeBody.optional(),
+    /** #484: a rack's units, numbering, width or mount changed, or a place set up as a rack
+     * (templates/rack-setup.ts). */
+    rack: RackBody.optional(),
   })
   .refine((b) => Object.values(b).some((v) => v !== undefined), 'Nothing to change');
 export type UpdatePlaceBody = z.infer<typeof UpdatePlaceBody>;
@@ -335,6 +339,9 @@ export async function updatePlace(
   if (body.size !== undefined) {
     put('size', body.size === null ? null : JSON.stringify(body.size), '::jsonb');
   }
+  if (body.rack !== undefined) {
+    put('layout', JSON.stringify(await rackLayoutFor(c.client, before, body.rack)), '::jsonb');
+  }
   if (sets.length > 0) {
     await c.client.query(`UPDATE public.places SET ${sets.join(', ')} WHERE id = $1`, values);
   }
@@ -352,6 +359,7 @@ export async function updatePlace(
       child_order: p.childOrder,
       parent_id: p.parentId,
       size: p.size ?? null,
+      layout: p.layout ?? null,
     };
     // Custom is audited per key (plan "Custom-field audit"), so a money field is classed alone.
     const keys = new Set([...Object.keys(before.custom), ...Object.keys(after.custom)]);

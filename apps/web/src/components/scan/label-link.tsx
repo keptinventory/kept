@@ -48,7 +48,13 @@ export function LabelLink({
 
   const open = (target: ScanTarget, replace = true) => {
     if (target.kind === 'place')
-      void navigate({ to: '/p/$id', params: { id: target.id }, replace });
+      void navigate({
+        to: '/p/$id',
+        params: { id: target.id },
+        // #484: a rack opened at a unit by its address.
+        search: target.unit ? { u: target.unit } : {},
+        replace,
+      });
     else
       void openSearch(target, store, qc).then((search) =>
         navigate({ to: '/t/$id', params: { id: target.id }, search, replace }),

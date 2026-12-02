@@ -215,9 +215,16 @@ describe('create_place_template', () => {
       compartment_kind: 'cube',
       untrusted: { name: 'Kallax 2 × 4', compartment_name: 'Cube {n}' },
     });
-    expect((await refused(ibrahim, 'create_place_template', { from: 'rack_19_42' })).error).toBe(
-      'validation',
-    );
+    // #484: a built-in rack copies as a rack template, with no compartments.
+    const fromRack = await data(ibrahim, 'create_place_template', {
+      location_id: home.id,
+      from: 'rack_19_42',
+    });
+    expect(fromRack.template).toMatchObject({
+      layout: { kind: 'rack', units: 42, width: 19 },
+      compartment_kind: null,
+      untrusted: { name: '19-inch rack, 42U (copy)' },
+    });
   });
 
   it('is refused to members, viewers, read-only connections and other households; never offered to the assistant', async () => {
