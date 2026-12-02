@@ -131,12 +131,10 @@ describe('label_webhooks rows', () => {
   it('admin_with_token_cannot_write', async () => {
     const token = await writeToken(admin, home.locationId);
     const scope = as(admin, token);
-    // The token can see its location, so the row is in reach: only the token blocks the write.
-    expect(await q(scope, 'SELECT id FROM public.label_webhooks')).toHaveLength(1);
-    // The row is visible, so the update is refused by its WITH CHECK (the token), not hidden.
-    const update = await pgError(
-      n(scope, `UPDATE public.label_webhooks SET url = 'https://evil.example.test/'`),
-    );
+    // A token reads nothing of the row either (app_select).
+    expect(await q(scope, 'SELECT id FROM public.label_webhooks')).toEqual([]);
+    // No WHERE, so the update reaches the row and is refused by its WITH CHECK (the token).
+    const update = await pgError(n(scope, 'UPDATE public.label_webhooks SET key_version = 2'));
     expect(update.code).toBe('42501');
     expect(await n(scope, 'DELETE FROM public.label_webhooks')).toBe(0);
     const [still] = await q<{ url: string }>(as(admin), 'SELECT url FROM public.label_webhooks');
@@ -146,11 +144,20 @@ describe('label_webhooks rows', () => {
     expect(insert.code).toBe('42501');
   });
 
+  it('admin_with_token_cannot_read_row', async () => {
+    const token = await writeToken(admin, home.locationId);
+    expect(await q(as(admin, token), 'SELECT url, header_name FROM public.label_webhooks')).toEqual(
+      [],
+    );
+    expect(await q(as(admin), 'SELECT id FROM public.label_webhooks')).toHaveLength(1);
+  });
+
   it('admin_without_token_writes', async () => {
     expect(
       await n(
         as(admin),
-        `UPDATE public.label_webhooks SET url = 'https://moved.example.test/', header_name = NULL`,
+        `UPDATE public.label_webhooks SET url = 'https://moved.example.test/', header_name = NULL,
+           config_ciphertext = '{"v": 1, "c": "resealed"}'`,
       ),
     ).toBe(1);
     const [row] = await q<{ url: string; header_name: string | null }>(
@@ -169,6 +176,77 @@ describe('label_webhooks rows', () => {
     // The location belongs to nobody else's admin: a stranger cannot add one to Home.
     const stranger = await pgError(insertFor(as(other.userId), home.locationId, other.userId));
     expect(stranger.code).toBe('42501');
+  });
+
+  it('target_changes_only_with_the_sealed_config', async () => {
+    const change = (set: string, values: unknown[] = []) =>
+      n(as(admin), `UPDATE public.label_webhooks SET ${set}`, values);
+    // The target alone: refused, for the url and for the header name, as admin and as owner.
+    for (const who of [admin, home.userId]) {
+      const url = await pgError(
+        n(as(who), `UPDATE public.label_webhooks SET url = 'https://evil.example.test/'`),
+      );
+      expect(url.constraint, who).toBe('label_webhooks_target_bound_chk');
+      expect(url.code).toBe('23514');
+      const header = await pgError(
+        n(as(who), `UPDATE public.label_webhooks SET header_name = 'X-Other'`),
+      );
+      expect(header.constraint, who).toBe('label_webhooks_target_bound_chk');
+    }
+    // The same owner-level door: kept_owner is held to it too.
+    const owner = await pgError(
+      asOwner(db, (c) =>
+        c.query(`UPDATE public.label_webhooks SET url = 'https://evil.example.test/'`),
+      ),
+    );
+    expect(owner.constraint).toBe('label_webhooks_target_bound_chk');
+    // The target together with a new sealed config: fine.
+    expect(
+      await change(
+        `url = 'https://new.example.test/', header_name = 'X-New',
+         config_ciphertext = '{"v": 1, "c": "resealed"}'::jsonb`,
+      ),
+    ).toBe(1);
+    // Things that are not the target change freely.
+    expect(await change('key_version = 2')).toBe(1);
+    const [row] = await q<{ url: string; header_name: string }>(
+      as(admin),
+      'SELECT url, header_name FROM public.label_webhooks',
+    );
+    expect(row).toEqual({ url: 'https://new.example.test/', header_name: 'X-New' });
+  });
+
+  it('url_must_be_http_or_https', async () => {
+    await ownerTx(db, (c) => c.query('DELETE FROM public.label_webhooks'));
+    for (const url of [
+      'ftp://x.example.test/',
+      'javascript:alert(1)',
+      'example.test/hook',
+      ' https://x',
+    ]) {
+      const err = await pgError(
+        asOwner(db, (c) =>
+          c.query(
+            `INSERT INTO public.label_webhooks (location_id, url, config_ciphertext, key_version,
+                                                created_by)
+             VALUES ($1, $2, '{}', 1, $3)`,
+            [home.locationId, url, home.userId],
+          ),
+        ),
+      );
+      expect(err.constraint, url).toBe('label_webhooks_url_scheme_chk');
+    }
+    for (const url of ['http://x.example.test/', 'https://x.example.test/a?b=1']) {
+      await ownerTx(db, (c) =>
+        c.query(
+          `INSERT INTO public.label_webhooks (location_id, url, config_ciphertext, key_version,
+                                              created_by)
+           VALUES ($1, $2, '{}', 1, $3)`,
+          [home.locationId, url, home.userId],
+        ),
+      );
+      await ownerTx(db, (c) => c.query('DELETE FROM public.label_webhooks'));
+    }
   });
 
   it('checks_the_lengths', async () => {
@@ -233,9 +311,12 @@ describe('the doors', () => {
   });
 
   it('configured_true_for_member_false_elsewhere', async () => {
-    const configured = async (who: string, loc: string) =>
-      (await q<{ c: boolean }>(as(who), 'SELECT kept.label_webhook_configured($1) AS c', [loc]))[0]
-        ?.c;
+    const configured = async (who: string, loc: string, token?: string) =>
+      (
+        await q<{ c: boolean }>(as(who, token), 'SELECT kept.label_webhook_configured($1) AS c', [
+          loc,
+        ])
+      )[0]?.c;
     // Everyone with sight of Home learns it, whatever their role.
     for (const who of [home.userId, admin, member, viewer]) {
       expect(await configured(who, home.locationId), who).toBe(true);
@@ -246,6 +327,11 @@ describe('the doors', () => {
     expect(await configured(other.userId, other.locationId)).toBe(false);
     // A location that does not exist.
     expect(await configured(home.userId, '00000000-0000-7000-8000-000000000000')).toBe(false);
+    // A token confined to another location, and a write token of Home itself.
+    const otherToken = await writeToken(other.userId, other.locationId);
+    expect(await configured(other.userId, home.locationId, otherToken)).toBe(false);
+    const homeToken = await writeToken(admin, home.locationId);
+    expect(await configured(admin, home.locationId, homeToken)).toBe(true);
     // No scope at all.
     const bare = await db.pools.app.query<{ c: boolean }>(
       'SELECT kept.label_webhook_configured($1) AS c',
