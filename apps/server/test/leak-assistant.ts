@@ -161,6 +161,14 @@ export async function fillAssistant(c: pg.ClientBase, t: Tenant, label: string):
     [t.locationId, paperless, t.userId, `${label} thing`],
   );
 
+  // Label webhook (1.14.10): a location's webhook with a (fake) sealed secret.
+  await c.query(
+    `INSERT INTO public.label_webhooks (location_id, url, header_name, config_ciphertext,
+                                        key_version, created_by)
+     VALUES ($1, $2, 'X-Print-Key', '{"v": 1, "c": "x"}', 1, $3)`,
+    [t.locationId, `https://labels.${label}.example.test/print`, t.userId],
+  );
+
   // Share links (1.5): a filtered list shared until next month (the token is fake).
   await c.query(
     `INSERT INTO public.share_links (location_id, scope_type, filter, title, token_hash,
