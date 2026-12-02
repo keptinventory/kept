@@ -17,6 +17,8 @@ a location turns them on in **Location settings → What to track**
   menu, Home, lists and search, and show it again any time.
 - **[A location's position](/users/locations/#its-position)**: set it from the phone or
   typed, so Capture suggests the location you're at.
+- **[A location's icon](/users/locations/#its-icon)**: one for each location, from the icons types
+  use, in the menu, on Home and in every list. Without one, the kind's icon.
 - **[Furniture with compartments](/users/locations/#furniture-with-compartments)**: a cube shelf or
   a chest of drawers, each compartment its own place. Turn it on its side, merge or split
   compartments; their labels keep working.

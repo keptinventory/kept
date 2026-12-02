@@ -29612,3 +29612,15 @@ msgstr "Couldn't change the region"
 #: src/components/regions.tsx
 msgid "Automatic ({name})"
 msgstr "Automatic ({name})"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Location icon"
+msgstr "Location icon"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Use the kind's icon"
+msgstr "Use the kind's icon"
+
+#: src/routes/_app/settings.location.$id.general.tsx
+msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
+msgstr "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."

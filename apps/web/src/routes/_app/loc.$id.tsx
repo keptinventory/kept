@@ -150,7 +150,7 @@ function LocationBody({ location }: { location: LocationDetail }) {
   const header = (
     <div className="flex items-start gap-3">
       <IconTile className="size-12 [&_svg]:size-6">
-        <KindIcon kind={location.kind} />
+        <KindIcon kind={location.kind} icon={location.icon} />
       </IconTile>
       <div className="grid gap-1.5">
         <div className="text-ink-2">{meta}</div>
@@ -294,6 +294,7 @@ function LocationBody({ location }: { location: LocationDetail }) {
             <LocationGraphLazy
               locationId={location.id}
               name={name}
+              icon={location.icon}
               address={locationAddress(location)}
             />
           )}

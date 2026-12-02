@@ -78,6 +78,19 @@ Un armadio rack da 19 o da 10 pollici è un mobile misurato in unità rack (U). 
 - **Togliere un apparato** dall'armadio libera la sua unità; se torna, è di nuovo **Non ancora posizionato**. **Annulla** rimette una posizione, a meno che qualcuno abbia preso quell'unità nel frattempo.
 - Le **app AI** possono fare lo stesso: `create_place` prende un modello di armadio con `units` e `numbering`, e `update_thing` prende `rack_units` e `rack_at`.
 
+## La sua icona
+
+Ogni luogo può avere una sua icona, così Casa, Garage e un box si distinguono.
+
+- **Sceglierla:** **Impostazioni del luogo → Generali → Icona**, per proprietari e amministratori.
+  **Cambia icona** apre il selettore di icone dei tipi: prima case, edifici e altri luoghi, e la sua
+  ricerca trova qualsiasi altra icona. Sceglierne una la salva.
+- **Dove compare:** il menu, la Home, Altro, i luoghi nelle impostazioni (anche quelli eliminati),
+  la ricerca, la pagina del luogo e il centro del suo grafo.
+- **Nessuna scelta:** compare l’icona del tipo, come prima. **Usa l’icona del tipo** ci torna.
+- Chi può aprire il luogo ne vede l’icona. La cronologia dice chi l’ha cambiata e quando.
+  Un’esportazione del luogo la porta con sé, e importarla la riporta.
+
 ## La sua posizione
 
 La posizione di un luogo permette a **Suggerisci dove sono** di **Acquisisci** di sceglierlo quando
