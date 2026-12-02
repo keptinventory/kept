@@ -30,6 +30,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Rilascia per aggiungere](/it/users/photos-paperwork/)**: trascina foto e file sulla pagina di un oggetto; le foto vanno tra le sue foto, gli altri file in Documenti.
 - **[Acquisti](/it/users/things/)**: quando e dove un oggetto è stato comprato, il prezzo, il totale e
   le tasse della ricevuta, e le sue ricevute, modificabili dalla pagina dell'oggetto.
+- **[Foto di copertina dei posti](/it/users/locations/)**: una stanza, un mobile o uno scomparto
+  mostra la propria foto nella griglia, nella ricerca e sulla mappa.
 - **[Foto delle stanze](/it/users/room-photos/)**: fotografa una stanza, un armadio o una mensola; Kept elenca
   ciò che c'è dentro come bozze da confermare. Serve un fornitore di IA.
 - **[La vista foglio di calcolo](/it/users/spreadsheet/)**: molti oggetti insieme, modificati in una tabella.

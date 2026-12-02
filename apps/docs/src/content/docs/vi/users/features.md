@@ -17,6 +17,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn; bạn chọn ảnh bìa và thứ tự ảnh. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
 - **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.
 - **[Mua sắm](/vi/users/things/)**: khi và nơi đồ vật được mua, giá, tổng và thuế trên hóa đơn, và các hóa đơn, chỉnh sửa từ trang của đồ vật.
+- **[Ảnh bìa cho vị trí](/vi/users/locations/)**: một phòng, món đồ nội thất hay ngăn hiện ảnh riêng của nó trong lưới, trong tìm kiếm và trên bản đồ.
 - **[Ảnh phòng](/vi/users/room-photos/)**: chụp một phòng, tủ hoặc kệ; Kept liệt kê đồ vật trong đó như bản nháp để bạn xác nhận. Cần nhà cung cấp AI.
 - **[Chế độ xem bảng tính](/vi/users/spreadsheet/)**: nhiều đồ vật cùng lúc, chỉnh sửa trong bảng.
 - **[Tìm kiếm](/vi/users/search/)**: một phần tên, số serial, văn bản hóa đơn; vị trí của mỗi kết quả.

@@ -74,6 +74,7 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   dispositivo.
 - En una computadora o tableta, la barra lateral marca la ubicación en la que estás: en su página, y en sus
   salas, objetos, cajas y configuración.
+- **Una foto de portada:** una habitación, un rincón, un mueble o un compartimento tiene foto de portada, como un objeto. En la página del lugar, **Añadir una foto de portada** toma una con **Tomar una foto** o **Elegir una foto**, o elige una de las fotos del lugar; **Cambiar la portada** lo hace de nuevo. La portada se ve arriba en la página del lugar, en su fila y su ficha en Lista y Cuadrícula, en la búsqueda, en la tarjeta del mapa y al escanear su etiqueta; sin ella se ve el icono de su tipo. **Editar fotos** fija el orden y la portada ([Fotos](/es/users/photos-paperwork/)). Pueden hacerlo propietarios, administradores y miembros; los espectadores la ven. Las [fotos de habitaciones](/es/users/room-photos/) pueden conservar una foto como portada de la habitación.
 
 ![Una ubicación en Cuadrícula con fichas Pequeñas: el encabezado Lugares, 9 sobre las salas, luego el encabezado Objetos, 20+ sobre los objetos, seis fichas por fila, cada una solo con su nombre](../../../../assets/screens/grid-desktop-light.webp)
 

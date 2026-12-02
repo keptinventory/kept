@@ -12,7 +12,7 @@ import type {
   FileView,
   UpdateAttachmentBody,
 } from '../types';
-import { accessOf, newId, paginate, recordEvent, versionError } from './db';
+import { accessOf, newId, paginate, placePhotosOf, recordEvent, versionError } from './db';
 
 /** A 1×1 amber PNG, for thumbs and display URLs in tests and the demo. */
 export const PIXEL =
@@ -89,7 +89,12 @@ export function filesRoutes(state: MockState): MockRoute[] {
         id: b.id ?? newId(),
         role: b.role,
         name: b.name?.trim() || null,
-        sort: b.sort ?? 0,
+        // A place's new photo goes after its others (#435), as on the server.
+        sort:
+          b.sort ??
+          ('placeId' in b.subject && b.role === 'photo'
+            ? Math.max(-1, ...placePhotosOf(inv(), b.subject.placeId).map((a) => a.sort)) + 1
+            : 0),
         file: b.fileId ? (inv().files[b.fileId] ?? null) : null,
         url: b.url ?? null,
         subject: b.subject,
@@ -203,6 +208,45 @@ export function filesRoutes(state: MockState): MockRoute[] {
             entity: { type: 'thing', id: t.id },
             locationId: t.locationId,
             name: t.name ?? '',
+          },
+        );
+      return { order: after };
+    }),
+
+    // #435: a place's photos, the same way; the first with a thumbnail is its cover.
+    route('PUT', p.placePhotoOrder(':id'), ({ params, body }) => {
+      const pl = inv().places.find((x) => x.id === params.id && !x.deletedAt);
+      if (!pl || !access().visible(pl.locationId)) return notFound();
+      if (!access().canWrite(pl.locationId)) return forbidden();
+      const { order, expected } = body as { order?: unknown; expected?: unknown };
+      if (
+        !Array.isArray(order) ||
+        order.length === 0 ||
+        new Set(order).size !== order.length ||
+        order.some((id) => typeof id !== 'string')
+      )
+        return err(400, 'validation', 'Check body.order: each photo once.');
+      const photos = placePhotosOf(inv(), pl.id);
+      const before = photos.map((ph) => ph.id);
+      const stale =
+        Array.isArray(expected) &&
+        (expected.length > before.length || expected.some((id, n) => id !== before[n]));
+      if (stale || order.some((id) => !before.includes(id)))
+        return err(409, 'conflict', 'A photo here changed since; reload the place and try again.');
+      const after = [...order, ...before.filter((id) => !order.includes(id))] as string[];
+      for (const [n, id] of after.entries()) {
+        const a = photos.find((x) => x.id === id);
+        if (a) a.sort = n;
+      }
+      if (after.some((id, n) => id !== before[n]))
+        recordEvent(
+          inv(),
+          { id: state.me.user.id, displayName: state.me.user.displayName },
+          {
+            action: 'place.photo_order',
+            entity: { type: 'place', id: pl.id },
+            locationId: pl.locationId,
+            name: pl.name,
           },
         );
       return { order: after };

@@ -47,7 +47,8 @@ export const locationSearch = listSearch(CONTENTS_FILTERS, {
   dim: z.optional(z.catch(z.enum(['2d', '3d']), '2d')),
 });
 
-/** A place's page (#190): a location's keys without the spreadsheet; its map opens on the place. */
+/** A place's page (#190): a location's keys without the spreadsheet; its map opens on the place.
+ * `cover=add` opens its cover photo's sheet (#435: the MCP's attach_link for a place's photo). */
 export const placeSearch = listSearch(CONTENTS_FILTERS, {
   view: z.optional(z.catch(z.enum(['list', 'photos', 'grid', 'graph', 'map']), 'list')),
   size,
@@ -56,4 +57,5 @@ export const placeSearch = listSearch(CONTENTS_FILTERS, {
   show: z.optional(z.catch(z.enum(['room', 'attention']), 'room')),
   debug: word,
   dim: z.optional(z.catch(z.enum(['2d', '3d']), '2d')),
+  cover: word,
 });

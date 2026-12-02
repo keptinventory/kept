@@ -33,6 +33,8 @@ a location turns them on in **Location settings → What to track**
   go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
+- **[Cover photos for places](/users/locations/)**: a room, a piece of furniture or a compartment
+  shows its own photo in the grid, in search and on the map.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists
   what's in it as drafts for you to confirm. Needs an AI provider.
 - **[The spreadsheet view](/users/spreadsheet/)**: many things at once, edited in a table.

@@ -21570,6 +21570,54 @@ msgstr "Đặt làm ảnh bìa, ảnh {n}"
 msgid "Camera switched"
 msgstr "Đã đổi máy ảnh"
 
+#: src/components/places/cover.tsx
+msgid "Add a cover photo"
+msgstr "Thêm ảnh bìa"
+
+#: src/components/places/cover.tsx
+msgid "Change the cover"
+msgstr "Đổi ảnh bìa"
+
+#: src/components/places/cover.tsx
+msgid "Choose a photo"
+msgstr "Chọn một ảnh"
+
+#: src/components/places/cover.tsx
+msgid "Cover photo"
+msgstr "Ảnh bìa"
+
+#: src/components/places/cover.tsx
+msgid "The cover of {0}"
+msgstr "Ảnh bìa của {0}"
+
+#: src/components/places/cover.tsx
+msgid "From its photos"
+msgstr "Từ các ảnh của nó"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep as cover"
+msgstr "Giữ làm ảnh bìa"
+
+#: src/components/inbox/room-review.tsx
+msgid "Keep photo {0} as the cover"
+msgstr "Giữ ảnh {0} làm ảnh bìa"
+
+#: src/components/inbox/room-review.tsx
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "Ảnh {n} được giữ trên {where} làm ảnh bìa; các ảnh đầy đủ khác sẽ bị xóa. Các bản nháp và ảnh riêng của chúng vẫn ở trong hộp thư đến."
+
+#: src/components/places/cover.tsx
+msgid "Photo {n}, the cover"
+msgstr "Ảnh {n}, ảnh bìa"
+
+#: src/components/places/cover.tsx
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "Ảnh bìa hiện ở đầu trang <0>{name}</0>, trên ô của nó, trong tìm kiếm và trên bản đồ."
+
+#: src/components/inbox/room-review.tsx
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "Các ảnh vẫn ở trên {where}, ảnh {n} làm ảnh bìa. Các bản nháp và ảnh của chúng vẫn ở trong hộp thư đến."
+
 msgid "Updated to <0>{version}</0>"
 msgstr "Đã cập nhật lên <0>{version}</0>"
 

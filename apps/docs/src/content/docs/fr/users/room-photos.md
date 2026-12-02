@@ -34,7 +34,7 @@ La Boîte de réception affiche une seule carte **Pièce** en tête du lot de ca
 
 Les personnes, les animaux et la pièce elle-même (murs, sols, fenêtres, portes, équipements) ne sont jamais listés, et aucune image n'est jamais découpée d'une personne.
 
-**Terminé** ferme la carte. **Rejeter** supprime les photos. Lorsqu'aucune photo ne peut être lue, **Réessayer** les relit.
+**Terminé** ferme la carte. **Rejeter** supprime les photos. Lorsqu'aucune photo ne peut être lue, **Réessayer** les relit. Avant **Terminé**, **Garder en couverture** sur une photo la garde sur la pièce (ou la boîte) comme couverture, même là où les photos complètes sont supprimées. Là où le lieu supprime les photos de pièce, seuls les propriétaires et administrateurs peuvent en garder une.
 
 ### Sur la carte
 
@@ -49,7 +49,7 @@ La lecture des pièces compte dans les mêmes budgets et plafonds que les autres
 ## Confidentialité
 
 - Ce que reçoit le fournisseur est identique à toute capture : une copie de chaque photo avec les données de localisation et d'appareil supprimées, ainsi que les instructions fixes.
-- **Les photos complètes de la pièce sont supprimées lorsque vous fermez la carte de la pièce** (Terminé ou Rejeter). Chaque brouillon ne conserve que son propre découpage.
+- **Les photos complètes de la pièce sont supprimées lorsque vous fermez la carte de la pièce** (Terminé ou Rejeter), sauf celle gardée en couverture. Chaque brouillon ne conserve que son propre découpage.
 - **Pendant que la carte de la pièce est ouverte, ses photos sont privées aux personnes qui l'examinent** : propriétaires, administrateurs et membres du lieu. Les spectateurs ne les voient pas sur la page de la pièce ou de la boîte, dans la recherche ou sur leur téléphone, et ni un jeton API en lecture seule, une connexion MCP en lecture seule ni un lien de partage ne peuvent y accéder. Tant qu'elle est en cours d'examen, une photo de pièce ne devient jamais la photo de couverture d'une boîte.
 - Pour conserver les photos complètes à la place, un propriétaire ou un administrateur active **Garder les photos de pièce après la revue** dans **Paramètres du lieu → Général**. Après **Terminé**, elles restent sur la page de la pièce comme des photos ordinaires, visibles par tous ceux qui voient le lieu.
 

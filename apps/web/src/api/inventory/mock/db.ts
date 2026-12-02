@@ -271,6 +271,17 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
   };
 }
 
+/** A place's photos in their order (#435), as the server orders them: by sort. */
+export function placePhotosOf(inv: InventoryState, placeId: string) {
+  return inv.attachments
+    .filter((a) => 'placeId' in a.subject && a.subject.placeId === placeId && a.role === 'photo')
+    .sort((a, b) => a.sort - b.sort);
+}
+
+/** A place's cover (#435): its first photo with a thumbnail (places/cover-sql.ts). */
+export const placeCoverOf = (inv: InventoryState, placeId: string) =>
+  placePhotosOf(inv, placeId).find((a) => a.file?.thumbUrl) ?? null;
+
 export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
   return {
     id: p.id,
@@ -286,6 +297,7 @@ export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
     createdAt: '',
     boxCount: boxesIn(inv, p.id).length,
     childOrder: p.childOrder ?? 'name',
+    thumbUrl: placeCoverOf(inv, p.id)?.file?.thumbUrl ?? null,
   };
 }
 
@@ -350,9 +362,10 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
     childOrder: p.childOrder ?? 'name',
     path: placePath(inv, p.id),
     counts: { places: node.childCount, things: node.thingCount },
-    attachments: inv.attachments.filter(
-      (a) => 'placeId' in a.subject && a.subject.placeId === p.id,
-    ),
+    attachments: inv.attachments
+      .filter((a) => 'placeId' in a.subject && a.subject.placeId === p.id)
+      .sort((a, b) => a.sort - b.sort),
+    coverId: placeCoverOf(inv, p.id)?.id ?? null,
     furniture: furnitureOf(inv, p),
     rack: rackOf(inv, p),
     templatePicture: placeholderOf(inv, p),
@@ -498,6 +511,7 @@ const SENTENCES: Record<string, (name: string) => string> = {
   'place.move': (n) => `Moved ${n}`,
   'place.reorder': (n) => `Put the places in ${n} in a new order`,
   'thing.photo_order': (n) => `Put the photos of ${n} in a new order`,
+  'place.photo_order': (n) => `Put the photos of ${n} in a new order`,
   'place.convert_to_container': (n) => `Turned ${n} into a box`,
   'place.trash': (n) => `Trashed ${n}`,
   undo: (n) => `Undid a change to ${n}`,

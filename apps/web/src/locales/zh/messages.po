@@ -21154,6 +21154,42 @@ msgstr "设为封面，第 {n} 张照片"
 msgid "Camera switched"
 msgstr "已切换摄像头"
 
+msgid "Add a cover photo"
+msgstr "添加封面照片"
+
+msgid "Change the cover"
+msgstr "更换封面"
+
+msgid "Choose a photo"
+msgstr "选择照片"
+
+msgid "Cover photo"
+msgstr "封面照片"
+
+msgid "The cover of {0}"
+msgstr "{0} 的封面"
+
+msgid "From its photos"
+msgstr "从它的照片中选"
+
+msgid "Keep as cover"
+msgstr "保留为封面"
+
+msgid "Keep photo {0} as the cover"
+msgstr "将第 {0} 张照片保留为封面"
+
+msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
+msgstr "第 {n} 张照片会作为封面保留在 {where} 上；其他原图将被删除。草稿及其裁剪图仍保留在收件箱中。"
+
+msgid "Photo {n}, the cover"
+msgstr "第 {n} 张照片，即封面"
+
+msgid "The cover shows at the top of <0>{name}</0>, on its tile, in search and on the map."
+msgstr "封面会显示在 <0>{name}</0> 的页面顶部、它的图块上、搜索结果中和地图上。"
+
+msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
+msgstr "照片会保留在 {where} 上，第 {n} 张照片作为封面。草稿及其图片仍保留在收件箱中。"
+
 msgid "Updated to <0>{version}</0>"
 msgstr "已更新到 <0>{version}</0>"
 

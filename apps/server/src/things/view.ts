@@ -800,7 +800,15 @@ async function photosOf(
       ORDER BY a.sort, a.created_at, a.id LIMIT 50`,
     [thingId],
   );
-  return attachmentViews(client, files, rows);
+  // #435: a room photo still under review is marked, so the app never offers it as the cover.
+  const { rows: inReview } = await client.query<{ id: string }>(
+    `SELECT id FROM public.attachments WHERE thing_id = $1 AND role = 'photo' AND in_review`,
+    [thingId],
+  );
+  const reviewed = new Set(inReview.map((r) => r.id));
+  return (await attachmentViews(client, files, rows)).map((a) =>
+    reviewed.has(a.id) ? { ...a, inReview: true as const } : a,
+  );
 }
 
 async function metersOf(client: pg.ClientBase, thingId: string): Promise<ThingView['meters']> {
@@ -954,6 +962,8 @@ const AttachmentSchema = z.object({
   name: z.string().nullable().optional(),
   /** A purchase's receipt that is also the thing's own file (#348). */
   alsoInPaperwork: z.literal(true).optional(),
+  /** #435: a box's room photo still under review (only its reviewers see it): never the cover. */
+  inReview: z.literal(true).optional(),
   createdBy: z.object({ displayName: z.string() }),
   rowVersion: z.number(),
 });
