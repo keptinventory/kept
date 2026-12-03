@@ -1,5 +1,5 @@
 -- Custom SQL migration file, put your code below! --
--- 1.14.10, kept#624: print a label to a webhook, 0187's table.
+-- 1.15.0, kept#624: print a label to a webhook, 0187's table.
 --   1. label_webhooks: only a location's owners and admins see the row at all (url, header name),
 --      and they connect, change and disconnect it (location.settings), never through a token.
 --      Members get no row access: they learn whether a webhook is set up only through
