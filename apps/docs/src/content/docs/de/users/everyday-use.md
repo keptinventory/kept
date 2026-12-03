@@ -106,6 +106,12 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
 
 - **Verschieben** auf einem Ding wählt den neuen Ort oder die neue Kiste. Das Verschieben in einen anderen Standort, dem
   du angehörst, warnt, wer die Sicht darauf verliert.
+- In **Verschieben** leert das × in **Standort** oder **Raum, Platz oder Kiste** das Feld und öffnet
+  seine Liste, sodass die nächsten Buchstaben nach dem neuen suchen; ein geleerter **Standort** leert
+  auch den Platz. **Etikett scannen** neben dem Platz liest das Etikett eines Platzes oder einer Kiste
+  ein, und **Hierher verschieben** ist bereit: Kiste scannen, **Verschieben**, Regal scannen,
+  **Hierher verschieben**. Ein Etikett aus einem anderen Standort wird abgelehnt, bis du diesen
+  Standort wählst oder zuerst **Standort** leerst.
 - **Die Ablage**: **Mitnehmen** mehrerer Dinge (aus ihrem Menü oder per Scan), dann das Ziel öffnen und
   **Hierher verschieben**, oder **Ziel scannen**. Die Ablage bleibt auch offline bei dir.
 - **Kistencheck** auf einer Kiste: abhaken, was da ist (mit einer Anzahl für "4 von 6 gefunden"), **Etwas anderes gefunden**

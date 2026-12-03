@@ -17,6 +17,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
   nội thất, và một câu trả lời rõ ràng khi bạn chuyển đồ: **Vừa**, hoặc **Rộng quá 4 cm**. Thiết bị
   được so với tủ rack; bản đồ vẽ đồ vật đúng kích thước.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục.
+- **[Di chuyển bằng cách quét](/vi/users/everyday-use/)**: trong **Di chuyển**, **Quét một nhãn** đọc kệ hoặc hộp nơi nó đến; dấu × ở mỗi trường bắt đầu tìm kiếm mới.
 - **[Trước và tiếp theo](/vi/users/things/)**: trên trang đồ vật, đi qua các đồ vật cùng vị trí hoặc hộp, cũng bằng `[` và `]`; **Lưu và tiếp theo** sửa lần lượt từng món.
 - **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn; bạn chọn ảnh bìa và thứ tự ảnh. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
 - **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.

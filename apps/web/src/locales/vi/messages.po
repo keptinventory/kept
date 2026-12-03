@@ -1120,6 +1120,7 @@ msgstr "Kết quả khớp nhất trước"
 msgid "Between 1 and {0}."
 msgstr "Từ 1 đến {0}."
 
+#: src/components/things/move-scan.tsx
 msgid "Blank label"
 msgstr "Nhãn trống"
 
@@ -3830,6 +3831,7 @@ msgstr "Không có mục nào đang mở"
 msgid "Not a duplicate, keep both"
 msgstr "Không phải trùng lặp, giữ cả hai"
 
+#: src/components/things/move-scan.tsx
 msgid "Not a Kept label"
 msgstr "Không phải nhãn Kept"
 
@@ -3851,6 +3853,7 @@ msgstr "Không tìm thấy trong cơ sở dữ liệu sản phẩm."
 msgid "Not here"
 msgstr "Không ở đây"
 
+#: src/components/things/move-scan.tsx
 msgid "Not in your Kept"
 msgstr "Không có trong Kept của bạn"
 
@@ -3860,6 +3863,7 @@ msgstr "Không nằm trong loại khác"
 msgid "Not now"
 msgstr "Để sau"
 
+#: src/components/things/move-scan.tsx
 msgid "Not on this phone"
 msgstr "Không có trên điện thoại này"
 
@@ -22422,6 +22426,46 @@ msgstr "Đã thêm ảnh, nhưng không thể đặt nó làm ảnh bìa."
 msgctxt "preset"
 msgid "Complete"
 msgstr "Đầy đủ"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Xóa địa điểm"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Xóa vị trí"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "Đó là một đồ vật, không phải vị trí hay hộp."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "Một đồ vật không thể nằm bên trong chính nó."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "Nhãn đó ở một địa điểm khác. Hãy chọn địa điểm đó trước, hoặc xóa “Địa điểm”."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "Bạn không thể chuyển đồ vật vào địa điểm đó."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "Nhãn đó không phải vị trí hay hộp trong Kept của bạn."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Dừng quét"
+
+#: src/components/things/move-scan.tsx
+msgid "It's already there."
+msgstr "Nó đã ở đó rồi."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is on more than one thing or place."
+msgstr "Nhãn đó có trên nhiều đồ vật hoặc vị trí."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"
