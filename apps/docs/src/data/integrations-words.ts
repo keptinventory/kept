@@ -363,6 +363,11 @@ export const itemRows: Record<string, Record<OtherLang, Row>> = {
       'In nhãn qua dịch vụ của riêng bạn',
       'In sẽ gửi nhãn đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in hoặc n8n, thay vì trình duyệt.',
     ],
+    zh: [
+      '标签 Webhook',
+      '通过你自己的服务打印标签',
+      '“打印”会把标签发送到你运营的地址，例如打印桥接或 n8n，而不是发给浏览器。',
+    ],
   },
   reading: {
     de: [
