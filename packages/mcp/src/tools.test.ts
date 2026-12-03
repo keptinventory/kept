@@ -65,7 +65,10 @@ const TABLE: Record<
   list_place_templates: ['read', null, '1.x'],
   create_place_template: ['write', null, '1.x'],
   update_place_template: ['write', null, '1.x'],
-  // Schedules (1.x, #620): the schedule sheet's Add and Edit, MCP only.
+  // Thing links (1.x, #631): the thing page's Links, MCP only.
+  link_things: ['write', null, '1.x'],
+  unlink_things: ['write', null, '1.x'],
+  // Schedules (1.x, #620): the schedule sheet's New schedule and Edit, MCP only.
   create_schedule: ['write', 'schedules', '1.x'],
   update_schedule: ['write', 'schedules', '1.x'],
 };
@@ -81,6 +84,8 @@ const MCP_ONLY = [
   'change_lifecycle',
   'create_place_template',
   'update_place_template',
+  'link_things',
+  'unlink_things',
   'create_schedule',
   'update_schedule',
 ];
@@ -89,10 +94,10 @@ describe('TOOL_DEFS', () => {
   it('is exactly the plan’s table: scope, module and step', () => {
     expect(Object.keys(TOOL_DEFS).sort()).toEqual(Object.keys(TABLE).sort());
     for (const [name, d] of defs) expect([d.scope, d.module, d.since]).toEqual(TABLE[name]);
-    expect(TOOL_NAMES).toHaveLength(44);
+    expect(TOOL_NAMES).toHaveLength(46);
   });
 
-  it('offers every tool at both doors but Moving mode’s, change_lifecycle, the template and schedule writes, which only MCP is offered', () => {
+  it('offers every tool at both doors but Moving mode’s, change_lifecycle, the template writes, thing links and the schedule writes, which only MCP is offered', () => {
     for (const [name, d] of defs) {
       expect([...d.doors].sort(), name).toEqual(
         MCP_ONLY.includes(name) ? ['mcp'] : ['assistant', 'mcp'],
@@ -136,6 +141,30 @@ describe('TOOL_DEFS', () => {
     expect(input.safeParse({ ...sold, ended_price: { amount: '120.00' } }).success).toBe(false);
     expect(input.safeParse({ ...sold, ended_on: '1 October' }).success).toBe(false);
     expect(TOOL_DEFS.change_lifecycle.annotations.destructiveHint).toBe(false);
+  });
+
+  it('thing links (#631): two things and a kind; an unlink names the link or all three', () => {
+    const link = TOOL_DEFS.link_things.input;
+    const base = { thing_id: 'K7D2QX', to_thing_id: 'H4M9TR' };
+    for (const kind of [
+      'accessory_of',
+      'spare_part_for',
+      'consumable_for',
+      'bundled_with',
+      'replaces',
+      'related',
+    ])
+      expect(link.safeParse({ ...base, kind }).success, kind).toBe(true);
+    expect(link.safeParse({ ...base, kind: 'paperless' }).success).toBe(false);
+    expect(link.safeParse({ thing_id: 'K7D2QX', kind: 'related' }).success).toBe(false);
+    const unlink = TOOL_DEFS.unlink_things.input;
+    expect(unlink.safeParse({ link_id: '0192a1b2-0000-7000-8000-000000000001' }).success).toBe(
+      true,
+    );
+    expect(unlink.safeParse({ ...base, kind: 'related' }).success).toBe(true);
+    expect(unlink.safeParse(base).success).toBe(false);
+    expect(unlink.safeParse({}).success).toBe(false);
+    expect(TOOL_DEFS.unlink_things.annotations.destructiveHint).toBe(false);
   });
 
   it('schedules (#620): a thing or a place, the sheet’s fields; an edit turns one off, never deletes', () => {

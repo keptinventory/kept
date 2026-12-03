@@ -111,6 +111,8 @@ Authorization    Bearer kpt_…
 | `update_place_template` | 修改 | | 按 ID 或名称修改你的某个家具模板，与其表单相同，或移除其图片。已用它创建的家具保持不变。7 天内可在 Kept 中撤销。 |
 | `attach_link` | 修改 | | 一个打开 Kept 录入面板的链接，用来添加照片、收据或文档。 |
 | `log_reading` | 修改 | | 记录表计读数：里程表、小时数、电量。 |
+| `link_things` | 修改 | | 把一件物品链接到同一空间的另一件物品，与它的 **链接** 相同：它的配件、备件或耗材，与它一起配套，替换它，或相关。`get_thing` 会列出物品的链接及其 ID。7 天内可撤销。 |
+| `unlink_things` | 修改 | | 按链接 ID，或按两件物品和类型移除一个链接；两件物品保持不变。7 天内可撤销。Paperless 链接只能在应用中创建。 |
 | `lend_thing` | 修改 | 借出 | 把物品借给某人，可设归还日期。箱子或套装连同里面的一切一起借出，每样单独一行。 |
 | `return_thing` | 修改 | 借出 | 借出或借入的物品归还了，全部或部分数量。箱子或套装会把仍在外面的东西一起带回。 |
 | `borrow_thing` | 修改 | 借出 | 记录从某人那里借来的物品，可设归还日期。 |
@@ -140,7 +142,7 @@ Authorization    Bearer kpt_…
 
 **机架：** `update_place` 接受 `rack`（`units`、`numbering`、`width` 19 或 10、`mount` floor 或 wall），用于把位置设为机架或修改机架，像应用一样拒绝把单元数减到设备以下；`search_things` 能按单元地址找到设备，例如 `RACK1-U12`。`create_place_template` 和 `update_place_template` 接受机架 `layout`（`kind` `rack`、`units`、`width`、`numbering`、`mount`），不带隔层字段，`from` 可以复制一个机架模板，内置的或你自己的都行。
 
-搬家相关工具、`change_lifecycle`、`create_place_template`、`update_place_template`、`create_schedule` 和 `update_schedule` 只供已连接的应用使用；Kept 中的助手不使用它们。
+搬家相关工具、`change_lifecycle`、`create_place_template`、`update_place_template`、`link_things`、`unlink_things`、`create_schedule` 和 `update_schedule` 只供已连接的应用使用；Kept 中的助手不使用它们。
 
 每个接受 ID 的工具也接受 6 个字符的短 ID，例如 `K7D2QX`。完整的接口定义见 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts)。
 

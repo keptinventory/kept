@@ -607,6 +607,41 @@ describe('/mcp furniture templates over a token scoped to one location', () => {
   });
 });
 
+// #631: links between things over a real write token: offered to it, not to a viewer's read
+// token; each change audited as the token and undoable.
+describe('/mcp thing links over a token', () => {
+  it('links and unlinks as the token; a read token is not offered either tool', async () => {
+    const read = await connect((await token(talia, 'read', [home.id])).secret);
+    const offered = (await read.listTools()).tools.map((x) => x.name);
+    expect(offered).not.toContain('link_things');
+    expect(offered).not.toContain('unlink_things');
+
+    const { token: made, secret } = await token(louis, 'write', [home.id]);
+    const client = await connect(secret);
+    const mower = await createThing(t, louis, home, { name: 'Robot mower' });
+    const module = await createThing(t, louis, home, { name: 'Robonect module' });
+    const link = await client.callTool({
+      name: 'link_things',
+      arguments: { thing_id: module.id, to_thing_id: mower.id, kind: 'accessory_of' },
+    });
+    const linked = answer(link);
+    expect(link.isError, JSON.stringify(linked)).toBeFalsy();
+    const id = ((linked.data as Json).link as Json).id;
+    const unlink = await client.callTool({ name: 'unlink_things', arguments: { link_id: id } });
+    expect(unlink.isError, JSON.stringify(answer(unlink))).toBeFalsy();
+    const events = await own<{ action: string; undoable: boolean }>(
+      db,
+      `SELECT action, undoable_until IS NOT NULL AS undoable FROM public.audit_events
+        WHERE actor_type = 'token' AND actor_id = $1 AND entity_id = $2 ORDER BY at, id`,
+      [made.id, id],
+    );
+    expect(events).toEqual([
+      { action: 'thing.link', undoable: true },
+      { action: 'thing.unlink', undoable: true },
+    ]);
+  });
+});
+
 // #620: schedules made and changed over a real write token: offered to it, not to a viewer's read
 // token; each change audited as the token and undoable.
 describe('/mcp schedules over a token', () => {

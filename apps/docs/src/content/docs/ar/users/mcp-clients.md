@@ -126,6 +126,8 @@ Authorization    Bearer kpt_…
 | `update_place_template` | تغيير | | تغيير أحد قوالب الأثاث لديك، بالمعرّف أو الاسم، كما يفعل نموذجه، أو إزالة صورته. يبقى الأثاث المصنوع منه كما هو. يمكن التراجع في Kept خلال ٧ أيام. |
 | `attach_link` | تغيير | | رابط يفتح ورقة التقاط Kept لإضافة صورة، إيصال أو وثيقة. |
 | `log_reading` | تغيير | | تسجيل قراءة عداد: عداد المسافات، الساعات، الكهرباء. |
+| `link_things` | تغيير | | ربط شيء بآخر في الموقع نفسه، كما تفعل **الارتباطات**: ملحق به، أو قطعة غيار أو مستهلك له، أو مرفق معه، أو بديل عنه، أو ذو صلة. `get_thing` يذكر ارتباطات الشيء بمعرّفاتها. يمكن التراجع خلال ٧ أيام. |
+| `unlink_things` | تغيير | | إزالة ارتباط، بمعرّفه أو بالشيئين والنوع؛ ويبقى الشيئان كما هما. يمكن التراجع خلال ٧ أيام. ارتباطات Paperless تُنشأ في التطبيق فقط. |
 | `lend_thing` | تغيير | الإعارة | إعارة شيء لشخص، مع تاريخ استحقاق اختياري. الصندوق أو المجموعة يذهب مع كل ما فيه، كل على سطر خاص. |
 | `return_thing` | تغيير | الإعارة | عاد شيء معار أو مستعار، كله أو كمية. الصندوق أو المجموعة يعيد ما لا يزال خارجًا معه. |
 | `borrow_thing` | تغيير | الإعارة | تسجيل شيء مستعار من شخص، مع تاريخ استحقاق اختياري. |
@@ -162,7 +164,7 @@ Authorization    Bearer kpt_…
 و`search_things` يجد المعدّة عند عنوان وحدة مثل `RACK1-U12`. و`create_place_template` و`update_place_template` يأخذان `layout` لخزانة (`kind` ‏`rack` و`units`
 و`width` و`numbering` و`mount`) بلا حقول للخانات، و`from` ينسخ قالب خزانة، مدمجًا أو من قوالبك.
 
-أدوات النقل و`change_lifecycle` و`create_place_template` و`update_place_template` و`create_schedule` و`update_schedule` للتطبيقات المتصلة فقط؛ المساعد في Kept لا يستخدمها.
+أدوات النقل و`change_lifecycle` و`create_place_template` و`update_place_template` و`link_things` و`unlink_things` و`create_schedule` و`update_schedule` للتطبيقات المتصلة فقط؛ المساعد في Kept لا يستخدمها.
 
 كل أداة تأخذ معرّفًا تأخذ أيضًا معرّفًا قصيرًا من ٦ أحرف مثل `K7D2QX`. العقود الكاملة موجودة في
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

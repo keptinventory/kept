@@ -1200,6 +1200,8 @@ export async function addLink(
     rootThingId: from.id,
     subjects: [from.id, to.id],
     requestId: ctx.requestId,
+    // #631: undoable for 7 days (things/undo.ts), at every door.
+    undoableUntil: undoableUntil(),
   });
   return linkViewOf(client, ctx.files, { id: linkId, kind: body.kind, toThingId: to.id });
 }
@@ -1229,6 +1231,7 @@ export async function removeLink(ctx: Ctx, linkId: string): Promise<void> {
     rootThingId: link.from_thing_id,
     subjects: [link.from_thing_id, link.to_thing_id],
     requestId: ctx.requestId,
+    undoableUntil: undoableUntil(),
   });
 }
 

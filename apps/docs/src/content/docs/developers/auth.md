@@ -186,6 +186,9 @@ For scripts and Shortcuts: `Authorization: Bearer kpt_<lookup>_<secret>`
   `PATCH /api/v1/schedules/:id` with If-Match on the list's `rowVersion`), the changes the MCP
   tools `create_schedule` and `update_schedule` make. Deleting, snoozing and skipping stay with the
   app; `active: false` turns one off.
+- A write token links a thing to another (`POST /api/v1/things/:id/links`) and removes a link
+  (`DELETE /api/v1/thing-links/:linkId`), as the MCP tools `link_things` and `unlink_things` do.
+  Paperless links stay with the app (D248).
 - 120 reads and 30 writes a minute per token, counted in Postgres (`kept.token_rate_hit()`); a
   429 says when to retry.
 - Its writes are audited as actor `token`, and it can undo only its own changes.

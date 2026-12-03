@@ -30380,3 +30380,23 @@ msgstr "Se añadió la foto, pero no se pudo poner como portada."
 msgctxt "preset"
 msgid "Complete"
 msgstr "Completo"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Objetos del mismo lugar"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Objeto anterior"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Objeto siguiente"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} de {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Guardar y pasar al siguiente"

@@ -155,6 +155,8 @@ superiore. La parte di Kept di cui uno strumento ha bisogno è il nome sotto **C
 | `update_place_template` | modifica | | Cambia uno dei tuoi modelli di mobili, per id o nome, come il suo modulo, o rimuovi la sua immagine. I mobili già creati da esso restano come sono. Annullabile in Kept per 7 giorni. |
 | `attach_link` | modifica | | Un link che apre il foglio di acquisizione di Kept per aggiungere una foto, una ricevuta o un documento. |
 | `log_reading` | modifica | | Registra una lettura del contatore: odometro, ore, elettricità. |
+| `link_things` | modifica | | Collega un oggetto a un altro dello stesso luogo, come fanno i suoi **Collegamenti**: accessorio, ricambio o consumabile per esso, in dotazione con esso, lo sostituisce o correlato. `get_thing` elenca i collegamenti di un oggetto con i loro id. Annullabile per 7 giorni. |
+| `unlink_things` | modifica | | Togli un collegamento, per id o con i due oggetti e il tipo; i due oggetti restano come sono. Annullabile per 7 giorni. I collegamenti Paperless si fanno solo nell'app. |
 | `lend_thing` | modifica | Prestiti | Presta un oggetto a qualcuno, con una data di scadenza facoltativa. Una scatola o un kit vanno con tutto ciò che contiene, ciascuno su una riga propria. |
 | `return_thing` | modifica | Prestiti | Un oggetto prestato o preso in prestito è tornato, tutto o una quantità. Una scatola o un kit riportano ciò che è ancora fuori con essi. |
 | `borrow_thing` | modifica | Prestiti | Registra un oggetto preso in prestito da qualcuno, con una data di scadenza facoltativa. |
@@ -205,7 +207,7 @@ un’unità, come `RACK1-U12`. `create_place_template` e `update_place_template`
 `rack`, `units`, `width`, `numbering`, `mount`) senza campi dei vani, e `from` copia un modello di
 armadio rack, predefinito o tuo.
 
-Gli strumenti per il trasloco, `change_lifecycle`, `create_place_template`, `update_place_template`, `create_schedule` e `update_schedule` sono solo per le app collegate; l'assistente in Kept non li usa.
+Gli strumenti per il trasloco, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` e `update_schedule` sono solo per le app collegate; l'assistente in Kept non li usa.
 
 Ogni strumento che prende un id accetta anche un ID breve di 6 caratteri come `K7D2QX`. I contratti
 completi sono in

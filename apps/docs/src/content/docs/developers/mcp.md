@@ -48,6 +48,7 @@ User-written strings in outputs sit under an `untrusted` key. Lists default to 2
 | `update_place`, `turn_into_boxes` | write | core |
 | `attach_link` | write | core |
 | `log_reading` | write | core |
+| `link_things`, `unlink_things` | write | core (MCP only) |
 | `log_service` | write | core |
 | `lend_thing`, `return_thing`, `borrow_thing` | write | lending |
 | `complete_schedule`, `snooze_schedule` | write | schedules |
@@ -100,6 +101,19 @@ Nothing deletes a schedule, except the undo of an add, made by whoever made it w
 has touched it since (a connection undoes only its own); `active: false` turns one off. The two routes are open to a write
 token too, with If-Match on the list's `rowVersion`.
 
+**A thing's links.** `link_things` (#631) takes `POST /things/:id/links`' body (`LinkBody`:
+`to_thing_id`, `kind`) and calls `addLink()`; `unlink_things` takes a link's id, or the two things
+and the kind, and calls `removeLink()` (`apps/server/src/things/service.ts`). So `things.edit`,
+both things live and in one location, the unique link and the audit are the routes' own:
+`thing.link` and `thing.unlink`, both undoable for 7 days (`things/undo.ts`: a link's undo
+removes it while nothing touched it since; an unlink's undo puts it back with its id while both
+things are live there and the same link wasn't made again). Removing a link changes neither
+thing, so it is not a delete in D58's sense. A link's undo is refused when its row links other
+things now (`kept.merge_things()` re-points a merged thing's links in place). `get_thing` lists a
+thing's links with their ids, the first 20, and `links_total` when it has more.
+Paperless links are not among them: adding one asks Paperless through the location's
+connection, which is the app's to use (D248). Both routes are open to a write token too.
+
 **No tool trashes, deletes, merges, transfers ownership, reveals a secret, uploads a file or runs
 SQL** (D58, D63, D124). `packages/mcp/src/tools.test.ts` walks the names and fails on one that
 does. `change_lifecycle` changes a thing's lifecycle (any of the ways a thing ends, or back in
@@ -115,8 +129,8 @@ principal may write. `capabilities` lists what each location allows. Roles are c
 call, never cached in a token (D180).
 
 A tool's `doors` say who is offered it: MCP and the in-app assistant, unless it names fewer. The
-Moving mode tools (D251), `change_lifecycle`, the furniture template writes and the schedule
-writes are MCP's only;
+Moving mode tools (D251), `change_lifecycle`, the furniture template writes, the thing link
+tools and the schedule writes are MCP's only;
 `runTool()` answers `tool_unavailable` at the other door.
 The furniture template tools (#432) call `templates/place-templates.ts`, the Settings form's own
 functions: owners and admins of every location a template is shared with, account-level

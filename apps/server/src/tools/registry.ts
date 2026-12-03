@@ -13,6 +13,7 @@ import {
   updateClaimTool,
   updateScheduleTool,
 } from './handlers/household.js';
+import { linkThingsTool, unlinkThingsTool } from './handlers/links.js';
 import {
   addBoxTool,
   getMoveTool,
@@ -84,6 +85,9 @@ const HANDLERS: HandlerTable = {
   update_place_template: updatePlaceTemplateTool,
   attach_link: attachLink,
   log_reading: logReading,
+  // 1.x (#631): a thing's links to other things, MCP only.
+  link_things: linkThingsTool,
+  unlink_things: unlinkThingsTool,
   // Step 4's services (lending, schedules, warranties and claims, the agenda).
   upcoming,
   lend_thing: lendThing,

@@ -17,6 +17,10 @@
 //   homeassistant/kept/icon.png            the Home Assistant app's icon, 128, the hole cut out
 //   homeassistant/kept/logo.png            its logo, 256×100: the lockup on a paper label, so it
 //                                          reads on Home Assistant's light and dark themes alike
+//   apps/web/public/shortcut-scan-96.png   the installed app's Scan shortcut (#577): the QR
+//                                          glyph on full-bleed tape, inside the maskable zone
+//   apps/web/public/shortcut-scan-session-96.png  its Scan session shortcut: the QR glyph in a
+//                                          circling arrow (one scan after another)
 //
 // The geometry matches AppMark and BrandLockup in apps/web/src/components/brand.tsx. Dev only: run
 // it after changing either, and commit the outputs (`node scripts/render-icons.mjs`).
@@ -108,6 +112,25 @@ export function haLogoSvg({ width = 256, height = 100 } = {}) {
   ].join('');
 }
 
+/** The QR glyph of apps/web/src/components/icons.tsx (QrIcon), in its 24-unit box. */
+const QR_GLYPH =
+  '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M20 14v.01M14 20h2.5M20 17.5V20h-2"/>';
+
+/**
+ * A shortcut icon (#577): full-bleed tape, as the maskable icon, so a launcher that crops it to a
+ * circle keeps the glyph (inside the central 60%). `session` puts the glyph in a circling arrow.
+ */
+export function shortcutSvg({ session = false } = {}) {
+  const stroke = `fill="none" stroke="${INK}" stroke-linecap="round" stroke-linejoin="round"`;
+  const glyph = session
+    ? `<g ${stroke} stroke-width="1.9" transform="translate(21 21) scale(0.9167)">${QR_GLYPH}</g>` +
+      // Most of a circle round the glyph, clockwise from the top, with its arrowhead.
+      `<path ${stroke} stroke-width="3" d="M32 14A18 18 0 1 1 15.4 25.1"/>` +
+      `<path fill="${INK}" d="M16.9 21.2 12.1 23.8 18.7 26.4Z"/>`
+    : `<g ${stroke} stroke-width="1.4" transform="translate(12.8 12.8) scale(1.6)">${QR_GLYPH}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" fill="${TAPE}"/>${glyph}</svg>`;
+}
+
 /** Writes beside the target and renames into place, so a tracked file is never half-written. */
 function write(rel, data) {
   const file = join(root, rel);
@@ -136,6 +159,9 @@ async function main() {
   await png(markSvg({ hole: HOLE }), 512, 'apps/web/public/icon-512.png');
   // Maskable: the platform may cut the icon to a circle of 80% diameter; keep the art inside.
   await png(markSvg({ bleed: true, inset: 0.1 }), 512, 'apps/web/public/icon-maskable-512.png');
+  // The installed app's shortcuts (#577), 96 px as the manifest names them.
+  await png(shortcutSvg(), 96, 'apps/web/public/shortcut-scan-96.png');
+  await png(shortcutSvg({ session: true }), 96, 'apps/web/public/shortcut-scan-session-96.png');
   // The README's lockup, in the kit's ink for each GitHub theme (light: --ink; dark: dark --ink).
   write('docs/assets/kept-lockup-light.svg', `${lockupSvg({ ink: '#1C1B19', height: 80 })}\n`);
   write('docs/assets/kept-lockup-dark.svg', `${lockupSvg({ ink: '#F2EFE9', height: 80 })}\n`);

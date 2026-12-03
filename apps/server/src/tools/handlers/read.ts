@@ -298,6 +298,9 @@ export const whereIs: Handler<'where_is'> = {
 
 // ---------------------------------------------------------------------------------------------
 
+/** The links get_thing lists, at most (a thing with more is rare; the app lists them all). */
+const LINKS_SHOWN = 20;
+
 export const getThing: Handler<'get_thing'> = {
   action: 'content.view',
   subjectLocation: (client, input) => locationOfRef(client, input.thing_id),
@@ -450,6 +453,20 @@ export const getThing: Handler<'get_thing'> = {
               }
             : {}),
           ...(paperless.length > 0 ? { paperless_documents: paperless } : {}),
+          // #631: its links to other things, with each link's id for unlink_things.
+          ...(v.links.length > 0
+            ? {
+                links: v.links.slice(0, LINKS_SHOWN).map((l) => ({
+                  id: l.id,
+                  kind: l.kind,
+                  direction: l.direction,
+                  thing_id: l.thing.id,
+                  short_code: l.thing.shortCode ?? null,
+                  untrusted: { name: l.thing.name ?? '' },
+                })),
+                ...(v.links.length > LINKS_SHOWN ? { links_total: v.links.length } : {}),
+              }
+            : {}),
           url: op.link(thingPath(ref)),
         },
       },

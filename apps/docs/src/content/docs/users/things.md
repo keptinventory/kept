@@ -10,6 +10,10 @@ tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loan
 - **Edit** opens the fields in place. If someone else changed the same field since you opened it,
   Kept shows both values and asks: **Keep mine**, **Keep theirs** or **Edit**. Fields only one of
   you changed merge without asking.
+- Two arrows beside the link back to its place step to the previous and the next thing in the
+  same place or box, A to Z, the order its list shows; "2 of 12" between them says where you
+  are. On a keyboard, `[` and `]` do the same. While editing, **Save and next** saves and opens
+  the next thing's fields, for going through a batch one after another.
 - **Brand**: pick one of the account's brands, or type a new name and choose **Add “…”**. Anyone
   who edits things can add one; owners and admins rename and merge them under **Settings → Account
   → Brands**.
@@ -57,6 +61,11 @@ tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loan
 - **Trash** keeps trashed things for 30 days; members and above restore, admins delete for good.
 - **Passwords and codes** (the Complete preset) are secret fields: hidden until someone allowed
   to reveals one, which is logged.
+- **Links** tie a thing to another of the same location: an accessory, a spare part or a
+  consumable for it, bundled with it, replacing it, or related. Adding or removing one can be
+  undone for 7 days. A [connected app or a personal token](/users/mcp-clients/) adds and removes
+  them too: the tools `link_things` and `unlink_things`, or `POST /api/v1/things/{id}/links` and
+  `DELETE /api/v1/thing-links/{linkId}`. Paperless links are made in the app only.
 
 Viewers see the same page with no actions except **Copy link**.
 

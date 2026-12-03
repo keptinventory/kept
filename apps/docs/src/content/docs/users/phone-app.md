@@ -79,6 +79,11 @@ how many captures are waiting from another account and deletes them only when th
 - **Share into Kept**: on Android and desktop Chrome, the installed app appears in the share
   sheet, so a receipt or PDF from another app lands in Capture. iPhone doesn't let web apps appear
   in the Share sheet: save the file, then use **Gallery** in Capture.
+- **Shortcuts**: press and hold the installed app's icon on Android (or right-click it on a
+  computer) for **Scan** and **Scan session**, which open the scanner straight away. On Android a
+  shortcut can be dragged onto the home screen as an icon of its own. Signed out, you sign in
+  first and land on the scanner. Their names stay in English, whatever your language. iPhone
+  doesn't offer shortcuts for web apps.
 - **Scan** reads Kept labels and product barcodes, offline too, from the phone's copy, and
   Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 and Aztec codes; a serial number or asset
   tag opens its thing when you're online. The full list:

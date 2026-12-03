@@ -13,7 +13,7 @@ import type { ModuleId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useClaims, useThingLoans } from '@/api/household/queries';
 import { inventoryKeys, useThing } from '@/api/inventory/queries';
 import { useInvalidateThing } from '@/api/inventory/thing-api';
@@ -69,6 +69,8 @@ import { Overview } from './overview';
 import { PaperworkSection } from './paperwork';
 import { RetypeSheet } from './retype-sheet';
 import { SplitSheet } from './split-sheet';
+import { ThingStepper } from './stepper';
+import { useStepKeys, useThingSteps } from './steps';
 import { TrashContentsSheet } from './trash';
 
 export type ThingTab =
@@ -142,10 +144,13 @@ export function ThingScreen({
   id,
   tab,
   sheet,
+  edit = false,
 }: {
   id: string;
   tab: ThingTab | undefined;
   sheet: SheetName | undefined;
+  /** Open with the edit form (`?edit=true`: the last thing's "Save and next", #550). */
+  edit?: boolean;
 }) {
   const { t } = useLingui();
   const thing = useThing(id);
@@ -173,7 +178,7 @@ export function ThingScreen({
   const ctx = makeCtx(thing.data, location.data, me.data?.user.displayName ?? '', refresh);
   return (
     <ThingProvider value={ctx}>
-      <Loaded tab={tab} sheet={sheet} />
+      <Loaded tab={tab} sheet={sheet} edit={edit} />
     </ThingProvider>
   );
 }
@@ -198,13 +203,41 @@ function tabsFor(thing: ThingView, moduleOn: (m: ModuleId) => boolean): ThingTab
   });
 }
 
-function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | undefined }) {
+function Loaded({
+  tab,
+  sheet,
+  edit,
+}: {
+  tab: ThingTab | undefined;
+  sheet: SheetName | undefined;
+  edit: boolean;
+}) {
   const { thing, location, can, moduleOn } = useThingCtx();
   const { t } = useLingui();
   const fmt = useFormat();
   const navigate = useNavigate();
   const wide = useWide();
-  const editor = useThingEditor();
+  const session = useThingEditor();
+  // #550: the things of the same place or container, for Previous and Next.
+  const steps = useThingSteps(thing);
+  const stepTo = (to: 'previous' | 'next', opts: { edit?: boolean } = {}) => {
+    const target = to === 'previous' ? steps?.previous : steps?.next;
+    if (!target) return;
+    void navigate({
+      to: '/t/$id',
+      params: { id: target.address },
+      // The open tab stays open; the list keys of a box's contents don't carry over.
+      search: { ...(tab ? { tab } : {}), ...(opts.edit ? { edit: true } : {}) } as never,
+    });
+  };
+  const editor = {
+    ...session,
+    saveAndNext:
+      steps?.next && can('things.edit')
+        ? () => void session.save(() => stepTo('next', { edit: true }))
+        : null,
+  };
+  useStepKeys(stepTo, !!steps && session.session === null);
   const copyLink = useCopyLink();
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -228,7 +261,7 @@ function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | 
   const viewer = !can('things.edit') && !can('things.mark-seen');
 
   const setSearch = (
-    patch: { tab?: ThingTab | undefined; sheet?: SheetName | undefined },
+    patch: { tab?: ThingTab | undefined; sheet?: SheetName | undefined; edit?: undefined },
     replace = false,
   ) =>
     void navigate({
@@ -248,6 +281,14 @@ function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | 
     if (wide && current !== editTab) setSearch({ tab: editTab });
     editor.start();
   };
+  // Arrived from the last thing's "Save and next": open the form here, once.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!edit || opened.current) return;
+    opened.current = true;
+    if (can('things.edit')) editor.start();
+    setSearch({ edit: undefined, ...(wide && current !== editTab ? { tab: editTab } : {}) }, true);
+  });
   const goVehicleTab = (x: ThingTab) => {
     if (wide) setSearch({ tab: x });
     else document.getElementById(`thing-${x}`)?.scrollIntoView({ block: 'start' });
@@ -399,11 +440,18 @@ function Loaded({ tab, sheet }: { tab: ThingTab | undefined; sheet: SheetName | 
         <ThingHeader onType={can('things.edit') ? () => openSheet('retype') : undefined} />
         {/* At every width: on a phone the header's back arrow is icon-only, and this says where
             it goes (the maintainer couldn't tell how to get back to a thing's place). */}
-        <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <LinkButton size="small" variant="ghost" data-tour="thing-where" {...back}>
             <ChevronStartIcon className="size-4" />
             <Trans>Back to {isolate(backName)}</Trans>
           </LinkButton>
+          {steps ? (
+            <ThingStepper
+              steps={steps}
+              onStep={(to) => stepTo(to)}
+              isDisabled={editor.session !== null}
+            />
+          ) : null}
         </div>
         {tree.data?.places ? (
           !placesPanel ? (
