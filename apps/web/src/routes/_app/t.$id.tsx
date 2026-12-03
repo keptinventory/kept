@@ -59,6 +59,8 @@ export const Route = createFileRoute('/_app/t/$id')({
       'costs',
       'details',
     ]),
+    /** #550: arrive with the edit form open (the last thing's "Save and next"). */
+    edit: z.optional(z.catch(z.optional(z.boolean()), undefined)),
     sheet: oneOf([
       'move',
       'split',
@@ -95,11 +97,11 @@ function ThingPage() {
 }
 
 function Thing({ id, param }: { id: string; param: string }) {
-  const search = Route.useSearch() as { tab?: ThingTab; sheet?: SheetName };
+  const search = Route.useSearch() as { tab?: ThingTab; sheet?: SheetName; edit?: boolean };
   const thing = useThing(id);
   useCanonicalAddress('thing', param, thing.data);
   // Offline, or the server out of reach: the phone's copy, "as of last sync".
   const offline = useOfflinePage(thing);
   if (offline) return <OfflineThingPage id={id} />;
-  return <ThingScreen id={id} tab={search.tab} sheet={search.sheet} />;
+  return <ThingScreen id={id} tab={search.tab} sheet={search.sheet} edit={!!search.edit} />;
 }

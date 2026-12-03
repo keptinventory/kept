@@ -29,6 +29,8 @@ a location turns them on in **Location settings → What to track**
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from.
+- **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
+  place or box, also with `[` and `]`; **Save and next** edits them one after another.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
   paperwork library; files keep a name you choose; you pick the cover photo and the order.
   Module: Receipts and warranties, Paperwork.
