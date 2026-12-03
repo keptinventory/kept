@@ -22642,12 +22642,12 @@ msgid "Print label"
 msgstr "In nhãn"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
-msgstr "«In nhãn» sẽ ngừng hoạt động với mọi người ở đây cho đến khi bạn thiết lập lại. Mã bí mật đã lưu sẽ bị xóa."
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "«In» quay lại hộp thoại in của trình duyệt với mọi người ở đây. Mã bí mật đã lưu sẽ bị xóa."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr "Khi đó «In nhãn» sẽ gửi dữ liệu của nhãn (tên, mã ngắn, vị trí) đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in hoặc n8n. Kept không tự giao tiếp với máy in."
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "Khi đó «In» sẽ gửi dữ liệu của nhãn (tên, mã ngắn, vị trí) đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in hoặc n8n. Kept không tự giao tiếp với máy in."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters, no space at the start or end, at most 512."

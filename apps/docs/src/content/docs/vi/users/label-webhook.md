@@ -3,7 +3,7 @@ title: Webhook nhãn
 description: "Gửi nhãn đến một dịch vụ in của riêng bạn thay vì in trong trình duyệt: cách thiết lập, Kept gửi gì, cách ký và in qua API."
 ---
 
-Một **webhook nhãn** làm cho **In** trên một nhãn gửi nhãn đó đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in, một dịch vụ nhỏ đứng trước máy in nhãn hoặc một tự động hóa trong n8n. Kept không tự giao tiếp với máy in và không vẽ nhãn: nó gửi dữ liệu của nhãn, còn bộ nhận của bạn quyết định bố cục và máy in.
+Một **webhook nhãn** làm cho **In** trên một nhãn gửi nhãn đó đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in, một dịch vụ nhỏ đứng trước máy in hoặc một tự động hóa trong n8n. Kept không tự giao tiếp với máy in và không vẽ nhãn: nó gửi dữ liệu của nhãn, còn bộ nhận của bạn quyết định bố cục và máy in.
 
 Một địa điểm có tối đa một webhook. Khi đã có, **In** trên nhãn không còn mở hộp thoại in của trình duyệt: nó hỏi số bản sao và gửi nhãn đến webhook. **Thay vào đó, in trong trình duyệt** trong cùng hộp thoại vẫn cho cách cũ. Không có webhook nhãn thì mọi thứ không đổi.
 

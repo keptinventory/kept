@@ -104,7 +104,7 @@ export function LocationSettingsPage({
                   label: <Trans>Paperless</Trans>,
                   link: { to: '/settings/location/$id/paperless' as const, params: { id } },
                 },
-                // Label webhook (kept#624): where Print label sends a label.
+                // Label webhook (kept#624): where Print sends a label.
                 {
                   key: 'label-webhook',
                   label: <Trans>Label webhook</Trans>,

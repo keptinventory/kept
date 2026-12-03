@@ -3,7 +3,7 @@ title: Webhook d’étiquettes
 description: "Envoyer une étiquette à votre propre service d’impression au lieu d’imprimer dans le navigateur : le mettre en place, ce que Kept envoie, comment c’est signé et l’impression par l’API."
 ---
 
-Un **webhook d’étiquettes** fait en sorte que **Imprimer** sur une étiquette envoie cette étiquette à une adresse que vous exploitez, comme un pont d’impression, un petit service devant une imprimante d’étiquettes ou une automatisation dans n8n. Kept ne dialogue pas avec l’imprimante et ne dessine pas l’étiquette : il envoie les données de l’étiquette, et votre récepteur décide de la mise en page et de l’imprimante.
+Un **webhook d’étiquettes** fait en sorte que **Imprimer** sur une étiquette envoie cette étiquette à une adresse que vous exploitez, comme un pont d’impression, un petit service devant une imprimante ou une automatisation dans n8n. Kept ne dialogue pas avec l’imprimante et ne dessine pas l’étiquette : il envoie les données de l’étiquette, et votre récepteur décide de la mise en page et de l’imprimante.
 
 Un lieu en a au plus un. Une fois qu’il en a un, **Imprimer** sur une étiquette n’ouvre plus la boîte de dialogue d’impression du navigateur : il demande le nombre d’exemplaires et envoie l’étiquette au webhook. **Imprimer dans le navigateur à la place**, dans la même boîte de dialogue, offre toujours l’ancienne méthode. Sans webhook d’étiquettes, rien ne change.
 

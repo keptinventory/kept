@@ -3,7 +3,7 @@ title: Webhook de etiquetas
 description: "Envía una etiqueta a un servicio de impresión propio en lugar de imprimir en el navegador: cómo configurarlo, qué envía Kept, cómo se firma y cómo imprimir por la API."
 ---
 
-Un **webhook de etiquetas** hace que **Imprimir** en una etiqueta envíe esa etiqueta a una dirección que tú gestionas, como un puente de impresión, un pequeño servicio delante de una impresora de etiquetas o una automatización en n8n. Kept no habla con la impresora ni dibuja la etiqueta: envía los datos de la etiqueta, y tu receptor decide el diseño y la impresora.
+Un **webhook de etiquetas** hace que **Imprimir** en una etiqueta envíe esa etiqueta a una dirección que tú gestionas, como un puente de impresión, un pequeño servicio delante de una impresora o una automatización en n8n. Kept no habla con la impresora ni dibuja la etiqueta: envía los datos de la etiqueta, y tu receptor decide el diseño y la impresora.
 
 Una ubicación tiene como máximo uno. Una vez que lo tiene, **Imprimir** en una etiqueta ya no abre el diálogo de impresión del navegador: pregunta el número de copias y envía la etiqueta al webhook. **Imprimir en el navegador en su lugar**, en el mismo diálogo, sigue ofreciendo el modo anterior. Sin webhook de etiquetas, nada cambia.
 

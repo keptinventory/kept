@@ -251,7 +251,9 @@ describe('Location settings → Label webhook', () => {
     const { user, mock } = await renderApp(PATH, { state });
     await user.click(await screen.findByRole('button', { name: 'Remove webhook' }));
     const dialog = await screen.findByRole('alertdialog');
-    expect(within(dialog).getByText(/stops working for everyone/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/goes back to the browser's print dialog for everyone/),
+    ).toBeInTheDocument();
     // Cancel first: nothing is sent.
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(mock.lastCall('DELETE', CONFIG)).toBeUndefined();
