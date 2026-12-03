@@ -22709,5 +22709,5 @@ msgid "The saved secret is removed"
 msgstr "Mã bí mật đã lưu sẽ bị xóa"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret and parameters are not kept: enter them again."
-msgstr "Webhook đã lưu không còn khớp với bản sao niêm phong của nó, nên «In nhãn» không thể gửi. Hãy điền lại và lưu để sửa. Mã bí mật đã lưu và các tham số không được giữ lại: hãy nhập lại."
+msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+msgstr "Không đọc được webhook đã lưu, do nó không còn khớp với bản sao niêm phong hoặc do khóa bí mật của máy chủ này đã thay đổi, nên «In» không thể gửi. Hãy điền lại và lưu để sửa, hoặc xóa nó. Mã bí mật đã lưu và các tham số không được giữ lại: hãy nhập lại."

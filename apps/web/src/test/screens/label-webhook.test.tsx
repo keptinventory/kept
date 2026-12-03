@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { failLabelWebhook, seedLabelWebhook } from '@/api/label-webhook/mock';
 import { labelWebhookPaths } from '@/api/label-webhook/paths';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
-import { err } from '@/api/mock/kit';
+import { err, reply } from '@/api/mock/kit';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
 
@@ -400,10 +400,45 @@ describe('Location settings → Label webhook', () => {
     await user.type(url, 'https://labels.example.com/print');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mock.lastCall('PUT', CONFIG)).toBeTruthy());
+    // Nothing typed for the secret in the repair form means none: `null`, not "keep" (the server
+    // can't keep a secret it can't read, and answers 409 to an omitted one).
     expect(mock.lastCall('PUT', CONFIG)?.body).toEqual({
       url: 'https://labels.example.com/print',
       params: {},
+      secret: null,
     });
+  });
+
+  it('the repair state also offers to remove the webhook, and then the page is the set-up one', async () => {
+    let removed = false;
+    const { user, mock } = await renderApp(PATH, {
+      setup: (m) => {
+        m.on('DELETE', CONFIG, () => {
+          removed = true;
+          return reply(204);
+        });
+        m.on('GET', CONFIG, () =>
+          removed
+            ? { webhook: null }
+            : err(409, 'conflict', 'Conflict.', "The saved webhook can't be opened."),
+        );
+      },
+    });
+    expect(await screen.findByText('Saved settings need to be saved again')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Remove webhook' }));
+    const dialog = await screen.findByRole('alertdialog');
+    // Cancel first: nothing is sent.
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(mock.lastCall('DELETE', CONFIG)).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Remove webhook' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Remove webhook',
+      }),
+    );
+    await waitFor(() => expect(mock.lastCall('DELETE', CONFIG)).toBeTruthy());
+    expect(await screen.findByRole('heading', { name: 'Set up a webhook' })).toBeVisible();
+    expect(screen.queryByText('Saved settings need to be saved again')).toBeNull();
   });
 
   it('after the repairing save the page is the normal one again, not the repair state', async () => {

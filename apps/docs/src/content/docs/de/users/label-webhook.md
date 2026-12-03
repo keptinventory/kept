@@ -186,7 +186,7 @@ Sende einen `Idempotency-Key`: Eine Wiederholung derselben Anfrage mit demselben
 |---|---|
 | `403` | Der Benutzer des Tokens darf in diesem Standort keine Etiketten drucken (kein `labels.use`) |
 | `404` | Der Standort hat keinen Etiketten-Webhook, oder der Gegenstand oder Ort ist keiner, den du sehen kannst |
-| `409 conflict` | Der gespeicherte Webhook stimmt nicht mehr mit seiner verschlüsselten Kopie überein: in der App erneut speichern |
+| `409 conflict` | Der gespeicherte Webhook ist nicht nutzbar: Er stimmt nicht mehr mit seiner verschlüsselten Kopie überein, oder dieser Server kann ihn nicht öffnen. Ein Inhaber oder Admin speichert ihn in der App erneut oder entfernt ihn |
 | `409 label_code_pending` | Das Etikett hat noch keine Kurz-ID |
 | `429` | Mehr als 30 Drucke pro Minute in diesem Standort |
 | `502 webhook_failed` | Der Empfänger hat es nicht angenommen. `reason` ist `timeout`, `network`, `private_address`, `redirect_refused` oder `http_<status>` |
@@ -199,6 +199,6 @@ Kept verweigert das Senden an private Adressen (wie `192.168.x.x`). Für einen E
 
 ## Wenn etwas nicht stimmt
 
-- **„Gespeicherte Einstellungen müssen erneut gespeichert werden“.** Der gespeicherte Webhook stimmt nicht mehr mit seiner verschlüsselten Kopie überein, was passiert, wenn seine Zeile außerhalb von Kept geändert wurde, etwa bei einer Datenbankwiederherstellung. Das Drucken stoppt, bis du **Standorteinstellungen → Etiketten-Webhook** öffnest und **Webhook erneut speichern** wählst. Das gespeicherte Geheimnis bleibt nicht erhalten: Gib es erneut ein.
+- **„Gespeicherte Einstellungen müssen erneut gespeichert werden“.** Der gespeicherte Webhook lässt sich nicht lesen: Seine Zeile wurde außerhalb von Kept geändert, oder dieser Server kann ihn nicht öffnen, was nach einer Datenbankwiederherstellung ohne den geheimen Schlüssel (`KEPT_SECRET_KEY`) passiert und wenn dieser Schlüssel verloren ging oder geändert wurde. Das Senden stoppt, und **Drucken** fällt auf den Browser zurück, bis ein Inhaber oder Admin **Standorteinstellungen → Etiketten-Webhook** öffnet und entweder **Webhook erneut speichern** oder **Webhook entfernen** wählt. Das gespeicherte Geheimnis und die Parameter bleiben nicht erhalten: Gib sie erneut ein.
 - **Kept lehnt die Adresse als privat ab.** Siehe oben.
 - **Der Test klappt, ein Druck nicht.** Ein Druck sendet die Daten eines echten Gegenstands: Sieh in den Logs des Empfängers nach der ID in `Kept-Delivery`.

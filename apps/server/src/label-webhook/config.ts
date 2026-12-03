@@ -41,13 +41,31 @@ export function sealLabelWebhookConfig(
   return seal(master, JSON.stringify(config), labelWebhookAad(id));
 }
 
+/**
+ * Thrown when a saved sealed configuration can't be opened: this server's keys don't open it (a
+ * restore without the secret key, a changed or lost KEPT_SECRET_KEY) or its content is damaged.
+ * The cause is left out on purpose: nothing of the sealed value goes into the message.
+ */
+export class LabelWebhookUnreadable extends Error {
+  constructor(message = 'The sealed label webhook configuration cannot be opened.') {
+    super(message);
+    this.name = 'LabelWebhookUnreadable';
+  }
+}
+
 export function openLabelWebhookConfig(
   keyring: Keyring,
   id: string,
   sealed: Sealed,
 ): LabelWebhookConfig {
-  const bad = () => new Error('The sealed label webhook configuration is malformed.');
-  const plain = open(keyring, sealed, labelWebhookAad(id)).toString('utf8');
+  const bad = () =>
+    new LabelWebhookUnreadable('The sealed label webhook configuration is malformed.');
+  let plain: string;
+  try {
+    plain = open(keyring, sealed, labelWebhookAad(id)).toString('utf8');
+  } catch {
+    throw new LabelWebhookUnreadable();
+  }
   // Not JSON at all is the same fault as JSON of the wrong shape, with the same fixed message
   // (a SyntaxError's own text could quote the opened content).
   let parsed: ReturnType<typeof JSON.parse>;

@@ -30,19 +30,23 @@ export function LabelWebhookSettings({ locationId }: { locationId: string }) {
   const query = useLabelWebhook(locationId);
   if (query.isPending) return <LoadingRows rows={3} />;
   if (query.error) {
-    // 409: the saved columns no longer match their sealed copy. The answer carries nothing to
-    // fill the form from, so it starts empty; saving it again repairs the row (no secret kept).
+    // 409: the saved row can't be used, either because its columns no longer match their sealed
+    // copy or because this server can't open it (no key, a damaged value). The answer carries
+    // nothing to fill the form from, so it starts empty; saving it again repairs the row (no
+    // secret kept), and removing it is the other way out.
     if (isApiError(query.error) && query.error.status === 409)
       return (
         <div className="grid gap-5">
           <Notice tone="warn" title={<Trans>Saved settings need to be saved again</Trans>}>
             <Trans>
-              The saved webhook no longer matches its sealed copy, so Print label can't send. Fill
-              it in again and save to repair it. The saved secret and parameters are not kept: enter
+              The saved webhook can't be read, either because it no longer matches its sealed copy
+              or because this server's secret key changed, so Print can't send. Fill it in again and
+              save to repair it, or remove it. The saved secret and parameters are not kept: enter
               them again.
             </Trans>
           </Notice>
           <WebhookForm key="repair" locationId={locationId} webhook={null} repair />
+          <RemoveWebhook locationId={locationId} />
         </div>
       );
     return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
@@ -64,13 +68,11 @@ export function LabelWebhookSettings({ locationId }: { locationId: string }) {
   );
 }
 
-function Status({ locationId, webhook: w }: { locationId: string; webhook: LabelWebhook }) {
+/** Remove the webhook after asking: the same for a working one and for one that needs repair. */
+function useRemoveWebhook(locationId: string) {
   const { t } = useLingui();
-  const fmt = useFormat();
   const confirm = useConfirm();
   const errorText = useErrorText();
-  const words = useReasonWords();
-  const test = useTestLabelWebhook(locationId);
   const remove = useRemoveLabelWebhook(locationId);
   const onRemove = async () => {
     const yes = await confirm({
@@ -85,6 +87,32 @@ function Status({ locationId, webhook: w }: { locationId: string; webhook: Label
       onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
     });
   };
+  return { remove, onRemove };
+}
+
+/** The way out of the repair state besides saving: take the unreadable webhook away. */
+function RemoveWebhook({ locationId }: { locationId: string }) {
+  const { remove, onRemove } = useRemoveWebhook(locationId);
+  return (
+    <div>
+      <Button
+        variant="ghost"
+        size="small"
+        isPending={remove.isPending}
+        onPress={() => void onRemove()}
+      >
+        <Trans>Remove webhook</Trans>
+      </Button>
+    </div>
+  );
+}
+
+function Status({ locationId, webhook: w }: { locationId: string; webhook: LabelWebhook }) {
+  const fmt = useFormat();
+  const errorText = useErrorText();
+  const words = useReasonWords();
+  const test = useTestLabelWebhook(locationId);
+  const { remove, onRemove } = useRemoveWebhook(locationId);
   const result = test.data;
   return (
     <Section title={<Trans>Label webhook</Trans>}>
@@ -220,7 +248,8 @@ function WebhookForm({
       ...(trimmedHeader ? { headerName: trimmedHeader } : {}),
       params: rowsToParams(rows),
       // Empty keeps the saved secret (sent as no `secret`); null clears it.
-      ...(typedSecret ? { secret: typedSecret } : removeSecret ? { secret: null } : {}),
+      // A repair form starts empty, so nothing typed means none: the saved one can't be kept.
+      ...(typedSecret ? { secret: typedSecret } : removeSecret || repair ? { secret: null } : {}),
     };
     try {
       // The form starts again from what is saved (`key` in the parent), which clears the secret

@@ -186,7 +186,7 @@ Envía un `Idempotency-Key`: una repetición de la misma solicitud con la misma 
 |---|---|
 | `403` | El usuario del token no puede imprimir etiquetas en esta ubicación (sin `labels.use`) |
 | `404` | La ubicación no tiene webhook de etiquetas, o el objeto o lugar no es uno que puedas ver |
-| `409 conflict` | El webhook guardado ya no coincide con su copia sellada: guárdalo de nuevo en la app |
+| `409 conflict` | El webhook guardado no se puede usar: ya no coincide con su copia sellada, o este servidor no puede abrirlo. Un propietario o administrador lo guarda de nuevo en la app, o lo elimina |
 | `409 label_code_pending` | La etiqueta aún no tiene ID corto |
 | `429` | Más de 30 impresiones por minuto en esta ubicación |
 | `502 webhook_failed` | El receptor no lo aceptó. `reason` es `timeout`, `network`, `private_address`, `redirect_refused` o `http_<status>` |
@@ -199,6 +199,6 @@ Kept se niega a enviar a direcciones privadas (como `192.168.x.x`). Para un rece
 
 ## Si algo falla
 
-- **«Hay que volver a guardar los ajustes guardados».** El webhook guardado ya no coincide con su copia sellada, lo que ocurre cuando su fila se cambió fuera de Kept, por ejemplo en una restauración de la base de datos. La impresión se detiene hasta que abras **Configuración de ubicación → Webhook de etiquetas** y elijas **Guardar el webhook de nuevo**. El secreto guardado no se conserva: introdúcelo otra vez.
+- **«Hay que volver a guardar los ajustes guardados».** El webhook guardado no se puede leer: su fila se cambió fuera de Kept, o este servidor no puede abrirlo, lo que ocurre tras restaurar la base de datos sin la clave secreta (`KEPT_SECRET_KEY`) y cuando esa clave se perdió o cambió. El envío se detiene y **Imprimir** vuelve a la impresión del navegador hasta que un propietario o administrador abra **Configuración de ubicación → Webhook de etiquetas** y elija **Guardar el webhook de nuevo** o **Eliminar webhook**. El secreto guardado y los parámetros no se conservan: introdúcelos otra vez.
 - **Kept rechaza la dirección por ser privada.** Véase arriba.
 - **La prueba funciona, una impresión no.** Una impresión envía los datos de un objeto real: busca en los registros del receptor el id de `Kept-Delivery`.

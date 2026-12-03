@@ -186,7 +186,7 @@ Hãy gửi một `Idempotency-Key`: một lần lặp lại cùng yêu cầu v�
 |---|---|
 | `403` | Người dùng của token không được in nhãn trong địa điểm này (không có `labels.use`) |
 | `404` | Địa điểm không có webhook nhãn, hoặc đồ vật hay nơi đó không phải thứ bạn thấy được |
-| `409 conflict` | Webhook đã lưu không còn khớp với bản sao niêm phong của nó: hãy lưu lại trong ứng dụng |
+| `409 conflict` | Không dùng được webhook đã lưu: nó không còn khớp với bản sao niêm phong, hoặc máy chủ này không mở được nó. Chủ sở hữu hoặc quản trị viên lưu lại trong ứng dụng, hoặc xóa nó |
 | `409 label_code_pending` | Nhãn chưa có ID ngắn |
 | `429` | Hơn 30 lần in mỗi phút trong địa điểm này |
 | `502 webhook_failed` | Bộ nhận không nhận. `reason` là `timeout`, `network`, `private_address`, `redirect_refused` hoặc `http_<status>` |
@@ -199,6 +199,6 @@ Kept từ chối gửi đến các địa chỉ riêng tư (như `192.168.x.x`).
 
 ## Nếu có gì đó không ổn
 
-- **«Cần lưu lại các thiết lập đã lưu».** Webhook đã lưu không còn khớp với bản sao niêm phong của nó, điều xảy ra khi dòng của nó bị đổi bên ngoài Kept, chẳng hạn khi khôi phục cơ sở dữ liệu. Việc in dừng cho đến khi bạn mở **Cài đặt địa điểm → Webhook nhãn** và chọn **Lưu lại webhook**. Mã bí mật đã lưu không được giữ lại: hãy nhập lại.
+- **«Cần lưu lại các thiết lập đã lưu».** Không đọc được webhook đã lưu: dòng của nó bị đổi bên ngoài Kept, hoặc máy chủ này không mở được nó, điều xảy ra sau khi khôi phục cơ sở dữ liệu mà không có khóa bí mật (`KEPT_SECRET_KEY`) và khi khóa đó bị mất hoặc bị đổi. Việc gửi dừng lại và **In** quay về cách in của trình duyệt, cho đến khi chủ sở hữu hoặc quản trị viên mở **Cài đặt địa điểm → Webhook nhãn** và chọn **Lưu lại webhook** hoặc **Xóa webhook**. Mã bí mật đã lưu và các tham số không được giữ lại: hãy nhập lại.
 - **Kept từ chối địa chỉ vì đó là địa chỉ riêng tư.** Xem ở trên.
 - **Kiểm tra chạy được, in thì không.** Một lần in gửi dữ liệu của một đồ vật thật: tìm trong nhật ký của bộ nhận id trong `Kept-Delivery`.
