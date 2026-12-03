@@ -30399,4 +30399,4 @@ msgstr "{position} من {total}"
 
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
-msgstr "حفظ والتالي"
+msgstr "حفظ والانتقال إلى التالي"

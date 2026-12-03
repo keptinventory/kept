@@ -4,7 +4,7 @@
  * order for `GET /places/:id/contents` and `GET /things?containerId=`). `[` and `]` step too,
  * unless a field, a menu or a dialog has the keys.
  *
- *   const steps = useThingSteps(thing);   // null: no place or container, or still loading
+ *   const steps = useThingSteps(thing);   // null: alone, too many, or still loading
  *   steps?.next   // the next thing's address, or null at the last one
  */
 import { useQuery } from '@tanstack/react-query';
@@ -25,7 +25,7 @@ export type ThingSteps = {
   next: Step | null;
 };
 
-/** A page of 200 (the server's most) at a time; past this many the buttons don't show. */
+/** A page of 200 (the server's most) at a time; a list longer than MOST gets no buttons. */
 const PAGE = 200;
 const MOST = 5000;
 
@@ -41,11 +41,16 @@ export function stepsAround(rows: readonly Step[], id: string): ThingSteps | nul
   };
 }
 
-/** The step a key press asks for: `[` previous, `]` next; null for anything else. */
+/**
+ * The step a key press asks for: `[` previous, `]` next; null for anything else. On German, French,
+ * Italian and Spanish keyboards `[` and `]` are typed with Option (altKey) or AltGr (ctrlKey and
+ * altKey together), so those still count; Cmd, or Ctrl on its own, leaves the key to the browser.
+ */
 export function stepKeyOf(
   e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'target'>,
 ): 'previous' | 'next' | null {
-  if (e.metaKey || e.ctrlKey || e.altKey || isOwnedElsewhere(e.target)) return null;
+  const altGr = e.ctrlKey && e.altKey;
+  if (e.metaKey || (e.ctrlKey && !altGr) || isOwnedElsewhere(e.target)) return null;
   return e.key === '[' ? 'previous' : e.key === ']' ? 'next' : null;
 }
 
@@ -63,7 +68,8 @@ async function siblings(parent: Parent): Promise<Step[]> {
     for (const r of page.items) rows.push({ id: r.id, address: addressOf(r) });
     cursor = page.next_cursor ?? undefined;
   } while (cursor && rows.length < MOST);
-  return rows;
+  // Cut short, the count and the last Next would be wrong: show no buttons rather than wrong ones.
+  return cursor ? [] : rows;
 }
 
 /** The thing's place in its place's or container's list, once loaded. */

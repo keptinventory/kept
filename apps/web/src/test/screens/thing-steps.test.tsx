@@ -3,7 +3,7 @@
  * order its list shows them (A to Z), off at either end; `[` and `]` step too, unless a field
  * has the keys; the edit form's "Save and next" saves and opens the next thing's form.
  */
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { stepKeyOf, stepsAround } from '@/components/things/steps';
@@ -53,6 +53,12 @@ describe('stepKeyOf', () => {
     expect(key(']', { metaKey: true })).toBeNull();
     expect(key(']', { ctrlKey: true })).toBeNull();
   });
+  it('works where [ and ] are typed with Option or AltGr (German, French, Italian, Spanish)', () => {
+    // Option on a Mac sets altKey; AltGr on Windows reports ctrlKey and altKey together.
+    expect(key(']', { altKey: true })).toBe('next');
+    expect(key('[', { ctrlKey: true, altKey: true })).toBe('previous');
+    expect(key(']', { metaKey: true, altKey: true })).toBeNull();
+  });
 });
 
 describe('the thing page', () => {
@@ -81,9 +87,16 @@ describe('the thing page', () => {
   });
 
   it('a thing alone in its place has no buttons', async () => {
-    await renderApp(`/t/${T.tv}`);
+    const { mock } = await renderApp(`/t/${T.tv}`);
     await findHeading('Samsung TV, 55″');
-    await waitFor(() => expect(screen.queryByText(/ of 1$/)).toBeNull());
+    // Wait until its place's things have been read, so the absence below means something.
+    await waitFor(() =>
+      expect(
+        mock.calls.some((c) => c.method === 'GET' && /\/places\/[^/]+\/contents$/.test(c.path)),
+      ).toBe(true),
+    );
+    await act(async () => {});
+    expect(screen.queryByText(/ of 1$/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Next thing' })).toBeNull();
   });
 
