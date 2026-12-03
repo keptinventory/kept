@@ -17,7 +17,7 @@ Chủ sở hữu hoặc quản trị viên của địa điểm: **Cài đặt �
 |---|---|
 | **Địa chỉ webhook** | Bắt buộc. Nơi Kept gửi nhãn, như `https://labels.example.com/print`. `http` hoặc `https`, tối đa 500 ký tự, không có `#fragment`. |
 | **Tên tiêu đề** | Tùy chọn. Tiêu đề mang mã bí mật, như `Authorization`. Chữ cái, chữ số và dấu gạch ngang, bắt đầu bằng một chữ cái. Không phải tên mà HTTP hoặc chính Kept sử dụng, như `Host`, `Cookie`, `Content-*`, `Proxy-*` hay `Kept-*`. |
-| **Mã bí mật** | Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu. Ký tự in được, không có khoảng trắng, tối đa 512. |
+| **Mã bí mật** | Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu. Ký tự in được, tối đa 512; khoảng trắng chỉ ở giữa, không ở đầu hoặc cuối. Với tiêu đề `Authorization`, hãy nhập toàn bộ giá trị, ví dụ `Bearer abc123`. |
 | **Tham số** | Tùy chọn. Tối đa 20 cặp tên và giá trị, gửi kèm mỗi yêu cầu dưới dạng `params`: tên máy in, khổ nhãn, bất cứ thứ gì bộ nhận của bạn cần. Tên gồm chữ cái, chữ số và `_ . -`; một giá trị dài tối đa 200 ký tự. |
 
 **Kiểm tra webhook** gửi một nhãn mẫu đến địa chỉ đã lưu và hiển thị trạng thái mà bộ nhận phản hồi. Mẫu là một yêu cầu `label.print` thật với dữ liệu bịa («Cordless drill» trong «Home»): bộ nhận của bạn không phân biệt được nó với một lần in, nên **nó có thể in nhãn thật**. Tối đa sáu lần kiểm tra mỗi phút.

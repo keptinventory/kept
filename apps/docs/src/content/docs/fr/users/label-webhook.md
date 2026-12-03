@@ -17,7 +17,7 @@ Un propriétaire ou un administrateur du lieu : **Paramètres du lieu → Webhoo
 |---|---|
 | **Adresse du webhook** | Obligatoire. Où Kept envoie l’étiquette, comme `https://labels.example.com/print`. `http` ou `https`, 500 caractères au plus, sans `#fragment`. |
 | **Nom de l’en-tête** | Facultatif. L’en-tête dans lequel voyage le secret, comme `Authorization`. Lettres, chiffres et traits d’union, en commençant par une lettre. Pas un nom que HTTP ou Kept utilise lui-même, comme `Host`, `Cookie`, `Content-*`, `Proxy-*` ou `Kept-*`. |
-| **Secret** | Facultatif. Envoyé dans l’en-tête ci-dessus et utilisé pour signer chaque requête. Caractères imprimables sans espaces, 512 au plus. |
+| **Secret** | Facultatif. Envoyé dans l’en-tête ci-dessus et utilisé pour signer chaque requête. Caractères imprimables, 512 au plus ; des espaces seulement à l’intérieur, aucun au début ni à la fin. Pour un en-tête `Authorization`, saisis la valeur complète, par exemple `Bearer abc123`. |
 | **Paramètres** | Facultatifs. Jusqu’à 20 paires nom-valeur, envoyées avec chaque requête sous `params` : le nom d’une imprimante, un format d’étiquette, tout ce dont votre récepteur a besoin. Les noms sont des lettres, des chiffres et `_ . -` ; une valeur compte jusqu’à 200 caractères. |
 
 **Tester le webhook** envoie une étiquette d’exemple à l’adresse enregistrée et affiche le statut avec lequel le récepteur a répondu. L’exemple est une vraie requête `label.print` avec des données inventées (une « Cordless drill » dans « Home ») : votre récepteur ne peut pas la distinguer d’une impression, donc **il peut réellement imprimer une étiquette**. Six tests par minute au plus.

@@ -22164,8 +22164,8 @@ msgid "Optional name and value pairs, sent in every request. For example a print
 msgstr "可选的名称与值对，随每个请求发送。例如打印机名称或标签尺寸。"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Optional. Sent in the header above, and used to sign every request."
-msgstr "可选。通过上方的请求头发送，并用于为每个请求签名。"
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "可选。通过上方的请求头发送，并用于为每个请求签名。使用 Authorization 时，请输入完整的值，例如 Bearer abc123。"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. The header the secret travels in, for example Authorization."
@@ -22202,8 +22202,8 @@ msgid "Print label then sends the label's data (name, short code, place) to an a
 msgstr "之后“打印标签”会把标签数据（名称、短 ID、位置）发送到你运营的地址，例如打印桥接或 n8n。Kept 本身不与打印机通信。"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Printable characters without spaces, at most 512."
-msgstr "不含空格的可打印字符，最多 512 个。"
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "可打印字符，开头和结尾不能有空格，最多 512 个。"
 
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx

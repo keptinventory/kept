@@ -22612,8 +22612,8 @@ msgid "Optional name and value pairs, sent in every request. For example a print
 msgstr "Các cặp tên và giá trị tùy chọn, gửi kèm mỗi yêu cầu. Ví dụ tên máy in hoặc khổ nhãn."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Optional. Sent in the header above, and used to sign every request."
-msgstr "Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu."
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu. Với Authorization, hãy nhập toàn bộ giá trị, ví dụ Bearer abc123."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. The header the secret travels in, for example Authorization."
@@ -22650,8 +22650,8 @@ msgid "Print label then sends the label's data (name, short code, place) to an a
 msgstr "Khi đó «In nhãn» sẽ gửi dữ liệu của nhãn (tên, mã ngắn, vị trí) đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in hoặc n8n. Kept không tự giao tiếp với máy in."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Printable characters without spaces, at most 512."
-msgstr "Ký tự in được, không có khoảng trắng, tối đa 512."
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "Ký tự in được, không có khoảng trắng ở đầu hoặc cuối, tối đa 512."
 
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx

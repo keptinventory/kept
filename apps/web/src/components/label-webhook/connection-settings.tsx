@@ -181,7 +181,7 @@ function WebhookForm({
       set(v);
     };
 
-  // Sent as typed, never trimmed: the server takes printable characters without spaces.
+  // Sent as typed, never trimmed: the server takes printable characters, spaces only inside.
   const typedSecret = secret;
   // A changed address or header name drops the saved secret (the server's rule): say so first.
   const targetChanged = webhook ? !sameTarget(webhook, url, headerName) : false;
@@ -304,7 +304,7 @@ function WebhookForm({
           description={
             webhook?.hasSecret && !removeSecret
               ? t`Saved – leave empty to keep it.`
-              : t`Optional. Sent in the header above, and used to sign every request.`
+              : t`Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123.`
           }
           value={secret}
           onChange={edited((v: string) => {
@@ -314,7 +314,9 @@ function WebhookForm({
           })}
           isInvalid={Boolean(secretBad)}
           errorMessage={
-            secretBad ? t`Printable characters without spaces, at most 512.` : undefined
+            secretBad
+              ? t`Printable characters, no space at the start or end, at most 512.`
+              : undefined
           }
           autoComplete="new-password"
         />

@@ -32557,8 +32557,8 @@ msgid "Optional name and value pairs, sent in every request. For example a print
 msgstr "Необов’язкові пари «назва — значення», які надсилаються з кожним запитом. Наприклад, назва принтера або розмір етикетки."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Optional. Sent in the header above, and used to sign every request."
-msgstr "Необов’язково. Надсилається в заголовку вище й використовується для підпису кожного запиту."
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "Необов’язково. Надсилається в заголовку вище й використовується для підпису кожного запиту. Для Authorization введіть значення повністю, наприклад Bearer abc123."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. The header the secret travels in, for example Authorization."
@@ -32595,8 +32595,8 @@ msgid "Print label then sends the label's data (name, short code, place) to an a
 msgstr "Тоді «Друкувати етикетку» надсилає дані етикетки (назву, короткий код, місце) на адресу, яку ви ведете самі, наприклад міст друку чи n8n. Сам Kept з принтером не спілкується."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Printable characters without spaces, at most 512."
-msgstr "Друковані символи без пробілів, щонайбільше 512."
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "Друковані символи, без пробілу на початку й наприкінці, щонайбільше 512."
 
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx
