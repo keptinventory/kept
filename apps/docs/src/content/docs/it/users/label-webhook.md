@@ -3,7 +3,7 @@ title: Webhook delle etichette
 description: "Invia un'etichetta a un servizio di stampa tuo invece di stampare nel browser: come configurarlo, cosa invia Kept, come è firmato e la stampa tramite l'API."
 ---
 
-Un **webhook delle etichette** fa sì che **Stampa** su un'etichetta invii quell'etichetta a un indirizzo che gestisci tu, come un ponte di stampa, un piccolo servizio davanti a una stampante di etichette o un'automazione in n8n. Kept non comunica con la stampante e non disegna l'etichetta: invia i dati dell'etichetta, e il tuo ricevitore decide layout e stampante.
+Un **webhook delle etichette** fa sì che **Stampa** su un'etichetta invii quell'etichetta a un indirizzo che gestisci tu, come un ponte di stampa, un piccolo servizio davanti a una stampante o un'automazione in n8n. Kept non comunica con la stampante e non disegna l'etichetta: invia i dati dell'etichetta, e il tuo ricevitore decide layout e stampante.
 
 Un luogo ne ha al massimo uno. Una volta impostato, **Stampa** su un'etichetta non apre più la finestra di stampa del browser: chiede il numero di copie e invia l'etichetta al webhook. **Stampa invece nel browser**, nella stessa finestra, offre ancora il modo di prima. Senza webhook delle etichette, non cambia nulla.
 

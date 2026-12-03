@@ -1,5 +1,5 @@
 /**
- * Location settings → Label webhook (kept#624): where "Print label" sends a label. Owners and
+ * Location settings → Label webhook (kept#624): where "Print" sends a label. Owners and
  * admins only (the tab is hidden for others; the frame says so if they come by link).
  */
 import { useLingui } from '@lingui/react/macro';

@@ -32503,12 +32503,12 @@ msgid "Print label"
 msgstr "Друкувати етикетку"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
-msgstr "«Друкувати етикетку» перестане працювати для всіх тут, доки ви не налаштуєте його знову. Збережений секрет буде видалено."
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "«Друк» знову відкриватиме діалог друку браузера для всіх тут. Збережений секрет буде видалено."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr "Тоді «Друкувати етикетку» надсилає дані етикетки (назву, короткий код, місце) на адресу, яку ви ведете самі, наприклад міст друку чи n8n. Сам Kept з принтером не спілкується."
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "Тоді «Друк» надсилає дані етикетки (назву, короткий код, місце) на адресу, яку ви ведете самі, наприклад міст друку чи n8n. Сам Kept з принтером не спілкується."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters, no space at the start or end, at most 512."

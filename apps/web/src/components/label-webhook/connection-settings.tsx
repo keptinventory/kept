@@ -1,5 +1,5 @@
 /**
- * Location settings → Label webhook (kept#624): the address a location's "Print label" presses
+ * Location settings → Label webhook (kept#624): the address a location's "Print" presses
  * send a `label.print` request to (a Raspberry Pi, a print bridge, n8n). Owners and admins
  * only. The secret is write-only: the form never shows it, an empty field keeps the saved one, and
  * "Remove secret" clears it. Saving always sends the whole form: the server replaces, not merges.
@@ -77,7 +77,7 @@ function useRemoveWebhook(locationId: string) {
   const onRemove = async () => {
     const yes = await confirm({
       title: t`Remove the label webhook?`,
-      body: t`Print label stops working for everyone here until you set it up again. The saved secret is deleted.`,
+      body: t`Print goes back to the browser's print dialog for everyone here. The saved secret is deleted.`,
       confirmLabel: t`Remove webhook`,
       destructive: true,
     });
@@ -287,8 +287,8 @@ function WebhookForm({
       {webhook || repair ? null : (
         <p className="m-0 text-ink-2">
           <Trans>
-            Print label then sends the label's data (name, short code, place) to an address you run,
-            such as a print bridge or n8n. Kept doesn't talk to the printer itself.
+            Print then sends the label's data (name, short code, place) to an address you run, such
+            as a print bridge or n8n. Kept doesn't talk to the printer itself.
           </Trans>
         </p>
       )}

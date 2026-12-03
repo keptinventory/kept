@@ -30520,12 +30520,12 @@ msgid "Print label"
 msgstr "Imprimer l’étiquette"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
-msgstr "« Imprimer l’étiquette » ne fonctionne plus pour personne ici tant que vous ne l’avez pas reconfiguré. Le secret enregistré est supprimé."
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "« Imprimer » revient à la boîte de dialogue d’impression du navigateur pour tout le monde ici. Le secret enregistré est supprimé."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr "« Imprimer l’étiquette » envoie alors les données de l’étiquette (nom, code court, lieu) à une adresse que vous exploitez, comme un pont d’impression ou n8n. Kept ne dialogue pas lui-même avec l’imprimante."
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "« Imprimer » envoie alors les données de l’étiquette (nom, code court, lieu) à une adresse que vous exploitez, comme un pont d’impression ou n8n. Kept ne dialogue pas lui-même avec l’imprimante."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters, no space at the start or end, at most 512."

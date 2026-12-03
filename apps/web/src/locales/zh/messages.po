@@ -22111,12 +22111,12 @@ msgid "Print label"
 msgstr "打印标签"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
-msgstr "“打印标签”将对这里的所有人停止工作，直到你重新设置。已保存的密钥会被删除。"
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "对这里的所有人，“打印”会回到浏览器的打印对话框。已保存的密钥会被删除。"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr "之后“打印标签”会把标签数据（名称、短 ID、位置）发送到你运营的地址，例如打印桥接或 n8n。Kept 本身不与打印机通信。"
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "之后“打印”会把标签数据（名称、短 ID、位置）发送到你运营的地址，例如打印桥接或 n8n。Kept 本身不与打印机通信。"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters, no space at the start or end, at most 512."

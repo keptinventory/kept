@@ -4,7 +4,7 @@ description: "Send a label to a print service of your own instead of printing in
 ---
 
 A **label webhook** makes **Print** on a label send that label to an address you run, such as a
-print bridge, a small service in front of a label printer, or an automation in n8n. Kept doesn't
+print bridge, a small service in front of a printer, or an automation in n8n. Kept doesn't
 talk to the printer itself and doesn't draw the label: it posts the label's data, and your receiver
 decides the layout and the printer.
 

@@ -30520,12 +30520,12 @@ msgid "Print label"
 msgstr "اطبع الملصق"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label stops working for everyone here until you set it up again. The saved secret is deleted."
-msgstr "يتوقف «اطبع الملصق» عن العمل للجميع هنا إلى أن تعدّه من جديد. ويُحذف السر المحفوظ."
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "تعود «اطبع» إلى نافذة الطباعة في المتصفح للجميع هنا. ويُحذف السر المحفوظ."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Print label then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr "يرسل «اطبع الملصق» بعدها بيانات الملصق (الاسم والرمز القصير والمكان) إلى عنوان تديره أنت، مثل جسر طباعة أو n8n. ولا يتواصل Kept مع الطابعة بنفسه."
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "يرسل «اطبع» بعدها بيانات الملصق (الاسم والرمز القصير والمكان) إلى عنوان تديره أنت، مثل جسر طباعة أو n8n. ولا يتواصل Kept مع الطابعة بنفسه."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters, no space at the start or end, at most 512."
