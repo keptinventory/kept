@@ -166,6 +166,8 @@ eine Rolle ab Mitglied. Der Teil von Kept, den ein Werkzeug braucht, ist der Nam
 | `borrow_thing` | ändern | Ausleihen | Erfasse einen von jemandem geborgten Gegenstand, mit optionalem Fälligkeitsdatum. |
 | `complete_schedule` | ändern | Erinnerungen | Eine geplante Aufgabe wurde erledigt, an einem Datum oder bei einem Messwert. |
 | `snooze_schedule` | ändern | Erinnerungen | Verschiebe eine geplante Aufgabe bis zu einem Datum oder einem Messwert. |
+| `create_schedule` | ändern | Erinnerungen | Lege einen Zeitplan für einen Gegenstand oder einen Ort an, wie **Neuer Zeitplan**: alle so viele Monate oder Einheiten eines Zählers (was zuerst kommt) oder einmal an einem Datum, mit wann erinnert wird und wann es zuletzt erledigt wurde. `kind` `count` plant eine Zählung eines Orts. 7 Tage rückgängig machbar. |
+| `update_schedule` | ändern | Erinnerungen | Ändere einen Zeitplan wie sein Bearbeiten-Blatt; `null` leert ein Feld. `active` `false` schaltet ihn aus, `true` wieder ein; nichts löscht einen. 7 Tage rückgängig machbar. |
 | `add_warranty` | ändern | Quittungen und Garantien | Erfasse eine Garantie: ihre Art und wann sie endet oder wie viele Monate. |
 | `open_claim` | ändern | Quittungen und Garantien | Öffne einen Garantieanspruch für einen Gegenstand. |
 | `update_claim` | ändern | Quittungen und Garantien | Ändere Status oder Referenz eines Anspruchs. |
@@ -210,7 +212,7 @@ einer Einheit, etwa `RACK1-U12`. `create_place_template` und `update_place_templ
 `units`, `width`, `numbering`, `mount`) ohne Fachfelder, und `from` kopiert eine Schrankvorlage,
 eingebaut oder deine.
 
-Die Umzugswerkzeuge, `change_lifecycle`, `create_place_template` und `update_place_template` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
+Die Umzugswerkzeuge, `change_lifecycle`, `create_place_template`, `update_place_template`, `create_schedule` und `update_schedule` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
 
 Jedes Werkzeug, das eine ID nimmt, nimmt auch eine 6-stellige Kurz-ID wie `K7D2QX`. Die
 vollständigen Verträge sind in

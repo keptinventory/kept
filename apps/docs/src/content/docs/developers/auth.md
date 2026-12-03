@@ -182,6 +182,10 @@ For scripts and Shortcuts: `Authorization: Bearer kpt_<lookup>_<secret>`
   (`POST` to the same path). Editing, deleting and claims stay with the app. A write token also
   changes a thing's lifecycle (`POST /api/v1/things/:id/lifecycle`: sold, given away, lost,
   archived or back in use), the change the MCP tool `change_lifecycle` makes.
+- A write token adds and changes schedules (`POST /api/v1/schedules`,
+  `PATCH /api/v1/schedules/:id` with If-Match on the list's `rowVersion`), the changes the MCP
+  tools `create_schedule` and `update_schedule` make. Deleting, snoozing and skipping stay with the
+  app; `active: false` turns one off.
 - 120 reads and 30 writes a minute per token, counted in Postgres (`kept.token_rate_hit()`); a
   429 says when to retry.
 - Its writes are audited as actor `token`, and it can undo only its own changes.

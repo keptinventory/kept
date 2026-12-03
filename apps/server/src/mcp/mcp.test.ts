@@ -606,3 +606,41 @@ describe('/mcp furniture templates over a token scoped to one location', () => {
     expect(ids).not.toContain(officeOnly.id);
   });
 });
+
+// #620: schedules made and changed over a real write token: offered to it, not to a viewer's read
+// token; each change audited as the token and undoable.
+describe('/mcp schedules over a token', () => {
+  it('adds and changes a schedule as the token; a read token is not offered either tool', async () => {
+    const read = await connect((await token(talia, 'read', [home.id])).secret);
+    const offered = (await read.listTools()).tools.map((x) => x.name);
+    expect(offered).not.toContain('create_schedule');
+    expect(offered).not.toContain('update_schedule');
+
+    const { token: made, secret } = await token(louis, 'write', [home.id]);
+    const client = await connect(secret);
+    const boiler = await createThing(t, louis, home, { name: 'Boiler' });
+    const add = await client.callTool({
+      name: 'create_schedule',
+      arguments: { thing_id: boiler.id, name: 'Service the boiler', every_months: 12 },
+    });
+    const added = answer(add);
+    expect(add.isError, JSON.stringify(added)).toBeFalsy();
+    const schedule = (added.data as Json).schedule as Json;
+    expect((added.data as Json).undo_until).toBeTruthy();
+    const off = await client.callTool({
+      name: 'update_schedule',
+      arguments: { schedule_id: schedule.id, fields: { active: false } },
+    });
+    expect(off.isError, JSON.stringify(answer(off))).toBeFalsy();
+    const events = await own<{ action: string; undoable: boolean }>(
+      db,
+      `SELECT action, undoable_until IS NOT NULL AS undoable FROM public.audit_events
+        WHERE actor_type = 'token' AND actor_id = $1 AND entity_id = $2 ORDER BY at, id`,
+      [made.id, schedule.id],
+    );
+    expect(events).toEqual([
+      { action: 'schedule.create', undoable: true },
+      { action: 'schedule.update', undoable: true },
+    ]);
+  });
+});

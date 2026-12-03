@@ -160,6 +160,8 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `borrow_thing` | change | Cho mượn | Ghi nhận đồ vật mượn từ ai đó, với ngày đến hạn tùy chọn. |
 | `complete_schedule` | change | Nhắc nhở | Nhiệm vụ theo lịch đã làm, vào một ngày hoặc ở giá trị đồng hồ. |
 | `snooze_schedule` | change | Nhắc nhở | Hoãn nhiệm vụ theo lịch đến một ngày hoặc giá trị đồng hồ. |
+| `create_schedule` | change | Nhắc nhở | Thêm lịch cho một đồ vật hoặc một chỗ, như **Lịch mới** làm: cứ mỗi bấy nhiêu tháng hoặc đơn vị của đồng hồ (cái nào đến trước), hoặc một lần vào một ngày, với khi nào nhắc và lần cuối làm là khi nào. `kind` `count` lên kế hoạch kiểm đếm một chỗ. Hoàn tác trong 7 ngày. |
+| `update_schedule` | change | Nhắc nhở | Đổi một lịch như trang sửa của nó; `null` xóa một trường. `active` `false` tắt lịch, `true` bật lại; không gì xóa lịch. Hoàn tác trong 7 ngày. |
 | `add_warranty` | change | Hóa đơn và bảo hành | Ghi bảo hành: loại của nó, và khi nào kết thúc hoặc bao nhiêu tháng. |
 | `open_claim` | change | Hóa đơn và bảo hành | Mở yêu cầu bảo hành cho đồ vật. |
 | `update_claim` | change | Hóa đơn và bảo hành | Thay đổi trạng thái hoặc tham chiếu của yêu cầu. |
@@ -194,7 +196,7 @@ hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ,
 `units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
 hoặc của bạn.
 
-Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template` và `update_place_template` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
+Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template`, `update_place_template`, `create_schedule` và `update_schedule` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

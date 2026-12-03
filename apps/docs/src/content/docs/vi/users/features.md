@@ -63,7 +63,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Nhà cung cấp AI](/vi/users/ai-providers/)**: nhà cung cấp của bạn hoặc không có: OpenAI, Anthropic, Google, OpenRouter, Groq, hoặc máy chủ cục bộ như [Ollama](/vi/admin/ollama/). Chụp tạo bản nháp đồ vật từ ảnh; bạn xác nhận nó.
 - **Trợ lý**: hỏi bằng lời đơn giản; thay đổi chờ sự đồng ý của bạn.
-- **[Claude và các ứng dụng AI khác](/vi/users/mcp-clients/)**: máy chủ MCP tại `/mcp`; một ứng dụng kết nối ở kết nối cho đến khi bạn thu hồi nó. Một [token cá nhân](/vi/users/mcp-clients/#tạo-token-cá-nhân) cũng đọc và thêm bảo hành, nhà cung cấp và thẻ, và đổi vòng đời của đồ vật, như công cụ `change_lifecycle` làm. Mô-đun: Kết nối ChatGPT hoặc Claude.
+- **[Claude và các ứng dụng AI khác](/vi/users/mcp-clients/)**: máy chủ MCP tại `/mcp`; một ứng dụng kết nối ở kết nối cho đến khi bạn thu hồi nó. Một [token cá nhân](/vi/users/mcp-clients/#tạo-token-cá-nhân) cũng đọc và thêm bảo hành, nhà cung cấp và thẻ, thêm và sửa lịch, và đổi vòng đời của đồ vật, như công cụ `change_lifecycle` làm. Mô-đun: Kết nối ChatGPT hoặc Claude.
 
 ## Hoạt động với
 

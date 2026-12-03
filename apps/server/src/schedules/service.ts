@@ -496,7 +496,8 @@ export async function createSchedule(ctx: Ctx, body: CreateScheduleInput): Promi
       kind,
     ],
   );
-  await auditSchedule(ctx, 'schedule.create', null, await scheduleRow(client, id), false);
+  // Undoable for 7 days (#620): the undo removes it while nothing changed it since (undo.ts).
+  await auditSchedule(ctx, 'schedule.create', null, await scheduleRow(client, id), true);
   return scheduleView(client, id);
 }
 

@@ -95,6 +95,12 @@ export const TOKEN_ROUTES: Readonly<Record<string, Exclude<TokenAccess, 'none'>>
   'GET /api/v1/agenda': 'read',
   'GET /api/v1/schedules': 'read',
   'POST /api/v1/schedules/:id/complete': 'write',
+  // 1.x (#620): adding and changing a schedule, the schedule sheet's routes and the REST twins of
+  // the MCP tools `create_schedule` and `update_schedule`: the form's checks, If-Match on the
+  // list's rowVersion, each change audited and undoable for 7 days. Nothing deletes one with a
+  // token (`active: false` turns it off); snooze, skip and delete stay with the app.
+  'POST /api/v1/schedules': 'write',
+  'PATCH /api/v1/schedules/:id': 'write',
   // 1.x (D248): a thing's or place's Paperless-ngx links, as Kept cached them (titles, kinds,
   // dates). Never the connection, a search, a thumbnail or a document: those go through the
   // location's Paperless token, which is the app's to use.
