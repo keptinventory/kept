@@ -21971,3 +21971,23 @@ msgstr "照片已添加，但无法设为封面。"
 msgctxt "preset"
 msgid "Complete"
 msgstr "完整模式"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "同一位置的物品"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "上一个物品"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "下一个物品"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} / {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "保存并下一个"

@@ -30380,3 +30380,23 @@ msgstr "The photo was added, but it couldn't be made the cover."
 msgctxt "preset"
 msgid "Complete"
 msgstr "Complete"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Things in the same place"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Previous thing"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Next thing"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} of {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Save and next"

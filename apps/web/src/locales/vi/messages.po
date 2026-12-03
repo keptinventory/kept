@@ -22422,3 +22422,23 @@ msgstr "Đã thêm ảnh, nhưng không thể đặt nó làm ảnh bìa."
 msgctxt "preset"
 msgid "Complete"
 msgstr "Đầy đủ"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Đồ vật ở cùng vị trí"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Đồ vật trước"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Đồ vật tiếp theo"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} trên {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Lưu và tiếp theo"

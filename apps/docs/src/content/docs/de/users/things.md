@@ -9,6 +9,11 @@ verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Le
 
 - **Bearbeiten** öffnet die Felder direkt. Wenn jemand anderes dasselbe Feld seitdem du es geöffnet hast geändert hat,
   zeigt Kept beide Werte an und fragt: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**. Felder, die nur einer von euch geändert hat, werden ohne Nachfrage zusammengeführt.
+- Zwei Pfeile neben dem Link zurück zum Ort führen zum vorherigen und zum nächsten Gegenstand am
+  selben Ort oder in derselben Kiste, von A bis Z, so wie seine Liste sie zeigt; „2 von 12“
+  dazwischen zeigt, wo du bist. Mit der Tastatur geht es mit `[` und `]`. Beim Bearbeiten speichert
+  **Speichern und weiter** und öffnet die Felder des nächsten Gegenstands, damit du eine Reihe
+  nacheinander durchgehen kannst.
 - **Marke**: wähle eine der Marken deines Kontos aus, oder gib einen neuen Namen ein und wähle **„…“ hinzufügen**. Jeder, der Dinge bearbeitet, kann eine hinzufügen; Besitzer und Administratoren benennen sie um und führen sie unter **Einstellungen → Konto → Marken** zusammen. Auf der Seite der Marke fügen Besitzer und Administratoren mit **Logo hinzufügen** ein Logo hinzu; es erscheint überall, wo die Marke erscheint.
 - **Typ**: Kepts eingebaute Typen und die eigenen deines Kontos; ändere ihn im **Bearbeiten**-Modus oder tippe auf den Typ oben auf der Seite (**Kein Typ** bis er einen hat). Ein Gegenstand ohne Typ nimmt einfach einen an. Beim Wechsel von einem Typ zu einem anderen listet Kept die Werte auf, die vor dem Speichern archiviert werden sollen: sie bleiben unter **Archivierte Felder** und kommen zurück, wenn du zurückwechselst. Besitzer und Administratoren ändern einen eingebauten Typ unter **Einstellungen → Konto → Typen** mit **Anpassen**, wodurch eine Kopie für dein Konto erstellt wird; danach ist diese Kopie der Typ, den jede Liste anbietet, sodass ein angepasster Typ nur einmal erscheint. Die Kopie behält den Namen des eingebauten Typs, in der Sprache jeder Person, bis jemand sie umbenennt.
 - **Etikett**: Auf einem Computer zeigt die **Etikett**-Karte neben den Details das Etikett so, wie es gedruckt wird (QR-Code, kurze ID, Name), mit **Drucken** und **Herunterladen** (eine PNG-Datei). Auf einem Telefon öffnet die **Etikett**-Zeile in den Details es. Siehe [kurze IDs und Etiketten](/de/users/short-ids/).

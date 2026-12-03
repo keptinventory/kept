@@ -101,14 +101,19 @@ export function useThingEditor() {
       s ? { ...s, draft: { ...s.draft, typeId, custom: s.baseValues.custom } } : s,
     );
 
-  const attempt = async (s: Session, tries: number, mergedFrom: string | null): Promise<void> => {
+  /** True once saved (or nothing was left to save); false when a conflict waits for a choice. */
+  const attempt = async (
+    s: Session,
+    tries: number,
+    mergedFrom: string | null,
+  ): Promise<boolean> => {
     const patch = toPatch(s.baseValues, s.draft, s.base.fields);
     if (isEmptyPatch(patch)) {
       setSession(null);
       setPending(null);
       // Nothing of mine left to send, but a merge may have read a newer version: show it.
       if (s.base.rowVersion !== thing.rowVersion) await refresh();
-      return;
+      return true;
     }
     try {
       const { auditEvents } = await inventoryApi.updateThing(s.base.id, patch, s.base.rowVersion);
@@ -122,6 +127,7 @@ export function useThingEditor() {
         },
         auditEvents,
       );
+      return true;
     } catch (e) {
       if (!(isApiError(e) && e.status === 412) || tries >= 3) throw e;
       const changedBy =
@@ -134,20 +140,21 @@ export function useThingEditor() {
       setSession(next);
       if (conflicts.length) {
         setPending({ conflicts, changedBy });
-        return;
+        return false;
       }
-      await attempt(next, tries + 1, changedBy ?? mergedFrom ?? t`Someone`);
+      return attempt(next, tries + 1, changedBy ?? mergedFrom ?? t`Someone`);
     }
   };
 
-  const save = async () => {
+  /** `then` runs once the save went through (#550's "Save and next"); not after a conflict. */
+  const save = async (then?: () => void) => {
     if (!session) return;
     const errs = validate(session.baseValues, session.draft, session.base.fields, messages);
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setSaving(true);
     try {
-      await attempt(session, 0, null);
+      if (await attempt(session, 0, null)) then?.();
     } catch (e) {
       toast({ title: t`Couldn't save`, description: errorText(e), tone: 'danger' });
     } finally {
@@ -191,6 +198,9 @@ export function useThingEditor() {
     save,
     resolve,
     dismissConflict: () => setPending(null),
+    /** Saves, then opens the next thing of the same place in its form (#550); the thing page
+     * sets it when there is a next thing. */
+    saveAndNext: null as (() => void) | null,
   };
 }
 
@@ -370,6 +380,11 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
         <Button variant="secondary" onPress={editor.cancel} isDisabled={editor.saving}>
           <Trans>Cancel</Trans>
         </Button>
+        {editor.saveAndNext ? (
+          <Button variant="secondary" onPress={editor.saveAndNext} isDisabled={editor.saving}>
+            <Trans>Save and next</Trans>
+          </Button>
+        ) : null}
         <Button type="submit" isPending={editor.saving}>
           <Trans>Save</Trans>
         </Button>

@@ -28,6 +28,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
+- **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
+  desselben Orts oder derselben Kiste blättern, auch mit `[` und `]`; **Speichern und weiter**
+  bearbeitet sie nacheinander.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
   Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst; du wählst das Titelbild und die Reihenfolge der Fotos. Modul: Belege und Garantien, Unterlagen.
 - **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
