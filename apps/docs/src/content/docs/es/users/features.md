@@ -38,7 +38,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   lo que contiene como borradores para que confirmes. Necesita un proveedor de IA.
 - **[La vista de hoja de cálculo](/es/users/spreadsheet/)**: muchos objetos a la vez, editados en una tabla.
 - **[Búsqueda](/es/users/search/)**: parte de un nombre, un número de serie, el texto de un recibo; dónde está cada coincidencia.
-- **[Etiquetas](/es/users/tags/)**: en lugares y tipos.
+- **[Etiquetas](/es/users/tags/)**: en lugares y tipos; la página de una etiqueta lista sus objetos o los muestra como una cuadrícula de fotos.
 
 ## Búsqueda de objetos
 

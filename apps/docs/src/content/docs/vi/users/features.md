@@ -24,7 +24,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Ảnh phòng](/vi/users/room-photos/)**: chụp một phòng, tủ hoặc kệ; Kept liệt kê đồ vật trong đó như bản nháp để bạn xác nhận. Cần nhà cung cấp AI.
 - **[Chế độ xem bảng tính](/vi/users/spreadsheet/)**: nhiều đồ vật cùng lúc, chỉnh sửa trong bảng.
 - **[Tìm kiếm](/vi/users/search/)**: một phần tên, số serial, văn bản hóa đơn; vị trí của mỗi kết quả.
-- **[Thẻ](/vi/users/tags/)**: xuyên các vị trí và loại.
+- **[Thẻ](/vi/users/tags/)**: xuyên các vị trí và loại; trang của một thẻ liệt kê đồ vật của nó hoặc hiện chúng thành lưới ảnh.
 
 ## Tìm đồ vật
 
