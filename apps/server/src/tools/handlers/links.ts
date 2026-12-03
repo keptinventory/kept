@@ -1,4 +1,5 @@
 import type { ToolOutput } from '@kept/mcp';
+import type { LinkKind } from '@kept/shared';
 import { conflict, invalid, notFound } from '../../http/errors.js';
 import { addLink, removeLink } from '../../things/service.js';
 import { locationOfRef, thingIn } from '../resolve.js';
@@ -47,6 +48,9 @@ export const linkThingsTool: Handler<'link_things'> = {
   },
 };
 
+/** The kinds the thing page shows the same on both things (web things/labels.ts). */
+const BOTH_WAYS: ReadonlySet<LinkKind> = new Set<LinkKind>(['bundled_with', 'related']);
+
 /** The link a call names: by id, or by its two things and kind; in the call's location. */
 async function linkIn(op: Op, input: Parameters<Handler<'unlink_things'>['run']>[1]) {
   const loc = locationOf(op);
@@ -60,10 +64,16 @@ async function linkIn(op: Op, input: Parameters<Handler<'unlink_things'>['run']>
   }
   const from = await thingIn(op.client, loc.id, input.thing_id as string);
   const to = await thingIn(op.client, loc.id, input.to_thing_id as string);
+  // A link reads the same from both things for these kinds, so either order finds it; the
+  // order given wins when both links exist.
+  const eitherWay = BOTH_WAYS.has(input.kind as LinkKind);
   const { rows } = await op.client.query<{ id: string }>(
     `SELECT id FROM public.thing_links
-      WHERE from_thing_id = $1 AND to_thing_id = $2 AND kind = $3 AND location_id = $4`,
-    [from, to, input.kind, loc.id],
+      WHERE kind = $3 AND location_id = $4
+        AND ((from_thing_id = $1 AND to_thing_id = $2)
+          OR ($5 AND from_thing_id = $2 AND to_thing_id = $1))
+      ORDER BY (from_thing_id = $1) DESC LIMIT 1`,
+    [from, to, input.kind, loc.id, eitherWay],
   );
   if (!rows[0]) throw notFound('No such link between these things (get_thing lists them).');
   return rows[0].id;
