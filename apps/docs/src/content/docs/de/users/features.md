@@ -43,7 +43,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   auf, was darin ist, als Entwürfe zur Bestätigung. Benötigt einen KI-Anbieter.
 - **[Die Tabellenansicht](/de/users/spreadsheet/)**: viele Dinge auf einmal, in einer Tabelle bearbeitet.
 - **[Suche](/de/users/search/)**: Teil eines Namens, eine Seriennummer, der Text eines Belegs; wo jeder Treffer ist.
-- **[Schlagwörter](/de/users/tags/)**: über Orte und Typen hinweg.
+- **[Schlagwörter](/de/users/tags/)**: über Orte und Typen hinweg; die Seite eines Schlagworts listet seine Gegenstände oder zeigt sie als Fotoraster.
 
 ## Dinge finden
 

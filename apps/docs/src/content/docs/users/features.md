@@ -44,7 +44,7 @@ a location turns them on in **Location settings → What to track**
   what's in it as drafts for you to confirm. Needs an AI provider.
 - **[The spreadsheet view](/users/spreadsheet/)**: many things at once, edited in a table.
 - **[Search](/users/search/)**: part of a name, a serial, a receipt's text; where each match is.
-- **[Tags](/users/tags/)**: across places and types.
+- **[Tags](/users/tags/)**: across places and types; a tag's page lists its things or shows them as a grid of photos.
 
 ## Finding things
 

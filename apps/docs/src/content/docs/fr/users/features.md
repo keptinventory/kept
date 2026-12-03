@@ -44,7 +44,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[La vue tableur](/fr/users/spreadsheet/)** : beaucoup d'objets à la fois, modifiés dans un tableau.
 - **[Recherche](/fr/users/search/)** : un bout de nom, un numéro de série, un texte de reçu ; où se trouve
   chaque résultat.
-- **[Étiquettes](/fr/users/tags/)** : à travers les emplacements et les types.
+- **[Étiquettes](/fr/users/tags/)** : à travers les emplacements et les types ; la page d'un tag liste ses objets ou les montre en grille de photos.
 
 ## Trouver des objets
 
