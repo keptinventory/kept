@@ -93,8 +93,9 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Inventory.** Locations, places, boxes and things, with photos and documents (drop them onto a
   thing to add them; you choose the cover photo and the order), a cover photo for each room,
   piece of furniture and compartment, purchases, tags (each with a page, as a list or a grid of
-  photos), custom fields, quantities, saved views,
-  search, an archive for what you no longer use and a trash you can restore from. Furniture with
+  photos), custom fields, quantities, saved views, search, an archive for what you no longer use
+  and a trash you can restore from. Arrows on a thing's page step to the previous and next thing
+  in the same place. Furniture with
   compartments you can turn, merge and split, from templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, gear dragged
@@ -113,7 +114,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   calibration and a test page; scan one to open the box it is on. Scan sessions count a shelf,
   pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
   scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
-  cameras; on a phone, sheets stay above the keyboard.
+  cameras; on a phone, sheets stay above the keyboard. The installed app's icon has Scan and
+  Scan session shortcuts.
 - **Lending and borrowing.** Who has what and when it's due back; borrowers need no account.
   Reminders before and after the due date, one list of everything out, and each thing's trail of
   who had it and how it came back ([lending](https://keptinventory.info/users/lending/)).
@@ -135,8 +137,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   when you are there.
 - **AI assistant and MCP server.** Ask in plain words; changes wait for your OK. Claude and other
   AI agents connect at `/mcp` and stay connected ([how](https://keptinventory.info/users/mcp-clients/)).
-  A personal token also reads and adds warranties, vendors and tags, and changes a thing's
-  lifecycle.
+  A personal token also reads and adds warranties, vendors and tags, links things to each other,
+  and changes a thing's lifecycle.
 - **Home Assistant.** Install Kept as a Home Assistant app; an integration brings what's due into
   dashboards and automations, and the app offers to set it up: no token to copy
   ([Home Assistant](https://keptinventory.info/users/home-assistant/)).

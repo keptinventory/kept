@@ -156,6 +156,8 @@ superior. La parte de Kept que necesita una herramienta es el nombre bajo **Qué
 | `update_place_template` | cambio | | Cambia una de tus plantillas de muebles, por id o nombre, como su formulario, o quita su imagen. Los muebles ya hechos con ella se quedan como están. Se deshace en Kept durante 7 días. |
 | `attach_link` | cambio | | Un enlace que abre la hoja de captura de Kept para añadir una foto, recibo o documento. |
 | `log_reading` | cambio | | Registra una lectura de contador: odómetro, horas, electricidad. |
+| `link_things` | cambio | | Enlaza un objeto con otro de la misma ubicación, como hacen sus **Enlaces**: accesorio, repuesto o consumible de él, incluido con él, lo sustituye o relacionado. `get_thing` lista los enlaces de un objeto con sus id. Se deshace durante 7 días. |
+| `unlink_things` | cambio | | Quita un enlace, por su id o por los dos objetos y el tipo; los dos objetos quedan como están. Se deshace durante 7 días. Los enlaces de Paperless se crean solo en la app. |
 | `lend_thing` | cambio | Préstamos | Presta un objeto a alguien, con fecha de vencimiento opcional. Una caja o un kit va con todo lo que tiene dentro, cada uno en su línea. |
 | `return_thing` | cambio | Préstamos | Un objeto prestado o tomado prestado volvió, todo o una cantidad. Una caja o kit trae de vuelta lo que sigue fuera con él. |
 | `borrow_thing` | cambio | Préstamos | Registra un objeto tomado prestado de alguien, con fecha de vencimiento opcional. |
@@ -203,7 +205,7 @@ como `RACK1-U12`. `create_place_template` y `update_place_template` aceptan un `
 `units`, `width`, `numbering`, `mount`) sin campos de compartimentos, y `from` copia una plantilla
 de bastidor, incluida o tuya.
 
-Las herramientas de mudanza, `change_lifecycle`, `create_place_template` y `update_place_template` son solo para apps conectadas; el asistente en Kept no las usa.
+Las herramientas de mudanza, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` y `unlink_things` son solo para apps conectadas; el asistente en Kept no las usa.
 
 Toda herramienta que tome un id también toma un ID corto de 6 caracteres como `K7D2QX`. Los
 contratos completos están en

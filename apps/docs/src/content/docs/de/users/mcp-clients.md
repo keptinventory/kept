@@ -161,6 +161,8 @@ eine Rolle ab Mitglied. Der Teil von Kept, den ein Werkzeug braucht, ist der Nam
 | `update_place_template` | ändern | | Ändere eine deiner Möbelvorlagen, per ID oder Name, wie ihr Formular, oder entferne ihr Bild. Möbel, die schon daraus gemacht sind, bleiben, wie sie sind. Rückgängig in Kept, 7 Tage lang. |
 | `attach_link` | ändern | | Ein Link, der Kepts Erfassungsblatt öffnet, um ein Foto, eine Quittung oder ein Dokument hinzuzufügen. |
 | `log_reading` | ändern | | Erfasse einen Messwert: Kilometerstand, Stunden, Strom. |
+| `link_things` | ändern | | Verknüpfe einen Gegenstand mit einem anderen desselben Standorts, wie seine **Verknüpfungen**: Zubehör, Ersatzteil oder Verbrauchsmaterial dafür, damit gebündelt, ersetzt ihn oder verwandt. `get_thing` listet die Verknüpfungen eines Gegenstands mit ihren IDs. 7 Tage rückgängig machbar. |
+| `unlink_things` | ändern | | Entferne eine Verknüpfung, per ID oder über die beiden Gegenstände und die Art; beide Gegenstände bleiben, wie sie sind. 7 Tage rückgängig machbar. Paperless-Verknüpfungen entstehen nur in der App. |
 | `lend_thing` | ändern | Ausleihen | Leihe einen Gegenstand an jemanden aus, mit optionalem Fälligkeitsdatum. Eine Kiste oder ein Kit geht mit allem darin mit, jedes auf eigener Zeile. Geliehene Gegenstände werden genauso erfasst. |
 | `return_thing` | ändern | Ausleihen | Ein geliehener oder geborgter Gegenstand ist zurückgekommen, alles oder eine Menge. Eine Kiste oder ein Kit bringt zurück, was damit noch draußen ist. |
 | `borrow_thing` | ändern | Ausleihen | Erfasse einen von jemandem geborgten Gegenstand, mit optionalem Fälligkeitsdatum. |
@@ -210,7 +212,7 @@ einer Einheit, etwa `RACK1-U12`. `create_place_template` und `update_place_templ
 `units`, `width`, `numbering`, `mount`) ohne Fachfelder, und `from` kopiert eine Schrankvorlage,
 eingebaut oder deine.
 
-Die Umzugswerkzeuge, `change_lifecycle`, `create_place_template` und `update_place_template` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
+Die Umzugswerkzeuge, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` und `unlink_things` sind nur für verbundene Apps; der Assistent in Kept nutzt sie nicht.
 
 Jedes Werkzeug, das eine ID nimmt, nimmt auch eine 6-stellige Kurz-ID wie `K7D2QX`. Die
 vollständigen Verträge sind in

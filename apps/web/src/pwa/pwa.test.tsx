@@ -2,6 +2,8 @@
  * The PWA shell: the manifest, the worker's routing, the update prompt's gates,
  * the share target's hand-over and the diagnostics report.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -55,6 +57,30 @@ describe('manifest.webmanifest', () => {
     const purposes = manifest.icons.map((i: { purpose: string }) => i.purpose);
     expect(purposes).toContain('maskable');
     for (const icon of manifest.icons as { src: string }[]) expect(publicFiles).toContain(icon.src);
+  });
+
+  it('offers Scan and Scan session on the app icon (#577), each with a 96 px PNG that exists', () => {
+    expect(manifest.shortcuts).toEqual([
+      {
+        name: 'Scan',
+        short_name: 'Scan',
+        url: '/scan',
+        icons: [{ src: '/shortcut-scan-96.png', sizes: '96x96', type: 'image/png' }],
+      },
+      {
+        name: 'Scan session',
+        short_name: 'Scan session',
+        url: '/scan-session',
+        icons: [{ src: '/shortcut-scan-session-96.png', sizes: '96x96', type: 'image/png' }],
+      },
+    ]);
+    for (const s of manifest.shortcuts as { icons: { src: string }[] }[])
+      for (const icon of s.icons) {
+        expect(publicFiles).toContain(icon.src);
+        // The PNG's own header says 96 × 96 (width and height at bytes 16 and 20).
+        const png = readFileSync(join(import.meta.dirname, '../../public', icon.src));
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([96, 96]);
+      }
   });
 
   it('is a share target for images and PDFs, POSTed as multipart to /share', () => {

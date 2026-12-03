@@ -30380,3 +30380,23 @@ msgstr "Das Foto wurde hinzugefügt, konnte aber nicht zum Titelbild gemacht wer
 msgctxt "preset"
 msgid "Complete"
 msgstr "Vollständig"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Gegenstände am selben Ort"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Vorheriger Gegenstand"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Nächster Gegenstand"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} von {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Speichern und weiter"

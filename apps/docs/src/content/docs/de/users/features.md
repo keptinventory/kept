@@ -28,6 +28,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
+- **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
+  desselben Orts oder derselben Kiste blättern, auch mit `[` und `]`; **Speichern und weiter**
+  bearbeitet sie nacheinander.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
   Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst; du wählst das Titelbild und die Reihenfolge der Fotos. Modul: Belege und Garantien, Unterlagen.
 - **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
@@ -54,6 +57,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
+- **[Scanner-Verknüpfungen](/de/users/phone-app/)**: das Symbol der installierten App gedrückt
+  halten für **Scan** oder **Scan session**, direkt in den Scanner.
 - **[Zählungen und Inventuren](/de/users/counts/)**: einen Ort zählen, sehen was fehlt, mit der letzten Zählung vergleichen. Ein Standort, der nicht zählt, schaltet sie aus.
 
 ## Haushalt
@@ -112,7 +117,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
   bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)
-  liest und ergänzt auch Garantien, Händler und Schlagwörter und ändert den Status eines Gegenstands, wie es
+  liest und ergänzt auch Garantien, Händler und Schlagwörter, verknüpft Gegenstände miteinander und ändert den Status eines Gegenstands, wie es
   das Werkzeug `change_lifecycle` tut. Modul: ChatGPT oder Claude verbinden.
 
 ## Funktioniert mit

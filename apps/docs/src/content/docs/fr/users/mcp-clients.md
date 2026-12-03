@@ -116,6 +116,8 @@ Une application ne voit que les outils qu’elle peut appeler dans chaque lieu ;
 | `update_place_template` | modification | | Modifier l'un de vos modèles de meubles, par id ou par nom, comme son formulaire, ou retirer son image. Les meubles déjà faits à partir de lui restent tels quels. Annulable dans Kept pendant 7 jours. |
 | `attach_link` | modification | | Un lien qui ouvre la fiche de capture de Kept pour ajouter une photo, un reçu ou un document. |
 | `log_reading` | modification | | Enregistrer un relevé de compteur : odomètre, heures, électricité. |
+| `link_things` | modification | | Lier un objet à un autre du même lieu, comme le font ses **Liens** : accessoire, pièce de rechange ou consommable pour lui, fourni avec lui, le remplace, ou en rapport. `get_thing` liste les liens d’un objet avec leurs id. Annulable pendant 7 jours. |
+| `unlink_things` | modification | | Retirer un lien, par son id ou par les deux objets et le type ; les deux objets restent tels quels. Annulable pendant 7 jours. Les liens Paperless se font dans l’application seulement. |
 | `lend_thing` | modification | Prêt | Prêter un objet à quelqu’un, avec une date d’échéance facultative. Une boîte ou un kit part avec tout ce qu’il contient, chacun sur sa propre ligne. |
 | `return_thing` | modification | Prêt | Un objet prêté ou emprunté est revenu, en totalité ou en quantité. Une boîte ou un kit ramène ce qui est encore sorti avec lui. |
 | `borrow_thing` | modification | Prêt | Enregistrer un objet emprunté à quelqu’un, avec une date d’échéance facultative. |
@@ -152,7 +154,7 @@ unité, comme `RACK1-U12`. `create_place_template` et `update_place_template` pr
 `units`, `width`, `numbering`, `mount`) sans champs de compartiments, et `from` copie un modèle de
 baie, intégré ou à vous.
 
-Les outils de déménagement, `change_lifecycle`, `create_place_template` et `update_place_template` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
+Les outils de déménagement, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` et `unlink_things` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
 
 Tout outil qui prend un identifiant accepte aussi un identifiant court de 6 caractères comme `K7D2QX`. Les contrats complets sont dans
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).
