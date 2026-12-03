@@ -613,21 +613,29 @@ describe('what is sent, and how it is authenticated', () => {
     expect(headers['content-type']).toBe('application/json');
   });
 
-  it('delivery_id_is_stable_per_object_and_time', async () => {
+  it('delivery_id_follows_the_idempotency_key_and_is_fresh_without_one', async () => {
     const sample = labelPayloadSample('https://kept.example', {});
     const config = { secret: null, params: {}, url: hookUrl(), headerName: null };
-    const send = (payload: typeof sample) =>
-      sendLabel({ url: hookUrl(), headerName: null, config, payload, allowPrivate: true });
-    await send(sample);
-    await send(sample);
-    await send({ ...sample, sent_at: '2026-11-26T12:00:01Z' });
-    await send({ ...sample, id: '0190f3a2-5b7c-7d10-9e21-3c4d5e6f7a8c' });
-    const ids = rx.received.map((r) => r.headers['kept-delivery']);
-    expect(ids[0]).toMatch(/^evt_[0-9a-f]{24}$/);
-    expect(ids[1]).toBe(ids[0]);
+    const send = (deliveryKey?: string) =>
+      sendLabel({
+        url: hookUrl(),
+        headerName: null,
+        config,
+        payload: sample,
+        allowPrivate: true,
+        ...(deliveryKey ? { deliveryKey } : {}),
+      });
+    await send('key-a');
+    await send('key-a');
+    await send('key-b');
+    await send();
+    await send();
+    const ids = rx.received.map((r) => String(r.headers['kept-delivery']));
+    for (const id of ids) expect(id).toMatch(/^evt_[0-9a-f]{24}$/);
+    expect(ids[1]).toBe(ids[0]); // the same key: the same id
     expect(ids[2]).not.toBe(ids[0]);
-    expect(ids[3]).not.toBe(ids[0]);
-    expect(new Set(ids).size).toBe(3);
+    expect(ids[3]).not.toBe(ids[4]); // no key: every send is its own
+    expect(new Set([ids[0], ids[2], ids[3], ids[4]]).size).toBe(4);
   });
 
   it('test_sends_a_sample_with_the_real_params', async () => {
@@ -1164,6 +1172,23 @@ describe('a repeated print, a failed audit and races', () => {
     expect(await unprinted()).toBe(before);
   });
 
+  it('kept_delivery_is_the_same_for_the_same_key_and_request_and_differs_otherwise', async () => {
+    ok(await put(ivy));
+    const delivery = () => rx.received.map((r) => String(r.headers['kept-delivery']));
+    ok(await printKeyed('delivery-key-1'));
+    ok(await printKeyed('delivery-key-2'));
+    // The same key on another request is refused (409) and sends nothing.
+    expect((await printKeyed('delivery-key-1', { copies: 2 })).statusCode).toBe(409);
+    expect(rx.received).toHaveLength(2);
+    const [a, b] = delivery();
+    expect(a).not.toBe(b); // another key, another delivery
+    ok(await printDrill());
+    ok(await printDrill());
+    const [, , c, d] = delivery();
+    expect(c).not.toBe(d); // no key: every send has its own id
+    expect(new Set([a, b, c, d]).size).toBe(4);
+  });
+
   it('an_audit_failure_after_a_send_still_answers_200_and_says_so', async () => {
     ok(await put(ivy));
     await own(
@@ -1183,6 +1208,19 @@ describe('a repeated print, a failed audit and races', () => {
       expect(res.json()).toEqual({ ok: true, status: 201, auditRecorded: false });
       expect(rx.received).toHaveLength(1); // the label went out
       expect(await printAudits()).toHaveLength(0);
+      // The audit failed, so no key was stored and a repeat sends again: with the same
+      // Kept-Delivery, which is what lets the receiver drop the second one.
+      ok(await printKeyed('print-key-audit'));
+      expect(rx.received).toHaveLength(2);
+      expect(rx.received[1]?.headers['kept-delivery']).toBe(
+        rx.received[0]?.headers['kept-delivery'],
+      );
+      // The same key on a different request is a different delivery.
+      ok(await printKeyed('print-key-audit', { copies: 2 }));
+      expect(rx.received).toHaveLength(3);
+      expect(rx.received[2]?.headers['kept-delivery']).not.toBe(
+        rx.received[0]?.headers['kept-delivery'],
+      );
       expect(res.body).not.toContain(SECRET);
       expect(logLines.join('\n')).toContain('label webhook audit failed');
       expect(logLines.join('\n')).not.toContain(SECRET);

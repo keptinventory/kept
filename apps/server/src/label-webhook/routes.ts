@@ -547,13 +547,17 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       //    (nothing is stored yet) and may both send; the key row is written only in step 5, so
       //    the second one then replays the first's answer but the label has gone out twice. And
       //    when the audit write fails (`auditRecorded: false` below) no key is stored, so a
-      //    repeat with that key sends again.
+      //    repeat with that key sends again. Both sends carry the same Kept-Delivery (derived
+      //    from the key and the request), which is what lets the receiver drop the second.
       const result = await sendLabel({
         url: opened.url,
         headerName: opened.headerName,
         config: opened.config,
         payload,
         allowPrivate: await allowPrivateAddresses(pools),
+        // The same key and request is the same delivery, so the receiver can drop a send it
+        // already took when a repeat reaches it (see the known limits above).
+        ...(key ? { deliveryKey: `${scope.userId}|${key}|${requestHash}` } : {}),
         ...(timeoutMs ? { timeoutMs } : {}),
       });
 

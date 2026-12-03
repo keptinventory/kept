@@ -35,7 +35,7 @@ description: "把标签发送到你自己的打印服务，而不是在浏览器
 
 没有密钥时，请求 **不带签名，也不带任何认证**，设置页面会明确提示。任何知道该地址的人都可以向它 POST，所以请使用密钥，除非接收端所在的网络只有你能访问。
 
-`Kept-Signature` 的校验方式与[每个 Webhook 的签名](/zh/users/webhooks/#校验签名)相同：`t=<Unix 秒>,v1=<"<t>.<body>" 的 HMAC-SHA256>`。每个请求还带有 `Content-Type: application/json`、`Kept-Event: label.print`，以及一个 `Kept-Delivery` ID：同一张标签在同一时刻的 ID 相同，接收端据此可以丢弃重复的请求。
+`Kept-Signature` 的校验方式与[每个 Webhook 的签名](/zh/users/webhooks/#校验签名)相同：`t=<Unix 秒>,v1=<"<t>.<body>" 的 HMAC-SHA256>`。每个请求还带有 `Content-Type: application/json`、`Kept-Event: label.print`，以及一个 `Kept-Delivery` ID：使用相同 `Idempotency-Key` 发出的请求，其 ID 相同；其他每次发送的 ID 都是新的。已经收下某次投递的接收端据此可以丢弃它的重复请求。
 
 密钥以密封方式保存，之后不再显示，也不会写入任何日志或历史记录。字段留空会保留已保存的密钥，**移除密钥** 则会清除它。
 
@@ -178,9 +178,9 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` 为 `thing`（容器也是物品）或 `place`；`copies` 可选，1 到 99，默认为 1。返回内容为 `{"ok": true, "status": 200}`，其中 `status` 是你的接收端返回的状态。如果标签已发出但 Kept 无法写入它的历史记录行，返回内容还会带有 `"auditRecorded": false`；标签已经发送，用相同的键重复请求会再发送一次。
+`kind` 为 `thing`（容器也是物品）或 `place`；`copies` 可选，1 到 99，默认为 1。返回内容为 `{"ok": true, "status": 200}`，其中 `status` 是你的接收端返回的状态。如果标签已发出但 Kept 无法写入它的历史记录行，返回内容还会带有 `"auditRecorded": false`；标签已经发送，用相同的键重复请求会再发送一次，并带有相同的 `Kept-Delivery`。
 
-请发送 `Idempotency-Key`：用相同的键重复同一个请求，会直接返回第一次请求的结果，并带有 `Idempotent-Replayed: true`，既不会再发送一张标签，也不会再写一行历史记录（[幂等性](/developers/api/#idempotency)）。没有键时，每次调用都会打印。
+请发送 `Idempotency-Key`：第一次请求得到答复之后，用相同的键重复同一个请求，会直接返回第一次请求的结果，并带有 `Idempotent-Replayed: true`，既不会再发送一张标签，也不会再写一行历史记录（[幂等性](/developers/api/#idempotency)）。如果重复请求在第一次仍在等待你的接收端时到达，可能会再发送一张标签；两次发送带有相同的 `Kept-Delivery`，丢弃已收下投递的接收端因此只会打印一次。没有键时，每次调用都会打印，且各有自己的 `Kept-Delivery`。
 
 | 返回 | 含义 |
 |---|---|

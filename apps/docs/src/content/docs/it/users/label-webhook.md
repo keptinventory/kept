@@ -35,7 +35,7 @@ Solo l'indirizzo è obbligatorio. Ciò che Kept invia dipende da ciò che hai co
 
 Senza segreto, la richiesta parte **senza firma e senza alcuna autenticazione**, e la pagina delle impostazioni lo segnala. Chiunque conosca l'indirizzo potrebbe allora inviargli dati; usa quindi un segreto, a meno che il ricevitore sia su una rete che raggiungi solo tu.
 
-`Kept-Signature` si controlla come quella di [ogni webhook](/it/users/webhooks/#verifica-della-firma): `t=<secondi Unix>,v1=<HMAC-SHA256 di "<t>.<body>">`. Ogni richiesta porta inoltre `Content-Type: application/json`, `Kept-Event: label.print` e un id `Kept-Delivery` uguale per la stessa etichetta nello stesso momento, così un ricevitore può scartare una ripetizione.
+`Kept-Signature` si controlla come quella di [ogni webhook](/it/users/webhooks/#verifica-della-firma): `t=<secondi Unix>,v1=<HMAC-SHA256 di "<t>.<body>">`. Ogni richiesta porta inoltre `Content-Type: application/json`, `Kept-Event: label.print` e un id `Kept-Delivery` uguale per una richiesta inviata con la stessa `Idempotency-Key` e nuovo per ogni altro invio, così un ricevitore che ha già accettato una consegna può scartarne la ripetizione.
 
 Il segreto è conservato sigillato, non viene mai più mostrato e non è mai scritto in un log né nella cronologia delle attività. Lascia vuoto il campo per mantenere il segreto salvato, oppure **Rimuovi il segreto** per cancellarlo.
 
@@ -178,9 +178,9 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` è `thing` (un contenitore è un oggetto) o `place`; `copies` è facoltativo, da 1 a 99, e vale 1 per impostazione predefinita. La risposta è `{"ok": true, "status": 200}`, dove `status` è ciò che ha risposto il tuo ricevitore. Se l'etichetta è partita ma Kept non è riuscito a scrivere la sua riga di cronologia, la risposta contiene anche `"auditRecorded": false`; l'etichetta è stata inviata, e una ripetizione con la stessa chiave invia di nuovo.
+`kind` è `thing` (un contenitore è un oggetto) o `place`; `copies` è facoltativo, da 1 a 99, e vale 1 per impostazione predefinita. La risposta è `{"ok": true, "status": 200}`, dove `status` è ciò che ha risposto il tuo ricevitore. Se l'etichetta è partita ma Kept non è riuscito a scrivere la sua riga di cronologia, la risposta contiene anche `"auditRecorded": false`; l'etichetta è stata inviata, e una ripetizione con la stessa chiave invia di nuovo, con lo stesso `Kept-Delivery`.
 
-Invia una `Idempotency-Key`: una ripetizione della stessa richiesta con la stessa chiave riceve la risposta della prima, con `Idempotent-Replayed: true`, e non invia una seconda etichetta né scrive una seconda riga di cronologia ([idempotenza](/developers/api/#idempotency)). Senza chiave, ogni chiamata stampa.
+Invia una `Idempotency-Key`: una ripetizione della stessa richiesta con la stessa chiave, una volta data risposta alla prima, riceve la risposta della prima, con `Idempotent-Replayed: true`, e non invia una seconda etichetta né scrive una seconda riga di cronologia ([idempotenza](/developers/api/#idempotency)). Una ripetizione che arriva mentre la prima aspetta ancora il tuo ricevitore può inviare una seconda etichetta; entrambi gli invii portano lo stesso `Kept-Delivery`, quindi un ricevitore che scarta una consegna già accettata stampa una volta sola. Senza chiave, ogni chiamata stampa, ciascuna con il proprio `Kept-Delivery`.
 
 | Risposta | Significato |
 |---|---|

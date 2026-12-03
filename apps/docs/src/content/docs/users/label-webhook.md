@@ -47,8 +47,9 @@ receiver sits on a network only you reach.
 
 `Kept-Signature` is checked the way [every webhook's](/users/webhooks/#checking-the-signature) is:
 `t=<unix seconds>,v1=<HMAC-SHA256 of "<t>.<body>">`. Every request also carries `Content-Type:
-application/json`, `Kept-Event: label.print` and a `Kept-Delivery` id that is the same for the same
-label at the same moment, so a receiver can drop a repeat.
+application/json`, `Kept-Event: label.print` and a `Kept-Delivery` id that is the same for a request sent
+with the same `Idempotency-Key` and fresh for every other send, so a receiver that has already
+taken a delivery can drop its repeat.
 
 The secret is stored sealed, never shown again and never written to a log or the activity history.
 Leave the field empty to keep the saved secret, or **Remove secret** to clear it.
@@ -211,11 +212,14 @@ Content-Type: application/json
 ```
 
 `kind` is `thing` (a container is a thing) or `place`; `copies` is optional, 1 to 99, and defaults
-to 1. The answer is `{"ok": true, "status": 200}`, where `status` is what your receiver answered. If the label went out but Kept couldn't write its history row, the answer also has `"auditRecorded": false`; the label was sent, and a repeat with the same key sends again.
+to 1. The answer is `{"ok": true, "status": 200}`, where `status` is what your receiver answered. If the label went out but Kept couldn't write its history row, the answer also has `"auditRecorded": false`; the label was sent, and a repeat with the same key sends again, with the same `Kept-Delivery`.
 
-Send an `Idempotency-Key`: a repeat of the same request with the same key is answered from the
-first one, with `Idempotent-Replayed: true`, and neither sends a second label nor writes a second
-history row ([idempotency](/developers/api/#idempotency)). Without a key every call prints.
+Send an `Idempotency-Key`: a repeat of the same request with the same key, once the first has
+been answered, is answered from the first one, with `Idempotent-Replayed: true`, and neither sends
+a second label nor writes a second history row ([idempotency](/developers/api/#idempotency)). A
+repeat that arrives while the first is still waiting for your receiver can send a second label;
+both sends carry the same `Kept-Delivery`, so a receiver that drops a delivery it has already taken
+prints once. Without a key every call prints, each with its own `Kept-Delivery`.
 
 | Answer | Meant |
 |---|---|
