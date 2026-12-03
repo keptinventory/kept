@@ -12,8 +12,10 @@ import { limiterKey } from '../auth/sign-in-limiter.js';
 import type { Keyring, MasterKey } from '../crypto/envelope.js';
 import { fixedSecretKeys } from '../crypto/keyring.js';
 import { createLogger } from '../http/logger.js';
+import type { Resolve } from '../net/ssrf.js';
 import { postWebhook, verifyWebhook } from '../notify/webhook.js';
 import { sealLabelWebhookConfig } from './config.js';
+import { openLabelWebhook } from './connection.js';
 import { LabelPayloadSchema, labelPayloadSample } from './payload.js';
 import { sendLabel } from './send.js';
 
@@ -46,6 +48,20 @@ let drill: string;
 let secondThing: string;
 let ottoThing: string;
 let since = new Date();
+
+/** A name the tests may hold back mid-lookup, to open the window between a save's first read and
+ * its write (the lookup is the one step the caller's own host controls the length of). */
+const dns = {
+  held: null as { host: string; gate: Promise<void>; entered: () => void } | null,
+};
+const publicAddress = [{ address: '93.184.216.34', family: 4 }];
+const resolveHost: Resolve = (host, cb) => {
+  const held = dns.held;
+  if (held && held.host === host) {
+    held.entered();
+    void held.gate.then(() => cb(null, publicAddress));
+  } else cb(null, publicAddress);
+};
 
 const hookUrl = () => `${rx.url}/hook`;
 const base = (over: Record<string, unknown> = {}) => ({
@@ -87,6 +103,48 @@ const auditOf = (locationId: string = home.id) =>
       WHERE location_id = $1 AND action LIKE 'label\\_webhook.%' AND at >= $2 ORDER BY at, id`,
     [locationId, since],
   );
+
+describe('a save that overlaps another (the target-bound secret)', () => {
+  const keys = fixedSecretKeys({ current: master, keyring });
+  const sealedNow = () => openLabelWebhook(db.pools.system, () => keys, home.id);
+
+  it('a_put_held_in_its_dns_lookup_cannot_carry_the_owners_new_secret_to_the_old_address', async () => {
+    // The state an admin has set up: address X, no secret.
+    await setPrivate(false);
+    const X = 'https://x.hooks.test/hook';
+    const Y = 'https://y.hooks.test/hook';
+    ok(await put(ivy, { url: X, headerName: 'X-Hook-Key' }));
+
+    // The admin saves X again, without a secret; his lookup of X hangs until released.
+    let release!: () => void;
+    let entered!: () => void;
+    const inLookup = new Promise<void>((r) => (entered = r));
+    dns.held = { host: 'x.hooks.test', gate: new Promise<void>((r) => (release = r)), entered };
+    try {
+      const admin = put(bruce, { url: X, headerName: 'X-Hook-Key' });
+      await inLookup; // he has read the saved state (X, no secret) and is waiting on DNS
+
+      // The owner moves the webhook to Y with a secret of theirs, and is done.
+      ok(await put(ivy, { url: Y, headerName: 'X-Hook-Key', secret: SECRET }));
+
+      release();
+      const res = await admin;
+
+      // Whatever the admin's save did: the secret must not sit on X.
+      const sealed = await sealedNow();
+      expect(sealed).not.toBeNull();
+      if (sealed?.url === X) expect(sealed.config.secret).toBeNull();
+      // And it is refused rather than silently continued: the owner's save stands.
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toMatchObject({ code: 'conflict' });
+      expect(sealed?.url).toBe(Y);
+      expect(sealed?.config.secret).toBe(SECRET);
+      expect(res.body).not.toContain(SECRET);
+    } finally {
+      dns.held = null;
+    }
+  });
+});
 
 /** The first request the receiver got, parsed. */
 const first = (r: Receiver = rx) => {
@@ -140,6 +198,7 @@ beforeAll(async () => {
     publicUrl: 'https://kept.example',
     secretKeys: fixedSecretKeys({ current: master, keyring }),
     labelWebhookTimeoutMs: TIMEOUT_MS,
+    labelWebhookResolve: resolveHost,
     logger: createLogger(
       { KEPT_LOG_LEVEL: 'debug', KEPT_LOG_FORMAT: 'json' },
       { write: (line: string) => void logLines.push(line) },
