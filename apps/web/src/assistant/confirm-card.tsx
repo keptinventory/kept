@@ -910,8 +910,14 @@ export function ConfirmCard({
           r.audit ? (r.audit.eventIds ?? [r.audit.eventId]) : [],
         );
         // Boxes come back as places all together or not at all, as the app's one Undo does.
-        const together = done.every((r) => r.verb === 'box' || r.verb === 'boxes');
-        const title = together ? turned(events.length) : summary(done);
+        const boxes = done.every((r) => r.verb === 'box' || r.verb === 'boxes');
+        // #547: a move into a rack is the move and its unit; undone one at a time, a refused
+        // unit would still let the move back, and the move clears whatever unit it holds then.
+        const pairs = confirmed.some(
+          (r) => (r.audit?.eventIds?.length ?? 0) > 1 && done.some((d) => d.tool === 'move_thing'),
+        );
+        const together = boxes || pairs;
+        const title = boxes ? turned(events.length) : summary(done);
         const thing = done.find((r) => r.target?.kind === 'thing')?.target;
         offerUndo(
           { title },

@@ -71,7 +71,12 @@ a field the tools don't take; its exclusions (the client id, the per-item locati
 shortcut) say why. The handlers write through `insertThing()` and `updateThing()`, so the money
 gate, the type's custom-field validation and the audit are the routes' own. `update_thing`'s
 `purchase` writes through the purchase service (`createPurchase()`, `updatePurchase()`), as the
-thing page's purchase sheet does with the purchase routes (#348).
+thing page's purchase sheet does with the purchase routes (#348). `move_thing` takes
+`update_thing`'s `rack_units` and `rack_at` (#547) and, after the move, sets them with
+`updateThing()` in the same transaction, so a refused unit refuses the whole call; a taken unit's
+hint names the gear there by id, never by name (D179), and `update_thing` says it the same way.
+The answer lists the move's event and the position's in `audit_event_ids`, so one Undo (the
+assistant's, or `POST /api/v1/audit/undo`) reverses both.
 
 **A place's form.** `update_place` takes what the place page changes: its name and kind
 (Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and

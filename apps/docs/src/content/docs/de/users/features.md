@@ -22,7 +22,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   ihre Etiketten funktionieren weiter. Eigene Vorlagen haben ein Bild, einen Produktlink und Außenmaße; kopiere eine, oder lass eine KI-App sie anlegen.
 - **[Serverschränke](/de/users/locations/#serverschränke)**: ein Serverschrank in Höheneinheiten
   (HE), mit dem, was in welcher Einheit sitzt, auf seiner Seite und der Karte. Zwei Geräte in einer
-  Einheit, oder über den oberen Rand hinaus, werden abgelehnt. Geräte per Ziehen oder Tastatur verschieben, etwas auf freie Einheiten einbauen und die Adresse einer Einheit scannen oder suchen, `RACK1-U12`.
+  Einheit, oder über den oberen Rand hinaus, werden abgelehnt. Geräte per Ziehen oder Tastatur verschieben, etwas auf freie Einheiten einbauen und die Adresse einer Einheit scannen oder suchen, `RACK1-U12`. Über MCP setzt `move_thing` ein Gerät beim Verschieben auf eine Einheit.
 - **[Maße](/de/users/locations/#maße-passt-es-hier-hinein)**: Maße für Dinge und Orte, Fächer mit Maßen aus ihrem Möbel und
   eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.

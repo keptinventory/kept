@@ -23,7 +23,7 @@ a location turns them on in **Location settings → What to track**
   a chest of drawers, each compartment its own place. Turn it on its side, merge or split
   compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
 - **[Racks](/users/locations/#racks)**: a server rack in rack units (U), with what sits in which
-  unit, on its page and the map. Two pieces in one unit, or past the top, are refused. Move gear by dragging it or with the keyboard, put something on free units, and scan or search a unit's address, `RACK1-U12`.
+  unit, on its page and the map. Two pieces in one unit, or past the top, are refused. Move gear by dragging it or with the keyboard, put something on free units, and scan or search a unit's address, `RACK1-U12`. Over MCP, `move_thing` puts gear in at a unit.
 - **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments
   sized from their furniture, and a plain answer when you move something: **Fits**, or **Too wide
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.

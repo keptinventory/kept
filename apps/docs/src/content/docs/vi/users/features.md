@@ -12,7 +12,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Vị trí của địa điểm](/vi/users/locations/#vị-trí-của-nó)**: đặt từ điện thoại hoặc tự nhập, để Chụp gợi ý địa điểm bạn đang ở.
 - **[Biểu tượng của địa điểm](/vi/users/locations/#biểu-tượng-của-nó)**: mỗi địa điểm một biểu tượng, chọn từ biểu tượng của các loại đồ, hiện trong menu, ở Trang chủ và mọi danh sách. Nếu không chọn, dùng biểu tượng của loại.
 - **[Đồ gia dụng có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)**: kệ khối hoặc bàn có ngăn kéo, mỗi ngăn là một vị trí riêng. Xoay nó ngang, gộp hoặc tách ngăn; nhãn của chúng vẫn hoạt động. Mẫu của bạn có ảnh, liên kết sản phẩm và kích thước ngoài; sao chép một mẫu, hoặc để ứng dụng AI tạo mẫu.
-- **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối. Di chuyển thiết bị bằng cách kéo hoặc bằng bàn phím, đặt thứ gì đó vào đơn vị trống, và quét hoặc tìm địa chỉ của một đơn vị, `RACK1-U12`.
+- **[Tủ rack](/vi/users/locations/#tủ-rack)**: tủ máy chủ theo đơn vị rack (U), với thứ ở mỗi đơn vị, trên trang của nó và trên bản đồ. Hai thiết bị cùng một đơn vị, hoặc vượt quá đỉnh, bị từ chối. Di chuyển thiết bị bằng cách kéo hoặc bằng bàn phím, đặt thứ gì đó vào đơn vị trống, và quét hoặc tìm địa chỉ của một đơn vị, `RACK1-U12`. Qua MCP, `move_thing` đặt thiết bị vào một đơn vị khi di chuyển.
 - **[Kích thước](/vi/users/locations/#kích-thước-có-vừa-ở-đây-không)**: kích thước cho đồ vật và chỗ, ngăn lấy kích thước từ đồ
   nội thất, và một câu trả lời rõ ràng khi bạn chuyển đồ: **Vừa**, hoặc **Rộng quá 4 cm**. Thiết bị
   được so với tủ rack; bản đồ vẽ đồ vật đúng kích thước.

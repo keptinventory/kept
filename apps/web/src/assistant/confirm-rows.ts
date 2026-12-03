@@ -245,6 +245,24 @@ export function rowsOf(p: Proposal): CardRow[] {
   const push = (key: FieldKey, after: Val | undefined, before?: Val) => {
     if (after) fields.push(before ? { key, after, before } : { key, after });
   };
+  /** Gear in a rack (#373): its height and where it is mounted, from update_thing's fields or
+   * move_thing's arguments (#547), so the card shows what the call sets (D179). */
+  const pushRack = (src: Record<string, unknown>) => {
+    if ('rack_units' in src) {
+      const n = src.rack_units;
+      push('rackUnits', typeof n === 'number' ? { t: 'text', v: `${n}U` } : { t: 'text', v: '' });
+    }
+    if ('rack_at' in src) {
+      const at = rec(src.rack_at);
+      push('rack', {
+        t: 'rack',
+        at:
+          typeof at.u === 'number' && (at.face === 'front' || at.face === 'rear')
+            ? { u: at.u, face: at.face, full: at.full !== false }
+            : null,
+      });
+    }
+  };
   const text = (v: unknown): Val | undefined => {
     const s = str(v);
     return s ? { t: 'text', v: s } : undefined;
@@ -345,6 +363,8 @@ export function rowsOf(p: Proposal): CardRow[] {
       const to = a.to_container_id ?? a.to_place_id;
       push('from', pathOf(b.container_id ?? b.place_id));
       push('to', pathOf(to));
+      // #547: the unit it goes in at, when the move gives one.
+      pushRack(a);
       const n = num(a.quantity);
       const of = num(b.quantity);
       const toLocation = ref(to)?.path[0];
@@ -388,20 +408,7 @@ export function rowsOf(p: Proposal): CardRow[] {
       // #484: its real size, outside and inside.
       push('realSize', realSize(f.size, f.inside));
       // #373: gear in a rack, its height and where it is mounted.
-      if ('rack_units' in f) {
-        const n = f.rack_units;
-        push('rackUnits', typeof n === 'number' ? { t: 'text', v: `${n}U` } : { t: 'text', v: '' });
-      }
-      if ('rack_at' in f) {
-        const at = rec(f.rack_at);
-        push('rack', {
-          t: 'rack',
-          at:
-            typeof at.u === 'number' && (at.face === 'front' || at.face === 'rear')
-              ? { u: at.u, face: at.face, full: at.full !== false }
-              : null,
-        });
-      }
+      pushRack(f);
       // #348: its purchase, each part it changes (null clears one).
       if ('purchase' in f) {
         const buy = rec(f.purchase);
