@@ -33,6 +33,7 @@ Cada etiqueta tiene un color de un conjunto fijo de doce, elegido para ser legib
 
 Haz clic en una etiqueta en la página de un objeto, o en una fila en **Configuración → Cuenta → Etiquetas**. Lista todo lo que tiene la etiqueta en tus ubicaciones, con cuántos hay en cada uno, y la búsqueda, filtros y agrupamiento habituales de la lista. Los dueños y administradores renombran, recolorean, combinan y eliminan la etiqueta aquí.
 
+- **Visualización → Cuadrícula** los muestra como mosaicos con foto, **Pequeño**, **Medio** o **Grande**; un mosaico grande dice dónde está cada uno. **Seleccionar** vuelve a la lista.
 - **Combinar** une una etiqueta con otra: sus objetos obtienen la otra etiqueta.
 - **Eliminar** solo funciona para una etiqueta que ningún objeto tenga, incluidos los objetos en la Papelera. En su lugar, combina.
 - Renombrar, recolorear, combinar y eliminar pueden deshacerse durante 7 días.

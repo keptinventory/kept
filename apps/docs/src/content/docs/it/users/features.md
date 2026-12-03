@@ -40,7 +40,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   ciò che c'è dentro come bozze da confermare. Serve un fornitore di IA.
 - **[La vista foglio di calcolo](/it/users/spreadsheet/)**: molti oggetti insieme, modificati in una tabella.
 - **[Ricerca](/it/users/search/)**: parte di un nome, un numero di serie, il testo di una ricevuta; dove si trova ogni corrispondenza.
-- **[Tag](/it/users/tags/)**: tra posti e tipi.
+- **[Tag](/it/users/tags/)**: tra posti e tipi; la pagina di un tag elenca i suoi oggetti o li mostra come griglia di foto.
 
 ## Trovare gli oggetti
 
