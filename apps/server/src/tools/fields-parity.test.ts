@@ -2,7 +2,7 @@ import { addThingItem, TOOL_DEFS } from '@kept/mcp';
 import { describe, expect, it } from 'vitest';
 import { ReturnBody } from '../lending/routes.js';
 import { UpdatePlaceBody } from '../places/service.js';
-import { CreateBody, LifecycleBody, UpdateFields } from '../things/validate.js';
+import { CreateBody, LifecycleBody, LinkBody, UpdateFields } from '../things/validate.js';
 
 // Every field a person can set on a thing in the app (the create sheet and the edit form send
 // POST /things' CreateBody and PATCH /things/:id's UpdateFields) can be set by add_thing and
@@ -154,5 +154,17 @@ describe('return_thing takes every field the return dialog sets', () => {
     if (key in RETURN_NOT_A_TOOL_FIELD) return;
     expect(RETURN_AS_TOOL[key], `${key} has no tool field`).toBeDefined();
     expect(returnKeys).toContain(RETURN_AS_TOOL[key]);
+  });
+});
+
+// #631: a link between two things. POST /things/:id/links' body is what the thing page's Links
+// send; the thing itself is the tool's `thing_id`.
+const LINK_AS_TOOL: Record<string, string> = { toThingId: 'to_thing_id', kind: 'kind' };
+
+describe('link_things takes every field the thing page’s Links set', () => {
+  const linkKeys = keysOf(TOOL_DEFS.link_things.input.shape);
+  it.each(keysOf(LinkBody.shape))('link: %s', (key) => {
+    expect(LINK_AS_TOOL[key], `${key} has no tool field`).toBeDefined();
+    expect(linkKeys).toContain(LINK_AS_TOOL[key]);
   });
 });

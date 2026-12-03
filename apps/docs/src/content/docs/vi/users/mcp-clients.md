@@ -155,6 +155,8 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `update_place_template` | change | | Thay đổi một mẫu nội thất của bạn, theo id hoặc tên, như biểu mẫu của nó, hoặc gỡ ảnh của nó. Đồ nội thất đã tạo từ mẫu giữ nguyên. Hoàn tác trong Kept trong 7 ngày. |
 | `attach_link` | change | | Một liên kết mở trang chụp của Kept để thêm ảnh, hóa đơn hoặc tài liệu. |
 | `log_reading` | change | | Ghi đọc đồng hồ: đồng hồ km, giờ, điện. |
+| `link_things` | change | | Liên kết một đồ vật với đồ vật khác cùng địa điểm, như **Liên kết** của nó: phụ kiện, phụ tùng hoặc vật tư tiêu hao cho nó, đi kèm nó, thay thế nó, hoặc liên quan. `get_thing` liệt kê liên kết của đồ vật kèm id. Hoàn tác trong 7 ngày. |
+| `unlink_things` | change | | Gỡ một liên kết, theo id hoặc theo hai đồ vật và loại; cả hai đồ vật giữ nguyên. Hoàn tác trong 7 ngày. Liên kết Paperless chỉ tạo trong ứng dụng. |
 | `lend_thing` | change | Cho mượn | Cho mượn đồ vật cho ai đó, với ngày đến hạn tùy chọn. Hộp hoặc bộ đi kèm mọi thứ trong nó, mỗi món trên một dòng. |
 | `return_thing` | change | Cho mượn | Đồ vật cho mượn hoặc mượn về, tất cả hoặc một số lượng. Hộp hoặc bộ mang lại những gì vẫn đang ngoài cùng nó. |
 | `borrow_thing` | change | Cho mượn | Ghi nhận đồ vật mượn từ ai đó, với ngày đến hạn tùy chọn. |
@@ -190,7 +192,7 @@ và với thiết bị trong tủ rack thì cho biết có vừa chiều rộng 
 
 **Tủ rack:** `update_place` nhận `rack` (`units`, `numbering`, `width` 19 hoặc 10, `mount` floor
 hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ, bị từ chối như trong ứng dụng khi ít
-đơn vị hơn thiết bị; `search_things` tìm thiết bị tại địa chỉ của một đơn vị, như `RACK1-U12`. `create_place_template` và `update_place_template` nhận `layout` của tủ rack (`kind` `rack`,
+đơn vị hơn thiết bị; `search_things` tìm thiết bị tại địa chỉ của một đơn vị, như `RACK1-U12`. `create_place_template`, `update_place_template`, `link_things` và `unlink_things` nhận `layout` của tủ rack (`kind` `rack`,
 `units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
 hoặc của bạn.
 

@@ -38,6 +38,7 @@ import {
   DERIVED_STATES,
   isShortCode,
   LIFECYCLES,
+  LINK_KINDS,
   MAP_LIMITS,
   MAX_BOX_PREFIX,
   MAX_MOVE_NAME,
@@ -203,6 +204,26 @@ const writeResult = z.object({
 });
 
 const list = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item) });
+
+// --- Thing links (#631) ----------------------------------------------------------------------
+
+const linkKind = z
+  .enum(LINK_KINDS)
+  .describe(
+    'How thing_id relates to to_thing_id: `accessory_of`, `spare_part_for`, `consumable_for` (thing_id is that for to_thing_id), `bundled_with`, `replaces` (thing_id replaces to_thing_id), `related`',
+  );
+
+/** A link as get_thing and link_things cite it: the other thing's name is people's words. */
+const thingLink = z.object({
+  id: uuid,
+  kind: z.enum(LINK_KINDS),
+  direction: z
+    .enum(['from', 'to'])
+    .describe('`from`: this thing is `kind` the other; `to`: the other is `kind` this one'),
+  thing_id: uuid,
+  short_code: z.string().nullable(),
+  untrusted: z.object({ name: z.string() }),
+});
 
 // ---------------------------------------------------------------------------------------------
 
@@ -630,6 +651,9 @@ export const TOOL_DEFS = Object.freeze({
           )
           .optional()
           .describe('Receipts, manuals and other documents linked from Paperless-ngx'),
+        // #631: its links to other things (the thing page's Links), each with its id for
+        // unlink_things.
+        links: z.array(thingLink).optional().describe('Accessories, spare parts and other links'),
         // 1.14 (#170): who has it (its open hand-over line), and a kit's parts.
         with: z
           .object({
@@ -1195,6 +1219,52 @@ export const TOOL_DEFS = Object.freeze({
       }),
       to_inbox: z.boolean().describe('True when the reading needs a look and went to the Inbox'),
     }),
+  }),
+
+  // #631: the thing page's Links (POST /things/:id/links, DELETE /thing-links/:linkId), MCP only.
+  // Undoable for 7 days, both. Paperless links stay with the app (D248).
+  link_things: tool({
+    name: 'link_things',
+    title: 'Link two things',
+    description:
+      'Link a thing to another of the same location, as its Links do: an accessory, a spare part or a consumable for it, bundled with it, replacing it, or related.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    input: z.object({
+      location_id: locationId,
+      thing_id: idOrCode,
+      to_thing_id: idOrCode,
+      kind: linkKind,
+    }),
+    output: writeResult.extend({ link: thingLink.extend({ from_thing_id: uuid }) }),
+  }),
+  unlink_things: tool({
+    name: 'unlink_things',
+    title: 'Unlink two things',
+    description:
+      'Remove a link between two things: its id (get_thing lists them), or the two things and the kind. The things stay as they are.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    idempotent: false,
+    input: z
+      .object({
+        location_id: locationId,
+        link_id: uuid.optional(),
+        thing_id: idOrCode.optional(),
+        to_thing_id: idOrCode.optional(),
+        kind: linkKind.optional(),
+      })
+      .refine(
+        (i) =>
+          i.link_id !== undefined ||
+          (i.thing_id !== undefined && i.to_thing_id !== undefined && i.kind !== undefined),
+        { message: 'link_id, or thing_id, to_thing_id and kind', path: ['link_id'] },
+      ),
+    output: writeResult.extend({ link_id: uuid }),
   }),
 
   // --- write, lending ------------------------------------------------------------------------

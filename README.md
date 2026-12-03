@@ -134,8 +134,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   when you are there.
 - **AI assistant and MCP server.** Ask in plain words; changes wait for your OK. Claude and other
   AI agents connect at `/mcp` and stay connected ([how](https://keptinventory.info/users/mcp-clients/)).
-  A personal token also reads and adds warranties, vendors and tags, and changes a thing's
-  lifecycle.
+  A personal token also reads and adds warranties, vendors and tags, links things to each other,
+  and changes a thing's lifecycle.
 - **Home Assistant.** Install Kept as a Home Assistant app; an integration brings what's due into
   dashboards and automations, and the app offers to set it up: no token to copy
   ([Home Assistant](https://keptinventory.info/users/home-assistant/)).
