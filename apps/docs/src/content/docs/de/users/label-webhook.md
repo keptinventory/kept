@@ -35,7 +35,7 @@ Nur die Adresse ist Pflicht. Was Kept sendet, hängt davon ab, was du ausgefüll
 
 Ohne Geheimnis geht eine Anfrage **unsigniert und ohne jede Authentifizierung** hinaus, und die Einstellungsseite weist darauf hin. Wer die Adresse kennt, kann dann Anfragen dorthin schicken; nimm also ein Geheimnis, außer der Empfänger steht in einem Netz, das nur du erreichst.
 
-`Kept-Signature` wird so geprüft wie bei [jedem Webhook](/de/users/webhooks/#die-signatur-prüfen): `t=<Unix-Sekunden>,v1=<HMAC-SHA256 von "<t>.<body>">`. Jede Anfrage trägt außerdem `Content-Type: application/json`, `Kept-Event: label.print` und eine `Kept-Delivery`-ID, die für dasselbe Etikett im selben Moment gleich ist; so kann ein Empfänger eine Wiederholung verwerfen.
+`Kept-Signature` wird so geprüft wie bei [jedem Webhook](/de/users/webhooks/#die-signatur-prüfen): `t=<Unix-Sekunden>,v1=<HMAC-SHA256 von "<t>.<body>">`. Jede Anfrage trägt außerdem `Content-Type: application/json`, `Kept-Event: label.print` und eine `Kept-Delivery`-ID, die für eine Anfrage mit demselben `Idempotency-Key` gleich und bei jedem anderen Senden neu ist; so kann ein Empfänger, der eine Zustellung schon angenommen hat, ihre Wiederholung verwerfen.
 
 Das Geheimnis wird versiegelt gespeichert, nie wieder angezeigt und nie in ein Log oder den Aktivitätsverlauf geschrieben. Lass das Feld leer, um das gespeicherte Geheimnis zu behalten, oder wähle **Geheimnis entfernen**, um es zu löschen.
 
@@ -178,9 +178,9 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` ist `thing` (ein Behälter ist ein Gegenstand) oder `place`; `copies` ist optional, 1 bis 99, und beträgt standardmäßig 1. Die Antwort lautet `{"ok": true, "status": 200}`, wobei `status` das ist, was dein Empfänger geantwortet hat. Ging das Etikett hinaus, aber Kept konnte seine Verlaufszeile nicht schreiben, enthält die Antwort zusätzlich `"auditRecorded": false`; das Etikett wurde gesendet, und eine Wiederholung mit demselben Key sendet erneut.
+`kind` ist `thing` (ein Behälter ist ein Gegenstand) oder `place`; `copies` ist optional, 1 bis 99, und beträgt standardmäßig 1. Die Antwort lautet `{"ok": true, "status": 200}`, wobei `status` das ist, was dein Empfänger geantwortet hat. Ging das Etikett hinaus, aber Kept konnte seine Verlaufszeile nicht schreiben, enthält die Antwort zusätzlich `"auditRecorded": false`; das Etikett wurde gesendet, und eine Wiederholung mit demselben Key sendet erneut, mit derselben `Kept-Delivery`.
 
-Sende einen `Idempotency-Key`: Eine Wiederholung derselben Anfrage mit demselben Key wird aus der ersten beantwortet, mit `Idempotent-Replayed: true`, und sendet weder ein zweites Etikett noch schreibt sie eine zweite Verlaufszeile ([Idempotenz](/developers/api/#idempotency)). Ohne Key druckt jeder Aufruf.
+Sende einen `Idempotency-Key`: Eine Wiederholung derselben Anfrage mit demselben Key wird, sobald die erste beantwortet ist, aus der ersten beantwortet, mit `Idempotent-Replayed: true`, und sendet weder ein zweites Etikett noch schreibt sie eine zweite Verlaufszeile ([Idempotenz](/developers/api/#idempotency)). Eine Wiederholung, die ankommt, während die erste noch auf deinen Empfänger wartet, kann ein zweites Etikett senden; beide Sendungen tragen dieselbe `Kept-Delivery`, sodass ein Empfänger, der eine schon angenommene Zustellung verwirft, einmal druckt. Ohne Key druckt jeder Aufruf, jeder mit eigener `Kept-Delivery`.
 
 | Antwort | Bedeutung |
 |---|---|

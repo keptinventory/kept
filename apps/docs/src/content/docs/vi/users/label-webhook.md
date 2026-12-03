@@ -35,7 +35,7 @@ Chỉ địa chỉ là bắt buộc. Kept gửi gì tùy vào những gì bạn 
 
 Không có mã bí mật, yêu cầu được gửi đi **không chữ ký và không có bất kỳ xác thực nào**, và trang cài đặt cho biết điều đó. Ai biết địa chỉ khi đó có thể gửi dữ liệu đến; vì vậy hãy dùng mã bí mật, trừ khi bộ nhận nằm trên mạng chỉ mình bạn truy cập được.
 
-`Kept-Signature` được kiểm tra như của [mọi webhook](/vi/users/webhooks/#kiểm-tra-chữ-ký): `t=<giây Unix>,v1=<HMAC-SHA256 của "<t>.<body>">`. Mỗi yêu cầu còn mang `Content-Type: application/json`, `Kept-Event: label.print` và một id `Kept-Delivery` giống nhau cho cùng một nhãn tại cùng một thời điểm, để bộ nhận có thể bỏ qua một lần lặp.
+`Kept-Signature` được kiểm tra như của [mọi webhook](/vi/users/webhooks/#kiểm-tra-chữ-ký): `t=<giây Unix>,v1=<HMAC-SHA256 của "<t>.<body>">`. Mỗi yêu cầu còn mang `Content-Type: application/json`, `Kept-Event: label.print` và một id `Kept-Delivery` giống nhau cho một yêu cầu gửi với cùng `Idempotency-Key` và mới cho mọi lần gửi khác, để bộ nhận đã nhận một lần giao rồi có thể bỏ qua lần lặp của nó.
 
 Mã bí mật được lưu dưới dạng niêm phong, không bao giờ hiển thị lại và không bao giờ ghi vào nhật ký hay lịch sử hoạt động. Để trống trường để giữ mã bí mật đã lưu, hoặc **Xóa mã bí mật** để xóa nó.
 
@@ -178,9 +178,9 @@ Content-Type: application/json
 { "target": { "kind": "thing", "id": "<thing id>" }, "copies": 2 }
 ```
 
-`kind` là `thing` (vật chứa cũng là một đồ vật) hoặc `place`; `copies` là tùy chọn, từ 1 đến 99, mặc định 1. Phản hồi là `{"ok": true, "status": 200}`, trong đó `status` là điều bộ nhận của bạn đã trả lời. Nếu nhãn đã được gửi đi nhưng Kept không ghi được dòng lịch sử, phản hồi có thêm `"auditRecorded": false`; nhãn đã được gửi, và lặp lại với cùng khóa sẽ gửi lần nữa.
+`kind` là `thing` (vật chứa cũng là một đồ vật) hoặc `place`; `copies` là tùy chọn, từ 1 đến 99, mặc định 1. Phản hồi là `{"ok": true, "status": 200}`, trong đó `status` là điều bộ nhận của bạn đã trả lời. Nếu nhãn đã được gửi đi nhưng Kept không ghi được dòng lịch sử, phản hồi có thêm `"auditRecorded": false`; nhãn đã được gửi, và lặp lại với cùng khóa sẽ gửi lần nữa, với cùng `Kept-Delivery`.
 
-Hãy gửi một `Idempotency-Key`: một lần lặp lại cùng yêu cầu với cùng khóa được trả lời từ lần đầu, kèm `Idempotent-Replayed: true`, và không gửi nhãn thứ hai cũng không ghi dòng lịch sử thứ hai ([tính idempotent](/developers/api/#idempotency)). Không có khóa thì mỗi lệnh gọi đều in.
+Hãy gửi một `Idempotency-Key`: một lần lặp lại cùng yêu cầu với cùng khóa, sau khi lần đầu đã được trả lời, được trả lời từ lần đầu, kèm `Idempotent-Replayed: true`, và không gửi nhãn thứ hai cũng không ghi dòng lịch sử thứ hai ([tính idempotent](/developers/api/#idempotency)). Một lần lặp đến khi lần đầu còn đang chờ bộ nhận của bạn có thể gửi nhãn thứ hai; cả hai lần gửi mang cùng `Kept-Delivery`, nên bộ nhận bỏ qua lần giao đã nhận sẽ chỉ in một lần. Không có khóa thì mỗi lệnh gọi đều in, mỗi lần với `Kept-Delivery` riêng.
 
 | Phản hồi | Nghĩa là |
 |---|---|
