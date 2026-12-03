@@ -24,7 +24,7 @@ verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Le
   ![Die gleiche Aktivität im dunklen Thema](../../../../assets/screens/activity-desktop-dark.webp)
 - **Papierkorb** hält gelöschte Dinge für 30 Tage; Mitglieder und höher können sie wiederherstellen, Administratoren löschen sie endgültig.
 - **Passwörter und Codes** (das Vollständig-Voreinstellung) sind geheime Felder: verborgen, bis jemand berechtigt ist, eines zu enthüllen, was protokolliert wird.
-- **Verknüpfungen** verbinden einen Gegenstand mit einem anderen desselben Orts: Zubehör, Ersatzteil oder Verbrauchsmaterial dafür, damit gebündelt, ersetzt ihn oder verwandt. Anlegen und Entfernen ist 7 Tage rückgängig machbar. Eine [verbundene App oder ein persönliches Token](/de/users/mcp-clients/) legt sie ebenfalls an und entfernt sie: mit den Werkzeugen `link_things` und `unlink_things` oder mit `POST /api/v1/things/{id}/links` und `DELETE /api/v1/thing-links/{linkId}`. Paperless-Verknüpfungen entstehen nur in der App.
+- **Verknüpfungen** verbinden einen Gegenstand mit einem anderen desselben Standorts: Zubehör, Ersatzteil oder Verbrauchsmaterial dafür, damit gebündelt, ersetzt ihn oder verwandt. Anlegen und Entfernen ist 7 Tage rückgängig machbar. Eine [verbundene App oder ein persönliches Token](/de/users/mcp-clients/) legt sie ebenfalls an und entfernt sie: mit den Werkzeugen `link_things` und `unlink_things` oder mit `POST /api/v1/things/{id}/links` und `DELETE /api/v1/thing-links/{linkId}`. Paperless-Verknüpfungen entstehen nur in der App.
 
 Viewer sehen die gleiche Seite ohne Aktionen außer **Link kopieren**.
 

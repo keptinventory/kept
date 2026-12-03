@@ -209,6 +209,50 @@ describe('link_things', () => {
   });
 });
 
+describe('undo of a link, and a long list of links', () => {
+  it('refuses to undo a link a merge re-pointed since, and leaves it', async () => {
+    const a = await createThing(t, ibrahim, home, { name: 'Old charger' });
+    const b = await createThing(t, ibrahim, home, { name: 'Charger' });
+    const made = await data(louis, 'link_things', {
+      thing_id: a.id,
+      to_thing_id: mower.id,
+      kind: 'spare_part_for',
+    });
+    // What kept.merge_things() does to a merged thing's links: the same row, re-pointed, with no
+    // event of the link's own (0042).
+    await own(db, 'UPDATE public.thing_links SET from_thing_id = $2 WHERE id = $1', [
+      made.link.id,
+      b.id,
+    ]);
+    const res = await call(t, `/api/v1/audit/${made.audit_event_id}/undo`, {
+      as: louis,
+      body: {},
+    });
+    expect(res.statusCode, res.body).toBe(409);
+    expect(res.json()).toMatchObject({ code: 'undo_refused', reason: 'changed_since' });
+    expect(await links(b.id)).toEqual([
+      { id: made.link.id, from_thing_id: b.id, to_thing_id: mower.id, kind: 'spare_part_for' },
+    ]);
+  });
+
+  it('get_thing says how many links there are when it lists only the first 20', async () => {
+    const hub = await createThing(t, ibrahim, home, { name: 'USB hub' });
+    for (let i = 0; i < 21; i += 1) {
+      const cable = await createThing(t, ibrahim, home, { name: `Cable ${i + 1}` });
+      await data(ibrahim, 'link_things', {
+        thing_id: cable.id,
+        to_thing_id: hub.id,
+        kind: 'accessory_of',
+      });
+    }
+    const got = await data(louis, 'get_thing', { thing_id: hub.id });
+    expect(got.thing.links).toHaveLength(20);
+    expect(got.thing.links_total).toBe(21);
+    const few = await data(louis, 'get_thing', { thing_id: module.id });
+    expect(few.thing.links_total).toBeUndefined();
+  });
+});
+
 describe('unlink_things', () => {
   it('removes a link by its id or by its two things and kind, undoable thing.unlink, and the undo puts it back', async () => {
     const battery = await createThing(t, ibrahim, home, { name: 'Battery pack' });

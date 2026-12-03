@@ -381,6 +381,15 @@ async function undoLink(args: UndoArgs): Promise<void> {
   if (!row || row.location_id !== event.locationId) {
     throw conflict("Can't undo: that link is gone already.");
   }
+  // The same row may link other things now: kept.merge_things() re-points a merged thing's links
+  // in place, keeping their ids and writing no event of theirs (0042).
+  if (
+    row.from_thing_id !== made.from_thing_id ||
+    row.to_thing_id !== made.to_thing_id ||
+    row.kind !== made.kind
+  ) {
+    throw undoConflict(['link']);
+  }
   // Removed and put back is still a change since.
   const { rows: later } = await client.query<{ n: number }>(
     `SELECT count(*)::int AS n FROM public.audit_events

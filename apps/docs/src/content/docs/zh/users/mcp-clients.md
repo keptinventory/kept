@@ -138,9 +138,9 @@ Authorization    Bearer kpt_…
 
 **尺寸：** `add_thing` 和 `update_thing` 接受 `size`（立放时的外部尺寸）和 `inside`，`update_place` 接受 `inside` 和 `outside`（家具的），每个都是以整毫米计的 `[width, depth, height]`，三项都要填，null 表示清空；`get_thing` 会返回 `size` 和 `inside`，对于机架中的设备还会给出它是否适合机架的宽度和深度（`fit`）。
 
-**机架：** `update_place` 接受 `rack`（`units`、`numbering`、`width` 19 或 10、`mount` floor 或 wall），用于把位置设为机架或修改机架，像应用一样拒绝把单元数减到设备以下；`search_things` 能按单元地址找到设备，例如 `RACK1-U12`。`create_place_template`、`update_place_template`、`link_things` 和 `unlink_things` 接受机架 `layout`（`kind` `rack`、`units`、`width`、`numbering`、`mount`），不带隔层字段，`from` 可以复制一个机架模板，内置的或你自己的都行。
+**机架：** `update_place` 接受 `rack`（`units`、`numbering`、`width` 19 或 10、`mount` floor 或 wall），用于把位置设为机架或修改机架，像应用一样拒绝把单元数减到设备以下；`search_things` 能按单元地址找到设备，例如 `RACK1-U12`。`create_place_template` 和 `update_place_template` 接受机架 `layout`（`kind` `rack`、`units`、`width`、`numbering`、`mount`），不带隔层字段，`from` 可以复制一个机架模板，内置的或你自己的都行。
 
-搬家相关工具、`change_lifecycle`、`create_place_template` 和 `update_place_template` 只供已连接的应用使用；Kept 中的助手不使用它们。
+搬家相关工具、`change_lifecycle`、`create_place_template`、`update_place_template`、`link_things` 和 `unlink_things` 只供已连接的应用使用；Kept 中的助手不使用它们。
 
 每个接受 ID 的工具也接受 6 个字符的短 ID，例如 `K7D2QX`。完整的接口定义见 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts)。
 

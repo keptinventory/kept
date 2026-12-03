@@ -464,6 +464,7 @@ export const getThing: Handler<'get_thing'> = {
                   short_code: l.thing.shortCode ?? null,
                   untrusted: { name: l.thing.name ?? '' },
                 })),
+                ...(v.links.length > LINKS_SHOWN ? { links_total: v.links.length } : {}),
               }
             : {}),
           url: op.link(thingPath(ref)),

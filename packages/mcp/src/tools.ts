@@ -654,6 +654,11 @@ export const TOOL_DEFS = Object.freeze({
         // #631: its links to other things (the thing page's Links), each with its id for
         // unlink_things.
         links: z.array(thingLink).optional().describe('Accessories, spare parts and other links'),
+        links_total: z
+          .number()
+          .int()
+          .optional()
+          .describe('How many links it has, when `links` lists only the first ones'),
         // 1.14 (#170): who has it (its open hand-over line), and a kit's parts.
         with: z
           .object({

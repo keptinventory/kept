@@ -183,10 +183,10 @@ Personal](/uk/users/locations/#сховати-особисту) не зміню�
 **Стійки:** `update_place` приймає `rack` (`units`, `numbering`, `width` 19 або 10, `mount` floor
 або wall), щоб налаштувати місце як стійку чи змінити її, з відмовою, як у застосунку, коли
 юнітів менше, ніж займає обладнання; `search_things` знаходить обладнання за адресою юніта,
-як-от `RACK1-U12`. `create_place_template`, `update_place_template`, `link_things` і `unlink_things` приймають `layout` стійки (`kind` `rack`, `units`,
+як-от `RACK1-U12`. `create_place_template` і `update_place_template` приймають `layout` стійки (`kind` `rack`, `units`,
 `width`, `numbering`, `mount`) без полів відділень, а `from` копіює шаблон стійки, вбудований чи ваш.
 
-Інструменти переїзду, `change_lifecycle`, `create_place_template` і `update_place_template` — лише для підключених застосунків; помічник у Kept їх не використовує.
+Інструменти переїзду, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` і `unlink_things` — лише для підключених застосунків; помічник у Kept їх не використовує.
 
 Кожен інструмент, що приймає id, також приймає 6-символьний короткий ID, як `K7D2QX`. Повні
 контракти в

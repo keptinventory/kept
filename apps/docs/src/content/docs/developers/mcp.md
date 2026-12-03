@@ -93,7 +93,9 @@ both things live and in one location, the unique link and the audit are the rout
 `thing.link` and `thing.unlink`, both undoable for 7 days (`things/undo.ts`: a link's undo
 removes it while nothing touched it since; an unlink's undo puts it back with its id while both
 things are live there and the same link wasn't made again). Removing a link changes neither
-thing, so it is not a delete in D58's sense. `get_thing` lists a thing's links with their ids.
+thing, so it is not a delete in D58's sense. A link's undo is refused when its row links other
+things now (`kept.merge_things()` re-points a merged thing's links in place). `get_thing` lists a
+thing's links with their ids, the first 20, and `links_total` when it has more.
 Paperless links are not among them: adding one asks Paperless through the location's
 connection, which is the app's to use (D248). Both routes are open to a write token too.
 

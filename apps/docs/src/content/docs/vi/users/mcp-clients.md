@@ -192,11 +192,11 @@ và với thiết bị trong tủ rack thì cho biết có vừa chiều rộng 
 
 **Tủ rack:** `update_place` nhận `rack` (`units`, `numbering`, `width` 19 hoặc 10, `mount` floor
 hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ, bị từ chối như trong ứng dụng khi ít
-đơn vị hơn thiết bị; `search_things` tìm thiết bị tại địa chỉ của một đơn vị, như `RACK1-U12`. `create_place_template`, `update_place_template`, `link_things` và `unlink_things` nhận `layout` của tủ rack (`kind` `rack`,
+đơn vị hơn thiết bị; `search_things` tìm thiết bị tại địa chỉ của một đơn vị, như `RACK1-U12`. `create_place_template` và `update_place_template` nhận `layout` của tủ rack (`kind` `rack`,
 `units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
 hoặc của bạn.
 
-Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template` và `update_place_template` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
+Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` và `unlink_things` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

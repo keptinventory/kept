@@ -159,10 +159,10 @@ Authorization    Bearer kpt_…
 
 **الخزائن:** `update_place` يأخذ `rack` (`units` و`numbering` و`width` ‏19 أو 10 و`mount` floor
 أو wall) ليجعل مكانًا خزانة أو يغيّرها، ويُرفض كما يرفض التطبيق وحدات أقل تحت المعدّات؛
-و`search_things` يجد المعدّة عند عنوان وحدة مثل `RACK1-U12`. و`create_place_template` و`update_place_template` و`link_things` و`unlink_things` يأخذان `layout` لخزانة (`kind` ‏`rack` و`units`
+و`search_things` يجد المعدّة عند عنوان وحدة مثل `RACK1-U12`. و`create_place_template` و`update_place_template` يأخذان `layout` لخزانة (`kind` ‏`rack` و`units`
 و`width` و`numbering` و`mount`) بلا حقول للخانات، و`from` ينسخ قالب خزانة، مدمجًا أو من قوالبك.
 
-أدوات النقل و`change_lifecycle` و`create_place_template` و`update_place_template` للتطبيقات المتصلة فقط؛ المساعد في Kept لا يستخدمها.
+أدوات النقل و`change_lifecycle` و`create_place_template` و`update_place_template` و`link_things` و`unlink_things` للتطبيقات المتصلة فقط؛ المساعد في Kept لا يستخدمها.
 
 كل أداة تأخذ معرّفًا تأخذ أيضًا معرّفًا قصيرًا من ٦ أحرف مثل `K7D2QX`. العقود الكاملة موجودة في
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).
