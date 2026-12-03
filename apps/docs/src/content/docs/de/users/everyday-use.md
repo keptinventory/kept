@@ -108,8 +108,8 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
   du angehörst, warnt, wer die Sicht darauf verliert.
 - In **Verschieben** leert das × in **Standort** oder **Raum, Platz oder Kiste** das Feld und öffnet
   seine Liste, sodass die nächsten Buchstaben nach dem neuen suchen; ein geleerter **Standort** leert
-  auch den Platz. **Etikett scannen** neben dem Platz liest das Etikett eines Platzes oder einer Kiste
-  ein, und **Hierher verschieben** ist bereit: Kiste scannen, **Verschieben**, Regal scannen,
+  auch **Raum, Platz oder Kiste**. **Etikett scannen** daneben liest das Etikett eines Ortes oder einer
+  Kiste ein, und **Hierher verschieben** ist bereit: Kiste scannen, **Verschieben**, Regal scannen,
   **Hierher verschieben**. Ein Etikett aus einem anderen Standort wird abgelehnt, bis du diesen
   Standort wählst oder zuerst **Standort** leerst.
 - **Die Ablage**: **Mitnehmen** mehrerer Dinge (aus ihrem Menü oder per Scan), dann das Ziel öffnen und

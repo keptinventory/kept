@@ -54,7 +54,7 @@ Ce que vous faites hors ligne entre dans une file d’attente et est envoyé qua
 - Les photos iPhone en HEIC sont conservées comme originaux ; si l’une ne peut pas être prévisualisée, elle affiche **Aperçu indisponible** et n’est jamais refusée.
 - **Partager vers Kept** : sur Android et Chrome sur ordinateur, l’application installée apparaît dans la feuille de partage, donc un reçu ou un PDF d’une autre application arrive dans Capture. L’iPhone ne permet pas aux applications web d’apparaître dans la feuille de partage : enregistrez le fichier, puis utilisez **Galerie** dans Capture.
 - **Raccourcis** : appuyez longuement sur l'icône de l'application installée sous Android (ou
-  cliquez-droit dessus sur un ordinateur) pour **Scan** et **Scan session**, qui ouvrent le scanner
+  faites un clic droit dessus sur un ordinateur) pour **Scan** et **Scan session**, qui ouvrent le scanner
   aussitôt. Sous Android, un raccourci peut être glissé sur l'écran d'accueil comme icône à part.
   Déconnecté, vous vous connectez d'abord puis arrivez sur le scanner. Leurs noms restent en
   anglais, quelle que soit votre langue. L'iPhone ne propose pas de raccourcis pour les

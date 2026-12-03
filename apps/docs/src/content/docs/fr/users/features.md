@@ -29,7 +29,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez.
-- **[Déplacer en scannant](/fr/users/everyday-use/)** : dans **Déplacer**, **Scannez une étiquette**
+- **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
   même emplacement ou de la même boîte, aussi avec `[` et `]` ; **Enregistrer et passer au suivant** les

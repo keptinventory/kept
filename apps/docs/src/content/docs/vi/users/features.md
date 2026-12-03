@@ -17,7 +17,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
   nội thất, và một câu trả lời rõ ràng khi bạn chuyển đồ: **Vừa**, hoặc **Rộng quá 4 cm**. Thiết bị
   được so với tủ rack; bản đồ vẽ đồ vật đúng kích thước.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục.
-- **[Di chuyển bằng cách quét](/vi/users/everyday-use/)**: trong **Di chuyển**, **Quét một nhãn** đọc kệ hoặc hộp nơi nó đến; dấu × ở mỗi trường bắt đầu tìm kiếm mới.
+- **[Di chuyển bằng cách quét](/vi/users/everyday-use/#di-chuyển-đồ-vật)**: trong **Di chuyển**, **Quét một nhãn** đọc kệ hoặc hộp nơi nó đến; dấu × ở mỗi trường bắt đầu tìm kiếm mới.
 - **[Trước và tiếp theo](/vi/users/things/)**: trên trang đồ vật, đi qua các đồ vật cùng vị trí hoặc hộp, cũng bằng `[` và `]`; **Lưu và tiếp theo** sửa lần lượt từng món.
 - **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn; bạn chọn ảnh bìa và thứ tự ảnh. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
 - **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.
@@ -66,7 +66,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Nhà cung cấp AI](/vi/users/ai-providers/)**: nhà cung cấp của bạn hoặc không có: OpenAI, Anthropic, Google, OpenRouter, Groq, hoặc máy chủ cục bộ như [Ollama](/vi/admin/ollama/). Chụp tạo bản nháp đồ vật từ ảnh; bạn xác nhận nó.
 - **Trợ lý**: hỏi bằng lời đơn giản; thay đổi chờ sự đồng ý của bạn.
-- **[Claude và các ứng dụng AI khác](/vi/users/mcp-clients/)**: máy chủ MCP tại `/mcp`; một ứng dụng kết nối ở kết nối cho đến khi bạn thu hồi nó. Một [token cá nhân](/vi/users/mcp-clients/#tạo-token-cá-nhân) cũng đọc và thêm bảo hành, nhà cung cấp và thẻ, liên kết các đồ vật với nhau, thêm và sửa lịch, và đổi vòng đời của đồ vật, như công cụ `change_lifecycle` làm. Mô-đun: Kết nối ChatGPT hoặc Claude.
+- **[Claude và các ứng dụng AI khác](/vi/users/mcp-clients/)**: máy chủ MCP tại `/mcp`; một ứng dụng đã kết nối vẫn được kết nối cho đến khi bạn thu hồi nó. Một [token cá nhân](/vi/users/mcp-clients/#tạo-token-cá-nhân) cũng đọc và thêm bảo hành, nhà cung cấp và thẻ, liên kết các đồ vật với nhau, thêm và sửa lịch, và đổi vòng đời của đồ vật, như công cụ `change_lifecycle` làm. Mô-đun: Kết nối ChatGPT hoặc Claude.
 
 ## Hoạt động với
 

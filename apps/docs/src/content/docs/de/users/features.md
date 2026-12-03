@@ -28,7 +28,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
-- **[Verschieben per Scan](/de/users/everyday-use/)**: in **Verschieben** liest **Etikett scannen** das
+- **[Verschieben per Scan](/de/users/everyday-use/#dinge-verschieben)**: in **Verschieben** liest **Etikett scannen** das
   Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
 - **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
   desselben Orts oder derselben Kiste blättern, auch mit `[` und `]`; **Speichern und weiter**
@@ -59,7 +59,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
-- **[Scanner-Verknüpfungen](/de/users/phone-app/)**: das Symbol der installierten App gedrückt
+- **[Scanner-Schnellzugriffe](/de/users/phone-app/)**: das Symbol der installierten App gedrückt
   halten für **Scan** oder **Scan session**, direkt in den Scanner.
 - **[Zählungen und Inventuren](/de/users/counts/)**: einen Ort zählen, sehen was fehlt, mit der letzten Zählung vergleichen. Ein Standort, der nicht zählt, schaltet sie aus.
 
