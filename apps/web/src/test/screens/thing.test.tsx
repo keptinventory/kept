@@ -426,6 +426,41 @@ describe('the action menu', () => {
     );
     expect(await screen.findByRole('link', { name: 'HDMI cable, 2 m' })).toBeInTheDocument();
   });
+
+  it('offers Undo after linking and after removing a link, as the docs say', async () => {
+    const { user, mock } = await renderApp(`/t/${T.phone}`);
+    await findHeading('Galaxy S23');
+    // The newest toast with this title (an older one may still be on screen).
+    const undoIn = async (title: string) => {
+      const toasts = await screen.findAllByText(title);
+      const region = toasts.at(-1)?.closest('[role="alertdialog"]') as HTMLElement;
+      await user.click(within(region).getByRole('button', { name: 'Undo' }));
+    };
+    const undone = () => mock.calls.filter((c) => /\/audit\/[^/]+\/undo$/.test(c.path)).length;
+
+    await user.click(screen.getByRole('button', { name: 'Link a thing' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('combobox', { name: '…this one' }), 'HDMI');
+    await user.click(await screen.findByRole('option', { name: /HDMI cable/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Link' }));
+    expect(await screen.findByRole('link', { name: 'HDMI cable, 2 m' })).toBeInTheDocument();
+    await undoIn('Linked');
+    await waitFor(() => expect(undone()).toBe(1));
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'HDMI cable, 2 m' })).toBeNull());
+
+    await user.click(screen.getByRole('button', { name: 'Link a thing' }));
+    const again = await screen.findByRole('dialog');
+    await user.type(within(again).getByRole('combobox', { name: '…this one' }), 'HDMI');
+    await user.click(await screen.findByRole('option', { name: /HDMI cable/ }));
+    await user.click(within(again).getByRole('button', { name: 'Link' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Remove the link to HDMI cable, 2 m' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'HDMI cable, 2 m' })).toBeNull());
+    await undoIn('Link removed');
+    await waitFor(() => expect(undone()).toBe(2));
+    expect(await screen.findByRole('link', { name: 'HDMI cable, 2 m' })).toBeInTheDocument();
+  });
 });
 
 describe('a viewer’s thing detail', () => {
