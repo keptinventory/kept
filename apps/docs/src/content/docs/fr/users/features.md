@@ -31,6 +31,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   corbeille dont vous restaurez.
 - **[Déplacer en scannant](/fr/users/everyday-use/)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
+- **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
+  même emplacement ou de la même boîte, aussi avec `[` et `]` ; **Enregistrer et passer au suivant** les
+  modifie l'un après l'autre.
 - **[Photos, reçus, manuels et garanties](/fr/users/photos-paperwork/)** : sur chaque objet, avec une
   bibliothèque de documents ; les fichiers gardent un nom que vous choisissez ; vous choisissez la photo de couverture et l'ordre. Module : Reçus et garanties, Documents.
 - **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
@@ -43,7 +46,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[La vue tableur](/fr/users/spreadsheet/)** : beaucoup d'objets à la fois, modifiés dans un tableau.
 - **[Recherche](/fr/users/search/)** : un bout de nom, un numéro de série, un texte de reçu ; où se trouve
   chaque résultat.
-- **[Étiquettes](/fr/users/tags/)** : à travers les emplacements et les types.
+- **[Étiquettes](/fr/users/tags/)** : à travers les emplacements et les types ; la page d'un tag liste ses objets ou les montre en grille de photos.
 
 ## Trouver des objets
 
@@ -123,7 +126,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Claude et autres applications d'IA](/fr/users/mcp-clients/)** : un serveur MCP à `/mcp` ; une
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
   [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit et ajoute aussi garanties,
-  vendeurs et tags, et change le cycle de vie d'un objet, comme le fait l'outil
+  vendeurs et tags, lie des objets entre eux, et change le cycle de vie d'un objet, comme le fait l'outil
   `change_lifecycle`. Module : Connecter ChatGPT ou Claude.
 
 ## Fonctionne avec

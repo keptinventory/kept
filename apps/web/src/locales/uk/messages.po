@@ -32407,3 +32407,23 @@ msgstr "Вона вже там."
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
 msgstr "Ця етикетка є на кількох речах чи місцях."
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Речі в тому самому місці"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Попередня річ"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Наступна річ"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} з {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Зберегти й далі"

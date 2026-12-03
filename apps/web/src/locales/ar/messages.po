@@ -30424,3 +30424,23 @@ msgstr "إنه هناك بالفعل."
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
 msgstr "هذا الملصق موجود على أكثر من شيء أو مكان."
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "الأشياء في المكان نفسه"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "الشيء السابق"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "الشيء التالي"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} من {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "حفظ والانتقال إلى التالي"

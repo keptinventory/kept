@@ -31,6 +31,8 @@ a location turns them on in **Location settings → What to track**
   trash you restore from.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
+- **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
+  place or box, also with `[` and `]`; **Save and next** edits them one after another.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
   paperwork library; files keep a name you choose; you pick the cover photo and the order.
   Module: Receipts and warranties, Paperwork.
@@ -44,7 +46,7 @@ a location turns them on in **Location settings → What to track**
   what's in it as drafts for you to confirm. Needs an AI provider.
 - **[The spreadsheet view](/users/spreadsheet/)**: many things at once, edited in a table.
 - **[Search](/users/search/)**: part of a name, a serial, a receipt's text; where each match is.
-- **[Tags](/users/tags/)**: across places and types.
+- **[Tags](/users/tags/)**: across places and types; a tag's page lists its things or shows them as a grid of photos.
 
 ## Finding things
 
@@ -123,8 +125,8 @@ a location turns them on in **Location settings → What to track**
 - **The assistant**: ask in plain words; changes wait for your OK.
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)
-  also reads and adds warranties, vendors and tags, and changes a thing's lifecycle, as the tool
-  `change_lifecycle` does. Module: Connect ChatGPT or Claude.
+  also reads and adds warranties, vendors and tags, links things to each other, and changes a
+  thing's lifecycle, as the tool `change_lifecycle` does. Module: Connect ChatGPT or Claude.
 
 ## Works with
 

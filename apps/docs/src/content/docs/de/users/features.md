@@ -30,6 +30,9 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Papierkorb, aus dem du wiederherstellst.
 - **[Verschieben per Scan](/de/users/everyday-use/)**: in **Verschieben** liest **Etikett scannen** das
   Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
+- **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
+  desselben Orts oder derselben Kiste blättern, auch mit `[` und `]`; **Speichern und weiter**
+  bearbeitet sie nacheinander.
 - **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
   Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst; du wählst das Titelbild und die Reihenfolge der Fotos. Modul: Belege und Garantien, Unterlagen.
 - **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
@@ -42,7 +45,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   auf, was darin ist, als Entwürfe zur Bestätigung. Benötigt einen KI-Anbieter.
 - **[Die Tabellenansicht](/de/users/spreadsheet/)**: viele Dinge auf einmal, in einer Tabelle bearbeitet.
 - **[Suche](/de/users/search/)**: Teil eines Namens, eine Seriennummer, der Text eines Belegs; wo jeder Treffer ist.
-- **[Schlagwörter](/de/users/tags/)**: über Orte und Typen hinweg.
+- **[Schlagwörter](/de/users/tags/)**: über Orte und Typen hinweg; die Seite eines Schlagworts listet seine Gegenstände oder zeigt sie als Fotoraster.
 
 ## Dinge finden
 
@@ -114,7 +117,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
   bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)
-  liest und ergänzt auch Garantien, Händler und Schlagwörter und ändert den Status eines Gegenstands, wie es
+  liest und ergänzt auch Garantien, Händler und Schlagwörter, verknüpft Gegenstände miteinander und ändert den Status eines Gegenstands, wie es
   das Werkzeug `change_lifecycle` tut. Modul: ChatGPT oder Claude verbinden.
 
 ## Funktioniert mit

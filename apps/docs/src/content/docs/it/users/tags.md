@@ -35,6 +35,8 @@ Ogni tag ha un colore da un insieme fisso di dodici, scelto per essere leggibile
 
 Fai clic su un tag nella pagina di un oggetto, o su una riga in **Impostazioni → Account → Tag**. Elenca tutto ciò che ha quel tag nei tuoi luoghi, con quanti in ciascuno, e la solita ricerca, filtri e raggruppamento della lista. Proprietari e amministratori rinominano, riccolorano, uniscono ed eliminano qui.
 
+- **Aspetto → Griglia** li mostra come riquadri con foto, **Piccolo**, **Medio** o **Grande**; un
+  riquadro grande dice dove si trova ciascuno. **Seleziona** torna all'elenco.
 - **Unisci** incorpora un tag in un altro: i suoi oggetti ricevono l'altro tag.
 - **Elimina** funziona solo per un tag che nessun oggetto ha, compresi gli oggetti nel Cestino. Usa invece l'unione.
 - **Rinomina**, **Ricolora**, **Unisci** e **Elimina** possono essere annullati per 7 giorni.

@@ -22466,3 +22466,23 @@ msgstr "Nó đã ở đó rồi."
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
 msgstr "Nhãn đó có trên nhiều đồ vật hoặc vị trí."
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Đồ vật ở cùng vị trí"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Đồ vật trước"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Đồ vật tiếp theo"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} trên {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Lưu và tiếp theo"

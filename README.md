@@ -92,8 +92,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 
 - **Inventory.** Locations, places, boxes and things, with photos and documents (drop them onto a
   thing to add them; you choose the cover photo and the order), a cover photo for each room,
-  piece of furniture and compartment, purchases, tags, custom fields, quantities, saved views,
-  search, an archive for what you no longer use and a trash you can restore from. Furniture with
+  piece of furniture and compartment, purchases, tags (each with a page, as a list or a grid of
+  photos), custom fields, quantities, saved views, search, an archive for what you no longer use
+  and a trash you can restore from. Arrows on a thing's page step to the previous and next thing
+  in the same place. Furniture with
   compartments you can turn, merge and split, from templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, gear dragged
@@ -135,8 +137,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   when you are there.
 - **AI assistant and MCP server.** Ask in plain words; changes wait for your OK. Claude and other
   AI agents connect at `/mcp` and stay connected ([how](https://keptinventory.info/users/mcp-clients/)).
-  A personal token also reads and adds warranties, vendors and tags, and changes a thing's
-  lifecycle.
+  A personal token also reads and adds warranties, vendors and tags, links things to each other,
+  and changes a thing's lifecycle.
 - **Home Assistant.** Install Kept as a Home Assistant app; an integration brings what's due into
   dashboards and automations, and the app offers to set it up: no token to copy
   ([Home Assistant](https://keptinventory.info/users/home-assistant/)).

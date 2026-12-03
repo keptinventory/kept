@@ -83,4 +83,16 @@ describe('token access', () => {
     });
     expect(warranties.length).toBeGreaterThanOrEqual(10);
   });
+
+  it('opens a thing’s links to add and remove; Paperless links stay closed (#631, D248)', () => {
+    expect(tokenAccessOf('POST', '/api/v1/things/:id/links')).toBe('write');
+    expect(tokenAccessOf('DELETE', '/api/v1/thing-links/:linkId')).toBe('write');
+    const paperless = [...routes].filter((r) => /\/paperless/.test(r));
+    expect(paperless.length).toBeGreaterThan(3);
+    const open = paperless.filter((r) => {
+      const [method, url] = r.split(' ') as [string, string];
+      return tokenAccessOf(method, url) !== 'none';
+    });
+    expect(open.sort()).toEqual(['GET /api/v1/paperless-links', 'HEAD /api/v1/paperless-links']);
+  });
 });

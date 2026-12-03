@@ -30424,3 +30424,23 @@ msgstr "È già lì."
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
 msgstr "Quell'etichetta è su più di un oggetto o posto."
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Oggetti nello stesso posto"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Oggetto precedente"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Oggetto successivo"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} di {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Salva e avanti"

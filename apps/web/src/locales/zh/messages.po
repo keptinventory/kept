@@ -22015,3 +22015,23 @@ msgstr "它已经在那里了。"
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
 msgstr "该标签贴在多个物品或位置上。"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "同一位置的物品"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "上一个物品"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "下一个物品"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} / {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "保存并下一个"
