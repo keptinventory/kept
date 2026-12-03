@@ -100,6 +100,8 @@ async function undoScheduleFields(args: UndoArgs): Promise<void> {
   const id = event.entityId;
   if (event.entityType !== 'schedule' || !id) throw notUndoable();
   const row = await lockedSchedule(args, id);
+  // Schedules off here: the undo waits, as changing one does (409 `module_off`).
+  await requireModule(args, event.locationId, 'schedules', 'write');
   const fields = Object.keys(event.diff);
   if (fields.some((f) => !(SCHEDULE_FIELDS as readonly string[]).includes(f))) throw notUndoable();
   const current = scheduleImage(row) as Record<string, unknown>;
@@ -203,6 +205,8 @@ async function undoScheduleDelete(args: UndoArgs): Promise<void> {
     id,
   ]);
   if (exists) throw conflict("Can't undo: that schedule is back already.");
+  // Schedules off here: the undo waits, as adding one does (409 `module_off`).
+  await requireModule(args, event.locationId, 'schedules', 'write');
   const subject = b.thing_id
     ? await client.query('SELECT 1 FROM public.things WHERE id = $1 AND deleted_at IS NULL', [
         b.thing_id,
