@@ -57,6 +57,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
+- **[Scanner-Verknüpfungen](/de/users/phone-app/)**: das Symbol der installierten App gedrückt
+  halten für **Scan** oder **Scan session**, direkt in den Scanner.
 - **[Zählungen und Inventuren](/de/users/counts/)**: einen Ort zählen, sehen was fehlt, mit der letzten Zählung vergleichen. Ein Standort, der nicht zählt, schaltet sie aus.
 
 ## Haushalt

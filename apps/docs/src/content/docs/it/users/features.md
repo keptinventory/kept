@@ -58,6 +58,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. Modulo: Etichette e codici QR.
 - **[Sessioni di scansione](/it/users/scanning-sessions/)**: conta una mensola, impacchetta una scatola, sposta una pila, una
   scansione dopo l'altra.
+- **[Scorciatoie dello scanner](/it/users/phone-app/)**: tieni premuta l'icona dell'app
+  installata per **Scan** o **Scan session**, dritto nello scanner.
 - **[Conteggi e inventari](/it/users/counts/)**: conta un posto, vedi cosa manca, confronta con il
   conteggio precedente. Un luogo che non conta li disattiva.
 

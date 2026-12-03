@@ -56,6 +56,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
+- **[Accesos al escáner](/es/users/phone-app/)**: mantén pulsado el icono de la aplicación
+  instalada para **Scan** o **Scan session**, directo al escáner.
 - **[Conteos e inventarios](/es/users/counts/)**: cuenta una ubicación, ve qué falta, compáralo con
   el último conteo. Una ubicación que no cuenta los desactiva.
 

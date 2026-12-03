@@ -53,6 +53,11 @@ Was du offline tust, landet in einer Warteschlange und wird gesendet, sobald das
 - **Erfassen** hält die Kamera für einen Schuss nach dem anderen offen. **Galerie** wählt mehrere Fotos auf einmal aus; jedes wird zu einem Entwurf. Wenn die Kamera blockiert ist, sagt Kept, wie du sie freigibst, und bei normalem HTTP fällt Erfassen auf die Dateiauswahl zurück.
 - iPhone-Fotos im HEIC-Format werden als Originale behalten; wenn eines nicht vorschaubar ist, steht **Vorschau nicht verfügbar** dabei und es wird niemals abgelehnt.
 - **An Kept teilen**: auf Android und in Chrome auf dem Desktop erscheint die installierte App im Teilen-Menü, sodass eine Quittung oder ein PDF aus einer anderen App in Erfassen landet. Das iPhone lässt Web-Apps nicht im Teilen-Menü erscheinen: speichere die Datei und benutze dann **Galerie** in Erfassen.
+- **Verknüpfungen**: halte auf Android das Symbol der installierten App gedrückt (oder klicke es auf
+  einem Computer mit der rechten Maustaste an) für **Scan** und **Scan session**, die den Scanner
+  sofort öffnen. Auf Android lässt sich eine Verknüpfung als eigenes Symbol auf den Startbildschirm
+  ziehen. Abgemeldet meldest du dich zuerst an und landest dann im Scanner. Die Namen bleiben
+  englisch, egal welche Sprache du nutzt. Das iPhone bietet für Web-Apps keine Verknüpfungen.
 - **Scannen** liest Kept-Labels und Produkt-Barcodes, auch offline, aus der Kopie auf dem Telefon, sowie Data Matrix-, Code 39-, Code 93-, ITF-, Codabar-, PDF417- und Aztec-Codes; eine Seriennummer oder Bestandsnummer öffnet ihr Ding, wenn du online bist. Die vollständige Liste: [Kurz-IDs und Labels](/de/users/everyday-use/#kurz-ids-und-etiketten).
 - **Vorschlagen, wo ich bin**, ein Schalter im Ortsauswähler von Erfassen, vergleicht deine Position mit den Positionen deiner Standorte direkt auf dem Telefon und schlägt den vor, an dem du bist: höchstens 150 m von seiner Position, bei zweien den näheren. Deine Position wird nie gesendet oder gespeichert. Ein Eigentümer oder Admin legt die Position eines Standorts in **Standorteinstellungen → Allgemein → Position** fest ([Seine Position](/de/users/locations/#seine-position)); ein Standort ohne Position wird nie vorgeschlagen.
 - **Diktieren** füllt den Namen per Stimme, wo der Browser das unterstützt.

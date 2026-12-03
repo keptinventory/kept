@@ -61,6 +61,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.
+- **[Raccourcis du scanner](/fr/users/phone-app/)** : appui long sur l'icône de l'application
+  installée pour **Scan** ou **Scan session**, droit dans le scanner.
 - **[Comptages et inventaires](/fr/users/counts/)** : comptez un emplacement, voyez ce qui manque, comparez au
   dernier comptage. Un lieu qui ne compte pas les désactive.
 
