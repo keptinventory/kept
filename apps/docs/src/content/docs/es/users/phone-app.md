@@ -53,6 +53,11 @@ Lo que haces sin conexión entra en una cola y se envía cuando el teléfono vue
 - **Capturar** mantiene la cámara abierta para una toma tras otra. **Galería** selecciona varias fotos a la vez; cada una se convierte en borrador. Si la cámara está bloqueada, Kept explica cómo permitirla, y con HTTP sin cifrar Capturar recurre a elegir archivos.
 - Las fotos de iPhone en HEIC se conservan como originales; si alguna no se puede previsualizar, dice **Vista previa no disponible** y nunca se rechaza.
 - **Compartir en Kept**: en Android y en Chrome de escritorio, la aplicación instalada aparece en la hoja de compartir, por lo que un recibo o PDF de otra aplicación llega a Capturar. iPhone no permite que las aplicaciones web aparezcan en la hoja Compartir: guarda el archivo y luego usa **Galería** en Capturar.
+- **Accesos directos**: mantén pulsado el icono de la aplicación instalada en Android (o haz clic
+  derecho en él en un ordenador) para **Scan** y **Scan session**, que abren el escáner al momento.
+  En Android un acceso directo se puede arrastrar a la pantalla de inicio como icono propio. Sin
+  sesión, primero inicias sesión y llegas al escáner. Sus nombres quedan en inglés, sea cual sea tu
+  idioma. El iPhone no ofrece accesos directos para aplicaciones web.
 - **Escanear** lee las etiquetas de Kept y los códigos de barras de productos, también sin conexión, desde la copia del teléfono, y los códigos Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 y Aztec; un número de serie o una etiqueta de activo abre su objeto cuando estás en línea. La lista completa:
   [IDs cortos y etiquetas](/es/users/everyday-use/#ids-cortos-y-etiquetas).
 - **Sugerir dónde estoy**, un interruptor en el selector de lugar de Capturar, compara tu posición
