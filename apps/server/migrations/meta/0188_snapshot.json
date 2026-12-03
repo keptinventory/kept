@@ -1,6 +1,6 @@
 {
-  "id": "49c978dd-655f-4802-9b5c-b24decbc56ee",
-  "prevId": "3aecfe9d-eff1-4cf7-83bb-b10418de3f16",
+  "id": "3dc064b6-e91f-4842-aaf7-80104978140f",
+  "prevId": "e4b163f3-7957-4440-a028-7854121b8d9d",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -9390,6 +9390,10 @@
         "label_webhooks_url_chk": {
           "name": "label_webhooks_url_chk",
           "value": "char_length(url) BETWEEN 1 AND 500"
+        },
+        "label_webhooks_url_scheme_chk": {
+          "name": "label_webhooks_url_scheme_chk",
+          "value": "url ~ '^https?://'"
         },
         "label_webhooks_header_name_chk": {
           "name": "label_webhooks_header_name_chk",

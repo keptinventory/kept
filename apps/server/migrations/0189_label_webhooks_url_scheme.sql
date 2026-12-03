@@ -1,1 +1,0 @@
-ALTER TABLE "label_webhooks" ADD CONSTRAINT "label_webhooks_url_scheme_chk" CHECK (url ~ '^https?://');
