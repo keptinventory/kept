@@ -42,6 +42,8 @@ import {
   TrashIcon,
 } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
+import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
+import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import {
   EmptyState,
   ErrorState,
@@ -559,6 +561,13 @@ function LabelRow({ place, location }: { place: PlaceView; location: LocationDet
   const navigate = useNavigate();
   const on = (location.effectiveModules ?? location.modules).includes('labels');
   const admin = location.role === 'owner' || location.role === 'admin';
+  // With a label webhook set up (every member may ask), "Print its label" sends there.
+  const route = useWebhookRoute(location.id, on && accessOf(location).can('labels.use'));
+  const viaWebhook = route.configured;
+  const [printing, setPrinting] = useState(false);
+  const locationName = useLocationName()(location);
+  const toBuilder = () =>
+    void navigate({ to: '/labels', search: { loc: location.id, places: place.id } });
   const label = useMutation({
     mutationFn: () => placeApi.label(place.id),
     onSuccess: async ({ code }) => {
@@ -622,10 +631,21 @@ function LabelRow({ place, location }: { place: PlaceView; location: LocationDet
           trailing={
             <IdChip code={place.shortCode} variant={place.labelPrinted ? 'tape' : 'quiet'} />
           }
-          onPress={() =>
-            void navigate({ to: '/labels', search: { loc: location.id, places: place.id } })
-          }
+          onPress={() => route.decide(() => setPrinting(true), toBuilder)}
         />
+        {viaWebhook ? (
+          <PrintToWebhookDialog
+            locationId={location.id}
+            locationName={locationName}
+            target={{ kind: 'place', id: place.id }}
+            name={place.isUnplaced ? t`Unplaced` : place.name}
+            code={place.shortCode}
+            path={place.path.slice(0, -1)}
+            isOpen={printing}
+            onOpenChange={setPrinting}
+            onPrintInBrowser={toBuilder}
+          />
+        ) : null}
         {blank}
         {everything}
       </>

@@ -32363,3 +32363,292 @@ msgstr "Фото додано, але не вдалося зробити йог�
 msgctxt "preset"
 msgid "Complete"
 msgstr "Повний"
+
+#. placeholder {0}: sent.copies ?? 1
+#: src/components/label-webhook/print-dialog.tsx
+msgid "{0, plural, one {# label sent to the printer} other {# labels sent to the printer}}"
+msgstr "{0, plural, one {# етикетку надіслано на принтер} few {# етикетки надіслано на принтер} many {# етикеток надіслано на принтер} other {# етикетки надіслано на принтер}}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Add a parameter"
+msgstr "Додати параметр"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "At most 500 characters."
+msgstr "Щонайбільше 500 символів."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Change the webhook"
+msgstr "Змінити вебхук"
+
+#. placeholder {0}: fmt.relative(w.updatedAt)
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changed {0}"
+msgstr "Змінено {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changing the URL or header removes the saved secret — enter it again to keep signing."
+msgstr "Зміна URL або заголовка видаляє збережений секрет — введіть його знову, щоб підпис тривав."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Copies"
+msgstr "Копії"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Give the name and its value, or remove the row."
+msgstr "Вкажіть назву та її значення або видаліть рядок."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Header name"
+msgstr "Назва заголовка"
+
+#: src/components/label-webhook/words.ts
+msgid "Kept couldn't reach the receiver."
+msgstr "Kept не зміг зв’язатися з отримувачем."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't save the webhook"
+msgstr "Kept не зміг зберегти вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't send the sample"
+msgstr "Kept не зміг надіслати зразок"
+
+#: src/components/history/labels.ts
+msgid "Label sent to the webhook"
+msgstr "Етикетку надіслано на вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+#: src/components/location-settings.tsx
+#: src/routes/_app/settings.location.$id.label-webhook.tsx
+msgid "Label webhook"
+msgstr "Вебхук етикеток"
+
+#: src/components/history/labels.ts
+msgid "Label webhook changed"
+msgstr "Вебхук етикеток змінено"
+
+#: src/components/history/labels.ts
+msgid "Label webhook connected"
+msgstr "Вебхук етикеток підключено"
+
+#: src/components/history/labels.ts
+msgid "Label webhook disconnected"
+msgstr "Вебхук етикеток відключено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook removed"
+msgstr "Вебхук етикеток видалено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook saved"
+msgstr "Вебхук етикеток збережено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook set up"
+msgstr "Вебхук етикеток налаштовано"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
+msgstr "Літери, цифри та дефіси, починаючи з літери. Не назва, яку вже використовує HTTP або сам Kept, як-от Host, Cookie, Content-* чи Kept-*."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No #fragment in the address."
+msgstr "Без #фрагмента в адресі."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No authentication"
+msgstr "Без автентифікації"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No header"
+msgstr "Без заголовка"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No secret"
+msgstr "Без секрету"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional name and value pairs, sent in every request. For example a printer name or a label size."
+msgstr "Необов’язкові пари «назва — значення», які надсилаються з кожним запитом. Наприклад, назва принтера або розмір етикетки."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "Необов’язково. Надсилається в заголовку вище й використовується для підпису кожного запиту. Для Authorization введіть значення повністю, наприклад Bearer abc123."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. The header the secret travels in, for example Authorization."
+msgstr "Необов’язково. Заголовок, у якому передається секрет, наприклад Authorization."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter name {0}"
+msgstr "Назва параметра {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter value {0}"
+msgstr "Значення параметра {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameters"
+msgstr "Параметри"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print in browser instead"
+msgstr "Друкувати в браузері"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print label"
+msgstr "Друкувати етикетку"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "«Друк» знову відкриватиме діалог друку браузера для всіх тут. Збережений секрет буде видалено."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "Тоді «Друк» надсилає дані етикетки (назву, короткий код, місце) на адресу, яку ви ведете самі, наприклад міст друку чи n8n. Сам Kept з принтером не спілкується."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "Друковані символи, без пробілу на початку й наприкінці, щонайбільше 512."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove parameter {0}"
+msgstr "Видалити параметр {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove secret"
+msgstr "Видалити секрет"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove the label webhook?"
+msgstr "Видалити вебхук етикеток?"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove webhook"
+msgstr "Видалити вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Requests are sent unsigned and without authentication."
+msgstr "Запити надсилаються без підпису й без автентифікації."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Save the webhook again"
+msgstr "Зберегти вебхук знову"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved – leave empty to keep it."
+msgstr "Збережено – залиште порожнім, щоб зберегти."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved settings need to be saved again"
+msgstr "Збережені налаштування потрібно зберегти знову"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Secret saved"
+msgstr "Секрет збережено"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Sending…"
+msgstr "Надсилання…"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Set up a webhook"
+msgstr "Налаштувати вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Signature only"
+msgstr "Лише підпис"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Test webhook"
+msgstr "Протестувати вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "That name is used twice."
+msgstr "Ця назва використана двічі."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The label wasn't sent"
+msgstr "Етикетку не надіслано"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The printer didn't take the label"
+msgstr "Принтер не прийняв етикетку"
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered {status} and refused the label."
+msgstr "Отримувач відповів {status} і відхилив етикетку."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to."
+msgstr "Отримувач відповів перенаправленням, якого Kept не виконує. Використайте адресу, на яку воно веде."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't answer in time."
+msgstr "Отримувач не відповів вчасно."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver didn't take the sample"
+msgstr "Отримувач не прийняв зразок"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver took the sample"
+msgstr "Отримувач прийняв зразок"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret field was emptied: enter the secret again."
+msgstr "Поле секрету очищено: введіть секрет знову."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is removed when you save."
+msgstr "Секрет буде видалено під час збереження."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The test sends a real sample label to the saved address. The receiver may really print a label."
+msgstr "Тест надсилає справжню зразкову етикетку на збережену адресу. Отримувач може справді надрукувати етикетку."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "To the printer"
+msgstr "На принтер"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Webhook address"
+msgstr "Адреса вебхука"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Where Kept sends the label. For example https://labels.example.com/print."
+msgstr "Куди Kept надсилає етикетку. Наприклад, https://labels.example.com/print."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
+msgstr "Без назви заголовка секрет лише підписує запит (Kept-Signature). Він не надсилається як заголовок."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "Лише літери, цифри та _ . -, до 64 символів."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "Секрет"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "Отримувач відповів {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "Отримувач не прийняв етикетку."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "Збережений секрет буде видалено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+msgstr "Збережений вебхук не вдається прочитати: або він більше не збігається зі своєю запечатаною копією, або змінився секретний ключ цього сервера, тому «Друк» не може надсилати. Заповніть його знову й збережіть, щоб виправити, або видаліть його. Збережений секрет і параметри не зберігаються: введіть їх знову."

@@ -46,6 +46,8 @@ PNG per label. Narrow tape has no room for a QR code that scans, so it carries t
 instead: the scanner reads it from the text ([Scanning a code with no QR
 code](#scanning-a-code-with-no-qr-code)).
 
+A location can send each label to a service of its own instead of the browser's print dialog: see [Label webhook](/users/label-webhook/).
+
 **The QR code holds**, below the stock on stocks with a QR code: **The link** (the default), which
 any phone camera opens, or **The code only**: the short ID alone, a much smaller QR code that prints
 and scans more easily on small labels. Only Kept's own scanner reads a code-only label; a phone
