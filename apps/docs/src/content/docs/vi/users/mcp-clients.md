@@ -161,7 +161,7 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `complete_schedule` | change | Nhắc nhở | Nhiệm vụ theo lịch đã làm, vào một ngày hoặc ở giá trị đồng hồ. |
 | `snooze_schedule` | change | Nhắc nhở | Hoãn nhiệm vụ theo lịch đến một ngày hoặc giá trị đồng hồ. |
 | `create_schedule` | change | Nhắc nhở | Thêm lịch cho một đồ vật hoặc một chỗ, như **Lịch mới** làm: cứ mỗi bấy nhiêu tháng hoặc đơn vị của đồng hồ (cái nào đến trước), hoặc một lần vào một ngày, với khi nào nhắc và lần cuối làm là khi nào. `kind` `count` lên kế hoạch kiểm đếm một chỗ. Hoàn tác trong 7 ngày. |
-| `update_schedule` | change | Nhắc nhở | Đổi một lịch như trang sửa của nó; `null` xóa một trường. `active` `false` tắt lịch, `true` bật lại; không gì xóa lịch. Hoàn tác trong 7 ngày. |
+| `update_schedule` | change | Nhắc nhở | Đổi một lịch như trang sửa của nó; `null` xóa một trường. `active` `false` tắt lịch, `true` bật lại; không gì xóa lịch, trừ việc hoàn tác lần thêm của chính ứng dụng khi chưa có gì chạm vào lịch kể từ đó. Hoàn tác trong 7 ngày. |
 | `add_warranty` | change | Hóa đơn và bảo hành | Ghi bảo hành: loại của nó, và khi nào kết thúc hoặc bao nhiêu tháng. |
 | `open_claim` | change | Hóa đơn và bảo hành | Mở yêu cầu bảo hành cho đồ vật. |
 | `update_claim` | change | Hóa đơn và bảo hành | Thay đổi trạng thái hoặc tham chiếu của yêu cầu. |

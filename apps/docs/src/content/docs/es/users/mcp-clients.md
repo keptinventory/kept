@@ -162,7 +162,7 @@ superior. La parte de Kept que necesita una herramienta es el nombre bajo **Qué
 | `complete_schedule` | cambio | Recordatorios | Una tarea programada se hizo, en una fecha o en un valor de contador. |
 | `snooze_schedule` | cambio | Recordatorios | Aplaza una tarea programada hasta una fecha o un valor de contador. |
 | `create_schedule` | cambio | Recordatorios | Añade un horario a un objeto o un lugar, como hace **Nuevo horario**: cada tantos meses o unidades de un contador (lo que llegue antes), o una vez en una fecha, con cuándo avisar y cuándo se hizo por última vez. `kind` `count` planifica un recuento de un lugar. Se deshace durante 7 días. |
-| `update_schedule` | cambio | Recordatorios | Cambia un horario como su hoja de edición; `null` vacía un campo. `active` `false` lo desactiva y `true` lo reactiva; nada lo borra. Se deshace durante 7 días. |
+| `update_schedule` | cambio | Recordatorios | Cambia un horario como su hoja de edición; `null` vacía un campo. `active` `false` lo desactiva y `true` lo reactiva; nada lo borra, salvo deshacer su propia creación mientras nada lo haya tocado desde entonces. Se deshace durante 7 días. |
 | `add_warranty` | cambio | Recibos y garantías | Registra una garantía: su tipo, y cuándo termina o cuántos meses. |
 | `open_claim` | cambio | Recibos y garantías | Abre una reclamación de garantía para un objeto. |
 | `update_claim` | cambio | Recibos y garantías | Cambia el estado o la referencia de una reclamación. |

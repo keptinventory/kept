@@ -1387,7 +1387,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'create_schedule',
     title: 'Add a schedule',
     description:
-      'Add a schedule to a thing or a place, as its Add schedule sheet does: every so many months and/or units of a meter (whichever first), or once on a date.',
+      'Add a schedule to a thing or a place, as New schedule does: every so many months and/or units of a meter (whichever first), or once on a date.',
     scope: 'write',
     module: 'schedules',
     since: '1.x',

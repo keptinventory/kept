@@ -167,7 +167,7 @@ eine Rolle ab Mitglied. Der Teil von Kept, den ein Werkzeug braucht, ist der Nam
 | `complete_schedule` | ändern | Erinnerungen | Eine geplante Aufgabe wurde erledigt, an einem Datum oder bei einem Messwert. |
 | `snooze_schedule` | ändern | Erinnerungen | Verschiebe eine geplante Aufgabe bis zu einem Datum oder einem Messwert. |
 | `create_schedule` | ändern | Erinnerungen | Lege einen Zeitplan für einen Gegenstand oder einen Ort an, wie **Neuer Zeitplan**: alle so viele Monate oder Einheiten eines Zählers (was zuerst kommt) oder einmal an einem Datum, mit wann erinnert wird und wann es zuletzt erledigt wurde. `kind` `count` plant eine Zählung eines Orts. 7 Tage rückgängig machbar. |
-| `update_schedule` | ändern | Erinnerungen | Ändere einen Zeitplan wie sein Bearbeiten-Blatt; `null` leert ein Feld. `active` `false` schaltet ihn aus, `true` wieder ein; nichts löscht einen. 7 Tage rückgängig machbar. |
+| `update_schedule` | ändern | Erinnerungen | Ändere einen Zeitplan wie sein Bearbeiten-Blatt; `null` leert ein Feld. `active` `false` schaltet ihn aus, `true` wieder ein; nichts löscht einen, außer dem Rückgängigmachen der eigenen Anlage, solange nichts sie seitdem berührt hat. 7 Tage rückgängig machbar. |
 | `add_warranty` | ändern | Quittungen und Garantien | Erfasse eine Garantie: ihre Art und wann sie endet oder wie viele Monate. |
 | `open_claim` | ändern | Quittungen und Garantien | Öffne einen Garantieanspruch für einen Gegenstand. |
 | `update_claim` | ändern | Quittungen und Garantien | Ändere Status oder Referenz eines Anspruchs. |

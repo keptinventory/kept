@@ -281,4 +281,111 @@ describe('a schedule added and changed with a personal token (#620)', () => {
     );
     expect(row?.active).toBe(true);
   });
+
+  it('refuses a meter of another thing, here or in another location, as the form does', async () => {
+    const both = ok(
+      await call(t, '/api/v1/tokens', {
+        as: ibrahim,
+        body: {
+          name: 'both',
+          scope: 'write',
+          locationIds: [home.id, garage.id],
+          confirmCrossLocation: true,
+        },
+      }),
+      201,
+    ) as unknown as Made;
+    const across = await bearer(both.secret, '/api/v1/schedules', {
+      body: {
+        subject: { thingId: heater.id },
+        name: 'Service',
+        everyUnits: '1000',
+        meterId: car.meterId,
+      },
+    });
+    expect(across.statusCode).toBe(404);
+    const van = await createThing(t, ibrahim, garage, {
+      name: 'Van',
+      typeId: await builtinType(db, 'car'),
+    });
+    const vanMeter = (van.meters as { id: string }[])[0]?.id;
+    const other = await bearer(both.secret, '/api/v1/schedules', {
+      body: {
+        subject: { thingId: car.id },
+        name: 'Service',
+        everyUnits: '1000',
+        meterId: vanMeter,
+      },
+    });
+    expect(other.statusCode).toBe(404);
+    expect(await own(db, `SELECT 1 FROM public.schedules WHERE name = 'Service'`)).toHaveLength(0);
+  });
+
+  it('a token may not undo an add made in the app; an add snoozed since refuses its undo', async () => {
+    const { secret } = await tokenOf(ibrahim, 'write', [home.id]);
+    const inApp = ok(
+      await call(t, '/api/v1/schedules', {
+        as: ibrahim,
+        body: { subject: { thingId: heater.id }, name: 'Check the valve', everyMonths: 12 },
+      }),
+      201,
+    ) as Json;
+    const [appAdd] = await eventsOfSchedule(inApp.id as string);
+    const notMine = await bearer(secret, `/api/v1/audit/${appAdd?.id}/undo`, { body: {} });
+    expect(notMine.statusCode).toBe(403);
+
+    const mine = ok(
+      await bearer(secret, '/api/v1/schedules', {
+        body: { subject: { thingId: heater.id }, name: 'Drain the tank', everyMonths: 12 },
+      }),
+      201,
+    ) as Json;
+    // Snoozed in the app since: the add is someone's work now.
+    ok(
+      await call(t, `/api/v1/schedules/${mine.id}/snooze`, {
+        as: ibrahim,
+        body: { untilDate: '2099-01-01' },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    const [add] = await eventsOfSchedule(mine.id as string);
+    const late = await bearer(secret, `/api/v1/audit/${add?.id}/undo`, { body: {} });
+    expect(late.statusCode).toBe(409);
+    expect(late.json()).toMatchObject({ code: 'undo_refused', reason: 'changed_since' });
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [mine.id])).toHaveLength(
+      1,
+    );
+  });
+
+  it('undoing an add waits while Schedules is off, as deleting one does (409 module_off)', async () => {
+    const { secret } = await tokenOf(ibrahim, 'write', [home.id]);
+    const made = ok(
+      await bearer(secret, '/api/v1/schedules', {
+        body: { subject: { thingId: heater.id }, name: 'Flush the pipes', everyMonths: 12 },
+      }),
+      201,
+    ) as Json;
+    const [add] = await eventsOfSchedule(made.id as string);
+    await own(
+      db,
+      `INSERT INTO public.location_modules (location_id, module, enabled)
+       VALUES ($1, 'schedules', false)
+       ON CONFLICT (location_id, module) DO UPDATE SET enabled = false`,
+      [home.id],
+    );
+    try {
+      const off = await bearer(secret, `/api/v1/audit/${add?.id}/undo`, { body: {} });
+      expect(off.statusCode).toBe(409);
+      expect(off.json()).toMatchObject({ code: 'module_off' });
+      expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [made.id])).toHaveLength(
+        1,
+      );
+    } finally {
+      await own(
+        db,
+        `DELETE FROM public.location_modules WHERE location_id = $1 AND module = 'schedules'`,
+        [home.id],
+      );
+    }
+  });
 });

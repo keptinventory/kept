@@ -253,7 +253,8 @@ export async function scheduleRoutes(app: KeptApp, deps: InventoryDeps): Promise
   app.post(
     '/api/v1/schedules',
     { schema: { body: CreateScheduleBody, response: { 201: ScheduleSchema } } },
-    (req, reply) => write(req, reply, 201, (ctx) => createSchedule(ctx, req.body)),
+    (req, reply) =>
+      write(req, reply, 201, (ctx) => createSchedule(ctx, req.body, { undoable: true })),
   );
 
   app.patch(

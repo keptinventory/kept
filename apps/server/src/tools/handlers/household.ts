@@ -393,24 +393,55 @@ export const createScheduleTool: Handler<'create_schedule'> = {
       (input.every_units !== undefined && 'thingId' in subject
         ? await onlyMeter(op, subject.thingId)
         : undefined);
-    const s = await createSchedule(op, {
-      subject,
-      name: input.name,
-      ...(input.kind ? { kind: input.kind } : {}),
-      ...(input.every_months !== undefined ? { everyMonths: input.every_months } : {}),
-      ...(input.every_units !== undefined ? { everyUnits: String(input.every_units) } : {}),
-      ...(meterId ? { meterId } : {}),
-      ...(input.due_on ? { dueOn: input.due_on } : {}),
-      ...(input.lead_days !== undefined ? { leadDays: input.lead_days } : {}),
-      ...(input.lead_units !== undefined ? { leadUnits: String(input.lead_units) } : {}),
-      ...(input.anchor_on ? { anchorOn: input.anchor_on } : {}),
-      ...(input.anchor_value !== undefined ? { anchorValue: String(input.anchor_value) } : {}),
-    });
+    const s = await createSchedule(
+      op,
+      {
+        subject,
+        name: input.name,
+        ...(input.kind ? { kind: input.kind } : {}),
+        ...(input.every_months !== undefined ? { everyMonths: input.every_months } : {}),
+        ...(input.every_units !== undefined ? { everyUnits: String(input.every_units) } : {}),
+        ...(meterId ? { meterId } : {}),
+        ...(input.due_on ? { dueOn: input.due_on } : {}),
+        ...(input.lead_days !== undefined ? { leadDays: input.lead_days } : {}),
+        ...(input.lead_units !== undefined ? { leadUnits: String(input.lead_units) } : {}),
+        ...(input.anchor_on ? { anchorOn: input.anchor_on } : {}),
+        ...(input.anchor_value !== undefined ? { anchorValue: String(input.anchor_value) } : {}),
+      },
+      // The add is undoable for 7 days, as the route's is (#620).
+      { undoable: true },
+    );
     return {
       data: { ...(await eventOf(op, 'schedule', s.id)), schedule: scheduleItemOf(s) },
     };
   },
 };
+
+/** A schedule's column → the tool's field (`base_*` is what `anchor_*` sets, D162). */
+const SCHEDULE_TOOL_FIELD: Readonly<Record<string, string>> = {
+  name: 'name',
+  every_months: 'every_months',
+  every_units: 'every_units',
+  meter_id: 'meter_id',
+  due_on: 'due_on',
+  lead_days: 'lead_days',
+  lead_units: 'lead_units',
+  base_on: 'anchor_on',
+  base_value: 'anchor_value',
+  active: 'active',
+};
+
+/** The tool fields an update changed, read from its event's diff: a meter the tool filled in
+ * counts, a field sent as it was doesn't. */
+async function changedFieldsOf(op: Op, eventId: string): Promise<string[]> {
+  const { rows } = await op.client.query<{ diff: Record<string, unknown> }>(
+    'SELECT diff FROM public.audit_events WHERE id = $1',
+    [eventId],
+  );
+  return Object.keys(rows[0]?.diff ?? {})
+    .map((k) => SCHEDULE_TOOL_FIELD[k])
+    .filter((k): k is string => k !== undefined);
+}
 
 export const updateScheduleTool: Handler<'update_schedule'> = {
   action: 'schedules-claims.manage',
@@ -443,11 +474,12 @@ export const updateScheduleTool: Handler<'update_schedule'> = {
       ...(f.active !== undefined ? { active: f.active } : {}),
     };
     const after = await updateSchedule(op, s.id, s.version, body);
+    const event = await eventOf(op, 'schedule', s.id);
     return {
       data: {
-        ...(await eventOf(op, 'schedule', s.id)),
+        ...event,
         schedule: scheduleItemOf(after),
-        changed_fields: Object.keys(f),
+        changed_fields: await changedFieldsOf(op, event.audit_event_id),
       },
     };
   },

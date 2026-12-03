@@ -66,7 +66,8 @@ A schedule is a reminder to do something again, by date or by reading.
   [connected app or a personal token](/users/mcp-clients/) adds and changes schedules too: the tools
   `create_schedule` and `update_schedule`, or `POST /api/v1/schedules` and
   `PATCH /api/v1/schedules/{id}` (with `If-Match` from the list's `rowVersion`). `active: false`
-  turns one off; neither deletes one.
+  turns one off; neither deletes one, except that an app or token may undo its own add while
+  nothing has touched it since.
 
 ## Fuel (Complete preset)
 

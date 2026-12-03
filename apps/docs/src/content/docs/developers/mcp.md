@@ -96,7 +96,8 @@ on a `meter_id` (the thing's only meter when left out), `due_on` for a one-off, 
 (`schedules-claims.manage`), the Schedules module (and Counts for a count), the rule's checks and
 the audit are the routes' own: `schedule.create` and `schedule.update`, both undoable for 7 days
 (the create's undo removes the schedule while no later event, completion or count touched it).
-Nothing deletes a schedule; `active: false` turns it off. The two routes are open to a write
+Nothing deletes a schedule, except the undo of an add, made by whoever made it while nothing
+has touched it since (a connection undoes only its own); `active: false` turns one off. The two routes are open to a write
 token too, with If-Match on the list's `rowVersion`.
 
 **No tool trashes, deletes, merges, transfers ownership, reveals a secret, uploads a file or runs

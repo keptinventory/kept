@@ -440,9 +440,10 @@ export type CreateScheduleInput = {
 };
 
 /**
- * POST /api/v1/schedules → 201 Schedule. `undoable: false` writes its event without an undo
- * window, for a caller that records one undoable event of its own for a batch (the starter
- * schedules, starter.ts): one Undo then names that event alone.
+ * POST /api/v1/schedules → 201 Schedule. Its `schedule.create` is undoable for 7 days only when
+ * the caller asks (`opts.undoable`, #620), as `warranty.create` is: the route (the app's sheet and
+ * a personal token) and the MCP tool do; the starter schedules (one batch event of their own,
+ * starter.ts) and an import (undone as a whole) don't.
  */
 export async function createSchedule(
   ctx: Ctx,
@@ -510,7 +511,7 @@ export async function createSchedule(
     'schedule.create',
     null,
     await scheduleRow(client, id),
-    opts.undoable !== false,
+    opts.undoable === true,
   );
   return scheduleView(client, id);
 }

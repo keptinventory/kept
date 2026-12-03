@@ -161,7 +161,7 @@ superiore. La parte di Kept di cui uno strumento ha bisogno è il nome sotto **C
 | `complete_schedule` | modifica | Promemoria | Un'attività programmata è stata fatta, in una data o a un valore del contatore. |
 | `snooze_schedule` | modifica | Promemoria | Rimanda un'attività programmata a una data o a un valore del contatore. |
 | `create_schedule` | modifica | Promemoria | Aggiungi una pianificazione a un oggetto o a un luogo, come fa **Nuova pianificazione**: ogni tot mesi o unità di un contatore (quello che arriva prima), o una volta in una data, con quando ricordarlo e quando è stato fatto l'ultima volta. `kind` `count` pianifica un conteggio di un luogo. Annullabile per 7 giorni. |
-| `update_schedule` | modifica | Promemoria | Modifica una pianificazione come il suo foglio di modifica; `null` svuota un campo. `active` `false` la spegne e `true` la riaccende; niente la elimina. Annullabile per 7 giorni. |
+| `update_schedule` | modifica | Promemoria | Modifica una pianificazione come il suo foglio di modifica; `null` svuota un campo. `active` `false` la spegne e `true` la riaccende; niente la elimina, tranne l'annullamento della propria aggiunta finché niente l'ha toccata da allora. Annullabile per 7 giorni. |
 | `add_warranty` | modifica | Ricevute e garanzie | Registra una garanzia: il suo tipo, e quando finisce o per quanti mesi. |
 | `open_claim` | modifica | Ricevute e garanzie | Apri una richiesta di garanzia per un oggetto. |
 | `update_claim` | modifica | Ricevute e garanzie | Modifica lo stato o il riferimento di una richiesta. |

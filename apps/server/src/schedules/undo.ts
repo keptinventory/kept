@@ -11,7 +11,7 @@ import { conflict } from '../http/errors.js';
 import { gateFor } from '../serialize/gates.js';
 import { moveStock, type StockCtx } from '../services/stock.js';
 import { moneyOff } from '../things/validate.js';
-import { scheduleRow } from './service.js';
+import { requireModule, scheduleRow } from './service.js';
 import { type ServiceImage, serviceImage, serviceRow, stockRecordOf } from './services.js';
 import { type ScheduleRow, scheduleImage } from './view.js';
 
@@ -127,6 +127,8 @@ async function undoScheduleCreate(args: UndoArgs): Promise<void> {
   const id = event.entityId;
   if (event.entityType !== 'schedule' || !id) throw notUndoable();
   const row = await lockedSchedule(args, id);
+  // Schedules off here: the undo waits, as deleting one does (409 `module_off`).
+  await requireModule(args, event.locationId, 'schedules', 'write');
   const who = (type: string, entityId: string) =>
     lastChangedBy(client, event.locationId, { type, id: entityId }, event.at);
   // Every field as the create left it: a field it left empty is not in its diff.

@@ -66,9 +66,8 @@ export async function createStarterSchedules(
             ? { everyUnits: interval.everyUnits, meterId: meter.id }
             : {}),
         },
-        // The batch's own `schedule.starter` undoes them all (#620): an undo window on each
-        // create too would put N more events in the Undo toast, refused once the batch is undone.
-        { undoable: false },
+        // No undo window of its own (#620): the batch's `schedule.starter` undoes them all, and
+        // N more events in the Undo toast would be refused once the batch is undone.
       ),
     );
   }

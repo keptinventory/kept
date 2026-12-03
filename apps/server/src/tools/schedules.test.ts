@@ -233,6 +233,40 @@ describe('create_schedule', () => {
     ).toHaveLength(0);
   });
 
+  it('refuses a meter of another thing, here or in another location', async () => {
+    const van = await createThing(t, ibrahim, home, {
+      name: 'Van',
+      typeId: await builtinType(db, 'car'),
+    });
+    const vanMeter = (van.meters as { id: string }[])[0]?.id;
+    expect(
+      (
+        await refused(ibrahim, 'create_schedule', {
+          thing_id: car.id,
+          name: 'Service',
+          every_units: 1000,
+          meter_id: vanMeter,
+        })
+      ).error,
+    ).toBe('not_found');
+    const truck = await createThing(t, alfred, family, {
+      name: 'Truck',
+      typeId: await builtinType(db, 'car'),
+    });
+    const truckMeter = (truck.meters as { id: string }[])[0]?.id;
+    expect(
+      (
+        await refused(ibrahim, 'create_schedule', {
+          thing_id: car.id,
+          name: 'Service',
+          every_units: 1000,
+          meter_id: truckMeter,
+        })
+      ).error,
+    ).toBe('not_found');
+    expect(await own(db, `SELECT 1 FROM public.schedules WHERE name = 'Service'`)).toHaveLength(0);
+  });
+
   it('is refused to a viewer, a read-only connection, the assistant, where Schedules is off and in another household', async () => {
     const args = { location_id: home.id, thing_id: kettle.id, name: 'Descale', every_months: 3 };
     expect((await refused(talia, 'create_schedule', args)).error).toBe('forbidden');
@@ -299,6 +333,13 @@ describe('update_schedule', () => {
       fields: { every_units: 20000 },
     });
     expect(units.schedule).toMatchObject({ every_units: 20000, meter_id: car.meterId });
+    // What changed, the meter the tool filled in too; a field sent as it was is not listed.
+    expect(units.changed_fields.sort()).toEqual(['every_units', 'meter_id']);
+    const same = await data(louis, 'update_schedule', {
+      schedule_id: id,
+      fields: { name: 'Rotate the tyres', lead_days: 7 },
+    });
+    expect(same.changed_fields).toEqual(['lead_days']);
     const off = await data(louis, 'update_schedule', {
       schedule_id: id,
       fields: { active: false },
@@ -310,6 +351,7 @@ describe('update_schedule', () => {
     const events = await eventsOf(db, home.id, id);
     expect(events.map((e) => e.action)).toEqual([
       'schedule.create',
+      'schedule.update',
       'schedule.update',
       'schedule.update',
       'schedule.update',

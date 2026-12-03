@@ -122,7 +122,7 @@ Une application ne voit que les outils qu’elle peut appeler dans chaque lieu ;
 | `complete_schedule` | modification | Rappels | Une tâche planifiée a été faite, à une date ou à une valeur de compteur. |
 | `snooze_schedule` | modification | Rappels | Reporter une tâche planifiée jusqu’à une date ou une valeur de compteur. |
 | `create_schedule` | modification | Rappels | Ajouter une échéance à un objet ou un lieu, comme le fait **Nouvelle échéance** : tous les tant de mois ou d’unités d’un compteur (le premier atteint), ou une fois à une date, avec quand rappeler et quand ce fut fait la dernière fois. `kind` `count` planifie un inventaire d’un lieu. Annulable pendant 7 jours. |
-| `update_schedule` | modification | Rappels | Modifier une échéance comme sa fiche de modification ; `null` efface un champ. `active` `false` la désactive et `true` la réactive ; rien ne la supprime. Annulable pendant 7 jours. |
+| `update_schedule` | modification | Rappels | Modifier une échéance comme sa fiche de modification ; `null` efface un champ. `active` `false` la désactive et `true` la réactive ; rien ne la supprime, sauf l’annulation de son propre ajout tant que rien n’y a touché depuis. Annulable pendant 7 jours. |
 | `add_warranty` | modification | Reçus et garanties | Enregistrer une garantie : son type, et quand elle se termine ou combien de mois. |
 | `open_claim` | modification | Reçus et garanties | Ouvrir une réclamation de garantie pour un objet. |
 | `update_claim` | modification | Reçus et garanties | Modifier le statut ou la référence d’une réclamation. |
