@@ -30395,11 +30395,11 @@ msgstr "Platz leeren"
 
 #: src/components/things/move-scan.tsx
 msgid "That's a thing, not a place or a box."
-msgstr "Das ist ein Gegenstand, kein Platz und keine Kiste."
+msgstr "Das ist ein Gegenstand, kein Ort und keine Kiste."
 
 #: src/components/things/move-scan.tsx
 msgid "A thing can't go inside itself."
-msgstr "Ein Gegenstand kann nicht in sich selbst."
+msgstr "Ein Gegenstand kann nicht in sich selbst liegen."
 
 #: src/components/things/move-scan.tsx
 msgid "That label is in another location. Choose that location first, or clear Location."
@@ -30411,7 +30411,7 @@ msgstr "In diesen Standort kannst du keine Gegenstände verschieben."
 
 #: src/components/things/move-scan.tsx
 msgid "That label isn't a place or a box in your Kept."
-msgstr "Dieses Etikett ist kein Platz und keine Kiste in deinem Kept."
+msgstr "Dieses Etikett ist kein Ort und keine Kiste in deinem Kept."
 
 #: src/components/things/move-scan.tsx
 msgid "Stop scanning"
@@ -30423,7 +30423,7 @@ msgstr "Er ist schon dort."
 
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
-msgstr "Dieses Etikett ist auf mehr als einem Gegenstand oder Platz."
+msgstr "Dieses Etikett ist auf mehr als einem Gegenstand oder Ort."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"

@@ -30395,7 +30395,7 @@ msgstr "Effacer l'endroit"
 
 #: src/components/things/move-scan.tsx
 msgid "That's a thing, not a place or a box."
-msgstr "C'est un objet, pas un endroit ni une boîte."
+msgstr "C'est un objet, pas un emplacement ni une boîte."
 
 #: src/components/things/move-scan.tsx
 msgid "A thing can't go inside itself."
@@ -30411,7 +30411,7 @@ msgstr "Vous ne pouvez pas déplacer d'objets vers ce lieu."
 
 #: src/components/things/move-scan.tsx
 msgid "That label isn't a place or a box in your Kept."
-msgstr "Cette étiquette n'est ni un endroit ni une boîte de votre Kept."
+msgstr "Cette étiquette n'est ni un emplacement ni une boîte de votre Kept."
 
 #: src/components/things/move-scan.tsx
 msgid "Stop scanning"
@@ -30423,7 +30423,7 @@ msgstr "Il y est déjà."
 
 #: src/components/things/move-scan.tsx
 msgid "That label is on more than one thing or place."
-msgstr "Cette étiquette est sur plus d'un objet ou endroit."
+msgstr "Cette étiquette est sur plus d'un objet ou emplacement."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"

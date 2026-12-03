@@ -22429,11 +22429,11 @@ msgstr "Đầy đủ"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the location"
-msgstr "Xóa địa điểm"
+msgstr "Bỏ chọn địa điểm"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the place"
-msgstr "Xóa vị trí"
+msgstr "Bỏ chọn vị trí"
 
 #: src/components/things/move-scan.tsx
 msgid "That's a thing, not a place or a box."
