@@ -10,24 +10,19 @@
  */
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
-import {
-  inventoryApi,
-  useAccounts,
-  useCurrencies,
-  usePlaces,
-  useThings,
-  useTypes,
-} from '@/api/inventory/queries';
+import { inventoryApi, useAccounts, useCurrencies, useTypes } from '@/api/inventory/queries';
 import type { MoveTarget, TypeNode } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import type { LocationDetail, LocationSummary } from '@/api/types';
-import { CheckIcon } from '@/components/icons';
+import { CheckIcon, QrIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
+import { usePlaceTree, useThingsQuery } from '@/components/places/api';
 import { flattenTree } from '@/components/places/tree';
 import { type BrandOption, BrandOptionItem } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
+import { Button } from '@/components/ui/button';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { toast } from '@/components/ui/toast';
 import { useLocationName } from '@/lib/labels';
@@ -255,7 +250,9 @@ const targetOf = (k: string): MoveTarget =>
 
 /**
  * Where a thing goes: a location you can write to, then a room, spot or container in it.
- * `exclude` leaves a thing (and so a move into itself) out of the containers.
+ * `exclude` leaves a thing (and so a move into itself) out of the containers. With `clearable`
+ * (the move sheet, #575) each box has a clear (×) that empties it and opens its list; emptying
+ * the location empties the place too. `onScan` puts a "Scan a label" button beside the place.
  */
 export function WherePicker({
   value,
@@ -263,12 +260,19 @@ export function WherePicker({
   allowOtherLocations = true,
   exclude,
   label,
+  clearable = false,
+  onScan,
+  scanRef,
 }: {
   value: WhereValue;
   onChange: (v: WhereValue) => void;
   allowOtherLocations?: boolean;
   exclude?: string;
   label?: ReactNode;
+  clearable?: boolean;
+  onScan?: () => void;
+  /** The Scan a label button, so the sheet can put the focus back on it after a scan. */
+  scanRef?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useLingui();
   const locationName = useLocationName();
@@ -278,10 +282,14 @@ export function WherePicker({
   const writable = (locations.data ?? []).filter(
     (l) => l.role !== 'viewer' && (!l.hidden || l.id === value.locationId || atOpen.includes(l.id)),
   );
-  const places = usePlaces(value.locationId);
+  // Nothing is asked for while the location is cleared (#575).
+  const places = usePlaceTree(value.locationId);
   // The location's containers, every page: the server's container filter, so a box is offered
   // however many other things the location has.
-  const things = useThings({ locationId: value.locationId, container: 1, limit: 200 });
+  const things = useThingsQuery(
+    { locationId: value.locationId, container: 1, limit: 200 },
+    !!value.locationId,
+  );
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = things;
   const pages = things.data?.pages.length ?? 0;
   useEffect(() => {
@@ -320,29 +328,57 @@ export function WherePicker({
         <Combobox
           label={t`Location`}
           items={writable.map((l) => ({ id: l.id, label: locationName(l) }))}
-          selectedKey={value.locationId}
+          selectedKey={value.locationId || null}
           onSelectionChange={(k) => {
             if (!k || String(k) === value.locationId) return;
             onChange({ locationId: String(k), target: { placeId: '' } });
           }}
+          {...(clearable
+            ? {
+                onClear: () => onChange({ locationId: '', target: { placeId: '' } }),
+                clearLabel: t`Clear the location`,
+              }
+            : {})}
         />
       ) : null}
-      <Combobox<IconOption>
-        label={label ?? t`Room, spot or box`}
-        items={[...placeOptions, ...containerOptions]}
-        selectedKey={
-          'placeId' in value.target && !value.target.placeId ? null : keyOf(value.target)
-        }
-        onSelectionChange={(k) => {
-          if (k) onChange({ locationId: value.locationId, target: targetOf(String(k)) });
-        }}
-        // The current place's name fills the box once its option arrives; typing before that
-        // would be mixed into it.
-        isDisabled={places.isPending || things.isPending}
-        placeholder={t`Search rooms, spots and boxes`}
-      >
-        {(item) => <IconItem item={item} />}
-      </Combobox>
+      <div className="flex items-end gap-2">
+        <Combobox<IconOption>
+          className="min-w-0 flex-1"
+          label={label ?? t`Room, spot or box`}
+          items={[...placeOptions, ...containerOptions]}
+          selectedKey={
+            'placeId' in value.target && !value.target.placeId ? null : keyOf(value.target)
+          }
+          onSelectionChange={(k) => {
+            if (k) onChange({ locationId: value.locationId, target: targetOf(String(k)) });
+          }}
+          // The current place's name fills the box once its option arrives; typing before that
+          // would be mixed into it.
+          isDisabled={places.isPending || things.isPending}
+          // Beside Scan a label the box is narrower: at 375 px the long hint was cut short, in
+          // English too. Its label already says what to search for.
+          placeholder={onScan ? t`Search` : t`Search rooms, spots and boxes`}
+          {...(clearable
+            ? {
+                onClear: () => onChange({ locationId: value.locationId, target: { placeId: '' } }),
+                clearLabel: t`Clear the place`,
+              }
+            : {})}
+        >
+          {(item) => <IconItem item={item} />}
+        </Combobox>
+        {onScan ? (
+          <Button
+            ref={scanRef}
+            variant="secondary"
+            size="icon"
+            aria-label={t`Scan a label`}
+            onPress={onScan}
+          >
+            <QrIcon />
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

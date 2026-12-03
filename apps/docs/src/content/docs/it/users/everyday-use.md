@@ -75,6 +75,7 @@ Dettagli completi: [ricerca](/it/users/search/).
 ## Spostare gli oggetti
 
 - **Sposta** su un oggetto sceglie il nuovo posto o la nuova scatola. Spostare in un altro luogo a cui appartieni avvisa chi ne perderà di vista.
+- In **Sposta**, la × in **Luogo** o in **Stanza, punto o scatola** svuota il campo e apre il suo elenco, così le lettere successive cercano il nuovo; svuotare **Luogo** svuota anche il posto. **Scansiona un’etichetta** accanto al posto legge l'etichetta di un posto o di una scatola, e **Sposta qui** è pronto: scansiona la scatola, **Sposta**, scansiona lo scaffale, **Sposta qui**. Un'etichetta di un altro luogo viene rifiutata finché non scegli quel luogo o svuoti prima **Luogo**.
 - **Il vassoio**: **Prendi** diversi oggetti (dal loro menu, o scansionando), poi apri la destinazione e **Sposta qui**, oppure **Scansiona la destinazione**. Il vassoio resta con te anche offline.
 - **Controllo scatola** su una scatola: spunta ciò che c'è (con un conteggio per "trovati 4 di 6"), aggiungi **Trovato qualcos'altro**, e tutto ciò che resta non spuntato diventa *non è qui*.
 - **Segna come visto** e **Non è qui** mantengono onesto il "visto l'ultima volta", così un oggetto che nessuno ha visto da un po' appare su Home.
