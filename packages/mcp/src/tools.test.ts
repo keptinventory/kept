@@ -133,6 +133,27 @@ describe('TOOL_DEFS', () => {
     expect(TOOL_DEFS.change_lifecycle.annotations.destructiveHint).toBe(false);
   });
 
+  it('move_thing (#547): a rack position as update_thing takes it, optional', () => {
+    const input = TOOL_DEFS.move_thing.input;
+    const base = { thing_id: 'K7D2QX', to_place_id: 'H4M9TR' };
+    expect(input.safeParse(base).success).toBe(true);
+    expect(
+      input.safeParse({
+        ...base,
+        rack_units: 1,
+        rack_at: { u: 12, face: 'front', full: true },
+      }).success,
+    ).toBe(true);
+    expect(input.safeParse({ ...base, rack_at: { u: 12, face: 'side', full: true } }).success).toBe(
+      false,
+    );
+    expect(input.safeParse({ ...base, rack_at: { u: 12 } }).success).toBe(false);
+    const update = TOOL_DEFS.update_thing.input.shape.fields.shape;
+    expect(Object.keys(input.shape)).toEqual(
+      expect.arrayContaining(Object.keys(update).filter((k) => k.startsWith('rack_'))),
+    );
+  });
+
   it('has no tool that trashes, deletes, merges, transfers, reveals, uploads or runs SQL', () => {
     for (const name of TOOL_NAMES) expect(name).not.toMatch(FORBIDDEN_TOOL_NAME);
     expect('trash_thing').toMatch(FORBIDDEN_TOOL_NAME);

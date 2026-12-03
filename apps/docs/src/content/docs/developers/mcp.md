@@ -75,7 +75,10 @@ thing page's purchase sheet does with the purchase routes (#348).
 (Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
 `child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
 rack page's Change rack, or Set up as a rack on a place with no layout, refused with
-`rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is Move up /
+`rack.reason: 'gear_above'` while gear would end above the top); `move_thing` takes `update_thing`'s
+`rack_units` and `rack_at` (#547) and, after the move, sets them with `updateThing()` in the same
+transaction, so a taken unit refuses the whole call (its hint names the gear there by id, never by
+name, D179; `update_thing` says it the same way); `move: 'up' | 'down'` is Move up /
 Move down in its parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
 `apps/server/src/places/service.ts`, so the role check, If-Match (the assistant's card sends the
 place's version), the custom-field validation and the audit are the route's own: `place.update` or

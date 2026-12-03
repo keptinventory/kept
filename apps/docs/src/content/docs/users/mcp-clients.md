@@ -147,7 +147,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `upcoming` | read | Reminders | What is due, overdue or expiring soon: schedules, warranties, loans and low stock. |
 | `add_thing` | change | | Add one or more things, with a new place if it doesn't exist yet, and every field the app's create sheet sets (see below). |
 | `update_thing` | change | | Change any of a thing's fields the app's edit form changes (see below); `null` clears one. |
-| `move_thing` | change | | Move a thing, or some of a quantity, to another place or container. |
+| `move_thing` | change | | Move a thing, or some of a quantity, to another place or container. Into a rack, `rack_units` and `rack_at` (as `update_thing` takes them) put it at a unit in the same step; a unit that is taken is refused with the id of the gear there, and nothing moves. |
 | `mark_seen` | change | | I just saw this thing where Kept says it is. |
 | `change_lifecycle` | change | | Change a thing's lifecycle, as **Change lifecycle** and **Archive** do: sold, given away, lost, thrown away, archived or another end, with when, who it went to, what it sold for and a note, or back in use with `in_use`. Each call sends the whole end, so a detail it leaves out is cleared. Kept keeps the thing and its history, and it can be undone for 7 days. |
 | `create_place` | change | | Add a place under another place, or at the top of the location. With `template`, add furniture and a place for each of its compartments in one step, as [Furniture with compartments](/users/locations/#furniture-with-compartments) does; one Undo takes it all back. A rack template takes `units` and `numbering` ([Racks](/users/locations/#racks)). A room takes its real size, `width_cm` and `length_cm` (50 cm to 100 m), and goes on the [map](/users/location-map/) with it. `template` also takes one of your templates by name ([`list_place_templates`](#the-tools)); if two share the name, Kept lists them and asks which. |
@@ -190,7 +190,8 @@ all, so a purchase can be only a date and a shop); `update_thing` also takes its
 its line on the receipt, the price of one with its currency and the notes, changing the purchase
 it has or recording one, as the thing page does. Gear in a rack takes `rack_units` (its height, 0 beside
 the rails) and `rack_at` (the lowest unit number it takes in the rack's own numbering, as `get_thing` gives it, its face and full depth or not),
-refused as the app refuses a taken unit. A price needs Money on and a role that
+refused as the app refuses a taken unit (the hint names the gear there by id). `move_thing` takes
+the same two fields to put gear in at a unit as it moves. A price needs Money on and a role that
 sees money, as in the app; a minimum needs **Things you run out of**. A type Kept doesn't know is
 left out and the answer's `not_set` says so; the assistant's card
 shows it as "not set" with a picker.

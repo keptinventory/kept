@@ -345,6 +345,40 @@ async function rackAtStored(
   return { ...at, u: startFromShown(rack, at.u, units) };
 }
 
+/**
+ * A rack height and unit in range, as the route's own schemas have them (the tools' schema leaves
+ * the ranges out: the assistant's tools have a size budget), so a height past them is a sentence,
+ * not the database's refusal.
+ */
+function checkRack(units: number | null | undefined, at: RackPosition | null | undefined): void {
+  if (units !== undefined && units !== null && !RackUnitsBody.safeParse(units).success) {
+    throw invalid(
+      `Check body.rackUnits: a height of 0 to ${RACK_LIMITS.gear} units, like 1, 1.5 or 2.`,
+    );
+  }
+  if (at && !RackPositionBody.safeParse(at).success) {
+    throw invalid(`Check body.rackAt.u: a unit from 1 to ${RACK_LIMITS.units}.`);
+  }
+}
+
+/**
+ * The route's "U12 is taken by <its name>" (templates/racks.ts) as a tool says it (#547): the gear
+ * there by id, since a name is people's words and a tool's hint never carries them (D179).
+ */
+function rackRefusal(err: unknown): unknown {
+  if (!(err instanceof AppError) || err.code !== 'conflict') return err;
+  const rack = err.extra?.rack as
+    | { reason?: string; u?: number; face?: string; by?: { id?: string } }
+    | undefined;
+  if (rack?.reason !== 'taken') return err;
+  return new AppError(
+    'conflict',
+    409,
+    `Check body.rackAt.u: U${rack.u} (${rack.face}) is taken by gear (id ${rack.by?.id}).`,
+    { rack: { reason: 'taken', u: rack.u, face: rack.face, by: { id: rack.by?.id } } },
+  );
+}
+
 export const updateThingTool: Handler<'update_thing'> = {
   action: 'things.edit',
   subjectLocation: (client, input) => locationOfRef(client, input.thing_id),
@@ -375,20 +409,8 @@ export const updateThingTool: Handler<'update_thing'> = {
       );
     }
     // #373: gear in a rack, checked as the app's position sheet is.
-    // The tool's schema leaves the ranges out (the assistant's tools have a size budget): the
-    // route's own schemas check them here, so a height past them is a sentence, not the
-    // database's refusal.
-    if (f.rack_units !== undefined) {
-      if (f.rack_units !== null && !RackUnitsBody.safeParse(f.rack_units).success) {
-        throw invalid(
-          `Check body.rackUnits: a height of 0 to ${RACK_LIMITS.gear} units, like 1, 1.5 or 2.`,
-        );
-      }
-      body.rackUnits = f.rack_units;
-    }
-    if (f.rack_at && !RackPositionBody.safeParse(f.rack_at).success) {
-      throw invalid(`Check body.rackAt.u: a unit from 1 to ${RACK_LIMITS.units}.`);
-    }
+    checkRack(f.rack_units, f.rack_at);
+    if (f.rack_units !== undefined) body.rackUnits = f.rack_units;
     if (f.rack_at !== undefined) {
       body.rackAt = f.rack_at === null ? null : await rackAtStored(op, id, f.rack_at, f.rack_units);
     }
@@ -423,7 +445,11 @@ export const updateThingTool: Handler<'update_thing'> = {
     // The route's operation: secret keys in `custom` are refused (they have their own route,
     // D116), a money value where the gate hides money is `module_off`, and a changed row
     // since the proposal is 412 (D156).
-    if (Object.keys(body).length > 0) await updateThing(op, id, expected, body);
+    if (Object.keys(body).length > 0) {
+      await updateThing(op, id, expected, body).catch((err: unknown) => {
+        throw rackRefusal(err);
+      });
+    }
     const purchaseId =
       f.purchase !== undefined ? await setPurchase(op, loc.id, id, f.purchase) : null;
     if (f.keep_at_least !== undefined) {
@@ -586,12 +612,27 @@ export const moveThing: Handler<'move_thing'> = {
       throw invalid('Give exactly one of to_place_id and to_container_id.');
     }
     const to = await targetIn(op.client, loc.id, raw);
+    checkRack(input.rack_units, input.rack_at);
     const { moved } = await moveThings(
       op,
       { thingIds: [id], to, ...(input.quantity !== undefined ? { quantity: input.quantity } : {}) },
       op.ifMatch ?? null,
     );
     const movedId = moved[0] as string;
+    // #547: into a rack at a unit, in the same transaction: the position sheet's own update
+    // (updateThing, undoable `thing.update`) on the thing that moved, the split-off part when a
+    // quantity moved. A refused unit refuses the whole call, so nothing moves.
+    if (input.rack_units !== undefined || input.rack_at !== undefined) {
+      const body: UpdateBody = {};
+      if (input.rack_units !== undefined) body.rackUnits = input.rack_units;
+      if (input.rack_at !== undefined) {
+        body.rackAt = await rackAtStored(op, movedId, input.rack_at, input.rack_units);
+      }
+      const { row_version } = await liveThing(op.client, movedId);
+      await updateThing(op, movedId, row_version, body).catch((err: unknown) => {
+        throw rackRefusal(err);
+      });
+    }
     return {
       data: {
         ...(await writeResult(op, 'thing', movedId)),

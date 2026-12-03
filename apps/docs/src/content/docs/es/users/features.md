@@ -22,7 +22,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   compartimentos; sus etiquetas siguen funcionando. Tus plantillas tienen imagen, enlace del producto y medidas exteriores; copia una o deja que una app de IA la cree.
 - **[Bastidores](/es/users/locations/#bastidores)**: un bastidor de servidor en unidades de rack
   (U), con lo que ocupa cada unidad, en su página y en el mapa. Se rechazan dos equipos en una
-  unidad, o uno que pasa del tope. Mueve el equipo arrastrando o con el teclado, pon algo en unidades libres y escanea o busca la dirección de una unidad, `RACK1-U12`.
+  unidad, o uno que pasa del tope. Mueve el equipo arrastrando o con el teclado, pon algo en unidades libres y escanea o busca la dirección de una unidad, `RACK1-U12`. Por MCP, `move_thing` coloca el equipo en una unidad al moverlo.
 - **[Medidas](/es/users/locations/#medidas-cabe-aquí)**: medidas en objetos y lugares, compartimentos con medidas
   sacadas de su mueble y una respuesta clara al mover algo: **Cabe**, o **Sobran 4 cm de ancho**.
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.

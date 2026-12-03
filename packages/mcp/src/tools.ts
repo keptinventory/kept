@@ -387,6 +387,15 @@ export const addThingItem = z
   })
   .extend(z.object(thingFields).partial().shape);
 
+/** Gear in a rack (#373): its height and its unit, as the thing page's position sheet sets them;
+ * update_thing changes them, move_thing sets them on the way in (#547). */
+const rackFields = {
+  rack_units: z.number().describe('Height in U; 0: beside the rails'),
+  rack_at: z
+    .object({ u: z.number(), face: z.enum(RACK_FACES), full: z.boolean() })
+    .describe('u: lowest unit, as the rack numbers them'),
+};
+
 /** update_thing's fields: each of a thing's fields; `null` clears one. */
 const updateFields = z
   .object({
@@ -400,11 +409,8 @@ const updateFields = z
     provenance_notes: z.string().max(2000).nullable(),
     // #373: gear in a rack, as the thing page's position sheet sets it (the service checks the
     // ranges: the assistant's tools have a size budget).
-    rack_units: z.number().nullable().describe('Height in U; 0: beside the rails'),
-    rack_at: z
-      .object({ u: z.number(), face: z.enum(RACK_FACES), full: z.boolean() })
-      .nullable()
-      .describe('u: lowest unit, as the rack numbers them'),
+    rack_units: rackFields.rack_units.nullable(),
+    rack_at: rackFields.rack_at.nullable(),
     // #348, #215: the purchase as the thing page edits it; changes it or records one.
     // Plain strings in the schema the model reads (the service checks the date, the amount and
     // the currency, as the purchase routes do): the assistant's tools have a size budget.
@@ -890,7 +896,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'move_thing',
     title: 'Move a thing',
     description:
-      'Move a thing to another place or container. Give a quantity to move only some of them (the rest stay).',
+      'Move a thing to another place or container. Give a quantity to move only some of them (the rest stay). rack_at: its unit in a rack.',
     scope: 'write',
     module: null,
     since: 6,
@@ -900,6 +906,9 @@ export const TOOL_DEFS = Object.freeze({
       to_place_id: idOrCode.optional(),
       to_container_id: idOrCode.optional(),
       quantity: z.number().int().min(1).optional(),
+      // #547: where it goes in a rack, as update_thing takes it; left out, it has no unit yet.
+      rack_units: rackFields.rack_units.optional(),
+      rack_at: rackFields.rack_at.optional(),
     }),
     output: writeResult.extend({ thing: thingRef, split_from: uuid.optional() }),
   }),
