@@ -29,7 +29,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   misura.
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
   cestino da cui ripristinare.
-- **[Spostare con la scansione](/it/users/everyday-use/)**: in **Sposta**, **Scansiona un’etichetta**
+- **[Spostare con la scansione](/it/users/everyday-use/#spostare-gli-oggetti)**: in **Sposta**, **Scansiona un’etichetta**
   legge lo scaffale o la scatola di destinazione; la × di ogni campo avvia una nuova ricerca.
 - **[Precedente e successivo](/it/users/things/)**: nella pagina di un oggetto, scorri gli oggetti
   dello stesso posto o scatola, anche con `[` e `]`; **Salva e avanti** li modifica uno dopo l'altro.

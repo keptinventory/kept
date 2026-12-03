@@ -45,6 +45,9 @@ export const UNDOABLE_ACTIONS: ReadonlySet<string> = new Set([
   'thing.lifecycle',
   'thing.move',
   'thing.trash',
+  // #631: a link made or removed (things/undo.ts).
+  'thing.link',
+  'thing.unlink',
   'place.update',
   'place.move',
   'place.trash',
@@ -69,8 +72,9 @@ export const UNDOABLE_ACTIONS: ReadonlySet<string> = new Set([
   // Step 4 (D150; the plan's "undoable" rows), as registered so far: an expiring document
   // changed, deleted or renewed (paperwork/undo.ts); an exchange rate set or deleted and a
   // valuation changed or deleted (money/undo.ts); an incident changed, deleted, or its things
-  // changed (incidents/undo.ts); a schedule deleted and a service record logged by completing,
-  // changed or deleted (schedules/undo.ts). Plain creates never are.
+  // changed (incidents/undo.ts); a schedule added, changed, snoozed, skipped, unsnoozed or
+  // deleted, and a service record logged by completing, changed or deleted (schedules/undo.ts).
+  // Other creates have no undo here; a schedule's does (#641).
   'document.update',
   'document.delete',
   'document.renew',
@@ -81,6 +85,11 @@ export const UNDOABLE_ACTIONS: ReadonlySet<string> = new Set([
   'incident.update',
   'incident.delete',
   'incident.things',
+  'schedule.create',
+  'schedule.update',
+  'schedule.snooze',
+  'schedule.skip',
+  'schedule.unsnooze',
   'schedule.delete',
   'service_record.create',
   'service_record.update',

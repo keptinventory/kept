@@ -7,6 +7,7 @@ import {
   TOOL_DEFS,
   type ToolName,
 } from '@kept/mcp';
+import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
@@ -235,6 +236,82 @@ describe('undo of a link, and a long list of links', () => {
     ]);
   });
 
+  it('refuses to undo a link another removal takes while the undo waits, and records nothing', async () => {
+    const strap = await createThing(t, ibrahim, home, { name: 'Shoulder strap' });
+    const made = await data(louis, 'link_things', {
+      thing_id: strap.id,
+      to_thing_id: mower.id,
+      kind: 'accessory_of',
+    });
+    // A removal in another transaction holds the row: the undo reads it (no lock), then its
+    // DELETE waits, and finds nothing left once that removal commits.
+    const other = new pg.Client({ connectionString: db.urls.owner });
+    await other.connect();
+    try {
+      await other.query('BEGIN');
+      await other.query('DELETE FROM public.thing_links WHERE id = $1', [made.link.id]);
+      const { rows: me } = await other.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+      const undo = call(t, `/api/v1/audit/${made.audit_event_id}/undo`, { as: louis, body: {} });
+      for (let i = 0; ; i += 1) {
+        const [w] = await own<{ n: number }>(
+          db,
+          'SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1 = ANY (pg_blocking_pids(pid))',
+          [me[0]?.pid],
+        );
+        if ((w?.n ?? 0) > 0) break;
+        if (i > 200) throw new Error('the undo never waited on the removal');
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      await other.query('COMMIT');
+      const res = await undo;
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.body).toContain('that link is gone already');
+    } finally {
+      await other.end();
+    }
+    expect((await eventsOf(db, home.id, made.link.id)).map((e) => e.action)).toEqual([
+      'thing.link',
+    ]);
+  });
+
+  it('a removal that finds the link taken by another while it waits answers 404 and records nothing', async () => {
+    const bag = await createThing(t, ibrahim, home, { name: 'Grass bag' });
+    const made = await data(louis, 'link_things', {
+      thing_id: bag.id,
+      to_thing_id: mower.id,
+      kind: 'accessory_of',
+    });
+    const other = new pg.Client({ connectionString: db.urls.owner });
+    await other.connect();
+    try {
+      await other.query('BEGIN');
+      await other.query('DELETE FROM public.thing_links WHERE id = $1', [made.link.id]);
+      const { rows: me } = await other.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+      const removal = call(t, `/api/v1/thing-links/${made.link.id}`, {
+        as: louis,
+        method: 'DELETE',
+      });
+      for (let i = 0; ; i += 1) {
+        const [w] = await own<{ n: number }>(
+          db,
+          'SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1 = ANY (pg_blocking_pids(pid))',
+          [me[0]?.pid],
+        );
+        if ((w?.n ?? 0) > 0) break;
+        if (i > 200) throw new Error('the removal never waited on the other one');
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      await other.query('COMMIT');
+      const res = await removal;
+      expect(res.statusCode, res.body).toBe(404);
+    } finally {
+      await other.end();
+    }
+    expect((await eventsOf(db, home.id, made.link.id)).map((e) => e.action)).toEqual([
+      'thing.link',
+    ]);
+  });
+
   it('get_thing says how many links there are when it lists only the first 20', async () => {
     const hub = await createThing(t, ibrahim, home, { name: 'USB hub' });
     for (let i = 0; i < 21; i += 1) {
@@ -300,6 +377,77 @@ describe('unlink_things', () => {
         })
       ).error,
     ).toBe('not_found');
+  });
+
+  it('finds a related or bundled link from either thing, and a one-way kind only as it was made', async () => {
+    const case_ = await createThing(t, ibrahim, home, { name: 'Carry case' });
+    const related = await data(ibrahim, 'link_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
+    const reversed = await data(louis, 'unlink_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    expect(reversed.link_id).toBe(related.link.id);
+    expect(await links(case_.id)).toEqual([]);
+
+    // Both directions made: each order removes its own link, not the other.
+    const there = await data(ibrahim, 'link_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
+    const back = await data(ibrahim, 'link_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    const fromMower = await data(louis, 'unlink_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    expect(fromMower.link_id).toBe(back.link.id);
+    expect((await links(case_.id)).map((l) => l.id)).toEqual([there.link.id]);
+    await data(ibrahim, 'link_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    const fromCase = await data(louis, 'unlink_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
+    expect(fromCase.link_id).toBe(there.link.id);
+    expect((await links(case_.id)).map((l) => [l.from_thing_id, l.kind])).toEqual([
+      [mower.id, 'related'],
+    ]);
+    await data(louis, 'unlink_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
+    expect(await links(case_.id)).toEqual([]);
+
+    const accessory = await data(ibrahim, 'link_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'accessory_of',
+    });
+    expect(
+      (
+        await refused(louis, 'unlink_things', {
+          thing_id: mower.id,
+          to_thing_id: case_.id,
+          kind: 'accessory_of',
+        })
+      ).error,
+    ).toBe('not_found');
+    expect((await links(case_.id)).map((l) => l.id)).toEqual([accessory.link.id]);
   });
 
   it('is refused to a viewer and another household, and leaves the link', async () => {

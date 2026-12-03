@@ -110,7 +110,7 @@ entier. Sur ordinateur, ⌘K ou Ctrl+K ouvre la même recherche depuis n'importe
 
 - **Déplacer** sur un objet choisit le nouvel emplacement ou la nouvelle boîte. Un déplacement
   vers un autre lieu auquel vous appartenez avertit ceux qui risquent de perdre l'objet de vue.
-- Dans **Déplacer**, le × de **Lieu** ou de **Pièce, endroit ou boîte** vide le champ et ouvre sa liste : les lettres suivantes cherchent le nouveau ; vider **Lieu** vide aussi l'endroit. **Scannez une étiquette** à côté de l'endroit lit l'étiquette d'un endroit ou d'une boîte, et **Déplacer ici** est prêt : scannez la boîte, **Déplacer**, scannez l'étagère, **Déplacer ici**. Une étiquette d'un autre lieu est refusée tant que vous n'avez pas choisi ce lieu ou vidé **Lieu**.
+- Dans **Déplacer**, le × de **Lieu** ou de **Pièce, endroit ou boîte** vide le champ et ouvre sa liste : il suffit de taper pour chercher le nouveau ; vider **Lieu** vide aussi **Pièce, endroit ou boîte**. **Scannez une étiquette**, juste à côté, lit l'étiquette d'un emplacement ou d'une boîte, et **Déplacer ici** est prêt : scannez la boîte, **Déplacer**, scannez l'étagère, **Déplacer ici**. Une étiquette d'un autre lieu est refusée tant que vous n'avez pas choisi ce lieu ou vidé **Lieu**.
 - **Le plateau** : **Prendre** plusieurs objets (depuis leur menu, ou par scan), puis ouvrir la
   destination et **Déplacer ici**, ou **Scanner la destination**. Le plateau reste avec vous
   hors ligne.

@@ -1333,7 +1333,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'unlink_things',
     title: 'Unlink two things',
     description:
-      'Remove a link between two things: its id (get_thing lists them), or the two things and the kind. The things stay as they are.',
+      'Remove a link between two things: its id (get_thing lists them), or the two things and the kind in the direction it was made (`bundled_with` and `related` either way). The things stay.',
     scope: 'write',
     module: null,
     since: '1.x',

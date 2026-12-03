@@ -372,8 +372,8 @@ async function undoLink(args: UndoArgs): Promise<void> {
   if (event.entityType !== 'thing_link' || !id) throw notUndoable();
   const made = linkImageOf(args, 'after');
   const { rows } = await client.query<LinkImage & { location_id: string }>(
-    // No FOR UPDATE: kept_app has no UPDATE on links (0016); the undo route's advisory lock
-    // keeps a second undo of this event out, and a delete of a row already gone deletes nothing.
+    // No FOR UPDATE: kept_app has no UPDATE on links (0016). The undo route's advisory lock
+    // keeps a second undo of this event out; the DELETE below checks it removed the row.
     `SELECT location_id, from_thing_id, to_thing_id, kind FROM public.thing_links WHERE id = $1`,
     [id],
   );
@@ -401,7 +401,13 @@ async function undoLink(args: UndoArgs): Promise<void> {
     throw undoConflict(['link'], who);
   }
   await requireRole(client, event.locationId, 'things.edit');
-  await client.query('DELETE FROM public.thing_links WHERE id = $1', [id]);
+  // The read above took no lock, so a removal in between leaves nothing to delete: say so, and
+  // record no undo of a link this didn't remove.
+  const { rowCount: removed } = await client.query(
+    'DELETE FROM public.thing_links WHERE id = $1 RETURNING id',
+    [id],
+  );
+  if (!removed) throw conflict("Can't undo: that link is gone already.");
   await args.audit({
     action: 'thing.link',
     entity: { type: 'thing_link', id },

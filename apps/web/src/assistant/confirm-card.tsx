@@ -913,8 +913,11 @@ export function ConfirmCard({
         const boxes = done.every((r) => r.verb === 'box' || r.verb === 'boxes');
         // #547: a move into a rack is the move and its unit; undone one at a time, a refused
         // unit would still let the move back, and the move clears whatever unit it holds then.
+        // Only the move's own events: an add confirmed beside it has several, and stays per item.
         const pairs = confirmed.some(
-          (r) => (r.audit?.eventIds?.length ?? 0) > 1 && done.some((d) => d.tool === 'move_thing'),
+          (r) =>
+            (r.audit?.eventIds?.length ?? 0) > 1 &&
+            done.some((d) => d.proposalId === r.id && d.tool === 'move_thing'),
         );
         const together = boxes || pairs;
         const title = boxes ? turned(events.length) : summary(done);
@@ -922,7 +925,11 @@ export function ConfirmCard({
         offerUndo(
           { title },
           events,
-          together ? { together } : thing && 'id' in thing ? { thingId: thing.id } : {},
+          // A refused undo still offers "Open the thing", together or not.
+          {
+            ...(together ? { together } : {}),
+            ...(thing && 'id' in thing ? { thingId: thing.id } : {}),
+          },
         );
         setOutcome({ kind: 'done', title });
       }

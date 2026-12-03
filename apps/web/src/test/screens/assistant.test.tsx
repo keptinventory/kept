@@ -296,6 +296,31 @@ describe('the confirmation card', () => {
     expect(sent.eventIds).toHaveLength(2);
     // Never one at a time: a refused unit leaves the move as it is.
     expect(mock.calls.filter((c) => /\/audit\/[^/]+\/undo$/.test(c.path))).toEqual([]);
+    // The refusal still offers the thing, to see what changed.
+    expect(await screen.findByRole('button', { name: 'Open the thing' })).toBeInTheDocument();
+  });
+
+  it('undoes a plain move and a list added with it one at a time, not as a pair', async () => {
+    const { user, mock } = await renderApp(GARAGE);
+    mock.on('POST', '/api/v1/audit/:id/undo', () => reply(200, { undone: true }));
+    // One card: the move (one event) and the spoken list (a new place and three things).
+    const list = assistantMock(mock.state).proposals.find((x) => x.id === A.proposal.list);
+    if (!list) throw new Error('no list fixture');
+    Object.assign(list, {
+      batchId: A.batch.open,
+      threadId: A.thread.found,
+      turnId: A.turn.proposed,
+    });
+    await assistantButton();
+    act(() => showThread(A.thread.found));
+    const s = await sheet();
+    const confirm = await within(s).findByRole('button', { name: 'Confirm 4' });
+    await user.click(confirm);
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(mock.calls.filter((c) => /\/audit\/[^/]+\/undo$/.test(c.path))).toHaveLength(5),
+    );
+    expect(mock.calls.filter((c) => c.path === inventoryPaths.undoTogether)).toEqual([]);
   });
 
   it('shows an expired card and a changed-since card without Confirm', async () => {

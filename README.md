@@ -98,8 +98,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   in the same place. Furniture with
   compartments you can turn, merge and split, from templates with a picture that you copy or
   make over MCP;
-  [server racks](https://keptinventory.info/users/locations/#racks) in rack units, gear dragged
-  between units or put at one over MCP, and unit addresses like `RACK1-U12`.
+  [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
+  drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.
   [Sizes](https://keptinventory.info/users/locations/#sizes-does-it-fit-here) on things and places, so
   Kept says "Fits" or "Too wide by 4 cm" before you move something. A place tree you
   can widen, collapse or keep beside the page, which keeps its place as you go. An icon of its own
@@ -115,8 +115,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   it goes to. Scan sessions count a shelf,
   pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
   scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
-  cameras; on a phone, sheets stay above the keyboard. The installed app's icon has Scan and
-  Scan session shortcuts.
+  cameras; on a phone, sheets stay above the keyboard. On Android and computers, the installed
+  app's icon has Scan and Scan session shortcuts (iPhone has none for web apps).
 - **Lending and borrowing.** Who has what and when it's due back; borrowers need no account.
   Reminders before and after the due date, one list of everything out, and each thing's trail of
   who had it and how it came back ([lending](https://keptinventory.info/users/lending/)).

@@ -28,7 +28,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar.
-- **[Mover escaneando](/es/users/everyday-use/)**: en **Mover**, **Escanear una etiqueta** lee el
+- **[Mover escaneando](/es/users/everyday-use/#mover-objetos)**: en **Mover**, **Escanear una etiqueta** lee el
   estante o la caja de destino; la × de cada campo empieza una búsqueda nueva.
 - **[Anterior y siguiente](/es/users/things/)**: en la página de un objeto, recorre los objetos del
   mismo lugar o caja, también con `[` y `]`; **Guardar y pasar al siguiente** los edita uno tras otro.

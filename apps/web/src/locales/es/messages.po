@@ -30387,11 +30387,11 @@ msgstr "Completo"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the location"
-msgstr "Borrar la ubicación"
+msgstr "Quitar la ubicación"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the place"
-msgstr "Borrar el lugar"
+msgstr "Quitar el lugar"
 
 #: src/components/things/move-scan.tsx
 msgid "That's a thing, not a place or a box."

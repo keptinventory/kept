@@ -21567,6 +21567,10 @@ msgstr "Нещодавня активність"
 msgid "Recent batches"
 msgstr "Останні партії"
 
+#: src/routes/_app/labels.tsx
+msgid "<0>{where}</0>, {stock}, {when}"
+msgstr "<0>{where}</0>, {stock}, {when}"
+
 #: src/components/connections/recent-changes.tsx
 msgid "Recent changes by connections"
 msgstr "Останні зміни від з’єднань"

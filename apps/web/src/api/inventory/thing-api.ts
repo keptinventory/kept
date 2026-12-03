@@ -48,8 +48,9 @@ export const thingApi = {
     written.post<ThingView>(p.thingRetype(id), body, ifMatch(rowVersion)),
   duplicate: (id: string, body: DuplicateBody = {}) =>
     api.post<ThingView>(p.thingDuplicate(id), body),
-  addLink: (id: string, body: CreateLinkBody) => api.post<ThingLink>(p.thingLinks(id), body),
-  removeLink: (linkId: string) => api.del(p.thingLink(linkId)),
+  /** Undoable (D150, #631): `thing.link` / `thing.unlink`'s event id. */
+  addLink: (id: string, body: CreateLinkBody) => written.post<ThingLink>(p.thingLinks(id), body),
+  removeLink: (linkId: string) => written.del(p.thingLink(linkId)),
   /** Owners and admins, If-Match; a 409 `reason: 'discards'` lists what it would lose. */
   convertToPlace: (id: string, rowVersion: number, body: ConvertToPlaceBody = {}) =>
     api.post<ConvertToPlaceResult>(p.thingConvertToPlace(id), body, ifMatch(rowVersion)),

@@ -388,4 +388,82 @@ describe('a schedule added and changed with a personal token (#620)', () => {
       );
     }
   });
+
+  /** Schedules off in Home while `fn` runs. */
+  async function schedulesOff(fn: () => Promise<void>): Promise<void> {
+    await own(
+      db,
+      `INSERT INTO public.location_modules (location_id, module, enabled)
+       VALUES ($1, 'schedules', false)
+       ON CONFLICT (location_id, module) DO UPDATE SET enabled = false`,
+      [home.id],
+    );
+    try {
+      await fn();
+    } finally {
+      await own(
+        db,
+        `DELETE FROM public.location_modules WHERE location_id = $1 AND module = 'schedules'`,
+        [home.id],
+      );
+    }
+  }
+
+  it('undoing a snooze waits while Schedules is off (409 module_off), and leaves it snoozed', async () => {
+    const made = ok(
+      await call(t, '/api/v1/schedules', {
+        as: ibrahim,
+        body: { subject: { thingId: heater.id }, name: 'Check the anode', everyMonths: 24 },
+      }),
+      201,
+    ) as Json;
+    ok(
+      await call(t, `/api/v1/schedules/${made.id}/snooze`, {
+        as: ibrahim,
+        body: { untilDate: '2099-01-01' },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    const snooze = (await eventsOfSchedule(made.id as string)).find(
+      (e) => e.action === 'schedule.snooze',
+    );
+    await schedulesOff(async () => {
+      const off = await call(t, `/api/v1/audit/${snooze?.id}/undo`, { as: ibrahim, body: {} });
+      expect(off.statusCode, off.body).toBe(409);
+      expect(off.json()).toMatchObject({ code: 'module_off' });
+    });
+    const [row] = await own<{ snoozed_until: unknown }>(
+      db,
+      'SELECT snoozed_until FROM public.schedules WHERE id = $1',
+      [made.id],
+    );
+    expect(row?.snoozed_until).not.toBeNull();
+  });
+
+  it('undoing a delete waits while Schedules is off (409 module_off), and brings nothing back', async () => {
+    const made = ok(
+      await call(t, '/api/v1/schedules', {
+        as: ibrahim,
+        body: { subject: { thingId: heater.id }, name: 'Bleed the radiators', everyMonths: 12 },
+      }),
+      201,
+    ) as Json;
+    const gone = await call(t, `/api/v1/schedules/${made.id}`, {
+      as: ibrahim,
+      method: 'DELETE',
+      headers: { 'if-match': '1' },
+    });
+    expect(gone.statusCode, gone.body).toBeLessThan(300);
+    const del = (await eventsOfSchedule(made.id as string)).find(
+      (e) => e.action === 'schedule.delete',
+    );
+    await schedulesOff(async () => {
+      const off = await call(t, `/api/v1/audit/${del?.id}/undo`, { as: ibrahim, body: {} });
+      expect(off.statusCode, off.body).toBe(409);
+      expect(off.json()).toMatchObject({ code: 'module_off' });
+    });
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [made.id])).toHaveLength(
+      0,
+    );
+  });
 });

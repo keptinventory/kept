@@ -8292,6 +8292,9 @@ msgstr "{n, plural, one {# 个标签} other {# 个标签}}"
 msgid "Recent batches"
 msgstr "最近批次"
 
+msgid "<0>{where}</0>, {stock}, {when}"
+msgstr "<0>{where}</0>，{stock}，{when}"
+
 msgid "Printed"
 msgstr "已打印"
 
@@ -13630,7 +13633,7 @@ msgid "Some changes couldn't be saved. Ask again."
 msgstr "部分更改未能保存，请重新尝试。"
 
 msgid "Expired, ask again"
-msgstr "已过期，请重新申请"
+msgstr "已过期，请重新提问"
 
 msgid "Nothing was changed"
 msgstr "未作任何更改"
