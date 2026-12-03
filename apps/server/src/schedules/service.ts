@@ -439,8 +439,16 @@ export type CreateScheduleInput = {
   anchorValue?: string | undefined;
 };
 
-/** POST /api/v1/schedules → 201 Schedule. */
-export async function createSchedule(ctx: Ctx, body: CreateScheduleInput): Promise<Schedule> {
+/**
+ * POST /api/v1/schedules → 201 Schedule. `undoable: false` writes its event without an undo
+ * window, for a caller that records one undoable event of its own for a batch (the starter
+ * schedules, starter.ts): one Undo then names that event alone.
+ */
+export async function createSchedule(
+  ctx: Ctx,
+  body: CreateScheduleInput,
+  opts: { undoable?: boolean } = {},
+): Promise<Schedule> {
   const { client } = ctx;
   const subject = await subjectOfInput(client, body.subject);
   await requireModule(ctx, subject.locationId, MODULE, 'write');
@@ -497,7 +505,13 @@ export async function createSchedule(ctx: Ctx, body: CreateScheduleInput): Promi
     ],
   );
   // Undoable for 7 days (#620): the undo removes it while nothing changed it since (undo.ts).
-  await auditSchedule(ctx, 'schedule.create', null, await scheduleRow(client, id), true);
+  await auditSchedule(
+    ctx,
+    'schedule.create',
+    null,
+    await scheduleRow(client, id),
+    opts.undoable !== false,
+  );
   return scheduleView(client, id);
 }
 

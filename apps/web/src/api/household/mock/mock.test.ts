@@ -165,7 +165,7 @@ describe('the household mock', () => {
   });
 
   it('a one-off is done once completed: off the agenda, done in the list, due on undo', async () => {
-    const s = await api.createSchedule({
+    const { body: s } = await api.createSchedule({
       subject: { thingId: T.kettle },
       name: 'Descale once',
       dueOn: '2099-01-01',
@@ -179,6 +179,18 @@ describe('the household mock', () => {
     await undoApi.undo(done.auditEvents[0] ?? '');
     const back = (await api.schedules({ q: 'descale once' })).items[0];
     expect(back?.next).toMatchObject({ state: 'upcoming', dueOn: '2099-01-01' });
+  });
+
+  it('adding a schedule names its event, and Undo takes it away again (#620)', async () => {
+    const { body, auditEvents } = await api.createSchedule({
+      subject: { thingId: T.kettle },
+      name: 'Descale soon',
+      everyMonths: 3,
+    });
+    expect(auditEvents).toHaveLength(1);
+    expect((await api.schedules({ q: 'descale soon' })).items.map((x) => x.id)).toEqual([body.id]);
+    await undoApi.undo(auditEvents[0] ?? '');
+    expect((await api.schedules({ q: 'descale soon' })).items).toEqual([]);
   });
 
   it('a schedule needs an interval or a date', async () => {

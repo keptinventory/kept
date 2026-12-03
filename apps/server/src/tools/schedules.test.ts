@@ -329,6 +329,21 @@ describe('update_schedule', () => {
     expect(row?.active).toBe(false);
   });
 
+  it('clearing every_units takes its meter off too, when meter_id is left out', async () => {
+    const made = await data(ibrahim, 'create_schedule', {
+      thing_id: car.id,
+      name: 'Brake pads',
+      every_months: 24,
+      every_units: 30000,
+    });
+    expect(made.schedule.meter_id).toBe(car.meterId);
+    const months = await data(louis, 'update_schedule', {
+      schedule_id: made.schedule.id,
+      fields: { every_units: null },
+    });
+    expect(months.schedule).toMatchObject({ every_months: 24, every_units: null, meter_id: null });
+  });
+
   it('meets the form’s checks, and is refused to a viewer and outside its location', async () => {
     const made = await data(ibrahim, 'create_schedule', {
       thing_id: kettle.id,

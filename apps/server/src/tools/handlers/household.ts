@@ -419,6 +419,9 @@ export const updateScheduleTool: Handler<'update_schedule'> = {
     const s = await scheduleIn(op, input.schedule_id);
     const f = input.fields;
     let meterId = f.meter_id;
+    // No units, no meter: clearing every_units takes its meter off too, as the Edit sheet does,
+    // unless the call says which meter.
+    if (meterId === undefined && f.every_units === null) meterId = null;
     if (meterId === undefined && f.every_units !== undefined && f.every_units !== null) {
       // Units on a schedule with no meter yet: its thing's only one, as create_schedule.
       const { rows } = await op.client.query<{ thing_id: string | null; meter_id: string | null }>(
