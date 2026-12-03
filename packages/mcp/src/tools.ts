@@ -910,7 +910,12 @@ export const TOOL_DEFS = Object.freeze({
       rack_units: rackFields.rack_units.optional(),
       rack_at: rackFields.rack_at.optional(),
     }),
-    output: writeResult.extend({ thing: thingRef, split_from: uuid.optional() }),
+    output: writeResult.extend({
+      thing: thingRef,
+      split_from: uuid.optional(),
+      /** #547: the move's event and the rack position's, when it set one (one Undo undoes both). */
+      audit_event_ids: z.array(uuid).optional(),
+    }),
   }),
   // 1.x: a thing's lifecycle, as the thing page's Change lifecycle sheet and Archive set it
   // (POST /things/:id/lifecycle): in use, or any of the ways a thing ends. Sold, given away, lost

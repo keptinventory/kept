@@ -10,7 +10,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
-import { join, type Person, peopleApp, person } from '../../test/people.js';
+import { call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { createLocation, createThing, type Loc, own, place } from '../../test/things.js';
 import { runTool } from './context.js';
 import type { ToolContext } from './types.js';
@@ -322,6 +322,40 @@ describe('move_thing into a rack (#547)', () => {
       to_place_id: rack,
     });
     expect(await rackAt(patch.id)).toMatchObject({ place_id: rack, u: null });
+  });
+
+  it('names both events, so one Undo takes the gear out of the rack and puts it back', async () => {
+    const rack = await rackIn('Rack M5');
+    const nas = (await createThing(t, ibrahim, home, { name: 'NAS' })) as { id: string };
+    const was = await placeOf(nas.id);
+    const moved = await data(louis, 'move_thing', {
+      location_id: home.id,
+      thing_id: nas.id,
+      to_place_id: rack,
+      rack_units: 2,
+      rack_at: { u: 4, face: 'front', full: true },
+    });
+    const events = await own<{ id: string; action: string }>(
+      db,
+      `SELECT id, action FROM public.audit_events
+        WHERE entity_type = 'thing' AND entity_id = $1 ORDER BY at, id`,
+      [nas.id],
+    );
+    expect(events.map((e) => e.action)).toEqual(['thing.create', 'thing.move', 'thing.update']);
+    expect(moved.audit_event_ids).toEqual(events.slice(1).map((e) => e.id));
+    expect(moved.audit_event_id).toBe(events[1]?.id);
+    // What the assistant's Undo and the app's batch undo send: both, in one call.
+    const res = await call(t, '/api/v1/audit/undo', {
+      as: louis,
+      body: { eventIds: moved.audit_event_ids },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const [row] = await own<{ place_id: string; rack_units: string | null; rack_at: unknown }>(
+      db,
+      'SELECT place_id, rack_units, rack_at FROM public.things WHERE id = $1',
+      [nas.id],
+    );
+    expect(row).toEqual({ place_id: was, rack_units: null, rack_at: null });
   });
 
   it('refuses a taken unit, naming the gear there by id, and moves nothing', async () => {

@@ -619,9 +619,13 @@ export const moveThing: Handler<'move_thing'> = {
       op.ifMatch ?? null,
     );
     const movedId = moved[0] as string;
+    // The move's undoable events, before the rack's own (one per entity: a move across
+    // locations writes the same change in both, and either undoes it).
+    const events = undoableEventIds(op.tx);
     // #547: into a rack at a unit, in the same transaction: the position sheet's own update
     // (updateThing, undoable `thing.update`) on the thing that moved, the split-off part when a
-    // quantity moved. A refused unit refuses the whole call, so nothing moves.
+    // quantity moved. A refused unit refuses the whole call, so nothing moves. Its event is
+    // listed beside the move's, so one Undo (the batch undo, newest first) reverses both.
     if (input.rack_units !== undefined || input.rack_at !== undefined) {
       const body: UpdateBody = {};
       if (input.rack_units !== undefined) body.rackUnits = input.rack_units;
@@ -632,10 +636,19 @@ export const moveThing: Handler<'move_thing'> = {
       await updateThing(op, movedId, row_version, body).catch((err: unknown) => {
         throw rackRefusal(err);
       });
+      const { rows } = await op.client.query<{ id: string }>(
+        `SELECT id FROM public.audit_events
+          WHERE request_id = $1 AND entity_type = 'thing' AND entity_id = $2
+            AND action = 'thing.update' AND undoable_until IS NOT NULL
+          ORDER BY id DESC LIMIT 1`,
+        [op.requestId, movedId],
+      );
+      if (rows[0]) events.push(rows[0].id);
     }
     return {
       data: {
         ...(await writeResult(op, 'thing', movedId)),
+        ...(events.length > 1 ? { audit_event_ids: events } : {}),
         thing: await thingRef(op, movedId),
         ...(movedId !== id ? { split_from: id } : {}),
       },

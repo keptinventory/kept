@@ -394,6 +394,43 @@ describe('update_thing rows', () => {
     expect(rows({ rack_at: null })).toEqual([['rack', { t: 'rack', at: null }]]);
   });
 
+  it('shows the unit gear moves into, as update_thing shows it (#547)', () => {
+    const RACK = '0192f0c3-7c55-7000-8000-000000000009';
+    const rows = (extra: Record<string, unknown>) =>
+      rowsOf({
+        ...proposal(
+          { thing_id: CAR, to_place_id: RACK, ...extra },
+          {
+            [CAR]: { kind: 'thing', name: 'Switch', path: [] },
+            [RACK]: { kind: 'place', name: 'Rack 1', path: ['Home', 'Office'] },
+          },
+        ),
+        tool: 'move_thing',
+      })[0]?.fields.map((f) => f.key);
+    expect(rows({ rack_units: 2, rack_at: { u: 5, face: 'front', full: true } })).toEqual([
+      'to',
+      'rackUnits',
+      'rack',
+    ]);
+    const [row] = rowsOf({
+      ...proposal(
+        { thing_id: CAR, to_place_id: RACK, rack_units: 2, rack_at: { u: 5, face: 'front' } },
+        {
+          [CAR]: { kind: 'thing', name: 'Switch', path: [] },
+          [RACK]: { kind: 'place', name: 'Rack 1', path: ['Home', 'Office'] },
+        },
+      ),
+      tool: 'move_thing',
+    });
+    expect(row?.fields.find((f) => f.key === 'rack')?.after).toEqual({
+      t: 'rack',
+      at: { u: 5, face: 'front', full: true },
+    });
+    expect(row?.fields.find((f) => f.key === 'rackUnits')?.after).toEqual({ t: 'text', v: '2U' });
+    // Without a position, the card is as before.
+    expect(rows({})).toEqual(['to']);
+  });
+
   it('shows a real size in millimetres, and none when cleared (#484)', () => {
     const rows = (fields: Record<string, unknown>) =>
       rowsOf({
