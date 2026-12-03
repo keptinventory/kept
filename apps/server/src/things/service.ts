@@ -1220,7 +1220,13 @@ export async function removeLink(ctx: Ctx, linkId: string): Promise<void> {
   const link = rows[0];
   if (!link) throw notFound();
   await requireRole(client, link.location_id, 'things.edit');
-  await client.query('DELETE FROM public.thing_links WHERE id = $1', [linkId]);
+  // The read above took no lock (kept_app has no UPDATE on links): a removal that committed in
+  // between leaves nothing here, and this one records nothing.
+  const { rowCount: removed } = await client.query(
+    'DELETE FROM public.thing_links WHERE id = $1 RETURNING id',
+    [linkId],
+  );
+  if (!removed) throw notFound();
   await audited(tx, {
     locationId: link.location_id,
     actor: actor(scope),

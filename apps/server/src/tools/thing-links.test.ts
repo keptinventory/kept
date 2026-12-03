@@ -274,6 +274,44 @@ describe('undo of a link, and a long list of links', () => {
     ]);
   });
 
+  it('a removal that finds the link taken by another while it waits answers 404 and records nothing', async () => {
+    const bag = await createThing(t, ibrahim, home, { name: 'Grass bag' });
+    const made = await data(louis, 'link_things', {
+      thing_id: bag.id,
+      to_thing_id: mower.id,
+      kind: 'accessory_of',
+    });
+    const other = new pg.Client({ connectionString: db.urls.owner });
+    await other.connect();
+    try {
+      await other.query('BEGIN');
+      await other.query('DELETE FROM public.thing_links WHERE id = $1', [made.link.id]);
+      const { rows: me } = await other.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+      const removal = call(t, `/api/v1/thing-links/${made.link.id}`, {
+        as: louis,
+        method: 'DELETE',
+      });
+      for (let i = 0; ; i += 1) {
+        const [w] = await own<{ n: number }>(
+          db,
+          'SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1 = ANY (pg_blocking_pids(pid))',
+          [me[0]?.pid],
+        );
+        if ((w?.n ?? 0) > 0) break;
+        if (i > 200) throw new Error('the removal never waited on the other one');
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      await other.query('COMMIT');
+      const res = await removal;
+      expect(res.statusCode, res.body).toBe(404);
+    } finally {
+      await other.end();
+    }
+    expect((await eventsOf(db, home.id, made.link.id)).map((e) => e.action)).toEqual([
+      'thing.link',
+    ]);
+  });
+
   it('get_thing says how many links there are when it lists only the first 20', async () => {
     const hub = await createThing(t, ibrahim, home, { name: 'USB hub' });
     for (let i = 0; i < 21; i += 1) {
@@ -354,6 +392,45 @@ describe('unlink_things', () => {
       kind: 'related',
     });
     expect(reversed.link_id).toBe(related.link.id);
+    expect(await links(case_.id)).toEqual([]);
+
+    // Both directions made: each order removes its own link, not the other.
+    const there = await data(ibrahim, 'link_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
+    const back = await data(ibrahim, 'link_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    const fromMower = await data(louis, 'unlink_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    expect(fromMower.link_id).toBe(back.link.id);
+    expect((await links(case_.id)).map((l) => l.id)).toEqual([there.link.id]);
+    await data(ibrahim, 'link_things', {
+      thing_id: mower.id,
+      to_thing_id: case_.id,
+      kind: 'related',
+    });
+    const fromCase = await data(louis, 'unlink_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
+    expect(fromCase.link_id).toBe(there.link.id);
+    expect((await links(case_.id)).map((l) => [l.from_thing_id, l.kind])).toEqual([
+      [mower.id, 'related'],
+    ]);
+    await data(louis, 'unlink_things', {
+      thing_id: case_.id,
+      to_thing_id: mower.id,
+      kind: 'related',
+    });
     expect(await links(case_.id)).toEqual([]);
 
     const accessory = await data(ibrahim, 'link_things', {
