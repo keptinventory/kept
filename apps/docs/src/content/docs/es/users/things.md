@@ -23,6 +23,7 @@ La página de un objeto tiene sus fotos, su nombre y **ID**, su ruta completa y 
 
 - **Papelera** guarda los objetos tirados durante 30 días; los miembros y superiores los restauran, los administradores los eliminan para siempre.
 - **Contraseñas y códigos** (el ajuste preestablecido Complete) son campos secretos: ocultos hasta que alguien autorizado revele uno, lo que queda registrado.
+- **Enlaces** unen un objeto con otro de la misma ubicación: accesorio, repuesto o consumible de él, incluido con él, lo sustituye o relacionado. Añadir o quitar uno se puede deshacer durante 7 días. Una [app conectada o un token personal](/es/users/mcp-clients/) también los añade y quita: con las herramientas `link_things` y `unlink_things`, o con `POST /api/v1/things/{id}/links` y `DELETE /api/v1/thing-links/{linkId}`. Los enlaces de Paperless se crean solo en la app.
 
 Los espectadores ven la misma página sin acciones excepto **Copiar enlace**.
 

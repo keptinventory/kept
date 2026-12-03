@@ -61,6 +61,7 @@ traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Pr
 - **Cestino** conserva gli oggetti cestinati per 30 giorni; i membri e quelli con ruolo superiore li ripristinano, gli amministratori li eliminano definitivamente.
 - **Password e codici** (il preset Completo) sono campi segreti: nascosti finché qualcuno autorizzato non ne rivela uno
     , ciò viene registrato.
+- **Collegamenti** uniscono un oggetto a un altro dello stesso luogo: accessorio, ricambio o consumabile per esso, in dotazione con esso, lo sostituisce o correlato. Aggiungerne o toglierne uno si può annullare per 7 giorni. Un'[app collegata o un token personale](/it/users/mcp-clients/) li aggiunge e li toglie anche: con gli strumenti `link_things` e `unlink_things`, o con `POST /api/v1/things/{id}/links` e `DELETE /api/v1/thing-links/{linkId}`. I collegamenti Paperless si fanno solo nell'app.
 
 Gli spettatori vedono la stessa pagina senza azioni eccetto **Copia link**.
 

@@ -61,6 +61,11 @@ tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loan
 - **Trash** keeps trashed things for 30 days; members and above restore, admins delete for good.
 - **Passwords and codes** (the Complete preset) are secret fields: hidden until someone allowed
   to reveals one, which is logged.
+- **Links** tie a thing to another of the same location: an accessory, a spare part or a
+  consumable for it, bundled with it, replacing it, or related. Adding or removing one can be
+  undone for 7 days. A [connected app or a personal token](/users/mcp-clients/) adds and removes
+  them too: the tools `link_things` and `unlink_things`, or `POST /api/v1/things/{id}/links` and
+  `DELETE /api/v1/thing-links/{linkId}`. Paperless links are made in the app only.
 
 Viewers see the same page with no actions except **Copy link**.
 

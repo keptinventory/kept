@@ -22,6 +22,7 @@ La page d'un objet contient ses photos, son nom et son **ID**, son chemin comple
 
 - **Corbeille** conserve les objets jetés pendant 30 jours ; les membres et plus restaurent, les administrateurs suppriment définitivement.
 - **Mots de passe et codes** (le préréglage Complet) sont des champs secrets : cachés jusqu'à ce qu'une personne autorisée en révèle un, ce qui est journalisé.
+- **Liens** relient un objet à un autre du même lieu : accessoire, pièce de rechange ou consommable pour lui, fourni avec lui, le remplace, ou en rapport. Ajouter ou retirer un lien est annulable pendant 7 jours. Une [application connectée ou un jeton personnel](/fr/users/mcp-clients/) les ajoute et les retire aussi : avec les outils `link_things` et `unlink_things`, ou `POST /api/v1/things/{id}/links` et `DELETE /api/v1/thing-links/{linkId}`. Les liens Paperless se font dans l’application seulement.
 
 Les lecteurs voient la même page sans actions sauf **Copier le lien**.
 
