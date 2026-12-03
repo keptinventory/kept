@@ -30380,3 +30380,35 @@ msgstr "La foto è stata aggiunta, ma non è stato possibile renderla la coperti
 msgctxt "preset"
 msgid "Complete"
 msgstr "Completo"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Svuota il luogo"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Svuota il posto"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "Quello è un oggetto, non un posto né una scatola."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "Un oggetto non può andare dentro sé stesso."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "Quell'etichetta è in un altro luogo. Scegli prima quel luogo, oppure svuota Luogo."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "Non puoi spostare oggetti in quel luogo."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "Quell'etichetta non è un posto né una scatola del tuo Kept."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Interrompi la scansione"

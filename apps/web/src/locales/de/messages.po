@@ -30380,3 +30380,35 @@ msgstr "Das Foto wurde hinzugefügt, konnte aber nicht zum Titelbild gemacht wer
 msgctxt "preset"
 msgid "Complete"
 msgstr "Vollständig"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Standort leeren"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Platz leeren"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "Das ist ein Gegenstand, kein Platz und keine Kiste."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "Ein Gegenstand kann nicht in sich selbst."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "Dieses Etikett gehört zu einem anderen Standort. Wähle zuerst diesen Standort oder leere Standort."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "In diesen Standort kannst du keine Gegenstände verschieben."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "Dieses Etikett ist kein Platz und keine Kiste in deinem Kept."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Scannen beenden"

@@ -2,12 +2,18 @@
  * Move (task 15, D45). Pick where; when it leaves this location the preview says who will lose
  * sight of it ("Alfred and 2 others will lose sight of it") and what gets copied into the other
  * account, before you confirm. A move marks it seen and clears "not sure where".
+ *
+ * #575: each picker has a clear (×) that empties it and opens its list (the location's takes the
+ * place with it), and "Scan a label" beside the place reads where it goes from a place's or a
+ * box's label (things/move-scan.tsx), so "scan the box, Move, scan the shelf, Move here" needs no
+ * typing.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { thingApi } from '@/api/inventory/thing-api';
 import type { MovePreview } from '@/api/inventory/types';
+import { useAllLocations } from '@/api/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { useOnLoanConfirm } from '@/components/lending/on-loan';
 import { Notice, useErrorText } from '@/components/page';
@@ -16,6 +22,7 @@ import { DialogFooter } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { useThingCtx } from './context';
+import { MoveScan } from './move-scan';
 import { isChosen, WherePicker, type WhereValue } from './pickers';
 import { Sheet } from './sheet';
 import { useFitHere, useSizeText } from './size';
@@ -43,6 +50,9 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     target: currentTarget(thing),
   });
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const locations = useAllLocations();
+  const writable = (locations.data ?? []).filter((l) => l.role !== 'viewer').map((l) => l.id);
   const withConfirm = useOnLoanConfirm();
   const chosen = isChosen(where.target);
   const same =
@@ -93,12 +103,33 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     <Sheet
       isOpen={isOpen}
       onOpenChange={(o) => {
-        if (!o) onClose();
+        if (!o) {
+          setScanning(false);
+          onClose();
+        }
       }}
       title={t`Move ${thing.name ?? ''}`}
     >
       <div className="grid gap-3.5">
-        <WherePicker value={where} onChange={setWhere} exclude={thing.id} />
+        <WherePicker
+          value={where}
+          onChange={setWhere}
+          exclude={thing.id}
+          clearable
+          onScan={() => setScanning(true)}
+        />
+        {scanning ? (
+          <MoveScan
+            chosen={where.locationId}
+            writable={writable}
+            moving={thing.id}
+            onPick={(locationId, target) => {
+              setWhere({ locationId, target });
+              setScanning(false);
+            }}
+            onClose={() => setScanning(false)}
+          />
+        ) : null}
         {/* #484: a plain answer, never a block: a soft box squashes, a lid comes off. */}
         {fit && !same ? (
           <Notice tone={fit.fits ? 'ok' : 'warn'} title={fitText.fit(fit)}>

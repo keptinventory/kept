@@ -32363,3 +32363,35 @@ msgstr "Фото додано, але не вдалося зробити йог�
 msgctxt "preset"
 msgid "Complete"
 msgstr "Повний"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Очистити локацію"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Очистити місце"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "Це річ, а не місце чи коробка."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "Річ не може бути всередині себе."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "Ця етикетка в іншій локації. Спочатку виберіть цю локацію або очистьте Локація."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "Ви не можете переміщувати речі в цю локацію."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "Ця етикетка не є місцем чи коробкою у вашому Kept."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Зупинити сканування"

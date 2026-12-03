@@ -30380,3 +30380,35 @@ msgstr "The photo was added, but it couldn't be made the cover."
 msgctxt "preset"
 msgid "Complete"
 msgstr "Complete"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Clear the location"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Clear the place"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "That's a thing, not a place or a box."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "A thing can't go inside itself."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "That label is in another location. Choose that location first, or clear Location."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "You can't move things into that location."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "That label isn't a place or a box in your Kept."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Stop scanning"

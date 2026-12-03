@@ -30380,3 +30380,35 @@ msgstr "أُضيفت الصورة، لكن تعذّر جعلها الغلاف."
 msgctxt "preset"
 msgid "Complete"
 msgstr "كاملة"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "امسح الموقع"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "امسح المكان"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "هذا شيء، وليس مكانًا ولا صندوقًا."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "لا يمكن وضع الشيء داخل نفسه."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "هذا الملصق في موقع آخر. اختر ذلك الموقع أولًا، أو امسح الموقع."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "لا يمكنك نقل أشياء إلى ذلك الموقع."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "هذا الملصق ليس مكانًا ولا صندوقًا في Kept الخاص بك."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "أوقف المسح"

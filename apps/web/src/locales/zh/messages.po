@@ -21971,3 +21971,35 @@ msgstr "照片已添加，但无法设为封面。"
 msgctxt "preset"
 msgid "Complete"
 msgstr "完整模式"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "清除空间"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "清除位置"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "这是物品，不是位置或箱子。"
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "物品不能放进它自己里面。"
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "该标签属于另一个空间。请先选择那个空间，或清除“空间”。"
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "你不能把物品移入那个空间。"
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "该标签不是你 Kept 中的位置或箱子。"
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "停止扫描"
