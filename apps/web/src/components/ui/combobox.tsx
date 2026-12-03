@@ -238,7 +238,7 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
       {...props}
     >
       {label ? <Label>{label}</Label> : null}
-      <Group className="relative flex">
+      <Group className="group/box relative flex">
         {leading ? (
           <span className="pointer-events-none absolute inset-y-0 start-3 grid place-items-center">
             {leading}
@@ -250,7 +250,8 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
           synthetic={synthetic}
           className={cn(
             inputClass,
-            onClear ? 'pe-20' : 'pe-11',
+            // Room for the clear only while it shows: a hidden one would cut the placeholder short.
+            'pe-11 group-has-[[data-slot=combobox-clear]]/box:pe-20',
             leading && 'ps-[41px]',
             inputProps?.className,
           )}

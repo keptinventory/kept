@@ -1613,6 +1613,7 @@ msgid "Between 1 and {0}."
 msgstr "بين ١ و{0}."
 
 #: src/components/capture/recognised.tsx
+#: src/components/things/move-scan.tsx
 msgid "Blank label"
 msgstr "ملصق فارغ"
 
@@ -5534,6 +5535,7 @@ msgid "Not a duplicate, keep both"
 msgstr "ليس مكررًا، إبقاء الاثنين"
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not a Kept label"
 msgstr "ليس ملصق Kept"
 
@@ -5562,6 +5564,7 @@ msgid "Not here"
 msgstr "ليس هنا"
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not in your Kept"
 msgstr "ليس في Kept الخاص بك"
 
@@ -5577,6 +5580,7 @@ msgstr "ليس الآن"
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/tray/tray.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not on this phone"
 msgstr "ليس على هذا الهاتف"
 
@@ -30383,11 +30387,11 @@ msgstr "كاملة"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the location"
-msgstr "امسح الموقع"
+msgstr "أفرغ الموقع"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the place"
-msgstr "امسح المكان"
+msgstr "أفرغ المكان"
 
 #: src/components/things/move-scan.tsx
 msgid "That's a thing, not a place or a box."
@@ -30399,7 +30403,7 @@ msgstr "لا يمكن وضع الشيء داخل نفسه."
 
 #: src/components/things/move-scan.tsx
 msgid "That label is in another location. Choose that location first, or clear Location."
-msgstr "هذا الملصق في موقع آخر. اختر ذلك الموقع أولًا، أو امسح الموقع."
+msgstr "هذا الملصق في موقع آخر. اختر ذلك الموقع أولًا، أو أفرغ «الموقع»."
 
 #: src/components/things/move-scan.tsx
 msgid "You can't move things into that location."
@@ -30412,3 +30416,11 @@ msgstr "هذا الملصق ليس مكانًا ولا صندوقًا في Kept 
 #: src/components/things/move-scan.tsx
 msgid "Stop scanning"
 msgstr "أوقف المسح"
+
+#: src/components/things/move-scan.tsx
+msgid "It's already there."
+msgstr "إنه هناك بالفعل."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is on more than one thing or place."
+msgstr "هذا الملصق موجود على أكثر من شيء أو مكان."

@@ -10,7 +10,7 @@
  */
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
 import { inventoryApi, useAccounts, useCurrencies, useTypes } from '@/api/inventory/queries';
 import type { MoveTarget, TypeNode } from '@/api/inventory/types';
@@ -262,6 +262,7 @@ export function WherePicker({
   label,
   clearable = false,
   onScan,
+  scanRef,
 }: {
   value: WhereValue;
   onChange: (v: WhereValue) => void;
@@ -270,6 +271,8 @@ export function WherePicker({
   label?: ReactNode;
   clearable?: boolean;
   onScan?: () => void;
+  /** The Scan a label button, so the sheet can put the focus back on it after a scan. */
+  scanRef?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useLingui();
   const locationName = useLocationName();
@@ -352,7 +355,9 @@ export function WherePicker({
           // The current place's name fills the box once its option arrives; typing before that
           // would be mixed into it.
           isDisabled={places.isPending || things.isPending}
-          placeholder={t`Search rooms, spots and boxes`}
+          // Beside Scan a label the box is narrower: at 375 px the long hint was cut short, in
+          // English too. Its label already says what to search for.
+          placeholder={onScan ? t`Search` : t`Search rooms, spots and boxes`}
           {...(clearable
             ? {
                 onClear: () => onChange({ locationId: value.locationId, target: { placeId: '' } }),
@@ -363,7 +368,13 @@ export function WherePicker({
           {(item) => <IconItem item={item} />}
         </Combobox>
         {onScan ? (
-          <Button variant="secondary" size="icon" aria-label={t`Scan a label`} onPress={onScan}>
+          <Button
+            ref={scanRef}
+            variant="secondary"
+            size="icon"
+            aria-label={t`Scan a label`}
+            onPress={onScan}
+          >
             <QrIcon />
           </Button>
         ) : null}

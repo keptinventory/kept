@@ -1613,6 +1613,7 @@ msgid "Between 1 and {0}."
 msgstr "Entre 1 y {0}."
 
 #: src/components/capture/recognised.tsx
+#: src/components/things/move-scan.tsx
 msgid "Blank label"
 msgstr "Etiqueta en blanco"
 
@@ -5534,6 +5535,7 @@ msgid "Not a duplicate, keep both"
 msgstr "No es un duplicado, conservar ambos"
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not a Kept label"
 msgstr "No es una etiqueta de Kept"
 
@@ -5562,6 +5564,7 @@ msgid "Not here"
 msgstr "Ausente"
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not in your Kept"
 msgstr "No está en tu Kept"
 
@@ -5577,6 +5580,7 @@ msgstr "Ahora no"
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/tray/tray.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not on this phone"
 msgstr "No en este teléfono"
 
@@ -30399,7 +30403,7 @@ msgstr "Un objeto no puede ir dentro de sí mismo."
 
 #: src/components/things/move-scan.tsx
 msgid "That label is in another location. Choose that location first, or clear Location."
-msgstr "Esa etiqueta está en otra ubicación. Elige primero esa ubicación o borra Ubicación."
+msgstr "Esa etiqueta está en otra ubicación. Elige primero esa ubicación o borra «Ubicación»."
 
 #: src/components/things/move-scan.tsx
 msgid "You can't move things into that location."
@@ -30412,3 +30416,11 @@ msgstr "Esa etiqueta no es un lugar ni una caja de tu Kept."
 #: src/components/things/move-scan.tsx
 msgid "Stop scanning"
 msgstr "Dejar de escanear"
+
+#: src/components/things/move-scan.tsx
+msgid "It's already there."
+msgstr "Ya está ahí."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is on more than one thing or place."
+msgstr "Esa etiqueta está en más de un objeto o lugar."

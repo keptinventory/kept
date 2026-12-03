@@ -8,11 +8,13 @@
  */
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { capturePaths } from '@/api/capture/paths';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
-import { type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { type MockApi, MockReply } from '@/api/mock/server';
 import type { Detected } from '@/camera/label-recogniser';
-import { pickFromScan } from '@/components/things/move-scan';
+import { pickFromScan, whyNotOpen } from '@/components/things/move-scan';
 import { findHeading, renderApp } from '@/test/app';
 
 vi.setConfig({ testTimeout: 20_000 });
@@ -57,8 +59,8 @@ function withToolWallLabel(): MockState {
 }
 
 /** The TV's move sheet (the TV is in Home's Living room). */
-async function openMove(state: MockState = withToolWallLabel()) {
-  const app = await renderApp(`/t/${T.tv}`, { state });
+async function openMove(state: MockState = withToolWallLabel(), setup?: (mock: MockApi) => void) {
+  const app = await renderApp(`/t/${T.tv}`, { state, ...(setup ? { setup } : {}) });
   await findHeading(/TV/);
   await app.user.click(screen.getByRole('button', { name: 'Actions' }));
   await app.user.click(await screen.findByRole('menuitem', { name: 'Move' }));
@@ -194,5 +196,128 @@ describe('pickFromScan', () => {
     expect(
       pickFromScan({ kind: 'place', id: 'wall', locationId: 'garage' }, { ...base, chosen: '' }),
     ).toMatchObject({ ok: true, locationId: 'garage' });
+  });
+});
+
+describe('the scanner closes with the sheet (review of #575)', () => {
+  const reopen = async (user: Awaited<ReturnType<typeof openMove>>['user']) => {
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Move' }));
+    return screen.findByRole('dialog', { name: /^Move/ });
+  };
+
+  it('Cancel, then Move again: no camera until Scan a label', async () => {
+    const { user, dialog } = await openMove();
+    await user.click(within(dialog).getByRole('button', { name: 'Scan a label' }));
+    await waitFor(() => expect(feed.current).not.toBeNull());
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Move/ })).toBeNull());
+    const again = await reopen(user);
+    expect(within(again).queryByRole('button', { name: 'Stop scanning' })).toBeNull();
+    expect(feed.current).toBeNull();
+  });
+
+  it('Move here, then Move again: no camera until Scan a label', async () => {
+    const { user, dialog, place } = await openMove();
+    await user.click(within(dialog).getByRole('button', { name: 'Scan a label' }));
+    await waitFor(() => expect(feed.current).not.toBeNull());
+    await user.click(place());
+    await user.keyboard('Offi');
+    await user.click(await screen.findByRole('option', { name: /Office/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Move here', hidden: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /^Move/ })).toBeNull());
+    const again = await reopen(user);
+    expect(within(again).queryByRole('button', { name: 'Stop scanning' })).toBeNull();
+    expect(feed.current).toBeNull();
+  });
+});
+
+describe('what a scan says (review of #575)', () => {
+  const statusWith = async (dialog: HTMLElement, text: string) => {
+    const said = await within(dialog).findByText(text);
+    expect(said.closest('[role="status"]')).not.toBeNull();
+  };
+
+  it('a refusal is said in a polite status region', async () => {
+    const { user, dialog } = await openMove();
+    await user.click(within(dialog).getByRole('button', { name: 'Scan a label' }));
+    // Before anything is said, the region is already there (the scanner has its own status too).
+    expect(
+      within(dialog)
+        .getAllByRole('status')
+        .some((r) => r.getAttribute('aria-live') === 'polite' && r.textContent === ''),
+    ).toBe(true);
+    await read('PH0N3S');
+    await statusWith(dialog, "That's a thing, not a place or a box.");
+  });
+
+  it('the place it is already in says so and changes nothing', async () => {
+    const s = withToolWallLabel();
+    const living = s.inventory.places.find((x) => x.id === P.livingRoom);
+    if (!living) throw new Error('no Living room');
+    living.shortCode = 'V1VNG7';
+    const { user, dialog, place } = await openMove(s);
+    await user.click(within(dialog).getByRole('button', { name: 'Scan a label' }));
+    await read('V1VNG7');
+    await statusWith(dialog, "It's already there.");
+    expect(place()).toHaveValue('Living room');
+  });
+
+  it('a typed code that is taken puts the focus back on Scan a label', async () => {
+    const { user, dialog, place } = await openMove();
+    await user.click(within(dialog).getByRole('button', { name: 'Scan a label' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Type the code' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Code on the label' }), 'R00M4K');
+    await user.click(within(dialog).getByRole('button', { name: 'Find' }));
+    await waitFor(() => expect(place()).toHaveValue('Office'));
+    expect(within(dialog).getByRole('button', { name: 'Scan a label' })).toHaveFocus();
+  });
+
+  it('a code in nobody’s Kept, and a blank label, say what they are', async () => {
+    const { user, dialog } = await openMove(withToolWallLabel(), (m) =>
+      m.on('POST', capturePaths.scanResolve, (req) =>
+        String((req.body as { text?: string }).text).includes('B1ANK0')
+          ? new MockReply(200, { outcome: 'claim', locationId: IDS.home })
+          : new MockReply(200, { outcome: 'not_in_your_kept' }),
+      ),
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Scan a label' }));
+    await read('ZZZ9ZZ');
+    await statusWith(dialog, 'Not in your Kept');
+    await read('B1ANK0');
+    await statusWith(dialog, 'Blank label');
+  });
+});
+
+describe('whyNotOpen', () => {
+  it('names each answer that is not a place or a thing', () => {
+    expect(whyNotOpen({ outcome: 'not_on_phone', text: 'x', code: 'ABC123' })).toBe('not-on-phone');
+    expect(whyNotOpen({ outcome: 'claim', code: 'ABC123', locationId: 'h', from: 'server' })).toBe(
+      'blank',
+    );
+    expect(whyNotOpen({ outcome: 'legacy_ambiguous', legacy: '014', candidates: [] })).toBe(
+      'ambiguous',
+    );
+    expect(whyNotOpen({ outcome: 'not_in_your_kept', code: null })).toBe('not-yours');
+    expect(whyNotOpen({ outcome: 'not_kept', text: 'hello' })).toBe('not-kept');
+    expect(whyNotOpen(null)).toBe('unknown');
+  });
+});
+
+describe('pickFromScan, where it already is', () => {
+  it('the place or box it is already in', () => {
+    const base = { chosen: 'home', writable: ['home'], moving: 'tv' };
+    expect(
+      pickFromScan(
+        { kind: 'place', id: 'living', locationId: 'home' },
+        { ...base, here: { placeId: 'living' } },
+      ),
+    ).toMatchObject({ why: 'already-there' });
+    expect(
+      pickFromScan(
+        { kind: 'thing', id: 'box', locationId: 'home', isContainer: true, within: [] },
+        { ...base, here: { containerId: 'box' } },
+      ),
+    ).toMatchObject({ why: 'already-there' });
   });
 });

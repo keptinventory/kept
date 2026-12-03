@@ -10,7 +10,7 @@
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { thingApi } from '@/api/inventory/thing-api';
 import type { MovePreview } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
@@ -51,6 +51,12 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
   });
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const scanButton = useRef<HTMLButtonElement>(null);
+  // The sheet stays mounted on the thing page: however it closes (Cancel, Move here, Escape), the
+  // scanner closes with it, so opening Move again never starts the camera by itself.
+  useEffect(() => {
+    if (!isOpen) setScanning(false);
+  }, [isOpen]);
   const locations = useAllLocations();
   const writable = (locations.data ?? []).filter((l) => l.role !== 'viewer').map((l) => l.id);
   const withConfirm = useOnLoanConfirm();
@@ -103,10 +109,7 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
     <Sheet
       isOpen={isOpen}
       onOpenChange={(o) => {
-        if (!o) {
-          setScanning(false);
-          onClose();
-        }
+        if (!o) onClose();
       }}
       title={t`Move ${thing.name ?? ''}`}
     >
@@ -117,15 +120,19 @@ export function MoveSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
           exclude={thing.id}
           clearable
           onScan={() => setScanning(true)}
+          scanRef={scanButton}
         />
         {scanning ? (
           <MoveScan
             chosen={where.locationId}
             writable={writable}
             moving={thing.id}
+            here={currentTarget(thing)}
             onPick={(locationId, target) => {
               setWhere({ locationId, target });
               setScanning(false);
+              // The panel and whatever had the focus in it are gone: back to Scan a label.
+              requestAnimationFrame(() => scanButton.current?.focus());
             }}
             onClose={() => setScanning(false)}
           />
