@@ -38,7 +38,9 @@ export async function openLabelWebhook(
   if (!row) return null;
   // A `kept admin rotate-key` made while this process runs re-wraps the row to a version this
   // process's ring may not hold yet: re-read the key file once, as the other sealed values do.
-  if (!keys().get().keyring.has(row.config_ciphertext.kv)) await keys().refresh();
+  // (A damaged value has no usable `kv`: it falls through to open(), which says so.)
+  const kv = (row.config_ciphertext as Sealed | null)?.kv;
+  if (typeof kv === 'number' && !keys().get().keyring.has(kv)) await keys().refresh();
   const config = openLabelWebhookConfig(keys().get().keyring, row.id, row.config_ciphertext);
   const target = resolveLabelWebhookTarget({ url: row.url, headerName: row.header_name }, config);
   return { id: row.id, ...target, config };

@@ -221,7 +221,7 @@ history row ([idempotency](/developers/api/#idempotency)). Without a key every c
 |---|---|
 | `403` | The token's user may not print labels in this location (no `labels.use`) |
 | `404` | The location has no label webhook, or the thing or place isn't one you can see |
-| `409 conflict` | The saved webhook no longer matches its sealed copy: save it again in the app to repair it |
+| `409 conflict` | The saved webhook can't be used: it no longer matches its sealed copy, or this server can't open it. An owner or admin saves it again in the app, or removes it |
 | `409 label_code_pending` | The label has no short ID yet |
 | `429` | More than 30 prints a minute in this location |
 | `502 webhook_failed` | The receiver didn't take it. `reason` is `timeout`, `network`, `private_address`, `redirect_refused` or `http_<status>` |
@@ -238,10 +238,12 @@ network, so turn it on knowing who can add those. See the
 
 ## If something is wrong
 
-- **"Saved settings need to be saved again".** The saved webhook no longer matches its sealed copy,
-  which happens when its row was changed outside Kept, for instance in a database restore. Print
-  stops until you open **Location settings → Label webhook** and **Save the webhook again**. The
-  saved secret isn't kept: enter it again.
+- **"Saved settings need to be saved again".** The saved webhook can't be read: its row was changed
+  outside Kept, or this server can't open it, which happens after a database restore without the
+  secret key (`KEPT_SECRET_KEY`) and when that key was lost or changed. Sending stops, and **Print**
+  falls back to the browser's, until an owner or admin opens **Location settings → Label webhook**
+  and either **Save the webhook again** or **Remove webhook**. The saved secret and parameters
+  aren't kept: enter them again.
 - **Kept refuses the address as private.** See above.
 - **The test works, a print doesn't.** A print sends a real thing's data: check the receiver's logs
   for the id in `Kept-Delivery`.

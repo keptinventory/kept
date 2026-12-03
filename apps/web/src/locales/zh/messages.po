@@ -22341,5 +22341,5 @@ msgid "The saved secret is removed"
 msgstr "已保存的密钥将被移除"
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "The saved webhook no longer matches its sealed copy, so Print label can't send. Fill it in again and save to repair it. The saved secret and parameters are not kept: enter them again."
-msgstr "已保存的 Webhook 与其密封副本不再一致，因此“打印标签”无法发送。请重新填写并保存以修复。已保存的密钥和参数不会保留：请重新输入。"
+msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+msgstr "无法读取已保存的 Webhook，原因可能是它与其密封副本不再一致，或是此服务器的密钥已更改，因此“打印”无法发送。请重新填写并保存以修复，或将其移除。已保存的密钥和参数不会保留：请重新输入。"

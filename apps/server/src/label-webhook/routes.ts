@@ -20,6 +20,7 @@ import {
   headerNameOf,
   type LabelWebhookConfig,
   LabelWebhookTargetMismatch,
+  LabelWebhookUnreadable,
   labelWebhookUrl,
   paramsOf,
   sealLabelWebhookConfig,
@@ -155,6 +156,19 @@ const staleSave = () =>
 const mismatch = () =>
   conflict('The saved webhook no longer matches its sealed copy. Save it again to repair it.');
 
+/** A saved webhook this server can't open (a restore without the secret key, a lost or changed
+ * KEPT_SECRET_KEY, a damaged value): the same way out as a mismatch, saving it again, or removing it. */
+const unreadable = () =>
+  conflict(
+    "The saved webhook can't be opened with this server's secret key. Save it again to repair it, or remove it.",
+  );
+
+/** A save that asked to keep a secret that can no longer be read. */
+const cannotKeep = () =>
+  conflict(
+    "The saved webhook can't be opened, so its secret can't be kept. Send the secret again, or null to save without one.",
+  );
+
 export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
   const { pools } = deps;
   const timeoutMs = deps.labelWebhookTimeoutMs ?? undefined;
@@ -178,6 +192,22 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       return await openLabelWebhook(pools.system, keysOf, locationId);
     } catch (e) {
       if (e instanceof LabelWebhookTargetMismatch) throw mismatch();
+      if (e instanceof LabelWebhookUnreadable) throw unreadable();
+      throw e;
+    }
+  }
+
+  /** Whether a print could go out: the webhook opens and agrees with its columns. The member's
+   * button must not offer a webhook that can only answer 409 until an admin repairs it. */
+  async function usable(locationId: string): Promise<boolean> {
+    try {
+      return (await openLabelWebhook(pools.system, keysOf, locationId)) !== null;
+    } catch (e) {
+      if (e instanceof LabelWebhookTargetMismatch || e instanceof LabelWebhookUnreadable) {
+        return false;
+      }
+      // No secret keys on this server: nothing sealed can be sent to.
+      if (e instanceof AppError && e.status === 503) return false;
       throw e;
     }
   }
@@ -256,16 +286,26 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
         }
         // The sealed copy that belongs to the held row: every writer takes the row's lock first, so
         // what kept_system reads here is the state the lock covers. A row that no longer matches
-        // its sealed copy (edited behind Kept's back) is repaired by this save, with no secret
-        // carried over.
+        // its sealed copy (edited behind Kept's back) or that this server can't open (no key, a
+        // damaged value) is repaired by this save: it is sealed afresh, with no secret carried
+        // over, and the old state is never needed.
+        let cannotOpen = false;
         const prior = held
           ? await openLabelWebhook(pools.system, keysOf, locationId).catch((e: unknown) => {
               if (e instanceof LabelWebhookTargetMismatch) return null;
+              if (e instanceof LabelWebhookUnreadable) {
+                cannotOpen = true;
+                return null;
+              }
               throw e;
             })
           : null;
         const priorSecret = prior?.config.secret ?? null;
         const targetChanged = !held || held.url !== url || held.header_name !== headerName;
+        // "Keep the saved secret" (omitted or empty) can't be honoured when the saved one can't be
+        // read: say so rather than quietly saving without it. Text replaces and null clears, as
+        // ever; a changed target drops the secret by rule anyway.
+        if (cannotOpen && sent === undefined && !targetChanged) throw cannotKeep();
         // Omitted or an empty field: kept, unless the address or header moved (SEC-1c): then the
         // old one is dropped, not carried to another receiver.
         const secret: string | null =
@@ -398,10 +438,10 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       config: inLocation,
       schema: { params: IdParams, response: { 200: z.object({ configured: z.boolean() }) } },
     },
-    (req) =>
-      scopedRead(pools, req, async (_tx, client, scope) => {
+    async (req) => {
+      const locationId = req.params.id.toLowerCase();
+      const configured = await scopedRead(pools, req, async (_tx, client, scope) => {
         requireNoToken(scope);
-        const locationId = req.params.id.toLowerCase();
         const { role } = await requireMembership(client, locationId);
         requireCan(role, 'labels.use');
         // The door answers a boolean: no address, no header name, no parameter.
@@ -409,8 +449,12 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
           'SELECT kept.label_webhook_configured($1) AS configured',
           [locationId],
         );
-        return { configured: rows[0]?.configured === true };
-      }),
+        return rows[0]?.configured === true;
+      });
+      // "Set up" means one that can be sent to: a row this server can't open is not, until an
+      // admin saves it again or removes it (the print button then stays the browser's).
+      return { configured: configured && (await usable(locationId)) };
+    },
   );
 
   app.post(

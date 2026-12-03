@@ -186,7 +186,7 @@ Invia una `Idempotency-Key`: una ripetizione della stessa richiesta con la stess
 |---|---|
 | `403` | L'utente del token non può stampare etichette in questo luogo (senza `labels.use`) |
 | `404` | Il luogo non ha un webhook delle etichette, oppure l'oggetto o il posto non è uno che puoi vedere |
-| `409 conflict` | Il webhook salvato non corrisponde più alla sua copia sigillata: salvalo di nuovo nell'app |
+| `409 conflict` | Il webhook salvato non è utilizzabile: non corrisponde più alla sua copia sigillata, oppure questo server non riesce ad aprirlo. Un proprietario o un amministratore lo salva di nuovo nell'app, oppure lo rimuove |
 | `409 label_code_pending` | L'etichetta non ha ancora un ID breve |
 | `429` | Più di 30 stampe al minuto in questo luogo |
 | `502 webhook_failed` | Il ricevitore non l'ha accettato. `reason` è `timeout`, `network`, `private_address`, `redirect_refused` o `http_<status>` |
@@ -199,6 +199,6 @@ Kept rifiuta di inviare a indirizzi privati (come `192.168.x.x`). Per un ricevit
 
 ## Se qualcosa non va
 
-- **«Le impostazioni salvate vanno salvate di nuovo».** Il webhook salvato non corrisponde più alla sua copia sigillata, cosa che accade quando la sua riga è stata modificata fuori da Kept, per esempio in un ripristino del database. La stampa si ferma finché non apri **Impostazioni del luogo → Webhook delle etichette** e scegli **Salva di nuovo il webhook**. Il segreto salvato non viene conservato: inseriscilo di nuovo.
+- **«Le impostazioni salvate vanno salvate di nuovo».** Il webhook salvato non si può leggere: la sua riga è stata modificata fuori da Kept, oppure questo server non riesce ad aprirlo, cosa che accade dopo un ripristino del database senza la chiave segreta (`KEPT_SECRET_KEY`) e quando quella chiave è andata persa o è cambiata. L'invio si ferma e **Stampa** torna a quella del browser, finché un proprietario o un amministratore non apre **Impostazioni del luogo → Webhook delle etichette** e sceglie **Salva di nuovo il webhook** oppure **Rimuovi webhook**. Il segreto salvato e i parametri non vengono conservati: inseriscili di nuovo.
 - **Kept rifiuta l'indirizzo perché privato.** Vedi sopra.
 - **La prova funziona, una stampa no.** Una stampa invia i dati di un oggetto reale: cerca nei log del ricevitore l'id in `Kept-Delivery`.

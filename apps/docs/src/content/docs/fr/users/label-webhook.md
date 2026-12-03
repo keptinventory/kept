@@ -17,7 +17,7 @@ Un propriétaire ou un administrateur du lieu : **Paramètres du lieu → Webhoo
 |---|---|
 | **Adresse du webhook** | Obligatoire. Où Kept envoie l’étiquette, comme `https://labels.example.com/print`. `http` ou `https`, 500 caractères au plus, sans `#fragment`. |
 | **Nom de l’en-tête** | Facultatif. L’en-tête dans lequel voyage le secret, comme `Authorization`. Lettres, chiffres et traits d’union, en commençant par une lettre. Pas un nom que HTTP ou Kept utilise lui-même, comme `Host`, `Cookie`, `Content-*`, `Proxy-*` ou `Kept-*`. |
-| **Secret** | Facultatif. Envoyé dans l’en-tête ci-dessus et utilisé pour signer chaque requête. Caractères imprimables, 512 au plus ; des espaces seulement à l’intérieur, aucun au début ni à la fin. Pour un en-tête `Authorization`, saisis la valeur complète, par exemple `Bearer abc123`. |
+| **Secret** | Facultatif. Envoyé dans l’en-tête ci-dessus et utilisé pour signer chaque requête. Caractères imprimables, 512 au plus ; des espaces seulement à l’intérieur, aucun au début ni à la fin. Pour un en-tête `Authorization`, saisissez la valeur complète, par exemple `Bearer abc123`. |
 | **Paramètres** | Facultatifs. Jusqu’à 20 paires nom-valeur, envoyées avec chaque requête sous `params` : le nom d’une imprimante, un format d’étiquette, tout ce dont votre récepteur a besoin. Les noms sont des lettres, des chiffres et `_ . -` ; une valeur compte jusqu’à 200 caractères. |
 
 **Tester le webhook** envoie une étiquette d’exemple à l’adresse enregistrée et affiche le statut avec lequel le récepteur a répondu. L’exemple est une vraie requête `label.print` avec des données inventées (une « Cordless drill » dans « Home ») : votre récepteur ne peut pas la distinguer d’une impression, donc **il peut réellement imprimer une étiquette**. Six tests par minute au plus.
@@ -186,7 +186,7 @@ Envoyez une `Idempotency-Key` : une répétition de la même requête avec la m�
 |---|---|
 | `403` | L’utilisateur du jeton n’a pas le droit d’imprimer des étiquettes dans ce lieu (pas de `labels.use`) |
 | `404` | Le lieu n’a pas de webhook d’étiquettes, ou l’objet ou l’emplacement n’est pas de ceux que vous pouvez voir |
-| `409 conflict` | Le webhook enregistré ne correspond plus à sa copie scellée : enregistrez-le de nouveau dans l’application |
+| `409 conflict` | Le webhook enregistré est inutilisable : il ne correspond plus à sa copie scellée, ou ce serveur ne peut pas l’ouvrir. Un propriétaire ou un administrateur l’enregistre de nouveau dans l’application, ou le supprime |
 | `409 label_code_pending` | L’étiquette n’a pas encore d’ID court |
 | `429` | Plus de 30 impressions par minute dans ce lieu |
 | `502 webhook_failed` | Le récepteur ne l’a pas pris. `reason` vaut `timeout`, `network`, `private_address`, `redirect_refused` ou `http_<status>` |
@@ -199,6 +199,6 @@ Kept refuse d’envoyer vers des adresses privées (comme `192.168.x.x`). Pour u
 
 ## En cas de problème
 
-- **« Les réglages enregistrés doivent être enregistrés de nouveau ».** Le webhook enregistré ne correspond plus à sa copie scellée, ce qui arrive quand sa ligne a été modifiée en dehors de Kept, par exemple lors d’une restauration de la base. L’impression s’arrête jusqu’à ce que vous ouvriez **Paramètres du lieu → Webhook d’étiquettes** et choisissiez **Enregistrer de nouveau le webhook**. Le secret enregistré n’est pas conservé : saisissez-le de nouveau.
+- **« Les réglages enregistrés doivent être enregistrés de nouveau ».** Le webhook enregistré est illisible : sa ligne a été modifiée en dehors de Kept, ou ce serveur ne peut pas l’ouvrir, ce qui arrive après une restauration de la base sans la clé secrète (`KEPT_SECRET_KEY`) et quand cette clé a été perdue ou changée. L’envoi s’arrête et **Imprimer** revient à l’impression du navigateur, jusqu’à ce qu’un propriétaire ou un administrateur ouvre **Paramètres du lieu → Webhook d’étiquettes** et choisisse **Enregistrer de nouveau le webhook** ou **Retirer le webhook**. Le secret enregistré et les paramètres ne sont pas conservés : saisissez-les de nouveau.
 - **Kept refuse l’adresse parce qu’elle est privée.** Voir ci-dessus.
 - **Le test fonctionne, une impression non.** Une impression envoie les données d’un vrai objet : cherchez dans les journaux du récepteur l’identifiant de `Kept-Delivery`.

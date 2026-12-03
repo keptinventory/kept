@@ -747,6 +747,112 @@ describe('when the receiver or the network fails', () => {
   });
 });
 
+describe('a saved webhook whose sealed copy cannot be opened', () => {
+  // A restore without the secret key, a lost or changed KEPT_SECRET_KEY, a damaged value: the row
+  // is there, the server can't read it. That is a state to repair or remove from the app, never a
+  // 500, and never "set up" for a member who prints.
+  const wrongKey = (id: string) =>
+    sealLabelWebhookConfig({ key: randomBytes(32), keyVersion: 1 }, id, {
+      secret: SECRET,
+      params: PARAMS,
+      url: hookUrl(),
+      headerName: 'X-Api-Key',
+    });
+  const goneVersion = (id: string) =>
+    sealLabelWebhookConfig({ key: master.key, keyVersion: 7 }, id, {
+      secret: SECRET,
+      params: PARAMS,
+      url: hookUrl(),
+      headerName: 'X-Api-Key',
+    });
+  const damaged = () => ({ v: 1, kv: 1, dek: 'x' });
+  const ways: Record<string, (id: string) => unknown> = {
+    'a key this server does not have': wrongKey,
+    'a key version this server no longer holds': goneVersion,
+    'a value that is not a sealed one': damaged,
+    'a JSON null where the sealed value should be': () => null,
+  };
+
+  const sealedText = async () =>
+    JSON.stringify(
+      (await own<{ c: unknown }>(db, 'SELECT config_ciphertext AS c FROM public.label_webhooks'))[0]
+        ?.c,
+    );
+
+  describe.each(Object.entries(ways))('sealed with %s', (_name, breakWith) => {
+    beforeEach(async () => {
+      ok(await put(ivy));
+      const { id } = (await own<{ id: string }>(db, 'SELECT id FROM public.label_webhooks'))[0] as {
+        id: string;
+      };
+      await own(
+        db,
+        'UPDATE public.label_webhooks SET config_ciphertext = $2::jsonb WHERE id = $1',
+        [id, JSON.stringify(breakWith(id))],
+      );
+    });
+
+    it('get_is_a_409_that_says_to_save_it_again_not_a_500', async () => {
+      const res = await labelWebhook(ivy);
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.json()).toMatchObject({ code: 'conflict' });
+      expect(res.json().hint).toMatch(/Save it again/);
+      expect(res.body).not.toContain(SECRET);
+    });
+
+    it('status_no_longer_says_it_is_set_up', async () => {
+      for (const who of [louis, ivy]) {
+        expect(ok(await status(who))).toEqual({ configured: false });
+      }
+    });
+
+    it('a_print_and_a_test_are_409_and_send_nothing', async () => {
+      const printed = await printDrill(louis);
+      expect(printed.statusCode, printed.body).toBe(409);
+      expect(printed.json().hint).toMatch(/Save it again/);
+      expect((await testSend(ivy)).statusCode).toBe(409);
+      expect(rx.received).toHaveLength(0);
+      expect((await auditOf()).map((e) => e.action)).not.toContain('label_webhook.print');
+    });
+
+    it('a_save_with_a_new_secret_repairs_it', async () => {
+      const saved = ok(await put(ivy, base({ secret: 'fresh-secret-77' })));
+      expect(saved.webhook).toMatchObject({ hasSecret: true, url: hookUrl() });
+      expect(ok(await labelWebhook(ivy)).webhook).toMatchObject({ hasSecret: true });
+      expect(ok(await status(louis))).toEqual({ configured: true });
+      ok(await printDrill(louis));
+      expect(first().headers['x-api-key']).toBe('fresh-secret-77');
+    });
+
+    it('a_save_with_secret_null_repairs_it_without_one', async () => {
+      const saved = ok(await put(ivy, base({ secret: null })));
+      expect(saved.webhook).toMatchObject({ hasSecret: false });
+      ok(await printDrill());
+      expect(first().headers['x-api-key']).toBeUndefined();
+      expect(first().headers['kept-signature']).toBeUndefined();
+    });
+
+    it('a_save_that_would_keep_the_secret_is_a_clear_409_and_changes_nothing', async () => {
+      const before = await sealedText();
+      const { secret: _omitted, ...withoutSecret } = base();
+      for (const body of [withoutSecret, base({ secret: '' })]) {
+        const res = await put(ivy, body);
+        expect(res.statusCode, res.body).toBe(409);
+        expect(res.json().hint).toMatch(/secret can't be kept/);
+      }
+      expect(await sealedText()).toBe(before);
+      expect((await labelWebhook(ivy)).statusCode).toBe(409);
+    });
+
+    it('delete_removes_it', async () => {
+      expect((await remove(ivy)).statusCode).toBe(204);
+      expect(ok(await labelWebhook(ivy))).toEqual({ webhook: null });
+      expect(ok(await status(louis))).toEqual({ configured: false });
+      expect((await auditOf()).map((e) => e.action)).toContain('label_webhook.disconnect');
+    });
+  });
+});
+
 describe('printing', () => {
   it('print_sends_copies', async () => {
     ok(await put(ivy));
