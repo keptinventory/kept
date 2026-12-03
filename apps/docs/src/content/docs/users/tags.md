@@ -42,6 +42,8 @@ Click a tag on a thing's page, or a row in **Settings → Account → Tags**. It
 the tag across your locations, with how many in each, and the list's usual search, filters and
 grouping. Owners and admins rename, recolour, merge and delete it here.
 
+- **Display → Grid** shows them as photo tiles, **Small**, **Medium** or **Large**; a Large tile
+  says where each one is. **Select** goes back to the list.
 - **Merge** folds one tag into another: its things get the other tag.
 - **Delete** works only for a tag no thing has, including things in the Trash. Merge instead.
 - Rename, recolour, merge and delete can be undone for 7 days.
