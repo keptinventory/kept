@@ -358,6 +358,29 @@ describe('move_thing into a rack (#547)', () => {
     expect(row).toEqual({ place_id: was, rack_units: null, rack_at: null });
   });
 
+  it('undoing only the unit leaves the gear in the rack with no unit, stored as none', async () => {
+    const rack = await rackIn('Rack M6');
+    const fw = (await createThing(t, ibrahim, home, { name: 'Firewall' })) as { id: string };
+    const moved = await data(louis, 'move_thing', {
+      location_id: home.id,
+      thing_id: fw.id,
+      to_place_id: rack,
+      rack_units: 1,
+      rack_at: { u: 2, face: 'front', full: true },
+    });
+    const [, unit] = moved.audit_event_ids as string[];
+    const res = await call(t, `/api/v1/audit/${unit}/undo`, { as: louis, body: {} });
+    expect(res.statusCode, res.body).toBe(200);
+    const [row] = await own<{ place_id: string; rack_at: unknown; rack_units: string | null }>(
+      db,
+      'SELECT place_id, rack_at, rack_units FROM public.things WHERE id = $1',
+      [fw.id],
+    );
+    // Never an empty object: a position undone to none is none (#547).
+    expect(row).toEqual({ place_id: rack, rack_at: null, rack_units: null });
+    expect(await rackAt(fw.id)).toMatchObject({ place_id: rack, u: null, face: null });
+  });
+
   it('refuses a taken unit, naming the gear there by id, and moves nothing', async () => {
     const rack = await rackIn('Rack M2');
     const sw = (await createThing(t, ibrahim, home, { name: 'Core switch' })) as { id: string };

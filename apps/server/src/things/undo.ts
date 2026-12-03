@@ -78,8 +78,8 @@ async function writeFields(
   for (const [field, value] of Object.entries(fields)) {
     if (COLUMNS.has(field)) {
       values.push(
-        // A size undone to none is none (#484), not an empty object.
-        field === 'size' && (value === null || value === undefined)
+        // A size or a rack position undone to none is none (#484, #547), not an empty object.
+        (field === 'size' || field === 'rack_at') && (value === null || value === undefined)
           ? null
           : JSON_COLUMNS.has(field as ImageColumn)
             ? JSON.stringify(value ?? {})

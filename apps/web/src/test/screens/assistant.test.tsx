@@ -10,6 +10,7 @@ import { ASSISTANT_IDS as A, assistantMock } from '@/api/assistant/mock/state';
 import { assistantPaths } from '@/api/assistant/paths';
 import type { ConfirmBody } from '@/api/assistant/types';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
+import { inventoryPaths } from '@/api/inventory/paths';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { reply } from '@/api/mock/kit';
 import { resetDictation } from '@/assistant/dictation';
@@ -261,6 +262,40 @@ describe('the confirmation card', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
     const body = mock.lastCall('POST', assistantPaths.proposalsConfirm)?.body as ConfirmBody;
     expect(body.proposals).toEqual([{ id: A.proposal.open, argsHash: expect.any(String) }]);
+  });
+
+  it('undoes a move into a rack and its unit together, all or none (#547)', async () => {
+    const { user, mock } = await renderApp(GARAGE);
+    const open = assistantMock(mock.state).proposals.find((x) => x.id === A.proposal.open);
+    if (open)
+      open.args = { ...open.args, rack_units: 1, rack_at: { u: 4, face: 'front', full: true } };
+    // The second event (the unit) was changed since: the server refuses the pair.
+    mock.on('POST', inventoryPaths.undoTogether, () =>
+      reply(409, {
+        error: 'Can’t undo',
+        code: 'undo_refused',
+        reason: 'changed_since',
+        hint: 'Someone changed rack_at since.',
+      }),
+    );
+    await assistantButton();
+    act(() => showThread(A.thread.found));
+    const s = await sheet();
+    await within(s).findByText('Confirm 1 change');
+    const card = within(s)
+      .getAllByRole('group', { name: 'Changes for you to confirm, drawn by Kept' })
+      .find((r) => within(r).queryByText('Confirm 1 change')) as HTMLElement;
+    await user.click(within(card).getByRole('button', { name: 'Confirm 1' }));
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(mock.calls.filter((c) => c.path === inventoryPaths.undoTogether)).toHaveLength(1),
+    );
+    const sent = mock.calls.find((c) => c.path === inventoryPaths.undoTogether)?.body as {
+      eventIds: string[];
+    };
+    expect(sent.eventIds).toHaveLength(2);
+    // Never one at a time: a refused unit leaves the move as it is.
+    expect(mock.calls.filter((c) => /\/audit\/[^/]+\/undo$/.test(c.path))).toEqual([]);
   });
 
   it('shows an expired card and a changed-since card without Confirm', async () => {
