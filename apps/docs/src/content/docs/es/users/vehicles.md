@@ -49,6 +49,7 @@ Un horario es un recordatorio para volver a hacer algo, por fecha o por lectura.
 - **Agregar programas iniciales** agrega los usuales: cambio de aceite, rotación de llantas, líquido de frenos, filtro de aire.
 - **Un evento único** (una fecha, sin repetición) queda hecho cuando lo completas. Sale de Pendiente y Vencido, y **Horarios** lo lista como **Listo** con el día. Deshaz la finalización, o elimina ese servicio, y vuelve a estar pendiente.
 - Los horarios pendientes y vencidos aparecen en el **Te necesita** de Inicio, y en el feed del calendario y el centro de notificaciones. Consulta recordatorios y notificaciones.
+- **Añadir un horario se puede deshacer** durante 7 días, mientras no se cambie ni se haga. Una [app conectada o un token personal](/es/users/mcp-clients/) también añade y cambia horarios: con las herramientas `create_schedule` y `update_schedule`, o con `POST /api/v1/schedules` y `PATCH /api/v1/schedules/{id}` (con `If-Match` del `rowVersion` de la lista). `active: false` lo desactiva; ninguno lo borra, salvo que una app o un token puede deshacer su propia creación mientras nada la haya tocado desde entonces.
 
 ## Combustible (preconfiguración Complete)
 

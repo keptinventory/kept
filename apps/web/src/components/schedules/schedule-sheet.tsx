@@ -191,8 +191,8 @@ function ScheduleForm({
           ...(leadValue !== undefined ? { leadDays: leadValue } : {}),
           ...(kind === 'repeat' && anchorOn ? { anchorOn } : {}),
         };
-        await householdApi.createSchedule(body);
-        toast({ title: t`Added ${name.trim()}`, tone: 'ok' });
+        const { auditEvents } = await householdApi.createSchedule(body);
+        offerUndo({ title: t`Added ${name.trim()}` }, auditEvents);
       }
       await invalidate();
       onClose();

@@ -130,7 +130,7 @@ function CountRegularlyForm({
         );
         offerUndo({ title: t`Saved` }, auditEvents);
       } else {
-        await householdApi.createSchedule({
+        const { auditEvents } = await householdApi.createSchedule({
           id: newId(),
           subject: { placeId },
           kind: 'count',
@@ -138,7 +138,7 @@ function CountRegularlyForm({
           everyMonths: m,
           leadDays: 7,
         });
-        toast({ title: t`Planned: count ${name} regularly`, tone: 'ok' });
+        offerUndo({ title: t`Planned: count ${name} regularly` }, auditEvents);
       }
       await invalidate();
       onClose();

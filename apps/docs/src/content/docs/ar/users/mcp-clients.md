@@ -133,6 +133,8 @@ Authorization    Bearer kpt_…
 | `borrow_thing` | تغيير | الإعارة | تسجيل شيء مستعار من شخص، مع تاريخ استحقاق اختياري. |
 | `complete_schedule` | تغيير | التذكيرات | أُنجزَت مهمة مجدولة، في تاريخ أو عند قيمة عداد. |
 | `snooze_schedule` | تغيير | التذكيرات | تأجيل مهمة مجدولة إلى تاريخ أو قيمة عداد. |
+| `create_schedule` | تغيير | التذكيرات | إضافة موعد لشيء أو مكان، كما يفعل **موعد جديد**: كل عدد من الأشهر أو من وحدات العداد (أيهما يأتي أولًا)، أو مرة واحدة في تاريخ، مع وقت التذكير وآخر مرة أُنجز فيها. `kind` بقيمة `count` يخطط لجرد مكان. يمكن التراجع خلال ٧ أيام. |
+| `update_schedule` | تغيير | التذكيرات | تغيير موعد كما تفعل ورقة تعديله؛ `null` يمسح حقلًا. `active` بقيمة `false` يوقفه و`true` يعيده؛ لا شيء يحذفه، إلا التراجع عن إضافته هو ما لم يمسّه شيء منذئذ. يمكن التراجع خلال ٧ أيام. |
 | `add_warranty` | تغيير | الإيصالات والضمانات | تسجيل ضمان: نوعه، ومتى ينتهي أو كم شهرًا. |
 | `open_claim` | تغيير | الإيصالات والضمانات | فتح مطالبة ضمان لشيء. |
 | `update_claim` | تغيير | الإيصالات والضمانات | تغيير حالة مطالبة أو مرجعها. |
@@ -162,7 +164,7 @@ Authorization    Bearer kpt_…
 و`search_things` يجد المعدّة عند عنوان وحدة مثل `RACK1-U12`. و`create_place_template` و`update_place_template` يأخذان `layout` لخزانة (`kind` ‏`rack` و`units`
 و`width` و`numbering` و`mount`) بلا حقول للخانات، و`from` ينسخ قالب خزانة، مدمجًا أو من قوالبك.
 
-أدوات النقل و`change_lifecycle` و`create_place_template` و`update_place_template` و`link_things` و`unlink_things` للتطبيقات المتصلة فقط؛ المساعد في Kept لا يستخدمها.
+أدوات النقل و`change_lifecycle` و`create_place_template` و`update_place_template` و`link_things` و`unlink_things` و`create_schedule` و`update_schedule` للتطبيقات المتصلة فقط؛ المساعد في Kept لا يستخدمها.
 
 كل أداة تأخذ معرّفًا تأخذ أيضًا معرّفًا قصيرًا من ٦ أحرف مثل `K7D2QX`. العقود الكاملة موجودة في
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

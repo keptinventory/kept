@@ -165,6 +165,8 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `borrow_thing` | change | Lending | Record a thing borrowed from someone, with an optional due date. |
 | `complete_schedule` | change | Reminders | A scheduled task was done, on a date or at a meter value. |
 | `snooze_schedule` | change | Reminders | Put off a scheduled task until a date or a meter value. |
+| `create_schedule` | change | Reminders | Add a schedule to a thing or a place, as **New schedule** does: every so many months or units of a meter (whichever comes first), or once on a date, with when to remind and when it was last done. `kind` `count` plans a count of a place. Undo for 7 days. |
+| `update_schedule` | change | Reminders | Change a schedule as its edit sheet does; `null` clears a field. `active` `false` turns it off and `true` back on; nothing deletes one, except undoing the app's own add while nothing has touched it since. Undo for 7 days. |
 | `add_warranty` | change | Receipts and warranties | Record a warranty: its kind, and when it ends or how many months. |
 | `open_claim` | change | Receipts and warranties | Open a warranty claim for a thing. |
 | `update_claim` | change | Receipts and warranties | Change a claim's status or reference. |
@@ -209,7 +211,7 @@ gear; `search_things` finds the gear at a unit's address, such as `RACK1-U12`. `
 `width`, `numbering`, `mount`) with no compartment fields, and `from` copies a rack template,
 built in or yours.
 
-The moving tools, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` and `unlink_things` are for connected apps only; the assistant in Kept doesn't use them.
+The moving tools, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` and `update_schedule` are for connected apps only; the assistant in Kept doesn't use them.
 
 Every tool that takes an id also takes a 6-character short ID such as `K7D2QX`. The full
 contracts are in

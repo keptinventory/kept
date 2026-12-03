@@ -104,7 +104,8 @@ const Line = z
     path: ['consumedQuantity'],
   });
 
-const CreateScheduleBody = z.strictObject({
+/** Exported for the tools' field parity (tools/fields-parity.test.ts). */
+export const CreateScheduleBody = z.strictObject({
   id: Id.optional(),
   subject: SubjectBody,
   kind: z.enum(SCHEDULE_KINDS).optional(),
@@ -118,7 +119,7 @@ const CreateScheduleBody = z.strictObject({
   anchorOn: Day.optional(),
   anchorValue: Value.optional(),
 });
-const UpdateScheduleBody = z.strictObject({
+export const UpdateScheduleBody = z.strictObject({
   name: Name.optional(),
   everyMonths: z.number().int().min(1).max(600).nullable().optional(),
   everyUnits: Positive.nullable().optional(),
@@ -252,7 +253,8 @@ export async function scheduleRoutes(app: KeptApp, deps: InventoryDeps): Promise
   app.post(
     '/api/v1/schedules',
     { schema: { body: CreateScheduleBody, response: { 201: ScheduleSchema } } },
-    (req, reply) => write(req, reply, 201, (ctx) => createSchedule(ctx, req.body)),
+    (req, reply) =>
+      write(req, reply, 201, (ctx) => createSchedule(ctx, req.body, { undoable: true })),
   );
 
   app.patch(

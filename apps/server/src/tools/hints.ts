@@ -24,6 +24,7 @@ export const TOOL_FIELDS: Partial<Record<ToolName, Readonly<Record<string, strin
   lend_thing: { alsoParts: 'with_parts_elsewhere' },
   return_thing: { quantityBack: 'quantity', conditionIn: 'condition', notes: 'note' },
   complete_schedule: { servicedOn: 'done_on', anchorOn: 'done_on', reading: 'value' },
+  create_schedule: { subject: 'place_id' },
   log_fuel: { cost: 'cost.amount', currency: 'cost.currency' },
   change_lifecycle: { endedPrice: 'ended_price.amount', endedCurrency: 'ended_price.currency' },
   log_service: {

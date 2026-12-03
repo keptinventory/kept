@@ -68,6 +68,9 @@ const TABLE: Record<
   // Thing links (1.x, #631): the thing page's Links, MCP only.
   link_things: ['write', null, '1.x'],
   unlink_things: ['write', null, '1.x'],
+  // Schedules (1.x, #620): the schedule sheet's New schedule and Edit, MCP only.
+  create_schedule: ['write', 'schedules', '1.x'],
+  update_schedule: ['write', 'schedules', '1.x'],
 };
 
 const MCP_ONLY = [
@@ -83,16 +86,18 @@ const MCP_ONLY = [
   'update_place_template',
   'link_things',
   'unlink_things',
+  'create_schedule',
+  'update_schedule',
 ];
 
 describe('TOOL_DEFS', () => {
   it('is exactly the plan’s table: scope, module and step', () => {
     expect(Object.keys(TOOL_DEFS).sort()).toEqual(Object.keys(TABLE).sort());
     for (const [name, d] of defs) expect([d.scope, d.module, d.since]).toEqual(TABLE[name]);
-    expect(TOOL_NAMES).toHaveLength(44);
+    expect(TOOL_NAMES).toHaveLength(46);
   });
 
-  it('offers every tool at both doors but Moving mode’s, change_lifecycle, the template writes and thing links, which only MCP is offered', () => {
+  it('offers every tool at both doors but Moving mode’s, change_lifecycle, the template writes, thing links and the schedule writes, which only MCP is offered', () => {
     for (const [name, d] of defs) {
       expect([...d.doors].sort(), name).toEqual(
         MCP_ONLY.includes(name) ? ['mcp'] : ['assistant', 'mcp'],
@@ -181,6 +186,48 @@ describe('TOOL_DEFS', () => {
     expect(unlink.safeParse(base).success).toBe(false);
     expect(unlink.safeParse({}).success).toBe(false);
     expect(TOOL_DEFS.unlink_things.annotations.destructiveHint).toBe(false);
+  });
+
+  it('schedules (#620): a thing or a place, the sheet’s fields; an edit turns one off, never deletes', () => {
+    const create = TOOL_DEFS.create_schedule.input;
+    const base = { name: 'Oil change', every_months: 12 };
+    expect(create.safeParse({ ...base, thing_id: 'K7D2QX' }).success).toBe(true);
+    expect(create.safeParse({ ...base, place_id: 'H4M9TR', kind: 'count' }).success).toBe(true);
+    // One subject, never none or both.
+    expect(create.safeParse(base).success).toBe(false);
+    expect(create.safeParse({ ...base, thing_id: 'K7D2QX', place_id: 'H4M9TR' }).success).toBe(
+      false,
+    );
+    const full = {
+      thing_id: 'K7D2QX',
+      name: 'Oil change',
+      every_months: 12,
+      every_units: 10000,
+      meter_id: '0192a1b2-0000-7000-8000-000000000001',
+      lead_days: 30,
+      lead_units: 500,
+      anchor_on: '2026-11-01',
+      anchor_value: 42150.5,
+    };
+    expect(create.safeParse(full).success).toBe(true);
+    expect(create.safeParse({ ...full, every_units: 0 }).success).toBe(false);
+    expect(create.safeParse({ ...full, every_units: 1.2345 }).success).toBe(false);
+    expect(create.safeParse({ ...full, lead_days: 366 }).success).toBe(false);
+    expect(create.safeParse({ ...full, kind: 'reminder' }).success).toBe(false);
+    expect(create.safeParse({ ...full, name: '' }).success).toBe(false);
+
+    const update = TOOL_DEFS.update_schedule.input;
+    const id = '0192a1b2-0000-7000-8000-000000000002';
+    expect(update.safeParse({ schedule_id: id, fields: { active: false } }).success).toBe(true);
+    expect(
+      update.safeParse({ schedule_id: id, fields: { every_units: null, meter_id: null } }).success,
+    ).toBe(true);
+    expect(update.safeParse({ schedule_id: id, fields: {} }).success).toBe(false);
+    // A short ID names a thing or a place, never a schedule.
+    expect(update.safeParse({ schedule_id: 'K7D2QX', fields: { active: true } }).success).toBe(
+      false,
+    );
+    expect(TOOL_DEFS.update_schedule.annotations.destructiveHint).toBe(false);
   });
 
   it('has no tool that trashes, deletes, merges, transfers, reveals, uploads or runs SQL', () => {

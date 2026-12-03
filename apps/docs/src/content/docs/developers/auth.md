@@ -182,6 +182,10 @@ For scripts and Shortcuts: `Authorization: Bearer kpt_<lookup>_<secret>`
   (`POST` to the same path). Editing, deleting and claims stay with the app. A write token also
   changes a thing's lifecycle (`POST /api/v1/things/:id/lifecycle`: sold, given away, lost,
   archived or back in use), the change the MCP tool `change_lifecycle` makes.
+- A write token adds and changes schedules (`POST /api/v1/schedules`,
+  `PATCH /api/v1/schedules/:id` with If-Match on the list's `rowVersion`), the changes the MCP
+  tools `create_schedule` and `update_schedule` make. Deleting, snoozing and skipping stay with the
+  app; `active: false` turns one off.
 - A write token links a thing to another (`POST /api/v1/things/:id/links`) and removes a link
   (`DELETE /api/v1/thing-links/:linkId`), as the MCP tools `link_things` and `unlink_things` do.
   Paperless links stay with the app (D248).

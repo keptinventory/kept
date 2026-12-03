@@ -123,6 +123,8 @@ Une application ne voit que les outils qu’elle peut appeler dans chaque lieu ;
 | `borrow_thing` | modification | Prêt | Enregistrer un objet emprunté à quelqu’un, avec une date d’échéance facultative. |
 | `complete_schedule` | modification | Rappels | Une tâche planifiée a été faite, à une date ou à une valeur de compteur. |
 | `snooze_schedule` | modification | Rappels | Reporter une tâche planifiée jusqu’à une date ou une valeur de compteur. |
+| `create_schedule` | modification | Rappels | Ajouter une échéance à un objet ou un lieu, comme le fait **Nouvelle échéance** : tous les tant de mois ou d’unités d’un compteur (le premier atteint), ou une fois à une date, avec quand rappeler et quand ce fut fait la dernière fois. `kind` `count` planifie un inventaire d’un lieu. Annulable pendant 7 jours. |
+| `update_schedule` | modification | Rappels | Modifier une échéance comme sa fiche de modification ; `null` efface un champ. `active` `false` la désactive et `true` la réactive ; rien ne la supprime, sauf l’annulation de son propre ajout tant que rien n’y a touché depuis. Annulable pendant 7 jours. |
 | `add_warranty` | modification | Reçus et garanties | Enregistrer une garantie : son type, et quand elle se termine ou combien de mois. |
 | `open_claim` | modification | Reçus et garanties | Ouvrir une réclamation de garantie pour un objet. |
 | `update_claim` | modification | Reçus et garanties | Modifier le statut ou la référence d’une réclamation. |
@@ -154,7 +156,7 @@ unité, comme `RACK1-U12`. `create_place_template` et `update_place_template` pr
 `units`, `width`, `numbering`, `mount`) sans champs de compartiments, et `from` copie un modèle de
 baie, intégré ou à vous.
 
-Les outils de déménagement, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` et `unlink_things` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
+Les outils de déménagement, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` et `update_schedule` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
 
 Tout outil qui prend un identifiant accepte aussi un identifiant court de 6 caractères comme `K7D2QX`. Les contrats complets sont dans
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

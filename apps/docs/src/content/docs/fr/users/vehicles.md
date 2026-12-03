@@ -49,6 +49,7 @@ Une échéance est un rappel pour refaire quelque chose, par date ou par relevé
 - **Ajouter les échéances de base** ajoute les habituelles : vidange, permutation des pneus, liquide de frein, filtre à air.
 - **Une occurrence unique** (une date, sans répétition) est faite une fois que vous la terminez. Elle quitte À faire et En retard, et **Échéances** la liste comme **Terminé** avec le jour. Annuler l'achèvement, ou supprimer cet entretien, et elle est à nouveau due.
 - Les échéances à faire et en retard apparaissent dans **À traiter** de l'accueil, ainsi que dans le flux calendrier et le centre de notifications. Voir les rappels et notifications.
+- **Ajouter une échéance est annulable** pendant 7 jours, tant qu'elle n'a été ni modifiée ni faite. Une [application connectée ou un jeton personnel](/fr/users/mcp-clients/) ajoute et modifie aussi les échéances : avec les outils `create_schedule` et `update_schedule`, ou `POST /api/v1/schedules` et `PATCH /api/v1/schedules/{id}` (avec `If-Match` tiré du `rowVersion` de la liste). `active: false` en désactive une ; aucun ne la supprime, sauf qu’une application ou un jeton peut annuler son propre ajout tant que rien n’y a touché depuis.
 
 ## Carburant (préréglage Complete)
 

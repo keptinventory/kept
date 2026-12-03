@@ -593,6 +593,16 @@ describe('What to track: Essentials and what the backup uses', () => {
         { kind: 'home', preset: 'essentials', modules: ['money', 'schedules', 'warranties'] },
         { kind: 'personal', preset: 'essentials', modules: ['money', 'schedules', 'warranties'] },
       ]);
+      // #620: an imported schedule's create has no undo window of its own; the import is undone
+      // as a whole, as its other records are.
+      const creates = await own<{ undoable: boolean }>(
+        db,
+        `SELECT undoable_until IS NOT NULL AS undoable FROM public.audit_events
+          WHERE location_id = $1 AND action = 'schedule.create'`,
+        [run.locationId],
+      );
+      expect(creates.length).toBeGreaterThan(0);
+      expect(creates.every((c) => !c.undoable)).toBe(true);
     },
     LONG,
   );

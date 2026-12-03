@@ -1,4 +1,4 @@
-import { pageSize, type ThingRef } from '@kept/mcp';
+import { pageSize, type ThingRef, type ToolOutput } from '@kept/mcp';
 import { addDays } from '@kept/shared';
 import type pg from 'pg';
 import { LISTED_SOURCES, listAgenda } from '../../agenda/query.js';
@@ -9,13 +9,21 @@ import { lend, returnHandover } from '../../lending/handovers.js';
 import { returnLoan } from '../../lending/return.js';
 import { borrow } from '../../lending/service.js';
 import { unplacedOf } from '../../places/view.js';
-import { snoozeSchedule, todayIn } from '../../schedules/service.js';
+import {
+  createSchedule,
+  type SubjectInput,
+  snoozeSchedule,
+  todayIn,
+  type UpdateScheduleInput,
+  updateSchedule,
+} from '../../schedules/service.js';
 import { completeSchedule } from '../../schedules/services.js';
+import type { Schedule } from '../../schedules/view.js';
 import { viewOf } from '../../things/view.js';
 import { createClaim, updateClaim } from '../../warranties/claims.js';
 import { createWarranty, defaultsFor } from '../../warranties/service.js';
 import { decodeToolCursor, encodeToolCursor, thingRefOf } from '../output.js';
-import { locationOfRef, memberOf, personOf, targetIn, thingIn } from '../resolve.js';
+import { locationOfRef, memberOf, personOf, placeIn, targetIn, thingIn } from '../resolve.js';
 import type { Handler, Op } from '../types.js';
 
 // Step 4's tools (D124): lending, schedules, warranties and claims, and `upcoming` over the
@@ -319,6 +327,161 @@ export const snoozeScheduleTool: Handler<'snooze_schedule'> = {
           : {},
     );
     return { data: { ...(await eventOf(op, 'schedule', s.id)), schedule_id: s.id } };
+  },
+};
+
+// #620: the schedule sheet's Add and Edit (createSchedule, updateSchedule, the operations behind
+// POST /schedules and PATCH /schedules/:id): the service checks the role, the module, the rule
+// and a planned count's limits, and audits `schedule.create` / `.update`, undoable for 7 days.
+
+type ScheduleItem = ToolOutput<'create_schedule'>['schedule'];
+
+const amount = (v: string | null): number | null => (v === null ? null : Number(v));
+/** A tool's number as the route's decimal string; null stays null (it clears the field). */
+const decimal = (v: number | null): string | null => (v === null ? null : String(v));
+
+function scheduleItemOf(s: Schedule): ScheduleItem {
+  return {
+    id: s.id,
+    location_id: s.locationId,
+    kind: s.kind,
+    subject: {
+      type: s.subject.type === 'place' ? 'place' : 'thing',
+      id: s.subject.id,
+      short_code: s.subject.shortCode ?? null,
+      untrusted: { name: s.subject.name },
+    },
+    every_months: s.everyMonths,
+    every_units: amount(s.everyUnits),
+    meter_id: s.meter?.id ?? null,
+    due_on: s.dueOn,
+    lead_days: s.leadDays,
+    lead_units: amount(s.leadUnits),
+    anchor_on: s.anchorOn,
+    anchor_value: amount(s.anchorValue),
+    active: s.active,
+    next: { state: s.next.state, due_on: s.next.dueOn, due_value: amount(s.next.dueValue) },
+    untrusted: { name: s.name },
+  };
+}
+
+/** A thing's only meter, for `every_units` without `meter_id`; none when it has none (the rule's
+ * own check then asks for one), and a refusal when it has several. */
+async function onlyMeter(op: Op, thingId: string | null): Promise<string | undefined> {
+  if (!thingId) return undefined;
+  const { rows } = await op.client.query<{ id: string }>(
+    'SELECT id FROM public.meters WHERE thing_id = $1 ORDER BY id LIMIT 2',
+    [thingId],
+  );
+  if (rows.length > 1) {
+    throw invalid('Check meter_id: this thing has more than one meter; get_thing lists them.');
+  }
+  return rows[0]?.id;
+}
+
+export const createScheduleTool: Handler<'create_schedule'> = {
+  action: 'schedules-claims.manage',
+  subjectLocation: (client, input) =>
+    locationOfRef(client, (input.thing_id ?? input.place_id) as string),
+  run: async (op, input) => {
+    const loc = locationOf(op);
+    const subject: SubjectInput = input.thing_id
+      ? { thingId: await thingIn(op.client, loc.id, input.thing_id) }
+      : { placeId: await placeIn(op.client, loc.id, input.place_id as string) };
+    const meterId =
+      input.meter_id ??
+      (input.every_units !== undefined && 'thingId' in subject
+        ? await onlyMeter(op, subject.thingId)
+        : undefined);
+    const s = await createSchedule(
+      op,
+      {
+        subject,
+        name: input.name,
+        ...(input.kind ? { kind: input.kind } : {}),
+        ...(input.every_months !== undefined ? { everyMonths: input.every_months } : {}),
+        ...(input.every_units !== undefined ? { everyUnits: String(input.every_units) } : {}),
+        ...(meterId ? { meterId } : {}),
+        ...(input.due_on ? { dueOn: input.due_on } : {}),
+        ...(input.lead_days !== undefined ? { leadDays: input.lead_days } : {}),
+        ...(input.lead_units !== undefined ? { leadUnits: String(input.lead_units) } : {}),
+        ...(input.anchor_on ? { anchorOn: input.anchor_on } : {}),
+        ...(input.anchor_value !== undefined ? { anchorValue: String(input.anchor_value) } : {}),
+      },
+      // The add is undoable for 7 days, as the route's is (#620).
+      { undoable: true },
+    );
+    return {
+      data: { ...(await eventOf(op, 'schedule', s.id)), schedule: scheduleItemOf(s) },
+    };
+  },
+};
+
+/** A schedule's column → the tool's field (`base_*` is what `anchor_*` sets, D162). */
+const SCHEDULE_TOOL_FIELD: Readonly<Record<string, string>> = {
+  name: 'name',
+  every_months: 'every_months',
+  every_units: 'every_units',
+  meter_id: 'meter_id',
+  due_on: 'due_on',
+  lead_days: 'lead_days',
+  lead_units: 'lead_units',
+  base_on: 'anchor_on',
+  base_value: 'anchor_value',
+  active: 'active',
+};
+
+/** The tool fields an update changed, read from its event's diff: a meter the tool filled in
+ * counts, a field sent as it was doesn't. */
+async function changedFieldsOf(op: Op, eventId: string): Promise<string[]> {
+  const { rows } = await op.client.query<{ diff: Record<string, unknown> }>(
+    'SELECT diff FROM public.audit_events WHERE id = $1',
+    [eventId],
+  );
+  return Object.keys(rows[0]?.diff ?? {})
+    .map((k) => SCHEDULE_TOOL_FIELD[k])
+    .filter((k): k is string => k !== undefined);
+}
+
+export const updateScheduleTool: Handler<'update_schedule'> = {
+  action: 'schedules-claims.manage',
+  subjectLocation: (client, input) => scheduleLocation(client, input.schedule_id),
+  run: async (op, input) => {
+    const s = await scheduleIn(op, input.schedule_id);
+    const f = input.fields;
+    let meterId = f.meter_id;
+    // No units, no meter: clearing every_units takes its meter off too, as the Edit sheet does,
+    // unless the call says which meter.
+    if (meterId === undefined && f.every_units === null) meterId = null;
+    if (meterId === undefined && f.every_units !== undefined && f.every_units !== null) {
+      // Units on a schedule with no meter yet: its thing's only one, as create_schedule.
+      const { rows } = await op.client.query<{ thing_id: string | null; meter_id: string | null }>(
+        'SELECT thing_id, meter_id FROM public.schedules WHERE id = $1',
+        [s.id],
+      );
+      if (rows[0] && rows[0].meter_id === null) meterId = await onlyMeter(op, rows[0].thing_id);
+    }
+    const body: UpdateScheduleInput = {
+      ...(f.name !== undefined ? { name: f.name } : {}),
+      ...(f.every_months !== undefined ? { everyMonths: f.every_months } : {}),
+      ...(f.every_units !== undefined ? { everyUnits: decimal(f.every_units) } : {}),
+      ...(meterId !== undefined ? { meterId } : {}),
+      ...(f.due_on !== undefined ? { dueOn: f.due_on } : {}),
+      ...(f.lead_days !== undefined ? { leadDays: f.lead_days } : {}),
+      ...(f.lead_units !== undefined ? { leadUnits: decimal(f.lead_units) } : {}),
+      ...(f.anchor_on !== undefined ? { anchorOn: f.anchor_on } : {}),
+      ...(f.anchor_value !== undefined ? { anchorValue: decimal(f.anchor_value) } : {}),
+      ...(f.active !== undefined ? { active: f.active } : {}),
+    };
+    const after = await updateSchedule(op, s.id, s.version, body);
+    const event = await eventOf(op, 'schedule', s.id);
+    return {
+      data: {
+        ...event,
+        schedule: scheduleItemOf(after),
+        changed_fields: await changedFieldsOf(op, event.audit_event_id),
+      },
+    };
   },
 };
 

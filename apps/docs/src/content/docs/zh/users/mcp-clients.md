@@ -118,6 +118,8 @@ Authorization    Bearer kpt_…
 | `borrow_thing` | 修改 | 借出 | 记录从某人那里借来的物品，可设归还日期。 |
 | `complete_schedule` | 修改 | 提醒 | 某个计划任务已完成，按日期或表计数值。 |
 | `snooze_schedule` | 修改 | 提醒 | 把计划任务推迟到某个日期或表计数值。 |
+| `create_schedule` | 修改 | 提醒 | 为物品或位置添加计划，与 **新建计划** 相同：每隔若干个月或表计的若干单位（先到者为准），或在某个日期做一次，并设定何时提醒和上次完成的时间。`kind` 为 `count` 时计划清点一个位置。7 天内可撤销。 |
+| `update_schedule` | 修改 | 提醒 | 像编辑页那样更改计划；`null` 清空一个字段。`active` 为 `false` 时停用，为 `true` 时重新启用；没有工具会删除计划，唯一的例外是撤销应用自己的添加，前提是此后没有任何改动。7 天内可撤销。 |
 | `add_warranty` | 修改 | 收据与保修 | 记录一条保修：种类，以及何时到期或多少个月。 |
 | `open_claim` | 修改 | 收据与保修 | 为物品发起保修索赔。 |
 | `update_claim` | 修改 | 收据与保修 | 更改索赔的状态或编号。 |
@@ -140,7 +142,7 @@ Authorization    Bearer kpt_…
 
 **机架：** `update_place` 接受 `rack`（`units`、`numbering`、`width` 19 或 10、`mount` floor 或 wall），用于把位置设为机架或修改机架，像应用一样拒绝把单元数减到设备以下；`search_things` 能按单元地址找到设备，例如 `RACK1-U12`。`create_place_template` 和 `update_place_template` 接受机架 `layout`（`kind` `rack`、`units`、`width`、`numbering`、`mount`），不带隔层字段，`from` 可以复制一个机架模板，内置的或你自己的都行。
 
-搬家相关工具、`change_lifecycle`、`create_place_template`、`update_place_template`、`link_things` 和 `unlink_things` 只供已连接的应用使用；Kept 中的助手不使用它们。
+搬家相关工具、`change_lifecycle`、`create_place_template`、`update_place_template`、`link_things`、`unlink_things`、`create_schedule` 和 `update_schedule` 只供已连接的应用使用；Kept 中的助手不使用它们。
 
 每个接受 ID 的工具也接受 6 个字符的短 ID，例如 `K7D2QX`。完整的接口定义见 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts)。
 

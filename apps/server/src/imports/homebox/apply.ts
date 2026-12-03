@@ -414,6 +414,8 @@ export async function applyOp(c: ApplyCtx, op: HbOp): Promise<Applied> {
           name: op.name,
           dueOn: op.dueOn,
         },
+        // No undo window of its own (#620): an import is undone as a whole.
+        { undoable: false },
       );
       await remember(c, op.key, 'schedule', made.id);
       return {};

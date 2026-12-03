@@ -119,7 +119,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
   bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)
-  liest und ergänzt auch Garantien, Händler und Schlagwörter, verknüpft Gegenstände miteinander und ändert den Status eines Gegenstands, wie es
+  liest und ergänzt auch Garantien, Händler und Schlagwörter, verknüpft Gegenstände miteinander, legt Zeitpläne an und ändert sie und ändert den Status eines Gegenstands, wie es
   das Werkzeug `change_lifecycle` tut. Modul: ChatGPT oder Claude verbinden.
 
 ## Funktioniert mit
