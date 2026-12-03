@@ -9,6 +9,11 @@ traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Pr
 
 - **Modifica** apre i campi sul posto. Se qualcun altro ha modificato lo stesso campo da quando l'hai aperto,
   Kept mostra entrambi i valori e chiede: **Mantieni la mia**, **Mantieni la propria** o **Modifica**. I campi modificati solo da uno di voi vengono uniti senza chiedere.
+- Due frecce accanto al link per tornare al suo posto passano all'oggetto precedente e al
+  successivo nello stesso posto o scatola, dalla A alla Z, nell'ordine della sua lista; «2 di 12»
+  tra le due dice dove sei. Da tastiera, `[` e `]` fanno lo stesso. Durante la modifica,
+  **Salva e avanti** salva e apre i campi dell'oggetto successivo, per passare un gruppo uno dopo
+  l'altro.
 - **Marca**: scegli una delle marche dell'account, oppure digita un nuovo nome e scegli **Aggiungi “…”**.
   Chiunque modifica gli oggetti può aggiungerne uno; proprietari e amministratori rinominano e uniscono queste marche sotto **Impostazioni → account**
   → **Marchi**.

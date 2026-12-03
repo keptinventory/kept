@@ -30380,3 +30380,23 @@ msgstr "أُضيفت الصورة، لكن تعذّر جعلها الغلاف."
 msgctxt "preset"
 msgid "Complete"
 msgstr "كاملة"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "الأشياء في المكان نفسه"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "الشيء السابق"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "الشيء التالي"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} من {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "حفظ والانتقال إلى التالي"

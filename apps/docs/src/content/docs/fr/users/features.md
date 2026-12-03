@@ -29,6 +29,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez.
+- **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
+  même emplacement ou de la même boîte, aussi avec `[` et `]` ; **Enregistrer et passer au suivant** les
+  modifie l'un après l'autre.
 - **[Photos, reçus, manuels et garanties](/fr/users/photos-paperwork/)** : sur chaque objet, avec une
   bibliothèque de documents ; les fichiers gardent un nom que vous choisissez ; vous choisissez la photo de couverture et l'ordre. Module : Reçus et garanties, Documents.
 - **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
