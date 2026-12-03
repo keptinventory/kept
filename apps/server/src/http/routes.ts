@@ -41,6 +41,7 @@ import { mcpRoutes } from '../mcp/routes.js';
 import { meterRoutes } from '../meters/routes.js';
 import { moneyRoutes } from '../money/routes.js';
 import { movingRoutes } from '../moving/routes.js';
+import type { Resolve } from '../net/ssrf.js';
 import type { NotifyDeps } from '../notify/channels.js';
 import { notifyRoutes } from '../notify/routes.js';
 import { oauthRoutes } from '../oauth/routes.js';
@@ -117,6 +118,8 @@ export type InventoryDeps = {
   mailSource?: MailSource | null;
   /** kept#624: how long a label webhook's receiver may take (default 10 s); tests shorten it. */
   labelWebhookTimeoutMs?: number | null;
+  /** kept#624: the DNS lookup a saved label-webhook address is checked with; absent: the system's. */
+  labelWebhookResolve?: Resolve | null;
 };
 
 /** The route modules, in registration order. */

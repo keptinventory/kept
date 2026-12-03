@@ -102,7 +102,13 @@ const HINTS: Record<string, string> = {
 const hintOf = (error: string) =>
   HINTS[error] ?? (/^http_\d+$/.test(error) ? 'The receiver refused the label.' : undefined);
 
-type Row = { id: string; url: string; header_name: string | null; updated_at: Date };
+type Row = {
+  id: string;
+  url: string;
+  header_name: string | null;
+  updated_at: Date;
+  row_version: string | number;
+};
 
 async function requireSettings(client: pg.ClientBase, locationId: string): Promise<void> {
   const { role } = await requireMembership(client, locationId);
@@ -117,11 +123,33 @@ function requireNoToken(scope: Scope): void {
 
 async function rowOf(client: pg.ClientBase, locationId: string): Promise<Row | null> {
   const { rows } = await client.query<Row>(
-    `SELECT id, url, header_name, updated_at FROM public.label_webhooks WHERE location_id = $1`,
+    `SELECT id, url, header_name, updated_at, row_version
+       FROM public.label_webhooks WHERE location_id = $1`,
     [locationId],
   );
   return rows[0] ?? null;
 }
+
+/** The row as the write transaction holds it: locked (`FOR UPDATE`) until commit, so nothing that
+ * is decided from it can go stale before the UPDATE. Waits for a writer that has it. */
+async function heldRow(client: pg.ClientBase, locationId: string): Promise<Row | null> {
+  const { rows } = await client.query<Row>(
+    `SELECT id, url, header_name, updated_at, row_version
+       FROM public.label_webhooks WHERE location_id = $1 FOR UPDATE`,
+    [locationId],
+  );
+  return rows[0] ?? null;
+}
+
+/** Whether the row is still the one a save read before its address check. */
+const sameState = (seen: Row, held: Row) =>
+  seen.id === held.id &&
+  seen.url === held.url &&
+  seen.header_name === held.header_name &&
+  String(seen.row_version) === String(held.row_version);
+
+const staleSave = () =>
+  conflict('The label webhook changed while you were saving. Reload and try again.');
 
 /** A saved webhook whose columns no longer match its sealed copy is not sent to. */
 const mismatch = () =>
@@ -199,42 +227,61 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
       const url = await checkWebhookUrl(
         labelWebhookUrl(body.url),
         await allowPrivateAddresses(pools),
+        deps.labelWebhookResolve ?? undefined,
       );
       const headerName = headerNameOf(body.headerName);
       const params = paramsOf(body.params);
-      // What is saved now. A row that no longer matches its sealed copy (edited behind Kept's back)
-      // is repaired by this save, with no secret carried over.
-      const prior = existing
-        ? await openLabelWebhook(pools.system, keysOf, locationId).catch((e: unknown) => {
-            if (e instanceof LabelWebhookTargetMismatch) return null;
-            throw e;
-          })
-        : null;
-      const priorSecret = prior?.config.secret ?? null;
-      const targetChanged =
-        !existing || existing.url !== url || existing.header_name !== headerName;
-      let secret: string | null;
-      if (typeof body.secret === 'string' && body.secret !== '') secret = secretOf(body.secret);
-      else if (body.secret === null) secret = null;
-      // Omitted or an empty field: kept, unless the address or header moved (SEC-1c): then the old one is dropped,
-      // not carried to another receiver.
-      else secret = targetChanged ? null : priorSecret;
-      const secretChanged = secret !== priorSecret;
-      const config: LabelWebhookConfig = { secret, params, url, headerName };
-      const changed = existing
-        ? [
-            ...(existing.url !== url ? ['url'] : []),
-            ...(existing.header_name !== headerName ? ['header_name'] : []),
-            ...(JSON.stringify(prior?.config.params ?? null) !== JSON.stringify(params)
-              ? ['params']
-              : []),
-          ]
-        : ['url', ...(headerName ? ['header_name'] : []), ...(hasKeys(params) ? ['params'] : [])];
+      // The secret as the caller sent it: text replaces, null clears, omitted or empty keeps (decided
+      // below, against the row as it is when the write holds it).
+      const sent: string | null | undefined =
+        typeof body.secret === 'string' && body.secret !== ''
+          ? secretOf(body.secret)
+          : body.secret === null
+            ? null
+            : undefined;
 
       return scopedWrite(pools, req, reply, async (tx, client, scope) => {
         requireNoToken(scope);
         await requireSettings(client, locationId);
-        const id = existing?.id;
+        // Everything that depends on what is saved is decided HERE, from the row this transaction
+        // holds, not from the read before the address check. That check waits on DNS for as long as
+        // the address's own host likes; a save that came in meanwhile would otherwise be judged
+        // against a stale target, and the secret it set carried to the address read earlier.
+        const held = await heldRow(client, locationId);
+        if (existing) {
+          if (!held) throw conflict('The label webhook was removed. Save it again.');
+          if (!sameState(existing, held)) throw staleSave();
+        } else if (held) {
+          throw conflict('Someone else just set up the label webhook. Reload and try again.');
+        }
+        // The sealed copy that belongs to the held row: every writer takes the row's lock first, so
+        // what kept_system reads here is the state the lock covers. A row that no longer matches
+        // its sealed copy (edited behind Kept's back) is repaired by this save, with no secret
+        // carried over.
+        const prior = held
+          ? await openLabelWebhook(pools.system, keysOf, locationId).catch((e: unknown) => {
+              if (e instanceof LabelWebhookTargetMismatch) return null;
+              throw e;
+            })
+          : null;
+        const priorSecret = prior?.config.secret ?? null;
+        const targetChanged = !held || held.url !== url || held.header_name !== headerName;
+        // Omitted or an empty field: kept, unless the address or header moved (SEC-1c): then the
+        // old one is dropped, not carried to another receiver.
+        const secret: string | null =
+          sent !== undefined ? sent : targetChanged ? null : priorSecret;
+        const secretChanged = secret !== priorSecret;
+        const config: LabelWebhookConfig = { secret, params, url, headerName };
+        const changed = held
+          ? [
+              ...(held.url !== url ? ['url'] : []),
+              ...(held.header_name !== headerName ? ['header_name'] : []),
+              ...(JSON.stringify(prior?.config.params ?? null) !== JSON.stringify(params)
+                ? ['params']
+                : []),
+            ]
+          : ['url', ...(headerName ? ['header_name'] : []), ...(hasKeys(params) ? ['params'] : [])];
+        const id = held?.id;
         const sealedId = id ?? newId();
         const sealed = JSON.stringify(sealLabelWebhookConfig(keys.current, sealedId, config));
         if (id) {
@@ -244,7 +291,7 @@ export async function labelWebhookRoutes(app: KeptApp, deps: InventoryDeps): Pro
               WHERE id = $1`,
             [id, url, headerName, sealed, keys.current.keyVersion],
           );
-          // Removed between the read and this write: nothing to change, and not a new row either.
+          // The row is locked by this transaction: it cannot have gone since the check above.
           if (res.rowCount === 0) throw conflict('The label webhook was removed. Save it again.');
         } else {
           await client
