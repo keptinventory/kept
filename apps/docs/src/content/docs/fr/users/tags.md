@@ -30,6 +30,7 @@ Chaque tag possède une couleur provenant d'un ensemble fixe de douze, choisi po
 
 ## Page d'un tag
 Cliquez sur un tag dans la page d'un objet, ou sur une ligne dans **Paramètres → Compte → Tags**. Il liste tout ce qui possède le tag dans vos lieux, avec le nombre dans chacun, ainsi que la recherche, les filtres et le regroupement habituels de la liste. Les propriétaires et admins peuvent renommer, changer la couleur, fusionner et supprimer le tag ici.
+- **Affichage → Grille** les montre en vignettes avec photo, **Petit**, **Moyen** ou **Grand** ; une grande vignette dit où se trouve chacun. **Sélectionner** revient à la liste.
 - **Fusionner** fusionne un tag dans un autre : ses objets obtiennent l'autre tag.
 - **Supprimer** fonctionne uniquement pour un tag que aucun objet n'a, y compris les objets dans la Corbeille. Utilisez la fusion à la place.
 - Renommer, changer la couleur, fusionner et supprimer peuvent être annulés pendant 7 jours.
