@@ -1613,6 +1613,7 @@ msgid "Between 1 and {0}."
 msgstr "Entre 1 et {0}."
 
 #: src/components/capture/recognised.tsx
+#: src/components/things/move-scan.tsx
 msgid "Blank label"
 msgstr "Étiquette vierge"
 
@@ -5534,6 +5535,7 @@ msgid "Not a duplicate, keep both"
 msgstr "Pas un doublon, garder les deux"
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not a Kept label"
 msgstr "Pas une étiquette Kept"
 
@@ -5562,6 +5564,7 @@ msgid "Not here"
 msgstr "Pas ici"
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not in your Kept"
 msgstr "Pas dans votre Kept"
 
@@ -5577,6 +5580,7 @@ msgstr "Pas maintenant"
 #: src/components/boxcheck/box-check-screen.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/tray/tray.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not on this phone"
 msgstr "Absent de ce téléphone"
 
@@ -30380,6 +30384,46 @@ msgstr "La photo a été ajoutée, mais n’a pas pu devenir la couverture."
 msgctxt "preset"
 msgid "Complete"
 msgstr "Complet"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Effacer le lieu"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Effacer l'endroit"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "C'est un objet, pas un endroit ni une boîte."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "Un objet ne peut pas aller dans lui-même."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "Cette étiquette est dans un autre lieu. Choisissez d'abord ce lieu, ou effacez « Lieu »."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "Vous ne pouvez pas déplacer d'objets vers ce lieu."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "Cette étiquette n'est ni un endroit ni une boîte de votre Kept."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Arrêter de scanner"
+
+#: src/components/things/move-scan.tsx
+msgid "It's already there."
+msgstr "Il y est déjà."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is on more than one thing or place."
+msgstr "Cette étiquette est sur plus d'un objet ou endroit."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"

@@ -5448,6 +5448,7 @@ msgstr "Бістро-комплект"
 
 #: src/components/capture/recognised.tsx
 #: src/components/scan/claim-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Blank label"
 msgstr "Порожня етикетка"
 
@@ -17826,6 +17827,7 @@ msgid "Not a field of this row's type; kept in the notes."
 msgstr "Не поле типу цього рядка; збережено в нотатках."
 
 #: src/components/scan/outcome-sheet.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not a Kept label"
 msgstr "Не етикетка Kept"
 
@@ -17974,6 +17976,7 @@ msgstr "Не в цьому звіті."
 
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/scan/session/session-screen.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not in your Kept"
 msgstr "Немає у вашому Kept"
 
@@ -18027,6 +18030,7 @@ msgstr "Ще не на карті"
 #: src/components/places/offline-pages.tsx
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/tray/tray.tsx
+#: src/components/things/move-scan.tsx
 msgid "Not on this phone"
 msgstr "Немає на цьому телефоні"
 
@@ -32363,6 +32367,46 @@ msgstr "Фото додано, але не вдалося зробити йог�
 msgctxt "preset"
 msgid "Complete"
 msgstr "Повний"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the location"
+msgstr "Очистити локацію"
+
+#: src/components/things/pickers.tsx
+msgid "Clear the place"
+msgstr "Очистити місце"
+
+#: src/components/things/move-scan.tsx
+msgid "That's a thing, not a place or a box."
+msgstr "Це річ, а не місце чи коробка."
+
+#: src/components/things/move-scan.tsx
+msgid "A thing can't go inside itself."
+msgstr "Річ не може бути всередині себе."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is in another location. Choose that location first, or clear Location."
+msgstr "Ця етикетка в іншій локації. Спочатку виберіть цю локацію або очистьте «Локація»."
+
+#: src/components/things/move-scan.tsx
+msgid "You can't move things into that location."
+msgstr "Ви не можете переміщувати речі в цю локацію."
+
+#: src/components/things/move-scan.tsx
+msgid "That label isn't a place or a box in your Kept."
+msgstr "Ця етикетка не є місцем чи коробкою у вашому Kept."
+
+#: src/components/things/move-scan.tsx
+msgid "Stop scanning"
+msgstr "Зупинити сканування"
+
+#: src/components/things/move-scan.tsx
+msgid "It's already there."
+msgstr "Вона вже там."
+
+#: src/components/things/move-scan.tsx
+msgid "That label is on more than one thing or place."
+msgstr "Ця етикетка є на кількох речах чи місцях."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"

@@ -8,6 +8,10 @@
  *
  *   <Combobox label="Currency" items={[{ id: 'EGP', label: 'Egyptian pound' }]}
  *             selectedKey={code} onSelectionChange={setCode} />
+ *
+ * With `onClear` (#575) a clear (×) shows while the box holds something: it calls `onClear` (the
+ * owner empties its choice), empties the text, keeps the focus in the box and opens the whole list,
+ * so the next keystrokes search for a new choice.
  */
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
@@ -28,7 +32,7 @@ import {
   Popover,
   useLocale,
 } from 'react-aria-components';
-import { CheckIcon, ChevronDownIcon } from '@/components/icons';
+import { CheckIcon, ChevronDownIcon, XIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { Description, type FieldChrome, FieldError, inputClass, Label } from './field';
 
@@ -67,6 +71,10 @@ export type ComboboxProps<T extends ComboboxOption, M extends SelectionMode = 's
     inputProps?: { lang?: string; className?: string | undefined };
     /** What a `selectionMode="multiple"` box has chosen, shown below it; describes the box. */
     renderValue?: (selected: T[]) => ReactNode;
+    /** A clear (×) in the box (#575): empty the choice here; the box empties and opens. */
+    onClear?: () => void;
+    /** The clear's accessible name ("Clear the place"); required with `onClear`. */
+    clearLabel?: string;
   };
 
 /** How long after a tap into the box a scroll counts as the keyboard coming up. */
@@ -170,6 +178,34 @@ function BoxInput({
   );
 }
 
+/**
+ * The clear (×), while the box holds text. A plain button, not React Aria's: inside the ComboBox a
+ * React Aria Button would take the trigger's slot and open the list instead.
+ */
+function ClearButton({ label, onClear }: { label: string; onClear: () => void }) {
+  const state = useContext(ComboBoxStateContext);
+  if (!state || (state.inputValue === '' && state.selectedKey == null)) return null;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      data-slot="combobox-clear"
+      // Keep the focus where it is: the box takes it back below.
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        const input = e.currentTarget.parentElement?.querySelector('input');
+        onClear();
+        state.setInputValue('');
+        input?.focus();
+        state.open(null, 'manual');
+      }}
+      className="absolute inset-y-0 end-11 grid w-9 cursor-pointer place-items-center text-ink-3 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-info"
+    >
+      <XIcon className="size-4" />
+    </button>
+  );
+}
+
 export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'single'>({
   label,
   description,
@@ -183,6 +219,8 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
   showsChoice = !allowsCustomValue,
   inputProps,
   renderValue,
+  onClear,
+  clearLabel,
   className,
   ...props
 }: ComboboxProps<T, M>) {
@@ -200,7 +238,7 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
       {...props}
     >
       {label ? <Label>{label}</Label> : null}
-      <Group className="relative flex">
+      <Group className="group/box relative flex">
         {leading ? (
           <span className="pointer-events-none absolute inset-y-0 start-3 grid place-items-center">
             {leading}
@@ -210,9 +248,18 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
           {...inputProps}
           showsChoice={showsChoice}
           synthetic={synthetic}
-          className={cn(inputClass, 'pe-11', leading && 'ps-[41px]', inputProps?.className)}
+          className={cn(
+            inputClass,
+            // Room for the clear only while it shows: a hidden one would cut the placeholder short.
+            'pe-11 group-has-[[data-slot=combobox-clear]]/box:pe-20',
+            leading && 'ps-[41px]',
+            inputProps?.className,
+          )}
           placeholder={placeholder}
         />
+        {onClear && !props.isDisabled ? (
+          <ClearButton label={clearLabel ?? t`Clear`} onClear={onClear} />
+        ) : null}
         <ButtonPrimitive
           data-slot="combobox-trigger"
           className="absolute inset-y-0 end-0 grid w-11 cursor-pointer place-items-center rounded-e-lg text-ink-2 outline-none data-hovered:text-ink"

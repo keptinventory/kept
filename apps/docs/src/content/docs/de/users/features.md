@@ -28,6 +28,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst.
+- **[Verschieben per Scan](/de/users/everyday-use/)**: in **Verschieben** liest **Etikett scannen** das
+  Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
 - **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
   desselben Orts oder derselben Kiste blättern, auch mit `[` und `]`; **Speichern und weiter**
   bearbeitet sie nacheinander.

@@ -95,6 +95,11 @@ set for you or a whole location. On a computer, ⌘K or Ctrl+K opens the same se
 
 - **Move** on a thing picks the new place or box. Moving into another location you belong to warns
   who will lose sight of it.
+- In **Move**, the × in **Location** or **Room, spot or box** empties it and opens its list, so
+  the next letters you type search for the new one; clearing **Location** clears the place too.
+  **Scan a label** beside the place reads a place's or a box's label into it, and **Move here** is
+  ready: scan the box, **Move**, scan the shelf, **Move here**. A label in another location is
+  refused until you choose that location, or clear **Location** first.
 - **The tray**: **Pick up** several things (from their menu, or by scanning), then open the
   destination and **Move here**, or **Scan destination**. The tray stays with you offline.
 - **Box check** on a box: tick what's there (with a count for "found 4 of 6"), add **Found
