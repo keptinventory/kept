@@ -28,6 +28,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar.
+- **[Anterior y siguiente](/es/users/things/)**: en la página de un objeto, recorre los objetos del
+  mismo lugar o caja, también con `[` y `]`; **Guardar y pasar al siguiente** los edita uno tras otro.
 - **[Fotos, recibos, manuales y garantías](/es/users/photos-paperwork/)**: en cada objeto, con una
   biblioteca de documentos; los archivos conservan un nombre que elijas; tú eliges la foto de portada y el orden. Módulo: Recibos y garantías, Documentación.
 - **[Suelta para añadir](/es/users/photos-paperwork/)**: arrastra fotos y archivos a la página de un objeto; las fotos van a sus fotos, los demás archivos a Documentación.
@@ -118,7 +120,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **El asistente**: pregunta con palabras simples; los cambios esperan tu aprobación.
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)
-  también lee y añade garantías, proveedores y etiquetas, y cambia el ciclo de vida de un objeto, como
+  también lee y añade garantías, proveedores y etiquetas, enlaza objetos entre sí, y cambia el ciclo de vida de un objeto, como
   hace la herramienta `change_lifecycle`. Módulo: Conectar ChatGPT o Claude.
 
 ## Funciona con

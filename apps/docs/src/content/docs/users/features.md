@@ -29,6 +29,8 @@ a location turns them on in **Location settings → What to track**
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from.
+- **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
+  place or box, also with `[` and `]`; **Save and next** edits them one after another.
 - **[Photos, receipts, manuals and warranties](/users/photos-paperwork/)**: on each thing, with a
   paperwork library; files keep a name you choose; you pick the cover photo and the order.
   Module: Receipts and warranties, Paperwork.
@@ -123,8 +125,8 @@ a location turns them on in **Location settings → What to track**
 - **The assistant**: ask in plain words; changes wait for your OK.
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)
-  also reads and adds warranties, vendors and tags, and changes a thing's lifecycle, as the tool
-  `change_lifecycle` does. Module: Connect ChatGPT or Claude.
+  also reads and adds warranties, vendors and tags, links things to each other, and changes a
+  thing's lifecycle, as the tool `change_lifecycle` does. Module: Connect ChatGPT or Claude.
 
 ## Works with
 

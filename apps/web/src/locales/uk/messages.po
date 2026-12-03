@@ -32363,3 +32363,23 @@ msgstr "Фото додано, але не вдалося зробити йог�
 msgctxt "preset"
 msgid "Complete"
 msgstr "Повний"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Речі в тому самому місці"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Попередня річ"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Наступна річ"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} з {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Зберегти й далі"

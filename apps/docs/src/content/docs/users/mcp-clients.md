@@ -158,6 +158,8 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `update_place_template` | change | | Change one of your furniture templates, by id or name, as its form does, or remove its picture. Furniture already made from it stays as it is. Undo in Kept for 7 days. |
 | `attach_link` | change | | A link that opens Kept's capture sheet to add a photo, receipt or document. |
 | `log_reading` | change | | Record a meter reading: odometer, hours, electricity. |
+| `link_things` | change | | Link a thing to another of the same location, as its **Links** do: an accessory, spare part or consumable for it, bundled with it, replacing it, or related. `get_thing` lists a thing's links with their ids. Undo for 7 days. |
+| `unlink_things` | change | | Remove a link, by its id or by the two things and the kind; both things stay as they are. Undo for 7 days. Paperless links are made in the app only. |
 | `lend_thing` | change | Lending | Lend a thing to someone, with an optional due date. A box or a kit goes with everything in it, each on its own line. |
 | `return_thing` | change | Lending | A lent or borrowed thing came back, all of it or a quantity. A box or kit brings back what is still out with it. |
 | `borrow_thing` | change | Lending | Record a thing borrowed from someone, with an optional due date. |
@@ -206,7 +208,7 @@ gear; `search_things` finds the gear at a unit's address, such as `RACK1-U12`. `
 `width`, `numbering`, `mount`) with no compartment fields, and `from` copies a rack template,
 built in or yours.
 
-The moving tools, `change_lifecycle`, `create_place_template` and `update_place_template` are for connected apps only; the assistant in Kept doesn't use them.
+The moving tools, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` and `unlink_things` are for connected apps only; the assistant in Kept doesn't use them.
 
 Every tool that takes an id also takes a 6-character short ID such as `K7D2QX`. The full
 contracts are in

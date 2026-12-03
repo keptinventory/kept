@@ -155,6 +155,8 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `update_place_template` | change | | Thay đổi một mẫu nội thất của bạn, theo id hoặc tên, như biểu mẫu của nó, hoặc gỡ ảnh của nó. Đồ nội thất đã tạo từ mẫu giữ nguyên. Hoàn tác trong Kept trong 7 ngày. |
 | `attach_link` | change | | Một liên kết mở trang chụp của Kept để thêm ảnh, hóa đơn hoặc tài liệu. |
 | `log_reading` | change | | Ghi đọc đồng hồ: đồng hồ km, giờ, điện. |
+| `link_things` | change | | Liên kết một đồ vật với đồ vật khác cùng địa điểm, như **Liên kết** của nó: phụ kiện, phụ tùng hoặc vật tư tiêu hao cho nó, đi kèm nó, thay thế nó, hoặc liên quan. `get_thing` liệt kê liên kết của đồ vật kèm id. Hoàn tác trong 7 ngày. |
+| `unlink_things` | change | | Gỡ một liên kết, theo id hoặc theo hai đồ vật và loại; cả hai đồ vật giữ nguyên. Hoàn tác trong 7 ngày. Liên kết Paperless chỉ tạo trong ứng dụng. |
 | `lend_thing` | change | Cho mượn | Cho mượn đồ vật cho ai đó, với ngày đến hạn tùy chọn. Hộp hoặc bộ đi kèm mọi thứ trong nó, mỗi món trên một dòng. |
 | `return_thing` | change | Cho mượn | Đồ vật cho mượn hoặc mượn về, tất cả hoặc một số lượng. Hộp hoặc bộ mang lại những gì vẫn đang ngoài cùng nó. |
 | `borrow_thing` | change | Cho mượn | Ghi nhận đồ vật mượn từ ai đó, với ngày đến hạn tùy chọn. |
@@ -194,7 +196,7 @@ hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ,
 `units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
 hoặc của bạn.
 
-Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template` và `update_place_template` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
+Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` và `unlink_things` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

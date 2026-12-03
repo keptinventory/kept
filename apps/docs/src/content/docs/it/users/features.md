@@ -29,6 +29,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   misura.
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
   cestino da cui ripristinare.
+- **[Precedente e successivo](/it/users/things/)**: nella pagina di un oggetto, scorri gli oggetti
+  dello stesso posto o scatola, anche con `[` e `]`; **Salva e avanti** li modifica uno dopo l'altro.
 - **[Foto, ricevute, manuali e garanzie](/it/users/photos-paperwork/)**: su ogni oggetto, con una
   libreria di documenti; i file mantengono un nome che scegli tu; scegli la foto di copertina e l'ordine. Modulo: Ricevute e garanzie, Documenti.
 - **[Rilascia per aggiungere](/it/users/photos-paperwork/)**: trascina foto e file sulla pagina di un oggetto; le foto vanno tra le sue foto, gli altri file in Documenti.
@@ -118,7 +120,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **L'assistente**: chiedi in parole semplici; le modifiche attendono il tuo OK.
 - **[Claude e altre app di IA](/it/users/mcp-clients/)**: un server MCP su `/mcp`; un'app collegata
   resta collegata finché non la revochi. Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)
-  legge e aggiunge anche garanzie, venditori e tag, e cambia il ciclo di vita di un oggetto, come fa lo
+  legge e aggiunge anche garanzie, venditori e tag, collega oggetti tra loro, e cambia il ciclo di vita di un oggetto, come fa lo
   strumento `change_lifecycle`. Modulo: Collega ChatGPT o Claude.
 
 ## Funziona con

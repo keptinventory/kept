@@ -30380,3 +30380,23 @@ msgstr "La foto è stata aggiunta, ma non è stato possibile renderla la coperti
 msgctxt "preset"
 msgid "Complete"
 msgstr "Completo"
+
+#: src/components/things/stepper.tsx
+msgid "Things in the same place"
+msgstr "Oggetti nello stesso posto"
+
+#: src/components/things/stepper.tsx
+msgid "Previous thing"
+msgstr "Oggetto precedente"
+
+#: src/components/things/stepper.tsx
+msgid "Next thing"
+msgstr "Oggetto successivo"
+
+#: src/components/things/stepper.tsx
+msgid "{position} of {total}"
+msgstr "{position} di {total}"
+
+#: src/components/things/edit-form.tsx
+msgid "Save and next"
+msgstr "Salva e avanti"
