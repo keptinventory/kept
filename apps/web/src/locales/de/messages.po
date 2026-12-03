@@ -30490,8 +30490,8 @@ msgid "Optional name and value pairs, sent in every request. For example a print
 msgstr "Optionale Name-Wert-Paare, die mit jeder Anfrage gesendet werden. Zum Beispiel ein Druckername oder eine Etikettengröße."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Optional. Sent in the header above, and used to sign every request."
-msgstr "Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet."
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Bei Authorization gib den ganzen Wert ein, zum Beispiel Bearer abc123."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. The header the secret travels in, for example Authorization."
@@ -30528,8 +30528,8 @@ msgid "Print label then sends the label's data (name, short code, place) to an a
 msgstr "„Etikett drucken“ sendet dann die Daten des Etiketts (Name, Kurz-ID, Ort) an eine Adresse, die du betreibst, etwa eine Druckbrücke oder n8n. Kept spricht nicht selbst mit dem Drucker."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Printable characters without spaces, at most 512."
-msgstr "Druckbare Zeichen ohne Leerzeichen, höchstens 512."
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "Druckbare Zeichen, kein Leerzeichen am Anfang oder Ende, höchstens 512."
 
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx

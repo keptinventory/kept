@@ -60,9 +60,12 @@ export function useReasonWords() {
   };
 }
 
-/** The secret as the server takes it: printable ASCII without spaces, at most 512 characters. */
+/**
+ * The secret as the server takes it: printable ASCII, at most 512 characters, spaces only inside
+ * (`Bearer abc` is fine, a space at either end or a tab is not).
+ */
 export const secretProblem = (raw: string): boolean =>
-  raw.length > 512 || !/^[\x21-\x7e]+$/.test(raw);
+  raw.length > 512 || !/^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/.test(raw);
 
 /** What the server refuses about an address before it looks at the rest: a #fragment, over 500. */
 export function urlProblem(raw: string): 'fragment' | 'long' | null {

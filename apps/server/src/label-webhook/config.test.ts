@@ -262,7 +262,17 @@ describe('params and secret', () => {
   it('secret_of', () => {
     expect(secretOf('abc123-_.~')).toBe('abc123-_.~');
     isInvalid(() => secretOf(''));
-    isInvalid(() => secretOf('has space'));
+    // One inner space is allowed (`Bearer abc`); a space at either end, a tab and line breaks are not.
+    expect(secretOf('Bearer abc')).toBe('Bearer abc');
+    expect(secretOf('a b c')).toBe('a b c');
+    expect(secretOf('x')).toBe('x');
+    isInvalid(() => secretOf(' Bearer abc'));
+    isInvalid(() => secretOf('Bearer abc '));
+    isInvalid(() => secretOf(' '));
+    isInvalid(() => secretOf('Bearer\tabc'));
+    isInvalid(() => secretOf('Bearer abc\r\nX-Evil: 1'));
+    isInvalid(() => secretOf('Bearer abc\n'));
+    isInvalid(() => secretOf('Bearer\u00a0abc'));
     isInvalid(() => secretOf('ünicode'));
     isInvalid(() => secretOf('a'.repeat(513)));
     expect(secretOf('a'.repeat(512))).toHaveLength(512);

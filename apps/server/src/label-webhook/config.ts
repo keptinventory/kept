@@ -150,10 +150,18 @@ export function paramsOf(raw: unknown): Record<string, string> {
   return out;
 }
 
-/** The secret as given: printable ASCII, no spaces, at most 512 characters. */
+const SECRET_RE = /^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/;
+
+/**
+ * The secret as given: printable ASCII, at most 512 characters. Spaces inside are fine, so a value
+ * like `Bearer abc` can be saved; none at the start or end. No tab and no line break (the value
+ * travels in a header, so a CR or LF would inject one).
+ */
 export function secretOf(raw: string): string {
-  if (!raw || raw.length > MAX_SECRET_CHARS || !/^[\x21-\x7e]+$/.test(raw)) {
-    throw invalid(`secret: printable characters without spaces, at most ${MAX_SECRET_CHARS}.`);
+  if (!raw || raw.length > MAX_SECRET_CHARS || !SECRET_RE.test(raw)) {
+    throw invalid(
+      `secret: printable characters, no space at the start or end, at most ${MAX_SECRET_CHARS}.`,
+    );
   }
   return raw;
 }

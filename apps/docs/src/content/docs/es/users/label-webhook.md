@@ -17,7 +17,7 @@ Un propietario o administrador de la ubicación: **Configuración de ubicación 
 |---|---|
 | **Dirección del webhook** | Obligatoria. Adónde envía Kept la etiqueta, como `https://labels.example.com/print`. `http` o `https`, hasta 500 caracteres, sin `#fragmento`. |
 | **Nombre del encabezado** | Opcional. El encabezado en el que viaja el secreto, como `Authorization`. Letras, dígitos y guiones, empezando por una letra. No puede ser un nombre que usen HTTP o Kept, como `Host`, `Cookie`, `Content-*`, `Proxy-*` o `Kept-*`. |
-| **Secreto** | Opcional. Se envía en el encabezado de arriba y sirve para firmar cada solicitud. Caracteres imprimibles sin espacios, como máximo 512. |
+| **Secreto** | Opcional. Se envía en el encabezado de arriba y sirve para firmar cada solicitud. Caracteres imprimibles, como máximo 512; espacios solo en medio, ninguno al principio ni al final. Para una cabecera `Authorization`, escribe el valor completo, por ejemplo `Bearer abc123`. |
 | **Parámetros** | Opcionales. Hasta 20 pares de nombre y valor, que se envían en cada solicitud como `params`: el nombre de una impresora, un tamaño de etiqueta, lo que tu receptor necesite. Los nombres son letras, dígitos y `_ . -`; un valor tiene hasta 200 caracteres. |
 
 **Probar webhook** envía una etiqueta de muestra a la dirección guardada y muestra el estado con el que respondió el receptor. La muestra es una solicitud `label.print` real con datos inventados (un «Cordless drill» en «Home»): tu receptor no puede distinguirla de una impresión, así que **puede imprimir una etiqueta de verdad**. Hasta seis pruebas por minuto.

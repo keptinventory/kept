@@ -362,7 +362,9 @@ describe('the configuration', () => {
     for (const body of [
       base({ headerName: 'Kept-Signature' }),
       base({ headerName: 'bad header' }),
-      base({ secret: 'has space' }),
+      base({ secret: ' leading space' }),
+      base({ secret: 'trailing space ' }),
+      base({ secret: 'Bearer abc\r\nX-Evil: 1' }),
       base({ url: 'ftp://example.com/x' }),
       base({ url: 'http://example.com/x#frag' }),
       base({ params: { 'bad key': 'x' } }),
@@ -515,6 +517,16 @@ describe('what is sent, and how it is authenticated', () => {
     ok(await put(ivy, base({ headerName: 'Authorization', secret: 'tok_abc123' })));
     ok(await printDrill());
     expect(first().headers.authorization).toBe('tok_abc123');
+  });
+
+  it('a_bearer_secret_with_an_inner_space_is_sent_as_is_and_signs_the_whole_value', async () => {
+    ok(await put(ivy, base({ headerName: 'Authorization', secret: 'Bearer abc123' })));
+    ok(await printDrill());
+    const got = first();
+    expect(got.headers.authorization).toBe('Bearer abc123');
+    expect(verifyWebhook('Bearer abc123', String(got.headers['kept-signature']), got.text)).toBe(
+      true,
+    );
   });
 
   it('extra_header_cannot_override_standard_headers', async () => {

@@ -312,17 +312,27 @@ describe('Location settings → Label webhook', () => {
     await user.type(url, 'https://labels.example.com/print');
     const save = screen.getByRole('button', { name: 'Save' });
     const secret = screen.getByLabelText(/^Secret/);
-    for (const bad of ['two words', ' lead', 'trail ', 'x'.repeat(513), 'ünï']) {
+    for (const bad of [' lead', 'trail ', 'a\tb', 'x'.repeat(513), 'ünï']) {
       await user.clear(secret);
       await user.click(secret);
       await user.paste(bad);
       expect(save, bad.slice(0, 20)).toBeDisabled();
-      expect(screen.getByText('Printable characters without spaces, at most 512.')).toBeVisible();
+      expect(
+        screen.getByText('Printable characters, no space at the start or end, at most 512.'),
+      ).toBeVisible();
     }
     await user.clear(secret);
     await user.click(secret);
     await user.paste('x'.repeat(512));
     expect(save).toBeEnabled();
+    // A space inside is fine: `Bearer abc` is the usual value of an Authorization header.
+    await user.clear(secret);
+    await user.click(secret);
+    await user.paste('Bearer abc123');
+    expect(save).toBeEnabled();
+    expect(
+      screen.queryByText('Printable characters, no space at the start or end, at most 512.'),
+    ).toBeNull();
     await user.clear(secret);
     await user.clear(url);
     await user.click(url);

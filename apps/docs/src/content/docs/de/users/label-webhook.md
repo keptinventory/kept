@@ -17,7 +17,7 @@ Das geht für Eigentümer und Admins des Standorts: **Standorteinstellungen → 
 |---|---|
 | **Webhook-Adresse** | Pflicht. Wohin Kept das Etikett sendet, etwa `https://labels.example.com/print`. `http` oder `https`, bis zu 500 Zeichen, kein `#Fragment`. |
 | **Header-Name** | Optional. Der Header, in dem das Geheimnis mitgeschickt wird, etwa `Authorization`. Buchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben. Kein Name, den HTTP oder Kept selbst verwendet, etwa `Host`, `Cookie`, `Content-*`, `Proxy-*` oder `Kept-*`. |
-| **Geheimnis** | Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Druckbare Zeichen ohne Leerzeichen, höchstens 512. |
+| **Geheimnis** | Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Druckbare Zeichen, höchstens 512; Leerzeichen nur in der Mitte, keines am Anfang oder Ende. Bei einem `Authorization`-Header gib den ganzen Wert ein, etwa `Bearer abc123`. |
 | **Parameter** | Optional. Bis zu 20 Name-Wert-Paare, die mit jeder Anfrage als `params` gesendet werden: ein Druckername, eine Etikettengröße, alles, was dein Empfänger braucht. Namen bestehen aus Buchstaben, Ziffern und `_ . -`; ein Wert hat bis zu 200 Zeichen. |
 
 **Webhook testen** sendet ein Beispieletikett an die gespeicherte Adresse und zeigt den Status, mit dem der Empfänger geantwortet hat. Das Beispiel ist eine echte `label.print`-Anfrage mit erfundenen Daten (eine „Cordless drill“ in „Home“): Der Empfänger kann sie nicht von einem echten Druck unterscheiden und druckt deshalb möglicherweise wirklich ein Etikett. Bis zu sechs Tests pro Minute.

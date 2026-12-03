@@ -22,7 +22,7 @@ An owner or admin of the location: **Location settings → Label webhook**, then
 |---|---|
 | **Webhook address** | Required. Where Kept sends the label, such as `https://labels.example.com/print`. `http` or `https`, up to 500 characters, no `#fragment`. |
 | **Header name** | Optional. The header the secret travels in, such as `Authorization`. Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as `Host`, `Cookie`, `Content-*`, `Proxy-*` or `Kept-*`. |
-| **Secret** | Optional. Sent in the header above, and used to sign every request. Printable characters without spaces, at most 512. |
+| **Secret** | Optional. Sent in the header above, and used to sign every request. Printable characters, at most 512; spaces only inside, none at the start or end. For an `Authorization` header enter the whole value, such as `Bearer abc123`. |
 | **Parameters** | Optional. Up to 20 name and value pairs, sent in every request as `params`: a printer name, a label size, anything your receiver wants. Names are letters, digits and `_ . -`; a value is up to 200 characters. |
 
 **Test webhook** sends a sample label to the saved address and shows the status the receiver

@@ -30490,8 +30490,8 @@ msgid "Optional name and value pairs, sent in every request. For example a print
 msgstr "أزواج اختيارية من الاسم والقيمة تُرسل مع كل طلب، مثل اسم الطابعة أو مقاس الملصق."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Optional. Sent in the header above, and used to sign every request."
-msgstr "اختياري. يُرسل في الترويسة أعلاه ويُستخدم لتوقيع كل طلب."
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "اختياري. يُرسل في الترويسة أعلاه ويُستخدم لتوقيع كل طلب. مع Authorization، أدخل القيمة كاملة، مثل Bearer abc123."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. The header the secret travels in, for example Authorization."
@@ -30528,8 +30528,8 @@ msgid "Print label then sends the label's data (name, short code, place) to an a
 msgstr "يرسل «اطبع الملصق» بعدها بيانات الملصق (الاسم والرمز القصير والمكان) إلى عنوان تديره أنت، مثل جسر طباعة أو n8n. ولا يتواصل Kept مع الطابعة بنفسه."
 
 #: src/components/label-webhook/connection-settings.tsx
-msgid "Printable characters without spaces, at most 512."
-msgstr "أحرف قابلة للطباعة بلا مسافات، بحد أقصى 512."
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "أحرف قابلة للطباعة، بلا مسافة في البداية أو النهاية، بحد أقصى 512."
 
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx
