@@ -62,6 +62,12 @@ A schedule is a reminder to do something again, by date or by reading.
   and it is due again.
 - Due and overdue schedules appear in Home's **Needs you**, and in the calendar feed and the
   notification centre. See reminders and notifications.
+- **Adding a schedule can be undone** for 7 days, until it is changed or done. A
+  [connected app or a personal token](/users/mcp-clients/) adds and changes schedules too: the tools
+  `create_schedule` and `update_schedule`, or `POST /api/v1/schedules` and
+  `PATCH /api/v1/schedules/{id}` (with `If-Match` from the list's `rowVersion`). `active: false`
+  turns one off; neither deletes one, except that an app or token may undo its own add while
+  nothing has touched it since.
 
 ## Fuel (Complete preset)
 

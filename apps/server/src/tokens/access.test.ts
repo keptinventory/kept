@@ -95,4 +95,21 @@ describe('token access', () => {
     });
     expect(open.sort()).toEqual(['GET /api/v1/paperless-links', 'HEAD /api/v1/paperless-links']);
   });
+
+  it('opens schedules to list, add, change and mark done; deleting, snoozing and skipping stay closed (#620)', () => {
+    const schedules = [...routes].filter((r) => /^\S+ \/api\/v1\/schedules(\/|$)/.test(r));
+    const open = Object.fromEntries(
+      schedules
+        .map((r) => [r, tokenAccessOf(...(r.split(' ') as [string, string]))] as const)
+        .filter(([, access]) => access !== 'none'),
+    );
+    expect(open).toEqual({
+      'GET /api/v1/schedules': 'read',
+      'HEAD /api/v1/schedules': 'read',
+      'POST /api/v1/schedules': 'write',
+      'PATCH /api/v1/schedules/:id': 'write',
+      'POST /api/v1/schedules/:id/complete': 'write',
+    });
+    expect(tokenAccessOf('DELETE', '/api/v1/schedules/:id')).toBe('none');
+  });
 });

@@ -4,12 +4,14 @@ import {
   addWarranty,
   borrowThing,
   completeScheduleTool,
+  createScheduleTool,
   lendThing,
   openClaim,
   returnThing,
   snoozeScheduleTool,
   upcoming,
   updateClaimTool,
+  updateScheduleTool,
 } from './handlers/household.js';
 import { linkThingsTool, unlinkThingsTool } from './handlers/links.js';
 import {
@@ -93,6 +95,9 @@ const HANDLERS: HandlerTable = {
   borrow_thing: borrowThing,
   complete_schedule: completeScheduleTool,
   snooze_schedule: snoozeScheduleTool,
+  // 1.x (#620): the schedule sheet's Add and Edit, MCP only.
+  create_schedule: createScheduleTool,
+  update_schedule: updateScheduleTool,
   add_warranty: addWarranty,
   open_claim: openClaim,
   update_claim: updateClaimTool,

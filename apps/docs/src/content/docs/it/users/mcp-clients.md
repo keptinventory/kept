@@ -162,6 +162,8 @@ superiore. La parte di Kept di cui uno strumento ha bisogno è il nome sotto **C
 | `borrow_thing` | modifica | Prestiti | Registra un oggetto preso in prestito da qualcuno, con una data di scadenza facoltativa. |
 | `complete_schedule` | modifica | Promemoria | Un'attività programmata è stata fatta, in una data o a un valore del contatore. |
 | `snooze_schedule` | modifica | Promemoria | Rimanda un'attività programmata a una data o a un valore del contatore. |
+| `create_schedule` | modifica | Promemoria | Aggiungi una pianificazione a un oggetto o a un luogo, come fa **Nuova pianificazione**: ogni tot mesi o unità di un contatore (quello che arriva prima), o una volta in una data, con quando ricordarlo e quando è stato fatto l'ultima volta. `kind` `count` pianifica un conteggio di un luogo. Annullabile per 7 giorni. |
+| `update_schedule` | modifica | Promemoria | Modifica una pianificazione come il suo foglio di modifica; `null` svuota un campo. `active` `false` la spegne e `true` la riaccende; niente la elimina, tranne l'annullamento della propria aggiunta finché niente l'ha toccata da allora. Annullabile per 7 giorni. |
 | `add_warranty` | modifica | Ricevute e garanzie | Registra una garanzia: il suo tipo, e quando finisce o per quanti mesi. |
 | `open_claim` | modifica | Ricevute e garanzie | Apri una richiesta di garanzia per un oggetto. |
 | `update_claim` | modifica | Ricevute e garanzie | Modifica lo stato o il riferimento di una richiesta. |
@@ -205,7 +207,7 @@ un’unità, come `RACK1-U12`. `create_place_template` e `update_place_template`
 `rack`, `units`, `width`, `numbering`, `mount`) senza campi dei vani, e `from` copia un modello di
 armadio rack, predefinito o tuo.
 
-Gli strumenti per il trasloco, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` e `unlink_things` sono solo per le app collegate; l'assistente in Kept non li usa.
+Gli strumenti per il trasloco, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` e `update_schedule` sono solo per le app collegate; l'assistente in Kept non li usa.
 
 Ogni strumento che prende un id accetta anche un ID breve di 6 caratteri come `K7D2QX`. I contratti
 completi sono in

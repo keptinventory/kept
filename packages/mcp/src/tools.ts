@@ -35,6 +35,7 @@ import {
   CHILD_ORDERS,
   CLAIM_STATUSES,
   CONDITIONS,
+  COUNT_EVERY_MONTHS,
   DERIVED_STATES,
   isShortCode,
   LIFECYCLES,
@@ -53,6 +54,7 @@ import {
   RACK_MOUNTS,
   RACK_NUMBERINGS,
   ROLES,
+  SCHEDULE_KINDS,
   SEMANTIC_STATES,
   TURN_DIRECTIONS,
   WARRANTY_KINDS,
@@ -204,6 +206,74 @@ const writeResult = z.object({
 });
 
 const list = <T extends z.ZodType>(item: T) => z.object({ items: z.array(item) });
+
+// --- Schedules (#620) ----------------------------------------------------------------------
+
+/** A meter interval, lead or reading: 0 or more, at most 3 decimals, as numeric(14,3) holds. */
+const meterAmount = z
+  .number()
+  .nonnegative()
+  .max(99_999_999_999)
+  .refine((n) => /^\d{1,11}(\.\d{1,3})?$/.test(String(n)), {
+    message: 'at most 3 decimals, e.g. 10000 or 2.5',
+  });
+
+/** A schedule's rule and reminder, as the app's schedule sheet sets them (POST /schedules). */
+const scheduleFields = {
+  name: shortText(120).describe('What is done, e.g. Oil change'),
+  every_months: z
+    .number()
+    .int()
+    .min(1)
+    .max(600)
+    .describe(
+      `Repeats every so many months. A planned count: ${COUNT_EVERY_MONTHS.min} to ${COUNT_EVERY_MONTHS.max}`,
+    ),
+  every_units: meterAmount
+    .refine((n) => n > 0, { message: 'more than 0' })
+    .describe('Repeats every so many units of a meter (km, hours); whichever comes first'),
+  meter_id: uuid.describe(
+    'The thing’s meter every_units counts on (get_thing lists them); its only meter when left out',
+  ),
+  due_on: isoDate.describe('A one-off: the day it is due, with no interval'),
+  lead_days: z
+    .number()
+    .int()
+    .min(0)
+    .max(365)
+    .describe('Remind this many days before; 14 unless set'),
+  lead_units: meterAmount.describe('Remind this many units before'),
+  anchor_on: isoDate.describe('When it was last done (today unless set), not in the future'),
+  anchor_value: meterAmount.describe('The meter’s reading when it was last done'),
+};
+
+/** A schedule as the schedule tools answer it. Its name and its subject's are people's words. */
+const scheduleItem = z.object({
+  id: uuid,
+  location_id: uuid,
+  kind: z.enum(SCHEDULE_KINDS),
+  subject: z.object({
+    type: z.enum(['thing', 'place']),
+    id: uuid,
+    short_code: z.string().nullable(),
+    untrusted: z.object({ name: z.string() }),
+  }),
+  every_months: z.number().int().nullable(),
+  every_units: z.number().nullable(),
+  meter_id: uuid.nullable(),
+  due_on: z.string().nullable(),
+  lead_days: z.number().int(),
+  lead_units: z.number().nullable(),
+  anchor_on: z.string(),
+  anchor_value: z.number().nullable(),
+  active: z.boolean(),
+  next: z.object({
+    state: z.enum(['upcoming', 'due', 'overdue', 'done']),
+    due_on: z.string().nullable(),
+    due_value: z.number().nullable(),
+  }),
+  untrusted: z.object({ name: z.string() }),
+});
 
 // --- Thing links (#631) ----------------------------------------------------------------------
 
@@ -1383,6 +1453,75 @@ export const TOOL_DEFS = Object.freeze({
       until_value: z.number().finite().nonnegative().optional(),
     }),
     output: writeResult.extend({ schedule_id: uuid }),
+  }),
+
+  // #620: a schedule's sheet, Add and Edit (POST /schedules, PATCH /schedules/:id), MCP only like
+  // the other forms the assistant's card has no rows for. Nothing deletes one: `active: false`
+  // turns it off. Undoable for 7 days, both.
+  create_schedule: tool({
+    name: 'create_schedule',
+    title: 'Add a schedule',
+    description:
+      'Add a schedule to a thing or a place, as New schedule does: every so many months and/or units of a meter (whichever first), or once on a date.',
+    scope: 'write',
+    module: 'schedules',
+    since: '1.x',
+    doors: ['mcp'],
+    input: z
+      .object({
+        location_id: locationId,
+        thing_id: idOrCode.optional(),
+        place_id: idOrCode.optional(),
+        kind: z
+          .enum(SCHEDULE_KINDS)
+          .optional()
+          .describe('`task` unless set; `count`: a planned count of a place, every 1 to 24 months'),
+        ...scheduleFields,
+        every_months: scheduleFields.every_months.optional(),
+        every_units: scheduleFields.every_units.optional(),
+        meter_id: scheduleFields.meter_id.optional(),
+        due_on: scheduleFields.due_on.optional(),
+        lead_days: scheduleFields.lead_days.optional(),
+        lead_units: scheduleFields.lead_units.optional(),
+        anchor_on: scheduleFields.anchor_on.optional(),
+        anchor_value: scheduleFields.anchor_value.optional(),
+      })
+      .refine((i) => (i.thing_id === undefined) !== (i.place_id === undefined), {
+        message: 'thing_id or place_id, one of them',
+        path: ['thing_id'],
+      }),
+    output: writeResult.extend({ schedule: scheduleItem }),
+  }),
+  update_schedule: tool({
+    name: 'update_schedule',
+    title: 'Change a schedule',
+    description:
+      'Change a schedule, as its Edit sheet does; null clears a field. `active: false` turns it off, `true` back on. Nothing deletes one.',
+    scope: 'write',
+    module: 'schedules',
+    since: '1.x',
+    doors: ['mcp'],
+    idempotent: true,
+    input: z.object({
+      location_id: locationId,
+      schedule_id: uuid,
+      fields: z
+        .object({
+          name: scheduleFields.name,
+          every_months: scheduleFields.every_months.nullable(),
+          every_units: scheduleFields.every_units.nullable(),
+          meter_id: scheduleFields.meter_id.nullable(),
+          due_on: scheduleFields.due_on.nullable(),
+          lead_days: scheduleFields.lead_days,
+          lead_units: scheduleFields.lead_units.nullable(),
+          anchor_on: scheduleFields.anchor_on,
+          anchor_value: scheduleFields.anchor_value.nullable(),
+          active: z.boolean().describe('false turns it off, true back on'),
+        })
+        .partial()
+        .refine((f) => Object.keys(f).length > 0, { message: 'at least one field' }),
+    }),
+    output: writeResult.extend({ schedule: scheduleItem, changed_fields: z.array(z.string()) }),
   }),
 
   // --- write, warranties ---------------------------------------------------------------------

@@ -25,7 +25,7 @@ import type { Schedule } from './view.js';
 //   meter, a schedule gets its months alone (no rounded conversion presented as advice).
 // - Modules Vehicles (the route's config) and Schedules (here); `schedules-claims.manage`.
 // - One undoable event, `schedule.starter` on the thing, names what it made (each schedule's own
-//   `schedule.create` is written too, as step 4 writes it). Undo removes the ones still as made
+//   `schedule.create` is written too, without an undo window: the batch's event undoes them). Undo removes the ones still as made
 //   (unchanged and never completed); a changed one refuses it, naming who.
 
 export type StarterResult = {
@@ -56,14 +56,19 @@ export async function createStarterSchedules(
     if (rowCount) continue;
     const interval = starterInterval(s, meter);
     made.push(
-      await createSchedule(ctx, {
-        subject: { thingId: thing.id },
-        name: s.name,
-        everyMonths: interval.everyMonths,
-        ...(interval.everyUnits && meter
-          ? { everyUnits: interval.everyUnits, meterId: meter.id }
-          : {}),
-      }),
+      await createSchedule(
+        ctx,
+        {
+          subject: { thingId: thing.id },
+          name: s.name,
+          everyMonths: interval.everyMonths,
+          ...(interval.everyUnits && meter
+            ? { everyUnits: interval.everyUnits, meterId: meter.id }
+            : {}),
+        },
+        // No undo window of its own (#620): the batch's `schedule.starter` undoes them all, and
+        // N more events in the Undo toast would be refused once the batch is undone.
+      ),
     );
   }
   if (made.length === 0) return { schedules: [] };

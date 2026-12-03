@@ -49,6 +49,7 @@ Ein Zeitplan ist eine Erinnerung, etwas erneut zu tun, entweder nach Datum oder 
 - **Standardtermine hinzufügen** fügt die üblichen hinzu: Ölwechsel, Reifenrotation, Bremsflüssigkeit, Luftfilter.
 - **Einmalig** (ein Datum, keine Wiederholung) wird einmal erledigt, nachdem du es abgeschlossen hast. Es lässt Fällig und Überfällig zurück, und **Zeitpläne** listet es als **Erledigt** mit dem Tag auf. Hebe die Abschlussannahme auf, oder lösche diesen Dienst, und es ist wieder fällig.
 - Fällige und überfällige Zeitpläne erscheinen in Home unter **Braucht dich**, sowie im Kalender-Feed und im Benachrichtigungszentrum. Siehe Erinnerungen und Benachrichtigungen.
+- **Das Anlegen eines Zeitplans ist 7 Tage rückgängig machbar**, solange er nicht geändert oder erledigt wurde. Eine [verbundene App oder ein persönliches Token](/de/users/mcp-clients/) legt Zeitpläne ebenfalls an und ändert sie: mit den Werkzeugen `create_schedule` und `update_schedule` oder mit `POST /api/v1/schedules` und `PATCH /api/v1/schedules/{id}` (mit `If-Match` aus der `rowVersion` der Liste). `active: false` schaltet einen aus; keiner der Wege löscht einen, außer dass eine App oder ein Token die eigene Anlage rückgängig machen darf, solange nichts sie seitdem berührt hat.
 
 ## Tanken (Vollausstattung-Voreinstellung)
 

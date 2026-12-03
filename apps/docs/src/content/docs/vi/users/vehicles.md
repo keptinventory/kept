@@ -49,6 +49,7 @@ Một lịch trình là nhắc nhở để làm lại một việc, theo ngày h
 - **Thêm lịch trình khởi đầu** thêm các lịch trình thông thường: thay dầu, đảo lốp, thay dầu phanh, thay lọc gió.
 - **Một lần duy nhất** (một ngày, không lặp lại) được coi là xong khi bạn hoàn thành nó. Nó rời khỏi Đến hạn và Quá hạn, và **Lịch trình** liệt kê nó là **Xong** kèm ngày. Hoàn tác việc hoàn thành, hoặc xóa bản ghi bảo dưỡng đó, và nó sẽ đến hạn lại.
 - Các lịch trình đến hạn và quá hạn xuất hiện trong **Cần bạn** của Trang chủ, trong nguồn lịch và trung tâm thông báo. Xem nhắc nhở và thông báo.
+- **Việc thêm một lịch có thể hoàn tác** trong 7 ngày, khi lịch chưa bị sửa hay làm xong. Một [ứng dụng đã kết nối hoặc token cá nhân](/vi/users/mcp-clients/) cũng thêm và sửa lịch: bằng công cụ `create_schedule` và `update_schedule`, hoặc `POST /api/v1/schedules` và `PATCH /api/v1/schedules/{id}` (với `If-Match` lấy từ `rowVersion` của danh sách). `active: false` tắt một lịch; không cách nào xóa lịch, trừ việc ứng dụng hoặc token hoàn tác lần thêm của chính nó khi chưa có gì chạm vào lịch kể từ đó.
 
 ## Nhiên liệu (cài đặt sẵn Complete)
 

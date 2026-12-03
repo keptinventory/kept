@@ -52,6 +52,7 @@ User-written strings in outputs sit under an `untrusted` key. Lists default to 2
 | `log_service` | write | core |
 | `lend_thing`, `return_thing`, `borrow_thing` | write | lending |
 | `complete_schedule`, `snooze_schedule` | write | schedules |
+| `create_schedule`, `update_schedule` | write | schedules (MCP only) |
 | `add_warranty`, `open_claim`, `update_claim` | write | warranties |
 | `log_fuel` | write | fuel |
 | `adjust_stock` | write | consumables |
@@ -86,6 +87,20 @@ groups the places by their parent and calls `convertChildren()` for each, the op
 `POST /api/v1/audit/undo`. A place at the top of a location is refused (`top_level`): the app's
 single conversion has no Undo.
 
+**A schedule's sheet.** `create_schedule` and `update_schedule` (#620) take the fields of
+`POST /schedules` and `PATCH /schedules/:id` (`CreateScheduleBody`, `UpdateScheduleBody` in
+`apps/server/src/schedules/routes.ts`; `fields-parity.test.ts` checks both): a thing or a place,
+the name, `kind` (`task`, or `count` for a place's planned count), `every_months`, `every_units`
+on a `meter_id` (the thing's only meter when left out), `due_on` for a one-off, `lead_days`,
+`lead_units`, `anchor_on`, `anchor_value` and, on an edit, `active`. They call
+`createSchedule()` and `updateSchedule()` in `apps/server/src/schedules/service.ts`, so the role
+(`schedules-claims.manage`), the Schedules module (and Counts for a count), the rule's checks and
+the audit are the routes' own: `schedule.create` and `schedule.update`, both undoable for 7 days
+(the create's undo removes the schedule while no later event, completion or count touched it).
+Nothing deletes a schedule, except the undo of an add, made by whoever made it while nothing
+has touched it since (a connection undoes only its own); `active: false` turns one off. The two routes are open to a write
+token too, with If-Match on the list's `rowVersion`.
+
 **A thing's links.** `link_things` (#631) takes `POST /things/:id/links`' body (`LinkBody`:
 `to_thing_id`, `kind`) and calls `addLink()`; `unlink_things` takes a link's id, or the two things
 and the kind, and calls `removeLink()` (`apps/server/src/things/service.ts`). So `things.edit`,
@@ -114,8 +129,8 @@ principal may write. `capabilities` lists what each location allows. Roles are c
 call, never cached in a token (D180).
 
 A tool's `doors` say who is offered it: MCP and the in-app assistant, unless it names fewer. The
-Moving mode tools (D251), `change_lifecycle`, the furniture template writes and the thing link
-tools are MCP's only;
+Moving mode tools (D251), `change_lifecycle`, the furniture template writes, the thing link
+tools and the schedule writes are MCP's only;
 `runTool()` answers `tool_unavailable` at the other door.
 The furniture template tools (#432) call `templates/place-templates.ts`, the Settings form's own
 functions: owners and admins of every location a template is shared with, account-level

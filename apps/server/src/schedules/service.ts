@@ -439,8 +439,17 @@ export type CreateScheduleInput = {
   anchorValue?: string | undefined;
 };
 
-/** POST /api/v1/schedules → 201 Schedule. */
-export async function createSchedule(ctx: Ctx, body: CreateScheduleInput): Promise<Schedule> {
+/**
+ * POST /api/v1/schedules → 201 Schedule. Its `schedule.create` is undoable for 7 days only when
+ * the caller asks (`opts.undoable`, #620), as `warranty.create` is: the route (the app's sheet and
+ * a personal token) and the MCP tool do; the starter schedules (one batch event of their own,
+ * starter.ts) and an import (undone as a whole) don't.
+ */
+export async function createSchedule(
+  ctx: Ctx,
+  body: CreateScheduleInput,
+  opts: { undoable?: boolean } = {},
+): Promise<Schedule> {
   const { client } = ctx;
   const subject = await subjectOfInput(client, body.subject);
   await requireModule(ctx, subject.locationId, MODULE, 'write');
@@ -496,7 +505,14 @@ export async function createSchedule(ctx: Ctx, body: CreateScheduleInput): Promi
       kind,
     ],
   );
-  await auditSchedule(ctx, 'schedule.create', null, await scheduleRow(client, id), false);
+  // Undoable for 7 days (#620): the undo removes it while nothing changed it since (undo.ts).
+  await auditSchedule(
+    ctx,
+    'schedule.create',
+    null,
+    await scheduleRow(client, id),
+    opts.undoable === true,
+  );
   return scheduleView(client, id);
 }
 

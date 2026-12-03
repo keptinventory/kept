@@ -49,6 +49,7 @@ Una pianificazione è un promemoria per ripetere qualcosa, per data o per lettur
 - **Aggiungi le scadenze di base** aggiunge le solite: cambio olio, rotazione pneumatici, liquido freni, filtro aria.
 - **Una tantum** (una data, senza ripetizione) viene eseguita una volta completata. Lascia **Da fare** e **In ritardo**, e **Pianificazioni** la elenca come **Fatta** con il giorno. Annulla il completamento, o elimina quel servizio, e diventa nuovamente in scadenza.
 - Le pianificazioni in scadenza e in ritardo compaiono nella sezione **Tocca a te** di Home, e nel feed del calendario e nel centro delle notifiche. Vedere promemoria e notifiche.
+- **Aggiungere una pianificazione si può annullare** per 7 giorni, finché non viene modificata o fatta. Un'[app collegata o un token personale](/it/users/mcp-clients/) aggiunge e modifica anche le pianificazioni: con gli strumenti `create_schedule` e `update_schedule`, o con `POST /api/v1/schedules` e `PATCH /api/v1/schedules/{id}` (con `If-Match` dal `rowVersion` dell'elenco). `active: false` ne spegne una; nessuno dei due la elimina, tranne che un'app o un token può annullare la propria aggiunta finché niente l'ha toccata da allora.
 
 ## Carburante (preset Completo)
 

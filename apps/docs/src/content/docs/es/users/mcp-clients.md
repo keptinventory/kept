@@ -163,6 +163,8 @@ superior. La parte de Kept que necesita una herramienta es el nombre bajo **Qué
 | `borrow_thing` | cambio | Préstamos | Registra un objeto tomado prestado de alguien, con fecha de vencimiento opcional. |
 | `complete_schedule` | cambio | Recordatorios | Una tarea programada se hizo, en una fecha o en un valor de contador. |
 | `snooze_schedule` | cambio | Recordatorios | Aplaza una tarea programada hasta una fecha o un valor de contador. |
+| `create_schedule` | cambio | Recordatorios | Añade un horario a un objeto o un lugar, como hace **Nuevo horario**: cada tantos meses o unidades de un contador (lo que llegue antes), o una vez en una fecha, con cuándo avisar y cuándo se hizo por última vez. `kind` `count` planifica un recuento de un lugar. Se deshace durante 7 días. |
+| `update_schedule` | cambio | Recordatorios | Cambia un horario como su hoja de edición; `null` vacía un campo. `active` `false` lo desactiva y `true` lo reactiva; nada lo borra, salvo deshacer su propia creación mientras nada lo haya tocado desde entonces. Se deshace durante 7 días. |
 | `add_warranty` | cambio | Recibos y garantías | Registra una garantía: su tipo, y cuándo termina o cuántos meses. |
 | `open_claim` | cambio | Recibos y garantías | Abre una reclamación de garantía para un objeto. |
 | `update_claim` | cambio | Recibos y garantías | Cambia el estado o la referencia de una reclamación. |
@@ -205,7 +207,7 @@ como `RACK1-U12`. `create_place_template` y `update_place_template` aceptan un `
 `units`, `width`, `numbering`, `mount`) sin campos de compartimentos, y `from` copia una plantilla
 de bastidor, incluida o tuya.
 
-Las herramientas de mudanza, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things` y `unlink_things` son solo para apps conectadas; el asistente en Kept no las usa.
+Las herramientas de mudanza, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` y `update_schedule` son solo para apps conectadas; el asistente en Kept no las usa.
 
 Toda herramienta que tome un id también toma un ID corto de 6 caracteres como `K7D2QX`. Los
 contratos completos están en

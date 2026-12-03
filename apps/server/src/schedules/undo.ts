@@ -11,7 +11,7 @@ import { conflict } from '../http/errors.js';
 import { gateFor } from '../serialize/gates.js';
 import { moveStock, type StockCtx } from '../services/stock.js';
 import { moneyOff } from '../things/validate.js';
-import { scheduleRow } from './service.js';
+import { requireModule, scheduleRow } from './service.js';
 import { type ServiceImage, serviceImage, serviceRow, stockRecordOf } from './services.js';
 import { type ScheduleRow, scheduleImage } from './view.js';
 
@@ -19,6 +19,8 @@ import { type ScheduleRow, scheduleImage } from './view.js';
 // that what the event changed is still as the event left it (else 409 `undo_refused`
 // `changed_since`, naming who), puts the before-image back, and writes its own audit row.
 //
+// - schedule.create (#620): the schedule goes, while nothing changed it since: no later event on
+//   it (changed and changed back is still a change), no service completing it and no count of it.
 // - schedule.update, .snooze, .skip, .unsnooze: the changed columns go back (the anchor follows
 //   its base, 0053).
 // - schedule.delete: the row comes back with its id, and the services that completed it complete
@@ -114,6 +116,54 @@ async function undoScheduleFields(args: UndoArgs): Promise<void> {
     entity: { type: 'schedule', id },
     before: scheduleImage(row),
     after: scheduleImage(after),
+    subjects: row.thing_id ? [row.thing_id] : [],
+    rootThingId: row.thing_id,
+  });
+}
+
+/** schedule.create: the schedule goes, while nothing changed it since (#620). */
+async function undoScheduleCreate(args: UndoArgs): Promise<void> {
+  const { event, client } = args;
+  const id = event.entityId;
+  if (event.entityType !== 'schedule' || !id) throw notUndoable();
+  const row = await lockedSchedule(args, id);
+  // Schedules off here: the undo waits, as deleting one does (409 `module_off`).
+  await requireModule(args, event.locationId, 'schedules', 'write');
+  const who = (type: string, entityId: string) =>
+    lastChangedBy(client, event.locationId, { type, id: entityId }, event.at);
+  // Every field as the create left it: a field it left empty is not in its diff.
+  const now = scheduleImage(row) as Record<string, unknown>;
+  const made = Object.fromEntries(
+    Object.keys(now).map((f) => [f, { after: event.diff[f]?.after ?? null }]),
+  );
+  const edited = changedSince(made, now);
+  if (edited.length > 0) throw undoConflict(edited, await who('schedule', id));
+  // Changed and changed back is still a change since.
+  const { rows: later } = await client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public.audit_events
+      WHERE location_id = $1 AND entity_type = 'schedule' AND entity_id = $2 AND at > $3`,
+    [event.locationId, id, event.at],
+  );
+  if ((later[0]?.n ?? 0) > 0) throw undoConflict(['schedule'], await who('schedule', id));
+  // A service that completed it, or a count of it, is someone's work since: the delete would
+  // unlink it.
+  const { rows: done } = await client.query<{ id: string }>(
+    `SELECT service_record_id AS id FROM public.service_completions WHERE schedule_id = $1
+      ORDER BY service_record_id LIMIT 1`,
+    [id],
+  );
+  if (done[0]) throw undoConflict(['completions'], await who('service_record', done[0].id));
+  const { rowCount: counted } = await client.query(
+    'SELECT 1 FROM public.scan_sessions WHERE schedule_id = $1 LIMIT 1',
+    [id],
+  );
+  if (counted) throw undoConflict(['counts'], null);
+  await client.query('DELETE FROM public.schedules WHERE id = $1', [id]);
+  await args.audit({
+    action: 'schedule.create',
+    entity: { type: 'schedule', id },
+    before: scheduleImage(row),
+    after: null,
     subjects: row.thing_id ? [row.thing_id] : [],
     rootThingId: row.thing_id,
   });
@@ -495,6 +545,7 @@ export function registerScheduleUndo(): void {
   ] as const) {
     registerUndo(action, undoScheduleFields);
   }
+  registerUndo('schedule.create', undoScheduleCreate);
   registerUndo('schedule.delete', undoScheduleDelete);
   registerUndo('service_record.create', undoServiceCreate);
   registerUndo('service_record.update', undoServiceUpdate);

@@ -158,7 +158,36 @@ describe('POST /api/v1/schedules', () => {
       name: { after: 'Oil change' },
       every_months: { after: 12 },
     });
-    expect(event?.undoable_until).toBeNull();
+    // #620: an add is undoable for 7 days, as a token's or a connection's is.
+    expect(event?.undoable_until).not.toBeNull();
+  });
+
+  it('undoing an add removes the schedule; refused once a service completed it (#620)', async () => {
+    const car = await newCar('Undone');
+    const s = await schedule(louis, {
+      subject: { thingId: car.thing.id },
+      name: 'Wash',
+      everyMonths: 1,
+    });
+    const [add] = await eventsOf(db, home.id, s.id);
+    ok(await undo(louis, add?.id as string));
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [s.id])).toHaveLength(0);
+    const after = await eventsOf(db, home.id, s.id);
+    expect(after.at(-1)).toMatchObject({ action: 'schedule.create', undo_of: add?.id });
+
+    const kept = await schedule(louis, {
+      subject: { thingId: car.thing.id },
+      name: 'Wax',
+      everyMonths: 3,
+    });
+    ok(await post(louis, `/api/v1/schedules/${kept.id}/complete`, {}, 1));
+    const [made] = await eventsOf(db, home.id, kept.id);
+    const refused = await undo(louis, made?.id as string);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ code: 'undo_refused', reason: 'changed_since' });
+    expect(await own(db, 'SELECT 1 FROM public.schedules WHERE id = $1', [kept.id])).toHaveLength(
+      1,
+    );
   });
 
   it('needs an interval or a date (400 schedule_interval_required), and a meter for units', async () => {
