@@ -32,6 +32,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Sơ đồ](/vi/users/graph/)**: vị trí, hộp và đồ vật của một địa điểm trong 2D hoặc 3D.
 - **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mã QR chứa liên kết hoặc **Chỉ mã**, một mã QR nhỏ hơn cho nhãn nhỏ mà máy quét của Kept đọc được. Mẫu tờ nhãn của riêng bạn, và hiệu chỉnh máy in với trang thử. Mô-đun: Nhãn và mã QR.
 - **[Phiên quét](/vi/users/scanning-sessions/)**: đếm một kệ, đóng gói một hộp, di chuyển một đống, lần quét sau lần quét.
+- **[Lối tắt trình quét](/vi/users/phone-app/)**: nhấn giữ biểu tượng ứng dụng đã cài để chọn **Scan** hoặc **Scan session**, vào thẳng trình quét.
 - **[Đếm và kiểm kê](/vi/users/counts/)**: đếm một vị trí, xem cái gì thiếu, so sánh với lần đếm cuối. Địa điểm không kiểm kê có thể tắt nó.
 
 ## Gia đình

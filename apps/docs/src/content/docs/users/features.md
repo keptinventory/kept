@@ -59,6 +59,8 @@ a location turns them on in **Location settings → What to track**
   printer's calibration with a test page. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.
+- **[Scanner shortcuts](/users/phone-app/)**: press and hold the installed app's icon for **Scan**
+  or **Scan session**, straight into the scanner.
 - **[Counts and stocktakes](/users/counts/)**: count a place, see what's missing, compare with the
   last count. A location that doesn't count turns them off.
 
