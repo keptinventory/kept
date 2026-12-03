@@ -1,7 +1,8 @@
 /**
  * A tag's page (`/tags/<id>`, #209): the tag, how many things have it in each of your locations,
  * and every one of them across your locations with the list standard (search, filters, grouping
- * and pages in the URL). The owner and admins rename, recolour, merge and delete it (each
+ * and pages in the URL), as rows or, under Display, a grid of photo tiles in three sizes (#561,
+ * as a place's Grid). The owner and admins rename, recolour, merge and delete it (each
  * undoable); anyone who edits things selects some and takes the tag off, or adds others.
  */
 import { plural } from '@lingui/core/macro';
@@ -25,7 +26,8 @@ import {
   useErrorText,
 } from '@/components/page';
 import { useThingsQuery } from '@/components/places/api';
-import { ThingRowView } from '@/components/places/rows';
+import { PhotoTile, ThingRowView } from '@/components/places/rows';
+import { useTileSize } from '@/components/places/tile-size';
 import {
   invalidateRegistry,
   registryApi,
@@ -201,6 +203,9 @@ function Things({
     ...(list.group === 'type' ? { group: 'type' as const } : {}),
   } as ThingListParams;
   const query = useThingsQuery(params, true);
+  // #561: tiles, as a place's Grid; selecting goes back to rows, where the checkboxes are.
+  const grid = list.layout === 'grid' && !selecting;
+  const size = useTileSize(grid);
   const rows: ThingRow[] = query.data?.pages.flatMap((p) => p.items) ?? [];
   const heading = t`Things tagged ${tag.name}`;
   const stop = () => {
@@ -279,6 +284,21 @@ function Things({
           { value: 'none', label: t`None` },
           { value: 'type', label: t`Type`, short: t`by type` },
         ]}
+        layouts={[
+          { value: 'list', label: t`List` },
+          { value: 'grid', label: t`Grid`, short: t`grid` },
+        ]}
+        tiles={grid && size}
+        {...(grid
+          ? {
+              sizes: [
+                { value: 'small', label: t`Small` },
+                { value: 'medium', label: t`Medium` },
+                { value: 'large', label: t`Large` },
+              ],
+              defaultSize: 'medium',
+            }
+          : {})}
         surface="things"
         getKey={(x) => x.id}
         groupOf={(x, group) =>
@@ -286,25 +306,30 @@ function Things({
             ? { key: x.type?.id ?? '__none', label: typeName(x.type) ?? <Trans>No type</Trans> }
             : null
         }
-        renderRow={(x) => (
-          <ThingRowView
-            thing={x}
-            showPath
-            leading={
-              selecting ? (
-                <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(x.id)}
-                    onChange={() => toggle(x.id)}
-                    aria-label={t`Select ${x.name ?? ''}`}
-                    className="size-5 accent-ink"
-                  />
-                </label>
-              ) : undefined
-            }
-          />
-        )}
+        renderRow={(x) =>
+          grid ? (
+            // Across locations, so a Large tile says where each one is.
+            <PhotoTile thing={x} size={size} showPath />
+          ) : (
+            <ThingRowView
+              thing={x}
+              showPath
+              leading={
+                selecting ? (
+                  <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(x.id)}
+                      onChange={() => toggle(x.id)}
+                      aria-label={t`Select ${x.name ?? ''}`}
+                      className="size-5 accent-ink"
+                    />
+                  </label>
+                ) : undefined
+              }
+            />
+          )
+        }
         empty={<EmptyState title={<Trans>Nothing here yet</Trans>} />}
       />
     </Section>

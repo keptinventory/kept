@@ -41,6 +41,8 @@ Klicke auf ein Schlagwort auf der Seite eines Gegenstands oder auf eine Zeile in
 diesem Schlagwort über deine Orte hinweg, mit der Anzahl in jedem, sowie die übliche Suche, Filter und
 Gruppierung der Liste. Owner und Admins benennen es hier um, färben es neu ein, führen es zusammen oder löschen es.
 
+- **Anzeige → Raster** zeigt sie als Fotokacheln, **Klein**, **Mittel** oder **Groß**; eine große
+  Kachel sagt, wo jeder ist. **Auswählen** kehrt zur Liste zurück.
 - **Zusammenführen** legt ein Schlagwort in ein anderes: seine Gegenstände erhalten das andere Schlagwort.
 - **Löschen** funktioniert nur für ein Schlagwort, das kein Gegenstand hat, einschließlich Gegenständen im Papierkorb. Verwende stattdessen Zusammenführen.
 - Umbenennen, neu einfärben, zusammenführen und löschen können 7 Tage lang rückgängig gemacht werden.
