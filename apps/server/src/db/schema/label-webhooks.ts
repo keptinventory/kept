@@ -3,7 +3,7 @@ import { check, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/
 import { id, mutable } from './common.js';
 import { locations } from './tenancy.js';
 
-// Print label to a webhook (1.14.10, kept#624): a location's one webhook that receives a label's
+// Print label to a webhook (1.15.0, kept#624): a location's one webhook that receives a label's
 // data when someone prints it. Only the URL is required; the header name is optional. The
 // sealed `config_ciphertext` (table 'label_webhooks', row id, field 'config'; key version in
 // `key_version`, so rotate-key finds it) holds the secret and the print parameters and, from the
