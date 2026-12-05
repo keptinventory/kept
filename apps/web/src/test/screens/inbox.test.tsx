@@ -9,7 +9,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CAPTURE_IDS } from '@/api/capture/mock/state';
 import { capturePaths } from '@/api/capture/paths';
-import { INBOX_NAMING_POLL_MS } from '@/api/capture/queries';
+import { NAMING_POLL_MS } from '@/api/capture/queries';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { resetKeyboardSeen } from '@/lib/key-hints';
@@ -327,7 +327,7 @@ describe('the inbox', () => {
       mock.calls.filter((c) => c.method === 'GET' && c.path === capturePaths.inbox).length;
     const first = gets();
     await waitFor(() => expect(gets()).toBeGreaterThan(first), {
-      timeout: INBOX_NAMING_POLL_MS + 2000,
+      timeout: NAMING_POLL_MS + 2000,
     });
   });
 
