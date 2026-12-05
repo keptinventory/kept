@@ -58,7 +58,7 @@ import type {
   CreateTemplateBody,
   DryRunResult,
   ExtractBody,
-  ExtractionAttempt,
+  ExtractionState,
   ExtractionsResponse,
   ExtractResult,
   ImportRun,
@@ -374,14 +374,57 @@ export const useCaptureBatches = (params: CaptureBatchParams = {}) =>
 export const NAMING_POLL_MS = 3000;
 
 /**
- * How often a thing's page should look at its extractions again: every `NAMING_POLL_MS` while
- * the latest attempt is queued or running (#650), never otherwise. Paused, waiting for a
- * provider, done, failed or superseded change only when a person or a provider comes back; the
- * paused banner and the waiting line have their own handling.
+ * A provider wait ending further away than this has no end: the server's longest finite wait is
+ * an hour (ai/breaker.ts MAX_TRIP_MS), and a browser timer past 2^31-1 ms overflows and fires at
+ * once, which would poll without pause.
  */
-export function extractionPollInterval(latest: ExtractionAttempt | undefined): number | false {
-  return latest?.status === 'queued' || latest?.status === 'running' ? NAMING_POLL_MS : false;
+const LONGEST_WAIT_MS = 24 * 3_600_000;
+
+/** Waits the server never ends on its own: a person connects a provider or replaces the key. */
+const ENDLESS_WAITS = new Set(['auth', 'no_provider']);
+
+/** What the poll reads: an attempt, or an inbox item's `extraction`. */
+export type ExtractionLike = {
+  status: ExtractionState;
+  statusReason?: string | null;
+  pausedUntil?: string | null;
+};
+
+/**
+ * How often a page should look at an extraction again (#650), or `false` for never:
+ * - queued or running: every `NAMING_POLL_MS`, the name is about to arrive;
+ * - waiting for a provider with an end (a rate limit, a quota, the provider down): the server
+ *   re-sends the attempt itself when the wait ends (extraction/job.ts `sendLater`), so once then,
+ *   never sooner than `NAMING_POLL_MS`; an end already past or unreadable counts as that;
+ * - waiting with no end (`auth`, `no_provider`, Postgres `infinity`): never, a person acts;
+ * - paused by a cap, done, failed, superseded, or no attempt: never. The paused banner and the
+ *   waiting line have their own handling.
+ */
+export function extractionPollInterval(
+  latest: ExtractionLike | undefined,
+  now = Date.now(),
+): number | false {
+  if (!latest) return false;
+  switch (latest.status) {
+    case 'queued':
+    case 'running':
+      return NAMING_POLL_MS;
+    case 'waiting_provider': {
+      if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) return false;
+      // The server writes an endless wait as the word (extraction/routes.ts `iso`).
+      if (latest.pausedUntil === 'infinity') return false;
+      const wait = latest.pausedUntil ? Date.parse(latest.pausedUntil) - now : Number.NaN;
+      if (wait > LONGEST_WAIT_MS) return false;
+      return Number.isNaN(wait) ? NAMING_POLL_MS : Math.max(NAMING_POLL_MS, wait);
+    }
+    default:
+      return false;
+  }
 }
+
+/** Whether a page will look at this extraction again on its own: it is still on its way. */
+export const extractionIsPending = (latest: ExtractionLike | undefined, now = Date.now()) =>
+  extractionPollInterval(latest, now) !== false;
 
 export const useExtractions = (thingId: string) =>
   useQuery({
@@ -392,11 +435,18 @@ export const useExtractions = (thingId: string) =>
     refetchInterval: (q) => extractionPollInterval(q.state.data?.items[0]),
   });
 
-/** Whether any item on these pages is being read now, so its name is about to arrive. */
-export function inboxIsNaming(pages: readonly InboxPage[] | undefined): boolean {
-  return (pages ?? []).some((pg) =>
-    pg.items.some((i) => i.extraction?.status === 'queued' || i.extraction?.status === 'running'),
-  );
+/** The soonest any item on these pages should be looked at again, or `false` for never. */
+export function inboxPollInterval(
+  pages: readonly { items: readonly { extraction?: ExtractionLike }[] }[] | undefined,
+  now = Date.now(),
+): number | false {
+  let soonest: number | false = false;
+  for (const pg of pages ?? [])
+    for (const i of pg.items) {
+      const ms = extractionPollInterval(i.extraction, now);
+      if (ms !== false && (soonest === false || ms < soonest)) soonest = ms;
+    }
+  return soonest;
 }
 
 export const useInbox = (params: InboxParams = {}, enabled = true) =>
@@ -407,9 +457,10 @@ export const useInbox = (params: InboxParams = {}, enabled = true) =>
       captureApi.inbox({ ...params, ...(pageParam ? { cursor: pageParam } : {}) }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: nextCursor,
-    // "Naming…" turns into the name without leaving the page (a phone, 2026-10-07:
-    // photos named on the server still read "Unnamed" until the inbox was opened again).
-    refetchInterval: (q) => (inboxIsNaming(q.state.data?.pages) ? NAMING_POLL_MS : false),
+    // "Naming…" turns into the name without leaving the page (a phone, 2026-10-07: photos named
+    // on the server still read "Unnamed" until the inbox was opened again), and a provider wait
+    // the server re-sends is looked at again when it ends (#650).
+    refetchInterval: (q) => inboxPollInterval(q.state.data?.pages),
   });
 /** A receipt's candidates, ranked for one of its lines when `line` is given. */
 export const useInboxCandidates = (

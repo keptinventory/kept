@@ -3,16 +3,13 @@
  * the extraction ends the heading shows the name without a reload or a navigation.
  */
 import { screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { capturePaths } from '@/api/capture/paths';
 import { NAMING_POLL_MS } from '@/api/capture/queries';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { findHeading, renderApp } from '@/test/app';
-
-// Whole-app renders under a parallel run can pass the 5 s default.
-vi.setConfig({ testTimeout: 15_000 });
 
 const T = INV_IDS.thing;
 
