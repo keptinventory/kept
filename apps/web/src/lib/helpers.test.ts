@@ -17,6 +17,8 @@ describe('tokenFromHash', () => {
     ['#', null],
     ['#token=', null],
     ['#<script>', null],
+    ['#%', null],
+    ['#K7q2Rm9TxVd4%E0%A4%A', null],
   ])('%s → %s', (hash, token) => expect(tokenFromHash(hash)).toBe(token));
 });
 
