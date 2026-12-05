@@ -3,6 +3,42 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.11 (2026-12-05)
+
+### Highlights
+
+- **Step through a place.** Previous and next on a thing's page, also with `[` and `]`, and Save and next on the edit form, for going through a batch you just captured (#550).
+  <!-- whats-new ![things](steps.mp4) -->
+- **Move by scanning.** The move sheet scans the label of the place or box it goes to, and each field has a clear button to search again (#575). The installed app gets Scan and Scan session shortcuts on Android (#577).
+  <!-- whats-new ![scan](move.mp4) -->
+- **Tags as photos.** A tag's page shows its things as a grid of photo tiles in three sizes (#561).
+- **More over MCP and tokens.** Create and change schedules, link things to each other, and set a rack unit while moving gear into a rack; every change is in the history and can be undone (#620, #631, #547).
+
+### Features
+
+- **mcp:** set the rack position when moving a thing into a rack (#644, closes #547, reported by @strausmann) (978319f)
+- **mcp:** create and change schedules (#641, closes #620) (a3817c6)
+- **web:** scan the target's label in the move sheet, and clear a picker to search anew (#645, closes #575, reported by @strausmann) (14ab9fc)
+- **web:** home-screen shortcuts that open the scanner (#646, closes #577, reported by @strausmann) (2446986)
+- **mcp:** link things to each other over MCP and with a write token (#642) (9332b2b)
+- **web:** step to the previous and next thing in a place (#640, closes #550, reported by @strausmann) (382c651)
+- **web:** a tag's page as a grid of photo tiles (#643, closes #561, reported by @FeelUsM) (cb5fe45)
+
+### Fixes
+
+- Undo for links and schedules everywhere, and wording from the 1.14.11 review (#647) (6e80a09)
+- **i18n:** commas instead of middle dots (#636) (#636, closes #633) (adef9ef)
+- **web:** brand logo tiles hold tall logos, and commas for two separators (#634) (#634) (526d09f)
+- **web:** centre cropped photos (#632) (#632, closes #628, reported by @Heickl) (33083ad)
+
+### Documentation
+
+- **release:** the 1.14.10 record (#630) (711d8bb)
+
+### Contributors
+
+@ibrahimroshdy
+
 ## 1.14.10 (2026-12-02)
 
 ### Highlights
