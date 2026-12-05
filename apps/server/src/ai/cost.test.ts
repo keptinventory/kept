@@ -88,6 +88,15 @@ describe('costOf', () => {
     ).toBe('0.003');
   });
 
+  it('rounds the total once, not each part', () => {
+    const cheap = { ...groqQwen, inputPerMtok: '0.4', outputPerMtok: '0.4' };
+    // 1 in × 0.4 + 1 out × 0.4 = 0.0000008, which rounds to 0.000001; each part alone rounds to 0
+    expect(
+      costOf({ providerCost: null, price: cheap, usage: usage(1, 1), imageCount: 0 }).amount,
+    ).toBe('0.000001');
+    expect(estimateCost(cheap, { inputTokens: 1, outputTokens: 1 })?.amount).toBe('0.000001');
+  });
+
   it('a provider-reported cost overrides a price row', () => {
     const c = costOf({
       providerCost: { amount: 0.00123, currency: 'USD' },
