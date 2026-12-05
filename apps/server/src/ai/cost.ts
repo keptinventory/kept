@@ -62,9 +62,13 @@ export function fromMicro(micro: bigint): string {
   return `${neg ? '-' : ''}${whole}${frac ? `.${frac}` : ''}`;
 }
 
-/** tokens × (rate per million) → millionths, half up. */
+/** tokens × (rate per million) → millionths of a millionth, unrounded. */
 function tokensAt(tokens: number, ratePerMtok: string): bigint {
-  const product = BigInt(Math.max(0, Math.trunc(tokens))) * toMicro(ratePerMtok);
+  return BigInt(Math.max(0, Math.trunc(tokens))) * toMicro(ratePerMtok);
+}
+
+/** A sum of `tokensAt` products → millionths, half up. */
+function roundTokens(product: bigint): bigint {
   return (product + SCALE / 2n) / SCALE;
 }
 
@@ -92,11 +96,12 @@ export function costOf(input: {
   const cached = Math.min(usage.cachedInputTokens ?? 0, usage.inputTokens);
   const reasoning = Math.min(usage.reasoningTokens ?? 0, usage.outputTokens);
   const micro =
-    tokensAt(usage.inputTokens - cached, price.inputPerMtok) +
-    tokensAt(cached, price.cachedInputPerMtok ?? price.inputPerMtok) +
-    tokensAt(usage.outputTokens - reasoning, price.outputPerMtok) +
-    tokensAt(reasoning, price.reasoningPerMtok ?? price.outputPerMtok) +
-    (price.perImage === null ? 0n : BigInt(imageCount) * toMicro(price.perImage));
+    roundTokens(
+      tokensAt(usage.inputTokens - cached, price.inputPerMtok) +
+        tokensAt(cached, price.cachedInputPerMtok ?? price.inputPerMtok) +
+        tokensAt(usage.outputTokens - reasoning, price.outputPerMtok) +
+        tokensAt(reasoning, price.reasoningPerMtok ?? price.outputPerMtok),
+    ) + (price.perImage === null ? 0n : BigInt(imageCount) * toMicro(price.perImage));
   return {
     amount: fromMicro(micro),
     currency: price.currency,
@@ -114,9 +119,10 @@ export function estimateCost(
   estimate: { inputTokens: number; outputTokens: number },
 ): { amount: string; currency: string } | null {
   if (!price) return null;
-  const micro =
+  const micro = roundTokens(
     tokensAt(estimate.inputTokens, price.inputPerMtok) +
-    tokensAt(estimate.outputTokens, price.outputPerMtok);
+      tokensAt(estimate.outputTokens, price.outputPerMtok),
+  );
   return { amount: fromMicro(micro), currency: price.currency };
 }
 
