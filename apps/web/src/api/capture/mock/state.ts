@@ -590,6 +590,9 @@ export function captureFixtures(meId: string): CaptureState {
           id: cid(156),
           status: 'waiting_provider',
           statusReason: 'rate_limited',
+          // A finite wait always has an end on the server (extraction/job.ts); the page looks
+          // again when it passes, not every 3 s meanwhile.
+          pausedUntil: new Date(Date.now() + 20_000).toISOString(),
           call: null,
         },
       }),
