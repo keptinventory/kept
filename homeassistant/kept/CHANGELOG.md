@@ -3,6 +3,13 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.11
+
+- Step through a place. Previous and next on a thing's page, also with `[` and `]`, and Save and next on the edit form, for going through a batch you just captured (#550).
+- Move by scanning. The move sheet scans the label of the place or box it goes to, and each field has a clear button to search again (#575). The installed app gets Scan and Scan session shortcuts on Android (#577).
+- Tags as photos. A tag's page shows its things as a grid of photo tiles in three sizes (#561).
+- More over MCP and tokens. Create and change schedules, link things to each other, and set a rack unit while moving gear into a rack; every change is in the history and can be undone (#620, #631, #547).
+
 ## 1.14.10
 
 - Kept's docs in Simplified Chinese. Every user, admin and install page at keptinventory.info is now in Simplified Chinese too, so the docs speak every language the app does (#626).
