@@ -585,6 +585,63 @@ describe('"Test connection" and the model list', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// What the provider told us about itself is not an edit of the provider (#651)
+// ---------------------------------------------------------------------------------------------
+
+describe('a model listing or a connection test is not an edit of the provider (#651)', () => {
+  // The form opens with the provider's rowVersion and saves with it as If-Match. Listing the
+  // models and "Test connection" write model_list, model_list_at and capabilities meanwhile;
+  // that must leave the version alone (migration 0187), or Save answers 412.
+  let id: string;
+  const mine = async () =>
+    (ok(await call(t, '/api/v1/ai/providers', { as: talia })).providers as Json[]).find(
+      (p) => p.id === id,
+    ) as Json;
+
+  beforeAll(async () => {
+    await acknowledgeKit();
+    id = ok(await put(talia, 'me', { apiKey: groqKey('Vr51') })).id as string;
+  });
+
+  afterAll(async () => {
+    gone(await call(t, `/api/v1/ai/providers/${id}`, { as: talia, method: 'DELETE' }));
+  });
+
+  it("fetching the model list leaves the provider's version alone, so the open form still saves", async () => {
+    const v = (await mine()).rowVersion as number;
+    // The save emptied the short cache: this listing is live, and written to model_list.
+    const before = fetched.length;
+    ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(fetched.length).toBe(before + 1);
+    const listed = await mine();
+    const saved = ok(await put(talia, 'me', { reasoning: 'medium' }, v));
+    expect(listed.rowVersion).toBe(v);
+    expect(saved.rowVersion).toBe(v + 1);
+  });
+
+  it("testing the connection leaves the provider's version alone", async () => {
+    const v = (await mine()).rowVersion as number;
+    ok(await call(t, `/api/v1/ai/providers/${id}/test`, { as: talia, method: 'POST' }));
+    const tested = await mine();
+    // The test did write: the capabilities it settled are there.
+    expect(tested.capabilities).toEqual({ vision: true, structured: true });
+    const saved = ok(await put(talia, 'me', { reasoning: 'high' }, v));
+    expect(tested.rowVersion).toBe(v);
+    expect(saved.rowVersion).toBe(v + 1);
+  });
+
+  it('a real edit still bumps the version by one, and a stale If-Match is refused', async () => {
+    const v = (await mine()).rowVersion as number;
+    const edited = ok(await put(talia, 'me', { reasoning: 'low' }, v));
+    expect(edited.rowVersion).toBe(v + 1);
+    expect((await mine()).rowVersion).toBe(v + 1);
+    const stale = await put(talia, 'me', { reasoning: 'medium' }, v);
+    expect(stale.statusCode).toBe(412);
+    expect(stale.json()).toMatchObject({ code: 'precondition_failed' });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
 // Status, caps, pause and resume
 // ---------------------------------------------------------------------------------------------
 
