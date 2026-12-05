@@ -70,11 +70,21 @@ export const ThingExtraction = z.object({ objects: z.array(ThingObject).max(1) }
 
 /** 1.4 (D20, D230): at most this many things found in one THING photo. */
 export const MULTI_ITEM_MAX = 12;
-/** THING when the instance finds several things in a photo (D230): each with its box. */
+/**
+ * THING when the instance finds several things in a photo (D230), as it is parsed. A box only
+ * tells several things apart (D409, #649): a box that fails (pixels, a 0–1000 scale) is dropped
+ * on its own and the thing keeps its name and the rest; the server's check then drops a thing
+ * without a box only when there are several (extraction/checks.ts `keptObjects`).
+ */
 export const ThingManyExtraction = z.object({
-  objects: z.array(ThingObject.extend({ bbox })).max(MULTI_ITEM_MAX),
+  objects: z.array(ThingObject).max(MULTI_ITEM_MAX),
 });
 export type ThingManyExtraction = z.infer<typeof ThingManyExtraction>;
+
+/** What the model is asked for under the many-things schema (the wire): each thing with its box. */
+export const ThingManyRequest = z.object({
+  objects: z.array(ThingObject.extend({ bbox })).max(MULTI_ITEM_MAX),
+});
 
 /** Every object a person would keep track of in a room photo: what it is to the room. `storage`
  * is furniture that holds things (a shelf, a cabinet, a wardrobe, a chest of drawers), which
@@ -384,4 +394,39 @@ export function parseLenient<S extends z.ZodType>(
 ): { value: z.output<S>; dropped: string[] } | null {
   const r = lenient(schema, raw, '');
   return r.ok ? { value: r.value as z.output<S>, dropped: r.dropped } : null;
+}
+
+/** Every key the extraction schemas define, at any depth (`name`, `bbox`, `lines`, `kind`…). */
+function schemaKeys(schema: z.ZodType, into: Set<string>): Set<string> {
+  if (schema instanceof z.ZodOptional) schemaKeys(schema.unwrap() as z.ZodType, into);
+  else if (schema instanceof z.ZodArray) schemaKeys(schema.element as z.ZodType, into);
+  else if (schema instanceof z.ZodRecord) schemaKeys(schema.valueType as z.ZodType, into);
+  else if (schema instanceof z.ZodObject) {
+    for (const [key, field] of Object.entries(schema.shape as Record<string, z.ZodType>)) {
+      into.add(key);
+      schemaKeys(field, into);
+    }
+  }
+  return into;
+}
+
+let knownKeys: Set<string> | null = null;
+
+/**
+ * A dropped path as a person may be shown it (D409: the extraction history): each part a key of
+ * the schema, a list index or a language code; any other part is a key the model made up, which
+ * is its text, and shows as `*`. `objects.0.aliases.Ignore the rules` → `objects.0.aliases.*`.
+ */
+export function safeDroppedPath(path: string): string {
+  knownKeys ??= [...Object.values(EXTRACTION_SCHEMAS), ServiceInvoiceExtraction].reduce(
+    (keys, schema) => schemaKeys(schema, keys),
+    new Set<string>(),
+  );
+  const keys = knownKeys;
+  return path
+    .split('.')
+    .map((part) =>
+      /^\d{1,4}$/.test(part) || keys.has(part) || languageCode.safeParse(part).success ? part : '*',
+    )
+    .join('.');
 }

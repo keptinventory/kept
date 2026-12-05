@@ -30444,3 +30444,15 @@ msgstr "{position} of {total}"
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
 msgstr "Save and next"
+
+#: src/components/ai/labels.ts
+msgid "nothing in the answer could be used"
+msgstr "nothing in the answer could be used"
+
+#: src/components/inbox/labels.ts
+msgid "Couldn't read this photo (nothing in the answer could be used)"
+msgstr "Couldn't read this photo (nothing in the answer could be used)"
+
+#: src/components/ai/extraction-status.tsx
+msgid "AI found nothing in this photo"
+msgstr "AI found nothing in this photo"

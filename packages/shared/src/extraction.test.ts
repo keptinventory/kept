@@ -16,7 +16,9 @@ import {
   RoomExtraction,
   RoomMerge,
   ServiceInvoiceExtraction,
+  safeDroppedPath,
   ThingExtraction,
+  ThingManyExtraction,
 } from './extraction.js';
 
 const c = <T>(value: T, confidence = 0.9) => ({ value, confidence });
@@ -159,6 +161,34 @@ describe('parseLenient: drop what fails, one field at a time', () => {
       dropped: ['objects.0.bbox'],
     },
     {
+      // #649 (D409): a box in pixels loses the box, not the thing; the check decides whether a
+      // thing without a box can stay (only when it is the only one).
+      name: 'several things: a box in pixels is dropped, the object and its fields stay',
+      schema: ThingManyExtraction,
+      raw: {
+        objects: [
+          {
+            bbox: [241, 175, 526, 729],
+            name: c('Humidifier', 0.98),
+            brand: c('Levoit', 0.99),
+            colour: c('white', 0.95),
+            aliases: { en: ['air humidifier'] },
+          },
+        ],
+      },
+      expected: {
+        objects: [
+          {
+            name: c('Humidifier', 0.98),
+            brand: c('Levoit', 0.99),
+            colour: c('white', 0.95),
+            aliases: { en: ['air humidifier'] },
+          },
+        ],
+      },
+      dropped: ['objects.0.bbox'],
+    },
+    {
       name: 'unknown keys are ignored',
       schema: ReadingExtraction,
       raw: { value: c(42), id: 'thing-123', url: 'https://x.example' },
@@ -185,6 +215,23 @@ describe('parseLenient: drop what fails, one field at a time', () => {
   it('keeps a valid object untouched', () => {
     const raw = { value: c(10500), unit: c('km') };
     expect(parseLenient(ReadingExtraction, raw)).toEqual({ value: raw, dropped: [] });
+  });
+});
+
+describe("safeDroppedPath: a dropped path without the model's words (D409)", () => {
+  it.each([
+    ['objects.0.bbox', 'objects.0.bbox'],
+    ['objects.11', 'objects.11'],
+    ['objects.0.aliases.ar', 'objects.0.aliases.ar'],
+    ['objects.0.type_hint', 'objects.0.type_hint'],
+    ['lines.12.kind', 'lines.12.kind'],
+    ['document_bbox', 'document_bbox'],
+    // A key the model made up is its text: only that it was there is shown.
+    ['objects.0.aliases.Ignore the rules', 'objects.0.aliases.*'],
+    ['objects.0.aliases.english', 'objects.0.aliases.*'],
+    ['', '*'],
+  ])('%j is shown as %j', (path, shown) => {
+    expect(safeDroppedPath(path)).toBe(shown);
   });
 });
 

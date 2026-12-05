@@ -30444,3 +30444,15 @@ msgstr "{position} de {total}"
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
 msgstr "Guardar y pasar al siguiente"
+
+#: src/components/ai/labels.ts
+msgid "nothing in the answer could be used"
+msgstr "nada de la respuesta se pudo usar"
+
+#: src/components/inbox/labels.ts
+msgid "Couldn't read this photo (nothing in the answer could be used)"
+msgstr "No se pudo leer esta foto (nada de la respuesta se pudo usar)"
+
+#: src/components/ai/extraction-status.tsx
+msgid "AI found nothing in this photo"
+msgstr "La IA no encontró nada en esta foto"

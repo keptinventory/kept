@@ -55,7 +55,7 @@ export function thingManyPrompt(ctx: PromptContext): BuiltPrompt {
     system: systemPrompt('list each separate object in the photo', [
       'objects: one entry per separate object a person would keep track of, at most 12, the most prominent first. Leave out the shelf, box or surface they sit on, and anything only partly in view or too small to recognise.',
       'Several identical objects side by side are one entry with a quantity.',
-      'bbox: [x, y, width, height] of the object, each a fraction of the photo between 0 and 1, from the top left corner, tight around the object.',
+      'bbox: [x, y, width, height] of the object, each a fraction of the photo between 0 and 1, from the top left corner, tight around the object, such as [0.12, 0.3, 0.4, 0.55]. Pixel coordinates and 0 to 1000 coordinates are wrong.',
       `name: a short everyday name a person would search for, in ${languageList([first])}, such as "Cordless drill" or "HDMI cable".`,
       'brand and model: only when printed on the object or unmistakable from its design.',
       'colour: the main colour in one or two plain words.',

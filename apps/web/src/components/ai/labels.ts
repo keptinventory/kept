@@ -131,6 +131,9 @@ export function useFailureReason(): (outcome: LedgerOutcome, code?: string | nul
       case 'invalid_json':
       case 'schema':
         return t`the answer wasn't in the shape Kept asked for`;
+      // An extraction's own reason (D409): every thing the answer named was dropped.
+      case 'no_object':
+        return t`nothing in the answer could be used`;
       case 'cap_money':
         return t`the monthly cap was reached`;
       case 'cap_tokens':

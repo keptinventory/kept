@@ -30444,3 +30444,15 @@ msgstr "{position} من {total}"
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
 msgstr "حفظ والانتقال إلى التالي"
+
+#: src/components/ai/labels.ts
+msgid "nothing in the answer could be used"
+msgstr "لم يكن في الإجابة ما يمكن استخدامه"
+
+#: src/components/inbox/labels.ts
+msgid "Couldn't read this photo (nothing in the answer could be used)"
+msgstr "تعذّرت قراءة هذه الصورة (لم يكن في الإجابة ما يمكن استخدامه)"
+
+#: src/components/ai/extraction-status.tsx
+msgid "AI found nothing in this photo"
+msgstr "لم يجد الذكاء الاصطناعي شيئًا في هذه الصورة"

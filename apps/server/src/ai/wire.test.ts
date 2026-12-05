@@ -1,6 +1,6 @@
 import { CAPTURE_MODES } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
-import { WIRE_IN_USE, wireSchema } from './wire.js';
+import { thingManyWire, WIRE_IN_USE, wireSchema } from './wire.js';
 
 // biome-ignore lint/suspicious/noExplicitAny: a JSON Schema walked by path in assertions
 type Json = any;
@@ -51,6 +51,13 @@ describe('wireSchema', () => {
   it('keeps which fields are required', () => {
     expect((wireSchema('reading') as Json).required).toEqual(['value']);
     expect((wireSchema('receipt', 'simple') as Json).required).toEqual(['lines']);
+  });
+
+  it('several things: the box is still asked of every object, in fractions (D409)', () => {
+    // The parse keeps a lone object whose box failed; the model is still asked for one.
+    const item = (thingManyWire() as Json).properties.objects.items;
+    expect(item.required).toEqual(expect.arrayContaining(['bbox', 'name', 'aliases']));
+    expect(item.properties.bbox.items).toEqual({ type: 'number', minimum: 0, maximum: 1 });
   });
 });
 

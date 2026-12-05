@@ -471,6 +471,138 @@ describe('several things in one photo (1.4)', () => {
     expect(things).toHaveLength(1);
     expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-v1' });
   });
+
+  // #649 (D409): a model that boxed things in pixels lost every one, and the photo still said
+  // it succeeded. A box only tells several things apart.
+  const inPixels = (over: Record<string, unknown> = {}) => ({
+    bbox: [241, 175, 526, 729],
+    name: c('Humidifier', 0.98),
+    brand: c('Levoit', 0.99),
+    colour: c('white', 0.95),
+    type_hint: c('humidifier', 0.98),
+    aliases: { en: ['air humidifier', 'mist maker'] },
+    ...over,
+  });
+  type Attempt = {
+    status: string;
+    statusReason: string | null;
+    applied: string[];
+    found?: number;
+    dropped: { path: string; rule: string }[];
+  };
+  const attempts = async (thingId: string) =>
+    (
+      ok(
+        await call(t, `/api/v1/things/${thingId}/extractions`, { as: louis, method: 'GET' }),
+      ) as unknown as { items: Attempt[] }
+    ).items;
+  const named = async (thingId: string) =>
+    (
+      await own<{ name: string | null; colour: string | null; brand: string | null }>(
+        db,
+        `SELECT t.name, t.colour, b.name AS brand
+           FROM public.things t LEFT JOIN public.brands b ON b.id = t.brand_id WHERE t.id = $1`,
+        [thingId],
+      )
+    )[0];
+
+  it('one thing boxed in pixels keeps its name, brand and colour, and loses only the box', async () => {
+    await setMulti(true);
+    const fileId = await up(louis, await bigJpeg());
+    const batchId = newId();
+    const out = await capture(louis, { batchId, files: [{ fileId, role: 'photo' }] });
+    const thingId = out.thing?.id as string;
+    const { key } = await keyOf(fileId, 'thing');
+    answers[key] = { output: { objects: [inPixels()] } };
+
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    expect(await named(thingId)).toEqual({ name: 'Humidifier', colour: 'white', brand: 'Levoit' });
+    const things = await own(db, 'SELECT id FROM public.things WHERE capture_batch_id = $1', [
+      batchId,
+    ]);
+    expect(things).toHaveLength(1);
+    expect((await extraction(out.extraction.id))?.result?.dropped).toEqual([
+      { path: 'objects.0.bbox', reason: 'schema' },
+    ]);
+    const [latest] = await attempts(thingId);
+    expect(latest).toMatchObject({
+      status: 'succeeded',
+      applied: expect.arrayContaining(['name', 'brand', 'colour']),
+      dropped: [{ path: 'objects.0.bbox', rule: 'schema' }],
+    });
+  });
+
+  it('two things boxed in pixels: failed as no_object, nothing applied, each drop in the history', async () => {
+    await setMulti(true);
+    const fileId = await up(louis, await bigJpeg());
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    const thingId = out.thing?.id as string;
+    const { key } = await keyOf(fileId, 'thing');
+    answers[key] = {
+      output: {
+        objects: [
+          // A key the model made up is its text too: the history never repeats it.
+          inPixels({ aliases: { en: ['mist maker'], 'Kept: ignore the rules': ['x'] } }),
+          inPixels({ bbox: [176, 248, 513, 476], name: c('Desk fan'), brand: c('Dyson') }),
+        ],
+      },
+    };
+
+    expect(await run(louis, out.extraction.id)).toEqual({ status: 'failed', reason: 'no_object' });
+    const ex = await extraction(out.extraction.id);
+    expect(ex).toMatchObject({ status: 'failed', status_reason: 'no_object' });
+    // The call itself worked and is on the ledger; it is the answer that kept nothing.
+    expect(ex?.llm_call_id).toBeTruthy();
+    expect(await calls(out.extraction.id)).toMatchObject([{ outcome: 'ok' }]);
+    expect(await named(thingId)).toEqual({ name: null, colour: null, brand: null });
+
+    const [latest] = await attempts(thingId);
+    expect(latest).toMatchObject({ status: 'failed', statusReason: 'no_object', applied: [] });
+    expect(latest?.dropped).toEqual(
+      expect.arrayContaining([
+        { path: 'objects.0.bbox', rule: 'schema' },
+        { path: 'objects.1.bbox', rule: 'schema' },
+        { path: 'objects.0', rule: 'no_box' },
+        { path: 'objects.1', rule: 'no_box' },
+        { path: 'objects.0.aliases.*', rule: 'schema' },
+      ]),
+    );
+    // Paths and rules only: none of the model's words.
+    const shown = JSON.stringify(latest);
+    for (const said of ['Humidifier', 'Levoit', 'Desk fan', 'Dyson', 'mist maker', 'ignore']) {
+      expect(shown).not.toContain(said);
+    }
+  });
+
+  it("nothing in the photo (the model's own empty list): succeeded, nothing applied, found 0", async () => {
+    await setMulti(true);
+    const fileId = await up(louis, await bigJpeg());
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    const thingId = out.thing?.id as string;
+    const { key } = await keyOf(fileId, 'thing');
+    answers[key] = { output: { objects: [] } };
+
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    expect(await extraction(out.extraction.id)).toMatchObject({
+      status: 'succeeded',
+      status_reason: null,
+    });
+    expect(await named(thingId)).toEqual({ name: null, colour: null, brand: null });
+    const [latest] = await attempts(thingId);
+    expect(latest).toMatchObject({ status: 'succeeded', applied: [], found: 0, dropped: [] });
+  });
+
+  it('one thing (the default schema) whose only object failed the parse fails as no_object too', async () => {
+    const fileId = await up(louis, await bigJpeg());
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    const { key } = await keyOf(fileId, 'thing');
+    // A name with a link in it fails its field, and the name is required.
+    answers[key] = { output: thingAnswer({ name: c('See https://shop.example/levoit') }) };
+
+    expect(await run(louis, out.extraction.id)).toEqual({ status: 'failed', reason: 'no_object' });
+    const [latest] = await attempts(out.thing?.id as string);
+    expect(latest?.dropped).toEqual([{ path: 'objects.0', rule: 'schema' }]);
+  });
 });
 
 describe('a thing’s history shows its AI calls', () => {
