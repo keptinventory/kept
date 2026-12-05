@@ -1310,6 +1310,13 @@
       "when": 1796194368644,
       "tag": "0186_real_sizes",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1796482812865,
+      "tag": "0187_model_list_keeps_provider_version",
+      "breakpoints": true
     }
   ]
 }
