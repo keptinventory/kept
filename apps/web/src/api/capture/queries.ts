@@ -58,6 +58,7 @@ import type {
   CreateTemplateBody,
   DryRunResult,
   ExtractBody,
+  ExtractionAttempt,
   ExtractionsResponse,
   ExtractResult,
   ImportRun,
@@ -369,15 +370,27 @@ export const useCaptureBatches = (params: CaptureBatchParams = {}) =>
     getNextPageParam: nextCursor,
   });
 
+/** How often a page looks again while a photo is being named. */
+export const NAMING_POLL_MS = 3000;
+
+/**
+ * How often a thing's page should look at its extractions again: every `NAMING_POLL_MS` while
+ * the latest attempt is queued or running (#650), never otherwise. Paused, waiting for a
+ * provider, done, failed or superseded change only when a person or a provider comes back; the
+ * paused banner and the waiting line have their own handling.
+ */
+export function extractionPollInterval(latest: ExtractionAttempt | undefined): number | false {
+  return latest?.status === 'queued' || latest?.status === 'running' ? NAMING_POLL_MS : false;
+}
+
 export const useExtractions = (thingId: string) =>
   useQuery({
     queryKey: k.extractions(thingId),
     queryFn: () => captureApi.extractions(thingId),
     enabled: !!thingId,
+    // "Naming…" on the thing's page turns into the name without a reload (#650), as the inbox does.
+    refetchInterval: (q) => extractionPollInterval(q.state.data?.items[0]),
   });
-
-/** How often the inbox looks again while a photo on it is being named. */
-export const INBOX_NAMING_POLL_MS = 3000;
 
 /** Whether any item on these pages is being read now, so its name is about to arrive. */
 export function inboxIsNaming(pages: readonly InboxPage[] | undefined): boolean {
@@ -396,7 +409,7 @@ export const useInbox = (params: InboxParams = {}, enabled = true) =>
     getNextPageParam: nextCursor,
     // "Naming…" turns into the name without leaving the page (a phone, 2026-10-07:
     // photos named on the server still read "Unnamed" until the inbox was opened again).
-    refetchInterval: (q) => (inboxIsNaming(q.state.data?.pages) ? INBOX_NAMING_POLL_MS : false),
+    refetchInterval: (q) => (inboxIsNaming(q.state.data?.pages) ? NAMING_POLL_MS : false),
   });
 /** A receipt's candidates, ranked for one of its lines when `line` is given. */
 export const useInboxCandidates = (
