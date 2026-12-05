@@ -69,12 +69,20 @@ llamadas hace, los tokens que consume y el coste según la tabla de precios, a p
   marcas, modelos y tipos; precios, fechas, series y lecturas esperan en la bandeja de entrada como
   valores sugeridos para que los aceptes. Cada borrador rellenado con IA lleva una línea como
   "Leído por qwen/qwen3.8-27b (Groq), 2,502 tokens", con su coste y quién lo pagó.
+  Cuando la IA no encuentra nada, la página del objeto dice "La IA no encontró nada en esta foto".
+  Cuando la respuesta nombra objetos pero ninguno se puede usar, la foto dice "No se pudo leer
+  esta foto, nada de la respuesta se pudo usar", con **Volver a ejecutar extracción** en la página
+  del objeto y **Reintentar** en la bandeja de entrada.
 - **Varios objetos en una foto** (modo Objeto; Administrador → Configuración, desactivado por
   defecto): la misma llamada nombra hasta 12 objetos en la foto. La primera rellena el borrador de la
   propia captura y conserva la foto; cada una de las demás se convierte en un borrador a su lado, en
   el mismo lugar y lote, con su propia imagen recortada de la foto, para confirmar, fusionar o
   descartar en la bandeja de entrada. Qué tal se recortan las imágenes depende de las cajas del
   proveedor, así que revisa algunos borradores después de activarlo.
+  La caja solo hace falta para distinguir varios objetos: un único objeto conserva su nombre, su
+  marca y lo demás aunque su caja esté mal. Con varios, se deja fuera el objeto sin una caja
+  válida, y un proveedor que da todas las cajas en píxeles (algunos modelos locales lo hacen)
+  termina en "No se pudo leer esta foto".
 - **Fotos de la habitación** (modo Habitación): una llamada por foto que lista hasta 60 objetos, y
   para varias fotos una llamada corta solo de texto que las fusiona. Los objetos se convierten en
   borradores en la habitación, cada uno con su propia imagen ([Fotos de la habitación](/es/users/room-photos/)).
