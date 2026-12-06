@@ -101,6 +101,7 @@ describe('keptObjects: a box only tells several things apart (#649, D409)', () =
   it('one thing whose box the parse dropped (pixels) stays, without the box', () => {
     expect(keptObjects([drill], ['objects.0.bbox'], true)).toEqual({
       objects: [drill],
+      indexes: [0],
       dropped: [],
       none: false,
     });
@@ -109,6 +110,7 @@ describe('keptObjects: a box only tells several things apart (#649, D409)', () =
   it('several without a valid box: each is dropped, and none was kept', () => {
     expect(keptObjects([drill, level], ['objects.0.bbox', 'objects.1.bbox'], true)).toEqual({
       objects: [],
+      indexes: [],
       dropped: [
         { path: 'objects.0', reason: 'no_box' },
         { path: 'objects.1', reason: 'no_box' },
@@ -122,14 +124,17 @@ describe('keptObjects: a box only tells several things apart (#649, D409)', () =
     const boxed = { ...level, bbox: box };
     expect(keptObjects([drill, boxed], ['objects.0', 'objects.1.bbox'], true)).toEqual({
       objects: [boxed],
+      // Each kept object's index in the model's answer, for the checks' own paths.
+      indexes: [2],
       dropped: [{ path: 'objects.1', reason: 'no_box' }],
       none: false,
     });
   });
 
   it('an empty list from the model is not a failure: nothing was there', () => {
-    expect(keptObjects([], [], true)).toEqual({ objects: [], dropped: [], none: false });
-    expect(keptObjects([], [], false)).toEqual({ objects: [], dropped: [], none: false });
+    const nothing = { objects: [], indexes: [], dropped: [], none: false };
+    expect(keptObjects([], [], true)).toEqual(nothing);
+    expect(keptObjects([], [], false)).toEqual(nothing);
   });
 
   it('every object the parse dropped is a failure, one thing or several', () => {
@@ -139,6 +144,10 @@ describe('keptObjects: a box only tells several things apart (#649, D409)', () =
 
   it('one thing (the single schema): a box is never asked for, so never needed', () => {
     expect(keptObjects([drill, level], [], false).objects).toEqual([drill, level]);
+  });
+
+  it("one thing after a dropped one: its index is still the model's", () => {
+    expect(keptObjects([level], ['objects.0'], true).indexes).toEqual([1]);
   });
 });
 

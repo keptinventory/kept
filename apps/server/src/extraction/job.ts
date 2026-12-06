@@ -68,7 +68,7 @@ import { checkRoom } from '../room/objects.js';
 import { derivativeKey, type FileStorage, originalKey } from '../storage/blob-store.js';
 import { LIMIT_INPUT_PIXELS, VARIANT_SIZES } from '../storage/derivatives.js';
 import { type ApplyResult, apply, type ExtractionRow } from './apply.js';
-import { type CheckContext, type Checked, check, keptObjects } from './checks.js';
+import { atModelIndex, type CheckContext, type Checked, check, keptObjects } from './checks.js';
 import { openDuplicate } from './duplicates.js';
 import { MAX_RECEIPT_PAGES, partsFor, type SourceFile } from './image.js';
 import { PROMPT_VERSIONS, promptFor, THING_MANY_VERSION } from './prompts/index.js';
@@ -726,8 +726,18 @@ async function runOne(
       ok.value.dropped,
       claimed.checkCtx,
     );
-    // The things dropped for want of a box, after the parse's own drops.
-    checked.dropped.splice(ok.value.dropped.length, 0, ...(things?.dropped ?? []));
+    // The checks' own drops name the object they read by its index in the model's answer, as
+    // the parse's do; the things dropped for want of a box go after the parse's.
+    const schemaCount = ok.value.dropped.length;
+    const first = things?.indexes[0];
+    if (first !== undefined && first !== 0) {
+      checked.dropped.splice(
+        schemaCount,
+        Number.POSITIVE_INFINITY,
+        ...atModelIndex(checked.dropped.slice(schemaCount), first),
+      );
+    }
+    checked.dropped.splice(schemaCount, 0, ...(things?.dropped ?? []));
     // The other objects, each checked as a capture of its own; split into drafts after commit.
     const extras: ExtraObject[] = (objects ?? []).slice(1).flatMap((o) => {
       const c = check('thing', { objects: [o] } as never, [], claimed.checkCtx);

@@ -647,6 +647,40 @@ describe('several things in one photo (1.4)', () => {
     ]);
     expect(JSON.stringify(old)).not.toMatch(/qzv|jpq/);
   });
+
+  it("every path in the history counts the model's objects, the checks' own too", async () => {
+    await setMulti(true);
+    const fileId = await up(louis, await bigJpeg());
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    const thingId = out.thing?.id as string;
+    const { key } = await keyOf(fileId, 'thing');
+    answers[key] = {
+      output: {
+        objects: [
+          // 0: a link in its name fails the parse.
+          { bbox: [0, 0, 0.5, 0.5], name: c('See https://shop.example/a'), aliases: {} },
+          // 1: no box, beside another thing.
+          { name: c('Tape measure'), aliases: {} },
+          // 2: kept, its brand too unsure to fill in.
+          {
+            bbox: [0.5, 0.5, 0.5, 0.5],
+            name: c('Spirit level'),
+            brand: c('Stanley', 0.3),
+            aliases: {},
+          },
+        ],
+      },
+    };
+
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    expect((await named(thingId))?.name).toBe('Spirit level');
+    const [latest] = await attempts(thingId);
+    expect(latest?.dropped).toEqual([
+      { path: 'objects.0', rule: 'schema' },
+      { path: 'objects.1', rule: 'no_box' },
+      { path: 'objects.2.brand', rule: 'low_confidence' },
+    ]);
+  });
 });
 
 describe('a thing’s history shows its AI calls', () => {
