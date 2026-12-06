@@ -2,18 +2,26 @@
  * `extractionPollInterval` (#650): a thing's page looks again while its latest attempt is being
  * named, and once more when a provider wait the server re-sends on its own runs out. A wait with
  * no end (a rejected key, no provider) and every settled state wait for a person, so nothing polls
- * there. The inbox looks again at the soonest of its items.
+ * there. The inbox looks again at the soonest of its items. Coming back to a hidden tab looks
+ * again at once while something is pending.
  */
 import { EXTRACTION_STATUSES } from '@kept/shared';
-import { describe, expect, it } from 'vitest';
+import { focusManager, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createQueryClient } from '../queries';
 import {
+  captureApi,
   type ExtractionLike,
   extractionIsPending,
   extractionPollInterval,
   inboxPollInterval,
   NAMING_POLL_MS,
+  useExtractions,
+  useInbox,
 } from './queries';
-import type { ExtractionAttempt, ExtractionState } from './types';
+import type { ExtractionAttempt, ExtractionState, InboxItem, InboxPage } from './types';
 
 const NOW = Date.parse('2026-10-03T10:00:00.000Z');
 const at = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
@@ -162,5 +170,68 @@ describe('inboxPollInterval', () => {
     expect(inboxPollInterval([settled], NOW)).toBe(false);
     expect(inboxPollInterval([], NOW)).toBe(false);
     expect(inboxPollInterval(undefined, NOW)).toBe(false);
+  });
+});
+
+describe('coming back to the page', () => {
+  // A tab in the background skips its poll ticks (query-core's refetch interval), and the app
+  // turns refetch-on-focus off (createQueryClient): a wait that ends while the tab is hidden is
+  // looked at when the person comes back, not a whole interval later.
+  const fresh = () => {
+    const client = createQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children);
+    return { client, wrapper };
+  };
+  const comeBack = () =>
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+  /** A breaker trip: the server re-sends it in twenty minutes, so no tick falls in this test. */
+  const tripped = () =>
+    attempt('waiting_provider', {
+      statusReason: 'provider_down',
+      pausedUntil: new Date(Date.now() + 20 * 60_000).toISOString(),
+    });
+
+  afterEach(() => {
+    focusManager.setFocused(undefined);
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['a pending attempt', tripped, 2],
+    ['a settled attempt', () => attempt('succeeded'), 1],
+  ])('the thing page, %s: looks again on focus only while pending', async (_, latest, calls) => {
+    const get = vi.spyOn(captureApi, 'extractions').mockResolvedValue({ items: [latest()] });
+    const { client, wrapper } = fresh();
+    const { result } = renderHook(() => useExtractions('thing'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(get).toHaveBeenCalledTimes(1);
+    comeBack();
+    await settle();
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(calls));
+    client.clear();
+  });
+
+  it.each([
+    ['a pending item', tripped, 2],
+    ['a settled item', () => attempt('succeeded'), 1],
+  ])('the inbox, %s: looks again on focus only while pending', async (_, latest, calls) => {
+    const item = (extraction: ExtractionAttempt) =>
+      ({ id: 'item', kind: 'draft', extraction }) as unknown as InboxItem;
+    const get = vi
+      .spyOn(captureApi, 'inbox')
+      .mockResolvedValue({ items: [item(latest())], next_cursor: null } as unknown as InboxPage);
+    const { client, wrapper } = fresh();
+    const { result } = renderHook(() => useInbox(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(get).toHaveBeenCalledTimes(1);
+    comeBack();
+    await settle();
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(calls));
+    client.clear();
   });
 });

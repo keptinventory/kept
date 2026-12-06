@@ -433,6 +433,10 @@ export const useExtractions = (thingId: string) =>
     enabled: !!thingId,
     // "Naming…" on the thing's page turns into the name without a reload (#650), as the inbox does.
     refetchInterval: (q) => extractionPollInterval(q.state.data?.items[0]),
+    // A hidden tab skips its poll ticks and the app doesn't refetch on focus (createQueryClient):
+    // coming back while it is still on its way looks again at once, fresh or not, rather than a
+    // whole interval later (up to an hour for a breaker trip that ended meanwhile).
+    refetchOnWindowFocus: (q) => (extractionIsPending(q.state.data?.items[0]) ? 'always' : false),
   });
 
 /** The soonest any item on these pages should be looked at again, or `false` for never. */
@@ -461,6 +465,9 @@ export const useInbox = (params: InboxParams = {}, enabled = true) =>
     // on the server still read "Unnamed" until the inbox was opened again), and a provider wait
     // the server re-sends is looked at again when it ends (#650).
     refetchInterval: (q) => inboxPollInterval(q.state.data?.pages),
+    // And at once on coming back to the tab while any item is on its way, as the thing page.
+    refetchOnWindowFocus: (q) =>
+      inboxPollInterval(q.state.data?.pages) !== false ? 'always' : false,
   });
 /** A receipt's candidates, ranked for one of its lines when `line` is given. */
 export const useInboxCandidates = (
