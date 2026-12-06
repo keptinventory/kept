@@ -603,6 +603,50 @@ describe('several things in one photo (1.4)', () => {
     const [latest] = await attempts(out.thing?.id as string);
     expect(latest?.dropped).toEqual([{ path: 'objects.0', rule: 'schema' }]);
   });
+
+  it('a made-up alias key, dots and all, never reaches the stored result or the history', async () => {
+    const fileId = await up(louis, await bigJpeg());
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    const thingId = out.thing?.id as string;
+    const { key } = await keyOf(fileId, 'thing');
+    // Each part would pass on its own: three letters read as a language code.
+    answers[key] = {
+      output: thingAnswer({ aliases: { en: ['drill'], 'qzv.xwk.jpq': ['x'] } }),
+    };
+
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    const ex = await extraction(out.extraction.id);
+    const stored = JSON.stringify(ex?.result);
+    for (const part of ['qzv', 'xwk', 'jpq']) expect(stored).not.toContain(part);
+    expect(ex?.result?.dropped).toContainEqual({ path: 'objects.0.aliases.*', reason: 'schema' });
+    expect((await attempts(thingId))[0]?.dropped).toContainEqual({
+      path: 'objects.0.aliases.*',
+      rule: 'schema',
+    });
+
+    // A row stored before that (and a room's or a plan's, paths only) is cut where it stops
+    // fitting the schema, when it is read.
+    await own(
+      db,
+      `UPDATE public.extractions SET result = jsonb_set(result, '{dropped}', $2::jsonb)
+        WHERE id = $1`,
+      [
+        out.extraction.id,
+        JSON.stringify([
+          { path: 'objects.0.aliases.you.are.qzv', reason: 'schema' },
+          'objects.0.aliases.the.name.is.jpq',
+          { path: 'objects.0.aliases.de.3', reason: 'schema' },
+        ]),
+      ],
+    );
+    const [old] = await attempts(thingId);
+    expect(old?.dropped).toEqual([
+      { path: 'objects.0.aliases.*', rule: 'schema' },
+      { path: 'objects.0.aliases.*', rule: 'schema' },
+      { path: 'objects.0.aliases.de.3', rule: 'schema' },
+    ]);
+    expect(JSON.stringify(old)).not.toMatch(/qzv|jpq/);
+  });
 });
 
 describe('a thing’s history shows its AI calls', () => {

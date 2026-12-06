@@ -367,8 +367,13 @@ function lenient(schema: z.ZodType, raw: unknown, path: string): Lenient {
     const out: Record<string, unknown> = {};
     const dropped: string[] = [];
     for (const [key, value] of Object.entries(raw)) {
-      const k = (schema.keyType as z.ZodType).safeParse(key);
-      const r = k.success ? lenient(schema.valueType as z.ZodType, value, at(key)) : FAIL;
+      // A key the record refuses is the model's own text (#649): its path says only that one was
+      // there, `aliases.*`, never the key.
+      if (!(schema.keyType as z.ZodType).safeParse(key).success) {
+        dropped.push(at('*'));
+        continue;
+      }
+      const r = lenient(schema.valueType as z.ZodType, value, at(key));
       if (r.ok) {
         out[key] = r.value;
         dropped.push(...r.dropped);
@@ -386,7 +391,8 @@ function lenient(schema: z.ZodType, raw: unknown, path: string): Lenient {
  * an optional field that fails is left out, a list item that fails is removed, a list
  * over its maximum is cut to it, and unknown keys are ignored. Null when what is left can't
  * satisfy the schema (a required field failed, or it isn't an object at all). `dropped` lists
- * the dotted paths removed, for the call log and the evaluation harness.
+ * the dotted paths removed, for the call log and the evaluation harness; a record key the
+ * schema refuses is `*` in them, never the model's key.
  */
 export function parseLenient<S extends z.ZodType>(
   schema: S,
@@ -396,37 +402,94 @@ export function parseLenient<S extends z.ZodType>(
   return r.ok ? { value: r.value as z.output<S>, dropped: r.dropped } : null;
 }
 
-/** Every key the extraction schemas define, at any depth (`name`, `bbox`, `lines`, `kind`…). */
-function schemaKeys(schema: z.ZodType, into: Set<string>): Set<string> {
-  if (schema instanceof z.ZodOptional) schemaKeys(schema.unwrap() as z.ZodType, into);
-  else if (schema instanceof z.ZodArray) schemaKeys(schema.element as z.ZodType, into);
-  else if (schema instanceof z.ZodRecord) schemaKeys(schema.valueType as z.ZodType, into);
-  else if (schema instanceof z.ZodObject) {
-    for (const [key, field] of Object.entries(schema.shape as Record<string, z.ZodType>)) {
-      into.add(key);
-      schemaKeys(field, into);
-    }
-  }
-  return into;
+/** The schema each mode's answer was parsed with, for reading its dropped paths back: a
+ * receipt's covers a service invoice's (each line's kind); THING's covers several things'. */
+const PARSED_AS: Readonly<Record<string, z.ZodType>> = Object.freeze({
+  ...EXTRACTION_SCHEMAS,
+  receipt: ServiceInvoiceExtraction,
+});
+
+const INDEX = /^\d{1,4}$/;
+
+function unwrap(schema: z.ZodType): z.ZodType {
+  let s = schema;
+  while (s instanceof z.ZodOptional || s instanceof z.ZodNullable) s = s.unwrap() as z.ZodType;
+  return s;
 }
 
-let knownKeys: Set<string> | null = null;
+/**
+ * How many of `parts`, from the first, fit `schema`: a key of an object, an index of a list, or
+ * a key a record accepts whose rest fits the record's values to its end (else the record's key
+ * is where it stops: its key and all after it may be the model's text).
+ */
+function fitting(schema: z.ZodType, parts: readonly string[]): number {
+  let s = unwrap(schema);
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i] as string;
+    if (s instanceof z.ZodObject) {
+      const shape = s.shape as Record<string, z.ZodType>;
+      if (!Object.hasOwn(shape, part)) return i;
+      s = unwrap(shape[part] as z.ZodType);
+    } else if (s instanceof z.ZodArray) {
+      if (!INDEX.test(part)) return i;
+      s = unwrap(s.element as z.ZodType);
+    } else if (s instanceof z.ZodTuple) {
+      const items = s.def.items as readonly z.ZodType[];
+      if (!INDEX.test(part) || Number(part) >= items.length) return i;
+      s = unwrap(items[Number(part)] as z.ZodType);
+    } else if (s instanceof z.ZodRecord) {
+      const rest = parts.slice(i + 1);
+      const keyOk = (s.keyType as z.ZodType).safeParse(part).success;
+      return keyOk && fitting(s.valueType as z.ZodType, rest) === rest.length ? parts.length : i;
+    } else return i; // a value has no parts
+  }
+  return parts.length;
+}
+
+/** Every object key the schemas define, and those whose value is a record (`aliases`). */
+function schemaKeys(schema: z.ZodType, keys: Set<string>, records: Set<string>): void {
+  const s = unwrap(schema);
+  if (s instanceof z.ZodArray) schemaKeys(s.element as z.ZodType, keys, records);
+  else if (s instanceof z.ZodRecord) schemaKeys(s.valueType as z.ZodType, keys, records);
+  else if (s instanceof z.ZodObject) {
+    for (const [key, field] of Object.entries(s.shape as Record<string, z.ZodType>)) {
+      keys.add(key);
+      if (unwrap(field) instanceof z.ZodRecord) records.add(key);
+      schemaKeys(field, keys, records);
+    }
+  }
+}
+
+let anyKeys: { keys: Set<string>; records: Set<string> } | null = null;
+
+/** For a mode it doesn't know: any schema's keys and list indexes, and nothing past a record's
+ * own key. */
+function fittingAny(parts: readonly string[]): number {
+  if (!anyKeys) {
+    const keys = new Set<string>();
+    const records = new Set<string>();
+    for (const schema of Object.values(PARSED_AS)) schemaKeys(schema, keys, records);
+    anyKeys = { keys, records };
+  }
+  const { keys, records } = anyKeys;
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i] as string;
+    if (i > 0 && records.has(parts[i - 1] as string)) return i;
+    if (!INDEX.test(part) && !keys.has(part)) return i;
+  }
+  return parts.length;
+}
 
 /**
- * A dropped path as a person may be shown it (D409: the extraction history): each part a key of
- * the schema, a list index or a language code; any other part is a key the model made up, which
- * is its text, and shows as `*`. `objects.0.aliases.Ignore the rules` → `objects.0.aliases.*`.
+ * A dropped path as a person may be shown it (D409: the extraction history), walked against the
+ * schema `mode`'s answer was parsed with: each part must be a key of its object, an index of its
+ * list, or a key its record accepts with the rest fitting the record's values. At the first part
+ * that doesn't fit, the path ends in `*`: it may be the model's text, dots and all.
+ * `objects.0.aliases.you.are.bad` → `objects.0.aliases.*`; `objects.0.aliases.de.3` stays.
  */
-export function safeDroppedPath(path: string): string {
-  knownKeys ??= [...Object.values(EXTRACTION_SCHEMAS), ServiceInvoiceExtraction].reduce(
-    (keys, schema) => schemaKeys(schema, keys),
-    new Set<string>(),
-  );
-  const keys = knownKeys;
-  return path
-    .split('.')
-    .map((part) =>
-      /^\d{1,4}$/.test(part) || keys.has(part) || languageCode.safeParse(part).success ? part : '*',
-    )
-    .join('.');
+export function safeDroppedPath(path: string, mode?: string): string {
+  const parts = path.split('.');
+  const schema = mode !== undefined && Object.hasOwn(PARSED_AS, mode) ? PARSED_AS[mode] : null;
+  const n = schema ? fitting(schema, parts) : fittingAny(parts);
+  return n === parts.length ? path : [...parts.slice(0, n), '*'].join('.');
 }

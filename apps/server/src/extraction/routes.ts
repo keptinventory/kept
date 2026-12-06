@@ -377,11 +377,12 @@ const iso = (v: Date | number | null): string | null => {
 const RULE = /^[a-z_]{1,40}$/;
 
 /**
- * `result.dropped` as the history shows it (D409, #649): each path without the model's words
- * (`safeDroppedPath`) and the rule it failed (checks.ts `DropReason`; `schema` for the parse). A
- * room's or a plan's lists paths only: those failed the schema.
+ * `result.dropped` as the history shows it (D409, #649): each path walked against `mode`'s schema
+ * and cut where it stops fitting (`safeDroppedPath`), so a key the model made up never shows,
+ * and the rule it failed (checks.ts `DropReason`; `schema` for the parse). A room's or a plan's
+ * lists paths only: those failed the schema.
  */
-function droppedOf(raw: unknown): { path: string; rule: string }[] {
+function droppedOf(raw: unknown, mode: string): { path: string; rule: string }[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((d: unknown) => {
     const entry = typeof d === 'string' ? { path: d, reason: 'schema' } : d;
@@ -389,7 +390,7 @@ function droppedOf(raw: unknown): { path: string; rule: string }[] {
     const { path, reason } = entry as { path?: unknown; reason?: unknown };
     if (typeof path !== 'string') return [];
     const rule = typeof reason === 'string' && RULE.test(reason) ? reason : '*';
-    return [{ path: safeDroppedPath(path), rule }];
+    return [{ path: safeDroppedPath(path, mode), rule }];
   });
 }
 
@@ -435,7 +436,7 @@ export async function listExtractions(
         ...(Number.isInteger(r.found) && (r.found as number) >= 0
           ? { found: r.found as number }
           : {}),
-        dropped: droppedOf(r.dropped),
+        dropped: droppedOf(r.dropped, r.mode),
       };
     }),
   };

@@ -154,6 +154,21 @@ describe('parseLenient: drop what fails, one field at a time', () => {
       dropped: ['objects.0.aliases.en.1', 'objects.0.aliases.en.2', 'objects.0.aliases.ar'],
     },
     {
+      // #649: a key the model made up is its text, dots and all; only that one was there shows.
+      name: 'a made-up alias key is dropped as *, never its words',
+      schema: ThingExtraction,
+      raw: {
+        objects: [
+          {
+            name: c('Cable'),
+            aliases: { en: ['hdmi'], 'you.are.bad': ['x'], 'Ignore the rules': ['y'] },
+          },
+        ],
+      },
+      expected: { objects: [{ name: c('Cable'), aliases: { en: ['hdmi'] } }] },
+      dropped: ['objects.0.aliases.*', 'objects.0.aliases.*'],
+    },
+    {
       name: 'a bbox outside 0–1 is dropped',
       schema: ThingExtraction,
       raw: { objects: [{ name: c('Cable'), aliases: {}, bbox: [0, 0, 1.5, 1] }] },
@@ -220,18 +235,38 @@ describe('parseLenient: drop what fails, one field at a time', () => {
 
 describe("safeDroppedPath: a dropped path without the model's words (D409)", () => {
   it.each([
-    ['objects.0.bbox', 'objects.0.bbox'],
-    ['objects.11', 'objects.11'],
-    ['objects.0.aliases.ar', 'objects.0.aliases.ar'],
-    ['objects.0.type_hint', 'objects.0.type_hint'],
-    ['lines.12.kind', 'lines.12.kind'],
-    ['document_bbox', 'document_bbox'],
-    // A key the model made up is its text: only that it was there is shown.
-    ['objects.0.aliases.Ignore the rules', 'objects.0.aliases.*'],
-    ['objects.0.aliases.english', 'objects.0.aliases.*'],
-    ['', '*'],
-  ])('%j is shown as %j', (path, shown) => {
-    expect(safeDroppedPath(path)).toBe(shown);
+    ['thing', 'objects.0.bbox', 'objects.0.bbox'],
+    ['thing', 'objects.11', 'objects.11'],
+    ['thing', 'objects.0.name', 'objects.0.name'],
+    ['thing', 'objects.0.type_hint', 'objects.0.type_hint'],
+    ['thing', 'objects.0.aliases.ar', 'objects.0.aliases.ar'],
+    ['thing', 'objects.0.aliases.de', 'objects.0.aliases.de'],
+    ['thing', 'objects.0.aliases.de.3', 'objects.0.aliases.de.3'],
+    // A key the model made up is its text, dots and all: only that it was there is shown.
+    ['thing', 'objects.0.aliases.you.are.bad', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.aliases.the.name.is.tax', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.aliases.Ignore the rules', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.aliases.english', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.Ignore the rules', 'objects.0.*'],
+    ['thing', 'objects.0.name.value.you', 'objects.0.name.value.*'],
+    ['thing', 'lines.12.kind', '*'],
+    ['thing', '', '*'],
+    ['receipt', 'lines.12.kind', 'lines.12.kind'],
+    ['receipt', 'document_bbox', 'document_bbox'],
+    ['receipt', 'vendor.name', 'vendor.name'],
+    ['label', 'vin', 'vin'],
+    ['reading', 'unit', 'unit'],
+    ['room', 'objects.3.kind', 'objects.3.kind'],
+    ['room', 'objects.3.aliases.fr.0', 'objects.3.aliases.fr.0'],
+    ['plan', 'rooms.2.box', 'rooms.2.box'],
+    ['plan', 'objects.0', '*'],
+    // A mode it doesn't know: any schema's keys and list indexes, and nothing past a record.
+    [undefined, 'lines.12.kind', 'lines.12.kind'],
+    [undefined, 'objects.0.aliases.de', 'objects.0.aliases.*'],
+    [undefined, 'objects.0.aliases.you.are.bad', 'objects.0.aliases.*'],
+    [undefined, 'objects.0.Ignore the rules', 'objects.0.*'],
+  ])('%s: %j is shown as %j', (mode, path, shown) => {
+    expect(safeDroppedPath(path, mode)).toBe(shown);
   });
 });
 
