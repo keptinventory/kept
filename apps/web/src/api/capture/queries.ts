@@ -418,6 +418,11 @@ const UNWATCHED_MS = 2 * SLOWEST_POLL_MS;
  */
 const seen = new Map<string, { status: ExtractionState; since: number; lastSeen: number }>();
 
+/** For tests: forget every attempt's clock, so one case's looks don't carry into the next. */
+export function resetNamingClock(): void {
+  seen.clear();
+}
+
 /**
  * How long this attempt has been in its state while this page watched (0 without an id). A new
  * state, or a look after the page wasn't watching, starts the clock again: what happened unseen

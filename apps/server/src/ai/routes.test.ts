@@ -669,7 +669,8 @@ describe('a model listing or a connection test is not an edit of the provider (#
       locked((await c.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]?.pid ?? 0);
       await held;
     });
-    const pid = await holder;
+    // If the refresh fails before it holds the lock, fail now with its error, not at the timeout.
+    const pid = await Promise.race([holder, refresh.then(() => Number.NaN)]);
     // The form, opened at v, saves a model the listing doesn't name.
     const saving = put(talia, 'me', { models: { chat: 'vendor/typed-chat' } }, v);
     try {

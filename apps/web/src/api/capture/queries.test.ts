@@ -9,7 +9,7 @@ import { EXTRACTION_STATUSES } from '@kept/shared';
 import { focusManager, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../queries';
 import {
   captureApi,
@@ -18,12 +18,19 @@ import {
   extractionPollInterval,
   inboxPollInterval,
   NAMING_POLL_MS,
+  resetNamingClock,
   useExtractions,
   useInbox,
 } from './queries';
 import type { ExtractionAttempt, ExtractionState, InboxItem, InboxPage } from './types';
 
 const NOW = Date.parse('2026-10-03T10:00:00.000Z');
+
+// The page's naming clock (how long each attempt has stood still) is module state: every case
+// starts with a page that has seen nothing.
+beforeEach(() => {
+  resetNamingClock();
+});
 const at = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
 
 const attempt = (
