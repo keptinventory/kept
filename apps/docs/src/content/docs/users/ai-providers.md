@@ -64,12 +64,19 @@ some. Under **This month**, a bar per limit shows the spend so far.
 - **Capture** (Thing, Receipt, Label, Reading modes): one call per photo. Names, brands, models
   and types are filled in; prices, dates, serials and readings wait in the Inbox as suggested
   values for you to accept. Each AI-filled draft carries a line such as "Read by qwen/qwen3.8-27b
-  (Groq), 2,502 tokens", with its cost and who paid.
+  (Groq), 2,502 tokens", with its cost and who paid. When AI finds nothing, the thing's page
+  says "AI found nothing in this photo". When the answer names things but none of them can be
+  used, the photo says "Couldn't read this photo, nothing in the answer could be used", with
+  **Re-run extraction** on the thing's page and **Retry** in the Inbox.
 - **Several things in one photo** (Thing mode; Admin → Settings, off by default): the same one
   call names up to 12 things in the photo. The first fills in the capture's own draft and keeps
   the photo; each other one becomes a draft beside it, in the same place and batch, with its
   own picture cut from the photo, to confirm, merge or discard in the Inbox. How well the
   pictures are cut depends on the provider's boxes, so check a few drafts after turning it on.
+  A box is only needed to tell several things apart: one thing keeps its name, brand and the
+  rest even when its box is wrong. With several, a thing without a usable box is left out, and
+  a provider that gives every box in pixels (some local models do) ends with "Couldn't read this
+  photo".
 - **Room photos** (Room mode): one call per photo listing up to 60 objects, and for several
   photos one short text-only call that merges them. The objects become drafts in the room, each
   with its own picture ([Room photos](/users/room-photos/)).

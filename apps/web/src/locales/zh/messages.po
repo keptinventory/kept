@@ -22038,3 +22038,15 @@ msgstr "{position} / {total}"
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
 msgstr "保存并下一个"
+
+#: src/components/ai/labels.ts
+msgid "nothing in the answer could be used"
+msgstr "回答中没有可用的内容"
+
+#: src/components/inbox/labels.ts
+msgid "Couldn't read this photo (nothing in the answer could be used)"
+msgstr "无法识别此照片（回答中没有可用的内容）"
+
+#: src/components/ai/extraction-status.tsx
+msgid "AI found nothing in this photo"
+msgstr "AI 在此照片中未找到任何东西"

@@ -56,7 +56,9 @@ export type DropReason =
   /** An alias not written in its language's script (D214). */
   | 'script'
   /** An alias past the one a non-Latin language may suggest (D214). */
-  | 'alias_limit';
+  | 'alias_limit'
+  /** One of several things without a valid box, which is what tells them apart (D409). */
+  | 'no_box';
 
 export type Dropped = { path: string; reason: DropReason };
 
@@ -360,6 +362,51 @@ export function scriptAliases(
     for (const _ of rest) drop(`${path}.${lang}`, 'alias_limit');
   }
   return { aliases: out, suggestions };
+}
+
+/** `objects.N`: a whole object the parse dropped (not one of its fields). */
+const OBJECT_PATH = /^objects\.\d+$/;
+
+/**
+ * THING (D409, #649): the objects the checks go on with. Under the many-things schema (`many`) a
+ * box only tells several things apart: a lone thing whose box the parse dropped (pixels, a 0–1000
+ * scale) stays, without the box; with several, each without a valid box is dropped (`no_box`).
+ * `indexes`: each kept object's index in the model's answer, which every path names (the parse
+ * removed those it dropped, `objects.N`). `none`: the model returned things and none was kept,
+ * which fails the extraction as `no_object`; an empty list from the model itself is not that (it
+ * found nothing). A box out of range is never rescaled by guessing its convention.
+ */
+export function keptObjects<T extends object>(
+  objects: readonly T[],
+  schemaDropped: readonly string[],
+  many: boolean,
+): { objects: T[]; indexes: number[]; dropped: Dropped[]; none: boolean } {
+  const gone = new Set(schemaDropped);
+  const index: number[] = [];
+  for (let i = 0; index.length < objects.length; i++) if (!gone.has(`objects.${i}`)) index.push(i);
+  const dropped: Dropped[] = [];
+  const kept: T[] = [];
+  const indexes: number[] = [];
+  objects.forEach((o, i) => {
+    const boxless = (o as { bbox?: unknown }).bbox === undefined;
+    if (many && objects.length > 1 && boxless) {
+      dropped.push({ path: `objects.${index[i]}`, reason: 'no_box' });
+    } else {
+      kept.push(o);
+      indexes.push(index[i] as number);
+    }
+  });
+  const none =
+    kept.length === 0 && (dropped.length > 0 || schemaDropped.some((p) => OBJECT_PATH.test(p)));
+  return { objects: kept, indexes, dropped, none };
+}
+
+/** The checks name the object they read `objects.0`; this names it by the model's `index`. */
+export function atModelIndex(dropped: readonly Dropped[], index: number): Dropped[] {
+  return dropped.map((d) => ({
+    ...d,
+    path: d.path.replace(/^objects\.0(?=\.|$)/, `objects.${index}`),
+  }));
 }
 
 export function checkThing(

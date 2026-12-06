@@ -22486,3 +22486,15 @@ msgstr "{position} trên {total}"
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
 msgstr "Lưu và tiếp theo"
+
+#: src/components/ai/labels.ts
+msgid "nothing in the answer could be used"
+msgstr "không có gì trong câu trả lời dùng được"
+
+#: src/components/inbox/labels.ts
+msgid "Couldn't read this photo (nothing in the answer could be used)"
+msgstr "Không thể đọc ảnh này (không có gì trong câu trả lời dùng được)"
+
+#: src/components/ai/extraction-status.tsx
+msgid "AI found nothing in this photo"
+msgstr "AI không tìm thấy gì trong ảnh này"

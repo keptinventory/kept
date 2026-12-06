@@ -7,9 +7,10 @@ import {
   checkReceipt,
   checkThing,
   inLanguageScript,
+  keptObjects,
   scriptAliases,
 } from './checks.js';
-import { PROMPT_VERSIONS, promptFor } from './prompts/index.js';
+import { PROMPT_VERSIONS, promptFor, THING_MANY_VERSION } from './prompts/index.js';
 import { mergePrompt } from './prompts/room.js';
 
 // T10's code checks and the prompts' fixed rules.
@@ -89,6 +90,64 @@ describe('checkThing', () => {
     );
     expect(out.fields.aliases).toEqual({ en: ['television'] });
     expect(out.fields.aliasSuggestions).toBeUndefined();
+  });
+});
+
+describe('keptObjects: a box only tells several things apart (#649, D409)', () => {
+  const box: [number, number, number, number] = [0.1, 0.2, 0.3, 0.4];
+  const drill = { name: c('Cordless drill'), aliases: {} };
+  const level = { name: c('Spirit level'), aliases: {} };
+
+  it('one thing whose box the parse dropped (pixels) stays, without the box', () => {
+    expect(keptObjects([drill], ['objects.0.bbox'], true)).toEqual({
+      objects: [drill],
+      indexes: [0],
+      dropped: [],
+      none: false,
+    });
+  });
+
+  it('several without a valid box: each is dropped, and none was kept', () => {
+    expect(keptObjects([drill, level], ['objects.0.bbox', 'objects.1.bbox'], true)).toEqual({
+      objects: [],
+      indexes: [],
+      dropped: [
+        { path: 'objects.0', reason: 'no_box' },
+        { path: 'objects.1', reason: 'no_box' },
+      ],
+      none: true,
+    });
+  });
+
+  it("several: only those without a box go, named by the model's own index", () => {
+    // The model's first object failed the parse; its second has no box, its third has one.
+    const boxed = { ...level, bbox: box };
+    expect(keptObjects([drill, boxed], ['objects.0', 'objects.1.bbox'], true)).toEqual({
+      objects: [boxed],
+      // Each kept object's index in the model's answer, for the checks' own paths.
+      indexes: [2],
+      dropped: [{ path: 'objects.1', reason: 'no_box' }],
+      none: false,
+    });
+  });
+
+  it('an empty list from the model is not a failure: nothing was there', () => {
+    const nothing = { objects: [], indexes: [], dropped: [], none: false };
+    expect(keptObjects([], [], true)).toEqual(nothing);
+    expect(keptObjects([], [], false)).toEqual(nothing);
+  });
+
+  it('every object the parse dropped is a failure, one thing or several', () => {
+    expect(keptObjects([], ['objects.0', 'objects.0.bbox'], false).none).toBe(true);
+    expect(keptObjects([], ['objects.0', 'objects.1'], true).none).toBe(true);
+  });
+
+  it('one thing (the single schema): a box is never asked for, so never needed', () => {
+    expect(keptObjects([drill, level], [], false).objects).toEqual([drill, level]);
+  });
+
+  it("one thing after a dropped one: its index is still the model's", () => {
+    expect(keptObjects([level], ['objects.0'], true).indexes).toEqual([1]);
   });
 });
 
@@ -275,6 +334,23 @@ describe('prompts', () => {
       expect(p.version.length).toBeLessThanOrEqual(20);
     }
     expect(promptFor('thing', { languages: ['en', 'ar'] }).system).toContain('ar (Arabic)');
+  });
+
+  it('several things: a box is fractions of the photo, with an example; pixels are wrong (#649)', () => {
+    // A changed prompt is a new version: the ledger and the eval report group by it.
+    expect(THING_MANY_VERSION).toBe('thing-many-v2');
+    const p = promptFor('thing', { languages: ['en'] }, THING_MANY_VERSION);
+    expect(p.version).toBe('thing-many-v2');
+    const line = p.system.split('\n').find((l) => l.includes('bbox:')) ?? '';
+    expect(line).toMatch(/fraction of the photo between 0 and 1/);
+    expect(line).toMatch(/\[0\.\d+, 0\.\d+, 0\.\d+, 0\.\d+\]/);
+    expect(line).toMatch(/[Pp]ixel/);
+    expect(line).toMatch(/0 to 1000/);
+    // The version before stays buildable for the eval, as it was sent.
+    const v1 = promptFor('thing', { languages: ['en'] }, 'thing-many-v1');
+    expect(v1.version).toBe('thing-many-v1');
+    expect(v1.system).not.toMatch(/0 to 1000/);
+    expect(v1.system).toContain('tight around the object.');
   });
 
   it('list a room photo’s objects, up to sixty, never people or the room itself', () => {

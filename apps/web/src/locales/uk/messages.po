@@ -32431,3 +32431,15 @@ msgstr "{position} з {total}"
 #: src/components/things/edit-form.tsx
 msgid "Save and next"
 msgstr "Зберегти й далі"
+
+#: src/components/ai/labels.ts
+msgid "nothing in the answer could be used"
+msgstr "у відповіді не було нічого придатного"
+
+#: src/components/inbox/labels.ts
+msgid "Couldn't read this photo (nothing in the answer could be used)"
+msgstr "Не вдалося розпізнати це фото (у відповіді не було нічого придатного)"
+
+#: src/components/ai/extraction-status.tsx
+msgid "AI found nothing in this photo"
+msgstr "ШІ нічого не знайшов на цьому фото"

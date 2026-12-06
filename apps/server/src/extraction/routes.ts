@@ -7,6 +7,7 @@ import {
   LEDGER_OUTCOMES,
   newId,
   PROVIDER_KINDS,
+  safeDroppedPath,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -40,6 +41,9 @@ import { EXTRACT_JOB } from './job.js';
 //   Every attempt on the thing's photos and proof (and its meters' readings), newest first, each
 //   with the ledger row it made (`call`, the AI line, D206) where the caller may see that row
 //   (llm_calls' policy); its cost only where the money gate shows money, or the caller paid.
+//   `dropped`: what the parse and the checks dropped from the answer, as paths and the rule each
+//   failed (D409), never the model's words; `found`: how many things a THING answer named when
+//   not one (0: AI found nothing in the photo).
 
 const Id = z.uuid();
 
@@ -77,6 +81,8 @@ const Attempt = z.object({
   model: z.string().nullable(),
   applied: z.array(z.string()),
   call: CallSummary.nullable(),
+  found: z.number().int().min(0).optional(),
+  dropped: z.array(z.object({ path: z.string(), rule: z.string() })),
 });
 
 export type ExtractionAttempt = z.infer<typeof Attempt>;
@@ -358,6 +364,8 @@ type AttemptRow = CallRow & {
   created_at: Date;
   applied: Applied;
   location_id: string;
+  found: unknown;
+  dropped: unknown;
 };
 
 const iso = (v: Date | number | null): string | null => {
@@ -365,6 +373,26 @@ const iso = (v: Date | number | null): string | null => {
   if (typeof v === 'number') return v > 0 ? 'infinity' : null;
   return v.toISOString();
 };
+
+const RULE = /^[a-z_]{1,40}$/;
+
+/**
+ * `result.dropped` as the history shows it (D409, #649): each path walked against `mode`'s schema
+ * and cut where it stops fitting (`safeDroppedPath`), so a key the model made up never shows,
+ * and the rule it failed (checks.ts `DropReason`; `schema` for the parse). A room's or a plan's
+ * lists paths only: those failed the schema.
+ */
+function droppedOf(raw: unknown, mode: string): { path: string; rule: string }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((d: unknown) => {
+    const entry = typeof d === 'string' ? { path: d, reason: 'schema' } : d;
+    if (typeof entry !== 'object' || entry === null) return [];
+    const { path, reason } = entry as { path?: unknown; reason?: unknown };
+    if (typeof path !== 'string') return [];
+    const rule = typeof reason === 'string' && RULE.test(reason) ? reason : '*';
+    return [{ path: safeDroppedPath(path, mode), rule }];
+  });
+}
 
 /** GET /api/v1/things/:id/extractions. */
 export async function listExtractions(
@@ -380,7 +408,8 @@ export async function listExtractions(
   // extraction's lifetime.
   const { rows } = await client.query<AttemptRow>(
     `SELECT e.id, e.attempt, e.mode, e.status, e.status_reason, e.paused_until, e.created_at,
-            e.applied, e.location_id, ${CALL_COLUMNS}
+            e.applied, e.location_id, e.result -> 'found' AS found,
+            e.result -> 'dropped' AS dropped, ${CALL_COLUMNS}
        FROM public.extractions e
        JOIN public.locations l ON l.id = e.location_id
        LEFT JOIN public.llm_calls c ON c.id = e.llm_call_id AND c.at >= e.created_at
@@ -404,6 +433,10 @@ export async function listExtractions(
         model: r.model,
         applied: Object.keys(r.applied?.fields ?? {}),
         call,
+        ...(Number.isInteger(r.found) && (r.found as number) >= 0
+          ? { found: r.found as number }
+          : {}),
+        dropped: droppedOf(r.dropped, r.mode),
       };
     }),
   };

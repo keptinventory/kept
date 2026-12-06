@@ -176,6 +176,10 @@ export type ExtractionAttempt = {
   /** The fields this attempt filled in. */
   applied: string[];
   call: AiCallSummary | null;
+  /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649). */
+  found?: number;
+  /** What the answer lost, as paths and the rule each failed, never the model's words (D409). */
+  dropped?: { path: string; rule: string }[];
 };
 export type ExtractionsResponse = { items: ExtractionAttempt[] };
 

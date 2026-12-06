@@ -31,6 +31,9 @@
  *      after the last retry, `failed`.
  *    - a final failure → `failed` with the outcome as the reason (`truncated`, `schema_invalid`,
  *      `refused`…): the inbox shows "Couldn't read this photo" with Retry.
+ *    - a THING answer whose every object was dropped → `failed`, `no_object` (D409, #649), with
+ *      the dropped paths in `result`; an empty list from the model itself succeeds with nothing
+ *      applied and `found: 0` ("AI found nothing in this photo").
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -65,7 +68,7 @@ import { checkRoom } from '../room/objects.js';
 import { derivativeKey, type FileStorage, originalKey } from '../storage/blob-store.js';
 import { LIMIT_INPUT_PIXELS, VARIANT_SIZES } from '../storage/derivatives.js';
 import { type ApplyResult, apply, type ExtractionRow } from './apply.js';
-import { type CheckContext, type Checked, check } from './checks.js';
+import { atModelIndex, type CheckContext, type Checked, check, keptObjects } from './checks.js';
 import { openDuplicate } from './duplicates.js';
 import { MAX_RECEIPT_PAGES, partsFor, type SourceFile } from './image.js';
 import { PROMPT_VERSIONS, promptFor, THING_MANY_VERSION } from './prompts/index.js';
@@ -374,7 +377,8 @@ async function claim(
 const retriesLeft = (job: JobMeta | undefined) =>
   job !== undefined && job.retryCount < job.retryLimit;
 
-/** Step 4 for a failure: back to `queued` and a throw while retries remain, else `failed`. */
+/** Step 4 for a failure: back to `queued` and a throw while retries remain, else `failed`.
+ * `result`: what the answer was, for a failure after an answer (`no_object`'s dropped paths). */
 async function fail(
   deps: ExtractionJobDeps,
   scope: Scope,
@@ -383,10 +387,11 @@ async function fail(
   retryable: boolean,
   job: JobMeta | undefined,
   callId: string | null,
+  result?: unknown,
 ): Promise<RunOutcome> {
   const again = retryable && retriesLeft(job);
   await withScope(deps.pools.app, scope, (_tx, client) =>
-    setStatus(client, id, { status: again ? 'queued' : 'failed', reason, callId }),
+    setStatus(client, id, { status: again ? 'queued' : 'failed', reason, callId, result }),
   );
   if (again) throw new RetryExtraction(reason);
   return { status: 'failed', reason };
@@ -684,6 +689,29 @@ async function runOne(
     if (!stored) return { status: 'skipped', why: 'not_runnable' };
     return { status: 'read', callId: ok.callId, objects: read.objects.length };
   }
+  const promptVersion = invoice
+    ? SERVICE_INVOICE_VERSION
+    : many
+      ? THING_MANY_VERSION
+      : PROMPT_VERSIONS[mode];
+  const value = ok.value.value as { objects?: { bbox?: ExtraObject['bbox'] }[] };
+  // THING (D409): a box only tells several things apart; an answer that kept none of the things
+  // it named fails, with the dropped paths, where an empty list from the model succeeds.
+  const things =
+    mode === 'thing' && Array.isArray(value.objects)
+      ? keptObjects(value.objects, ok.value.dropped, many)
+      : null;
+  if (things?.none) {
+    return fail(deps, scope, ex.id, 'no_object', false, job, ok.callId, {
+      mode,
+      promptVersion,
+      attachmentIds: sent.attachmentIds,
+      dropped: [
+        ...ok.value.dropped.map((path) => ({ path, reason: 'schema' as const })),
+        ...things.dropped,
+      ],
+    });
+  }
   const done = await withScope(deps.pools.app, scope, async (tx, client) => {
     // A re-run may have superseded this attempt while the model was reading.
     const { rows } = await client.query<{ status: string }>(
@@ -691,19 +719,29 @@ async function runOne(
       [ex.id],
     );
     if (rows[0]?.status !== 'running') return null;
-    const value = ok.value.value as { objects?: unknown[] };
-    const objects = many && Array.isArray(value.objects) ? value.objects : null;
+    const objects = many && things ? things.objects : null;
     const checked = check(
       mode as Exclude<CaptureMode, 'room'>,
       (objects ? { objects: objects.slice(0, 1) } : value) as never,
       ok.value.dropped,
       claimed.checkCtx,
     );
+    // The checks' own drops name the object they read by its index in the model's answer, as
+    // the parse's do; the things dropped for want of a box go after the parse's.
+    const schemaCount = ok.value.dropped.length;
+    const first = things?.indexes[0];
+    if (first !== undefined && first !== 0) {
+      checked.dropped.splice(
+        schemaCount,
+        Number.POSITIVE_INFINITY,
+        ...atModelIndex(checked.dropped.slice(schemaCount), first),
+      );
+    }
+    checked.dropped.splice(schemaCount, 0, ...(things?.dropped ?? []));
     // The other objects, each checked as a capture of its own; split into drafts after commit.
     const extras: ExtraObject[] = (objects ?? []).slice(1).flatMap((o) => {
       const c = check('thing', { objects: [o] } as never, [], claimed.checkCtx);
-      const bbox = (o as { bbox?: ExtraObject['bbox'] }).bbox;
-      return c.mode === 'thing' && bbox ? [{ bbox, fields: c.fields }] : [];
+      return c.mode === 'thing' && o.bbox ? [{ bbox: o.bbox, fields: c.fields }] : [];
     });
     const applyCtx = { tx, client, scope, requestId: job?.id ?? ex.id };
     const applied = await apply(applyCtx, ex, checked, sent);
@@ -726,12 +764,13 @@ async function runOne(
       callId: ok.callId,
       result: {
         mode,
-        promptVersion: invoice
-          ? SERVICE_INVOICE_VERSION
-          : many
-            ? THING_MANY_VERSION
-            : PROMPT_VERSIONS[mode],
-        ...(extras.length > 0 ? { found: extras.length + 1 } : {}),
+        promptVersion,
+        // How many things the answer named, when not one: none found, or the split's count.
+        ...(things?.objects.length === 0
+          ? { found: 0 }
+          : extras.length > 0
+            ? { found: extras.length + 1 }
+            : {}),
         attachmentIds: sent.attachmentIds,
         fields: checked.fields,
         dropped: checked.dropped,
@@ -802,7 +841,14 @@ export function extractionJobs(deps: SystemJobDeps): JobDefinition[] {
           extractionId.toLowerCase(),
           job,
         );
-        deps.log.info({ extractionId, outcome: outcome.status }, 'extraction ran');
+        deps.log.info(
+          {
+            extractionId,
+            outcome: outcome.status,
+            ...(outcome.status === 'failed' ? { reason: outcome.reason } : {}),
+          },
+          'extraction ran',
+        );
       },
     }),
   ];

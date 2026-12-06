@@ -2,8 +2,10 @@
  * What AI is doing with a thing's photo, on the thing's header (D19, D206):
  * "Naming…" while it runs, "Waiting: AI paused until 1 Oct" while a cap holds it,
  * "Waiting for Groq · about 20 s" while the provider paces it, why it failed, and, once it read
- * the photo, the AI line (what read it, the tokens, ≈ cost and who paid). Writers get "Re-run
- * extraction" (explicit only, D19): never automatic.
+ * the photo, the AI line (what read it, the tokens, ≈ cost and who paid). An answer that kept
+ * none of the things it named failed even though the call worked, so it says so beside the AI
+ * line; one that found nothing says that (#649, D409). Writers get "Re-run extraction" (explicit
+ * only, D19): never automatic.
  *
  * Nothing shows for a thing AI never touched.
  */
@@ -110,9 +112,14 @@ export function ExtractionStatus({
       );
       break;
     case 'failed':
-      line = latest.call ? null : (
-        <Trans>Couldn't read this photo, {why('provider_error', latest.statusReason)}</Trans>
-      );
+      // A failed call says why on its AI line; `no_object` is a call that worked.
+      line =
+        latest.call && latest.statusReason !== 'no_object' ? null : (
+          <Trans>Couldn't read this photo, {why('provider_error', latest.statusReason)}</Trans>
+        );
+      break;
+    case 'succeeded':
+      line = latest.found === 0 ? <Trans>AI found nothing in this photo</Trans> : null;
       break;
     default:
       line = null;

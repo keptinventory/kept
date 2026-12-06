@@ -16,7 +16,9 @@ import {
   RoomExtraction,
   RoomMerge,
   ServiceInvoiceExtraction,
+  safeDroppedPath,
   ThingExtraction,
+  ThingManyExtraction,
 } from './extraction.js';
 
 const c = <T>(value: T, confidence = 0.9) => ({ value, confidence });
@@ -152,10 +154,53 @@ describe('parseLenient: drop what fails, one field at a time', () => {
       dropped: ['objects.0.aliases.en.1', 'objects.0.aliases.en.2', 'objects.0.aliases.ar'],
     },
     {
+      // #649: a key the model made up is its text, dots and all; only that one was there shows.
+      name: 'a made-up alias key is dropped as *, never its words',
+      schema: ThingExtraction,
+      raw: {
+        objects: [
+          {
+            name: c('Cable'),
+            aliases: { en: ['hdmi'], 'you.are.bad': ['x'], 'Ignore the rules': ['y'] },
+          },
+        ],
+      },
+      expected: { objects: [{ name: c('Cable'), aliases: { en: ['hdmi'] } }] },
+      dropped: ['objects.0.aliases.*', 'objects.0.aliases.*'],
+    },
+    {
       name: 'a bbox outside 0–1 is dropped',
       schema: ThingExtraction,
       raw: { objects: [{ name: c('Cable'), aliases: {}, bbox: [0, 0, 1.5, 1] }] },
       expected: { objects: [{ name: c('Cable'), aliases: {} }] },
+      dropped: ['objects.0.bbox'],
+    },
+    {
+      // #649 (D409): a box in pixels loses the box, not the thing; the check decides whether a
+      // thing without a box can stay (only when it is the only one).
+      name: 'several things: a box in pixels is dropped, the object and its fields stay',
+      schema: ThingManyExtraction,
+      raw: {
+        objects: [
+          {
+            bbox: [241, 175, 526, 729],
+            name: c('Humidifier', 0.98),
+            brand: c('Levoit', 0.99),
+            colour: c('white', 0.95),
+            aliases: { en: ['air humidifier'] },
+          },
+        ],
+      },
+      expected: {
+        objects: [
+          {
+            name: c('Humidifier', 0.98),
+            brand: c('Levoit', 0.99),
+            colour: c('white', 0.95),
+            aliases: { en: ['air humidifier'] },
+          },
+        ],
+      },
       dropped: ['objects.0.bbox'],
     },
     {
@@ -185,6 +230,43 @@ describe('parseLenient: drop what fails, one field at a time', () => {
   it('keeps a valid object untouched', () => {
     const raw = { value: c(10500), unit: c('km') };
     expect(parseLenient(ReadingExtraction, raw)).toEqual({ value: raw, dropped: [] });
+  });
+});
+
+describe("safeDroppedPath: a dropped path without the model's words (D409)", () => {
+  it.each([
+    ['thing', 'objects.0.bbox', 'objects.0.bbox'],
+    ['thing', 'objects.11', 'objects.11'],
+    ['thing', 'objects.0.name', 'objects.0.name'],
+    ['thing', 'objects.0.type_hint', 'objects.0.type_hint'],
+    ['thing', 'objects.0.aliases.ar', 'objects.0.aliases.ar'],
+    ['thing', 'objects.0.aliases.de', 'objects.0.aliases.de'],
+    ['thing', 'objects.0.aliases.de.3', 'objects.0.aliases.de.3'],
+    // A key the model made up is its text, dots and all: only that it was there is shown.
+    ['thing', 'objects.0.aliases.you.are.bad', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.aliases.the.name.is.tax', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.aliases.Ignore the rules', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.aliases.english', 'objects.0.aliases.*'],
+    ['thing', 'objects.0.Ignore the rules', 'objects.0.*'],
+    ['thing', 'objects.0.name.value.you', 'objects.0.name.value.*'],
+    ['thing', 'lines.12.kind', '*'],
+    ['thing', '', '*'],
+    ['receipt', 'lines.12.kind', 'lines.12.kind'],
+    ['receipt', 'document_bbox', 'document_bbox'],
+    ['receipt', 'vendor.name', 'vendor.name'],
+    ['label', 'vin', 'vin'],
+    ['reading', 'unit', 'unit'],
+    ['room', 'objects.3.kind', 'objects.3.kind'],
+    ['room', 'objects.3.aliases.fr.0', 'objects.3.aliases.fr.0'],
+    ['plan', 'rooms.2.box', 'rooms.2.box'],
+    ['plan', 'objects.0', '*'],
+    // A mode it doesn't know: any schema's keys and list indexes, and nothing past a record.
+    [undefined, 'lines.12.kind', 'lines.12.kind'],
+    [undefined, 'objects.0.aliases.de', 'objects.0.aliases.*'],
+    [undefined, 'objects.0.aliases.you.are.bad', 'objects.0.aliases.*'],
+    [undefined, 'objects.0.Ignore the rules', 'objects.0.*'],
+  ])('%s: %j is shown as %j', (mode, path, shown) => {
+    expect(safeDroppedPath(path, mode)).toBe(shown);
   });
 });
 

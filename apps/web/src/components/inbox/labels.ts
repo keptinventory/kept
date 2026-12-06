@@ -91,6 +91,9 @@ export function useFailureText(): (reason: string | undefined) => string {
       case 'truncated':
       case 'length':
         return t`Couldn't read this photo (the answer was cut off)`;
+      // Every thing the answer named was dropped, its boxes in pixels for one (D409, #649).
+      case 'no_object':
+        return t`Couldn't read this photo (nothing in the answer could be used)`;
       default:
         return t`Couldn't read this photo (provider error)`;
     }
