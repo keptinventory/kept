@@ -121,6 +121,65 @@ describe('extractionPollInterval', () => {
   });
 });
 
+describe('backing off when nothing moves', () => {
+  // A row nothing moves any more (its job found it gone and stopped, extraction/job.ts claim)
+  // would be polled every NAMING_POLL_MS for as long as the page is open. The longer an attempt
+  // stands still, the less often the page looks: a tenth of the time, never under NAMING_POLL_MS,
+  // never over a minute.
+  const MINUTE = 60_000;
+
+  it.each(NAMING)('a fresh attempt, %s, is looked at every NAMING_POLL_MS', (status) => {
+    expect(extractionPollInterval({ id: `fresh-${status}`, status }, NOW)).toBe(NAMING_POLL_MS);
+  });
+
+  it.each(NAMING)('one the page has seen %s for 20 minutes, once a minute', (status) => {
+    const stuck: ExtractionLike = { id: `stuck-${status}`, status };
+    expect(extractionPollInterval(stuck, NOW)).toBe(NAMING_POLL_MS);
+    expect(extractionPollInterval(stuck, NOW + 20_000)).toBe(NAMING_POLL_MS);
+    expect(extractionPollInterval(stuck, NOW + MINUTE)).toBe(6_000);
+    expect(extractionPollInterval(stuck, NOW + 20 * MINUTE)).toBe(MINUTE);
+  });
+
+  it('an old attempt the server re-sends after its wait is looked at every NAMING_POLL_MS again', () => {
+    // A waiting attempt is claimed straight to running and keeps its createdAt (extraction/job.ts
+    // claim): its age is not how long it has been running, so the clock starts at the change.
+    const resent = attempt('waiting_provider', {
+      id: 'resent',
+      statusReason: 'provider_down',
+      pausedUntil: at(-1_000),
+      createdAt: at(-3 * 3_600_000),
+    });
+    expect(extractionPollInterval(resent, NOW)).toBe(NAMING_POLL_MS);
+    const running = { ...resent, status: 'running' as const, pausedUntil: null };
+    expect(extractionPollInterval(running, NOW + 5_000)).toBe(NAMING_POLL_MS);
+  });
+
+  it('a wait that ended 20 minutes ago is looked at once a minute', () => {
+    expect(extractionPollInterval(waiting('rate_limited', at(-20 * MINUTE)), NOW)).toBe(MINUTE);
+    expect(extractionPollInterval(waiting('rate_limited', at(-MINUTE)), NOW)).toBe(6_000);
+  });
+
+  it('a wait ending in 20 s is looked at when it ends, as before', () => {
+    expect(extractionPollInterval(waiting('rate_limited', at(20_000)), NOW)).toBe(20_000);
+  });
+
+  it('a wait whose end it cannot read backs off from when the page first saw it', () => {
+    const unread: ExtractionLike = { id: 'unread', status: 'waiting_provider', pausedUntil: null };
+    expect(extractionPollInterval(unread, NOW)).toBe(NAMING_POLL_MS);
+    expect(extractionPollInterval(unread, NOW + 20 * MINUTE)).toBe(MINUTE);
+  });
+
+  it('the inbox backs off the same way, by attempt', () => {
+    const pages = (status: ExtractionState) => [
+      { items: [{ extraction: { id: 'inbox-stuck', status } }] },
+    ];
+    expect(inboxPollInterval(pages('queued'), NOW)).toBe(NAMING_POLL_MS);
+    expect(inboxPollInterval(pages('queued'), NOW + 20 * MINUTE)).toBe(MINUTE);
+    // It moved: the clock starts again.
+    expect(inboxPollInterval(pages('running'), NOW + 21 * MINUTE)).toBe(NAMING_POLL_MS);
+  });
+});
+
 describe('extractionIsPending', () => {
   it('is true exactly when the page would look again', () => {
     expect(extractionIsPending(attempt('queued'), NOW)).toBe(true);

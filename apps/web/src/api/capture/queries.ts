@@ -385,17 +385,50 @@ const ENDLESS_WAITS = new Set(['auth', 'no_provider']);
 
 /** What the poll reads: an attempt, or an inbox item's `extraction`. */
 export type ExtractionLike = {
+  /** The attempt's id: how long it has stood still is kept by it. */
+  id?: string;
   status: ExtractionState;
   statusReason?: string | null;
   pausedUntil?: string | null;
 };
 
+/** The slowest a page looks again at an attempt that isn't moving. */
+const SLOWEST_POLL_MS = 60_000;
+
+/**
+ * How often to look at an attempt that has stood still for `stillMs`: every `NAMING_POLL_MS` at
+ * first (a naming takes seconds), then a tenth of the time it has stood still, at most once a
+ * minute. A row nothing moves any more (its re-sent job found it gone and stopped,
+ * extraction/job.ts `claim`) is looked at once a minute, not every 3 s while the page is open.
+ */
+const backOff = (stillMs: number) =>
+  Math.round(Math.min(SLOWEST_POLL_MS, Math.max(NAMING_POLL_MS, stillMs / 10)));
+
+/**
+ * When this page first saw each attempt (by id) in the state it is in now. Not the attempt's
+ * `createdAt`: the server claims a waiting or paused attempt straight to `running` with the
+ * createdAt it was made with (extraction/job.ts `claim`), so an hour's wait would make a fresh
+ * naming look old; and an inbox item's `extraction` carries no time at all.
+ */
+const seen = new Map<string, { status: ExtractionState; since: number }>();
+
+/** How long this attempt has been in its state, as far as this page knows (0 without an id). */
+function stillFor(latest: ExtractionLike, now: number): number {
+  if (!latest.id) return 0;
+  const was = seen.get(latest.id);
+  if (was?.status === latest.status) return Math.max(0, now - was.since);
+  seen.set(latest.id, { status: latest.status, since: now });
+  return 0;
+}
+
 /**
  * How often a page should look at an extraction again (#650), or `false` for never:
- * - queued or running: every `NAMING_POLL_MS`, the name is about to arrive;
+ * - queued or running: every `NAMING_POLL_MS`, the name is about to arrive; the longer it stands
+ *   still, the less often (`backOff`), at most once a minute;
  * - waiting for a provider with an end (a rate limit, a quota, the provider down): the server
  *   re-sends the attempt itself when the wait ends (extraction/job.ts `sendLater`), so once then,
- *   never sooner than `NAMING_POLL_MS`; an end already past or unreadable counts as that;
+ *   never sooner than `NAMING_POLL_MS`; an end already past backs off from the end, one it can't
+ *   read from when the page first saw the wait;
  * - waiting with no end (`auth`, `no_provider`, Postgres `infinity`): never, a person acts;
  * - paused by a cap, done, failed, superseded, or no attempt: never. The paused banner and the
  *   waiting line have their own handling.
@@ -408,18 +441,19 @@ export function extractionPollInterval(
   switch (latest.status) {
     case 'queued':
     case 'running':
-      return NAMING_POLL_MS;
+      return backOff(stillFor(latest, now));
     case 'waiting_provider': {
-      if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) return false;
+      if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) break;
       // The server writes an endless wait as the word (extraction/routes.ts `iso`).
-      if (latest.pausedUntil === 'infinity') return false;
+      if (latest.pausedUntil === 'infinity') break;
       const wait = latest.pausedUntil ? Date.parse(latest.pausedUntil) - now : Number.NaN;
-      if (wait > LONGEST_WAIT_MS) return false;
-      return Number.isNaN(wait) ? NAMING_POLL_MS : Math.max(NAMING_POLL_MS, wait);
+      if (wait > LONGEST_WAIT_MS) break;
+      if (wait > 0) return Math.max(NAMING_POLL_MS, wait);
+      return backOff(Number.isNaN(wait) ? stillFor(latest, now) : -wait);
     }
-    default:
-      return false;
   }
+  if (latest.id) seen.delete(latest.id);
+  return false;
 }
 
 /** Whether a page will look at this extraction again on its own: it is still on its way. */
