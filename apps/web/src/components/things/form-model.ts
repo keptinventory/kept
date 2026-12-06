@@ -112,7 +112,8 @@ export function formValues(thing: ThingView): FormValues {
 
 const LOCAL_DIGITS = /[٠-٩۰-۹]/g;
 /** Eastern Arabic and Persian digits to 0–9, `٫` and a decimal comma to `.` (D172), and grouping
- * marks dropped. */
+ * marks dropped. Commas that are neither grouping in threes nor a decimal comma are kept, so the
+ * result isn't a number, as the importer's `plainNumber` does. */
 export function westernNumber(s: string): string {
   const western = s
     .trim()
@@ -121,7 +122,9 @@ export function westernNumber(s: string): string {
       return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
     })
     .replace(/٫/g, '.');
-  return decimalCommaAsPoint(western).replace(/[٬,]/g, '');
+  const point = decimalCommaAsPoint(western);
+  if (point.includes(',') && !/^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(point)) return point;
+  return point.replace(/[٬,]/g, '');
 }
 
 export function parseNumber(s: string): number | null {
