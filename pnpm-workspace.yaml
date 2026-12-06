@@ -33,5 +33,12 @@ overrides:
   # GHSA-3g3m-2fjr-6pw4 and GHSA-g3hv-75wg-m249 (Dependabot #76, #78): glob 9.0.0 to 14.0.1 and
   # minimatch 7.0.0 to 11.0.0, via @fastify/static, @fastify/otel and @serwist's build (which pins
   # glob 13.0.6). Both keep their named exports and require() entry, which those packages use.
-  'glob@>=9.0.0 <14.0.2': 14.0.2
-  'minimatch@>=7.0.0 <11.0.1': 11.0.1
+  # Then glob GHSA-qxr8-q827-836c (Dependabot #83) and GHSA-c6wh-w8c3-cv3g, both up to 14.0.5,
+  # patched in 14.0.6; minimatch GHSA-cf2h-pxjq-68xw (Dependabot #85, 11.0.0 to 11.0.6),
+  # GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (to 11.0.7) and GHSA-3924-r96c-gp9w (11.0.6 to
+  # 11.0.9), patched in 11.0.10. Same named exports and require() entry again.
+  'glob@>=9.0.0 <14.0.6': 14.0.6
+  'minimatch@>=7.0.0 <11.0.10': 11.0.10
+  # GHSA-ghv9-86vm-4v8m (Dependabot #84), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f, all
+  # Windows-only, patched in 7.1.1: dev-only, via @modelcontextprotocol/client.
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
