@@ -11,6 +11,7 @@ import {
   seedUser,
   type Tenant,
 } from '../../test/tenancy.js';
+import { costOf } from '../ai/cost.js';
 import { withScope, withSystem } from './scope.js';
 
 // AI providers, caps, pacing doors and the partitioned call ledger.
@@ -813,6 +814,76 @@ describe('resume, rollover and prices', () => {
       [`account:${ibrahim.accountId}`],
     );
     expect(cost?.amount).toBe('1.200000');
+  });
+
+  it('late costing rounds once, as settling does (cost.ts)', async () => {
+    const setPrice = (model: string, input: string, output: string) =>
+      as(
+        peter,
+        async (c) =>
+          (
+            await c.query('SELECT kept.ai_price_set($1) AS id', [
+              JSON.stringify({
+                providerKind: 'groq',
+                model,
+                inputPerMtok: input,
+                outputPerMtok: output,
+                currency: 'USD',
+              }),
+            ])
+          ).rows[0].id as string,
+      );
+    const unknownCall = async (model: string, input: number, output: number) => {
+      const ctx = accountPaid({ model });
+      const r = await reserve(ibrahim.userId, ctx);
+      return (await settle(ibrahim.userId, ctx, r, { input_tokens: input, output_tokens: output }))
+        .call_id;
+    };
+    const small = await unknownCall('groq/small', 877, 37);
+    const tiny = await unknownCall('groq/tiny', 1, 1);
+    const smallPrice = await setPrice('groq/small', '0.2', '0.6');
+    const tinyPrice = await setPrice('groq/tiny', '0.4', '0.4');
+    for (const model of ['groq/small', 'groq/tiny']) {
+      await as(peter, (c) =>
+        c.query(`SELECT kept.ai_recost_unknown('groq', $1, '-infinity')`, [model]),
+      );
+    }
+    // What settling (costOf) writes for the same call at the same price.
+    const settled = (input: number, output: number, rate: [string, string], id: string) =>
+      costOf({
+        providerCost: null,
+        price: {
+          id,
+          inputPerMtok: rate[0],
+          outputPerMtok: rate[1],
+          reasoningPerMtok: null,
+          cachedInputPerMtok: null,
+          perImage: null,
+          currency: 'USD',
+        },
+        usage: {
+          inputTokens: input,
+          outputTokens: output,
+          reasoningTokens: null,
+          cachedInputTokens: null,
+        },
+        imageCount: 0,
+      }).amount;
+    // 877 × 0.2 + 37 × 0.6 = 197.6 millionths → 0.000198 (each part rounded: 0.000197);
+    // 1 × 0.4 + 1 × 0.4 = 0.8 millionths → 0.000001 (each part rounded: 0).
+    expect(settled(877, 37, ['0.2', '0.6'], smallPrice)).toBe('0.000198');
+    expect(settled(1, 1, ['0.4', '0.4'], tinyPrice)).toBe('0.000001');
+    expect(
+      await own('SELECT id, cost_amount, cost_source FROM public.llm_calls ORDER BY cost_amount'),
+    ).toEqual([
+      { id: tiny, cost_amount: '0.000001', cost_source: 'price_table_later' },
+      { id: small, cost_amount: '0.000198', cost_source: 'price_table_later' },
+    ]);
+    const [cost] = await own<{ amount: string }>(
+      `SELECT amount FROM public.ai_cost_windows WHERE bucket = $1 AND currency = 'USD'`,
+      [`account:${ibrahim.accountId}`],
+    );
+    expect(cost?.amount).toBe('0.000199');
   });
 
   it('ai_ensure_brand makes a member’s brand once, by its normalised name', async () => {

@@ -1,10 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { CSV_BOM, newId, RECOMMENDED, RECOMMENDED_PRICE, safeCsvCell } from '@kept/shared';
 import type { LightMyRequestResponse } from 'fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
+import { ownerTx } from '../../test/tenancy.js';
 import { createLocation, type Json, type Loc, ok, own, setDisplayName } from '../../test/things.js';
 import { fixedSecretKeys, keyringOf } from '../crypto/keyring.js';
 import type { Mail } from '../mail/mailer.js';
@@ -638,6 +639,70 @@ describe('a model listing or a connection test is not an edit of the provider (#
     const stale = await put(talia, 'me', { reasoning: 'medium' }, v);
     expect(stale.statusCode).toBe(412);
     expect(stale.json()).toMatchObject({ code: 'precondition_failed' });
+  });
+
+  it('a save naming an unlisted model keeps the list a refresh wrote while it was saving', async () => {
+    const v = (await mine()).rowVersion as number;
+    // A refresh commits between the save's first read and its write: held open here, it writes
+    // model_list and model_list_at as GET .../models does, and the save waits on its row lock.
+    let commit = () => {};
+    const held = new Promise<void>((resolve) => {
+      commit = resolve;
+    });
+    let locked = (_pid: number) => {};
+    const holder = new Promise<number>((resolve) => {
+      locked = resolve;
+    });
+    const refreshed = {
+      id: 'vendor/refreshed-vision',
+      vision: true,
+      text: true,
+      embeddings: false,
+      visionSource: 'listing',
+    };
+    const refresh = ownerTx(db, async (c) => {
+      await c.query(
+        `UPDATE public.ai_providers SET model_list = model_list || $2::jsonb, model_list_at = now()
+          WHERE id = $1`,
+        [id, JSON.stringify([refreshed])],
+      );
+      locked((await c.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]?.pid ?? 0);
+      await held;
+    });
+    // If the refresh fails before it holds the lock, fail now with its error, not at the timeout.
+    const pid = await Promise.race([holder, refresh.then(() => Number.NaN)]);
+    // The form, opened at v, saves a model the listing doesn't name.
+    const saving = put(talia, 'me', { models: { chat: 'vendor/typed-chat' } }, v);
+    try {
+      await vi.waitFor(
+        async () => {
+          const [waiting] = await own<{ n: number }>(
+            db,
+            'SELECT count(*)::int AS n FROM pg_stat_activity WHERE $1::int = ANY (pg_blocking_pids(pid))',
+            [pid],
+          );
+          expect(waiting?.n).toBe(1);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+    } finally {
+      commit();
+      await refresh;
+    }
+    const saved = ok(await saving);
+    expect(saved.rowVersion).toBe(v + 1);
+    const [row] = await own(db, 'SELECT model_list FROM public.ai_providers WHERE id = $1', [id]);
+    const stored = (row?.model_list ?? []) as Json[];
+    expect(stored.map((m) => m.id)).toEqual([
+      RECOMMENDED.model,
+      'openai/gpt-oss-120b',
+      'vendor/refreshed-vision',
+      'vendor/typed-chat',
+    ]);
+    expect(stored).toContainEqual(refreshed);
+    expect(stored).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-chat', typed: true }),
+    );
   });
 });
 
