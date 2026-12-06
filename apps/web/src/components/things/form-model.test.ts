@@ -147,6 +147,26 @@ describe('form model', () => {
     ).toEqual({ 'custom.length': 'number' });
   });
 
+  it('validates every value of a repeatable number or url field', () => {
+    const listFields = [
+      field('widths', 'number', { repeatable: true }),
+      field('links', 'url', { repeatable: true }),
+    ];
+    const listThing = {
+      ...thing,
+      fields: listFields,
+      custom: { widths: [1], links: [] },
+    } as unknown as ThingView;
+    const base = formValues(listThing);
+    const edit = (custom: Record<string, string[]>) =>
+      validate(base, { ...base, custom: { ...base.custom, ...custom } }, listFields, messages);
+    expect(edit({ widths: ['1', 'wide'] })).toEqual({ 'custom.widths': 'number' });
+    expect(edit({ links: ['https://example.com', 'example.com'] })).toEqual({
+      'custom.links': 'url',
+    });
+    expect(edit({ widths: ['1', '2.5'], links: ['https://example.com'] })).toEqual({});
+  });
+
   it('merges per custom key, so different fields never conflict', () => {
     const base = formValues(thing);
     const mine = { ...base, custom: { ...base.custom, length: '3' } };
