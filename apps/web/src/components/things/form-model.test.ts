@@ -91,6 +91,13 @@ describe('form model', () => {
     expect(parseNumber('abc')).toBeNaN();
   });
 
+  it('refuses commas that are neither grouping in threes nor a decimal comma', () => {
+    expect(parseNumber('1,234,567.5')).toBe(1234567.5);
+    expect(parseNumber('1234,567')).toBeNaN();
+    expect(parseNumber('1,2,3')).toBeNaN();
+    expect(parseNumber('12,3456')).toBeNaN();
+  });
+
   it('turns only the changed values back into wire types', () => {
     const base = formValues(thing);
     expect(base.quantity).toBe('3');
