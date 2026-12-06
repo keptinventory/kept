@@ -417,8 +417,8 @@ describe('several things in one photo (1.4)', () => {
       expect(photos[0]?.width).toBeLessThan(400);
     }
     const ex = await extraction(out.extraction.id);
-    expect(ex?.result).toMatchObject({ promptVersion: 'thing-many-v1', found: 4 });
-    expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-many-v1' });
+    expect(ex?.result).toMatchObject({ promptVersion: 'thing-many-v2', found: 4 });
+    expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-many-v2' });
     const split = (await auditOf(db, home.id)).filter(
       (e) => e.action === 'thing.capture' && (e.diff as Json | null)?.split_from !== undefined,
     );

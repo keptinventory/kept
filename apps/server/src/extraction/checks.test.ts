@@ -328,12 +328,20 @@ describe('prompts', () => {
   });
 
   it('several things: a box is fractions of the photo, with an example; pixels are wrong (#649)', () => {
+    // A changed prompt is a new version: the ledger and the eval report group by it.
+    expect(THING_MANY_VERSION).toBe('thing-many-v2');
     const p = promptFor('thing', { languages: ['en'] }, THING_MANY_VERSION);
+    expect(p.version).toBe('thing-many-v2');
     const line = p.system.split('\n').find((l) => l.includes('bbox:')) ?? '';
     expect(line).toMatch(/fraction of the photo between 0 and 1/);
     expect(line).toMatch(/\[0\.\d+, 0\.\d+, 0\.\d+, 0\.\d+\]/);
     expect(line).toMatch(/[Pp]ixel/);
     expect(line).toMatch(/0 to 1000/);
+    // The version before stays buildable for the eval, as it was sent.
+    const v1 = promptFor('thing', { languages: ['en'] }, 'thing-many-v1');
+    expect(v1.version).toBe('thing-many-v1');
+    expect(v1.system).not.toMatch(/0 to 1000/);
+    expect(v1.system).toContain('tight around the object.');
   });
 
   it('list a room photo’s objects, up to sixty, never people or the room itself', () => {
