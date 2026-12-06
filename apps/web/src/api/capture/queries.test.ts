@@ -127,17 +127,63 @@ describe('backing off when nothing moves', () => {
   // stands still, the less often the page looks: a tenth of the time, never under NAMING_POLL_MS,
   // never over a minute.
   const MINUTE = 60_000;
+  /** A visible page polling: one look a minute (the slowest it is ever asked for) in between. */
+  const watch = (look: (t: number) => unknown, fromMinute: number, toMinute: number) => {
+    for (let m = fromMinute; m < toMinute; m++) look(NOW + m * MINUTE);
+  };
 
   it.each(NAMING)('a fresh attempt, %s, is looked at every NAMING_POLL_MS', (status) => {
     expect(extractionPollInterval({ id: `fresh-${status}`, status }, NOW)).toBe(NAMING_POLL_MS);
   });
 
-  it.each(NAMING)('one the page has seen %s for 20 minutes, once a minute', (status) => {
+  it.each(NAMING)('one the page has watched %s for 20 minutes, once a minute', (status) => {
     const stuck: ExtractionLike = { id: `stuck-${status}`, status };
-    expect(extractionPollInterval(stuck, NOW)).toBe(NAMING_POLL_MS);
-    expect(extractionPollInterval(stuck, NOW + 20_000)).toBe(NAMING_POLL_MS);
-    expect(extractionPollInterval(stuck, NOW + MINUTE)).toBe(6_000);
-    expect(extractionPollInterval(stuck, NOW + 20 * MINUTE)).toBe(MINUTE);
+    const look = (t: number) => extractionPollInterval(stuck, t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + 20_000)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + MINUTE)).toBe(6_000);
+    watch(look, 2, 20);
+    expect(look(NOW + 20 * MINUTE)).toBe(MINUTE);
+  });
+
+  it('the first naming after a 20-minute wait is looked at every NAMING_POLL_MS', () => {
+    // Running, then a breaker trip; the server claims the re-sent attempt straight back to
+    // running (extraction/job.ts claim). The wait is not the naming standing still.
+    const id = 'after-trip';
+    expect(extractionPollInterval({ id, status: 'running' }, NOW)).toBe(NAMING_POLL_MS);
+    const end = NOW + 3_000 + 20 * MINUTE;
+    const trip: ExtractionLike = {
+      id,
+      status: 'waiting_provider',
+      statusReason: 'provider_down',
+      pausedUntil: new Date(end).toISOString(),
+    };
+    expect(extractionPollInterval(trip, NOW + 3_000)).toBe(20 * MINUTE);
+    expect(extractionPollInterval({ id, status: 'running' }, end + 1_000)).toBe(NAMING_POLL_MS);
+  });
+
+  it('the first naming after a 60 s rate limit is looked at every NAMING_POLL_MS', () => {
+    const id = 'after-rate-limit';
+    expect(extractionPollInterval({ id, status: 'running' }, NOW)).toBe(NAMING_POLL_MS);
+    const end = NOW + 3_000 + MINUTE;
+    const limited: ExtractionLike = {
+      id,
+      status: 'waiting_provider',
+      statusReason: 'rate_limited',
+      pausedUntil: new Date(end).toISOString(),
+    };
+    expect(extractionPollInterval(limited, NOW + 3_000)).toBe(MINUTE);
+    expect(extractionPollInterval({ id, status: 'running' }, end + 1_000)).toBe(NAMING_POLL_MS);
+  });
+
+  it('a page that was not watching starts the clock again when it looks again', () => {
+    // Seen running, the page left (no poll), opened 30 minutes later with the attempt running
+    // again after a whole wait it never saw: that is no reason to look only once a minute.
+    const running: ExtractionLike = { id: 'left-and-back', status: 'running' };
+    const look = (t: number) => extractionPollInterval(running, t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + 30 * MINUTE)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + 30 * MINUTE + NAMING_POLL_MS)).toBe(NAMING_POLL_MS);
   });
 
   it('an old attempt the server re-sends after its wait is looked at every NAMING_POLL_MS again', () => {
@@ -165,16 +211,20 @@ describe('backing off when nothing moves', () => {
 
   it('a wait whose end it cannot read backs off from when the page first saw it', () => {
     const unread: ExtractionLike = { id: 'unread', status: 'waiting_provider', pausedUntil: null };
-    expect(extractionPollInterval(unread, NOW)).toBe(NAMING_POLL_MS);
-    expect(extractionPollInterval(unread, NOW + 20 * MINUTE)).toBe(MINUTE);
+    const look = (t: number) => extractionPollInterval(unread, t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    watch(look, 1, 20);
+    expect(look(NOW + 20 * MINUTE)).toBe(MINUTE);
   });
 
   it('the inbox backs off the same way, by attempt', () => {
     const pages = (status: ExtractionState) => [
       { items: [{ extraction: { id: 'inbox-stuck', status } }] },
     ];
-    expect(inboxPollInterval(pages('queued'), NOW)).toBe(NAMING_POLL_MS);
-    expect(inboxPollInterval(pages('queued'), NOW + 20 * MINUTE)).toBe(MINUTE);
+    const look = (t: number) => inboxPollInterval(pages('queued'), t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    watch(look, 1, 20);
+    expect(look(NOW + 20 * MINUTE)).toBe(MINUTE);
     // It moved: the clock starts again.
     expect(inboxPollInterval(pages('running'), NOW + 21 * MINUTE)).toBe(NAMING_POLL_MS);
   });

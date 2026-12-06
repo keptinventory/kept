@@ -405,19 +405,32 @@ const backOff = (stillMs: number) =>
   Math.round(Math.min(SLOWEST_POLL_MS, Math.max(NAMING_POLL_MS, stillMs / 10)));
 
 /**
- * When this page first saw each attempt (by id) in the state it is in now. Not the attempt's
- * `createdAt`: the server claims a waiting or paused attempt straight to `running` with the
- * createdAt it was made with (extraction/job.ts `claim`), so an hour's wait would make a fresh
- * naming look old; and an inbox item's `extraction` carries no time at all.
+ * A gap between two looks longer than this means the page wasn't watching (closed, left, a hidden
+ * tab skipping its ticks): a page that is polls at least every `SLOWEST_POLL_MS`.
  */
-const seen = new Map<string, { status: ExtractionState; since: number }>();
+const UNWATCHED_MS = 2 * SLOWEST_POLL_MS;
 
-/** How long this attempt has been in its state, as far as this page knows (0 without an id). */
+/**
+ * When this page first saw each attempt (by id) in the state it is in now, and when it last
+ * looked. Not the attempt's `createdAt`: the server claims a waiting or paused attempt straight to
+ * `running` with the createdAt it was made with (extraction/job.ts `claim`), so an hour's wait
+ * would make a fresh naming look old; and an inbox item's `extraction` carries no time at all.
+ */
+const seen = new Map<string, { status: ExtractionState; since: number; lastSeen: number }>();
+
+/**
+ * How long this attempt has been in its state while this page watched (0 without an id). A new
+ * state, or a look after the page wasn't watching, starts the clock again: what happened unseen
+ * (a whole wait, then running again) is not the attempt standing still.
+ */
 function stillFor(latest: ExtractionLike, now: number): number {
   if (!latest.id) return 0;
   const was = seen.get(latest.id);
-  if (was?.status === latest.status) return Math.max(0, now - was.since);
-  seen.set(latest.id, { status: latest.status, since: now });
+  if (was?.status === latest.status && now - was.lastSeen <= UNWATCHED_MS) {
+    was.lastSeen = Math.max(was.lastSeen, now);
+    return Math.max(0, now - was.since);
+  }
+  seen.set(latest.id, { status: latest.status, since: now, lastSeen: now });
   return 0;
 }
 
@@ -446,10 +459,13 @@ export function extractionPollInterval(
       if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) break;
       // The server writes an endless wait as the word (extraction/routes.ts `iso`).
       if (latest.pausedUntil === 'infinity') break;
+      // First, so the move into the wait is recorded: the running the page saw before it must
+      // not count the wait as standing still when the re-sent attempt runs again.
+      const still = stillFor(latest, now);
       const wait = latest.pausedUntil ? Date.parse(latest.pausedUntil) - now : Number.NaN;
       if (wait > LONGEST_WAIT_MS) break;
       if (wait > 0) return Math.max(NAMING_POLL_MS, wait);
-      return backOff(Number.isNaN(wait) ? stillFor(latest, now) : -wait);
+      return backOff(Number.isNaN(wait) ? still : -wait);
     }
   }
   if (latest.id) seen.delete(latest.id);
