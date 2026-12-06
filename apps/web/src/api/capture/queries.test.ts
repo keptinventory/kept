@@ -186,7 +186,7 @@ describe('backing off when nothing moves', () => {
   it('a page that was not watching starts the clock again when it looks again', () => {
     // Seen running, the page left (no poll), opened 30 minutes later with the attempt running
     // again after a whole wait it never saw: that is no reason to look only once a minute.
-    const running: ExtractionLike = { id: 'left-and-back', status: 'running' };
+    const running: ExtractionLike = { id: 'away-and-back', status: 'running' };
     const look = (t: number) => extractionPollInterval(running, t);
     expect(look(NOW)).toBe(NAMING_POLL_MS);
     expect(look(NOW + 30 * MINUTE)).toBe(NAMING_POLL_MS);
