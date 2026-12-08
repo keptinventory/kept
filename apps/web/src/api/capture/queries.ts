@@ -385,17 +385,68 @@ const ENDLESS_WAITS = new Set(['auth', 'no_provider']);
 
 /** What the poll reads: an attempt, or an inbox item's `extraction`. */
 export type ExtractionLike = {
+  /** The attempt's id: how long it has stood still is kept by it. */
+  id?: string;
   status: ExtractionState;
   statusReason?: string | null;
   pausedUntil?: string | null;
 };
 
+/** The slowest a page looks again at an attempt that isn't moving. */
+const SLOWEST_POLL_MS = 60_000;
+
+/**
+ * How often to look at an attempt that has stood still for `stillMs`: every `NAMING_POLL_MS` at
+ * first (a naming takes seconds), then a tenth of the time it has stood still, at most once a
+ * minute. A row nothing moves any more (its re-sent job found it gone and stopped,
+ * extraction/job.ts `claim`) is looked at once a minute, not every 3 s while the page is open.
+ */
+const backOff = (stillMs: number) =>
+  Math.round(Math.min(SLOWEST_POLL_MS, Math.max(NAMING_POLL_MS, stillMs / 10)));
+
+/**
+ * A gap between two looks longer than this means the page wasn't watching (closed, left, a hidden
+ * tab skipping its ticks): a page that is polls at least every `SLOWEST_POLL_MS`.
+ */
+const UNWATCHED_MS = 2 * SLOWEST_POLL_MS;
+
+/**
+ * When this page first saw each attempt (by id) in the state it is in now, and when it last
+ * looked. Not the attempt's `createdAt`: the server claims a waiting or paused attempt straight to
+ * `running` with the createdAt it was made with (extraction/job.ts `claim`), so an hour's wait
+ * would make a fresh naming look old; and an inbox item's `extraction` carries no time at all.
+ */
+const seen = new Map<string, { status: ExtractionState; since: number; lastSeen: number }>();
+
+/** For tests: forget every attempt's clock, so one case's looks don't carry into the next. */
+export function resetNamingClock(): void {
+  seen.clear();
+}
+
+/**
+ * How long this attempt has been in its state while this page watched (0 without an id). A new
+ * state, or a look after the page wasn't watching, starts the clock again: what happened unseen
+ * (a whole wait, then running again) is not the attempt standing still.
+ */
+function stillFor(latest: ExtractionLike, now: number): number {
+  if (!latest.id) return 0;
+  const was = seen.get(latest.id);
+  if (was?.status === latest.status && now - was.lastSeen <= UNWATCHED_MS) {
+    was.lastSeen = Math.max(was.lastSeen, now);
+    return Math.max(0, now - was.since);
+  }
+  seen.set(latest.id, { status: latest.status, since: now, lastSeen: now });
+  return 0;
+}
+
 /**
  * How often a page should look at an extraction again (#650), or `false` for never:
- * - queued or running: every `NAMING_POLL_MS`, the name is about to arrive;
+ * - queued or running: every `NAMING_POLL_MS`, the name is about to arrive; the longer it stands
+ *   still, the less often (`backOff`), at most once a minute;
  * - waiting for a provider with an end (a rate limit, a quota, the provider down): the server
  *   re-sends the attempt itself when the wait ends (extraction/job.ts `sendLater`), so once then,
- *   never sooner than `NAMING_POLL_MS`; an end already past or unreadable counts as that;
+ *   never sooner than `NAMING_POLL_MS`; an end already past backs off from the end, one it can't
+ *   read from when the page first saw the wait;
  * - waiting with no end (`auth`, `no_provider`, Postgres `infinity`): never, a person acts;
  * - paused by a cap, done, failed, superseded, or no attempt: never. The paused banner and the
  *   waiting line have their own handling.
@@ -408,18 +459,22 @@ export function extractionPollInterval(
   switch (latest.status) {
     case 'queued':
     case 'running':
-      return NAMING_POLL_MS;
+      return backOff(stillFor(latest, now));
     case 'waiting_provider': {
-      if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) return false;
+      if (latest.statusReason && ENDLESS_WAITS.has(latest.statusReason)) break;
       // The server writes an endless wait as the word (extraction/routes.ts `iso`).
-      if (latest.pausedUntil === 'infinity') return false;
+      if (latest.pausedUntil === 'infinity') break;
+      // First, so the move into the wait is recorded: the running the page saw before it must
+      // not count the wait as standing still when the re-sent attempt runs again.
+      const still = stillFor(latest, now);
       const wait = latest.pausedUntil ? Date.parse(latest.pausedUntil) - now : Number.NaN;
-      if (wait > LONGEST_WAIT_MS) return false;
-      return Number.isNaN(wait) ? NAMING_POLL_MS : Math.max(NAMING_POLL_MS, wait);
+      if (wait > LONGEST_WAIT_MS) break;
+      if (wait > 0) return Math.max(NAMING_POLL_MS, wait);
+      return backOff(Number.isNaN(wait) ? still : -wait);
     }
-    default:
-      return false;
   }
+  if (latest.id) seen.delete(latest.id);
+  return false;
 }
 
 /** Whether a page will look at this extraction again on its own: it is still on its way. */
@@ -433,6 +488,10 @@ export const useExtractions = (thingId: string) =>
     enabled: !!thingId,
     // "Naming…" on the thing's page turns into the name without a reload (#650), as the inbox does.
     refetchInterval: (q) => extractionPollInterval(q.state.data?.items[0]),
+    // A hidden tab skips its poll ticks and the app doesn't refetch on focus (createQueryClient):
+    // coming back while it is still on its way looks again at once, fresh or not, rather than a
+    // whole interval later (up to an hour for a breaker trip that ended meanwhile).
+    refetchOnWindowFocus: (q) => (extractionIsPending(q.state.data?.items[0]) ? 'always' : false),
   });
 
 /** The soonest any item on these pages should be looked at again, or `false` for never. */
@@ -461,6 +520,9 @@ export const useInbox = (params: InboxParams = {}, enabled = true) =>
     // on the server still read "Unnamed" until the inbox was opened again), and a provider wait
     // the server re-sends is looked at again when it ends (#650).
     refetchInterval: (q) => inboxPollInterval(q.state.data?.pages),
+    // And at once on coming back to the tab while any item is on its way, as the thing page.
+    refetchOnWindowFocus: (q) =>
+      inboxPollInterval(q.state.data?.pages) !== false ? 'always' : false,
   });
 /** A receipt's candidates, ranked for one of its lines when `line` is given. */
 export const useInboxCandidates = (

@@ -117,15 +117,16 @@ capturing person's scope:
    against their meter, no future dates, VIN checksums; then apply and look for duplicates.
 
 A THING answer whose every object was dropped ends `failed` with the reason `no_object`; an empty
-`objects` list from the model succeeds with nothing applied and `found: 0`. With several things in
-a photo the box is optional in the parse (`ThingManyExtraction`; the wire still asks for it) and
-needed only when there are several (`keptObjects`): a box out of 0–1 is dropped, never rescaled.
+`objects` list from the model succeeds with nothing applied and `found: 0`. Under **Several things
+in one photo** the box is optional in the parse (`ThingManyExtraction`; the wire still asks for it)
+and needed only when the answer names more than one (`keptObjects`): a box out of 0–1 is dropped,
+never rescaled.
 The parse records a record key the schema refuses (an alias language that isn't one) as `*`, never
 the key. `GET /api/v1/things/:id/extractions` lists each attempt's `dropped` paths with the rule each
 failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object by its
 index in the model's answer. Every path is walked against the schema of the attempt's mode and ends
 in `*` at the first part that doesn't fit, so a key the model made up is never shown, in rows stored
-before this too.
+before 1.14.12 too.
 
 A cap pauses the extraction (`paused_budget`); a provider limit makes it `waiting_provider`
 until the reset. Neither spends a retry. Fields below 0.6 confidence always wait for review.
