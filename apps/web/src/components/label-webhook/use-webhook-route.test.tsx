@@ -8,9 +8,9 @@ import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedLabelWebhook } from '@/api/label-webhook/mock';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { createMockApi } from '@/api/mock/server';
-import { seedLabelWebhook } from '@/api/label-webhook/mock';
 import { useWebhookRoute } from './use-webhook-route';
 
 const L = IDS.home;
