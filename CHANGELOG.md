@@ -3,6 +3,34 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.12 (2026-12-08)
+
+### Highlights
+
+- **The name arrives on its own.** A thing's page shows its name and fields as soon as AI has read the photo, without a reload, and looks again when a provider's wait ends (#650).
+- **AI settings save.** Loading the model list or testing the connection no longer counts as a change, so the open form saves instead of answering "This changed since you opened it" (#651).
+- **A photo AI couldn't use says so.** When nothing in the model's answer could be used, the photo fails with that reason instead of passing as read. One thing keeps its name and details even when the model gives its box in the wrong units (#649).
+- **Fixes and security updates.** In languages that write 2,5, the stock dialog no longer saves a quantity of 2,5 as 25. A broken invite or reset link shows "this link is incomplete" instead of an error page (#656), small AI calls are no longer recorded as free (#657), and glob, minimatch, cross-spawn and the docs' astro are on patched versions.
+
+### Fixes
+
+- the stock dialog keeps a decimal comma, so 2,5 no longer saves as 25 (#665) (2f1cc59)
+- what the 1.14.12 final review found (#660) (0c05b67)
+- an extraction that kept no object fails and says why (#659, closes #649, reported by @ITensEI) (435cbc4)
+- **deps:** patched glob, minimatch, cross-spawn and astro (#658) (5e7d15c)
+- **server:** a call's price-table cost rounds once, not per part (#657) (7c0b081)
+- **web:** a malformed escape in a link's fragment reads as no token (#656) (c4d063f)
+- the thing page follows naming until the name arrives (#654, closes #650, reported by @ITensEI) (35ae643)
+- fetching the model list no longer bumps the provider's version (#655, closes #651, reported by @ITensEI) (a26fde2)
+
+### Documentation
+
+- **release:** the 1.14.11 record (#653) (f43f2e1)
+
+### Contributors
+
+@canblmz1, @ibrahimroshdy
+
 ## 1.14.11 (2026-12-05)
 
 ### Highlights

@@ -1,7 +1,7 @@
 /**
  * What AI is doing with a thing's photo, on the thing's header (D19, D206):
  * "Naming…" while it runs, "Waiting: AI paused until 1 Oct" while a cap holds it,
- * "Waiting for Groq · about 20 s" while the provider paces it, why it failed, and, once it read
+ * "Waiting for Groq, about 20 s" while the provider paces it, why it failed, and, once it read
  * the photo, the AI line (what read it, the tokens, ≈ cost and who paid). An answer that kept
  * none of the things it named failed even though the call worked, so it says so beside the AI
  * line; one that found nothing says that (#649, D409). Writers get "Re-run extraction" (explicit
