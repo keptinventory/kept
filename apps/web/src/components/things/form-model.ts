@@ -175,9 +175,11 @@ export function validate(
   for (const f of editableFields(fields)) {
     const v = to.custom[f.key];
     if (!differs(from.custom[f.key], v)) continue;
-    if (f.kind === 'number' && typeof v === 'string' && Number.isNaN(parseNumber(v) ?? 0))
+    // A repeatable field holds a list: each value is checked like a single one.
+    const values = Array.isArray(v) ? v : typeof v === 'string' ? [v] : [];
+    if (f.kind === 'number' && values.some((x) => Number.isNaN(parseNumber(x) ?? 0)))
       e[`custom.${f.key}`] = m.number;
-    if (f.kind === 'url' && typeof v === 'string' && v && !/^https?:\/\/\S+$/i.test(v.trim()))
+    if (f.kind === 'url' && values.some((x) => x && !/^https?:\/\/\S+$/i.test(x.trim())))
       e[`custom.${f.key}`] = m.url;
     if (f.kind === 'money' && v && typeof v === 'object' && !Array.isArray(v)) {
       try {
