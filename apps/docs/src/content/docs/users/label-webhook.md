@@ -12,7 +12,7 @@ A location has at most one. Once it has one, **Print** on a label no longer open
 print dialog: it asks for the number of copies and sends the label to the webhook. **Print in browser
 instead** in the same dialog still gives you the old way. Without a label webhook, nothing changes.
 
-Optional: only if you want labels printed by something else than the browser.
+Optional: only if you want labels printed by something other than the browser.
 
 ## Set it up
 

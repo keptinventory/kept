@@ -30748,7 +30748,7 @@ msgstr "يُزال السر المحفوظ"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
-msgstr "تعذّرت قراءة خطاف الويب المحفوظ، إما لأنه لم يعد مطابقًا لنسخته المختومة أو لأن المفتاح السري لهذا الخادم تغيّر، لذا لا يستطيع «طباعة» الإرسال. املأه من جديد واحفظه لإصلاحه، أو أزله. السر المحفوظ والمعلمات لم يُحتفظ بهما: أدخلهما مجددًا."
+msgstr "تعذّرت قراءة خطاف الويب المحفوظ، إما لأنه لم يعد مطابقًا لنسخته المختومة أو لأن المفتاح السري لهذا الخادم تغيّر، لذا لا يستطيع «اطبع» الإرسال. املأه من جديد واحفظه لإصلاحه، أو أزله. السر المحفوظ والمعلمات لم يُحتفظ بهما: أدخلهما مجددًا."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret is sent in clear text"
