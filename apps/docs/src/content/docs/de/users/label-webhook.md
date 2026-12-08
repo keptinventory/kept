@@ -20,7 +20,7 @@ Das geht für Eigentümer und Admins des Standorts: **Standorteinstellungen → 
 | **Geheimnis** | Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Druckbare Zeichen, höchstens 512; Leerzeichen nur in der Mitte, keines am Anfang oder Ende. Bei einem `Authorization`-Header gib den ganzen Wert ein, etwa `Bearer abc123`. |
 | **Parameter** | Optional. Bis zu 20 Name-Wert-Paare, die mit jeder Anfrage als `params` gesendet werden: ein Druckername, eine Etikettengröße, alles, was dein Empfänger braucht. Namen bestehen aus Buchstaben, Ziffern und `_ . -`; ein Wert hat bis zu 200 Zeichen. |
 
-**Webhook testen** sendet ein Beispieletikett an die gespeicherte Adresse und zeigt den Status, mit dem der Empfänger geantwortet hat. Das Beispiel ist eine echte `label.print`-Anfrage mit erfundenen Daten (eine „Cordless drill“ in „Home“): Der Empfänger kann sie nicht von einem echten Druck unterscheiden und druckt deshalb möglicherweise wirklich ein Etikett. Bis zu sechs Tests pro Minute.
+**Webhook testen** sendet ein Beispieletikett an die gespeicherte Adresse und zeigt den Status, mit dem der Empfänger geantwortet hat. Das Beispiel ist eine echte `label.print`-Anfrage mit erfundenen Daten (eine „Cordless drill“ in „Home“). Sie ist als Test gekennzeichnet: `"test": true` im Body und der Header `Kept-Test: true`, während ein echter Druck `"test": false` und keinen solchen Header trägt. Ein Empfänger, der die Kennzeichnung nicht beachtet, kann sie nicht von einem echten Druck unterscheiden und druckt deshalb möglicherweise wirklich ein Etikett. Bis zu sechs Tests pro Minute.
 
 ## Signatur und Authentifizierung sind optional
 
@@ -34,6 +34,8 @@ Nur die Adresse ist Pflicht. Was Kept sendet, hängt davon ab, was du ausgefüll
 | leer | leer | Nichts zusätzlich |
 
 Ohne Geheimnis geht eine Anfrage **unsigniert und ohne jede Authentifizierung** hinaus, und die Einstellungsseite weist darauf hin. Wer die Adresse kennt, kann dann Anfragen dorthin schicken; nimm also ein Geheimnis, außer der Empfänger steht in einem Netz, das nur du erreichst.
+
+Beginnt die Adresse mit `http://`, wird das Geheimnis im Klartext übertragen, und die Einstellungsseite warnt dich davor. Verwende eine `https://`-Adresse, wenn der Empfänger eine anbietet.
 
 `Kept-Signature` wird so geprüft wie bei [jedem Webhook](/de/users/webhooks/#die-signatur-prüfen): `t=<Unix-Sekunden>,v1=<HMAC-SHA256 von "<t>.<body>">`. Jede Anfrage trägt außerdem `Content-Type: application/json`, `Kept-Event: label.print` und eine `Kept-Delivery`-ID, die für eine Anfrage mit demselben `Idempotency-Key` gleich und bei jedem anderen Senden neu ist; so kann ein Empfänger, der eine Zustellung schon angenommen hat, ihre Wiederholung verwerfen.
 
@@ -60,6 +62,7 @@ Ein POST pro Druck, als JSON. Ein Gegenstand und ein Behälter haben dieselbe Fo
 | `copies` | Wie viele gedruckt werden sollen, 1 bis 99 |
 | `params` | Die Parameter, die du gesetzt hast, unverändert; `{}` wenn keine |
 | `sent_at` | Wann Kept es gesendet hat, ISO 8601 in UTC |
+| `test` | `true` bei dem Beispiel, das **Webhook testen** sendet, `false` bei jedem echten Druck |
 | `quantity` | Nur bei Gegenständen und Behältern |
 | `details` | Siehe unten |
 
@@ -95,7 +98,8 @@ Ein Gegenstand:
     "purchase": { "purchased_on": "2026-01-15" }
   },
   "params": { "printer": "garage" },
-  "sent_at": "2026-12-02T09:30:00.000Z"
+  "sent_at": "2026-12-02T09:30:00.000Z",
+  "test": false
 }
 ```
 
@@ -128,7 +132,8 @@ Ein Behälter (eine Kiste, ein Schubladenelement) hat `"kind": "container"`, `"c
     "contents": 12
   },
   "params": {},
-  "sent_at": "2026-12-02T09:31:10.000Z"
+  "sent_at": "2026-12-02T09:31:10.000Z",
+  "test": false
 }
 ```
 
@@ -149,7 +154,8 @@ Ein Ort:
   "copies": 1,
   "details": { "place_kind": "shelf", "children": 0, "things": 14 },
   "params": {},
-  "sent_at": "2026-12-02T09:32:05.000Z"
+  "sent_at": "2026-12-02T09:32:05.000Z",
+  "test": false
 }
 ```
 

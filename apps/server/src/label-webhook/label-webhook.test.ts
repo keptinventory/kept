@@ -542,6 +542,7 @@ describe('what is sent, and how it is authenticated', () => {
           'Content-Type': 'text/plain',
           'User-Agent': 'z',
           'kept-signature': 'forged',
+          'Kept-Test': 'true',
           'x-ok': 'kept',
         },
       },
@@ -553,6 +554,7 @@ describe('what is sent, and how it is authenticated', () => {
     expect(got.headers['content-type']).toBe('application/json');
     expect(got.headers['user-agent']).toBe('Kept-Webhook/1');
     expect(got.headers['kept-signature']).toBeUndefined();
+    expect(got.headers['kept-test']).toBeUndefined(); // only the `test` option sets it
     expect(got.headers['x-ok']).toBe('kept');
   });
 
@@ -598,6 +600,7 @@ describe('what is sent, and how it is authenticated', () => {
         'details',
         'params',
         'sent_at',
+        'test',
       ].sort(),
     );
     expect(json).toMatchObject({
@@ -647,6 +650,22 @@ describe('what is sent, and how it is authenticated', () => {
     expect(headers['x-api-key']).toBe(SECRET);
     expect((await testSend(ivy)).statusCode).toBe(200);
     expect(await auditOf()).toHaveLength(1); // the PUT only: a test send changes nothing
+  });
+
+  it('test_marks_only_the_sample: test true in the body and Kept-Test on the test, neither on a print', async () => {
+    ok(await put(ivy));
+    ok(await testSend(ivy));
+    const sample = first();
+    expect(sample.json.test).toBe(true);
+    expect(sample.headers['kept-test']).toBe('true');
+    // The mark is part of what is signed: the body carries it, so the signature covers it.
+    expect(verifyWebhook(SECRET, String(sample.headers['kept-signature']), sample.text)).toBe(true);
+
+    rx.received.length = 0;
+    ok(await printDrill());
+    const real = first();
+    expect(real.json.test).toBe(false);
+    expect(real.headers['kept-test']).toBeUndefined();
   });
 });
 

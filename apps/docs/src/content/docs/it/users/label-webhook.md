@@ -20,7 +20,7 @@ Un proprietario o amministratore del luogo: **Impostazioni del luogo → Webhook
 | **Segreto** | Facoltativo. Viene inviato nell'intestazione qui sopra e usato per firmare ogni richiesta. Caratteri stampabili, al massimo 512; spazi solo all'interno, nessuno all'inizio o alla fine. Per un'intestazione `Authorization` inserisci il valore completo, ad esempio `Bearer abc123`. |
 | **Parametri** | Facoltativi. Fino a 20 coppie di nome e valore, inviate a ogni richiesta come `params`: il nome di una stampante, un formato di etichetta, qualsiasi cosa serva al tuo ricevitore. I nomi sono lettere, cifre e `_ . -`; un valore arriva a 200 caratteri. |
 
-**Prova il webhook** invia un'etichetta di esempio all'indirizzo salvato e mostra lo stato con cui ha risposto il ricevitore. L'esempio è una vera richiesta `label.print` con dati inventati (un «Cordless drill» in «Home»): il tuo ricevitore non può distinguerla da una stampa, quindi **potrebbe stampare davvero un'etichetta**. Al massimo sei prove al minuto.
+**Prova il webhook** invia un'etichetta di esempio all'indirizzo salvato e mostra lo stato con cui ha risposto il ricevitore. L'esempio è una vera richiesta `label.print` con dati inventati (un «Cordless drill» in «Home»). È contrassegnato come prova: `"test": true` nel corpo e un'intestazione `Kept-Test: true`, mentre una stampa reale ha `"test": false` e nessuna intestazione del genere. Un ricevitore che non guarda il contrassegno non può distinguerla da una stampa, quindi **potrebbe stampare davvero un'etichetta**. Al massimo sei prove al minuto.
 
 ## Firma e autenticazione sono facoltative
 
@@ -34,6 +34,8 @@ Solo l'indirizzo è obbligatorio. Ciò che Kept invia dipende da ciò che hai co
 | vuoto | vuoto | Nient'altro |
 
 Senza segreto, la richiesta parte **senza firma e senza alcuna autenticazione**, e la pagina delle impostazioni lo segnala. Chiunque conosca l'indirizzo potrebbe allora inviargli dati; usa quindi un segreto, a meno che il ricevitore sia su una rete che raggiungi solo tu.
+
+Se l'indirizzo inizia con `http://`, il segreto viaggia in chiaro e la pagina delle impostazioni ti avvisa. Usa un indirizzo `https://` quando il ricevitore lo offre.
 
 `Kept-Signature` si controlla come quella di [ogni webhook](/it/users/webhooks/#verifica-della-firma): `t=<secondi Unix>,v1=<HMAC-SHA256 di "<t>.<body>">`. Ogni richiesta porta inoltre `Content-Type: application/json`, `Kept-Event: label.print` e un id `Kept-Delivery` uguale per una richiesta inviata con la stessa `Idempotency-Key` e nuovo per ogni altro invio, così un ricevitore che ha già accettato una consegna può scartarne la ripetizione.
 
@@ -60,6 +62,7 @@ Un POST per stampa, in JSON. Un oggetto e un contenitore hanno la stessa forma, 
 | `copies` | Quante stamparne, da 1 a 99 |
 | `params` | I parametri che hai impostato, così come sono; `{}` se non ce ne sono |
 | `sent_at` | Quando Kept l'ha inviato, ISO 8601 in UTC |
+| `test` | `true` nell'esempio inviato da **Prova il webhook**, `false` in ogni stampa reale |
 | `quantity` | Solo oggetti e contenitori |
 | `details` | Vedi sotto |
 
@@ -95,7 +98,8 @@ Un oggetto:
     "purchase": { "purchased_on": "2026-01-15" }
   },
   "params": { "printer": "garage" },
-  "sent_at": "2026-12-02T09:30:00.000Z"
+  "sent_at": "2026-12-02T09:30:00.000Z",
+  "test": false
 }
 ```
 
@@ -128,7 +132,8 @@ Un contenitore (una scatola, una cassettiera) ha `"kind": "container"`, `"contai
     "contents": 12
   },
   "params": {},
-  "sent_at": "2026-12-02T09:31:10.000Z"
+  "sent_at": "2026-12-02T09:31:10.000Z",
+  "test": false
 }
 ```
 
@@ -149,7 +154,8 @@ Un posto:
   "copies": 1,
   "details": { "place_kind": "shelf", "children": 0, "things": 14 },
   "params": {},
-  "sent_at": "2026-12-02T09:32:05.000Z"
+  "sent_at": "2026-12-02T09:32:05.000Z",
+  "test": false
 }
 ```
 

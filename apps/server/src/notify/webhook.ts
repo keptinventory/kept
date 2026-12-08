@@ -159,6 +159,7 @@ const OWN_HEADERS = new Set([
   'kept-event',
   'kept-delivery',
   'kept-signature',
+  'kept-test',
 ]);
 
 /** POSTs one envelope, signed. Never throws. Step 6's location webhooks (webhooks/deliver.ts)
@@ -181,6 +182,8 @@ export async function postWebhook(
     now?: () => number;
     deliveryId?: string;
     unsigned?: boolean;
+    /** Adds `kept-test: true`: the send is a sample, not a real event (a label webhook's test). */
+    test?: boolean;
     headers?: Record<string, string>;
     timeoutMs?: number;
   },
@@ -206,6 +209,7 @@ export async function postWebhook(
         'user-agent': 'Kept-Webhook/1',
         'kept-event': envelope.event,
         'kept-delivery': opts.deliveryId ?? envelope.id,
+        ...(opts.test ? { 'kept-test': 'true' } : {}),
         ...(opts.unsigned ? {} : { 'kept-signature': signWebhook(config.secret, t, body) }),
       },
       body,

@@ -20,7 +20,7 @@ Chủ sở hữu hoặc quản trị viên của địa điểm: **Cài đặt �
 | **Mã bí mật** | Tùy chọn. Được gửi trong tiêu đề ở trên và dùng để ký mọi yêu cầu. Ký tự in được, tối đa 512; khoảng trắng chỉ ở giữa, không ở đầu hoặc cuối. Với tiêu đề `Authorization`, hãy nhập toàn bộ giá trị, ví dụ `Bearer abc123`. |
 | **Tham số** | Tùy chọn. Tối đa 20 cặp tên và giá trị, gửi kèm mỗi yêu cầu dưới dạng `params`: tên máy in, khổ nhãn, bất cứ thứ gì bộ nhận của bạn cần. Tên gồm chữ cái, chữ số và `_ . -`; một giá trị dài tối đa 200 ký tự. |
 
-**Kiểm tra webhook** gửi một nhãn mẫu đến địa chỉ đã lưu và hiển thị trạng thái mà bộ nhận phản hồi. Mẫu là một yêu cầu `label.print` thật với dữ liệu bịa («Cordless drill» trong «Home»): bộ nhận của bạn không phân biệt được nó với một lần in, nên **nó có thể in nhãn thật**. Tối đa sáu lần kiểm tra mỗi phút.
+**Kiểm tra webhook** gửi một nhãn mẫu đến địa chỉ đã lưu và hiển thị trạng thái mà bộ nhận phản hồi. Mẫu là một yêu cầu `label.print` thật với dữ liệu bịa («Cordless drill» trong «Home»). Nó được đánh dấu là bản kiểm tra: `"test": true` trong phần thân và tiêu đề `Kept-Test: true`, còn một lần in thật có `"test": false` và không có tiêu đề đó. Bộ nhận không xem dấu này sẽ không phân biệt được nó với một lần in, nên **nó có thể in nhãn thật**. Tối đa sáu lần kiểm tra mỗi phút.
 
 ## Chữ ký và xác thực là tùy chọn
 
@@ -34,6 +34,8 @@ Chỉ địa chỉ là bắt buộc. Kept gửi gì tùy vào những gì bạn 
 | trống | trống | Không gửi thêm gì |
 
 Không có mã bí mật, yêu cầu được gửi đi **không chữ ký và không có bất kỳ xác thực nào**, và trang cài đặt cho biết điều đó. Ai biết địa chỉ khi đó có thể gửi dữ liệu đến; vì vậy hãy dùng mã bí mật, trừ khi bộ nhận nằm trên mạng chỉ mình bạn truy cập được.
+
+Nếu địa chỉ bắt đầu bằng `http://`, mã bí mật đi qua mạng dưới dạng văn bản thuần và trang cài đặt sẽ cảnh báo bạn. Hãy dùng địa chỉ `https://` khi bộ nhận hỗ trợ.
 
 `Kept-Signature` được kiểm tra như của [mọi webhook](/vi/users/webhooks/#kiểm-tra-chữ-ký): `t=<giây Unix>,v1=<HMAC-SHA256 của "<t>.<body>">`. Mỗi yêu cầu còn mang `Content-Type: application/json`, `Kept-Event: label.print` và một id `Kept-Delivery` giống nhau cho một yêu cầu gửi với cùng `Idempotency-Key` và mới cho mọi lần gửi khác, để bộ nhận đã nhận một lần giao rồi có thể bỏ qua lần lặp của nó.
 
@@ -60,6 +62,7 @@ Một POST cho mỗi lần in, dạng JSON. Một đồ vật và một vật ch
 | `copies` | In bao nhiêu bản, từ 1 đến 99 |
 | `params` | Các tham số bạn đã đặt, nguyên trạng; `{}` nếu không có |
 | `sent_at` | Lúc Kept gửi, ISO 8601 theo UTC |
+| `test` | `true` ở mẫu mà **Kiểm tra webhook** gửi, `false` ở mọi lần in thật |
 | `quantity` | Chỉ đồ vật và vật chứa |
 | `details` | Xem bên dưới |
 
@@ -95,7 +98,8 @@ Một đồ vật:
     "purchase": { "purchased_on": "2026-01-15" }
   },
   "params": { "printer": "garage" },
-  "sent_at": "2026-12-02T09:30:00.000Z"
+  "sent_at": "2026-12-02T09:30:00.000Z",
+  "test": false
 }
 ```
 
@@ -128,7 +132,8 @@ Một vật chứa (một hộp, một tủ ngăn kéo) có `"kind": "container"
     "contents": 12
   },
   "params": {},
-  "sent_at": "2026-12-02T09:31:10.000Z"
+  "sent_at": "2026-12-02T09:31:10.000Z",
+  "test": false
 }
 ```
 
@@ -149,7 +154,8 @@ Một địa điểm:
   "copies": 1,
   "details": { "place_kind": "shelf", "children": 0, "things": 14 },
   "params": {},
-  "sent_at": "2026-12-02T09:32:05.000Z"
+  "sent_at": "2026-12-02T09:32:05.000Z",
+  "test": false
 }
 ```
 

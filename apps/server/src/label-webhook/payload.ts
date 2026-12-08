@@ -41,6 +41,8 @@ const Envelope = {
   copies: z.number().int(),
   params: z.record(z.string(), z.string()),
   sent_at: z.string(),
+  /** True only on the sample "Test webhook" sends; a real label always says false. */
+  test: z.boolean(),
 };
 
 const ThingDetails = z.strictObject({
@@ -158,6 +160,7 @@ const envelopeOf = async (
     copies: args.copies,
     params: { ...args.params },
     sent_at: args.now.toISOString(),
+    test: false,
   };
 };
 
@@ -283,5 +286,6 @@ export function labelPayloadSample(
     },
     params: { ...params },
     sent_at: '2026-11-26T12:00:00.000Z', // as a real one: toISOString, with milliseconds
+    test: true,
   };
 }

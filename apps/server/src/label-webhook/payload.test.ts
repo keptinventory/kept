@@ -144,6 +144,7 @@ describe('label payload', () => {
         'details',
         'params',
         'sent_at',
+        'test',
       ].sort(),
     );
     expect(keysOf(json.details)).toEqual(
@@ -171,6 +172,7 @@ describe('label payload', () => {
       location: { id: home.id, name: 'Home' },
       params: PARAMS,
       sent_at: '2026-12-02T10:11:12.345Z',
+      test: false,
       details: {
         brand: 'ExampleBrand',
         model: 'X200',
@@ -243,6 +245,7 @@ describe('label payload', () => {
         'details',
         'params',
         'sent_at',
+        'test',
       ].sort(),
     );
     expect(json).toMatchObject({
@@ -409,6 +412,12 @@ describe('label payload sample', () => {
     expect(LabelPayloadSchema.safeParse(sample).success).toBe(true);
     expect(sample.params).toEqual(PARAMS);
     expect(JSON.stringify(sample)).toContain('example.invalid');
+  });
+
+  it('only the sample says test: true, a real label says test: false', async () => {
+    const real = (await raw({ kind: 'thing', id: drill })).json;
+    expect(real.test).toBe(false);
+    expect(labelPayloadSample(PUBLIC_URL, PARAMS).test).toBe(true);
   });
 
   it('sample_keys_equal_a_real_thing_payloads_keys', async () => {

@@ -27,8 +27,9 @@ An owner or admin of the location: **Location settings → Label webhook**, then
 
 **Test webhook** sends a sample label to the saved address and shows the status the receiver
 answered with. The sample is a real `label.print` request with invented data (a "Cordless drill" in
-"Home"): your receiver can't tell it from a print, so **it may really print a label**. Up to six
-tests a minute.
+"Home"). It is marked as a test: `"test": true` in the body and a `Kept-Test: true` header, where a
+real print has `"test": false` and no such header. A receiver that doesn't look at the mark can't
+tell it from a print, so **it may really print a label**. Up to six tests a minute.
 
 ## Signing and authentication are optional
 
@@ -44,6 +45,8 @@ Only the address is required. What Kept sends depends on what you filled in:
 With no secret, a request goes out **unsigned and without any authentication**, and the settings
 page says so. Anyone who learns the address could then post to it, so use a secret unless the
 receiver sits on a network only you reach.
+
+If the address starts with `http://`, the secret travels in clear text and the settings page warns you. Use an `https://` address when the receiver offers one.
 
 `Kept-Signature` is checked the way [every webhook's](/users/webhooks/#checking-the-signature) is:
 `t=<unix seconds>,v1=<HMAC-SHA256 of "<t>.<body>">`. Every request also carries `Content-Type:
@@ -77,6 +80,7 @@ One POST per print, as JSON. A thing and a container have the same shape, a cont
 | `copies` | How many to print, 1 to 99 |
 | `params` | The parameters you set, as they are; `{}` if none |
 | `sent_at` | When Kept sent it, ISO 8601 in UTC |
+| `test` | `true` on the sample that **Test webhook** sends, `false` on every real print |
 | `quantity` | Things and containers only |
 | `details` | See below |
 
@@ -117,7 +121,8 @@ A thing:
     "purchase": { "purchased_on": "2026-01-15" }
   },
   "params": { "printer": "garage" },
-  "sent_at": "2026-12-02T09:30:00.000Z"
+  "sent_at": "2026-12-02T09:30:00.000Z",
+  "test": false
 }
 ```
 
@@ -151,7 +156,8 @@ field in `details`:
     "contents": 12
   },
   "params": {},
-  "sent_at": "2026-12-02T09:31:10.000Z"
+  "sent_at": "2026-12-02T09:31:10.000Z",
+  "test": false
 }
 ```
 
@@ -172,7 +178,8 @@ A place:
   "copies": 1,
   "details": { "place_kind": "shelf", "children": 0, "things": 14 },
   "params": {},
-  "sent_at": "2026-12-02T09:32:05.000Z"
+  "sent_at": "2026-12-02T09:32:05.000Z",
+  "test": false
 }
 ```
 

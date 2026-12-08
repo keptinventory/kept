@@ -13,6 +13,8 @@ import type { LabelPayload } from './payload.js';
 // - a secret without a header name: `Kept-Signature` only;
 // - no secret: no auth header and no signature, even when a header name is saved (a header with
 //   nothing in it is never sent).
+// A test send (the sample) also carries `Kept-Test: true`; a real label has neither that header nor
+// `test: true` in its body (`test: false`).
 // The answer carries the delivery code and the HTTP status, never what the receiver wrote back
 // (postWebhook doesn't read the body).
 
@@ -35,6 +37,8 @@ export function sendLabel(args: SendLabelArgs): Promise<WebhookResult> {
   return postWebhook({ url: args.url, secret: config.secret ?? '' }, payload, {
     allowPrivate: args.allowPrivate,
     unsigned: !config.secret,
+    // The payload says it (`test`); the header says it too, for a receiver that routes on headers.
+    test: payload.test,
     deliveryId: eventId('label', args.deliveryKey ?? randomUUID()),
     ...(config.secret && args.headerName ? { headers: { [args.headerName]: config.secret } } : {}),
     ...(args.timeoutMs !== undefined ? { timeoutMs: args.timeoutMs } : {}),
