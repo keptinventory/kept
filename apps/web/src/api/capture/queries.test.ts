@@ -2,20 +2,35 @@
  * `extractionPollInterval` (#650): a thing's page looks again while its latest attempt is being
  * named, and once more when a provider wait the server re-sends on its own runs out. A wait with
  * no end (a rejected key, no provider) and every settled state wait for a person, so nothing polls
- * there. The inbox looks again at the soonest of its items.
+ * there. The inbox looks again at the soonest of its items. Coming back to a hidden tab looks
+ * again at once while something is pending.
  */
 import { EXTRACTION_STATUSES } from '@kept/shared';
-import { describe, expect, it } from 'vitest';
+import { focusManager, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createQueryClient } from '../queries';
 import {
+  captureApi,
   type ExtractionLike,
   extractionIsPending,
   extractionPollInterval,
   inboxPollInterval,
   NAMING_POLL_MS,
+  resetNamingClock,
+  useExtractions,
+  useInbox,
 } from './queries';
-import type { ExtractionAttempt, ExtractionState } from './types';
+import type { ExtractionAttempt, ExtractionState, InboxItem, InboxPage } from './types';
 
 const NOW = Date.parse('2026-10-03T10:00:00.000Z');
+
+// The page's naming clock (how long each attempt has stood still) is module state: every case
+// starts with a page that has seen nothing.
+beforeEach(() => {
+  resetNamingClock();
+});
 const at = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
 
 const attempt = (
@@ -113,6 +128,115 @@ describe('extractionPollInterval', () => {
   });
 });
 
+describe('backing off when nothing moves', () => {
+  // A row nothing moves any more (its job found it gone and stopped, extraction/job.ts claim)
+  // would be polled every NAMING_POLL_MS for as long as the page is open. The longer an attempt
+  // stands still, the less often the page looks: a tenth of the time, never under NAMING_POLL_MS,
+  // never over a minute.
+  const MINUTE = 60_000;
+  /** A visible page polling: one look a minute (the slowest it is ever asked for) in between. */
+  const watch = (look: (t: number) => unknown, fromMinute: number, toMinute: number) => {
+    for (let m = fromMinute; m < toMinute; m++) look(NOW + m * MINUTE);
+  };
+
+  it.each(NAMING)('a fresh attempt, %s, is looked at every NAMING_POLL_MS', (status) => {
+    expect(extractionPollInterval({ id: `fresh-${status}`, status }, NOW)).toBe(NAMING_POLL_MS);
+  });
+
+  it.each(NAMING)('one the page has watched %s for 20 minutes, once a minute', (status) => {
+    const stuck: ExtractionLike = { id: `stuck-${status}`, status };
+    const look = (t: number) => extractionPollInterval(stuck, t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + 20_000)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + MINUTE)).toBe(6_000);
+    watch(look, 2, 20);
+    expect(look(NOW + 20 * MINUTE)).toBe(MINUTE);
+  });
+
+  it('the first naming after a 20-minute wait is looked at every NAMING_POLL_MS', () => {
+    // Running, then a breaker trip; the server claims the re-sent attempt straight back to
+    // running (extraction/job.ts claim). The wait is not the naming standing still.
+    const id = 'after-trip';
+    expect(extractionPollInterval({ id, status: 'running' }, NOW)).toBe(NAMING_POLL_MS);
+    const end = NOW + 3_000 + 20 * MINUTE;
+    const trip: ExtractionLike = {
+      id,
+      status: 'waiting_provider',
+      statusReason: 'provider_down',
+      pausedUntil: new Date(end).toISOString(),
+    };
+    expect(extractionPollInterval(trip, NOW + 3_000)).toBe(20 * MINUTE);
+    expect(extractionPollInterval({ id, status: 'running' }, end + 1_000)).toBe(NAMING_POLL_MS);
+  });
+
+  it('the first naming after a 60 s rate limit is looked at every NAMING_POLL_MS', () => {
+    const id = 'after-rate-limit';
+    expect(extractionPollInterval({ id, status: 'running' }, NOW)).toBe(NAMING_POLL_MS);
+    const end = NOW + 3_000 + MINUTE;
+    const limited: ExtractionLike = {
+      id,
+      status: 'waiting_provider',
+      statusReason: 'rate_limited',
+      pausedUntil: new Date(end).toISOString(),
+    };
+    expect(extractionPollInterval(limited, NOW + 3_000)).toBe(MINUTE);
+    expect(extractionPollInterval({ id, status: 'running' }, end + 1_000)).toBe(NAMING_POLL_MS);
+  });
+
+  it('a page that was not watching starts the clock again when it looks again', () => {
+    // Seen running, the page left (no poll), opened 30 minutes later with the attempt running
+    // again after a whole wait it never saw: that is no reason to look only once a minute.
+    const running: ExtractionLike = { id: 'away-and-back', status: 'running' };
+    const look = (t: number) => extractionPollInterval(running, t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + 30 * MINUTE)).toBe(NAMING_POLL_MS);
+    expect(look(NOW + 30 * MINUTE + NAMING_POLL_MS)).toBe(NAMING_POLL_MS);
+  });
+
+  it('an old attempt the server re-sends after its wait is looked at every NAMING_POLL_MS again', () => {
+    // A waiting attempt is claimed straight to running and keeps its createdAt (extraction/job.ts
+    // claim): its age is not how long it has been running, so the clock starts at the change.
+    const resent = attempt('waiting_provider', {
+      id: 'resent',
+      statusReason: 'provider_down',
+      pausedUntil: at(-1_000),
+      createdAt: at(-3 * 3_600_000),
+    });
+    expect(extractionPollInterval(resent, NOW)).toBe(NAMING_POLL_MS);
+    const running = { ...resent, status: 'running' as const, pausedUntil: null };
+    expect(extractionPollInterval(running, NOW + 5_000)).toBe(NAMING_POLL_MS);
+  });
+
+  it('a wait that ended 20 minutes ago is looked at once a minute', () => {
+    expect(extractionPollInterval(waiting('rate_limited', at(-20 * MINUTE)), NOW)).toBe(MINUTE);
+    expect(extractionPollInterval(waiting('rate_limited', at(-MINUTE)), NOW)).toBe(6_000);
+  });
+
+  it('a wait ending in 20 s is looked at when it ends, as before', () => {
+    expect(extractionPollInterval(waiting('rate_limited', at(20_000)), NOW)).toBe(20_000);
+  });
+
+  it('a wait whose end it cannot read backs off from when the page first saw it', () => {
+    const unread: ExtractionLike = { id: 'unread', status: 'waiting_provider', pausedUntil: null };
+    const look = (t: number) => extractionPollInterval(unread, t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    watch(look, 1, 20);
+    expect(look(NOW + 20 * MINUTE)).toBe(MINUTE);
+  });
+
+  it('the inbox backs off the same way, by attempt', () => {
+    const pages = (status: ExtractionState) => [
+      { items: [{ extraction: { id: 'inbox-stuck', status } }] },
+    ];
+    const look = (t: number) => inboxPollInterval(pages('queued'), t);
+    expect(look(NOW)).toBe(NAMING_POLL_MS);
+    watch(look, 1, 20);
+    expect(look(NOW + 20 * MINUTE)).toBe(MINUTE);
+    // It moved: the clock starts again.
+    expect(inboxPollInterval(pages('running'), NOW + 21 * MINUTE)).toBe(NAMING_POLL_MS);
+  });
+});
+
 describe('extractionIsPending', () => {
   it('is true exactly when the page would look again', () => {
     expect(extractionIsPending(attempt('queued'), NOW)).toBe(true);
@@ -162,5 +286,68 @@ describe('inboxPollInterval', () => {
     expect(inboxPollInterval([settled], NOW)).toBe(false);
     expect(inboxPollInterval([], NOW)).toBe(false);
     expect(inboxPollInterval(undefined, NOW)).toBe(false);
+  });
+});
+
+describe('coming back to the page', () => {
+  // A tab in the background skips its poll ticks (query-core's refetch interval), and the app
+  // turns refetch-on-focus off (createQueryClient): a wait that ends while the tab is hidden is
+  // looked at when the person comes back, not a whole interval later.
+  const fresh = () => {
+    const client = createQueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children);
+    return { client, wrapper };
+  };
+  const comeBack = () =>
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+  /** A breaker trip: the server re-sends it in twenty minutes, so no tick falls in this test. */
+  const tripped = () =>
+    attempt('waiting_provider', {
+      statusReason: 'provider_down',
+      pausedUntil: new Date(Date.now() + 20 * 60_000).toISOString(),
+    });
+
+  afterEach(() => {
+    focusManager.setFocused(undefined);
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['a pending attempt', tripped, 2],
+    ['a settled attempt', () => attempt('succeeded'), 1],
+  ])('the thing page, %s: looks again on focus only while pending', async (_, latest, calls) => {
+    const get = vi.spyOn(captureApi, 'extractions').mockResolvedValue({ items: [latest()] });
+    const { client, wrapper } = fresh();
+    const { result } = renderHook(() => useExtractions('thing'), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(get).toHaveBeenCalledTimes(1);
+    comeBack();
+    await settle();
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(calls));
+    client.clear();
+  });
+
+  it.each([
+    ['a pending item', tripped, 2],
+    ['a settled item', () => attempt('succeeded'), 1],
+  ])('the inbox, %s: looks again on focus only while pending', async (_, latest, calls) => {
+    const item = (extraction: ExtractionAttempt) =>
+      ({ id: 'item', kind: 'draft', extraction }) as unknown as InboxItem;
+    const get = vi
+      .spyOn(captureApi, 'inbox')
+      .mockResolvedValue({ items: [item(latest())], next_cursor: null } as unknown as InboxPage);
+    const { client, wrapper } = fresh();
+    const { result } = renderHook(() => useInbox(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(get).toHaveBeenCalledTimes(1);
+    comeBack();
+    await settle();
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(calls));
+    client.clear();
   });
 });

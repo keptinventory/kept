@@ -73,6 +73,7 @@ import {
   suggestion,
 } from './caps.js';
 import type { Price } from './cost.js';
+import type { ListedModel } from './models.js';
 import { resolveCapAlerts, resolveKeyRejected } from './notices.js';
 import {
   currentPrice,
@@ -455,34 +456,33 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         !sameKind ||
         baseUrl !== (existing?.base_url ?? null) ||
         !existing?.model_list;
-      let list: StoredModel[] | null | undefined;
+      // undefined: no listing, or one that failed for the same kind (the stored list stays).
+      let listed: ListedModel[] | null | undefined;
       let listedAt: Date | null = null;
       if (relist) {
         try {
-          const listed = await lister({ mock, fetch: await listingFetchFor(scope) })(
+          listed = await lister({ mock, fetch: await listingFetchFor(scope) })(
             { kind, baseUrl },
             apiKey,
           );
-          list = storedModels(listed, sameKind ? (existing?.model_list ?? null) : null);
           listedAt = new Date();
         } catch (e) {
           if (e instanceof AppError) throw e;
           req.log.warn({ ai: { kind, code: (e as { code?: string }).code } }, 'model list failed');
-          list = sameKind ? undefined : null;
+          listed = sameKind ? undefined : null;
         }
       }
+      /** The list to store over the row's own (`stored`): this listing with the row's tested and
+       * typed entries carried, or undefined to keep the row's. */
+      const relisted = (stored: StoredModel[] | null) =>
+        listed ? storedModels(listed, sameKind ? stored : null) : listed;
+      const chosenFrom = relisted(existing?.model_list ?? null);
       const models = chooseModels({
         kind,
-        list: list === undefined ? (existing?.model_list ?? null) : list,
+        list: chosenFrom === undefined ? (existing?.model_list ?? null) : chosenFrom,
         requested: body.models,
         existing: sameKind && existing?.models.vision ? existing.models : null,
       });
-      // A model typed that the listing doesn't name joins the stored list, marked typed.
-      if (body.models) {
-        const current = list === undefined ? (existing?.model_list ?? null) : list;
-        const typed = withTyped(current, models);
-        if (typed !== current) list = typed;
-      }
       listings.delete(existing?.id ?? '');
 
       // 4. The write, the audit, and work held for a rejected key sent again.
@@ -493,6 +493,16 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
           (now && existing && now.row_version !== existing.row_version)
         ) {
           throw new AppError('precondition_failed', 412, 'Reload to see the latest version.');
+        }
+        // The stored list is built from the locked row, not step 1's read: a model list fetch or
+        // a connection test that committed since writes model_list without moving row_version
+        // (0187), and is kept rather than written back over.
+        let list = relisted(now?.model_list ?? null);
+        // A model typed that the listing doesn't name joins the stored list, marked typed.
+        if (body.models) {
+          const current = list === undefined ? (now?.model_list ?? null) : list;
+          const typed = withTyped(current, models);
+          if (typed !== current) list = typed;
         }
         const { row, keyReplaced } = await saveProvider(client, {
           who,
