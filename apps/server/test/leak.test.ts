@@ -472,7 +472,7 @@ const FUNCTIONS: Record<string, { roles: string[]; definer: boolean }> = {
   // must see links the mover can't). Nobody calls the trigger.
   'kept.paperless_config(uuid)': { roles: SYS, definer: true },
   'kept.drop_moved_paperless_links()': { roles: NOBODY, definer: true },
-  // (0189) Label webhook: a location's webhook with its sealed secret, opened by the server once
+  // (0190) Label webhook: a location's webhook with its sealed secret, opened by the server once
   // kept_app's checks passed; and the print dialog's yes/no for members, who read no row.
   'kept.label_webhook_config(uuid)': { roles: SYS, definer: true },
   'kept.label_webhook_configured(uuid)': { roles: APP, definer: true },
@@ -2342,7 +2342,7 @@ const PROBES: Probe[] = [
     args: (i) => [i.shareLink],
     viewer: 'empty',
   },
-  // (0189) Whether the victim's location has a label webhook: yes for whoever can see the
+  // (0190) Whether the victim's location has a label webhook: yes for whoever can see the
   // location (a viewer too, the print dialog needs it), a plain false for everyone else.
   {
     name: 'label_webhook_configured',
