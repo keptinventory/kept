@@ -197,7 +197,7 @@ export const INVENTORY_ROUTE_MODULES = [
   mailboxRoutes,
   // 1.x (D248): a location's Paperless-ngx connection, and things' links to its documents.
   paperlessRoutes,
-  // 1.15.0 (kept#624): a location's label webhook, and printing a label to it.
+  // 1.14.13 (kept#624): a location's label webhook, and printing a label to it.
   labelWebhookRoutes,
   // 1.x (D235): renters' condition reports.
   conditionRoutes,

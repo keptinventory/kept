@@ -141,7 +141,7 @@ const CONFLICT_HINTS: Record<string, string> = {
   type_fields_inherited_key: 'A field with that key is already defined along this type.',
   brands_name_uq: 'A brand with that name already exists.',
   tags_name_uq: 'A tag with that name already exists.',
-  // kept#624 (0188): a label webhook's target is saved together with its sealed copy.
+  // kept#624 (0189): a label webhook's target is saved together with its sealed copy.
   label_webhooks_target_bound_chk:
     "A label webhook's address and header name change only together with its secret. Save it again.",
   // Converting a place that still has places inside it (0024).

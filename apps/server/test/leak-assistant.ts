@@ -161,7 +161,7 @@ export async function fillAssistant(c: pg.ClientBase, t: Tenant, label: string):
     [t.locationId, paperless, t.userId, `${label} thing`],
   );
 
-  // Label webhook (1.15.0): a location's webhook with a (fake) sealed secret.
+  // Label webhook (1.14.13): a location's webhook with a (fake) sealed secret.
   await c.query(
     `INSERT INTO public.label_webhooks (location_id, url, header_name, config_ciphertext,
                                         key_version, created_by)
