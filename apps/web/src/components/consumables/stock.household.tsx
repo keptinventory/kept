@@ -18,7 +18,7 @@
 import { STOCK_MIN_MAX } from '@kept/shared';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { inventoryKeys, useThing, useType } from '@/api/inventory/queries';
 import type { ThingRow } from '@/api/inventory/types';
 import { portabilityApi, portabilityKeys, useStockRule } from '@/api/portability/queries';
@@ -34,6 +34,7 @@ import { TextField } from '@/components/ui/text-field';
 import { isolate } from '@/lib/bidi';
 import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
+import { numberLocale, usePrefs } from '@/lib/prefs';
 
 /** A count or a minimum as typed: Western or Eastern digits, `.` or `٫`, at most 3 decimals. */
 export function parseAmount(s: string): number | null {
@@ -132,13 +133,19 @@ function AdjustFields({
   onDone: () => void;
 }) {
   const { t } = useLingui();
-  const fmt = useFormat();
+  const { locale, digits, region } = usePrefs();
   const online = useOnline();
   const errorText = useErrorText();
   const offerUndo = useOfferUndo();
   const invalidate = useInvalidateStock();
-  // Shown in the reader's digits; parsed from either (D172). No grouping: it's typed over.
-  const show = (n: number) => fmt.num(n).replace(/[,٬\s]/g, '');
+  // Shown as `fmt.num` shows it, in the reader's digits and decimal mark, and parsed from either
+  // (D172). No grouping: it's typed over. Stripping the grouping marks from `fmt.num` dropped a
+  // decimal comma too, so 2,5 showed and saved as 25.
+  const typed = useMemo(
+    () => new Intl.NumberFormat(numberLocale(locale, digits, region), { useGrouping: false }),
+    [locale, digits, region],
+  );
+  const show = (n: number) => typed.format(n);
   const [count, setCount] = useState(show(quantity));
   const [min, setMin] = useState(rule ? show(rule.minQuantity) : '');
   const [errors, setErrors] = useState<{ count?: string; min?: string }>({});

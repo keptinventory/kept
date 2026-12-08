@@ -143,6 +143,94 @@ describe('the consumables list', { timeout: 20_000 }, () => {
   });
 });
 
+/** The batteries at 2.5 with a minimum of 0.5: the decimal mark is on screen. */
+function halves(): MockState {
+  const state = ownerScenario();
+  const thing = state.inventory.things.find((t) => t.id === INV_IDS.thing.batteries);
+  const rule = pt(state).stockRules.find((r) => r.thingId === INV_IDS.thing.batteries);
+  if (!thing || !rule) throw new Error('no batteries');
+  thing.quantity = 2.5;
+  rule.minQuantity = 0.5;
+  return state;
+}
+
+/** Each language's labels, from its catalogue. */
+const ADJUST_IN = [
+  {
+    locale: 'de',
+    adjust: /anpassen$/,
+    count: 'Wie viele noch da sind',
+    min: 'Mindestens behalten',
+    more: 'Eins mehr',
+    save: 'Speichern',
+    shown: ['2,5', '0,5', '3,5'],
+    typed: '1,5',
+  },
+  {
+    locale: 'fr',
+    adjust: /^Ajuster/,
+    count: 'Combien il en reste',
+    min: 'Garder au moins',
+    more: 'Un de plus',
+    save: 'Enregistrer',
+    shown: ['2,5', '0,5', '3,5'],
+    typed: '1,5',
+  },
+  {
+    locale: 'en',
+    adjust: /^Adjust/,
+    count: 'How many are left',
+    min: 'Keep at least',
+    more: 'One more',
+    save: 'Save',
+    shown: ['2.5', '0.5', '3.5'],
+    typed: '1.5',
+  },
+  {
+    locale: 'ar',
+    adjust: /^تعديل/,
+    count: 'كم تبقّى',
+    min: 'الاحتفاظ بما لا يقل عن',
+    more: 'واحد أكثر',
+    save: 'حفظ',
+    shown: ['٢٫٥', '٠٫٥', '٣٫٥'],
+    typed: '١٫٥',
+  },
+] as const;
+
+describe.each(ADJUST_IN)('Adjust in $locale keeps the decimal mark', { timeout: 20_000 }, (l) => {
+  async function open() {
+    const app = await renderApp('/consumables', { state: halves(), locale: l.locale });
+    await app.user.click(within(await row()).getByRole('button', { name: l.adjust }));
+    const sheet = await screen.findByRole('dialog');
+    const count = await within(sheet).findByRole('textbox', { name: l.count });
+    const min = within(sheet).getByRole('textbox', { name: l.min });
+    return { ...app, sheet, count, min };
+  }
+
+  it(`shows ${l.shown[0]} and ${l.shown[1]}, and + gives ${l.shown[2]}`, async () => {
+    const { user, sheet, count, min } = await open();
+    expect(count).toHaveValue(l.shown[0]);
+    expect(min).toHaveValue(l.shown[1]);
+    await user.click(within(sheet).getByRole('button', { name: l.more }));
+    expect(count).toHaveValue(l.shown[2]);
+  });
+
+  it('a new minimum alone leaves the count as it was', async () => {
+    const { user, mock, sheet, min } = await open();
+    await user.clear(min);
+    await user.type(min, l.typed);
+    await user.click(within(sheet).getByRole('button', { name: l.save }));
+    await waitFor(() => expect(pt(mock.state).stockRules[0]?.minQuantity).toBe(1.5));
+    expect(
+      mock.lastCall('PUT', `/api/v1/things/${INV_IDS.thing.batteries}/stock-rule`)?.body,
+    ).toEqual({ minQuantity: 1.5 });
+    expect(mock.calls.filter((c) => c.path.endsWith('/adjust'))).toEqual([]);
+    const thing = mock.state.inventory.things.find((t) => t.id === INV_IDS.thing.batteries);
+    expect(thing?.quantity).toBe(2.5);
+  });
+});
+
 describe('Keep at least on the thing page', { timeout: 20_000 }, () => {
   it('shows the minimum and Low, with Adjust', async () => {
     await renderApp(`/t/${INV_IDS.thing.batteries}`, { digits: 'western' });
