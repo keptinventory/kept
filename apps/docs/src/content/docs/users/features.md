@@ -61,6 +61,7 @@ a location turns them on in **Location settings → What to track**
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
   smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
   printer's calibration with a test page. Module: Labels and QR codes.
+- **[Print to a webhook](/users/label-webhook/)**: **Print** sends a label's data to an address you set up, such as a script that drives your printer, instead of opening the browser's print dialog. One label per print. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.
 - **[Scanner shortcuts](/users/phone-app/)**: press and hold the installed app's icon for **Scan**

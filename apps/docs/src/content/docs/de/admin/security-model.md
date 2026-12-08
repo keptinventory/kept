@@ -67,6 +67,8 @@ Wie ausgeliefert:
 | API und MCP, pro Token | 120 Lesezugriffe und 30 Schreibzugriffe pro Minute |
 | Passwort-Reset und Magic Link | 3 pro Stunde pro Konto |
 | Seite eines geteilten Links | 60 Aufrufe pro Minute pro Link |
+| Etiketten-Webhook, **Webhook testen** | 6 pro Minute pro Person |
+| Etiketten-Webhook, ein Druck | 30 pro Minute pro Standort |
 
 Grenzen werden in der Datenbank gehalten, sodass Replikas sie teilen. Die Adresse des Clients kommt aus dem Socket, oder aus `X-Forwarded-For` nur dann, wenn die Verbindung von einer Adresse in `KEPT_TRUSTED_PROXIES` stammt ([Reverse Proxies](/de/install/reverse-proxy/#vertraue-dem-proxy--und-nur-dem-proxy)).
 

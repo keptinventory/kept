@@ -67,6 +67,8 @@ Như đã xây dựng:
 | API và MCP, trên mỗi mã thông báo | 120 lần đọc và 30 lần ghi mỗi phút |
 | Đặt lại mật khẩu và liên kết ma thuật | 3 lần mỗi giờ trên mỗi tài khoản |
 | Trang của liên kết chia sẻ | 60 lượt xem mỗi phút trên mỗi liên kết |
+| Webhook nhãn, **Kiểm tra webhook** | 6 lần mỗi phút trên mỗi người |
+| Webhook nhãn, một lần in | 30 lần mỗi phút trên mỗi địa điểm |
 
 Giới hạn được giữ trong cơ sở dữ liệu, nên các bản sao chép chia sẻ chúng. Địa chỉ của máy khách đến từ socket, hoặc từ `X-Forwarded-For` chỉ khi kết nối từ một địa chỉ trong `KEPT_TRUSTED_PROXIES` ([proxy ngược](/vi/install/reverse-proxy/#tin-tưởng-proxy-và-chỉ-proxy)).
 

@@ -67,6 +67,8 @@ Tal como está:
 | API y MCP, por token | 120 lecturas y 30 escrituras por minuto |
 | Restablecimiento de contraseña y enlace mágico | 3 por hora por cuenta |
 | La página de un enlace compartido | 60 vistas por minuto por enlace |
+| Webhook de etiquetas, **Probar webhook** | 6 por minuto por persona |
+| Webhook de etiquetas, una impresión | 30 por minuto por ubicación |
 
 Los límites se guardan en la base de datos, así que las réplicas los comparten. La dirección del cliente viene del socket, o de `X-Forwarded-For` solo cuando la conexión viene de una dirección en `KEPT_TRUSTED_PROXIES` ([proxies inversos](/es/install/reverse-proxy/#confía-en-el-proxy-y-solo-en-el-proxy)).
 

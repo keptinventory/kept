@@ -78,6 +78,8 @@ Telles qu'implémentées :
 | API et MCP, par jeton | 120 lectures et 30 écritures par minute |
 | Réinitialisation de mot de passe et lien magique | 3 par heure par compte |
 | Page d'un lien de partage | 60 vues par minute par lien |
+| Webhook d'étiquette, **Tester le webhook** | 6 par minute par personne |
+| Webhook d'étiquette, une impression | 30 par minute par lieu |
 
 Les limites sont stockées dans la base de données, donc les répliques les partagent. L'adresse du client provient du
 socket, ou de l'en-tête `X-Forwarded-For` uniquement lorsque la connexion provient d'une adresse figurant dans

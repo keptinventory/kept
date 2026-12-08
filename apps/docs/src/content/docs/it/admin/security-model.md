@@ -128,6 +128,8 @@ Così come sono implementati:
 | API e MCP, per token | 120 letture e 30 scritture al minuto |
 | Reimpostazione della password e link magico | 3 all'ora per account |
 | Pagina di un link condiviso | 60 visualizzazioni al minuto per link |
+| Webhook delle etichette, **Prova il webhook** | 6 al minuto per persona |
+| Webhook delle etichette, una stampa | 30 al minuto per posizione |
 
 I limiti sono conservati nel database, così le repliche li condividono. L'indirizzo del client viene dal socket, o da
 `X-Forwarded-For` solo quando la connessione proviene da un indirizzo in

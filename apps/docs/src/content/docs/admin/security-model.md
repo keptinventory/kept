@@ -135,6 +135,8 @@ As built:
 | API and MCP, per token | 120 reads and 30 writes a minute |
 | Password reset and magic link | 3 an hour per account |
 | A share link's page | 60 views a minute per link |
+| Label webhook, **Test webhook** | 6 a minute per person |
+| Label webhook, a print | 30 a minute per location |
 
 Limits are kept in the database, so replicas share them. The client's address comes from the
 socket, or from `X-Forwarded-For` only when the connection is from an address in
