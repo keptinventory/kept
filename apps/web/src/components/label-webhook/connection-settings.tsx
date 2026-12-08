@@ -215,6 +215,9 @@ function WebhookForm({
   const targetChanged = webhook ? !sameTarget(webhook, url, headerName) : false;
   const keepsSecret = Boolean(webhook?.hasSecret) && !removeSecret && !targetChanged;
   const hasSecret = Boolean(typedSecret) || keepsSecret;
+  // Over plain http:// the secret (the header's value) crosses the network readable by anyone on
+  // the way: warned about, not blocked (a receiver on a trusted network may well be http).
+  const secretInClear = hasSecret && /^http:\/\//i.test(url.trim());
   const losesSecret = Boolean(webhook?.hasSecret) && targetChanged && !typedSecret && !removeSecret;
 
   const secretBad = typedSecret !== '' && secretProblem(typedSecret);
@@ -392,6 +395,14 @@ function WebhookForm({
             <Trans>
               Without a header name, the secret only signs the request (Kept-Signature). It is not
               sent as a header.
+            </Trans>
+          </Notice>
+        ) : null}
+        {secretInClear ? (
+          <Notice tone="warn" title={<Trans>The secret is sent in clear text</Trans>}>
+            <Trans>
+              This address starts with http://, so anyone on the network path can read the secret
+              and the label data. Use an https:// address if the receiver offers one.
             </Trans>
           </Notice>
         ) : null}

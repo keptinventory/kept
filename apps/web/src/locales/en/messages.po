@@ -30749,3 +30749,11 @@ msgstr "The saved secret is removed"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
 msgstr "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is sent in clear text"
+msgstr "The secret is sent in clear text"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
+msgstr "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."

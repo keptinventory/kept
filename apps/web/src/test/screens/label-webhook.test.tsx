@@ -134,6 +134,45 @@ describe('Location settings → Label webhook', () => {
     expect(screen.getByText('The saved secret is removed')).toBeVisible();
   });
 
+  it('warns when the address is http:// and a secret is set or being set, and only then', async () => {
+    const WARNING = 'The secret is sent in clear text';
+    const { user } = await renderApp(PATH);
+    const url = await urlField();
+    // http:// with no secret: the unsigned notice, not this one.
+    await user.type(url, 'http://labels.example.com/print');
+    expect(screen.queryByText(WARNING)).toBeNull();
+    // http:// and a secret being typed.
+    await user.type(screen.getByLabelText(/^Secret/), 's3cret');
+    expect(screen.getByText(WARNING)).toBeVisible();
+    // Typed in capitals it is the same address.
+    await user.clear(url);
+    await user.type(url, 'HTTP://labels.example.com/print');
+    expect(screen.getByText(WARNING)).toBeVisible();
+    // https:// carries it safely.
+    await user.clear(url);
+    await user.type(url, 'https://labels.example.com/print');
+    expect(screen.queryByText(WARNING)).toBeNull();
+    // The warning warns, it does not block: saving over http:// still works.
+    await user.clear(url);
+    await user.type(url, 'http://labels.example.com/print');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+  });
+
+  it('warns about a saved secret when the saved address is http://', async () => {
+    const WARNING = 'The secret is sent in clear text';
+    const state = ownerScenario();
+    seedLabelWebhook(state, IDS.home, {
+      url: 'http://labels.example.com/hook',
+      secret: 'old-secret',
+    });
+    const { user } = await renderApp(PATH, { state });
+    await urlField();
+    expect(await screen.findByText(WARNING)).toBeVisible();
+    // Removing the saved secret takes the reason for the warning away.
+    await user.click(screen.getByRole('button', { name: 'Remove secret' }));
+    expect(screen.queryByText(WARNING)).toBeNull();
+  });
+
   it('secret_never_rendered', async () => {
     const state = ownerScenario();
     seedLabelWebhook(state, IDS.home, { secret: 'very-secret-value' });
