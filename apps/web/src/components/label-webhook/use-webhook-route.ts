@@ -6,12 +6,14 @@
  * A press can land before the status has arrived (a page that has only just opened). It must not
  * take the old way by default then, so `decide` waits for the answer, which is the same request
  * already on its way (`fetchQuery` joins it), and a status that cannot be read counts as "no
- * webhook".
+ * webhook". With no connection the read is still made (`STATUS_NETWORK_MODE`), so it fails
+ * at once instead of waiting for the network to come back.
  */
 import { useQueryClient } from '@tanstack/react-query';
 import {
   labelWebhookApi,
   labelWebhookKeys,
+  STATUS_NETWORK_MODE,
   useLabelWebhookStatus,
 } from '@/api/label-webhook/queries';
 
@@ -27,6 +29,7 @@ export function useWebhookRoute(locationId: string, enabled = true) {
         queryKey: labelWebhookKeys.status(locationId),
         queryFn: () => labelWebhookApi.status(locationId),
         staleTime: 60_000,
+        networkMode: STATUS_NETWORK_MODE,
       });
       return s.configured;
     } catch {

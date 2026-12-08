@@ -65,6 +65,14 @@ export function useLabelWebhook(locationId: string, enabled = true) {
   });
 }
 
+/**
+ * The status is read even with no connection. react-query's default (`online`) pauses a query
+ * while the browser is offline, and a paused one never settles: a press on "Print" waiting for
+ * the answer would then do nothing, where the browser way works offline. Asked anyway, the read
+ * fails at once and counts as "no webhook" (`useWebhookRoute`).
+ */
+export const STATUS_NETWORK_MODE = 'always' as const;
+
 /** Whether printing to the webhook is set up here: every member may ask. */
 export function useLabelWebhookStatus(locationId: string, enabled = true) {
   return useQuery({
@@ -73,6 +81,7 @@ export function useLabelWebhookStatus(locationId: string, enabled = true) {
     enabled,
     staleTime: 60_000,
     retry: false,
+    networkMode: STATUS_NETWORK_MODE,
   });
 }
 
