@@ -20,7 +20,6 @@ subjects when a release is cut (`scripts/release.sh`).
 - **deps:** patched glob, minimatch, cross-spawn and astro (#658) (5e7d15c)
 - **server:** a call's price-table cost rounds once, not per part (#657) (7c0b081)
 - **web:** a malformed escape in a link's fragment reads as no token (#656) (c4d063f)
-- the thing page follows naming until the name arrives (#654, closes #650, reported by @ITensEI) (f8924c2)
 - the thing page follows naming until the name arrives (#654, closes #650, reported by @ITensEI) (35ae643)
 - fetching the model list no longer bumps the provider's version (#655, closes #651, reported by @ITensEI) (a26fde2)
 
