@@ -156,6 +156,9 @@ export function usePrintLabel(
   const last = useRef<{ fingerprint: string; key: string } | null>(null);
   const busy = useRef(false);
   const m = useMutation<PrintResult, Error, PrintLabelBody>({
+    // Never held back for a connection that comes back: a paused send would go out later, even
+    // after "Print in browser instead", and the label would print twice. Offline fails at once.
+    networkMode: 'always',
     mutationFn: (body) => {
       const f = fingerprint(body);
       if (last.current?.fingerprint !== f) last.current = { fingerprint: f, key: newPrintKey() };

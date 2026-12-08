@@ -7,7 +7,7 @@
  * retry only when Kept gave no answer (offline, a proxy's 5xx) and renewed after any Kept answer;
  * one print runs at a time; and save/remove refresh the configuration and the status.
  */
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,7 +37,10 @@ const use = (state: MockState) => {
   return state;
 };
 beforeEach(() => use(ownerScenario()));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  onlineManager.setOnline(true);
+});
 
 const fail = async (p: Promise<unknown>) => {
   const e = await p.catch((x: unknown) => x);
@@ -207,6 +210,37 @@ describe('the label webhook hooks', () => {
     rerender();
     expect(result.current.mutate).toBe(mutate);
     expect(result.current.mutateAsync).toBe(mutateAsync);
+  });
+
+  it('a print with the connection gone fails at once and is never held back to send later', async () => {
+    // The status was read while online (the sheet opened on it), then the connection dropped.
+    // react-query's default network mode would pause the send ("Sending…" with no end) and send
+    // it when the connection returns, even after "Print in browser instead": a label twice.
+    const state = use(ownerScenario());
+    seedLabelWebhook(state, L);
+    const mock = createMockApi(state);
+    let printAttempts = 0;
+    vi.stubGlobal('fetch', ((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) === labelWebhookPaths.print(L)) {
+        printAttempts += 1;
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      return mock.fetch(input, init);
+    }) as typeof fetch);
+    const { result } = renderHook(() => usePrintLabel(L), { wrapper });
+    onlineManager.setOnline(false);
+    await act(async () => {
+      await result.current.mutateAsync({ target: THING }).catch(() => undefined);
+    });
+    expect(result.current.isPaused).toBe(false);
+    expect(result.current.error).toMatchObject({ code: 'offline' });
+    expect(printAttempts).toBe(1);
+    // The connection coming back sends nothing: the press already ended.
+    await act(async () => {
+      onlineManager.setOnline(true);
+    });
+    expect(printAttempts).toBe(1);
+    expect(labelsSent(state)).toHaveLength(0);
   });
 
   it('sends one Idempotency-Key per click, the same one only when no answer came', async () => {
