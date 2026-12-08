@@ -32443,3 +32443,19 @@ msgstr "Не вдалося розпізнати це фото (у відпов�
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "ШІ нічого не знайшов на цьому фото"
+
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "Мітки NFC"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Потрібна команда Prepare Kept NFC Tag на вашому iPhone."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "Показувати «Записати мітку NFC»"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Записати мітку NFC"

@@ -22498,3 +22498,19 @@ msgstr "Không thể đọc ảnh này (không có gì trong câu trả lời d�
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "AI không tìm thấy gì trong ảnh này"
+
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "Thẻ NFC"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Cần có phím tắt Prepare Kept NFC Tag trên iPhone của bạn."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "Hiện tùy chọn Ghi thẻ NFC"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Ghi thẻ NFC"

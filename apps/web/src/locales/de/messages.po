@@ -30456,3 +30456,19 @@ msgstr "Dieses Foto ließ sich nicht lesen (nichts in der Antwort war verwendbar
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "Die KI hat auf diesem Foto nichts gefunden"
+
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "NFC-Tags"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Erfordert den Kurzbefehl „Prepare Kept NFC Tag“ auf deinem iPhone."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "„NFC-Tag beschreiben“ anzeigen"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "NFC-Tag beschreiben"

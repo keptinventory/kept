@@ -12,6 +12,7 @@ import { useAllLocations } from '@/api/queries';
 import { useAppLock } from '@/components/device/app-lock';
 import { AppLockSettings } from '@/components/device/app-lock-settings';
 import { KeepOffline } from '@/components/device/keep-offline';
+import { NfcShortcutSetting } from '@/components/labels/write-nfc-tag';
 import { SettingsRouteError } from '@/components/on-demand-route-error';
 import { LoadingRows, Page, Section } from '@/components/page';
 import type { KeptOfflineRow } from '@/offline/db';
@@ -45,6 +46,9 @@ function DevicePage() {
     <Page title={t`This device`} back="/settings">
       <Section title={<Trans>App lock</Trans>}>
         <AppLockSettings keptCount={kept.length} />
+      </Section>
+      <Section title={<Trans>NFC tags</Trans>}>
+        <NfcShortcutSetting />
       </Section>
       {lock?.supported ? (
         <Section title={<Trans>Keep available offline</Trans>}>

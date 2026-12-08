@@ -30456,3 +30456,19 @@ msgstr "تعذّرت قراءة هذه الصورة (لم يكن في الإجا
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "لم يجد الذكاء الاصطناعي شيئًا في هذه الصورة"
+
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "ملصقات NFC"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "يتطلب اختصار Prepare Kept NFC Tag على iPhone."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "إظهار خيار كتابة ملصق NFC"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "كتابة ملصق NFC"

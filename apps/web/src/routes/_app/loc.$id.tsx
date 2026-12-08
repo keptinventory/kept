@@ -28,6 +28,7 @@ import {
   TagIcon,
 } from '@/components/icons';
 import { KindIcon } from '@/components/kind-icon';
+import { WriteNfcTag } from '@/components/labels/write-nfc-tag';
 import { LeaveLocation } from '@/components/leave-location';
 import {
   ErrorState,
@@ -181,6 +182,9 @@ function LocationBody({ location }: { location: LocationDetail }) {
               <TagIcon className="size-4" />
               <Trans>Print labels</Trans>
             </Link>
+          ) : null}
+          {access.moduleOn('labels') && access.can('labels.use') ? (
+            <WriteNfcTag path={`/loc/${location.id}`} />
           ) : null}
           {/* D158: the insurance report where money shows; incidents for their managers. */}
           {access.money ? (
