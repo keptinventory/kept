@@ -476,6 +476,25 @@ describe('who may call it with a token', () => {
     expect(res.statusCode).toBe(403);
     expect(rx.received).toHaveLength(0);
   });
+
+  it('a_write_token_limited_to_one_location_cannot_print_in_another_where_its_user_is_admin', async () => {
+    // ivy owns both locations and has a webhook in the second one; the token is limited to home.
+    ok(await put(ivy, base(), second));
+    ok(await put(ivy));
+    const bearer = await tokenOf(ivy, 'write');
+    const res = await bearer(`/api/v1/locations/${second.id}/label-webhook/print`, 'POST', {
+      target: { kind: 'thing', id: secondThing },
+    });
+    expect(res.statusCode, res.body).toBe(404);
+    expect(res.json().code).toBe('not_found');
+    expect(rx.received).toHaveLength(0);
+    // The same token does print where it is allowed, so the refusal is the scope, not the token.
+    const ok2 = await bearer(`/api/v1/locations/${home.id}/label-webhook/print`, 'POST', {
+      target: { kind: 'thing', id: drill },
+    });
+    expect(ok2.statusCode, ok2.body).toBe(200);
+    expect(rx.received).toHaveLength(1);
+  });
 });
 
 describe('what is sent, and how it is authenticated', () => {
