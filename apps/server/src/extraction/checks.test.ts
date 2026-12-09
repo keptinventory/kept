@@ -1,7 +1,8 @@
-import { vinValid } from '@kept/shared';
+import { parseLenient, ReceiptExtraction, vinValid } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
 import {
   type CheckContext,
+  check,
   checkLabel,
   checkReading,
   checkReceipt,
@@ -227,6 +228,29 @@ describe('checkReceipt', () => {
     const out = checkReceipt({ warranty_terms_printed: c('Drill'), lines }, ctx);
     expect(out.fields.warrantyTermsPrinted).toBeUndefined();
     expect(out.dropped).toEqual([{ path: 'warranty_terms_printed', reason: 'not_terms' }]);
+  });
+
+  it("names each line by its index in the model's answer, after the parse dropped one", () => {
+    // Line 1 has no description (required), so the parse drops it whole; line 2's quantity is
+    // too unsure to fill in, and its path must still say line 2, not the parse's line 1.
+    const raw = {
+      total: c(300),
+      lines: [
+        { description: c('Drill'), line_total: c(200) },
+        { quantity: c(1), line_total: c(1) },
+        { description: c('Bits'), quantity: c(2, 0.3), unit_price: c(50) },
+      ],
+    };
+    const parsed = parseLenient(ReceiptExtraction, raw);
+    if (!parsed) throw new Error('the receipt failed the parse');
+    expect(parsed.dropped).toEqual(['lines.1']);
+    const out = check('receipt', parsed.value, parsed.dropped, ctx);
+    expect(out.dropped).toEqual([
+      { path: 'lines.1', reason: 'schema' },
+      { path: 'lines.2.quantity', reason: 'low_confidence' },
+    ]);
+    // The stored lines stay numbered as kept: what the review and the purchase lines use.
+    expect(out.mode === 'receipt' && out.fields.lines.map((l) => l.index)).toEqual([0, 1]);
   });
 
   it('drops a date in the future and invented low-confidence warranty terms', () => {

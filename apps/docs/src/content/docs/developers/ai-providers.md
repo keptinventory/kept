@@ -130,10 +130,11 @@ and needed only when the answer names more than one (`keptObjects`): a box out o
 never rescaled.
 The parse records a record key the schema refuses (an alias language that isn't one) as `*`, never
 the key. `GET /api/v1/things/:id/extractions` lists each attempt's `dropped` paths with the rule each
-failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object by its
-index in the model's answer. Every path is walked against the schema of the attempt's mode and ends
-in `*` at the first part that doesn't fit, so a key the model made up is never shown, in rows stored
-before 1.14.12 too.
+failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object or the
+receipt line by its index in the model's answer (`modelIndexes`), even after the parse dropped an
+earlier one. The Inbox's view of a draft carries `found` too. Every path is walked against the
+schema of the attempt's mode and ends in `*` at the first part that doesn't fit, so a key the model
+made up is never shown, in rows stored before 1.14.12 too.
 
 A cap pauses the extraction (`paused_budget`); a provider limit makes it `waiting_provider`
 until the reset. Neither spends a retry. Fields below 0.6 confidence always wait for review.

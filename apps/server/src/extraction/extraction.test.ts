@@ -590,6 +590,12 @@ describe('several things in one photo (1.4)', () => {
     expect(await named(thingId)).toEqual({ name: null, colour: null, brand: null });
     const [latest] = await attempts(thingId);
     expect(latest).toMatchObject({ status: 'succeeded', applied: [], found: 0, dropped: [] });
+    // The inbox's draft says so too: its view carries `found` like the thing's history.
+    const listed = ok(
+      await call(t, `/api/v1/inbox?locationId=${home.id}`, { as: louis, method: 'GET' }),
+    ) as unknown as { items: { thing?: { id: string }; extraction?: Record<string, unknown> }[] };
+    const draft = listed.items.find((i) => i.thing?.id === thingId);
+    expect(draft?.extraction).toMatchObject({ status: 'succeeded', found: 0 });
   });
 
   it('one thing (the default schema) whose only object failed the parse fails as no_object too', async () => {
@@ -1080,6 +1086,36 @@ describe('RECEIPT', () => {
     expect(items.map((i) => i.kind)).toEqual(['currency', 'receipt']);
     expect(items[0]?.payload).toMatchObject({ seen: '$', options: ['USD', 'CAD'] });
     expect(items[1]?.payload).toMatchObject({ flagged: true });
+  });
+
+  it("names each dropped line field by the model's own line, after the parse dropped one", async () => {
+    const fileId = await up(louis);
+    const out = await capture(louis, { mode: 'receipt', files: [{ fileId, role: 'receipt' }] });
+    const purchaseId = out.purchaseId as string;
+    const { key } = await keyOf(fileId, 'receipt');
+    answers[key] = {
+      output: {
+        total: c(300),
+        lines: [
+          { description: c('Drill'), line_total: c(200) },
+          // No description: the parse drops the whole line.
+          { quantity: c(1), line_total: c(1) },
+          // Kept, its quantity too unsure to fill in.
+          { description: c('Bits'), quantity: c(2, 0.3), unit_price: c(100) },
+        ],
+      },
+    };
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    expect((await extraction(out.extraction.id))?.result?.dropped).toEqual([
+      { path: 'lines.1', reason: 'schema' },
+      { path: 'lines.2.quantity', reason: 'low_confidence' },
+    ]);
+    const pl = await own<{ description: string }>(
+      db,
+      'SELECT description FROM public.purchase_lines WHERE purchase_id = $1 ORDER BY sort',
+      [purchaseId],
+    );
+    expect(pl.map((l) => l.description)).toEqual(['Drill', 'Bits']);
   });
 
   // catalogue: POST /api/v1/purchases/:id/extract

@@ -70,11 +70,12 @@ llamadas hace, los tokens que consume y el coste según la tabla de precios, a p
   valores sugeridos para que los aceptes. Cada borrador rellenado con IA lleva una línea como
   "IA, Groq, 2,5 mil tokens", seguida de su coste y quién lo pagó; al tocarla se abre el detalle de
   la llamada, con el id de modelo completo.
-  Cuando la IA no encuentra nada en una foto del modo Objeto, la página del objeto dice "La IA no
-  encontró nada en esta foto". Cuando la respuesta nombra objetos pero ninguno se puede usar, la
-  página del objeto dice "No se pudo leer esta foto, nada de la respuesta se pudo usar" y la bandeja
-  de entrada dice "No se pudo leer esta foto (nada de la respuesta se pudo usar)", con **Volver a
-  ejecutar extracción** en la página del objeto y **Reintentar** en la bandeja de entrada.
+  Cuando la IA no encuentra nada en una foto del modo Objeto, la página del objeto y su borrador en
+  la bandeja de entrada dicen "La IA no encontró nada en esta foto". Cuando la respuesta nombra
+  objetos pero ninguno se puede usar, la página del objeto dice "No se pudo leer esta foto, nada de
+  la respuesta se pudo usar" y la bandeja de entrada dice "No se pudo leer esta foto (nada de la
+  respuesta se pudo usar)", con **Volver a ejecutar extracción** en la página del objeto y
+  **Reintentar** en la bandeja de entrada.
 - **Varios objetos en una foto** (modo Objeto; Administrador → Configuración, desactivado por
   defecto): la misma llamada nombra hasta 12 objetos en la foto. La primera rellena el borrador de la
   propia captura y conserva la foto; cada una de las demás se convierte en un borrador a su lado, en

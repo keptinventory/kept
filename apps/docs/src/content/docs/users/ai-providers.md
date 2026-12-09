@@ -65,7 +65,8 @@ some. Under **This month**, a bar per limit shows the spend so far.
   and types are filled in; prices, dates, serials and readings wait in the Inbox as suggested
   values for you to accept. Each AI-filled draft carries a line such as "AI, Groq, 2.5K tokens",
   followed by its cost and who paid; tapping it opens the call's detail, with the full model id.
-  When AI finds nothing in a Thing photo, the thing's page says "AI found nothing in this photo".
+  When AI finds nothing in a Thing photo, the thing's page and its Inbox draft say "AI found
+  nothing in this photo".
   When the answer names things but none of them can be used, the thing's page says "Couldn't read
   this photo, nothing in the answer could be used" and the Inbox says "Couldn't read this photo
   (nothing in the answer could be used)", with **Re-run extraction** on the thing's page and
