@@ -810,7 +810,7 @@ describe('a model listing or a connection test is not an edit of the provider (#
         async () => {
           const [w] = await own<{ n: number }>(
             db,
-            'SELECT count(*)::int AS n FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0',
+            'SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0',
           );
           expect(w?.n).toBe(n);
         },
