@@ -96,8 +96,13 @@ generation functions**. `ai/no-direct-calls.test.ts` fails on any `generateText`
    answer (`callTimeoutMs`: `wait_seconds`, read through `kept.ai_provider_wait`, 80 s unless set,
    10 to 240 s by `AI_WAIT_SECONDS` in `@kept/shared`), with no database transaction open.
    Embeddings keep 80 s. The most, 240 s, stays inside the 5-minute key and payer leases the call
-   holds, and the `extract`, `enrich-aliases` and `assistant-turn` job expiries are sized from it
-   (`jobs/policies.ts`), so pg-boss never runs a job again while its call still waits;
+   holds. The job expiries (`jobs/policies.ts`) count, for each call, the pacer's sleeps in place
+   (up to 3 × 10 s, step 2) before its wait: two calls for `extract` (a room photo's read and
+   merge), one for `enrich-aliases`, and for `assistant-turn` a last step started just inside the
+   turn's 180 s, its model call and then a query embedding for each of its at most four tool
+   calls. pg-boss doesn't expire those jobs, and run them again, while such a call still waits. A
+   search by meaning over locations paid by different providers embeds once for each provider,
+   which that count leaves out;
 5. maps the result to an outcome (`LEDGER_OUTCOMES`: `ok`, `refused`, `rate_limited`,
    `over_budget`, `provider_error`, `timeout`, `schema_invalid`, `truncated`);
 6. settles: works out the cost (`ai/cost.ts`), writes one `llm_calls` row and releases its leases.

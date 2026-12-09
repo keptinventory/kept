@@ -35,6 +35,9 @@ export const DEFAULT_REASONING: ReasoningLevel = 'low';
  */
 export const AI_WAIT_SECONDS = Object.freeze({ default: 80, min: 10, max: 240 });
 
+/** How long an embeddings request waits, in seconds, whatever a provider's wait for answers. */
+export const EMBED_WAIT_SECONDS = 80;
+
 /** A provider's wait as stored: a whole number of seconds in range, else the default. */
 export function aiWaitSeconds(value: unknown): number {
   return typeof value === 'number' &&

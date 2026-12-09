@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { AI_WAIT_SECONDS, TURN_LIMITS } from '@kept/shared';
+import { AI_WAIT_SECONDS, EMBED_WAIT_SECONDS, TURN_LIMITS } from '@kept/shared';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, type Person, peopleApp, person } from '../../test/people.js';
 import { asOwner, ownerTx, seedTenant, seedUser } from '../../test/tenancy.js';
+import { MAX_INLINE_SLEEPS, MAX_INLINE_WAIT_MS } from '../ai/pacing.js';
 import { ScopeError, withScope, withSystem } from '../db/scope.js';
 import {
   createBoss,
@@ -243,12 +244,13 @@ describe('policies and schedules', () => {
   });
 
   it('gives the capture jobs their policies', () => {
-    // A room photo's read and the merge after it are two calls of up to 4 minutes (#610).
+    // A room photo's read and the merge after it: two calls, each up to 30 s of the pacer's
+    // sleeps and then a 4-minute wait (#610).
     expect(JOB_POLICIES.extract).toEqual({
       retryLimit: 2,
       retryDelay: 20,
       retryBackoff: true,
-      expireInSeconds: 510,
+      expireInSeconds: 570,
     });
     expect(JOB_POLICIES['import-csv']).toEqual({
       retryLimit: 0,
@@ -326,12 +328,13 @@ describe('policies and schedules', () => {
   });
 
   it('gives the assistant and embedding jobs their policies', () => {
-    // A step may start just inside the turn's 180 s and wait up to 4 minutes (#610).
+    // A step may start just inside the turn's 180 s: its call (the pacer's 30 s and a 4-minute
+    // wait), then up to 4 tool calls that each embed a query (30 s and 80 s) (#610).
     expect(JOB_POLICIES['assistant-turn']).toEqual({
       retryLimit: 1,
       retryDelay: 5,
       retryBackoff: false,
-      expireInSeconds: 440,
+      expireInSeconds: 910,
     });
     expect(JOB_POLICIES['embed-thing']).toEqual({
       retryLimit: 3,
@@ -354,14 +357,20 @@ describe('policies and schedules', () => {
     expect(TENANT_REQUEST_QUEUES).not.toContain('webhook-fanout');
   });
 
-  it('lets every job that waits on a model outlast the longest wait a provider may set (#610)', () => {
-    const wait = AI_WAIT_SECONDS.max;
+  it('lets every job that waits on a model outlast its longest calls, pacing included (#610)', () => {
+    // Each call may first sleep in place for the pacer (ai/call.ts admitCall), then wait.
+    const pacing = (MAX_INLINE_SLEEPS * MAX_INLINE_WAIT_MS) / 1000;
+    const model = pacing + AI_WAIT_SECONDS.max;
+    const embed = pacing + EMBED_WAIT_SECONDS;
     // A floor plan's PDF page (up to 45 s) and one call; a room photo's read and its merge.
-    expect(JOB_POLICIES.extract.expireInSeconds).toBeGreaterThan(Math.max(45 + wait, 2 * wait));
-    expect(JOB_POLICIES['enrich-aliases'].expireInSeconds).toBeGreaterThan(wait);
+    expect(JOB_POLICIES.extract.expireInSeconds).toBeGreaterThan(Math.max(45 + model, 2 * model));
+    expect(JOB_POLICIES['enrich-aliases'].expireInSeconds).toBeGreaterThan(model);
+    // The last step starts just inside the turn's limit: its call, then its tool calls.
     expect(JOB_POLICIES['assistant-turn'].expireInSeconds).toBeGreaterThan(
-      TURN_LIMITS.turnTimeoutMs / 1000 + wait,
+      TURN_LIMITS.turnTimeoutMs / 1000 + model + TURN_LIMITS.maxToolCallsPerStep * embed,
     );
+    // One call, its sleeps included, stays inside the 5-minute key and payer leases.
+    expect(model).toBeLessThan(5 * 60);
     // The scoped transaction runJob() holds open, idle, outlasts the job itself.
     for (const name of ['extract', 'enrich-aliases', 'assistant-turn'] as const) {
       expect(heldTransactionSeconds(name), name).toBeGreaterThan(

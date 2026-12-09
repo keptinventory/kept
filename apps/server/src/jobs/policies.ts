@@ -5,7 +5,8 @@
 // server is often briefly away, and nothing runs for long. A job that exhausts its retries lands
 // in pg-boss's `failed` state, which the admin's failed-jobs list shows (jobs/failed.ts).
 
-import { AI_WAIT_SECONDS, TURN_LIMITS } from '@kept/shared';
+import { AI_WAIT_SECONDS, EMBED_WAIT_SECONDS, TURN_LIMITS } from '@kept/shared';
+import { MAX_INLINE_SLEEPS, MAX_INLINE_WAIT_MS } from '../ai/pacing.js';
 
 export type JobPolicy = {
   /** Retries after the first attempt (pg-boss `retryLimit`). */
@@ -25,13 +26,24 @@ const MAINTENANCE: JobPolicy = {
 };
 const MAIL: JobPolicy = { retryLimit: 5, retryDelay: 30, retryBackoff: true, expireInSeconds: 60 };
 
-/** The longest a model call may wait for its answer (#610: a provider's own setting, 80 s unless
- * set). A job that makes model calls outlasts it, or pg-boss would expire a job whose call is
- * still waiting and run it again beside it. */
-const MODEL_WAIT = AI_WAIT_SECONDS.max;
+/** The longest one call may take inside a job: up to `MAX_INLINE_SLEEPS` sleeps for the pacer
+ * (ai/call.ts admitCall), then its wait for the answer. A job that makes calls outlasts its
+ * longest run of them, or pg-boss would expire a job whose call is still waiting and run it
+ * again beside it. */
+const callSeconds = (waitSeconds: number) =>
+  (MAX_INLINE_SLEEPS * MAX_INLINE_WAIT_MS) / 1000 + waitSeconds;
+/** A model call at the longest wait a provider may set (#610; 80 s unless set): 30 + 240 s. */
+const MODEL_CALL = callSeconds(AI_WAIT_SECONDS.max);
+/** A query's embedding (search by meaning): 30 + 80 s. */
+const EMBED_CALL = callSeconds(EMBED_WAIT_SECONDS);
 /** A room photo's read and, for the last photo, the merge after it: two calls in one job. A floor
  * plan's PDF page (up to 45 s to draw) and its one call fit inside the same. */
-const EXTRACT_EXPIRY = 2 * MODEL_WAIT + 30;
+const EXTRACT_EXPIRY = 2 * MODEL_CALL + 30;
+/** An assistant turn starts no step after its 180 s (TURN_LIMITS); the last step's model call
+ * may then take its whole time, and the step's tool calls after it (at most
+ * `maxToolCallsPerStep`) may each embed a query for search by meaning. */
+const TURN_EXPIRY =
+  TURN_LIMITS.turnTimeoutMs / 1000 + MODEL_CALL + TURN_LIMITS.maxToolCallsPerStep * EMBED_CALL + 20;
 
 export const JOB_POLICIES = {
   'repair-orphans': MAINTENANCE,
@@ -120,13 +132,13 @@ export const JOB_POLICIES = {
   // Daily: abandoned import runs and their archives, after 7 days.
   'prune-imports': MAINTENANCE,
   // Step 6. An assistant turn: one retry, resuming after the last stored step so a
-  // paid call is never repeated. The turn starts no step after 180 s (TURN_LIMITS), and the last
-  // step's call may then wait its whole time.
+  // paid call is never repeated. Long enough for the last step a turn may start (TURN_EXPIRY);
+  // the stale-turn check in assistant/loop.ts reads the same expiry.
   'assistant-turn': {
     retryLimit: 1,
     retryDelay: 5,
     retryBackoff: false,
-    expireInSeconds: TURN_LIMITS.turnTimeoutMs / 1000 + MODEL_WAIT + 20,
+    expireInSeconds: TURN_EXPIRY,
   },
   // A thing's embedding: one provider request, like an extraction's.
   'embed-thing': { retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 90 },

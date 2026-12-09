@@ -193,12 +193,12 @@ Administrador → Configuración primero. Configuración, memoria y el perfil de
 [Ollama](/es/admin/ollama/).
 
 **Cuánto espera Kept:** en **Avanzado**, **Tiempo de espera de la respuesta** es cuánto espera Kept
-cada respuesta de este proveedor: de 10 a 240 segundos, 80 salvo que lo cambies. Un modelo local
-que tiene que cargarse antes de responder puede necesitar más. Una llamada que se queda sin tiempo
+cada respuesta de este proveedor: de 10 a 240 segundos, 80 salvo que lo cambies. Un modelo local que
+tiene que cargarse antes de responder puede necesitar más. Una llamada que se queda sin tiempo
 falla: una foto se intenta dos veces más y luego dice "No se pudo leer esta foto (el proveedor tardó
-demasiado)". **Guardar y probar** espera lo mismo, así que un proxy delante de Kept que corta las
-peticiones antes (nginx a los 60 segundos si no se le indica otra cosa) interrumpe la prueba. La
-búsqueda por significado mantiene sus propios 80 segundos.
+demasiado)". **Guardar y probar** hace dos llamadas seguidas y cada una espera lo mismo, así que un
+proxy delante de Kept que corta las peticiones antes (nginx a los 60 segundos si no se le indica
+otra cosa) interrumpe la prueba. La búsqueda por significado mantiene sus propios 80 segundos.
 
 ## Apagar la IA
 

@@ -33,7 +33,13 @@
  *   the same way. Vectors and inputs never reach the ledger or a log.
  */
 import type { BudgetTask, LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
-import { aiWaitSeconds, budgetTaskOf, EMBED_BATCH_MAX, estimateTextTokens } from '@kept/shared';
+import {
+  aiWaitSeconds,
+  budgetTaskOf,
+  EMBED_BATCH_MAX,
+  EMBED_WAIT_SECONDS,
+  estimateTextTokens,
+} from '@kept/shared';
 import {
   embedMany,
   generateText,
@@ -65,7 +71,7 @@ import {
 import { classifyError, providerErrorForLog } from './errors.js';
 import { estimateCall } from './estimate.js';
 import { createMockEmbeddingModel, createMockModel, type MockAnswers } from './mock.js';
-import type { ProviderLimits } from './pacing.js';
+import { MAX_INLINE_SLEEPS, type ProviderLimits } from './pacing.js';
 import type {
   BudgetGate,
   CapPauseReason,
@@ -127,7 +133,7 @@ export type AiRuntime = {
 };
 
 /** An embeddings request's wait: embeddings keep 80 s whatever a provider's wait for answers. */
-export const CALL_TIMEOUT_MS = 80_000;
+export const CALL_TIMEOUT_MS = EMBED_WAIT_SECONDS * 1000;
 
 /** How long a model call waits for the provider's answer: the provider's own setting (#610), 80 s
  * when it has none, never outside `AI_WAIT_SECONDS`. The jobs that make model calls outlast the
@@ -135,7 +141,6 @@ export const CALL_TIMEOUT_MS = 80_000;
 export function callTimeoutMs(rt: Pick<AiRuntime, 'callTimeoutMs'>, r: Resolved): number {
   return rt.callTimeoutMs ?? aiWaitSeconds(r.provider.waitSeconds) * 1000;
 }
-const MAX_INLINE_SLEEPS = 3;
 /** Holds for the provider's window shorter than this are waits, not ledger rows. */
 const HOLD_ROW_AFTER_MS = 60_000;
 

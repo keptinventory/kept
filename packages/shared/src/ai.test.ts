@@ -11,6 +11,7 @@ import {
   DEFAULT_MODELS,
   DEFAULT_REASONING,
   detectKind,
+  EMBED_WAIT_SECONDS,
   estimateImageTokens,
   estimateTextTokens,
   KIND_CONCURRENCY,
@@ -109,6 +110,8 @@ describe('defaults', () => {
     for (const v of [undefined, null, 9, 241, 80.5, Number.NaN, '120']) {
       expect(aiWaitSeconds(v), String(v)).toBe(80);
     }
+    // Embeddings keep their own 80 s whatever a provider's wait for answers.
+    expect(EMBED_WAIT_SECONDS).toBe(80);
   });
 
   it('has a data-use note key per kind', () => {
