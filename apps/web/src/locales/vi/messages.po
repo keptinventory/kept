@@ -22502,3 +22502,15 @@ msgstr "AI không tìm thấy gì trong ảnh này"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Máy rửa bát"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Thời gian chờ câu trả lời"
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Nhập một số nguyên giây, từ {min} đến {max}."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "Tính bằng giây, {usual} nếu bạn không đổi. Một mô hình cục bộ phải tải trước có thể cần lâu hơn."

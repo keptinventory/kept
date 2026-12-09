@@ -32447,3 +32447,15 @@ msgstr "ШІ нічого не знайшов на цьому фото"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Посудомийна машина"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Час очікування відповіді"
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Введіть ціле число секунд, від {min} до {max}."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "У секундах, {usual}, якщо не змінити. Локальній моделі, яку спершу треба завантажити, може знадобитися більше часу."

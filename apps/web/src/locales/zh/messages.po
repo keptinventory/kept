@@ -22054,3 +22054,15 @@ msgstr "AI 在此照片中未找到任何东西"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "洗碗机"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "等待回答的时间"
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "请输入整数秒数，{min} 到 {max}。"
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "单位为秒，默认 {usual}。需要先加载的本地模型可能需要更长时间。"

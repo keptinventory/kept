@@ -30460,3 +30460,15 @@ msgstr "لم يجد الذكاء الاصطناعي شيئًا في هذه ال�
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "غسالة صحون"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "مدة انتظار الإجابة"
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "أدخل عددًا صحيحًا من الثواني، من {min} إلى {max}."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "بالثواني، {usual} ما لم تغيّرها. قد يحتاج نموذج محلي يُحمَّل أولًا إلى وقت أطول."

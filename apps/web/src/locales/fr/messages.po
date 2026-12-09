@@ -30460,3 +30460,15 @@ msgstr "L'IA n'a rien trouvé sur cette photo"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Lave-vaisselle"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Délai d'attente de la réponse"
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Saisissez un nombre entier de secondes, de {min} à {max}."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "En secondes, {usual} sauf si vous le changez. Un modèle local qui doit d'abord se charger peut demander plus de temps."
