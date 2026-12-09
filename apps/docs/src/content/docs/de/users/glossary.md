@@ -200,7 +200,7 @@ endgültig.
 ## V
 
 **Fahrzeug**: ein Gegenstand, dessen Typ Fahrzeug oder ein Typ darunter ist: ein Auto, ein Motorrad, ein Fahrrad, ein
-Generator. Fahrzeuge bekommen Zählerstände, Services und Zeitpläne sowie Kraftstoff bei Vollständig. Ein Boiler hat Zähler,
+Generator. Fahrzeuge bekommen Zählerstände, Services und Zeitpläne sowie Kraftstoff bei der Voreinstellung Vollständig. Ein Boiler hat Zähler,
 ist aber kein Fahrzeug. [Fahrzeuge und Maschinen](/de/users/vehicles/)
 
 **Betrachter**: eine Rolle in einem Standort. Kann nur schauen und suchen. Geld ist versteckt, es sei denn, der Standort

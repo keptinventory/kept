@@ -1,6 +1,6 @@
 ---
 title: Module und Voreinstellungen
-description: "Was jeder Standort verfolgt: die Basis, Haushalt und Vollständig Voreinstellungen, die Module dahinter und was das Ausschalten eines davon bewirkt."
+description: "Was jeder Standort verfolgt: die Voreinstellungen Basis, Haushalt und Vollständig, die Module dahinter und was das Ausschalten eines davon bewirkt."
 ---
 
 Jeder Standort läuft auf einer **Voreinstellung**: einem Satz von **Modulen**, die zusammen eingeschaltet sind. Eine Voreinstellung ist ein Ausgangspunkt: ein Eigentümer oder Admin kann einzelne Module danach ein- oder ausschalten, und das Ausschalten eines blendet es nur aus. Nichts wird gelöscht.
