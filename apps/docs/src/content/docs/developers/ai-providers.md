@@ -64,7 +64,14 @@ again). It also writes `ai_providers.model_list`, which the price prefill, the s
 "model missing" and Test's vision settlement read; the picker never does. OpenRouter's embeddings
 models come from its second listing, `GET /api/v1/embeddings/models`, and `:free` models are
 marked `free`. Any model id may be saved for any kind; one the listing doesn't name is kept in
-`model_list` with `typed: true`, so it is never flagged as no longer offered.
+`model_list` with `typed: true`, so it is never flagged as no longer offered. Every write of
+`model_list` (a listing, a save, a Test) rebuilds it from the provider's row locked inside the
+write, so what another of them committed meanwhile is kept. A listing whose provider changed base
+URL or key while it was asking stores nothing and answers with the stored list. `model_list_at` is
+when the provider was last asked; a save that only adds a typed model leaves it, and the price
+prefill with it. A save or a Test clears this server process's ten-minute cache once committed, and a listing
+that read the row before such a clear doesn't cache its answer. With several web replicas, another
+replica's cache can stay stale until it expires; the stored `model_list` is right either way.
 
 **Token estimates** (`estimateTextTokens` in `packages/shared/src/ai.ts`) count text the way a
 byte-pair tokenizer splits it: a word of up to six ASCII letters is a token, digits three to a
