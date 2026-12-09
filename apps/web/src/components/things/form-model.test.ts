@@ -5,6 +5,7 @@ import {
   editableFields,
   formValues,
   mergeFields,
+  numberText,
   parseNumber,
   splitValues,
   toPatch,
@@ -202,10 +203,14 @@ describe('a repeatable field’s text as its values (#664)', () => {
     'keeps a decimal comma in a number field in %s',
     (locale) => {
       expect(splitValues('2,5, 3,75', locale)).toEqual(['2,5', '3,75']);
-      expect(splitValues('2,5, 3,75', locale).map(parseNumber)).toEqual([2.5, 3.75]);
+      expect(splitValues('2,5, 3,75', locale).map((x) => parseNumber(x, locale))).toEqual([
+        2.5, 3.75,
+      ]);
       expect(splitValues('0,5,', locale)).toEqual(['0,5']);
       expect(splitValues('2, 5', locale)).toEqual(['2', '5']);
-      expect(splitValues('1.234,5 ، 7', locale).map(parseNumber)).toEqual([1234.5, 7]);
+      expect(splitValues('1.234,5 ، 7', locale).map((x) => parseNumber(x, locale))).toEqual([
+        1234.5, 7,
+      ]);
     },
   );
 
@@ -213,7 +218,118 @@ describe('a repeatable field’s text as its values (#664)', () => {
     expect(splitValues('2.5, 3', 'en')).toEqual(['2.5', '3']);
     expect(splitValues('1,5', 'en')).toEqual(['1', '5']);
     expect(splitValues('1,5', 'zh')).toEqual(['1', '5']);
-    expect(splitValues('٢٫٥، ٣', 'ar-u-nu-arab').map(parseNumber)).toEqual([2.5, 3]);
+    expect(
+      splitValues('٢٫٥، ٣', 'ar-u-nu-arab').map((x) => parseNumber(x, 'ar-u-nu-arab')),
+    ).toEqual([2.5, 3]);
     expect(splitValues('1,5', 'ar-u-nu-latn')).toEqual(['1', '5']);
+  });
+});
+
+// A number field is read the way its reader writes numbers (the same rule as amount fields, #474):
+// "1,875" is one and seven eighths in German and one thousand eight hundred and seventy-five in
+// English. Read the other way, it is a silent 1000× error.
+describe('a number read in the reader’s language', () => {
+  const COMMA_DECIMAL = ['de', 'es', 'fr', 'it', 'uk', 'vi', 'en-DE'];
+
+  it.each(COMMA_DECIMAL)('%s: the comma is the decimal mark, points group', (locale) => {
+    expect(parseNumber('1,875', locale)).toBe(1.875);
+    expect(parseNumber('1.875', locale)).toBe(1875);
+    expect(parseNumber('1.000', locale)).toBe(1000);
+    expect(parseNumber('1.234,5', locale)).toBe(1234.5);
+    expect(parseNumber('0,5', locale)).toBe(0.5);
+    expect(parseNumber('-2,25', locale)).toBe(-2.25);
+    expect(parseNumber('12,3456', locale)).toBe(12.3456);
+    expect(parseNumber('', locale)).toBeNull();
+  });
+
+  it.each(COMMA_DECIMAL)('%s: what can’t be told apart is not a number', (locale) => {
+    expect(parseNumber('0.125', locale)).toBeNaN();
+    expect(parseNumber('1234.567', locale)).toBeNaN();
+    expect(parseNumber('1,234,567', locale)).toBeNaN();
+    expect(parseNumber('1,234.5', locale)).toBeNaN();
+    expect(parseNumber('2-1', locale)).toBeNaN();
+    expect(parseNumber('abc', locale)).toBeNaN();
+  });
+
+  it.each(['en', 'zh', 'ar-u-nu-latn'])(
+    '%s: the point is the decimal mark, commas group',
+    (locale) => {
+      expect(parseNumber('1,875', locale)).toBe(1875);
+      expect(parseNumber('1.875', locale)).toBe(1.875);
+      expect(parseNumber('1.000', locale)).toBe(1);
+      expect(parseNumber('1,234.5', locale)).toBe(1234.5);
+      // A comma that can't be grouping is a decimal comma, as in every amount field (D172).
+      expect(parseNumber('1.234,5', locale)).toBe(1234.5);
+      expect(parseNumber('0,5', locale)).toBe(0.5);
+      expect(parseNumber('-2,25', locale)).toBe(-2.25);
+      expect(parseNumber('1234,567', locale)).toBeNaN();
+    },
+  );
+
+  it('Arabic with Eastern digits: ٫ is the decimal mark, ٬ groups in threes only', () => {
+    const ar = 'ar-u-nu-arab';
+    expect(parseNumber('١٫٨٧٥', ar)).toBe(1.875);
+    expect(parseNumber('١٬٨٧٥', ar)).toBe(1875);
+    expect(parseNumber('١٬٠٠٠', ar)).toBe(1000);
+    expect(parseNumber('١٬٢٣٤٫٥', ar)).toBe(1234.5);
+    expect(parseNumber('٠٫٥', ar)).toBe(0.5);
+    expect(parseNumber('-٢٫٢٥', ar)).toBe(-2.25);
+    expect(parseNumber('١٢٬٣٤', ar)).toBeNaN();
+    expect(parseNumber('١٬٥', ar)).toBeNaN();
+  });
+
+  it('٬ groups as a comma does, in every language', () => {
+    for (const locale of ['de', 'en', 'ar-u-nu-arab', 'ar-u-nu-latn']) {
+      expect([locale, parseNumber('١٢٬٣٤', locale)]).toEqual([locale, Number.NaN]);
+      expect([locale, parseNumber('١٢٬٣٤٥', locale)]).toEqual([locale, 12345]);
+    }
+    expect(Number(westernNumber('١٢٬٣٤'))).toBeNaN();
+  });
+
+  it('a number field shows a number the way it reads it back, in every language', () => {
+    const tags = [
+      'ar-u-nu-arab',
+      'ar-u-nu-latn',
+      'de',
+      'en',
+      'en-DE',
+      'es',
+      'fr',
+      'it',
+      'uk',
+      'vi',
+      'zh',
+      'sv',
+    ];
+    const values = [0, 0.5, 1.875, 1000, 1234.5, -2.25, 12345.6789, 1.23456789, 1e-7, 2e12];
+    for (const tag of tags) {
+      for (const n of values) {
+        expect([tag, n, parseNumber(numberText(n, tag), tag)]).toEqual([tag, n, n]);
+      }
+    }
+    expect(numberText(1.875, 'de')).toBe('1,875');
+    expect(numberText(1234.5, 'de')).toBe('1234,5');
+    expect(numberText(-2.25, 'ar-u-nu-arab')).toBe('-٢٫٢٥');
+    expect(numberText('1.875', 'en')).toBe('1.875');
+    expect(numberText(null, 'de')).toBe('');
+    expect(numberText('not a number', 'de')).toBe('not a number');
+  });
+
+  it('the edit form shows a thing’s numbers that way, and saving it unchanged sends nothing', () => {
+    const typed = {
+      ...thing,
+      quantity: 1000,
+      fields: [...fields, field('lengths', 'number', { repeatable: true })],
+      custom: { length: 1.875, lengths: [1.875, 2] },
+    } as unknown as ThingView;
+    const base = formValues(typed, 'de');
+    expect(base.quantity).toBe('1000');
+    expect(base.custom.length).toBe('1,875');
+    expect(base.custom.lengths).toEqual(['1,875', '2']);
+    expect(toPatch(base, { ...base }, typed.fields, 'de')).toEqual({});
+    const mine = { ...base, custom: { ...base.custom, lengths: ['1,875', '2', '3,5'] } };
+    expect(toPatch(base, mine, typed.fields, 'de')).toEqual({
+      custom: { lengths: [1.875, 2, 3.5] },
+    });
   });
 });

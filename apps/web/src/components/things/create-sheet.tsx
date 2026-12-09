@@ -37,7 +37,7 @@ import { toast } from '@/components/ui/toast';
 import { readAmount } from '@/lib/amount';
 import { sep } from '@/lib/format';
 import { typeOfKey } from '@/lib/type-list';
-import { parseNumber } from './form-model';
+import { numberText, parseNumber } from './form-model';
 import { todayIn } from './household';
 import {
   CurrencyPicker,
@@ -135,7 +135,7 @@ export function CreateThingSheet({
     if (ty) setType(ty);
     if (p.brandId) setBrandId(p.brandId);
     if (p.model) setModel(p.model);
-    if (p.quantity !== undefined) setQuantity(String(p.quantity));
+    if (p.quantity !== undefined) setQuantity(numberText(p.quantity));
     setTemplate({
       id: x.id,
       name: x.name,
