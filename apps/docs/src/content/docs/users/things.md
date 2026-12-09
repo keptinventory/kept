@@ -7,6 +7,9 @@ A thing's page has its photos, its name and **ID**, its full path, and sections 
 tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loans**, **Claims**,
 **Links**, **Schedules** and **History**. Sections whose module is off in the location don't show.
 
+Its name, **ID** and path sit beside the photo, or above it on a phone. Under **Details**,
+the thing's notes come first.
+
 - **Edit** opens the fields in place. If someone else changed the same field since you opened it,
   Kept shows both values and asks: **Keep mine**, **Keep theirs** or **Edit**. Fields only one of
   you changed merge without asking.
