@@ -1,6 +1,6 @@
 ---
 title: Promemoria e notifiche
-description: "Cosa Kept ti ricorda, come funziona il centro notifiche, la configurazione dei canali per ntfy, Telegram e Apprise, e le impostazioni per luogo."
+description: "Cosa Kept ti ricorda, come funziona il centro notifiche, la configurazione dei canali per ntfy, Telegram, Apprise, Discord e Slack, e le impostazioni per luogo."
 ---
 
 Kept ti ricorda delle scadenze, delle garanzie in scadenza e delle scadenze di registrazione, dei documenti e degli oggetti che scadono, dei prestiti in ritardo, dei contatori non letti da poco, delle scorte basse, dei membri che si uniscono e lasciano, e dei limiti di spesa IA. **Tocca a te** nella Home mostra cosa è in scadenza o in ritardo; il campanello apre il centro notifiche, dove **Completa**, **Rimanda**, **Rinnova** e **Segna come restituito** agiscono sul posto.
@@ -38,7 +38,7 @@ Le colonne sono i tuoi canali:
 - **In Kept**: il centro notifiche e il Tocca a te di Home.
 - **Email**: all'indirizzo email del tuo account.
 - **Push**: al tuo telefono (dove è configurato il push).
-- **Webhook / ntfy / Telegram / Apprise**: dopo averne aggiunto uno, appare una colonna per ogni tipo.
+- **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: dopo averne aggiunto uno, appare una colonna per ogni tipo.
 
 Le notifiche relative ai membri e all'IA vanno solo a Kept e via email. Disattivando **In Kept** per un tipo, viene disattivato ovunque: nessun altro viene inviato per esso. Su un telefono, ogni tipo mostra i suoi canali come interruttori sotto.
 
@@ -67,6 +67,15 @@ Crea un bot con @BotFather, inviale un messaggio, poi aggiungi il suo token e il
 
 Quando il tuo server ha Apprise, incolla uno o più URL Apprise, come `discord://…`, per raggiungere Discord, Slack, Matrix, Signal e altro. Kept conserva tutti questi dati cifrati e non li mostra mai più.
 **Prova** invia uno ora.
+
+### Discord e Slack
+
+Crea un webhook in entrata per il canale in Discord o Slack e incolla il suo URL: quello di
+Discord inizia con `https://discord.com/api/webhooks/`, quello di Slack con `https://hooks.slack.com/services/`. Kept
+pubblica le stesse parole dell’email di promemoria, con un link per tornare a Kept. Nomi e note
+non possono menzionare nessuno né aggiungere un link proprio. Chiunque abbia l’URL può pubblicare
+nel canale, quindi Kept lo conserva cifrato e non lo mostra mai più. **Prova** invia uno ora. Se
+il servizio dice che il webhook non esiste più, rimuovilo e aggiungine uno nuovo.
 
 ## Promemoria sui prestiti
 

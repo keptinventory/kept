@@ -73,7 +73,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Mudanza de casa](/es/users/moving/)**: cajas numeradas, una etiqueta y una hoja de contenido para cada
   una, seguidas en la furgoneta, desempacadas mediante escaneo. Funciona sin conexión. Módulo: Mudanza de casa.
 - **[Recordatorios y notificaciones](/es/users/reminders/)**: garantías, servicios, documentos, préstamos y
-  bajo stock, en la app, por correo, notificación push, ntfy, Telegram y una fuente de calendario.
+  bajo stock, en la app, por correo, notificación push, ntfy, Telegram, Discord, Slack y una fuente de calendario.
   Módulo: Recordatorios.
 - **Objetos que se te acaban**: un mínimo por objeto; avisa cuando se agota. Módulo: Objetos que se te acaban.
 - **[Vehículos y máquinas](/es/users/vehicles/)**: lecturas, servicios, combustible y costos de funcionamiento.
