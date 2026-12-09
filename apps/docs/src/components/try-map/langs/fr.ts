@@ -287,6 +287,7 @@ const pack: Pack = {
     rack_42u: 'Baie serveur 42U',
     box: 'Boîte de rangement',
     washer: 'Lave-linge',
+    dishwasher: 'Lave-vaisselle',
     water_purifier: 'Purificateur d’eau',
     stick_vacuum: 'Aspirateur balai',
     workbench: 'Établi',

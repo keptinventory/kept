@@ -55,7 +55,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   plan si vous en avez un. Tailles en mètres ou en pieds et pouces. Parmi ses
   [formes](/fr/users/map-shapes/), un rayonnage dimensionné par sa largeur, sa profondeur, sa hauteur
   et ses tablettes, un îlot central dimensionné par sa largeur, sa profondeur et sa hauteur, un
-  purificateur d’eau, un four, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
+  purificateur d’eau, un four, un lave-vaisselle, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
 - **[Le graphe](/fr/users/graph/)** : les emplacements, boîtes et objets d'un lieu, en 2D ou en 3D.
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code

@@ -286,6 +286,7 @@ const pack: Pack = {
     rack_42u: 'Bastidor de servidor 42U',
     box: 'Caja de almacenamiento',
     washer: 'Lavadora',
+    dishwasher: 'Lavavajillas',
     water_purifier: 'Purificador de agua',
     stick_vacuum: 'Aspiradora escoba',
     workbench: 'Banco de trabajo',

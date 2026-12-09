@@ -32443,3 +32443,7 @@ msgstr "Не вдалося розпізнати це фото (у відпов�
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "ШІ нічого не знайшов на цьому фото"
+
+#: src/map/labels.ts
+msgid "Dishwasher"
+msgstr "Посудомийна машина"

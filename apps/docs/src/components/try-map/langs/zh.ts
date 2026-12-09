@@ -277,6 +277,7 @@ const pack: Pack = {
     rack_42u: '42U 服务器机柜',
     box: '储物箱',
     washer: '洗衣机',
+    dishwasher: '洗碗机',
     water_purifier: '净水器',
     stick_vacuum: '无线吸尘器',
     workbench: '工作台',

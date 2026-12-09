@@ -22050,3 +22050,7 @@ msgstr "无法识别此照片（回答中没有可用的内容）"
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "AI 在此照片中未找到任何东西"
+
+#: src/map/labels.ts
+msgid "Dishwasher"
+msgstr "洗碗机"
