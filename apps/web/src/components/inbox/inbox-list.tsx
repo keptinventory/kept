@@ -705,9 +705,16 @@ function useGroupOf() {
           <span className="min-w-0 [overflow-wrap:anywhere]">
             {who ? <bdi>{who}</bdi> : null}
             {who ? sep() : null}
-            <Trans>
-              {when}, {count} captured, <bdi>{where}</bdi>
-            </Trans>
+            {item.source?.kind === 'connection' ? (
+              // A connection's drafts (#501) weren't captured: they were added for review.
+              <Trans>
+                {when}, {count} added, <bdi>{where}</bdi>
+              </Trans>
+            ) : (
+              <Trans>
+                {when}, {count} captured, <bdi>{where}</bdi>
+              </Trans>
+            )}
           </span>
           {nameable.length > 1 ? (
             <Button

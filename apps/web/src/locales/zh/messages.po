@@ -22062,3 +22062,7 @@ msgstr "由 {who} 添加"
 #: src/components/inbox/item-card.tsx
 msgid "Added by a connection"
 msgstr "由外部连接添加"
+
+#: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}，已添加 {count} 件，<0>{where}</0>"

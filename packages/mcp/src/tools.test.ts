@@ -109,25 +109,25 @@ describe('TOOL_DEFS', () => {
     }
   });
 
-  it('draft_thing takes add_thing’s items but a new place: a draft makes no place', () => {
+  it('draft_thing takes add_thing’s items; a new place is read only to say it was left out', () => {
     const add = Object.keys(TOOL_DEFS.add_thing.input.shape.items.element.shape).sort();
     const draft = Object.keys(TOOL_DEFS.draft_thing.input.shape.items.element.shape).sort();
-    expect(draft).toEqual(add.filter((k) => k !== 'new_place'));
+    expect(draft).toEqual(add);
     const input = TOOL_DEFS.draft_thing.input;
     const item = { name: 'Kettle', purchase: { shop: 'Ace', price: '39.99', currency: 'EUR' } };
     expect(input.safeParse({ items: [item] }).success).toBe(true);
-    expect(input.safeParse({ items: [{ ...item, new_place: { name: 'Attic' } }] }).success).toBe(
-      true,
+    // Kept to be reported in not_set, never made: the schema the model reads says so.
+    const parsed = input.parse({ items: [{ ...item, new_place: { name: 'Attic' } }] }) as {
+      items: Record<string, unknown>[];
+    };
+    expect(parsed.items[0]?.new_place).toEqual({ name: 'Attic' });
+    expect(TOOL_DEFS.draft_thing.input.shape.items.element.shape.new_place.description).toMatch(
+      /not_set/,
     );
+    const notSet = TOOL_DEFS.draft_thing.output.shape.not_set.unwrap().element;
     expect(
-      Object.keys(
-        (
-          input.parse({ items: [{ ...item, new_place: { name: 'Attic' } }] }) as {
-            items: Record<string, unknown>[];
-          }
-        ).items[0] ?? {},
-      ),
-    ).not.toContain('new_place');
+      notSet.parse({ item: 0, field: 'new_place', untrusted: { value: 'Attic' } }),
+    ).toBeTruthy();
     expect(input.safeParse({ items: [] }).success).toBe(false);
     expect(TOOL_DEFS.draft_thing.annotations.destructiveHint).toBe(false);
   });

@@ -22510,3 +22510,7 @@ msgstr "Được thêm bởi {who}"
 #: src/components/inbox/item-card.tsx
 msgid "Added by a connection"
 msgstr "Được thêm bởi một kết nối"
+
+#: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} đã thêm, <0>{where}</0>"

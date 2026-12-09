@@ -173,6 +173,8 @@ export async function listConsumables(
     `r.location_id = ${p(locationId)}::uuid`,
     't.deleted_at IS NULL',
     `t.lifecycle = 'in_use'`,
+    // A draft keeps its minimum but isn't stock until a person accepts it (#501, 0192).
+    `t.review_state <> 'draft'`,
   ];
   if (q.state === 'low') where.push(LOW);
   if (q.placeId) where.push(`t.place_id = ${p(q.placeId.toLowerCase())}::uuid`);
@@ -326,7 +328,8 @@ export async function lowStockCount(client: pg.ClientBase): Promise<number> {
   const { rows } = await client.query<{ n: number }>(
     `SELECT count(*)::int AS n
        FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
-      WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND ${LOW}
+      WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
+        AND ${LOW}
         AND kept.module_on(r.location_id, 'consumables') AND ${notHidden('r.location_id')}`,
   );
   return rows[0]?.n ?? 0;

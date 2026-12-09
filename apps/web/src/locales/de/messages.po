@@ -30468,3 +30468,7 @@ msgstr "Hinzugefügt von {who}"
 #: src/components/inbox/item-card.tsx
 msgid "Added by a connection"
 msgstr "Hinzugefügt von einer Verbindung"
+
+#: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} hinzugefügt, <0>{where}</0>"

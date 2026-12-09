@@ -87,8 +87,12 @@ audited `thing.capture` as the token and undoable like a capture, then an inbox 
 a person, through `kept.token_actor_names()` as History does, and renders it, the purchase and the
 notes as text. Accept and Discard are the Inbox's own (`accept()`, `discard()` in
 `inbox/service.ts`); accepting also confirms the draft's purchase (`purchase.confirm`), which the
-accept's Undo leaves confirmed. A draft makes no place and no tag: an unknown tag is reported in
-`not_set`. No `thing.created` webhook fires until a person accepts. The REST twin is
+accept's Undo leaves confirmed. A draft makes no place and no tag: an unknown tag, or a
+`new_place`, is left out and reported in `not_set`. A draft never sends `thing.created`;
+accepting it sends `thing.updated`, as a capture's does. Until it is accepted, its expiry and its
+"keep at least" stay off the agenda, Consumables, Home and the map, so it reminds no one
+(migration 0192). A token holds at most 500 open drafts in a location; past that `draft_thing`
+and the REST twin refuse until some are reviewed. The REST twin is
 `POST /api/v1/inbox/drafts` (`POST /things`' body, a write token); reviewing stays with the app.
 
 **A place's form.** `update_place` takes what the place page changes: its name and kind

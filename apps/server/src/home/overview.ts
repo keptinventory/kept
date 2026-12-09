@@ -249,7 +249,8 @@ async function lowStock(client: pg.ClientBase) {
     `WITH low AS MATERIALIZED (
        SELECT r.location_id, t.id, t.name, t.quantity, r.min_quantity
          FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
-        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.quantity < r.min_quantity
+        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
+          AND t.quantity < r.min_quantity
           AND kept.module_on(r.location_id, 'consumables') AND ${notHidden('r.location_id')})
      SELECT
        (SELECT coalesce(json_agg(c), '[]'::json) FROM (

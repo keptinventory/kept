@@ -1,9 +1,10 @@
 import type pg from 'pg';
 import { undoableUntil } from '../audit/undo.js';
 import { openInboxItem } from '../capture/service.js';
+import { conflict } from '../http/errors.js';
 import { type CreateInput, type Ctx, insertThing } from '../things/service.js';
 
-// Things added as drafts for the Inbox (#501, D411): the MCP tool `draft_thing` and its REST twin
+// Things added as drafts for the Inbox (#501, D412): the MCP tool `draft_thing` and its REST twin
 // POST /api/v1/inbox/drafts. A draft is what Capture makes when it has no name: a thing with
 // `review_state = 'draft'` and an open `draft` inbox item, so the Inbox's own Accept (validation,
 // `thing.update`, the field provenance) and Discard (the trash, undoable) finish it. Nothing new is
@@ -20,6 +21,11 @@ import { type CreateInput, type Ctx, insertThing } from '../things/service.js';
 //   as for a capture.
 // - the role and the location are the create's own: `things.edit` where the caller may write, and
 //   for a token only in its locations (RLS on things and inbox_items).
+// - a connection holds at most OPEN_DRAFTS_PER_CONNECTION open drafts in a location (D412), so a
+//   client in a loop can't bury a person's Inbox: past that, 409 until someone reviews some.
+
+/** The most open drafts one connection may have waiting in one location's Inbox (D412). */
+export const OPEN_DRAFTS_PER_CONNECTION = 500;
 
 export type DraftMade = { thingId: string; itemId: string | null; purchaseId: string | null };
 
@@ -40,6 +46,7 @@ export async function insertDraft(
   opts: { batchId: string; until?: Date },
 ): Promise<DraftMade> {
   const until = opts.until ?? undoableUntil();
+  await roomForDraft(ctx, body.locationId.toLowerCase());
   const thingId = await insertThing(ctx, body, {
     draft: true,
     captureBatchId: opts.batchId,
@@ -59,6 +66,35 @@ export async function insertDraft(
     payload: draftSource(ctx),
   });
   return { thingId, itemId, purchaseId };
+}
+
+/**
+ * Refuses a connection's draft past OPEN_DRAFTS_PER_CONNECTION open ones in the location: items
+ * still open, naming this token as their source, whose thing isn't in the trash (a discarded
+ * draft waits hidden behind it). Under a transaction lock per token and location, so two calls at
+ * once can't both take the last one. A person's own drafts aren't counted.
+ */
+async function roomForDraft(ctx: Pick<Ctx, 'client' | 'scope'>, locationId: string): Promise<void> {
+  const tokenId = ctx.scope.tokenId?.toLowerCase();
+  if (!tokenId) return;
+  await ctx.client.query('SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))', [
+    `inbox-drafts:${tokenId}`,
+    locationId,
+  ]);
+  const { rows } = await ctx.client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public.inbox_items i
+       JOIN public.things t ON t.id = i.thing_id
+      WHERE i.location_id = $1 AND i.kind = 'draft' AND i.resolved_at IS NULL
+        AND t.deleted_at IS NULL
+        AND i.payload -> 'source' ->> 'kind' = 'connection'
+        AND i.payload -> 'source' ->> 'tokenId' = $2`,
+    [locationId, tokenId],
+  );
+  if ((rows[0]?.n ?? 0) >= OPEN_DRAFTS_PER_CONNECTION) {
+    throw conflict(
+      `This connection already has ${OPEN_DRAFTS_PER_CONNECTION} drafts waiting in this location’s Inbox, the most it may have. Someone accepts or discards some in Kept first.`,
+    );
+  }
 }
 
 /** The purchase a thing's purchase line belongs to, if it has one. */

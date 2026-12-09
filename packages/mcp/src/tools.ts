@@ -478,9 +478,14 @@ export const addThingItem = z
   })
   .extend(z.object(thingFields).partial().shape);
 
-/** One item of `draft_thing` (#501): add_thing's, without `new_place` (a draft makes no place
- * before a person has checked it; it waits in an existing place, a container or Unplaced). */
-export const draftThingItem = addThingItem.omit({ new_place: true });
+/** One item of `draft_thing` (#501): add_thing's. A draft makes no place before a person has
+ * checked it (it waits in an existing place, a container or Unplaced), so `new_place` is read only
+ * to report in `not_set` that it was left out (D412). */
+export const draftThingItem = addThingItem.extend({
+  new_place: addThingItem.shape.new_place.describe(
+    'Not made for a draft: left out and reported in not_set. Use place_id or leave it Unplaced',
+  ),
+});
 
 /** Gear in a rack (#373): its height and its unit, as the thing page's position sheet sets them;
  * update_thing changes them, move_thing sets them on the way in (#547). */
@@ -1008,13 +1013,13 @@ export const TOOL_DEFS = Object.freeze({
         }),
       ),
       places: z.array(placeRef),
-      /** A type or tag named for an item that Kept doesn't have; the draft was saved without it
-       * (a draft makes no tag). `item` is the index in `items`. */
+      /** A type or tag named for an item that Kept doesn't have, or a new place: the draft was
+       * saved without it (a draft makes no tag and no place). `item` is the index in `items`. */
       not_set: z
         .array(
           z.object({
             item: z.number().int().min(0),
-            field: z.enum(['type', 'tag']),
+            field: z.enum(['type', 'tag', 'new_place']),
             untrusted: z.object({ value: z.string() }),
           }),
         )

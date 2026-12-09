@@ -13,18 +13,20 @@ import { type TestDb, testDb } from '../../test/db.js';
 import { act, type InboxPageJson, inbox } from '../../test/inbox.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { createLocation, type Json, type Loc, ok, own, place } from '../../test/things.js';
+import { runScan } from '../reminders/scan.js';
 import { runTool } from '../tools/context.js';
 import type { ToolContext } from '../tools/types.js';
 
 // #501: things added as drafts that wait in the Inbox (MCP `draft_thing`, REST
 // POST /api/v1/inbox/drafts), over real personal tokens. Ibrahim owns Home and Office (every
-// module); Louis is a member of Home, Talia a viewer of Home.
+// module); Louis and Bruce are members of Home, Talia a viewer of Home.
 
 let db: TestDb;
 let t: TestApp;
 let ibrahim: Person;
 let louis: Person;
 let talia: Person;
+let bruce: Person;
 let home: Loc;
 let office: Loc;
 
@@ -39,10 +41,12 @@ beforeAll(async () => {
   ibrahim = await person(t, db, 'ibrahim');
   louis = await person(t, db, 'louis');
   talia = await person(t, db, 'talia');
+  bruce = await person(t, db, 'bruce');
   home = await createLocation(t, db, ibrahim, 'complete', 'Home');
   office = await createLocation(t, db, ibrahim, 'complete', 'Office');
   await join(db, home.id, louis.userId, 'member');
   await join(db, home.id, talia.userId, 'viewer');
+  await join(db, home.id, bruce.userId, 'member');
   ok(
     await call(t, `/api/v1/accounts/${home.accountId}/tags`, {
       as: ibrahim,
@@ -234,15 +238,31 @@ describe('draft_thing', () => {
     const refused = await draftTool(asToken(talia, read, 'read'), { items: [kettle()] });
     expect(isToolError(refused)).toBe(true);
 
-    // A viewer's role never writes, whatever the token says.
-    const viewer = await draftTool(
+    // A viewer's role never writes. A write token can't be held by a viewer (0070: one isn't
+    // made for a viewer's location, and a role dropping to viewer takes the location off it):
+    // Peter made his as a member and is a viewer now, so his token no longer reaches Home.
+    const peter = await person(t, db, 'peter');
+    await join(db, home.id, peter.userId, 'member');
+    const peters = await token(peter, 'write', [home.id]);
+    await own(
+      db,
+      `UPDATE public.memberships SET role = 'viewer' WHERE location_id = $1 AND user_id = $2`,
+      [home.id, peter.userId],
+    );
+    const viewer = await draftTool(asToken(peter, peters), {
+      location_id: home.id,
+      items: [kettle({ name: 'Viewer kettle' })],
+    });
+    expect(isToolError(viewer) && viewer.error).toBe('tool_unavailable');
+    // Talia, a viewer, asking with write scope: the role check is what refuses.
+    const asViewer = await draftTool(
       {
         ...asToken(talia, read, 'write'),
-        principal: { userId: talia.userId, mfa: false, scope: 'write', tokenId: read.id },
+        principal: { userId: talia.userId, mfa: false, scope: 'write' },
       },
-      { items: [kettle({ name: 'Viewer kettle' })] },
+      { location_id: home.id, items: [kettle({ name: 'Viewer kettle' })] },
     );
-    expect(isToolError(viewer)).toBe(true);
+    expect(isToolError(asViewer) && asViewer.error).toBe('forbidden');
 
     // Ibrahim's token holds Home only; he owns Office too.
     const homeOnly = await token(ibrahim, 'write', [home.id]);
@@ -385,7 +405,9 @@ describe('draft_thing', () => {
       ],
     });
     expect(data.placed).toEqual([{ item: 0, status: 'unplaced', place: null }]);
+    // The client learns both were left out: the place it asked for and the tag Kept hasn't got.
     expect(data.not_set).toEqual([
+      { item: 0, field: 'new_place', untrusted: { value: 'Attic' } },
       { item: 0, field: 'tag', untrusted: { value: 'Wedding gifts' } },
     ]);
     const after = await own<{ places: number; tags: number }>(
@@ -419,6 +441,143 @@ describe('draft_thing', () => {
   });
 });
 
+describe('a draft waits for a person', () => {
+  const cairoDay = async (offset: number) =>
+    (
+      await own<{ d: string }>(
+        db,
+        `SELECT ((now() AT TIME ZONE 'Africa/Cairo')::date + $1::int)::text AS d`,
+        [offset],
+      )
+    )[0]?.d as string;
+  const agendaOf = (thingId: string) =>
+    own<{ source_type: string }>(
+      db,
+      'SELECT source_type FROM public.agenda_items WHERE thing_id = $1 ORDER BY source_type',
+      [thingId],
+    );
+  const lowOn = async (as: Person) => {
+    const homeRes = ok(await call(t, '/api/v1/home', { as })) as unknown as Answer;
+    const summary = ok(await call(t, '/api/v1/summary', { as })) as unknown as Answer;
+    const low = ok(
+      await call(t, `/api/v1/consumables?locationId=${home.id}&state=low`, { as }),
+    ) as unknown as { items: { thing: { id: string } }[] };
+    return {
+      home: homeRes.attention.lowStock as number,
+      summary: (summary.locations as Answer[]).find((l) => l.id === home.id)?.counts
+        .lowStock as number,
+      listed: low.items.map((i) => i.thing.id),
+    };
+  };
+  const scan = () =>
+    runScan({
+      pools: db.pools,
+      channels: {
+        email: { send: async () => ({ status: 'sent' }) },
+        webpush: { send: async () => ({ status: 'sent' }) },
+        webhook: { send: async () => ({ status: 'sent' }) },
+      },
+      send: async () => {},
+    });
+  const remindersOf = (ids: string[]) =>
+    own<{ source_type: string }>(
+      db,
+      `SELECT source_type FROM public.reminder_occurrences WHERE source_id = ANY($1::uuid[])
+        ORDER BY source_type`,
+      [ids],
+    );
+
+  it('keeps a draft’s expiry and its minimum off the agenda, low stock and reminders until it is accepted', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const before = await lowOn(louis);
+    const data = await drafted(asToken(louis, tok), {
+      items: [
+        {
+          name: 'AA cells',
+          type: 'Batteries',
+          quantity: 1,
+          keep_at_least: 4,
+          expires_on: await cairoDay(-1),
+        },
+      ],
+    });
+    const id = data.things[0].id as string;
+    const rule = (
+      await own<{ id: string }>(db, 'SELECT id FROM public.stock_rules WHERE thing_id = $1', [id])
+    )[0]?.id as string;
+    expect(rule).toBeTruthy();
+
+    expect(await agendaOf(id)).toEqual([]);
+    const waiting = await lowOn(louis);
+    expect(waiting.home).toBe(before.home);
+    expect(waiting.summary).toBe(before.summary);
+    expect(waiting.listed).not.toContain(id);
+    await scan();
+    expect(await remindersOf([id, rule])).toEqual([]);
+
+    const item = await itemOf(id);
+    const res = await act(t, louis, item?.id as string, 'accept', {}, item?.row_version);
+    expect(res.statusCode, res.body).toBe(200);
+
+    expect(await agendaOf(id)).toEqual([{ source_type: 'stock' }, { source_type: 'thing_expiry' }]);
+    const accepted = await lowOn(louis);
+    expect(accepted.home).toBe(before.home + 1);
+    expect(accepted.summary).toBe(before.summary + 1);
+    expect(accepted.listed).toContain(id);
+    await scan();
+    expect((await remindersOf([id, rule])).map((r) => r.source_type)).toEqual([
+      'stock',
+      'thing_expiry',
+    ]);
+  });
+
+  it('holds at most 500 open drafts per connection in a location, then refuses with the limit', async () => {
+    const tok = await token(bruce, 'write', [home.id]);
+    const other = await token(bruce, 'write', [home.id]);
+    // 499 open drafts from this token, seeded as kept_owner; a discarded one doesn't count.
+    await own(
+      db,
+      `WITH t AS (
+         INSERT INTO public.things (id, location_id, place_id, name, review_state, created_by)
+         SELECT gen_random_uuid(), $1, $2, 'Seeded draft ' || n, 'draft', $3
+           FROM generate_series(1, 500) n
+         RETURNING id, name)
+       INSERT INTO public.inbox_items (location_id, kind, thing_id, created_by, payload)
+       SELECT $1, 'draft', t.id, $3,
+              jsonb_build_object('source', jsonb_build_object('kind', 'connection', 'tokenId', $4::text))
+         FROM t`,
+      [home.id, home.unplacedId, bruce.userId, tok.id],
+    );
+    await own(
+      db,
+      `UPDATE public.things SET deleted_at = now() WHERE name = 'Seeded draft 500' AND location_id = $1`,
+      [home.id],
+    );
+    const last = await drafted(asToken(bruce, tok), { items: [kettle({ name: 'Draft 500' })] });
+    expect(last.things).toHaveLength(1);
+
+    const refused = await draftTool(asToken(bruce, tok), {
+      items: [kettle({ name: 'Draft 501' })],
+    });
+    expect(isToolError(refused) && refused.error).toBe('conflict');
+    expect(isToolError(refused) && refused.hint).toMatch(/500/);
+    const rest = await bearer(tok.secret, '/api/v1/inbox/drafts', {
+      locationId: home.id,
+      placeId: home.unplacedId,
+      name: 'Draft 501 by REST',
+    });
+    expect(rest.statusCode, rest.body).toBe(409);
+    expect(
+      await own(db, `SELECT 1 FROM public.things WHERE name IN ('Draft 501', 'Draft 501 by REST')`),
+    ).toEqual([]);
+
+    // Another connection of the same person has its own 500.
+    expect(
+      (await drafted(asToken(bruce, other), { items: [kettle({ name: 'Other' })] })).things,
+    ).toHaveLength(1);
+  });
+});
+
 describe('POST /api/v1/inbox/drafts', () => {
   // catalogue: POST /api/v1/inbox/drafts
   it('makes a draft for the Inbox with a write token, audited as the token; a read token is refused', async () => {
@@ -444,6 +603,19 @@ describe('POST /api/v1/inbox/drafts', () => {
       [made.thingId],
     );
     expect(audit).toEqual([{ action: 'thing.capture', actor_type: 'token', actor_id: tok.id }]);
+
+    // A token posts only into its own locations: Ibrahim's Home token, into his Office.
+    const homeOnly = await token(ibrahim, 'write', [home.id]);
+    const outside = await bearer(homeOnly.secret, '/api/v1/inbox/drafts', {
+      locationId: office.id,
+      placeId: office.unplacedId,
+      name: 'Kettle outside the token',
+    });
+    // Not found, as for any location the token doesn't reach: nothing says it exists.
+    expect(outside.statusCode, outside.body).toBe(404);
+    expect(
+      await own(db, `SELECT 1 FROM public.things WHERE name = 'Kettle outside the token'`),
+    ).toEqual([]);
 
     const read = await token(louis, 'read', [home.id]);
     const refused = await bearer(read.secret, '/api/v1/inbox/drafts', {

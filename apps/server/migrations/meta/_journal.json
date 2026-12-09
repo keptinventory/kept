@@ -1324,6 +1324,13 @@
       "when": 1796554397426,
       "tag": "0188_late_costing_rounds_once",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1796841600000,
+      "tag": "0192_drafts_off_the_agenda",
+      "breakpoints": true
     }
   ]
 }

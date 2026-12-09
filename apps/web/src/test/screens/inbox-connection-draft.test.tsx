@@ -79,6 +79,19 @@ describe('a draft a connection added', () => {
     );
   });
 
+  it('heads a connection’s drafts as added, not captured', async () => {
+    const state = connectionDraft();
+    const driver = state.capture.inbox.find((i) => i.id === I.driver);
+    for (const i of state.capture.inbox)
+      if (i.batchId && i.batchId === driver?.batchId)
+        i.source = { kind: 'connection', name: 'Mail' };
+    await renderApp('/inbox?f.kind=draft', { state, digits: 'western' });
+    const list = await screen.findByRole('list', { name: 'Inbox' }, { timeout: 3000 });
+    await within(list).findByRole('article', { name: HOSTILE }, { timeout: 3000 });
+    expect(list.textContent).toMatch(/\d+ added, Garage › Shelves/);
+    expect(list.textContent).not.toMatch(/\d+ captured, Garage › Shelves/);
+  });
+
   it('says "a connection" when the connection can’t be named', async () => {
     const state = connectionDraft();
     const item = state.capture.inbox.find((i) => i.id === I.driver);

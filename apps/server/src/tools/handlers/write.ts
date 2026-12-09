@@ -245,7 +245,11 @@ export const addThing: Handler<'add_thing'> = {
 };
 
 /** add_thing's and draft_thing's `not_set`: a type, brand or tag an item named that wasn't set. */
-type NotSet = { item: number; field: 'type' | 'brand' | 'tag'; untrusted: { value: string } }[];
+type NotSet = {
+  item: number;
+  field: 'type' | 'brand' | 'tag' | 'new_place';
+  untrusted: { value: string };
+}[];
 
 /**
  * An item's own fields as insertThing() takes them, its place aside: the type and the person by
@@ -322,9 +326,10 @@ async function itemFields(
 }
 
 // ---------------------------------------------------------------------------------------------
-// draft_thing (#501, D411): add_thing's items saved as drafts that wait in the Inbox, as a capture
+// draft_thing (#501, D412): add_thing's items saved as drafts that wait in the Inbox, as a capture
 // without a name does (inbox/drafts.ts). No place and no tag is made for a draft: an item waits in
-// the place or container it names, else Unplaced, and a tag no tag has is reported in `not_set`.
+// the place or container it names, else Unplaced; a `new_place` and a tag Kept hasn't got are left
+// out and reported in `not_set`, so the client learns they were ignored.
 // Each draft is its own undoable `thing.capture`; one call's drafts are one batch in the Inbox.
 // ---------------------------------------------------------------------------------------------
 
@@ -360,6 +365,9 @@ export const draftThing: Handler<'draft_thing'> = {
         target = { placeId: unplaced };
         placed.push({ item: i, status: 'unplaced', place: null });
       }
+      if (item.new_place) {
+        notSet.push({ item: i, field: 'new_place', untrusted: { value: item.new_place.name } });
+      }
       const made = await insertDraft(
         op,
         {
@@ -390,7 +398,8 @@ export const draftThing: Handler<'draft_thing'> = {
         ...(notSet.length > 0
           ? {
               not_set: notSet.filter(
-                (n): n is NotSet[number] & { field: 'type' | 'tag' } => n.field !== 'brand',
+                (n): n is NotSet[number] & { field: 'type' | 'tag' | 'new_place' } =>
+                  n.field !== 'brand',
               ),
             }
           : {}),
