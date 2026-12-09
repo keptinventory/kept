@@ -1547,3 +1547,109 @@ describe('a corner sofa with its chaise, beside the sofa (#571)', () => {
       expect(shapeWordsByLang('corner_sofa')[lang].length, lang).toBeGreaterThan(0);
   });
 });
+
+describe('a dishwasher of its own, apart from the washing machine (#648)', () => {
+  it.each([
+    'Dishwasher',
+    'Dish washer',
+    'Bosch dishwasher',
+    'Freestanding dishwasher',
+    'Dishwashing machine',
+    'Lave-vaisselle',
+    'Lave-vaisselle Bosch',
+    'Machine à laver la vaisselle',
+    'Geschirrspüler',
+    'Spülmaschine',
+    'Geschirrspülmaschine',
+    'Lavastoviglie',
+    'Lavavajillas',
+    'غسالة صحون',
+    'غسالة أطباق',
+    'غسالة الصحون',
+    'Посудомийна машина',
+    'Посудомийка',
+    'Máy rửa bát',
+    'Máy rửa chén',
+    'Máy rửa chén bát',
+  ])('%s gets the dishwasher, given by itself', (name) => givenBy(name, 'dishwasher'));
+
+  it('keeps the washing machine and the dryer the washer', () => {
+    for (const name of [
+      'Washing machine',
+      'Washer',
+      'Tumble dryer',
+      'Lave-linge',
+      'Waschmaschine',
+      'Lavatrice',
+      'Lavadora',
+      'غسالة',
+      'Máy giặt',
+    ])
+      givenBy(name, 'washer');
+  });
+
+  it('gives its tablets, salt, rinse aid or basket no dishwasher', () => {
+    for (const name of [
+      'Dishwasher tablets',
+      'Dishwasher tabs',
+      'Dishwasher pods',
+      'Dishwasher salt',
+      'Dishwasher rinse aid',
+      'Dishwasher detergent',
+      'Dishwasher cleaner',
+      'Dishwasher cutlery basket',
+      'Dishwasher filter',
+      'Dishwasher hose',
+      'Dishwasher-safe lunch box',
+      'Pastilles lave-vaisselle',
+      'Sel pour lave-vaisselle',
+      'Geschirrspüler Tabs',
+      'Pastiglie per lavastoviglie',
+      'Sale per lavastoviglie',
+      'Pastillas para lavavajillas',
+      'Sal para lavavajillas',
+      'أقراص غسالة الصحون',
+      'ملح غسالة الصحون',
+    ])
+      expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'dishwasher', from: 'name' });
+  });
+
+  it('asks between the sink and the dishwasher for Spanish "lavaplatos", which names both', () => {
+    const s = suggestShapes({ name: 'Lavaplatos' });
+    expect(s.shapes.map((x) => x.model).slice(0, 2)).toEqual(
+      expect.arrayContaining(['sink', 'dishwasher']),
+    );
+    expect(s.confident).toBe(false);
+  });
+
+  it('stands on the floor at 87 × 59.6 × 57 cm, found by its own words and no longer the washer’s', () => {
+    const m = mapModel('dishwasher');
+    expect([m.w, m.d, m.h]).toEqual([0.596, 0.57, 0.87]);
+    expect(m.kind).toBe('thing');
+    expect(m.small).toBeUndefined();
+    expect(SHAPE_GROUP.dishwasher).toBe('kitchen');
+    for (const q of ['dishwasher', 'dish wa', 'lave-vaisselle', 'geschirrsp', 'lavastoviglie'])
+      expect(searchShapes(q)[0], q).toBe('dishwasher');
+    expect(searchShapes('lavavajillas', {}, 'es')[0]).toBe('dishwasher');
+    expect(searchShapes('غسالة صحون', {}, 'ar')[0]).toBe('dishwasher');
+    expect(searchShapes('máy rửa bát', {}, 'vi')[0]).toBe('dishwasher');
+    expect(searchShapes('посудомийна', {}, 'uk')[0]).toBe('dishwasher');
+    expect(searchShapes('dishwasher')).not.toContain('washer');
+    expect(searchShapes('washing machine')[0]).toBe('washer');
+    for (const w of [
+      'dishwasher',
+      'lave vaisselle',
+      'geschirrspüler',
+      'spülmaschine',
+      'lavastoviglie',
+      'غسالة صحون',
+    ])
+      expect(SHAPE_WORDS.washer, w).not.toContain(w);
+    for (const lang of SHAPE_LANGS)
+      expect(shapeWordsByLang('dishwasher')[lang].length, lang).toBeGreaterThan(0);
+    // A large appliance suggests it with the fridge, the washing machine and the oven.
+    expect(
+      suggestShapes({ name: 'Bosch', typeKey: 'large_appliance' }).shapes.map((s) => s.model),
+    ).toContain('dishwasher');
+  });
+});

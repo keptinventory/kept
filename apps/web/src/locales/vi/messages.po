@@ -22498,3 +22498,7 @@ msgstr "Không thể đọc ảnh này (không có gì trong câu trả lời d�
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "AI không tìm thấy gì trong ảnh này"
+
+#: src/map/labels.ts
+msgid "Dishwasher"
+msgstr "Máy rửa bát"
