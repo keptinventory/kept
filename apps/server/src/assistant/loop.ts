@@ -17,7 +17,7 @@ import {
 } from '@kept/shared';
 import type pg from 'pg';
 import { FOREVER } from '../ai/breaker.js';
-import { type CallResult, callModel, requestTokens } from '../ai/call.js';
+import { type CallResult, callModel, isInterrupted, requestTokens } from '../ai/call.js';
 import type { KeptMessage, ToolCallOut } from '../ai/convert.js';
 import { allowanceLevel } from '../ai/extract.js';
 import type { AiDeps } from '../ai/routes.js';
@@ -58,6 +58,11 @@ import { noAnswer, viewerRefusal } from './words.js';
 //   A viewer whose model still reaches for a write gets Kept's fixed sentence, no card;
 // - an answer's links to things no tool showed this turn are reduced to text (D179), and the
 //   answer cites the locations of its links and the turn's.
+//
+// When Kept stops (#688, `stopping`), the step's model call is aborted and settled, and the turn
+// is handed back before any next call: `queued` again (`interrupted`), its stored steps kept, and
+// its job sent again in the same transaction, so the next process takes it at once. That is this
+// run's last write. A crash hands nothing back: the turn waits out the job's expiry (claim).
 
 export type LoopDeps = {
   pools: Pick<Pools, 'app'>;
@@ -70,6 +75,8 @@ export type LoopDeps = {
   now?: () => Date;
   /** Wall-clock milliseconds, for the turn's 180 s (tests shorten it). */
   clock?: () => number;
+  /** Aborted when Kept begins a graceful stop (#688): the turn is handed back (handBack). */
+  stopping?: AbortSignal;
 };
 
 export type TurnJobData = { turnId: string; locale: string };
@@ -127,6 +134,27 @@ async function claim(
     );
     return { turn: { ...t, status: 'running' }, context: t.context, userId: scope.userId };
   });
+}
+
+/**
+ * Kept is stopping (#688): the turn goes back to `queued` and its job is sent again for now, in one
+ * transaction, unless it was cancelled meanwhile. The caller returns at once: nothing of this run
+ * is written after it. Without a sender (a test), pg-boss's retry brings it back instead.
+ */
+async function handBack(
+  deps: LoopDeps,
+  scope: Scope,
+  data: TurnJobData,
+  now: Date,
+): Promise<TurnOutcome> {
+  const send = deps.sendLater;
+  if (!send) {
+    await finish(deps, scope, data.turnId, 'queued', { reason: 'interrupted' });
+    throw new RetryTurn('interrupted');
+  }
+  return finish(deps, scope, data.turnId, 'queued', { reason: 'interrupted' }, (client) =>
+    send(client, data, now),
+  );
 }
 
 /** Ends the turn unless it was cancelled meanwhile. */
@@ -284,6 +312,8 @@ async function steps(
   };
 
   while (step < TURN_LIMITS.maxSteps) {
+    // A stop before this step's call: the steps stored so far stay, and no call is made.
+    if (deps.stopping?.aborted) return handBack(deps, scope, data, now());
     if (clock() - started > TURN_LIMITS.turnTimeoutMs) {
       return answerWith(
         deps,
@@ -410,7 +440,11 @@ async function steps(
       requestId,
       attempt,
       jobId: job?.id ?? turn.id,
+      ...(deps.stopping ? { signal: deps.stopping } : {}),
     });
+    // Cut short by the stop: the call is settled, this step is not stored, and the next process
+    // makes it again.
+    if (isInterrupted(result)) return handBack(deps, scope, data, now());
     step += 1;
 
     // The model's outcome.

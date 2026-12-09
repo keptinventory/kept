@@ -14,7 +14,8 @@
  * 4. With no transaction open, `generateText` with `maxRetries: 0`, `maxOutputTokens` (the JSON
  *    allowance plus the reasoning allowance), the provider's reasoning setting and the provider's
  *    wait for an answer (80 s unless set, #610; `callTimeoutMs`). Structured output is the wire
- *    JSON Schema, unvalidated; the caller's `parse` (parseLenient) decides what survives.
+ *    JSON Schema, unvalidated; the caller's `parse` (parseLenient) decides what survives. The
+ *    caller's `signal` (Kept stopping, #688) ends the wait too: an `interrupted()` call.
  * 5. The result maps to a D206 outcome; a `length` finish is `truncated`, never retried.
  * 6. The cost (cost.ts), the ledger row (never a prompt, image, reply, provider message or key),
  *    the settlement and its 80%/100% crossings. Every reserved call settles and every lease is
@@ -180,6 +181,9 @@ export type CallRequest<T> = {
   requestId: string;
   attempt: number;
   jobId: string;
+  /** Aborted when Kept begins a graceful stop (#688): the call ends at once and answers
+   * `interrupted()`, so the job can hand its work back to the next process. */
+  signal?: AbortSignal;
 };
 
 export type ProviderPauseReason =
@@ -233,6 +237,22 @@ export type CallResult<T> =
       toolCalls?: ToolCallOut[];
       reasoning?: string | null;
     };
+
+/** A call's error code when Kept began stopping (#688). */
+export const INTERRUPTED = 'interrupted';
+
+/**
+ * A call that Kept's stop ended (#688): its `signal` was aborted before the request went (no
+ * ledger row, `callId` empty) or while it waited for the answer (one `sent` row, outcome
+ * `timeout`, settled on what the provider reported). It says nothing about the provider: the
+ * breaker and the provider's window are left as they were.
+ */
+export function interrupted(callId = ''): Extract<CallResult<never>, { status: 'failed' }> {
+  return { status: 'failed', outcome: 'timeout', errorCode: INTERRUPTED, retryable: true, callId };
+}
+
+export const isInterrupted = (r: { status: string; errorCode?: string }): boolean =>
+  r.status === 'failed' && r.errorCode === INTERRUPTED;
 
 /** D202: only EXIF-free images reach a provider. Throws on a violation. */
 export async function assertSendable(images: readonly ImageInput[]): Promise<void> {
@@ -429,6 +449,7 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
     ...over,
   });
 
+  if (req.signal?.aborted) return interrupted();
   // 2. The provider's side: breaker, token window, key concurrency.
   const admitted = await admitCall(
     rt,
@@ -444,6 +465,8 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
   let reservation: Reservation | null = null;
   let settled = false;
   try {
+    // Kept began stopping while the pacer held the call: nothing is sent.
+    if (req.signal?.aborted) return interrupted();
     // 3. Kept's budgets and caps.
     const reserveAt = rt.now();
     const price = await rt.prices(provider.kind, resolved.provider.model, reserveAt);
@@ -512,6 +535,7 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
     let value: T | null = null;
     let toolCalls: ToolCallOut[] = [];
     let reasoning: string | null = null;
+    let stopped = false;
     const messages: ModelMessage[] = [
       ...toModelMessages(history),
       ...(req.text || req.images.length ? [{ role: 'user' as const, content }] : []),
@@ -538,7 +562,9 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
         maxOutputTokens: req.maxOutputTokens,
         ...(settings.reasoning ? { reasoning: settings.reasoning } : {}),
         ...(settings.providerOptions ? { providerOptions: settings.providerOptions } : {}),
-        abortSignal: AbortSignal.timeout(callTimeoutMs(rt, resolved)),
+        abortSignal: req.signal
+          ? AbortSignal.any([AbortSignal.timeout(callTimeoutMs(rt, resolved)), req.signal])
+          : AbortSignal.timeout(callTimeoutMs(rt, resolved)),
       });
       usage = {
         inputTokens: result.usage.inputTokens ?? null,
@@ -572,6 +598,12 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
     } catch (e) {
       const c = classifyError(e, rt.now());
       ({ outcome, errorCode, httpStatus, retryable, pauses, signal } = c);
+      if (req.signal?.aborted) {
+        // Kept's stop ended it, not the provider (#688).
+        stopped = true;
+        ({ outcome, errorCode, retryable } = interrupted());
+        pauses = false;
+      }
       outputLimit = c.outputLimit ?? null;
       retryAfterMs = c.retryAfterMs ?? null;
       headers =
@@ -609,11 +641,14 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
     }
     const latencyMs = Math.round(performance.now() - t0);
     const doneAt = rt.now();
-    const limits: ProviderLimits | null = await rt.pacer.observe(
-      provider,
-      { headers, signal, outputTokens: usage.outputTokens, outputLimit, retryAfterMs },
-      doneAt,
-    );
+    // An interrupted call tells the breaker and the provider's window nothing.
+    const limits: ProviderLimits | null = stopped
+      ? null
+      : await rt.pacer.observe(
+          provider,
+          { headers, signal, outputTokens: usage.outputTokens, outputLimit, retryAfterMs },
+          doneAt,
+        );
     await rt.pacer.release(lease);
     lease = null;
 

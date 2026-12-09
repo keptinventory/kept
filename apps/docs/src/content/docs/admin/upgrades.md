@@ -17,6 +17,11 @@ docker compose up -d
 Your own build from a checkout instead: `git pull`, `docker build -t kept:local .`, then
 `docker compose up -d` with `KEPT_IMAGE=kept:local`.
 
+An assistant reply, a photo being read or an alias batch that is waiting on the AI when Kept stops
+is handed back, not dropped: the new version picks it up as soon as it runs, and the reply carries
+on from its last step. Only a crash (the container killed, the host losing power) leaves that work
+until its job expires, up to about 15 minutes for a reply.
+
 A release can change `compose.yaml` too; its notes say so. Download the release's file over yours
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, or
 `compose.full.yaml` if you run that one); `.env` stays as it is.

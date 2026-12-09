@@ -15,6 +15,7 @@ import {
   sendInTx,
   sendTenantJob,
   sendTenantJobs,
+  stopTakingJobs,
   type TenantJobContext,
 } from './boss.js';
 import { jobAdmin } from './failed.js';
@@ -619,6 +620,37 @@ describe('the maintenance jobs', () => {
       ops: [{ idempotency_key: 'op-mid-00001' }, { idempotency_key: 'op-new-00001' }],
       inbox: [{ code: 'BBBBBB' }, { code: 'CCCCCC' }],
     });
+  });
+});
+
+describe('a graceful stop (#688)', () => {
+  it('takes no more jobs once it begins, and lets the running one finish', async () => {
+    const name = `stopping-${randomUUID()}`;
+    const ran: string[] = [];
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => {
+      release = r;
+    });
+    const job = defineJob({
+      name,
+      kind: 'system',
+      policy: NO_RETRY,
+      handler: async (data) => {
+        ran.push((data as { n: string }).n);
+        if ((data as { n: string }).n === 'first') await held;
+      },
+    });
+    expect(await registerJobs(boss, [job], { pools: db.pools, ...FAST })).toEqual([name]);
+    const first = (await boss.send(name, { n: 'first' })) as string;
+    await until(async () => (await jobState(first)) === 'active');
+    await stopTakingJobs(boss, [name]);
+    // What a hand-back sends again: left for the next process.
+    const handedBack = (await boss.send(name, { n: 'handed back' })) as string;
+    release();
+    await until(async () => (await jobState(first)) === 'completed');
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(ran).toEqual(['first']);
+    expect(await jobState(handedBack)).toBe('created');
   });
 });
 

@@ -53,14 +53,24 @@ let box3: string;
 let instanceProvider: string;
 let homeProvider: string;
 
-// The scripted model: each provider request takes the next step.
-const script: (LanguageModelV4GenerateResult | Error)[] = [];
+// The scripted model: each provider request takes the next step. HANG is a request that waits
+// for its answer until it is aborted (Kept stopping, #688).
+const HANG = Symbol('hang');
+const script: (LanguageModelV4GenerateResult | Error | typeof HANG)[] = [];
 const prompts: LanguageModelV4CallOptions[] = [];
 const model = new MockLanguageModelV4({
   doGenerate: async (options) => {
     prompts.push(options);
     const next = script.shift();
     if (!next) throw new Error('the script is empty');
+    if (next === HANG) {
+      return new Promise<never>((_, reject) => {
+        const signal = options.abortSignal;
+        const stop = () => reject(signal?.reason ?? new DOMException('aborted', 'AbortError'));
+        if (signal?.aborted) stop();
+        else signal?.addEventListener('abort', stop, { once: true });
+      });
+    }
     if (next instanceof Error) throw next;
     return next;
   },
@@ -1386,5 +1396,200 @@ describe('privacy, pauses and redaction', () => {
     });
     expect(() => turnJobData({ turnId: 'nope' })).toThrow();
     expect(canonicalJson({ b: 1, a: 2 })).toBe('{"a":2,"b":1}');
+  });
+});
+
+describe('when Kept stops (#688)', () => {
+  type Resent = { turnId: string; startAfter: Date };
+  /** The worker's deps as the job builds them, with Kept's stop and the re-send recorded. */
+  function stoppable() {
+    const stopping = new AbortController();
+    const resent: Resent[] = [];
+    const deps: LoopDeps = {
+      ...loop,
+      stopping: stopping.signal,
+      sendLater: async (_client, data, startAfter) => {
+        resent.push({ turnId: data.turnId, startAfter });
+      },
+    };
+    return { stopping, resent, deps };
+  }
+  const turnRow = (turnId: string) =>
+    own<{ status: string; status_reason: string | null; steps: number; finished_at: Date | null }>(
+      db,
+      `SELECT status, status_reason, steps, finished_at FROM public.assistant_turns WHERE id = $1`,
+      [turnId],
+    ).then((r) => r[0]);
+  /** What the run stored: the model's messages and the tool results, never the question. */
+  const messagesOf = (turnId: string) =>
+    own<{ role: string; step: number }>(
+      db,
+      `SELECT role, step FROM public.assistant_messages
+        WHERE turn_id = $1 AND role <> 'user' ORDER BY created_at, id`,
+      [turnId],
+    );
+
+  it('a turn waiting on the model is handed back: queued, sent again, the call settled', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+      kind: 'location',
+      id: home.id,
+    });
+    const { stopping, resent, deps } = stoppable();
+    script.push(HANG);
+    const running = runTurn(
+      deps,
+      scopeOf(louis),
+      { turnId, locale: 'en' },
+      {
+        id: crypto.randomUUID(),
+        retryCount: 0,
+        retryLimit: 1,
+      },
+    );
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    const at = Date.now();
+    stopping.abort();
+    expect(await running).toEqual({ status: 'queued', reason: 'interrupted' });
+    // Back to queued, its stored steps kept, nothing of the cut step stored.
+    expect(await turnRow(turnId)).toEqual({
+      status: 'queued',
+      status_reason: 'interrupted',
+      steps: 0,
+      finished_at: null,
+    });
+    expect(await messagesOf(turnId)).toEqual([]);
+    // Its job sent again for now, on the hand-back's own transaction.
+    expect(resent).toHaveLength(1);
+    expect(resent[0]?.turnId).toBe(turnId);
+    expect(resent[0]?.startAfter.getTime()).toBeLessThanOrEqual(Date.now());
+    expect(resent[0]?.startAfter.getTime()).toBeGreaterThanOrEqual(at - 1000);
+    // The cut call: one sent row, settled, its leases let go, the provider not blamed.
+    expect(
+      (await ledger()).map((r) => ({ task: r.task, sent: r.sent, outcome: r.outcome })),
+    ).toEqual([{ task: 'assistant_turn', sent: true, outcome: 'timeout' }]);
+    expect(
+      await own(db, `SELECT error_code FROM public.llm_calls WHERE thread_id IS NOT NULL`),
+    ).toEqual([{ error_code: 'interrupted' }]);
+    expect(await own(db, 'SELECT lease_key FROM public.ai_leases')).toEqual([]);
+    expect(
+      await own(
+        db,
+        `SELECT 1 FROM public.ai_breakers
+          WHERE provider_id = $1 AND (cardinality(recent_errors) > 0 OR reason IS NOT NULL)`,
+        [homeProvider],
+      ),
+    ).toEqual([]);
+    // The next process takes it at once: a fresh job, no stale wait.
+    script.push(answer('In Box 3.'));
+    expect(
+      await run(louis, turnId, { id: crypto.randomUUID(), retryCount: 0, retryLimit: 1 }),
+    ).toEqual({ status: 'done' });
+    expect(prompts).toHaveLength(2);
+    expect((await turnRow(turnId))?.status).toBe('done');
+  });
+
+  it('a stop between steps keeps the stored step and pays for no call it would repeat', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+      kind: 'location',
+      id: home.id,
+    });
+    const { stopping, resent, deps } = stoppable();
+    script.push(
+      calls({ id: 'c1', name: 'where_is', input: { query: 'HDMI', location_id: home.id } }),
+      HANG,
+    );
+    const running = runTurn(deps, scopeOf(louis), { turnId, locale: 'en' });
+    await vi.waitFor(() => expect(prompts).toHaveLength(2));
+    stopping.abort();
+    expect(await running).toEqual({ status: 'queued', reason: 'interrupted' });
+    expect(await turnRow(turnId)).toMatchObject({ status: 'queued', steps: 1 });
+    expect(await messagesOf(turnId)).toEqual([
+      { role: 'assistant', step: 1 },
+      { role: 'tool', step: 1 },
+    ]);
+    expect(resent).toHaveLength(1);
+    // The next run resumes after the stored step: only the cut call is made again.
+    script.push(answer('In Box 3.'));
+    expect(await run(louis, turnId)).toEqual({ status: 'done' });
+    expect(prompts).toHaveLength(3);
+    expect((await ledger()).map((r) => [r.task, r.outcome])).toEqual([
+      ['assistant_turn', 'ok'],
+      ['assistant_followup', 'timeout'],
+      ['assistant_followup', 'ok'],
+    ]);
+  });
+
+  it('a turn claimed after the stop began makes no call and is handed straight back', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?');
+    const { stopping, resent, deps } = stoppable();
+    stopping.abort();
+    script.push(answer('never asked'));
+    expect(await runTurn(deps, scopeOf(louis), { turnId, locale: 'en' })).toEqual({
+      status: 'queued',
+      reason: 'interrupted',
+    });
+    expect(prompts).toHaveLength(0);
+    expect(await ledger()).toEqual([]);
+    expect(resent).toHaveLength(1);
+  });
+
+  it('the old run writes nothing after its hand-back, while the next run owns the turn', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+      kind: 'location',
+      id: home.id,
+    });
+    const { stopping, deps } = stoppable();
+    script.push(HANG);
+    const running = runTurn(deps, scopeOf(louis), { turnId, locale: 'en' });
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    stopping.abort();
+    await running;
+    // The next process claims it and is mid-call; the old run has ended and changes nothing.
+    script.push(HANG);
+    const next = stoppable();
+    const second = runTurn(next.deps, scopeOf(louis), { turnId, locale: 'en' });
+    await vi.waitFor(() => expect(prompts).toHaveLength(2));
+    const before = await own<{ j: string }>(
+      db,
+      `SELECT row_to_json(t)::text AS j FROM public.assistant_turns t WHERE id = $1`,
+      [turnId],
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(
+      await own<{ j: string }>(
+        db,
+        `SELECT row_to_json(t)::text AS j FROM public.assistant_turns t WHERE id = $1`,
+        [turnId],
+      ),
+    ).toEqual(before);
+    expect((await turnRow(turnId))?.status).toBe('running');
+    expect(await messagesOf(turnId)).toEqual([]);
+    next.stopping.abort();
+    expect(await second).toEqual({ status: 'queued', reason: 'interrupted' });
+  });
+
+  it('a crash hands nothing back: the turn stays running until its job could have expired', async () => {
+    const { turnId } = await ask(louis, 'Crashed?');
+    // A worker that died mid-call: the row says running, nothing was sent again.
+    await own(db, `UPDATE public.assistant_turns SET status = 'running' WHERE id = $1`, [turnId]);
+    const expiry = JOB_POLICIES['assistant-turn'].expireInSeconds * 1000;
+    const at = (ms: number) => ({ ...loop, now: () => new Date(Date.now() + ms) });
+    expect(
+      await runTurn(
+        at(60_000),
+        scopeOf(louis),
+        { turnId, locale: 'en' },
+        {
+          id: crypto.randomUUID(),
+          retryCount: 0,
+          retryLimit: 1,
+        },
+      ),
+    ).toEqual({ status: 'skipped', why: 'not_runnable' });
+    expect(prompts).toHaveLength(0);
+    script.push(answer('Taken over.'));
+    expect(await runTurn(at(expiry + 60_000), scopeOf(louis), { turnId, locale: 'en' })).toEqual({
+      status: 'done',
+    });
   });
 });

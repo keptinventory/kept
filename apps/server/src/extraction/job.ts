@@ -34,6 +34,11 @@
  *    - a THING answer whose every object was dropped → `failed`, `no_object` (D409, #649), with
  *      the dropped paths in `result`; an empty list from the model itself succeeds with nothing
  *      applied and `found: 0` ("AI found nothing in this photo").
+ * 5. **Kept stopping** (#688, `stopping`): the call is aborted and settled, or not made, and the
+ *    photo is handed back: `queued` (`interrupted`) and sent again for now in one transaction,
+ *    spending no attempt, for the next process to read at once. Nothing of this run is written
+ *    after it. A crash hands nothing back: the `running` row waits out the job's expiry (claim).
+ *    A room's merge (room/finish.ts) is not cut short: pg-boss's stop timeout bounds it.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -48,7 +53,7 @@ import {
 import type pg from 'pg';
 import sharp from 'sharp';
 import { FOREVER } from '../ai/breaker.js';
-import type { CallResult, ImageInput } from '../ai/call.js';
+import { type CallResult, type ImageInput, isInterrupted } from '../ai/call.js';
 import { toDbTime } from '../ai/db-run.js';
 import { type Extracted, extract } from '../ai/extract.js';
 import type { AiDeps } from '../ai/routes.js';
@@ -88,6 +93,8 @@ export type ExtractionJobDeps = {
   files: FileStorage | null;
   /** Sends `extract` again for `startAfter`, on the given scoped transaction (a pause). */
   sendLater: (client: pg.ClientBase, extractionId: string, startAfter: Date) => Promise<void>;
+  /** Aborted when Kept begins a graceful stop (#688): the photo is handed back (handBack). */
+  stopping?: AbortSignal;
   log: { info: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void };
   /** Re-crop a receipt's display to the paper the model outlined. Off in the worker: a
    * real run (Groq, 2026-09-29) outlined [0, 0, 0.7, 0.6] for a receipt filling the photo, which
@@ -103,7 +110,9 @@ export type RunOutcome =
   /** A room photo read: its objects wait for the capture's other photos (room/finish.ts). */
   | { status: 'read'; callId: string; objects: number }
   | { status: 'paused_budget' | 'waiting_provider'; until: Date; reason: string; resent: boolean }
-  | { status: 'failed'; reason: string };
+  | { status: 'failed'; reason: string }
+  /** Kept is stopping (#688): back to `queued` and sent again for the next process. */
+  | { status: 'handed_back' };
 
 /** Waiting for a provider to be connected: no end of its own, and nothing is sent again. */
 const waitingForProvider = (): RunOutcome => ({
@@ -397,6 +406,16 @@ async function fail(
   return { status: 'failed', reason };
 }
 
+/** Step 5: Kept is stopping. Back to `queued` and sent again for now, unless a re-run
+ * superseded it meanwhile; the caller returns at once. */
+async function handBack(deps: ExtractionJobDeps, scope: Scope, id: string): Promise<RunOutcome> {
+  await withScope(deps.pools.app, scope, async (_tx, client) => {
+    const ours = await setStatus(client, id, { status: 'queued', reason: 'interrupted' });
+    if (ours) await deps.sendLater(client, id, new Date());
+  });
+  return { status: 'handed_back' };
+}
+
 async function readBlob(files: FileStorage, key: string): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const c of await files.blobs.stream(key)) {
@@ -580,6 +599,8 @@ async function runOne(
     const prompt = invoice
       ? serviceInvoicePrompt(promptCtx)
       : promptFor(mode, promptCtx, many ? THING_MANY_VERSION : undefined);
+    // A stop while the parts were made: the photo isn't sent.
+    if (deps.stopping?.aborted) return await handBack(deps, scope, ex.id);
     const rt = await ai.runtime(scope);
     result = await extract(rt, {
       mode,
@@ -593,6 +614,7 @@ async function runOne(
       jobId: job?.id ?? ex.id,
       ...(invoice ? { schema: 'service-invoice' as const } : {}),
       ...(many ? { schema: 'thing-many' as const } : {}),
+      ...(deps.stopping ? { signal: deps.stopping } : {}),
     });
   } catch (e) {
     if (e instanceof RetryExtraction) throw e;
@@ -603,6 +625,8 @@ async function runOne(
     throw e;
   }
 
+  // Cut short by the stop: the call is settled, and the next process reads the photo again.
+  if (isInterrupted(result)) return handBack(deps, scope, ex.id);
   switch (result.status) {
     case 'no_provider':
       // The provider went between the claim and the call (removed, or its key rejected): the
@@ -838,6 +862,7 @@ export function extractionJobs(deps: SystemJobDeps): JobDefinition[] {
               await send(c, EXTRACT_JOB, { extractionId: id }, { startAfter });
             },
             log: deps.log,
+            ...(deps.stopping ? { stopping: deps.stopping } : {}),
           },
           scope,
           extractionId.toLowerCase(),

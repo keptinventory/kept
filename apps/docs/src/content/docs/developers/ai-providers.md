@@ -107,6 +107,34 @@ generation functions**. `ai/no-direct-calls.test.ts` fails on any `generateText`
    `over_budget`, `provider_error`, `timeout`, `schema_invalid`, `truncated`);
 6. settles: works out the cost (`ai/cost.ts`), writes one `llm_calls` row and releases its leases.
 
+### When Kept stops
+
+A deploy or restart sends SIGTERM, and `stop()` in `apps/server/src/main.ts` first has the worker
+take no more jobs (`stopTakingJobs`, pg-boss `offWork`), then aborts the `stopping` signal the
+jobs that wait on a model hold: `assistant-turn`, `extract` and `enrich-aliases`. Their call ends
+at once (`signal` on `callModel`): it is settled and ledgered like any other, outcome `timeout`
+with the error code `interrupted`, on the tokens the provider reported, and the breaker and the
+provider's window are left alone. A call the stop reaches before it is sent is not sent and has no
+row. Then the job hands its work back, as its last write, and returns:
+
+- an assistant turn goes back to `queued` (`status_reason` `interrupted`), its stored steps kept,
+  and its job is sent again in the same transaction (`assistant/loop.ts` `handBack`). The next
+  process claims a `queued` turn at once and resumes after the last stored step, so only the cut
+  call is made again;
+- a photo read goes back to `queued` (`interrupted`) and its job is sent again
+  (`extraction/job.ts`), spending no attempt;
+- an enrichment batch is sent again as it was (`enrich/job.ts`).
+
+With the RollingUpdate of a split or S3 install the new pod is already up and takes the work within
+its polling interval; with one container it is taken when Kept starts again. pg-boss's graceful
+stop still waits up to 30 s for whatever else is running: a turn's tool reads, a floor plan's PDF
+page, a room photo's merge (not cut short: it would fall back to names). Past that, pg-boss fails
+what is left, for its retry.
+
+A crash hands nothing back. The row stays `running`, and the work is taken again only when its job
+expires (`jobs/policies.ts`): a turn's claim treats a `running` turn as stale on pg-boss's retry
+or after the expiry, an extraction's after the expiry.
+
 ## The ledger and spend
 
 `llm_calls` is append-only, partitioned by month, and written only by the `kept.ai_*` database

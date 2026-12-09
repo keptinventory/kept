@@ -1,7 +1,7 @@
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider';
 import { newId } from '@kept/shared';
 import { MockLanguageModelV4 } from 'ai/test';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
@@ -432,6 +432,54 @@ describe('alias enrichment after an import', { timeout: 180_000 }, () => {
         `UPDATE public.ai_providers SET disabled_at = NULL WHERE owner_account_id = $1`,
         [home.accountId],
       );
+    }
+  });
+
+  it('a batch waiting on the model when Kept stops is sent again, its call settled (#688)', async () => {
+    const { runId } = await importedRun(['Kettle', 'Toaster']);
+    const { jobId } = (await start(ibrahim, runId)).json() as { jobId: string };
+    resent.length = 0;
+    overrides = {
+      modelFactory: () =>
+        new MockLanguageModelV4({
+          doGenerate: (options) => {
+            seen.push(options);
+            return new Promise<never>((_, reject) => {
+              const signal = options.abortSignal;
+              const stop = () =>
+                reject(signal?.reason ?? new DOMException('aborted', 'AbortError'));
+              if (signal?.aborted) stop();
+              else signal?.addEventListener('abort', stop, { once: true });
+            });
+          },
+        }),
+    };
+    const stopping = new AbortController();
+    const batch = runEnrichBatch(
+      { ...deps(), stopping: stopping.signal },
+      { userId: ibrahim.userId, mfa: false },
+      { runId, jobId },
+      { id: newId(), retryCount: 0, retryLimit: 2 },
+    );
+    await vi.waitFor(() => expect(seen).toHaveLength(1));
+    stopping.abort();
+    try {
+      expect(await batch).toEqual({ status: 'handed_back' });
+      // The same batch again, for the next process; nothing of this one counted.
+      expect(resent).toEqual([{ runId, jobId }]);
+      expect(await stateOf(runId)).toMatchObject({ status: 'running', processed: 0, aliases: 0 });
+      expect((await ledger(home.id)).filter((r) => r.outcome !== 'ok')).toMatchObject([
+        { sent: true, outcome: 'timeout' },
+      ]);
+      // The next process runs it.
+      overrides = { modelFactory: () => model() };
+      answerer = () => ({ output: { items: [] } });
+      expect((await drain(ibrahim, resent[0] as EnrichJobData)).map((o) => o.status)).toContain(
+        'done',
+      );
+      expect(seen).toHaveLength(2);
+    } finally {
+      await own(db, `DELETE FROM public.llm_calls WHERE location_id = $1`, [home.id]);
     }
   });
 

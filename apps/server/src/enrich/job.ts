@@ -26,11 +26,14 @@
  *    - a retryable failure → thrown while pg-boss retries remain; after them, and for a final
  *      failure (`truncated`, `schema_invalid`…), the batch is skipped and counted, and the run
  *      continues with the next.
+ * 4. **Kept stopping** (#688, `stopping`): the call is aborted and settled, or not made, and the
+ *    same batch is sent again for now, spending no attempt, for the next process to take at once.
+ *    Nothing of this run is written after it. A crash still waits for the job's expiry.
  */
 import { aliasSuggestionField, can, newId, normalize, type Role } from '@kept/shared';
 import type pg from 'pg';
 import { FOREVER } from '../ai/breaker.js';
-import { type CallResult, callModel } from '../ai/call.js';
+import { type CallResult, callModel, isInterrupted } from '../ai/call.js';
 import type { AiDeps } from '../ai/routes.js';
 import { actorOf } from '../audit/actor.js';
 import { auditedMany } from '../audit/audited.js';
@@ -83,6 +86,8 @@ export type EnrichJobDeps = {
    * for when its pause ends. */
   send: (client: pg.ClientBase, data: EnrichJobData, startAfter: Date) => Promise<void>;
   log: { info: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void };
+  /** Aborted when Kept begins a graceful stop (#688): the batch is handed back. */
+  stopping?: AbortSignal;
 };
 
 export type BatchOutcome =
@@ -90,7 +95,9 @@ export type BatchOutcome =
   | { status: 'done' | 'failed'; reason?: string }
   | { status: 'applied'; things: number; aliases: number; suggested: number; refused: number }
   | { status: 'skipped'; reason: string }
-  | { status: 'paused' | 'waiting'; until: Date; reason: string; resent: boolean };
+  | { status: 'paused' | 'waiting'; until: Date; reason: string; resent: boolean }
+  /** Kept is stopping (#688): the same batch sent again for the next process. */
+  | { status: 'handed_back' };
 
 /** Thrown for pg-boss to retry the batch. */
 export class RetryEnrichment extends Error {
@@ -294,6 +301,21 @@ async function suggest(
   return true;
 }
 
+/** Step 4: Kept is stopping. The same batch again, for now, while the chain is still this one. */
+async function handBack(
+  deps: EnrichJobDeps,
+  scope: Scope,
+  data: EnrichJobData,
+): Promise<BatchOutcome> {
+  const resent = await withScope(deps.pools.app, scope, async (_tx, client) => {
+    const run = await readEnrichRun(client, data.runId, true);
+    if (run?.enrich?.jobId !== data.jobId) return false;
+    await deps.send(client, data, new Date());
+    return true;
+  });
+  return resent ? { status: 'handed_back' } : { status: 'stopped', why: 'superseded' };
+}
+
 /** One batch of the chain `data.jobId`, in `scope`. */
 export async function runEnrichBatch(
   deps: EnrichJobDeps,
@@ -319,6 +341,8 @@ export async function runEnrichBatch(
     });
     if (!resolved) {
       result = null;
+    } else if (deps.stopping?.aborted) {
+      return await handBack(deps, scope, data);
     } else {
       const call = planCall(resolved, claimed.things, claimed.languages);
       result = await callModel<Answer>(rt, {
@@ -341,6 +365,7 @@ export async function runEnrichBatch(
         requestId,
         attempt: Math.min(20, (job?.retryCount ?? 0) + 1),
         jobId: job?.id ?? data.jobId,
+        ...(deps.stopping ? { signal: deps.stopping } : {}),
       });
     }
   } catch (e) {
@@ -355,6 +380,8 @@ export async function runEnrichBatch(
     };
   }
 
+  // Cut short by the stop: the call is settled, and the next process sends this batch again.
+  if (result && isInterrupted(result)) return handBack(deps, scope, data);
   if (result === null) {
     await withScope(deps.pools.app, scope, (_tx, client) =>
       writeEnrichState(client, data.runId, { ...state, status: 'failed', reason: 'no_provider' }),
@@ -451,6 +478,7 @@ export function enrichJobs(deps: SystemJobDeps): JobDefinition[] {
               await send(c, ENRICH_JOB, next, { startAfter });
             },
             log: deps.log,
+            ...(deps.stopping ? { stopping: deps.stopping } : {}),
           },
           scope,
           {

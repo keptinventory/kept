@@ -11,7 +11,8 @@ import { ASSISTANT_TURN_JOB } from './service.js';
 //   transaction, run in the asker's scope; `data` is `{turnId, locale}` only, never the question
 //   (jobs/boss.ts's rule). The handler re-reads the turn under row-level security (loop.ts), so a
 //   job naming someone else's turn finds nothing and ends. A retryable failure throws for pg-boss's
-//   one retry (JOB_POLICIES), which resumes after the last stored step.
+//   one retry (JOB_POLICIES), which resumes after the last stored step. When Kept stops, the
+//   turn is handed back and its job sent again (loop.ts handBack, #688).
 // - `assistant-maintenance`: daily at 03:15 UTC, kept_system: threads past their expiry go with
 //   everything in them, and open proposals past their 10 minutes are marked expired
 //   (kept.prune_assistant, 0073).
@@ -61,6 +62,7 @@ export function assistantJobs(deps: SystemJobDeps): JobDefinition[] {
               }),
             },
             log: deps.log,
+            ...(deps.stopping ? { stopping: deps.stopping } : {}),
             ...(send
               ? {
                   sendLater: (c, d, startAfter) => send(c, ASSISTANT_TURN_JOB, d, { startAfter }),
