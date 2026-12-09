@@ -391,6 +391,8 @@ function Loaded({
         title={<bdi dir="auto">{thing.name ?? t`Untitled`}</bdi>}
         back={back}
         wide
+        // #670: from md the name sits beside the photo (ThingHeader), not at the top bar's edge.
+        titleInBody
         {...(placesPanel && tree.data?.places
           ? {
               aside: (

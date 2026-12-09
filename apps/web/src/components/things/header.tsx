@@ -1,7 +1,8 @@
 /**
- * The thing's header: the photos, its code (the tape of a printed label, else quietly), the full
- * path, the derived-state pills and the lifecycle when it has ended. The name is the page's
- * heading. User text is isolated (`<bdi>`, `dir="auto"`), so an Arabic box name inside an English
+ * The thing's header: its name beside the photos (#670), its code (the tape of a printed label,
+ * else quietly), the full path, the derived-state pills and the lifecycle when it has ended. The
+ * name is the page's heading in the top bar; from md that heading is for screen readers and the
+ * name shows here, where the eye is. User text is isolated (`<bdi>`, `dir="auto"`), so an Arabic box name inside an English
  * path keeps its shape; the code is always left to right. For someone who edits things, the type
  * ("No type" until it has one) is a button that opens the type picker (#366).
  */
@@ -102,10 +103,19 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
   return (
     // Two columns once the page's column has room, not by the window alone: with the place tree
     // beside the page on a tablet (#505) the column is a phone's width, and stacks as a phone's.
-    <div className="@container">
+    // The name, its code and its path come first (#670): on a phone they stack above the photo,
+    // under the app bar's name; from md the photo takes the start column and they sit beside it.
+    <div className="@container" data-slot="thing-header">
       <div className="grid gap-4 md:@lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:@lg:items-start">
-        <PhotoCarousel />
-        <div className="grid content-start gap-2.5">
+        <div className="grid content-start gap-2.5 md:@lg:col-start-2 md:@lg:row-start-1">
+          {/* From md the top bar's heading is for screen readers only (Page `titleInBody`): this
+              is the name a reader sees, next to the photo, and it isn't read out twice. */}
+          <p
+            aria-hidden="true"
+            className="m-0 hidden font-semibold text-title text-ink [overflow-wrap:anywhere] md:block"
+          >
+            <bdi dir="auto">{thing.name ?? t`Untitled`}</bdi>
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             {/* Its printed label leads, as the tape; a code with no label waits quietly last. */}
             {thing.labelPrinted ? <IdChip code={thing.shortCode} size="large" /> : null}
@@ -200,6 +210,7 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
             canRerun={can('ai.capture') && moduleOn('ai_capture')}
           />
         </div>
+        <PhotoCarousel className="md:@lg:col-start-1 md:@lg:row-start-1" />
       </div>
     </div>
   );

@@ -68,6 +68,7 @@ export function Page({
   children,
   wide = false,
   fill = wide,
+  titleInBody = false,
 }: {
   title: ReactNode;
   /** Where the back arrow goes. Phones show it; the desktop has the sidebar. */
@@ -95,6 +96,11 @@ export function Page({
    * tables, search results, activity. Defaults to `wide`. Forms and reading pages leave it off.
    */
   fill?: boolean;
+  /**
+   * The page shows its title in its own body from `md` up (a thing's name beside its photo,
+   * #670): there the top bar's heading stays for screen readers only. Phones keep it in the bar.
+   */
+  titleInBody?: boolean;
 }) {
   const { t } = useLingui();
   const backTarget = typeof back === 'string' ? { to: back } : back;
@@ -119,7 +125,12 @@ export function Page({
         ) : null}
         <div className={cn('grid min-w-0 flex-1 gap-0.5 md:basis-auto', !backTarget && 'ps-1')}>
           {eyebrow ? <div className="hidden text-small text-ink-3 md:block">{eyebrow}</div> : null}
-          <h1 className="m-0 font-semibold text-title text-ink [overflow-wrap:anywhere]">
+          <h1
+            className={cn(
+              'm-0 font-semibold text-title text-ink [overflow-wrap:anywhere]',
+              titleInBody && 'md:sr-only',
+            )}
+          >
             {title}
           </h1>
         </div>
