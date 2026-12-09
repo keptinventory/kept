@@ -5,6 +5,8 @@
 // server is often briefly away, and nothing runs for long. A job that exhausts its retries lands
 // in pg-boss's `failed` state, which the admin's failed-jobs list shows (jobs/failed.ts).
 
+import { AI_WAIT_SECONDS, TURN_LIMITS } from '@kept/shared';
+
 export type JobPolicy = {
   /** Retries after the first attempt (pg-boss `retryLimit`). */
   retryLimit: number;
@@ -22,6 +24,14 @@ const MAINTENANCE: JobPolicy = {
   expireInSeconds: 300,
 };
 const MAIL: JobPolicy = { retryLimit: 5, retryDelay: 30, retryBackoff: true, expireInSeconds: 60 };
+
+/** The longest a model call may wait for its answer (#610: a provider's own setting, 80 s unless
+ * set). A job that makes model calls outlasts it, or pg-boss would expire a job whose call is
+ * still waiting and run it again beside it. */
+const MODEL_WAIT = AI_WAIT_SECONDS.max;
+/** A room photo's read and, for the last photo, the merge after it: two calls in one job. A floor
+ * plan's PDF page (up to 45 s to draw) and its one call fit inside the same. */
+const EXTRACT_EXPIRY = 2 * MODEL_WAIT + 30;
 
 export const JOB_POLICIES = {
   'repair-orphans': MAINTENANCE,
@@ -43,10 +53,15 @@ export const JOB_POLICIES = {
   purge: { ...MAINTENANCE, expireInSeconds: 1800 },
   'notify-owner-new-member': MAIL,
   'send-invite-mail': MAIL,
-  // Step 3. Extraction: two retries for a provider's brief outage, and 150 s: a floor plan's
-  // PDF page may take 45 s to draw before its one model call (callModel stops at 80 s), so the
-  // longest honest attempt fits; a hung provider is still cut off by callModel's own timeout.
-  extract: { retryLimit: 2, retryDelay: 20, retryBackoff: true, expireInSeconds: 150 },
+  // Step 3. Extraction: two retries for a provider's brief outage, and long enough for the
+  // longest honest attempt (EXTRACT_EXPIRY); a hung provider is still cut off by callModel's own
+  // wait. The stale-run check in extraction/job.ts reads the same expiry.
+  extract: {
+    retryLimit: 2,
+    retryDelay: 20,
+    retryBackoff: true,
+    expireInSeconds: EXTRACT_EXPIRY,
+  },
   // A CSV import is resumable: a failure is shown and resumed by the person, never retried
   // behind their back; 10,000 rows take a while.
   'import-csv': { retryLimit: 0, retryDelay: 0, retryBackoff: false, expireInSeconds: 7200 },
@@ -96,12 +111,23 @@ export const JOB_POLICIES = {
   'import-homebox': { retryLimit: 0, retryDelay: 0, retryBackoff: false, expireInSeconds: 7200 },
   'import-kept': { retryLimit: 0, retryDelay: 0, retryBackoff: false, expireInSeconds: 7200 },
   // Alias enrichment after an import: model calls like extraction's, so its policy.
-  'enrich-aliases': { retryLimit: 2, retryDelay: 20, retryBackoff: true, expireInSeconds: 150 },
+  'enrich-aliases': {
+    retryLimit: 2,
+    retryDelay: 20,
+    retryBackoff: true,
+    expireInSeconds: EXTRACT_EXPIRY,
+  },
   // Daily: abandoned import runs and their archives, after 7 days.
   'prune-imports': MAINTENANCE,
   // Step 6. An assistant turn: one retry, resuming after the last stored step so a
-  // paid call is never repeated; 200 s covers the turn's 180 s bound (TURN_LIMITS).
-  'assistant-turn': { retryLimit: 1, retryDelay: 5, retryBackoff: false, expireInSeconds: 200 },
+  // paid call is never repeated. The turn starts no step after 180 s (TURN_LIMITS), and the last
+  // step's call may then wait its whole time.
+  'assistant-turn': {
+    retryLimit: 1,
+    retryDelay: 5,
+    retryBackoff: false,
+    expireInSeconds: TURN_LIMITS.turnTimeoutMs / 1000 + MODEL_WAIT + 20,
+  },
   // A thing's embedding: one provider request, like an extraction's.
   'embed-thing': { retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 90 },
   // Hourly and on demand: the backlog of things without a current vector, in batches.
@@ -136,6 +162,15 @@ export const JOB_POLICIES = {
 } as const satisfies Record<string, JobPolicy>;
 
 export type JobName = keyof typeof JOB_POLICIES;
+
+/**
+ * How long a job that waits on a model call lets the scoped transaction runJob() holds open sit
+ * idle (`idle_in_transaction_session_timeout`, 30 s for kept_app otherwise): each step commits on
+ * its own connection meanwhile, and the held one must outlast the job.
+ */
+export function heldTransactionSeconds(name: JobName): number {
+  return JOB_POLICIES[name].expireInSeconds + 30;
+}
 
 /** The queue options pg-boss takes for a policy. */
 export function queueOptions(policy: JobPolicy) {

@@ -178,6 +178,13 @@ To keep everything on your own hardware, run a model with Ollama and add it as a
 the models. An address on your private network has to be allowed by an instance admin in Admin →
 Settings first. Setup, memory and the Compose profile: [Ollama](/admin/ollama/).
 
+**How long Kept waits:** under **Advanced**, **Wait for an answer** is how long Kept waits for each
+answer from this provider: 10 to 240 seconds, 80 unless you change it. A local model that has to
+load before it answers may need longer. A call that runs out of time fails: a photo is tried twice
+more, then says "Couldn't read this photo (the provider took too long)". **Save and test** waits as
+long, so a proxy in front of Kept that ends requests sooner (nginx after 60 seconds unless told
+otherwise) cuts the test short. Search by meaning keeps its own 80 seconds.
+
 ## Turning AI off
 
 - **For one location:** **Location settings → What to track**, under **AI in this location**,

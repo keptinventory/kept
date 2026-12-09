@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { AI_WAIT_SECONDS, TURN_LIMITS } from '@kept/shared';
 import type { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
@@ -22,7 +23,7 @@ import {
   ensureAuditPartitions,
   pruneStaleRows,
 } from './maintenance.js';
-import { JOB_POLICIES } from './policies.js';
+import { heldTransactionSeconds, JOB_POLICIES } from './policies.js';
 import { bossQueue, createRequestQueues, REQUEST_QUEUES, TENANT_REQUEST_QUEUES } from './queue.js';
 import { systemJobs } from './system.js';
 
@@ -242,11 +243,12 @@ describe('policies and schedules', () => {
   });
 
   it('gives the capture jobs their policies', () => {
+    // A room photo's read and the merge after it are two calls of up to 4 minutes (#610).
     expect(JOB_POLICIES.extract).toEqual({
       retryLimit: 2,
       retryDelay: 20,
       retryBackoff: true,
-      expireInSeconds: 150,
+      expireInSeconds: 510,
     });
     expect(JOB_POLICIES['import-csv']).toEqual({
       retryLimit: 0,
@@ -324,11 +326,12 @@ describe('policies and schedules', () => {
   });
 
   it('gives the assistant and embedding jobs their policies', () => {
+    // A step may start just inside the turn's 180 s and wait up to 4 minutes (#610).
     expect(JOB_POLICIES['assistant-turn']).toEqual({
       retryLimit: 1,
       retryDelay: 5,
       retryBackoff: false,
-      expireInSeconds: 200,
+      expireInSeconds: 440,
     });
     expect(JOB_POLICIES['embed-thing']).toEqual({
       retryLimit: 3,
@@ -349,6 +352,22 @@ describe('policies and schedules', () => {
     // The fan-out reads hooks and writes deliveries as kept_system: a system job a request sends.
     expect(REQUEST_QUEUES).toContain('webhook-fanout');
     expect(TENANT_REQUEST_QUEUES).not.toContain('webhook-fanout');
+  });
+
+  it('lets every job that waits on a model outlast the longest wait a provider may set (#610)', () => {
+    const wait = AI_WAIT_SECONDS.max;
+    // A floor plan's PDF page (up to 45 s) and one call; a room photo's read and its merge.
+    expect(JOB_POLICIES.extract.expireInSeconds).toBeGreaterThan(Math.max(45 + wait, 2 * wait));
+    expect(JOB_POLICIES['enrich-aliases'].expireInSeconds).toBeGreaterThan(wait);
+    expect(JOB_POLICIES['assistant-turn'].expireInSeconds).toBeGreaterThan(
+      TURN_LIMITS.turnTimeoutMs / 1000 + wait,
+    );
+    // The scoped transaction runJob() holds open, idle, outlasts the job itself.
+    for (const name of ['extract', 'enrich-aliases', 'assistant-turn'] as const) {
+      expect(heldTransactionSeconds(name), name).toBeGreaterThan(
+        JOB_POLICIES[name].expireInSeconds,
+      );
+    }
   });
 
   it('gives the operations jobs their policies', () => {

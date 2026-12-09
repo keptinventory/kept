@@ -89,6 +89,8 @@ Die Stichwortsuche funktioniert immer, einschließlich der Suchwörter, die KI z
 
 Um alles auf deiner eigenen Hardware zu halten, betreibe ein Modell mit Ollama und füge es als **OpenAI-kompatiblen** Anbieter mit seiner Basis-URL hinzu; Kept füllt für diese Art nichts aus, also benennst du die Modelle. Eine Adresse in deinem privaten Netzwerk muss von einem Instanz-Admin in Admin → Einstellungen erst erlaubt werden. Einrichtung, Speicher und das Compose-Profil: [Ollama](/de/admin/ollama/).
 
+**Wie lange Kept wartet:** Unter **Erweitert** legt **Wartezeit auf eine Antwort** fest, wie lange Kept auf jede Antwort dieses Anbieters wartet: 10 bis 240 Sekunden, 80, solange du es nicht änderst. Ein lokales Modell, das erst geladen werden muss, bevor es antwortet, braucht vielleicht länger. Ein Aufruf, dem die Zeit ausgeht, schlägt fehl: Ein Foto wird noch zweimal versucht und zeigt dann "Dieses Foto ließ sich nicht lesen (der Anbieter brauchte zu lange)". **Speichern und testen** wartet genauso lange, also bricht ein Proxy vor Kept, der Anfragen früher beendet (nginx nach 60 Sekunden, wenn nicht anders eingestellt), den Test ab. Die Suche nach Bedeutung behält ihre eigenen 80 Sekunden.
+
 ## KI ausschalten
 
 - **Für einen Standort:** **Standorteinstellungen → Was erfasst wird**, unter **KI an diesem Standort**, schalte **KI-Erfassung und der Assistent** aus. Erfassen funktioniert weiter; Dinge warten im Posteingang auf einen Namen.

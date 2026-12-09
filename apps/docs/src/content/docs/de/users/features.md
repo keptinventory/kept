@@ -115,7 +115,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 
 - **[KI-Anbieter](/de/users/ai-providers/)**: dein eigener Anbieter oder keiner: OpenAI, Anthropic, Google,
   OpenRouter, Groq oder ein lokaler Server wie [Ollama](/de/admin/ollama/). Erfassung entwirft aus einem Foto ein
-  Ding; du bestätigst es.
+  Ding; du bestätigst es. Wie lange Kept auf eine Antwort wartet, stellst du je Anbieter ein, für ein
+  langsames lokales Modell.
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
   bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)

@@ -205,6 +205,7 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.ai_provider_reachable(uuid)': OWNER_ONLY,
   'kept.ai_provider_resolved(uuid)': APP_ONLY,
   'kept.ai_provider_secret(uuid,text)': APP_ONLY,
+  'kept.ai_provider_wait(uuid)': APP_ONLY,
   'kept.ai_recost_unknown(text,text,timestamp with time zone)': APP_ONLY,
   'kept.ai_reserve(jsonb)': APP_AND_SYSTEM,
   'kept.ai_resume(uuid,jsonb)': APP_ONLY,

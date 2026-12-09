@@ -292,6 +292,7 @@ const FUNCTIONS: Record<string, { roles: string[]; definer: boolean }> = {
   'kept.ai_provider_resolved(uuid)': { roles: APP, definer: true },
   'kept.ai_provider_for(uuid,text)': { roles: APP, definer: true },
   'kept.ai_provider_secret(uuid,text)': { roles: APP, definer: true },
+  'kept.ai_provider_wait(uuid)': { roles: APP, definer: true },
   'kept.ai_status(uuid)': { roles: APP, definer: true },
   // The gate and the pacer, for requests and background jobs alike: the only writers of the
   // ledger and the counters.
@@ -2011,6 +2012,12 @@ const PROBES: Probe[] = [
     sql: `SELECT * FROM kept.ai_provider_secret($1, 'extraction')`,
     args: (i) => [i.provider],
     viewer: 'refused',
+  },
+  {
+    name: 'ai_provider_wait',
+    sql: 'SELECT kept.ai_provider_wait($1) AS v',
+    args: (i) => [i.provider],
+    viewer: 'rows',
   },
   {
     name: 'ai_key_admit',

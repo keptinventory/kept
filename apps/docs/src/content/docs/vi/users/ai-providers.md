@@ -90,6 +90,8 @@ Tìm kiếm bằng từ khóa luôn hoạt động, bao gồm các từ tìm ki�
 
 Để giữ tất cả trên phần cứng của riêng bạn, hãy chạy một mô hình với Ollama và thêm nó như một nhà cung cấp AI **Tương thích OpenAI** với URL cơ sở của nó; Kept không điền gì đối với loại này, vì vậy bạn đặt tên các mô hình. Một địa chỉ trên mạng riêng của bạn phải được phép bởi một quản trị viên instance trong Quản trị → Cài đặt trước. Cài đặt, bộ nhớ và hồ sơ Compose: [Ollama](/vi/admin/ollama/).
 
+**Kept chờ bao lâu:** trong **Nâng cao**, **Thời gian chờ câu trả lời** là thời gian Kept chờ mỗi câu trả lời từ nhà cung cấp AI này: từ 10 đến 240 giây, 80 nếu bạn không đổi. Một mô hình cục bộ phải tải trước khi trả lời có thể cần lâu hơn. Một lệnh gọi hết thời gian sẽ thất bại: ảnh được thử thêm hai lần, rồi hiện "Không thể đọc ảnh này (nhà cung cấp mất quá lâu)". **Lưu và kiểm tra** cũng chờ lâu như vậy, nên một proxy đứng trước Kept mà ngắt yêu cầu sớm hơn (nginx sau 60 giây nếu không được chỉnh khác) sẽ cắt ngang bài kiểm tra. Tìm kiếm theo ý nghĩa vẫn giữ 80 giây của riêng nó.
+
 ## Tắt AI
 
 - **Dành cho một địa điểm:** **Cài đặt địa điểm → Theo dõi gì**, dưới **AI trong địa điểm này**, tắt **Chụp bằng AI và trợ lý**. Chụp vẫn hoạt động; đồ vật đợi trong Hộp thư đến để có một tên.
