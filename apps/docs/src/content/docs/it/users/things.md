@@ -10,6 +10,11 @@ traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Pr
 Nome, **ID** e percorso stanno accanto alla foto, o sopra di essa sul telefono. In **Dettagli** le
 note dell'oggetto vengono per prime.
 
+**Dettagli** mostra solo ciò che ha un valore: nessuna riga per dimensioni, una data in cui è
+stato visto l'ultima volta o un tipo che l'oggetto non ha, e nessun **Dettagli** quando non c'è
+nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
+**Aggiungi le misure**, l'unico posto per indicarle.
+
 - **Modifica** apre i campi sul posto. Se qualcun altro ha modificato lo stesso campo da quando l'hai aperto,
   Kept mostra entrambi i valori e chiede: **Mantieni la mia**, **Mantieni la propria** o **Modifica**. I campi modificati solo da uno di voi vengono uniti senza chiedere.
 - Due frecce accanto al link per tornare al suo posto passano all'oggetto precedente e al

@@ -7,6 +7,8 @@ La page d'un objet contient ses photos, son nom et son **ID**, son chemin comple
 
 Son nom, son **ID** et son chemin sont à côté de la photo, ou au-dessus sur un téléphone. Sous **Détails**, les notes de l'objet viennent en premier.
 
+**Détails** n'affiche que ce qui a une valeur : aucune ligne pour une taille, une date où l'objet a été vu pour la dernière fois ou un type qu'il n'a pas, et aucun **Détails** quand rien n'est renseigné. Les membres et au-dessus voient toujours **Taille** avec **Ajouter des dimensions**, le seul endroit où donner une taille.
+
 - **Modifier** ouvre les champs sur place. Si quelqu'un d'autre a modifié le même champ depuis que vous l'avez ouvert, Kept affiche les deux valeurs et demande : **Garder ma version**, **Garder leur version** ou **Modifier**. Les champs modifiés par un seul d'entre vous fusionnent sans question.
 - Deux flèches à côté du lien de retour vers son emplacement passent à l'objet précédent et au suivant du même emplacement ou de la même boîte, de A à Z, dans l'ordre de sa liste ; « 2 sur 12 » entre elles indique où vous en êtes. Au clavier, `[` et `]` font de même. Pendant la modification, **Enregistrer et passer au suivant** enregistre et ouvre les champs de l'objet suivant, pour parcourir un lot l'un après l'autre.
 - **Marque** : choisissez une des marques du compte, ou saisissez un nouveau nom et choisissez **Ajouter “…”**. Quiconque modifie des objets peut en ajouter une ; les propriétaires et administrateurs les renomment et les fusionnent sous **Paramètres → Compte → Marques**. Sur la page de la marque, les propriétaires et administrateurs lui donnent un logo avec **Ajouter un logo** ; il apparaît partout où la marque apparaît.
