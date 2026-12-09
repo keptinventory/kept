@@ -5,6 +5,8 @@ description: "Trang của một đồ vật và những gì bạn có thể làm
 
 Trang của một đồ vật có ảnh của nó, tên và **ID** của nó, đường dẫn đầy đủ của nó, và các phần cho những gì nó theo dõi: **Chi tiết**, **Giấy tờ và bảo hành**, **Giá trị**, **Đồng hồ đo**, **Lượt mượn**, **Yêu cầu bảo hành**, **Liên kết**, **Lịch trình** và **Lịch sử**. Các phần mà mô-đun của chúng bị tắt tại địa điểm sẽ không hiển thị.
 
+Tên, **ID** và đường dẫn của nó nằm cạnh ảnh, hoặc phía trên ảnh trên điện thoại. Trong **Chi tiết**, ghi chú của đồ vật đứng đầu.
+
 - **Sửa** mở các trường ngay tại chỗ. Nếu người khác đã thay đổi cùng một trường kể từ khi bạn mở nó, Kept hiển thị cả hai giá trị và hỏi: **Giữ của tôi**, **Giữ của họ** hoặc **Sửa**. Các trường mà chỉ một trong các bạn thay đổi sẽ được gộp mà không cần hỏi.
 - Hai mũi tên cạnh liên kết quay lại vị trí của nó chuyển sang đồ vật trước và tiếp theo trong cùng vị trí hoặc hộp, từ A đến Z, theo thứ tự danh sách của nó; "2 trên 12" ở giữa cho biết bạn đang ở đâu. Trên bàn phím, `[` và `]` làm điều tương tự. Khi sửa, **Lưu và tiếp theo** lưu và mở các trường của đồ vật tiếp theo, để đi qua từng món trong một loạt.
 - **Thương hiệu**: chọn một trong các thương hiệu của tài khoản, hoặc gõ tên mới và chọn **Thêm "…"**. Bất kỳ ai sửa đồ vật đều có thể thêm một thương hiệu; chủ sở hữu và quản trị viên đổi tên và gộp chúng dưới **Cài đặt → Tài khoản → Thương hiệu**. Trên trang của thương hiệu, chủ sở hữu và quản trị viên thêm logo bằng **Thêm logo**; logo hiện ở mọi nơi thương hiệu xuất hiện.

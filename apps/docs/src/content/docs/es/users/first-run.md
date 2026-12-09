@@ -139,6 +139,8 @@ tiene como máximo 20 de ellas.
 - **Los importes** se leen como los escribe tu región. Donde la coma es el separador decimal, como en
   España, `1.234` es mil doscientos treinta y cuatro y `12,50` es doce y medio. Un importe que se
   puede leer de dos maneras, como `0.125`, se rechaza en lugar de adivinarse.
+  Las cantidades, los campos numéricos, las lecturas de contadores, los horarios, los tipos de
+  cambio y los precios y límites de la IA se leen igual.
 - **Formato de fecha**: **Predeterminado** (29 oct, con el año solo para otros años), 29 oct 2026,
   29/10/2026 o 2026-10-29 (como los escribe el Reino Unido). Cada opción muestra la fecha de hoy
   escrita así, en tu región. Las fechas de compra y

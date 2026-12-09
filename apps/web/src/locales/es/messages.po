@@ -30456,3 +30456,7 @@ msgstr "No se pudo leer esta foto (nada de la respuesta se pudo usar)"
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "La IA no encontró nada en esta foto"
+
+#: src/map/labels.ts
+msgid "Dishwasher"
+msgstr "Lavavajillas"

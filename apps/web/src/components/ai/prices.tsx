@@ -22,6 +22,7 @@ import { useMe } from '@/api/queries';
 import { OverflowActions } from '@/components/inbox/overflow-actions';
 import { ErrorState, List, LoadingRows, Notice, Pill, useErrorText } from '@/components/page';
 import { Sheet } from '@/components/places/sheet';
+import { decimalOf, numberText } from '@/components/things/form-model';
 import { CurrencyPicker } from '@/components/things/pickers';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
@@ -36,7 +37,28 @@ import { useMoney, useProviderName } from './labels';
 
 type Draft = PutAiPriceBody;
 
-const decimal = (s: string | undefined) => !!s && /^\d+(\.\d+)?$/.test(s.trim());
+/** A price as typed, in the reader's format (`decimalOf`, #677: "0,15" in German), as the API's
+ * canonical decimal; null when it is empty or isn't one. */
+const priceOf = (s: string | undefined) => (s ? decimalOf(s) || null : null);
+const decimal = (s: string | undefined) => priceOf(s) !== null;
+type OptionalPrice = 'reasoningPerMtok' | 'cachedInputPerMtok' | 'perImage';
+/** An optional price for the body, when one is typed. */
+const withPrice = (
+  key: OptionalPrice,
+  s: string | undefined,
+): Partial<Pick<Draft, OptionalPrice>> => {
+  const price = priceOf(s);
+  return price === null ? {} : { [key]: price };
+};
+/** The prices as the reader types them, to edit. */
+const typedDraft = (d: Draft): Draft => ({
+  ...d,
+  inputPerMtok: numberText(d.inputPerMtok),
+  outputPerMtok: numberText(d.outputPerMtok),
+  ...(d.reasoningPerMtok ? { reasoningPerMtok: numberText(d.reasoningPerMtok) } : {}),
+  ...(d.cachedInputPerMtok ? { cachedInputPerMtok: numberText(d.cachedInputPerMtok) } : {}),
+  ...(d.perImage ? { perImage: numberText(d.perImage) } : {}),
+});
 
 function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
   const { t } = useLingui();
@@ -45,7 +67,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
   const online = useOnline();
   const providerName = useProviderName();
   const fmt = useFormat();
-  const [d, setD] = useState<Draft>(draft);
+  const [d, setD] = useState<Draft>(() => typedDraft(draft));
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const save = useMutation({
     mutationFn: () => {
@@ -53,16 +75,12 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
       const clean: PutAiPriceBody = {
         providerKind: body.providerKind,
         model: body.model.trim(),
-        inputPerMtok: body.inputPerMtok.trim(),
-        outputPerMtok: body.outputPerMtok.trim(),
+        inputPerMtok: priceOf(body.inputPerMtok) ?? body.inputPerMtok.trim(),
+        outputPerMtok: priceOf(body.outputPerMtok) ?? body.outputPerMtok.trim(),
         currency: body.currency,
-        ...(decimal(body.reasoningPerMtok)
-          ? { reasoningPerMtok: body.reasoningPerMtok?.trim() }
-          : {}),
-        ...(decimal(body.cachedInputPerMtok)
-          ? { cachedInputPerMtok: body.cachedInputPerMtok?.trim() }
-          : {}),
-        ...(decimal(body.perImage) ? { perImage: body.perImage?.trim() } : {}),
+        ...withPrice('reasoningPerMtok', body.reasoningPerMtok),
+        ...withPrice('cachedInputPerMtok', body.cachedInputPerMtok),
+        ...withPrice('perImage', body.perImage),
         // A price from the provider's listing says when it was listed (source provider_listing).
         ...(d.listingFetchedAt ? { listingFetchedAt: d.listingFetchedAt } : {}),
       };
@@ -78,12 +96,15 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
   const valid =
     d.model.trim() !== '' && decimal(d.inputPerMtok) && decimal(d.outputPerMtok) && !!d.currency;
   const optional = (v: string | undefined) => !v || decimal(v);
+  // A rate typed in a format the reader's language can't read says so (D172), on every rate field.
+  const notANumber = t`Enter a number.`;
+  const said = (ok: boolean) => (ok ? {} : { isInvalid: true, errorMessage: notANumber });
   return (
     <form
       className="grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate();
+        if (valid) save.mutate();
       }}
     >
       {d.listingFetchedAt ? (
@@ -116,12 +137,14 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           value={d.inputPerMtok}
           onChange={(inputPerMtok) => set({ inputPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
+          {...said(optional(d.inputPerMtok))}
         />
         <TextField
           label={<Trans>Output, per million tokens</Trans>}
           value={d.outputPerMtok}
           onChange={(outputPerMtok) => set({ outputPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
+          {...said(optional(d.outputPerMtok))}
         />
         <TextField
           label={<Trans>Reasoning, per million (optional)</Trans>}
@@ -129,7 +152,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           onChange={(reasoningPerMtok) => set({ reasoningPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
           description={<Trans>Empty: the output rate.</Trans>}
-          isInvalid={!optional(d.reasoningPerMtok)}
+          {...said(optional(d.reasoningPerMtok))}
         />
         <TextField
           label={<Trans>Cached input, per million (optional)</Trans>}
@@ -137,7 +160,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           onChange={(cachedInputPerMtok) => set({ cachedInputPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
           description={<Trans>Empty: the input rate.</Trans>}
-          isInvalid={!optional(d.cachedInputPerMtok)}
+          {...said(optional(d.cachedInputPerMtok))}
         />
         <TextField
           label={<Trans>Per image (optional)</Trans>}
@@ -145,7 +168,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           onChange={(perImage) => set({ perImage })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
           description={<Trans>Only where the provider bills images apart from tokens.</Trans>}
-          isInvalid={!optional(d.perImage)}
+          {...said(optional(d.perImage))}
         />
         <CurrencyPicker
           label={<Trans>Currency</Trans>}

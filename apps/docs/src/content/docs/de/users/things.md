@@ -7,6 +7,9 @@ Eine Ding-Seite hat ihre Fotos, ihren Namen und **ID**, ihren vollständigen Pfa
 verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Leihen**, **Ansprüche**,
 **Verknüpfungen**, **Zeitpläne** und **Verlauf**. Abschnitte, deren Modul am Standort deaktiviert ist, werden nicht angezeigt.
 
+Name, **ID** und Pfad stehen neben dem Foto, auf dem Handy darüber. Unter **Details** stehen die
+Notizen des Dings zuerst.
+
 - **Bearbeiten** öffnet die Felder direkt. Wenn jemand anderes dasselbe Feld seitdem du es geöffnet hast geändert hat,
   zeigt Kept beide Werte an und fragt: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**. Felder, die nur einer von euch geändert hat, werden ohne Nachfrage zusammengeführt.
 - Zwei Pfeile neben dem Link zurück zum Ort führen zum vorherigen und zum nächsten Gegenstand am

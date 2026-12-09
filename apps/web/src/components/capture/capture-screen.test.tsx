@@ -16,6 +16,7 @@ import type { CameraEnv } from '@/camera/session';
 import { tourLedger } from '@/components/hints/tour-ledger';
 import { hintSlot } from '@/components/hints/use-hint';
 import { toastQueue } from '@/components/ui/toast';
+import { setRegion } from '@/lib/prefs';
 import { MemoryStore } from '@/offline/store';
 import { renderApp } from '@/test/app';
 import { expectLogicalOnly, renderUI } from '@/test/render';
@@ -578,6 +579,33 @@ describe('the /capture route', () => {
     // The field is cleared for the next shot.
     expect(screen.getByRole('textbox', { name: 'Reading (km), optional' })).toHaveValue('');
     vi.restoreAllMocks();
+  });
+
+  it('READING reads a typed value the reader\'s way: "53.000" is fifty-three thousand in German', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const store = await world(withCar);
+    // English for Germany writes its numbers the German way (#500).
+    setRegion('DE');
+    try {
+      const { user } = await renderCapture({ store });
+      await user.click(await screen.findByRole('radio', { name: 'Reading' }));
+      await user.click(await screen.findByRole('button', { name: 'Choose what was read' }));
+      const sheet = await screen.findByRole('dialog', { name: 'What was read?' });
+      await user.click(
+        await within(sheet).findByRole('radio', { name: /Toyota Corolla, Odometer/ }),
+      );
+      await user.type(
+        await screen.findByRole('textbox', { name: 'Reading (km), optional' }),
+        '53.000',
+      );
+      await user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(1));
+      const [entry] = await store.pending();
+      expect(entry?.payload).toMatchObject({ meterId: INV_IDS.meter.carOdometer, value: '53000' });
+    } finally {
+      setRegion(null);
+      vi.restoreAllMocks();
+    }
   });
 
   it('?label=: starts in LABEL and every label shot goes on that thing, in its location', async () => {

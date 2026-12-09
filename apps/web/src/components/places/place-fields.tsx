@@ -14,6 +14,7 @@ import { inventoryApi } from '@/api/inventory/queries';
 import type { ConflictDetails, PlaceView, ResolvedField } from '@/api/inventory/types';
 import { PencilIcon } from '@/components/icons';
 import { Notice, Section, useErrorText } from '@/components/page';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Switch } from '@/components/ui/switch';
@@ -103,15 +104,18 @@ function FieldsView({ place, fields }: { place: PlaceView; fields: ResolvedField
   );
 }
 
-/** The edit form's value for a field ('' for empty; numbers stay text while typing). */
-const draftOf = (v: unknown) => (v === undefined || v === null ? '' : v);
+/** The edit form's value for a field ('' for empty; numbers stay text while typing, shown the
+ * way the reader types them, #677: "2,5" in German). */
+const draftOf = (field: ResolvedField, v: unknown) =>
+  v === undefined || v === null ? '' : field.kind === 'number' ? numberText(v) : v;
 
-/** What a draft means to the server: '' is "remove" (null), a number field parses. */
+/** What a draft means to the server: '' is "remove" (null), a number field is read in the
+ * reader's format (`parseNumber`). */
 function wireOf(field: ResolvedField, v: unknown): unknown {
   if (v === '' || v === undefined) return null;
   if (field.kind === 'number' && typeof v === 'string') {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : v;
+    const n = parseNumber(v);
+    return n !== null && Number.isFinite(n) ? n : v;
   }
   return v;
 }
@@ -134,7 +138,7 @@ function FieldsForm({
     rowVersion: place.rowVersion,
   });
   const [draft, setDraft] = useState<Values>(() =>
-    Object.fromEntries(editable.map((f) => [f.key, draftOf(place.custom[f.key])])),
+    Object.fromEntries(editable.map((f) => [f.key, draftOf(f, place.custom[f.key])])),
   );
   const [conflicts, setConflicts] = useState<(Conflict & { by: string | null })[]>([]);
   const [numberErrors, setNumberErrors] = useState<Record<string, string>>({});
@@ -174,7 +178,7 @@ function FieldsForm({
         // What only one of us changed is settled; the form now shows the merged values.
         const merged = result.merged.custom as Values;
         setBase({ values: theirs, rowVersion: fresh.rowVersion });
-        setDraft(Object.fromEntries(editable.map((f) => [f.key, draftOf(merged[f.key])])));
+        setDraft(Object.fromEntries(editable.map((f) => [f.key, draftOf(f, merged[f.key])])));
         if (found.length) {
           setConflicts(found);
           return 'conflict' as const;
@@ -199,7 +203,7 @@ function FieldsForm({
     e.preventDefault();
     const errors: Record<string, string> = {};
     for (const f of editable)
-      if (f.kind === 'number' && draft[f.key] !== '' && !Number.isFinite(Number(draft[f.key])))
+      if (f.kind === 'number' && Number.isNaN(parseNumber(String(draft[f.key] ?? '')) ?? 0))
         errors[f.key] = t`Enter a number.`;
     setNumberErrors(errors);
     if (Object.keys(errors).length) return;
@@ -281,7 +285,7 @@ function FieldsForm({
                       size="small"
                       variant="secondary"
                       onPress={() => {
-                        set(c.field, draftOf(c.theirs));
+                        set(c.field, draftOf(f, c.theirs));
                         setConflicts((cs) => cs.filter((x) => x.field !== c.field));
                       }}
                     >

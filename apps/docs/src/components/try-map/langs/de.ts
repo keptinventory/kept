@@ -287,6 +287,7 @@ const pack: Pack = {
     rack_42u: 'Serverschrank 42 HE',
     box: 'Aufbewahrungsbox',
     washer: 'Waschmaschine',
+    dishwasher: 'Geschirrspüler',
     water_purifier: 'Wasserfilteranlage',
     stick_vacuum: 'Akku-Staubsauger',
     workbench: 'Werkbank',

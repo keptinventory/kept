@@ -123,6 +123,8 @@ chứa tối đa 20 tài khoản như vậy.
 - **Số tiền** được đọc theo cách vùng của bạn viết. Ở nơi dấu phẩy là dấu thập phân, như ở Việt
   Nam, `1.234` là một nghìn hai trăm ba mươi tư và `12,50` là mười hai rưỡi. Số tiền có thể đọc theo
   hai cách, như `0.125`, sẽ bị từ chối thay vì đoán.
+  Số lượng, trường số, chỉ số đồng hồ, lịch trình, tỷ giá hối đoái, cùng giá và giới hạn AI cũng
+  được đọc theo cách này.
 - **Định dạng ngày**: **Mặc định** (29 Oct, có năm chỉ cho năm khác), 29 Oct 2026,
   29/10/2026 hoặc 2026-10-29 (theo cách Vương quốc Anh viết). Mỗi lựa chọn hiển thị hôm nay viết theo cách đó, trong vùng của bạn. Ngày mua và
   bảo hành luôn hiển thị năm.

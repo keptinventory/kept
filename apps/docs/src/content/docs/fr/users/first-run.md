@@ -139,6 +139,8 @@ contient au plus 20 comptes gérés.
 - **Les montants** sont lus comme votre région les écrit. Là où la virgule est le séparateur
   décimal, comme en France, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
   Un montant qui peut se lire de deux façons, comme `0.125`, est refusé plutôt que deviné.
+  Les quantités, les champs numériques, les relevés de compteur, les échéances, les taux de change
+  ainsi que les prix et limites de l'IA se lisent de la même façon.
 - **Format de date** : **Par défaut** (29 Oct, avec l’année seulement pour les autres années), 29 Oct 2026,
   29/10/2026 ou 2026-10-29 (comme l’écrit le Royaume-Uni). Chaque choix affiche la date du jour
   écrite ainsi, dans votre région. Les dates d’achat et de

@@ -7,6 +7,9 @@ La pagina di un oggetto ha le sue foto, il suo nome e **ID**, il percorso comple
 traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Prestiti**, **Richieste**,
 **Collegamenti**, **Pianificazioni** e **Cronologia**. Le sezioni il cui modulo è disattivato nel luogo non vengono mostrate.
 
+Nome, **ID** e percorso stanno accanto alla foto, o sopra di essa sul telefono. In **Dettagli** le
+note dell'oggetto vengono per prime.
+
 - **Modifica** apre i campi sul posto. Se qualcun altro ha modificato lo stesso campo da quando l'hai aperto,
   Kept mostra entrambi i valori e chiede: **Mantieni la mia**, **Mantieni la propria** o **Modifica**. I campi modificati solo da uno di voi vengono uniti senza chiedere.
 - Due frecce accanto al link per tornare al suo posto passano all'oggetto precedente e al
