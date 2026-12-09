@@ -61,11 +61,11 @@ const listing = {
 };
 const fetched: string[] = [];
 /** The next model listing waits here until released (holdListing). */
-let listingHold: { reached: () => void; release: Promise<void> } | null = null;
+let listingHold: { reached: () => void; release: Promise<void>; answer: object } | null = null;
 
 /** Holds the next model listing open: `reached` settles once the provider is being asked, and
- * the listing answers after `release()`. */
-function holdListing(): { reached: Promise<void>; release: () => void } {
+ * the listing answers (`answer`, else the fixture's) after `release()`. */
+function holdListing(answer: object = listing): { reached: Promise<void>; release: () => void } {
   let reached = () => {};
   let release = () => {};
   const at = new Promise<void>((resolve) => {
@@ -76,6 +76,7 @@ function holdListing(): { reached: Promise<void>; release: () => void } {
     release: new Promise<void>((resolve) => {
       release = resolve;
     }),
+    answer,
   };
   return { reached: at, release };
 }
@@ -91,7 +92,7 @@ const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => 
   }
   const auth = new Headers(init?.headers).get('authorization') ?? '';
   if (auth.includes('bad')) return new Response('{}', { status: 401 });
-  return new Response(JSON.stringify(listing), {
+  return new Response(JSON.stringify(hold?.answer ?? listing), {
     status: 200,
     headers: { 'content-type': 'application/json' },
   });
@@ -769,6 +770,128 @@ describe('a model listing or a connection test is not an edit of the provider (#
     // The picker shows what was stored, and the chosen photo model is not "no longer offered".
     expect(out.models).toContainEqual(expect.objectContaining({ ...typed, free: false }));
     expect(out.chosenMissing).toEqual([]);
+  });
+
+  it('a Test clears the cached list, so the picker shows the vision it settled', async () => {
+    const v = (await mine()).rowVersion as number;
+    ok(await put(talia, 'me', { models: { vision: 'vendor/typed-vision-2' } }, v));
+    const first = ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(first.models).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-vision-2', vision: null }),
+    );
+    ok(await call(t, `/api/v1/ai/providers/${id}/test`, { as: talia, method: 'POST' }));
+    // Opened again within ten minutes: not the list cached before the Test.
+    const again = ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(again.models).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-vision-2', vision: true, visionSource: 'test' }),
+    );
+  });
+
+  it("a save that commits behind a model list's write leaves no cached list without its model", async () => {
+    const v = (await mine()).rowVersion as number;
+    // Audit rows wait on this lock: the listing's write holds the provider row while it waits,
+    // and the save, having started after the listing, queues behind that row lock.
+    let commit = () => {};
+    const held = new Promise<void>((resolve) => {
+      commit = resolve;
+    });
+    let locked = () => {};
+    const holder = new Promise<void>((resolve) => {
+      locked = resolve;
+    });
+    const blocker = ownerTx(db, async (c) => {
+      await c.query('LOCK TABLE public.audit_events IN SHARE MODE');
+      locked();
+      await held;
+    });
+    await Promise.race([holder, blocker]);
+    const waiting = (n: number) =>
+      vi.waitFor(
+        async () => {
+          const [w] = await own<{ n: number }>(
+            db,
+            'SELECT count(*)::int AS n FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0',
+          );
+          expect(w?.n).toBe(n);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+    let listed: Promise<LightMyRequestResponse> | undefined;
+    let saving: Promise<LightMyRequestResponse> | undefined;
+    try {
+      listed = call(t, `/api/v1/ai/providers/${id}/models?refresh=1`, { as: talia });
+      await waiting(1);
+      saving = put(talia, 'me', { models: { chat: 'vendor/typed-behind' } }, v);
+      await waiting(2);
+    } finally {
+      commit();
+      await blocker;
+    }
+    ok(await listed);
+    ok(await saving);
+    // Opened again within ten minutes: the list shows the model the save typed.
+    const again = ok(await call(t, `/api/v1/ai/providers/${id}/models`, { as: talia }));
+    expect(again.models).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-behind', typed: true }),
+    );
+    expect(again.chosenMissing).toEqual([]);
+  });
+
+  /** Fetches the model list, held open while `change` commits; the held listing answers with
+   * a model only the old address or key would list. */
+  async function listedWhile(as: Person, providerId: string, change: () => Promise<unknown>) {
+    const held = holdListing({
+      object: 'list',
+      data: [{ ...listing.data[1], id: 'vendor/only-before-the-change' }],
+    });
+    const listed = call(t, `/api/v1/ai/providers/${providerId}/models?refresh=1`, { as });
+    await Promise.race([held.reached, listed.then((r) => expect.fail(r.body))]);
+    try {
+      await change();
+    } finally {
+      held.release();
+    }
+    const out = ok(await listed);
+    const [row] = await own<{ model_list: Json[]; model_list_at: Date }>(
+      db,
+      'SELECT model_list, model_list_at FROM public.ai_providers WHERE id = $1',
+      [providerId],
+    );
+    const ids = (row?.model_list ?? []).map((m) => m.id);
+    expect(ids).not.toContain('vendor/only-before-the-change');
+    // The picker is answered with the list the change stored, and when that was fetched.
+    expect((out.models as Json[]).map((m) => m.id)).toEqual(ids);
+    expect(out.fetchedAt).toBe(row?.model_list_at.toISOString());
+  }
+
+  it("a model list fetched while the key changes is not stored over the new key's list", async () => {
+    const v = (await mine()).rowVersion as number;
+    await listedWhile(talia, id, async () => ok(await put(talia, 'me', { apiKey: groqKey() }, v)));
+  });
+
+  it("a model list fetched while the base URL changes is not stored over the new address's list", async () => {
+    const bruces = (ok(await call(t, '/api/v1/ai/providers', { as: bruce })).providers as Json[])
+      .filter((p) => p.kind === 'openai_compatible')
+      .at(0) as Json;
+    expect(bruces.baseUrl).toBe('http://10.0.0.5:11434/v1');
+    await own(
+      db,
+      `INSERT INTO public.instance_settings (key, value) VALUES ('ssrf_allow_private', 'true')`,
+    );
+    try {
+      await listedWhile(bruce, bruces.id as string, async () =>
+        ok(
+          await put(
+            bruce,
+            'me',
+            { baseUrl: 'http://10.0.0.6:11434/v1' },
+            bruces.rowVersion as number,
+          ),
+        ),
+      );
+    } finally {
+      await own(db, `DELETE FROM public.instance_settings WHERE key = 'ssrf_allow_private'`);
+    }
   });
 });
 
