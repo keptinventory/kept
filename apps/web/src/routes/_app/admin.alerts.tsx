@@ -175,8 +175,9 @@ function AlertsPage() {
       {open.length === 0 ? (
         <EmptyState icon={<CheckCircleIcon />} title={<Trans>Nothing needs you</Trans>}>
           <Trans>
-            Kept raises an alert here, and emails the instance admins at most once a day, when
-            something on the server needs a person.
+            Kept raises an alert here when something on the server needs a person, and tells each
+            instance admin at most once a day, on the channels they chose in their notification
+            settings.
           </Trans>
         </EmptyState>
       ) : (

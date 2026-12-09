@@ -36,6 +36,7 @@ import {
 import {
   accountKinds,
   aiSummaryEmail,
+  callerIsInstanceAdmin,
   kindsFor,
   myLocations,
   myPreferences,
@@ -135,7 +136,8 @@ const SettingsSchema = z.object({
   ),
   account: z.object({
     aiSummary: z.object({ email: z.boolean() }),
-    /** 1.5.x (D239): the person's choices for all their locations, every kind. */
+    /** 1.5.x (D239): the person's choices for all their locations, every kind; `admin_alert`
+     * only for an instance admin (#612). */
     kinds: z.partialRecord(z.enum(NOTIFY_KINDS), KindPreferenceSchema),
   }),
 });
@@ -265,7 +267,11 @@ export async function channelRoutes(app: KeptApp, deps: InventoryDeps): Promise<
       apprise: { available: !!notify.appriseUrl },
       channels,
       locations: locations.map((l) => ({ ...l, kinds: kindsFor(l.role, l.locationId, prefs) })),
-      account: { aiSummary: { email: aiSummaryEmail(prefs) }, kinds: accountKinds(prefs) },
+      account: {
+        aiSummary: { email: aiSummaryEmail(prefs) },
+        // #612: an instance admin's table also holds Admin alerts.
+        kinds: accountKinds(prefs, { instanceAdmin: await callerIsInstanceAdmin(client) }),
+      },
     };
   }
 

@@ -222,6 +222,160 @@ describe('raiseAlert', () => {
   });
 });
 
+describe("an admin alert reaches each admin's own channels (#612)", () => {
+  type Sent = { kind: string; userId: string; channelId: string; message: ChannelMessage };
+  let relayed: Sent[];
+  let fail: Set<string>;
+  const recordingSender = (kind: string): ChannelSender => ({
+    send: async (target, _to, message) => {
+      relayed.push({ kind, userId: target.userId, channelId: target.id, message });
+      return fail.has(kind) ? { status: 'failed', error: 'http_500' } : { status: 'sent' };
+    },
+  });
+  const channels = () => ({
+    webpush: recordingSender('webpush'),
+    ntfy: recordingSender('ntfy'),
+    telegram: recordingSender('telegram'),
+    discord: recordingSender('discord'),
+    slack: recordingSender('slack'),
+  });
+  const routed = () => ({ ...deps, channels: channels() });
+
+  /** A relay channel row (its sealed config isn't read: the senders here are recordings). */
+  const addChannel = async (userId: string, kind: string) => {
+    const id = randomUUID();
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.notification_channels
+           (id, user_id, kind, display_host, config_ciphertext, key_version)
+         VALUES ($1, $2, $3, 'x', '{}'::jsonb, 1)`,
+        [id, userId, kind],
+      ),
+    );
+    return id;
+  };
+  const addDevice = (userId: string) =>
+    ownerTx(db, async (c) => {
+      await c.query(
+        `INSERT INTO public.notification_channels (user_id, kind) VALUES ($1, 'webpush')`,
+        [userId],
+      );
+      await c.query(
+        `INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+         VALUES ($1, $2, 'k', 'a')`,
+        [userId, `https://push.example.test/${randomUUID()}`],
+      );
+    });
+  /** The person's all-locations choice for admin alerts on `channel`. */
+  const choose = (userId: string, channel: string, enabled: boolean) =>
+    ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.notification_preferences (user_id, location_id, kind, channel, enabled)
+         VALUES ($1, NULL, 'admin_alert', $2, $3)`,
+        [userId, channel, enabled],
+      ),
+    );
+
+  beforeEach(() => {
+    relayed = [];
+    fail = new Set();
+  });
+
+  it('goes to the channels the admin turned on, and not by email once email is off', async () => {
+    const ntfy = await addChannel(admin.userId, 'ntfy');
+    const discord = await addChannel(admin.userId, 'discord');
+    await addChannel(admin.userId, 'telegram');
+    await choose(admin.userId, 'email', false);
+    await choose(admin.userId, 'ntfy', true);
+    await choose(admin.userId, 'discord', true);
+
+    const r = await raiseAlert(routed(), 'backup_failed', 'route-1', { error: 'restic_failed' });
+    expect(r).toMatchObject({ mailed: 0, relayed: 2 });
+    expect(sent).toEqual([]);
+    const message = { mode: 'alert', alert: 'backup_failed', details: { error: 'restic_failed' } };
+    expect(relayed).toEqual([
+      { kind: 'ntfy', userId: admin.userId, channelId: ntfy, message },
+      { kind: 'discord', userId: admin.userId, channelId: discord, message },
+    ]);
+  });
+
+  it('keeps today’s behaviour by default: email and push, and none of the channels the admin added', async () => {
+    await addDevice(admin.userId);
+    await addChannel(admin.userId, 'ntfy');
+    await addChannel(admin.userId, 'slack');
+
+    const r = await raiseAlert(routed(), 'failed_jobs_rising', 'route-2', { failedLastHour: 6 });
+    expect(r).toMatchObject({ mailed: 1, pushed: 1, relayed: 0 });
+    expect(sent.map((m) => m.to)).toEqual([admin.email]);
+    expect(relayed.map((x) => x.kind)).toEqual(['webpush']);
+  });
+
+  it('never reaches someone who isn’t an instance admin, and stops when the role goes', async () => {
+    await addChannel(bob.userId, 'ntfy');
+    await choose(bob.userId, 'ntfy', true);
+    await raiseAlert(routed(), 'failed_jobs_rising', 'route-3', {});
+    expect(sent.map((m) => m.to)).toEqual([admin.email]);
+    expect(relayed).toEqual([]);
+
+    await ownerTx(db, (c) =>
+      c.query('INSERT INTO public.instance_admins (user_id) VALUES ($1)', [bob.userId]),
+    );
+    await raiseAlert(routed(), 'failed_jobs_rising', 'route-4', {});
+    expect(relayed.map((x) => [x.kind, x.userId])).toEqual([['ntfy', bob.userId]]);
+    expect(sent.map((m) => m.to).sort()).toEqual([admin.email, admin.email, bob.email].sort());
+
+    await ownerTx(db, (c) =>
+      c.query('DELETE FROM public.instance_admins WHERE user_id = $1', [bob.userId]),
+    );
+    relayed = [];
+    sent = [];
+    await raiseAlert(routed(), 'failed_jobs_rising', 'route-5', {});
+    expect(relayed).toEqual([]);
+    expect(sent.map((m) => m.to)).toEqual([admin.email]);
+  });
+
+  it('all off: that admin gets nothing, the alert is still listed, the others still hear', async () => {
+    await addDevice(admin.userId);
+    await choose(admin.userId, 'email', false);
+    await choose(admin.userId, 'webpush', false);
+    await ownerTx(db, (c) =>
+      c.query('INSERT INTO public.instance_admins (user_id) VALUES ($1)', [bob.userId]),
+    );
+
+    const r = await raiseAlert(routed(), 'failed_jobs_rising', 'route-6', { failedLastHour: 7 });
+    expect(r).toMatchObject({ mailed: 1, pushed: 0, relayed: 0 });
+    expect(sent.map((m) => m.to)).toEqual([bob.email]);
+    expect(relayed).toEqual([]);
+    expect(await alertRow('route-6')).toMatchObject({ kind: 'failed_jobs_rising', count: 1 });
+
+    // Every admin silenced: nothing goes anywhere, and the alert is still on the status page.
+    await choose(bob.userId, 'email', false);
+    sent = [];
+    const quiet = await raiseAlert(routed(), 'failed_jobs_rising', 'route-7', {});
+    expect(quiet).toMatchObject({ mailed: 0, pushed: 0, relayed: 0 });
+    expect(sent).toEqual([]);
+    expect(await alertRow('route-7')).toMatchObject({ resolved_at: null });
+  });
+
+  it('a failing channel counts for nothing, so the claim goes back and the next raise tries again', async () => {
+    await addChannel(admin.userId, 'telegram');
+    await choose(admin.userId, 'email', false);
+    await choose(admin.userId, 'telegram', true);
+    fail.add('telegram');
+    expect((await raiseAlert(routed(), 'backup_failed', 'route-8', {})).relayed).toBe(0);
+    expect((await alertRow('route-8')).mailed_at).toBeNull();
+    fail.clear();
+    expect((await raiseAlert(routed(), 'backup_failed', 'route-8', {})).relayed).toBe(1);
+  });
+
+  it('only the channels this server can send: no Apprise sender, no Apprise message', async () => {
+    await addChannel(admin.userId, 'apprise');
+    await choose(admin.userId, 'apprise', true);
+    const r = await raiseAlert(routed(), 'backup_failed', 'route-9', {});
+    expect(r).toMatchObject({ mailed: 1, relayed: 0 });
+  });
+});
+
 describe('checkAdminAlerts', () => {
   let boss: PgBoss;
 

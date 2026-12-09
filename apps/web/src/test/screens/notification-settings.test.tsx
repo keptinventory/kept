@@ -440,6 +440,80 @@ describe('what reaches you', () => {
     );
   });
 
+  it('an instance admin chooses where admin alerts go: email and push on, warned once nothing reaches them (#612)', async () => {
+    const { user, mock } = await renderApp(PATH);
+    await channels();
+    const email = await screen.findByRole('switch', {
+      name: 'Admin alerts by Email in all locations',
+    });
+    const push = screen.getByRole('switch', { name: 'Admin alerts by Push in all locations' });
+    expect(email).toBeChecked();
+    expect(push).toBeChecked();
+    // Always listed in Admin → Alerts: no In Kept switch to silence them.
+    expect(
+      screen.queryByRole('switch', { name: 'Admin alerts by In Kept in all locations' }),
+    ).toBeNull();
+    expect(
+      screen.getByText('Problems with this server. Always listed in Admin → Alerts too.'),
+    ).toBeInTheDocument();
+
+    await user.click(email);
+    await waitFor(() => expect(email).not.toBeChecked());
+    expect(screen.queryByText(/Nothing here reaches you now/)).toBeNull();
+    await user.click(push);
+    await waitFor(() =>
+      expect(
+        screen.getByText('Nothing here reaches you now. Admin alerts show only in Admin → Alerts.'),
+      ).toBeInTheDocument(),
+    );
+    expect(mock.state.household.preferences).toEqual([
+      { locationId: null, kind: 'admin_alert', channel: 'email', enabled: false },
+      { locationId: null, kind: 'admin_alert', channel: 'webpush', enabled: false },
+    ]);
+  });
+
+  it('admin alerts on a channel you added: off until you turn it on; mail off on the server warns (#612)', async () => {
+    const { user, mock } = await renderApp(PATH, {
+      setup: (m) => {
+        m.state.household.settings.smtpConfigured = false;
+        m.state.household.channels = m.state.household.channels.filter((c) => c.kind !== 'webpush');
+        m.state.household.channels.push({
+          id: 'ch-ntfy-admin',
+          kind: 'ntfy',
+          label: null,
+          displayHost: 'ntfy.example.org',
+          verifiedAt: null,
+          failingSince: null,
+        });
+      },
+    });
+    await channels();
+    const ntfy = await screen.findByRole('switch', {
+      name: 'Admin alerts by ntfy in all locations',
+    });
+    expect(ntfy).not.toBeChecked();
+    // Email is on, but this server sends no mail, and there's no device for push.
+    expect(
+      screen.getByText('Nothing here reaches you now. Admin alerts show only in Admin → Alerts.'),
+    ).toBeInTheDocument();
+    await user.click(ntfy);
+    await waitFor(() => expect(ntfy).toBeChecked());
+    expect(screen.queryByText(/Nothing here reaches you now/)).toBeNull();
+    expect(mock.state.household.preferences).toEqual([
+      { locationId: null, kind: 'admin_alert', channel: 'ntfy', enabled: true },
+    ]);
+  });
+
+  it('no Admin alerts row for someone who isn’t an instance admin', async () => {
+    const state = ownerScenario();
+    state.me.user.instanceAdmin = false;
+    await renderApp(PATH, { state });
+    await channels();
+    await screen.findByRole('switch', { name: 'Schedules due by Email in all locations' });
+    expect(screen.queryByText('Admin alerts')).toBeNull();
+    expect(screen.queryByRole('switch', { name: /^Admin alerts by/ })).toBeNull();
+  });
+
   it('on a desktop, one table grouped by kind; on a phone, labelled switches under each kind', async () => {
     media(['(min-width: 768px)']);
     const { unmount } = await renderApp(PATH);

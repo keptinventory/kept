@@ -3,6 +3,8 @@ import { LIST_SURFACES, SURFACE_FILTER_KEYS } from './list-views.js';
 import {
   ACCOUNT_LEVEL_KINDS,
   ACTIVE_SOURCE_TYPES,
+  ADMIN_ALERT_CHANNELS,
+  adminAlertDefault,
   CHANNEL_KINDS,
   CHANNEL_KINDS_BUILT,
   DEFAULT_DIGEST_TIME,
@@ -116,8 +118,9 @@ describe('notification kinds and channels', () => {
       'membership',
       'ai_cap',
       'ai_summary',
+      'admin_alert',
     ]);
-    expect(ACCOUNT_LEVEL_KINDS).toEqual(['ai_summary']);
+    expect(ACCOUNT_LEVEL_KINDS).toEqual(['ai_summary', 'admin_alert']);
   });
 
   it("holds every preference kind in the table's CHECK (0067), the stale-reading nudge taking its slot", () => {
@@ -197,6 +200,23 @@ describe('resolvePreference() and kindChannels()', () => {
     expect(resolvePreference({ location: undefined, account: undefined, fallback: true })).toBe(
       true,
     );
+  });
+
+  it('admin alerts (#612): every personal channel but the webhook, never the centre; email and push on until chosen', () => {
+    expect(kindChannels('admin_alert')).toEqual(ADMIN_ALERT_CHANNELS);
+    expect([...ADMIN_ALERT_CHANNELS]).toEqual([
+      'email',
+      'webpush',
+      'ntfy',
+      'telegram',
+      'apprise',
+      'discord',
+      'slack',
+    ]);
+    expect(ADMIN_ALERT_CHANNELS).not.toContain('inapp');
+    expect(ADMIN_ALERT_CHANNELS).not.toContain('webhook');
+    // Today's behaviour stays the default: email and push on, the channels a person added off.
+    expect(ADMIN_ALERT_CHANNELS.filter((c) => adminAlertDefault(c))).toEqual(['email', 'webpush']);
   });
 
   it('reminders reach every channel; notices only Kept and email', () => {

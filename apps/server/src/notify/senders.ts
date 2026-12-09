@@ -49,10 +49,14 @@ import type { ReminderFacts } from './words.js';
 //   a day are the channel's; a test is sent at once.
 // - ntfy, telegram (1.3, D227): a push's words, sent at once (relay.ts). A failure fails the
 //   delivery, which `reminder-deliver` retries; the channel is marked failing until one gets
-//   through. Admin alerts don't go to them.
+//   through.
 // - discord, slack (1.14.15, #611): the same, with the reminder email's words (chatMail) instead
 //   of a push's. A webhook its service says is gone (404) is skipped, not retried: Discord asks
 //   that a deleted webhook isn't called again.
+// - admin alerts (1.14.15, #612) go to an instance admin's ntfy, Telegram, Apprise, Discord and
+//   Slack channels too, when they turn them on: an alert's push (its mail's subject and first
+//   line, urgent) or, on Discord and Slack, its mail without the footnote. Never more than the
+//   mail says. Never to a webhook.
 
 export type SenderDeps = {
   pools: Pick<Pools, 'system'>;
@@ -118,8 +122,8 @@ function emailSender(mailer: Mailer): ChannelSender {
   };
 }
 
-/** What a reminder, digest or test email says, for a Discord or Slack message (#611): the same
- * builder as the mail, so the words never fork. Null for an alert (never relayed). */
+/** What a reminder, digest, test or admin alert email says, for a Discord or Slack message (#611,
+ * #612): the same builder as the mail, so the words never fork. */
 export function chatMail(
   locale: ReturnType<typeof mailLocale>,
   publicUrl: string,
@@ -143,6 +147,13 @@ export function chatMail(
     );
   }
   if (message.mode === 'test') return messageFor({ kind: 'channel-test', to: '' }, locale, ctx);
+  if (message.mode === 'alert') {
+    return messageFor(
+      { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
+      locale,
+      ctx,
+    );
+  }
   return null;
 }
 
@@ -243,7 +254,6 @@ function webhookSender(deps: SenderDeps): ChannelSender {
 function relaySender(deps: SenderDeps): ChannelSender {
   return {
     async send(target, to, message): Promise<SendOutcome> {
-      if (message.mode === 'alert') return { status: 'skipped', error: 'alerts_not_relayed' };
       const channel = await withSystem(deps.pools.system, (_t, c) =>
         relayChannel(c, target.id, target.userId),
       );
@@ -255,8 +265,13 @@ function relaySender(deps: SenderDeps): ChannelSender {
           ? reminderPush(locale, factsOf(message.item), pushTopic(message.item.key), region)
           : message.mode === 'digest'
             ? digestPush(locale, message.items.map(factsOf), message.digestOn, region)
-            : testPush(locale);
-      const urgent = message.mode === 'immediate' && message.item.kind === 'overdue';
+            : message.mode === 'alert'
+              ? alertPush(locale, deps.publicUrl, message, region)
+              : testPush(locale);
+      // An admin alert is as urgent as an overdue reminder (#612), as its push is.
+      const urgent =
+        (message.mode === 'immediate' && message.item.kind === 'overdue') ||
+        message.mode === 'alert';
       const mail =
         channel.kind === 'discord' || channel.kind === 'slack'
           ? chatMail(locale, deps.publicUrl, message, region)

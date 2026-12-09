@@ -15,7 +15,7 @@
  * also gets an `ai_cap` notification in the centre (notify/notices.ts noticeAiCap).
  */
 import type pg from 'pg';
-import { raiseAlert, resolveAlert } from '../alerts/alerts.js';
+import { type AlertDeps, raiseAlert, resolveAlert } from '../alerts/alerts.js';
 import { isUndeliverableEmail } from '../auth/emails.js';
 import type { Pools } from '../db/pools.js';
 import { withSystem } from '../db/scope.js';
@@ -115,6 +115,8 @@ export type NoticeDeps = {
   pools: Pick<Pools, 'system'>;
   mailer: Mailer;
   log: { info: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void };
+  /** The channel senders, for the instance cap and key alerts (#612: each admin's own). */
+  channels?: AlertDeps['channels'];
 };
 
 function parse(data: unknown): AiNotice | null {

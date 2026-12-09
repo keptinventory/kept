@@ -1,4 +1,11 @@
-import { profileRegion, tagWithRegion } from '@kept/shared';
+import {
+  ADMIN_ALERT_CHANNELS,
+  adminAlertDefault,
+  type ChannelKindBuilt,
+  type PreferenceChannel,
+  profileRegion,
+  tagWithRegion,
+} from '@kept/shared';
 import type { Pools } from '../db/pools.js';
 import type { AdminAlertKind } from '../db/schema/alerts.js';
 import { withSystem } from '../db/scope.js';
@@ -9,14 +16,21 @@ import { readScanStatus, scanOverdue } from '../reminders/status.js';
 
 // Admin alerts (D166, D185): conditions an instance admin must hear about without
 // looking. One row per condition (`dedupe_key`), raised again and again while it lasts (the
-// count goes up), resolved when a check finds it gone. Each raise may mail every instance admin,
+// count goes up), resolved when a check finds it gone. Each raise may reach every instance admin,
 // at most once per 24 hours per alert, in their own language; the status page and
-// GET /api/v1/admin/alerts show them too. Raised and resolved only by kept_system (migration
-// 0011). Step 4 adds push (D166: "the admin's own channels"; "Admin alerts
-// reach email only"): the same 24-hour claim also pushes to each admin's subscribed devices,
-// through the web-push sender (reminders/channel.ts, T15's notify/push.ts).
+// GET /api/v1/admin/alerts show them too, whatever anyone chose. Raised and resolved only by
+// kept_system (migration 0011).
+//
+// Where each admin hears (1.14.15, #612): the channels they chose for "Admin alerts" in their own
+// notification table (notification_preferences, kind `admin_alert`, no location). Email and push
+// are on until they choose (adminAlertDefault(), so an install that never chose behaves as
+// before); ntfy, Telegram, Apprise, Discord and Slack once turned on, through the same senders as
+// reminders (notify/senders.ts), whose failures mark the channel "Failing since". Only instance
+// admins are ever asked: someone who isn't one, or stopped being one, gets nothing, whatever rows
+// they kept. An admin who turns every channel off hears nothing (the settings row warns them);
+// the alert is still listed in Admin → Alerts.
 
-/** Mail an alert's admins at most this often. */
+/** Reach an alert's admins at most this often. */
 export const ALERT_MAIL_HOURS = 24;
 
 /** failed_jobs_rising: more than this many jobs failed in the last hour. */
@@ -26,8 +40,8 @@ export type AlertDeps = {
   pools: Pick<Pools, 'system'>;
   mailer: Mailer;
   log?: { error: (obj: object, msg: string) => void };
-  /** Step 4's channel senders (the worker's SystemJobDeps.channels): the `webpush` one pushes
-   * each alert to the instance admins' devices. Absent: mail only. */
+  /** The channel senders (the worker's SystemJobDeps.channels): push, and the channels each admin
+   * turned on for admin alerts. Absent: mail only. */
   channels?: ChannelSenders | null;
 };
 
@@ -40,12 +54,13 @@ export type Raised = {
   mailed: number;
   /** How many admins' devices were pushed to now. */
   pushed: number;
+  /** How many other channels (ntfy, Telegram, Apprise, Discord, Slack) took it now (#612). */
+  relayed: number;
 };
 
 type Recipient = { user_id: string; email: string; locale: string | null };
 
-type PushTo = {
-  channelId: string;
+type Profile = {
   userId: string;
   name: string;
   locale: string;
@@ -53,11 +68,17 @@ type PushTo = {
   timezone: string;
 };
 
+/** One channel an admin chose for admin alerts, that this instance can send on. */
+type Route = { channelId: string; kind: ChannelKindBuilt; userId: string };
+
+/** The channels besides email an admin alert can go by (#612). */
+const OTHER_CHANNELS = ADMIN_ALERT_CHANNELS.filter((c) => c !== 'email');
+
 /**
- * Raises (or counts again) the alert `dedupeKey`, with its latest figures in `payload`, and
- * mails the instance admins if nobody was mailed about it in the last 24 hours. The mail claim is
- * taken in the same transaction as the raise; if every send fails it is given back, so the next
- * raise tries again.
+ * Raises (or counts again) the alert `dedupeKey`, with its latest figures in `payload`, and sends
+ * it to each instance admin's chosen channels if nobody heard about it in the last 24 hours. The
+ * claim is taken in the same transaction as the raise; if every send fails it is given back, so
+ * the next raise tries again.
  */
 export async function raiseAlert(
   deps: AlertDeps,
@@ -65,6 +86,7 @@ export async function raiseAlert(
   dedupeKey: string,
   payload: Record<string, unknown>,
 ): Promise<Raised> {
+  const senders = deps.channels ?? {};
   const raised = await withSystem(deps.pools.system, async (_tx, client) => {
     const { rows } = await client.query<{
       id: string;
@@ -92,33 +114,68 @@ export async function raiseAlert(
         RETURNING old.mailed_at AS previous`,
       [alert.id, ALERT_MAIL_HOURS],
     );
-    const recipients = claim.rows[0]
+    const admins = claim.rows[0]
       ? (
           await client.query<Recipient>(
             'SELECT user_id, email, locale FROM kept.instance_admin_recipients()',
           )
         ).rows
       : [];
-    // Their web-push channels, when this instance pushes.
-    const pushTo =
-      recipients.length > 0 && deps.channels?.webpush
+    const ids = admins.map((r) => r.user_id);
+    if (ids.length === 0) {
+      return { alert, claimed: claim.rows[0] ?? null, mailTo: [], routes: [], profiles: [] };
+    }
+    // Their choices for admin alerts (account-level: no location), else adminAlertDefault().
+    const chosen = new Map(
+      (
+        await client.query<{ user_id: string; channel: PreferenceChannel; enabled: boolean }>(
+          `SELECT user_id, channel, enabled FROM public.notification_preferences
+            WHERE kind = 'admin_alert' AND location_id IS NULL AND user_id = ANY($1::uuid[])`,
+          [ids],
+        )
+      ).rows.map((r) => [`${r.user_id}|${r.channel}`, r.enabled]),
+    );
+    const wants = (userId: string, channel: PreferenceChannel) =>
+      chosen.get(`${userId}|${channel}`) ?? adminAlertDefault(channel);
+    const sendable = OTHER_CHANNELS.filter((c) => senders[c]);
+    // Their channels on, that this instance sends on: push only with a device subscribed.
+    const channelRows =
+      sendable.length > 0
         ? (
-            await client.query<PushTo>(
-              `SELECT c.id AS "channelId", c.user_id AS "userId", p.display_name AS name,
-                      p.locale, p.region, p.timezone
-                 FROM public.notification_channels c
-                 JOIN public.user_profiles p ON p.user_id = c.user_id
-                WHERE c.kind = 'webpush' AND c.user_id = ANY($1::uuid[])
-                  AND EXISTS (SELECT 1 FROM public.push_subscriptions s WHERE s.user_id = c.user_id)`,
-              [recipients.map((r) => r.user_id)],
+            await client.query<{ id: string; user_id: string; kind: ChannelKindBuilt }>(
+              `SELECT c.id, c.user_id, c.kind FROM public.notification_channels c
+                WHERE c.user_id = ANY($1::uuid[]) AND c.kind = ANY($2::text[])
+                  AND (c.kind <> 'webpush' OR EXISTS (
+                        SELECT 1 FROM public.push_subscriptions s WHERE s.user_id = c.user_id))
+                ORDER BY c.created_at, c.id`,
+              [ids, sendable],
             )
           ).rows
         : [];
-    return { alert, claimed: claim.rows[0] ?? null, recipients, pushTo };
+    const routes: Route[] = channelRows
+      .filter((c) => wants(c.user_id, c.kind))
+      .map((c) => ({ channelId: c.id, kind: c.kind, userId: c.user_id }));
+    const profiles =
+      routes.length > 0
+        ? (
+            await client.query<Profile>(
+              `SELECT user_id AS "userId", display_name AS name, locale, region, timezone
+                 FROM public.user_profiles WHERE user_id = ANY($1::uuid[])`,
+              [[...new Set(routes.map((r) => r.userId))]],
+            )
+          ).rows
+        : [];
+    return {
+      alert,
+      claimed: claim.rows[0] ?? null,
+      mailTo: admins.filter((r) => wants(r.user_id, 'email')),
+      routes,
+      profiles,
+    };
   });
 
   let mailed = 0;
-  for (const r of raised.recipients) {
+  for (const r of raised.mailTo) {
     try {
       await deps.mailer.send({
         kind: 'admin-alert',
@@ -133,11 +190,15 @@ export async function raiseAlert(
     }
   }
   let pushed = 0;
-  const push = deps.channels?.webpush;
-  for (const p of push ? raised.pushTo : []) {
-    const outcome = await push
-      ?.send(
-        { id: p.channelId, kind: 'webpush', userId: p.userId },
+  let relayed = 0;
+  const profiles = new Map(raised.profiles.map((p) => [p.userId, p]));
+  for (const route of raised.routes) {
+    const p = profiles.get(route.userId);
+    const sender = senders[route.kind];
+    if (!p || !sender) continue;
+    const outcome = await sender
+      .send(
+        { id: route.channelId, kind: route.kind, userId: route.userId },
         {
           userId: p.userId,
           name: p.name,
@@ -149,13 +210,16 @@ export async function raiseAlert(
         { mode: 'alert', alert: kind, details: payload },
       )
       .catch((err: unknown) => {
-        deps.log?.error({ err, alert: kind }, 'admin alert push failed');
+        deps.log?.error({ err, alert: kind, channel: route.kind }, 'admin alert send failed');
         return null;
       });
-    if (outcome?.status === 'sent') pushed += 1;
+    if (outcome?.status !== 'sent') continue;
+    if (route.kind === 'webpush') pushed += 1;
+    else relayed += 1;
   }
-  if (raised.claimed && mailed === 0 && pushed === 0 && raised.recipients.length > 0) {
-    // Nobody got it: give the claim back, so the next check mails again.
+  const tried = raised.mailTo.length + raised.routes.length;
+  if (raised.claimed && tried > 0 && mailed + pushed + relayed === 0) {
+    // Nobody got it: give the claim back, so the next check tries again.
     await withSystem(deps.pools.system, (_tx, client) =>
       client.query('UPDATE public.admin_alerts SET mailed_at = $2 WHERE id = $1', [
         raised.alert.id,
@@ -169,6 +233,7 @@ export async function raiseAlert(
     opened: raised.alert.opened,
     mailed,
     pushed,
+    relayed,
   };
 }
 

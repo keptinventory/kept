@@ -5,7 +5,6 @@ import { invalid } from '../http/errors.js';
 import type { Message } from '../mail/message-kit.js';
 import type { MailLocale } from '../mail/messages.js';
 import { guardedFetch, PrivateAddressError } from '../net/ssrf.js';
-import type { ChannelMessage } from '../reminders/channel.js';
 import {
   CHAT_HOSTS,
   type ChatConfig,
@@ -430,6 +429,3 @@ function sendFailure(err: unknown): RelayResult {
   if (/redirect/i.test(text2)) return { ok: false, error: 'redirect_refused' };
   return { ok: false, error: 'network' };
 }
-
-/** Whether a message can go to a relay channel: alerts go to admins' push and mail only. */
-export const relayCarries = (message: ChannelMessage) => message.mode !== 'alert';
