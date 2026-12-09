@@ -504,6 +504,37 @@ describe('what reaches you', () => {
     ]);
   });
 
+  it('a channel marked failing doesn’t count as reaching you for admin alerts (#612)', async () => {
+    await renderApp(PATH, {
+      setup: (m) => {
+        m.state.household.settings.smtpConfigured = false;
+        m.state.household.channels = m.state.household.channels.filter((c) => c.kind !== 'webpush');
+        m.state.household.channels.push({
+          id: 'ch-ntfy-failing',
+          kind: 'ntfy',
+          label: null,
+          displayHost: 'ntfy.example.org',
+          verifiedAt: null,
+          failingSince: '2026-12-01T08:00:00.000Z',
+        });
+        m.state.household.preferences.push({
+          locationId: null,
+          kind: 'admin_alert',
+          channel: 'ntfy',
+          enabled: true,
+        });
+      },
+    });
+    await channels();
+    const ntfy = await screen.findByRole('switch', {
+      name: 'Admin alerts by ntfy in all locations',
+    });
+    expect(ntfy).toBeChecked();
+    expect(
+      screen.getByText('Nothing here reaches you now. Admin alerts show only in Admin → Alerts.'),
+    ).toBeInTheDocument();
+  });
+
   it('no Admin alerts row for someone who isn’t an instance admin', async () => {
     const state = ownerScenario();
     state.me.user.instanceAdmin = false;

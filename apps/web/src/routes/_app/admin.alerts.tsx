@@ -168,10 +168,18 @@ function AlertsPage() {
   if (alerts.isPending) return <LoadingRows rows={2} />;
   if (alerts.error)
     return <ErrorState error={alerts.error} onRetry={() => void alerts.refetch()} />;
-  const open = alerts.data.filter((a) => !a.resolvedAt);
-  const resolved = alerts.data.filter((a) => a.resolvedAt);
+  const open = alerts.data.alerts.filter((a) => !a.resolvedAt);
+  const resolved = alerts.data.alerts.filter((a) => a.resolvedAt);
   return (
     <div className="grid gap-5">
+      {alerts.data.nobodyTold ? (
+        <p className="text-small text-warn">
+          <Trans>
+            No admin is told about alerts: every instance admin has them all off, or nothing they
+            chose gets through. They show only here.
+          </Trans>
+        </p>
+      ) : null}
       {open.length === 0 ? (
         <EmptyState icon={<CheckCircleIcon />} title={<Trans>Nothing needs you</Trans>}>
           <Trans>

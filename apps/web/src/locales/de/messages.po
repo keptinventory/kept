@@ -30512,3 +30512,7 @@ msgstr "Probleme mit diesem Server. Stehen immer auch unter Admin → Warnungen.
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
 msgstr "Nichts hiervon erreicht dich gerade. Admin-Warnungen erscheinen nur unter Admin → Warnungen."
+
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Kein Admin erfährt von Warnungen: Jeder Instanz-Admin hat sie ganz ausgeschaltet, oder nichts von dem, was er gewählt hat, kommt an. Sie erscheinen nur hier."

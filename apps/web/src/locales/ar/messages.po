@@ -30512,3 +30512,7 @@ msgstr "مشكلات هذا الخادم. تظهر دائمًا في الإدا�
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
 msgstr "لا شيء هنا يصلك الآن. تظهر تنبيهات الإدارة في الإدارة ← التنبيهات فقط."
+
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "لا يُبلَّغ أي مشرف بالتنبيهات: كل مشرفي الخادم أوقفوها كلها، أو لا يصل شيء مما اختاروه. تظهر هنا فقط."

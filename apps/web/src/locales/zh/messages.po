@@ -22106,3 +22106,7 @@ msgstr "此服务器的问题。也始终列在「管理 → 告警」中。"
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
 msgstr "目前这里没有任何方式能通知到你。管理告警只会显示在「管理 → 告警」中。"
+
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "没有管理员会收到告警通知：每位实例管理员都已全部关闭，或他们选择的方式都无法送达。告警只显示在这里。"

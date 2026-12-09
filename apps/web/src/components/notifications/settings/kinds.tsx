@@ -185,17 +185,16 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
     (k) => k !== 'admin_alert' || settings.account.kinds?.admin_alert !== undefined,
   ).map(rowFor);
 
-  /** Whether a channel that's on would get through to you now (#612's warning). */
+  /** Whether a channel that's on would get through to you now (#612's warning). One marked
+   * Failing since doesn't: its last sends were refused. */
   const reachesYou = (c: PreferenceChannel): boolean => {
     if (c === 'email') return settings.smtpConfigured;
+    const working = settings.channels.filter((x) => x.kind === c && !x.failingSince);
     if (c === 'webpush') {
-      return (
-        settings.push.available &&
-        settings.channels.some((x) => x.kind === 'webpush' && (x.subscriptions?.length ?? 0) > 0)
-      );
+      return settings.push.available && working.some((x) => (x.subscriptions?.length ?? 0) > 0);
     }
     if (c === 'apprise' && settings.apprise?.available === false) return false;
-    return settings.channels.some((x) => x.kind === c);
+    return working.length > 0;
   };
   const alertsHeard = (pref: KindPreference) =>
     ADMIN_ALERT_CHANNELS.some((c) => pref[c] && reachesYou(c));

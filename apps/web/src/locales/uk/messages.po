@@ -32494,8 +32494,12 @@ msgstr "Стосується цього сервера: задайте його 
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Problems with this server. Always listed in Admin → Alerts too."
-msgstr "Проблеми з цим сервером. Завжди є також в «Адміністрування → Попередження»."
+msgstr "Проблеми з цим сервером. Завжди є також у розділі «Адміністратор → Попередження»."
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
-msgstr "Зараз ніщо з цього до вас не доходить. Попередження адміністрування видно лише в «Адміністрування → Попередження»."
+msgstr "Зараз ніщо з цього до вас не доходить. Попередження адміністрування видно лише в розділі «Адміністратор → Попередження»."
+
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Жоден адміністратор не дізнається про попередження: кожен адміністратор сервера вимкнув їх усі, або ніщо з вибраного ним не доходить. Їх видно лише тут."

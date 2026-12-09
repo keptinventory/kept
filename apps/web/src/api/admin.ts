@@ -60,15 +60,20 @@ export const listFailedJobs = async (): Promise<FailedJob[]> => {
 export const failedJobAction = (id: string, action: 'retry' | 'discard') =>
   api.post<void>(paths.admin.failedJobAction(id, action));
 
-/** Open and resolved alerts (the server's default is open only), most recent activity first. */
-export const listAlerts = async (): Promise<AdminAlert[]> => {
-  const all: AdminAlert[] = [];
-  await allPages<{ alerts: AdminAlert[]; nextCursor: string | null }>(
+/** Open and resolved alerts (the server's default is open only), most recent activity first,
+ * and whether no instance admin would hear a new one (#612). */
+export const listAlerts = async (): Promise<{ alerts: AdminAlert[]; nobodyTold: boolean }> => {
+  const alerts: AdminAlert[] = [];
+  let nobodyTold = false;
+  await allPages<{ alerts: AdminAlert[]; nextCursor: string | null; nobodyTold?: boolean }>(
     paths.admin.alerts,
-    (p) => all.push(...p.alerts),
+    (p) => {
+      alerts.push(...p.alerts);
+      nobodyTold ||= p.nobodyTold === true;
+    },
     { state: 'all' },
   );
-  return all;
+  return { alerts, nobodyTold };
 };
 export const getAdminStatus = () => api.get<AdminStatus>(paths.admin.status);
 /** Switches where semantic search's vectors come from (D207); audited. */

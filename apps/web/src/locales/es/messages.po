@@ -30512,3 +30512,7 @@ msgstr "Problemas con este servidor. Siempre aparecen también en Admin → Aler
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
 msgstr "Nada de esto te llega ahora. Las alertas de administración solo aparecen en Admin → Alertas."
+
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Ningún administrador se entera de las alertas: cada administrador de la instancia las tiene todas desactivadas, o nada de lo que eligió llega. Solo aparecen aquí."

@@ -22554,3 +22554,7 @@ msgstr "Sự cố của máy chủ này. Luôn được liệt kê cả trong Qu
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
 msgstr "Hiện không kênh nào ở đây đến được bạn. Cảnh báo quản trị chỉ hiện trong Quản trị → Cảnh báo."
+
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Không quản trị viên nào được báo về cảnh báo: mọi quản trị viên máy chủ đã tắt hết, hoặc không kênh nào họ chọn đến được. Cảnh báo chỉ hiện ở đây."
