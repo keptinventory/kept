@@ -72,9 +72,9 @@ export function Overview({
               </p>
             </Section>
           ) : null}
-          {/* #672: only rows with a value; with none left, no section, as for notes. A writer on a
-              phone keeps it for its Edit. */}
-          {editing || rows.length > 0 || phoneEdit ? (
+          {/* #672: only rows with a value; with none left, no section, as for notes. A writer always
+              has the Size row (the one way to add a size), so a phone keeps its Edit here. */}
+          {editing || rows.length > 0 ? (
             <Section
               title={<Trans>Details</Trans>}
               action={
@@ -240,14 +240,12 @@ function Details({ rows }: { rows: ReactNode[] }) {
   const { thing, can } = useThingCtx();
   const { t } = useLingui();
   const fmt = useFormat();
-  if (rows.length === 0)
-    return (
-      <p className="m-0 text-small text-ink-3">
-        <Trans>Nothing recorded yet.</Trans>
-      </p>
-    );
-  // Fields the type has but that are still empty, as a gentle prompt for writers.
-  const empty = editableFields(thing.fields).filter((f) => thing.custom[f.key] == null).length;
+  const fieldValue = useFieldValue();
+  // Fields the type has but that are still empty, as a gentle prompt for writers: the ones the
+  // rows leave out for having no value (#672), blank text and lists of blanks included.
+  const empty = editableFields(thing.fields).filter(
+    (f) => fieldValue(f, thing.custom[f.key]) === null,
+  ).length;
   return (
     <>
       <KeyValues label={t`Details`}>{rows}</KeyValues>

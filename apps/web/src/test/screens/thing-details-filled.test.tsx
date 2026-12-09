@@ -181,6 +181,24 @@ describe('Details: only fields with a value (#672)', () => {
       expect(rows()).not.toContain(label);
   });
 
+  it('a type field left out for being blank counts among the empty ones', async () => {
+    const state = withTv((tv) => {
+      tv.fields = [
+        field('panel', 'text'),
+        field('ports', 'text', { repeatable: true }),
+        field('stand', 'text'),
+        field('hdmi_ports', 'number'),
+      ];
+      tv.custom = { panel: '   ', ports: ['', ' '], hdmi_ports: 4 };
+    });
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('hdmi_ports');
+    expect(
+      await screen.findByText('3 more fields for this type are empty. Edit to fill them in.'),
+    ).toBeTruthy();
+  });
+
   it('a value someone chose stays: No for a yes-or-no field, 0 for a number', async () => {
     const state = withTv((tv) => {
       tv.fields = [field('wall_mounted', 'boolean'), field('hdmi_ports', 'number')];

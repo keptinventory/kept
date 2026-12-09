@@ -10,7 +10,7 @@ tracks: **Details**, **Paperwork and warranties**, **Value**, **Meters**, **Loan
 Its name, **ID** and path sit beside the photo, or above it on a phone. Under **Details**,
 the thing's notes come first.
 
-Details lists only what has a value: no row for a size, a last-seen date or a type the thing
+**Details** lists only what has a value: no row for a size, a last-seen date or a type the thing
 doesn't have, and no **Details** at all when nothing is recorded. Members and up still see
 **Size** with **Add a size**, the one place to give a size.
 
