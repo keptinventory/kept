@@ -60,7 +60,7 @@ Docker Compose，不需要自己设置密码，Home Assistant 的备份也会包
 | 选项 | 作用 |
 |---|---|
 | Kept 访问地址 | 当你的网络无法解析 `homeassistant.local`，或端口已更改时设置。`http(s)://host[:port]`，不带路径。 |
-| 在 Kept 端口启用 https | 用 `/ssl` 中 Home Assistant 的证书（来自 DuckDNS 或 Let's Encrypt 应用）通过 https 提供该端口。证书续期后请重启应用。 |
+| 在 Kept 端口启用 https | 用 `/ssl` 中 Home Assistant 的证书（来自 DuckDNS 或 Let's Encrypt 应用）通过 https 提供该端口。私钥可以保持仅 root 可读：每次启动时，两个文件都会被复制到只有 Kept 能读取的位置。证书续期后请重启应用。 |
 | HSTS | 默认 `on`。当 Home Assistant 本身或同一主机名上的其他应用使用普通 http 时设为 `off`：Kept 的 HSTS 覆盖该主机名的所有端口，包括 8123（[HSTS](/zh/install/reverse-proxy/#hsts)）。 |
 | 明文 http 登录有效期 | 留空：12 小时，不续期。填写后为通过普通 http 登录的有效天数，1 到 30，使用时自动续期。启用 https 时无效；代价见 [留在你的网络中](/zh/install/home-network/#留在你的网络中)。 |
 | 额外访问地址 | 这个 Kept 还会响应的其他地址，用逗号分隔，例如 `http://192.0.2.20:8080`。留空：只有一个。这些地址是在 Home Assistant 自己的地址之外添加的，不会取代它（[多个地址](/zh/install/home-network/#多个地址)）。 |
