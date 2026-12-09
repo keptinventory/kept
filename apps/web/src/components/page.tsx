@@ -75,7 +75,9 @@ export function useBodyTitle() {
     (el: HTMLElement | null) => {
       if (!el || !setAway || typeof IntersectionObserver === 'undefined') return;
       // The sticky top bar covers the top of the screen: under it counts as out of view.
-      const bar = document.querySelector('[data-slot="page-topbar"]')?.getBoundingClientRect();
+      const bar = el
+        .closest('[data-slot="page-body"]')
+        ?.previousElementSibling?.getBoundingClientRect();
       const io = new IntersectionObserver(
         (entries) => setAway(!entries.some((e) => e.isIntersecting)),
         {
@@ -149,10 +151,7 @@ export function Page({
           .appbar). */}
       {/* From tablets up the tools wrap under the title rather than squeeze it: inside Home
           Assistant's panel, with Kept's sidebar open, a thing's name was one letter a line. */}
-      <header
-        data-slot="page-topbar"
-        className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b border-line bg-paper px-3 py-2 md:min-h-16 md:flex-wrap md:px-6"
-      >
+      <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b border-line bg-paper px-3 py-2 md:min-h-16 md:flex-wrap md:px-6">
         {backTarget ? (
           <Link
             {...(backTarget as LinkProps)}
