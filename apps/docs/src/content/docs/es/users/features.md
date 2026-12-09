@@ -123,7 +123,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)
   también lee y añade garantías, proveedores y etiquetas, enlaza objetos entre sí, añade y cambia horarios, y cambia el ciclo de vida de un objeto, como
-  hace la herramienta `change_lifecycle`. Módulo: Conectar ChatGPT o Claude.
+  hace la herramienta `change_lifecycle`. Una aplicación conectada también puede añadir objetos como borradores que esperan en la bandeja de entrada a que los aceptes, como compras leídas de tu correo. Módulo: Conectar ChatGPT o Claude.
 
 ## Funciona con
 

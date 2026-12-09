@@ -32447,3 +32447,11 @@ msgstr "ШІ нічого не знайшов на цьому фото"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Посудомийна машина"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "Додано через {who}"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Додано через з’єднання"

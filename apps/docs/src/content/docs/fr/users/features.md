@@ -129,7 +129,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
   [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit et ajoute aussi garanties,
   vendeurs et tags, lie des objets entre eux, ajoute et modifie des échéances, et change le cycle de vie d'un objet, comme le fait l'outil
-  `change_lifecycle`. Module : Connecter ChatGPT ou Claude.
+  `change_lifecycle`. Une application connectée peut aussi ajouter des objets comme brouillons qui attendent dans la Réception que vous les acceptiez, comme des achats lus dans vos e-mails. Module : Connecter ChatGPT ou Claude.
 
 ## Fonctionne avec
 

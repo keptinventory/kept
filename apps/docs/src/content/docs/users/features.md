@@ -128,7 +128,7 @@ a location turns them on in **Location settings → What to track**
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)
   also reads and adds warranties, vendors and tags, links things to each other, adds and changes
-  schedules, and changes a thing's lifecycle, as the tool `change_lifecycle` does. Module: Connect ChatGPT or Claude.
+  schedules, and changes a thing's lifecycle, as the tool `change_lifecycle` does. A connected app can also add things as drafts that wait in the Inbox for you to accept, such as purchases read from your email. Module: Connect ChatGPT or Claude.
 
 ## Works with
 

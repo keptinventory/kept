@@ -478,6 +478,10 @@ export const addThingItem = z
   })
   .extend(z.object(thingFields).partial().shape);
 
+/** One item of `draft_thing` (#501): add_thing's, without `new_place` (a draft makes no place
+ * before a person has checked it; it waits in an existing place, a container or Unplaced). */
+export const draftThingItem = addThingItem.omit({ new_place: true });
+
 /** Gear in a rack (#373): its height and its unit, as the thing page's position sheet sets them;
  * update_thing changes them, move_thing sets them on the way in (#547). */
 const rackFields = {
@@ -969,6 +973,48 @@ export const TOOL_DEFS = Object.freeze({
           z.object({
             item: z.number().int().min(0),
             field: z.enum(['type', 'brand', 'tag']),
+            untrusted: z.object({ value: z.string() }),
+          }),
+        )
+        .optional(),
+    }),
+  }),
+  // 1.x (#501): the same things as add_thing, saved as drafts that wait in the Inbox for a person
+  // to Accept or Discard, as a Capture or an Email-in receipt does. MCP only: the assistant's
+  // card is already the person's check (D213).
+  draft_thing: tool({
+    name: 'draft_thing',
+    title: 'Add things as drafts for review',
+    description:
+      'Save things as drafts in the Inbox: a person checks each one, then accepts or discards it. For things read from emails or receipts. Same fields as add_thing; no new places.',
+    scope: 'write',
+    module: null,
+    since: '1.x',
+    doors: ['mcp'],
+    input: z.object({ location_id: locationId, items: z.array(draftThingItem).min(1).max(20) }),
+    output: writeResult.extend({
+      /** One undoable event per draft, in write order. */
+      audit_event_ids: z.array(uuid),
+      /** The drafts, in `items` order. */
+      things: z.array(thingRef),
+      inbox_url: z.string().describe('The Inbox in Kept, where a person accepts or discards them'),
+      /** Per item, where it waits: an existing place, a container, or Unplaced. */
+      placed: z.array(
+        z.object({
+          item: z.number().int().min(0),
+          status: z.enum(['found', 'unplaced']),
+          place: z.number().int().min(0).nullable(),
+          container_id: uuid.optional(),
+        }),
+      ),
+      places: z.array(placeRef),
+      /** A type or tag named for an item that Kept doesn't have; the draft was saved without it
+       * (a draft makes no tag). `item` is the index in `items`. */
+      not_set: z
+        .array(
+          z.object({
+            item: z.number().int().min(0),
+            field: z.enum(['type', 'tag']),
             untrusted: z.object({ value: z.string() }),
           }),
         )

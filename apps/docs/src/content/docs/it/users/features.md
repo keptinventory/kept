@@ -123,7 +123,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Claude e altre app di IA](/it/users/mcp-clients/)**: un server MCP su `/mcp`; un'app collegata
   resta collegata finché non la revochi. Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)
   legge e aggiunge anche garanzie, venditori e tag, collega oggetti tra loro, aggiunge e modifica pianificazioni, e cambia il ciclo di vita di un oggetto, come fa lo
-  strumento `change_lifecycle`. Modulo: Collega ChatGPT o Claude.
+  strumento `change_lifecycle`. Un'app collegata può anche aggiungere oggetti come bozze che aspettano in In arrivo finché non li accetti, come acquisti letti dalla tua email. Modulo: Collega ChatGPT o Claude.
 
 ## Funziona con
 

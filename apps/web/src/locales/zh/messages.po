@@ -22054,3 +22054,11 @@ msgstr "AI 在此照片中未找到任何东西"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "洗碗机"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "由 {who} 添加"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "由外部连接添加"

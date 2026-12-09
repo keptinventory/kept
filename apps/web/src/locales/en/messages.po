@@ -30460,3 +30460,11 @@ msgstr "AI found nothing in this photo"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Dishwasher"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "Added by {who}"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Added by a connection"

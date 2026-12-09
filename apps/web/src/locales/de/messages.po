@@ -30460,3 +30460,11 @@ msgstr "Die KI hat auf diesem Foto nichts gefunden"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Geschirrspüler"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "Hinzugefügt von {who}"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Hinzugefügt von einer Verbindung"

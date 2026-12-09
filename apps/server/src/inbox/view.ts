@@ -111,9 +111,27 @@ export const InboxItemSchema = z.object({
     model: z.string().nullable(),
     colour: z.string().nullable(),
     serial: z.string().nullable(),
+    /** What the notes say, as written (a connection's draft carries them, #501). */
+    notes: z.string().nullable(),
     photos: z.array(Photo),
     fieldStatus: z.record(z.string(), FieldStatus),
   }).optional(),
+  /**
+   * Who made a draft, when it wasn't the person in Kept (#501): a connection (a personal token or
+   * a connected app), by its name. The name is the token's, or the one the app gave itself: people's
+   * words, shown as text. Null when the reader may not see it (a token reading the inbox).
+   */
+  source: z.object({ kind: z.literal('connection'), name: z.string().nullable() }).optional(),
+  /** The purchase a draft came with (#501): its date, shop and the price of one, money gated. */
+  purchase: z
+    .object({
+      purchasedOn: z.string().nullable(),
+      shop: z.string().nullable(),
+      price: z.string().optional(),
+      currency: z.string().optional(),
+      moneyHidden: z.literal(true).optional(),
+    })
+    .optional(),
   suggestions: z.array(SuggestionSchema).optional(),
   extraction: z
     .object({
@@ -428,6 +446,7 @@ type ThingExtra = {
   model: string | null;
   colour: string | null;
   serial: string | null;
+  notes: string | null;
   field_status: Record<string, { state?: string; confidence?: number }> | null;
 };
 
@@ -519,7 +538,8 @@ export async function itemsOf(
   const photos = new Map<string, { fileId: string; thumbUrl: string | null }[]>();
   if (thingIds.length > 0) {
     const { rows: ex } = await client.query<ThingExtra>(
-      `SELECT t.id, t.brand_id, b.name AS brand_name, t.model, t.colour, t.serial, t.field_status
+      `SELECT t.id, t.brand_id, b.name AS brand_name, t.model, t.colour, t.serial, t.notes,
+              t.field_status
          FROM public.things t LEFT JOIN public.brands b ON b.id = t.brand_id
         WHERE t.id = ANY ($1::uuid[])`,
       [thingIds],
@@ -702,6 +722,20 @@ export async function itemsOf(
     for (const u of un) isUnplacedOf.set(u.id, true);
   }
 
+  // Connections that made drafts (#501), named as History names a token (0105): only for a person
+  // signed in, and only tokens seen acting in a location they see.
+  const sourceTokens = [
+    ...new Set(items.flatMap((i) => (i.kind === 'draft' ? (sourceTokenOf(i) ?? []) : []))),
+  ];
+  const sourceNames = new Map<string, string>();
+  if (sourceTokens.length > 0 && !scope.tokenId) {
+    const { rows: names } = await client.query<{ id: string; name: string }>(
+      'SELECT id, name FROM kept.token_actor_names($1::uuid[])',
+      [sourceTokens],
+    );
+    for (const n of names) sourceNames.set(n.id, n.name);
+  }
+
   return items.map((i): InboxItem => {
     const money = showMoney(i.location_id);
     const batch = i.batch_id ? batches.get(`${i.created_by}:${i.batch_id}`) : undefined;
@@ -752,6 +786,7 @@ export async function itemsOf(
         model: extra.model,
         colour: extra.colour,
         serial: extra.serial,
+        notes: extra.notes,
         photos: photos.get(row.id) ?? [],
         fieldStatus,
       };
@@ -772,6 +807,19 @@ export async function itemsOf(
           },
         }))
         .filter((s) => s.source.extractionId && s.source.attachmentId);
+      const token = sourceTokenOf(i);
+      if (token) out.source = { kind: 'connection', name: sourceNames.get(token) ?? null };
+      // The purchase a connection's draft came with: its own line's price of one.
+      const p = i.purchase_id ? purchases.get(i.purchase_id) : undefined;
+      if (p && i.purchase_id) {
+        const unit = amount(lines.get(i.purchase_id)?.[0]?.unit_price);
+        out.purchase = {
+          purchasedOn: p.purchased_on,
+          shop: p.vendor_name,
+          ...(money && unit && p.currency ? { price: unit, currency: p.currency.trim() } : {}),
+          ...(money ? {} : { moneyHidden: true as const }),
+        };
+      }
     }
 
     const exId = extractionIdOf(i);
@@ -889,6 +937,16 @@ export async function itemsOf(
     }
     return out;
   });
+}
+
+/** The token a connection's draft names as its source (drafts.ts), if any. */
+function sourceTokenOf(i: ItemRow): string | undefined {
+  const src = obj(i.payload.source);
+  return src.kind === 'connection' &&
+    typeof src.tokenId === 'string' &&
+    z.uuid().safeParse(src.tokenId).success
+    ? src.tokenId
+    : undefined;
 }
 
 /** A receipt line's price as AI read it (for a purchase still without a currency). */

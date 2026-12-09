@@ -22502,3 +22502,11 @@ msgstr "AI không tìm thấy gì trong ảnh này"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Máy rửa bát"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "Được thêm bởi {who}"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Được thêm bởi một kết nối"

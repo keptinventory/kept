@@ -30460,3 +30460,11 @@ msgstr "لم يجد الذكاء الاصطناعي شيئًا في هذه ال�
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "غسالة صحون"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "أضافه {who}"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "أضافه اتصال"

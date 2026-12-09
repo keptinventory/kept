@@ -30460,3 +30460,11 @@ msgstr "La IA no encontró nada en esta foto"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Lavavajillas"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by {who}"
+msgstr "Añadido por {who}"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Añadido por una conexión"
