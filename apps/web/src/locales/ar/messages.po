@@ -30456,3 +30456,7 @@ msgstr "تعذّرت قراءة هذه الصورة (لم يكن في الإجا
 #: src/components/ai/extraction-status.tsx
 msgid "AI found nothing in this photo"
 msgstr "لم يجد الذكاء الاصطناعي شيئًا في هذه الصورة"
+
+#: src/map/labels.ts
+msgid "Dishwasher"
+msgstr "غسالة صحون"

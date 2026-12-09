@@ -1498,6 +1498,27 @@ export function drawnModels(F: Materials): Record<string, Build> {
       cy(g, 0.035, 0.035, 0.03, w - 0.12, 0.76, d + 0.01, F.chrome, Math.PI / 2);
     },
     /**
+     * A freestanding dishwasher (#648): a white body on a recessed plinth under its worktop, a
+     * steel door with a chrome bar handle along its top, and above the door the control panel
+     * with its buttons, a display and a lit light.
+     */
+    dishwasher(g, w, d) {
+      const h = 0.87;
+      const k = w / 0.6;
+      rb(g, w - 0.02, 0.08, d - 0.06, w / 2, 0.04, (d - 0.06) / 2, F.black, 0.004);
+      rb(g, w, h - 0.1, d - 0.02, w / 2, 0.08 + (h - 0.1) / 2, (d - 0.02) / 2, F.appliance, 0.01);
+      rb(g, w, 0.02, d, w / 2, h - 0.01, d / 2, F.white, 0.004);
+      rb(g, w - 0.01, 0.66, 0.012, w / 2, 0.415, d - 0.014, F.steel, 0.006);
+      rb(g, w - 0.01, 0.09, 0.012, w / 2, 0.795, d - 0.014, F.graphite, 0.004);
+      rb(g, 0.1, 0.03, 0.003, w * 0.7, 0.795, d - 0.007, F.screen, 0.002);
+      for (const x of [0.08, 0.14, 0.2, 0.26])
+        cy(g, 0.01, 0.01, 0.006, x * k, 0.795, d - 0.006, F.chrome, Math.PI / 2, 0, 12);
+      sp(g, 0.004, w * 0.86, 0.795, d - 0.006, F.glow);
+      cy(g, 0.01, 0.01, w - 0.16, w / 2, 0.7, d + 0.018, F.chrome, 0, Math.PI / 2, 12);
+      for (const x of [0.09, w - 0.09])
+        rb(g, 0.02, 0.02, 0.026, x, 0.7, d + 0.005, F.chrome, 0.006);
+    },
+    /**
      * A water purifier on the floor (#443): a dark cabinet on a recessed plinth with a brass band,
      * a glass top with its buttons along the front edge, and at the back a panel with a lit
      * display, the tap under it and a brass handle on top.

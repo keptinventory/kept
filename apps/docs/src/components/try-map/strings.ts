@@ -102,6 +102,7 @@ export const MODEL_NAMES: Record<MapModelKey, Two> = {
   rack_42u: ['Server rack 42U', 'خزانة سيرفر ٤٢ وحدة'],
   box: ['Storage box', 'صندوق تخزين'],
   washer: ['Washing machine', 'غسالة'],
+  dishwasher: ['Dishwasher', 'غسالة صحون'],
   water_purifier: ['Water purifier', 'جهاز تنقية مياه'],
   stick_vacuum: ['Stick vacuum', 'مكنسة كهربائية عمودية'],
   workbench: ['Workbench', 'طاولة عمل'],

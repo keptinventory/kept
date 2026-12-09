@@ -51,7 +51,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   plano de piso si tienes uno. Tamaños en metros o en pies y pulgadas. Entre sus
   [formas](/es/users/map-shapes/) hay una estantería de almacenaje medida por su ancho, fondo, alto
   y estantes, una isla de cocina medida por su ancho, fondo y alto, un purificador de agua, un horno,
-  un sofá esquinero, una guitarra, un acuario y una aspiradora escoba.
+  un lavavajillas, un sofá esquinero, una guitarra, un acuario y una aspiradora escoba.
 - **[Gráfico](/es/users/graph/)**: los lugares, cajas y objetos de una ubicación en 2D o 3D.
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el

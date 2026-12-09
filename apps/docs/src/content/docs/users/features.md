@@ -54,8 +54,8 @@ a location turns them on in **Location settings → What to track**
   real size (from 50 cm), furniture and its compartments, and what's inside. Starts from a floor
   plan if you have one. Sizes in metres or in feet and inches. Its [shapes](/users/map-shapes/)
   include a shelving unit sized by its width, depth, height and shelves, a kitchen island sized by
-  its width, depth and height, a water purifier, an oven, a corner sofa, a guitar, an aquarium and a
-  stick vacuum.
+  its width, depth and height, a water purifier, an oven, a dishwasher, a corner sofa, a guitar, an
+  aquarium and a stick vacuum.
 - **[The graph](/users/graph/)**: a location's places, boxes and things in 2D or 3D.
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
