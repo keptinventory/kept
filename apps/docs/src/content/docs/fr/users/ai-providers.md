@@ -96,5 +96,5 @@ Pour garder tout sur votre propre matériel, exécutez un modèle avec Ollama et
 La page de l’IA n’a pas de bouton pour supprimer une clé enregistrée ; remplacez-la, mettez-la en pause ou désactivez l’IA par lieu.
 
 :::note[ChatGPT ou Claude comme client]
-"Connect ChatGPT or Claude" (le préréglage Complete) fonctionne dans l’autre sens : votre application d’IA lit et met à jour Kept via MCP, en utilisant son propre modèle et son abonnement, avec un jeton que vous créez dans **Paramètres → Connexions**. Voir [connecter des applications d’IA](/fr/users/mcp-clients/) et, pour les détails, [MCP](/fr/developers/mcp/).
+"Connect ChatGPT or Claude" (le préréglage Complet) fonctionne dans l’autre sens : votre application d’IA lit et met à jour Kept via MCP, en utilisant son propre modèle et son abonnement, avec un jeton que vous créez dans **Paramètres → Connexions**. Voir [connecter des applications d’IA](/fr/users/mcp-clients/) et, pour les détails, [MCP](/fr/developers/mcp/).
 :::

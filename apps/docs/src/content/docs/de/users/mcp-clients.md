@@ -27,7 +27,7 @@ selbst stehen noch aus, daher ist noch nicht bestätigt, welche von ihnen sich a
 ## Bevor du beginnst
 
 - **Schalte "Connect ChatGPT or Claude" in jedem Standort ein, den die App erreichen soll.** Es ist unter
-  **Standorteinstellungen → Was erfasst wird**, und nur im Preset **Erledigen** eingeschaltet. Eigentümer und
+  **Standorteinstellungen → Was erfasst wird**, und nur im Preset **Vollständig** eingeschaltet. Eigentümer und
   Admins ändern es. In einem Standort, in dem es aus ist, erreicht ein Token oder Connector nichts.
 - **Die App erstellt Token nur über `https`.** Einstellungen → Verbindungen verweigert die Erstellung eines
   Tokens, wenn `KEPT_PUBLIC_URL` einfaches `http` ist. Es gibt keine Einstellung, das auszuschalten. Siehe

@@ -98,5 +98,5 @@ Um alles auf deiner eigenen Hardware zu halten, betreibe ein Modell mit Ollama u
 Die KI-Seite hat keine Schaltfläche, um einen gespeicherten Schlüssel zu löschen; ersetze ihn, pausiere oder schalte KI pro Standort aus.
 
 :::note[ChatGPT oder Claude als Client]
-"ChatGPT oder Claude verbinden" (die Voreinstellung Vollausstattung) funktioniert andersherum: deine KI-App liest und aktualisiert Kept über MCP, mit eigenem Modell und Abonnement, mit einem Token, das du in **Einstellungen → Verbindungen** erstellst. Siehe [KI-Apps verbinden](/de/users/mcp-clients/) und für die Details [MCP](/de/developers/mcp/).
+"ChatGPT oder Claude verbinden" (die Voreinstellung Vollständig) funktioniert andersherum: deine KI-App liest und aktualisiert Kept über MCP, mit eigenem Modell und Abonnement, mit einem Token, das du in **Einstellungen → Verbindungen** erstellst. Siehe [KI-Apps verbinden](/de/users/mcp-clients/) und für die Details [MCP](/de/developers/mcp/).
 :::

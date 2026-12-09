@@ -83,7 +83,7 @@ Dettagli completi: [ricerca](/it/users/search/).
 
 ## Veicoli e macchine
 
-Qualsiasi oggetto il cui tipo è misurato (un'auto, un generatore, una caldaia) ha i **Contatori**: registra una lettura, registra un'assistenza, imposta pianificazioni per data o per lettura, e registra il carburante. I **Veicoli** (Household e Complete) raccolgono i veicoli in un solo posto, ognuno con schede per panoramica, letture, assistenze, documenti, costi e, su Complete, carburante.
+Qualsiasi oggetto il cui tipo è misurato (un'auto, un generatore, una caldaia) ha i **Contatori**: registra una lettura, registra un'assistenza, imposta pianificazioni per data o per lettura, e registra il carburante. I **Veicoli** (Famiglia e Completo) raccolgono i veicoli in un solo posto, ognuno con schede per panoramica, letture, assistenze, documenti, costi e, su Completo, carburante.
 
 Dettagli completi: [veicoli e macchine](/it/users/vehicles/).
 

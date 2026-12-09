@@ -57,7 +57,7 @@ một địa điểm riêng. Chọn **Tạo ngôi nhà đầu tiên của bạn*
 3. **Theo dõi gì.** Ba bản thiết lập:
    - **Thiết yếu**: tìm đồ vật: phòng, hộp, nhãn và tìm kiếm.
    - **Hộ gia đình**: thêm hóa đơn và bảo hành, nhắc nhở, cho mượn, giấy tờ và xe cộ.
-   - **Hoàn chỉnh**: thêm nhiên liệu, đồ vật sắp hết, mật mã, chuyển nhà, và
+   - **Đầy đủ**: thêm nhiên liệu, đồ vật sắp hết, mật mã, chuyển nhà, và
      "Kết nối ChatGPT hoặc Claude".
 
 Múi giờ và tiền tệ lấy từ trình duyệt. Thay đổi chúng, và bật tắt từng mô-đun riêng lẻ,

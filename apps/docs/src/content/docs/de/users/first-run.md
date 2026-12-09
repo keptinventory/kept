@@ -63,7 +63,7 @@ einen eigenen Standort. Wähle **Dein erstes Zuhause erstellen** (oder **Neuer S
 3. **Was erfasst wird.** Drei Voreinstellungen:
    - **Basis**: Gegenstände finden: Räume, Boxen, Etiketten und Suche.
    - **Haushalt**: ergänzt Quittungen und Garantien, Erinnerungen, Ausleihen, Unterlagen und Fahrzeuge.
-   - **Erledigen**: ergänzt Kraftstoff, Was zur Neige geht, Passwörter und Codes, Umzug und
+   - **Vollständig**: ergänzt Kraftstoff, Was zur Neige geht, Passwörter und Codes, Umzug und
      "ChatGPT oder Claude verbinden".
 
 Zeitzone und Währung kommen aus deinem Browser. Ändere sie und schalte einzelne Module ein oder aus in den

@@ -59,7 +59,7 @@ logement et les manuels d'une pièce se nomment de la même façon.
   **Seulement de ces expéditeurs** écarte le bruit, mais une adresse De peut être falsifiée, ce qui n'en fait pas
   un contrôle de sécurité. Un mot de passe erroné, ou la personne qui l'a connecté n'administrant plus
   le lieu, le désactive jusqu'à ce qu'il soit enregistré à nouveau.
-- **Garanties** (Foyer et Complète) affichent une barre de couverture de l'achat à la date de fin. Une
+- **Garanties** (Foyer et Complet) affichent une barre de couverture de l'achat à la date de fin. Une
   **réclamation** enregistre une réparation ou un remplacement, et une réclamation qui n'a rien coûté affiche
   "La garantie vous a fait économiser". Un [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit les garanties
   d'un objet (`GET /api/v1/things/{id}/warranties`), y compris celles à vie et celles terminées, avec les détails de

@@ -13,7 +13,7 @@ Es funktioniert auf dem Handy ohne Netz – und das ist am Umzugstag meistens so
 
 ## Einschalten
 
-Umzug ist Teil der Voreinstellung **Erledigen**. Für jeden anderen Standort schalten Besitzer oder Admin **Umzug** in **Standorteinstellungen → Was erfasst wird** ein. Dafür braucht es **Etiketten und QR-Codes**, das hat jede Voreinstellung. Der Eintrag **Umzug** erscheint dann in der Seitenleiste (auf dem Handy unter **Mehr**).
+Umzug ist Teil der Voreinstellung **Vollständig**. Für jeden anderen Standort schalten Besitzer oder Admin **Umzug** in **Standorteinstellungen → Was erfasst wird** ein. Dafür braucht es **Etiketten und QR-Codes**, das hat jede Voreinstellung. Der Eintrag **Umzug** erscheint dann in der Seitenleiste (auf dem Handy unter **Mehr**).
 
 ## 1. Umzug beginnen
 

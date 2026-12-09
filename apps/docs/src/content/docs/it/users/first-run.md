@@ -47,7 +47,7 @@ Ogni utente ha un luogo **Personale** fin dall'inizio: è solo tuo (nessun membr
 3. **Cosa monitorare.** Tre preset:
    - **Essenziali**: ricerca di oggetti: stanze, scatole, etichette e ricerca.
    - **Famiglia**: aggiunge ricevute e garanzie, promemori, prestiti, documenti e veicoli.
-   - **Completa**: aggiunge carburante, oggetti che esaurisci, password e codici, trasferimento di casa, e "Connetti ChatGPT o Claude".
+   - **Completo**: aggiunge carburante, oggetti che esaurisci, password e codici, trasferimento di casa, e "Connetti ChatGPT o Claude".
 
 Il fuso orario e la valuta provengono dal tuo browser. Modificali, e attiva o disattiva i singoli moduli nelle **Impostazioni del luogo** (**Generali** e **Cosa monitorare**). Disattivare un modulo lo nasconde; nulla viene cancellato.
 
