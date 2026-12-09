@@ -54,7 +54,7 @@ Wenn zwei Handys denselben Karton offline ändern:
 - **Gepackt, unterwegs, ausgepackt:** Die Änderung gewinnt, die auf einem Handy zuletzt gemacht wurde – egal, welche zuerst synchronisiert.
 - **Der Zielraum:** Der Raum gewinnt, der als Letztes synchronisiert.
 - **Ein inzwischen ausgepackter Karton** behält den Raum, in den er ausgepackt wurde. Ein später für ihn gewählter Raum ändert nichts: bewege den Karton selbst, wenn er woanders hingehört.
-- **Ein inzwischen von jemandem gelöschter Raum:** Die Änderung kann nicht angewendet werden. Der Posteingang sagt, wer ihn gelöscht hat, mit **Wiederherstellen**.
+- **Ein inzwischen von jemandem gelöschter Raum:** Die Änderung kann nicht angewendet werden. Der Eingang sagt, wer ihn gelöscht hat, mit **Wiederherstellen**.
 
 Das Beginnen eines Umzugs, das Hinzufügen eines Kartons, die Inhaltsblätter und das Markieren des Umzugs als erledigt brauchen eine Verbindung.
 

@@ -20,7 +20,7 @@ Jeder Import wird geprüft, bevor etwas geschrieben wird: **Import prüfen** zei
 machen wird**, Zeile für Zeile, mit dem Grund für alles, was übersprungen wird. Dann läuft er mit einem Fortschrittsbalken.
 Du kannst die Seite verlassen; der Import läuft weiter, und Einstellungen → Import zeigt, wie weit er gekommen ist. Bricht er ab, macht **Fortsetzen** ab der letzten Zeile weiter. **Import abbrechen** behält, was schon importiert wurde.
 
-Einen Import erneut laufen zu lassen überspringt, was er schon geholt hat, also gibt ein erneuter Lauf nie Duplikate. Ein Archiv (ein ZIP) kann bis zu 5 GB groß sein. Importierte Dinge kommen bestätigt an, nicht im Posteingang.
+Einen Import erneut laufen zu lassen überspringt, was er schon geholt hat, also gibt ein erneuter Lauf nie Duplikate. Ein Archiv (ein ZIP) kann bis zu 5 GB groß sein. Importierte Dinge kommen bestätigt an, nicht im Eingang.
 
 ### Eine Tabelle (CSV)
 
