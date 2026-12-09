@@ -131,7 +131,8 @@ last write, and returns:
 The re-sent job is new to pg-boss, so its data carries what the earlier jobs knew
 (`jobs/hand-back.ts`): `handBacks`, the hand-backs so far, and `spent`, the attempts already
 used. A hand-back spends no attempt and gives none back: the next job's ledger `attempt` and its
-retries count on from `spent`. After `MAX_HAND_BACKS` (3) a stop is an ordinary retryable failure
+retries count on from `spent`. A pause's re-send (a cap, the provider's window) keeps both as they
+came. After `MAX_HAND_BACKS` (3) a stop is an ordinary retryable failure
 (the cut call's `interrupted`): pg-boss retries it with the job's own retries, or it ends
 `failed`, so work stopped again and again can't loop for ever.
 

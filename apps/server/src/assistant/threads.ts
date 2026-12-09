@@ -311,9 +311,10 @@ export type LiveTurn = {
   steps: number;
 };
 
-/** A running turn's reason is the loop's own marker (loop.ts claim, #688), never shown. */
+/** A running turn's reason is the loop's own hand-back marker (loop.ts claim, #688), never
+ * shown, nor is a marker left on a turn in any other status. */
 const shownReason = (t: Pick<TurnRow, 'status' | 'status_reason'>) =>
-  t.status === 'running' ? null : t.status_reason;
+  t.status === 'running' || /^handback_\d+$/.test(t.status_reason ?? '') ? null : t.status_reason;
 
 export const liveTurnOf = (t: TurnRow): LiveTurn => ({
   id: t.id,

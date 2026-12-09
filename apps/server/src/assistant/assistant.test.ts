@@ -1676,6 +1676,45 @@ describe('when Kept stops (#688)', () => {
     expect(await turnRow(turnId)).toMatchObject({ status: 'queued', status_reason: 'interrupted' });
   });
 
+  it('a turn cancelled while a hand-back’s job runs it shows no marker, and keeps none', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+      kind: 'location',
+      id: home.id,
+    });
+    const next = stoppable();
+    script.push(HANG);
+    const owner = runTurn(
+      next.deps,
+      scopeOf(louis),
+      { turnId, locale: 'en', handBacks: 1 },
+      jobOf({ handBacks: 1 }),
+    );
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    expect(await turnRow(turnId)).toMatchObject({ status: 'running', status_reason: 'handback_1' });
+    // The cancel answer and the turn afterwards: cancelled, no reason.
+    expect(
+      ok(await call(t, `/api/v1/assistant/turns/${turnId}/cancel`, { as: louis, body: {} })),
+    ).toMatchObject({ status: 'cancelled', statusReason: null });
+    expect(await turnRow(turnId)).toMatchObject({ status: 'cancelled', status_reason: null });
+    expect(ok(await call(t, `/api/v1/assistant/turns/${turnId}`, { as: louis }))).toMatchObject({
+      status: 'cancelled',
+      statusReason: null,
+    });
+    next.stopping.abort();
+    await owner;
+    // A marker left on any turn (cancelled before this fix) is never shown.
+    await own(
+      db,
+      `UPDATE public.assistant_turns SET status = 'cancelled', status_reason = 'handback_2'
+        WHERE id = $1`,
+      [turnId],
+    );
+    expect(ok(await call(t, `/api/v1/assistant/turns/${turnId}`, { as: louis }))).toMatchObject({
+      status: 'cancelled',
+      statusReason: null,
+    });
+  });
+
   it('the retry of a job that handed the turn back never takes it from the job it sent', async () => {
     const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
       kind: 'location',

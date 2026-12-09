@@ -1639,6 +1639,16 @@ describe('pauses, retries and failures', () => {
       expect((await calls(id)).map((c) => c.attempt)).toEqual([2, 3]);
     });
 
+    it('a pause after a hand-back keeps the count and the attempts on the re-sent job', async () => {
+      const { id, key } = await queued();
+      answers[key] = { error: { status: 429, headers: { 'retry-after': '7' } } };
+      expect(await run(louis, id, { ...job(0), handBacks: 1, spent: 1 })).toMatchObject({
+        status: 'waiting_provider',
+        resent: true,
+      });
+      expect(resent.map((r) => r.carry)).toEqual([{ handBacks: 1, spent: 1 }]);
+    });
+
     it('after three hand-backs a stop is an ordinary retryable failure', async () => {
       const { id } = await queued();
       const asked = hanging();

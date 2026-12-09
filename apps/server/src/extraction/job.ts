@@ -101,8 +101,8 @@ export type ExtractionJobDeps = {
   pools: Pick<Pools, 'app' | 'system'>;
   ai: AiDeps | null;
   files: FileStorage | null;
-  /** Sends `extract` again for `startAfter`, on the given scoped transaction (a pause), with
-   * what a hand-back carries (#688) when it is one. */
+  /** Sends `extract` again for `startAfter`, on the given scoped transaction (a pause or a
+   * hand-back), with the hand-back count and attempts spent (#688) when there are any. */
   sendLater: (
     client: pg.ClientBase,
     extractionId: string,
@@ -418,6 +418,13 @@ async function fail(
   return { status: 'failed', reason };
 }
 
+/** What a pause's re-send keeps from earlier hand-backs (#688): the count and the attempts spent
+ * before this job, as they came (the pause itself spends none). Nothing when there were none. */
+const carried = (job: JobMeta | undefined): Required<HandBackData> | undefined =>
+  (job?.handBacks ?? 0) > 0 || (job?.spent ?? 0) > 0
+    ? { handBacks: job?.handBacks ?? 0, spent: job?.spent ?? 0 }
+    : undefined;
+
 /** Step 5: Kept is stopping. Back to `queued` and sent again for now, unless a re-run
  * superseded it meanwhile; the caller returns at once. */
 async function handBack(
@@ -668,7 +675,7 @@ async function runOne(
           until: paused.until,
           callId: paused.callId ?? null,
         });
-        if (ours && !endless) await deps.sendLater(client, ex.id, paused.until);
+        if (ours && !endless) await deps.sendLater(client, ex.id, paused.until, carried(job));
       });
       return { status, until: result.until, reason: result.reason, resent: !endless };
     }
