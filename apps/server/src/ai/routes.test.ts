@@ -60,9 +60,35 @@ const listing = {
   ],
 };
 const fetched: string[] = [];
+/** The next model listing waits here until released (holdListing). */
+let listingHold: { reached: () => void; release: Promise<void> } | null = null;
+
+/** Holds the next model listing open: `reached` settles once the provider is being asked, and
+ * the listing answers after `release()`. */
+function holdListing(): { reached: Promise<void>; release: () => void } {
+  let reached = () => {};
+  let release = () => {};
+  const at = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  listingHold = {
+    reached,
+    release: new Promise<void>((resolve) => {
+      release = resolve;
+    }),
+  };
+  return { reached: at, release };
+}
+
 const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
   const url = String(input instanceof Request ? input.url : input);
   fetched.push(url);
+  const hold = url.endsWith('/models') ? listingHold : null;
+  if (hold) {
+    listingHold = null;
+    hold.reached();
+    await hold.release;
+  }
   const auth = new Headers(init?.headers).get('authorization') ?? '';
   if (auth.includes('bad')) return new Response('{}', { status: 401 });
   return new Response(JSON.stringify(listing), {
@@ -704,6 +730,46 @@ describe('a model listing or a connection test is not an edit of the provider (#
       expect.objectContaining({ id: 'vendor/typed-chat', typed: true }),
     );
   });
+
+  it("a model list fetched while a save and a Test commit keeps the typed model and the Test's vision", async () => {
+    // The picker's refresh asks the provider; the answer is held until the save and the Test
+    // below have committed, as a slow provider would.
+    const held = holdListing();
+    const listing = call(t, `/api/v1/ai/providers/${id}/models?refresh=1`, { as: talia });
+    await Promise.race([held.reached, listing.then((r) => expect.fail(r.body))]);
+    try {
+      // Meanwhile the form saves a photo model the provider doesn't list, and Test reads with it.
+      const v = (await mine()).rowVersion as number;
+      ok(await put(talia, 'me', { models: { vision: 'vendor/typed-vision' } }, v));
+      const tested = ok(
+        await call(t, `/api/v1/ai/providers/${id}/test`, { as: talia, method: 'POST' }),
+      );
+      expect(tested.model).toBe('vendor/typed-vision');
+    } finally {
+      held.release();
+    }
+    const out = ok(await listing);
+    const typed = {
+      id: 'vendor/typed-vision',
+      vision: true,
+      text: true,
+      embeddings: false,
+      visionSource: 'test',
+      typed: true,
+    };
+    const [row] = await own(db, 'SELECT model_list FROM public.ai_providers WHERE id = $1', [id]);
+    const stored = (row?.model_list ?? []) as Json[];
+    expect(stored.map((m) => m.id)).toEqual([
+      RECOMMENDED.model,
+      'openai/gpt-oss-120b',
+      'vendor/typed-chat',
+      'vendor/typed-vision',
+    ]);
+    expect(stored).toContainEqual(typed);
+    // The picker shows what was stored, and the chosen photo model is not "no longer offered".
+    expect(out.models).toContainEqual(expect.objectContaining({ ...typed, free: false }));
+    expect(out.chosenMissing).toEqual([]);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1069,6 +1135,51 @@ describe('the price table', () => {
     );
     expect(costed?.cost_source).toBe('price_table_later');
     expect(costed?.cost_amount).not.toBeNull();
+  });
+
+  it('a save that types a model keeps when the list was fetched, so the prefill still proposes prices', async () => {
+    const mine = ok(await put(ibrahim, 'me', { apiKey: groqKey('Pf27') }));
+    const listedAt = async () =>
+      (
+        await own<{ model_list: Json[] | null; model_list_at: Date | null }>(
+          db,
+          'SELECT model_list, model_list_at FROM public.ai_providers WHERE id = $1',
+          [mine.id],
+        )
+      )[0];
+    const fetchedAt = (await listedAt())?.model_list_at;
+    expect(fetchedAt).toBeInstanceOf(Date);
+    const before = fetched.length;
+    // A chat model the listing doesn't name, typed in the form: no new listing is asked for.
+    ok(
+      await put(
+        ibrahim,
+        'me',
+        { models: { chat: 'vendor/typed-chat' } },
+        mine.rowVersion as number,
+      ),
+    );
+    expect(fetched.length).toBe(before);
+    const after = await listedAt();
+    expect(after?.model_list).toContainEqual(
+      expect.objectContaining({ id: 'vendor/typed-chat', typed: true }),
+    );
+    expect(after?.model_list_at).toEqual(fetchedAt);
+    const out = ok(
+      await call(t, '/api/v1/admin/ai/prices/prefill', {
+        as: ibrahim,
+        body: { providerId: mine.id },
+      }),
+    );
+    expect(out.prices).toEqual([
+      expect.objectContaining({
+        model: RECOMMENDED.model,
+        inputPerMtok: '0.1',
+        outputPerMtok: '0.3',
+        listingFetchedAt: fetchedAt?.toISOString(),
+      }),
+    ]);
+    gone(await call(t, `/api/v1/ai/providers/${mine.id}`, { as: ibrahim, method: 'DELETE' }));
   });
 });
 

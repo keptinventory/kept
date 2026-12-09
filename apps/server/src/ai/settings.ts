@@ -461,6 +461,8 @@ export type SaveInput = {
   apiKey: string | null;
   /** The fresh listing, or undefined to keep the cached one. */
   list: StoredModel[] | null | undefined;
+  /** When the provider was last asked for the list, written with `list`: a list that only
+   * gained a typed model keeps the time it was fetched. */
   listedAt: Date | null;
   keys: SecretKeys;
 };

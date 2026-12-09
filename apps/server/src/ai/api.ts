@@ -514,7 +514,9 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
           models,
           apiKey: body.apiKey ?? (sameKind ? null : pre.storedKey),
           list,
-          listedAt,
+          // A typed model joining the stored list is no new listing: the list keeps the time it
+          // was last fetched, which the price prefill needs (prices.ts prefillRows).
+          listedAt: listed === undefined ? (now?.model_list_at ?? null) : listedAt,
           keys,
         });
         if (keyReplaced && sameKind && now) {
@@ -718,51 +720,57 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         const key = fresh ? null : await providerKey(client, needKeys(), row.id);
         return { row, key, fresh };
       });
-      const row = pre.row;
+      let models = pre.row.models;
       let cached = pre.fresh;
       if (!cached) {
         if (refresh) await limit(deps, req, reply, 'models', TESTS_PER_MINUTE, 60);
-        let list: StoredModel[];
+        let listed: ListedModel[];
         try {
-          list = storedModels(
-            await lister({ mock, fetch: await listingFetchFor(scope) })(
-              { kind: row.kind, baseUrl: row.base_url },
-              pre.key,
-            ),
-            row.model_list,
+          listed = await lister({ mock, fetch: await listingFetchFor(scope) })(
+            { kind: pre.row.kind, baseUrl: pre.row.base_url },
+            pre.key,
           );
         } catch (e) {
           throw listingError(e);
         }
         // Not a model call: no ledger row; audited as a settings action.
-        const fetchedAt = await scopedRead(pools, req, async (tx, client) => {
+        const written = await scopedRead(pools, req, async (tx, client) => {
           const who = await whoAmI(client);
-          const { rows } = await client.query<{ scope: ProviderRow['scope']; model_list_at: Date }>(
+          // The stored list is built from the locked row, not the read before the listing: a
+          // save's typed model or a Test's vision marks that committed while the provider was
+          // being asked are carried, not written back over (as the PUT does since #660).
+          const now = await managedProvider(client, id, true);
+          const list = storedModels(listed, now.model_list);
+          const { rows } = await client.query<{ model_list_at: Date }>(
             `UPDATE public.ai_providers SET model_list = $2, model_list_at = now()
-              WHERE id = $1 AND disabled_at IS NULL
-              RETURNING scope, model_list_at`,
-            [id, JSON.stringify(list)],
+              WHERE id = $1 RETURNING model_list_at`,
+            [now.id, JSON.stringify(list)],
           );
           const updated = rows[0];
           if (!updated) throw notFound();
           await audited(tx, {
-            ...auditHome(who, updated.scope === 'instance'),
+            ...auditHome(who, now.scope === 'instance'),
             actor: { type: 'user', id: who.userId },
             action: 'ai.provider_models',
-            entity: { type: 'ai_provider', id },
+            entity: { type: 'ai_provider', id: now.id },
             before: null,
             after: { models_listed: list.length },
             requestId: req.id,
           });
-          return new Date(updated.model_list_at).toISOString();
+          return {
+            list,
+            models: now.models,
+            fetchedAt: new Date(updated.model_list_at).toISOString(),
+          };
         });
-        cached = { at: Date.now(), list, fetchedAt };
-        listings.set(row.id, cached);
+        models = written.models;
+        cached = { at: Date.now(), list: written.list, fetchedAt: written.fetchedAt };
+        listings.set(pre.row.id, cached);
       }
       return {
         models: cached.list.map(listingModel),
         fetchedAt: cached.fetchedAt,
-        chosenMissing: chosenMissing(row.models, cached.list),
+        chosenMissing: chosenMissing(models, cached.list),
       };
     },
   );
