@@ -34,7 +34,7 @@ import { amountText, readAmount } from '@/lib/amount';
 import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { CapBar, useCapName } from './cap-bars';
-import { useMoney } from './labels';
+import { tokensOf, useMoney } from './labels';
 
 /** Where a new cap goes: its scope and the ids that name it. */
 export type CapTarget = {
@@ -56,8 +56,7 @@ function useTaskName(): (task: AiTask) => string {
         : t`Search`;
 }
 
-const digits = (s: string) => s.replace(/[\s,_]/g, '');
-const positive = (s: string) => s.trim() !== '' && Number(digits(s)) > 0;
+const positive = (s: string) => tokensOf(s) !== null;
 /** A money cap as typed, read by the reader's language (#474); NaN when it isn't an amount. */
 function amountValue(s: string): number {
   try {
@@ -102,6 +101,9 @@ function CapSheet({
     accountCap.monthlyCap.currency === currency &&
     amountValue(amount) > Number(accountCap.monthlyCap.amount);
   const aboveText = t`Can't be above the account's cap`;
+  const perMonth = tokensOf(month);
+  const perDay = tokensOf(day);
+  const perMinute = tokensOf(minute);
   const save = useMutation({
     mutationFn: () => {
       const body: PutAiCapBody = {
@@ -118,9 +120,9 @@ function CapSheet({
                   ? { amount: amountValue(amount).toFixed(2), currency }
                   : null,
             }),
-        ...(positive(month) ? { tokensPerMonth: Number(digits(month)) } : {}),
-        ...(budget && positive(day) ? { tokensPerDay: Number(digits(day)) } : {}),
-        ...(budget && positive(minute) ? { tokensPerMinute: Number(digits(minute)) } : {}),
+        ...(perMonth !== null ? { tokensPerMonth: perMonth } : {}),
+        ...(budget && perDay !== null ? { tokensPerDay: perDay } : {}),
+        ...(budget && perMinute !== null ? { tokensPerMinute: perMinute } : {}),
       };
       return captureApi.putAiCap(body, cap?.rowVersion);
     },

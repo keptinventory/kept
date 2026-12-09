@@ -61,6 +61,7 @@ import { useOfferUndo } from '@/components/history/undo';
 import { CameraIcon, CheckIcon, DocumentIcon, PlusIcon, XIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { useInvalidateHousehold, useLocationAccess } from '@/components/schedules/access';
+import { decimalOf } from '@/components/things/form-model';
 import { useMeterName } from '@/components/things/meters-section';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { Sheet } from '@/components/things/sheet';
@@ -77,7 +78,7 @@ import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { useMeterUnit, useTypedNumber } from '@/lib/units';
 import { cn } from '@/lib/utils';
-import { amountOf, decimalOf, MoneyFields, useReadingRefusal } from './fields';
+import { amountOf, MoneyFields, useReadingRefusal } from './fields';
 import {
   DollarQuestion,
   InvoiceReadStatus,

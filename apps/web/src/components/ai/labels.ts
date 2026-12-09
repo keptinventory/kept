@@ -6,7 +6,8 @@
 import type { LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import type { AiCallSummary, PayerScope } from '@/api/capture/types';
-import { formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
+import { parseNumber } from '@/components/things/form-model';
+import { currentFormatLocale, formatLocale, numberLocale, usePrefs } from '@/lib/prefs';
 
 /** What a call was for (`llm_calls.task`), as the usage page names it. */
 export function useTaskLabel(): (task: LedgerTask) => string {
@@ -195,6 +196,16 @@ export function useTokens(): (n: number) => string {
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(n);
+}
+
+/**
+ * Tokens as typed: a whole number above 0, or null. Read in the reader's format (`parseNumber`,
+ * #677), so "1.000.000" is a million in German and "1,000,000" in English; spaces and `_` may
+ * group too ("1 000 000", "1_000_000").
+ */
+export function tokensOf(s: string, locale: string = currentFormatLocale()): number | null {
+  const n = parseNumber(s.replace(/[\s_]/g, ''), locale);
+  return n !== null && Number.isInteger(n) && n > 0 ? n : null;
 }
 
 /** A read that didn't produce an answer (the AI line says why instead of "Read by"). */

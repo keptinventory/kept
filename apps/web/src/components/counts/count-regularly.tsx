@@ -16,7 +16,7 @@ import { CalendarIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { ActionRow } from '@/components/places/action-row';
 import { useInvalidateHousehold } from '@/components/schedules/access';
-import { decimalOf } from '@/components/services/fields';
+import { decimalOf } from '@/components/things/form-model';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
