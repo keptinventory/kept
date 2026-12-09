@@ -152,6 +152,11 @@ hat. Auf dem Server ist nichts einzustellen.
   nie Admin-Warnungen.
 - Die Nachricht sagt nicht mehr als die E-Mail: Betreff, erste Zeile und Link per Push, ntfy,
   Telegram und Apprise; der Text ohne Fußnote auf Discord und Slack.
+- Der Name eines Kontos, seine KI-Ausgaben und roher Fehlertext gehen nie in einen Push oder einen
+  Chatraum, den andere lesen könnten: Diese Nachrichten lassen sie weg, die E-Mail und Admin →
+  Warnungen behalten sie.
+- Wenn kein Instanz-Admin von einer Warnung erfahren würde (alle Kanäle aus oder keiner kommt an),
+  sagt Admin → Warnungen das.
 - Ein Kanal, der fehlschlägt, wird als „Failing seit“ markiert. Hat niemand die Warnung bekommen,
   versucht es die nächste Prüfung erneut.
 - Ein Admin, der jeden Kanal ausschaltet, bekommt nichts, und seine Einstellungen sagen das. Die

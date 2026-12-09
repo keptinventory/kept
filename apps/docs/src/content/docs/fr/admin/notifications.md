@@ -90,6 +90,8 @@ Les alertes d’administration (une sauvegarde échouée, des tâches d’arriè
 - **E-mail et push** tant que l’administrateur ne change rien, comme avant. L’e-mail peut être désactivé.
 - **ntfy, Telegram, Apprise, Discord et Slack** une fois que l’administrateur les active. Les webhooks ne portent jamais d’alertes d’administration.
 - Le message n’en dit pas plus que l’e-mail : son objet, sa première ligne et son lien par push, ntfy, Telegram et Apprise ; son texte sans la note de bas de page sur Discord et Slack.
+- Le nom d’un compte, ses dépenses d’IA et le texte brut d’une erreur ne vont jamais dans un push ni dans un salon que d’autres pourraient lire : ces messages les omettent, et l’e-mail et Administration → Alertes les gardent.
+- Quand aucun administrateur de l’instance ne serait prévenu d’une alerte (tous les canaux désactivés, ou aucun n’aboutit), Administration → Alertes le dit.
 - Un canal qui échoue est marqué « En échec depuis ». Si personne n’a reçu l’alerte, la vérification suivante réessaie.
 - Un administrateur qui désactive tous les canaux ne reçoit rien, et ses paramètres le signalent. L’alerte reste listée dans Administration → Alertes.
 - Seuls les administrateurs d’instance les reçoivent ; qui cesse de l’être cesse de les recevoir.

@@ -151,6 +151,10 @@ server.
   admin alerts.
 - The message says no more than the email: its subject, first line and link by push, ntfy,
   Telegram and Apprise; its text without the footnote on Discord and Slack.
+- An account's name, its AI spend and raw error text never go to a push or a chat room, where others
+  may read them: those messages leave them out, and the email and Admin → Alerts keep them.
+- When no instance admin would hear an alert (every channel off, or none that gets through), Admin →
+  Alerts says so.
 - A channel that fails is marked "Failing since". If nobody got the alert, the next check tries
   again.
 - An admin who turns every channel off gets nothing, and their settings say so. The alert still

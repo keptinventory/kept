@@ -148,6 +148,11 @@ Impostazioni → Profilo → Notifiche. Non c'è nulla da configurare sul server
   portano mai avvisi di amministrazione.
 - Il messaggio non dice più dell'email: oggetto, prima riga e link via push, ntfy, Telegram e
   Apprise; il testo senza la nota a piè di pagina su Discord e Slack.
+- Il nome di un account, la sua spesa di IA e il testo grezzo di un errore non vanno mai in un push
+  o in una stanza di chat che altri potrebbero leggere: quei messaggi li omettono, e l'email e Admin
+  → Avvisi li conservano.
+- Quando nessun amministratore dell'istanza verrebbe a sapere di un avviso (tutti i canali spenti, o
+  nessuno arriva), Admin → Avvisi lo dice.
 - Un canale che non riesce viene segnato "In errore da". Se nessuno ha ricevuto l'avviso, il
   controllo successivo riprova.
 - Un amministratore che disattiva tutti i canali non riceve nulla, e le sue impostazioni lo dicono.

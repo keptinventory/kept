@@ -90,6 +90,8 @@ Cảnh báo quản trị (một lần sao lưu thất bại, các công việc n
 - **Email và thông báo đẩy** cho tới khi quản trị viên đổi, như trước đây. Có thể tắt email.
 - **ntfy, Telegram, Apprise, Discord và Slack** khi quản trị viên bật chúng. Webhook không bao giờ mang cảnh báo quản trị.
 - Tin nhắn không nói nhiều hơn email: tiêu đề, dòng đầu và liên kết qua thông báo đẩy, ntfy, Telegram và Apprise; nội dung không kèm chú thích cuối trên Discord và Slack.
+- Tên một tài khoản, chi tiêu AI của nó và nội dung lỗi thô không bao giờ đi vào thông báo đẩy hay phòng chat mà người khác có thể đọc: các tin nhắn đó bỏ chúng đi, còn email và Quản trị → Cảnh báo vẫn giữ.
+- Khi không quản trị viên máy chủ nào biết về một cảnh báo (mọi kênh đều tắt, hoặc không kênh nào đến được), Quản trị → Cảnh báo sẽ nói rõ.
 - Kênh gửi thất bại được đánh dấu "Thất bại kể từ". Nếu không ai nhận được cảnh báo, lần kiểm tra sau sẽ thử lại.
 - Quản trị viên tắt mọi kênh sẽ không nhận được gì, và phần cài đặt của họ báo điều đó. Cảnh báo vẫn hiện trong Quản trị → Cảnh báo.
 - Chỉ quản trị viên phiên nhận được chúng; ai thôi là quản trị viên thì thôi nhận.
