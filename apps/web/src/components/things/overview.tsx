@@ -1,9 +1,10 @@
 /**
  * Overview: the thing's notes when it has some (#671), then its own details and its type's
  * fields (D154), each only when it has a value; its tags (#209), changed in place, the form open
- * or not; archived values collapsed underneath (D92: re-typing archives, never deletes); then passwords and codes, and
- * the purchase. Edit swaps the details for the form in place. The label as it prints (#366) is a
- * card in the side column from md, and a Label row in the details on a phone, which opens it.
+ * or not; archived values collapsed underneath (D92: re-typing archives, never deletes); then
+ * passwords and codes, and the purchase. Edit swaps the details for the form in place. The label
+ * as it prints (#366) is a card in the side column from md, and a Label row in the details on a
+ * phone, which opens it.
  */
 import { shownRange } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';

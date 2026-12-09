@@ -2,9 +2,10 @@
  * The thing's header: its name beside the photos (#670), its code (the tape of a printed label,
  * else quietly), the full path, the derived-state pills and the lifecycle when it has ended. The
  * name is the page's heading in the top bar; from md that heading is for screen readers and the
- * name shows here, where the eye is. User text is isolated (`<bdi>`, `dir="auto"`), so an Arabic box name inside an English
- * path keeps its shape; the code is always left to right. For someone who edits things, the type
- * ("No type" until it has one) is a button that opens the type picker (#366).
+ * name shows here, where the eye is, until it scrolls away (Page `titleInBody`). User text is
+ * isolated (`<bdi>`, `dir="auto"`), so an Arabic box name inside an English path keeps its shape;
+ * the code is always left to right. For someone who edits things, the type ("No type" until it
+ * has one) is a button that opens the type picker (#366).
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
@@ -14,7 +15,7 @@ import { ExtractionStatus } from '@/components/ai/extraction-status';
 import { ChevronDownIcon, ChevronEndIcon, ClockIcon } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
 import { useLoanText } from '@/components/lending/loan-text';
-import { Pill } from '@/components/page';
+import { Pill, useBodyTitle } from '@/components/page';
 import { usePlaceName } from '@/components/places/labels';
 import { StatusPill } from '@/components/status-pill';
 import { TypeIcon } from '@/components/type-icon';
@@ -89,6 +90,8 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
   const typeName = useTypeName();
   const loanText = useLoanText();
   const setArchived = useSetArchived();
+  const bodyTitle = useBodyTitle();
+  const pills = thing.derivedState.length > 0 || thing.quantity !== 1 || !!thing.lastSeenAt;
   // "With Murdock since 3 Oct, due 17 Oct, overdue": the language's own separator (#459), named
   // in the message, so no catalogue writes a middle dot.
   const overdueLine = (line: ReactNode) => {
@@ -103,14 +106,17 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
   return (
     // Two columns once the page's column has room, not by the window alone: with the place tree
     // beside the page on a tablet (#505) the column is a phone's width, and stacks as a phone's.
-    // The name, its code and its path come first (#670): on a phone they stack above the photo,
-    // under the app bar's name; from md the photo takes the start column and they sit beside it.
+    // The name, its code, its type and its path come first (#670): on a phone they stack above
+    // the photo, under the app bar's name, and its state follows the photo. From md the photo
+    // takes the start column and both sit beside it, the state under the path.
     <div className="@container" data-slot="thing-header">
-      <div className="grid gap-4 md:@lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:@lg:items-start">
+      <div className="grid gap-4 md:@lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:@lg:grid-rows-[auto_1fr] md:@lg:items-start md:@lg:gap-y-2.5">
         <div className="grid content-start gap-2.5 md:@lg:col-start-2 md:@lg:row-start-1">
           {/* From md the top bar's heading is for screen readers only (Page `titleInBody`): this
-              is the name a reader sees, next to the photo, and it isn't read out twice. */}
+              is the name a reader sees, next to the photo, and it isn't read out twice. When it
+              scrolls out of view the top bar shows the name again. */}
           <p
+            ref={bodyTitle}
             aria-hidden="true"
             className="m-0 hidden font-semibold text-title text-ink [overflow-wrap:anywhere] md:block"
           >
@@ -145,64 +151,74 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
               thing.derivedState.includes('lent') || thing.derivedState.includes('in_repair')
             }
           />
-          <div className="flex flex-wrap gap-1.5">
-            {thing.derivedState.map((s) =>
-              s === 'ended' && thing.lifecycle === 'archived' && can('things.edit') ? (
-                // Put away: the badge, and the one tap that brings it back into use.
-                <span key={s} className="inline-flex items-center gap-1.5">
-                  <StatusPill state="ended" label={lifecycle.archived} />
-                  <Button size="small" variant="secondary" onPress={() => void setArchived(false)}>
-                    <Trans>Unarchive</Trans>
-                  </Button>
-                </span>
-              ) : s === 'ended' ? (
-                <StatusPill key={s} state="ended" label={lifecycle[thing.lifecycle]} />
-              ) : (s === 'lent' || s === 'borrowed') && thing.loanLine ? (
-                // "With Murdock since 3 Oct · due 17 Oct" (D57): the loan in the path, everywhere.
-                <StatusPill
-                  key={s}
-                  state={s}
-                  className={cn(
-                    'max-w-full',
-                    thing.loanLine.overdue && 'border-danger text-danger',
-                  )}
-                  label={
-                    thing.loanLine.overdue
-                      ? overdueLine(loanText.line(thing.loanLine))
-                      : loanText.line(thing.loanLine)
-                  }
-                />
-              ) : s === 'in_repair' ? (
-                // "At Samsung Service Centre" (D54).
-                <StatusPill
-                  key={s}
-                  state={s}
-                  className="max-w-full"
-                  {...(thing.repairAt?.vendorName
-                    ? {
-                        label: (
-                          <Trans>
-                            At <bdi>{thing.repairAt.vendorName}</bdi>
-                          </Trans>
-                        ),
-                      }
-                    : {})}
-                />
-              ) : (
-                <StatusPill key={s} state={s} />
-              ),
-            )}
-            {thing.quantity !== 1 ? (
-              <Pill>
-                <Trans>× {fmt.num(thing.quantity)}</Trans>
-              </Pill>
-            ) : null}
-            {thing.lastSeenAt ? (
-              <Pill icon={<ClockIcon />}>
-                <Trans>Seen {fmt.relative(thing.lastSeenAt)}</Trans>
-              </Pill>
-            ) : null}
-          </div>
+        </div>
+        <PhotoCarousel className="md:@lg:col-start-1 md:@lg:row-span-2 md:@lg:row-start-1" />
+        {/* Nothing to say, no row: an empty block would leave a gap under the photo. */}
+        <div className="grid content-start gap-2.5 empty:hidden md:@lg:col-start-2 md:@lg:row-start-2">
+          {pills ? (
+            <div className="flex flex-wrap gap-1.5">
+              {thing.derivedState.map((s) =>
+                s === 'ended' && thing.lifecycle === 'archived' && can('things.edit') ? (
+                  // Put away: the badge, and the one tap that brings it back into use.
+                  <span key={s} className="inline-flex items-center gap-1.5">
+                    <StatusPill state="ended" label={lifecycle.archived} />
+                    <Button
+                      size="small"
+                      variant="secondary"
+                      onPress={() => void setArchived(false)}
+                    >
+                      <Trans>Unarchive</Trans>
+                    </Button>
+                  </span>
+                ) : s === 'ended' ? (
+                  <StatusPill key={s} state="ended" label={lifecycle[thing.lifecycle]} />
+                ) : (s === 'lent' || s === 'borrowed') && thing.loanLine ? (
+                  // "With Murdock since 3 Oct · due 17 Oct" (D57): the loan in the path, everywhere.
+                  <StatusPill
+                    key={s}
+                    state={s}
+                    className={cn(
+                      'max-w-full',
+                      thing.loanLine.overdue && 'border-danger text-danger',
+                    )}
+                    label={
+                      thing.loanLine.overdue
+                        ? overdueLine(loanText.line(thing.loanLine))
+                        : loanText.line(thing.loanLine)
+                    }
+                  />
+                ) : s === 'in_repair' ? (
+                  // "At Samsung Service Centre" (D54).
+                  <StatusPill
+                    key={s}
+                    state={s}
+                    className="max-w-full"
+                    {...(thing.repairAt?.vendorName
+                      ? {
+                          label: (
+                            <Trans>
+                              At <bdi>{thing.repairAt.vendorName}</bdi>
+                            </Trans>
+                          ),
+                        }
+                      : {})}
+                  />
+                ) : (
+                  <StatusPill key={s} state={s} />
+                ),
+              )}
+              {thing.quantity !== 1 ? (
+                <Pill>
+                  <Trans>× {fmt.num(thing.quantity)}</Trans>
+                </Pill>
+              ) : null}
+              {thing.lastSeenAt ? (
+                <Pill icon={<ClockIcon />}>
+                  <Trans>Seen {fmt.relative(thing.lastSeenAt)}</Trans>
+                </Pill>
+              ) : null}
+            </div>
+          ) : null}
           {thing.ended ? <EndedLine /> : null}
           <ExtractionStatus
             thingId={thing.id}
@@ -210,7 +226,6 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
             canRerun={can('ai.capture') && moduleOn('ai_capture')}
           />
         </div>
-        <PhotoCarousel className="md:@lg:col-start-1 md:@lg:row-start-1" />
       </div>
     </div>
   );

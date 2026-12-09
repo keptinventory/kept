@@ -493,8 +493,11 @@ function Loaded({
             </TabList>
             {tabs.map((x) => (
               <TabPanel key={x} id={x}>
-                {/* The panel's own heading, so its cards' h3s follow an h2 (UI step-5 review M6). */}
-                <h2 className="sr-only">{titles[x]}</h2>
+                {/* The panel's own heading, so its cards' h3s follow an h2 (UI step-5 review M6).
+                    The details have their own h2s (Notes, Details), so not a second Details. */}
+                {(x === 'overview' && !asVehicle) || x === 'details' ? null : (
+                  <h2 className="sr-only">{titles[x]}</h2>
+                )}
                 {panel(x)}
               </TabPanel>
             ))}

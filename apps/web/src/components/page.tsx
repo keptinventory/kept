@@ -10,6 +10,7 @@ import {
   type ComponentProps,
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
   useLayoutEffect,
   useState,
@@ -59,6 +60,38 @@ export function useSectionTabs() {
   }, [count]);
 }
 
+/** Set by a page whose title shows in its body (`titleInBody`): that copy is out of view. */
+const BodyTitleContext = createContext<((away: boolean) => void) | null>(null);
+
+/**
+ * The ref for the copy of the page's title in its body (a thing's name beside its photo, #670).
+ * While that copy is on screen the top bar's heading is for screen readers only; once it scrolls
+ * under the top bar or off the screen, the top bar shows the title again. Without
+ * IntersectionObserver nothing changes. Outside a `titleInBody` page it does nothing.
+ */
+export function useBodyTitle() {
+  const setAway = useContext(BodyTitleContext);
+  return useCallback(
+    (el: HTMLElement | null) => {
+      if (!el || !setAway || typeof IntersectionObserver === 'undefined') return;
+      // The sticky top bar covers the top of the screen: under it counts as out of view.
+      const bar = document.querySelector('[data-slot="page-topbar"]')?.getBoundingClientRect();
+      const io = new IntersectionObserver(
+        (entries) => setAway(!entries.some((e) => e.isIntersecting)),
+        {
+          rootMargin: `-${Math.round(bar?.height ?? 0)}px 0px 0px 0px`,
+        },
+      );
+      io.observe(el);
+      return () => {
+        io.disconnect();
+        setAway(false);
+      };
+    },
+    [setAway],
+  );
+}
+
 export function Page({
   title,
   back,
@@ -98,7 +131,8 @@ export function Page({
   fill?: boolean;
   /**
    * The page shows its title in its own body from `md` up (a thing's name beside its photo,
-   * #670): there the top bar's heading stays for screen readers only. Phones keep it in the bar.
+   * #670): there the top bar's heading stays for screen readers only while that copy is in view
+   * (`useBodyTitle`). Phones keep it in the bar.
    */
   titleInBody?: boolean;
 }) {
@@ -106,6 +140,8 @@ export function Page({
   const backTarget = typeof back === 'string' ? { to: back } : back;
   const [tabStrips, setTabStrips] = useState(0);
   const [countTabs] = useState(() => (delta: 1 | -1) => setTabStrips((n) => n + delta));
+  // The body's copy of the title scrolled away (titleInBody): the top bar shows it again.
+  const [titleAway, setTitleAway] = useState(false);
   return (
     <div className="grid min-w-0 content-start">
       {/* Opaque, in --paper: the same colour as the status bar (index.html's theme-color and the
@@ -113,7 +149,10 @@ export function Page({
           .appbar). */}
       {/* From tablets up the tools wrap under the title rather than squeeze it: inside Home
           Assistant's panel, with Kept's sidebar open, a thing's name was one letter a line. */}
-      <header className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b border-line bg-paper px-3 py-2 md:min-h-16 md:flex-wrap md:px-6">
+      <header
+        data-slot="page-topbar"
+        className="sticky top-0 z-20 flex min-h-14 items-center gap-2 border-b border-line bg-paper px-3 py-2 md:min-h-16 md:flex-wrap md:px-6"
+      >
         {backTarget ? (
           <Link
             {...(backTarget as LinkProps)}
@@ -128,7 +167,7 @@ export function Page({
           <h1
             className={cn(
               'm-0 font-semibold text-title text-ink [overflow-wrap:anywhere]',
-              titleInBody && 'md:sr-only',
+              titleInBody && !titleAway && 'md:sr-only',
             )}
           >
             {title}
@@ -156,17 +195,19 @@ export function Page({
         data-slot="page-body"
       >
         <SectionTabsContext.Provider value={countTabs}>
-          {/* The same elements with or without the panel, so the page's body isn't mounted
+          <BodyTitleContext.Provider value={titleInBody ? setTitleAway : null}>
+            {/* The same elements with or without the panel, so the page's body isn't mounted
               again when the panel arrives after it (a selection, a typed search, an open sheet
               would start over, #336): without it the wrappers are `display: contents`. */}
-          <div className={aside ? PAGE_WITH_ASIDE : 'contents'}>
-            {/* Resizing and folding it happen inside PageAside and on the document's root (#427):
+            <div className={aside ? PAGE_WITH_ASIDE : 'contents'}>
+              {/* Resizing and folding it happen inside PageAside and on the document's root (#427):
                 nothing here renders again, so the page's body keeps its state through them too. */}
-            {aside ? <PageAside>{aside}</PageAside> : null}
-            <div className={aside ? 'grid min-w-0 content-start gap-5' : 'contents'}>
-              {children}
+              {aside ? <PageAside>{aside}</PageAside> : null}
+              <div className={aside ? 'grid min-w-0 content-start gap-5' : 'contents'}>
+                {children}
+              </div>
             </div>
-          </div>
+          </BodyTitleContext.Provider>
         </SectionTabsContext.Provider>
       </div>
     </div>
