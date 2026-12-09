@@ -399,4 +399,30 @@ describe('a mock run on the synthetic fixtures', () => {
     const mug = run.results[1] as (typeof run.results)[number];
     expect(mug.checked.find((f) => f.field === 'name')).toMatchObject({ correct: true });
   });
+
+  it('several things none of which has a box fail as no_object, as the worker fails them', async () => {
+    const answers = loadMockAnswers(path.join(FIXTURES, 'mock-answers.json'));
+    const shelf = answers['multi-shelf'] as { output: { objects: { bbox?: unknown }[] } };
+    for (const o of shelf.output.objects) delete o.bbox;
+    const run = await runEval({
+      set: loadCases(FIXTURES),
+      provider: { kind: 'mock', model: 'kept-mock', answers },
+      only: [{ id: 'multi-shelf', repeat: 1 }],
+      maxCalls: 20,
+      maxCostUsd: null,
+      gapMs: 0,
+      outputTpm: null,
+      price: null,
+      sleep: async () => {},
+    });
+    const r = run.results[0] as (typeof run.results)[number];
+    expect([r.status, r.reason]).toEqual(['failed', 'no_object']);
+    expect(r.multi).toBeUndefined();
+    expect(r.dropped).toEqual({
+      'objects.0: no_box': 1,
+      'objects.1: no_box': 1,
+      'objects.2: no_box': 1,
+      'objects.3: no_box': 1,
+    });
+  });
 });

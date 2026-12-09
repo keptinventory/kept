@@ -531,7 +531,18 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
       const things = many
         ? keptObjects((got.value as ThingManyExtraction).objects ?? [], got.dropped, true)
         : null;
-      if (c.mode === 'multi') {
+      if (things?.none) {
+        // The model returned things and none was kept: the worker fails this as `no_object` (D409).
+        r.status = 'failed';
+        r.reason = 'no_object';
+        r.dropped = droppedReasons(things.dropped);
+        if (opts.keepDetails)
+          r.details = {
+            raw: got.value,
+            checked: null,
+            dropped: [...got.dropped, ...things.dropped],
+          };
+      } else if (c.mode === 'multi') {
         const boxed = (things?.objects ?? []).flatMap((o) =>
           o.bbox ? [{ name: o.name.value, confidence: o.name.confidence, bbox: o.bbox }] : [],
         );
@@ -564,7 +575,8 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
         const scoreCtx = { languages: c.languages, enabledCurrencies: ctx.enabledCurrencies };
         r.raw = scoreFields(mode, expected, rawPreds(mode, got.value, scoreCtx));
         r.checked = scoreFields(mode, expected, checkedPreds(checked));
-        r.dropped = droppedReasons(checked.dropped);
+        // The things dropped for want of a box count too, as the worker records them (job.ts).
+        r.dropped = droppedReasons([...(things?.dropped ?? []), ...checked.dropped]);
         const truth = c.expected.document_bbox as Bbox | undefined;
         if (mode === 'receipt' && Array.isArray(truth)) {
           const bbox =

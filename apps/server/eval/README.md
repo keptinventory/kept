@@ -4,7 +4,7 @@ Measures how well an AI provider reads Kept's capture photos, per mode and per f
 product's open assumptions are settled on evidence:
 
 - **V1**: vision models read seven-segment odometers reliably;
-- **V2**: providers return usable boxes for multi-item photos (1.x; measured only);
+- **V2**: providers return usable boxes for multi-item photos (the worker's several-things call, D230);
 - **V3**: Arabic registration cards and receipts are read correctly;
 - **V37**: Groq `qwen/qwen3.8-27b` is the cheapest *reliable* vision model;
 - and whether the receipt's paper outline is good enough to turn the crop on (plan Q11;
