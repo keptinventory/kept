@@ -12,6 +12,9 @@
  * - **Webhooks** (a personal channel; the webhook envelope, event `reminder.due`, ids and dates,
  *   no names): add with a URL and a label, then the signing secret **shown once** with Copy; Test
  *   and Remove. Its URL is never shown again, only its host.
+ * - **ntfy, Telegram, Apprise** (D227, D232) and **Discord, Slack** (#611: the reminder email's
+ *   words, straight to an incoming webhook): add, Test and Remove; their settings are never shown
+ *   again, only a host.
  */
 import { MAX_RELAY_CHANNELS, MAX_WEBHOOK_CHANNELS, type RelayChannelKind } from '@kept/shared';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
@@ -97,6 +100,10 @@ function useTest() {
         return t`The mail server didn't take it. Try again later.`;
       case 'private_address':
         return t`That server is on a private network, which this Kept doesn't allow. An instance admin can allow it.`;
+      case 'webhook_gone':
+        return t`That webhook no longer exists. Remove it here and add a new one.`;
+      case 'rate_limited':
+        return t`It asked Kept to slow down. Try again in a minute.`;
       case undefined:
         return code ? t`It answered ${code}.` : '';
       default:
@@ -131,6 +138,8 @@ export function Channels({ settings }: { settings: NotificationSettings }) {
       <Webhooks settings={settings} />
       <RelayChannels settings={settings} kind="ntfy" />
       <RelayChannels settings={settings} kind="telegram" />
+      <RelayChannels settings={settings} kind="discord" />
+      <RelayChannels settings={settings} kind="slack" />
       {settings.apprise?.available || settings.channels.some((c) => c.kind === 'apprise') ? (
         <RelayChannels settings={settings} kind="apprise" />
       ) : null}
@@ -644,10 +653,31 @@ function AddWebhookForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-// ----- ntfy and Telegram (1.3, D227), Apprise (1.5, D232) -----------------------------------------
+// ----- ntfy and Telegram (1.3, D227), Apprise (1.5, D232), Discord and Slack (1.14.15, #611) ----
 
-/** A person's ntfy, Telegram or Apprise channels: what they are, a test, remove, and add (at most
- * 3 of each). Apprise only when the operator runs an Apprise API server. */
+const BRANDS: Record<RelayChannelKind, string> = {
+  ntfy: 'ntfy',
+  telegram: 'Telegram',
+  apprise: 'Apprise',
+  discord: 'Discord',
+  slack: 'Slack',
+};
+
+/** "Add <service>", one whole sentence each so every language can word it. */
+function useAddTitle(): (kind: RelayChannelKind) => string {
+  const { t } = useLingui();
+  return (kind) =>
+    ({
+      ntfy: t`Add ntfy`,
+      telegram: t`Add Telegram`,
+      apprise: t`Add Apprise`,
+      discord: t`Add Discord`,
+      slack: t`Add Slack`,
+    })[kind];
+}
+
+/** A person's ntfy, Telegram, Apprise, Discord or Slack channels: what they are, a test, remove,
+ * and add (at most 3 of each). Apprise only when the operator runs an Apprise API server. */
 function RelayChannels({
   settings,
   kind,
@@ -665,7 +695,8 @@ function RelayChannels({
   const [adding, setAdding] = useState(false);
   const mine = settings.channels.filter((c) => c.kind === kind);
   const full = mine.length >= MAX_RELAY_CHANNELS;
-  const brand = kind === 'ntfy' ? 'ntfy' : kind === 'telegram' ? 'Telegram' : 'Apprise';
+  const brand = BRANDS[kind];
+  const addTitle = useAddTitle();
 
   const remove = async (c: Channel, name: string) => {
     const ok = await confirm({
@@ -737,13 +768,7 @@ function RelayChannels({
             onPress={() => setAdding(true)}
           >
             <PlusIcon />
-            {kind === 'ntfy' ? (
-              <Trans>Add ntfy</Trans>
-            ) : kind === 'telegram' ? (
-              <Trans>Add Telegram</Trans>
-            ) : (
-              <Trans>Add Apprise</Trans>
-            )}
+            {addTitle(kind)}
           </Button>
         }
       >
@@ -754,6 +779,12 @@ function RelayChannels({
             <Trans>Reminders on your phone through ntfy.sh or your own ntfy server.</Trans>
           ) : kind === 'telegram' ? (
             <Trans>Reminders in a Telegram chat, sent by a bot you make.</Trans>
+          ) : kind === 'discord' ? (
+            <Trans>
+              Reminders in a Discord channel, with the same words as the reminder email.
+            </Trans>
+          ) : kind === 'slack' ? (
+            <Trans>Reminders in a Slack channel, with the same words as the reminder email.</Trans>
           ) : (
             <Trans>
               Reminders to Discord, Slack, Matrix, Signal and over 100 other services, through this
@@ -762,13 +793,7 @@ function RelayChannels({
           )}
         </span>
       </Item>
-      <Sheet
-        isOpen={adding}
-        onOpenChange={(o) => !o && setAdding(false)}
-        title={
-          kind === 'ntfy' ? t`Add ntfy` : kind === 'telegram' ? t`Add Telegram` : t`Add Apprise`
-        }
-      >
+      <Sheet isOpen={adding} onOpenChange={(o) => !o && setAdding(false)} title={addTitle(kind)}>
         {({ close }) => <AddRelayForm kind={kind} onDone={close} />}
       </Sheet>
     </>
@@ -786,6 +811,7 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
   const [botToken, setBotToken] = useState('');
   const [chatId, setChatId] = useState('');
   const [urls, setUrls] = useState('');
+  const [url, setUrl] = useState('');
   const [label, setLabel] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -806,7 +832,9 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
             }
           : kind === 'telegram'
             ? { kind, botToken: botToken.trim(), chatId: chatId.trim(), ...named }
-            : { kind, urls: urls.trim(), ...named },
+            : kind === 'discord' || kind === 'slack'
+              ? { kind, url: url.trim(), ...named }
+              : { kind, urls: urls.trim(), ...named },
       );
       await qc.invalidateQueries({ queryKey: householdKeys.notificationSettings });
       onDone();
@@ -853,6 +881,19 @@ function AddRelayForm({ kind, onDone }: { kind: RelayChannelKind; onDone: () => 
             description={t`Optional: for a topic that needs one.`}
           />
         </>
+      ) : kind === 'discord' || kind === 'slack' ? (
+        <TextField
+          label={t`Webhook URL`}
+          value={url}
+          onChange={setUrl}
+          autoComplete="off"
+          inputProps={{ inputMode: 'url', dir: 'ltr' }}
+          description={
+            kind === 'discord'
+              ? t`The webhook URL Discord gives you, like https://discord.com/api/webhooks/….`
+              : t`The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/….`
+          }
+        />
       ) : kind === 'apprise' ? (
         <TextField
           label={t`Apprise URLs`}

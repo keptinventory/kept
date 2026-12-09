@@ -146,6 +146,24 @@ describe("a person's channels, devices, choices and centre", () => {
     expect((await pgError(channel(ibrahim.userId, 'apprise'))).code).toBe('23514');
   });
 
+  it('holds a Discord or Slack channel only with its sealed URL, at most 3 of each (#611)', async () => {
+    const sealed = (kind: string) =>
+      as(bruce, (c) =>
+        c.query(
+          `INSERT INTO public.notification_channels (user_id, kind, config_ciphertext, key_version)
+           VALUES ($1, $2, '{"v": 1}'::jsonb, 1)`,
+          [bruce, kind],
+        ),
+      );
+    expect((await pgError(channel(bruce, 'discord'))).constraint).toBe(
+      'notification_channels_config_chk',
+    );
+    for (const kind of ['discord', 'slack']) {
+      for (let i = 0; i < 3; i++) await sealed(kind);
+      expect((await pgError(sealed(kind))).constraint).toBe('notification_channels_relay_cap');
+    }
+  });
+
   it('keeps push endpoints to HTTPS', async () => {
     const add = (endpoint: string) =>
       as(bruce, (c) =>

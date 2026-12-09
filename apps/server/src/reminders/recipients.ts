@@ -3,6 +3,7 @@ import {
   defaultPreference,
   type NotifyKind,
   type PreferenceChannel,
+  RELAY_CHANNEL_KINDS,
   type Role,
   SOURCE_MODULE,
   tagWithRegion,
@@ -150,6 +151,8 @@ type UserChannels = {
   ntfy: string[];
   telegram: string[];
   apprise: string[];
+  discord: string[];
+  slack: string[];
   devices: number;
 };
 
@@ -253,6 +256,8 @@ export class RecipientBook {
         ntfy: mine.filter((r) => r.kind === 'ntfy').map((r) => r.id),
         telegram: mine.filter((r) => r.kind === 'telegram').map((r) => r.id),
         apprise: mine.filter((r) => r.kind === 'apprise').map((r) => r.id),
+        discord: mine.filter((r) => r.kind === 'discord').map((r) => r.id),
+        slack: mine.filter((r) => r.kind === 'slack').map((r) => r.id),
         devices: deviceCount.get(id) ?? 0,
       });
     }
@@ -320,9 +325,9 @@ export class RecipientBook {
         for (const id of ch?.webhooks ?? [])
           channels.push({ id, kind: 'webhook', userId: m.userId });
       }
-      // ntfy, Telegram (D227) and Apprise (D232): added by the person to be heard, so the same
-      // default as push.
-      for (const kind of ['ntfy', 'telegram', 'apprise'] as const) {
+      // ntfy, Telegram (D227), Apprise (D232), Discord and Slack (#611): added by the person to
+      // be heard, so the same default as push.
+      for (const kind of RELAY_CHANNEL_KINDS) {
         if (!senders[kind] || !(pref(kind) ?? fallback)) continue;
         for (const id of ch?.[kind] ?? []) channels.push({ id, kind, userId: m.userId });
       }

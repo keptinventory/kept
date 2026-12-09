@@ -229,6 +229,60 @@ describe('channels', () => {
     ).toBeInTheDocument();
   });
 
+  it('adds a Discord channel: only its webhook URL, never shown again; Test and Remove (#611)', async () => {
+    const url = `https://discord.com/api/webhooks/123456789012345678/${'s3cr3t'.repeat(10)}`;
+    const { user, mock } = await renderApp(PATH);
+    await channels();
+    await user.click(await screen.findByRole('button', { name: 'Add Discord' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Add Discord' }));
+    const field = sheet.getByRole('textbox', { name: 'Webhook URL' });
+    await user.type(field, 'https://evil.example.org/api/webhooks/1/x');
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    expect(await sheet.findByText(/isn't valid/)).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, url);
+    await user.type(sheet.getByRole('textbox', { name: 'Label' }), 'Family server');
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mock.lastCall('POST', '/api/v1/me/channels')?.body).toEqual({
+      kind: 'discord',
+      url,
+      label: 'Family server',
+    });
+    expect(screen.getByText('discord.com')).toBeInTheDocument();
+    expect(screen.queryByText(/s3cr3t/)).toBeNull();
+    expect(
+      screen.getByRole('switch', { name: 'Schedules due by Discord in all locations' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Send a test to Family server' }));
+    expect(await screen.findByText('Test sent')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove Family server' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    await waitFor(() =>
+      expect(mock.state.household.channels.filter((c) => c.kind === 'discord')).toHaveLength(0),
+    );
+    expect(screen.queryByText('discord.com')).toBeNull();
+  });
+
+  it('adds a Slack channel with its incoming webhook URL (#611)', async () => {
+    const { user, mock } = await renderApp(PATH);
+    await channels();
+    await user.click(await screen.findByRole('button', { name: 'Add Slack' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Add Slack' }));
+    await user.type(
+      sheet.getByRole('textbox', { name: 'Webhook URL' }),
+      // Built from parts: a whole Slack webhook URL in the source trips secret scanning.
+      ['https://hooks.slack.com/services', 'T0001', 'B0002', 'abcDEF123'].join('/'),
+    );
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mock.state.household.channels.filter((c) => c.kind === 'slack')).toHaveLength(1);
+    expect(screen.getByText('hooks.slack.com')).toBeInTheDocument();
+    expect(screen.queryByText(/abcDEF123/)).toBeNull();
+  });
+
   it('offers no Apprise when the server has none', async () => {
     await renderApp(PATH, {
       setup: (mock) => {

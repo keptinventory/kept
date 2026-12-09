@@ -3,6 +3,7 @@ import type { Keyring } from '../crypto/envelope.js';
 import type { Pools } from '../db/pools.js';
 import { withSystem } from '../db/scope.js';
 import type { Mailer } from '../mail/mailer.js';
+import type { Message } from '../mail/message-kit.js';
 import { mailLocale, messageFor } from '../mail/messages.js';
 import type {
   ChannelMessage,
@@ -49,6 +50,9 @@ import type { ReminderFacts } from './words.js';
 // - ntfy, telegram (1.3, D227): a push's words, sent at once (relay.ts). A failure fails the
 //   delivery, which `reminder-deliver` retries; the channel is marked failing until one gets
 //   through. Admin alerts don't go to them.
+// - discord, slack (1.14.15, #611): the same, with the reminder email's words (chatMail) instead
+//   of a push's. A webhook its service says is gone (404) is skipped, not retried: Discord asks
+//   that a deleted webhook isn't called again.
 
 export type SenderDeps = {
   pools: Pick<Pools, 'system'>;
@@ -112,6 +116,34 @@ function emailSender(mailer: Mailer): ChannelSender {
       return { status: 'sent' };
     },
   };
+}
+
+/** What a reminder, digest or test email says, for a Discord or Slack message (#611): the same
+ * builder as the mail, so the words never fork. Null for an alert (never relayed). */
+export function chatMail(
+  locale: ReturnType<typeof mailLocale>,
+  publicUrl: string,
+  message: ChannelMessage,
+  region?: string | null,
+): Message | null {
+  const ctx = { publicUrl, region: region ?? null };
+  if (message.mode === 'immediate') {
+    return messageFor({ kind: 'reminder', to: '', item: factsOf(message.item) }, locale, ctx);
+  }
+  if (message.mode === 'digest') {
+    return messageFor(
+      {
+        kind: 'reminder-digest',
+        to: '',
+        day: message.digestOn,
+        items: message.items.map(factsOf),
+      },
+      locale,
+      ctx,
+    );
+  }
+  if (message.mode === 'test') return messageFor({ kind: 'channel-test', to: '' }, locale, ctx);
+  return null;
 }
 
 /** An admin alert as a push: its mail's subject and first line, linking where the mail does,
@@ -225,17 +257,25 @@ function relaySender(deps: SenderDeps): ChannelSender {
             ? digestPush(locale, message.items.map(factsOf), message.digestOn, region)
             : testPush(locale);
       const urgent = message.mode === 'immediate' && message.item.kind === 'overdue';
+      const mail =
+        channel.kind === 'discord' || channel.kind === 'slack'
+          ? chatMail(locale, deps.publicUrl, message, region)
+          : null;
       const res = await sendRelay(
         openRelayConfig(deps.keyring(), channel.id, channel.kind, channel.sealed),
         fromPush(payload, deps.publicUrl, urgent),
         {
           allowPrivate: await webhookAllowsPrivate(deps.pools),
           appriseUrl: deps.appriseUrl ?? null,
+          ...(mail ? { mail, publicUrl: deps.publicUrl } : {}),
           ...(deps.transport?.relayFetch ? { fetchFor: deps.transport.relayFetch } : {}),
         },
       );
       await markRelay(deps.pools, channel.id, res.ok);
-      return res.ok ? { status: 'sent' } : { status: 'failed', error: res.error };
+      if (res.ok) return { status: 'sent' };
+      // Gone for good: retrying can't help, and Discord penalises calls to a deleted webhook.
+      if (res.error === 'webhook_gone') return { status: 'skipped', error: res.error };
+      return { status: 'failed', error: res.error };
     },
   };
 }
@@ -248,6 +288,9 @@ export function createChannelSenders(deps: SenderDeps): ChannelSenders {
     webhook: webhookSender(deps),
     ntfy: relaySender(deps),
     telegram: relaySender(deps),
+    // 1.14.15 (#611): straight to a Discord or Slack incoming webhook.
+    discord: relaySender(deps),
+    slack: relaySender(deps),
     // 1.5 (D232): only when the operator runs an Apprise API server.
     ...(deps.appriseUrl ? { apprise: relaySender(deps) } : {}),
   };

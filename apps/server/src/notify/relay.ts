@@ -2,9 +2,17 @@ import type { RelayChannelKind } from '@kept/shared';
 import type pg from 'pg';
 import { type Keyring, type MasterKey, open, type Sealed, seal } from '../crypto/envelope.js';
 import { invalid } from '../http/errors.js';
+import type { Message } from '../mail/message-kit.js';
 import type { MailLocale } from '../mail/messages.js';
 import { guardedFetch, PrivateAddressError } from '../net/ssrf.js';
 import type { ChannelMessage } from '../reminders/channel.js';
+import {
+  CHAT_HOSTS,
+  type ChatConfig,
+  chatWebhookUrl,
+  discordPayload,
+  slackPayload,
+} from './chat.js';
 import { type PushPayload, testPush } from './push.js';
 import { webhookAad } from './webhook.js';
 
@@ -31,8 +39,14 @@ import { webhookAad } from './webhook.js';
 //   then reaches the services the URLs name; the generic ones (`json://`, `xml://`, `form://`
 //   and their `s` forms) can point at any host, so they are refused unless the instance allows
 //   private addresses, as for every other user-supplied target (D128).
+// - Discord and Slack (1.14.15, #611; chat.ts): the reminder email's words, JSON POSTed to the
+//   person's incoming webhook on the service's own host (pinned, so never a private address,
+//   whatever the instance allows). Discord's with `?wait=true`, so a message it couldn't post is
+//   an error, not a 204. A 429 is waited out once when the service asks for 5 seconds or less
+//   (Discord's `retry_after` or `Retry-After`, in seconds), else the send fails `rate_limited` and
+//   the delivery's job retries it later; a 404 is `webhook_gone` (Discord: don't use it again).
 // A failure returns a short code (`http_401`, `timeout`, `private_address`, `telegram_400`,
-// `apprise_424`), never the token, the topic or a URL.
+// `apprise_424`, `slack_400`, `rate_limited`), never the token, the topic or a URL.
 
 export type NtfyConfig = { server: string; topic: string; token: string | null };
 export type TelegramConfig = { botToken: string; chatId: string };
@@ -40,7 +54,8 @@ export type AppriseConfig = { urls: string[] };
 export type RelayConfig =
   | ({ kind: 'ntfy' } & NtfyConfig)
   | ({ kind: 'telegram' } & TelegramConfig)
-  | ({ kind: 'apprise' } & AppriseConfig);
+  | ({ kind: 'apprise' } & AppriseConfig)
+  | ChatConfig;
 
 export const TELEGRAM_API = 'https://api.telegram.org';
 const TOPIC = /^[-_A-Za-z0-9]{1,64}$/;
@@ -89,9 +104,16 @@ export function relayConfigFrom(
   body:
     | { kind: 'ntfy'; server: string; topic: string; token?: string | undefined }
     | { kind: 'telegram'; botToken: string; chatId: string }
-    | { kind: 'apprise'; urls: string },
+    | { kind: 'apprise'; urls: string }
+    | { kind: 'discord'; url: string }
+    | { kind: 'slack'; url: string },
   opts: { allowPrivate: boolean } = { allowPrivate: false },
 ): RelayConfig {
+  if (body.kind === 'discord' || body.kind === 'slack') {
+    return body.kind === 'discord'
+      ? { kind: 'discord', url: chatWebhookUrl('discord', body.url) }
+      : { kind: 'slack', url: chatWebhookUrl('slack', body.url) };
+  }
   if (body.kind === 'apprise') {
     const urls = body.urls
       .split(/[\s,]+/)
@@ -133,8 +155,9 @@ export function relayConfigFrom(
 }
 
 /** What a channel shows instead of its secrets: the ntfy server's host, Telegram's API host, the
- * services an Apprise channel's URLs name. */
+ * services an Apprise channel's URLs name, Discord's or Slack's host. */
 export function relayDisplayHost(config: RelayConfig): string {
+  if (config.kind === 'discord' || config.kind === 'slack') return CHAT_HOSTS[config.kind];
   if (config.kind === 'apprise') {
     return [...new Set(config.urls.map(schemeOf))].join(', ').slice(0, 255);
   }
@@ -155,6 +178,8 @@ export function openRelayConfig(
   if (kind === 'apprise') {
     return { kind, urls: Array.isArray(p.urls) ? p.urls.map(String) : [] };
   }
+  if (kind === 'discord') return { kind, url: String(p.url) };
+  if (kind === 'slack') return { kind, url: String(p.url) };
   return kind === 'ntfy'
     ? { kind, server: String(p.server), topic: String(p.topic), token: p.token ?? null }
     : { kind, botToken: String(p.botToken), chatId: String(p.chatId) };
@@ -172,7 +197,7 @@ export async function relayChannel(
     config_ciphertext: Sealed;
   }>(
     `SELECT id, kind, config_ciphertext FROM public.notification_channels
-      WHERE id = $1 AND user_id = $2 AND kind IN ('ntfy', 'telegram', 'apprise')`,
+      WHERE id = $1 AND user_id = $2 AND kind IN ('ntfy', 'telegram', 'apprise', 'discord', 'slack')`,
     [channelId, userId],
   );
   const r = rows[0];
@@ -196,6 +221,76 @@ export type RelayResult =
   | { ok: false; status?: number; error: string };
 export type RelayFetch = (allowPrivate: boolean) => typeof fetch;
 
+/** The longest wait Kept sits out for a 429 inside one send, in seconds. */
+const CHAT_WAIT_MAX = 5;
+/** How much of a 429's answer is read for its `retry_after`. */
+const CHAT_ANSWER_MAX = 4096;
+
+/** An answer's first `max` bytes as text: the rest is never read. */
+async function readSome(res: Response, max: number): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (size < max) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.byteLength;
+  }
+  await reader.cancel().catch(() => {});
+  return Buffer.concat(chunks).subarray(0, max).toString('utf8');
+}
+
+/** How long a 429 asks to wait, in seconds: `Retry-After`, else Discord's `retry_after`. */
+async function retryAfter(res: Response): Promise<number | null> {
+  const header = res.headers.get('retry-after');
+  if (header !== null && /^\d+(\.\d+)?$/.test(header.trim())) return Number(header);
+  const text = await readSome(res, CHAT_ANSWER_MAX);
+  try {
+    const wait = (JSON.parse(text) as { retry_after?: unknown }).retry_after;
+    return typeof wait === 'number' && Number.isFinite(wait) && wait >= 0 ? wait : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One message to a Discord or Slack webhook, a short 429 waited out once. Throws as fetch does. */
+async function sendChat(
+  config: ChatConfig,
+  mail: Message,
+  publicUrl: string,
+  fetcher: typeof fetch,
+  sleep: (ms: number) => Promise<void>,
+): Promise<RelayResult> {
+  const body = JSON.stringify(
+    config.kind === 'discord' ? discordPayload(mail, publicUrl) : slackPayload(mail, publicUrl),
+  );
+  const target = config.kind === 'discord' ? `${config.url}?wait=true` : config.url;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetcher(target, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'user-agent': 'Kept-Notify/1' },
+      body,
+      signal: AbortSignal.timeout(RELAY_TIMEOUT_MS),
+    });
+    if (res.status === 429) {
+      const wait = await retryAfter(res);
+      if (attempt === 0 && wait !== null && wait <= CHAT_WAIT_MAX) {
+        await sleep(Math.round(wait * 1000));
+        continue;
+      }
+      return { ok: false, status: 429, error: 'rate_limited' };
+    }
+    await res.body?.cancel().catch(() => {});
+    if (res.ok) return { ok: true, status: res.status };
+    if (res.status === 404) return { ok: false, status: 404, error: 'webhook_gone' };
+    return { ok: false, status: res.status, error: `${config.kind}_${res.status}` };
+  }
+}
+
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
 function truncateBytes(text: string, max: number): string {
   const buf = Buffer.from(text, 'utf8');
   if (buf.length <= max) return text;
@@ -214,9 +309,36 @@ export async function sendRelay(
     fetchFor?: RelayFetch;
     /** KEPT_APPRISE_URL: the Apprise API server; null when the operator hasn't set one. */
     appriseUrl?: string | null;
+    /** Discord and Slack: the reminder email's words (messageFor), which they carry. */
+    mail?: Message;
+    /** KEPT_PUBLIC_URL: links to this Kept stay links in a Discord or Slack message. */
+    publicUrl?: string;
+    /** Tests: how a 429's wait is sat out. */
+    sleep?: (ms: number) => Promise<void>;
   },
 ): Promise<RelayResult> {
   const fetchFor = opts.fetchFor ?? ((allow) => guardedFetch({ allowPrivate: allow }));
+  if (config.kind === 'discord' || config.kind === 'slack') {
+    // Checked when it was made; checked again, so a stored URL can only reach the fixed host.
+    let url: string;
+    try {
+      url = chatWebhookUrl(config.kind, config.url);
+    } catch {
+      return { ok: false, error: 'bad_url' };
+    }
+    if (!opts.mail) return { ok: false, error: 'no_words' };
+    try {
+      return await sendChat(
+        { ...config, url },
+        opts.mail,
+        opts.publicUrl ?? text.url,
+        fetchFor(false),
+        opts.sleep ?? pause,
+      );
+    } catch (err) {
+      return sendFailure(err);
+    }
+  }
   if (config.kind === 'apprise') {
     if (!opts.appriseUrl) return { ok: false, error: 'apprise_not_set_up' };
     // Allowed when the channel was made, maybe not any more.
@@ -288,18 +410,23 @@ export async function sendRelay(
       ? { ok: true, status: res.status }
       : { ok: false, status: res.status, error: `telegram_${res.status}` };
   } catch (err) {
-    for (let c: unknown = err, i = 0; c && i < 6; c = (c as { cause?: unknown }).cause, i++) {
-      if (c instanceof PrivateAddressError) return { ok: false, error: 'private_address' };
-    }
-    const name = err instanceof Error ? err.name : '';
-    if (name === 'TimeoutError' || name === 'AbortError') return { ok: false, error: 'timeout' };
-    const text2 =
-      err instanceof Error
-        ? `${err.message} ${String((err as { cause?: unknown }).cause ?? '')}`
-        : '';
-    if (/redirect/i.test(text2)) return { ok: false, error: 'redirect_refused' };
-    return { ok: false, error: 'network' };
+    return sendFailure(err);
   }
+}
+
+/** A send that threw, as a short code: never the error's own text, which may hold a URL. */
+function sendFailure(err: unknown): RelayResult {
+  for (let c: unknown = err, i = 0; c && i < 6; c = (c as { cause?: unknown }).cause, i++) {
+    if (c instanceof PrivateAddressError) return { ok: false, error: 'private_address' };
+  }
+  const name = err instanceof Error ? err.name : '';
+  if (name === 'TimeoutError' || name === 'AbortError') return { ok: false, error: 'timeout' };
+  const text2 =
+    err instanceof Error
+      ? `${err.message} ${String((err as { cause?: unknown }).cause ?? '')}`
+      : '';
+  if (/redirect/i.test(text2)) return { ok: false, error: 'redirect_refused' };
+  return { ok: false, error: 'network' };
 }
 
 /** Whether a message can go to a relay channel: alerts go to admins' push and mail only. */

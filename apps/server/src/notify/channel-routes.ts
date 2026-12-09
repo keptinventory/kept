@@ -1,4 +1,11 @@
-import { NOTIFY_KINDS, PREFERENCE_CHANNELS, ROLES } from '@kept/shared';
+import {
+  CHANNEL_KINDS_BUILT,
+  CHAT_CHANNEL_KINDS,
+  NOTIFY_KINDS,
+  PREFERENCE_CHANNELS,
+  RELAY_CHANNEL_KINDS,
+  ROLES,
+} from '@kept/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -52,6 +59,7 @@ import {
 //                                                 {kind: 'ntfy', server, topic, token?, label?}
 //                                                 {kind: 'telegram', botToken, chatId, label?}
 //                                                 {kind: 'apprise', urls, label?} (D232)
+//                                                 {kind: 'discord' | 'slack', url, label?} (#611)
 //                                                 → 201 {channel, secret: ''} (D227)
 // DELETE /api/v1/me/channels/:id                 → 204 (the email channel: 400)
 // POST   /api/v1/me/channels/:id/test            → {ok, status?, error?}
@@ -71,7 +79,7 @@ const Iso = z.iso.datetime({ offset: true });
 
 const ChannelSchema = z.object({
   id: z.uuid(),
-  kind: z.enum(['email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise']),
+  kind: z.enum(CHANNEL_KINDS_BUILT),
   label: z.string().nullable(),
   displayHost: z.string().nullable(),
   verifiedAt: Iso.nullable(),
@@ -96,6 +104,8 @@ const KindPreferenceSchema = z.object({
   ntfy: z.boolean(),
   telegram: z.boolean(),
   apprise: z.boolean(),
+  discord: z.boolean(),
+  slack: z.boolean(),
   isDefault: z.boolean(),
   /** 1.5.x (D239): the channels chosen at this layer; for a location, those that differ. */
   set: z.array(z.enum(PREFERENCE_CHANNELS)),
@@ -187,6 +197,15 @@ const CreateChannelBody = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('apprise'),
       urls: z.string().min(1).max(5000),
+      label: z.string().max(60).optional(),
+    })
+    .strict(),
+  // 1.14.15 (#611): a Discord or Slack incoming webhook's URL, on the service's own host only
+  // (chat.ts); sealed, never shown again, never logged or audited.
+  z
+    .object({
+      kind: z.enum(CHAT_CHANNEL_KINDS),
+      url: z.string().min(1).max(500),
       label: z.string().max(60).optional(),
     })
     .strict(),
@@ -369,7 +388,7 @@ export async function channelRoutes(app: KeptApp, deps: InventoryDeps): Promise<
       if (channel.kind === 'webpush') {
         return testPushSend(notify, pools, scope.userId, who?.locale ?? null);
       }
-      if (channel.kind === 'ntfy' || channel.kind === 'telegram' || channel.kind === 'apprise') {
+      if ((RELAY_CHANNEL_KINDS as readonly string[]).includes(channel.kind)) {
         return testRelaySend(
           notify,
           pools,

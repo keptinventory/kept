@@ -9,7 +9,7 @@ import { type Receiver, startReceiver } from '../../test/receiver.js';
 import { ownerTx, seedUser } from '../../test/tenancy.js';
 import type { Keyring } from '../crypto/envelope.js';
 import type { Mail } from '../mail/mailer.js';
-import { MAIL_LOCALES } from '../mail/messages.js';
+import { MAIL_LOCALES, messageFor } from '../mail/messages.js';
 import { type SmtpMailer, smtpMailer } from '../mail/transport.js';
 import type { ChannelTarget, ReminderItem, ReminderRecipient } from '../reminders/channel.js';
 import type { WebhookJobData } from './jobs.js';
@@ -376,6 +376,70 @@ describe('the ntfy and Telegram senders', () => {
     ).rows;
     expect(row?.failing_since).not.toBeNull();
   });
+  it('sends Discord and Slack the reminder email’s words; a gone webhook is skipped, a long 429 retried later (#611)', async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const answers: Array<() => Response> = [];
+    const senders = createChannelSenders(
+      deps({
+        keyring: () => keyring,
+        transport: {
+          relayFetch: () =>
+            (async (input: string | URL | Request, init?: RequestInit) => {
+              calls.push({ url: String(input), body: JSON.parse(String(init?.body)) });
+              return (answers.shift() ?? (() => new Response(null, { status: 204 })))();
+            }) as typeof fetch,
+        },
+      }),
+    );
+    const user = await seedUser(db, 'chat');
+    const to = recipient({ userId: user, locale: 'de' });
+    const discordUrl = `https://discord.com/api/webhooks/42/${'t'.repeat(60)}`;
+    const discord = await relayChannelOf(user, { kind: 'discord', url: discordUrl });
+    const slack = await relayChannelOf(user, {
+      kind: 'slack',
+      url: ['https://hooks.slack.com/services', 'T1', 'B2', 'abc'].join('/'),
+    });
+    const one = item();
+
+    expect(await senders.discord?.send(discord, to, { mode: 'immediate', item: one })).toEqual({
+      status: 'sent',
+    });
+    const mail = messageFor({ kind: 'reminder', to: '', item: factsOf(one) }, 'de', {
+      publicUrl: PUBLIC_URL,
+    });
+    expect(calls[0]?.url).toBe(`${discordUrl}?wait=true`);
+    expect(String(calls[0]?.body.content)).toContain(mail.paragraphs[1] as string);
+    expect(String(calls[0]?.body.content)).toContain(`${mail.action?.label}: ${one.url}`);
+
+    expect(
+      await senders.slack?.send(slack, to, {
+        mode: 'digest',
+        digestOn: '2026-10-18',
+        items: [item(), item({ kind: 'due' })],
+      }),
+    ).toEqual({ status: 'sent' });
+    const digest = messageFor(
+      { kind: 'reminder-digest', to: '', day: '2026-10-18', items: [] },
+      'de',
+      { publicUrl: PUBLIC_URL },
+    );
+    expect(String(calls[1]?.body.text)).toContain(digest.paragraphs[0] as string);
+    expect(
+      await senders.slack?.send(slack, to, { mode: 'alert', alert: 'backup_failed', details: {} }),
+    ).toMatchObject({ status: 'skipped' });
+
+    answers.push(() => Response.json({ message: 'Unknown Webhook' }, { status: 404 }));
+    expect(await senders.discord?.send(discord, to, { mode: 'test' })).toEqual({
+      status: 'skipped',
+      error: 'webhook_gone',
+    });
+    answers.push(() => new Response(null, { status: 429, headers: { 'retry-after': '60' } }));
+    expect(await senders.slack?.send(slack, to, { mode: 'test' })).toEqual({
+      status: 'failed',
+      error: 'rate_limited',
+    });
+  });
+
   it('sends to Apprise through the operator’s server, and only when there is one', async () => {
     const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
     const fetchFor = () =>
