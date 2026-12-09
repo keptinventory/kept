@@ -174,7 +174,8 @@ function useDetailRows({
   add('colour', t`Colour`, filled(thing.colour) ? <Bidi>{thing.colour}</Bidi> : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
   // #484: its real size; writers may add one (nothing nags anyone else).
-  add('size', t`Size`, thing.size || can('things.edit') ? <SizeValue /> : null);
+  const sized = !!(thing.size?.outside || thing.size?.inside);
+  add('size', t`Size`, sized || can('things.edit') ? <SizeValue /> : null);
   // #373: gear in a rack: its units there, or not placed yet.
   add('rack', t`In the rack`, thing.rack ? <RackValue /> : null);
   add(

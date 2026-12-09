@@ -112,6 +112,16 @@ describe('Details: only fields with a value (#672)', () => {
     expect(rows()).not.toContain('Last seen');
   });
 
+  it('a size with neither box is no size', async () => {
+    const state = withTv((tv) => {
+      tv.size = {};
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('Type');
+    expect(rows()).not.toContain('Size');
+  });
+
   it('a thing with those values shows them', async () => {
     const state = withTv((tv) => {
       tv.size = { outside: { w: 1230, d: 80, h: 720 } };
