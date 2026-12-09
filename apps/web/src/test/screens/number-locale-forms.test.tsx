@@ -477,3 +477,60 @@ describe('a place’s number field', () => {
 
 // The capture screen's reading mode is in components/capture/capture-screen.test.tsx, beside the
 // rest of that screen.
+
+describe('AI limits and prices: a value that cannot be read is said, never dropped', () => {
+  const homeCap = (s: MockState) => {
+    const cap = s.capture.caps[0];
+    if (cap) cap.tokensPerMonth = 3_000_000;
+    return s;
+  };
+
+  async function changeHomeCap(r: Awaited<ReturnType<typeof renderApp>>) {
+    await r.user.click(await screen.findByRole('button', { name: 'Advanced' }));
+    const home = (await screen.findAllByText('Home')).find((el) => el.closest('li'));
+    const row = home?.closest('li') as HTMLElement;
+    await r.user.click(within(row).getByRole('button', { name: 'Change' }));
+    return screen.findByRole('dialog', { name: 'Change the limit' });
+  }
+
+  for (const [where, typed] of [
+    ['in Germany, an English million', '1,000,000'],
+    ['in English, a German million', '1.000.000'],
+    ['in English, an exponent', '1e6'],
+  ] as const) {
+    it(`a token cap ${where} ("${typed}") is refused, not saved as no token cap`, async () => {
+      const state = homeCap(ownerScenario());
+      const r = where.startsWith('in Germany')
+        ? await inGermany('/settings/ai', state)
+        : await renderApp('/settings/ai', { state });
+      const dialog = await changeHomeCap(r);
+      const tokens = within(dialog).getByLabelText('Tokens a month');
+      await r.user.clear(tokens);
+      await r.user.type(tokens, typed);
+      expect(within(dialog).getByText('Enter a number.')).toBeInTheDocument();
+      const save = within(dialog).getByRole('button', { name: 'Save limit' });
+      expect(save).toBeDisabled();
+      await r.user.click(save);
+      expect(r.mock.calls.filter((c) => c.method === 'PUT' && c.path === cp.aiCaps)).toHaveLength(
+        0,
+      );
+      expect(r.mock.state.capture.caps[0]?.tokensPerMonth).toBe(3_000_000);
+    });
+  }
+
+  it('a price in English for Germany: "0.125" in Input says so, and saves nothing', async () => {
+    const s = ownerScenario();
+    s.capture.providers = s.capture.providers.map((p) => ({ ...p, scope: 'instance' as const }));
+    const { user, mock } = await inGermany('/admin/ai', s);
+    await user.click(await screen.findByRole('button', { name: 'New version' }));
+    const sheet = await screen.findByRole('dialog', { name: 'New price version' });
+    for (const label of ['Input, per million tokens', 'Output, per million tokens']) {
+      const field = within(sheet).getByLabelText(label);
+      await user.clear(field);
+      await user.type(field, '0.125');
+    }
+    expect(within(sheet).getAllByText('Enter a number.')).toHaveLength(2);
+    expect(within(sheet).getByRole('button', { name: 'Save price' })).toBeDisabled();
+    expect(posts(mock, cp.adminAiPrices)).toHaveLength(0);
+  });
+});

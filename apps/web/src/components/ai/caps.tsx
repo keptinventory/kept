@@ -57,6 +57,8 @@ function useTaskName(): (task: AiTask) => string {
 }
 
 const positive = (s: string) => tokensOf(s) !== null;
+/** Typed but not a whole number of tokens in the reader's format: said, never saved as no cap. */
+const unread = (s: string) => s.trim() !== '' && tokensOf(s) === null;
 /** A money cap as typed, read by the reader's language (#474); NaN when it isn't an amount. */
 function amountValue(s: string): number {
   try {
@@ -104,6 +106,8 @@ function CapSheet({
   const perMonth = tokensOf(month);
   const perDay = tokensOf(day);
   const perMinute = tokensOf(minute);
+  const notANumber = t`Enter a number.`;
+  const badTokens = unread(month) || (budget && (unread(day) || unread(minute)));
   const save = useMutation({
     mutationFn: () => {
       const body: PutAiCapBody = {
@@ -146,7 +150,7 @@ function CapSheet({
       className="grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate();
+        if (!badTokens) save.mutate();
       }}
     >
       {budget ? null : (
@@ -178,6 +182,8 @@ function CapSheet({
         value={month}
         onChange={setMonth}
         inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+        isInvalid={unread(month)}
+        {...(unread(month) ? { errorMessage: notANumber } : {})}
         description={
           budget ? undefined : (
             <Trans>Optional. A token cap also counts calls whose cost is unknown.</Trans>
@@ -191,12 +197,16 @@ function CapSheet({
             value={day}
             onChange={setDay}
             inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+            isInvalid={unread(day)}
+            {...(unread(day) ? { errorMessage: notANumber } : {})}
           />
           <TextField
             label={<Trans>Tokens a minute</Trans>}
             value={minute}
             onChange={setMinute}
             inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+            isInvalid={unread(minute)}
+            {...(unread(minute) ? { errorMessage: notANumber } : {})}
           />
         </>
       ) : null}
@@ -209,7 +219,11 @@ function CapSheet({
         <Button variant="ghost" onPress={onClose}>
           <Trans>Cancel</Trans>
         </Button>
-        <Button type="submit" isDisabled={!online || nothing || above} isPending={save.isPending}>
+        <Button
+          type="submit"
+          isDisabled={!online || nothing || above || badTokens}
+          isPending={save.isPending}
+        >
           <Trans>Save limit</Trans>
         </Button>
       </DialogFooter>

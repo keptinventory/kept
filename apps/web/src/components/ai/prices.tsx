@@ -96,12 +96,15 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
   const valid =
     d.model.trim() !== '' && decimal(d.inputPerMtok) && decimal(d.outputPerMtok) && !!d.currency;
   const optional = (v: string | undefined) => !v || decimal(v);
+  // A rate typed in a format the reader's language can't read says so (D172), on every rate field.
+  const notANumber = t`Enter a number.`;
+  const said = (ok: boolean) => (ok ? {} : { isInvalid: true, errorMessage: notANumber });
   return (
     <form
       className="grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate();
+        if (valid) save.mutate();
       }}
     >
       {d.listingFetchedAt ? (
@@ -134,12 +137,14 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           value={d.inputPerMtok}
           onChange={(inputPerMtok) => set({ inputPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
+          {...said(optional(d.inputPerMtok))}
         />
         <TextField
           label={<Trans>Output, per million tokens</Trans>}
           value={d.outputPerMtok}
           onChange={(outputPerMtok) => set({ outputPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
+          {...said(optional(d.outputPerMtok))}
         />
         <TextField
           label={<Trans>Reasoning, per million (optional)</Trans>}
@@ -147,7 +152,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           onChange={(reasoningPerMtok) => set({ reasoningPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
           description={<Trans>Empty: the output rate.</Trans>}
-          isInvalid={!optional(d.reasoningPerMtok)}
+          {...said(optional(d.reasoningPerMtok))}
         />
         <TextField
           label={<Trans>Cached input, per million (optional)</Trans>}
@@ -155,7 +160,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           onChange={(cachedInputPerMtok) => set({ cachedInputPerMtok })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
           description={<Trans>Empty: the input rate.</Trans>}
-          isInvalid={!optional(d.cachedInputPerMtok)}
+          {...said(optional(d.cachedInputPerMtok))}
         />
         <TextField
           label={<Trans>Per image (optional)</Trans>}
@@ -163,7 +168,7 @@ function PriceSheet({ draft, onClose }: { draft: Draft; onClose: () => void }) {
           onChange={(perImage) => set({ perImage })}
           inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
           description={<Trans>Only where the provider bills images apart from tokens.</Trans>}
-          isInvalid={!optional(d.perImage)}
+          {...said(optional(d.perImage))}
         />
         <CurrencyPicker
           label={<Trans>Currency</Trans>}
