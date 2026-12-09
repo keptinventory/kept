@@ -1470,6 +1470,11 @@ describe('an oven, a cooker with its hob, apart from the microwave (#570)', () =
       expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'oven', from: 'name' });
   });
 
+  it('gives an oven lamp or an oven dish neither the oven nor the lamp or dish its word names', () => {
+    for (const name of ['Oven lamp', 'Oven dish', 'Lampada forno'])
+      expect(shapeOnAdd({ name }), name).toMatchObject({ from: 'guess' });
+  });
+
   it('keeps a multifunction or steam oven and an induction range cooker the oven', () => {
     for (const name of ['Multifunction oven', 'Steam oven', 'Induction range cooker'])
       givenBy(name, 'oven');
@@ -1588,31 +1593,63 @@ describe('a dishwasher of its own, apart from the washing machine (#648)', () =>
       givenBy(name, 'washer');
   });
 
-  it('gives its tablets, salt, rinse aid or basket no dishwasher', () => {
-    for (const name of [
-      'Dishwasher tablets',
-      'Dishwasher tabs',
-      'Dishwasher pods',
-      'Dishwasher salt',
-      'Dishwasher rinse aid',
-      'Dishwasher detergent',
-      'Dishwasher cleaner',
-      'Dishwasher cutlery basket',
-      'Dishwasher filter',
-      'Dishwasher hose',
-      'Dishwasher-safe lunch box',
-      'Pastilles lave-vaisselle',
-      'Sel pour lave-vaisselle',
-      'Geschirrspüler Tabs',
-      'Pastiglie per lavastoviglie',
-      'Sale per lavastoviglie',
-      'Pastillas para lavavajillas',
-      'Sal para lavavajillas',
-      'أقراص غسالة الصحون',
-      'ملح غسالة الصحون',
-    ])
-      expect(shapeOnAdd({ name }), name).not.toMatchObject({ model: 'dishwasher', from: 'name' });
+  // What goes in or with it gets no shape from its name at all: not the dishwasher, and not the
+  // tablet, shelf, cabinet or basket its words name on their own (a guess, so the picker asks).
+  it.each([
+    'Dishwasher tablets',
+    'Dishwasher tablet',
+    'Dishwasher tabs',
+    'Dishwasher tab',
+    'Dishwasher pods',
+    'Dishwasher pod',
+    'Dishwasher capsule',
+    'Dishwasher salt',
+    'Dishwasher rinse aid',
+    'Dishwasher detergent',
+    'Dishwasher cleaner',
+    'Dishwasher rack',
+    'Dishwasher cutlery basket',
+    'Dishwasher filter',
+    'Dishwasher hose',
+    'Dishwasher safe container',
+    'Pastilles lave-vaisselle',
+    'Tablettes lave-vaisselle',
+    'Tablette lave-vaisselle',
+    'Sel pour lave-vaisselle',
+    'Geschirrspüler Tabs',
+    'Geschirrspüler Tabletten',
+    'Pastiglie per lavastoviglie',
+    'Sale per lavastoviglie',
+    'Pastillas para lavavajillas',
+    'Sal para lavavajillas',
+    'أقراص غسالة الصحون',
+    'ملح غسالة الصحون',
+    'ملمع غسالة الصحون',
+    'مسحوق غسالة الصحون',
+  ])('%s gets no shape from its name', (name) => {
+    expect(shapeOnAdd({ name }), name).toMatchObject({ from: 'guess' });
   });
+
+  it('gives a dishwasher-safe lunch box the box, not the cabinet "safe" names', () => {
+    expect(shapeOnAdd({ name: 'Dishwasher-safe lunch box' })).toEqual({
+      model: 'box',
+      from: 'name',
+    });
+  });
+
+  // What it comes with, or what it saves, is the dishwasher's, not a part sold for it.
+  it.each([
+    'Bosch dishwasher with third rack',
+    'Dishwasher with cutlery tray',
+    'Dishwasher 60 cm with cutlery drawer',
+    'Dishwasher for sale',
+    'Dishwasher on sale',
+    'Lavastoviglie con cestello per posate',
+    'Lave-vaisselle avec panier à couverts',
+    'Geschirrspüler mit Besteckkorb',
+    'Máy rửa bát tiết kiệm nước',
+    'Máy rửa chén nước nóng',
+  ])('%s gets the dishwasher, given by itself', (name) => givenBy(name, 'dishwasher'));
 
   it('asks between the sink and the dishwasher for Spanish "lavaplatos", which names both', () => {
     const s = suggestShapes({ name: 'Lavaplatos' });

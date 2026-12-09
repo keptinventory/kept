@@ -3958,12 +3958,16 @@ const NOT_AN_OVEN = wordSet([
 
 /** What goes in or with a dishwasher, named after it (#648): its tablets, salt, rinse aid and
  * cleaner, its baskets and parts, and "dishwasher-safe" things. These take the dishwasher away
- * from every dishwasher word ("Dishwasher salt", "Pastiglie per lavastoviglie"). */
+ * from every dishwasher word ("Dishwasher salt", "Pastiglie per lavastoviglie"), but not after
+ * WITH ("Dishwasher with cutlery tray") or as a sale ("Dishwasher for sale": Italian salt). */
 const NOT_A_DISHWASHER = wordSet([
   'tablet',
   'tablets',
+  'tab',
   'tabs',
+  'pod',
   'pods',
+  'capsule',
   'capsules',
   'salt',
   'rinse',
@@ -3979,12 +3983,15 @@ const NOT_A_DISHWASHER = wordSet([
   'safe',
   'proof',
   'pastilles',
+  'tablette',
+  'tablettes',
   'sel',
   'liquide',
   'rinçage',
   'panier',
   'tuyau',
   'salz',
+  'tabletten',
   'klarspüler',
   'reiniger',
   'korb',
@@ -4003,10 +4010,11 @@ const NOT_A_DISHWASHER = wordSet([
   'manguera',
   'viên',
   'muối',
-  'nước',
   'bột',
   'أقراص',
   'ملح',
+  'ملمع',
+  'مسحوق',
   'منظف',
   'سلة',
   'таблетки',
@@ -4015,9 +4023,24 @@ const NOT_A_DISHWASHER = wordSet([
   'кошик',
 ]);
 
-/** Every word of a shape's that one of `others` takes away from it. */
-const notTheShape = (model: MapModelKey, others: ReadonlySet<string>) =>
-  SHAPE_WORDS[model].map((w) => ({ model, term: words(w).join(' '), words: others }));
+/** Words that say what a thing comes with ("Dishwasher with cutlery tray", "Lave-vaisselle avec
+ * panier", "Máy rửa bát có sấy"): what follows is part of it, not a thing of its own. */
+const WITH = wordSet(['with', 'avec', 'mit', 'con', 'có', 'với', 'з', 'із', 'зі', 'مع']);
+const afterWith = (ws: readonly string[], i: number): boolean =>
+  ws.slice(0, i).some((w) => WITH.has(w));
+
+/** Shapes whose name can go on with what they come with: after WITH, other shapes' words are
+ * the thing's parts ("Bosch dishwasher with third rack" is no shelf). */
+const NAMED_WITH_PARTS: ReadonlySet<MapModelKey> = new Set(['dishwasher']);
+
+/** Every word of a shape's that one of `others` takes away from it. With `takes`, the word that
+ * did so names no shape either: "Oven lamp" is no floor lamp, "Dishwasher tablets" no tablet. */
+const notTheShape = (
+  model: MapModelKey,
+  others: ReadonlySet<string>,
+  more: Pick<NotTheShape, 'counts' | 'takes'> = {},
+): NotTheShape[] =>
+  SHAPE_WORDS[model].map((w) => ({ model, term: words(w).join(' '), words: others, ...more }));
 
 /** How many strings, or of what, a guitar has ("12-string", "Steel string", "Chitarra 12 corde"):
  * a string word after one of these is the guitar's kind, not its spare strings (#566). */
@@ -4060,6 +4083,9 @@ type NotTheShape = {
   term: string;
   words: ReadonlySet<string>;
   counts?: (ws: readonly string[], i: number) => boolean;
+  /** The word that takes the shape away also names no other shape (an oven's lamp, a
+   * dishwasher's tablets): hits on it are dropped too. */
+  takes?: boolean;
 };
 
 const NOT_THE_SHAPE: readonly NotTheShape[] = [
@@ -4181,8 +4207,12 @@ const NOT_THE_SHAPE: readonly NotTheShape[] = [
   ...notTheShape('aquarium', AQUARIUM_GEAR),
   ...notTheShape('stick_vacuum', NOT_A_STICK_VACUUM),
   { model: 'oven', term: 'cooker', words: NOT_A_COOKER },
-  ...notTheShape('oven', NOT_AN_OVEN),
-  ...notTheShape('dishwasher', NOT_A_DISHWASHER),
+  ...notTheShape('oven', NOT_AN_OVEN, { takes: true }),
+  ...notTheShape('dishwasher', NOT_A_DISHWASHER, {
+    takes: true,
+    counts: (ws, i) =>
+      !afterWith(ws, i) && !(ws[i] === 'sale' && ['for', 'on'].includes(ws[i - 1] ?? '')),
+  }),
 ];
 
 /** The shapes a name's words point at: phrases inside a longer matched phrase are dropped. */
@@ -4371,16 +4401,31 @@ function nameScores(text: string | null | undefined): Map<MapModelKey, number> {
   if (!text) return out;
   const ws = words(text);
   const marked = text.normalize('NFC').toLowerCase();
-  const hits = narrowFamilies(hitsIn(ws)).filter((h) => {
+  /** Words a NOT_THE_SHAPE rule with `takes` fired on: no shape of their own either. */
+  const taken = new Set<number>();
+  const kept = narrowFamilies(hitsIn(ws)).filter((h) => {
     const phrase = MARKS_REQUIRED.get(h.terms.join(' '));
     if (phrase && !marked.includes(phrase)) return false;
-    return !NOT_THE_SHAPE.some(
-      (r) =>
-        r.model === h.model &&
-        h.terms.join(' ') === r.term &&
-        ws.some((w, i) => r.words.has(w) && (r.counts?.(ws, i) ?? true)),
-    );
+    let out = false;
+    for (const r of NOT_THE_SHAPE) {
+      if (r.model !== h.model || h.terms.join(' ') !== r.term) continue;
+      ws.forEach((w, i) => {
+        if (!r.words.has(w) || !(r.counts?.(ws, i) ?? true)) return;
+        out = true;
+        if (r.takes) taken.add(i);
+      });
+    }
+    return !out;
   });
+  // After WITH, a NAMED_WITH_PARTS shape's parts are not shapes of their own.
+  const withAt = ws.findIndex(
+    (w, i) => WITH.has(w) && kept.some((h) => NAMED_WITH_PARTS.has(h.model) && h.end <= i),
+  );
+  const hits = kept.filter(
+    (h) =>
+      !ws.some((_, i) => taken.has(i) && h.start <= i && i < h.end) &&
+      (withAt < 0 || h.start < withAt || NAMED_WITH_PARTS.has(h.model)),
+  );
   const inPhrase = (i: number) =>
     hits.some((h) => h.end - h.start > 1 && h.start <= i && i < h.end);
   const acc = ws.map((w, i) => ACCESSORIES.has(w) && !inPhrase(i));
