@@ -10,7 +10,7 @@ description: Fotografiere einen Raum, einen Schrank oder ein Regal, und Kept lis
 Der Räumodus liest Fotos mit KI, weshalb er das benötigt, was auch andere KI-Erfassung benötigt:
 
 - **KI-Erfassung** aktiviert im Standort (ein Eigentümer oder Administrator schaltet sie ein, in **Standorteinstellungen → Was zu verfolgen**), und ein KI-Anbieter, der Fotos liest ([KI-Anbieter](/de/users/ai-providers/)).
-- Du kannst Dinge im Standort bearbeiten: Mitglieder, Administratoren und Eigentümer. Zuschauer sehen den Modus nicht.
+- Du kannst Gegenstände im Standort bearbeiten: Mitglieder, Administratoren und Eigentümer. Zuschauer sehen den Modus nicht.
 
 Wenn der Räumodus nicht ausgeführt werden kann, gibt der Modus stattdessen den Grund an, anstatt ihn zu verstecken: 
 KI-Erfassung ist im Standort deaktiviert, kein Anbieter, der Fotos liest, ist eingerichtet, oder das KI-Budget ist derzeit aufgebraucht.
@@ -35,14 +35,14 @@ Ein Objekt, dessen Etikett sichtbar ist, ist mit Sicherheit bekannt, egal wo es 
 
 Der Eingang zeigt eine **Raum**-Karte am Anfang des Aufnahmebatches, wobei die von ihr erstellten Entwürfe darunter angezeigt werden:
 
-- **Neue Dinge**: jeweils ein Entwurf im Raum, mit seinem eigenen Bild, Namen, Marke, Modell, Farbe und 
+- **Neue Gegenstände**: jeweils ein Entwurf im Raum, mit seinem eigenen Bild, Namen, Marke, Modell, Farbe und 
   Typ, die dort ausgefüllt werden, wo das Foto sie zeigte. Akzeptiere, bearbeite oder verwerfe sie wie jeden Entwurf, 
-  oder **Namen übernehmen** für den gesamten Batch. Ein Entwurf, der einem bereits vorhandenen Ding ähnelt, 
+  oder **Namen übernehmen** für den gesamten Batch. Ein Entwurf, der einem bereits vorhandenen Gegenstand ähnelt, 
   wird als wahrscheinliches Duplikat gekennzeichnet.
-- **Möbel, in denen Dinge liegen** (Regale, Bücherregale, Schränke, Kleiderschränke, Kommoden): 
-  **Als Ort hinzufügen** macht jedes zu einem Ort innerhalb des Raums, sodass Dinge hineingelegt werden können. 
-  Andere Möbel (ein Sofa, ein Bett, ein Tisch) sind ein Entwurf wie jedes andere Ding.
-- **Schon in Kept**: die Dinge, die die Fotos zeigten und die der Raum bereits hat, anhand des gleichen Etiketts, 
+- **Möbel, in denen Gegenstände liegen** (Regale, Bücherregale, Schränke, Kleiderschränke, Kommoden): 
+  **Als Ort hinzufügen** macht jedes zu einem Ort innerhalb des Raums, sodass Gegenstände hineingelegt werden können. 
+  Andere Möbel (ein Sofa, ein Bett, ein Tisch) sind ein Entwurf wie jeder andere Gegenstand.
+- **Schon in Kept**: die Gegenstände, die die Fotos zeigten und die der Raum bereits hat, anhand des gleichen Etiketts, 
   derselben Marke und des gleichen Modells oder desselben Namens. Markiere sie als gesehen und **Als gesehen markieren**. 
   Ein Objekt, dessen Etikett gelesen wurde, ist standardmäßig angekreuzt.
 - Jedes Foto sagt, was es lieferte. „Konnte Foto 3 nicht lesen“ bedeutet, dass dieses Foto fehlgeschlagen ist und die anderen 

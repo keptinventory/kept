@@ -5,7 +5,7 @@ description: Verbinde Claude Desktop oder einen anderen KI-Agenten mit dem MCP-S
 
 Kept betreibt einen [MCP](https://modelcontextprotocol.io/)-Server unter der Adresse von Kept mit
 `/mcp` daran, zum Beispiel `https://kept.example.org/mcp`. Eine KI-App, die MCP spricht, kann dann
-aus deinem Bestand auf "Wo ist der Bohrer?" antworten und, wenn du es erlaubst, Dinge hinzufügen,
+aus deinem Bestand auf "Wo ist der Bohrer?" antworten und, wenn du es erlaubst, Gegenstände hinzufügen,
 verschieben und ändern.
 
 ![Claude Code verbunden mit Kept: "Füge meinen Fernseher zum Wohnzimmer hinzu: Samsung QE55Q80C, Seriennummer 0B7H3CJT500123", und Claudes Antwort, dass der Fernseher in Kept unter Home › Living room ist](../../../../assets/screens/claude-mcp-light.webp)
@@ -42,12 +42,12 @@ selbst stehen noch aus, daher ist noch nicht bestätigt, welche von ihnen sich a
 |---|---|
 | **Name** | Wo du es benutzt: "Claude Desktop, mein Laptop". |
 | Standorte | Einer ist für dich angehakt. Füge einen weiteren nur hinzu, wenn die App beides braucht. |
-| **Was es darf** | **Nur lesen**: Dinge finden und nachlesen, was erfasst ist. **Lesen und ändern**: außerdem hinzufügen, verschieben oder ändern. Weder löschen noch geheime Felder sehen. |
+| **Was es darf** | **Nur lesen**: Gegenstände finden und nachlesen, was erfasst ist. **Lesen und ändern**: außerdem hinzufügen, verschieben oder ändern. Weder löschen noch geheime Felder sehen. |
 | **Läuft ab** | Ein Datum, oder leer, um es bis zur Widerrufung zu behalten. Es endet am Ende dieses Tages. |
 
 Dann **Token erstellen**. Ein Token kann nie mehr als du: Wo du Betrachter bist, kann es nur lesen. Ein Token,
-das in mehreren Standorten Dinge ändern kann, deren Mitglieder sich unterscheiden, bekommt eine Warnung,
-**Diese Orte nutzen verschiedene Leute**, weil eine App Dinge dann von einem in den anderen verschieben
+das in mehreren Standorten Gegenstände ändern kann, deren Mitglieder sich unterscheiden, bekommt eine Warnung,
+**Diese Orte nutzen verschiedene Leute**, weil eine App Gegenstände dann von einem in den anderen verschieben
 könnte. **Für alle erstellen** macht weiter; ein Token pro Standort ist die sicherere Wahl.
 
 Das Token, `kpt_` gefolgt von zwei Teilen, erscheint **einmal**, mit **Kopieren**. Kept speichert nur einen
@@ -141,7 +141,7 @@ eine Rolle ab Mitglied. Der Teil von Kept, den ein Werkzeug braucht, ist der Nam
 |---|---|---|---|
 | `capabilities` | lesen | | Was kann ich in jedem Standort tun: seine Teile und die Werkzeuge, die ich dort aufrufen darf. |
 | `list_locations` | lesen | | Welche Standorte ich sehen kann, mit meiner Rolle und ihrer Zeitzone. |
-| `search_things` | lesen | | Welche Dinge auf diese Wörter passen: Namen, Aliase, Typen, Marken und Notizen, mit Filtern. |
+| `search_things` | lesen | | Welche Gegenstände auf diese Wörter passen: Namen, Aliase, Typen, Marken und Notizen, mit Filtern. |
 | `where_is` | lesen | | Wo ein Gegenstand ist: die besten Treffer mit ihrem vollständigen Pfad zum Ort. |
 | `get_thing` | lesen | | Was wir über diesen Gegenstand wissen (per ID oder Kurz-ID), wer ihn hat und die Teile eines Kits. |
 | `list_contents` | lesen | | Was in diesem Ort oder Container ist, 1 bis 3 Ebenen tief. |

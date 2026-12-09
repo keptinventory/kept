@@ -148,7 +148,7 @@ nimmt höchstens 20 davon auf.
   Garantiedaten zeigen immer das Jahr.
 - **Design**: **System** (folgt der hellen oder dunklen Einstellung des Geräts), **Hell** oder **Dunkel**.
 - **Einheiten**: **Metrisch** oder **Imperial**, gespeichert in deinem Konto statt auf dem Gerät, sodass jedes
-  Gerät ihr folgt. Imperial zeigt Raumgrößen, Möbelgrößen, die Höhe eines Dings an einer Wand und
+  Gerät ihr folgt. Imperial zeigt Raumgrößen, Möbelgrößen, die Höhe eines Gegenstands an einer Wand und
   die Größen des Etikettenmaterials in Fuß und Zoll, den Kraftstoffverbrauch in mpg oder mi/kWh, und ein
   Fahrzeug, das du hinzufügst, bekommt einen Kilometerzähler in Meilen. Was du gespeichert hast, ändert sich nie:
   Größen bleiben in Zentimetern und Ablesungen so, wie du sie eingegeben hast. Ein Kilometerzähler hat seine

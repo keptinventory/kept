@@ -14,7 +14,7 @@ lief dort, auch eine Sicherung während des Foto-Uploads. 2 GB lassen Spielraum.
   (Kept, Postgres 18 mit pgvector). 1.14.2 brauchte 2 GB für seine Sicherung.
 - **Maschine:** emuliert in Docker auf einem arm64-Mac. Docker, Kept und Postgres teilen sich ein Speicher- und
   CPU-Budget wie auf einer kleinen VM, mit 128 MB für das Betriebssystem. Kein Swap.
-- **Daten:** ein Haushalt, plus ein Ort mit 3.000 Dingen in 206 Orten und 200 Behältern sowie
+- **Daten:** ein Haushalt, plus ein Ort mit 3.000 Gegenständen in 206 Orten und 200 Behältern sowie
   300 echte Fotos.
 - **Arbeiten:** 20 Fotos mit 12 Megapixeln, zwei PDFs, 120 Ladevorgänge der Karte und des Graphen dieses Ortes, 120
   Listen- und Suchaufrufe, `kept admin backup` während die Fotos hochgeladen werden, die geplante Sicherung, dann
@@ -33,7 +33,7 @@ eingeschlossen. Bei Speichermangel tötete das System Kepts Prozess und Docker s
   verkleinert wurden, bleibt Kept bei etwa 300 MB.
 - **Echte Daten:** auf einem amd64-Heimserver Kept 206 MB und Postgres 119 MB (eine Messung).
 - **Geschwindigkeit** (Mediane): eine Listenseite 30–40 ms, eine Suche 50–70 ms, ein Foto-Upload 0,3–0,4 s, die Karte
-  des Ortes mit 3.000 Dingen 0,4–0,5 s.
+  des Ortes mit 3.000 Gegenständen 0,4–0,5 s.
 - **Noch nicht getestet:** eine echte VM, amd64 in diesen Größen, 512 MB, lokale KI. Leistungstests laufen weiter: [#379](https://github.com/keptinventory/kept/issues/379).
 
 ## Was das bedeutet
@@ -56,7 +56,7 @@ Nicht auf einem getestet. Das arm64-Image ist das, auf dem diese Tests liefen, a
   unter 3 GB verkleinert Kept eines nach dem anderen, sonst zwei (`KEPT_IMAGE_CONCURRENCY` überschreibt das). Der Speicher
   steigt über die ersten Fotos um etwa 150 MB und bleibt dort.
 - **Karte und Graph eines sehr großen Ortes.** Der Server liest bei jedem Laden den ganzen Ort:
-  etwa 670 KB für 3.000 Dinge.
+  etwa 670 KB für 3.000 Gegenstände.
 - **Nicht auf dem Server:** Karte, Graph und Grid werden von deinem Browser gezeichnet und fügen im Leerlauf keinen Serverspeicher
   hinzu; Karte und Graph werden nur heruntergeladen, wenn sie geöffnet werden.
 - **Lokale KI mit Ollama.** Ein Modell auf derselben Maschine teilt sich ihren Speicher mit Kept und braucht viel

@@ -1,10 +1,10 @@
 ---
 title: Zählungen und Bestandsaufnahmen
-description: Jede Zählung und jede Boxprüfung bleibt erhalten, mit dem, was gefunden wurde, was fehlte und wo sich jetzt jedes Ding befindet. Zähle einen Ort gemeinsam, plane eine Zählung alle paar Monate, vergleiche mit der letzten und exportiere eine CSV.
+description: Jede Zählung und jede Boxprüfung bleibt erhalten, mit dem, was gefunden wurde, was fehlte und wo sich jetzt jeder Gegenstand befindet. Zähle einen Ort gemeinsam, plane eine Zählung alle paar Monate, vergleiche mit der letzten und exportiere eine CSV.
 ---
 
 Eine Zählung behält jedes Ergebnis. **Zählungen** listet jede Zählung und Boxprüfung eines Standorts, neueste
-zuerst, und die Seite einer Zählung zeigt, was sie gefunden hat, was fehlte und wo sich jetzt jedes Ding befindet.
+zuerst, und die Seite einer Zählung zeigt, was sie gefunden hat, was fehlte und wo sich jetzt jeder Gegenstand befindet.
 
 Öffne sie über **Mehr → Zählungen**, über die Seite eines Standorts (**Zählungen**), oder über die Seite eines Orts
 (**Frühere Zählungen**). Nach dem Speichern einer Zählung öffnet **Diese Zählung ansehen** sie.
@@ -20,8 +20,8 @@ der Adresse, sodass eine gefilterte Liste als Lesezeichen gespeichert oder als A
 - **Gefunden X von Y**, wann, wie lange es dauerte, wer gezählt hat (alle, bei einer gemeinsamen Zählung) und wer
   sie beendet hat.
 - **Seit der letzten Zählung** desselben Orts oder derselben Box: "1 neu fehlend, 0 wieder gefunden, 2 neue
-  Dinge", mit einem Link zur vorherigen.
-- Seine Listen, jede Zeile verlinkt das Ding mit dem, wo es sich jetzt befindet:
+  Gegenstände", mit einem Link zur vorherigen.
+- Seine Listen, jede Zeile verlinkt den Gegenstand mit dem, wo er sich jetzt befindet:
 
 | Liste | Was es bedeutet |
 |---|---|
@@ -33,29 +33,29 @@ der Adresse, sodass eine gefilterte Liste als Lesezeichen gespeichert oder als A
 | Ausgeliehen, In Reparatur, Im Papierkorb | Nie fehlend: weg aus einem Grund, den Kept kennt |
 | Nicht gezählt: Hintere Ablage | In einem Bereich, den niemand gezählt hat (siehe unten) |
 
-Ein Ding, das seit der Zählung in den Papierkorb gelegt wurde, bleibt sichtbar und ist **In den Papierkorb gelegt** markiert.
+Ein Gegenstand, der seit der Zählung in den Papierkorb gelegt wurde, bleibt sichtbar und ist **In den Papierkorb gelegt** markiert.
 
-**Als CSV exportieren** speichert die Zählung als Tabelle: Ding, Kurz-ID, wo es erwartet wurde, das
-Ergebnis, wie viele von wie vielen gefunden wurden und wo es sich jetzt befindet.
+**Als CSV exportieren** speichert die Zählung als Tabelle: Gegenstand, Kurz-ID, wo er erwartet wurde, das
+Ergebnis, wie viele von wie vielen gefunden wurden und wo er sich jetzt befindet.
 
 Vor Kept 1.14 gespeicherte Zählungen zeigen ihr Gesamtergebnis; sie haben nicht aufgezeichnet, was fehlte oder
 woanders war.
 
 ## Nie "fehlend" aus einem Grund
 
-Ein Ding, das ausgeliehen, in Reparatur oder im Papierkorb ist, wird nie als fehlend aufgeführt. Die Übersicht gibt
+Ein Gegenstand, der ausgeliehen, in Reparatur oder im Papierkorb ist, wird nie als fehlend aufgeführt. Die Übersicht gibt
 jedem seine eigene Gruppe, "Bei Murdock (3)", "In Reparatur (1)", und die Zählung behält sie so.
 
 ## Nicht gezählt und "Ich habe nachgesehen"
 
 Eine Zählung eines Orts mit Orten darin (oder eines ganzen Standorts) hat **Bereiche**: den Ort und jeden Ort darin.
-Ein Bereich, in dem nichts gelesen wurde, ist **Nicht gezählt**: seine Dinge stehen unter "Nicht gezählt: Hintere Ablage",
-nicht unter Fehlend. Wenn du nachgesehen hast und der Bereich wirklich leer von diesen Dingen war, tippe auf **Ich habe
+Ein Bereich, in dem nichts gelesen wurde, ist **Nicht gezählt**: seine Gegenstände stehen unter "Nicht gezählt: Hintere Ablage",
+nicht unter Fehlend. Wenn du nachgesehen hast und der Bereich wirklich leer von diesen Gegenständen war, tippe auf **Ich habe
 nachgesehen**: Sie werden als fehlend aufgeführt.
 
 ## Zählen nach Menge
 
-Ein Ding mit einer Menge (6 Dosen) zählt als alle, wenn sein Etikett gelesen wird. Nutze **−** und
+Ein Gegenstand mit einer Menge (6 Dosen) zählt als alle, wenn sein Etikett gelesen wird. Nutze **−** und
 **+** in seiner Zeile, um zu sagen, wie viele du gefunden hast. Wenn du zu wenige gefunden hast, wähle **Rest als nicht
 hier markieren** dafür: der Rest wird als eigene Zeile abgetrennt und als nicht hier markiert, wie es eine
 Boxprüfung tut. Rückgängig machen fügt alles wieder zusammen.
@@ -70,9 +70,9 @@ beigetreten wird, bleibt offen, bis jemand sie beendet.
 
 ## Etikettenabdeckung
 
-Das Setup der Zählung sagt, wie viele der Dinge dort Etiketten haben ("62% der Dinge hier haben
-Etiketten"), mit **Etiketten für den Rest drucken**. Ein Ding ohne Etikett ist nie fehlend: Hake es in der Übersicht
-ab, wenn du es gesehen hast.
+Das Setup der Zählung sagt, wie viele der Gegenstände dort Etiketten haben ("62% der Gegenstände hier haben
+Etiketten"), mit **Etiketten für den Rest drucken**. Ein Gegenstand ohne Etikett ist nie fehlend: Hake ihn in der Übersicht
+ab, wenn du ihn gesehen hast.
 
 ## Geplante Zählungen
 

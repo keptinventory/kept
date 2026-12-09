@@ -6,7 +6,7 @@ sidebar:
 ---
 
 Kept funktioniert in deinem Heimnetz unter einer einfachen `http://`-Adresse, zum Beispiel `http://192.0.2.20:8080`
-oder `http://kept.home.arpa:8080`. Deine eigenen Daten funktionieren dort: Dinge hinzufügen, finden und
+oder `http://kept.home.arpa:8080`. Deine eigenen Daten funktionieren dort: Gegenstände hinzufügen, finden und
 verschieben, Fotos und Dateien, Beschriftungen, Berichte, Importe und Exporte ohne geheime Werte.
 
 Ein paar Dinge benötigen HTTPS. Einiges, weil Kept sich weigert, einen Schlüssel herauszugeben oder ein
@@ -17,7 +17,7 @@ einer sicheren Adresse erlauben, was Kept nicht ändern kann.
 
 | | Über plain HTTP | Warum |
 |---|---|---|
-| Dinge, Orte, Suche, Verschiebungen, Beschriftungen, Berichte | Funktioniert | |
+| Gegenstände, Orte, Suche, Verschiebungen, Beschriftungen, Berichte | Funktioniert | |
 | Fotos und Dateien, vom Gerät gewählt | Funktioniert | |
 | Import (Homebox, CSV, ein Kept-Export) | Funktioniert | |
 | Die Geheimnisse eines Exports beim Importieren öffnen | Benötigt HTTPS. Über plain HTTP importiert der Rest des Exports ohne sie | Kept: die Passphrase und die geheimen Werte |

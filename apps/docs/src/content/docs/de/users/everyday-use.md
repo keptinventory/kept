@@ -1,6 +1,6 @@
 ---
 title: Tägliche Nutzung
-description: Startseite, Orte und Kisten, Tabellenansicht, Dinge und Etiketten, Unterlagen, Suche, Dinge verschieben, Fahrzeuge, Erinnerungen, Teilen und der Versicherungsbericht.
+description: Startseite, Orte und Kisten, Tabellenansicht, Gegenstände und Etiketten, Unterlagen, Suche, Gegenstände verschieben, Fahrzeuge, Erinnerungen, Teilen und der Versicherungsbericht.
 ---
 
 Kept beantwortet drei Fragen zu allem, was du besitzt: wo es ist, welche Unterlagen es hat und
@@ -13,7 +13,7 @@ Installation, [Kept ausprobieren](/de/try/kept/) mit einem Beispielhaushalt in d
 
 Full detail: [Startseite](/de/users/home/).
 
-Die Startseite zeigt zuerst, was dich braucht, und dann, wo die Dinge sind. Auf einem Telefon
+Die Startseite zeigt zuerst, was dich braucht, und dann, wo die Gegenstände sind. Auf einem Telefon
 ist es eine Spalte in dieser Reihenfolge; auf einem
 Computer sitzen Standorte und neueste Aktivitäten links, Schnellzugriffe und Einblicke rechts.
 
@@ -22,40 +22,40 @@ Computer sitzen Standorte und neueste Aktivitäten links, Schnellzugriffe und Ei
 Full detail: [Standorte, Räume und Kisten](/de/users/locations/).
 
 Alles liegt in einer Baumstruktur: ein Standort (Home, Garage, ein Lagerraum) enthält **Räume und
-Plätze** ("Raum oder Platz" ist Kepts Wort für jeden Ort), die **Dinge** enthalten. Ein Ding kann eine
-**Kiste oder ein Behälter** sein, der andere Dinge enthält, beliebig tief. Jeder Standort hat außerdem
-**Ohne Ort** für Dinge, die noch keinen Platz haben.
+Plätze** ("Raum oder Platz" ist Kepts Wort für jeden Ort), die **Gegenstände** enthalten. Ein Gegenstand kann eine
+**Kiste oder ein Behälter** sein, der andere Gegenstände enthält, beliebig tief. Jeder Standort hat außerdem
+**Ohne Ort** für Gegenstände, die noch keinen Platz haben.
 
 ## Die Tabellenansicht
 
 Full detail: [die Tabellenansicht](/de/users/spreadsheet/).
 
-Auf einem Computer (ein Fenster, das 1024 Pixel oder breiter ist) zeigt die **Tabelle** eines Standorts jedes Ding darin
-als Zeile, um viele Dinge auf einmal aufzuräumen. Telefone behalten die Listen.
+Auf einem Computer (ein Fenster, das 1024 Pixel oder breiter ist) zeigt die **Tabelle** eines Standorts jeden Gegenstand darin
+als Zeile, um viele Gegenstände auf einmal aufzuräumen. Telefone behalten die Listen.
 
-## Dinge
+## Gegenstände
 
-Full detail: [Dinge](/de/users/things/).
+Full detail: [Gegenstände](/de/users/things/).
 
-Eine Ding-Seite hat seine Fotos, seinen Namen und seine **ID**, den vollständigen Pfad und Abschnitte für das, was sie
+Die Seite eines Gegenstands hat seine Fotos, seinen Namen und seine **ID**, den vollständigen Pfad und Abschnitte für das, was sie
 verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Leihen**, **Ansprüche**,
 **Verknüpfungen**, **Zeitpläne** und **Verlauf**. Abschnitte, deren Modul im Standort ausgeschaltet
 ist, werden nicht angezeigt.
 
 ## Erfassen und der Eingang
 
-**Erfassen**, der mittlere Tab auf dem Telefon, speichert ein Ding aus seinem Foto an dem Ort, den
-der Chip oben nennt. Ohne Namen gespeichert, beginnt es als Entwurf und wartet im Eingang; mit
-einem KI-Anbieter benennt Kept es anhand des Fotos. Eine Erfassung, der du einen Namen gegeben
+**Erfassen**, der mittlere Tab auf dem Telefon, speichert einen Gegenstand aus seinem Foto an dem Ort, den
+der Chip oben nennt. Ohne Namen gespeichert, beginnt er als Entwurf und wartet im Eingang; mit
+einem KI-Anbieter benennt Kept ihn anhand des Fotos. Eine Erfassung, der du einen Namen gegeben
 hast, wird gespeichert, wie sie ist, und Werte, die die KI dafür liest, warten im Eingang als
 Vorschläge.
 
 ### Was Entwurf bedeutet
 
-Ein ohne Namen erfasstes Ding trägt **Entwurf**: gespeichert, an seinem Ort, mit Foto und
-Kurz-ID, aber noch nicht übernommen. Bis es übernommen ist, wartet es im **Eingang**, die Summen auf **Start** und in
-**Einblicke** lassen es aus, und die Suche listet es unter dem Filter **Entwurf**. Es auf seiner
-eigenen Seite zu bearbeiten, schließt es nicht ab; das macht der Eingang.
+Ein ohne Namen erfasster Gegenstand trägt **Entwurf**: gespeichert, an seinem Ort, mit Foto und
+Kurz-ID, aber noch nicht übernommen. Bis er übernommen ist, wartet er im **Eingang**, die Summen auf **Start** und in
+**Einblicke** lassen ihn aus, und die Suche listet ihn unter dem Filter **Entwurf**. Ihn auf seiner
+eigenen Seite zu bearbeiten, schließt ihn nicht ab; das macht der Eingang.
 
 ### Eine Erfassung im Eingang abschließen
 
@@ -63,7 +63,7 @@ eigenen Seite zu bearbeiten, schließt es nicht ab; das macht der Eingang.
    Seitenleiste. **Entwürfe** zeigt nur die Erfassungen, die dort warten.
 2. **Wähle ihn aus.** Auf einem Computer wählst du ihn in der Liste, und er öffnet sich daneben.
    Auf dem Telefon ist jede Erfassung eine Karte in der Liste.
-3. **Prüfe seine Felder.** Ein Entwurf ohne Namen heißt **Ding ohne Namen**: **Bearbeiten**,
+3. **Prüfe seine Felder.** Ein Entwurf ohne Namen heißt **Gegenstand ohne Namen**: **Bearbeiten**,
    Namen eintippen, dann **Speichern**. Werte, die die KI gelesen, aber nicht selbst eingetragen
    hat, warten als Vorschläge: **Bestätigen** oder **Verwerfen**, jeden einzeln. **Verschieben**
    und **Typ setzen** korrigieren Ort und Typ; auf dem Telefon stehen sie und **Verwerfen** unter
@@ -80,16 +80,16 @@ Bestätigen bleiben, bis du sie prüfst.
 
 Full detail: [Kurz-IDs und Etiketten](/de/users/short-ids/).
 
-Wenn ein neues Ding den Server erreicht, bekommt es eine Kurz-ID: sechs Buchstaben und Ziffern, wie `7KQ-4MZ`,
-die niemals wiederverwendet wird. Bis dahin zeigt es **ID ausstehend**. Ein Etikett trägt die ID als Text und, auf jeder
-Vorratsrolle außer schmalem Etiketten-Druckerband, in einem QR-Code, der das Ding öffnet. Ein Etikett behält seinen Code für
+Wenn ein neuer Gegenstand den Server erreicht, bekommt er eine Kurz-ID: sechs Buchstaben und Ziffern, wie `7KQ-4MZ`,
+die niemals wiederverwendet wird. Bis dahin zeigt er **ID ausstehend**. Ein Etikett trägt die ID als Text und, auf jeder
+Vorratsrolle außer schmalem Etiketten-Druckerband, in einem QR-Code, der den Gegenstand öffnet. Ein Etikett behält seinen Code für
 immer, sodass ein verlorenes denselben neu druckt.
 
 ## Fotos, Belege, Handbücher und Garantien
 
 Full detail: [Fotos, Belege, Handbücher und Garantien](/de/users/photos-paperwork/).
 
-Fotos kommen auf das Ding; alles andere kommt unter **Unterlagen** und wird als Originaldatei
+Fotos kommen auf den Gegenstand; alles andere kommt unter **Unterlagen** und wird als Originaldatei
 aufbewahrt: **Datei hinzufügen**, dann angeben, was es ist (Beleg, Rechnung, Handbuch, Garantie, Registrierung, Nachweis,
 Dokument). Eine Datei, die Kept noch nicht anzeigen kann, wird trotzdem aufbewahrt und als **Vorschau nicht verfügbar** markiert.
 
@@ -97,14 +97,14 @@ Dokument). Eine Datei, die Kept noch nicht anzeigen kann, wird trotzdem aufbewah
 
 Full detail: [Suche](/de/users/search/).
 
-**Suche** findet Dinge nach Name, Marke, Seriennummer, ID, Ort oder den Wörtern, die die KI als Alias hinzugefügt hat, und
-gruppiert Ergebnisse in Dinge, Orte, Personen, Geschäfte und Dokumente (mit einem Ausschnitt des Belegtexts). Filter
+**Suche** findet Gegenstände nach Name, Marke, Seriennummer, ID, Ort oder den Wörtern, die die KI als Alias hinzugefügt hat, und
+gruppiert Ergebnisse in Gegenstände, Orte, Personen, Geschäfte und Dokumente (mit einem Ausschnitt des Belegtexts). Filter
 schränken nach Standort, Ort, Typ, Tag und Zustand ein; **Gespeicherte Suchen** halten ein Filterset für dich oder
 einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K dieselbe Suche von überall.
 
-## Dinge verschieben
+## Gegenstände verschieben
 
-- **Verschieben** auf einem Ding wählt den neuen Ort oder die neue Kiste. Das Verschieben in einen anderen Standort, dem
+- **Verschieben** auf einem Gegenstand wählt den neuen Ort oder die neue Kiste. Das Verschieben in einen anderen Standort, dem
   du angehörst, warnt, wer die Sicht darauf verliert.
 - In **Verschieben** leert das × in **Standort** oder **Raum, Platz oder Kiste** das Feld und öffnet
   seine Liste, sodass die nächsten Buchstaben nach dem neuen suchen; ein geleerter **Standort** leert
@@ -112,18 +112,18 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
   Kiste ein, und **Hierher verschieben** ist bereit: Kiste scannen, **Verschieben**, Regal scannen,
   **Hierher verschieben**. Ein Etikett aus einem anderen Standort wird abgelehnt, bis du diesen
   Standort wählst oder zuerst **Standort** leerst.
-- **Die Ablage**: **Mitnehmen** mehrerer Dinge (aus ihrem Menü oder per Scan), dann das Ziel öffnen und
+- **Die Ablage**: **Mitnehmen** mehrerer Gegenstände (aus ihrem Menü oder per Scan), dann das Ziel öffnen und
   **Hierher verschieben**, oder **Ziel scannen**. Die Ablage bleibt auch offline bei dir.
 - **Kistencheck** auf einer Kiste: abhaken, was da ist (mit einer Anzahl für "4 von 6 gefunden"), **Etwas anderes gefunden**
   hinzufügen, und alles, was nicht abgehakt ist, wird *nicht hier*.
-- **Als gesehen markieren** und **Nicht hier** halten "zuletzt gesehen" ehrlich, sodass ein Ding, das niemand
+- **Als gesehen markieren** und **Nicht hier** halten "zuletzt gesehen" ehrlich, sodass ein Gegenstand, den niemand
   längere Zeit gesehen hat, auf der Startseite erscheint.
 - **Umzug**: in nummerierte Kisten packen, sie im Transporter verfolgen und jede am anderen Ende
   scannen, um sie in ihrem Raum auszupacken ([Umzug](/de/users/moving/)).
 
 ## Fahrzeuge und Maschinen
 
-Jedes Ding, dessen Typ gemessen wird (ein Auto, ein Generator, ein Kessel), hat **Zähler**: eine Ablesung
+Jeder Gegenstand, dessen Typ gemessen wird (ein Auto, ein Generator, ein Kessel), hat **Zähler**: eine Ablesung
 erfassen, einen Service erfassen, Zeitpläne nach Datum oder Ablesung setzen und Kraftstoff erfassen. **Fahrzeuge**
 (Haushalt und Vollständig) sammelt die Fahrzeuge an einem Ort, jedes mit Reitern für Übersicht, Ablesungen, Services,
 Dokumente, Kosten und, bei der Voreinstellung Vollständig, Kraftstoff.
@@ -133,7 +133,7 @@ Full detail: [Fahrzeuge und Maschinen](/de/users/vehicles/).
 ## Erinnerungen und Benachrichtigungen
 
 Kept erinnert dich an fällige Zeitpläne, auslaufende Garantien, Registrierungsfristen, Dokumente und
-Dinge, die ablaufen, überfällige Leihen, kürzlich nicht gelesene Zähler, niedrigen Bestand, beitretende und
+Gegenstände, die ablaufen, überfällige Leihen, kürzlich nicht gelesene Zähler, niedrigen Bestand, beitretende und
 austretende Mitglieder sowie KI-Ausgabenobergrenzen. Die **Braucht dich**-Anzeige der Startseite zeigt, was fällig oder
 überfällig ist; die Glocke öffnet das Benachrichtigungszentrum, wo **Erledigen**, **Verschieben**, **Verlängern** und
 **Als zurückgegeben markieren** vor Ort wirken. **Einstellungen → Profil → Benachrichtigungen** wählt aus, was dich erreicht und

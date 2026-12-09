@@ -19,7 +19,7 @@ Wo es aus ist, sagen **Verleihen** an einem Gegenstand und die Seite **Verleihen
 - **Wie viele**, bei einem Gegenstand mit Menge: der verliehene Teil bekommt eine eigene Zeile und gehört bei der Rückgabe wieder dazu.
 - **Fälligkeitsdatum** (optional), eine Notiz, der Zustand bei der Ausgabe und Fotos davon.
 
-Eine Box geht mit allem, was darin ist, mit, jedes Ding auf eigener Zeile, sodass jedes für sich zurückkommt (oder auch nicht) auf eigener Aufzeichnung. Ein Kit listet auch seine an anderer Stelle aufbewahrten Teile auf. Siehe [Kits und Übergaben](/de/users/kits/).
+Eine Box geht mit allem, was darin ist, mit, jeder Gegenstand auf eigener Zeile, sodass jeder für sich zurückkommt (oder auch nicht) auf eigener Aufzeichnung. Ein Kit listet auch seine an anderer Stelle aufbewahrten Teile auf. Siehe [Kits und Übergaben](/de/users/kits/).
 
 ## Geliehene Gegenstände
 

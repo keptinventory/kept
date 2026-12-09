@@ -32,7 +32,7 @@ const pack: Pack = {
     addFloor: 'Stockwerk hinzufügen',
     cancel: 'Abbrechen',
     hints: {
-      move: 'Ziehen Sie etwas, um es zu verschieben. Kleine Dinge lassen sich auf eine Arbeitsfläche, einen Schreibtisch, ein Regal oder eine Kiste legen; Dinge für die Wand kommen an die nächste Wand. Um einen Raum zu verschieben, halten Sie seinen Boden gedrückt und ziehen Sie dann. Ziehen Sie seine bernsteinfarbene Ecke, um ihn zu vergrößern oder zu verkleinern.',
+      move: 'Ziehen Sie etwas, um es zu verschieben. Kleine Gegenstände lassen sich auf eine Arbeitsfläche, einen Schreibtisch, ein Regal oder eine Kiste legen; Gegenstände für die Wand kommen an die nächste Wand. Um einen Raum zu verschieben, halten Sie seinen Boden gedrückt und ziehen Sie dann. Ziehen Sie seine bernsteinfarbene Ecke, um ihn zu vergrößern oder zu verkleinern.',
       room: 'Ziehen Sie auf freier Fläche, um auf diesem Stockwerk einen neuen Raum zu zeichnen.',
       overlap: 'Räume dürfen sich nicht überlappen. Zeichnen Sie auf freier Fläche.',
       blocked: 'Räume dürfen sich nicht überlappen.',
@@ -84,7 +84,8 @@ const pack: Pack = {
     downTo: (name) => `Hinunter zu ${name}`,
     size: (w, d) => `${w} × ${d} m`,
     things: (n, f) => plural(n, f, { one: '# Gegenstand', other: '# Gegenstände' }),
-    thingsInside: (n, f) => plural(n, f, { one: '# Ding darin', other: '# Dinge darin' }),
+    thingsInside: (n, f) =>
+      plural(n, f, { one: '# Gegenstand darin', other: '# Gegenstände darin' }),
     onHost: (name) => `auf ${name}`,
     within: {
       low: (n) => `${n} darin geht zur Neige`,
@@ -119,7 +120,7 @@ const pack: Pack = {
       rooms: (n, f) => plural(n, f, { one: '# Raum', other: '# Räume' }),
       floors: (n, f) => plural(n, f, { one: '# Stockwerk', other: '# Stockwerke' }),
       sum: { low: 'knapp', lent: 'verliehen', due: 'fällig' },
-      find: 'Ding oder Kurz-ID finden',
+      find: 'Gegenstand oder Kurz-ID finden',
       findLabel: 'Gegenstand suchen',
       show: 'Anzeigen',
       byRoom: 'Nach Raum',
@@ -145,7 +146,7 @@ const pack: Pack = {
       ' durchsuchen.',
     ],
     noPhoto: 'Noch kein Foto',
-    labelThing: 'Etikett dieses Dings',
+    labelThing: 'Etikett dieses Gegenstands',
     labelPlace: 'Etikett dieses Orts',
     onIt: 'Darauf',
     findInside: (name) => `In ${name} suchen`,
@@ -171,10 +172,10 @@ const pack: Pack = {
     shapes: 'Formen',
     suggested: 'Vorgeschlagen',
     noShape: (q) =>
-      `Keine Form passt zu „${q}“. Versuch es mit Kleines Ding oder Kleines Gerät und gib ihm einen Namen, der sagt, was es ist.`,
+      `Keine Form passt zu „${q}“. Versuch es mit Kleiner Gegenstand oder Kleines Gerät und gib ihm einen Namen, der sagt, was es ist.`,
     putOnMap: 'Auf die Karte setzen',
-    findThingIn: (name) => `Ein Ding in ${name} finden`,
-    findThingLabel: 'Ein Ding für die Karte finden',
+    findThingIn: (name) => `Einen Gegenstand in ${name} finden`,
+    findThingLabel: 'Einen Gegenstand für die Karte finden',
     everythingOnMap: 'Alles hier ist auf der Karte.',
     put: {
       putOn: 'Stellen auf…',
@@ -188,7 +189,7 @@ const pack: Pack = {
       nothing: (room) =>
         `Nichts in ${room} kann es tragen. Stellen Sie zuerst einen Schreibtisch, ein Regal oder einen Bildschirm auf die Karte.`,
       nothingElse: (room) => `Nichts anderes in ${room} kann es tragen.`,
-      toAdd: 'Dinge zum Daraufstellen',
+      toAdd: 'Gegenstände zum Daraufstellen',
       full: (n, f) =>
         plural(n, f, { one: 'Voll: Er hält einen Monitor.', other: 'Voll: Er hält # Monitore.' }),
       left: (n, f) =>
@@ -310,7 +311,7 @@ const pack: Pack = {
     stairs: 'Treppe',
     stairwell: 'Treppenhaus',
     zone: 'Bereich',
-    item: 'Kleines Ding',
+    item: 'Kleiner Gegenstand',
   },
   groups: {
     furniture: 'Möbel',

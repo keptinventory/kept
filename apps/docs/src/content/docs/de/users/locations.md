@@ -203,10 +203,10 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
   oder drück **Verschieben**, dann die Pfeiltasten hoch und runter, jeder Schritt wird vorgelesen
   („U9, volle Tiefe“), und Enter zum Absetzen oder Escape zum Zurücksetzen (verlässt der Fokus
   es, kommt es auch zurück). Gespeichert wird erst beim Absetzen; **Rückgängig** setzt es zurück.
-- **Hier etwas einbauen** auf freien Einheiten: such ein Ding an diesem Standort nach Name oder
-  Code, oder gib unter **Oder ein neues Ding hinzufügen** einen Namen ein, und sag im Fenster, das
-  sich an diesen Einheiten öffnet, wo es sitzt. Ein Ding von woanders kommt beim Speichern in den
-  Serverschrank; war seine Einheit inzwischen belegt, kommt es dorthin zurück, wo es war.
+- **Hier etwas einbauen** auf freien Einheiten: such einen Gegenstand an diesem Standort nach Name oder
+  Code, oder gib unter **Oder einen neuen Gegenstand hinzufügen** einen Namen ein, und sag im Fenster, das
+  sich an diesen Einheiten öffnet, wo er sitzt. Ein Gegenstand von woanders kommt beim Speichern in den
+  Serverschrank; war seine Einheit inzwischen belegt, kommt er dorthin zurück, wo er war.
 - **Serverschrank ändern** ändert **Höheneinheiten** und **Nummeriert von**. Die Geräte bleiben,
   wo sie sind; nur die Nummern ihrer Einheiten ändern sich. Weniger Einheiten werden abgelehnt,
   solange ein Gerät über der neuen Oberkante sitzt („Switch sitzt über U10: Bau es erst tiefer
@@ -246,7 +246,7 @@ aussehen.
 
 ## Maße: Passt es hier hinein?
 
-Ein Ort kann Maße haben, ein Gegenstand auch ([Dinge](/de/users/things/)), damit Kept sagen kann,
+Ein Ort kann Maße haben, ein Gegenstand auch ([Gegenstände](/de/users/things/)), damit Kept sagen kann,
 ob etwas passt, bevor du es verschiebst.
 
 - **Innenmaße eines Orts:** auf seiner Seite **Größe → Maße angeben**: Breite, Tiefe und Höhe
@@ -292,7 +292,7 @@ bist ([Kept auf deinem Telefon](/de/users/phone-app/)).
   Position entfernt ist, bei zweien den näheren. 150 m decken ein Haus mit Garten und die übliche
   Ungenauigkeit eines Telefons im Haus ab und unterscheiden trotzdem zwei Straßen.
 - **Wer sie sieht:** Eigentümer und Admins auf dieser Seite, und für den Vorschlag die Telefone
-  derer, die dort Dinge hinzufügen. Betrachter und geteilte Links bekommen sie nie. Der Verlauf sagt,
+  derer, die dort Gegenstände hinzufügen. Betrachter und geteilte Links bekommen sie nie. Der Verlauf sagt,
   dass sich die Position geändert hat, wer sie geändert hat und wann, nie wo. Ein Export des
   Standorts enthält sie, und der Import dieses Exports bringt sie zurück.
 

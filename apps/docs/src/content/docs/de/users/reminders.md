@@ -3,7 +3,7 @@ title: Erinnerungen und Benachrichtigungen
 description: Was Kept Ihnen erinnert, wie das Benachrichtigungszentrum funktioniert, Kanal-Einrichtung für ntfy, Telegram und Apprise sowie standortbezogene Einstellungen
 ---
 Kept erinnert dich an fällige Zeitpläne, auslaufende Garantien, Anmeldefristen, Dokumente
-und Dinge, die ablaufen, überfällige Ausleihen, Zähler, die seit längerem nicht abgelesen wurden, Wenig Vorrat, Mitglieder, die beitreten und verlassen, und KI-Ausgabenbegrenzungen. **Braucht dich** auf der Startseite zeigt, was fällig oder überfällig ist; die Glocke öffnet das Benachrichtigungszentrum, wo **Erledigen**, **Verschieben**, **Verlängern** oder **Als zurückgegeben markieren** Anwendung finden.
+und Gegenstände, die ablaufen, überfällige Ausleihen, Zähler, die seit längerem nicht abgelesen wurden, Wenig Vorrat, Mitglieder, die beitreten und verlassen, und KI-Ausgabenbegrenzungen. **Braucht dich** auf der Startseite zeigt, was fällig oder überfällig ist; die Glocke öffnet das Benachrichtigungszentrum, wo **Erledigen**, **Verschieben**, **Verlängern** oder **Als zurückgegeben markieren** Anwendung finden.
 
 Diese Seite behandelt, was dich erreicht, wie du Kanäle einrichtest und standortbezogene Einstellungen. Für Push-Benachrichtigungen auf einem Telefon siehe [Kept auf deinem Telefon](/de/users/phone-app/#benachrichtigungen).
 
@@ -28,7 +28,7 @@ Push auf einem Telefon wird in [Kept auf deinem Telefon](/de/users/phone-app/#be
 
 **Was dich erreicht** ist eine Tabelle. Zeilen sind die Arten, gruppiert:
 
-- **Fälligkeiten**: Zeitpläne, Garantien, Anmeldefristen, Dokumente, Dinge, die ablaufen, Zähler, die seit längerem nicht abgeglesen wurden.
+- **Fälligkeiten**: Zeitpläne, Garantien, Anmeldefristen, Dokumente, Gegenstände, die ablaufen, Zähler, die seit längerem nicht abgeglesen wurden.
 - **Verleihen**: überfällige Ausleihen.
 - **Vorrat**: geringer Vorrat.
 - **Personen**: Mitglieder, die beitreten und verlassen.
@@ -71,7 +71,7 @@ Wenn dein Server Apprise hat, füge eine oder mehrere Apprise-URLs hinzu, wie `d
 
 ## Leih-Erinnerungen
 
-**Verleihen** ein Ding (oder einen Teil einer Menge) an ein Mitglied oder einen Kontakt, mit einem Fälligkeitsdatum und Zustandsfotos. Kept Nachrichten niemals den Borrower; **Erinnerung kopieren** gibt dir den Text, um ihn selbst zu senden.
+**Verleihen** einen Gegenstand (oder einen Teil einer Menge) an ein Mitglied oder einen Kontakt, mit einem Fälligkeitsdatum und Zustandsfotos. Kept Nachrichten niemals den Borrower; **Erinnerung kopieren** gibt dir den Text, um ihn selbst zu senden.
 Ein Kasten geht mit allem darin, jeweils etwas pro Zeile. Siehe
 [Kits und Übergaben](/de/users/kits/).
 
