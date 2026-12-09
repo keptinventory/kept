@@ -6,6 +6,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
@@ -138,7 +139,7 @@ describe('kept-ha-start: the certificate and key for ssl', () => {
   }
 
   /** Runs private_tls in bash as the start script would, with `env` as the options set it. */
-  async function run(env, { tlsDir, before = '' } = {}) {
+  async function run(env, { tlsDir, before = '', after = '' } = {}) {
     const { fn } = await script();
     const group = execFileSync('id', ['-gn'], { encoding: 'utf8' }).trim();
     const lines = [
@@ -147,6 +148,7 @@ describe('kept-ha-start: the certificate and key for ssl', () => {
       'log() { printf \'app: %s\\n\' "$*"; }',
       `KEPT_USER='${userInfo().username}'`,
       `TLS_DIR='${tlsDir}'`,
+      `SSL_DIR='${join(tlsDir, '..', '..', 'ssl')}'`,
       // No group here is named after the user, as `kept`'s is in the image: -g gets the user's
       // own group, and every owner and group asked for is written down for the test to check.
       `install() { local a=(); while (($# > 0)); do case $1 in -o|-g) printf '%s %s\\n' "$1" "$2" >>'${tlsDir}.owners'; a+=("$1" "$( [[ $1 == -g ]] && echo '${group}' || echo "$2")"); shift 2 ;; *) a+=("$1"); shift ;; esac; done; command install "\${a[@]}"; }`,
@@ -154,6 +156,7 @@ describe('kept-ha-start: the certificate and key for ssl', () => {
       ...Object.entries(env).map(([k, v]) => `export ${k}='${v}'`),
       before,
       'private_tls',
+      after,
       // What Kept's process gets: exported values only.
       'printf "%s\\n%s\\n" "$(printenv KEPT_TLS_CERT_FILE)" "$(printenv KEPT_TLS_KEY_FILE)"',
     ];
@@ -253,6 +256,53 @@ describe('kept-ha-start: the certificate and key for ssl', () => {
       expect(emptyCert.out).toContain('certfile');
       expect(emptyCert.out).toContain(`${ssl}/empty.pem`);
       expect(emptyCert.out).not.toMatch(/PRIVATE KEY|a1b2c3/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a name in /ssl that links outside it, and follows one that stays inside', async () => {
+    const { root, ssl, tlsDir } = await fixture();
+    try {
+      mkdirSync(join(root, 'run'));
+      mkdirSync(join(root, 'owner'));
+      writeFileSync(join(root, 'owner', 'kept_owner'), 'owner-password-x9y8', { mode: 0o600 });
+      symlinkSync(join(root, 'owner', 'kept_owner'), join(ssl, 'outside.pem'));
+      const outside = await run(
+        { KEPT_TLS_CERT_FILE: `${ssl}/fullchain.pem`, KEPT_TLS_KEY_FILE: `${ssl}/outside.pem` },
+        { tlsDir },
+      );
+      expect(outside.code).not.toBe(0);
+      expect(outside.out).toContain('keyfile');
+      expect(outside.out).toContain(`${ssl}/outside.pem`);
+      expect(outside.out).not.toMatch(/x9y8/);
+      expect(existsSync(`${tlsDir}/key.pem`)).toBe(false);
+
+      symlinkSync('privkey.pem', join(ssl, 'inside.pem'));
+      const inside = await run(
+        { KEPT_TLS_CERT_FILE: `${ssl}/fullchain.pem`, KEPT_TLS_KEY_FILE: `${ssl}/inside.pem` },
+        { tlsDir },
+      );
+      expect(inside.code, inside.out).toBe(0);
+      expect(readFileSync(`${tlsDir}/key.pem`, 'utf8')).toBe(KEY);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('removes the copies on the way out, a failed start included', async () => {
+    const { start } = await script();
+    const trap = start.split('\n').find((l) => /^trap .*TLS_DIR.* EXIT$/.test(l));
+    expect(trap, 'kept-ha-start removes the copies in an EXIT trap').toBeTruthy();
+    const { root, ssl, tlsDir } = await fixture();
+    try {
+      mkdirSync(join(root, 'run'));
+      const { code } = await run(
+        { KEPT_TLS_CERT_FILE: `${ssl}/fullchain.pem`, KEPT_TLS_KEY_FILE: `${ssl}/privkey.pem` },
+        { tlsDir, after: `${trap}\ntest -s '${tlsDir}/key.pem'\nexit 3` },
+      );
+      expect(code).toBe(3);
+      expect(existsSync(tlsDir)).toBe(false);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
