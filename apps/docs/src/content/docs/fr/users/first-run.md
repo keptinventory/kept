@@ -165,7 +165,7 @@ pas chacun :
 | Les bases | Accueil, vos lieux, Scanner, Rechercher, et où se trouve tout le reste. |
 | Objets et emplacements | ajouter à un lieu, ce qu’il contient, et la page d’un objet et ses onglets. |
 | Graphe & carte 3D | le commutateur Liste, Grille, Graphe, Tableau, Carte (Tableau sur un ordinateur), le graphe en 2D ou 3D, en 3D ou en plan, les épingles, les étages et Ranger, où une pièce se déplace avec ce qu’elle contient. |
-| Capture et réception | choisir ce que vous capturez, le déclencheur, et relire ce que Kept a lu. |
+| Capture et Réception | choisir ce que vous capturez, le déclencheur, et relire ce que Kept a lu. |
 | Scan | une session de scan : compter, emballer ou déplacer, où, et ce que Terminer change. |
 | Recherche et étiquettes | le champ de recherche, les vues enregistrées, Sélectionner (déplacer, imprimer des étiquettes, Mettre à la corbeille), l’impression d’étiquettes et Scanner, qui peut poser une étiquette vierge sur un emplacement que vous avez. |
 | Déménagement | démarrer un déménagement, ses boîtes, et où elles sont. |

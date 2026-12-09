@@ -6061,7 +6061,7 @@ msgstr "Ouverture de la copie de votre Kept sur ce téléphone…"
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Optional: without one it waits in the Inbox to be named."
-msgstr "Facultatif : sans nom, il attend dans la boîte de réception."
+msgstr "Facultatif : sans nom, il attend dans la Réception."
 
 #: src/routes/signin/index.tsx
 msgid "or"
@@ -6867,7 +6867,7 @@ msgstr "Restauré, mais la modification ne s'applique toujours pas"
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Restored; the change waits in the inbox"
-msgstr "Restauré ; la modification attend dans la boîte de réception"
+msgstr "Restauré ; la modification attend dans la Réception"
 
 #: src/components/search/palette.tsx
 msgid "Results"
@@ -7251,7 +7251,7 @@ msgstr "Rechercher des tags"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Search the inbox"
-msgstr "Rechercher dans la boîte de réception"
+msgstr "Rechercher dans la Réception"
 
 #: src/routes/_app/trash.tsx
 msgid "Search the trash"
@@ -8155,7 +8155,7 @@ msgstr "Les premiers objets de <0>{home}</0> vont là où vous choisissez. Vous 
 
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
-msgstr "La boîte de réception est pour les membres"
+msgstr "La Réception est pour les membres"
 
 #: src/components/registries/field-sheet.tsx
 msgid "The key and kind stay as they are. Changing a kind comes with a preview, later."
@@ -16286,7 +16286,7 @@ msgstr "Station"
 
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "The odometer reading looks off, so it waits in your Inbox for a look."
-msgstr "Le relevé du compteur semble anormal : il attend dans votre boîte de réception."
+msgstr "Le relevé du compteur semble anormal : il attend dans votre Réception."
 
 #: src/components/fuel/fuel-tab.tsx
 msgid "The odometer reading waits for review"
@@ -16434,7 +16434,7 @@ msgstr "Gardée comme preuve"
 
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Kept checks it against your other readings when it syncs; if it doesn't fit, it waits in your Inbox."
-msgstr "Kept la compare à vos autres relevés à la synchronisation ; si elle ne colle pas, elle vous attend dans la boîte de réception."
+msgstr "Kept la compare à vos autres relevés à la synchronisation ; si elle ne colle pas, elle vous attend dans la Réception."
 
 #: src/components/services/invoice-suggestions.tsx
 msgid "Kept couldn't read the invoice. Type the lines."
@@ -24300,15 +24300,15 @@ msgstr "Brouillon supprimé"
 
 #: src/components/history/labels.ts
 msgid "Dealt with an inbox item"
-msgstr "Élément de la boîte de réception traité"
+msgstr "Élément de la Réception traité"
 
 #: src/components/history/labels.ts
 msgid "Brought back an inbox item"
-msgstr "Élément de la boîte de réception rétabli"
+msgstr "Élément de la Réception rétabli"
 
 #: src/components/history/labels.ts
 msgid "Changed several inbox items at once"
-msgstr "Plusieurs éléments de la boîte de réception modifiés"
+msgstr "Plusieurs éléments de la Réception modifiés"
 
 #: src/components/history/labels.ts
 msgid "Printed labels"
@@ -24709,7 +24709,7 @@ msgstr "Les bases"
 
 #: src/components/hints/hint-copy.ts
 msgid "Capture & Inbox"
-msgstr "Capture et réception"
+msgstr "Capture et Réception"
 
 #: src/components/hints/hint-copy.ts
 msgid "Check what Kept read, fix anything wrong, then tap Accept."
@@ -24885,7 +24885,7 @@ msgstr "Basculez entre vos captures et celles de tous les membres de vos lieux."
 
 #: src/components/hints/hint-copy.ts
 msgid "Take a photo, or pick one with Gallery. It waits in your Inbox."
-msgstr "Prenez une photo, ou choisissez-en une avec Galerie. Elle attend dans votre réception."
+msgstr "Prenez une photo, ou choisissez-en une avec Galerie. Elle attend dans votre Réception."
 
 #: src/components/hints/hint-copy.ts
 msgid "Take the photo"
@@ -24997,7 +24997,7 @@ msgstr "Garder les photos de pièce après la revue"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "When you photograph a room, Kept cuts a picture for each thing it finds. Once you close the room in the inbox, the full photos are deleted, unless this is on: then they stay on the room's page."
-msgstr "Quand vous photographiez une pièce, Kept découpe une image pour chaque objet trouvé. Une fois la pièce fermée dans la boîte de réception, les photos complètes sont supprimées, sauf si ceci est activé : elles restent alors sur la page de la pièce."
+msgstr "Quand vous photographiez une pièce, Kept découpe une image pour chaque objet trouvé. Une fois la pièce fermée dans la Réception, les photos complètes sont supprimées, sauf si ceci est activé : elles restent alors sur la page de la pièce."
 
 #: src/map/card.tsx
 msgid "Photograph this room"
@@ -25022,11 +25022,11 @@ msgstr "Fermer cette pièce ?"
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {0}. The drafts and their pictures stay in the inbox."
-msgstr "Les photos restent sur {0}. Les brouillons et leurs images restent dans la boîte de réception."
+msgstr "Les photos restent sur {0}. Les brouillons et leurs images restent dans la Réception."
 
 #: src/components/inbox/room-review.tsx
 msgid "The full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Les photos complètes sont supprimées. Les brouillons et leurs propres images restent dans la boîte de réception."
+msgstr "Les photos complètes sont supprimées. Les brouillons et leurs propres images restent dans la Réception."
 
 #: src/components/inbox/room-review.tsx
 msgid "Room closed"
@@ -25038,7 +25038,7 @@ msgstr "Écarter ces photos ?"
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos are deleted. Drafts already made stay in the inbox."
-msgstr "Les photos sont supprimées. Les brouillons déjà créés restent dans la boîte de réception."
+msgstr "Les photos sont supprimées. Les brouillons déjà créés restent dans la Réception."
 
 #: src/components/inbox/room-review.tsx
 msgid "Photos discarded"
@@ -25186,7 +25186,7 @@ msgstr "Pièce envoyée"
 
 #: src/components/capture/capture-screen.tsx
 msgid "Kept lists what is in it in your Inbox."
-msgstr "Kept liste son contenu dans votre boîte de réception."
+msgstr "Kept liste son contenu dans votre Réception."
 
 #: src/components/capture/room-tray.tsx
 msgid "{n, plural, one {About # photo} other {About # photos}}"
@@ -29559,7 +29559,7 @@ msgstr "Garder la photo {0} en couverture"
 
 #: src/components/inbox/room-review.tsx
 msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "La photo {n} reste sur {where} comme couverture ; les autres photos complètes sont supprimées. Les brouillons et leurs propres images restent dans la boîte de réception."
+msgstr "La photo {n} reste sur {where} comme couverture ; les autres photos complètes sont supprimées. Les brouillons et leurs propres images restent dans la Réception."
 
 #: src/components/places/cover.tsx
 msgid "Photo {n}, the cover"
@@ -29571,7 +29571,7 @@ msgstr "La couverture s’affiche en haut de <0>{name}</0>, sur sa vignette, dan
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
-msgstr "Les photos restent sur {where}, la photo {n} en couverture. Les brouillons et leurs images restent dans la boîte de réception."
+msgstr "Les photos restent sur {where}, la photo {n} en couverture. Les brouillons et leurs images restent dans la Réception."
 
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"
