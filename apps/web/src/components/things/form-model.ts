@@ -8,9 +8,10 @@
  * `theirs` the latest version read after a 412. `toPatch(from, to)` turns the difference into
  * the PATCH body, converting back to wire types.
  */
-import { AmountError, decimalCommaAsPoint, decimalMark } from '@kept/shared';
+import { AmountError, decimalCommaAsPoint, decimalMark, parseDecimal } from '@kept/shared';
 import type { Condition, ResolvedField, ThingView, UpdateThingBody } from '@/api/inventory/types';
 import { amountText, readAmount } from '@/lib/amount';
+import { currentFormatLocale } from '@/lib/prefs';
 
 export type Money = { amount: string; currency: string };
 export type FormValue = string | boolean | string[] | Money | null;
@@ -70,15 +71,17 @@ export function mergeFields(fields: readonly ResolvedField[]): string[] {
   return [...BUILTIN_KEYS, ...editableFields(fields).map((f) => `custom.${f.key}`)];
 }
 
-function toForm(field: ResolvedField, raw: unknown): FormValue {
+function toForm(field: ResolvedField, raw: unknown, locale: string): FormValue {
   if (raw === undefined || raw === null) {
     if (field.kind === 'boolean') return false;
     if (field.kind === 'multi_select' || field.repeatable) return [];
     if (field.kind === 'date' || field.kind === 'select' || field.kind === 'money') return null;
     return '';
   }
+  // A number is shown the way the reader types it, and read back by parseNumber: "1,875" in German.
+  const shown = (x: unknown) => (field.kind === 'number' ? numberText(x, locale) : String(x));
   if (field.kind === 'multi_select' || field.repeatable)
-    return (Array.isArray(raw) ? raw : [raw]).map(String);
+    return (Array.isArray(raw) ? raw : [raw]).map(shown);
   if (field.kind === 'boolean') return raw === true;
   if (field.kind === 'money' && typeof raw === 'object') {
     // Shown the way the reader types it (#474): "1234,5" in German, read back by readAmount.
@@ -87,16 +90,19 @@ function toForm(field: ResolvedField, raw: unknown): FormValue {
       ? { ...money, amount: amountText(money.amount) }
       : money;
   }
-  return String(raw);
+  return shown(raw);
 }
 
-export function formValues(thing: ThingView): FormValues {
+/** A thing's values in form space. `locale` is the reader's number locale (`numberLocale`):
+ * numbers are shown as they are typed there. */
+export function formValues(thing: ThingView, locale: string = currentFormatLocale()): FormValues {
   const custom: Record<string, FormValue> = {};
-  for (const f of editableFields(thing.fields)) custom[f.key] = toForm(f, thing.custom[f.key]);
+  for (const f of editableFields(thing.fields))
+    custom[f.key] = toForm(f, thing.custom[f.key], locale);
   return {
     name: thing.name ?? '',
     typeId: thing.type?.id ?? null,
-    quantity: String(thing.quantity),
+    quantity: numberText(thing.quantity, locale),
     brandId: thing.brand?.id ?? null,
     model: thing.model ?? '',
     serial: thing.serial ?? '',
@@ -112,8 +118,9 @@ export function formValues(thing: ThingView): FormValues {
 
 const LOCAL_DIGITS = /[٠-٩۰-۹]/g;
 /** Eastern Arabic and Persian digits to 0–9, `٫` and a decimal comma to `.` (D172), and grouping
- * marks dropped. Commas that are neither grouping in threes nor a decimal comma are kept, so the
- * result isn't a number, as the importer's `plainNumber` does. */
+ * marks dropped. Commas (`,` or `٬`) that are neither grouping in threes nor a decimal comma are
+ * kept, so the result isn't a number, as the importer's `plainNumber` does. Not by the reader's
+ * language: a number typed in a form is read with `parseNumber`. */
 export function westernNumber(s: string): string {
   const western = s
     .trim()
@@ -122,15 +129,52 @@ export function westernNumber(s: string): string {
       return String(c >= 0x06f0 ? c - 0x06f0 : c - 0x0660);
     })
     .replace(/٫/g, '.');
-  const point = decimalCommaAsPoint(western);
+  // `٬` groups as `,` does and is never a decimal mark, so it is turned into one after the
+  // decimal comma is read: `١٢٬٣٤` is no number, not 1234.
+  const point = decimalCommaAsPoint(western).replace(/٬/g, ',');
   if (point.includes(',') && !/^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(point)) return point;
-  return point.replace(/[٬,]/g, '');
+  return point.replace(/,/g, '');
 }
 
-export function parseNumber(s: string): number | null {
-  const w = westernNumber(s);
-  if (w === '') return null;
-  return /^-?\d+(\.\d+)?$/.test(w) ? Number(w) : Number.NaN;
+/**
+ * A number typed in a form (a number field, a quantity, a count): null for nothing, NaN for what
+ * isn't a number (the field's "Enter a number." error), else the number.
+ *
+ * It is read by the reader's number locale (`numberLocale`; left out, this device's), with the
+ * rule every amount field follows (`parseDecimal`, `parseAmount`, #474):
+ * - Where the language writes a decimal comma (de, es, fr, it, uk, vi, and English for a region
+ *   that does), the comma is the decimal mark. Points (or spaces) are grouping only where they
+ *   group in threes before it: `1,875` is 1.875, `1.875` and `1.000` are 1875 and 1000,
+ *   `1.234,5` is 1234.5. A point that can't be grouping is a decimal point (`12.5`); one that
+ *   could be either (`0.125`, `1234.567`) is refused, never guessed.
+ * - Where it writes a decimal point (en, zh, Arabic with Western digits), the point is the decimal
+ *   mark and commas group in threes: `1,875` is 1875, `1.875` is 1.875. A comma that can't be
+ *   grouping (`2,5`, `0,125`, `1.234,5`) is a decimal comma (D172); `1234,567` is refused.
+ * - Arabic digits (٠–٩, ۰–۹) are read in every language, with `٫` as the decimal mark and `٬` as a
+ *   grouping mark that groups in threes as `,` does: `١٬٢٣٤٫٥` is 1234.5, `١٢٬٣٤` is refused.
+ * - One leading minus is allowed: `-2,25` in German is −2.25.
+ * `numberText` writes a number the way this reads it back.
+ */
+export function parseNumber(s: string, locale: string = currentFormatLocale()): number | null {
+  if (s.trim() === '') return null;
+  const canonical = parseDecimal(s, { locale });
+  return canonical === null ? Number.NaN : Number(canonical);
+}
+
+const BIDI_MARKS = /[\u200e\u200f\u061c]/g;
+const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/i;
+
+/** A number as a number field shows it, for `locale`: the reader's decimal mark and digits, no
+ * grouping, every decimal kept, so `parseNumber` with the same locale reads it back unchanged
+ * (`1.875` is "1,875" in German, "١٫٨٧٥" in Arabic). `''` for none; anything that isn't a number
+ * is shown as it is. */
+export function numberText(value: unknown, locale: string = currentFormatLocale()): string {
+  if (value === null || value === undefined || value === '') return '';
+  const s = String(value);
+  if (!PLAIN_NUMBER.test(s)) return s;
+  return new Intl.NumberFormat(locale, { useGrouping: false, maximumFractionDigits: 20 })
+    .format(s as Intl.StringNumericLiteral)
+    .replace(BIDI_MARKS, '');
 }
 
 const SEPARATOR = /[,،]/;
@@ -173,11 +217,12 @@ export function validate(
   to: FormValues,
   fields: readonly ResolvedField[],
   m: Messages,
+  locale: string = currentFormatLocale(),
 ): FieldErrors {
   const e: FieldErrors = {};
   if (to.name.trim() === '') e.name = m.nameRequired;
   else if (to.name.trim().length > 200) e.name = m.tooLong(200);
-  const q = parseNumber(to.quantity);
+  const q = parseNumber(to.quantity, locale);
   if (
     differs(from.quantity, to.quantity) &&
     (q === null || Number.isNaN(q) || q < 0 || !Number.isInteger(q))
@@ -196,13 +241,13 @@ export function validate(
     if (!differs(from.custom[f.key], v)) continue;
     // A repeatable field holds a list: each value is checked like a single one.
     const values = Array.isArray(v) ? v : typeof v === 'string' ? [v] : [];
-    if (f.kind === 'number' && values.some((x) => Number.isNaN(parseNumber(x) ?? 0)))
+    if (f.kind === 'number' && values.some((x) => Number.isNaN(parseNumber(x, locale) ?? 0)))
       e[`custom.${f.key}`] = m.number;
     if (f.kind === 'url' && values.some((x) => x && !/^https?:\/\/\S+$/i.test(x.trim())))
       e[`custom.${f.key}`] = m.url;
     if (f.kind === 'money' && v && typeof v === 'object' && !Array.isArray(v)) {
       try {
-        readAmount(v.amount);
+        readAmount(v.amount, locale);
       } catch (err) {
         if (err instanceof AmountError) e[`custom.${f.key}`] = m.amount;
         else throw err;
@@ -216,23 +261,25 @@ export function validate(
 
 const blankToNull = (s: string) => (s.trim() === '' ? null : s.trim());
 
-function fromForm(field: ResolvedField, v: FormValue): unknown {
+function fromForm(field: ResolvedField, v: FormValue, locale: string): unknown {
   if (v === null || v === '' || (Array.isArray(v) && v.length === 0)) return null;
   if (field.kind === 'number') {
-    if (Array.isArray(v)) return v.map((x) => parseNumber(x));
-    return parseNumber(v as string);
+    if (Array.isArray(v)) return v.map((x) => parseNumber(x, locale));
+    return parseNumber(v as string, locale);
   }
   if (field.kind === 'money' && typeof v === 'object' && !Array.isArray(v))
-    return { amount: readAmount(v.amount), currency: v.currency };
+    return { amount: readAmount(v.amount, locale), currency: v.currency };
   if (typeof v === 'string') return v.trim();
   return v;
 }
 
-/** The PATCH body that turns `from` into `to`: only what changed, in wire types. */
+/** The PATCH body that turns `from` into `to`: only what changed, in wire types, numbers read
+ * by the reader's number `locale`. */
 export function toPatch(
   from: FormValues,
   to: FormValues,
   fields: readonly ResolvedField[],
+  locale: string = currentFormatLocale(),
 ): UpdateThingBody {
   const b: UpdateThingBody = {};
   if (differs(from.name, to.name)) b.name = to.name.trim();
@@ -240,7 +287,7 @@ export function toPatch(
   // rest is archived. The old type's fields aren't edited in the same save (the form hides them).
   const retyped = differs(from.typeId, to.typeId);
   if (retyped) b.typeId = to.typeId;
-  if (differs(from.quantity, to.quantity)) b.quantity = parseNumber(to.quantity) ?? 0;
+  if (differs(from.quantity, to.quantity)) b.quantity = parseNumber(to.quantity, locale) ?? 0;
   if (differs(from.brandId, to.brandId)) b.brandId = to.brandId;
   if (differs(from.model, to.model)) b.model = blankToNull(to.model);
   if (differs(from.serial, to.serial)) b.serial = blankToNull(to.serial);
@@ -253,7 +300,7 @@ export function toPatch(
   const custom: Record<string, unknown> = {};
   for (const f of editableFields(fields)) {
     const v = to.custom[f.key] ?? null;
-    if (differs(from.custom[f.key], v)) custom[f.key] = fromForm(f, v);
+    if (differs(from.custom[f.key], v)) custom[f.key] = fromForm(f, v, locale);
   }
   if (Object.keys(custom).length && !retyped) b.custom = custom;
   return b;

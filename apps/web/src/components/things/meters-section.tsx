@@ -27,7 +27,7 @@ import { ChangeUnitSheet } from '@/components/vehicles/change-unit';
 import { sep, useFormat } from '@/lib/format';
 import { useMeterUnit } from '@/lib/units';
 import { useThingCtx } from './context';
-import { parseNumber } from './form-model';
+import { numberText, parseNumber } from './form-model';
 import { useReviewReasonLabels } from './labels';
 import { Sheet } from './sheet';
 
@@ -272,7 +272,8 @@ function ReadingSheet({
   const key = reading?.id ?? 'new';
   if (isOpen && seeded !== key) {
     setSeeded(key);
-    setValue(reading?.value ?? '');
+    // As the reader types it, so parseNumber reads it back: 1.234 is "1,234" in German.
+    setValue(numberText(reading?.value));
     setNote(reading?.note ?? '');
     setError(undefined);
   }
