@@ -11,7 +11,13 @@ import { providerKeyAad } from '../ai/db-keys.js';
 import { aiRuntime } from '../ai/runtime.js';
 import { seal } from '../crypto/envelope.js';
 import type { JobMeta } from '../jobs/boss.js';
-import { type EnrichJobData, type EnrichJobDeps, type EnrichState, runEnrichBatch } from './job.js';
+import {
+  type EnrichJobData,
+  type EnrichJobDeps,
+  type EnrichState,
+  RetryEnrichment,
+  runEnrichBatch,
+} from './job.js';
 import { aliasProblem, batchSize, enrichPrompt, parseAnswer, screenAliases } from './prompt.js';
 
 // T15 through the mock provider only (never a real key): an import run's things, the estimate
@@ -466,8 +472,13 @@ describe('alias enrichment after an import', { timeout: 180_000 }, () => {
     try {
       expect(await batch).toEqual({ status: 'handed_back' });
       // The same batch again, for the next process; nothing of this one counted.
-      expect(resent).toEqual([{ runId, jobId }]);
-      expect(await stateOf(runId)).toMatchObject({ status: 'running', processed: 0, aliases: 0 });
+      expect(resent).toEqual([{ runId, jobId, handBacks: 1, spent: 0 }]);
+      expect(await stateOf(runId)).toMatchObject({
+        status: 'running',
+        processed: 0,
+        aliases: 0,
+        handBacks: 1,
+      });
       expect((await ledger(home.id)).filter((r) => r.outcome !== 'ok')).toMatchObject([
         { sent: true, outcome: 'timeout' },
       ]);
@@ -481,6 +492,36 @@ describe('alias enrichment after an import', { timeout: 180_000 }, () => {
     } finally {
       await own(db, `DELETE FROM public.llm_calls WHERE location_id = $1`, [home.id]);
     }
+  });
+
+  it('the retry of a job that handed its batch back stops; after three a stop is a retryable failure (#688)', async () => {
+    const { runId } = await importedRun(['Kettle']);
+    const { jobId } = (await start(ibrahim, runId)).json() as { jobId: string };
+    resent.length = 0;
+    const scope = { userId: ibrahim.userId, mfa: false };
+    const stopping = new AbortController();
+    stopping.abort();
+    const a = { id: newId(), retryCount: 0, retryLimit: 2 };
+    expect(
+      await runEnrichBatch({ ...deps(), stopping: stopping.signal }, scope, { runId, jobId }, a),
+    ).toEqual({ status: 'handed_back' });
+    expect(resent).toEqual([{ runId, jobId, handBacks: 1, spent: 0 }]);
+    // pg-boss's stop timeout failed the old job too: its retry leaves the batch to the new job.
+    expect(await runEnrichBatch(deps(), scope, { runId, jobId }, { ...a, retryCount: 1 })).toEqual({
+      status: 'stopped',
+      why: 'superseded',
+    });
+    expect(seen).toHaveLength(0);
+    // A job past three hand-backs stops like any retryable failure: pg-boss retries it.
+    await expect(
+      runEnrichBatch(
+        { ...deps(), stopping: stopping.signal },
+        scope,
+        { runId, jobId, handBacks: 3, spent: 0 },
+        { id: newId(), retryCount: 0, retryLimit: 2 },
+      ),
+    ).rejects.toBeInstanceOf(RetryEnrichment);
+    expect(resent).toHaveLength(1);
   });
 
   it('stops a chain a demoted admin started, at its next batch', async () => {

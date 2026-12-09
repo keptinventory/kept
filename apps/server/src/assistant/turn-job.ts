@@ -1,5 +1,6 @@
 import { withSystem } from '../db/scope.js';
 import { defineJob, type JobDefinition } from '../jobs/boss.js';
+import { withHandBacks } from '../jobs/hand-back.js';
 import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import { semanticPrep } from '../search/semantic.js';
@@ -19,14 +20,22 @@ import { ASSISTANT_TURN_JOB } from './service.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The job's data, checked: a turn id and the question's interface language. */
+const counted = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 100;
+
+/** The job's data, checked: a turn id and the question's interface language, and what earlier
+ * hand-backs carried (#688, jobs/hand-back.ts). */
 export function turnJobData(raw: unknown): TurnJobData {
   const d = (raw ?? {}) as Partial<TurnJobData>;
   if (typeof d.turnId !== 'string' || !UUID.test(d.turnId)) {
     throw new Error('assistant-turn job: data names no turn');
   }
   const locale = typeof d.locale === 'string' && d.locale.length <= 20 ? d.locale : 'en';
-  return { turnId: d.turnId.toLowerCase(), locale };
+  return {
+    turnId: d.turnId.toLowerCase(),
+    locale,
+    ...(counted(d.handBacks) ? { handBacks: d.handBacks } : {}),
+    ...(counted(d.spent) ? { spent: d.spent } : {}),
+  };
 }
 
 export function assistantJobs(deps: SystemJobDeps): JobDefinition[] {
@@ -71,7 +80,7 @@ export function assistantJobs(deps: SystemJobDeps): JobDefinition[] {
           },
           scope,
           turn,
-          job,
+          withHandBacks(job, turn),
         );
         deps.log.info({ turnId: turn.turnId, outcome: outcome.status }, 'assistant turn ran');
       },

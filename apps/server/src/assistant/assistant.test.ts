@@ -25,8 +25,9 @@ import {
 import { providerKeyAad } from '../ai/db-keys.js';
 import { createAiDeps } from '../ai/routes.js';
 import { type Keyring, seal } from '../crypto/envelope.js';
+import type { JobMeta } from '../jobs/boss.js';
 import { JOB_POLICIES } from '../jobs/policies.js';
-import { type LoopDeps, RetryTurn, runTurn } from './loop.js';
+import { type LoopDeps, RetryTurn, runTurn, type TurnJobData } from './loop.js';
 import { argsHash, type ConfirmItem, confirmProposals } from './proposals.js';
 import { turnJobData } from './turn-job.js';
 
@@ -1400,7 +1401,7 @@ describe('privacy, pauses and redaction', () => {
 });
 
 describe('when Kept stops (#688)', () => {
-  type Resent = { turnId: string; startAfter: Date };
+  type Resent = { turnId: string; startAfter: Date; data: TurnJobData };
   /** The worker's deps as the job builds them, with Kept's stop and the re-send recorded. */
   function stoppable() {
     const stopping = new AbortController();
@@ -1409,11 +1410,17 @@ describe('when Kept stops (#688)', () => {
       ...loop,
       stopping: stopping.signal,
       sendLater: async (_client, data, startAfter) => {
-        resent.push({ turnId: data.turnId, startAfter });
+        resent.push({ turnId: data.turnId, startAfter, data });
       },
     };
     return { stopping, resent, deps };
   }
+  const jobOf = (over: Partial<JobMeta> = {}): JobMeta => ({
+    id: crypto.randomUUID(),
+    retryCount: 0,
+    retryLimit: 1,
+    ...over,
+  });
   const turnRow = (turnId: string) =>
     own<{ status: string; status_reason: string | null; steps: number; finished_at: Date | null }>(
       db,
@@ -1533,39 +1540,180 @@ describe('when Kept stops (#688)', () => {
     expect(resent).toHaveLength(1);
   });
 
-  it('the old run writes nothing after its hand-back, while the next run owns the turn', async () => {
+  it('the hand-back is the old run’s last write: a next run started during it waits, then owns the turn alone', async () => {
     const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
       kind: 'location',
       id: home.id,
     });
-    const { stopping, deps } = stoppable();
+    const stopping = new AbortController();
+    const next = stoppable();
+    let second: Promise<unknown> | null = null;
+    let handedBackAt = 0;
+    const version = async () =>
+      Number(
+        (
+          await own<{ row_version: string }>(
+            db,
+            'SELECT row_version FROM public.assistant_turns WHERE id = $1',
+            [turnId],
+          )
+        )[0]?.row_version,
+      );
+    // The next process takes the re-sent job while the old run is still inside its hand-back:
+    // its claim waits on the turn's row until the hand-back commits.
+    const deps: LoopDeps = {
+      ...loop,
+      stopping: stopping.signal,
+      sendLater: async (client) => {
+        const { rows } = await client.query<{ row_version: string }>(
+          'SELECT row_version FROM public.assistant_turns WHERE id = $1',
+          [turnId],
+        );
+        handedBackAt = Number(rows[0]?.row_version);
+        script.push(HANG);
+        second = runTurn(next.deps, scopeOf(louis), { turnId, locale: 'en' });
+        await new Promise((r) => setTimeout(r, 200));
+        expect(prompts).toHaveLength(1);
+      },
+    };
     script.push(HANG);
     const running = runTurn(deps, scopeOf(louis), { turnId, locale: 'en' });
     await vi.waitFor(() => expect(prompts).toHaveLength(1));
     stopping.abort();
-    await running;
-    // The next process claims it and is mid-call; the old run has ended and changes nothing.
-    script.push(HANG);
-    const next = stoppable();
-    const second = runTurn(next.deps, scopeOf(louis), { turnId, locale: 'en' });
+    expect(await running).toEqual({ status: 'queued', reason: 'interrupted' });
+    // The next run claims and calls. Every write to the row bumps row_version: exactly one
+    // write (that claim) follows the hand-back's, so the old run wrote nothing after it, before
+    // or after the claim, and nothing writes while the new call waits.
     await vi.waitFor(() => expect(prompts).toHaveLength(2));
-    const before = await own<{ j: string }>(
-      db,
-      `SELECT row_to_json(t)::text AS j FROM public.assistant_turns t WHERE id = $1`,
-      [turnId],
-    );
-    await new Promise((r) => setTimeout(r, 50));
-    expect(
-      await own<{ j: string }>(
-        db,
-        `SELECT row_to_json(t)::text AS j FROM public.assistant_turns t WHERE id = $1`,
-        [turnId],
-      ),
-    ).toEqual(before);
+    expect(handedBackAt).toBeGreaterThan(0);
+    expect(await version()).toBe(handedBackAt + 1);
     expect((await turnRow(turnId))?.status).toBe('running');
+    await new Promise((r) => setTimeout(r, 200));
+    expect(await version()).toBe(handedBackAt + 1);
     expect(await messagesOf(turnId)).toEqual([]);
     next.stopping.abort();
     expect(await second).toEqual({ status: 'queued', reason: 'interrupted' });
+  });
+
+  it('a turn waiting in the pacer when the stop fires is handed back at once, nothing sent', async () => {
+    // The provider's window is spent until 9 s from now: the call sleeps in place for it.
+    await own(
+      db,
+      `INSERT INTO public.ai_provider_limits (provider_id, limit_tokens, remaining_tokens, reset_at,
+                                              updated_at)
+       VALUES ($1, 1000000, 0, now() + interval '9 seconds', now())`,
+      [homeProvider],
+    );
+    try {
+      const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+        kind: 'location',
+        id: home.id,
+      });
+      const { stopping, resent, deps } = stoppable();
+      script.push(answer('never asked'));
+      const running = runTurn(deps, scopeOf(louis), { turnId, locale: 'en' }, jobOf());
+      await new Promise((r) => setTimeout(r, 1000));
+      const stoppedAt = Date.now();
+      stopping.abort();
+      expect(await running).toEqual({ status: 'queued', reason: 'interrupted' });
+      expect(Date.now() - stoppedAt).toBeLessThan(1500);
+      expect(prompts).toHaveLength(0);
+      expect(await ledger()).toEqual([]);
+      expect(await own(db, 'SELECT lease_key FROM public.ai_leases')).toEqual([]);
+      expect(resent).toHaveLength(1);
+    } finally {
+      await own(db, 'DELETE FROM public.ai_provider_limits WHERE provider_id = $1', [homeProvider]);
+    }
+  });
+
+  it('the re-sent job carries the hand-back count and the attempts spent', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?');
+    const { stopping, resent, deps } = stoppable();
+    stopping.abort();
+    await runTurn(deps, scopeOf(louis), { turnId, locale: 'en' }, jobOf({ retryCount: 1 }));
+    expect(resent.map((r) => r.data)).toEqual([{ turnId, locale: 'en', handBacks: 1, spent: 1 }]);
+    // turnJobData keeps them for the next process.
+    expect(turnJobData(resent[0]?.data)).toEqual({ turnId, locale: 'en', handBacks: 1, spent: 1 });
+    // That run has no retry left: a retryable failure there ends the turn.
+    script.push(
+      new APICallError({
+        message: 'mock 500',
+        url: 'https://mock.invalid',
+        requestBodyValues: {},
+        statusCode: 500,
+        responseHeaders: {},
+        responseBody: '',
+        isRetryable: true,
+      }),
+    );
+    expect(
+      await runTurn(
+        loop,
+        scopeOf(louis),
+        { turnId, locale: 'en' },
+        jobOf({ handBacks: 1, spent: 1 }),
+      ),
+    ).toMatchObject({ status: 'failed' });
+  });
+
+  it('after three hand-backs a stop is an ordinary retryable failure', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+      kind: 'location',
+      id: home.id,
+    });
+    const { stopping, resent, deps } = stoppable();
+    script.push(HANG);
+    const running = runTurn(
+      deps,
+      scopeOf(louis),
+      { turnId, locale: 'en', handBacks: 3 },
+      jobOf({ handBacks: 3 }),
+    );
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    stopping.abort();
+    await expect(running).rejects.toBeInstanceOf(RetryTurn);
+    expect(resent).toEqual([]);
+    expect(await turnRow(turnId)).toMatchObject({ status: 'queued', status_reason: 'interrupted' });
+  });
+
+  it('the retry of a job that handed the turn back never takes it from the job it sent', async () => {
+    const { turnId } = await ask(louis, 'Where is the HDMI cable?', {
+      kind: 'location',
+      id: home.id,
+    });
+    const first = stoppable();
+    const a = jobOf();
+    first.stopping.abort();
+    await runTurn(first.deps, scopeOf(louis), { turnId, locale: 'en' }, a);
+    // The job the hand-back sent runs in the next process and waits on the model.
+    const next = stoppable();
+    const sent2 = first.resent[0]?.data as TurnJobData;
+    script.push(HANG);
+    const owner = runTurn(next.deps, scopeOf(louis), sent2, jobOf({ handBacks: 1 }));
+    await vi.waitFor(() => expect(prompts).toHaveLength(1));
+    // pg-boss's stop timeout had failed the old job too: its retry finds the turn taken.
+    expect(
+      await runTurn(loop, scopeOf(louis), { turnId, locale: 'en' }, { ...a, retryCount: 1 }),
+    ).toEqual({ status: 'skipped', why: 'not_runnable' });
+    expect(prompts).toHaveLength(1);
+    // The API shows a running turn with no reason, never the marker.
+    expect(ok(await call(t, `/api/v1/assistant/turns/${turnId}`, { as: louis }))).toMatchObject({
+      status: 'running',
+      statusReason: null,
+    });
+    next.stopping.abort();
+    await owner;
+    // A retry of the job that owns it does take a running turn over (its run died).
+    await own(
+      db,
+      `UPDATE public.assistant_turns SET status = 'running', status_reason = 'handback_1'
+        WHERE id = $1`,
+      [turnId],
+    );
+    script.push(answer('In Box 3.'));
+    expect(
+      await runTurn(loop, scopeOf(louis), sent2, jobOf({ retryCount: 1, handBacks: 1 })),
+    ).toEqual({ status: 'done' });
   });
 
   it('a crash hands nothing back: the turn stays running until its job could have expired', async () => {

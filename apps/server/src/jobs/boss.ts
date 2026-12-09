@@ -110,8 +110,15 @@ export type TenantJobContext = {
   job?: JobMeta;
 };
 
-/** What a handler may know about the run itself. */
-export type JobMeta = { id: string; retryCount: number; retryLimit: number };
+/** What a handler may know about the run itself. `handBacks` and `spent` come from the job's
+ * data when earlier jobs of the same work handed it back as Kept stopped (jobs/hand-back.ts). */
+export type JobMeta = {
+  id: string;
+  retryCount: number;
+  retryLimit: number;
+  handBacks?: number;
+  spent?: number;
+};
 
 export type TenantJob = JobBase & {
   kind: 'tenant';

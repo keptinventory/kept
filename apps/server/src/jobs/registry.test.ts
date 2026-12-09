@@ -20,6 +20,14 @@ import {
 } from './boss.js';
 import { jobAdmin } from './failed.js';
 import {
+  attemptOf,
+  MAX_HAND_BACKS,
+  mayHandBack,
+  nextHandBack,
+  retriesLeft,
+  withHandBacks,
+} from './hand-back.js';
+import {
   AUDIT_MONTHS_AHEAD,
   aiMaintenance,
   ensureAuditPartitions,
@@ -624,6 +632,25 @@ describe('the maintenance jobs', () => {
 });
 
 describe('a graceful stop (#688)', () => {
+  it('a hand-back carries its count and the attempts spent; junk in the data counts as none', () => {
+    const job = { id: 'j', retryCount: 1, retryLimit: 2 };
+    const carried = withHandBacks(job, { handBacks: 2, spent: 1 });
+    expect(carried).toEqual({ ...job, handBacks: 2, spent: 1 });
+    // Two attempts spent before this one: attempt 3, the last of retryLimit 2.
+    expect(attemptOf(carried)).toBe(3);
+    expect(retriesLeft(carried)).toBe(false);
+    expect(nextHandBack(carried)).toEqual({ handBacks: 3, spent: 2 });
+    expect(mayHandBack(carried)).toBe(true);
+    expect(mayHandBack({ ...job, handBacks: MAX_HAND_BACKS })).toBe(false);
+    expect(withHandBacks(job, { handBacks: 'x', spent: -4 })).toEqual({
+      ...job,
+      handBacks: 0,
+      spent: 0,
+    });
+    expect(withHandBacks(job, null)).toEqual({ ...job, handBacks: 0, spent: 0 });
+    expect(withHandBacks(undefined, { handBacks: 1 })).toBeUndefined();
+  });
+
   it('takes no more jobs once it begins, and lets the running one finish', async () => {
     const name = `stopping-${randomUUID()}`;
     const ran: string[] = [];

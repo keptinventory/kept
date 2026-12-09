@@ -310,10 +310,28 @@ type ProviderPaused = {
   callId?: string;
 };
 
+/** The pacer's sleep, cut short when `signal` aborts (Kept stopping, #688). */
+async function sleepUnless(rt: AiRuntime, ms: number, signal: AbortSignal | undefined) {
+  if (!signal) return rt.sleep(ms);
+  if (signal.aborted) return;
+  let wake: () => void = () => {};
+  const woken = new Promise<void>((resolve) => {
+    wake = resolve;
+    signal.addEventListener('abort', wake, { once: true });
+  });
+  try {
+    await Promise.race([rt.sleep(ms), woken]);
+  } finally {
+    signal.removeEventListener('abort', wake);
+  }
+}
+
 /**
  * The pacer's admission: sleeps up to `MAX_INLINE_SLEEPS` times in place, else holds. A
  * hold that is more than a short wait (a breaker trip, or the provider's window held for a minute
- * or more) records a `sent = false` row through `heldRow`.
+ * or more) records a `sent = false` row through `heldRow`. A stop (`signal`) wakes a sleep and
+ * answers `stopped`, holding no lease (#688): up to 30 s of sleeps would otherwise outlast
+ * Docker's stop.
  */
 async function admitCall(
   rt: AiRuntime,
@@ -322,13 +340,15 @@ async function admitCall(
   jobId: string,
   expectedOutputTokens: number,
   heldRow: (now: Date, outcome: LedgerOutcome, errorCode: string) => Promise<string>,
-): Promise<{ lease: KeyLease } | ProviderPaused> {
+  signal?: AbortSignal,
+): Promise<{ lease: KeyLease } | ProviderPaused | { stopped: true }> {
   for (let sleeps = 0; ; sleeps++) {
     const now = rt.now();
     const a = await rt.pacer.admit(provider, paceTokens, jobId, now, expectedOutputTokens);
     if (a.ok) return { lease: a.lease };
     if (a.kind === 'sleep' && sleeps < MAX_INLINE_SLEEPS) {
-      await rt.sleep(a.ms);
+      await sleepUnless(rt, a.ms, signal);
+      if (signal?.aborted) return { stopped: true };
       continue;
     }
     const until = a.kind === 'sleep' ? new Date(now.getTime() + a.ms) : a.until;
@@ -458,14 +478,16 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
     req.jobId,
     req.expectedOutputTokens,
     (now, outcome, errorCode) => rt.ledger.record(row(now, { outcome, errorCode })),
+    req.signal,
   );
+  if ('stopped' in admitted) return interrupted();
   if ('status' in admitted) return admitted;
   let lease: KeyLease | null = admitted.lease;
 
   let reservation: Reservation | null = null;
   let settled = false;
   try {
-    // Kept began stopping while the pacer held the call: nothing is sent.
+    // Kept began stopping as the pacer let the call go: nothing is sent.
     if (req.signal?.aborted) return interrupted();
     // 3. Kept's budgets and caps.
     const reserveAt = rt.now();
@@ -845,6 +867,8 @@ export async function embedValues(rt: AiRuntime, req: EmbedRequest): Promise<Emb
     0,
     (now, outcome, code) => rt.ledger.record(base(now, { outcome, errorCode: code })),
   );
+  // An embedding takes no stop signal, so its admission never answers `stopped`.
+  if ('stopped' in admitted) return interrupted();
   if ('status' in admitted) return admitted;
   let lease: KeyLease | null = admitted.lease;
 

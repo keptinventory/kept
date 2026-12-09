@@ -115,21 +115,42 @@ jobs that wait on a model hold: `assistant-turn`, `extract` and `enrich-aliases`
 at once (`signal` on `callModel`): it is settled and ledgered like any other, outcome `timeout`
 with the error code `interrupted`, on the tokens the provider reported, and the breaker and the
 provider's window are left alone. A call the stop reaches before it is sent is not sent and has no
-row. Then the job hands its work back, as its last write, and returns:
+row, including one sleeping in the pacer for the provider's window (up to `MAX_INLINE_SLEEPS`
+times 10 s): the stop wakes it, and it holds no lease. Then the job hands its work back, as its
+last write, and returns:
 
 - an assistant turn goes back to `queued` (`status_reason` `interrupted`), its stored steps kept,
   and its job is sent again in the same transaction (`assistant/loop.ts` `handBack`). The next
   process claims a `queued` turn at once and resumes after the last stored step, so only the cut
   call is made again;
 - a photo read goes back to `queued` (`interrupted`) and its job is sent again
-  (`extraction/job.ts`), spending no attempt;
+  (`extraction/job.ts`), also when the stop comes right after the claim, before its files are
+  read or a floor plan's page is drawn;
 - an enrichment batch is sent again as it was (`enrich/job.ts`).
+
+The re-sent job is new to pg-boss, so its data carries what the earlier jobs knew
+(`jobs/hand-back.ts`): `handBacks`, the hand-backs so far, and `spent`, the attempts already
+used. A hand-back spends no attempt and gives none back: the next job's ledger `attempt` and its
+retries count on from `spent`. After `MAX_HAND_BACKS` (3) a stop is an ordinary retryable failure
+(the cut call's `interrupted`): pg-boss retries it with the job's own retries, or it ends
+`failed`, so work stopped again and again can't loop for ever.
+
+If pg-boss's stop timeout fails the job just before its hand-back commits, the job's retry must
+not take the work from the job the hand-back sent. A turn claimed by a hand-back's job carries
+`status_reason` `handback_<n>` while it runs (the API shows no reason for a running turn), and a
+retry takes a `running` turn over at once only when its job's `handBacks` is at least `n`. An
+enrichment run's state keeps `handBacks`, and a job of the chain with a lower count stops as
+superseded. An extraction needs neither: its claim never takes over a `running` read before the
+expiry.
 
 With the RollingUpdate of a split or S3 install the new pod is already up and takes the work within
 its polling interval; with one container it is taken when Kept starts again. pg-boss's graceful
 stop still waits up to 30 s for whatever else is running: a turn's tool reads, a floor plan's PDF
 page, a room photo's merge (not cut short: it would fall back to names). Past that, pg-boss fails
-what is left, for its retry.
+what is left, for its retry. The Compose files give the `kept` service `stop_grace_period: 40s`
+for that 30 s and the HTTP drain after it, since Docker's default is 10 s. The chart keeps
+Kubernetes's 30 s, about 25 s after its 5 s `preStop`: AI work is handed back within milliseconds
+either way, and other work a kill cuts short waits for its job's expiry, as after a crash.
 
 A crash hands nothing back. The row stays `running`, and the work is taken again only when its job
 expires (`jobs/policies.ts`): a turn's claim treats a `running` turn as stale on pg-boss's retry

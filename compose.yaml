@@ -167,6 +167,9 @@ services:
   kept:
     <<: *kept-image
     restart: unless-stopped
+    # Docker's default 10 s ends Kept before its own stop does: up to 30 s for the job queue's
+    # running work (AI work is handed back at once, #688), then the HTTP drain and the pools.
+    stop_grace_period: 40s
     environment:
       <<: *ops-env
       # Without passwords in .env, each URL takes its password from the bootstrap's file.
