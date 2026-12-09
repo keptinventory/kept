@@ -109,7 +109,7 @@ private address works only when **Allow private addresses** is on (Admin → Set
 redirects are refused. Their settings (an ntfy topic and token, a Telegram bot token) are
 encrypted like a webhook's secret and covered by [key rotation](/admin/recovery-kit/). A failed
 send is retried with the reminder and marks the channel "Failing since"; the next send that gets
-through clears it. Admin alerts don't go to them.
+through clears it. Admin alerts go to them when an instance admin turns them on (see Admin alerts below).
 
 ## Apprise
 
@@ -137,7 +137,25 @@ KEPT_APPRISE_URL: http://apprise:8000
   host, including machines on your network, so Kept refuses them unless **Allow private
   addresses** is on (Admin → Settings).
 - A failed send (Apprise answers 424 when a service refused) is retried with the reminder and marks
-  the channel "Failing since". Admin alerts don't go to Apprise.
+  the channel "Failing since". Admin alerts go to Apprise when an instance admin turns it on.
+
+## Admin alerts
+
+Admin alerts (a failed backup, background jobs failing and the like) are listed in
+**Admin → Alerts** and reach each instance admin at most once a day per alert, on the channels that
+admin chose for **Admin alerts** in Settings → Me → Notifications. There is nothing to set on the
+server.
+
+- **Email and push** until the admin changes it, as before. Email can be turned off.
+- **ntfy, Telegram, Apprise, Discord and Slack** once the admin turns them on. Webhooks never carry
+  admin alerts.
+- The message says no more than the email: its subject, first line and link by push, ntfy,
+  Telegram and Apprise; its text without the footnote on Discord and Slack.
+- A channel that fails is marked "Failing since". If nobody got the alert, the next check tries
+  again.
+- An admin who turns every channel off gets nothing, and their settings say so. The alert still
+  shows in Admin → Alerts.
+- Only instance admins get them; someone who stops being one stops getting them.
 
 ## The calendar feed
 

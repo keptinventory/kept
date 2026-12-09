@@ -33,6 +33,7 @@ Push auf einem Telefon wird in [Kept auf deinem Telefon](/de/users/phone-app/#be
 - **Vorrat**: geringer Vorrat.
 - **Personen**: Mitglieder, die beitreten und verlassen.
 - **KI**: Ausgabenbegrenzungen und die monatliche Zusammenfassung.
+- **Admin**: Admin-Warnungen, nur für Instanz-Admins.
 
 Spalten sind deine Kanäle:
 
@@ -42,6 +43,8 @@ Spalten sind deine Kanäle:
 - **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: nachdem du einen hinzugefügt hast, erscheint für jede Art eine Spalte.
 
 Mitglieds- und KI-Benachrichtigungen gehen nur an Kept und E-Mail. Das Ausschalten von **In Kept** für eine Art schaltet sie überall aus: nichts anderes wird dafür gesendet. Auf einem Telefon zeigt jede Art ihre Kanäle als Schalter darunter an.
+
+**Admin-Warnungen** gibt es nur für Instanz-Admins: Probleme mit diesem Server, etwa ein fehlgeschlagenes Backup. Sie kommen per E-Mail und Push, bis du das änderst, und an ntfy, Telegram, Apprise, Discord oder Slack, sobald du diese einschaltest; nie an einen Webhook. Einen Schalter **In Kept** gibt es dafür nicht: Sie stehen immer unter **Admin → Warnungen**. Erreicht dich nichts von dem, was eingeschaltet ist (alle Schalter aus, oder Mail und Push nicht eingerichtet), sagt die Zeile das.
 
 ## Standortbezogene Einstellungen
 

@@ -43,6 +43,7 @@ Les notifications push sur téléphone sont traitées dans [Kept sur votre tél�
 - **Stock** : stock bas.
 - **Personnes** : arrivée et départ des membres.
 - **IA** : plafonds de dépenses et récapitulatif mensuel.
+- **Administration** : alertes d’administration, pour les administrateurs de l’instance seulement.
 
 Les colonnes sont vos canaux :
 
@@ -52,6 +53,8 @@ Les colonnes sont vos canaux :
 - **Webhook / ntfy / Telegram / Apprise / Discord / Slack** : une fois que vous en avez ajouté un, une colonne apparaît pour chaque type.
 
 Les avis membres et IA ne vont qu’à Kept et par e-mail. Désactiver **Dans Kept** pour un type le désactive partout : rien d’autre n’est envoyé pour lui. Sur téléphone, chaque type présente ses canaux sous forme d’interrupteurs.
+
+Les **Alertes d’administration** ne concernent que les administrateurs de l’instance : des problèmes de ce serveur, comme une sauvegarde échouée. Elles arrivent par e-mail et push tant que vous ne changez rien, et sur ntfy, Telegram, Apprise, Discord ou Slack une fois que vous les activez ; jamais sur un webhook. Elles n’ont pas d’interrupteur **Dans Kept** : elles sont toujours listées dans **Administration → Alertes**. Si rien de ce qui est activé ne peut vous joindre (tous les interrupteurs éteints, ou e-mail et push non configurés), la ligne le signale.
 
 ## Réglages par lieu
 

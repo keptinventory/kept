@@ -74,7 +74,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Umzug](/de/users/moving/)**: nummerierte Boxen, ein Etikett und ein Inhaltsblatt für jede,
   im Transporter verfolgt, beim Auspacken per Scan. Funktioniert offline. Modul: Umzug.
 - **[Erinnerungen und Benachrichtigungen](/de/users/reminders/)**: Garantien, Services, Dokumente, Leihgaben und
-  niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Modul: Erinnerungen.
+  niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Admin-Warnungen erreichen jeden Instanz-Admin über die Kanäle, die er wählt. Modul: Erinnerungen.
 - **Was zur Neige geht**: ein Minimum pro Ding; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
 - **[Fahrzeuge und Maschinen](/de/users/vehicles/)**: Zählerstände, Services, Kraftstoff und Betriebskosten.
   Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Modul: Fahrzeuge, Kraftstoff.

@@ -62,7 +62,7 @@ Si la clé privée stockée ne peut pas être ouverte, parce que la clé secrèt
 
 ## ntfy et Telegram
 
-Les personnes ajoutent ces canaux elles-mêmes dans Paramètres → Moi → Notifications ; il n'y a rien à configurer sur le serveur. Kept publie vers le point de terminaison JSON d'un serveur ntfy et vers l'API Bot de Telegram (`api.telegram.org`), tous les deux à la fois et sous la même garde que les webhooks : un serveur ntfy sur une adresse privée fonctionne uniquement quand **Autoriser les adresses privées** est activé (Administration → Paramètres), et les redirections sont refusées. Leurs réglages (un sujet et un jeton ntfy, un jeton de bot Telegram) sont chiffrés comme le secret d'un webhook et couverts par la [rotation de clé](/fr/admin/recovery-kit/). Un envoi échoué est réessayé avec le rappel et marque le canal « En échec depuis » ; le prochain envoi qui passe l'efface. Les alertes d'administration ne leur sont pas envoyées.
+Les personnes ajoutent ces canaux elles-mêmes dans Paramètres → Moi → Notifications ; il n'y a rien à configurer sur le serveur. Kept publie vers le point de terminaison JSON d'un serveur ntfy et vers l'API Bot de Telegram (`api.telegram.org`), tous les deux à la fois et sous la même garde que les webhooks : un serveur ntfy sur une adresse privée fonctionne uniquement quand **Autoriser les adresses privées** est activé (Administration → Paramètres), et les redirections sont refusées. Leurs réglages (un sujet et un jeton ntfy, un jeton de bot Telegram) sont chiffrés comme le secret d'un webhook et couverts par la [rotation de clé](/fr/admin/recovery-kit/). Un envoi échoué est réessayé avec le rappel et marque le canal « En échec depuis » ; le prochain envoi qui passe l'efface. Les alertes d'administration leur sont envoyées quand un administrateur d'instance les active (voir Alertes d’administration plus bas).
 
 ## Apprise
 
@@ -81,7 +81,18 @@ KEPT_APPRISE_URL: http://apprise:8000
 - Chaque personne ajoute ses propres **URL Apprise** (une ou plusieurs, comme `discord://…` ou `mailto://…`). Elles sont chiffrées comme le secret d'un webhook, jamais affichées de nouveau, et couvertes par la [rotation de clé](/fr/admin/recovery-kit/).
 - Kept utilise le `POST /notify/` sans état de l'API Apprise et envoie les URL avec chaque message, donc le serveur Apprise ne conserve rien. On l'atteint sur votre réseau privé à dessein, les redirections étant refusées.
 - Les URL génériques d'Apprise `json://`, `xml://` et `form://` (et leurs formes en `s`) peuvent pointer vers n'importe quel hôte, y compris des machines de votre réseau, donc Kept les refuse sauf si **Autoriser les adresses privées** est activé (Administration → Paramètres).
-- Un envoi échoué (Apprise répond 424 lorsqu'un service a refusé) est réessayé avec le rappel et marque le canal « En échec depuis ». Les alertes d'administration ne vont pas à Apprise.
+- Un envoi échoué (Apprise répond 424 lorsqu'un service a refusé) est réessayé avec le rappel et marque le canal « En échec depuis ». Les alertes d'administration vont à Apprise quand un administrateur d'instance l'active.
+
+## Alertes d’administration
+
+Les alertes d’administration (une sauvegarde échouée, des tâches d’arrière-plan qui échouent, etc.) sont listées dans **Administration → Alertes** et parviennent à chaque administrateur d’instance au plus une fois par jour par alerte, sur les canaux que cet administrateur a choisis pour **Alertes d’administration** dans Paramètres → Moi → Notifications. Il n’y a rien à configurer sur le serveur.
+
+- **E-mail et push** tant que l’administrateur ne change rien, comme avant. L’e-mail peut être désactivé.
+- **ntfy, Telegram, Apprise, Discord et Slack** une fois que l’administrateur les active. Les webhooks ne portent jamais d’alertes d’administration.
+- Le message n’en dit pas plus que l’e-mail : son objet, sa première ligne et son lien par push, ntfy, Telegram et Apprise ; son texte sans la note de bas de page sur Discord et Slack.
+- Un canal qui échoue est marqué « En échec depuis ». Si personne n’a reçu l’alerte, la vérification suivante réessaie.
+- Un administrateur qui désactive tous les canaux ne reçoit rien, et ses paramètres le signalent. L’alerte reste listée dans Administration → Alertes.
+- Seuls les administrateurs d’instance les reçoivent ; qui cesse de l’être cesse de les recevoir.
 
 ## Le flux calendrier
 

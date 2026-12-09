@@ -32,6 +32,7 @@ Thông báo đẩy trên điện thoại được bao gồm trong [Kept trên đ
 - **Tồn kho**: tồn kho thấp.
 - **Mọi người**: thành viên tham gia và rời đi.
 - **AI**: giới hạn chi tiêu và bản tóm tắt hàng tháng.
+- **Quản trị**: cảnh báo quản trị, chỉ dành cho quản trị viên máy chủ.
 
 Các cột là kênh của bạn:
 
@@ -41,6 +42,8 @@ Các cột là kênh của bạn:
 - **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: khi bạn đã thêm một, một cột xuất hiện cho mỗi loại.
 
 Thông báo thành viên và AI chỉ đi đến Kept và email. Tắt **Trong Kept** cho một loại sẽ tắt nó ở mọi nơi: không có gì khác được gửi cho nó. Trên điện thoại, mỗi loại hiển thị các kênh của nó dưới dạng công tắc bên dưới.
+
+**Cảnh báo quản trị** chỉ dành cho quản trị viên máy chủ: các sự cố của máy chủ này, chẳng hạn một lần sao lưu thất bại. Chúng đến qua email và thông báo đẩy cho tới khi bạn đổi, và đến ntfy, Telegram, Apprise, Discord hoặc Slack khi bạn bật các kênh đó; không bao giờ đến webhook. Không có công tắc **Trong Kept** cho chúng: chúng luôn được liệt kê trong **Quản trị → Cảnh báo**. Nếu không kênh nào đang bật có thể đến được bạn (mọi công tắc đều tắt, hoặc email và đẩy chưa được thiết lập), hàng đó sẽ báo.
 
 ## Cài đặt theo từng địa điểm
 

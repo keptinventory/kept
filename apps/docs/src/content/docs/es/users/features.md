@@ -74,7 +74,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   una, seguidas en la furgoneta, desempacadas mediante escaneo. Funciona sin conexión. Módulo: Mudanza de casa.
 - **[Recordatorios y notificaciones](/es/users/reminders/)**: garantías, servicios, documentos, préstamos y
   bajo stock, en la app, por correo, notificación push, ntfy, Telegram, Discord, Slack y una fuente de calendario.
-  Módulo: Recordatorios.
+  Las alertas de administración llegan a cada administrador de la instancia por los canales que elija. Módulo: Recordatorios.
 - **Objetos que se te acaban**: un mínimo por objeto; avisa cuando se agota. Módulo: Objetos que se te acaban.
 - **[Vehículos y máquinas](/es/users/vehicles/)**: lecturas, servicios, combustible y costos de funcionamiento.
   Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Módulo: Vehículos, Combustible.
