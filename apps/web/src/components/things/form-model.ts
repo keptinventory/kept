@@ -8,7 +8,7 @@
  * `theirs` the latest version read after a 412. `toPatch(from, to)` turns the difference into
  * the PATCH body, converting back to wire types.
  */
-import { AmountError, decimalCommaAsPoint } from '@kept/shared';
+import { AmountError, decimalCommaAsPoint, decimalMark } from '@kept/shared';
 import type { Condition, ResolvedField, ThingView, UpdateThingBody } from '@/api/inventory/types';
 import { amountText, readAmount } from '@/lib/amount';
 
@@ -131,6 +131,25 @@ export function parseNumber(s: string): number | null {
   const w = westernNumber(s);
   if (w === '') return null;
   return /^-?\d+(\.\d+)?$/.test(w) ? Number(w) : Number.NaN;
+}
+
+const SEPARATOR = /[,،]/;
+/** A comma that separates where the comma is also the decimal mark: not between two digits. */
+const SEPARATOR_BESIDE_DECIMAL_COMMA = /،|(?<!\d),|,(?!\d)/;
+
+/**
+ * A repeatable field's text as its values (#664): split at a comma or an Arabic comma, each
+ * trimmed, empty ones dropped. `numberLocale` is the reader's number locale, given for a number
+ * field: where it writes a decimal comma (German, French, …), a comma between two digits is the
+ * decimal mark, so "2,5, 3" is 2,5 and 3. Elsewhere every comma separates.
+ */
+export function splitValues(text: string, numberLocale?: string): string[] {
+  const separator =
+    numberLocale && decimalMark(numberLocale) === ',' ? SEPARATOR_BESIDE_DECIMAL_COMMA : SEPARATOR;
+  return text
+    .split(separator)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 export type FieldErrors = Record<string, string>;
