@@ -287,7 +287,7 @@ export function useTourCopy() {
         const total = f.num(all);
         return t`${done} of ${total}`;
       },
-      /** "Chapter 3 of 12 · step 2 of 5", in the reader's digits and separator. */
+      /** "Chapter 3 of 12, step 2 of 5", in the reader's digits and separator. */
       chapterProgress: (chapter: number, chapters: number, current: number, all: number) => {
         const c = f.num(chapter);
         const n = f.num(chapters);

@@ -1,6 +1,6 @@
 /**
  * A vehicle's card read in LABEL mode, in the inbox: the `document`
- * suggestion reads "Licence · expires …", confirmed with `y` (or Confirm) and accepted, which makes
+ * suggestion reads "Licence, expires …", confirmed with `y` (or Confirm) and accepted, which makes
  * the vehicle's expiring document; rejected with `n`, nothing is made.
  */
 import { screen, waitFor, within } from '@testing-library/react';

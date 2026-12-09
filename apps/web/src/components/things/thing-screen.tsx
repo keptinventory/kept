@@ -1,8 +1,8 @@
 /**
  * Thing detail (D76, D156, D195). Phone: one scrolling page with anchored section
  * chips. From `md` up: tabs, with the open tab in the URL (`?tab=`). A container opens on its
- * Contents, with Details as a tab. Sections in order: Contents (containers) · Overview ·
- * Paperwork and warranties · Value · Meters (when metered) · Loans · Claims · Links · Schedules ·
+ * Contents, with Details as a tab. Sections in order: Contents (containers), Overview,
+ * Paperwork and warranties, Value, Meters (when metered), Loans, Claims, Links, Schedules,
  * History; step 4's follow their modules (Money, Lending, Warranties, Schedules).
  *
  * A viewer sees the same layout in the same order with no action menu, no Edit, no Mark seen or
@@ -87,7 +87,7 @@ export type ThingTab =
   | 'history'
   // A vehicle's own tabs (components/vehicles/vehicle-tabs.tsx).
   | VehicleTab;
-/** The tab order: Overview · Paperwork and warranties · Value · Meters · Loans · Claims · Links · Schedules · History. */
+/** The tab order: Overview, Paperwork and warranties, Value, Meters, Loans, Claims, Links, Schedules, History. */
 export const THING_TABS: readonly ThingTab[] = [
   'contents',
   // 1.14 (#170): a container's kit.
@@ -242,7 +242,7 @@ function Loaded({
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const vehicleActions = useVehicleActions();
-  // A vehicle: Overview · Readings · Services · Fuel · Schedules · Documents · Costs,
+  // A vehicle: Overview, Readings, Services, Fuel, Schedules, Documents, Costs,
   // then its Details and the rest (components/vehicles/vehicle-tabs.tsx).
   const asVehicle = useShowsAsVehicle(thing, location, moduleOn);
   const vehicleTitles = useVehicleTitles();

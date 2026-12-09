@@ -1,6 +1,6 @@
 /**
  * Admin → Backups' settings (D64, D66, D181, D186, D193): where
- * backups go (a segmented Directory · S3-compatible · SFTP), the backup password, the night's time
+ * backups go (a segmented Directory, S3-compatible, SFTP), the backup password, the night's time
  * and what is kept, then Save, Test and Run now.
  *
  * - Write-only fields (the S3 secret key, the SFTP private key, the password) are never read back:

@@ -1,6 +1,6 @@
 /**
  * The frame for Location settings pages: the location's name, the section tabs
- * (General · What to track · Members; Personal has no Members, D114; Webhooks for its owner and
+ * (General, What to track, Members; Personal has no Members, D114; Webhooks for its owner and
  * admins; Email-in for them too, 1.4; Paperless-ngx for them too, 1.x; Share links for them, never in Personal, 1.5) and the
  * owner/admin gate.
  */

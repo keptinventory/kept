@@ -3,7 +3,7 @@ title: Fahrzeuge und Maschinen
 description: "Protokolliere Messwerte, Wartungen und Kraftstoff für alles Gemessene: Autos, Generatoren, Kessel. Zeitpläne nach Datum oder nach Messwert, Standardtermine, vom-Vorrat-Verbrauchsmaterialien und ein Verlaufsbericht."
 ---
 
-Kept verfolgt alles mit einem Zähler: ein Auto, einen Generator, einen Kessel, einen Rasenmäher. Etwas, dessen Typ messwertbasiert ist, erhält **Zähler**: Ablesungen, Wartungen und Zeitpläne. **Fahrzeuge** (Haushalt- und Vollausstattung-Voreinstellungen) sammelt alle Fahrzeuge an einem Ort, jeweils mit Registern für Übersicht, Ablesungen, Wartungen, Dokumente, Kosten und bei der Vollausstattung auch Kraftstoff.
+Kept verfolgt alles mit einem Zähler: ein Auto, einen Generator, einen Kessel, einen Rasenmäher. Etwas, dessen Typ messwertbasiert ist, erhält **Zähler**: Ablesungen, Wartungen und Zeitpläne. **Fahrzeuge** (Voreinstellungen Haushalt und Vollständig) sammelt alle Fahrzeuge an einem Ort, jeweils mit Registern für Übersicht, Ablesungen, Wartungen, Dokumente, Kosten und bei der Vollausstattung auch Kraftstoff.
 
 Diese Seite behandelt das Erfassen von Ablesungen und Wartungen, Zeitpläne, Kraftstoff und den Verlaufsbericht. Für die Kartenformen, die ein Fahrzeug tragen kann, siehe [Kartenformen](/de/users/map-shapes/).
 
@@ -51,9 +51,9 @@ Ein Zeitplan ist eine Erinnerung, etwas erneut zu tun, entweder nach Datum oder 
 - Fällige und überfällige Zeitpläne erscheinen in Home unter **Braucht dich**, sowie im Kalender-Feed und im Benachrichtigungszentrum. Siehe Erinnerungen und Benachrichtigungen.
 - **Das Anlegen eines Zeitplans ist 7 Tage rückgängig machbar**, solange er nicht geändert oder erledigt wurde. Eine [verbundene App oder ein persönliches Token](/de/users/mcp-clients/) legt Zeitpläne ebenfalls an und ändert sie: mit den Werkzeugen `create_schedule` und `update_schedule` oder mit `POST /api/v1/schedules` und `PATCH /api/v1/schedules/{id}` (mit `If-Match` aus der `rowVersion` der Liste). `active: false` schaltet einen aus; keiner der Wege löscht einen, außer dass eine App oder ein Token die eigene Anlage rückgängig machen darf, solange nichts sie seitdem berührt hat.
 
-## Tanken (Vollausstattung-Voreinstellung)
+## Tanken (Voreinstellung Vollständig)
 
-Bei der Vollausstattung-Voreinstellung registriert der **Tanken**-Tab jede Tankfüllung. Das Formular fragt nach der **Menge** (in deiner Einheit: Liter, Gallonen oder einer Ladung in kWh für ein Elektrofahrzeug) und dem **Kosten**; der Preis pro Einheit wird daraus berechnet, nicht eingegeben. Es beinhaltet auch das Datum und die Uhrzeit, **Voller Tank** oder **Teilweise**, den Kilometerstand (optional, überprüft anhand der Ablesungen davor und danach), ein Foto des Kilometerstands, den Tankquittenzettel, eine Notiz und die Tankstelle – eine neue Tankstelle wird zu deinen Lieferanten hinzugefügt, wenn du speicherst. **Ich habe davor eine Tankfüllung vergessen** kennzeichnet eine Lücke, sodass der Verbrauch richtig bleibt: der Verbrauch wird von einer vollen Tankfüllung zur nächsten gemessen und zeigt sich erneut nach zwei vollen Tankfüllungen mit Kilometerstand-Ablesungen.
+Bei der Voreinstellung Vollständig registriert der **Tanken**-Tab jede Tankfüllung. Das Formular fragt nach der **Menge** (in deiner Einheit: Liter, Gallonen oder einer Ladung in kWh für ein Elektrofahrzeug) und dem **Kosten**; der Preis pro Einheit wird daraus berechnet, nicht eingegeben. Es beinhaltet auch das Datum und die Uhrzeit, **Voller Tank** oder **Teilweise**, den Kilometerstand (optional, überprüft anhand der Ablesungen davor und danach), ein Foto des Kilometerstands, den Tankquittenzettel, eine Notiz und die Tankstelle – eine neue Tankstelle wird zu deinen Lieferanten hinzugefügt, wenn du speicherst. **Ich habe davor eine Tankfüllung vergessen** kennzeichnet eine Lücke, sodass der Verbrauch richtig bleibt: der Verbrauch wird von einer vollen Tankfüllung zur nächsten gemessen und zeigt sich erneut nach zwei vollen Tankfüllungen mit Kilometerstand-Ablesungen.
 
 ## Einheiten
 

@@ -66,7 +66,7 @@ export type LocalBlob = {
 
 /**
  * Something the sync engine tells the person (D35): "1 change couldn't apply: the drill was
- * trashed by Bruce · Restore", "Update Kept to finish syncing", or a scan to re-check online.
+ * trashed by Bruce, Restore", "Update Kept to finish syncing", or a scan to re-check online.
  */
 export type SyncNotice = {
   id: number;
