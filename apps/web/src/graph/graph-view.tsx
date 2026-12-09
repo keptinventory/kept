@@ -4,7 +4,7 @@
  * precached: like the map it needs a connection (the server's read, GET …/graph), and says so.
  *
  * One state for both pictures: the focused node (the path above goes back up to it), the picked
- * node (its card), the depth (Rooms · Boxes · All) and the Tags switch. Pick a node to see its
+ * node (its card), the depth (Rooms, Boxes, All) and the Tags switch. Pick a node to see its
  * card, pick it again or Go in to focus it; Escape closes the card, then goes up. 2D (the focus
  * rings, ./focus-2d.tsx) or 3D (the floors, ./floors-3d.tsx), remembered per person.
  */

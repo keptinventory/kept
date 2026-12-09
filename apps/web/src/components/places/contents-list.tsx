@@ -13,8 +13,8 @@
  * - A place lists its child places, then the things directly in it.
  * - A container lists what's directly inside it; `view=photos` leads with a photo grid (D195),
  *   chosen under the strip's Display button with the sort, its direction and the grouping (D211).
- * - A location's or place's Grid keeps List's sections, Places · N then Things, each folding away,
- *   in tiles of the Display menu's Size (Small · Medium · Large, `size`, remembered per person on
+ * - A location's or place's Grid keeps List's sections, Places, N then Things, each folding away,
+ *   in tiles of the Display menu's Size (Small, Medium, Large, `size`, remembered per person on
  *   the device; #139).
  *
  * With `canEdit`, things can be selected (Shift-click or Shift+Space selects every row from the
@@ -109,7 +109,7 @@ const leavesList = (
 export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps) {
   const { t } = useLingui();
   const typeName = useTypeName();
-  // Counts in the reader's digits (D143): "الأماكن · ٥", never "5" inside Arabic.
+  // Counts in the reader's digits (D143): "الأماكن، ٥", never "5" inside Arabic.
   const fmt = useFormat();
   const nameOf = usePlaceName();
   const [list] = useListState();

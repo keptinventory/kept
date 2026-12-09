@@ -1,5 +1,5 @@
 /**
- * Search results (frames 04 · 1 and 04 · 10; D42, D195): grouped by kind
+ * Search results (frames 04, 1 and 04, 10; D42, D195): grouped by kind
  * (things, places, people, vendors, documents), and things by location within their group, best
  * match first. Documents are the attachments whose text matches (components/search/
  * documents.tsx); offline, their group says they need a connection.
@@ -15,7 +15,7 @@
  * searched by words only, a quiet note says why (./semantic-note.tsx).
  *
  * Offline (or when the server can't be reached), the Things group searches the phone's copy
- * instead, "on this phone · as of last sync" (./offline-results.tsx).
+ * instead, "on this phone, as of last sync" (./offline-results.tsx).
  */
 import { normalize, searchVariants } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';

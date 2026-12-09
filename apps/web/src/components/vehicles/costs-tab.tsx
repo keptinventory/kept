@@ -1,6 +1,6 @@
 /**
  * A vehicle's Costs tab (D26, D188): the last six
- * full months as stacked bars by category (fuel · service and parts · fees and insurance), with a
+ * full months as stacked bars by category (fuel, service and parts, fees and insurance), with a
  * direct label on each month a service was done; the totals, the cost per km over the distance
  * the readings give, the fuel's monthly average; and the current month "so far", outside the bars
  * and never compared with a full month (D188). "Show as table" gives the same numbers.
