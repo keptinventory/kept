@@ -92,7 +92,7 @@ async function roomForDraft(ctx: Pick<Ctx, 'client' | 'scope'>, locationId: stri
   );
   if ((rows[0]?.n ?? 0) >= OPEN_DRAFTS_PER_CONNECTION) {
     throw conflict(
-      `This connection already has ${OPEN_DRAFTS_PER_CONNECTION} drafts waiting in this location’s Inbox, the most it may have. Someone accepts or discards some in Kept first.`,
+      `This connection already has ${OPEN_DRAFTS_PER_CONNECTION} drafts waiting in this location’s Inbox, the most it may have. A person must accept or discard some in Kept first.`,
     );
   }
 }
