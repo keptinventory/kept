@@ -80,11 +80,13 @@ Quand votre serveur dispose d’Apprise, collez une ou plusieurs URL Apprise, co
 
 Créez un webhook entrant pour le salon dans Discord ou le canal dans Slack, puis collez son URL :
 celle de Discord commence par `https://discord.com/api/webhooks/`, celle de Slack par `https://hooks.slack.com/services/`.
-Kept publie les mêmes mots que l’e-mail de rappel, avec un lien vers Kept. Les noms et les notes
-ne peuvent mentionner personne ni ajouter de lien à eux. Quiconque a l’URL peut publier dans le
-canal : Kept la conserve donc chiffrée et ne la réaffiche jamais. **Tester** en envoie un
-maintenant. Si le service indique que le webhook n’existe plus, retirez-le et ajoutez-en un
-nouveau.
+Kept publie les mêmes mots que l’e-mail de rappel, avec un lien vers Kept. Tout le monde dans ce
+canal les lit, noms des objets, des endroits et des lieux compris : choisissez un canal privé.
+Les noms et les notes ne peuvent mentionner personne ni cacher un lien derrière d’autres mots ;
+une adresse web écrite dans un nom s’affiche quand même comme telle, comme dans l’e-mail.
+Quiconque a l’URL peut publier dans le canal : Kept la conserve donc chiffrée et ne la réaffiche
+jamais. **Tester** en envoie un maintenant. Si le service indique que le webhook n’existe plus,
+retirez-le et ajoutez-en un nouveau.
 
 ## Rappels de prêt
 

@@ -73,11 +73,13 @@ Wenn dein Server Apprise hat, füge eine oder mehrere Apprise-URLs hinzu, wie `d
 
 Lege in Discord oder Slack einen eingehenden Webhook für den Kanal an und füge seine URL ein:
 Die von Discord beginnt mit `https://discord.com/api/webhooks/`, die von Slack mit `https://hooks.slack.com/services/`.
-Kept postet dieselben Worte wie die Erinnerungs-E-Mail, mit einem Link zurück zu Kept. Namen und
-Notizen können niemanden erwähnen und keinen eigenen Link einfügen. Wer die URL hat, kann in den
-Kanal posten, deshalb speichert Kept sie verschlüsselt und zeigt sie nie wieder an. **Testen**
-sendet jetzt eine. Sagt der Dienst, dass es den Webhook nicht mehr gibt, entferne ihn und füge
-einen neuen hinzu.
+Kept postet dieselben Worte wie die Erinnerungs-E-Mail, mit einem Link zurück zu Kept. Alle in
+diesem Kanal lesen sie, samt Namen von Dingen, Orten und Standorten, also wähle einen privaten
+Kanal. Namen und Notizen können niemanden erwähnen und keinen Link hinter anderen Worten
+verstecken; eine Webadresse, die in einem Namen steht, erscheint trotzdem als solche, wie in der
+E-Mail. Wer die URL hat, kann in den Kanal posten, deshalb speichert Kept sie verschlüsselt und
+zeigt sie nie wieder an. **Testen** sendet jetzt eine. Sagt der Dienst, dass es den Webhook nicht
+mehr gibt, entferne ihn und füge einen neuen hinzu.
 
 ## Leih-Erinnerungen
 

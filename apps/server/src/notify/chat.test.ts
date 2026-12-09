@@ -49,6 +49,36 @@ describe('chatWebhookUrl', () => {
     expect(chatWebhookUrl('slack', SLACK)).toBe(SLACK);
   });
 
+  it('refuses a URL that is only the webhook once a parser has rewritten it', () => {
+    // Each of these parses to the real webhook; only the URL exactly as Discord or Slack
+    // writes it (a trailing slash aside) is taken.
+    const host = (h: string) => DISCORD.replace('discord.com', h);
+    const bad = [
+      host('discord.com:443'),
+      host('@discord.com'),
+      host(':@discord.com'),
+      host('DISCORD.com'),
+      host('ｄiscord.com'),
+      host('discord。com'),
+      `${DISCORD}?`,
+      `${DISCORD}#`,
+      DISCORD.replace('/webhooks/', '/x/%2E%2E/webhooks/'),
+      DISCORD.replace('/webhooks/', '/x/%2e%2e/webhooks/'),
+      DISCORD.replace('https://discord.com/api/', 'https:\\\\discord.com\\api\\'),
+      DISCORD.replace('/api/', '/ap\ti/'),
+      DISCORD.replace('/webhooks/', '/web\nhooks/'),
+      DISCORD.replace('https:', 'HTTPS:'),
+    ];
+    for (const url of bad) {
+      expect(() => chatWebhookUrl('discord', url), JSON.stringify(url)).toThrow(
+        expect.objectContaining({ status: 400 }),
+      );
+    }
+    expect(() =>
+      chatWebhookUrl('slack', SLACK.replace('hooks.slack.com', 'hooks.slack.com:443')),
+    ).toThrow(expect.objectContaining({ status: 400 }));
+  });
+
   it('refuses another host, a private address, http, a port, credentials, a query and another path', () => {
     const bad: Array<['discord' | 'slack', string]> = [
       ['discord', DISCORD.replace('discord.com', 'evil.example.org')],
@@ -111,9 +141,19 @@ describe('the Discord message', () => {
     expect(p.content).not.toContain('[click](');
     expect(p.content).toContain('\\<@123\\>');
     expect(p.content).not.toMatch(/@everyone/);
-    expect(p.content).toContain('@⁠everyone');
+    expect(p.content).toContain('@\u2060everyone');
     expect(p.content).toContain('\\|\\|x\\|\\|');
     expect(p.content).toContain('\\`y\\`');
+  });
+
+  it("can't open a heading, a list or a numbered list at a line's start", () => {
+    const mail: Message = {
+      subject: 'Kept',
+      paragraphs: ['# Big', '- item', '1. one', '  -# small'],
+      action: { label: 'Open Kept', url: `${PUBLIC_URL}/` },
+    };
+    const lines = discordPayload(mail, PUBLIC_URL).content.split('\n');
+    expect(lines.slice(1, 5)).toEqual(['\\# Big', '\\- item', '1\\. one', '  \\-# small']);
   });
 
   it('keeps within 2,000 characters, the link last', () => {
@@ -147,10 +187,24 @@ describe('the Slack message', () => {
     expect(p.text).toContain('Tom &amp; Jerry &lt;https://evil.example|click&gt; &lt;!here&gt;');
     expect(p.text).not.toContain('<!here>');
     expect(p.text).not.toContain('<https://evil.example');
-    expect(p.text).toContain('@⁠channel');
+    expect(p.text).toContain('@\u2060channel');
     expect(p.text).toContain(
       `<${PUBLIC_URL}/t/0192f0c3-7c55-7000-8000-000000000002?tab=loans|${mail.action?.label}>`,
     );
+    // No previews of Kept's pages in the channel.
+    expect(p).toMatchObject({ unfurl_links: false, unfurl_media: false });
+  });
+
+  it("escapes & in Kept's own link, so Slack reads the link Kept wrote", () => {
+    const p = slackPayload(
+      {
+        subject: 'Kept',
+        paragraphs: ['Due'],
+        action: { label: 'Open in Kept', url: `${PUBLIC_URL}/x?a=1&b=2|<y>` },
+      },
+      PUBLIC_URL,
+    );
+    expect(p.text.endsWith(`<${PUBLIC_URL}/x?a=1&amp;b=2%7C%3Cy%3E|Open in Kept>`)).toBe(true);
   });
 });
 
@@ -188,7 +242,11 @@ describe('sending to Discord and Slack', () => {
     });
     expect(calls.map((c) => c.url)).toEqual([`${DISCORD}?wait=true`, SLACK]);
     expect(calls[0]?.body).toMatchObject({ allowed_mentions: { parse: [] } });
-    expect(calls[1]?.body).toEqual({ text: expect.stringContaining('Drill') });
+    expect(calls[1]?.body).toEqual({
+      text: expect.stringContaining('Drill'),
+      unfurl_links: false,
+      unfurl_media: false,
+    });
     // The hosts are fixed: the instance's private-address setting never applies.
     expect(allowed).toEqual([false, false]);
   });
@@ -232,6 +290,28 @@ describe('sending to Discord and Slack', () => {
       error: 'rate_limited',
     });
     expect(slept).toEqual([250, 1000, 100]);
+  });
+
+  it("lets go of a 429's answer it doesn't read, whether it waits or gives up", async () => {
+    const cancelled: number[] = [];
+    const answer = (n: number, wait: string) => () =>
+      new Response(
+        new ReadableStream({
+          pull: (c) => c.enqueue(new TextEncoder().encode('x'.repeat(1024))),
+          cancel: () => void cancelled.push(n),
+        }),
+        { status: 429, headers: { 'retry-after': wait } },
+      );
+    const fetchFor = stub(
+      [answer(1, '1'), () => new Response('ok', { status: 200 }), answer(2, '60')],
+      [],
+    );
+    const opts = { allowPrivate: false, fetchFor, mail, sleep: async () => {} };
+    expect((await sendRelay({ kind: 'slack', url: SLACK }, text, opts)).ok).toBe(true);
+    expect(await sendRelay({ kind: 'slack', url: SLACK }, text, opts)).toMatchObject({
+      error: 'rate_limited',
+    });
+    expect(cancelled).toEqual([1, 2]);
   });
 
   it('reads at most a few KB of a 429 answer', async () => {

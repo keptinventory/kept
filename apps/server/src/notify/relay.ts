@@ -276,6 +276,8 @@ async function sendChat(
     });
     if (res.status === 429) {
       const wait = await retryAfter(res);
+      // retryAfter read at most 4 KB (or nothing, with a Retry-After header): let go of the rest.
+      await res.body?.cancel().catch(() => {});
       if (attempt === 0 && wait !== null && wait <= CHAT_WAIT_MAX) {
         await sleep(Math.round(wait * 1000));
         continue;

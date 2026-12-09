@@ -72,10 +72,12 @@ Quando il tuo server ha Apprise, incolla uno o più URL Apprise, come `discord:/
 
 Crea un webhook in entrata per il canale in Discord o Slack e incolla il suo URL: quello di
 Discord inizia con `https://discord.com/api/webhooks/`, quello di Slack con `https://hooks.slack.com/services/`. Kept
-pubblica le stesse parole dell’email di promemoria, con un link per tornare a Kept. Nomi e note
-non possono menzionare nessuno né aggiungere un link proprio. Chiunque abbia l’URL può pubblicare
-nel canale, quindi Kept lo conserva cifrato e non lo mostra mai più. **Prova** invia uno ora. Se
-il servizio dice che il webhook non esiste più, rimuovilo e aggiungine uno nuovo.
+pubblica le stesse parole dell’email di promemoria, con un link per tornare a Kept. Tutti in quel
+canale le leggono, compresi i nomi di oggetti, posti e luoghi, quindi scegli un canale privato.
+Nomi e note non possono menzionare nessuno né nascondere un link dietro altre parole; un indirizzo
+web scritto in un nome appare comunque come tale, come nell’email. Chiunque abbia l’URL può
+pubblicare nel canale, quindi Kept lo conserva cifrato e non lo mostra mai più. **Prova** invia uno
+ora. Se il servizio dice che il webhook non esiste più, rimuovilo e aggiungine uno nuovo.
 
 ## Promemoria sui prestiti
 

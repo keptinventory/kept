@@ -69,10 +69,12 @@ Khi máy chủ của bạn có Apprise, dán một hoặc nhiều URL Apprise, n
 
 Tạo một incoming webhook cho kênh trong Discord hoặc Slack, rồi dán URL của nó: URL của Discord
 bắt đầu bằng `https://discord.com/api/webhooks/`, của Slack bằng `https://hooks.slack.com/services/`. Kept đăng cùng lời
-lẽ với email nhắc nhở, kèm một liên kết quay lại Kept. Tên và ghi chú không thể nhắc đến ai hay
-tự thêm liên kết. Ai có URL đều có thể đăng vào kênh, nên Kept giữ nó được mã hóa và không bao giờ
-hiển thị lại. **Kiểm tra** gửi một ngay bây giờ. Nếu dịch vụ báo webhook không còn tồn tại, hãy
-gỡ nó và thêm một cái mới.
+lẽ với email nhắc nhở, kèm một liên kết quay lại Kept. Mọi người trong kênh đó đều đọc được, kể cả
+tên đồ vật, nơi chốn và địa điểm, nên hãy chọn một kênh riêng tư. Tên và ghi chú không thể nhắc
+đến ai hay giấu một liên kết sau những chữ khác; một địa chỉ web viết trong tên vẫn hiện ra như
+một địa chỉ, giống trong email. Ai có URL đều có thể đăng vào kênh, nên Kept giữ nó được mã hóa và
+không bao giờ hiển thị lại. **Kiểm tra** gửi một ngay bây giờ. Nếu dịch vụ báo webhook không còn
+tồn tại, hãy gỡ nó và thêm một cái mới.
 
 ## Lời nhắc cho mượn
 

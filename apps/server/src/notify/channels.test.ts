@@ -1002,6 +1002,8 @@ describe('Discord and Slack channels (#611)', () => {
     expect(chat.calls[0]?.url).toBe(SLACK);
     expect(chat.calls[0]?.body).toEqual({
       text: expect.stringMatching(/<https?:\/\/[^|>]+\/settings\/me\/notifications\|[^>]+>$/),
+      unfurl_links: false,
+      unfurl_media: false,
     });
 
     chat.status = 400;

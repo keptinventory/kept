@@ -30467,7 +30467,7 @@ msgstr "لم يعد خطاف الويب هذا موجودًا. أزله من ه�
 
 #: src/components/notifications/settings/channels.tsx
 msgid "It asked Kept to slow down. Try again in a minute."
-msgstr "طلب من Kept أن يُبطئ. حاول بعد دقيقة."
+msgstr "طلبت الخدمة من Kept أن يُبطئ. حاول مرة أخرى بعد دقيقة."
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"

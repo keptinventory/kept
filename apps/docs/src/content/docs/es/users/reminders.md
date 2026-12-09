@@ -87,10 +87,13 @@ a Discord, Slack, Matrix, Signal y más. Kept mantiene todo esto cifrado y no lo
 
 Crea un webhook entrante para el canal en Discord o Slack y pega su URL: la de Discord empieza
 por `https://discord.com/api/webhooks/`, la de Slack por `https://hooks.slack.com/services/`. Kept publica las mismas
-palabras que el correo de recordatorio, con un enlace de vuelta a Kept. Los nombres y las notas no
-pueden mencionar a nadie ni añadir un enlace propio. Cualquiera con la URL puede publicar en el
-canal, así que Kept la mantiene cifrada y no la muestra de nuevo. **Prueba** envía uno ahora. Si el
-servicio dice que el webhook ya no existe, quítalo y agrega uno nuevo.
+palabras que el correo de recordatorio, con un enlace de vuelta a Kept. Todos en ese canal las
+leen, incluidos los nombres de las cosas, los lugares y las ubicaciones, así que elige un canal
+privado. Los nombres y las notas no pueden mencionar a nadie ni esconder un enlace tras otras
+palabras; una dirección web escrita en un nombre se sigue viendo como tal, igual que en el correo.
+Cualquiera con la URL puede publicar en el canal, así que Kept la mantiene cifrada y no la muestra
+de nuevo. **Prueba** envía uno ahora. Si el servicio dice que el webhook ya no existe, quítalo y
+agrega uno nuevo.
 
 ## Recordatorios de préstamos
 

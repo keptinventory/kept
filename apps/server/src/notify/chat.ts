@@ -11,20 +11,27 @@ import type { Message } from '../mail/message-kit.js';
 //   `https://discord.com/api`, optionally versioned (`/api/v{n}`); Slack's incoming webhook is
 //   `https://hooks.slack.com/services/T…/B…/…`. The host is pinned, https only, no port, user
 //   name, query or fragment, so a channel can never reach anything else (like Telegram's fixed
-//   host). The token's alphabet ([A-Za-z0-9_-]) is inferred from real URLs, not documented.
+//   host). The URL is taken only exactly as written that way (a trailing slash aside): nothing a
+//   parser would quietly rewrite (`:443`, an empty `@`, `?` or `#`, `%2E` segments, backslashes,
+//   tabs, capitals, full-width letters or an ideographic dot in the host). The token's alphabet
+//   ([A-Za-z0-9_-]) is inferred from real URLs, not documented.
 // - The words are the reminder email's (mail/messages-notify.ts through messageFor), not a
 //   push's: the subject (unless the first paragraph repeats it), the paragraphs, and the
 //   action's link. The footnote and the mail's "sent by" lines stay in the mail.
 // - What a person wrote (a thing's name, a place, a title) is inside those words, so the whole
-//   text is neutralised, except links to this Kept itself:
+//   text is neutralised, except links to this Kept itself. It can't mention anyone or hide a link
+//   behind other words; a web address written in a name still shows as one (both services link
+//   a bare URL), as it does in the email:
 //   - Discord: markdown characters are backslash-escaped (no bold, masked link, spoiler, code,
 //     mention or emoji syntax), a line can't open a heading, list or quote, and
 //     `allowed_mentions: {parse: []}` (Discord's documented way to stop every mention) is sent
 //     besides. `flags: SUPPRESS_EMBEDS` (1 << 2): no link previews. `content` holds 2,000
 //     characters at most (Discord's limit).
 //   - Slack: `&`, `<` and `>` become `&amp;`, `&lt;` and `&gt;` (Slack's documented escaping),
-//     so no `<!here>`, `<@U…>` or `<url|text>` can be written; the one link is Kept's own.
-//     4,000 characters at most (Kept's own cap; Slack documents none for webhooks).
+//     so no `<!here>`, `<@U…>` or `<url|text>` can be written; the one `<url|label>` is Kept's
+//     own, its `&` escaped too. `unfurl_links` and `unfurl_media` false: no previews (chat
+//     postMessage's fields; harmless if a webhook ignores them). 4,000 characters at most (Kept's
+//     own cap; Slack documents none for webhooks).
 //   - On both, `@everyone`, `@here` and `@channel` written as words get a word joiner after the
 //     `@`, so they read the same and notify nobody.
 
@@ -58,21 +65,16 @@ export function chatWebhookUrl(kind: ChatChannelKind, raw: string): string {
     throw invalid(EXAMPLES[kind]);
   }
   const path = url.pathname.replace(/\/$/, '');
+  const canonical = `https://${CHAT_HOSTS[kind]}${path}`;
+  // Exactly as typed: a URL a parser had to rewrite into this one is refused, not repaired.
   if (
-    url.protocol !== 'https:' ||
+    (typed !== canonical && typed !== `${canonical}/`) ||
     url.hostname !== CHAT_HOSTS[kind] ||
-    url.port !== '' ||
-    url.username !== '' ||
-    url.password !== '' ||
-    url.search !== '' ||
-    url.hash !== '' ||
-    // `new URL` folds `..`; the typed text must not have needed it.
-    typed.includes('/.') ||
     !PATHS[kind].test(path)
   ) {
     throw invalid(EXAMPLES[kind]);
   }
-  return `https://${CHAT_HOSTS[kind]}${path}`;
+  return canonical;
 }
 
 /** Discord's `content` limit. */
@@ -82,7 +84,7 @@ export const SLACK_MAX = 4000;
 /** Discord's SUPPRESS_EMBEDS message flag. */
 const SUPPRESS_EMBEDS = 1 << 2;
 
-const WORD_JOINER = '⁠';
+const WORD_JOINER = '\u2060';
 const MENTION_WORDS = /@(everyone|here|channel)/gi;
 const quietMentions = (s: string) => s.replace(MENTION_WORDS, `@${WORD_JOINER}$1`);
 
@@ -166,11 +168,13 @@ export function discordPayload(m: Message, publicUrl: string): DiscordPayload {
   };
 }
 
-export type SlackPayload = { text: string };
+export type SlackPayload = { text: string; unfurl_links: false; unfurl_media: false };
 
 export function slackPayload(m: Message, _publicUrl: string): SlackPayload {
   const { title, lines } = linesOf(m);
   const head = [...(title ? [slackText(title)] : []), ...lines.map(slackText)];
-  const tail = m.action ? `<${safeUrl(m.action.url)}|${slackText(m.action.label)}>` : '';
-  return { text: fit(head, tail, SLACK_MAX) };
+  // Slack reads `&amp;` back as `&` inside a link too.
+  const link = (url: string) => safeUrl(url).replace(/&/g, '&amp;');
+  const tail = m.action ? `<${link(m.action.url)}|${slackText(m.action.label)}>` : '';
+  return { text: fit(head, tail, SLACK_MAX), unfurl_links: false, unfurl_media: false };
 }

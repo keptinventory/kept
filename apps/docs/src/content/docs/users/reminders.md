@@ -87,10 +87,12 @@ again. **Test** sends one now.
 
 Make an incoming webhook for the channel in Discord or Slack, and paste its URL: Discord's
 starts with `https://discord.com/api/webhooks/`, Slack's with `https://hooks.slack.com/services/`. Kept posts the same
-words as the reminder email, with a link back to Kept. Names and notes can't mention anyone or
-add a link of their own. Anyone with the URL can post to the channel, so Kept keeps it encrypted
-and never shows it again. **Test** sends one now. If the service says the webhook no longer
-exists, remove it and add a new one.
+words as the reminder email, with a link back to Kept. Everyone in that channel reads them, thing
+names, places and location names included, so pick a private channel. Names and notes can't
+mention anyone or hide a link behind other words; a web address written in a name still shows as
+one, as it does in the email. Anyone with the URL can post to the channel, so Kept keeps it
+encrypted and never shows it again. **Test** sends one now. If the service says the webhook no
+longer exists, remove it and add a new one.
 
 ## Lending reminders
 
