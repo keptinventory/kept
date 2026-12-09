@@ -597,7 +597,7 @@ describe('the ntfy and Telegram senders', () => {
       alert,
       details: {
         scope: 'instance_account',
-        target: 'Zelda Quimby',
+        target: 'Talia',
         unit: 'money',
         used: '173.29',
         limit: '250',
@@ -608,7 +608,7 @@ describe('the ntfy and Telegram senders', () => {
     const failed = {
       mode: 'alert' as const,
       alert: 'backup_failed' as const,
-      details: { error: 'lstat /data/files/Quimby-tax-return.pdf: no such file', lastOk: null },
+      details: { error: 'lstat /data/files/receipt-0042.pdf: no such file', lastOk: null },
     };
     for (const locale of MAIL_LOCALES) {
       const to = recipient({ userId: user, locale, email: null });
@@ -624,7 +624,7 @@ describe('the ntfy and Telegram senders', () => {
           locale,
           { publicUrl: PUBLIC_URL },
         );
-        expect([mail.subject, ...mail.paragraphs].join(' ')).toMatch(/Quimby/);
+        expect([mail.subject, ...mail.paragraphs].join(' ')).toMatch(/Talia|receipt-0042/);
         calls.length = 0;
         expect(await senders.ntfy?.send(ntfy, to, message)).toEqual({ status: 'sent' });
         expect(await senders.discord?.send(discord, to, message)).toEqual({ status: 'sent' });
@@ -633,11 +633,13 @@ describe('the ntfy and Telegram senders', () => {
         expect(String(pushed?.message)).not.toBe('');
         expect(String(posted?.content)).not.toBe('');
         for (const text of [JSON.stringify(pushed), JSON.stringify(posted)]) {
-          expect(text, `${locale} ${message.alert}`).not.toMatch(/Quimby|Zelda|173|250|lstat/);
+          expect(text, `${locale} ${message.alert}`).not.toMatch(
+            /Talia|receipt-0042|173|250|lstat/,
+          );
         }
         // A push to the admin's device says no more (it reaches a lock screen).
         const push = alertPush(locale, PUBLIC_URL, message);
-        expect(JSON.stringify(push)).not.toMatch(/Quimby|Zelda|173|250|lstat/);
+        expect(JSON.stringify(push)).not.toMatch(/Talia|receipt-0042|173|250|lstat/);
       }
     }
   });

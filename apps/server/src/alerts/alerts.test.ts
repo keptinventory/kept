@@ -391,30 +391,50 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
   });
 
   it('says whether any admin would hear an alert now, for Admin → Alerts', async () => {
-    const reached = (mail: boolean) => anyAdminReached(db.pools, { mailConfigured: mail });
-    // By default: email when the server sends mail; push only with a device.
-    expect(await reached(true)).toBe(true);
-    expect(await reached(false)).toBe(false);
+    const server = { mailConfigured: false, pushAvailable: true, appriseConfigured: true };
+    const reached = (over: Partial<typeof server> = {}) =>
+      anyAdminReached(db.pools, { ...server, ...over });
+    // The email channel row everyone gets on opening their settings is not a way through: only
+    // the server's mail is.
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.notification_channels (user_id, kind, verified_at)
+         VALUES ($1, 'email', now())`,
+        [admin.userId],
+      ),
+    );
+    expect(await reached()).toBe(false);
+    expect(await reached({ mailConfigured: true })).toBe(true);
+    // Push: a device, and push set up on this server.
     await addDevice(admin.userId);
-    expect(await reached(false)).toBe(true);
+    expect(await reached()).toBe(true);
+    expect(await reached({ pushAvailable: false })).toBe(false);
     // All off: nobody, mail or not.
     await choose(admin.userId, 'email', false);
     await choose(admin.userId, 'webpush', false);
-    expect(await reached(true)).toBe(false);
+    expect(await reached({ mailConfigured: true })).toBe(false);
+    // Apprise counts only with KEPT_APPRISE_URL set.
+    const apprise = await addChannel(admin.userId, 'apprise');
+    await choose(admin.userId, 'apprise', true);
+    expect(await reached()).toBe(true);
+    expect(await reached({ appriseConfigured: false })).toBe(false);
+    await ownerTx(db, (c) =>
+      c.query('DELETE FROM public.notification_channels WHERE id = $1', [apprise]),
+    );
     // A channel on gets through, until it is marked failing.
     const ntfy = await addChannel(admin.userId, 'ntfy');
     await choose(admin.userId, 'ntfy', true);
-    expect(await reached(false)).toBe(true);
+    expect(await reached()).toBe(true);
     await ownerTx(db, (c) =>
       c.query('UPDATE public.notification_channels SET failing_since = now() WHERE id = $1', [
         ntfy,
       ]),
     );
-    expect(await reached(false)).toBe(false);
+    expect(await reached()).toBe(false);
     // Someone who isn't an instance admin doesn't count.
     await addChannel(bob.userId, 'slack');
     await choose(bob.userId, 'slack', true);
-    expect(await reached(true)).toBe(false);
+    expect(await reached({ mailConfigured: true })).toBe(false);
   });
 
   it('only the channels this server can send: no Apprise sender, no Apprise message', async () => {
@@ -603,6 +623,15 @@ describe('GET /api/v1/admin/alerts and /status', () => {
     await resolveAlert(db.pools, 'closed-one');
 
     expect((await call(t, '/api/v1/admin/alerts', { as: bob })).statusCode).toBe(403);
+    // The admin has opened their notification settings (an email channel row), but this test app
+    // sends no mail: still nobody is told (#612).
+    await ownerTx(db, (c) =>
+      c.query(
+        `INSERT INTO public.notification_channels (user_id, kind, verified_at)
+         VALUES ($1, 'email', now()) ON CONFLICT DO NOTHING`,
+        [admin.userId],
+      ),
+    );
     const open = await call(t, '/api/v1/admin/alerts', { as: admin });
     expect(open.statusCode).toBe(200);
     expect(open.json()).toEqual({

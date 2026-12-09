@@ -245,12 +245,13 @@ export async function raiseAlert(
 /**
  * Whether any instance admin would hear an alert raised now (#612): one with email on while this
  * server sends mail, or with a channel on that isn't marked Failing since (push: with a device
- * subscribed). Admin → Alerts says so when nobody would. Cheap and close, not a send: an Apprise
- * or push channel counts even when the server can't reach its relay at the moment.
+ * subscribed and push set up here; Apprise: with KEPT_APPRISE_URL set). The same test as the
+ * settings row's warning (kinds.tsx reachesYou). Admin → Alerts says so when nobody would. Cheap
+ * and close, not a send: a relay that is down right now still counts.
  */
 export async function anyAdminReached(
   pools: Pick<Pools, 'system'>,
-  opts: { mailConfigured: boolean },
+  opts: { mailConfigured: boolean; pushAvailable: boolean; appriseConfigured: boolean },
 ): Promise<boolean> {
   const defaults = ADMIN_ALERT_CHANNELS.filter((c) => adminAlertDefault(c));
   return withSystem(pools.system, async (_tx, client) => {
@@ -271,10 +272,19 @@ export async function anyAdminReached(
                 SELECT 1 FROM public.notification_channels c
                   JOIN wants w ON w.user_id = c.user_id AND w.channel = c.kind
                  WHERE w.enabled AND c.failing_since IS NULL
-                   AND (c.kind <> 'webpush' OR EXISTS (
+                   -- Everyone's email channel row: email is the first EXISTS's, on $1.
+                   AND c.kind <> 'email'
+                   AND (c.kind <> 'webpush' OR ($4 AND EXISTS (
                          SELECT 1 FROM public.push_subscriptions s WHERE s.user_id = c.user_id)))
+                   AND (c.kind <> 'apprise' OR $5))
               AS reached`,
-      [opts.mailConfigured, [...ADMIN_ALERT_CHANNELS], defaults],
+      [
+        opts.mailConfigured,
+        [...ADMIN_ALERT_CHANNELS],
+        defaults,
+        opts.pushAvailable,
+        opts.appriseConfigured,
+      ],
     );
     return rows[0]?.reached ?? false;
   });
