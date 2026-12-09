@@ -5,6 +5,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { SIGNUP_OPEN_KEY } from '../accounts/sign-up.js';
 import { SSRF_ALLOW_PRIVATE_KEY } from '../ai/runtime.js';
+import { anyAdminReached } from '../alerts/alerts.js';
 import { audited } from '../audit/audited.js';
 import { signInStatus } from '../auth/auth.js';
 import { googleStatus } from '../auth/google.js';
@@ -673,7 +674,13 @@ export async function adminRoutes(app: KeptApp, deps: AdminDeps): Promise<void> 
         schema: {
           querystring: paginationQuery.extend({ state: z.enum(['open', 'all']).default('open') }),
           response: {
-            200: z.object({ alerts: z.array(AdminAlert), nextCursor: z.string().nullable() }),
+            200: z.object({
+              alerts: z.array(AdminAlert),
+              nextCursor: z.string().nullable(),
+              /** No instance admin would hear an alert raised now (#612): all off, or nothing
+               * they chose gets through. */
+              nobodyTold: z.boolean(),
+            }),
           },
         },
       },
@@ -716,6 +723,7 @@ export async function adminRoutes(app: KeptApp, deps: AdminDeps): Promise<void> 
             rows.length > limit && last
               ? encodeCursor([last.last_at.toISOString(), last.id])
               : null,
+          nobodyTold: !(await anyAdminReached(pools, { mailConfigured: deps.mailConfigured })),
         };
       },
     );

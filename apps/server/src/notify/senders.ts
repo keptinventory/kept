@@ -147,29 +147,51 @@ export function chatMail(
     );
   }
   if (message.mode === 'test') return messageFor({ kind: 'channel-test', to: '' }, locale, ctx);
-  if (message.mode === 'alert') {
-    return messageFor(
-      { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
-      locale,
-      ctx,
-    );
-  }
+  if (message.mode === 'alert') return roomAlert(locale, publicUrl, message, region);
   return null;
 }
 
-/** An admin alert as a push: its mail's subject and first line, linking where the mail does,
- * its dates written for the reader's `region` (#500). */
+/**
+ * An admin alert as a push or a chat message may say it (#612, D413): the mail's words, less
+ * what a shared room must not see. A Discord channel or an ntfy topic can be read by people who
+ * aren't admins, so tenant data (an account's name and its AI spend) and raw error text (which
+ * can carry a file's name or path) stay in the email and Admin → Alerts. The other kinds carry
+ * none: counts, dates, disk figures and the provider's name are the server's, and
+ * `webhook_failing` never names its hook or location (webhooks/deliver.ts).
+ */
+function roomAlert(
+  locale: ReturnType<typeof mailLocale>,
+  publicUrl: string,
+  message: Extract<ChannelMessage, { mode: 'alert' }>,
+  region?: string | null,
+): Message {
+  const details = { ...message.details };
+  // How many of the mail's first paragraphs carry it: each language writes them in this order.
+  let withheld = 0;
+  if (
+    (message.alert === 'ai_instance_cap_warning' || message.alert === 'ai_instance_cap_reached') &&
+    details.scope === 'instance_account'
+  ) {
+    details.target = ''; // "the allowance on this server's AI key"
+    withheld = 1; // its spend
+  }
+  if (message.alert === 'backup_failed' || message.alert === 'backup_verify_failed') withheld = 1;
+  const m = messageFor({ kind: 'admin-alert', to: '', alert: message.alert, details }, locale, {
+    publicUrl,
+    region: region ?? null,
+  });
+  return { ...m, paragraphs: m.paragraphs.slice(withheld) };
+}
+
+/** An admin alert as a push: its room-safe words' subject and first line (roomAlert), linking
+ * where the mail does, its dates written for the reader's `region` (#500). */
 export function alertPush(
   locale: ReturnType<typeof mailLocale>,
   publicUrl: string,
   message: Extract<ChannelMessage, { mode: 'alert' }>,
   region?: string | null,
 ): PushPayload {
-  const m = messageFor(
-    { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
-    locale,
-    { publicUrl, region: region ?? null },
-  );
+  const m = roomAlert(locale, publicUrl, message, region);
   const url = m.action ? new URL(m.action.url).pathname : '/admin/status';
   return { title: m.subject, body: m.paragraphs[0] ?? '', url, tag: `alert-${message.alert}` };
 }

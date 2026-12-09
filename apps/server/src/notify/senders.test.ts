@@ -566,4 +566,79 @@ describe('the ntfy and Telegram senders', () => {
     ).rows;
     expect(row?.failing_since).not.toBeNull();
   });
+
+  it('keeps tenant data out of an admin alert in a shared room: no account name, spend or raw error (#612, D413)', async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const senders = createChannelSenders(
+      deps({
+        keyring: () => keyring,
+        transport: {
+          relayFetch: () =>
+            (async (_input: string | URL | Request, init?: RequestInit) => {
+              calls.push(JSON.parse(String(init?.body)));
+              return Response.json({ ok: true });
+            }) as typeof fetch,
+        },
+      }),
+    );
+    const user = await seedUser(db, 'alert-tenant');
+    const ntfy = await relayChannelOf(user, {
+      kind: 'ntfy',
+      server: 'https://ntfy.example.org/',
+      topic: 'kept-admin',
+      token: null,
+    });
+    const discord = await relayChannelOf(user, {
+      kind: 'discord',
+      url: `https://discord.com/api/webhooks/42/${'t'.repeat(60)}`,
+    });
+    const cap = (alert: 'ai_instance_cap_warning' | 'ai_instance_cap_reached') => ({
+      mode: 'alert' as const,
+      alert,
+      details: {
+        scope: 'instance_account',
+        target: 'Zelda Quimby',
+        unit: 'money',
+        used: '173.29',
+        limit: '250',
+        currency: 'USD',
+        pausedUntil: '2031-02-01T00:00:00.000Z',
+      },
+    });
+    const failed = {
+      mode: 'alert' as const,
+      alert: 'backup_failed' as const,
+      details: { error: 'lstat /data/files/Quimby-tax-return.pdf: no such file', lastOk: null },
+    };
+    for (const locale of MAIL_LOCALES) {
+      const to = recipient({ userId: user, locale, email: null });
+      for (const message of [
+        cap('ai_instance_cap_warning'),
+        cap('ai_instance_cap_reached'),
+        failed,
+        { ...failed, alert: 'backup_verify_failed' as const },
+      ]) {
+        // The email still names the account and its spend; the rooms don't.
+        const mail = messageFor(
+          { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
+          locale,
+          { publicUrl: PUBLIC_URL },
+        );
+        expect([mail.subject, ...mail.paragraphs].join(' ')).toMatch(/Quimby/);
+        calls.length = 0;
+        expect(await senders.ntfy?.send(ntfy, to, message)).toEqual({ status: 'sent' });
+        expect(await senders.discord?.send(discord, to, message)).toEqual({ status: 'sent' });
+        const [pushed, posted] = calls;
+        expect(String(pushed?.title)).not.toBe('');
+        expect(String(pushed?.message)).not.toBe('');
+        expect(String(posted?.content)).not.toBe('');
+        for (const text of [JSON.stringify(pushed), JSON.stringify(posted)]) {
+          expect(text, `${locale} ${message.alert}`).not.toMatch(/Quimby|Zelda|173|250|lstat/);
+        }
+        // A push to the admin's device says no more (it reaches a lock screen).
+        const push = alertPush(locale, PUBLIC_URL, message);
+        expect(JSON.stringify(push)).not.toMatch(/Quimby|Zelda|173|250|lstat/);
+      }
+    }
+  });
 });

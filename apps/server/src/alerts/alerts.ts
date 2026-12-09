@@ -191,6 +191,10 @@ export async function raiseAlert(
   }
   let pushed = 0;
   let relayed = 0;
+  // Routes whose webhook was deleted at Discord or Slack (a 404): nothing can reach them, so
+  // they aren't a try. Counted as one, an admin whose only route is gone would give the claim
+  // back and call the dead URL every 15 minutes.
+  let gone = 0;
   const profiles = new Map(raised.profiles.map((p) => [p.userId, p]));
   for (const route of raised.routes) {
     const p = profiles.get(route.userId);
@@ -213,11 +217,12 @@ export async function raiseAlert(
         deps.log?.error({ err, alert: kind, channel: route.kind }, 'admin alert send failed');
         return null;
       });
+    if (outcome?.status === 'skipped' && outcome.error === 'webhook_gone') gone += 1;
     if (outcome?.status !== 'sent') continue;
     if (route.kind === 'webpush') pushed += 1;
     else relayed += 1;
   }
-  const tried = raised.mailTo.length + raised.routes.length;
+  const tried = raised.mailTo.length + raised.routes.length - gone;
   if (raised.claimed && tried > 0 && mailed + pushed + relayed === 0) {
     // Nobody got it: give the claim back, so the next check tries again.
     await withSystem(deps.pools.system, (_tx, client) =>
@@ -235,6 +240,44 @@ export async function raiseAlert(
     pushed,
     relayed,
   };
+}
+
+/**
+ * Whether any instance admin would hear an alert raised now (#612): one with email on while this
+ * server sends mail, or with a channel on that isn't marked Failing since (push: with a device
+ * subscribed). Admin → Alerts says so when nobody would. Cheap and close, not a send: an Apprise
+ * or push channel counts even when the server can't reach its relay at the moment.
+ */
+export async function anyAdminReached(
+  pools: Pick<Pools, 'system'>,
+  opts: { mailConfigured: boolean },
+): Promise<boolean> {
+  const defaults = ADMIN_ALERT_CHANNELS.filter((c) => adminAlertDefault(c));
+  return withSystem(pools.system, async (_tx, client) => {
+    const { rows } = await client.query<{ reached: boolean }>(
+      `WITH admins AS (SELECT user_id, email FROM kept.instance_admin_recipients()),
+            wants AS (
+              SELECT a.user_id, ch.channel,
+                     COALESCE(p.enabled, ch.channel = ANY($3::text[])) AS enabled
+                FROM admins a
+                CROSS JOIN unnest($2::text[]) AS ch(channel)
+                LEFT JOIN public.notification_preferences p
+                  ON p.user_id = a.user_id AND p.kind = 'admin_alert'
+                 AND p.location_id IS NULL AND p.channel = ch.channel)
+       SELECT EXISTS (
+                SELECT 1 FROM admins a JOIN wants w USING (user_id)
+                 WHERE $1 AND a.email IS NOT NULL AND w.channel = 'email' AND w.enabled)
+           OR EXISTS (
+                SELECT 1 FROM public.notification_channels c
+                  JOIN wants w ON w.user_id = c.user_id AND w.channel = c.kind
+                 WHERE w.enabled AND c.failing_since IS NULL
+                   AND (c.kind <> 'webpush' OR EXISTS (
+                         SELECT 1 FROM public.push_subscriptions s WHERE s.user_id = c.user_id)))
+              AS reached`,
+      [opts.mailConfigured, [...ADMIN_ALERT_CHANNELS], defaults],
+    );
+    return rows[0]?.reached ?? false;
+  });
 }
 
 /** Resolves the alert `dedupeKey` if it is open. Returns whether it was. */

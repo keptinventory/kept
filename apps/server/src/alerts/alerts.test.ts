@@ -15,6 +15,7 @@ import { runScan } from '../reminders/scan.js';
 import { REMINDER_SCAN_KEY } from '../reminders/status.js';
 import {
   type AlertDeps,
+  anyAdminReached,
   checkAdminAlerts,
   FAILED_JOBS_PER_HOUR,
   raiseAlert,
@@ -226,9 +227,11 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
   type Sent = { kind: string; userId: string; channelId: string; message: ChannelMessage };
   let relayed: Sent[];
   let fail: Set<string>;
+  let gone: Set<string>;
   const recordingSender = (kind: string): ChannelSender => ({
     send: async (target, _to, message) => {
       relayed.push({ kind, userId: target.userId, channelId: target.id, message });
+      if (gone.has(kind)) return { status: 'skipped', error: 'webhook_gone' };
       return fail.has(kind) ? { status: 'failed', error: 'http_500' } : { status: 'sent' };
     },
   });
@@ -279,6 +282,7 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
   beforeEach(() => {
     relayed = [];
     fail = new Set();
+    gone = new Set();
   });
 
   it('goes to the channels the admin turned on, and not by email once email is off', async () => {
@@ -366,6 +370,51 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
     expect((await alertRow('route-8')).mailed_at).toBeNull();
     fail.clear();
     expect((await raiseAlert(routed(), 'backup_failed', 'route-8', {})).relayed).toBe(1);
+  });
+
+  it('a deleted Discord webhook isn’t a try: the claim stays, so it isn’t called every 15 minutes', async () => {
+    await addChannel(admin.userId, 'discord');
+    await choose(admin.userId, 'email', false);
+    await choose(admin.userId, 'discord', true);
+    gone.add('discord');
+    expect((await raiseAlert(routed(), 'backup_failed', 'route-10', {})).relayed).toBe(0);
+    expect((await alertRow('route-10')).mailed_at).not.toBeNull();
+    await raiseAlert(routed(), 'backup_failed', 'route-10', {});
+    expect(relayed.map((x) => x.kind)).toEqual(['discord']);
+
+    // A real failure beside it still gives the claim back.
+    await addChannel(admin.userId, 'telegram');
+    await choose(admin.userId, 'telegram', true);
+    fail.add('telegram');
+    await raiseAlert(routed(), 'backup_failed', 'route-11', {});
+    expect((await alertRow('route-11')).mailed_at).toBeNull();
+  });
+
+  it('says whether any admin would hear an alert now, for Admin → Alerts', async () => {
+    const reached = (mail: boolean) => anyAdminReached(db.pools, { mailConfigured: mail });
+    // By default: email when the server sends mail; push only with a device.
+    expect(await reached(true)).toBe(true);
+    expect(await reached(false)).toBe(false);
+    await addDevice(admin.userId);
+    expect(await reached(false)).toBe(true);
+    // All off: nobody, mail or not.
+    await choose(admin.userId, 'email', false);
+    await choose(admin.userId, 'webpush', false);
+    expect(await reached(true)).toBe(false);
+    // A channel on gets through, until it is marked failing.
+    const ntfy = await addChannel(admin.userId, 'ntfy');
+    await choose(admin.userId, 'ntfy', true);
+    expect(await reached(false)).toBe(true);
+    await ownerTx(db, (c) =>
+      c.query('UPDATE public.notification_channels SET failing_since = now() WHERE id = $1', [
+        ntfy,
+      ]),
+    );
+    expect(await reached(false)).toBe(false);
+    // Someone who isn't an instance admin doesn't count.
+    await addChannel(bob.userId, 'slack');
+    await choose(bob.userId, 'slack', true);
+    expect(await reached(true)).toBe(false);
   });
 
   it('only the channels this server can send: no Apprise sender, no Apprise message', async () => {
@@ -569,6 +618,8 @@ describe('GET /api/v1/admin/alerts and /status', () => {
         },
       ],
       nextCursor: null,
+      // This test app sends no mail and the admin has no other channel (#612).
+      nobodyTold: true,
     });
     const all = await call(t, '/api/v1/admin/alerts?state=all&limit=1', { as: admin });
     const page = all.json() as { alerts: { kind: string }[]; nextCursor: string };
