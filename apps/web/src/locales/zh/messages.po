@@ -22054,3 +22054,39 @@ msgstr "AI 在此照片中未找到任何东西"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "洗碗机"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "这个 Webhook 已不存在。请在这里移除它，再添加一个新的。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "服务要求 Kept 放慢发送速度。请一分钟后再试。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "添加 Discord"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "添加 Slack"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "在 Discord 频道中发送提醒，文字与提醒邮件相同。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "在 Slack 频道中发送提醒，文字与提醒邮件相同。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "Discord 给你的 Webhook URL，例如 https://discord.com/api/webhooks/…。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "Slack 给你的传入 Webhook URL，例如 https://hooks.slack.com/services/…。"

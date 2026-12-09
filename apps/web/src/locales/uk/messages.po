@@ -32447,3 +32447,39 @@ msgstr "ШІ нічого не знайшов на цьому фото"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Посудомийна машина"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Цього вебхука більше немає. Видаліть його тут і додайте новий."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "Сервіс попросив Kept надсилати повільніше. Спробуйте за хвилину."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Додати Discord"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Додати Slack"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Нагадування в каналі Discord тими самими словами, що й лист-нагадування."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Нагадування в каналі Slack тими самими словами, що й лист-нагадування."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL вебхука"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "URL вебхука, який дає вам Discord, наприклад https://discord.com/api/webhooks/…."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "URL вхідного вебхука, який дає вам Slack, наприклад https://hooks.slack.com/services/…."

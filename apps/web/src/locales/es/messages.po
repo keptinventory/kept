@@ -30460,3 +30460,39 @@ msgstr "La IA no encontró nada en esta foto"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Lavavajillas"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Ese webhook ya no existe. Quítalo aquí y agrega uno nuevo."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "El servicio pidió a Kept que vaya más despacio. Inténtalo de nuevo en un minuto."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Agregar Discord"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Agregar Slack"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Recordatorios en un canal de Discord, con las mismas palabras que el correo de recordatorio."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Recordatorios en un canal de Slack, con las mismas palabras que el correo de recordatorio."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL del webhook"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "La URL del webhook que te da Discord, como https://discord.com/api/webhooks/…."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "La URL del webhook entrante que te da Slack, como https://hooks.slack.com/services/…."

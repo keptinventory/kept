@@ -30460,3 +30460,39 @@ msgstr "لم يجد الذكاء الاصطناعي شيئًا في هذه ال�
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "غسالة صحون"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "لم يعد خطاف الويب هذا موجودًا. أزله من هنا وأضف واحدًا جديدًا."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "طلب من Kept أن يُبطئ. حاول بعد دقيقة."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "إضافة Discord"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "إضافة Slack"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "تذكيرات في قناة Discord، بكلمات رسالة التذكير البريدية نفسها."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "تذكيرات في قناة Slack، بكلمات رسالة التذكير البريدية نفسها."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "رابط خطاف الويب"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "رابط خطاف الويب الذي يعطيك إياه Discord، مثل https://discord.com/api/webhooks/…."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "رابط خطاف الويب الوارد الذي يعطيك إياه Slack، مثل https://hooks.slack.com/services/…."

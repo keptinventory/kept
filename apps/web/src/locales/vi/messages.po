@@ -22502,3 +22502,39 @@ msgstr "AI không tìm thấy gì trong ảnh này"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Máy rửa bát"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Webhook này không còn tồn tại. Hãy gỡ nó ở đây và thêm một cái mới."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "Dịch vụ yêu cầu Kept gửi chậm lại. Hãy thử lại sau một phút."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Thêm Discord"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Thêm Slack"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Lời nhắc trong một kênh Discord, cùng lời lẽ với email nhắc nhở."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Lời nhắc trong một kênh Slack, cùng lời lẽ với email nhắc nhở."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL webhook"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "URL webhook mà Discord cung cấp cho bạn, như https://discord.com/api/webhooks/…."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "URL incoming webhook mà Slack cung cấp cho bạn, như https://hooks.slack.com/services/…."
