@@ -4285,8 +4285,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept opens from its own icon, full screen, and works offline."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
 
 #: src/routes/_app/admin.status.tsx
 msgid "Kept safe"
@@ -30496,3 +30496,19 @@ msgstr "The webhook URL Discord gives you, like https://discord.com/api/webhooks
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Admin alerts"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "About this server: set it under All locations."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Problems with this server. Always listed in Admin → Alerts too."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."

@@ -4285,8 +4285,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept s’ouvre depuis sa propre icône, en plein écran, et fonctionne hors ligne."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept affiche une alerte ici, et envoie un e-mail aux administrateurs de l’instance au plus une fois par jour, quand quelque chose sur le serveur nécessite une intervention humaine."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept affiche une alerte ici quand quelque chose sur le serveur nécessite une intervention humaine, et prévient chaque administrateur de l’instance au plus une fois par jour, sur les canaux choisis dans ses réglages de notifications."
 
 #: src/routes/_app/admin.status.tsx
 msgid "Kept safe"
@@ -30496,3 +30496,19 @@ msgstr "L’URL du webhook que Discord vous donne, comme https://discord.com/api
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "L’URL du webhook entrant que Slack vous donne, comme https://hooks.slack.com/services/…."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Alertes d’administration"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Concerne ce serveur : réglez-le dans Tous les lieux."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Problèmes de ce serveur. Toujours listés aussi dans Administration → Alertes."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Rien ici ne vous parvient pour l’instant. Les alertes d’administration n’apparaissent que dans Administration → Alertes."

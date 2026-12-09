@@ -2975,8 +2975,8 @@ msgstr "服务器上的 Kept 版本低于此应用，请联系管理员更新。
 msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept 将以独立图标全屏打开，并支持离线使用。"
 
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "当服务器出现需要人工处理的事项时，Kept 会在此发出告警，并每天最多向实例管理员发送一封邮件通知。"
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "当服务器出现需要人工处理的事项时，Kept 会在此发出告警，并每天最多一次，通过每位实例管理员在通知设置中选择的渠道通知他们。"
 
 msgid "Kept safe"
 msgstr "保存完好"
@@ -22090,3 +22090,19 @@ msgstr "Discord 给你的 Webhook URL，例如 https://discord.com/api/webhooks/
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "Slack 给你的传入 Webhook URL，例如 https://hooks.slack.com/services/…。"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "管理告警"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "关于此服务器：请在「所有空间」下设置。"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "此服务器的问题。也始终列在「管理 → 告警」中。"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "目前这里没有任何方式能通知到你。管理告警只会显示在「管理 → 告警」中。"

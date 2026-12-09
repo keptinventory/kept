@@ -2979,8 +2979,8 @@ msgstr "Kept trên máy chủ cũ hơn ứng dụng này; hãy hỏi quản tr�
 msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept mở từ biểu tượng riêng của nó, toàn màn hình, và hoạt động ngoại tuyến."
 
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept đưa ra cảnh báo tại đây, và gửi email cho các quản trị viên máy chủ tối đa một lần mỗi ngày, khi có việc trên máy chủ cần người xử lý."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept đưa ra cảnh báo tại đây khi có việc trên máy chủ cần người xử lý, và báo cho từng quản trị viên máy chủ tối đa một lần mỗi ngày, qua các kênh họ đã chọn trong cài đặt thông báo."
 
 msgid "Kept safe"
 msgstr "Đã cất an toàn"
@@ -22538,3 +22538,19 @@ msgstr "URL webhook mà Discord cung cấp cho bạn, như https://discord.com/a
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "URL incoming webhook mà Slack cung cấp cho bạn, như https://hooks.slack.com/services/…."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Cảnh báo quản trị"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Về máy chủ này: đặt trong Tất cả các địa điểm."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Sự cố của máy chủ này. Luôn được liệt kê cả trong Quản trị → Cảnh báo."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Hiện không kênh nào ở đây đến được bạn. Cảnh báo quản trị chỉ hiện trong Quản trị → Cảnh báo."

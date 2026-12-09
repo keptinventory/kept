@@ -13864,8 +13864,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept відкривається з власної іконки на весь екран і працює офлайн."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept показує тут попередження й надсилає адміністраторам сервера лист щонайбільше раз на день, коли щось на сервері потребує людини."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept показує тут попередження, коли щось на сервері потребує людини, і щонайбільше раз на день повідомляє кожного адміністратора сервера каналами, які він вибрав у своїх налаштуваннях сповіщень."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -32483,3 +32483,19 @@ msgstr "URL вебхука, який дає вам Discord, наприклад h
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "URL вхідного вебхука, який дає вам Slack, наприклад https://hooks.slack.com/services/…."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Попередження адміністрування"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Стосується цього сервера: задайте його в розділі «Усі локації»."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Проблеми з цим сервером. Завжди є також в «Адміністрування → Попередження»."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Зараз ніщо з цього до вас не доходить. Попередження адміністрування видно лише в «Адміністрування → Попередження»."

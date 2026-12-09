@@ -4285,8 +4285,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept se abre desde su propio icono, a pantalla completa y funciona sin conexión."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept crea una alerta aquí y envía un correo a los administradores de la instancia como máximo una vez al día, cuando algo del servidor necesita atención de una persona."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept crea una alerta aquí cuando algo del servidor necesita atención de una persona, y avisa a cada administrador de la instancia como máximo una vez al día, por los canales que eligió en sus ajustes de notificaciones."
 
 #: src/routes/_app/admin.status.tsx
 msgid "Kept safe"
@@ -30496,3 +30496,19 @@ msgstr "La URL del webhook que te da Discord, como https://discord.com/api/webho
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "La URL del webhook entrante que te da Slack, como https://hooks.slack.com/services/…."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Alertas de administración"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Sobre este servidor: configúralo debajo de Todas las ubicaciones."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Problemas con este servidor. Siempre aparecen también en Admin → Alertas."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Nada de esto te llega ahora. Las alertas de administración solo aparecen en Admin → Alertas."

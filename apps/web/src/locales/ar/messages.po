@@ -4285,8 +4285,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "يفتح Kept من أيقونته بملء الشاشة، ويعمل دون اتصال."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "يرفع Kept تنبيهًا هنا، ويراسل مشرفي الخادم مرة واحدة في اليوم على الأكثر، عندما يحتاج شيء على الخادم إلى تدخّل شخص."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "يرفع Kept تنبيهًا هنا عندما يحتاج شيء على الخادم إلى تدخّل شخص، ويُبلغ كل مشرف للخادم مرة واحدة في اليوم على الأكثر، عبر القنوات التي اختارها في إعدادات الإشعارات."
 
 #: src/routes/_app/admin.status.tsx
 msgid "Kept safe"
@@ -30496,3 +30496,19 @@ msgstr "رابط خطاف الويب الذي يعطيك إياه Discord، مث
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 msgstr "رابط خطاف الويب الوارد الذي يعطيك إياه Slack، مثل https://hooks.slack.com/services/…."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "تنبيهات الإدارة"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "عن هذا الخادم: اضبطه من «كل المواقع»."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "مشكلات هذا الخادم. تظهر دائمًا في الإدارة ← التنبيهات أيضًا."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "لا شيء هنا يصلك الآن. تظهر تنبيهات الإدارة في الإدارة ← التنبيهات فقط."
