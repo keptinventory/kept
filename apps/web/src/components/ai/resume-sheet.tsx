@@ -18,7 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { amountText, readAmount } from '@/lib/amount';
 import { useFormat } from '@/lib/format';
 import { useCapWho } from './cap-bars';
-import { useMoney } from './labels';
+import { tokensOf, useMoney } from './labels';
 
 /** 25% above what was used, rounded up to a cent (or a thousand tokens). */
 export function raisedBy25(used: number, tokens = false): string {
@@ -113,7 +113,8 @@ function ResumeForm({ cap, close }: { cap: AiCap; close: () => void }) {
   });
   /** The raise as typed: money read by the reader's language (#474), or tokens. */
   const raised = (): number => {
-    if (!cap.monthlyCap) return Number(raise);
+    // Tokens in the reader's format (#677): "1.000.000" is a million in German.
+    if (!cap.monthlyCap) return tokensOf(raise) ?? Number.NaN;
     try {
       return Number(readAmount(raise));
     } catch {
@@ -124,7 +125,7 @@ function ResumeForm({ cap, close }: { cap: AiCap; close: () => void }) {
   const raiseBody = (): ResumeAiBody =>
     cap.monthlyCap
       ? { raiseTo: { amount: raised().toFixed(2), currency: cap.monthlyCap.currency } }
-      : { raiseTo: { tokens: Math.round(Number(raise)) } };
+      : { raiseTo: { tokens: raised() } };
 
   return (
     <div className="grid gap-4">

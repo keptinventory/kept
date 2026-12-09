@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderUI } from '@/test/render';
-import { useFailureReason } from './labels';
+import { tokensOf, useFailureReason } from './labels';
 
 function Reason({ code }: { code: string }) {
   const why = useFailureReason();
@@ -21,5 +21,24 @@ describe('useFailureReason', () => {
     expect(
       screen.queryByText('the request was more than the plan allows in one minute'),
     ).toBeNull();
+  });
+});
+
+describe('tokensOf', () => {
+  it('reads tokens in the reader’s format: "1.000.000" is a million in German, never one', () => {
+    expect(tokensOf('1.000.000', 'de-DE')).toBe(1_000_000);
+    expect(tokensOf('1.000', 'de-DE')).toBe(1000);
+    expect(tokensOf('1,000,000', 'en-US')).toBe(1_000_000);
+    expect(tokensOf('1 000 000', 'fr-FR')).toBe(1_000_000);
+    expect(tokensOf('1_000_000', 'en-US')).toBe(1_000_000);
+    expect(tokensOf('٢٠٠٠٠', 'ar-EG')).toBe(20000);
+  });
+
+  it('is null for nothing, a fraction, zero or below', () => {
+    expect(tokensOf('', 'en-US')).toBeNull();
+    expect(tokensOf('2,5', 'de-DE')).toBeNull();
+    expect(tokensOf('0', 'en-US')).toBeNull();
+    expect(tokensOf('-5', 'en-US')).toBeNull();
+    expect(tokensOf('lots', 'en-US')).toBeNull();
   });
 });

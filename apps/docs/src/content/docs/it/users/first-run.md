@@ -104,7 +104,8 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 - **Gli importi** si leggono come li scrive la tua regione. Dove la virgola è il separatore decimale,
   come in Italia, `1.234` è milleduecentotrentaquattro e `12,50` è dodici e mezzo. Un importo che
   si può leggere in due modi, come `0.125`, viene rifiutato invece che indovinato.
-  Le quantità e i campi numerici si leggono allo stesso modo.
+  Le quantità, i campi numerici, le letture dei contatori, le pianificazioni, i tassi di cambio e
+  i prezzi e i limiti dell'IA si leggono allo stesso modo.
 - **Formato data**: **Predefinito** (29 ott, con l'anno soltanto per altri anni), 29 ott 2026,
   29/10/2026 o 2026-10-29 (come li scrive il Regno Unito). Ogni scelta mostra la data odierna scritta in quel modo, nella tua regione. Le date di acquisto e
   di garanzia mostrano sempre l'anno.

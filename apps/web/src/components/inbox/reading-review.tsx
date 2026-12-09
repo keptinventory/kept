@@ -14,25 +14,26 @@ import { captureApi } from '@/api/capture/queries';
 import type { InboxReadingBody } from '@/api/capture/types';
 import { Pill } from '@/components/page';
 import { PathText } from '@/components/places/rows';
+import { readingValueOf } from '@/components/readings/reading-field';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { useFormat } from '@/lib/format';
-import { useMeterUnit } from '@/lib/units';
+import { useMeterUnit, useTypedNumber } from '@/lib/units';
 import { cn } from '@/lib/utils';
 import { useInboxRun } from './actions';
 import type { ItemProps } from './item-card';
 import { OverflowActions } from './overflow-actions';
 import { BlockedReason, ItemShell, useItemKeys } from './shell';
 
-const DECIMAL = /^\d+(\.\d+)?$/;
-
 export function ReadingReview({ item, current, blocked }: ItemProps) {
   const { t } = useLingui();
   const fmt = useFormat();
   const unitOf = useMeterUnit();
+  const typed = useTypedNumber();
   const { run, busy } = useInboxRun();
   const [mode, setMode] = useState<'view' | 'edit' | 'replaced'>('view');
-  const [value, setValue] = useState(item.reading?.value ?? '');
+  // Shown and read in the reader's format (#677): "52340,5" in German.
+  const [value, setValue] = useState(() => typed(item.reading?.value ?? ''));
   const [offset, setOffset] = useState('');
   const r = item.reading;
 
@@ -73,8 +74,10 @@ export function ReadingReview({ item, current, blocked }: ItemProps) {
       : r.reason === 'higher_than_next' && after
         ? t`${num(r.value)} ${unit} is higher than ${num(after.value)} on ${fmt.day(after.takenAt)}`
         : t`${num(r.value)} ${unit} doesn't fit the readings around it`;
-  const valid = DECIMAL.test(value.trim());
-  const offsetValid = DECIMAL.test(offset.trim());
+  const edited = readingValueOf(value);
+  const offsetRead = readingValueOf(offset);
+  const valid = !!edited;
+  const offsetValid = !!offsetRead;
 
   return (
     <ItemShell
@@ -179,7 +182,7 @@ export function ReadingReview({ item, current, blocked }: ItemProps) {
           className="grid gap-3 rounded-[10px] border border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (valid) send({ action: 'edit', value: value.trim() }, t`Fixed the reading`);
+            if (edited) send({ action: 'edit', value: edited }, t`Fixed the reading`);
           }}
         >
           <TextField
@@ -205,9 +208,9 @@ export function ReadingReview({ item, current, blocked }: ItemProps) {
           className="grid gap-3 rounded-[10px] border border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (offsetValid)
+            if (offsetRead)
               send(
-                { action: 'meter_replaced', offset: offset.trim(), takenAt: r.takenAt },
+                { action: 'meter_replaced', offset: offsetRead, takenAt: r.takenAt },
                 t`Recorded the new meter`,
               );
           }}

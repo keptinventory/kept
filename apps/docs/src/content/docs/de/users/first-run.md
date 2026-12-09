@@ -140,7 +140,8 @@ nimmt höchstens 20 davon auf.
 - **Beträge** werden so gelesen, wie deine Region sie schreibt. Wo das Komma das Dezimalzeichen ist,
   wie in Deutschland, ist `1.234` eintausendzweihundertvierunddreißig und `12,50` zwölfeinhalb. Ein
   Betrag, der sich auf zwei Arten lesen lässt, etwa `0.125`, wird abgelehnt statt geraten.
-  Mengen und Zahlenfelder werden genauso gelesen.
+  Mengen, Zahlenfelder, Zählerstände, Zeitpläne, Wechselkurse sowie KI-Preise und -Limits werden
+  genauso gelesen.
 - **Datumsformat**: **Standard** (29 Oct, mit dem Jahr nur für andere Jahre), 29 Oct 2026,
   29/10/2026 oder 2026-10-29 (so, wie das Vereinigte Königreich sie schreibt). Jede Wahl zeigt das heutige Datum
   auf diese Weise, in deiner Region. Kauf- und

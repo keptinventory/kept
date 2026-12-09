@@ -161,6 +161,15 @@ export function parseNumber(s: string, locale: string = currentFormatLocale()): 
   return canonical === null ? Number.NaN : Number(canonical);
 }
 
+/** A non-negative decimal as typed, read the way `parseNumber` reads a number field (the reader's
+ * number `locale`, #677: "45.210" is 45210 in German, Eastern digits everywhere), as a canonical
+ * string ("45210.5"); `''` for nothing; `null` when it isn't one, or is below zero. */
+export function decimalOf(s: string, locale: string = currentFormatLocale()): string | null {
+  if (s.trim() === '') return '';
+  const d = parseDecimal(s, { locale });
+  return d === null || d.startsWith('-') ? null : d;
+}
+
 const BIDI_MARKS = /[\u200e\u200f\u061c]/g;
 const PLAIN_NUMBER = /^-?\d+(?:\.\d+)?(?:e[-+]?\d+)?$/i;
 
