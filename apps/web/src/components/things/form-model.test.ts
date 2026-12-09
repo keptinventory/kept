@@ -6,6 +6,7 @@ import {
   formValues,
   mergeFields,
   parseNumber,
+  splitValues,
   toPatch,
   validate,
   westernNumber,
@@ -182,5 +183,37 @@ describe('form model', () => {
     expect(conflicts).toEqual([]);
     expect(merged.custom).toMatchObject({ length: '3', complete: false });
     expect(toPatch(theirs, merged, fields)).toEqual({ custom: { length: 3 } });
+  });
+});
+
+describe('a repeatable field’s text as its values (#664)', () => {
+  it('splits at a comma or an Arabic comma, trims, and drops empty parts', () => {
+    expect(splitValues('Vitamin D3 25 mcg, Magnesium 200 mg')).toEqual([
+      'Vitamin D3 25 mcg',
+      'Magnesium 200 mg',
+    ]);
+    expect(splitValues(' a ,, b ،c , ')).toEqual(['a', 'b', 'c']);
+    expect(splitValues('')).toEqual([]);
+  });
+
+  // Where the reader writes a decimal comma, a comma between two digits is the decimal mark, so
+  // "2,5" stays one value; a comma before a space or a non-digit still separates.
+  it.each(['de', 'es', 'fr', 'it', 'uk', 'vi'])(
+    'keeps a decimal comma in a number field in %s',
+    (locale) => {
+      expect(splitValues('2,5, 3,75', locale)).toEqual(['2,5', '3,75']);
+      expect(splitValues('2,5, 3,75', locale).map(parseNumber)).toEqual([2.5, 3.75]);
+      expect(splitValues('0,5,', locale)).toEqual(['0,5']);
+      expect(splitValues('2, 5', locale)).toEqual(['2', '5']);
+      expect(splitValues('1.234,5 ، 7', locale).map(parseNumber)).toEqual([1234.5, 7]);
+    },
+  );
+
+  it('splits at every comma where the decimal mark is a point (guards: en, zh, Arabic)', () => {
+    expect(splitValues('2.5, 3', 'en')).toEqual(['2.5', '3']);
+    expect(splitValues('1,5', 'en')).toEqual(['1', '5']);
+    expect(splitValues('1,5', 'zh')).toEqual(['1', '5']);
+    expect(splitValues('٢٫٥، ٣', 'ar-u-nu-arab').map(parseNumber)).toEqual([2.5, 3]);
+    expect(splitValues('1,5', 'ar-u-nu-latn')).toEqual(['1', '5']);
   });
 });

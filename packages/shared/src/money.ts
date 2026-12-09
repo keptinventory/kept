@@ -71,9 +71,10 @@ export function decimalCommaAsPoint(s: string): string {
   return s.replace(COMMA_BEFORE_DECIMALS, '$1.$2').replace(COMMA_AFTER_ZERO, '$1.$2');
 }
 
-/** The decimal mark `locale` writes (`,` in German, `.` in English), `.` for a tag Intl refuses. */
 const decimalMarks = new Map<string, string>();
-function decimalMark(locale: string): string {
+/** The decimal mark `locale` writes (`,` in German, `.` in English, `٫` in Arabic with Eastern
+ * digits), `.` for a tag Intl refuses. */
+export function decimalMark(locale: string): string {
   let mark = decimalMarks.get(locale);
   if (mark === undefined) {
     try {
