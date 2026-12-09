@@ -91,6 +91,7 @@ export function useModelNames(): Record<MapModelKey, string> {
       rack_42u: t`Server rack 42U`,
       box: t`Storage box`,
       washer: t`Washing machine`,
+      dishwasher: t`Dishwasher`,
       water_purifier: t`Water purifier`,
       stick_vacuum: t`Stick vacuum`,
       workbench: t`Workbench`,

@@ -112,3 +112,26 @@ describe('the requested shapes (#566 to #571)', () => {
     }
   });
 });
+
+describe('the dishwasher (#648)', () => {
+  it('is drawn in code, filling its own size and no more', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const THREE = await import('three');
+    const { drawnModels, materials } = await import('./engine/draw');
+    const build = drawnModels(materials()).dishwasher;
+    expect(build).toBeTypeOf('function');
+    const m = mapModel('dishwasher');
+    const g = new THREE.Group();
+    build?.(g, m.w, m.d);
+    const box = new THREE.Box3().setFromObject(g);
+    const size = box.getSize(new THREE.Vector3());
+    // Within a centimetre and a half of its catalogue size, its handle a little proud.
+    expect(size.x, 'width').toBeGreaterThan(m.w - 0.015);
+    expect(size.x, 'width').toBeLessThan(m.w + 0.015);
+    expect(size.y, 'height').toBeGreaterThan((m.h ?? 0) - 0.015);
+    expect(size.y, 'height').toBeLessThan((m.h ?? 0) + 0.015);
+    expect(size.z, 'depth').toBeGreaterThan(m.d - 0.015);
+    expect(size.z, 'depth').toBeLessThan(m.d + 0.04);
+    expect(box.min.y, 'on the floor').toBeGreaterThan(-0.005);
+  });
+});

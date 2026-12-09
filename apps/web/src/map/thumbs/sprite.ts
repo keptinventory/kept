@@ -6,7 +6,7 @@ import type { MapModelKey } from '@kept/shared';
 
 export const THUMB_CELL = 88;
 export const THUMB_COLS = 8;
-export const THUMB_ROWS = 13;
+export const THUMB_ROWS = 14;
 
 /** Each shape's cell, row by row. */
 export const THUMB_CELLS: Readonly<Record<MapModelKey, number>> = {
@@ -91,29 +91,30 @@ export const THUMB_CELLS: Readonly<Record<MapModelKey, number>> = {
   rack_42u: 78,
   box: 79,
   washer: 80,
-  water_purifier: 81,
-  stick_vacuum: 82,
-  workbench: 83,
-  guitar: 84,
-  aquarium: 85,
-  tool_wall: 86,
-  wall_tv: 87,
-  wall_shelf: 88,
-  wall_cabinet: 89,
-  rack_wall_6u: 90,
-  rack_wall_12u: 91,
-  picture: 92,
-  clock: 93,
-  wall_guitar: 94,
-  hooks: 95,
-  car: 96,
-  bike: 97,
-  water_tank: 98,
-  dish: 99,
-  stairs: 100,
-  stairwell: 101,
-  zone: 102,
-  item: 103,
+  dishwasher: 81,
+  water_purifier: 82,
+  stick_vacuum: 83,
+  workbench: 84,
+  guitar: 85,
+  aquarium: 86,
+  tool_wall: 87,
+  wall_tv: 88,
+  wall_shelf: 89,
+  wall_cabinet: 90,
+  rack_wall_6u: 91,
+  rack_wall_12u: 92,
+  picture: 93,
+  clock: 94,
+  wall_guitar: 95,
+  hooks: 96,
+  car: 97,
+  bike: 98,
+  water_tank: 99,
+  dish: 100,
+  stairs: 101,
+  stairwell: 102,
+  zone: 103,
+  item: 104,
 };
 
 /** Each shape's height as drawn, in centimetres, from its rendered bounds. */
@@ -199,6 +200,7 @@ export const THUMB_HEIGHTS_CM: Readonly<Record<MapModelKey, number>> = {
   rack_42u: 200,
   box: 34.2,
   washer: 85,
+  dishwasher: 87,
   water_purifier: 129,
   stick_vacuum: 114.2,
   workbench: 92,

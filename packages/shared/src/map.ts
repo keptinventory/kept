@@ -317,6 +317,9 @@ export const MAP_MODELS = {
   rack_42u: { w: 0.6, d: 1.0, h: 2.0, kind: 'storage', holds: true },
   box: { w: 0.6, d: 0.4, kind: 'storage', holds: true, small: true, top: 0.34 },
   washer: { w: 0.6, d: 0.6, kind: 'thing' },
+  /** A freestanding dishwasher (#648): its door down the front with a handle along the top and
+   * the control panel above it; 87 × 59.6 × 57 cm, the size in the request. */
+  dishwasher: { w: 0.596, d: 0.57, h: 0.87, kind: 'thing' },
   /** A water purifier standing on the floor (#443): a narrow cabinet, its tap under a panel. */
   water_purifier: { w: 0.31, d: 0.36, h: 1.29, kind: 'thing' },
   /** A cordless stick vacuum standing upright on its floor head (#568). */
