@@ -10661,6 +10661,10 @@ msgstr "Saisissez un nombre."
 msgid "Enter a web address starting with https://."
 msgstr "Saisissez une adresse web commençant par https://."
 
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Saisissez un nombre entier de secondes, de {min} à {max}."
+
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
@@ -13380,6 +13384,10 @@ msgstr "En réparation ({0})"
 #: src/components/home/install-sheet.tsx
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "Dans Safari sur Mac, choisissez <0>Fichier › Ajouter au Dock</0>."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "En secondes, {usual} sauf si vous le changez. Un modèle local qui doit d'abord se charger peut demander plus de temps."
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
@@ -31416,6 +31424,10 @@ msgstr "VIN"
 #: src/components/tags/palette.ts
 msgid "Violet"
 msgstr "Violet"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Délai d'attente de la réponse"
 
 #: src/components/export/labels.ts
 msgid "Waiting"

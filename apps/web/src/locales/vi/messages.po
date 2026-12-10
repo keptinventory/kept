@@ -10661,6 +10661,10 @@ msgstr "Nhập một số."
 msgid "Enter a web address starting with https://."
 msgstr "Nhập địa chỉ web bắt đầu bằng https://."
 
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Nhập một số nguyên giây, từ {min} đến {max}."
+
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
@@ -13380,6 +13384,10 @@ msgstr "Đang sửa chữa ({0})"
 #: src/components/home/install-sheet.tsx
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "Trong Safari trên máy Mac, hãy chọn <0>Tệp › Thêm vào Dock</0>."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "Tính bằng giây, {usual} nếu bạn không đổi. Một mô hình cục bộ phải tải trước có thể cần lâu hơn."
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
@@ -31416,6 +31424,10 @@ msgstr "VIN"
 #: src/components/tags/palette.ts
 msgid "Violet"
 msgstr "Tím"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Thời gian chờ câu trả lời"
 
 #: src/components/export/labels.ts
 msgid "Waiting"

@@ -10661,6 +10661,10 @@ msgstr "Введіть число."
 msgid "Enter a web address starting with https://."
 msgstr "Введіть веб-адресу, що починається з https://."
 
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Введіть ціле число секунд, від {min} до {max}."
+
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
@@ -13380,6 +13384,10 @@ msgstr "У ремонті ({0})"
 #: src/components/home/install-sheet.tsx
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "У Safari на Mac виберіть <0>Файл › Додати до Dock</0>."
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "У секундах, {usual}, якщо не змінити. Локальній моделі, яку спершу треба завантажити, може знадобитися більше часу."
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
@@ -31416,6 +31424,10 @@ msgstr "VIN"
 #: src/components/tags/palette.ts
 msgid "Violet"
 msgstr "Фіолетовий"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Час очікування відповіді"
 
 #: src/components/export/labels.ts
 msgid "Waiting"

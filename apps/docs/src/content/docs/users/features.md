@@ -124,7 +124,8 @@ a location turns them on in **Location settings → What to track**
 
 - **[AI providers](/users/ai-providers/)**: your own provider or none: OpenAI, Anthropic, Google,
   OpenRouter, Groq, or a local server such as [Ollama](/admin/ollama/). Capture drafts a thing
-  from a photo; you confirm it.
+  from a photo; you confirm it. How long Kept waits for an answer is set per provider, for a slow
+  local model.
 - **The assistant**: ask in plain words; changes wait for your OK.
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)

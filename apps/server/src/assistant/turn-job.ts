@@ -1,6 +1,6 @@
 import { withSystem } from '../db/scope.js';
 import { defineJob, type JobDefinition } from '../jobs/boss.js';
-import { JOB_POLICIES } from '../jobs/policies.js';
+import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import { semanticPrep } from '../search/semantic.js';
 import { runTurn, type TurnJobData } from './loop.js';
@@ -39,8 +39,10 @@ export function assistantJobs(deps: SystemJobDeps): JobDefinition[] {
         const app = deps.pools.app;
         if (!app) throw new Error('assistant-turn job: the worker has no kept_app pool');
         // runJob() holds this scoped transaction open, unused, while each step commits on its own
-        // connection; a turn may take up to 180 s.
-        await client.query(`SET LOCAL idle_in_transaction_session_timeout = '210s'`);
+        // connection; a turn starts no step after 180 s, and that step may wait its whole time.
+        await client.query(
+          `SET LOCAL idle_in_transaction_session_timeout = '${heldTransactionSeconds(ASSISTANT_TURN_JOB)}s'`,
+        );
         const send = deps.sendTenant;
         const outcome = await runTurn(
           {

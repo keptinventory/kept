@@ -444,6 +444,44 @@ describe('keys: PUT /api/v1/ai/providers/:scope', () => {
     ok(await put(ibrahim, 'account', { models: { chat: 'openai/gpt-oss-120b' } }, now));
   });
 
+  it('waits as long as the provider is set to (#610): 80 s until changed, 10 s to 4 minutes, audited', async () => {
+    const current = await accountKey();
+    expect(current.waitSeconds).toBe(80);
+    for (const waitSeconds of [9, 241, 80.5, '120', null]) {
+      const res = await put(ibrahim, 'account', { waitSeconds }, current.rowVersion as number);
+      expect(res.statusCode, String(waitSeconds)).toBe(400);
+    }
+    const saved = ok(
+      await put(ibrahim, 'account', { waitSeconds: 200 }, current.rowVersion as number),
+    );
+    expect(saved).toMatchObject({ id: current.id, waitSeconds: 200, models: current.models });
+    expect((await accountKey()).waitSeconds).toBe(200);
+    expect((await auditRows('ai.provider_set')).at(-1)?.diff.wait_seconds).toMatchObject({
+      before: 80,
+      after: 200,
+    });
+    // Louis's photo in Home is paid by the account's key, which he can't read: the wait still
+    // reaches his call, through the resolve door.
+    const rt = await aiDeps().runtime({ userId: louis.userId, mfa: false });
+    const resolved = await rt.keys.resolve({
+      locationId: home.id,
+      userId: louis.userId,
+      task: 'extraction',
+    });
+    expect(resolved?.provider).toMatchObject({ id: current.id, waitSeconds: 200 });
+    // "Test connection" is the provider's manager's: the same wait.
+    const admin = await aiDeps().runtime({ userId: ibrahim.userId, mfa: false });
+    expect(
+      (await admin.keys.forProvider(current.id as string, 'extraction'))?.provider.waitSeconds,
+    ).toBe(200);
+    // Saving something else keeps it.
+    const kept = ok(
+      await put(ibrahim, 'account', { reasoning: 'low' }, saved.rowVersion as number),
+    );
+    expect(kept.waitSeconds).toBe(200);
+    ok(await put(ibrahim, 'account', { waitSeconds: 80 }, kept.rowVersion as number));
+  });
+
   it('checks a typed base URL against private addresses, unless the instance allows them', async () => {
     const body = {
       kind: 'openai_compatible',
