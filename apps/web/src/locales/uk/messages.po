@@ -9591,6 +9591,10 @@ msgstr "Цифри"
 msgid "Digits in Arabic"
 msgstr "Арабські цифри"
 
+#: src/components/things/overview.tsx
+msgid "Dimensions"
+msgstr "Габарити"
+
 #: src/map/labels.ts
 msgid "Dining chair"
 msgstr "Обідній стілець"

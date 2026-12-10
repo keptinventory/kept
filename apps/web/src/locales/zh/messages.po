@@ -9591,6 +9591,10 @@ msgstr "位数"
 msgid "Digits in Arabic"
 msgstr "阿拉伯数字"
 
+#: src/components/things/overview.tsx
+msgid "Dimensions"
+msgstr "长宽高"
+
 #: src/map/labels.ts
 msgid "Dining chair"
 msgstr "餐椅"
