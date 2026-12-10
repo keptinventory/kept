@@ -51,8 +51,9 @@ import type { ReminderFacts } from './words.js';
 //   delivery, which `reminder-deliver` retries; the channel is marked failing until one gets
 //   through. Admin alerts don't go to them.
 // - discord, slack (1.14.15, #611): the same, with the reminder email's words (chatMail) instead
-//   of a push's. A webhook its service says is gone (404) is skipped, not retried: Discord asks
-//   that a deleted webhook isn't called again.
+//   of a push's. A webhook its service says is gone (404) is skipped, not retried, and marked so
+//   it isn't routed to or sent to again (relay.ts CHANNEL_GONE_SQL) until the person's test gets
+//   through: Discord asks that a deleted webhook isn't called again.
 
 export type SenderDeps = {
   pools: Pick<Pools, 'system'>;
@@ -248,6 +249,8 @@ function relaySender(deps: SenderDeps): ChannelSender {
         relayChannel(c, target.id, target.userId),
       );
       if (!channel) return { status: 'skipped', error: 'channel_gone' };
+      // Its service said it was deleted: never called again until the person's test gets through.
+      if (channel.gone) return { status: 'skipped', error: 'webhook_gone' };
       const locale = mailLocale(to.locale);
       const region = regionOfTag(to.locale);
       const payload =
@@ -271,9 +274,10 @@ function relaySender(deps: SenderDeps): ChannelSender {
           ...(deps.transport?.relayFetch ? { fetchFor: deps.transport.relayFetch } : {}),
         },
       );
-      await markRelay(deps.pools, channel.id, res.ok);
+      await markRelay(deps.pools, channel.id, res);
       if (res.ok) return { status: 'sent' };
-      // Gone for good: retrying can't help, and Discord penalises calls to a deleted webhook.
+      // Gone for good: retrying can't help, and Discord penalises calls to a deleted webhook. The
+      // mark above keeps it from being routed to or sent to again (D411).
       if (res.error === 'webhook_gone') return { status: 'skipped', error: res.error };
       return { status: 'failed', error: res.error };
     },

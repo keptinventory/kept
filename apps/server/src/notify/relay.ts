@@ -185,23 +185,37 @@ export function openRelayConfig(
     : { kind, botToken: String(p.botToken), chatId: String(p.chatId) };
 }
 
-/** A relay channel's sealed settings, read as kept_system; null when it isn't that user's. */
+/**
+ * A Discord or Slack webhook its service said is gone (a 404, `webhook_gone`; D411, #611): it is
+ * not routed to (reminders/recipients.ts) and not sent to (senders.ts), so a deleted webhook isn't
+ * called again, and it shows as failing. No column of its own: markRelay() sets `failing_since`
+ * and `verified_at` to the same instant, a pair no other send leaves (a success clears
+ * `failing_since`; any other failure leaves `verified_at` older than it, or empty). The person's
+ * test that gets through clears both. SQL over `public.notification_channels`, unaliased.
+ */
+export const CHANNEL_GONE_SQL = `(kind IN ('discord', 'slack') AND failing_since IS NOT NULL
+  AND verified_at IS NOT DISTINCT FROM failing_since)`;
+
+/** A relay channel's sealed settings, read as kept_system; null when it isn't that user's.
+ * `gone`: a Discord or Slack webhook its service said is deleted (CHANNEL_GONE_SQL). */
 export async function relayChannel(
   client: pg.ClientBase,
   channelId: string,
   userId: string,
-): Promise<{ id: string; kind: RelayChannelKind; sealed: Sealed } | null> {
+): Promise<{ id: string; kind: RelayChannelKind; sealed: Sealed; gone: boolean } | null> {
   const { rows } = await client.query<{
     id: string;
     kind: RelayChannelKind;
     config_ciphertext: Sealed;
+    gone: boolean;
   }>(
-    `SELECT id, kind, config_ciphertext FROM public.notification_channels
+    `SELECT id, kind, config_ciphertext, ${CHANNEL_GONE_SQL} AS gone
+       FROM public.notification_channels
       WHERE id = $1 AND user_id = $2 AND kind IN ('ntfy', 'telegram', 'apprise', 'discord', 'slack')`,
     [channelId, userId],
   );
   const r = rows[0];
-  return r ? { id: r.id, kind: r.kind, sealed: r.config_ciphertext } : null;
+  return r ? { id: r.id, kind: r.kind, sealed: r.config_ciphertext, gone: r.gone } : null;
 }
 
 /** One message's words: a push's title, body and link, and how urgent it is. */

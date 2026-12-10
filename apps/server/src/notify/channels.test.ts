@@ -11,11 +11,11 @@ import { asOwner } from '../../test/tenancy.js';
 import { createLocation, own } from '../../test/things.js';
 import type { Keyring, MasterKey, Sealed } from '../crypto/envelope.js';
 import { fixedSecretKeys } from '../crypto/keyring.js';
-import { withScope } from '../db/scope.js';
+import { withScope, withSystem } from '../db/scope.js';
 import { createLogger } from '../http/logger.js';
 import { guardedFetch } from '../net/ssrf.js';
 import { LOCATION_KINDS } from './prefs.js';
-import { openRelayConfig, TELEGRAM_API } from './relay.js';
+import { openRelayConfig, relayChannel, TELEGRAM_API } from './relay.js';
 import { fixedPushSource } from './vapid.js';
 import { openWebhookConfig, verifyWebhook } from './webhook.js';
 
@@ -971,6 +971,25 @@ describe('Discord and Slack channels (#611)', () => {
     expect(
       (await settings(bruce)).channels.find((c) => c.id === channel.id)?.failingSince,
     ).not.toBeNull();
+    // Marked gone, it is not sent to (D411); the person's own test still is, and one that gets
+    // through brings it back.
+    const goneRow = await withSystem(db.pools.system, (_t, c) =>
+      relayChannel(c, channel.id, bruce.userId),
+    );
+    expect(goneRow?.gone).toBe(true);
+    chat.status = 200;
+    const back = await call(t, `/api/v1/me/channels/${channel.id}/test`, {
+      as: bruce,
+      method: 'POST',
+    });
+    expect(back.json()).toEqual({ ok: true, status: 200 });
+    expect(
+      (await settings(bruce)).channels.find((c) => c.id === channel.id)?.failingSince,
+    ).toBeNull();
+    const backRow = await withSystem(db.pools.system, (_t, c) =>
+      relayChannel(c, channel.id, bruce.userId),
+    );
+    expect(backRow?.gone).toBe(false);
 
     const removed = await call(t, `/api/v1/me/channels/${channel.id}`, {
       as: bruce,
