@@ -22358,4 +22358,8 @@ msgstr "打印位置"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
-msgstr "经常挪动的物品可以不打印。扫码标签即可看到物品现在的位置。"
+msgstr "经常挪动的物品可以不打印位置。扫码标签即可看到物品现在的位置。"
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change it when you print."
+msgstr "位置不会打印。可在打印时更改。"

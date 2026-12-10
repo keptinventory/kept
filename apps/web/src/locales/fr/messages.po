@@ -30765,3 +30765,7 @@ msgstr "Imprimer l’emplacement"
 #: src/components/labels/stock-picker.tsx
 msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
 msgstr "Décochez-le pour les objets qui changent de place. Scanner l’étiquette montre où se trouve l’objet maintenant."
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change it when you print."
+msgstr "L’emplacement n’est pas imprimé. Modifiez-le à l’impression."

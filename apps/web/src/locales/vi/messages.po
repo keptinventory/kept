@@ -22807,3 +22807,7 @@ msgstr "In vị trí"
 #: src/components/labels/stock-picker.tsx
 msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
 msgstr "Bỏ chọn cho đồ vật hay di chuyển. Quét nhãn sẽ thấy đồ vật đang ở đâu."
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change it when you print."
+msgstr "Vị trí không được in. Bạn có thể đổi khi in."

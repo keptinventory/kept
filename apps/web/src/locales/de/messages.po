@@ -30764,4 +30764,8 @@ msgstr "Ort drucken"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
-msgstr "Lass es aus bei Gegenständen, die oft umziehen. Ein Scan des Etiketts zeigt, wo ein Gegenstand gerade ist."
+msgstr "Lass es aus bei Gegenständen, die oft den Platz wechseln. Ein Scan des Etiketts zeigt, wo ein Gegenstand gerade ist."
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change it when you print."
+msgstr "Der Ort wird weggelassen. Ändern lässt sich das beim Drucken."
