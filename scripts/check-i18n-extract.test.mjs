@@ -110,11 +110,17 @@ describe('catalogueDrift', () => {
 
 // The gate extracts the way a developer does, so a clean gate means their extract adds no noise.
 describe('the extract the gate runs', () => {
-  it("passes the same flags as apps/web's i18n:extract script", () => {
+  it("is apps/web's i18n:extract: the same wrapper, so the same flags and the same locale", () => {
     const pkg = JSON.parse(
       readFileSync(new URL('../apps/web/package.json', import.meta.url), 'utf8'),
     );
-    expect(pkg.scripts['i18n:extract']).toBe(`lingui ${EXTRACT_ARGS.join(' ')}`);
+    expect(pkg.scripts['i18n:extract']).toBe('node ../../scripts/i18n-extract.mjs');
+    expect(EXTRACT_ARGS).toEqual(['extract', '--clean']);
+  });
+  it("uses the web config's own format (no override in the gate's scratch config)", () => {
+    const gate = readFileSync(new URL('./check-i18n-extract.mjs', import.meta.url), 'utf8');
+    expect(gate).not.toMatch(/\bformat:/);
+    expect(gate).toMatch(/runExtract\(/);
   });
 });
 
