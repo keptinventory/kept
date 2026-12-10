@@ -39,7 +39,7 @@ export function LabelCell({
 }) {
   const m = cellMetrics(stock);
   const value = qrValue(label, useQrContent());
-  // "Print the place" (print-place.tsx): off, the name has the column to itself.
+  // "Print the place" (print-place.ts): off, the name has the column to itself.
   const place = usePrintPlace();
   const qr = useMemo(() => {
     if (!encode || m.qr === 0) return null;

@@ -56,7 +56,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Der QR-Code enthält den Link oder **Nur den Code**,
-  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. **Ort drucken** lässt sich für Gegenstände ausschalten, die oft umziehen. Modul: Etiketten und QR-Codes.
+  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. **Ort drucken** lässt sich für Gegenstände ausschalten, die oft den Platz wechseln. Modul: Etiketten und QR-Codes.
 - **[Auf einen Webhook drucken](/de/users/label-webhook/)**: **Drucken** sendet die Daten eines Etiketts an eine Adresse, die du einrichtest, etwa ein Skript, das deinen Drucker ansteuert, statt den Druckdialog des Browsers zu öffnen. Ein Etikett pro Druck. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.

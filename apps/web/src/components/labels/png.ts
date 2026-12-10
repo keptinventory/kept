@@ -64,7 +64,7 @@ export function drawLabel(
   stock: LabelStock,
   label: LabelCellContent,
   matrix: readonly (readonly boolean[])[],
-  /** "Print the place" (print-place.tsx). */
+  /** "Print the place" (print-place.ts). */
   place = true,
 ) {
   const { width, height } = labelPixelSize(stock);

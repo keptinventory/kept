@@ -33,7 +33,7 @@ Un luogo può inviare ogni etichetta a un servizio tuo invece di usare la finest
 
 **Il codice QR contiene**, sotto il supporto per etichette per i supporti con codice QR: **Il link** (predefinito), che la fotocamera di qualsiasi telefono apre, oppure **Solo il codice**: il solo ID breve, un codice QR molto più piccolo, più facile da stampare e da scansionare sulle etichette piccole. Solo lo scanner di Kept legge un'etichetta con il solo codice; la fotocamera di un telefono mostra soltanto il testo. Le etichette di entrambi i tipi continuano a funzionare, e la scelta viene ricordata su questo browser, come il supporto.
 
-**Stampa il posto**, attivo per impostazione predefinita: il posto sotto il nome di ogni etichetta, per esempio «Garage › Ripiano 2». Toglilo per gli oggetti che si spostano, così nessuna etichetta mostra un posto vecchio: il nome prende lo spazio, e scansionando l'etichetta vedi dove si trova l'oggetto adesso. La scelta viene ricordata su questo browser, come il supporto; le etichette già stampate non cambiano.
+**Stampa il posto**, attivo per impostazione predefinita: il posto sotto il nome di ogni etichetta, per esempio «Garage › Ripiano 2». Toglilo per gli oggetti che si spostano, così nessuna etichetta mostra un posto vecchio: il nome prende lo spazio, e scansionando l'etichetta vedi dove si trova l'oggetto adesso. La scelta viene ricordata su questo browser, come il supporto, e la vista di stampa ha la stessa casella: puoi cambiarla quando ristampi un lotto o lo apri su un altro browser. Le etichette già stampate non cambiano.
 
 ### I tuoi fogli
 

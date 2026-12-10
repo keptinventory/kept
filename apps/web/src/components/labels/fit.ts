@@ -83,7 +83,7 @@ const floor2 = (n: number) => Math.floor(n * 100 + 1e-6) / 100;
 
 /**
  * The name's and place's lines and sizes for one label on `stock`. With `place` off (the
- * person's "Print the place", print-place.tsx) the place is left out, as on a stock that never
+ * person's "Print the place", print-place.ts) the place is left out, as on a stock that never
  * prints it, and the name has the whole column before it steps down.
  */
 export function fitLabel(

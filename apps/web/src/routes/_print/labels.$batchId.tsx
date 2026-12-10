@@ -18,6 +18,10 @@
  * #389: the stock may be one of the account's own sheet templates; one deleted since prints on
  * the default sheet, and the page says so. A printer profile, chosen here and remembered on this
  * browser, moves and scales the print by its calibration; it is never stored on the batch.
+ *
+ * #695: "Print the place" sits beside the printer, where the stock prints a place, so a batch
+ * reprinted or opened on another browser can leave the place out here too. Like the printer it is
+ * remembered on this browser (print-place.ts), never stored on the batch.
  */
 import { isCustomStockKey, isSheet, LABEL_STOCKS, labelStock } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -28,13 +32,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useLabelBatch } from '@/api/capture/queries';
 import { ChevronStartIcon, PrinterIcon, ShareIcon } from '@/components/icons';
 import { useLabelMeasure } from '@/components/labels/fit';
-import { perPage } from '@/components/labels/layout';
+import { cellMetrics, perPage } from '@/components/labels/layout';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
 import { usePrintPlace } from '@/components/labels/print-place';
 import { NotConfirmedBar, PrintedOkDialog } from '@/components/labels/printed-ok';
 import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { LabelSheets } from '@/components/labels/sheet';
-import { DEFAULT_STOCK, useStockText } from '@/components/labels/stock-picker';
+import { DEFAULT_STOCK, PrintPlaceChoice, useStockText } from '@/components/labels/stock-picker';
 import {
   calibrationOf,
   rememberedPrinter,
@@ -172,6 +176,8 @@ function PrintLabelsPage() {
       : plural(count, { one: '# label', other: '# labels' });
   const stockTitle = stockText(stock).title;
   const printedOn = data.printedConfirmedAt ? fmt.day(data.printedConfirmedAt) : null;
+  const hasPrinters = !!printers.data && printers.data.items.length > 0;
+  const placeChoice = cellMetrics(stock).place && data.kind !== 'blank';
 
   return (
     <>
@@ -229,27 +235,37 @@ function PrintLabelsPage() {
             </Trans>
           </Notice>
         ) : null}
-        {printers.data && printers.data.items.length > 0 ? (
-          <div className="grid gap-1 sm:max-w-sm">
-            <Select
-              label={t`Printer`}
-              items={[
-                { id: NO_PRINTER, title: t`No correction` },
-                ...printers.data.items.map((p) => ({ id: p.id, title: p.name })),
-              ]}
-              selectedKey={printer?.id ?? NO_PRINTER}
-              onSelectionChange={(key) => {
-                const id = key === NO_PRINTER ? null : String(key);
-                rememberPrinter(id);
-                setPrinterId(id);
-              }}
-            >
-              {(item) => (
-                <SelectItem id={item.id} textValue={item.title}>
-                  <bdi>{item.title}</bdi>
-                </SelectItem>
-              )}
-            </Select>
+        {hasPrinters || placeChoice ? (
+          <div className="grid gap-x-6 gap-y-2 sm:flex sm:flex-wrap sm:items-start">
+            {hasPrinters ? (
+              <div className="grid gap-1 sm:max-w-sm sm:flex-1">
+                <Select
+                  label={t`Printer`}
+                  items={[
+                    { id: NO_PRINTER, title: t`No correction` },
+                    ...(printers.data?.items ?? []).map((p) => ({ id: p.id, title: p.name })),
+                  ]}
+                  selectedKey={printer?.id ?? NO_PRINTER}
+                  onSelectionChange={(key) => {
+                    const id = key === NO_PRINTER ? null : String(key);
+                    rememberPrinter(id);
+                    setPrinterId(id);
+                  }}
+                >
+                  {(item) => (
+                    <SelectItem id={item.id} textValue={item.title}>
+                      <bdi>{item.title}</bdi>
+                    </SelectItem>
+                  )}
+                </Select>
+              </div>
+            ) : null}
+            {/* Only where this stock prints a place, and there are names to print it under. */}
+            {placeChoice ? (
+              <div className="sm:max-w-sm sm:flex-1">
+                <PrintPlaceChoice />
+              </div>
+            ) : null}
           </div>
         ) : null}
         <p className="m-0 text-small text-ink-2">
