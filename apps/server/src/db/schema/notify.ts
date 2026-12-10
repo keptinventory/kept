@@ -133,7 +133,7 @@ export const notificationPreferences = pgTable(
     unique('notification_preferences_uq')
       .on(t.userId, t.locationId, t.kind, t.channel)
       .nullsNotDistinct(),
-    // Account-level kinds (ACCOUNT_LEVEL_KINDS): the AI summary, and admin alerts (#612, 0191).
+    // Account-level kinds (ACCOUNT_LEVEL_KINDS): the AI summary, and admin alerts (#612, 0195).
     check(
       'notification_preferences_account_chk',
       sql`kind NOT IN ('ai_summary', 'admin_alert') OR location_id IS NULL`,

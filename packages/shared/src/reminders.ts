@@ -143,7 +143,7 @@ export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 /**
  * `notification_preferences_kind_chk`'s list (0067): the slot for step 5's stale-reading nudge
  * (D52) was held before it was built, so NOTIFY_KINDS took it with no migration; step 7's
- * low stock widened it (0103), admin alerts (#612) again (0191). The two lists are equal
+ * low stock widened it (0103), admin alerts (#612) again (0195). The two lists are equal
  * (reminders.test.ts).
  */
 export const NOTIFY_KIND_SLOTS = [

@@ -216,7 +216,7 @@ describe("a person's channels, devices, choices and centre", () => {
     expect((await pgError(choose(bruce, null, 'ai_summary'))).constraint).toBe(
       'notification_preferences_uq',
     );
-    // Admin alerts (#612, 0191): account-level too.
+    // Admin alerts (#612, 0195): account-level too.
     expect((await pgError(choose(bruce, ibrahim.locationId, 'admin_alert'))).constraint).toBe(
       'notification_preferences_account_chk',
     );
