@@ -50,7 +50,8 @@ test('Hide Personal: gone from the lists, a link still opens it, and it comes ba
     await hideAndShow(page, personalId);
   } finally {
     // Shown again whether this passed or not: it's this person's preference on a shared instance.
-    await hidePersonal(page, false);
+    // A failing clean-up is logged, never thrown, so it can't hide the test's own failure.
+    await hidePersonal(page, false).catch((e) => console.warn('hide-personal clean-up failed:', e));
   }
 });
 

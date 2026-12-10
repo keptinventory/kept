@@ -932,9 +932,11 @@ test('lending off in Garage: "Off in this location" on Lend, the overdue loan re
     await track(true);
     await expect.poll(() => occurrencesAfterScan(loan.id)).toEqual(['open']);
   } finally {
-    // The pump home and Lending on for the other tests, whether this passed or not.
-    await restore();
-    await context.close();
+    // The pump home and Lending on for the other tests, whether this passed or not. A failing
+    // clean-up is logged, never thrown, so it can't hide the test's own failure (the next attempt's
+    // setup does the same reset).
+    await context.close().catch(() => {});
+    await restore().catch((e) => console.warn('lending test clean-up failed:', e));
   }
 });
 
