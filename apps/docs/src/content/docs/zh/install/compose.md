@@ -14,7 +14,7 @@ Caddy 和用于本地 AI 的 Ollama 在第二个文件里（[Caddy 和 Ollama](#
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.13/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.14/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```
@@ -46,7 +46,7 @@ docker compose up -d
 profile）、用于本地 AI 的 Ollama（`ollama` profile），以及已注释掉的 web 与 worker 分离部署。它同样可以单独使用。要改用它：
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.13/compose.full.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.14/compose.full.yaml
 docker compose -f compose.full.yaml run --rm init
 echo COMPOSE_FILE=compose.full.yaml >> .env
 docker compose up -d

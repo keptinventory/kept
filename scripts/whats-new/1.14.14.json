@@ -1,0 +1,80 @@
+{
+  "media": [
+    {
+      "file": "details.webp",
+      "path": "/t/5MT0QD",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Collapse places"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Collapse sidebar"
+          }
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "steps": [
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "Details"
+          }
+        },
+        {
+          "scroll": 345
+        },
+        {
+          "wait": 500
+        },
+        {
+          "glide": [1275, 795]
+        }
+      ],
+      "crop": [64, 0, 768, 480]
+    },
+    {
+      "file": "ai-wait.webp",
+      "path": "/settings/ai",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Advanced"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "textbox",
+            "name": "Wait for an answer"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Wait for an answer"
+          },
+          "text": "180"
+        },
+        {
+          "scroll": 1720
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "steps": [
+        {
+          "glide": [1275, 795]
+        }
+      ],
+      "crop": [392, 208, 736, 460]
+    }
+  ]
+}
