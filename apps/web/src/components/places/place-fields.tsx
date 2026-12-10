@@ -207,9 +207,12 @@ function FieldsForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
-    for (const f of editable)
-      if (f.kind === 'number' && Number.isNaN(parseNumber(String(draft[f.key] ?? '')) ?? 0))
+    for (const f of editable) {
+      // Only typed text is read; a repeatable field's list is checked by the server, as it was.
+      const v = draft[f.key];
+      if (f.kind === 'number' && typeof v === 'string' && Number.isNaN(parseNumber(v) ?? 0))
         errors[f.key] = t`Enter a number.`;
+    }
     setNumberErrors(errors);
     if (Object.keys(errors).length) return;
     setConflicts([]);
