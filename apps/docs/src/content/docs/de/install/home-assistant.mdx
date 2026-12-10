@@ -63,7 +63,7 @@ stellt die App Kept auch auf **Port 8080** bereit. Der Tab **Log** nennt sie, zu
 | Option | Was |
 |---|---|
 | Adresse von Kept | Setze sie, wenn `homeassistant.local` in deinem Netzwerk nicht aufgelöst wird oder der Port sich geändert hat. `http(s)://host[:port]`, kein Pfad. |
-| https auf dem Port von Kept | Stellt den Port über https bereit mit dem Zertifikat von Home Assistant aus `/ssl` (von den Apps DuckDNS oder Let's Encrypt). App nach Erneuerung des Zertifikats neu starten. |
+| https auf dem Port von Kept | Stellt den Port über https bereit mit dem Zertifikat von Home Assistant aus `/ssl` (von den Apps DuckDNS oder Let's Encrypt). Der Schlüssel darf nur für root lesbar bleiben: Jeder Start kopiert beide Dateien an einen Ort, den nur Kept lesen kann. App nach Erneuerung des Zertifikats neu starten. |
 | HSTS | Standardmäßig `on`. `off`, wenn Home Assistant selbst oder eine andere App auf diesem Hostnamen über plain http läuft: HSTS von Kept gilt für den Hostnamen auf jedem Port, 8123 eingeschlossen ([HSTS](/de/install/reverse-proxy/#hsts)). |
 | Anmeldedauer über http | Leer: 12 Stunden, nicht erneuert. Tage, die eine Anmeldung über plain http gilt, 1 bis 30, erneuert während sie genutzt wird. Keine Wirkung, wenn https aktiv ist; die Kosten stehen in [In deinem Netzwerk bleiben](/de/install/home-network/#bleiben-in-deinem-heimnetz). |
 | Extra-Adressen | Andere Adressen, auf denen dieses Kept antwortet, kommagetrennt, wie `http://192.0.2.20:8080`. Leer: eine. Wird zur eigenen von Home Assistant hinzugefügt, nie an deren Stelle ([mehr als eine Adresse](/de/install/home-network/#mehr-als-eine-adresse)). |
