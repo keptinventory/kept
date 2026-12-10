@@ -51,12 +51,13 @@ const card = async (name: string) =>
   );
 
 describe('a draft a connection added', () => {
-  it('says who added it, the purchase and the notes, as text and never as markup', async () => {
+  it('says which connection added it, the purchase and the notes, as text and never as markup', async () => {
     await renderApp('/inbox?f.kind=draft', { state: connectionDraft(), digits: 'western' });
     const draft = await card(HOSTILE);
     expect(draft.textContent).toContain(HOSTILE);
+    // An app names itself: it reads as a connection, never as a person who added it.
     expect(within(draft).getByTestId('draft-source').textContent).toBe(
-      'Added by <b>Kept</b> official',
+      'Added by the connection <b>Kept</b> official',
     );
     expect(draft.textContent).toMatch(/Bought.*<i>Ace Hardware<\/i>.*2026.*1,499\.50/);
     expect(draft.textContent).toContain('<script>alert(1)</script> order 1188');

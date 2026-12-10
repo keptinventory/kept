@@ -474,7 +474,11 @@ function DraftDetails({
     <div className="grid gap-1 text-small text-ink-2 [overflow-wrap:anywhere]">
       {item.source ? (
         <p className="m-0" data-testid="draft-source">
-          {who ? <Trans>Added by {who}</Trans> : <Trans>Added by a connection</Trans>}
+          {who ? (
+            <Trans>Added by the connection {who}</Trans>
+          ) : (
+            <Trans>Added by a connection</Trans>
+          )}
         </p>
       ) : null}
       {bought.length ? (
