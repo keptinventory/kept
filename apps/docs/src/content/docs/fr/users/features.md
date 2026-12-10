@@ -105,8 +105,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   ukrainien et vietnamien ; tapez pour trouver le vôtre dans le sélecteur, et choisissez une région
   indépendante de la langue pour les dates, les nombres et les montants (l’anglais avec
   `10.11.2026` et `1.234,50` pour l’Allemagne), enregistrée sur votre compte pour que les e-mails,
-  les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants sont lus comme
-  votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
+  les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants et les autres nombres sont lus
+  comme votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
 
 ## Sur votre téléphone
 
