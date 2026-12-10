@@ -466,6 +466,88 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
     expect((await alertRow('route-13')).mailed_at).not.toBeNull();
   });
 
+  it('a sender that throws is logged and counts for nothing; the other routes still send', async () => {
+    for (const kind of ['ntfy', 'telegram']) {
+      await addChannel(admin.userId, kind);
+      await choose(admin.userId, kind, true);
+    }
+    await choose(admin.userId, 'email', false);
+    const logged: string[] = [];
+    const log = { error: (_obj: object, msg: string) => void logged.push(msg) };
+    const throwing: ChannelSender = {
+      send: async () => {
+        throw new Error('relay exploded');
+      },
+    };
+    const withNtfy = (ntfy: ChannelSender) => ({
+      ...deps,
+      log,
+      channels: { ...channels(), ntfy, telegram: throwing },
+    });
+
+    // One route throws, the other sends: the alert reached someone, so the claim stays.
+    const r = await raiseAlert(withNtfy(recordingSender('ntfy')), 'backup_failed', 'route-15', {});
+    expect(r).toMatchObject({ mailed: 0, pushed: 0, relayed: 1 });
+    expect(relayed.map((x) => x.kind)).toEqual(['ntfy']);
+    expect(logged).toEqual(['admin alert send failed']);
+    expect((await alertRow('route-15')).mailed_at).not.toBeNull();
+
+    // It throws and the other fails: nobody got it, so the claim goes back.
+    fail.add('ntfy');
+    const again = await raiseAlert(
+      withNtfy(recordingSender('ntfy')),
+      'backup_failed',
+      'route-16',
+      {},
+    );
+    expect(again).toMatchObject({ mailed: 0, pushed: 0, relayed: 0 });
+    expect((await alertRow('route-16')).mailed_at).toBeNull();
+  });
+
+  it('mail that fails while the routes are still sending never rejects unhandled', async () => {
+    await addChannel(admin.userId, 'ntfy');
+    await choose(admin.userId, 'ntfy', true);
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => void unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      // The mail fails at once, and its logger throws (the only way the mail loop can reject);
+      // the ntfy send is still going for a while after.
+      const r = await raiseAlert(
+        {
+          ...deps,
+          mailer: {
+            send: async () => {
+              throw new Error('smtp down');
+            },
+          },
+          log: {
+            error: (_obj, msg) => {
+              if (msg === 'admin alert mail failed') throw new Error('logger down');
+            },
+          },
+          channels: {
+            ...channels(),
+            ntfy: {
+              send: async () => {
+                await new Promise((done) => setTimeout(done, 50));
+                return { status: 'sent' };
+              },
+            },
+          },
+        },
+        'backup_failed',
+        'route-17',
+        {},
+      );
+      expect(r).toMatchObject({ mailed: 0, relayed: 1 });
+      expect((await alertRow('route-17')).mailed_at).not.toBeNull();
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+    expect(unhandled).toEqual([]);
+  });
+
   it('says whether any admin would hear an alert now, for Admin → Alerts', async () => {
     const server = { mailConfigured: false, pushAvailable: true, appriseConfigured: true };
     const reached = (over: Partial<typeof server> = {}) =>

@@ -180,9 +180,10 @@ export async function raiseAlert(
     };
   });
 
-  // The mails, one after another, alongside the other routes (below).
+  // The mails, one after another, alongside the other routes (below). Counted as each goes, so a
+  // loop that stops early (a logger that throws) still counts the mails that went.
+  let mailed = 0;
   const mailing = (async () => {
-    let n = 0;
     for (const r of raised.mailTo) {
       try {
         await deps.mailer.send({
@@ -192,12 +193,11 @@ export async function raiseAlert(
           alert: kind,
           details: payload,
         });
-        n += 1;
+        mailed += 1;
       } catch (err) {
         deps.log?.error({ err, alert: kind }, 'admin alert mail failed');
       }
     }
-    return n;
   })();
   let pushed = 0;
   let relayed = 0;
@@ -208,8 +208,11 @@ export async function raiseAlert(
   const profiles = new Map(raised.profiles.map((p) => [p.userId, p]));
   // All of one alert's routes at once: one after another, a few unreachable channels (10 s each)
   // could outlast the job's expiry (check-admin-alerts: 120 s, jobs/policies.ts).
-  const outcomes = await Promise.allSettled(
-    raised.routes.map(async (route) => {
+  // The mails settle with the routes: awaited only after them, a failure meanwhile would be an
+  // unhandled rejection.
+  const [mailSettled, ...outcomes] = await Promise.allSettled([
+    mailing,
+    ...raised.routes.map(async (route) => {
       const p = profiles.get(route.userId);
       const sender = senders[route.kind];
       if (!p || !sender) return null;
@@ -226,7 +229,10 @@ export async function raiseAlert(
         { mode: 'alert', alert: kind, details: payload },
       );
     }),
-  );
+  ]);
+  if (mailSettled?.status === 'rejected') {
+    deps.log?.error({ err: mailSettled.reason, alert: kind }, 'admin alert mail stopped');
+  }
   outcomes.forEach((settled, i) => {
     const route = raised.routes[i] as Route;
     if (settled.status === 'rejected') {
@@ -242,7 +248,6 @@ export async function raiseAlert(
     if (route.kind === 'webpush') pushed += 1;
     else relayed += 1;
   });
-  const mailed = await mailing;
   const tried = raised.mailTo.length + raised.routes.length - gone;
   if (raised.claimed && tried > 0 && mailed + pushed + relayed === 0) {
     // Nobody got it: give the claim back, so the next check tries again.
