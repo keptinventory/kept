@@ -87,8 +87,9 @@ audited `thing.capture` as the token and undoable like a capture, then an inbox 
 a person, through `kept.token_actor_names()` as History does, and renders it, the purchase and the
 notes as text. Accept and Discard are the Inbox's own (`accept()`, `discard()` in
 `inbox/service.ts`); accepting also confirms the draft's purchase (`purchase.confirm`), which the
-accept's Undo leaves confirmed. A draft makes no place and no tag: an unknown tag, or a
-`new_place`, is left out and reported in `not_set`. A draft never sends `thing.created`;
+accept's Undo leaves confirmed. A draft makes no place, tag or person: an unknown tag, a
+`belongs_to` name no person has, or a `new_place`, is left out and reported in `not_set`
+(`itemFields()` with `draft: true`); `add_thing` still makes the tag and the person. A draft never sends `thing.created`;
 accepting it sends `thing.updated`, as a capture's does. Until it is accepted, its expiry and its
 "keep at least" stay off the agenda, Consumables, Home and the map, so it reminds no one
 (migration 0194). A token holds at most 500 open drafts in a location; past that `draft_thing`
