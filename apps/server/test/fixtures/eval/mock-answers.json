@@ -361,24 +361,44 @@
     "output": {
       "objects": [
         {
-          "name": "Mug",
-          "confidence": 0.9,
-          "bbox": [0.12, 0.49, 0.17, 0.21]
+          "bbox": [0.12, 0.49, 0.17, 0.21],
+          "name": {
+            "value": "Mug",
+            "confidence": 0.9
+          },
+          "aliases": {
+            "en": ["cup"]
+          }
         },
         {
-          "name": "Book",
-          "confidence": 0.9,
-          "bbox": [0.37, 0.31, 0.08, 0.39]
+          "bbox": [0.37, 0.31, 0.08, 0.39],
+          "name": {
+            "value": "Book",
+            "confidence": 0.9
+          },
+          "aliases": {
+            "en": ["novel"]
+          }
         },
         {
-          "name": "Plant",
-          "confidence": 0.8,
-          "bbox": [0.1, 0.05, 0.2, 0.2]
+          "bbox": [0.1, 0.05, 0.2, 0.2],
+          "name": {
+            "value": "Plant",
+            "confidence": 0.8
+          },
+          "aliases": {
+            "en": ["houseplant"]
+          }
         },
         {
-          "name": "Shelf",
-          "confidence": 0.6,
-          "bbox": [0.05, 0.7, 0.9, 0.05]
+          "bbox": [0.05, 0.7, 0.9, 0.05],
+          "name": {
+            "value": "Shelf",
+            "confidence": 0.6
+          },
+          "aliases": {
+            "en": ["rack"]
+          }
         }
       ]
     }

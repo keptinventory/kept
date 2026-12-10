@@ -235,6 +235,8 @@ export type InboxItem = {
     statusReason?: string;
     pausedUntil?: string;
     call?: AiCallSummary | null;
+    /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649). */
+    found?: number;
   };
   receipt?: {
     purchaseId: string;

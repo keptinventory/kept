@@ -7,6 +7,8 @@ Trang của một đồ vật có ảnh của nó, tên và **ID** của nó, đ
 
 Tên, **ID** và đường dẫn của nó nằm cạnh ảnh, hoặc phía trên ảnh trên điện thoại. Trong **Chi tiết**, ghi chú của đồ vật đứng đầu.
 
+**Chi tiết** chỉ hiện những gì có giá trị: không có dòng cho kích thước, ngày thấy lần cuối hay loại mà đồ vật không có, và không có **Chi tiết** nào khi chưa ghi gì. Thành viên trở lên vẫn thấy **Kích thước** với **Thêm kích thước**, nơi duy nhất để nhập kích thước.
+
 - **Sửa** mở các trường ngay tại chỗ. Nếu người khác đã thay đổi cùng một trường kể từ khi bạn mở nó, Kept hiển thị cả hai giá trị và hỏi: **Giữ của tôi**, **Giữ của họ** hoặc **Sửa**. Các trường mà chỉ một trong các bạn thay đổi sẽ được gộp mà không cần hỏi.
 - Hai mũi tên cạnh liên kết quay lại vị trí của nó chuyển sang đồ vật trước và tiếp theo trong cùng vị trí hoặc hộp, từ A đến Z, theo thứ tự danh sách của nó; "2 trên 12" ở giữa cho biết bạn đang ở đâu. Trên bàn phím, `[` và `]` làm điều tương tự. Khi sửa, **Lưu và tiếp theo** lưu và mở các trường của đồ vật tiếp theo, để đi qua từng món trong một loạt.
 - **Thương hiệu**: chọn một trong các thương hiệu của tài khoản, hoặc gõ tên mới và chọn **Thêm "…"**. Bất kỳ ai sửa đồ vật đều có thể thêm một thương hiệu; chủ sở hữu và quản trị viên đổi tên và gộp chúng dưới **Cài đặt → Tài khoản → Thương hiệu**. Trên trang của thương hiệu, chủ sở hữu và quản trị viên thêm logo bằng **Thêm logo**; logo hiện ở mọi nơi thương hiệu xuất hiện.

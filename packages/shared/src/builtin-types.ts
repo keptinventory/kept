@@ -350,7 +350,11 @@ export const BUILTIN_TYPES: readonly BuiltinType[] = Object.freeze([
     icon: 'lucide:battery-full',
     capabilities: [],
     names: { en: 'Batteries', ar: 'بطاريات' },
-    fields: [text('size', 'Size', 'المقاس'), text('chemistry', 'Chemistry', 'النوع الكيميائي')],
+    fields: [
+      // Key `size` stays (data, imports, exports, MCP); the label isn't the thing's own Size (#704).
+      text('size', 'Battery size', 'مقاس البطارية'),
+      text('chemistry', 'Chemistry', 'النوع الكيميائي'),
+    ],
   },
   {
     key: 'filters',
