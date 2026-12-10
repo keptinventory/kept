@@ -236,7 +236,7 @@ export function useStaging({
   };
 }
 
-/** "N changes · on N things", what wasn't saved, Discard, and "Save N changes". */
+/** "N changes, on N things", what wasn't saved, Discard, and "Save N changes". */
 export function ChangesBar({
   staging,
   children,

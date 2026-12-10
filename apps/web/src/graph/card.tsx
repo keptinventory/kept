@@ -1,7 +1,7 @@
 /**
  * The graph's card (#207): what was picked, beside the controls on a wide screen and as a sheet
  * at the bottom on a phone, like the map's card. Its path, name, kind and how much is inside, its
- * pins, what's in it (each one picks it), and Go in · Open · Show on the map. A tag's card lists
+ * pins, what's in it (each one picks it), and Go in, Open, Show on the map. A tag's card lists
  * what carries it.
  */
 import { Trans, useLingui } from '@lingui/react/macro';

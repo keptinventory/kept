@@ -24,7 +24,7 @@ Su nombre, su **ID** y su ruta están junto a la foto, o encima de ella en un te
   ![La misma actividad en el tema oscuro](../../../../assets/screens/activity-desktop-dark.webp)
 
 - **Papelera** guarda los objetos tirados durante 30 días; los miembros y superiores los restauran, los administradores los eliminan para siempre.
-- **Contraseñas y códigos** (el ajuste preestablecido Complete) son campos secretos: ocultos hasta que alguien autorizado revele uno, lo que queda registrado.
+- **Contraseñas y códigos** (el ajuste preestablecido Completo) son campos secretos: ocultos hasta que alguien autorizado revele uno, lo que queda registrado.
 - **Enlaces** unen un objeto con otro de la misma ubicación: accesorio, repuesto o consumible de él, incluido con él, lo sustituye o relacionado. Añadir o quitar uno se puede deshacer durante 7 días. Una [app conectada o un token personal](/es/users/mcp-clients/) también los añade y quita: con las herramientas `link_things` y `unlink_things`, o con `POST /api/v1/things/{id}/links` y `DELETE /api/v1/thing-links/{linkId}`. Los enlaces de Paperless se crean solo en la app.
 
 Los espectadores ven la misma página sin acciones excepto **Copiar enlace**.
@@ -38,7 +38,7 @@ Unidades**). Los miembros y superiores usan **Añadir medidas** o **Cambiar**; l
 
 - **Al moverlo** a un sitio con interior, la ventana dice si cabe, girado un cuarto si hace falta,
   o cuánto sobra por cada lado ("Sobran 4 cm de ancho"). Nunca impide el movimiento. Consulta
-  [Ubicaciones](/es/users/locations/).
+  [Medidas: ¿cabe aquí?](/es/users/locations/#medidas-cabe-aquí).
 - **En un bastidor**, **En el bastidor** avisa si el equipo es demasiado ancho o profundo.
 - **En el mapa** se dibuja a su tamaño.
 

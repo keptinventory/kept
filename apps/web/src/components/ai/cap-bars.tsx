@@ -1,6 +1,6 @@
 /**
  * "This month" (D206; on AI settings and the AI usage totals): a bar per cap, "so far"
- * (never compared with full months, D188): "USD 1.12 of USD 5.00 · 22%", the tokens, and "3 calls
+ * (never compared with full months, D188): "USD 1.12 of USD 5.00, 22%", the tokens, and "3 calls
  * with unknown cost" under a money cap, which can't count them.
  */
 import { Plural, Trans, useLingui } from '@lingui/react/macro';

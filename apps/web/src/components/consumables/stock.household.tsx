@@ -276,7 +276,7 @@ function AdjustFields({
   );
 }
 
-/** "12 left · keep at least 16", in the reader's digits. */
+/** "12 left, keep at least 16", in the reader's digits. */
 export function StockLine({ quantity, min }: { quantity: number; min: number | null }) {
   const fmt = useFormat();
   const minText = min === null ? null : fmt.num(min);

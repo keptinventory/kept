@@ -58,7 +58,7 @@ modo.
   ma un indirizzo mittente può essere falsificato, quindi non è un controllo di sicurezza. Una
   password errata, oppure il fatto che la persona che l'ha collegata non amministri più il luogo,
   lo disattiva finché non viene salvato di nuovo.
-- **Garanzie** (Household e Complete) mostrano una barra di copertura dall'acquisto alla data di
+- **Garanzie** (Famiglia e Completo) mostrano una barra di copertura dall'acquisto alla data di
   fine. Una **richiesta** registra una riparazione o una sostituzione, e una richiesta che non è
   costata nulla mostra "La garanzia ti ha fatto risparmiare". Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)
   legge le garanzie di un oggetto (`GET /api/v1/things/{id}/warranties`), comprese quelle a vita e quelle scadute, con i
