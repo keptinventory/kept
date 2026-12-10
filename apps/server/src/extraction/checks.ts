@@ -368,6 +368,22 @@ export function scriptAliases(
 const OBJECT_PATH = /^objects\.\d+$/;
 
 /**
+ * Each item the parse kept in the model's `list` (`objects`, `lines`), by its index in the
+ * model's answer: the parse removed the items it dropped whole (`<list>.N`), so the Nth item left
+ * is not the model's Nth, and every path names the model's own (#649, #659).
+ */
+export function modelIndexes(
+  list: string,
+  count: number,
+  schemaDropped: readonly string[],
+): number[] {
+  const gone = new Set(schemaDropped);
+  const index: number[] = [];
+  for (let i = 0; index.length < count; i++) if (!gone.has(`${list}.${i}`)) index.push(i);
+  return index;
+}
+
+/**
  * THING (D409, #649): the objects the checks go on with. Under the many-things schema (`many`) a
  * box only tells several things apart: a lone thing whose box the parse dropped (pixels, a 0–1000
  * scale) stays, without the box; with several, each without a valid box is dropped (`no_box`).
@@ -381,9 +397,7 @@ export function keptObjects<T extends object>(
   schemaDropped: readonly string[],
   many: boolean,
 ): { objects: T[]; indexes: number[]; dropped: Dropped[]; none: boolean } {
-  const gone = new Set(schemaDropped);
-  const index: number[] = [];
-  for (let i = 0; index.length < objects.length; i++) if (!gone.has(`objects.${i}`)) index.push(i);
+  const index = modelIndexes('objects', objects.length, schemaDropped);
   const dropped: Dropped[] = [];
   const kept: T[] = [];
   const indexes: number[] = [];
@@ -491,9 +505,15 @@ export function checkLabel(
 /** Whether `sum` is within ±1% of `total`. */
 const within = (sum: number, total: number) => Math.abs(sum - total) <= Math.abs(total) * 0.01;
 
+/**
+ * `schemaDropped`: the parse's own drops, so each line's path names its index in the model's
+ * answer (`modelIndexes`), not among the lines left. A line's `index` stays its place among the
+ * lines kept: the draft purchase's lines and the review use that.
+ */
 export function checkReceipt(
   parsed: ReceiptExtraction | ServiceInvoiceExtraction,
   ctx: CheckContext,
+  schemaDropped: readonly string[] = [],
 ): Extract<Checked, { mode: 'receipt' }> {
   const c = new Collector();
   const day = today(ctx);
@@ -526,8 +546,9 @@ export function checkReceipt(
   if (total) fields.total = total;
   const tax = c.num(parsed.tax, 'tax');
   if (tax) fields.tax = tax;
+  const lineIndexes = modelIndexes('lines', parsed.lines.length, schemaDropped);
   parsed.lines.forEach((l, i) => {
-    const p = `lines.${i}`;
+    const p = `lines.${lineIndexes[i]}`;
     const description = c.text(l.description, `${p}.description`, LIMITS.lineDescription);
     if (!description) return;
     const line: ReceiptLineFields = { index: fields.lines.length, description };
@@ -617,7 +638,7 @@ export function check<M extends keyof ParsedByMode>(
       : mode === 'label'
         ? checkLabel(parsed as LabelExtraction, ctx)
         : mode === 'receipt'
-          ? checkReceipt(parsed as ReceiptExtraction, ctx)
+          ? checkReceipt(parsed as ReceiptExtraction, ctx, schemaDropped)
           : checkReading(parsed as ReadingExtraction, ctx);
   out.dropped.unshift(...schemaDropped.map((path) => ({ path, reason: 'schema' as const })));
   return out;
