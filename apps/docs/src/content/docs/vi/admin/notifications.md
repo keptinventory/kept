@@ -3,7 +3,7 @@ title: Thư, đẩy và feeds lịch
 description: Cài đặt thư đi và đẩy web cho một máy chủ Kept, và những điều người điều hành cần biết về các liên kết lịch riêng tư mọi người tạo.
 ---
 
-Kept liên lạc với người ngoài ứng dụng qua **email**, **thông báo đẩy** đến trình duyệt hoặc ứng dụng đã cài đặt, **ntfy**, **Telegram** và **Apprise**, và một **feeds lịch** ứng dụng lịch của người đó đăng ký. Tất cả cũng đến trung tâm thông báo trong ứng dụng, không cần thiết lập. Người chọn những gì đến với họ trong **Cài đặt → Thông báo** (Lời nhắc và cảnh báo → **Mở**). Trang này là phía người điều hành. Mọi biến được liệt kê trong [tài liệu tham khảo về cấu hình](/vi/reference/configuration/).
+Kept liên lạc với người ngoài ứng dụng qua **email**, **thông báo đẩy** đến trình duyệt hoặc ứng dụng đã cài đặt, **ntfy**, **Telegram**, **Discord**, **Slack** và **Apprise**, và một **feeds lịch** ứng dụng lịch của người đó đăng ký. Tất cả cũng đến trung tâm thông báo trong ứng dụng, không cần thiết lập. Người chọn những gì đến với họ trong **Cài đặt → Thông báo** (Lời nhắc và cảnh báo → **Mở**). Trang này là phía người điều hành. Mọi biến được liệt kê trong [tài liệu tham khảo về cấu hình](/vi/reference/configuration/).
 
 ## Thư
 
@@ -63,6 +63,8 @@ Nếu khóa riêng được lưu không thể mở, vì khóa bí mật dùng đ
 ## ntfy và Telegram
 
 Người tự thêm các dịch vụ này trong **Cài đặt → Tôi → Thông báo**; không có gì cần thiết lập trên máy chủ. Kept đăng đến điểm cuối JSON của máy chủ ntfy và đến Bot API của Telegram (`api.telegram.org`), cùng lúc và thông qua cùng bảo vệ như webhook: một máy chủ ntfy trên địa chỉ riêng tư chỉ hoạt động khi **Cho phép địa chỉ riêng tư** được bật (**Quản trị → Cài đặt**), và chuyển hướng bị từ chối. Cài đặt của chúng (một chủ đề và mã thông báo ntfy, một mã thông báo bot Telegram) được mã hóa như bí mật của webhook và được bao phủ bởi [xoay khóa](/vi/admin/recovery-kit/). Một lần gửi thất bại được thử lại với lời nhắc và đánh dấu kênh "Thất bại kể từ"; lần gửi sau nào thành công sẽ xóa dấu đó. Cảnh báo quản trị được gửi đến chúng khi một quản trị viên phiên bật chúng (xem Cảnh báo quản trị bên dưới).
+
+Từ 1.14.15, người dùng cũng có thể thêm kênh **Discord** và **Slack**, nên bất kỳ người dùng nào cũng có thể khiến máy chủ gửi POST đến `discord.com` và `hooks.slack.com`, như đến `api.telegram.org` với Telegram. Nếu lưu lượng đi ra bị giới hạn bằng danh sách cho phép, hãy cho phép các máy chủ này.
 
 ## Apprise
 

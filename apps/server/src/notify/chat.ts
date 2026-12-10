@@ -86,7 +86,14 @@ const SUPPRESS_EMBEDS = 1 << 2;
 
 const WORD_JOINER = '\u2060';
 const MENTION_WORDS = /@(everyone|here|channel)/gi;
-const quietMentions = (s: string) => s.replace(MENTION_WORDS, `@${WORD_JOINER}$1`);
+/** A word that parses as an http(s) address: left as typed, so a link keeps its `@`. */
+const isUrl = (word: string) => /^https?:\/\//i.test(word) && URL.canParse(word);
+/** `@everyone`, `@here` and `@channel` broken with a word joiner, but inside a URL. */
+const quietMentions = (s: string) =>
+  s
+    .split(/(\s+)/)
+    .map((word) => (isUrl(word) ? word : word.replace(MENTION_WORDS, `@${WORD_JOINER}$1`)))
+    .join('');
 
 /** A link to this Kept, as messageFor wrote it: left as it is so it stays a link. */
 function ownLink(token: string, publicUrl: string): boolean {

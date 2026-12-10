@@ -3,7 +3,7 @@ title: Correo, push y el feed del calendario
 description: Configura el correo saliente y el push web en un servidor de Kept, y lo que los operadores deben saber sobre los enlaces privados del calendario que hace la gente.
 ---
 
-Kept llega a la gente fuera de la app por **correo**, **push web** a un navegador o la app instalada, **ntfy**, **Telegram** y **Apprise**, y un **feed del calendario** al que se suscribe su app de calendario. Todo también llega al centro de notificaciones de la app, que no necesita configuración. La gente elige qué le llega en **Configuración → Notificaciones** (Recordatorios y alertas → **Abrir**). Esta página es el lado del operador. Todas las variables están listadas en la [referencia de configuración](/es/reference/configuration/).
+Kept llega a la gente fuera de la app por **correo**, **push web** a un navegador o la app instalada, **ntfy**, **Telegram**, **Discord**, **Slack** y **Apprise**, y un **feed del calendario** al que se suscribe su app de calendario. Todo también llega al centro de notificaciones de la app, que no necesita configuración. La gente elige qué le llega en **Configuración → Notificaciones** (Recordatorios y alertas → **Abrir**). Esta página es el lado del operador. Todas las variables están listadas en la [referencia de configuración](/es/reference/configuration/).
 
 ## Correo
 
@@ -63,6 +63,8 @@ Si no se puede abrir la clave privada almacenada, porque la clave secreta con la
 ## ntfy y Telegram
 
 La gente los añade ella misma en Configuración → Yo → Notificaciones; no hay nada que configurar en el servidor. Kept publica en el endpoint JSON de un servidor ntfy y en la Bot API de Telegram (`api.telegram.org`), ambos a la vez y con la misma protección que los webhooks: un servidor ntfy en una dirección privada funciona solo cuando **Permitir direcciones privadas** está activado (Administrador → Configuración), y se rechazan las redirecciones. Sus ajustes (un topic y un token de ntfy, un token de bot de Telegram) se cifran como el secreto de un webhook y están cubiertos por la [rotación de claves](/es/admin/recovery-kit/). Un envío fallido se reintenta con el recordatorio y marca el canal "Failing since"; el siguiente envío que llega lo limpia. Las alertas de admin van a ellos cuando un admin de la instancia los activa (ver Alertas de administración más abajo).
+
+Desde la 1.14.15 la gente también puede añadir canales de **Discord** y **Slack**, así que cualquier usuario puede hacer que el servidor envíe POST a `discord.com` y `hooks.slack.com`, como a `api.telegram.org` para Telegram. Si el tráfico de salida está limitado por una lista de permitidos, permite esos hosts.
 
 ## Apprise
 

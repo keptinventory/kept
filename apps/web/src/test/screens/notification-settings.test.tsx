@@ -266,6 +266,24 @@ describe('channels', () => {
     expect(screen.queryByText('discord.com')).toBeNull();
   });
 
+  it('shows a Discord webhook its service said is gone as failing, with Test to bring it back (#611)', async () => {
+    await renderApp(PATH, {
+      setup: (mock) => {
+        mock.state.household.channels.push({
+          id: '0192f0c3-7c55-7000-8000-0000000d15c0',
+          kind: 'discord',
+          label: 'Family server',
+          displayHost: 'discord.com',
+          verifiedAt: '2026-10-20T09:00:00.000Z',
+          failingSince: '2026-10-20T09:00:00.000Z',
+        });
+      },
+    });
+    await channels();
+    expect(await screen.findByText(/Failing since/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send a test to Family server' })).toBeEnabled();
+  });
+
   it('adds a Slack channel with its incoming webhook URL (#611)', async () => {
     const { user, mock } = await renderApp(PATH);
     await channels();

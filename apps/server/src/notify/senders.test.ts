@@ -12,6 +12,7 @@ import type { Mail } from '../mail/mailer.js';
 import { MAIL_LOCALES, messageFor } from '../mail/messages.js';
 import { type SmtpMailer, smtpMailer } from '../mail/transport.js';
 import type { ChannelTarget, ReminderItem, ReminderRecipient } from '../reminders/channel.js';
+import { markRelay } from './channels.js';
 import type { WebhookJobData } from './jobs.js';
 import { pushTopic } from './push.js';
 import { type RelayConfig, sealRelayConfig } from './relay.js';
@@ -440,6 +441,27 @@ describe('the ntfy and Telegram senders', () => {
       status: 'skipped',
       error: 'webhook_gone',
     });
+    // Gone: marked failing, and never called again (D411), until a send gets through.
+    const before = calls.length;
+    expect(await senders.discord?.send(discord, to, { mode: 'immediate', item: item() })).toEqual({
+      status: 'skipped',
+      error: 'webhook_gone',
+    });
+    expect(calls).toHaveLength(before);
+    const [marked] = (
+      await ownerTx(db, (c) =>
+        c.query<{ failing_since: Date | null }>(
+          'SELECT failing_since FROM public.notification_channels WHERE id = $1',
+          [discord.id],
+        ),
+      )
+    ).rows;
+    expect(marked?.failing_since).not.toBeNull();
+    await markRelay(db.pools, discord.id, { ok: true });
+    expect(await senders.discord?.send(discord, to, { mode: 'immediate', item: item() })).toEqual({
+      status: 'sent',
+    });
+    expect(calls).toHaveLength(before + 1);
     answers.push(() => new Response(null, { status: 429, headers: { 'retry-after': '60' } }));
     expect(await senders.slack?.send(slack, to, { mode: 'test' })).toEqual({
       status: 'failed',

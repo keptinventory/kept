@@ -4,7 +4,7 @@ description: Set up outgoing mail and web push for a Kept server, and what opera
 ---
 
 Kept reaches people outside the app by **email**, **web push** to a browser or the installed app,
-**ntfy**, **Telegram** and **Apprise**, and a **calendar feed** their calendar app subscribes to. Everything also lands in
+**ntfy**, **Telegram**, **Discord**, **Slack** and **Apprise**, and a **calendar feed** their calendar app subscribes to. Everything also lands in
 the in-app notification centre, which needs no setup. People choose what reaches them in
 **Settings → Notifications** (Reminders and alerts → **Open**). This page is the operator's side.
 Every variable is listed in the [configuration reference](/reference/configuration/).
@@ -110,6 +110,8 @@ redirects are refused. Their settings (an ntfy topic and token, a Telegram bot t
 encrypted like a webhook's secret and covered by [key rotation](/admin/recovery-kit/). A failed
 send is retried with the reminder and marks the channel "Failing since"; the next send that gets
 through clears it. Admin alerts go to them when an instance admin turns them on (see Admin alerts below).
+
+From 1.14.15 people can also add **Discord** and **Slack** channels, so any user can make the server POST to `discord.com` and `hooks.slack.com`, as to `api.telegram.org` for Telegram. If outbound traffic is allowlisted, allow those hosts.
 
 ## Apprise
 
