@@ -26,9 +26,10 @@ import { writeResult } from './write.js';
 // turn_into_boxes is "Turn places into boxes". Each calls the route's own operation
 // (places/service.ts), which checks the role and the row's version and writes the app's audit
 // rows: `place.update` and `place.move` undoable for 7 days, `place.reorder` and
-// `location.floor_order` not (the opposite step is its undo, as in the app), and one undoable `place.convert_to_container` per box, which
-// the app's one Undo (POST /api/v1/audit/undo) turns back together. `turn` is furniture's Turn it
-// (#238, templates/furniture.ts): one undoable `place.turn`. Merging and splitting compartments
+// `location.floor_order` not (the opposite step is its undo, as in the app), and one undoable
+// `place.convert_to_container` per box, which the app's one Undo (POST /api/v1/audit/undo) turns
+// back together. `turn` is furniture's Turn it (#238, templates/furniture.ts): one undoable
+// `place.turn`. Merging and splitting compartments
 // stay in the app: no tool merges (packages/mcp tools.test.ts), and a split alone only undoes one.
 
 const locationOf = (op: Op) => {

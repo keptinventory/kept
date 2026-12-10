@@ -21071,7 +21071,7 @@ msgstr "Внесено секрети до експорту"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "Задайте місцям у {name} новий порядок"
+msgstr "Місця в {name} в новому порядку"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"
@@ -32767,4 +32767,4 @@ msgstr "Поверхи {0}"
 
 #: src/components/history/labels.ts
 msgid "Put the floors of {name} in a new order"
-msgstr "Задайте поверхам у {name} новий порядок"
+msgstr "Поверхи {name} в новому порядку"

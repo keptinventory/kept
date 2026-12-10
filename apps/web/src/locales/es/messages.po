@@ -27370,7 +27370,7 @@ msgstr "Lugares dentro de {0}"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "Coloca los lugares en {name} en un nuevo orden"
+msgstr "Lugares de {name} en un nuevo orden"
 
 #: src/components/places/sub-places.tsx
 msgid "Some places weren't turned into boxes"
@@ -30780,4 +30780,4 @@ msgstr "Pisos de {0}"
 
 #: src/components/history/labels.ts
 msgid "Put the floors of {name} in a new order"
-msgstr "Coloca los pisos de {name} en un nuevo orden"
+msgstr "Pisos de {name} en un nuevo orden"

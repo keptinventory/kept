@@ -394,7 +394,7 @@ function OrderRows({
                     if (row) e.dataTransfer.setDragImage?.(row, 16, 16);
                   }}
                   onDragEnd={() => setDropOn(null)}
-                  className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-ink-3 hover:bg-sunken active:cursor-grabbing"
+                  className="grid size-11 shrink-0 cursor-grab place-items-center rounded-lg text-ink-3 hover:bg-sunken active:cursor-grabbing"
                 >
                   <GripIcon className="size-5" />
                 </span>

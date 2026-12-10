@@ -1118,7 +1118,9 @@ export async function reorderFloors(
   const after = reordered(before, body);
   if (!after) {
     // A place of this location that isn't a floor at the top: it has no position to change.
-    const named = [body.placeId, body.to].flatMap((id) => (id ? [id.toLowerCase()] : []));
+    const named = [
+      ...new Set([body.placeId, body.to].flatMap((id) => (id ? [id.toLowerCase()] : []))),
+    ];
     const { rowCount } = await c.client.query(
       `SELECT 1 FROM public.places
         WHERE id = ANY($1::uuid[]) AND location_id = $2 AND deleted_at IS NULL`,
