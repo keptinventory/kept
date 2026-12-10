@@ -1613,7 +1613,7 @@ msgstr "{earlier, plural, one {# periodo precedente} other {# periodi precedenti
 
 #: src/components/things/overview.tsx
 msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
-msgstr "{empty, plural, one {Ancora {count} campo di questo tipo è vuoto. Modifica per compilarlo.} other {Altri {count} campi di questo tipo sono vuoti. Modifica per compilarli.}}"
+msgstr "{empty, plural, one {Un altro campo di questo tipo è vuoto. Modifica per compilarlo.} other {Altri {count} campi di questo tipo sono vuoti. Modifica per compilarli.}}"
 
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"

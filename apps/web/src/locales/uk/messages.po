@@ -1613,7 +1613,7 @@ msgstr "{earlier, plural, one {# раніший строк} few {# раніші 
 
 #: src/components/things/overview.tsx
 msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
-msgstr "{empty, plural, one {Ще {count} поле цього типу порожнє. Відредагуйте тип, щоб його заповнити.} few {Ще {count} поля цього типу порожні. Відредагуйте тип, щоб їх заповнити.} many {Ще {count} полів цього типу порожні. Відредагуйте тип, щоб їх заповнити.} other {Ще {count} поля цього типу порожні. Відредагуйте тип, щоб їх заповнити.}}"
+msgstr "{empty, plural, one {Ще {count} поле цього типу порожнє. Відредагуйте річ, щоб його заповнити.} few {Ще {count} поля цього типу порожні. Відредагуйте річ, щоб їх заповнити.} many {Ще {count} полів цього типу порожні. Відредагуйте річ, щоб їх заповнити.} other {Ще {count} поля цього типу порожні. Відредагуйте річ, щоб їх заповнити.}}"
 
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
