@@ -614,7 +614,7 @@ export type SnapThing = {
   meters?: SnapMeter[];
   /**
    * The loan and repair states derived on the server (D119), so the offline path reads
-   * "with Murdock · due 17 Oct". Absent means none. Additive: no payload version change.
+   * "with Murdock, due 17 Oct". Absent means none. Additive: no payload version change.
    */
   derived?: ('lent' | 'borrowed' | 'in_repair')[];
   /** The open loan, if any: a person's name is not a contact detail; no phone, email or notes

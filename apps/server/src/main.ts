@@ -49,7 +49,7 @@ import { revokeTokensOnClaim } from './tokens/service.js';
 import { tokenHashKey } from './tokens/verify.js';
 import { setWebhookFanout } from './webhooks/fanout.js';
 
-// The server process (D81): one image, `KEPT_ROLE` = web · worker · all.
+// The server process (D81): one image, `KEPT_ROLE` = web, worker, all.
 //
 // Migrations are not run here: the one-shot `kept migrate` job does that, as kept_owner, before
 // the serving process starts. This process holds the owner login only when a

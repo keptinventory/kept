@@ -2,7 +2,7 @@
  * The sync status line (D36, D148, D188): what the phone's queue and copy
  * are doing, in one quiet line that appears only when there is something to say.
  *
- * - "Offline · 12 waiting to sync", or "Offline · as of last sync, 14:02" (D188). The queue holds
+ * - "Offline, 12 waiting to sync", or "Offline, as of last sync, 14:02" (D188). The queue holds
  *   more than captures (a label claim, a move, "seen"), so it never says "captures";
  * - on iOS, "Open to finish syncing (12)": the queue moves only while Kept is open (D36);
  * - "Update Kept to finish syncing" / "…ask your admin" when the server refused the queue (D148);

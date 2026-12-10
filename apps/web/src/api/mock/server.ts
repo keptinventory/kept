@@ -18,6 +18,7 @@ import { householdMockRoutes } from '../household/mock';
 import { insightsMockRoutes } from '../insights/mock';
 import { inventoryMockRoutes } from '../inventory/mock';
 import { sheetRoutes } from '../inventory/mock/sheet';
+import { labelWebhookMockRoutes } from '../label-webhook/mock';
 import { mailinMockRoutes } from '../mailin/mock';
 import { mapMockRoutes } from '../map/mock';
 import { movingMockRoutes } from '../moving/mock';
@@ -677,6 +678,7 @@ export function createMockApi(state: MockState): MockApi {
   for (const r of countsMockRoutes(state)) add(r.method, r.template, r.handler);
   for (const r of signInMockRoutes(state)) add(r.method, r.template, r.handler);
   for (const r of paperlessMockRoutes(state)) add(r.method, r.template, r.handler);
+  for (const r of labelWebhookMockRoutes(state)) add(r.method, r.template, r.handler);
   // ----- 1.x: renters' condition reports (D235) --------------------------------------------------
   for (const r of conditionMockRoutes(state)) add(r.method, r.template, r.handler);
   // ----- 1.5: read-only share links and their public page (D233) --------------------------------

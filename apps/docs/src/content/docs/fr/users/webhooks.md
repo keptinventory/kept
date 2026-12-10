@@ -13,6 +13,8 @@ Les propriétaires et les administrateurs gèrent les webhooks d’un lieu dans 
 un webhook**, l’adresse et les événements qu’il reçoit. **Paramètres → Connexions** répertorie les webhooks que vous
 gérez dans vos lieux.
 
+Un lieu peut aussi avoir un **webhook d'étiquettes**, une adresse qui reçoit les données d'une étiquette quand quelqu'un appuie sur **Imprimer**. Il se configure sur sa propre page et ne fait pas partie des webhooks ci-dessus : voir [Webhook d’étiquettes](/fr/users/label-webhook/).
+
 ## Les événements
 
 | Événement | Envoyé quand |

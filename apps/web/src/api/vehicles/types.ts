@@ -398,7 +398,7 @@ export type VehiclesParams = {
 };
 export type VehiclesPage = Page<VehicleRow>;
 
-/** One month's costs in one currency, by category (fuel · service and parts · fees and
+/** One month's costs in one currency, by category (fuel, service and parts, fees and
  * insurance, `COST_CATEGORIES`), and the month's total. */
 export type CostAmounts = Record<CostCategory, string> & { total: string };
 

@@ -39,6 +39,9 @@ export const FIELD_CLASSES: Readonly<Record<string, FieldClass>> = Object.freeze
   // every member and read token. Only admins see hooks (webhooks.manage), so the log says
   // "changed".
   'webhook.url': 'secret',
+  // kept#624: a label webhook's address is often its receiver's credential, like a hook's. The
+  // routes never audit it (they say what changed); this keeps a later change from leaking it.
+  'label_webhook.url': 'secret',
   // #375: where a home is. The location's history is every member's, viewer's and read token's,
   // but its position is shown to owners and admins only (locations/views.ts): the log says
   // "changed".

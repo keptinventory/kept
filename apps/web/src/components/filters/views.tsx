@@ -141,7 +141,7 @@ export function ViewTabs({
   );
 }
 
-/** "Changed: Save changes · Save as new", under the strip while an opened view is modified. */
+/** "Changed: Save changes, Save as new", under the strip while an opened view is modified. */
 export function ViewChanged({
   state,
   list,
