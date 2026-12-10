@@ -2952,9 +2952,6 @@ msgstr "Kept không thể nhận biết đây là gì từ đây."
 msgid "Kept can't use the camera"
 msgstr "Kept không thể dùng máy ảnh"
 
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Two-factor needs a password, so afterwards set a new one with “Forgot your password?” on the sign-in page, then come back here."
-msgstr "Kept sẽ gửi email cho bạn một liên kết đăng nhập; mở liên kết đó sẽ xác nhận địa chỉ. Mở liên kết đó cũng sẽ xóa mật khẩu, khóa truy cập và các phiên khác của tài khoản này, để không ai từng thiết lập chúng trước bạn còn giữ đường vào. Xác thực hai yếu tố cần mật khẩu, vì vậy sau đó hãy đặt mật khẩu mới bằng “Quên mật khẩu của bạn?” trên trang đăng nhập, rồi quay lại đây."
-
 msgid "Kept from an earlier type. They're not lost; re-type back to use them again."
 msgstr "Được giữ lại từ một loại trước đó. Chúng không bị mất; hãy đổi lại loại cũ để dùng lại."
 
@@ -3942,9 +3939,6 @@ msgstr "Không có gì trên điện thoại này khớp với ‘<0>{q}</0>’"
 msgid "Nothing on this phone yet. Open Kept once while online to bring your places."
 msgstr "Chưa có gì trên điện thoại này. Hãy mở Kept một lần khi đang trực tuyến để đồng bộ các vị trí của bạn."
 
-msgid "Nothing recorded yet."
-msgstr "Chưa ghi nhận gì."
-
 msgid "Nothing to keep from that share"
 msgstr "Không có gì để giữ lại từ nội dung chia sẻ đó"
 
@@ -3980,9 +3974,6 @@ msgstr "Tắt tại địa điểm này"
 
 msgid "Off is right for a household: people join through an invite, or you add them."
 msgstr "Tắt là phù hợp cho hộ gia đình: mọi người tham gia qua lời mời, hoặc bạn thêm họ."
-
-msgid "Off. Some locations ask for it; until you turn it on they stay hidden for you."
-msgstr "Tắt. Một số địa điểm yêu cầu bật; cho đến khi bạn bật, chúng vẫn bị ẩn đối với bạn."
 
 msgid "Offered when you add a warranty for this brand."
 msgstr "Được gợi ý khi bạn thêm bảo hành cho thương hiệu này."
@@ -5605,9 +5596,6 @@ msgstr "Tên đó đã có trong danh sách này. Thay vào đó, hãy gộp hai
 
 msgid "That passkey couldn't confirm it's you. Use a code instead."
 msgstr "Khóa truy cập đó không xác nhận được đó là bạn. Thay vào đó, hãy dùng một mã."
-
-msgid "That passkey isn't registered here. Sign in another way, then add it."
-msgstr "Khóa truy cập đó chưa được đăng ký ở đây. Hãy đăng nhập bằng cách khác, rồi thêm nó."
 
 msgid "That password isn't right."
 msgstr "Mật khẩu đó không đúng."
@@ -8248,9 +8236,6 @@ msgstr "In"
 msgid "Printed on {printedOn}. Reprinting prints the same codes."
 msgstr "Đã in vào {printedOn}. In lại sẽ in cùng các mã."
 
-msgid "In the print dialog choose {stockTitle}, scale 100% and no margins, so each label lands in its cell."
-msgstr "Trong hộp thoại in, chọn {stockTitle}, tỉ lệ 100% và không lề, để mỗi nhãn rơi đúng vào ô của nó."
-
 msgid "In the print dialog choose your label printer and this label size."
 msgstr "Trong hộp thoại in, chọn máy in nhãn của bạn và kích thước nhãn này."
 
@@ -8304,9 +8289,6 @@ msgstr "{n, plural, one {# nhãn} other {# nhãn}}"
 
 msgid "Recent batches"
 msgstr "Các đợt gần đây"
-
-msgid "<0>{where}</0>, {stock}, {when}"
-msgstr "<0>{where}</0>, {stock}, {when}"
 
 msgid "Printed"
 msgstr "Đã in"
@@ -9728,9 +9710,6 @@ msgstr "Đến hạn trả lại"
 msgid "Due date changed"
 msgstr "Ngày đến hạn đã đổi"
 
-msgid "Earlier loans"
-msgstr "Các lần mượn trước"
-
 msgid "Edit the valuation"
 msgstr "Sửa định giá"
 
@@ -9913,9 +9892,6 @@ msgstr "Không bắt buộc. Kept nhắc bạn trước ngày này."
 
 msgid "Optional. Kept reminds you when it's due back."
 msgstr "Không bắt buộc. Kept nhắc bạn khi đến hạn trả."
-
-msgid "Optional. Kept reminds you, never them, when it's overdue."
-msgstr "Không bắt buộc. Kept nhắc bạn, không nhắc họ, khi quá hạn."
 
 msgid "Optional. Shown as \"Warranty saved you\" when the repair cost nothing."
 msgstr "Không bắt buộc. Hiển thị là \"Bảo hành đã giúp bạn tiết kiệm\" khi việc sửa chữa không tốn chi phí."
@@ -12007,9 +11983,6 @@ msgstr "Chọn tệp .zip"
 msgid "If Homebox says \"Topic has been Shutdown\""
 msgstr "Nếu Homebox báo \"Topic has been Shutdown\""
 
-msgid "Restart Homebox and export again: v0.26 exports once each time it starts."
-msgstr "Khởi động lại Homebox và xuất lại: v0.26 chỉ xuất một lần mỗi khi khởi động."
-
 msgid "A Kept export always comes in as a new location, with its photos, documents, history and printed labels."
 msgstr "Bản xuất Kept luôn được nhập thành một địa điểm mới, kèm ảnh, tài liệu, lịch sử và nhãn in của nó."
 
@@ -12061,24 +12034,6 @@ msgstr "Tìm trong báo cáo"
 msgid "A name or a reason"
 msgstr "Tên hoặc lý do"
 
-msgid "An attachment"
-msgstr "Tệp đính kèm"
-
-msgid "A file"
-msgstr "Một tệp"
-
-msgid "A maintenance entry"
-msgstr "Một mục bảo trì"
-
-msgid "A template"
-msgstr "Một mẫu"
-
-msgid "A thing or place"
-msgstr "Một đồ vật hoặc vị trí"
-
-msgid "An item or location"
-msgstr "Một mục hoặc địa điểm"
-
 msgid "From the connection to Homebox. Choosing another relabels the amounts; it doesn't convert them."
 msgstr "Từ kết nối tới Homebox. Chọn đơn vị khác chỉ đổi nhãn cho các số tiền; nó không quy đổi chúng."
 
@@ -12096,9 +12051,6 @@ msgstr "Các mục đã lưu trữ"
 
 msgid "Leave out"
 msgstr "Bỏ qua"
-
-msgid "Import, tagged \"Archived in Homebox\""
-msgstr "Nhập, gắn thẻ \"Đã lưu trữ trong Homebox\""
 
 msgid "Add an \"Insured\" yes/no field"
 msgstr "Thêm trường có/không \"Đã bảo hiểm\""
@@ -12145,9 +12097,6 @@ msgstr "văn bản"
 msgid "A Kept type"
 msgstr "Một loại Kept"
 
-msgid "Created"
-msgstr "Đã tạo"
-
 msgid "Homebox types"
 msgstr "Các loại Homebox"
 
@@ -12159,9 +12108,6 @@ msgstr "{0, plural, one {# mục} other {# mục}}"
 
 msgid "Kept type for {name}"
 msgstr "Loại Kept cho {name}"
-
-msgid "Create \"{name}\""
-msgstr "Tạo \"{name}\""
 
 msgid "{0, plural, one {item or location} other {items and locations}}"
 msgstr "{0, plural, one {mục hoặc địa điểm} other {mục và địa điểm}}"
@@ -12283,9 +12229,6 @@ msgstr "Đã lưu trữ trong Homebox, bị bỏ qua."
 msgid "Counted one by one in Kept; Homebox's quantity is kept in the notes."
 msgstr "Đếm từng cái một trong Kept; số lượng của Homebox được giữ trong ghi chú."
 
-msgid "Quantity 0 became 1: Homebox gives 0 when none was set."
-msgstr "Số lượng 0 thành 1: Homebox cho ra 0 khi không đặt số lượng nào."
-
 msgid "Homebox keeps numbers whole, so any decimals were already lost there."
 msgstr "Homebox chỉ giữ số nguyên nên mọi số thập phân đã mất ở đó rồi."
 
@@ -12300,9 +12243,6 @@ msgstr "Đơn vị tiền tệ này chưa bật trong Kept; giá được giữ 
 
 msgid "Kept can't hold this record yet; its text is kept in the thing's notes."
 msgstr "Kept chưa chứa được bản ghi này; văn bản của nó được giữ trong ghi chú của đồ vật."
-
-msgid "A location inside an item became a container."
-msgstr "Một địa điểm bên trong một mục trở thành một vật chứa."
 
 msgid "Notifiers are never imported: their addresses can hold passwords."
 msgstr "Trình thông báo không bao giờ được nhập: địa chỉ của chúng có thể chứa mật khẩu."
@@ -12348,9 +12288,6 @@ msgstr "Một đồ vật mỗi hàng, kèm hàng tiêu đề ghi tên các cộ
 
 msgid "A Homebox export"
 msgstr "Một bản xuất Homebox"
-
-msgid "Homebox v0.26 or newer: Collection settings → Export. Older than v0.26: update Homebox first."
-msgstr "Homebox v0.26 trở lên: Cài đặt bộ sưu tập → Xuất. Cũ hơn v0.26: cập nhật Homebox trước."
 
 msgid "A Kept export"
 msgstr "Một bản xuất Kept"
@@ -14114,9 +14051,6 @@ msgstr "Nhập lại."
 msgid "updated {0}"
 msgstr "đã cập nhật {0}"
 
-msgid "Use Face ID or fingerprint"
-msgstr "Dùng Face ID hoặc vân tay"
-
 msgid "Whoever unlocks Kept on this phone sees prices and documents for this location."
 msgstr "Bất kỳ ai mở khóa Kept trên điện thoại này cũng thấy giá và tài liệu của địa điểm này."
 
@@ -14839,9 +14773,6 @@ msgstr "Một cựu thành viên"
 
 msgid "Join with Google"
 msgstr "Tham gia bằng Google"
-
-msgid "That's your only way in. Add a password or another sign-in first."
-msgstr "Đó là cách duy nhất để bạn vào. Hãy thêm mật khẩu hoặc một phương thức đăng nhập khác trước."
 
 msgid "That didn't work. Try again."
 msgstr "Không thành công. Hãy thử lại."
@@ -16019,9 +15950,6 @@ msgstr "Ai đó đã sắp xếp bản đồ này từ khi bạn mở nó"
 msgid "Couldn’t save the map"
 msgstr "Không lưu được bản đồ"
 
-msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. Drag a room’s amber corner to resize it."
-msgstr "Kéo bất cứ thứ gì để di chuyển. Thả đồ vật nhỏ lên mặt bếp, bàn, kệ hoặc hộp; đồ treo tường sẽ vào tường gần nhất. Kéo góc màu hổ phách của phòng để đổi kích thước."
-
 msgid "Drag on empty ground to draw a new room on this floor."
 msgstr "Kéo trên mặt đất trống để vẽ một phòng mới trên tầng này."
 
@@ -16421,9 +16349,6 @@ msgstr "Token API"
 msgid "In Paperless, open My Profile and press the circular arrow by the API token. Kept sees what that user sees."
 msgstr "Trong Paperless, hãy mở Hồ sơ của tôi và nhấn mũi tên tròn bên cạnh token API. Kept sẽ thấy những gì người dùng đó thấy."
 
-msgid "From Paperless-ngx"
-msgstr "Từ Paperless-ngx"
-
 msgid "Link from Paperless"
 msgstr "Liên kết từ Paperless"
 
@@ -16432,12 +16357,6 @@ msgstr "Không kết nối được tới Paperless"
 
 msgid "The titles below are as Kept last saw them."
 msgstr "Các tiêu đề dưới đây là như Kept đã thấy lần cuối."
-
-msgid "No Paperless documents of this kind."
-msgstr "Không có tài liệu Paperless nào thuộc loại này."
-
-msgid "Nothing linked yet. Link a receipt or a manual you already keep in Paperless."
-msgstr "Chưa liên kết gì. Hãy liên kết một hóa đơn hoặc hướng dẫn sử dụng bạn đã lưu trong Paperless."
 
 msgid "Paperless documents"
 msgstr "Tài liệu Paperless"
@@ -17756,9 +17675,6 @@ msgstr "Đánh dấu những gì sắp hết, đã cho mượn hoặc sắp đ�
 msgid "Name the move and say where it's going."
 msgstr "Đặt tên cho lần chuyển nhà và cho biết nó sẽ đến đâu."
 
-msgid "One short tour per section. Replay any of them here, or tap Show me on its page."
-msgstr "Một hướng dẫn ngắn cho mỗi mục. Xem lại bất kỳ hướng dẫn nào tại đây, hoặc nhấn Cho tôi xem trên trang của nó."
-
 msgid "Open a claim when it breaks under warranty, and follow the repair."
 msgstr "Mở một yêu cầu bảo hành khi nó hỏng trong thời gian bảo hành, và theo dõi việc sửa chữa."
 
@@ -17782,9 +17698,6 @@ msgstr "Chọn xem nó đến từ đâu: một bảng tính, Homebox hoặc m�
 
 msgid "Receipts, manuals and warranty cards from every thing and room."
 msgstr "Hóa đơn, hướng dẫn sử dụng và thẻ bảo hành từ mọi đồ vật và phòng."
-
-msgid "Replay"
-msgstr "Xem lại"
 
 msgid "Sample: Cordless drill"
 msgstr "Mẫu: Máy khoan không dây"
@@ -17837,14 +17750,8 @@ msgstr "Tệp"
 msgid "The place it's in. Tap to go back there."
 msgstr "Vị trí chứa nó. Nhấn để quay lại đó."
 
-msgid "Thing, receipt, label or reading. Pick one before the photo."
-msgstr "Đồ vật, hóa đơn, nhãn hoặc chỉ số. Chọn một loại trước khi chụp."
-
 msgid "Things & places"
 msgstr "Đồ vật & vị trí"
-
-msgid "Tours"
-msgstr "Hướng dẫn"
 
 msgid "Turn modules on or off here: lending, vehicles, schedules and the rest."
 msgstr "Bật hoặc tắt các mô-đun tại đây: cho mượn, xe, lịch trình và các mục khác."
@@ -18338,9 +18245,6 @@ msgstr "Chỉ xem ({0})"
 msgid "Unmatched ({0})"
 msgstr "Không khớp ({0})"
 
-msgid "Blank labels can be claimed from Scan, one at a time."
-msgstr "Có thể gán nhãn trống từ Quét, mỗi lần một cái."
-
 msgid "Not in your Kept ({0})"
 msgstr "Không có trong Kept của bạn ({0})"
 
@@ -18454,9 +18358,6 @@ msgstr "Chương {c} trên {n}"
 
 msgid "step {done} of {total}"
 msgstr "bước {done} trên {total}"
-
-msgid "Chapters done: {doneCount} of {total}"
-msgstr "Đã xong các chương: {doneCount} trên {total}"
 
 msgid "Continue the tour"
 msgstr "Tiếp tục hướng dẫn"
@@ -19517,9 +19418,6 @@ msgstr "Sửa"
 msgid "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
 msgstr "Bắt đầu với những gì bạn cần; bật thêm những thứ khác sau trong Cài đặt địa điểm → Theo dõi gì. Tắt thứ gì cũng không bao giờ xóa gì cả."
 
-msgid "{prices, plural, one {The backup has # price. With Essentials it stays in the notes; Household keeps prices and warranties as their own records.} other {The backup has # prices. With Essentials they stay in the notes; Household keeps prices and warranties as their own records.}}"
-msgstr "{prices, plural, one {Bản sao lưu có # giá. Với Thiết yếu, giá sẽ ở trong ghi chú; Hộ gia đình giữ giá và bảo hành dưới dạng hồ sơ riêng.} other {Bản sao lưu có # giá. Với Thiết yếu, giá sẽ ở trong ghi chú; Hộ gia đình giữ giá và bảo hành dưới dạng hồ sơ riêng.}}"
-
 msgid "Repaired an import"
 msgstr "Đã sửa một lần nhập"
 
@@ -20235,9 +20133,6 @@ msgstr "Giữ sơ đồ cùng với <0>{location}</0>"
 msgid "A new floor"
 msgstr "Một tầng mới"
 
-msgid "Under 1 m: too small for the map."
-msgstr "Dưới 1 m: quá nhỏ cho bản đồ."
-
 msgid "Already on the map."
 msgstr "Đã có trên bản đồ."
 
@@ -20478,48 +20373,6 @@ msgstr "Chỉ tìm theo tên: chưa đặt mô hình embeddings nên “laptop�
 msgid "Their AI has no embeddings model, so \"laptop\" won't find a MacBook Pro. Each owner chooses a Search model in Settings → AI → Advanced; a Search model on this server's key covers every location without one."
 msgstr "AI của các địa điểm này không có mô hình embeddings nên “laptop” sẽ không tìm thấy MacBook Pro. Mỗi chủ sở hữu chọn mô hình tìm kiếm trong Cài đặt → AI → Nâng cao; một mô hình tìm kiếm trên khóa của máy chủ này áp dụng cho mọi địa điểm chưa có."
 
-msgid "Personal is yours alone: it has no members, invites or share links. Move a thing into a shared home when it becomes shared."
-msgstr "Cá nhân chỉ thuộc về bạn: nó không có thành viên, lời mời hay liên kết chia sẻ. Khi một đồ vật trở nên dùng chung, hãy chuyển nó vào một nhà dùng chung."
-
-msgid "Used for Personal, your private threads, and questions that span owners."
-msgstr "Dùng cho Cá nhân, các cuộc trò chuyện riêng tư của bạn và những câu hỏi liên quan đến nhiều chủ sở hữu."
-
-msgid "Your Personal location is ready for what's on you: keys, wallet, phone. Now add the place you live. It comes with the usual rooms, and you can change them."
-msgstr "Địa điểm Cá nhân của bạn đã sẵn sàng cho những thứ bạn mang theo người: chìa khóa, ví, điện thoại. Giờ hãy thêm nơi bạn sống. Nơi đó có sẵn các phòng thông thường, và bạn có thể thay đổi chúng."
-
-msgid "This key pays for all of <0>{ownerName}</0>'s homes: <1>{list}</1>. Your Personal location uses your personal key if you add one."
-msgstr "Khóa này thanh toán cho tất cả các nhà của <0>{ownerName}</0>: <1>{list}</1>. Địa điểm Cá nhân của bạn sẽ dùng khóa cá nhân của bạn nếu bạn thêm một khóa."
-
-msgid "Your own key is for Personal, your private threads, and questions that span owners."
-msgstr "Khóa của riêng bạn dùng cho Cá nhân, các cuộc trò chuyện riêng tư của bạn và các câu hỏi liên quan đến nhiều chủ sở hữu."
-
-msgid "Your Personal location, profile and preferences, and your AI calls, as one file."
-msgstr "Địa điểm Cá nhân, hồ sơ và tùy chọn của bạn, cùng các lần gọi AI của bạn, trong một tệp."
-
-msgid "Your Personal location with its files, your profile and preferences, and the AI calls you made. Locations you own are exported one by one."
-msgstr "Địa điểm Cá nhân của bạn cùng các tệp của nó, hồ sơ và tùy chọn của bạn, và các lệnh gọi AI bạn đã thực hiện. Các địa điểm bạn sở hữu được xuất từng cái một."
-
-msgid "Keyword search only here (no embeddings model)"
-msgstr "Chỉ tìm kiếm theo từ khóa tại đây (không có mô hình embedding)"
-
-msgid "After 30 days, with your Personal location. You can keep it until then."
-msgstr "Sau 30 ngày, cùng với địa điểm Cá nhân của bạn. Bạn có thể giữ lại tài khoản cho tới lúc đó."
-
-msgid "Your account, your Personal location and everything in it are deleted 30 days from now. Until then you can sign in and keep the account; nothing else opens."
-msgstr "Tài khoản của bạn, địa điểm Cá nhân của bạn và mọi thứ trong đó sẽ bị xóa sau 30 ngày nữa. Cho tới lúc đó bạn có thể đăng nhập và giữ tài khoản; không mở được gì khác."
-
-msgid "Your Personal location, profile and preferences, as one file."
-msgstr "Địa điểm Cá nhân, hồ sơ và tùy chọn của bạn, trong một tệp."
-
-msgid "You asked for it, with your Personal location and everything in it. Until then nothing else in Kept opens. Keep the account to go back to it as it was."
-msgstr "Bạn đã yêu cầu việc đó, cùng với địa điểm Cá nhân của bạn và mọi thứ trong đó. Cho đến lúc đó, không có gì khác trong Kept mở được. Hãy giữ tài khoản để quay lại như trước."
-
-msgid "Also for Personal"
-msgstr "Cũng áp dụng cho Cá nhân"
-
-msgid "Personal, your own location, tracks the same from when the import runs. The menu shows what any of your locations tracks."
-msgstr "Cá nhân, địa điểm của riêng bạn, sẽ theo dõi giống như vậy kể từ khi lần nhập chạy. Menu sẽ hiển thị những gì mỗi địa điểm của bạn đang theo dõi."
-
 msgid "Date format"
 msgstr "Định dạng ngày"
 
@@ -20529,15 +20382,6 @@ msgstr "Mặc định"
 
 msgid "Default leaves the year off this year’s dates. Purchase and warranty dates always show it."
 msgstr "Mặc định bỏ năm ở các ngày trong năm nay. Ngày mua hàng và ngày bảo hành luôn hiển thị năm."
-
-msgid "How dates and times are written in English."
-msgstr "Cách viết ngày và giờ bằng tiếng Anh."
-
-msgid "United Kingdom"
-msgstr "Vương quốc Anh"
-
-msgid "United States"
-msgstr "Hoa Kỳ"
 
 msgid "Name {title}"
 msgstr "Đặt tên cho {title}"
@@ -22219,10 +22063,6 @@ msgstr "Chưa có máy in"
 msgid "No sheet templates yet"
 msgstr "Chưa có mẫu tờ nhãn"
 
-#: src/components/labels/label-setup.tsx
-msgid "None matches the search."
-msgstr "Không có gì khớp với tìm kiếm."
-
 #: src/components/labels/sheet-editor.tsx
 msgid "Page"
 msgstr "Trang"
@@ -22298,10 +22138,6 @@ msgstr "Tỉ lệ dọc"
 #: src/components/labels/label-setup.tsx
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Tỉ lệ {x} % theo ngang, {y} % theo dọc"
-
-#: src/components/labels/label-setup.tsx
-msgid "Search sheets and printers"
-msgstr "Tìm tờ nhãn và máy in"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"

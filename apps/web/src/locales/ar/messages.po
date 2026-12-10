@@ -4248,10 +4248,6 @@ msgstr "لا يستطيع Kept معرفة ما هذا من هنا."
 msgid "Kept can't use the camera"
 msgstr "لا يستطيع Kept استخدام الكاميرا"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Two-factor needs a password, so afterwards set a new one with “Forgot your password?” on the sign-in page, then come back here."
-msgstr "يرسل لك Kept رابط دخول بالبريد، وفتحه يؤكد العنوان. وفتحه أيضًا يزيل كلمة مرور هذا الحساب ومفاتيح المرور والجلسات الأخرى، فلا يبقى لمن أعدّها قبلك طريق للدخول. التحقق بخطوتين يحتاج إلى كلمة مرور، فعيّن بعدها كلمة جديدة من «نسيت كلمة المرور؟» في صفحة الدخول، ثم عُد إلى هنا."
-
 #: src/components/things/overview.tsx
 msgid "Kept from an earlier type. They're not lost; re-type back to use them again."
 msgstr "محفوظة من نوع سابق. لم تضِع، أعد النوع السابق لتستخدمها مجددًا."
@@ -5695,10 +5691,6 @@ msgstr "لا شيء على هذا الهاتف يطابق «<0>{q}</0>»"
 msgid "Nothing on this phone yet. Open Kept once while online to bring your places."
 msgstr "لا شيء على هذا الهاتف بعد. افتح Kept مرة وأنت متصل لجلب أماكنك."
 
-#: src/components/things/overview.tsx
-msgid "Nothing recorded yet."
-msgstr "لم يُسجَّل شيء بعد."
-
 #: src/components/capture/share-arrival.tsx
 msgid "Nothing to keep from that share"
 msgstr "لا شيء يمكن حفظه من هذه المشاركة"
@@ -5749,10 +5741,6 @@ msgstr "متوقف في هذا الموقع"
 #: src/routes/setup.tsx
 msgid "Off is right for a household: people join through an invite, or you add them."
 msgstr "الإيقاف هو الأنسب للأسرة: ينضم الناس بدعوة، أو تضيفهم أنت."
-
-#: src/routes/_app/settings.index.tsx
-msgid "Off. Some locations ask for it; until you turn it on they stay hidden for you."
-msgstr "متوقف. بعض المواقع تطلبه، وتبقى مخفية عنك حتى تفعّله."
 
 #: src/components/registries/registry-edit-sheet.tsx
 msgid "Offered when you add a warranty for this brand."
@@ -8074,10 +8062,6 @@ msgstr "هذا الاسم موجود بالفعل في هذه القائمة. ا
 #: src/routes/signin/two-factor.tsx
 msgid "That passkey couldn't confirm it's you. Use a code instead."
 msgstr "لم يستطع مفتاح المرور تأكيد أنه أنت. استخدم رمزًا بدلًا منه."
-
-#: src/routes/signin/index.tsx
-msgid "That passkey isn't registered here. Sign in another way, then add it."
-msgstr "مفتاح المرور هذا غير مسجّل هنا. ادخل بطريقة أخرى، ثم أضفه."
 
 #: src/components/change-email.tsx
 #: src/routes/_app/settings.two-factor.tsx
@@ -11842,10 +11826,6 @@ msgid "Printed on {printedOn}. Reprinting prints the same codes."
 msgstr "طُبعت في {printedOn}. إعادة الطباعة تطبع الرموز نفسها."
 
 #: src/routes/_print/labels.$batchId.tsx
-msgid "In the print dialog choose {stockTitle}, scale 100% and no margins, so each label lands in its cell."
-msgstr "في نافذة الطباعة اختر {stockTitle}، بمقياس 100% وبلا هوامش، ليقع كل ملصق في خانته."
-
-#: src/routes/_print/labels.$batchId.tsx
 msgid "In the print dialog choose your label printer and this label size."
 msgstr "في نافذة الطباعة اختر طابعة الملصقات ومقاس هذا الملصق."
 
@@ -11918,10 +11898,6 @@ msgstr "{n, plural, zero {لا ملصقات} one {ملصق واحد} two {ملص
 #: src/routes/_app/labels.tsx
 msgid "Recent batches"
 msgstr "الدفعات الأخيرة"
-
-#: src/routes/_app/labels.tsx
-msgid "<0>{where}</0>, {stock}, {when}"
-msgstr "<0>{where}</0>، {stock}، {when}"
 
 #: src/routes/_app/labels.tsx
 msgid "Printed"
@@ -13899,10 +13875,6 @@ msgstr "موعد الإرجاع"
 msgid "Due date changed"
 msgstr "تغيّر موعد الإرجاع"
 
-#: src/components/lending/thing-loans.tsx
-msgid "Earlier loans"
-msgstr "إعارات سابقة"
-
 #: src/components/money/value-section.tsx
 msgid "Edit the valuation"
 msgstr "عدّل التقييم"
@@ -14172,10 +14144,6 @@ msgstr "اختياري. يذكّرك Kept قبل هذا اليوم."
 #: src/components/lending/borrow-sheet.tsx
 msgid "Optional. Kept reminds you when it's due back."
 msgstr "اختياري. يذكّرك Kept عند موعد إرجاعه."
-
-#: src/components/lending/lend-sheet.tsx
-msgid "Optional. Kept reminds you, never them, when it's overdue."
-msgstr "اختياري. يذكّرك Kept أنت، لا هم، عند التأخر."
 
 #: src/components/claims/claim-sheet.tsx
 msgid "Optional. Shown as \"Warranty saved you\" when the repair cost nothing."
@@ -17054,10 +17022,6 @@ msgid "If Homebox says \"Topic has been Shutdown\""
 msgstr "إن ظهرت في Homebox رسالة «Topic has been Shutdown»"
 
 #: src/components/import/archive-step.tsx
-msgid "Restart Homebox and export again: v0.26 exports once each time it starts."
-msgstr "أعد تشغيل Homebox وصدّر من جديد: الإصدار v0.26 يصدّر مرة واحدة في كل تشغيل."
-
-#: src/components/import/archive-step.tsx
 msgid "A Kept export always comes in as a new location, with its photos, documents, history and printed labels."
 msgstr "يدخل تصدير Kept دائمًا موقعًا جديدًا، بصوره ومستنداته وسجله وملصقاته المطبوعة."
 
@@ -17125,30 +17089,6 @@ msgstr "ابحث في التقرير"
 msgid "A name or a reason"
 msgstr "اسم أو سبب"
 
-#: src/components/import/entity-report.tsx
-msgid "An attachment"
-msgstr "مرفق"
-
-#: src/components/import/entity-report.tsx
-msgid "A file"
-msgstr "ملف"
-
-#: src/components/import/entity-report.tsx
-msgid "A maintenance entry"
-msgstr "سجل صيانة"
-
-#: src/components/import/entity-report.tsx
-msgid "A template"
-msgstr "قالب"
-
-#: src/components/import/entity-report.tsx
-msgid "A thing or place"
-msgstr "شيء أو مكان"
-
-#: src/components/import/entity-report.tsx
-msgid "An item or location"
-msgstr "عنصر أو موقع من Homebox"
-
 #: src/components/import/homebox-choices.tsx
 msgid "From the connection to Homebox. Choosing another relabels the amounts; it doesn't convert them."
 msgstr "من الاتصال بـ Homebox. اختيار عملة أخرى يغيّر تسمية المبالغ ولا يحوّلها."
@@ -17172,10 +17112,6 @@ msgstr "العناصر المؤرشفة"
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
 msgstr "استبعدها"
-
-#: src/components/import/homebox-choices.tsx
-msgid "Import, tagged \"Archived in Homebox\""
-msgstr "استوردها بوسم «مؤرشف في Homebox»"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Add an \"Insured\" yes/no field"
@@ -17238,10 +17174,6 @@ msgid "A Kept type"
 msgstr "نوع من Kept"
 
 #: src/components/import/homebox-choices.tsx
-msgid "Created"
-msgstr "يُنشأ"
-
-#: src/components/import/homebox-choices.tsx
 msgid "Homebox types"
 msgstr "أنواع Homebox"
 
@@ -17256,10 +17188,6 @@ msgstr "{0, plural, zero {لا عناصر} one {عنصر واحد} two {عنصر
 #: src/components/import/homebox-choices.tsx
 msgid "Kept type for {name}"
 msgstr "نوع Kept لـ {name}"
-
-#: src/components/import/homebox-choices.tsx
-msgid "Create \"{name}\""
-msgstr "أنشئ «{name}»"
 
 #: src/components/import/inspect-step.tsx
 msgid "{0, plural, one {item or location} other {items and locations}}"
@@ -17423,10 +17351,6 @@ msgid "Counted one by one in Kept; Homebox's quantity is kept in the notes."
 msgstr "يُعدّ واحدًا واحدًا في Kept؛ وتُحفظ كمية Homebox في الملاحظات."
 
 #: src/components/import/labels.ts
-msgid "Quantity 0 became 1: Homebox gives 0 when none was set."
-msgstr "صارت الكمية ٠ واحدًا: يعطي Homebox ٠ حين لا تُحدَّد كمية."
-
-#: src/components/import/labels.ts
 msgid "Homebox keeps numbers whole, so any decimals were already lost there."
 msgstr "يحفظ Homebox الأرقام صحيحة، فالكسور ضاعت هناك أصلًا."
 
@@ -17445,10 +17369,6 @@ msgstr "هذه العملة غير مفعّلة في Kept؛ تُحفظ الأس�
 #: src/components/import/labels.ts
 msgid "Kept can't hold this record yet; its text is kept in the thing's notes."
 msgstr "لا يستطيع Kept حفظ هذا السجل بعد؛ يُحفظ نصه في ملاحظات الشيء."
-
-#: src/components/import/labels.ts
-msgid "A location inside an item became a container."
-msgstr "صار موقع داخل عنصر حاويةً."
 
 #: src/components/import/labels.ts
 msgid "Notifiers are never imported: their addresses can hold passwords."
@@ -17509,10 +17429,6 @@ msgstr "شيء واحد في كل صف، مع صف عناوين يسمّي ال�
 #: src/components/import/source-step.tsx
 msgid "A Homebox export"
 msgstr "تصدير من Homebox"
-
-#: src/components/import/source-step.tsx
-msgid "Homebox v0.26 or newer: Collection settings → Export. Older than v0.26: update Homebox first."
-msgstr "Homebox v0.26 أو أحدث: إعدادات المجموعة ← تصدير. أقدم من v0.26: حدّث Homebox أولًا."
 
 #: src/components/import/source-step.tsx
 msgid "A Kept export"
@@ -19907,10 +19823,6 @@ msgstr "اكتبه مجددًا."
 msgid "updated {0}"
 msgstr "حُدّث {0}"
 
-#: src/components/device/app-lock-settings.tsx
-msgid "Use Face ID or fingerprint"
-msgstr "استخدم Face ID أو البصمة"
-
 #: src/components/device/keep-offline.tsx
 msgid "Whoever unlocks Kept on this phone sees prices and documents for this location."
 msgstr "من يفتح Kept على هذا الهاتف يرى أسعار هذا الموقع ومستنداته."
@@ -20891,10 +20803,6 @@ msgstr "عضو سابق"
 #: src/routes/invite.tsx
 msgid "Join with Google"
 msgstr "الانضمام عبر Google"
-
-#: src/components/sign-in-methods.tsx
-msgid "That's your only way in. Add a password or another sign-in first."
-msgstr "هذه طريقتك الوحيدة للدخول. أضف كلمة مرور أو طريقة دخول أخرى أولًا."
 
 #: src/components/sign-in-methods.tsx
 msgid "That didn't work. Try again."
@@ -22466,10 +22374,6 @@ msgid "Couldn’t save the map"
 msgstr "تعذّر حفظ الخريطة"
 
 #: src/map/map-view.tsx
-msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. Drag a room’s amber corner to resize it."
-msgstr "اسحب أي شيء لنقله. ضع الأشياء الصغيرة على سطح أو مكتب أو رف أو صندوق، وأشياء الحائط تُعلَّق على أقرب حائط. اسحب الزاوية الكهرمانية للغرفة لتغيير حجمها."
-
-#: src/map/map-view.tsx
 msgid "Drag on empty ground to draw a new room on this floor."
 msgstr "اسحب على أرض فارغة لرسم غرفة جديدة في هذا الطابق."
 
@@ -23017,10 +22921,6 @@ msgid "In Paperless, open My Profile and press the circular arrow by the API tok
 msgstr "في Paperless، افتح ملفي الشخصي واضغط السهم الدائري بجانب رمز API. يرى Kept ما يراه ذلك المستخدم."
 
 #: src/components/paperless/documents.tsx
-msgid "From Paperless-ngx"
-msgstr "من Paperless-ngx"
-
-#: src/components/paperless/documents.tsx
 msgid "Link from Paperless"
 msgstr "اربط من Paperless"
 
@@ -23031,14 +22931,6 @@ msgstr "تعذّر الوصول إلى Paperless"
 #: src/components/paperless/documents.tsx
 msgid "The titles below are as Kept last saw them."
 msgstr "العناوين أدناه كما رآها Kept آخر مرة."
-
-#: src/components/paperless/documents.tsx
-msgid "No Paperless documents of this kind."
-msgstr "لا مستندات Paperless من هذا النوع."
-
-#: src/components/paperless/documents.tsx
-msgid "Nothing linked yet. Link a receipt or a manual you already keep in Paperless."
-msgstr "لا شيء مرتبط بعد. اربط إيصالًا أو دليلًا تحتفظ به في Paperless."
 
 #: src/components/paperless/documents.tsx
 msgid "Paperless documents"
@@ -24808,10 +24700,6 @@ msgid "Name the move and say where it's going."
 msgstr "سمِّ الانتقال وحدّد وجهته."
 
 #: src/components/hints/hint-copy.ts
-msgid "One short tour per section. Replay any of them here, or tap Show me on its page."
-msgstr "جولة قصيرة لكل قسم. أعِد أيًّا منها من هنا، أو اضغط أرِني في صفحته."
-
-#: src/components/hints/hint-copy.ts
 msgid "Open a claim when it breaks under warranty, and follow the repair."
 msgstr "افتح مطالبة عندما يتعطل وهو تحت الضمان، وتابع الإصلاح."
 
@@ -24842,10 +24730,6 @@ msgstr "اختر مصدره: جدول بيانات أو Homebox أو Kept آخر
 #: src/components/hints/hint-copy.ts
 msgid "Receipts, manuals and warranty cards from every thing and room."
 msgstr "الإيصالات والأدلة وبطاقات الضمان من كل شيء وكل غرفة."
-
-#: src/routes/_app/help.tsx
-msgid "Replay"
-msgstr "أعِد"
 
 #: src/components/hints/tour.ts
 msgid "Sample: Cordless drill"
@@ -24916,17 +24800,8 @@ msgid "The place it's in. Tap to go back there."
 msgstr "المكان الذي هو فيه. اضغط للعودة إليه."
 
 #: src/components/hints/hint-copy.ts
-msgid "Thing, receipt, label or reading. Pick one before the photo."
-msgstr "شيء أو إيصال أو ملصق أو قراءة. اختر واحدًا قبل الصورة."
-
-#: src/components/hints/hint-copy.ts
 msgid "Things & places"
 msgstr "الأشياء والأماكن"
-
-#: src/components/hints/hint-copy.ts
-#: src/routes/_app/help.tsx
-msgid "Tours"
-msgstr "الجولات"
 
 #: src/components/hints/hint-copy.ts
 msgid "Turn modules on or off here: lending, vehicles, schedules and the rest."
@@ -25593,10 +25468,6 @@ msgid "Unmatched ({0})"
 msgstr "غير مطابق ({0})"
 
 #: src/components/scan/session/summary.tsx
-msgid "Blank labels can be claimed from Scan, one at a time."
-msgstr "يمكن ربط الملصقات الفارغة من المسح، واحدًا تلو الآخر."
-
-#: src/components/scan/session/summary.tsx
 msgid "Not in your Kept ({0})"
 msgstr "ليس في Kept الخاص بك ({0})"
 
@@ -25747,10 +25618,6 @@ msgstr "الفصل {c} من {n}"
 #: src/components/hints/hint-copy.ts
 msgid "step {done} of {total}"
 msgstr "الخطوة {done} من {total}"
-
-#: src/routes/_app/help.tsx
-msgid "Chapters done: {doneCount} of {total}"
-msgstr "الفصول المنجزة: {doneCount} من {total}"
 
 #: src/routes/_app/help.tsx
 msgid "Continue the tour"
@@ -27176,10 +27043,6 @@ msgstr "أصلح"
 msgid "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
 msgstr "ابدأ بما تحتاج إليه؛ وفعّل أي شيء آخر لاحقًا من إعدادات الموقع ← ما الذي تتابعه. والإيقاف لا يحذف أي شيء أبدًا."
 
-#: src/components/import/track-step.tsx
-msgid "{prices, plural, one {The backup has # price. With Essentials it stays in the notes; Household keeps prices and warranties as their own records.} other {The backup has # prices. With Essentials they stay in the notes; Household keeps prices and warranties as their own records.}}"
-msgstr "{prices, plural, zero {لا أسعار في النسخة الاحتياطية.} one {في النسخة الاحتياطية سعر واحد. مع الأساسيات يبقى في الملاحظات؛ والمنزلية تحفظ الأسعار والضمانات كسجلات خاصة بها.} two {في النسخة الاحتياطية سعران. مع الأساسيات يبقيان في الملاحظات؛ والمنزلية تحفظ الأسعار والضمانات كسجلات خاصة بها.} few {في النسخة الاحتياطية # أسعار. مع الأساسيات تبقى في الملاحظات؛ والمنزلية تحفظ الأسعار والضمانات كسجلات خاصة بها.} many {في النسخة الاحتياطية # سعرًا. مع الأساسيات تبقى في الملاحظات؛ والمنزلية تحفظ الأسعار والضمانات كسجلات خاصة بها.} other {في النسخة الاحتياطية # سعر. مع الأساسيات تبقى في الملاحظات؛ والمنزلية تحفظ الأسعار والضمانات كسجلات خاصة بها.}}"
-
 #: src/components/history/labels.ts
 msgid "Repaired an import"
 msgstr "أُصلح استيراد"
@@ -27447,6 +27310,7 @@ msgstr "نُقل «{room}» إلى اليسار."
 #: src/map/map-view.tsx
 msgid "Moved {room} right."
 msgstr "نُقل «{room}» إلى اليمين."
+
 #: src/components/places/contents-list.tsx
 msgid "Graph"
 msgstr "رسم بياني"
@@ -28148,10 +28012,6 @@ msgid "A new floor"
 msgstr "طابق جديد"
 
 #: src/map/floor-plan/panel.tsx
-msgid "Under 1 m: too small for the map."
-msgstr "أقل من ١ م: أصغر من أن تظهر على الخريطة."
-
-#: src/map/floor-plan/panel.tsx
 msgid "Already on the map."
 msgstr "على الخريطة بالفعل."
 
@@ -28413,63 +28273,6 @@ msgstr "بحث بالاسم فقط: لم يُضبط نموذج تضمين، فك
 msgid "Their AI has no embeddings model, so \"laptop\" won't find a MacBook Pro. Each owner chooses a Search model in Settings → AI → Advanced; a Search model on this server's key covers every location without one."
 msgstr "ليس لدى ذكائها الاصطناعي نموذج تضمين، فكلمة «لابتوب» لن تجد MacBook Pro. يختار كل مالك نموذج البحث من «الإعدادات ← الذكاء الاصطناعي ← متقدم»، ونموذج بحث على مفتاح هذا الخادم يغطي كل موقع ليس لديه نموذج."
 
-#: src/routes/_app/loc.$id.tsx
-msgid "Personal is yours alone: it has no members, invites or share links. Move a thing into a shared home when it becomes shared."
-msgstr "الموقع الشخصي لك وحدك: لا أعضاء فيه ولا دعوات ولا روابط مشاركة. انقل الشيء إلى منزل مشترك عندما يصبح مشتركًا."
-
-#: src/routes/_app/settings.me.ai.tsx
-msgid "Used for Personal, your private threads, and questions that span owners."
-msgstr "يُستخدم لموقعك الشخصي، ومحادثاتك الخاصة، والأسئلة التي تشمل أكثر من مالك."
-
-#: src/routes/_app/index.tsx
-msgid "Your Personal location is ready for what's on you: keys, wallet, phone. Now add the place you live. It comes with the usual rooms, and you can change them."
-msgstr "موقعك الشخصي جاهز لما تحمله معك: المفاتيح والمحفظة والهاتف. أضف الآن المكان الذي تسكن فيه. يأتي بالغرف المعتادة، ويمكنك تغييرها."
-
-#: src/components/ai/key-scope.tsx
-msgid "This key pays for all of <0>{ownerName}</0>'s homes: <1>{list}</1>. Your Personal location uses your personal key if you add one."
-msgstr "يدفع هذا المفتاح لكل بيوت <0>{ownerName}</0>: <1>{list}</1>. ويستخدم موقعك الشخصي مفتاحك الشخصي إن أضفته."
-
-#: src/routes/_app/settings.me.ai.tsx
-#: src/components/ai/settings-page.tsx
-msgid "Your own key is for Personal, your private threads, and questions that span owners."
-msgstr "مفتاحك الخاص للموقع الشخصي، ومحادثاتك الخاصة، والأسئلة التي تشمل أكثر من مالك."
-
-#: src/routes/_app/settings.index.tsx
-msgid "Your Personal location, profile and preferences, and your AI calls, as one file."
-msgstr "موقعك الشخصي وملفك الشخصي وتفضيلاتك واستدعاءاتك للذكاء الاصطناعي، في ملف واحد."
-
-#: src/components/export/export-sheet.tsx
-msgid "Your Personal location with its files, your profile and preferences, and the AI calls you made. Locations you own are exported one by one."
-msgstr "موقعك الشخصي بملفاته، وملفك الشخصي وتفضيلاتك، واستدعاءات الذكاء الاصطناعي التي أجريتها. تُصدَّر المواقع التي تملكها واحدًا واحدًا."
-
-#: src/components/search/semantic-note.tsx
-msgid "Keyword search only here (no embeddings model)"
-msgstr "البحث بالكلمات فقط هنا (لا نموذج تضمين)"
-
-#: src/routes/_app/settings.index.tsx
-msgid "After 30 days, with your Personal location. You can keep it until then."
-msgstr "بعد ٣٠ يومًا، ومعه موقعك الشخصي. يمكنك الإبقاء عليه حتى ذلك الحين."
-
-#: src/components/delete-account.tsx
-msgid "Your account, your Personal location and everything in it are deleted 30 days from now. Until then you can sign in and keep the account; nothing else opens."
-msgstr "يُحذف حسابك وموقعك الشخصي وكل ما فيه بعد ٣٠ يومًا من الآن. وحتى ذلك الحين يمكنك تسجيل الدخول والإبقاء على الحساب، ولا يُفتح شيء غير ذلك."
-
-#: src/components/delete-account.tsx
-msgid "Your Personal location, profile and preferences, as one file."
-msgstr "موقعك الشخصي وملفك الشخصي وتفضيلاتك، في ملف واحد."
-
-#: src/components/delete-account.tsx
-msgid "You asked for it, with your Personal location and everything in it. Until then nothing else in Kept opens. Keep the account to go back to it as it was."
-msgstr "طلبتَ ذلك، ومعه موقعك الشخصي وكل ما فيه. وحتى ذلك الحين لا يُفتح شيء آخر في Kept. أبقِ على الحساب لتعود إليه كما كان."
-
-#: src/components/import/track-step.tsx
-msgid "Also for Personal"
-msgstr "ولموقع \"شخصي\" أيضًا"
-
-#: src/components/import/track-step.tsx
-msgid "Personal, your own location, tracks the same from when the import runs. The menu shows what any of your locations tracks."
-msgstr "موقعك \"شخصي\" يتابع الشيء نفسه من لحظة تشغيل الاستيراد. والقائمة تعرض ما يتابعه أي موقع من مواقعك."
-
 msgid "Date format"
 msgstr "صيغة التاريخ"
 
@@ -28479,15 +28282,6 @@ msgstr "الافتراضية"
 
 msgid "Default leaves the year off this year’s dates. Purchase and warranty dates always show it."
 msgstr "الافتراضية تُسقط السنة من تواريخ هذا العام. أما تواريخ الشراء والضمان فتظهر بسنتها دائمًا."
-
-msgid "How dates and times are written in English."
-msgstr "طريقة كتابة التواريخ والأوقات بالإنجليزية."
-
-msgid "United Kingdom"
-msgstr "المملكة المتحدة"
-
-msgid "United States"
-msgstr "الولايات المتحدة"
 
 msgid "Name {title}"
 msgstr "تسمية {title}"
@@ -30177,10 +29971,6 @@ msgstr "لا طابعات بعد"
 msgid "No sheet templates yet"
 msgstr "لا قوالب أوراق بعد"
 
-#: src/components/labels/label-setup.tsx
-msgid "None matches the search."
-msgstr "لا شيء يطابق البحث."
-
 #: src/components/labels/sheet-editor.tsx
 msgid "Page"
 msgstr "الصفحة"
@@ -30256,10 +30046,6 @@ msgstr "المقياس بالطول"
 #: src/components/labels/label-setup.tsx
 msgid "Scaled {x} % across, {y} % down"
 msgstr "بمقياس {x} % بالعرض، و{y} % بالطول"
-
-#: src/components/labels/label-setup.tsx
-msgid "Search sheets and printers"
-msgstr "ابحث في الأوراق والطابعات"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"

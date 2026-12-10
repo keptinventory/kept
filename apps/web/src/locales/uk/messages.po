@@ -9699,10 +9699,6 @@ msgstr "Навушники-вкладиші"
 msgid "Earlier"
 msgstr "Раніше"
 
-#: src/components/lending/thing-loans.tsx
-msgid "Earlier loans"
-msgstr "Раніші позики"
-
 #: src/routes/_app/assistant.index.tsx
 msgid "Earlier this week"
 msgstr "Цього тижня раніше"
@@ -12157,10 +12153,6 @@ msgstr "Як"
 #: src/components/ai/data-use-note.tsx
 msgid "How {name} keeps and uses what it receives is set by its own terms for API customers."
 msgstr "Як {name} зберігає та використовує отримане, визначають його власні умови для клієнтів API."
-
-#: src/components/display-prefs.tsx
-msgid "How dates and times are written in English."
-msgstr "Як англійською пишуться дати й час."
 
 #: src/components/import/csv-help.tsx
 msgid "How importing works"
@@ -18355,10 +18347,6 @@ msgstr "На цьому телефоні ще нічого немає. Відк�
 msgid "Nothing on this server is backed up. Choose where backups go (another disk, an S3 bucket or an SFTP server) and a password in Backups."
 msgstr "Нічого на цьому сервері не резервується. Оберіть, куди зберігати резервні копії (інший диск, S3-бакет чи SFTP-сервер), і пароль у розділі «Резервні копії»."
 
-#: src/components/things/overview.tsx
-msgid "Nothing recorded yet."
-msgstr "Ще нічого не записано."
-
 #: src/routes/_app/expiring.tsx
 msgid "Nothing runs out soon"
 msgstr "Нічого не закінчується найближчим часом"
@@ -21566,10 +21554,6 @@ msgstr "Нещодавня активність"
 #: src/routes/_app/labels.tsx
 msgid "Recent batches"
 msgstr "Останні партії"
-
-#: src/routes/_app/labels.tsx
-msgid "<0>{where}</0>, {stock}, {when}"
-msgstr "<0>{where}</0>, {stock}, {when}"
 
 #: src/components/connections/recent-changes.tsx
 msgid "Recent changes by connections"
@@ -28530,14 +28514,6 @@ msgstr "Одиниця"
 msgid "Unit price"
 msgstr "Ціна за одиницю"
 
-#: src/components/display-prefs.tsx
-msgid "United Kingdom"
-msgstr "Сполучене Королівство"
-
-#: src/components/display-prefs.tsx
-msgid "United States"
-msgstr "Сполучені Штати"
-
 #: src/routes/_app/settings.index.tsx
 msgid "Unknown device"
 msgstr "Невідомий пристрій"
@@ -32164,10 +32140,6 @@ msgstr "Принтерів ще немає"
 msgid "No sheet templates yet"
 msgstr "Шаблонів аркушів ще немає"
 
-#: src/components/labels/label-setup.tsx
-msgid "None matches the search."
-msgstr "Нічого не відповідає пошуку."
-
 #: src/components/labels/sheet-editor.tsx
 msgid "Page"
 msgstr "Сторінка"
@@ -32243,10 +32215,6 @@ msgstr "Масштаб по вертикалі"
 #: src/components/labels/label-setup.tsx
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Масштаб {x} % по горизонталі, {y} % по вертикалі"
-
-#: src/components/labels/label-setup.tsx
-msgid "Search sheets and printers"
-msgstr "Шукати аркуші й принтери"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"
