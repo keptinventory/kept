@@ -47,7 +47,7 @@ import { type PathStep, rowsOf, type ThingRow, ThingRowSchema } from '../things/
 //   with `moneyHidden: true`, where it hides money, and so are its pages (a receipt shows the
 //   price, as on the purchase view) and a money suggestion.
 // - A currency question carries its receipt's summary too (`receipt`: the shop as read, the total
-//   and the pages, under the same gate), so it reads as "ACE HARDWARE receipt · Total $ 312.5".
+//   and the pages, under the same gate), so it reads as "ACE HARDWARE receipt, Total $ 312.5".
 
 export const Flag = z.enum(['1', '0', 'true', 'false']).transform((v) => v === '1' || v === 'true');
 
@@ -122,6 +122,9 @@ export const InboxItemSchema = z.object({
       statusReason: z.string().optional(),
       pausedUntil: z.string().optional(),
       call: CallSummary.nullable().optional(),
+      /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649),
+       * as the thing's extraction history says it. */
+      found: z.number().int().min(0).optional(),
     })
     .optional(),
   receipt: z
@@ -437,7 +440,7 @@ type ExtractionRow = CallRow & {
   status_reason: string | null;
   paused_until: Date | number | null;
   mode: (typeof CAPTURE_MODES)[number];
-  result: { fields?: Record<string, unknown> } | null;
+  result: { fields?: Record<string, unknown>; found?: unknown } | null;
 };
 
 type PurchaseRow = {
@@ -488,6 +491,10 @@ const amount = (v: string | null | undefined): string | undefined =>
 /** A number AI read, as a canonical amount. */
 const readAmount = (n: unknown): string | undefined =>
   typeof n === 'number' && Number.isFinite(n) ? amount(n.toFixed(4)) : undefined;
+
+/** `result.found` when it is a count (extraction/job.ts writes it for THING only). */
+const foundOf = (v: unknown): number | undefined =>
+  Number.isInteger(v) && (v as number) >= 0 ? (v as number) : undefined;
 
 /** The extraction an item names: the payload's latest attempt, else the one that opened it. */
 const extractionIdOf = (r: ItemRow): string | null =>
@@ -777,12 +784,14 @@ export async function itemsOf(
     const exId = extractionIdOf(i);
     const ex = exId ? extractions.get(exId) : undefined;
     if (ex) {
+      const found = foundOf(ex.result?.found);
       out.extraction = {
         id: ex.id,
         status: ex.status,
         ...(ex.status_reason ? { statusReason: ex.status_reason } : {}),
         ...(pausedIso(ex.paused_until) ? { pausedUntil: pausedIso(ex.paused_until) } : {}),
         call: callSummaryOf(ex, money, scope.userId),
+        ...(found !== undefined ? { found } : {}),
       };
     }
 

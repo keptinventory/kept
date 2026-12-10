@@ -186,7 +186,9 @@ describe('POST /api/v1/files/:id/url and GET /f/:token', () => {
       contentType: 'image/jpeg',
     });
     for (const bad of [
-      `${token.slice(0, -2)}AA`,
+      // The signature's first character carries six whole bits, so changing it always changes the
+      // MAC; the last one carries two padding bits, and "AA" there could decode to the same bytes.
+      `${payload}.${mac[0] === 'A' ? 'B' : 'A'}${mac.slice(1)}`,
       swapped,
       expired,
       forged,

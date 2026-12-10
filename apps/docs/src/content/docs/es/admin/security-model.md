@@ -22,7 +22,7 @@ Qué significa para ti: las solicitudes nunca se ejecutan como el propietario. E
 
 ## Claves y cifrado
 
-- **`KEPT_SECRET_KEY`** sella cada valor secreto: los campos secretos de los objetos, las claves de IA, la configuración de canales de notificación, los secretos de webhook, las contraseñas de los buzones de entrada de correo, los tokens de la API de Paperless-ngx, la clave privada de push web, la contraseña de la copia de seguridad. AES-256-GCM con una clave de datos por fila; cada texto cifrado está vinculado a su tabla, fila y campo, por lo que no se puede intercambiar por otro.
+- **`KEPT_SECRET_KEY`** sella cada valor secreto: los campos secretos de los objetos, las claves de IA, la configuración de canales de notificación, los secretos de webhook, las contraseñas de los buzones de entrada de correo, los tokens de la API de Paperless-ngx, los secretos de los webhooks de etiquetas, la clave privada de push web, la contraseña de la copia de seguridad. AES-256-GCM con una clave de datos por fila; cada texto cifrado está vinculado a su tabla, fila y campo, por lo que no se puede intercambiar por otro.
 - **`KEPT_AUTH_SECRET`** firma las sesiones y los tokens. Es independiente para que cualquiera de los dos se pueda rotar por separado.
 - **Se generan en el primer arranque** cuando ambas no están definidas, en el volumen de configuración (nunca en el volumen de datos), con una línea de registro que indica dónde. Defínelas tú mismo con `kept admin gen-key`; el arranque rechaza una clave de menos de 32 bytes y rechaza definir una sin la otra.
 - **Ninguna de las dos está en la base de datos ni en la copia de seguridad.** Guarda [el kit de recuperación](/es/admin/recovery-kit/). Sin la clave secreta, una restauración recupera todo excepto los valores secretos y las claves de IA.
@@ -30,6 +30,7 @@ Qué significa para ti: las solicitudes nunca se ejecutan como el propietario. E
 - **Las contraseñas de los buzones son de solo escritura:** el servidor, el nombre de usuario y la contraseña de un buzón de correo entrante se sellan juntos; la página muestra el servidor y el nombre de usuario, nunca la contraseña.
 - **Las claves de IA son de solo escritura:** una vez guardadas, Kept muestra solo sus últimos cuatro caracteres.
 - **Los tokens de Paperless-ngx son de solo escritura:** la dirección y el token de Paperless de una ubicación se sellan juntos; la página muestra la dirección, nunca el token, y el navegador nunca se comunica con Paperless usando ese token. Las miniaturas y las descargas pasan por Kept, después de la comprobación de acceso propia de Kept.
+- **El secreto de un webhook de etiquetas es de solo escritura:** la dirección, el nombre del encabezado, los parámetros y el secreto del webhook de etiquetas de una ubicación se sellan juntos, y una impresión se envía a la copia sellada, nunca a la dirección en claro que muestra la página (una fila cambiada fuera de Kept se rechaza hasta que un propietario o administrador la guarde de nuevo). La página muestra la dirección, nunca el secreto. Solo un propietario o administrador puede leerlo o cambiarlo; un token, nunca.
 
 ## Iniciar sesión
 
@@ -66,12 +67,14 @@ Tal como está:
 | API y MCP, por token | 120 lecturas y 30 escrituras por minuto |
 | Restablecimiento de contraseña y enlace mágico | 3 por hora por cuenta |
 | La página de un enlace compartido | 60 vistas por minuto por enlace |
+| Webhook de etiquetas, **Probar webhook** | 6 por minuto por persona |
+| Webhook de etiquetas, una impresión | 30 por minuto por ubicación |
 
 Los límites se guardan en la base de datos, así que las réplicas los comparten. La dirección del cliente viene del socket, o de `X-Forwarded-For` solo cuando la conexión viene de una dirección en `KEPT_TRUSTED_PROXIES` ([proxies inversos](/es/install/reverse-proxy/#confía-en-el-proxy-y-solo-en-el-proxy)).
 
 ## Solicitudes salientes (SSRF)
 
-Kept solo accede a direcciones que alguien configuró: la URL base de un proveedor de IA, webhooks, push, un emisor OIDC, los metadatos de un cliente OAuth, un servidor Homebox del que importar, búsquedas de códigos de barras, la comprobación de actualizaciones, el buzón de correo entrante (IMAP) de una ubicación y el Paperless-ngx de una ubicación. Cada una pasa por la misma protección ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
+Kept solo accede a direcciones que alguien configuró: la URL base de un proveedor de IA, webhooks, el webhook de etiquetas de una ubicación, push, un emisor OIDC, los metadatos de un cliente OAuth, un servidor Homebox del que importar, búsquedas de códigos de barras, la comprobación de actualizaciones, el buzón de correo entrante (IMAP) de una ubicación y el Paperless-ngx de una ubicación. Cada una pasa por la misma protección ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
 
 - la dirección se comprueba **cuando se hace la conexión**, después de resolver el nombre, para que un nombre que cambie entre la comprobación y la solicitud no se cuele;
 - se rechazan los rangos privados, de bucle local, de enlace local (incluida la dirección de metadatos en la nube), NAT de operador, multicast y reservados, en IPv4 e IPv6;

@@ -1,5 +1,5 @@
 /**
- * One answer from the assistant (D22, D179, D195; frame 04 · 4): the text
+ * One answer from the assistant (D22, D179, D195; frame 04, 4): the text
  * through the link-only renderer (./link-only-markdown.tsx), then every thing it links, each with
  * its full path and, beside the path, its container's photo, as Search shows them (D195). Those
  * rows come from Kept's own API (`GET /things/:id`), never from model text: the photo is Kept's

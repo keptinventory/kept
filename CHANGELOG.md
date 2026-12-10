@@ -3,6 +3,46 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.13 (2026-12-10)
+
+### Highlights
+
+- **Print a label to a webhook.** A location can send a label's words to an address its owners or admins set, such as a small script that drives a label printer, instead of the browser's print dialog. The address and its secret are stored sealed, and only an explicit Print sends (#639, thanks @strausmann).
+  <!-- whats-new ![labels](label.mp4) -->
+- **Numbers read the way you write them.** Quantities, number fields, readings, schedules, exchange rates and AI prices and limits all read and show numbers in your region's format: 2,5 in German, Arabic digits in Arabic. A number that could mean two things is refused instead of guessed (#661, #662, thanks @canblmz1; #677, #679). Repeatable text fields keep spaces and commas while typing (#674).
+  <!-- whats-new ![vehicles](numbers.mp4) -->
+- **The thing page and the map.** A thing's name sits beside its photo, and its notes come first under Details (#676). The map has a dishwasher shape (#675).
+  <!-- whats-new ![things](thing.webp) -->
+- **Fixes.** The Home Assistant app starts with ssl on when the key is root's alone (#673). A place with a repeatable number field saves its Details again (#699). The AI model list keeps a model you typed (#678). The docs use the app's own words in every language (#693, #700).
+
+### Features
+
+- **label-webhook:** print a label to a webhook (#639) (a665f71)
+- **web:** thing page shows the name beside the photo and notes above Details (#676, closes #670, #671) (0ed3949)
+- **map:** a dishwasher shape of its own (#675, closes #648, reported by @nguyenhuutuananh) (2379852)
+
+### Fixes
+
+- **web:** a place with a repeatable number field saves its Details again (#699) (4b39e18)
+- **ha:** Kept can read the TLS key with ssl on (#673, closes #667, reported by @charlesglenn) (636483f)
+- **web:** readings, counts and templates read numbers in the reader's format (#679) (e819d62)
+- **server:** the AI model list keeps a save's typed model and its listed time (#678) (d2cb70b)
+- **web:** numbers read in the reader's own format (#677) (9aa2448)
+- **web:** repeatable fields keep spaces and commas while typing (#674, closes #664, reported by @ITensEI) (262a857)
+- **web:** each value of a repeatable number or url field is validated (#662) (088bcee)
+- **web:** a comma that isn't grouping or a decimal comma makes the number invalid (#661) (ae5d244)
+
+### Documentation
+
+- the README tour shows the thing page as it looks now (#702) (a8d730c)
+- what 1.14.13 changed, in every language, and the links translations missed (#700) (6a3e895)
+- every language uses the app's own words (#693) (feeb82f)
+- **release:** the 1.14.12 record (#668) (cd5b1d6)
+
+### Contributors
+
+@canblmz1, @ibrahimroshdy, @strausmann
+
 ## 1.14.12 (2026-12-08)
 
 ### Highlights

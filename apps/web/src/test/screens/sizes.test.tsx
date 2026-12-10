@@ -53,6 +53,17 @@ describe('a thing’s size', () => {
     // On the page, and in its history.
     expect((await screen.findAllByText(text('123.5 × 8 × 72 cm')))[0]).toBeVisible();
   });
+
+  it('is the one row called Size on a battery’s page; the type’s own field reads Battery size (#704)', async () => {
+    await renderApp(`/t/${INV_IDS.thing.batteries}`, { digits: 'western' });
+    await findHeading(/AA batteries/);
+    const details = await screen.findByLabelText('Details');
+    const rows = within(details)
+      .getAllByRole('term')
+      .map((dt) => [dt.textContent, dt.nextElementSibling?.textContent]);
+    expect(rows.filter(([label]) => label === 'Size')).toHaveLength(1);
+    expect(rows.filter(([label]) => label === 'Battery size')).toEqual([['Battery size', 'AA']]);
+  });
 });
 
 describe('in inches', () => {

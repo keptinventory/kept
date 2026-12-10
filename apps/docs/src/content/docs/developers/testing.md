@@ -135,7 +135,7 @@ not the full gate. Each step runs in a subshell that cleans up what it created.
 |---|---|
 | `install` | `pnpm install --frozen-lockfile` |
 | `lint` | `pnpm lint`: Biome, `check-logical-css.mjs`, `check-i18n.mjs`, `check-no-local-paths.mjs` |
-| `catalogues` | `node scripts/check-i18n-extract.mjs`: the real `lingui extract` into a scratch copy |
+| `catalogues` | `node scripts/check-i18n-extract.mjs`: the real `lingui extract --clean` into a scratch copy, which must find nothing new and write the committed catalogues byte for byte |
 | `typecheck` | `pnpm typecheck` |
 | `unit` (fast only) | Every Vitest project except the server's: `pnpm exec vitest run --project '!@kept/server'` |
 | `compose` | Starts `compose.dev.yaml` with the `s3` profile (RustFS on 9452) |

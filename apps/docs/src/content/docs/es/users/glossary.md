@@ -105,7 +105,7 @@ Caja: véase Contenedor.
 
 **Plantilla de lugar**: los muebles y sus compartimentos como una receta: el diseño (cubos en ancho y alto, estantes o cajones), los tipos, los nombres y un patrón de código. Kept tiene estantes de cubos, una librería, una cómoda y una estantería; una cuenta añade la suya en **Ajustes → Cuenta → Plantillas → Muebles**. [Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)
 
-**Preajuste**: el conjunto de módulos con los que empieza una ubicación: Essentials, Household o Complete. [Módulos y preajustes](/es/users/modules/)
+**Preajuste**: el conjunto de módulos con los que empieza una ubicación: Esenciales, Hogar o Completo. [Módulos y preajustes](/es/users/modules/)
 
 ## R
 
@@ -141,7 +141,7 @@ Caja: véase Contenedor.
 
 ## V
 
-**Vehículo**: un objeto cuyo tipo es Vehículo o un tipo bajo él: un coche, una moto, una bicicleta, un generador. Los vehículos tienen lecturas, servicios y programaciones, y combustible en Complete. Una caldera tiene Medidores pero no es un vehículo. [Vehículos y máquinas](/es/users/vehicles/)
+**Vehículo**: un objeto cuyo tipo es Vehículo o un tipo bajo él: un coche, una moto, una bicicleta, un generador. Los vehículos tienen lecturas, servicios y programaciones, y combustible en Completo. Una caldera tiene Medidores pero no es un vehículo. [Vehículos y máquinas](/es/users/vehicles/)
 
 **Espectador**: un rol en una ubicación. Solo puede mirar y buscar. El dinero está oculto salvo que la ubicación permita verlo a los espectadores; el asistente responde pero no puede cambiar nada.
 

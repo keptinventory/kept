@@ -13,7 +13,7 @@ Nó hoạt động trên điện thoại không có sóng, điều thường x�
 
 ## Bật nó lên
 
-Chuyển nhà là một phần của preset **Hoàn chỉnh**. Đối với bất kỳ địa điểm nào khác, chủ sở hữu hoặc quản trị viên bật **Chuyển nhà** trong **Cài đặt địa điểm → Theo dõi gì**. Nó cần **Nhãn và mã QR**, mà mọi preset đều có. mục nhập của nó, **Chuyển nhà**, sau đó hiển thị trong thanh bên (trên điện thoại, dưới **Thêm**).
+Chuyển nhà là một phần của preset **Đầy đủ**. Đối với bất kỳ địa điểm nào khác, chủ sở hữu hoặc quản trị viên bật **Chuyển nhà** trong **Cài đặt địa điểm → Theo dõi gì**. Nó cần **Nhãn và mã QR**, mà mọi preset đều có. mục nhập của nó, **Chuyển nhà**, sau đó hiển thị trong thanh bên (trên điện thoại, dưới **Thêm**).
 
 ## 1. Bắt đầu một lần chuyển nhà
 

@@ -465,8 +465,8 @@ export function ScanScreen({
 }
 
 /**
- * Tray mode's answer: a place or a box → "Put the 3 things you're carrying here?"
- * · Move 3 here; a thing → Pick it up.
+ * Tray mode's answer: a place or a box → "Put the 3 things you're carrying here?",
+ * Move 3 here; a thing → Pick it up.
  */
 function TrayAnswer({
   answer,

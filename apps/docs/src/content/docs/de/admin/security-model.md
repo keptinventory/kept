@@ -22,7 +22,7 @@ Was das für dich bedeutet: Anfragen laufen nie als Eigentümer. Der Prozess, de
 
 ## Schlüssel und Verschlüsselung
 
-- **`KEPT_SECRET_KEY`** versiegelt alle geheimen Werte: geheime Felder an Dingen, KI-Schlüssel, Einstellungen für Benachrichtigungskanäle, Webhook-Geheimnisse, Passwörter von E-Mail-Eingangs-Postfächern, Paperless-ngx-API-Token, den privaten Web-Push-Schlüssel, das Sicherungspasswort. AES-256-GCM mit einem Daten-Schlüssel pro Zeile, jedes Chiffrat an seine Tabelle, Zeile und Feld gebunden, sodass eines nicht durch ein anderes ausgetauscht werden kann.
+- **`KEPT_SECRET_KEY`** versiegelt alle geheimen Werte: geheime Felder an Dingen, KI-Schlüssel, Einstellungen für Benachrichtigungskanäle, Webhook-Geheimnisse, Passwörter von E-Mail-Eingangs-Postfächern, Paperless-ngx-API-Token, Geheimnisse von Etiketten-Webhooks, den privaten Web-Push-Schlüssel, das Sicherungspasswort. AES-256-GCM mit einem Daten-Schlüssel pro Zeile, jedes Chiffrat an seine Tabelle, Zeile und Feld gebunden, sodass eines nicht durch ein anderes ausgetauscht werden kann.
 - **`KEPT_AUTH_SECRET`** signiert Sitzungen und Token. Es ist getrennt, damit beide einzeln rotiert werden können.
 - **Werden beim ersten Start erzeugt**, wenn beide nicht gesetzt sind, in das Konfigurations-Volume (niemals in das Daten-Volume), mit einer Protokollzeile, die den Ort angibt. Setze sie selbst mit `kept admin gen-key`; der Start verweigert einen Schlüssel, der kürzer als 32 Byte ist, und einen, der ohne den anderen gesetzt ist.
 - **Keiner von beiden ist in der Datenbank oder in der Sicherung.** Bewahre [das Wiederherstellungskit](/de/admin/recovery-kit/) auf. Ohne den geheimen Schlüssel bringt eine Wiederherstellung alles zurück außer geheimen Werten und KI-Schlüsseln.
@@ -30,6 +30,7 @@ Was das für dich bedeutet: Anfragen laufen nie als Eigentümer. Der Prozess, de
 - **Postfach-Passwörter sind nur schreibbar:** Server, Benutzername und Passwort eines E-Mail-Eingangs-Postfachs werden zusammen versiegelt; die Seite zeigt Server und Benutzernamen, niemals das Passwort.
 - **KI-Schlüssel sind nur schreibbar:** Nach dem Speichern zeigt Kept nur die letzten vier Zeichen an.
 - **Paperless-ngx-Token sind nur schreibbar:** Die Paperless-Adresse und das Token eines Standorts werden zusammen versiegelt; die Seite zeigt die Adresse, niemals das Token, und der Browser nutzt es nie, um mit Paperless zu sprechen. Miniaturansichten und Downloads laufen über Kept, nach Kepts eigener Zugriffsprüfung.
+- **Das Geheimnis eines Etiketten-Webhooks ist nur schreibbar:** Adresse, Header-Name, Parameter und Geheimnis des Etiketten-Webhooks eines Standorts werden zusammen versiegelt, und ein Druck geht an die versiegelte Kopie, nie an die einfache Adresse, die die Seite zeigt (eine außerhalb von Kept geänderte Zeile wird abgelehnt, bis ein Inhaber oder Admin sie erneut speichert). Die Seite zeigt die Adresse, niemals das Geheimnis. Nur ein Inhaber oder Admin kann es lesen oder ändern, ein Token nie.
 
 ## Anmelden
 
@@ -66,12 +67,14 @@ Wie ausgeliefert:
 | API und MCP, pro Token | 120 Lesezugriffe und 30 Schreibzugriffe pro Minute |
 | Passwort-Reset und Magic Link | 3 pro Stunde pro Konto |
 | Seite eines geteilten Links | 60 Aufrufe pro Minute pro Link |
+| Etiketten-Webhook, **Webhook testen** | 6 pro Minute pro Person |
+| Etiketten-Webhook, ein Druck | 30 pro Minute pro Standort |
 
 Grenzen werden in der Datenbank gehalten, sodass Replikas sie teilen. Die Adresse des Clients kommt aus dem Socket, oder aus `X-Forwarded-For` nur dann, wenn die Verbindung von einer Adresse in `KEPT_TRUSTED_PROXIES` stammt ([Reverse Proxies](/de/install/reverse-proxy/#vertraue-dem-proxy--und-nur-dem-proxy)).
 
 ## Ausgehende Anfragen (SSRF)
 
-Kept ruft nur Adressen ab, die jemand konfiguriert hat: die Basis-URL eines KI-Anbieters, Webhooks, Push, einen OIDC-Issuer, Metadaten eines OAuth-Clients, einen Homebox-Server zum Importieren, Barcode-Abfragen, die Update-Prüfung, ein E-Mail-Eingangs-Postfach eines Standorts (IMAP) und das Paperless-ngx eines Standorts. Alle gehen durch dieselbe Schutzroutine ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
+Kept ruft nur Adressen ab, die jemand konfiguriert hat: die Basis-URL eines KI-Anbieters, Webhooks, den Etiketten-Webhook eines Standorts, Push, einen OIDC-Issuer, Metadaten eines OAuth-Clients, einen Homebox-Server zum Importieren, Barcode-Abfragen, die Update-Prüfung, ein E-Mail-Eingangs-Postfach eines Standorts (IMAP) und das Paperless-ngx eines Standorts. Alle gehen durch dieselbe Schutzroutine ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
 
 - die Adresse wird **beim Verbindungsaufbau** geprüft, nachdem der Name aufgelöst wurde, sodass ein Name, der sich zwischen Prüfung und Anfrage ändert, nicht durchrutschen kann;
 - private, Loopback-, Link-Local (einschließlich der Cloud-Metadaten-Adresse), Carrier-Grade-NAT-, Multicast- und reservierte Bereiche werden verweigert, IPv4 und IPv6;

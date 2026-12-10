@@ -28,7 +28,7 @@ import {
 //    `embeddings` provider each resolves to (the location's cascade, as the person), grouped by
 //    payer and model; the query embedded **once per group** (`embed_query`, one ledger row each,
 //    D206's table). Never a chat call (D200). A cap, a provider's wait or embeddings being off
-//    answer a `state` instead, and search runs on keywords ("Semantic search paused ·
+//    answer a `state` instead, and search runs on keywords ("Semantic search paused,
 //    keyword results"). Locations with no embeddings model anywhere in their cascade are
 //    keyword-only (Groq has none).
 // 2. meaningCandidates(), inside search() (search/service.ts): `kept.semantic_thing_ids` per group

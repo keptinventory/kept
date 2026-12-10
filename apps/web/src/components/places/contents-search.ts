@@ -19,7 +19,7 @@ export const CONTENTS_FILTERS = [
   'importRun',
 ] as const;
 
-/** A grid's tile size (1.x, #139): Small · Medium · Large; Medium when the address names none. */
+/** A grid's tile size (1.x, #139): Small, Medium, Large; Medium when the address names none. */
 const size = z.optional(z.catch(z.enum(['small', 'medium', 'large']), 'medium'));
 
 /** `validateSearch` for a route that hosts a ContentsList: the list keys plus `view` and `size`. */

@@ -55,7 +55,7 @@ export function useSuggestedValue() {
   const kinds = useDocumentKindLabels();
   return (s: Pick<Suggestion, 'field' | 'value'>) => {
     const v = s.value;
-    // A vehicle's card, "Licence · expires Fri 6 Nov 2026".
+    // A vehicle's card, "Licence, expires Fri 6 Nov 2026".
     if (s.field === 'document' && isDocumentSuggestion(v)) {
       const day = fmt.longDay(`${v.expiresOn}T12:00:00`);
       return (
