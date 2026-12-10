@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { emptyTranslations, newIds, parsePo } from './check-i18n-extract.mjs';
+import {
+  catalogueDrift,
+  EXTRACT_ARGS,
+  emptyTranslations,
+  newIds,
+  parsePo,
+} from './check-i18n-extract.mjs';
 
 const PO = `msgid ""
 msgstr ""
@@ -69,6 +75,52 @@ describe('newIds and emptyTranslations', () => {
       ),
     ).toEqual(['b']);
     expect(emptyTranslations(new Map([['a', '']]), committed)).toEqual([]);
+  });
+});
+
+// The committed catalogues are exactly what the extract writes (#682): any other text, an
+// obsolete entry or a different order, is drift.
+describe('catalogueDrift', () => {
+  const head = 'msgid ""\nmsgstr ""\n"Language: fr\\n"\n\n';
+  const save = '#: src/a.tsx\nmsgid "Save"\nmsgstr "Enregistrer"\n';
+  const undo = '#: src/b.tsx\nmsgid "Undo"\nmsgstr "Annuler"\n';
+  const gone = '#: src/c.tsx\nmsgid "Gone"\nmsgstr "Parti"\n';
+  const extracted = `${head}${save}\n${undo}`;
+
+  it('is null when the committed catalogue is the extract', () => {
+    expect(catalogueDrift(extracted, extracted)).toBeNull();
+  });
+  it('flags a reorder, with the first line that differs', () => {
+    expect(catalogueDrift(`${head}${undo}\n${save}`, extracted)).toEqual({
+      obsolete: [],
+      line: 5,
+    });
+  });
+  it('flags an obsolete entry the extract drops', () => {
+    expect(catalogueDrift(`${head}${save}\n${gone}\n${undo}`, extracted)).toEqual({
+      obsolete: ['Gone'],
+      line: 9,
+    });
+  });
+  it('flags moved references with the same translations', () => {
+    const moved = extracted.replace('#: src/b.tsx', '#: src/z.tsx');
+    expect(catalogueDrift(moved, extracted)?.obsolete).toEqual([]);
+  });
+});
+
+// The gate extracts the way a developer does, so a clean gate means their extract adds no noise.
+describe('the extract the gate runs', () => {
+  it("is apps/web's i18n:extract: the same wrapper, so the same flags and the same locale", () => {
+    const pkg = JSON.parse(
+      readFileSync(new URL('../apps/web/package.json', import.meta.url), 'utf8'),
+    );
+    expect(pkg.scripts['i18n:extract']).toBe('node ../../scripts/i18n-extract.mjs');
+    expect(EXTRACT_ARGS).toEqual(['extract', '--clean']);
+  });
+  it("uses the web config's own format (no override in the gate's scratch config)", () => {
+    const gate = readFileSync(new URL('./check-i18n-extract.mjs', import.meta.url), 'utf8');
+    expect(gate).not.toMatch(/\bformat:/);
+    expect(gate).toMatch(/runExtract\(/);
   });
 });
 

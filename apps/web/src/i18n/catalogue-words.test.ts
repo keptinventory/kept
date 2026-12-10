@@ -71,7 +71,7 @@ describe('the catalogues', () => {
 
   it('call a thing a Gegenstand in German, never a Ding', () => {
     const de = contextual('de');
-    for (const [id, text] of de) expect(text, id).not.toMatch(/\bDing(e|en|s)?\b/);
+    for (const [id, text] of de) expect(text, id).not.toMatch(/\bDing(e|en|es|s)?\b/);
     expect(de.get('Thing')).toBe('Gegenstand');
     expect(de.get('Find a thing in {0}')).toBe('Einen Gegenstand in {0} finden');
     expect(de.get('Small thing')).toBe('Kleiner Gegenstand');

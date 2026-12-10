@@ -457,6 +457,26 @@ describe('the inbox', () => {
     ).toHaveAttribute('href', '/settings/ai');
   });
 
+  it('a draft whose photo AI found nothing in says so, as the thing page does', async () => {
+    const found = (locale?: 'ar') => {
+      const state = ownerScenario();
+      const naming = state.capture.inbox.find((i) => i.id === I.naming);
+      if (!naming?.extraction) throw new Error('no naming draft');
+      naming.extraction = { ...naming.extraction, status: 'succeeded', found: 0 };
+      return renderApp('/inbox?f.kind=draft', { state, ...(locale ? { locale } : {}) });
+    };
+    const { unmount } = await found();
+    const list = await inboxList();
+    await waitFor(() => expect(list.textContent).toMatch(/AI found nothing in this photo/));
+    // Only that one draft: the others named their thing, or are still naming.
+    expect(within(list).getAllByText('AI found nothing in this photo')).toHaveLength(1);
+    unmount();
+    await found('ar');
+    expect(
+      await screen.findByText('لم يجد الذكاء الاصطناعي شيئًا في هذه الصورة', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+  });
+
   it('offline: read-only with the reason, and drafts on this phone waiting to sync', async () => {
     const store = new MemoryStore();
     await store.enqueue(

@@ -1,0 +1,257 @@
+{
+  "media": [
+    {
+      "file": "label.mp4",
+      "path": "/settings/location/01926f00-0000-7000-8000-00000000b002/label-webhook",
+      "setup": [
+        {
+          "waitFor": {
+            "role": "textbox",
+            "name": "Webhook address"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "glide": [760, 560]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "textbox",
+            "name": "Webhook address"
+          }
+        },
+        {
+          "type": "https://labels.example.com/print"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": {
+            "text": "Label webhook set up"
+          }
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "press": "Control+k"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "type": "Samsung"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "/^Samsung TV/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "Label"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Print"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "Print label"
+          }
+        },
+        {
+          "wait": 600
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "More Copies"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Print",
+            "in": {
+              "role": "dialog",
+              "name": "Print label"
+            }
+          }
+        },
+        {
+          "waitFor": {
+            "text": "2 labels sent to the printer"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "glide": [700, 600]
+        }
+      ],
+      "crop": [280, 160, 1000, 625],
+      "hold": 1800
+    },
+    {
+      "file": "numbers.mp4",
+      "path": "/t/CAR7TY?lang=de&tab=fuel",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Orte einklappen"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "button",
+            "name": "Kraftstoff erfassen"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "glide": [900, 560]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Kraftstoff erfassen"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "Kraftstoff erfassen"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": {
+            "role": "textbox",
+            "name": "Menge, Liter"
+          }
+        },
+        {
+          "type": "42,5"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "click": {
+            "role": "textbox",
+            "name": "Kosten"
+          }
+        },
+        {
+          "type": "41,23"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "press": "Enter"
+        },
+        {
+          "waitFor": {
+            "text": "Kraftstoff erfasst"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "glide": [1060, 470]
+        }
+      ],
+      "crop": [320, 0, 960, 600],
+      "hold": 1800
+    },
+    {
+      "file": "thing.webp",
+      "path": "/t/5MT0QD",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Edit"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Notes"
+          },
+          "text": "Wall-mounted in the living room. The remote lives in the drawer under it."
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save"
+          }
+        },
+        {
+          "waitFor": {
+            "text": "Saved"
+          }
+        },
+        {
+          "clickAll": {
+            "role": "button",
+            "name": "Close",
+            "in": {
+              "role": "region",
+              "name": "Notifications"
+            }
+          }
+        },
+        {
+          "glide": [1275, 795]
+        }
+      ],
+      "steps": [
+        {
+          "scroll": 0
+        },
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "Notes"
+          }
+        }
+      ],
+      "crop": [516, 82, 760, 475]
+    }
+  ]
+}

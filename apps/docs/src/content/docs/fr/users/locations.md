@@ -33,7 +33,7 @@ Les liens utilisent des identifiants, jamais le chemin, donc déplacer un objet 
 
 ## Mobilier à compartiments
 
-Une étagère cube, une bibliothèque ou une armoire à tiroirs constitue un seul emplacement, et chaque cube, étagère ou tiroir est un emplacement intérieur, avec son propre nom, son étiquette et, si vous le souhaitez, son propre code.
+Une étagère cube, une bibliothèque ou une armoire à tiroirs constitue un seul emplacement, et chaque cube, étagère ou tiroir est un emplacement intérieur, avec son propre nom, son étiquette et, si vous le souhaitez, son propre code. Une baie serveur est aussi un meuble, mesurée en unités de rack ([Baies](#baies)).
 
 - **Ajouter ici → Pièce ou endroit → Meuble à compartiments…** crée le meuble et tous ses compartiments en une seule étape. Choisissez un modèle : une étagère cube 1 × 4, 2 × 2, 2 × 4, 4 × 4 ou 2 × 8, une bibliothèque (6 étagères), une armoire à tiroirs (9) ou une unité de rangement (4). Modifiez le nombre d'étagères ou de tiroirs avant de l'ajouter. Le type du meuble est **Meubles** ; ses compartiments sont **Case**, **Étagère** ou **Tiroir**.
 - **Comment il est posé :** une étagère cube qui n'est pas carrée peut être **Debout** ou **Couché**. Une étagère cube 2 × 4 debout comporte 4 rangées de 2 ; couchée, 2 rangées de 4. Les compartiments sont construits selon son orientation.
@@ -106,7 +106,7 @@ Une baie de 19 ou de 10 pouces est un meuble mesuré en unités de rack (U). Un 
 - Les **applications IA** peuvent faire de même : `create_place` prend un modèle de baie avec
   `units` et `numbering` ; `update_place` prend `rack` (`units`, `numbering`, `width` 19 ou 10,
   `mount` floor ou wall) pour configurer un lieu comme baie ou en modifier une ; `update_thing`
-  prend `rack_units` et `rack_at` ; et `search_things` trouve l’équipement à une adresse.
+  prend `rack_units` et `rack_at` ; et `search_things` trouve l’équipement à une adresse ([Clients MCP](/fr/users/mcp-clients/#les-outils)).
 
 ## Son icône
 
@@ -126,7 +126,7 @@ distinguent.
 
 ## Dimensions : est-ce que ça rentre ?
 
-Un lieu peut avoir des dimensions, un objet aussi ([Objets](/fr/users/things/)), pour que Kept dise
+Un lieu peut avoir des dimensions, un objet aussi ([Objets](/fr/users/things/#taille)), pour que Kept dise
 si un objet rentre avant que vous le déplaciez.
 
 - **L’intérieur d’un emplacement :** sur sa page, **Taille → Ajouter des dimensions** : sa
@@ -146,7 +146,7 @@ si un objet rentre avant que vous le déplaciez.
   et n’empêche jamais le déplacement : une boîte souple se tasse, un couvercle s’enlève. Si une
   dimension manque, il ne dit rien.
 - **Les pièces** n’ont pas de dimensions ici : la taille d’une pièce est son rectangle sur la
-  [carte](/fr/users/location-map/).
+  [carte](/fr/users/location-map/#la-vraie-taille-dune-pièce).
 - **Baies :** le matériel qui a des dimensions est comparé à la largeur et à la profondeur de la
   baie (sa hauteur, ce sont ses unités). L’ouverture d’une baie 19 pouces fait 450 mm, sauf si
   vous lui donnez un intérieur ; sa profondeur compte dès que vous l’indiquez. La page de la baie,
@@ -154,12 +154,12 @@ si un objet rentre avant que vous le déplaciez.
   enregistrée, car un matériel profond peut dépasser à l’arrière.
 - **Applis d’IA :** `add_thing` et `update_thing` prennent `size` (l’extérieur) et `inside`, et
   `update_place` prend `inside` et `outside`, chacun en `[largeur, profondeur, hauteur]` en
-  millimètres, null pour en effacer un ; `get_thing` les renvoie ([Clients MCP](/fr/users/mcp-clients/)).
+  millimètres, null pour en effacer un ; `get_thing` les renvoie ([Clients MCP](/fr/users/mcp-clients/#les-outils)).
 
 ## Sa position
 
 La position d’un lieu permet à **Suggérer où je suis** de la capture de le choisir quand vous y
-êtes ([Kept sur votre téléphone](/fr/users/phone-app/)).
+êtes ([Kept sur votre téléphone](/fr/users/phone-app/#lappareil-photo-la-galerie-et-le-scan)).
 
 - **La définir :** **Paramètres du lieu → Général → Position**, pour les propriétaires et les
   administrateurs. **Utiliser ma position actuelle** lit une fois la position du téléphone (le

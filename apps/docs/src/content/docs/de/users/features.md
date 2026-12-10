@@ -57,6 +57,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Der QR-Code enthält den Link oder **Nur den Code**,
   einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
+- **[Auf einen Webhook drucken](/de/users/label-webhook/)**: **Drucken** sendet die Daten eines Etiketts an eine Adresse, die du einrichtest, etwa ein Skript, das deinen Drucker ansteuert, statt den Druckdialog des Browsers zu öffnen. Ein Etikett pro Druck. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
 - **[Scanner-Schnellzugriffe](/de/users/phone-app/)**: das Symbol der installierten App gedrückt
@@ -98,7 +99,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und wähle unabhängig von der
   Sprache eine Region für Daten, Zahlen und Beträge (Englisch mit `10.11.2026` und `1.234,50` für
   Deutschland), im Konto gespeichert, sodass E-Mails, Erinnerungen und PDFs ihr folgen; oder wähle
-  ein Datumsformat. Beträge werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
+  ein Datumsformat. Beträge und andere Zahlen werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
 
 ## Auf deinem Telefon
 

@@ -13,6 +13,8 @@ Proprietari e amministratori gestiscono i webhook di un luogo in **Impostazioni 
 webhook**, l'indirizzo, e gli eventi che riceve. **Impostazioni → Connessioni** elenca i webhook che
 gestisci in tutti i tuoi luoghi.
 
+Un luogo può avere anche un **webhook delle etichette**, un indirizzo che riceve i dati di un'etichetta quando qualcuno preme **Stampa**. Si configura nella sua pagina e non è uno dei webhook qui sopra: vedi [Webhook delle etichette](/it/users/label-webhook/).
+
 ## Gli eventi
 
 | Evento | Inviato quando |
