@@ -82,7 +82,8 @@ Viewers see the same page with no actions except **Copy link**.
 **Details → Size** holds its outside as it stands, width × depth × height, and for something that
 holds things its inside too, in your units (**Settings → Me → Display → Units**). Members and up
 use **Add a size** or **Change**; give all three sides, or none, and **Undo** puts it back. When the
-thing's type has its own field called **Size**, this row reads **Dimensions**, so the two differ.
+thing's type has its own field called **Size**, and none called **Dimensions**, this row reads
+**Dimensions**, so the two differ.
 
 - **Moving it** somewhere with an inside, the move sheet says whether it fits, turned a quarter if
   need be, or how much it is too big on each side ("Too wide by 4 cm"). It never stops the move.

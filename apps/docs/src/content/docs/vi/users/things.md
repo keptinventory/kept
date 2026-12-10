@@ -35,7 +35,7 @@ Người xem thấy cùng trang nhưng không có hành động trừ **Sao ché
 **Chi tiết → Kích thước** chứa kích thước bên ngoài theo cách nó đang đặt, rộng × sâu × cao, và
 với món chứa đồ thì cả bên trong, theo đơn vị của bạn (**Cài đặt → Tôi → Hiển thị → Đơn vị**).
 Thành viên trở lên dùng **Thêm kích thước** hoặc **Thay đổi**; cả ba cạnh hoặc không cạnh nào, và
-**Hoàn tác** đặt lại. Khi loại của đồ vật có trường riêng tên **Kích thước**, dòng này có tên **Số đo** để phân biệt hai dòng.
+**Hoàn tác** đặt lại. Khi loại của đồ vật có trường riêng tên **Kích thước** và không có trường nào tên **Số đo**, dòng này có tên **Số đo** để phân biệt hai dòng.
 
 - **Khi chuyển nó** tới chỗ có kích thước bên trong, cửa sổ cho biết nó có vừa không, xoay một
   phần tư nếu cần, hoặc quá lớn bao nhiêu ở mỗi cạnh ("Rộng quá 4 cm"). Nó không bao giờ chặn việc

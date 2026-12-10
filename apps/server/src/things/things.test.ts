@@ -1073,7 +1073,12 @@ describe('retype, duplicate and split', () => {
        VALUES ($1, $2, 'size', 'Size', 'text'), ($1, $2, 'fit', 'Fit (EU)', 'text')`,
       [home.accountId, c?.id],
     );
-    // Another account's `fit` is no field of Ann's things.
+    // Another account's `fit` is no field of Ann's things, even where she sees that account's
+    // types: she is a member of a location of Bob's (not his home), so row-level security shows
+    // her his types, and only the location's own account decides.
+    const bobsCabin = await createLocation(t, db, bob, 'complete', 'Bob cabin');
+    expect(bobsCabin.accountId).toBe(bobs.accountId);
+    await join(db, bobsCabin.id, ann.userId, 'member');
     const [b] = await own<{ id: string }>(
       db,
       `INSERT INTO public.types (owner_account_id, name, icon, capabilities)

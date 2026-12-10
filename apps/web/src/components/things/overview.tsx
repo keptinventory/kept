@@ -14,6 +14,7 @@ import { Disclosure, DisclosurePanel, Heading, Button as RAButton } from 'react-
 import { inventoryApi } from '@/api/inventory/queries';
 import { OwnCodesSection } from '@/components/codes/own-codes';
 import { KeepAtLeastSection } from '@/components/consumables/lazy';
+import { readableKey } from '@/components/history/labels';
 import { useOfferUndo } from '@/components/history/undo';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
 import { Pill, Section } from '@/components/page';
@@ -174,18 +175,22 @@ function useDetailRows({
   add('colour', t`Colour`, filled(thing.colour) ? <Bidi>{thing.colour}</Bidi> : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
   // #484: its real size; writers may add one (nothing nags anyone else). Beside a field of the
-  // type's own that reads "Size" too, it reads "Dimensions", so the two rows differ (#709).
+  // type's own that reads "Size" too, it reads "Dimensions", so the two rows differ (#709),
+  // unless a field already reads "Dimensions" (the built-in furniture's, in a child type).
+  // Labels as the reader reads them, so a built-in's translation counts in every language.
   const sized = !!(thing.size?.outside || thing.size?.inside);
   const sizeWord = t`Size`;
-  const sizeClash = thing.fields.some(
-    (f) =>
-      !f.secret &&
-      !f.archivedAt &&
-      fieldLabel(f).trim().localeCompare(sizeWord, i18n.locale, { sensitivity: 'accent' }) === 0,
-  );
+  const dimensionsWord = t`Dimensions`;
+  const fieldReads = (word: string) =>
+    thing.fields.some(
+      (f) =>
+        !f.secret &&
+        !f.archivedAt &&
+        fieldLabel(f).trim().localeCompare(word, i18n.locale, { sensitivity: 'accent' }) === 0,
+    );
   add(
     'size',
-    sizeClash ? t`Dimensions` : sizeWord,
+    fieldReads(sizeWord) && !fieldReads(dimensionsWord) ? dimensionsWord : sizeWord,
     sized || can('things.edit') ? <SizeValue /> : null,
   );
   // #373: gear in a rack: its units there, or not placed yet.
@@ -282,8 +287,7 @@ function Archived() {
     const known = thing.archivedLabels?.[key];
     if (!known) return fieldLabel({ label: null, labelKey: key, key });
     if (known.label || known.labelKey) return fieldLabel({ ...known, key });
-    const words = key.replaceAll('_', ' ');
-    return words.charAt(0).toUpperCase() + words.slice(1);
+    return readableKey(key);
   };
   return (
     <Disclosure className="grid gap-2">

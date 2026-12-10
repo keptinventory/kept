@@ -36,7 +36,7 @@ Los espectadores ven la misma página sin acciones excepto **Copiar enlace**.
 **Detalles → Tamaño** guarda sus medidas por fuera tal como está colocado, ancho × fondo × alto, y
 para algo que guarda cosas también por dentro, en tus unidades (**Configuración → Yo → Visualización →
 Unidades**). Los miembros y superiores usan **Añadir medidas** o **Cambiar**; las tres o ninguna, y
-**Deshacer** las restaura. Cuando el tipo del objeto tiene un campo propio llamado **Tamaño**, esta fila se llama **Dimensiones**, para que no se confundan.
+**Deshacer** las restaura. Cuando el tipo del objeto tiene un campo propio llamado **Tamaño** y ninguno llamado **Dimensiones**, esta fila se llama **Dimensiones**, para que no se confundan.
 
 - **Al moverlo** a un sitio con interior, la ventana dice si cabe, girado un cuarto si hace falta,
   o cuánto sobra por cada lado ("Sobran 4 cm de ancho"). Nunca impide el movimiento. Consulta

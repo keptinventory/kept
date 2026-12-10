@@ -80,7 +80,7 @@ Gli spettatori vedono la stessa pagina senza azioni eccetto **Copia link**.
 altezza, e per qualcosa che contiene cose anche quelle interne, nelle tue unità (**Impostazioni →
 Profilo → Aspetto → Unità**). Membri e superiori usano **Aggiungi le misure** o **Cambia**;
 tutti e tre i lati o nessuno, e **Annulla** le rimette. Quando il tipo dell'oggetto ha un proprio campo
-chiamato **Dimensioni**, questa riga si chiama **Misure**, così le due si distinguono.
+chiamato **Dimensioni** e nessuno chiamato **Misure**, questa riga si chiama **Misure**, così le due si distinguono.
 
 - **Spostandolo** in un posto con un interno, la finestra dice se ci sta, girato di un quarto se
   serve, o di quanto è troppo grande su ogni lato ("Troppo largo di 4 cm"). Non blocca mai lo

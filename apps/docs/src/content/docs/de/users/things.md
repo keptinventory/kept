@@ -46,7 +46,7 @@ Viewer sehen die gleiche Seite ohne Aktionen außer **Link kopieren**.
 **Details → Größe** enthält seine Außenmaße, wie er steht, Breite × Tiefe × Höhe, und bei etwas,
 das Dinge aufnimmt, auch die Innenmaße, in deinen Einheiten (**Einstellungen → Profil → Anzeige →
 Einheiten**). Mitglieder und höher nutzen **Maße angeben** oder **Ändern**; alle drei Seiten oder
-keine, und **Rückgängig** stellt sie wieder her. Hat der Typ des Gegenstands ein eigenes Feld namens **Größe**, heißt diese Zeile **Abmessungen**, damit sich beide unterscheiden.
+keine, und **Rückgängig** stellt sie wieder her. Hat der Typ des Gegenstands ein eigenes Feld namens **Größe** und keines namens **Abmessungen**, heißt diese Zeile **Abmessungen**, damit sich beide unterscheiden.
 
 - **Beim Verschieben** an einen Ort mit Innenmaßen sagt das Fenster, ob er passt, wenn nötig um
   eine Vierteldrehung gedreht, oder um wie viel er auf jeder Seite zu groß ist ("4 cm zu breit").
