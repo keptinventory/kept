@@ -10,6 +10,11 @@ verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Le
 Name, **ID** und Pfad stehen neben dem Foto, auf dem Handy darüber. Unter **Details** stehen die
 Notizen des Gegenstands zuerst.
 
+**Details** zeigt nur, was einen Wert hat: keine Zeile für eine Größe, ein Datum der letzten
+Sichtung oder einen Typ, die das Ding nicht hat, und gar keine **Details**, wenn nichts erfasst
+ist. Mitglieder und höher sehen **Größe** weiterhin mit **Maße angeben**, der einzigen Stelle,
+eine Größe anzugeben.
+
 - **Bearbeiten** öffnet die Felder direkt. Wenn jemand anderes dasselbe Feld seitdem du es geöffnet hast geändert hat,
   zeigt Kept beide Werte an und fragt: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**. Felder, die nur einer von euch geändert hat, werden ohne Nachfrage zusammengeführt.
 - Zwei Pfeile neben dem Link zurück zum Ort führen zum vorherigen und zum nächsten Gegenstand am
