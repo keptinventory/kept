@@ -977,11 +977,6 @@ msgstr "{0} 毫米"
 msgid "{0} months"
 msgstr "{0} 个月"
 
-#. placeholder {0}: fmt.num(empty)
-#: src/components/things/overview.tsx
-msgid "{0} more fields for this type are empty. Edit to fill them in."
-msgstr "此类型还有 {0} 个字段为空。点击编辑即可填写。"
-
 #. placeholder {0}: isolate(nameOf(moved))
 #. placeholder {1}: fmt.num(at + 1)
 #. placeholder {2}: fmt.num(next.length)
@@ -1615,6 +1610,10 @@ msgstr "已完成 {done} / {total}"
 #: src/components/documents/subject-paperwork.tsx
 msgid "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{earlier, plural, one {# 个更早期限} other {# 个更早期限}}"
+
+#: src/components/things/overview.tsx
+msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+msgstr "{empty, plural, other {此类型还有 {count} 个字段为空。点击编辑即可填写。}}"
 
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
@@ -5806,14 +5805,11 @@ msgstr "导轨旁（0U）"
 msgid "Best match first"
 msgstr "最佳匹配优先"
 
-#. placeholder {0}: fmt.num(MAX_PORT)
-#. placeholder {0}: fmt.num(thing.quantity - 1)
-#. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/things/split-sheet.tsx
-msgid "Between 1 and {0}."
-msgstr "请输入 1 到 {0} 之间的数字。"
+msgid "Between {min} and {max}."
+msgstr "请输入 {min} 到 {max} 之间的数字。"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
@@ -26908,8 +26904,8 @@ msgid "Starts at"
 msgstr "起始于"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "STARTTLS (143)"
-msgstr "STARTTLS (143)"
+msgid "STARTTLS ({starttlsPort})"
+msgstr "STARTTLS ({starttlsPort})"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/condition/reports-screen.tsx
@@ -29746,8 +29742,8 @@ msgid "Title"
 msgstr "标题"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "TLS (993)"
-msgstr "TLS (993)"
+msgid "TLS ({tlsPort})"
+msgstr "TLS ({tlsPort})"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/timeline.tsx
@@ -31433,11 +31429,8 @@ msgstr "等待回答的时间"
 msgid "Waiting"
 msgstr "等待中"
 
-#: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider}, about {seconds} s"
-msgstr "正在等待 {provider}，约 {seconds} 秒"
-
 #: src/components/ai/status-line.tsx
+#: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, about {secs} s"
 msgstr "正在等待 {provider}，约 {secs} 秒"
 
