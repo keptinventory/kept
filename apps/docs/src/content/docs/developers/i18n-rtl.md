@@ -35,12 +35,49 @@ t`Needs a connection`;
 ## Adding a string
 
 1. Write it with `` t`…` `` or `<Trans>`.
-2. Add its entry to **every** catalogue, with a written `msgstr` in each language but English.
-   `pnpm --filter @kept/web i18n:extract` runs `lingui extract --clean`, which rewrites every
-   catalogue and drops obsolete entries. When several changes are in flight on the catalogues, the
-   house practice is to **append** the new entries by hand instead of running a `--clean`
-   re-extract, and to commit catalogue changes on their own.
-3. Run the checks below.
+2. Run `pnpm --filter @kept/web i18n:extract`. It runs `lingui extract --clean`
+   (through `scripts/i18n-extract.mjs`, in the `en_US.UTF-8` locale), which adds the new message
+   to **every** catalogue, drops messages the source no longer uses and writes each catalogue in
+   its own order. The locale is pinned because Lingui sorts each message's `#:` references in the
+   machine's locale: under Czech or Lithuanian the same source would write another order.
+3. Write its `msgstr` in each language but English.
+4. Commit the catalogues as the extract wrote them. Don't reorder, merge or append entries by
+   hand: the `catalogues` check fails when a catalogue differs from what the extract writes.
+5. Run the checks below.
+
+## After a merge or rebase that touched the catalogues
+
+Don't resolve a catalogue conflict by keeping both sides. A message both branches touched is then
+in the file twice, Lingui's PO reader keeps only one copy, the extract writes that one, and every
+check passes: the other side's translation is gone without a word.
+
+Merge the catalogues message by message instead. `scripts/po-merge.mjs` is a three-way merge of
+one catalogue: for each message (its `msgctxt` and `msgid`) it takes your translation if you
+changed it, otherwise theirs. It compares what a person writes (every `msgstr`, flags such as
+`fuzzy`, translator comments) and merges the header the same way. It keeps messages either side
+added, drops one a side removed and the other left alone, and keeps one a side removed and the
+other changed (the extract drops it if the source no longer uses it). When both sides changed the
+same message differently it keeps yours, lists each one (base, yours, theirs) and exits 1. A
+catalogue it can't read message by message falls back to git's line merge, with conflict markers.
+"Yours" is git's: in a rebase it is the branch being rebased onto (main), and "theirs" is your
+own commit. Turn it on once per clone as a git merge driver:
+
+```sh
+git config merge.kept-po.name "Kept catalogue merge"
+git config merge.kept-po.driver "node scripts/po-merge.mjs %O %A %B"
+```
+
+`.gitattributes` already names it for `apps/web/src/locales/*/messages.po`; git runs a driver only
+where it is configured, so without these two lines git merges the catalogues as text, as before.
+After the merge, run `pnpm --filter @kept/web i18n:extract` (the merge doesn't write the extract's
+order) and commit what it writes.
+
+Without the driver, by hand:
+
+1. Take main's catalogues: `git checkout origin/main -- apps/web/src/locales`.
+2. Run `pnpm --filter @kept/web i18n:extract`.
+3. Write the `msgstr` of your own messages again, in every language.
+4. Check that `git diff origin/main -- apps/web/src/locales` shows only your messages.
 
 A plural in Arabic carries every form, as the existing entries do:
 
@@ -54,12 +91,13 @@ msgstr "{0, plural, =0 {بلا حقول} zero {بلا حقول} one {حقل وا
 | Check | Runs in | Fails when |
 |---|---|---|
 | `scripts/check-i18n.mjs` | `pnpm lint` | A message in the source is missing from any catalogue; a non-English translation is empty; a launch locale is missing from the config; a translation's shape differs from its source (different placeholders, numbered tags, or number of plural/select arguments) |
-| `scripts/check-i18n-extract.mjs` | ci-local's `catalogues` step | The real `lingui extract` CLI, run into a scratch copy under `.tmp/`, adds an id the committed catalogues don't hold, or a committed non-English catalogue has an empty translation |
+| `scripts/check-i18n-extract.mjs` | ci-local's `catalogues` step | The real `lingui extract --clean` CLI, run the way `i18n:extract` runs it (same flags, same locale) into a scratch copy under `.tmp/`, adds an id the committed catalogues don't hold; a committed non-English catalogue has an empty translation; or the extract's output differs from the committed catalogue in any way (an obsolete entry, the order, moved `#:` references) |
 | `scripts/check-logical-css.mjs` | `pnpm lint` | A physical side in CSS, a style object or a Tailwind class (below) |
 
 A message missing from a catalogue matters: the macro strips the source text in a production
-build, so a missing message renders as its hashed id, not as English. Neither script checks
-obsolete entries or moved `#:` references.
+build, so a missing message renders as its hashed id, not as English. Obsolete entries and moved
+`#:` references are harmless at runtime, but the extract gate fails on them too, so that anyone's
+extract shows only their own change.
 
 :::note[Arabic house style]
 Arabic is written natively, not translated word for word, with every plural form and Eastern
