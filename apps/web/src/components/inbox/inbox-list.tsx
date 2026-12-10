@@ -5,14 +5,14 @@
  *
  * - **Whose:** Mine (the default) or Everyone's (`f.mine=everyone`).
  * - **Kinds:** chips with counts; a chip whose count is zero is hidden (D191) unless chosen.
- * - **Grouping:** by capture batch ("Today · 12 captured · Garage › Shelves", with "Accept 6
+ * - **Grouping:** by capture batch ("Today, 12 captured, Garage › Shelves", with "Accept 6
  *   names" for the batch); items that came without one (a shared receipt, a reading) by day.
  * - **Phone:** each item is a full card. **Desktop (1200 px up):** a list beside the current
  *   item's card (the 7a frame).
  * - **Keys** (./keymap.ts): `j`/`k` move, `x` selects, `shift+a` accepts the selected names; the
  *   rest go to the current item.
  * - **Offline:** what's loaded stays readable; every action says "Needs a connection". Drafts
- *   captured on this phone and not yet synced are listed read-only, "On this phone · waiting to
+ *   captured on this phone and not yet synced are listed read-only, "On this phone, waiting to
  *   sync".
  * - **AI paused** in a location: its banner on top (D206). Waiting for the provider has no
  *   banner; the draft's own line says it.
@@ -662,7 +662,7 @@ function useRowStatus() {
   };
 }
 
-/** The heading of a batch ("Today · 12 captured · Garage › Shelves · Accept 6 names"), or a day. */
+/** The heading of a batch ("Today, 12 captured, Garage › Shelves, Accept 6 names"), or a day. */
 function useGroupOf() {
   const { t } = useLingui();
   const fmt = useFormat();

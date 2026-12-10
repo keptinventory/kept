@@ -32,7 +32,7 @@ export function useKindLabels(): Record<InboxKind, { chip: string; pill: string 
   };
 }
 
-/** A suggested field's name ("Suggested · price"). Unknown fields show their key. An alias
+/** A suggested field's name ("Suggested, price"). Unknown fields show their key. An alias
  * (`alias_ar`, D214) names its language in the reader's own. */
 export function useFieldLabels(): (field: string) => string {
   const { t } = useLingui();

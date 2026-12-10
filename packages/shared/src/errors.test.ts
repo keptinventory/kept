@@ -102,6 +102,8 @@ describe('ErrorCode', () => {
       'downgrade_refused',
       'keep_offline_too_large',
       'paperless_unreachable',
+      'webhook_failed',
+      'label_code_pending',
       'database_unavailable',
       'internal',
     ];

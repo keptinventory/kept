@@ -22,7 +22,7 @@ Mọi yêu cầu chạy trong một giao dịch ghi tên người đã đăng nh
 
 ## Khóa và mã hóa
 
-- **`KEPT_SECRET_KEY`** đóng kín mọi giá trị bí mật: trường bí mật trên đồ vật, khóa AI, cài đặt kênh thông báo, bí mật webhook, mật khẩu hộp thư đến, mã thông báo API Paperless-ngx, khóa riêng đẩy web, mật khẩu sao lưu. AES-256-GCM với một khóa dữ liệu cho mỗi dòng, mỗi bản mã được ràng buộc với bảng, dòng và trường của nó, nên không thể hoán đổi lẫn nhau.
+- **`KEPT_SECRET_KEY`** đóng kín mọi giá trị bí mật: trường bí mật trên đồ vật, khóa AI, cài đặt kênh thông báo, bí mật webhook, mật khẩu hộp thư đến, mã thông báo API Paperless-ngx, bí mật webhook nhãn, khóa riêng đẩy web, mật khẩu sao lưu. AES-256-GCM với một khóa dữ liệu cho mỗi dòng, mỗi bản mã được ràng buộc với bảng, dòng và trường của nó, nên không thể hoán đổi lẫn nhau.
 - **`KEPT_AUTH_SECRET`** ký các phiên và mã thông báo. Nó được tách riêng để mỗi cái có thể được xoay vòng một mình.
 - **Tự tạo khi khởi động đầu tiên** khi cả hai đều chưa được thiết lập, vào volume cấu hình (chứ không phải volume dữ liệu), với một dòng nhật ký cho biết nơi lưu. Thiết lập chúng bằng tay với `kept admin gen-key`; khởi động từ chối khóa ngắn hơn 32 byte, và từ chối một cái được thiết lập mà không có cái kia.
 - **Không cái nào ở trong cơ sở dữ liệu hoặc bản sao lưu.** Giữ [bộ khôi phục](/vi/admin/recovery-kit/). Không có khóa bí mật, việc khôi phục mang lại tất cả trừ các giá trị bí mật và khóa AI.
@@ -30,6 +30,7 @@ Mọi yêu cầu chạy trong một giao dịch ghi tên người đã đăng nh
 - **Mật khẩu hộp thư chỉ được ghi:** máy chủ, tên người dùng và mật khẩu của một hộp thư đến được đóng kín cùng nhau; trang chỉ hiển thị máy chủ và tên người dùng, không bao giờ hiển thị mật khẩu.
 - **Khóa AI chỉ được ghi:** sau khi lưu, Kept chỉ hiển thị bốn ký tự cuối của chúng.
 - **Mã thông báo Paperless-ngx chỉ được ghi:** địa chỉ và mã thông báo Paperless của một địa điểm được đóng kín cùng nhau; trang hiển thị địa chỉ, không bao giờ hiển thị mã thông báo, và trình duyệt không bao giờ nói chuyện với Paperless bằng nó. Hình thu nhỏ và các bản tải xuống đi qua Kept, sau khi Kept tự kiểm tra quyền truy cập của mình.
+- **Bí mật của webhook nhãn chỉ được ghi:** địa chỉ, tên tiêu đề, tham số và bí mật của webhook nhãn trong một địa điểm được đóng kín cùng nhau, và lệnh in được gửi tới bản sao niêm phong, không bao giờ tới địa chỉ thô mà trang hiển thị (dòng bị đổi bên ngoài Kept sẽ bị từ chối cho đến khi chủ sở hữu hoặc quản trị viên lưu lại). Trang hiển thị địa chỉ, không bao giờ hiển thị bí mật. Chỉ chủ sở hữu hoặc quản trị viên mới đọc hay đổi được; mã thông báo thì không bao giờ.
 
 ## Đăng nhập
 
@@ -66,12 +67,14 @@ Như đã xây dựng:
 | API và MCP, trên mỗi mã thông báo | 120 lần đọc và 30 lần ghi mỗi phút |
 | Đặt lại mật khẩu và liên kết ma thuật | 3 lần mỗi giờ trên mỗi tài khoản |
 | Trang của liên kết chia sẻ | 60 lượt xem mỗi phút trên mỗi liên kết |
+| Webhook nhãn, **Kiểm tra webhook** | 6 lần mỗi phút trên mỗi người |
+| Webhook nhãn, một lần in | 30 lần mỗi phút trên mỗi địa điểm |
 
 Giới hạn được giữ trong cơ sở dữ liệu, nên các bản sao chép chia sẻ chúng. Địa chỉ của máy khách đến từ socket, hoặc từ `X-Forwarded-For` chỉ khi kết nối từ một địa chỉ trong `KEPT_TRUSTED_PROXIES` ([proxy ngược](/vi/install/reverse-proxy/#tin-tưởng-proxy-và-chỉ-proxy)).
 
 ## Yêu cầu đi ra (SSRF)
 
-Kept chỉ tải các địa chỉ ai đó đã cấu hình: URL cơ sở của nhà cung cấp AI, webhooks, đẩy, một nhà cấp OIDC, siêu dữ liệu của máy khách OAuth, một máy chủ Homebox để nhập từ, tra cứu mã vạch, kiểm tra cập nhật, hộp thư đến qua email của một địa điểm (IMAP) và Paperless-ngx của một địa điểm. Mỗi cái đều đi qua cùng một cổng kiểm duyệt ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
+Kept chỉ tải các địa chỉ ai đó đã cấu hình: URL cơ sở của nhà cung cấp AI, webhooks, webhook nhãn của một địa điểm, đẩy, một nhà cấp OIDC, siêu dữ liệu của máy khách OAuth, một máy chủ Homebox để nhập từ, tra cứu mã vạch, kiểm tra cập nhật, hộp thư đến qua email của một địa điểm (IMAP) và Paperless-ngx của một địa điểm. Mỗi cái đều đi qua cùng một cổng kiểm duyệt ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):
 
 - địa chỉ được kiểm tra **khi kết nối được thiết lập**, sau khi tên được phân giải, nên một tên thay đổi giữa lần kiểm tra và yêu cầu không thể lách qua;
 - các dải riêng, vòng lặp, cục bộ liên kết (bao gồm địa chỉ siêu dữ liệu đám mây), NAT cấp nhà cung cấp, đa phát và dành riêng đều bị từ chối, IPv4 và IPv6;

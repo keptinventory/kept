@@ -50,8 +50,8 @@ export const Route = createFileRoute('/_app/t/$id')({
       'links',
       'schedules',
       'history',
-      // A vehicle's tabs: Overview · Readings · Services · Fuel · Schedules
-      // · Documents · Costs, then its Details and the thing's other sections.
+      // A vehicle's tabs: Overview, Readings, Services, Fuel, Schedules,
+      // Documents, Costs, then its Details and the thing's other sections.
       'readings',
       'services',
       'fuel',

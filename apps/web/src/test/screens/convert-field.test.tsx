@@ -1,11 +1,11 @@
 /**
  * The type editor's conversions: the account owner makes the
- * Batteries type's Size field secret, plain, or another kind, through a preview per location
+ * Batteries type's Battery size field secret, plain, or another kind, through a preview per location
  * (counts, never values) and the field's name typed to confirm; the recovery kit asked for first;
  * hidden from an admin who isn't the owner; Arabic.
  *
  * The Batteries type is copied into Ibrahim's account here (a built-in is read-only until
- * Customise). Its Size values: Home "12", "4", "about 6", "1.5" and the batteries' "AA"; Garage
+ * Customise). Its Battery size values: Home "12", "4", "about 6", "1.5" and the batteries' "AA"; Garage
  * "9", "two" (api/portability/mock/state.ts).
  */
 import { screen, waitFor, within } from '@testing-library/react';
@@ -32,7 +32,7 @@ function copied(state: MockState = ownerScenario(), kitSaved = true): MockState 
 const editor = async () =>
   (await screen.findAllByRole('article', {}, { timeout: 3000 }))[0] as HTMLElement;
 
-/** The Size field's row in the editor. */
+/** The Battery size field's row in the editor. */
 async function sizeRow() {
   const ed = within(await editor());
   // By its key, which reads the same in every language.
@@ -58,11 +58,13 @@ describe('what a field can become', () => {
 });
 
 describe('converting a field', { timeout: 30_000 }, () => {
-  it('makes Size secret after the preview and the name typed', async () => {
+  it('makes Battery size secret after the preview and the name typed', async () => {
     const state = copied();
     const { user, mock } = await renderApp(`/types/${Y.batteries}`, { state, digits: 'western' });
     await convertAction(user, 'Make secret');
-    const sheet = await screen.findByRole('dialog', { name: `Make ${FSI}Size${PDI} secret?` });
+    const sheet = await screen.findByRole('dialog', {
+      name: `Make ${FSI}Battery size${PDI} secret?`,
+    });
     const preview = await within(sheet).findByRole('list', { name: 'What changes, by location' });
     expect(within(preview).getByText('Home').closest('li')).toHaveTextContent(
       '5 values move to secrets',
@@ -79,7 +81,7 @@ describe('converting a field', { timeout: 30_000 }, () => {
     ).toBeInTheDocument();
     const button = within(sheet).getByRole('button', { name: 'Make secret' });
     expect(button).toBeDisabled();
-    await user.type(within(sheet).getByRole('textbox', { name: /to confirm/ }), 'Siz');
+    await user.type(within(sheet).getByRole('textbox', { name: /to confirm/ }), 'Battery siz');
     expect(button).toBeDisabled();
     await user.type(within(sheet).getByRole('textbox', { name: /to confirm/ }), 'e');
     await waitFor(() => expect(button).toBeEnabled());
@@ -91,17 +93,17 @@ describe('converting a field', { timeout: 30_000 }, () => {
     expect(mock.lastCall('POST', `/api/v1/type-fields/${field?.id}/convert`)?.body).toEqual({
       toSecret: true,
     });
-    expect(await screen.findByText(`${FSI}Size${PDI} is secret now`)).toBeInTheDocument();
+    expect(await screen.findByText(`${FSI}Battery size${PDI} is secret now`)).toBeInTheDocument();
   });
 
-  it('changes Size to a number, saying how many go to the notes', async () => {
+  it('changes Battery size to a number, saying how many go to the notes', async () => {
     const { user } = await renderApp(`/types/${Y.batteries}`, {
       state: copied(),
       digits: 'western',
     });
     await convertAction(user, 'Change kind');
     const sheet = await screen.findByRole('dialog', {
-      name: `Change the kind of ${FSI}Size${PDI}`,
+      name: `Change the kind of ${FSI}Battery size${PDI}`,
     });
     const kind = within(sheet).getByRole('combobox', { name: 'New kind' });
     await user.type(kind, 'Num');
@@ -122,7 +124,7 @@ describe('converting a field', { timeout: 30_000 }, () => {
     await convertAction(user, 'Make secret');
     const sheet = await screen.findByRole('dialog', { name: /secret\?$/ });
     await within(sheet).findByRole('list', { name: 'What changes, by location' });
-    await user.type(within(sheet).getByRole('textbox', { name: /to confirm/ }), 'Size');
+    await user.type(within(sheet).getByRole('textbox', { name: /to confirm/ }), 'Battery size');
     await user.click(within(sheet).getByRole('button', { name: 'Make secret' }));
     expect(await within(sheet).findByText('Download the recovery kit first')).toBeInTheDocument();
   });

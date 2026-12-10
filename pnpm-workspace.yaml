@@ -1,6 +1,15 @@
 packages:
   - apps/*
   - packages/*
+# vite and rolldown are one pair (#658). The docs site's astro brings a newer vite of its own;
+# vitest takes vite as a peer, so without a vite of its own the root's vitest takes astro's and the
+# web tests split across two vitest instances. The root and apps/web share this vite. apps/web
+# declares rolldown so its build plugins keep the rolldown this vite depends on, not the one
+# astro's vite brings: when vite moves, rolldown moves to the version the new vite locks.
+# scripts/check-one-vitest.mjs (in `pnpm lint`) fails when they drift.
+catalog:
+  vite: 8.3.4
+  rolldown: 1.2.14
 allowBuilds:
   # The IBM Plex packages' postinstall is IBM's telemetry (ibmtelemetry); the report's fonts
   # (apps/server, D201) need only their WOFF files, so it never runs.

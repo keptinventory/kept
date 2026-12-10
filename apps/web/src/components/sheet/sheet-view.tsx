@@ -1,6 +1,6 @@
 /**
  * The spreadsheet view (1.x, D250; D39 item 2, D128, D150, D156): a location's things as rows and
- * columns, on a desktop. It is the location page's fourth layout (List · Grid · Map · Table),
+ * columns, on a desktop. It is the location page's fourth layout (List, Grid, Map, Table),
  * loaded on demand (./lazy.tsx); phones keep the lists.
  *
  * - The list standard (L88, D205, D211): the same search, filters, saved views, sort, direction

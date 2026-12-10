@@ -1,0 +1,8 @@
+# Gettext catalogues are written by `lingui extract` with LF endings, on every platform.
+*.po text eol=lf
+
+# A per-message three-way merge for the web catalogues (scripts/po-merge.mjs). Git uses it only
+# where it is configured; elsewhere git merges the file as text. To turn it on in a clone:
+#   git config merge.kept-po.name "Kept catalogue merge"
+#   git config merge.kept-po.driver "node scripts/po-merge.mjs %O %A %B"
+apps/web/src/locales/*/messages.po merge=kept-po

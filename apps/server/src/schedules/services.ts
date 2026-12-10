@@ -922,7 +922,7 @@ export type ServiceListQuery = {
 
 /**
  * GET /api/v1/{things|places}/:id/service-records → `{items, next_cursor}`: drafts first (they
- * wait to be finished, "Draft · finish logging"), then by the sort, newest first unless `dir`
+ * wait to be finished, "Draft, finish logging"), then by the sort, newest first unless `dir`
  * says otherwise. `sort=total` orders by the amount where the caller sees money, else by date
  * (an order is money too). `q` looks in the vendor, the notes and the lines.
  */

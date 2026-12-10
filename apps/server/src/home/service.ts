@@ -51,8 +51,8 @@ import { switchedOn } from '../locations/views.js';
 // a reading that waits in the inbox as an item is counted there, not again as a reading. The
 // web opens the inbox from the row when `counts.inbox` > 0, and search's `to_review` otherwise.
 //
-// Step 4 (Home's attention order: to review · overdue · due · expiring · lent out ·
-// borrowed in · uncertain · long unseen · Unplaced): `overdue`, `due` and `expiring` are
+// Step 4 (Home's attention order: to review, overdue, due, expiring, lent out,
+// borrowed in, uncertain, long unseen, Unplaced): `overdue`, `due` and `expiring` are
 // GET /agenda's counts (agenda/query.ts, the same rows), and `agendaBySource` splits each by
 // source, so the web opens Schedules when every item of a row is a schedule and Expiring
 // otherwise. `lentOut` and `borrowedIn` are the open loans on live things in the locations with

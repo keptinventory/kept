@@ -54,7 +54,7 @@ Si deux téléphones modifient le même carton hors ligne :
 - **Emballé, en transit, déballé :** la modification effectuée en dernier sur un téléphone prévaut, indépendamment de celle qui se synchronise en premier.
 - **La pièce de destination :** la pièce qui se synchronise en dernier l'emporte.
 - **Un carton déballé pendant ce temps** conserve la pièce dans laquelle il a été déballé. Une pièce choisie pour celui-ci ensuite n'a aucun effet : déplacez le carton lui-même s'il appartient ailleurs.
-- **Une pièce supprimée pendant ce temps** : la modification ne peut pas s'appliquer. La boîte de réception indique qui l'a supprimée, avec **Restaurer**.
+- **Une pièce supprimée pendant ce temps** : la modification ne peut pas s'appliquer. La Réception indique qui l'a supprimée, avec **Restaurer**.
 
 Le démarrage d'un déménagement, l'ajout d'un carton, les feuilles de contenu et la validation de la fin du déménagement nécessitent une connexion.
 

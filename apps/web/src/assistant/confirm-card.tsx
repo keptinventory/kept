@@ -1,5 +1,5 @@
 /**
- * The confirmation card (D22, D179, D213; frames 04 · 5 and 5b).
+ * The confirmation card (D22, D179, D213; frames 04, 5 and 5b).
  * One card per batch: the writes one turn proposed. Drawn by Kept from each proposal's `args`,
  * `before` and `refs` (./confirm-rows.ts), never from model text, with a border, a header and
  * controls that chat text never gets, so a "card" written in an answer is just text.
@@ -10,7 +10,7 @@
  *   type), and its name, how many, where, type, colour and condition can be edited before
  *   confirming (D213); with more than one, "Put all in…" sets where for every row. Only what was
  *   changed is sent; the hash still binds what was proposed.
- * - A countdown to the 10-minute expiry; at zero the card locks as "Expired · ask again".
+ * - A countdown to the 10-minute expiry; at zero the card locks as "Expired, ask again".
  * - A row that changed since it was proposed: a card-level conflict with both values and who
  *   changed it; Confirm is unavailable, only Ask again or Cancel.
  * - Confirmed: what was done in Kept's fixed words ("Moved 2× HDMI cable to Garage › Box 3"), with
@@ -1136,7 +1136,7 @@ export function ConfirmCard({
   );
 }
 
-/** "Bruce changed it: Cable box when you asked, Box 3 now" (frame 04 · 5b). */
+/** "Bruce changed it: Cable box when you asked, Box 3 now" (frame 04, 5b). */
 function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: Proposal[] }) {
   const refs = Object.assign({}, ...proposals.map((p) => p.refs ?? {})) as Proposal['refs'];
   const show = (v: unknown): Val => {

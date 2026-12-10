@@ -9,7 +9,7 @@
  * pagination; history has no search or filters of its own). Each shows who, when, the one-line
  * summary and every changed field as before → after. What the server withheld stays withheld:
  * money you may not see arrives as `hidden` and reads "hidden" (never a value, never "empty"); a
- * secret reads "changed · value not recorded" (D110). A thing that moved in from a location you
+ * secret reads "changed, value not recorded" (D110). A thing that moved in from a location you
  * can't see is its own row, "Moved in from another location", with no old path (D183). A thing's
  * AI calls (D206) are rows of their own, with the AI line (components/ai/ai-history-row.tsx).
  */
@@ -128,7 +128,7 @@ function useThingUndoable(subject: HistorySubject, historyAt: number): Set<strin
 // ----- rows ------------------------------------------------------------------------------------
 
 /**
- * "Today · Mon 19 Oct" above the first event of each day. Returns, per event id, the heading to
+ * "Today, Mon 19 Oct" above the first event of each day. Returns, per event id, the heading to
  * show before it (only the first event of a day has one).
  */
 export function useDayHeadings(events: HistoryEvent[]): Map<string, string> {

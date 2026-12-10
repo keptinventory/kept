@@ -1,5 +1,5 @@
 /**
- * The person, vendor and brand pages (`/people/<id>` · `/vendors/<id>` · `/brands/<id>`;
+ * The person, vendor and brand pages (`/people/<id>`, `/vendors/<id>`, `/brands/<id>`;
  * D57). Who or what it is, its details (a brand's support
  * line and claim page, a vendor's address), a person's contact card when the server returns it
  * (D177), and the things that point at it: the list standard, global across your locations with a

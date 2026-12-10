@@ -501,7 +501,7 @@ export type SchedulesParams = {
   cursor?: string;
 };
 export type SchedulesPage = Page<Schedule> & { counts: { due: number; overdue: number } };
-/** GET /api/v1/things/:id/schedules · /places/:id/schedules. */
+/** GET /api/v1/things/:id/schedules, /places/:id/schedules. */
 export type SubjectSchedulesResponse = { items: Schedule[] };
 
 /** POST /api/v1/schedules. None of the three intervals → 400 `schedule_interval_required`. */
@@ -571,7 +571,7 @@ export type ServiceRecord = {
   loggedBy: ActorRef;
   rowVersion: number;
 };
-/** GET /api/v1/things/:id/service-records · /places/:id/service-records. */
+/** GET /api/v1/things/:id/service-records, /places/:id/service-records. */
 export type ServiceRecordsPage = Page<ServiceRecord>;
 
 export type ServiceLineInput = {
@@ -801,7 +801,7 @@ export type CreateChannelBody =
   | { kind: 'apprise'; urls: string; label?: string };
 /** 201: a webhook's signing secret, shown **once** (empty for ntfy and Telegram). */
 export type CreatedChannel = { channel: Channel; secret: string };
-/** POST /api/v1/me/channels/:id/test (5 an hour) · /me/push-subscriptions/:id/test. */
+/** POST /api/v1/me/channels/:id/test (5 an hour), /me/push-subscriptions/:id/test. */
 export type ChannelTestResult = { ok: boolean; status?: number; error?: string };
 /** POST /api/v1/me/push-subscriptions: the same endpoint again updates it. */
 export type CreatePushSubscriptionBody = {

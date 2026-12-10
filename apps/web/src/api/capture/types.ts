@@ -136,7 +136,7 @@ export type PayerScope = 'instance' | 'account' | 'user';
 
 /**
  * The ledger row behind an AI-filled draft, for the AI line: "Read by
- * qwen/qwen3.8-27b (Groq) · 2,502 tokens · ≈ USD 0.0039 · paid by Home". `cost` is omitted where
+ * qwen/qwen3.8-27b (Groq), 2,502 tokens, ≈ USD 0.0039, paid by Home". `cost` is omitted where
  * the money gate hides it.
  */
 export type AiCallSummary = {
@@ -216,11 +216,11 @@ export type InboxItem = {
   createdAt: string;
   createdBy: ActorRef;
   rowVersion: number;
-  /** `count`: the things captured in the batch ("12 captured · Garage › Shelf A"). */
+  /** `count`: the things captured in the batch ("12 captured, Garage › Shelf A"). */
   batch: { id: string; capturedAt: string; placePath: PathStep[]; count: number } | null;
   /**
    * The draft, with the values AI filled in and auto-accepted (D19: name, brand, model, type,
-   * colour) so the reviewer sees what was accepted ("Bosch · GDR 18V · Power tool").
+   * colour) so the reviewer sees what was accepted ("Bosch, GDR 18V, Power tool").
    */
   thing?: ThingRow &
     Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> & {
@@ -251,6 +251,8 @@ export type InboxItem = {
     statusReason?: string;
     pausedUntil?: string;
     call?: AiCallSummary | null;
+    /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649). */
+    found?: number;
   };
   receipt?: {
     purchaseId: string;
@@ -887,7 +889,7 @@ export type AiStatus = {
   canManage: boolean;
   /**
    * Who can resume or fix AI here (the cap's setter, the key's owner), for everyone else's
-   * "Ask Alfred to resume" and "AI isn't working here · ask Alfred" (D206). Null when that
+   * "Ask Alfred to resume" and "AI isn't working here, ask Alfred" (D206). Null when that
    * is the caller, or nobody can.
    */
   manager: ActorRef | null;

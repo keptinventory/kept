@@ -24,9 +24,9 @@ Los stocks de etiqueta (con **Unidades** en **Imperial** en Configuración → Y
 
 Los rollos y la cinta imprimen una etiqueta por página, del tamaño de la etiqueta: en el diálogo de impresión, elige tu impresora de etiquetas y ese tamaño. Para una app de etiquetadora que acepta imágenes, **Compartir como imágenes** genera una PNG por etiqueta. La cinta estrecha no tiene espacio para un código QR escaneable, así que lleva el ID corto en grande: el escáner lo lee del texto ([Escanear un código sin código QR](#escanear-un-código-sin-código-qr)).
 
-**El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
+Una ubicación puede enviar cada etiqueta a un servicio propio en lugar de usar el diálogo de impresión del navegador: consulta [Webhook de etiquetas](/es/users/label-webhook/).
 
-Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo registra; a partir de entonces esos objetos y lugares muestran la cinta ámbar. **Lotes recientes** muestra lo que contiene cada uno, cuándo y dónde se hizo y si se imprimió; uno sin confirmar aún puede marcarse **Impreso correctamente** o **No impreso** ahí, y se reimprime con los mismos códigos. Imprimir los mismos objetos de nuevo mientras su hoja no está confirmada ofrece esa hoja en vez de una nueva. Los objetos cuyo ID sigue pendiente aún no pueden imprimirse.
+**El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
 
 ### Tus propias hojas
 
@@ -68,6 +68,10 @@ el contorno de cada celda y una cruz en su centro, con una regla de 100 mm horiz
 vertical. Ponla sobre la hoja de etiquetas a contraluz y mira cuánto se separan las cruces del
 centro de las etiquetas: si salen 1 mm demasiado a la derecha, escribe −1 mm en horizontal. Si la
 regla de 100 mm mide 99 mm, escribe 101 %. Vuelve a imprimir la página de prueba para comprobarlo.
+
+### Después de imprimir
+
+Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo registra; a partir de entonces esos objetos y lugares muestran la cinta ámbar. **Lotes recientes** muestra lo que contiene cada uno, cuándo y dónde se hizo y si se imprimió; uno sin confirmar aún puede marcarse **Impreso correctamente** o **No impreso** ahí, y se reimprime con los mismos códigos. Imprimir los mismos objetos de nuevo mientras su hoja no está confirmada ofrece esa hoja en vez de una nueva. Los objetos cuyo ID sigue pendiente aún no pueden imprimirse.
 
 ## Escanear
 

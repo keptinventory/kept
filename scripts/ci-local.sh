@@ -17,7 +17,8 @@
 # prod-boot eval portability backup perf e2e images ha release-dry-run
 # (`pnpm lint` already runs scripts/check-logical-css.mjs and scripts/check-i18n.mjs, the web
 # catalogues holding every source message, through Lingui's API in memory. `catalogues` runs the
-# real `lingui extract` CLI into a scratch copy and fails on a new msgid or an empty translation.)
+# real `lingui extract --clean` CLI into a scratch copy and fails on a new msgid, an empty
+# translation, or a catalogue that differs from what the extract writes.)
 #
 # `eval` runs the extraction, assistant and search evaluations on the mock provider (the
 # committed synthetic set, the `households` seed), always; a real extraction run only when
@@ -166,8 +167,9 @@ step_install() { pnpm install --frozen-lockfile; }
 
 step_lint() { pnpm lint; }
 
-# `lingui extract` into a scratch copy of the catalogues; a new msgid, or an empty
-# translation in any language, fails (scripts/check-i18n-extract.mjs).
+# `lingui extract --clean` into a scratch copy of the catalogues; a new msgid, an empty
+# translation in any language, or a committed catalogue that isn't byte for byte what the extract
+# writes (order, obsolete entries) fails (scripts/check-i18n-extract.mjs).
 step_catalogues() { node scripts/check-i18n-extract.mjs; }
 
 step_typecheck() { pnpm typecheck; }
