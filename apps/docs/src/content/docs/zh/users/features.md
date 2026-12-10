@@ -63,7 +63,7 @@ Kept 的所有功能，每项都附有讲解它的页面。部分功能属于某
 
 ## AI（可选）
 
-- **[AI 服务商](/zh/users/ai-providers/)**：使用你自己的服务商，或者不用：OpenAI、Anthropic、Google、OpenRouter、Groq，或本地服务器，比如 [Ollama](/zh/admin/ollama/)。录入时根据照片生成物品草稿；由你确认。
+- **[AI 服务商](/zh/users/ai-providers/)**：使用你自己的服务商，或者不用：OpenAI、Anthropic、Google、OpenRouter、Groq，或本地服务器，比如 [Ollama](/zh/admin/ollama/)。录入时根据照片生成物品草稿；由你确认。Kept 等待回答的时间可按服务商设置，方便较慢的本地模型。
 - **AI 助手**：用平常的话提问；任何更改都要等你同意。
 - **[Claude 及其他 AI 应用](/zh/users/mcp-clients/)**：位于 `/mcp` 的 MCP 服务器；已连接的应用会一直保持连接，直到你撤销。[个人令牌](/zh/users/mcp-clients/#生成个人令牌)还可以读取和添加保修、商家和分类标签，把物品相互链接，添加和更改计划，并更改物品的生命周期状态，与工具 `change_lifecycle` 的作用相同。模块：连接 ChatGPT 或 Claude。
 

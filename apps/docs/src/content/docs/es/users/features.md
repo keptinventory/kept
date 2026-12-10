@@ -119,7 +119,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 
 - **[Proveedores de IA](/es/users/ai-providers/):** tu propio proveedor o ninguno: OpenAI, Anthropic,
   Google, OpenRouter, Groq, o un servidor local como [Ollama](/es/admin/ollama/). Captura borradores de
-  un objeto a partir de una foto; tú lo confirmas.
+  un objeto a partir de una foto; tú lo confirmas. Cuánto espera Kept una respuesta se ajusta por
+  proveedor, para un modelo local lento.
 - **El asistente**: pregunta con palabras simples; los cambios esperan tu aprobación.
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)

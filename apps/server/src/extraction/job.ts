@@ -7,7 +7,7 @@
  *
  * 1. **Claim** (one short transaction): the extraction, locked; gone or no longer writable → done.
  *    Only `queued`, `paused_budget`, `waiting_provider` (a re-sent pause) and a `running` one left
- *    behind by a crashed worker (untouched for the job's 150 s expiry) run; anything else was
+ *    behind by a crashed worker (untouched for the job's expiry, JOB_POLICIES.extract) run; anything else was
  *    superseded or replayed. AI capture must be effective in the location and allowed to the
  *    person (`ai.capture`), else `no_provider`: the capture stays an ordinary draft (D19). On, but
  *    with no provider resolving: `waiting_provider` / `no_provider` until one is connected. Then
@@ -60,7 +60,7 @@ import type { Pools } from '../db/pools.js';
 import { type Scope, withScope } from '../db/scope.js';
 import { lockBlobKeys } from '../files/blob-locks.js';
 import { defineJob, type JobDefinition, type JobMeta } from '../jobs/boss.js';
-import { JOB_POLICIES } from '../jobs/policies.js';
+import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import { endPlanRead, planTurnOf, renderPdfForPlan, writePlanRead } from '../map/floor-plans.js';
 import { finishRoom } from '../room/finish.js';
@@ -823,8 +823,10 @@ export function extractionJobs(deps: SystemJobDeps): JobDefinition[] {
         const app = deps.pools.app;
         if (!app) throw new Error('extract job: the worker has no kept_app pool');
         // runJob() holds this scoped transaction open, unused, while each step commits on its
-        // own connection; the model call may take up to 80 s.
-        await client.query(`SET LOCAL idle_in_transaction_session_timeout = '180s'`);
+        // own connection; the model call waits as long as its provider says (#610).
+        await client.query(
+          `SET LOCAL idle_in_transaction_session_timeout = '${heldTransactionSeconds(EXTRACT_JOB)}s'`,
+        );
         const send = deps.sendTenant;
         const outcome = await runExtraction(
           {

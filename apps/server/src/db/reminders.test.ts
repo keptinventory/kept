@@ -164,6 +164,48 @@ describe("a person's channels, devices, choices and centre", () => {
     }
   });
 
+  it('has gone_at (0192): the person reads it, only the senders set and clear it (#611)', async () => {
+    const [row] = await as(
+      bruce,
+      async (c) =>
+        (
+          await c.query<{ id: string; gone_at: Date | null }>(
+            `INSERT INTO public.notification_channels (user_id, kind, config_ciphertext, key_version)
+             VALUES ($1, 'discord', '{"v": 1}'::jsonb, 1) RETURNING id, gone_at`,
+            [bruce],
+          )
+        ).rows,
+    );
+    expect(row?.gone_at).toBeNull();
+    const id = row?.id as string;
+    expect(
+      (
+        await pgError(
+          as(bruce, (c) =>
+            c.query('UPDATE public.notification_channels SET gone_at = now() WHERE id = $1', [id]),
+          ),
+        )
+      ).code,
+    ).toBe('42501');
+    await asSystem((c) =>
+      c.query('UPDATE public.notification_channels SET gone_at = now() WHERE id = $1', [id]),
+    );
+    const seen = await as(
+      bruce,
+      async (c) =>
+        (
+          await c.query<{ gone_at: Date | null }>(
+            'SELECT gone_at FROM public.notification_channels WHERE id = $1',
+            [id],
+          )
+        ).rows[0],
+    );
+    expect(seen?.gone_at).not.toBeNull();
+    await asSystem((c) =>
+      c.query('UPDATE public.notification_channels SET gone_at = NULL WHERE id = $1', [id]),
+    );
+  });
+
   it('keeps push endpoints to HTTPS', async () => {
     const add = (endpoint: string) =>
       as(bruce, (c) =>

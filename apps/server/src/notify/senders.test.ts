@@ -450,18 +450,31 @@ describe('the ntfy and Telegram senders', () => {
     expect(calls).toHaveLength(before);
     const [marked] = (
       await ownerTx(db, (c) =>
-        c.query<{ failing_since: Date | null }>(
-          'SELECT failing_since FROM public.notification_channels WHERE id = $1',
+        c.query<{ failing_since: Date | null; gone_at: Date | null; verified_at: Date | null }>(
+          `SELECT failing_since, gone_at, verified_at FROM public.notification_channels
+            WHERE id = $1`,
           [discord.id],
         ),
       )
     ).rows;
     expect(marked?.failing_since).not.toBeNull();
+    expect(marked?.gone_at).not.toBeNull();
+    // verified_at still says when it last got through, before the 404.
+    expect(marked?.verified_at?.getTime()).toBeLessThan(marked?.gone_at?.getTime() as number);
     await markRelay(db.pools, discord.id, { ok: true });
     expect(await senders.discord?.send(discord, to, { mode: 'immediate', item: item() })).toEqual({
       status: 'sent',
     });
     expect(calls).toHaveLength(before + 1);
+    const [cleared] = (
+      await ownerTx(db, (c) =>
+        c.query<{ gone_at: Date | null; failing_since: Date | null }>(
+          'SELECT gone_at, failing_since FROM public.notification_channels WHERE id = $1',
+          [discord.id],
+        ),
+      )
+    ).rows;
+    expect(cleared).toEqual({ gone_at: null, failing_since: null });
     answers.push(() => new Response(null, { status: 429, headers: { 'retry-after': '60' } }));
     expect(await senders.slack?.send(slack, to, { mode: 'test' })).toEqual({
       status: 'failed',

@@ -1,7 +1,7 @@
 /**
  * The `enrich-aliases` tenant job (D41, D69, D214). Sent by
  * POST /api/v1/imports/:id/enrich in the requester's scope, with `{runId, jobId}` only; each run
- * of the job is **one batch, one model call** (its policy is extraction's: 150 s, two retries),
+ * of the job is **one batch, one model call** (its policy is extraction's: its expiry, two retries),
  * and it sends itself again for the next batch with the id it stopped after. The run's state is
  * `import_runs.inspect.enrich` (no migration: the run's own summary column, kept_app's to write
  * for the location's owners and admins), which the estimate route answers with.
@@ -40,7 +40,7 @@ import { type Scope, type Tx, withScope } from '../db/scope.js';
 import { cleanAliases, scriptAliases } from '../extraction/checks.js';
 import { languagesOf } from '../extraction/job.js';
 import { defineJob, type JobDefinition, type JobMeta } from '../jobs/boss.js';
-import { JOB_POLICIES } from '../jobs/policies.js';
+import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import { type PendingThing, pendingThings, planCall } from './estimate.js';
 import {
@@ -438,8 +438,10 @@ export function enrichJobs(deps: SystemJobDeps): JobDefinition[] {
         if (!app) throw new Error('enrich-aliases: the worker has no kept_app pool');
         const send = deps.sendTenant;
         // runJob() holds this scoped transaction open, unused, while each step commits on its
-        // own connection; the model call may take up to 80 s.
-        await client.query(`SET LOCAL idle_in_transaction_session_timeout = '180s'`);
+        // own connection; the model call waits as long as its provider says (#610).
+        await client.query(
+          `SET LOCAL idle_in_transaction_session_timeout = '${heldTransactionSeconds(ENRICH_JOB)}s'`,
+        );
         const outcome = await runEnrichBatch(
           {
             pools: { app, system: deps.pools.system },

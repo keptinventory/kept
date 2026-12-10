@@ -146,6 +146,39 @@ describe('AI settings', () => {
     );
   });
 
+  it('waits for an answer as long as the provider says, read and saved in the reader’s digits (#610)', async () => {
+    const { user, mock } = await renderApp('/settings/ai', {
+      state: ownerScenario(),
+      locale: 'ar',
+    });
+    await user.click(await screen.findByRole('button', { name: 'متقدم' }));
+    const wait = await screen.findByLabelText('مدة انتظار الإجابة');
+    expect(wait).toHaveValue('٨٠');
+    await user.clear(wait);
+    await user.type(wait, '١٢٠');
+    await user.click(screen.getByRole('button', { name: 'احفظ النماذج' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PUT', cp.aiProvider('account'))?.body).toMatchObject({
+        waitSeconds: 120,
+      }),
+    );
+    expect(await screen.findByLabelText('مدة انتظار الإجابة')).toHaveValue('١٢٠');
+  });
+
+  it('a wait outside 10 to 240 seconds is refused inline and never sent', async () => {
+    const { user, mock } = await renderApp('/settings/ai', { state: ownerScenario() });
+    await user.click(await screen.findByRole('button', { name: 'Advanced' }));
+    const wait = await screen.findByLabelText('Wait for an answer');
+    expect(wait).toHaveValue('80');
+    await user.clear(wait);
+    await user.type(wait, '600');
+    expect(
+      await screen.findByText('Enter a whole number of seconds, from 10 to 240.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save models' })).toBeDisabled();
+    expect(mock.lastCall('PUT', cp.aiProvider('account'))).toBeFalsy();
+  });
+
   it('a location cap above the account cap is refused inline', async () => {
     const s = ownerScenario();
     s.capture.caps.push({

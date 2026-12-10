@@ -12,9 +12,9 @@
  *    manual pause refuses with one `sent = false` `over_budget` row; `tpm` and `concurrency`
  *    are short waits with no row.
  * 4. With no transaction open, `generateText` with `maxRetries: 0`, `maxOutputTokens` (the JSON
- *    allowance plus the reasoning allowance), the provider's reasoning setting and an 80 s
- *    timeout. Structured output is the wire JSON Schema, unvalidated; the caller's `parse`
- *    (parseLenient) decides what survives.
+ *    allowance plus the reasoning allowance), the provider's reasoning setting and the provider's
+ *    wait for an answer (80 s unless set, #610; `callTimeoutMs`). Structured output is the wire
+ *    JSON Schema, unvalidated; the caller's `parse` (parseLenient) decides what survives.
  * 5. The result maps to a D206 outcome; a `length` finish is `truncated`, never retried.
  * 6. The cost (cost.ts), the ledger row (never a prompt, image, reply, provider message or key),
  *    the settlement and its 80%/100% crossings. Every reserved call settles and every lease is
@@ -33,7 +33,13 @@
  *   the same way. Vectors and inputs never reach the ledger or a log.
  */
 import type { BudgetTask, LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
-import { budgetTaskOf, EMBED_BATCH_MAX, estimateTextTokens } from '@kept/shared';
+import {
+  aiWaitSeconds,
+  budgetTaskOf,
+  EMBED_BATCH_MAX,
+  EMBED_WAIT_SECONDS,
+  estimateTextTokens,
+} from '@kept/shared';
 import {
   embedMany,
   generateText,
@@ -65,7 +71,7 @@ import {
 import { classifyError, providerErrorForLog } from './errors.js';
 import { estimateCall } from './estimate.js';
 import { createMockEmbeddingModel, createMockModel, type MockAnswers } from './mock.js';
-import type { ProviderLimits } from './pacing.js';
+import { MAX_INLINE_SLEEPS, type ProviderLimits } from './pacing.js';
 import type {
   BudgetGate,
   CapPauseReason,
@@ -120,14 +126,21 @@ export type AiRuntime = {
   modelFactory?: (r: Resolved) => ModelObject;
   /** Builds the embeddings model instead of the provider packages or the mock (tests). */
   embeddingModelFactory?: (r: Resolved) => EmbeddingModelObject;
-  /** 80 s; tests shorten it. */
+  /** Every call's wait, in place of the provider's own (`callTimeoutMs()`); tests shorten it. */
   callTimeoutMs?: number;
   /** For each cap crossed at settle, enqueue `ai.cap_notice`. */
   onCrossed?: (crossed: Crossed) => Promise<void>;
 };
 
-export const CALL_TIMEOUT_MS = 80_000;
-const MAX_INLINE_SLEEPS = 3;
+/** An embeddings request's wait: embeddings keep 80 s whatever a provider's wait for answers. */
+export const CALL_TIMEOUT_MS = EMBED_WAIT_SECONDS * 1000;
+
+/** How long a model call waits for the provider's answer: the provider's own setting (#610), 80 s
+ * when it has none, never outside `AI_WAIT_SECONDS`. The jobs that make model calls outlast the
+ * longest (jobs/policies.ts). */
+export function callTimeoutMs(rt: Pick<AiRuntime, 'callTimeoutMs'>, r: Resolved): number {
+  return rt.callTimeoutMs ?? aiWaitSeconds(r.provider.waitSeconds) * 1000;
+}
 /** Holds for the provider's window shorter than this are waits, not ledger rows. */
 const HOLD_ROW_AFTER_MS = 60_000;
 
@@ -525,7 +538,7 @@ export async function callModel<T>(rt: AiRuntime, req: CallRequest<T>): Promise<
         maxOutputTokens: req.maxOutputTokens,
         ...(settings.reasoning ? { reasoning: settings.reasoning } : {}),
         ...(settings.providerOptions ? { providerOptions: settings.providerOptions } : {}),
-        abortSignal: AbortSignal.timeout(rt.callTimeoutMs ?? CALL_TIMEOUT_MS),
+        abortSignal: AbortSignal.timeout(callTimeoutMs(rt, resolved)),
       });
       usage = {
         inputTokens: result.usage.inputTokens ?? null,
