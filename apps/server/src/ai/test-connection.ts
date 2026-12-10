@@ -7,8 +7,13 @@
  * In a trial run the square cost ~1.3k tokens and ≈ USD 0.0011 on Groq. The result records whether
  * each worked, so T9 can set `capabilities` and mark the model's `vision` (`visionSource:
  * 'test'`) where the listing didn't say.
+ *
+ * The two calls run one after the other on the HTTP request, so each waits the provider's own wait
+ * but never more than the default (`AI_WAIT_SECONDS.default`, 80 s): a provider set to 240 s would
+ * otherwise hold the request for about 2 × (30 + 240) s, and a proxy cuts it first. Real jobs keep
+ * the provider's full wait.
  */
-import { REASONING_ALLOWANCE } from '@kept/shared';
+import { AI_WAIT_SECONDS, aiWaitSeconds, REASONING_ALLOWANCE } from '@kept/shared';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { type AiRuntime, type CallResult, callModel } from './call.js';
@@ -56,7 +61,16 @@ export async function testConnection(
   rt: AiRuntime,
   req: { resolved: Resolved; userId: string | null; requestId: string; jobId: string },
 ): Promise<TestConnectionResult> {
-  const { resolved } = req;
+  const resolved: Resolved = {
+    ...req.resolved,
+    provider: {
+      ...req.resolved.provider,
+      waitSeconds: Math.min(
+        aiWaitSeconds(req.resolved.provider.waitSeconds),
+        AI_WAIT_SECONDS.default,
+      ),
+    },
+  };
   const allowance = REASONING_ALLOWANCE[allowanceLevel(resolved.provider.reasoning)];
   const common = {
     resolved,

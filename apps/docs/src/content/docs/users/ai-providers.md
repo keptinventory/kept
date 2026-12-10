@@ -183,9 +183,10 @@ Settings first. Setup, memory and the Compose profile: [Ollama](/admin/ollama/).
 answer from this provider: 10 to 240 seconds, 80 unless you change it. A local model that has to
 load before it answers may need longer. A call that runs out of time fails: a photo is tried twice
 more, then says "Couldn't read this photo (the provider took too long)". **Save and test** makes two
-calls one after the other, and each waits as long, so a proxy in front of Kept that ends requests
-sooner (nginx after 60 seconds unless told otherwise) cuts the test short. Search by meaning keeps
-its own 80 seconds.
+calls one after the other, each waiting this long but never more than 80 seconds, so a slow provider
+that fails the test may still read photos and answer questions with its longer wait. A proxy in
+front of Kept that ends requests sooner (nginx after 60 seconds unless told otherwise) can still cut
+the test short. Search by meaning keeps its own 80 seconds.
 
 ## Turning AI off
 

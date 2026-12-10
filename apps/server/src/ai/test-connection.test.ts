@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { kit, resolved } from '../../test/ai-kit.js';
 import type { Price } from './cost.js';
 import { createMockModel, mockKey } from './mock.js';
@@ -58,5 +58,32 @@ describe('testConnection', () => {
     expect(r.vision).toEqual({ ok: false, latencyMs: null, error: 'paused_auth' });
     expect(r.structured.error).toBe('not_run');
     expect(ledger.rows).toHaveLength(1);
+  });
+
+  describe('how long each call waits', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The waits, in ms, of the test's two calls for a provider with this setting. */
+    async function waits(waitSeconds?: number) {
+      const provider = resolved('groq', waitSeconds ? { waitSeconds } : {});
+      // No `callTimeoutMs`: the wait comes from the provider, as in production.
+      const { rt } = kit();
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      const r = await testConnection(rt, { ...req, resolved: provider });
+      expect([r.vision.ok, r.structured.ok]).toEqual([true, true]);
+      return timeout.mock.calls.map((c) => c[0]);
+    }
+
+    it('a provider set to 240 s is tested with 80 s a call, so the request ends in time', async () => {
+      expect(await waits(240)).toEqual([80_000, 80_000]);
+    });
+
+    it('a shorter wait than 80 s is kept', async () => {
+      expect(await waits(30)).toEqual([30_000, 30_000]);
+    });
+
+    it('a provider without one waits 80 s', async () => {
+      expect(await waits()).toEqual([80_000, 80_000]);
+    });
   });
 });
