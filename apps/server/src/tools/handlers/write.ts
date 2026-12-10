@@ -216,7 +216,7 @@ export const addThing: Handler<'add_thing'> = {
         {
           locationId: loc.id,
           ...target,
-          ...(await itemFields(op, loc.id, i, item, notSet, { makeTags: true })),
+          ...(await itemFields(op, loc.id, i, item, notSet, { draft: false })),
         },
         { audit: { action: 'thing.create', undoableUntil: until } },
       );
@@ -244,18 +244,19 @@ export const addThing: Handler<'add_thing'> = {
   },
 };
 
-/** add_thing's and draft_thing's `not_set`: a type, brand or tag an item named that wasn't set. */
+/** add_thing's and draft_thing's `not_set`: a type, brand, tag or person an item named that
+ * wasn't set. */
 type NotSet = {
   item: number;
-  field: 'type' | 'brand' | 'tag' | 'new_place';
+  field: 'type' | 'brand' | 'tag' | 'new_place' | 'belongs_to';
   untrusted: { value: string };
 }[];
 
 /**
  * An item's own fields as insertThing() takes them, its place aside: the type and the person by
- * name, the brand and the shop made if new (as the create sheet does), the tags (made where the
- * role may, unless `makeTags` is off: a draft makes none), and the purchase. A type or tag that
- * isn't there goes to `notSet`.
+ * name, the brand and the shop made if new (as the create sheet does), the tags and the person
+ * (made where the role may, unless `draft` is on: a draft makes neither), and the purchase. A type,
+ * tag or (for a draft) person that isn't there goes to `notSet`.
  */
 async function itemFields(
   op: Op,
@@ -263,7 +264,7 @@ async function itemFields(
   i: number,
   item: ToolInput<'draft_thing'>['items'][number],
   notSet: NotSet,
-  opts: { makeTags: boolean },
+  opts: { draft: boolean },
 ): Promise<
   Omit<CreateInput, 'locationId' | 'placeId' | 'containerId' | 'name'> & { name: string }
 > {
@@ -274,15 +275,19 @@ async function itemFields(
   const brandId = item.brand?.trim() ? await brandEnsured(op, locationId, item.brand) : null;
   // A tag no tag has yet is made where the role may (#209); else it is reported, not set.
   const tags = item.tags?.length
-    ? opts.makeTags
-      ? await ensureTags(op, locationId, item.tags)
-      : await tagsNamed(op.client, locationId, item.tags)
+    ? opts.draft
+      ? await tagsNamed(op.client, locationId, item.tags)
+      : await ensureTags(op, locationId, item.tags)
     : null;
   for (const value of tags?.missing ?? [])
     notSet.push({ item: i, field: 'tag', untrusted: { value } });
-  const belongsTo = item.belongs_to
-    ? await personFor(op, locationId, await personOf(op.client, locationId, item.belongs_to))
-    : null;
+  // A person a draft names is one Kept has: a name nobody goes by is reported, not made (a person
+  // made from a connection's text would stay behind after a Discard).
+  const person = item.belongs_to ? await personOf(op.client, locationId, item.belongs_to) : null;
+  if (item.belongs_to && person && opts.draft && 'name' in person)
+    notSet.push({ item: i, field: 'belongs_to', untrusted: { value: item.belongs_to } });
+  const belongsTo =
+    person && !(opts.draft && 'name' in person) ? await personFor(op, locationId, person) : null;
   const p = item.purchase;
   const vendorId = p?.shop
     ? ((await vendorNamed(op.client, locationId, p.shop)) ??
@@ -327,9 +332,9 @@ async function itemFields(
 
 // ---------------------------------------------------------------------------------------------
 // draft_thing (#501, D412): add_thing's items saved as drafts that wait in the Inbox, as a capture
-// without a name does (inbox/drafts.ts). No place and no tag is made for a draft: an item waits in
-// the place or container it names, else Unplaced; a `new_place` and a tag Kept hasn't got are left
-// out and reported in `not_set`, so the client learns they were ignored.
+// without a name does (inbox/drafts.ts). No place, tag or person is made for a draft: an item
+// waits in the place or container it names, else Unplaced; a `new_place`, a tag and a `belongs_to`
+// person Kept hasn't got are left out and reported in `not_set`, so the client learns of each.
 // Each draft is its own undoable `thing.capture`; one call's drafts are one batch in the Inbox.
 // ---------------------------------------------------------------------------------------------
 
@@ -373,7 +378,7 @@ export const draftThing: Handler<'draft_thing'> = {
         {
           locationId: loc.id,
           ...target,
-          ...(await itemFields(op, loc.id, i, item, notSet, { makeTags: false })),
+          ...(await itemFields(op, loc.id, i, item, notSet, { draft: true })),
         },
         { batchId, until },
       );
@@ -398,8 +403,11 @@ export const draftThing: Handler<'draft_thing'> = {
         ...(notSet.length > 0
           ? {
               not_set: notSet.filter(
-                (n): n is NotSet[number] & { field: 'type' | 'tag' | 'new_place' } =>
-                  n.field !== 'brand',
+                (
+                  n,
+                ): n is NotSet[number] & {
+                  field: 'type' | 'tag' | 'new_place' | 'belongs_to';
+                } => n.field !== 'brand',
               ),
             }
           : {}),

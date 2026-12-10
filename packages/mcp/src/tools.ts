@@ -478,12 +478,19 @@ export const addThingItem = z
   })
   .extend(z.object(thingFields).partial().shape);
 
-/** One item of `draft_thing` (#501): add_thing's. A draft makes no place before a person has
- * checked it (it waits in an existing place, a container or Unplaced), so `new_place` is read only
- * to report in `not_set` that it was left out (D412). */
+/** One item of `draft_thing` (#501): add_thing's. A draft makes no place, tag or person before a
+ * person has checked it (it waits in an existing place, a container or Unplaced), so `new_place`
+ * is read only to report in `not_set` that it was left out (D412), and a tag or a `belongs_to`
+ * name Kept hasn't got is reported there too. */
 export const draftThingItem = addThingItem.extend({
   new_place: addThingItem.shape.new_place.describe(
     'Not made for a draft: left out and reported in not_set. Use place_id or leave it Unplaced',
+  ),
+  tags: addThingItem.shape.tags.describe(
+    'Tag names; a name no tag has is not made for a draft, it comes back in not_set',
+  ),
+  belongs_to: addThingItem.shape.belongs_to.describe(
+    'Whose it is: a person’s name; a name no person has is not made for a draft, it comes back in not_set',
   ),
 });
 
@@ -1013,13 +1020,14 @@ export const TOOL_DEFS = Object.freeze({
         }),
       ),
       places: z.array(placeRef),
-      /** A type or tag named for an item that Kept doesn't have, or a new place: the draft was
-       * saved without it (a draft makes no tag and no place). `item` is the index in `items`. */
+      /** A type, tag or person named for an item that Kept doesn't have, or a new place: the
+       * draft was saved without it (a draft makes no tag, person or place). `item` is the index
+       * in `items`. */
       not_set: z
         .array(
           z.object({
             item: z.number().int().min(0),
-            field: z.enum(['type', 'tag', 'new_place']),
+            field: z.enum(['type', 'tag', 'new_place', 'belongs_to']),
             untrusted: z.object({ value: z.string() }),
           }),
         )

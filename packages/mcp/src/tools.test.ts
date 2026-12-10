@@ -128,6 +128,15 @@ describe('TOOL_DEFS', () => {
     expect(
       notSet.parse({ item: 0, field: 'new_place', untrusted: { value: 'Attic' } }),
     ).toBeTruthy();
+    expect(
+      notSet.parse({ item: 0, field: 'belongs_to', untrusted: { value: 'Murdock' } }),
+    ).toBeTruthy();
+    // A draft makes no tag and no person: the descriptions the model reads say so, not add_thing's.
+    const shape = TOOL_DEFS.draft_thing.input.shape.items.element.shape;
+    for (const field of ['tags', 'belongs_to'] as const) {
+      expect(shape[field].description, field).toMatch(/not_set/);
+      expect(shape[field].description, field).not.toMatch(/makes one/);
+    }
     expect(input.safeParse({ items: [] }).success).toBe(false);
     expect(TOOL_DEFS.draft_thing.annotations.destructiveHint).toBe(false);
   });
