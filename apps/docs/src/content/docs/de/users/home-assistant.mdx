@@ -20,7 +20,7 @@ Optional: nur, wenn du [Home Assistant](https://www.home-assistant.io/installati
 
 - **Die App** betreibt Kept auf Home Assistant OS ([installieren](/de/install/home-assistant/)). Kept auf deinem eigenen Server funktioniert genauso.
 - **Die Integration** bringt Kept in Home Assistant: die Sensoren, den Kalender und die Aktionen. Nur eine Integration kann Entities hinzufügen, deshalb kann die App das nicht.
-- **Mit der App gibt es nichts zu kopieren:** Home Assistant findet die Kept-App selbst und fragt, ob es sich verbinden darf; du erlaubst es in Kept. Kein Token, kein HTTPS nötig.
+- **Mit der App gibt es nichts zu kopieren:** Home Assistant findet die Kept-App selbst und fragt, ob es sich verbinden darf; du erlaubst es in Kept. Kein Token, kein HTTPS nötig ([Aus der App einrichten](#aus-der-app-einrichten)).
 
 ## Bevor du startest
 
@@ -59,7 +59,7 @@ Ein später in Kept hinzugefügter Ort oder ein Fahrzeug erscheint, nachdem du d
 
 Mit der [Kept-App](/de/install/home-assistant/) im selben Home Assistant gibt es kein Token zu erstellen oder zu kopieren, und kein HTTPS ist nötig.
 
-1. **Installiere** die Integration mit HACS (Schritt 2 unter Einrichten) und starte Home Assistant neu.
+1. **Installiere** die Integration mit HACS (Schritt 2 unter [Einrichten](#einrichten)) und starte Home Assistant neu.
 2. **Hinzufügen.** **Einstellungen → Geräte & Dienste** zeigt Kept als gefunden. Füge es hinzu und bestätige.
 3. **In Kept erlauben.** Home Assistant zeigt einen Code und wartet. Öffne Kept (die Seitenleiste geht) unter **Einstellungen → Verbindungen**: **Home Assistant möchte sich verbinden** zeigt denselben Code. **Erlauben**, kreuze die Orte an und wähle, was es darf, wie bei einem Token.
 4. **Fertig.** Home Assistant richtet den Rest selbst ein und nennt die Version von Kept und deine Orte.

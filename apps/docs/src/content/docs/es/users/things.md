@@ -38,7 +38,7 @@ Unidades**). Los miembros y superiores usan **Añadir medidas** o **Cambiar**; l
 
 - **Al moverlo** a un sitio con interior, la ventana dice si cabe, girado un cuarto si hace falta,
   o cuánto sobra por cada lado ("Sobran 4 cm de ancho"). Nunca impide el movimiento. Consulta
-  [Ubicaciones](/es/users/locations/).
+  [Medidas: ¿cabe aquí?](/es/users/locations/#medidas-cabe-aquí).
 - **En un bastidor**, **En el bastidor** avisa si el equipo es demasiado ancho o profundo.
 - **En el mapa** se dibuja a su tamaño.
 

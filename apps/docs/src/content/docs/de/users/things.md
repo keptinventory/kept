@@ -8,7 +8,7 @@ verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Le
 **Verknüpfungen**, **Zeitpläne** und **Verlauf**. Abschnitte, deren Modul am Standort deaktiviert ist, werden nicht angezeigt.
 
 Name, **ID** und Pfad stehen neben dem Foto, auf dem Handy darüber. Unter **Details** stehen die
-Notizen des Dings zuerst.
+Notizen des Gegenstands zuerst.
 
 - **Bearbeiten** öffnet die Felder direkt. Wenn jemand anderes dasselbe Feld seitdem du es geöffnet hast geändert hat,
   zeigt Kept beide Werte an und fragt: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**. Felder, die nur einer von euch geändert hat, werden ohne Nachfrage zusammengeführt.
@@ -45,7 +45,7 @@ keine, und **Rückgängig** stellt sie wieder her.
 
 - **Beim Verschieben** an einen Ort mit Innenmaßen sagt das Fenster, ob er passt, wenn nötig um
   eine Vierteldrehung gedreht, oder um wie viel er auf jeder Seite zu groß ist ("4 cm zu breit").
-  Das Verschieben hält es nie auf. Siehe [Orte](/de/users/locations/).
+  Das Verschieben hält es nie auf. Siehe [Maße: Passt es hier hinein?](/de/users/locations/#maße-passt-es-hier-hinein).
 - **In einem Serverschrank** sagt **Im Serverschrank**, wenn ein Gerät zu breit oder zu tief ist.
 - **Auf der Karte** wird er in seiner Größe gezeichnet.
 
