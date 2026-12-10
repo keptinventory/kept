@@ -74,7 +74,7 @@ export function nextBatch(
 }
 
 /**
- * The `class` an upload is stored under (evidence · photo · document ·
+ * The `class` an upload is stored under (evidence, photo, document,
  * video). THING mode's shrunk JPEG is a photo (D34); the evidence modes' untouched originals
  * and a reading's proof are evidence (D117).
  */

@@ -52,7 +52,7 @@ describe('search', () => {
     expect(within(cable).getByRole('img', { name: '7KQ4MZ' })).toBeInTheDocument();
     // The matched word is marked.
     expect(within(cable).getByText('HDMI').tagName).toBe('MARK');
-    // Things from two locations: each gets its heading ("Home · 1", "بيت العائلة · 1").
+    // Things from two locations: each gets its heading ("Home, 1", "بيت العائلة، 1").
     expect([...list.querySelectorAll('[role="presentation"]')].map((h) => h.textContent)).toEqual([
       'Home, 1',
       'بيت العائلة, 1',

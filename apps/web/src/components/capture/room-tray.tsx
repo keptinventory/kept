@@ -1,9 +1,9 @@
 /**
  * ROOM mode's tray (#194): the photos of one room, taken or picked one at a time (1–5), kept on
  * the phone until Send. Above them the tip ("Stand in the doorway; one photo per wall."), below
- * them what reading them will cost at most ("About 3 photos · up to ~31,000 tokens · Groq", from
- * the location's AI status; offline, the photo count only; in Try Kept, where no AI runs, "3 photos
- * · No AI runs in this demo") and Send, which queues the room as one
+ * them what reading them will cost at most ("About 3 photos, up to ~31,000 tokens, Groq", from
+ * the location's AI status; offline, the photo count only; in Try Kept, where no AI runs, "3 photos,
+ * No AI runs in this demo") and Send, which queues the room as one
  * capture. When the room can't be read here, the tray says why instead and Send stays off:
  * AI capture is off in the location, no provider reads photos, or the AI budget is used up.
  */

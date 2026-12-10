@@ -8,7 +8,7 @@ verfolgt: **Details**, **Unterlagen und Garantien**, **Wert**, **Zähler**, **Le
 **Verknüpfungen**, **Zeitpläne** und **Verlauf**. Abschnitte, deren Modul am Standort deaktiviert ist, werden nicht angezeigt.
 
 Name, **ID** und Pfad stehen neben dem Foto, auf dem Handy darüber. Unter **Details** stehen die
-Notizen des Dings zuerst.
+Notizen des Gegenstands zuerst.
 
 **Details** zeigt nur, was einen Wert hat: keine Zeile für eine Größe, ein Datum der letzten
 Sichtung oder einen Typ, die das Ding nicht hat, und gar keine **Details**, wenn nichts erfasst
@@ -36,7 +36,7 @@ eine Größe anzugeben.
 
   ![Die gleiche Aktivität im dunklen Thema](../../../../assets/screens/activity-desktop-dark.webp)
 - **Papierkorb** hält gelöschte Dinge für 30 Tage; Mitglieder und höher können sie wiederherstellen, Administratoren löschen sie endgültig.
-- **Passwörter und Codes** (das Vollständig-Voreinstellung) sind geheime Felder: verborgen, bis jemand berechtigt ist, eines zu enthüllen, was protokolliert wird.
+- **Passwörter und Codes** (die Voreinstellung Vollständig) sind geheime Felder: verborgen, bis jemand berechtigt ist, eines zu enthüllen, was protokolliert wird.
 - **Verknüpfungen** verbinden einen Gegenstand mit einem anderen desselben Standorts: Zubehör, Ersatzteil oder Verbrauchsmaterial dafür, damit gebündelt, ersetzt ihn oder verwandt. Anlegen und Entfernen ist 7 Tage rückgängig machbar. Eine [verbundene App oder ein persönliches Token](/de/users/mcp-clients/) legt sie ebenfalls an und entfernt sie: mit den Werkzeugen `link_things` und `unlink_things` oder mit `POST /api/v1/things/{id}/links` und `DELETE /api/v1/thing-links/{linkId}`. Paperless-Verknüpfungen entstehen nur in der App.
 
 Viewer sehen die gleiche Seite ohne Aktionen außer **Link kopieren**.
@@ -50,7 +50,7 @@ keine, und **Rückgängig** stellt sie wieder her.
 
 - **Beim Verschieben** an einen Ort mit Innenmaßen sagt das Fenster, ob er passt, wenn nötig um
   eine Vierteldrehung gedreht, oder um wie viel er auf jeder Seite zu groß ist ("4 cm zu breit").
-  Das Verschieben hält es nie auf. Siehe [Orte](/de/users/locations/).
+  Das Verschieben hält es nie auf. Siehe [Maße: Passt es hier hinein?](/de/users/locations/#maße-passt-es-hier-hinein).
 - **In einem Serverschrank** sagt **Im Serverschrank**, wenn ein Gerät zu breit oder zu tief ist.
 - **Auf der Karte** wird er in seiner Größe gezeichnet.
 

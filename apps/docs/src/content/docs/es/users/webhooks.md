@@ -8,6 +8,8 @@ Un **webhook** es Kept publicando en una dirección que eliges cuando ocurre alg
 
 Los propietarios y administradores gestionan los webhooks de una ubicación en **Configuración de ubicación → Webhooks**: **Agregar webhook**, la dirección y los eventos que acepta. **Configuración → Conexiones** muestra los webhooks que gestionas en tus ubicaciones.
 
+Una ubicación también puede tener un **webhook de etiquetas**, una dirección que recibe los datos de una etiqueta cuando alguien pulsa **Imprimir**. Se configura en su propia página y no es uno de los webhooks anteriores: consulta [Webhook de etiquetas](/es/users/label-webhook/).
+
 ## Los eventos
 
 | Evento | Se envía cuando |

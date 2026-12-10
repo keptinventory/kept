@@ -20,7 +20,7 @@ Jeder Import wird geprüft, bevor etwas geschrieben wird: **Import prüfen** zei
 machen wird**, Zeile für Zeile, mit dem Grund für alles, was übersprungen wird. Dann läuft er mit einem Fortschrittsbalken.
 Du kannst die Seite verlassen; der Import läuft weiter, und Einstellungen → Import zeigt, wie weit er gekommen ist. Bricht er ab, macht **Fortsetzen** ab der letzten Zeile weiter. **Import abbrechen** behält, was schon importiert wurde.
 
-Einen Import erneut laufen zu lassen überspringt, was er schon geholt hat, also gibt ein erneuter Lauf nie Duplikate. Ein Archiv (ein ZIP) kann bis zu 5 GB groß sein. Importierte Dinge kommen bestätigt an, nicht im Posteingang.
+Einen Import erneut laufen zu lassen überspringt, was er schon geholt hat, also gibt ein erneuter Lauf nie Duplikate. Ein Archiv (ein ZIP) kann bis zu 5 GB groß sein. Importierte Dinge kommen bestätigt an, nicht im Eingang.
 
 ### Eine Tabelle (CSV)
 
@@ -117,7 +117,7 @@ Homebox schreibt Daten, die niemand getippt hat: manche Upgrades füllen leere D
 
 Importe vor Kept 1.13.0 machten aus einer Menge von 0 eine 1, machten einen ganzen Typ zum Kistentyp, wenn eines seiner Dinge ein anderes hielt (sodass jedes Ding davon auf einem leeren Inhalt-Tab öffnete), und konnten einen Typ namens `global.item` anlegen. Importe vor 1.14.1 beendeten ein Ding als verkauft, wenn Homebox nur ein Verkaufsdatum hatte. Öffne den Import aus **Aktivität** (Ran an import): **Diesen Import reparieren** listet, was es richtigstellen kann, namentlich:
 
-- **Die Dinge archivieren, die in Homebox Menge 0 hatten** (noch in Gebrauch, mit Menge 1);
+- **Die Dinge archivieren, die in Homebox die Menge 0 hatten** (noch in Gebrauch, mit Menge 1);
 - **Den Typ wieder zu einem gewöhnlichen Typ machen** (ein Ding, das Dinge hält, bleibt eine Kiste);
 - **`global.item` in Artikel umbenennen**;
 - **Die Dinge, die aufgrund eines alleinigen Datums als verkauft markiert waren, wieder in Gebrauch setzen**: verkauft ohne Käufer und ohne Preis und seitdem nicht geändert. Ein in Homebox archivierter Artikel kommt auch zurück in Gebrauch: archiviere ihn erneut per Hand.

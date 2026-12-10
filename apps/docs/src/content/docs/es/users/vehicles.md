@@ -3,7 +3,7 @@ title: Vehículos y máquinas
 description: "Registra lecturas, servicios y combustible de cualquier cosa con medidor: autos, generadores, calderas. Horarios por fecha o por lectura, programas iniciales, consumibles de existencias e informe de historial."
 ---
 
-Kept registra cualquier objeto con un medidor: un auto, un generador, una caldera, una cortacésped. Un objeto cuyo tipo es medido obtiene **Medidores**: lecturas, servicios y horarios. **Vehículos** (preconfiguraciones Household y Complete) reúne todos los vehículos en un solo lugar, cada uno con pestañas para su resumen, lecturas, servicios, documentos, costos y, en Complete, combustible.
+Kept registra cualquier objeto con un medidor: un auto, un generador, una caldera, una cortacésped. Un objeto cuyo tipo es medido obtiene **Medidores**: lecturas, servicios y horarios. **Vehículos** (preconfiguraciones Hogar y Completo) reúne todos los vehículos en un solo lugar, cada uno con pestañas para su resumen, lecturas, servicios, documentos, costos y, en Completo, combustible.
 
 Esta página cubre registrar lecturas y servicios, horarios, combustible e informe de historial. Para las formas de mapa que puede llevar un vehículo, consulta [formas de mapa](/es/users/map-shapes/).
 
@@ -51,9 +51,9 @@ Un horario es un recordatorio para volver a hacer algo, por fecha o por lectura.
 - Los horarios pendientes y vencidos aparecen en el **Te necesita** de Inicio, y en el feed del calendario y el centro de notificaciones. Consulta recordatorios y notificaciones.
 - **Añadir un horario se puede deshacer** durante 7 días, mientras no se cambie ni se haga. Una [app conectada o un token personal](/es/users/mcp-clients/) también añade y cambia horarios: con las herramientas `create_schedule` y `update_schedule`, o con `POST /api/v1/schedules` y `PATCH /api/v1/schedules/{id}` (con `If-Match` del `rowVersion` de la lista). `active: false` lo desactiva; ninguno lo borra, salvo que una app o un token puede deshacer su propia creación mientras nada la haya tocado desde entonces.
 
-## Combustible (preconfiguración Complete)
+## Combustible (preconfiguración Completo)
 
-En la preconfiguración Complete, la pestaña **Combustible** registra cada llenado. El formulario pide la **cantidad** (en tu unidad: litros, galones o una carga en kWh para un EV) y el **costo**; el precio por unidad se calcula a partir de esos, no se introduce. También tiene fecha y hora, **Tanque lleno** o **Parcial**, el **Odómetro** (opcional, se comprueba con las lecturas anteriores y posteriores), una foto del odómetro, el recibo de la bomba, una nota y la estación — se agrega una estación nueva a tus proveedores cuando guardas. **Me salté un llenado antes de este** marca un hueco, para que el consumo siga correcto: el consumo se mide de un llenado completo al siguiente, y vuelve a mostrarse después de dos llenados completos con lecturas de odómetro.
+En la preconfiguración Completo, la pestaña **Combustible** registra cada llenado. El formulario pide la **cantidad** (en tu unidad: litros, galones o una carga en kWh para un EV) y el **costo**; el precio por unidad se calcula a partir de esos, no se introduce. También tiene fecha y hora, **Tanque lleno** o **Parcial**, el **Odómetro** (opcional, se comprueba con las lecturas anteriores y posteriores), una foto del odómetro, el recibo de la bomba, una nota y la estación — se agrega una estación nueva a tus proveedores cuando guardas. **Me salté un llenado antes de este** marca un hueco, para que el consumo siga correcto: el consumo se mide de un llenado completo al siguiente, y vuelve a mostrarse después de dos llenados completos con lecturas de odómetro.
 
 ## Unidades
 

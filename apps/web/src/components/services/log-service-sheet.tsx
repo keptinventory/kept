@@ -35,7 +35,7 @@
  * drop prices the person can't see.
  *
  * **From stock (D236).** Where Consumables is on, a line can say which consumable of the location
- * it used ("Oil filter · 4 left"); picking one names the line after it when it has no words yet.
+ * it used ("Oil filter, 4 left"); picking one names the line after it when it has no words yet.
  * Saving takes the line's quantity (1 when empty) off that thing's count; a draft takes nothing
  * until it is saved. More than is left is refused on the line: "Only 1 left of Oil filter."
  */

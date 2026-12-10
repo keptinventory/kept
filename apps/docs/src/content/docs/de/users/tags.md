@@ -15,7 +15,7 @@ sind Gegenstände); Orte, Dokumente und Personen nicht.
   der einem vorhandenen Schlagwort nahekommt, wird zuerst unter **Meintest du** aufgelistet, sodass *Campng* nicht zu einem zweiten *Camping* wird.
 - **Einen Gegenstand hinzufügen:** das Feld **Schlagwörter** in **Gegenstand hinzufügen**.
 - **Erfassen:** **Schlagwörter hinzufügen** unter dem Namen. Die Schlagwörter bleiben für die nächsten Fotos, wie auch der Ort.
-- **Viele auf einmal:** **Auswählen** im Inhalt eines Orts, auf der Seite eines Schlagworts oder im Posteingang, dann
+- **Viele auf einmal:** **Auswählen** im Inhalt eines Orts, auf der Seite eines Schlagworts oder im Eingang, dann
   **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**. Die anderen Schlagwörter bleiben wie sie sind.
 - **Tabellenansicht:** die Spalte **Schlagwörter** und **Schlagwörter…** für eine Auswahl.
 
@@ -60,7 +60,7 @@ oder entfernst, und die, die du erstellst, werden auf dem Telefon gespeichert un
 
 ## KI und MCP
 
-- **Erfassen:** wenn KI aktiv ist, schlägt ein Foto Schlagwörter aus deiner eigenen Liste vor, nie neue. Bestätige oder lehne sie im Posteingang ab.
+- **Erfassen:** wenn KI aktiv ist, schlägt ein Foto Schlagwörter aus deiner eigenen Liste vor, nie neue. Bestätige oder lehne sie im Eingang ab.
 - **MCP und der Assistent:** `get_thing` gibt Schlagwörter zurück; `list_tags` listet sie auf; `tag_things` fügt sie hinzu oder
   entfernt sie; `search_things` nimmt mehrere Schlagwörter, beliebige oder alle; `add_thing` und
   `update_thing` nehmen Schlagwortnamen entgegen.

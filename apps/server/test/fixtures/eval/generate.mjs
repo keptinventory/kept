@@ -200,7 +200,7 @@ const mug = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800">
 </svg>`;
 
 // A shelf with three objects, for multi-item boxes (1.x): measured only.
-// Boxes (x, y, w, h in px of 1200×800): mug 150,400,190,160 · book 450,250,90,310 · plant 680,250,200,310.
+// Boxes (x, y, w, h in px of 1200×800): mug 150,400,190,160; book 450,250,90,310; plant 680,250,200,310.
 const shelf = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">
 <rect width="100%" height="100%" fill="#dfe6ea"/>
 <rect x="60" y="560" width="1080" height="30" fill="#7a5230"/>

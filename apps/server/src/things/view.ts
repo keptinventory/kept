@@ -310,7 +310,7 @@ export type ThingView = ThingRow & {
   currentValue?: CurrentValue | null;
   /** Step 4, T9 (D54): the claim in repair, "at <vendor>"; null when none is. */
   repairAt: { vendorName: string | null } | null;
-  /** Step 4, T10 (D57): the open loan, "with Murdock since 3 Oct · due 17 Oct" (the web words it);
+  /** Step 4, T10 (D57): the open loan, "with Murdock since 3 Oct, due 17 Oct" (the web words it);
    * a person's name only, never a contact detail. Null when it isn't on loan. */
   loanLine: ThingLoanLine | null;
   /** #373: how many rack units it takes (null: not given), and the rack it is directly in with

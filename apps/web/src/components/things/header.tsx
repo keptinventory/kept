@@ -173,7 +173,7 @@ export function ThingHeader({ onType }: { onType?: (() => void) | undefined }) {
                 ) : s === 'ended' ? (
                   <StatusPill key={s} state="ended" label={lifecycle[thing.lifecycle]} />
                 ) : (s === 'lent' || s === 'borrowed') && thing.loanLine ? (
-                  // "With Murdock since 3 Oct · due 17 Oct" (D57): the loan in the path, everywhere.
+                  // "With Murdock since 3 Oct, due 17 Oct" (D57): the loan in the path, everywhere.
                   <StatusPill
                     key={s}
                     state={s}

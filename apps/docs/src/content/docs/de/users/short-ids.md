@@ -24,9 +24,9 @@ Die Etikettenmaterialien (mit **Einheiten** auf **Imperial** unter Einstellungen
 
 Rollen und Band drucken ein Etikett pro Seite, in der Größe des Etiketts: im Druckdialog den Etikettendrucker und diese Größe wählen. Für eine Etikettierer-App, die Bilder nimmt, macht **Als Bilder teilen** ein PNG pro Etikett. Schmales Band hat keinen Platz für einen scannbaren QR-Code, daher trägt es stattdessen die kurze ID groß: der Scanner liest sie aus dem Text ([Scannen eines Codes ohne QR-Code](#scannen-eines-codes-ohne-qr-code)).
 
-**Der QR-Code enthält**, unter dem Etikettenmaterial bei Materialien mit QR-Code: **Den Link** (die Voreinstellung), den jede Handykamera öffnet, oder **Nur den Code**: die kurze ID allein, ein viel kleinerer QR-Code, der sich auf kleinen Etiketten leichter drucken und scannen lässt. Ein Etikett nur mit dem Code liest nur der Scanner von Kept; eine Handykamera zeigt nur den Text. Etiketten beider Arten funktionieren weiter, und die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial.
+Ein Standort kann jedes Etikett statt über den Druckdialog des Browsers an einen eigenen Dienst senden: siehe [Etiketten-Webhook](/de/users/label-webhook/).
 
-Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und protokolliert sie; von da an zeigen diese Dinge und Orte das bernsteinfarbene Band. **Letzte Chargen** zeigt, was jede enthält, wann und wo sie erstellt wurde und ob sie gedruckt hat; eine noch nicht bestätigte kann dort als **Gut gedruckt** oder **Nicht gedruckt** markiert werden und druckt mit denselben Codes nach. Druckt man dieselben Dinge erneut, während ihr Blatt noch unbestätigt ist, wird stattdessen dieses Blatt angeboten, nicht ein neues. Dinge, deren ID noch ausstehend ist, können noch nicht gedruckt werden.
+**Der QR-Code enthält**, unter dem Etikettenmaterial bei Materialien mit QR-Code: **Den Link** (die Voreinstellung), den jede Handykamera öffnet, oder **Nur den Code**: die kurze ID allein, ein viel kleinerer QR-Code, der sich auf kleinen Etiketten leichter drucken und scannen lässt. Ein Etikett nur mit dem Code liest nur der Scanner von Kept; eine Handykamera zeigt nur den Text. Etiketten beider Arten funktionieren weiter, und die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial.
 
 ### Eigene Bögen
 
@@ -65,6 +65,10 @@ Umriss jedes Feldes, ein Fadenkreuz in seiner Mitte und je ein 100-mm-Lineal que
 sie vor einer Lampe an den Etikettenbogen und sieh, wie weit die Fadenkreuze von der Mitte der
 Etiketten liegen: Landen sie 1 mm zu weit rechts, gib quer −1 mm ein. Misst das 100-mm-Lineal
 99 mm, gib 101 % ein. Druck die Testseite zur Kontrolle noch einmal.
+
+### Nach dem Drucken
+
+Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und protokolliert sie; von da an zeigen diese Dinge und Orte das bernsteinfarbene Band. **Letzte Chargen** zeigt, was jede enthält, wann und wo sie erstellt wurde und ob sie gedruckt hat; eine noch nicht bestätigte kann dort als **Gut gedruckt** oder **Nicht gedruckt** markiert werden und druckt mit denselben Codes nach. Druckt man dieselben Dinge erneut, während ihr Blatt noch unbestätigt ist, wird stattdessen dieses Blatt angeboten, nicht ein neues. Dinge, deren ID noch ausstehend ist, können noch nicht gedruckt werden.
 
 ## Scannen
 

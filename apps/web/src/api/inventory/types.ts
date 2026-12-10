@@ -895,7 +895,7 @@ export type ThingView = ThingRow & {
    */
   repairAt?: { vendorName: string | null } | null;
   /**
-   * Step 4, T10 (D57): the open loan, which the web formats as "with Murdock since 3 Oct · due
+   * Step 4, T10 (D57): the open loan, which the web formats as "with Murdock since 3 Oct, due
    * 17 Oct". Shape proposed by T20 (the plan names `loanLine` only); a person's name is not a
    * contact detail, so nothing else about them is here.
    */

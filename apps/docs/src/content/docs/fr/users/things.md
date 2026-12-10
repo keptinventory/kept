@@ -39,7 +39,7 @@ dimensions** ou **Modifier** ; les trois côtés, ou aucun, et **Annuler** les r
 
 - **En le déplaçant** vers un endroit qui a un intérieur, la fenêtre dit s’il rentre, tourné d’un
   quart de tour s’il le faut, ou de combien il dépasse de chaque côté (« Trop large de 4 cm »).
-  Elle n’empêche jamais le déplacement. Voir [Lieux](/fr/users/locations/).
+  Elle n’empêche jamais le déplacement. Voir [Dimensions : est-ce que ça rentre ?](/fr/users/locations/#dimensions--est-ce-que-ça-rentre-).
 - **Dans une baie**, **Dans la baie** dit quand un matériel est trop large ou trop profond.
 - **Sur la carte**, il est dessiné à sa taille.
 

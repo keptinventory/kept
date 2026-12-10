@@ -65,7 +65,7 @@ describe('TOURS', () => {
 
   it('walks today’s app: the five views, the graph, Select, a vehicle’s services', () => {
     const steps = (id: Parameters<typeof tourById>[0]) => tourById(id).steps.map((s) => s.id);
-    // List · Grid · Graph · Table · Map: the switch first, then the graph, then the map.
+    // List, Grid, Graph, Table, Map: the switch first, then the graph, then the map.
     expect(steps('map')).toEqual(['layout', 'graph', 'view', 'pins', 'floors', 'arrange']);
     // Table is only from 1024 px (SHEET, map/remembered.tsx): there, and only there, the switch's
     // stop names it. A tablet's sidebar layout (768–1023 px) has no Table, so no Table words.

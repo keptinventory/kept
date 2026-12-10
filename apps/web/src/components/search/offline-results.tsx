@@ -4,7 +4,7 @@
  * server's search (names, aliases, the short ID, legacy and own codes, Arabic folding: D42,
  * D208), and its answer includes captures still waiting to sync, "ID pending" (D112). Each row
  * says where the thing is from the snapshot's places, and the group says how old the copy is:
- * "On this phone · as of last sync, 14:02".
+ * "On this phone, as of last sync, 14:02".
  *
  * Offline it filters by the words, the location, the type and the tags (#209: tags alone list the
  * things that have them); place, state and price need the server, and the page says so rather than

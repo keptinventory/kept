@@ -1,5 +1,5 @@
 /**
- * The mode strip, THING · RECEIPT · LABEL · READING (D34): a labelled radio group, so arrow keys
+ * The mode strip, THING, RECEIPT, LABEL, READING (D34): a labelled radio group, so arrow keys
  * move the choice (mirrored in Arabic) and a screen reader hears "radio, 2 of 4". A swipe across
  * the viewfinder changes it too (`swipeMode`). The last mode is remembered on this device. The
  * first time the camera opens, it carries the `capture.mode_strip` hint (D138).

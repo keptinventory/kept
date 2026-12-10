@@ -2,7 +2,7 @@
  * A thing's or a place's page from the phone's copy (D36,
  * D188): when the server can't be reached, `/t/$id` and `/p/$id` show what the
  * snapshot holds, "as of last sync": the name, short ID, where it is, the derived states and the
- * loan line ("With Murdock · due 17 Oct"), its tags, a container's or place's contents, and
+ * loan line ("With Murdock, due 17 Oct"), its tags, a container's or place's contents, and
  * "Details need a connection" for the rest. Only tags change here (#209: queued as a `tag_things`
  * op); every other action waits for the server, as the offline matrix says.
  *
@@ -162,7 +162,7 @@ async function copyOf(store: OfflineStore, locationId: string): Promise<Copy> {
   return { asOf, locationName: locations.find((l) => l.id === locationId)?.name ?? null };
 }
 
-/** "Offline · as of last sync, 14:02 · Details need a connection." */
+/** "Offline, as of last sync, 14:02, Details need a connection." */
 function AsOf({ asOf }: { asOf: string | null }) {
   const { t } = useLingui();
   const { locale, digits, region } = usePrefs();

@@ -5,7 +5,7 @@
 #   docker buildx build --platform linux/arm64 --load \
 #     --build-arg REVISION=$(git rev-parse HEAD) --build-arg VERSION=1.2.3 -t kept:dev .
 #
-# One image for every role (KEPT_ROLE = all · web · worker) and for the one-shot `kept migrate`.
+# One image for every role (KEPT_ROLE = all, web, worker) and for the one-shot `kept migrate`.
 # `--target ha` builds the Home Assistant app's image instead (D272, at the end of this file): Kept
 # with its own Postgres 18 and pgvector, published as ghcr.io/keptinventory/kept-ha.
 # It runs as uid 10001 (user `kept`) with a read-only root filesystem: the only writable paths are

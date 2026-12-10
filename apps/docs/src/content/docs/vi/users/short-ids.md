@@ -29,9 +29,9 @@ Các loại giấy nhãn (khi **Đơn vị đo** là **Hệ Anh** trong Cài đ�
 
 Cuộn và dây in một nhãn mỗi trang, ở kích thước của nhãn: trong hộp thoại in, chọn máy in nhãn của bạn và kích thước đó. Với ứng dụng máy dán nhãn nhận hình ảnh, **Chia sẻ dưới dạng hình ảnh** tạo một PNG cho mỗi nhãn. Dây hẹp không có chỗ cho mã QR quét được, nên nó mang ID ngắn to thay vào đó: bộ quét đọc nó từ văn bản ([Quét mã không có mã QR](#quét-mã-không-có-mã-qr)).
 
-**Mã QR chứa**, bên dưới loại nhãn, với các loại nhãn có mã QR: **Liên kết** (mặc định), mà camera của bất kỳ điện thoại nào cũng mở được, hoặc **Chỉ mã**: chỉ riêng ID ngắn, một mã QR nhỏ hơn nhiều, dễ in và dễ quét hơn trên nhãn nhỏ. Chỉ máy quét của Kept đọc được nhãn chỉ có mã; camera điện thoại chỉ hiện chữ. Nhãn của cả hai kiểu vẫn hoạt động, và lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn.
+Một địa điểm có thể gửi từng nhãn đến một dịch vụ riêng thay cho hộp thoại in của trình duyệt: xem [Webhook nhãn](/vi/users/label-webhook/).
 
-Sau đó, **Đã in xong?** hỏi về lô bạn vừa in và ghi nhận nó; từ đó các đồ vật và vị trí đó hiển thị dây nhãn màu hổ phách. **Các lô gần đây** cho thấy mỗi lô chứa gì, khi và nơi nó được tạo và đã in hay chưa; lô chưa được xác nhận có thể đánh dấu **Đã in tốt** hoặc **Chưa in** đó, và in lại với cùng mã. In lại cùng đồ vật trong khi trang của chúng chưa được xác nhận đưa ra trang đó thay vì một trang mới. Đồ vật có ID vẫn đang chờ không thể in ngay.
+**Mã QR chứa**, bên dưới loại nhãn, với các loại nhãn có mã QR: **Liên kết** (mặc định), mà camera của bất kỳ điện thoại nào cũng mở được, hoặc **Chỉ mã**: chỉ riêng ID ngắn, một mã QR nhỏ hơn nhiều, dễ in và dễ quét hơn trên nhãn nhỏ. Chỉ máy quét của Kept đọc được nhãn chỉ có mã; camera điện thoại chỉ hiện chữ. Nhãn của cả hai kiểu vẫn hoạt động, và lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn.
 
 ### Tờ nhãn của riêng bạn
 
@@ -67,6 +67,10 @@ trên trình duyệt này.
 thập ở tâm, cùng một thước 100 mm theo ngang và một theo dọc. Đặt nó lên tờ nhãn trước nguồn sáng
 và xem dấu chữ thập lệch bao xa so với tâm nhãn: nếu in lệch sang phải 1 mm, nhập −1 mm theo
 ngang. Nếu thước 100 mm đo được 99 mm, nhập 101 %. In lại trang thử để kiểm tra.
+
+### Sau khi in
+
+Sau đó, **Đã in xong?** hỏi về lô bạn vừa in và ghi nhận nó; từ đó các đồ vật và vị trí đó hiển thị dây nhãn màu hổ phách. **Các lô gần đây** cho thấy mỗi lô chứa gì, khi và nơi nó được tạo và đã in hay chưa; lô chưa được xác nhận có thể đánh dấu **Đã in tốt** hoặc **Chưa in** đó, và in lại với cùng mã. In lại cùng đồ vật trong khi trang của chúng chưa được xác nhận đưa ra trang đó thay vì một trang mới. Đồ vật có ID vẫn đang chờ không thể in ngay.
 
 ## Quét
 
