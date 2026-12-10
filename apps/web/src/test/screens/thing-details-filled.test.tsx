@@ -1,0 +1,221 @@
+/**
+ * The thing page's Details list only what has a value (#672, from discussion #183): no row for a
+ * size, a last-seen date or a type that was never given, none for text that is only spaces, and
+ * no Details at all when nothing is left. A value someone chose stays, even 0 or No. Writers keep
+ * the Size row with "Add a size": the Edit form has no size, so it is the one way to give one.
+ */
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { StoredThing } from '@/api/inventory/mock/db';
+import { INV_IDS } from '@/api/inventory/mock/fixtures';
+import type { ResolvedField } from '@/api/inventory/types';
+import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
+import { findHeading, renderApp } from '@/test/app';
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const TV = INV_IDS.thing.tv;
+const TV_NAME = 'Samsung TV, 55″';
+
+/** A copy of the owner's demo with the TV changed, as a writer or as a viewer of Home. */
+function withTv(patch: (tv: StoredThing) => void, role: 'owner' | 'viewer' = 'owner'): MockState {
+  const state = ownerScenario();
+  const tv = state.inventory.things.find((x) => x.id === TV);
+  if (!tv) throw new Error('fixture');
+  patch(tv);
+  if (role === 'viewer') {
+    const home = state.locations.find((l) => l.id === IDS.home);
+    if (!home) throw new Error('fixture');
+    home.role = 'viewer';
+  }
+  return state;
+}
+
+/** Nothing recorded: no type, no size, never seen, quantity 1, no custom values. */
+function bare(tv: StoredThing) {
+  Object.assign(tv, {
+    type: null,
+    fields: [],
+    custom: {},
+    archivedCustom: {},
+    quantity: 1,
+    brand: null,
+    model: null,
+    serial: null,
+    barcode: null,
+    colour: null,
+    condition: null,
+    size: null,
+    rackAt: null,
+    belongsTo: null,
+    aliases: {},
+    expiresOn: null,
+    manualUrl: null,
+    acquiredFrom: null,
+    lastSeenAt: null,
+    shortCode: null,
+    notes: null,
+  });
+}
+
+let fieldSort = 0;
+function field(key: string, kind: ResolvedField['kind'], extra: Partial<ResolvedField> = {}) {
+  fieldSort += 1;
+  return {
+    id: `f-${key}`,
+    key,
+    label: key,
+    labelKey: null,
+    kind,
+    unit: null,
+    options: null,
+    repeatable: false,
+    required: false,
+    secret: false,
+    sort: fieldSort,
+    archivedAt: null,
+    source: { typeId: 't-test', via: 'own' },
+    rowVersion: 1,
+    ...extra,
+  } satisfies ResolvedField;
+}
+
+/** The Details list's row labels, in order. */
+function rows() {
+  const list = document.querySelector('dl[aria-label="Details"]');
+  if (!list) return [];
+  return [...list.querySelectorAll(':scope > div > dt')].map((dt) => dt.textContent);
+}
+
+/** The value beside a row's label. */
+function valueBeside(label: string) {
+  const list = document.querySelector('dl[aria-label="Details"]');
+  const dt = [...(list?.querySelectorAll(':scope > div > dt') ?? [])].find(
+    (x) => x.textContent === label,
+  );
+  const dd = dt?.parentElement?.querySelector('dd');
+  if (!(dd instanceof HTMLElement)) throw new Error(`no ${label} row`);
+  return dd;
+}
+
+describe('Details: only fields with a value (#672)', () => {
+  it('a thing with no size and no last-seen date has no such rows', async () => {
+    const state = withTv((tv) => {
+      tv.size = null;
+      tv.lastSeenAt = null;
+      tv.model = 'QE55';
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('Model');
+    expect(rows()).not.toContain('Size');
+    expect(rows()).not.toContain('Last seen');
+  });
+
+  it('a size with neither box is no size', async () => {
+    const state = withTv((tv) => {
+      tv.size = {};
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('Type');
+    expect(rows()).not.toContain('Size');
+  });
+
+  it('a thing with those values shows them', async () => {
+    const state = withTv((tv) => {
+      tv.size = { outside: { w: 1230, d: 80, h: 720 } };
+      tv.model = 'QE55';
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toEqual(expect.arrayContaining(['Type', 'Model', 'Size', 'Last seen']));
+    expect(valueBeside('Model').textContent).toBe('QE55');
+  });
+
+  it('a writer keeps the Size row to add one: the Edit form has no size', async () => {
+    const state = withTv((tv) => {
+      tv.size = null;
+    });
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('Size');
+    expect(within(valueBeside('Size')).getByRole('button', { name: 'Add a size' })).toBeVisible();
+  });
+
+  it('no type leaves no Type row, rather than "No type"', async () => {
+    const state = withTv((tv) => {
+      tv.type = null;
+      tv.fields = [];
+      tv.model = 'QE55';
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('Model');
+    expect(rows()).not.toContain('Type');
+  });
+
+  it('a quantity of 0 still shows', async () => {
+    const state = withTv((tv) => {
+      tv.quantity = 0;
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(valueBeside('Quantity').textContent).toBe('0');
+  });
+
+  it('text that is only spaces, and lists of nothing, leave no row', async () => {
+    const state = withTv((tv) => {
+      tv.model = '   ';
+      tv.colour = ' ';
+      tv.acquiredFrom = '  ';
+      tv.aliases = { en: ['  ', ''] };
+      tv.fields = [field('panel', 'text'), field('ports', 'text', { repeatable: true })];
+      tv.custom = { panel: '   ', ports: ['', ' '] };
+      tv.serial = 'SN-1';
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('Serial number');
+    for (const label of ['Model', 'Colour', 'Came from', 'Also called', 'panel', 'ports'])
+      expect(rows()).not.toContain(label);
+  });
+
+  it('a type field left out for being blank counts among the empty ones', async () => {
+    const state = withTv((tv) => {
+      tv.fields = [
+        field('panel', 'text'),
+        field('ports', 'text', { repeatable: true }),
+        field('stand', 'text'),
+        field('hdmi_ports', 'number'),
+      ];
+      tv.custom = { panel: '   ', ports: ['', ' '], hdmi_ports: 4 };
+    });
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toContain('hdmi_ports');
+    expect(
+      await screen.findByText('3 more fields for this type are empty. Edit to fill them in.'),
+    ).toBeTruthy();
+  });
+
+  it('a value someone chose stays: No for a yes-or-no field, 0 for a number', async () => {
+    const state = withTv((tv) => {
+      tv.fields = [field('wall_mounted', 'boolean'), field('hdmi_ports', 'number')];
+      tv.custom = { wall_mounted: false, hdmi_ports: 0 };
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(valueBeside('wall_mounted').textContent).toBe('No');
+    expect(valueBeside('hdmi_ports').textContent).toBe('0');
+  });
+
+  it('with nothing recorded, there is no Details section and no empty box', async () => {
+    const state = withTv(bare, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(screen.queryByRole('heading', { name: 'Details' })).toBeNull();
+    expect(document.querySelector('dl[aria-label="Details"]')).toBeNull();
+    expect(screen.queryByText('Nothing recorded yet.')).toBeNull();
+  });
+});

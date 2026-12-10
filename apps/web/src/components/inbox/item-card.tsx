@@ -2,8 +2,9 @@
  * One inbox item (D18, D19, D36): the card for its kind. A draft shows its
  * photo and what AI filled in and accepted, the values that wait as Suggested (confirm `y` or
  * reject `n`), where naming is ("Naming…", "Waiting: AI paused until 1 Oct", "Waiting for Groq",
- * "Couldn't read this photo, Retry, Fill in by hand"), and the AI line. Accept (`a`), Edit
- * (`e`, inline, then Save), Move (`m`), Set type (`t`) and Discard (`d`).
+ * "Couldn't read this photo, Retry, Fill in by hand", "AI found nothing in this photo"), and the
+ * AI line. Accept (`a`), Edit (`e`, inline, then Save), Move (`m`), Set type (`t`) and Discard
+ * (`d`).
  */
 import { AUTO_ACCEPT } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -173,6 +174,9 @@ export function ExtractionLine({
           </div>
         </div>
       );
+    // The answer named no thing: the thing page's line, so the draft doesn't look unread.
+    case 'succeeded':
+      return x.found === 0 ? line(t`AI found nothing in this photo`) : null;
     default:
       return null;
   }
