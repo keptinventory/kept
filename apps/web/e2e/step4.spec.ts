@@ -299,6 +299,38 @@ function scanNow(): ScanResult {
   return JSON.parse(inInstance(SCAN));
 }
 
+// One scan pass, then the states of one source's reminder occurrences, newest first. A pass's own
+// counts can't say whether an occurrence was made, closed or reopened: the worker's pass may have
+// done it a moment before, and then this one counts nothing. The rows say it either way.
+const SCAN_SOURCE = `
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const dir = process.env.KEPT_SERVER_DIR;
+const pg = createRequire(dir + 'package.json')('pg');
+const { runScan } = await import(pathToFileURL(dir + 'dist/reminders/scan.js').href);
+const url = (role) => 'postgres://' + role + ':' + role + '@localhost:5452/' + process.env.KEPT_E2E_DB;
+const pools = {
+  system: new pg.Pool({ connectionString: url('kept_system'), max: 2 }),
+  auth: new pg.Pool({ connectionString: url('kept_auth'), max: 2 }),
+};
+try {
+  await runScan({ pools });
+  const { rows } = await pools.system.query(
+    'SELECT state FROM public.reminder_occurrences WHERE source_id = $1 ORDER BY created_at DESC',
+    [process.env.KEPT_SOURCE],
+  );
+  process.stdout.write(JSON.stringify(rows.map((r) => r.state)));
+} finally {
+  await pools.system.end();
+  await pools.auth.end();
+}
+`;
+
+/** A scan pass, then the states of `sourceId`'s occurrences (open, done, superseded, cancelled). */
+function occurrencesAfterScan(sourceId: string): string[] {
+  return JSON.parse(inInstance(SCAN_SOURCE, { KEPT_SOURCE: sourceId }));
+}
+
 // The digest by email (journey 6). The e2e instance runs without KEPT_SMTP_URL (e2e/serve.mjs), so
 // its worker has no `email` sender and makes no email deliveries. This pass is the worker as it
 // runs with SMTP set to Mailpit (localhost:1025, compose.dev.yaml): the server's own SMTP mailer
@@ -814,82 +846,98 @@ test('lending off in Garage: "Off in this location" on Lend, the overdue loan re
   const pump = await thingNamed(page, garage.id, 'Tyre pump');
   const roller = await thingNamed(page, garage.id, 'Paint roller set');
   const day = today();
-
-  // An overdue loan in the Garage, and its reminder.
-  const { loan } = await api(page).post<{ loan: Loan }>(`/api/v1/things/${pump.id}/lend`, {
-    person: { name: 'Murdock' },
-    startedAt: new Date(`${shift(day, { days: -7 })}T09:00:00+03:00`).toISOString(),
-    dueOn: shift(day, { days: -2 }),
-  });
-  expect(scanNow().occurrences).toBeGreaterThan(0);
-
-  // The sidebar's entry (the phone's bar, hidden at this width, has its own).
-  const nav = page.locator('[data-nav="lending"]');
-  const shownNav = nav.filter({ visible: true });
-  const lendingSwitch = page.getByRole('switch', { name: /^Lending/ });
-  const track = async (on: boolean) => {
-    await page.goto(`/settings/location/${garage.id}/track`);
-    await setSwitch(lendingSwitch, on);
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
+  const lendingIn = (id: string, enabled: boolean) =>
+    api(page).post(`/api/v1/locations/${id}/modules`, { module: 'lending', enabled });
+  /** Lending back on in the Garage and the pump returned: as the seed has them. */
+  const restore = async () => {
+    const { locations } = await api(page).get<{ locations: LocationRow[] }>('/api/v1/locations');
+    if (!locations.find((l) => l.id === garage.id)?.modules.includes('lending')) {
+      await lendingIn(garage.id, true);
+    }
+    const { items } = await api(page).get<{ items: Loan[] }>(`/api/v1/things/${pump.id}/loans`);
+    for (const open of items.filter((l) => !l.returnedAt)) {
+      await sendIfMatch(page, 'POST', `/api/v1/loans/${open.id}/return`, open.rowVersion, {});
+    }
   };
+  // A failed attempt may have left Lending off or the pump out; its retry starts from the seed.
+  await restore();
 
-  // Off in the Garage, from What to track.
-  await page.goto(`/settings/location/${garage.id}/track`);
-  await expect(lendingSwitch).toBeChecked();
-  await axe(page, 'What to track, Garage');
-  await track(false);
-
-  // Lend on a Garage thing says so, and its sheet says it instead of the form.
-  await page.goto(`/t/${roller.id}`);
-  await page.getByRole('button', { name: 'More actions' }).click();
-  const item = page.getByRole('menuitem', { name: /^Lend/ });
-  await expect(item).toContainText('Off in this location');
-  await axe(page, 'Actions with Lending off');
-  await item.click();
-  const sheet = page.getByRole('dialog', { name: 'Lend Paint roller set' });
-  await expect(sheet.getByText('Off in this location')).toBeVisible();
-  await expect(sheet.getByRole('combobox', { name: 'Lend to' })).toHaveCount(0);
-  await axe(page, 'Lend sheet, Lending off');
-  // The footer's Close (the sheet's corner × is named Close too).
-  await sheet.getByRole('button', { name: 'Close', exact: true }).first().click();
-
-  // The reminder stops: the scan cancels the open occurrence of a module that is off.
-  expect(scanNow().closed.cancelled).toBeGreaterThan(0);
-
-  // The nav entry stays while Lending is on in another of Ibrahim's locations (Home), and goes
-  // when it is off in every one of them. The others are switched through the API.
-  await expect(shownNav.first()).toBeVisible();
-  const { locations } = await api(page).get<{ locations: LocationRow[] }>('/api/v1/locations');
-  const others = locations.filter(
-    (l) =>
-      l.id !== garage.id && l.modules.includes('lending') && ['owner', 'admin'].includes(l.role),
-  );
-  expect(others.length, 'every location with Lending on is one Ibrahim can switch').toBe(
-    locations.filter((l) => l.id !== garage.id && l.modules.includes('lending')).length,
-  );
-  const lendingIn = (l: LocationRow, enabled: boolean) =>
-    api(page).post(`/api/v1/locations/${l.id}/modules`, { module: 'lending', enabled });
   try {
-    for (const l of others) await lendingIn(l, false);
+    // An overdue loan in the Garage, and its reminder (made by this pass, or the worker's).
+    const { loan } = await api(page).post<{ loan: Loan }>(`/api/v1/things/${pump.id}/lend`, {
+      person: { name: 'Murdock' },
+      startedAt: new Date(`${shift(day, { days: -7 })}T09:00:00+03:00`).toISOString(),
+      dueOn: shift(day, { days: -2 }),
+    });
+    await expect.poll(() => occurrencesAfterScan(loan.id)).toEqual(['open']);
+
+    // The sidebar's entry (the phone's bar, hidden at this width, has its own).
+    const nav = page.locator('[data-nav="lending"]');
+    const shownNav = nav.filter({ visible: true });
+    const lendingSwitch = page.getByRole('switch', { name: /^Lending/ });
+    const track = async (on: boolean) => {
+      await page.goto(`/settings/location/${garage.id}/track`);
+      await setSwitch(lendingSwitch, on);
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(page.getByText('Saved', { exact: true }).first()).toBeVisible();
+    };
+
+    // Off in the Garage, from What to track.
+    await page.goto(`/settings/location/${garage.id}/track`);
+    await expect(lendingSwitch).toBeChecked();
+    await axe(page, 'What to track, Garage');
+    await track(false);
+
+    // Lend on a Garage thing says so, and its sheet says it instead of the form.
+    await page.goto(`/t/${roller.id}`);
+    await page.getByRole('button', { name: 'More actions' }).click();
+    const item = page.getByRole('menuitem', { name: /^Lend/ });
+    await expect(item).toContainText('Off in this location');
+    await axe(page, 'Actions with Lending off');
+    await item.click();
+    const sheet = page.getByRole('dialog', { name: 'Lend Paint roller set' });
+    await expect(sheet.getByText('Off in this location')).toBeVisible();
+    await expect(sheet.getByRole('combobox', { name: 'Lend to' })).toHaveCount(0);
+    await axe(page, 'Lend sheet, Lending off');
+    // The footer's Close (the sheet's corner × is named Close too).
+    await sheet.getByRole('button', { name: 'Close', exact: true }).first().click();
+
+    // The reminder stops: a scan cancels the open occurrence of a module that is off.
+    await expect.poll(() => occurrencesAfterScan(loan.id)).toEqual(['cancelled']);
+
+    // The nav entry stays while Lending is on in another of Ibrahim's locations (Home), and goes
+    // when it is off in every one of them. The others are switched through the API.
+    await expect(shownNav.first()).toBeVisible();
+    const { locations } = await api(page).get<{ locations: LocationRow[] }>('/api/v1/locations');
+    const others = locations.filter(
+      (l) =>
+        l.id !== garage.id && l.modules.includes('lending') && ['owner', 'admin'].includes(l.role),
+    );
+    expect(others.length, 'every location with Lending on is one Ibrahim can switch').toBe(
+      locations.filter((l) => l.id !== garage.id && l.modules.includes('lending')).length,
+    );
+    try {
+      for (const l of others) await lendingIn(l.id, false);
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
+      await expect(nav).toHaveCount(0);
+      await axe(page, 'Home, Lending off everywhere');
+    } finally {
+      for (const l of others) await lendingIn(l.id, true);
+    }
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
-    await expect(nav).toHaveCount(0);
-    await axe(page, 'Home, Lending off everywhere');
+    await expect(shownNav.first()).toBeVisible();
+
+    // Back on in the Garage: the same reminder reopens, once, and nothing floods.
+    await track(true);
+    await expect.poll(() => occurrencesAfterScan(loan.id)).toEqual(['open']);
   } finally {
-    for (const l of others) await lendingIn(l, true);
+    // The pump home and Lending on for the other tests, whether this passed or not. A failing
+    // clean-up is logged, never thrown, so it can't hide the test's own failure (the next attempt's
+    // setup does the same reset).
+    await context.close().catch(() => {});
+    await restore().catch((e) => console.warn('lending test clean-up failed:', e));
   }
-  await page.goto('/');
-  await expect(shownNav.first()).toBeVisible();
-
-  // Back on in the Garage: the same reminder reopens, once, and nothing floods.
-  await track(true);
-  const again = scanNow();
-  expect(again.reopened).toBeGreaterThan(0);
-
-  // Leave the pump home for the other tests.
-  await sendIfMatch(page, 'POST', `/api/v1/loans/${loan.id}/return`, loan.rowVersion, {});
-  await context.close();
 });
 
 test("Talia, a viewer: the TV's warranties and claims, and Catan's loan, with no actions and no money; her notification settings list only Membership", async ({
