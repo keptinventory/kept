@@ -87,6 +87,10 @@ export async function raiseAlert(
   payload: Record<string, unknown>,
 ): Promise<Raised> {
   const senders = deps.channels ?? {};
+  // Mail reaches someone only when this server sends mail. The worker's senders have email only
+  // then (createChannelSenders, KEPT_SMTP_URL); without it its mailer just logs and never throws,
+  // so counting those as mailed would keep the claim with nobody told. No senders given: as before.
+  const mailOn = deps.channels ? Boolean(deps.channels.email) : true;
   const raised = await withSystem(deps.pools.system, async (_tx, client) => {
     const { rows } = await client.query<{
       id: string;
@@ -168,27 +172,31 @@ export async function raiseAlert(
     return {
       alert,
       claimed: claim.rows[0] ?? null,
-      mailTo: admins.filter((r) => wants(r.user_id, 'email')),
+      mailTo: mailOn ? admins.filter((r) => wants(r.user_id, 'email')) : [],
       routes,
       profiles,
     };
   });
 
-  let mailed = 0;
-  for (const r of raised.mailTo) {
-    try {
-      await deps.mailer.send({
-        kind: 'admin-alert',
-        to: r.email,
-        locale: r.locale,
-        alert: kind,
-        details: payload,
-      });
-      mailed += 1;
-    } catch (err) {
-      deps.log?.error({ err, alert: kind }, 'admin alert mail failed');
+  // The mails, one after another, alongside the other routes (below).
+  const mailing = (async () => {
+    let n = 0;
+    for (const r of raised.mailTo) {
+      try {
+        await deps.mailer.send({
+          kind: 'admin-alert',
+          to: r.email,
+          locale: r.locale,
+          alert: kind,
+          details: payload,
+        });
+        n += 1;
+      } catch (err) {
+        deps.log?.error({ err, alert: kind }, 'admin alert mail failed');
+      }
     }
-  }
+    return n;
+  })();
   let pushed = 0;
   let relayed = 0;
   // Routes whose webhook was deleted at Discord or Slack (a 404): nothing can reach them, so
@@ -196,12 +204,14 @@ export async function raiseAlert(
   // back and call the dead URL every 15 minutes.
   let gone = 0;
   const profiles = new Map(raised.profiles.map((p) => [p.userId, p]));
-  for (const route of raised.routes) {
-    const p = profiles.get(route.userId);
-    const sender = senders[route.kind];
-    if (!p || !sender) continue;
-    const outcome = await sender
-      .send(
+  // All of one alert's routes at once: one after another, a few unreachable channels (10 s each)
+  // could outlast the job's expiry (check-admin-alerts: 120 s, jobs/policies.ts).
+  const outcomes = await Promise.allSettled(
+    raised.routes.map(async (route) => {
+      const p = profiles.get(route.userId);
+      const sender = senders[route.kind];
+      if (!p || !sender) return null;
+      return sender.send(
         { id: route.channelId, kind: route.kind, userId: route.userId },
         {
           userId: p.userId,
@@ -212,16 +222,25 @@ export async function raiseAlert(
           email: null,
         },
         { mode: 'alert', alert: kind, details: payload },
-      )
-      .catch((err: unknown) => {
-        deps.log?.error({ err, alert: kind, channel: route.kind }, 'admin alert send failed');
-        return null;
-      });
+      );
+    }),
+  );
+  outcomes.forEach((settled, i) => {
+    const route = raised.routes[i] as Route;
+    if (settled.status === 'rejected') {
+      deps.log?.error(
+        { err: settled.reason, alert: kind, channel: route.kind },
+        'admin alert send failed',
+      );
+      return;
+    }
+    const outcome = settled.value;
     if (outcome?.status === 'skipped' && outcome.error === 'webhook_gone') gone += 1;
-    if (outcome?.status !== 'sent') continue;
+    if (outcome?.status !== 'sent') return;
     if (route.kind === 'webpush') pushed += 1;
     else relayed += 1;
-  }
+  });
+  const mailed = await mailing;
   const tried = raised.mailTo.length + raised.routes.length - gone;
   if (raised.claimed && tried > 0 && mailed + pushed + relayed === 0) {
     // Nobody got it: give the claim back, so the next check tries again.

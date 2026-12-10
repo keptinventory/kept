@@ -38,6 +38,14 @@ const recording = (): AlertDeps['mailer'] => ({
   },
 });
 
+/** The email sender, which the worker's senders have only when mail goes out (KEPT_SMTP_URL).
+ * Alerts mail through `deps.mailer`; this one is never called for them. */
+const smtpOn: ChannelSender = {
+  send: async () => {
+    throw new Error('admin alerts mail through deps.mailer');
+  },
+};
+
 const alertRow = (key: string) =>
   asOwner(db, async (c) => {
     const { rows } = await c.query(
@@ -84,7 +92,7 @@ describe('raiseAlert', () => {
         [admin.userId],
       );
     });
-    const withPush = { ...deps, channels: { webpush } };
+    const withPush = { ...deps, channels: { email: smtpOn, webpush } };
     const first = await raiseAlert(withPush, 'failed_jobs_rising', 'push-1', { failedLastHour: 6 });
     const second = await raiseAlert(withPush, 'failed_jobs_rising', 'push-1', {
       failedLastHour: 7,
@@ -236,6 +244,7 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
     },
   });
   const channels = () => ({
+    email: smtpOn,
     webpush: recordingSender('webpush'),
     ntfy: recordingSender('ntfy'),
     telegram: recordingSender('telegram'),
@@ -388,6 +397,61 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
     fail.add('telegram');
     await raiseAlert(routed(), 'backup_failed', 'route-11', {});
     expect((await alertRow('route-11')).mailed_at).toBeNull();
+  });
+
+  it('without mail going out, email reaches nobody: a failing channel beside it gives the claim back', async () => {
+    // The worker's mailer without KEPT_SMTP_URL only logs and never throws; its senders then have
+    // no email sender.
+    await addChannel(admin.userId, 'ntfy');
+    await choose(admin.userId, 'ntfy', true);
+    fail.add('ntfy');
+    const { email: _off, ...noMail } = channels();
+    const r = await raiseAlert({ ...deps, channels: noMail }, 'backup_failed', 'route-12', {});
+    expect(r).toMatchObject({ mailed: 0, relayed: 0 });
+    expect(sent).toEqual([]);
+    expect((await alertRow('route-12')).mailed_at).toBeNull();
+  });
+
+  it('sends one alert’s routes at once, and counts each as it went', async () => {
+    for (const kind of ['ntfy', 'telegram', 'discord', 'slack']) {
+      await addChannel(admin.userId, kind);
+      await choose(admin.userId, kind, true);
+    }
+    await choose(admin.userId, 'email', false);
+    // Each send waits until all four have started: one after another, the first would time out.
+    let started = 0;
+    let allStarted: () => void = () => {};
+    const all = new Promise<void>((done) => {
+      allStarted = done;
+    });
+    const together =
+      (outcome: Awaited<ReturnType<ChannelSender['send']>>): ChannelSender['send'] =>
+      async () => {
+        started += 1;
+        if (started === 4) allStarted();
+        const waited = await Promise.race([
+          all.then(() => true),
+          new Promise<boolean>((done) => setTimeout(() => done(false), 2_000)),
+        ]);
+        return waited ? outcome : { status: 'failed', error: 'timeout' };
+      };
+    const r = await raiseAlert(
+      {
+        ...deps,
+        channels: {
+          email: smtpOn,
+          ntfy: { send: together({ status: 'sent' }) },
+          telegram: { send: together({ status: 'failed', error: 'http_500' }) },
+          discord: { send: together({ status: 'skipped', error: 'webhook_gone' }) },
+          slack: { send: together({ status: 'sent' }) },
+        },
+      },
+      'backup_failed',
+      'route-13',
+      {},
+    );
+    expect(r).toMatchObject({ mailed: 0, pushed: 0, relayed: 2 });
+    expect((await alertRow('route-13')).mailed_at).not.toBeNull();
   });
 
   it('says whether any admin would hear an alert now, for Admin → Alerts', async () => {
