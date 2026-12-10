@@ -28,7 +28,7 @@ stessi sono ancora in attesa, quindi non è ancora confermato quali di loro si c
 ## Prima di iniziare
 
 - **Attiva "Collega ChatGPT o Claude" in ogni luogo che l'app deve raggiungere.** Si trova sotto
-  **Impostazioni del luogo → Cosa monitorare**, ed è attivo solo nel preset **Completa**. Il proprietario e
+  **Impostazioni del luogo → Cosa monitorare**, ed è attivo solo nel preset **Completo**. Il proprietario e
   gli amministratori lo cambiano. In un luogo dove è disattivato, un token o un connettore non raggiunge nulla.
 - **L'app crea token solo su `https`.** Impostazioni → Connessioni si rifiuta di creare un token quando
   `KEPT_PUBLIC_URL` è `http` semplice. Non c'è un'impostazione per disattivarlo. Vedi

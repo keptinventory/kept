@@ -9897,7 +9897,7 @@ msgstr "ذكاء اصطناعي"
 
 #: src/components/ai/ai-line.tsx
 msgid "AI, {provider}, {tokens} tokens"
-msgstr "ذكاء اصطناعي، {provider}، {tokens} رمزًا"
+msgstr "ذكاء اصطناعي، {provider}، {tokens} رمز"
 
 #: src/components/ai/call-detail.tsx
 msgid "AI call"

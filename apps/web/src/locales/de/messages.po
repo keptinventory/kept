@@ -24997,7 +24997,7 @@ msgstr "Raumfotos nach der Prüfung behalten"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "When you photograph a room, Kept cuts a picture for each thing it finds. Once you close the room in the inbox, the full photos are deleted, unless this is on: then they stay on the room's page."
-msgstr "Wenn du einen Raum fotografierst, schneidet Kept für jedes gefundene Ding ein Bild aus. Sobald du den Raum im Posteingang schließt, werden die ganzen Fotos gelöscht, außer dies ist an: dann bleiben sie auf der Seite des Raums."
+msgstr "Wenn du einen Raum fotografierst, schneidet Kept für jedes gefundene Ding ein Bild aus. Sobald du den Raum im Eingang schließt, werden die ganzen Fotos gelöscht, außer dies ist an: dann bleiben sie auf der Seite des Raums."
 
 #: src/map/card.tsx
 msgid "Photograph this room"
@@ -25022,11 +25022,11 @@ msgstr "Diesen Raum schließen?"
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {0}. The drafts and their pictures stay in the inbox."
-msgstr "Die Fotos bleiben bei {0}. Die Entwürfe und ihre Bilder bleiben im Posteingang."
+msgstr "Die Fotos bleiben bei {0}. Die Entwürfe und ihre Bilder bleiben im Eingang."
 
 #: src/components/inbox/room-review.tsx
 msgid "The full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Die ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Posteingang."
+msgstr "Die ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Eingang."
 
 #: src/components/inbox/room-review.tsx
 msgid "Room closed"
@@ -25038,7 +25038,7 @@ msgstr "Diese Fotos verwerfen?"
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos are deleted. Drafts already made stay in the inbox."
-msgstr "Die Fotos werden gelöscht. Schon angelegte Entwürfe bleiben im Posteingang."
+msgstr "Die Fotos werden gelöscht. Schon angelegte Entwürfe bleiben im Eingang."
 
 #: src/components/inbox/room-review.tsx
 msgid "Photos discarded"
@@ -25186,7 +25186,7 @@ msgstr "Raum gesendet"
 
 #: src/components/capture/capture-screen.tsx
 msgid "Kept lists what is in it in your Inbox."
-msgstr "Kept listet den Inhalt in deinem Posteingang auf."
+msgstr "Kept listet den Inhalt in deinem Eingang auf."
 
 #: src/components/capture/room-tray.tsx
 msgid "{n, plural, one {About # photo} other {About # photos}}"
@@ -29559,7 +29559,7 @@ msgstr "Foto {0} als Titelbild behalten"
 
 #: src/components/inbox/room-review.tsx
 msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Foto {n} bleibt als Titelbild bei {where}; die anderen ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Posteingang."
+msgstr "Foto {n} bleibt als Titelbild bei {where}; die anderen ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Eingang."
 
 #: src/components/places/cover.tsx
 msgid "Photo {n}, the cover"
@@ -29571,7 +29571,7 @@ msgstr "Das Titelbild erscheint oben bei <0>{name}</0>, auf seiner Kachel, in de
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
-msgstr "Die Fotos bleiben bei {where}, Foto {n} als Titelbild. Die Entwürfe und ihre Bilder bleiben im Posteingang."
+msgstr "Die Fotos bleiben bei {where}, Foto {n} als Titelbild. Die Entwürfe und ihre Bilder bleiben im Eingang."
 
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"

@@ -24,7 +24,7 @@ Les tests de Kept connectent un client MCP des deux façons. Les vérifications 
 
 ## Avant de commencer
 
-- **Activer « Connecter ChatGPT ou Claude » dans chaque lieu que l’application doit atteindre.** C’est sous **Paramètres du lieu → Ce que vous suivez**, et c’est activé uniquement dans le preset **Terminer**. Le propriétaire et les administrateurs le changent. Dans un lieu où c’est désactivé, un jeton ou un connecteur n’atteint rien.
+- **Activer « Connecter ChatGPT ou Claude » dans chaque lieu que l’application doit atteindre.** C’est sous **Paramètres du lieu → Ce que vous suivez**, et c’est activé uniquement dans le preset **Complet**. Le propriétaire et les administrateurs le changent. Dans un lieu où c’est désactivé, un jeton ou un connecteur n’atteint rien.
 - **L’application crée des jetons uniquement en `https`.** Paramètres → Connexions refuse de créer un jeton quand `KEPT_PUBLIC_URL` vaut un simple `http`. Il n’y a aucun réglage pour désactiver cela. Voir
   [HTTPS](/fr/install/https/). Sur un réseau domestique en `http`, la personne qui fait tourner le serveur peut en créer un là : [`kept admin token create`](/fr/admin/cli/#un-jeton-depuis-le-serveur).
 

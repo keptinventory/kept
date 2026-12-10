@@ -9,7 +9,7 @@
  * "Off in this location" when the Labels module is off. The Unplaced area (D118) is a place too,
  * but a fixed one: it can't be renamed, moved, merged, converted or trashed.
  *
- * List · Grid · Map as on its location's page (#190), remembered for this place: Map is the
+ * List, Grid, Map as on its location's page (#190), remembered for this place: Map is the
  * location's map opened on this place, in place of the list. Not on the Unplaced area, which the
  * map doesn't draw.
  */

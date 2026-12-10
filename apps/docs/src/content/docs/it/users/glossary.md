@@ -153,7 +153,7 @@ libreria, una cassettiera e un’unità di ripiani; un account aggiunge il propr
 Account → Modelli → Mobili**.
 [Mobili con comparti](/it/users/locations/#mobili-con-vani)
 
-**Preset**: l’insieme dei moduli con cui parte un luogo: Essentials, Household o Complete.
+**Preset**: l’insieme dei moduli con cui parte un luogo: Essenziali, Famiglia o Completo.
 [Moduli e preimpostazioni](/it/users/modules/)
 
 ## R
@@ -200,7 +200,7 @@ per sempre.
 ## V
 
 **Veicolo**: un oggetto il cui tipo è Veicolo o un tipo sotto di esso: un’auto, una moto, una bicicletta, un
-generatore. I veicoli hanno letture, servizi e pianificazioni, e carburante su Complete. Una caldaia ha
+generatore. I veicoli hanno letture, servizi e pianificazioni, e carburante su Completo. Una caldaia ha
 Contatori ma non è un veicolo. [Veicoli e macchine](/it/users/vehicles/)
 
 **Visualizzatore**: un ruolo in un luogo. Può solo guardare e cercare. I soldi sono nascosti a meno che il luogo non

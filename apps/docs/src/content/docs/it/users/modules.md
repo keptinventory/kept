@@ -1,6 +1,6 @@
 ---
 title: Moduli e preset
-description: "Cosa traccia ogni luogo: i preset Essenziali, Famiglia e Completa, i moduli che ci sono dietro e cosa succede spegnendo uno."
+description: "Cosa traccia ogni luogo: i preset Essenziali, Famiglia e Completo, i moduli che ci sono dietro e cosa succede spegnendo uno."
 ---
 
 Ogni luogo funziona con un **preset**: un insieme di **moduli** attivati insieme. Un preset è un punto di partenza: un proprietario o un amministratore può attivare o disattivare singoli moduli in seguito, e disattivarne uno lo nasconde soltanto. Non si cancella nulla.
@@ -11,7 +11,7 @@ Scegli il preset quando crei il luogo ([I tuoi primi minuti](/it/users/first-run
 
 - **Essenziali**: trovare cose: stanze, scatole, etichette e ricerca.
 - **Famiglia**: aggiunge Ricevute e garanzie, Promemoria, Prestiti, Documenti e Veicoli.
-- **Completa**: aggiunge Carburante, Oggetti che si esauriscono, Password e codici, Trasloco e "Collega ChatGPT o Claude".
+- **Completo**: aggiunge Carburante, Oggetti che si esauriscono, Password e codici, Trasloco e "Collega ChatGPT o Claude".
 
 Il fuso orario e la valuta non fanno parte del preset: si trovano in **Impostazioni del luogo → Generali**.
 
@@ -29,11 +29,11 @@ I nomi qui sotto sono gli interruttori in **Cosa monitorare**.
 | **Prestiti** | Famiglia | Prestare cose e prenderle in prestito. |
 | **Documenti** | Famiglia | La raccolta documenti; le date dei documenti alimentano i promemoria. |
 | **Veicoli** | Famiglia | Veicoli e macchine. |
-| **Carburante** | Completa | Carburante e ricarica. Richiede **Veicoli**. |
-| **Oggetti che si esauriscono** | Completa | **Tieni almeno** su un oggetto; scorte basse appaiono come promemoria. |
-| **Trasloco** | Completa | Modalità trasloco. Richiede **Etichette e codici QR**. |
-| **Password e codici** | Completa | Campi segreti: nascosti finché qualcuno autorizzato non ne rivela uno, e questo viene registrato. |
-| **Collega ChatGPT o Claude** | Completa | La connessione MCP, così un'app di IA può lavorare con il luogo. |
+| **Carburante** | Completo | Carburante e ricarica. Richiede **Veicoli**. |
+| **Oggetti che si esauriscono** | Completo | **Tieni almeno** su un oggetto; scorte basse appaiono come promemoria. |
+| **Trasloco** | Completo | Modalità trasloco. Richiede **Etichette e codici QR**. |
+| **Password e codici** | Completo | Campi segreti: nascosti finché qualcuno autorizzato non ne rivela uno, e questo viene registrato. |
+| **Collega ChatGPT o Claude** | Completo | La connessione MCP, così un'app di IA può lavorare con il luogo. |
 
 ## IA in questo luogo
 

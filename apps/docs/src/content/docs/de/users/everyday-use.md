@@ -125,8 +125,8 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
 
 Jedes Ding, dessen Typ gemessen wird (ein Auto, ein Generator, ein Kessel), hat **Zähler**: eine Ablesung
 erfassen, einen Service erfassen, Zeitpläne nach Datum oder Ablesung setzen und Kraftstoff erfassen. **Fahrzeuge**
-(Household und Complete) sammelt die Fahrzeuge an einem Ort, jedes mit Reitern für Übersicht, Ablesungen, Services,
-Dokumente, Kosten und, bei Complete, Kraftstoff.
+(Haushalt und Vollständig) sammelt die Fahrzeuge an einem Ort, jedes mit Reitern für Übersicht, Ablesungen, Services,
+Dokumente, Kosten und, bei der Voreinstellung Vollständig, Kraftstoff.
 
 Full detail: [Fahrzeuge und Maschinen](/de/users/vehicles/).
 

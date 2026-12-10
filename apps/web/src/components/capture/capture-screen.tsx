@@ -12,7 +12,7 @@
  * - The mode strip picks the photo policy (camera/image.ts) and the shutter's name.
  * - Every capture, from any source, is one queued `create_thing` (./enqueue.ts), shown at once
  *   in its place as "ID pending"; the sync engine sends it when online.
- * - A Kept label in view offers "Open" · "Capture into" (D137).
+ * - A Kept label in view offers "Open", "Capture into" (D137).
  * - Done → the summary, then back.
  * - No camera (HTTP, denied, none) → the file picker, always reachable.
  *

@@ -341,7 +341,7 @@ export type CreateExportBody = {
 
 /** An export's state, as `export_runs` stores it (step 4's claim packs too): `expired` once the
  * hourly purge has removed its archive, and already for a `done` run past `expiresAt` that the
- * purge hasn't reached. The web shows it as "Expired · Export again". */
+ * purge hasn't reached. The web shows it as "Expired, Export again". */
 export type ExportStatus = ExportRunStatus;
 
 /** GET /api/v1/exports/:id. `fileUrl` is a 5-minute signed URL, given only while `done` and

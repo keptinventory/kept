@@ -1,5 +1,5 @@
 /**
- * Home (frame 01 · Home; D240, the approved Home design): what needs
+ * Home (frame 01, Home; D240, the approved Home design): what needs
  * you, then where things are.
  *
  * In order: the date; Get started as one line (D138, computed by the server); the AI-paused and

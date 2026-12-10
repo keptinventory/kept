@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Every Kept logo file (D135, "B · Label tape"), from one geometry. The mark is a square of amber
+// Every Kept logo file (D135, "B, Label tape"), from one geometry. The mark is a square of amber
 // label tape with a heavy mono "K" (Plex Mono SemiBold's outline, so no font is needed) and the
 // tape's punched hole at the top start, at every size. The lockup is that mark with KEPT beside it
 // in the same outlines. Writes the SVG sources and rasterises them with sharp:

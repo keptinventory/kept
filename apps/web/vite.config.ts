@@ -90,7 +90,7 @@ const HOUSEHOLD_SECTIONS = [
   '/src/assistant/surface.tsx',
   '/src/components/things/household-sections.tsx',
   '/src/components/incidents/screens.household.tsx',
-  // A brand's logo and its Add · Replace · Remove.
+  // A brand's logo and its Add, Replace, Remove.
   '/src/components/registries/brand-logo.household.tsx',
   // A things list's Export view and Print: both need the server.
   '/src/components/filters/list-export.household.tsx',

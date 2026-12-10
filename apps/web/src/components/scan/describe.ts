@@ -1,6 +1,6 @@
 /**
- * The name, code and whereabouts of what a scan found, for its answer ("Shelf A · Garage › Shelf
- * A · 11 things"): from the phone's snapshot first, so it works offline, else from the server.
+ * The name, code and whereabouts of what a scan found, for its answer ("Shelf A, Garage › Shelf
+ * A, 11 things"): from the phone's snapshot first, so it works offline, else from the server.
  */
 import type { SnapPlace } from '@kept/shared';
 import { inventoryApi } from '@/api/inventory/queries';

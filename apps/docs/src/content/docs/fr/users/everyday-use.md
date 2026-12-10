@@ -127,9 +127,9 @@ entier. Sur ordinateur, ⌘K ou Ctrl+K ouvre la même recherche depuis n'importe
 
 Tout objet dont le type est mesuré (une voiture, un groupe électrogène, une chaudière) a des
 **Compteurs** : enregistrez un relevé, un entretien, programmez des échéances par date ou par
-relevé, et notez le carburant. **Véhicules** (Household et Complete) regroupe les véhicules en
+relevé, et notez le carburant. **Véhicules** (Foyer et Complet) regroupe les véhicules en
 un seul endroit, chacun avec des onglets pour l'aperçu, les relevés, les entretiens, les
-documents, les coûts et, en Complete, le carburant.
+documents, les coûts et, en Complet, le carburant.
 
 Détails complets : [véhicules et machines](/fr/users/vehicles/).
 

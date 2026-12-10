@@ -105,7 +105,7 @@ Boîte : voir Conteneur.
 
 **Modèle d'emplacement** : les meubles et leurs compartiments en une seule recette : la disposition (cubes en largeur et en hauteur, étagères ou tiroirs), les types, les noms et un motif de code. Kept propose des étagères à cubes, une bibliothèque, une commode et une unité de rangement ; un compte ajoute les siens sous **Paramètres → Compte → Modèles → Meubles**. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
 
-**Préréglage** : l'ensemble des modules avec lesquels un lieu commence : Essentiels, Foyer ou Complet. [Modules et préréglages](/fr/users/modules/)
+**Préréglage** : l'ensemble des modules avec lesquels un lieu commence : Essentiel, Foyer ou Complet. [Modules et préréglages](/fr/users/modules/)
 
 ## R
 

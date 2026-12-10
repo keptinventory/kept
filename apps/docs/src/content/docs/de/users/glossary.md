@@ -153,7 +153,7 @@ Schubladen), die Arten, die Namen und ein Code-Muster. Kept hat Würfelregale, e
 Regalsystem; ein Konto fügt unter **Einstellungen → Konto → Vorlagen → Möbel** eigene hinzu.
 [Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)
 
-**Voreinstellung**: die Menge der Module, mit der ein Standort startet: Essentials, Household oder Complete.
+**Voreinstellung**: die Menge der Module, mit der ein Standort startet: Basis, Haushalt oder Vollständig.
 [Module und Voreinstellungen](/de/users/modules/)
 
 ## R
@@ -200,7 +200,7 @@ endgültig.
 ## V
 
 **Fahrzeug**: ein Gegenstand, dessen Typ Fahrzeug oder ein Typ darunter ist: ein Auto, ein Motorrad, ein Fahrrad, ein
-Generator. Fahrzeuge bekommen Zählerstände, Services und Zeitpläne sowie Kraftstoff bei Complete. Ein Boiler hat Zähler,
+Generator. Fahrzeuge bekommen Zählerstände, Services und Zeitpläne sowie Kraftstoff bei der Voreinstellung Vollständig. Ein Boiler hat Zähler,
 ist aber kein Fahrzeug. [Fahrzeuge und Maschinen](/de/users/vehicles/)
 
 **Betrachter**: eine Rolle in einem Standort. Kann nur schauen und suchen. Geld ist versteckt, es sei denn, der Standort
