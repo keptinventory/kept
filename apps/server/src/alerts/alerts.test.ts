@@ -391,6 +391,18 @@ describe("an admin alert reaches each admin's own channels (#612)", () => {
     await raiseAlert(routed(), 'backup_failed', 'route-10', {});
     expect(relayed.map((x) => x.kind)).toEqual(['discord']);
 
+    // Marked gone (gone_at, #611), it isn't a route at all.
+    await ownerTx(db, (c) =>
+      c.query(
+        `UPDATE public.notification_channels SET gone_at = now()
+          WHERE user_id = $1 AND kind = 'discord'`,
+        [admin.userId],
+      ),
+    );
+    relayed = [];
+    await raiseAlert(routed(), 'backup_failed', 'route-14', {});
+    expect(relayed).toEqual([]);
+
     // A real failure beside it still gives the claim back.
     await addChannel(admin.userId, 'telegram');
     await choose(admin.userId, 'telegram', true);

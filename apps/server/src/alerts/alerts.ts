@@ -149,6 +149,8 @@ export async function raiseAlert(
             await client.query<{ id: string; user_id: string; kind: ChannelKindBuilt }>(
               `SELECT c.id, c.user_id, c.kind FROM public.notification_channels c
                 WHERE c.user_id = ANY($1::uuid[]) AND c.kind = ANY($2::text[])
+                  -- A Discord or Slack webhook its service said is deleted (#611): not a route.
+                  AND c.gone_at IS NULL
                   AND (c.kind <> 'webpush' OR EXISTS (
                         SELECT 1 FROM public.push_subscriptions s WHERE s.user_id = c.user_id))
                 ORDER BY c.created_at, c.id`,
