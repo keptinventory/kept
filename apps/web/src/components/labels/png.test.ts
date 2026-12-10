@@ -159,6 +159,20 @@ describe('drawLabel', () => {
     expect(name?.x).toBeGreaterThan(texts[0]?.x ?? 0);
   });
 
+  it('with "Print the place" off, writes the code and the name, not the place (#695)', () => {
+    const stock = labelStock('thermal_50x30');
+    const { width, height } = labelPixelSize(stock);
+    const on = raster(width, height);
+    drawLabel(on.ctx, stock, label(), qrMatrix(encode, label().url));
+    expect(on.texts.map((t) => t.text).join(' ')).toContain('Garage › Shelf A');
+    const off = raster(width, height);
+    drawLabel(off.ctx, stock, label(), qrMatrix(encode, label().url), false);
+    const written = off.texts.map((t) => t.text);
+    expect(written[0]).toBe('7KQ‑4MZ');
+    expect(written.join(' ')).not.toContain('Garage');
+    expect(written.join(' ')).toContain(label().name);
+  });
+
   it('prints only the QR and the code on the compact stock', () => {
     const stock = labelStock('a4_65_38x21');
     const { width, height } = labelPixelSize(stock);

@@ -28,6 +28,8 @@ Ein Standort kann jedes Etikett statt über den Druckdialog des Browsers an eine
 
 **Der QR-Code enthält**, unter dem Etikettenmaterial bei Materialien mit QR-Code: **Den Link** (die Voreinstellung), den jede Handykamera öffnet, oder **Nur den Code**: die kurze ID allein, ein viel kleinerer QR-Code, der sich auf kleinen Etiketten leichter drucken und scannen lässt. Ein Etikett nur mit dem Code liest nur der Scanner von Kept; eine Handykamera zeigt nur den Text. Etiketten beider Arten funktionieren weiter, und die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial.
 
+**Ort drucken**, standardmäßig an: der Ort unter dem Namen jedes Etiketts, etwa „Garage › Regal 2“. Schalte es aus für Gegenstände, die oft umziehen, damit kein Etikett einen alten Ort zeigt: Der Name bekommt den Platz, und ein Scan des Etiketts zeigt, wo der Gegenstand gerade ist. Die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial; schon gedruckte Etiketten ändern sich nicht.
+
 ### Eigene Bögen
 
 Ein Bogen, der nicht in der Liste steht, bekommt eine eigene Vorlage: Einstellungen → Konto →

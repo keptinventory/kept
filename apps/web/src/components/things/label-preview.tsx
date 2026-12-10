@@ -22,6 +22,7 @@ import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import { useLabelMeasure } from '@/components/labels/fit';
 import { LabelCell } from '@/components/labels/label-cell';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
+import { usePrintPlace } from '@/components/labels/print-place';
 import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { DEFAULT_STOCK, rememberedStock, useStockText } from '@/components/labels/stock-picker';
 import { useLabelStocks, useLocationAccount } from '@/components/labels/stocks';
@@ -51,6 +52,7 @@ export default function LabelPreview() {
   const stockText = useStockText();
   const encode = useQrEncoder();
   const qr = useQrContent();
+  const place = usePrintPlace();
   const { measure } = useLabelMeasure();
   const [stockKey] = useState(rememberedStock);
   const own = useLabelStocks(useLocationAccount(thing.locationId));
@@ -75,7 +77,18 @@ export default function LabelPreview() {
   const [shareable] = useState(() => canShareType('kept-label.png', 'image/png'));
   const prepared = useQuery({
     // What the QR holds is in the key, so a new choice makes new PNGs.
-    queryKey: ['labels', 'pngs', 'thing', thing.id, stock.key, qr, label?.code, label?.name],
+    queryKey: [
+      'labels',
+      'pngs',
+      'thing',
+      thing.id,
+      stock.key,
+      qr,
+      place,
+      label?.code,
+      label?.name,
+      label?.path,
+    ],
     queryFn: () => labelPngs(stock, label ? [label] : []),
     enabled: shareable && !!label,
     staleTime: Number.POSITIVE_INFINITY,
