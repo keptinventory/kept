@@ -23,24 +23,24 @@
  * into the carrying tray (D175, design frame 7a: the tray is on this phone, so it works offline),
  * or sent to "Print labels", or moved to the Trash with one Undo (#294); an owner or admin can
  * also add them to an incident or make a claim pack of them (D158). The bar is the spreadsheet's
- * (things/selection-bar.tsx). On a pointer device a thing can be dragged onto a place row; the
- * move picker does the same without dragging (WCAG 2.5.7).
+ * (things/selection-bar.tsx). A thing can be dragged onto a place row here or onto a place or box
+ * in the place tree, and a ticked one takes the whole selection (#545, thing-drag.tsx); the move
+ * picker does the same without dragging (WCAG 2.5.7).
  */
 import { can } from '@kept/shared';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type InfiniteData, type UseInfiniteQueryResult, useMutation } from '@tanstack/react-query';
-import { type DragEvent, type ReactNode, useMemo, useRef, useState } from 'react';
-import { inventoryApi } from '@/api/inventory/queries';
+import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import type { Page, PlaceNode, ThingListParams, ThingRow } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { ListExport } from '@/components/filters/list-export';
 import { filterParams } from '@/components/filters/params';
 import { useFilterRegistry } from '@/components/filters/registry';
 import type { FilterDef } from '@/components/filters/types';
-import { useOfferUndo } from '@/components/history/undo';
 import { BoxIcon } from '@/components/icons';
 import { ListSurface } from '@/components/list-surface';
-import { EmptyState, Notice, Pill, useErrorText } from '@/components/page';
+import { EmptyState, Notice, Pill } from '@/components/page';
 import { tagGroupOf } from '@/components/tags/chip';
 import { BulkTagButtons } from '@/components/tags/lazy';
 import { BulkTrashLazy } from '@/components/things/bulk-trash-lazy';
@@ -48,23 +48,16 @@ import { ListBulkLazy } from '@/components/things/list-bulk-lazy';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { SelectionBar } from '@/components/things/selection-bar';
 import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { SHEET, useMediaQuery } from '@/lib/media';
 import { useOnline } from '@/lib/online';
 import { NO_SELECTION, pickRow, type RowSelection } from '@/lib/selection';
 import { firstOf, useListState } from '@/lib/url-state';
-import { cn } from '@/lib/utils';
-import {
-  rememberPlace,
-  useContentsQuery,
-  useInvalidateBrowse,
-  usePlaceTree,
-  useThingsQuery,
-} from './api';
-import { usePlaceName, useTypeName } from './labels';
+import { useContentsQuery, usePlaceTree, useThingsQuery } from './api';
+import { useTypeName } from './labels';
 import { MoveThingsDialog, placeMatches } from './move-picker';
 import { PhotoTile, PlaceRowView, PlaceTile, ThingRowView } from './rows';
+import { DROP_TARGET, thingDragProps, useThingDrop } from './thing-drag';
 import { useTileSize } from './tile-size';
 
 export { CONTENTS_FILTERS, contentsSearch } from './contents-search';
@@ -88,8 +81,6 @@ export type ContentsListProps = {
 type Entry = { kind: 'place'; place: PlaceNode } | { kind: 'thing'; thing: ThingRow };
 type EntryQuery = UseInfiniteQueryResult<InfiniteData<Page<Entry>>>;
 
-const DRAG_TYPE = 'application/x-kept-thing';
-
 /** Staged changes are left behind by another page, a layout that isn't this list, or a tab. */
 const leavesList = (
   current: { pathname: string; search: unknown },
@@ -111,7 +102,6 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   const typeName = useTypeName();
   // Counts in the reader's digits (D143): "الأماكن، ٥", never "5" inside Arabic.
   const fmt = useFormat();
-  const nameOf = usePlaceName();
   const [list] = useListState();
   const sheetFits = useMediaQuery(SHEET);
   const photos = (view ?? list.layout) === 'photos' && parent.kind === 'container';
@@ -248,41 +238,31 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   const [settingField, setSettingField] = useState(false);
   const [stagedIds, setStagedIds] = useState<ReadonlySet<string>>(new Set());
 
-  const errorText = useErrorText();
-  const invalidate = useInvalidateBrowse();
-  const offerUndo = useOfferUndo();
-  const drop = useMutation({
-    mutationFn: ({ thingId, place }: { thingId: string; place: PlaceNode }) =>
-      inventoryApi.move({ thingIds: [thingId], to: { placeId: place.id } }),
-    onSuccess: async ({ auditEvents }, { thingId, place }) => {
-      rememberPlace(place.id);
-      await invalidate();
-      const what = things.find((x) => x.id === thingId)?.name ?? '';
-      const to = nameOf(place);
-      offerUndo({ title: t`Moved ${what} to ${to}` }, auditEvents);
-    },
-    onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
+  // Dragging (#545, thing-drag.tsx): a row alone, or with Select on, a ticked row takes every
+  // ticked thing. The drop is the picker's move, with its Undo.
+  const drop = useThingDrop(parent.locationId);
+  const dragged = (thing: ThingRow) => ({
+    id: thing.id,
+    name: thing.name ?? t`Untitled`,
+    at: thing.path.at(-1)?.id ?? null,
   });
-  const [dropOn, setDropOn] = useState<string | null>(null);
-  const dropProps = (place: PlaceNode) =>
-    canEdit
-      ? {
-          onDragOver: (e: DragEvent) => {
-            if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            setDropOn(place.id);
-          },
-          onDragLeave: () => setDropOn((cur) => (cur === place.id ? null : cur)),
-          onDrop: (e: DragEvent) => {
-            const thingId = e.dataTransfer.getData(DRAG_TYPE);
-            setDropOn(null);
-            if (!thingId) return;
-            e.preventDefault();
-            drop.mutate({ thingId, place });
-          },
-        }
-      : {};
+  const dragProps = (thing: ThingRow) => {
+    if (!canEdit) return {};
+    const group =
+      selecting && selection.ids.has(thing.id)
+        ? things.filter((x) => selection.ids.has(x.id))
+        : [thing];
+    return thingDragProps({
+      things: group.map(dragged),
+      locationId: parent.locationId,
+      ...(group.length > 1
+        ? {
+            ghost: plural(group.length, { one: '# thing', other: '# things' }),
+            onMoved: stopSelecting,
+          }
+        : {}),
+    });
+  };
 
   const unplaced =
     parent.kind === 'location' && parent.unplacedId
@@ -313,10 +293,8 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
     if (e.kind === 'place')
       return (
         <div
-          {...dropProps(e.place)}
-          className={cn(
-            dropOn === e.place.id && 'bg-sunken outline-2 -outline-offset-2 outline-info',
-          )}
+          {...drop.props({ kind: 'place', place: e.place, locationId: parent.locationId })}
+          className={DROP_TARGET}
         >
           <PlaceRowView place={e.place} />
         </div>
@@ -349,14 +327,7 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
       </label>
     ) : undefined;
     return (
-      // biome-ignore lint/a11y/noStaticElementInteractions: drag is a pointer enhancement; the move picker is the accessible path
-      <div
-        draggable={canEdit && !selecting}
-        onDragStart={(ev) => {
-          ev.dataTransfer.setData(DRAG_TYPE, thing.id);
-          ev.dataTransfer.effectAllowed = 'move';
-        }}
-      >
+      <div {...dragProps(thing)}>
         <ThingRowView
           thing={thing}
           showPath={parent.kind === 'location'}
@@ -616,6 +587,7 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
           }}
         />
       ) : null}
+      {drop.sheet}
     </div>
   );
 }
