@@ -4448,10 +4448,6 @@ msgstr "Stanza aggiunta a un verbale dello stato"
 msgid "Added a template"
 msgstr "Modello aggiunto"
 
-#: src/components/inbox/item-card.tsx
-msgid "Added by {who}"
-msgstr "Aggiunto da {who}"
-
 #. placeholder {0}: w.createdBy.displayName
 #: src/components/webhooks/list.tsx
 msgid "Added by <0>{0}</0>"
@@ -4460,6 +4456,10 @@ msgstr "Aggiunto da <0>{0}</0>"
 #: src/components/inbox/item-card.tsx
 msgid "Added by a connection"
 msgstr "Aggiunto da una connessione"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Aggiunto dalla connessione {who}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"

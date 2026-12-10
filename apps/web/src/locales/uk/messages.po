@@ -4448,10 +4448,6 @@ msgstr "Додано кімнату до звіту про стан"
 msgid "Added a template"
 msgstr "Додано шаблон"
 
-#: src/components/inbox/item-card.tsx
-msgid "Added by {who}"
-msgstr "Додано через {who}"
-
 #. placeholder {0}: w.createdBy.displayName
 #: src/components/webhooks/list.tsx
 msgid "Added by <0>{0}</0>"
@@ -4460,6 +4456,10 @@ msgstr "Додано <0>{0}</0>"
 #: src/components/inbox/item-card.tsx
 msgid "Added by a connection"
 msgstr "Додано через з’єднання"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Додано через з’єднання {who}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"

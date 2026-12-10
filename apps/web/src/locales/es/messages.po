@@ -4448,10 +4448,6 @@ msgstr "Agregó una habitación a un informe de condición"
 msgid "Added a template"
 msgstr "Añadió una plantilla"
 
-#: src/components/inbox/item-card.tsx
-msgid "Added by {who}"
-msgstr "Añadido por {who}"
-
 #. placeholder {0}: w.createdBy.displayName
 #: src/components/webhooks/list.tsx
 msgid "Added by <0>{0}</0>"
@@ -4460,6 +4456,10 @@ msgstr "Agregado por <0>{0}</0>"
 #: src/components/inbox/item-card.tsx
 msgid "Added by a connection"
 msgstr "Añadido por una conexión"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Añadido por la conexión {who}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
