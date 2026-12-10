@@ -304,7 +304,10 @@ pnpm --filter @kept/web i18n:extract
 ```
 
 and fill in its `msgstr` in `apps/web/src/locales/<language>/messages.po`, with every plural
-form. `pnpm lint` and `node scripts/check-i18n-extract.mjs` say what is missing.
+form. Commit the catalogues as the extract writes them: don't reorder, merge or append entries by
+hand. After a merge or rebase that touched them, run the extract again. `pnpm lint` and
+`node scripts/check-i18n-extract.mjs` say what is missing, and the second also fails when a
+catalogue differs from what the extract writes.
 
 ### A setting
 

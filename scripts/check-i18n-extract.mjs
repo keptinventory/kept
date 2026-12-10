@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // The catalogue-extraction gate (closed for
-// good in step-3 T32): runs the real `lingui extract` CLI, with the web app's own config, into a
-// scratch copy of the catalogues under .tmp/, and fails (exit 1) when
+// good in step-3 T32): runs the real `lingui extract --clean` CLI, with the web app's own config,
+// into a scratch copy of the catalogues under .tmp/, and fails (exit 1) when
 //   - the extract adds a message id the committed catalogues don't hold (a string was added to
 //     the source and never extracted: a production build would show its hashed id), or
 //   - a committed non-English catalogue has an empty translation for a message the source uses
-//     (that language's UI would show English).
+//     (that language's UI would show English), or
+//   - the extract writes a catalogue that differs from the committed one in any other way: an
+//     obsolete entry it drops, a different order, moved `#:` references (#682). The committed
+//     catalogues are kept exactly as the extract writes them, so a developer's own extract only
+//     ever shows their own change.
 // The committed catalogues are never written. scripts/check-i18n.mjs checks the same through
 // Lingui's API in memory (it runs in `pnpm lint`); this one goes through the CLI and the files,
 // the way a developer's `pnpm --filter @kept/web i18n:extract` does, so a difference between the
@@ -90,6 +94,26 @@ export function emptyTranslations(extracted, committed) {
   return [...extracted.keys()].filter((k) => committed.has(k) && committed.get(k) === '');
 }
 
+/** The flags the gate passes to `lingui extract`: the same as apps/web's `i18n:extract` script. */
+export const EXTRACT_ARGS = ['extract', '--clean'];
+
+/**
+ * How a committed catalogue differs from what the extract writes, or null when they are the same
+ * text. `obsolete`: ids the committed catalogue holds that the source no longer uses (`--clean`
+ * drops them). `line`: the first line (1-based) where the two texts differ.
+ */
+export function catalogueDrift(committedText, extractedText) {
+  if (committedText === extractedText) return null;
+  const committed = parsePo(committedText);
+  const extracted = parsePo(extractedText);
+  const obsolete = [...committed.keys()].filter((k) => !extracted.has(k));
+  const a = committedText.split('\n');
+  const b = extractedText.split('\n');
+  let line = 0;
+  while (line < a.length && line < b.length && a[line] === b[line]) line++;
+  return { obsolete, line: line + 1 };
+}
+
 const show = (key) => `  ${JSON.stringify(key.replace('\u0004', ' [context] '))}`;
 
 function main() {
@@ -128,7 +152,7 @@ export default {
 `,
     );
     const lingui = join(web, 'node_modules/.bin/lingui');
-    const run = spawnSync(lingui, ['extract', '--config', config], {
+    const run = spawnSync(lingui, [...EXTRACT_ARGS, '--config', config], {
       cwd: web,
       encoding: 'utf8',
     });
@@ -138,9 +162,12 @@ export default {
       process.exit(1);
     }
     let failed = false;
+    const drifted = [];
     for (const l of names) {
-      const committed = parsePo(readFileSync(join(locales, l, 'messages.po'), 'utf8'));
-      const extracted = parsePo(readFileSync(join(scratch, l, 'messages.po'), 'utf8'));
+      const committedText = readFileSync(join(locales, l, 'messages.po'), 'utf8');
+      const extractedText = readFileSync(join(scratch, l, 'messages.po'), 'utf8');
+      const committed = parsePo(committedText);
+      const extracted = parsePo(extractedText);
       const added = newIds(extracted, committed);
       if (added.length > 0) {
         failed = true;
@@ -159,15 +186,29 @@ export default {
           for (const k of empty.slice(0, 40)) console.error(show(k));
         }
       }
+      const drift = catalogueDrift(committedText, extractedText);
+      if (drift) {
+        drifted.push(l);
+        console.error(
+          `check-i18n-extract: ${l}/messages.po is not what the extract writes (first difference at line ${drift.line}${drift.obsolete.length > 0 ? `; ${drift.obsolete.length} obsolete message(s) the source no longer uses` : ''}).`,
+        );
+        for (const k of drift.obsolete.slice(0, 20)) console.error(show(k));
+      }
     }
     if (failed) {
       console.error(
-        'check-i18n-extract: run `pnpm --filter @kept/web i18n:extract`, translate every new message in every catalogue, and commit them.',
+        'check-i18n-extract: run `pnpm --filter @kept/web i18n:extract`, translate every new message in every catalogue, and commit them as the extract writes them.',
+      );
+      process.exit(1);
+    }
+    if (drifted.length > 0) {
+      console.error(
+        `check-i18n-extract: ${drifted.join(', ')} drifted from the extract's order or entries. Run \`pnpm --filter @kept/web i18n:extract\` and commit the catalogues exactly as it writes them (no hand-ordered or hand-merged entries).`,
       );
       process.exit(1);
     }
     console.log(
-      `check-i18n-extract: extracting adds nothing to ${names.join(', ')}; no empty translation.`,
+      `check-i18n-extract: ${names.join(', ')} are exactly what the extract writes; no empty translation.`,
     );
   } finally {
     rmSync(scratch, { recursive: true, force: true });

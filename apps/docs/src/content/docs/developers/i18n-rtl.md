@@ -35,12 +35,15 @@ t`Needs a connection`;
 ## Adding a string
 
 1. Write it with `` t`…` `` or `<Trans>`.
-2. Add its entry to **every** catalogue, with a written `msgstr` in each language but English.
-   `pnpm --filter @kept/web i18n:extract` runs `lingui extract --clean`, which rewrites every
-   catalogue and drops obsolete entries. When several changes are in flight on the catalogues, the
-   house practice is to **append** the new entries by hand instead of running a `--clean`
-   re-extract, and to commit catalogue changes on their own.
-3. Run the checks below.
+2. Run `pnpm --filter @kept/web i18n:extract`. It runs `lingui extract --clean`, which adds the
+   new message to **every** catalogue, drops messages the source no longer uses and writes each
+   catalogue in its own order.
+3. Write its `msgstr` in each language but English.
+4. Commit the catalogues as the extract wrote them. Don't reorder, merge or append entries by
+   hand: the `catalogues` check fails when a catalogue differs from what the extract writes. After
+   a merge or rebase that touched the catalogues, keep both sides' entries, run the extract again
+   and commit its output.
+5. Run the checks below.
 
 A plural in Arabic carries every form, as the existing entries do:
 
@@ -54,12 +57,13 @@ msgstr "{0, plural, =0 {بلا حقول} zero {بلا حقول} one {حقل وا
 | Check | Runs in | Fails when |
 |---|---|---|
 | `scripts/check-i18n.mjs` | `pnpm lint` | A message in the source is missing from any catalogue; a non-English translation is empty; a launch locale is missing from the config; a translation's shape differs from its source (different placeholders, numbered tags, or number of plural/select arguments) |
-| `scripts/check-i18n-extract.mjs` | ci-local's `catalogues` step | The real `lingui extract` CLI, run into a scratch copy under `.tmp/`, adds an id the committed catalogues don't hold, or a committed non-English catalogue has an empty translation |
+| `scripts/check-i18n-extract.mjs` | ci-local's `catalogues` step | The real `lingui extract --clean` CLI, run into a scratch copy under `.tmp/`, adds an id the committed catalogues don't hold; a committed non-English catalogue has an empty translation; or the extract's output differs from the committed catalogue in any way (an obsolete entry, the order, moved `#:` references) |
 | `scripts/check-logical-css.mjs` | `pnpm lint` | A physical side in CSS, a style object or a Tailwind class (below) |
 
 A message missing from a catalogue matters: the macro strips the source text in a production
-build, so a missing message renders as its hashed id, not as English. Neither script checks
-obsolete entries or moved `#:` references.
+build, so a missing message renders as its hashed id, not as English. Obsolete entries and moved
+`#:` references are harmless at runtime, but the extract gate fails on them too, so that anyone's
+extract shows only their own change.
 
 :::note[Arabic house style]
 Arabic is written natively, not translated word for word, with every plural form and Eastern
