@@ -155,6 +155,19 @@ describe('the Discord message', () => {
     expect(s.text).toContain('https://x.example/@channel @\u2060channel');
   });
 
+  it("quiets a mention in a URL's user or host part, and leaves one after the host", () => {
+    const p = discordPayload(
+      reminder('https://a@everyone https://@here.example/x https://x.example/?q=@everyone#@here'),
+      PUBLIC_URL,
+    );
+    expect(p.content).not.toMatch(/https:\/\/a@everyone/);
+    expect(p.content).toContain('https://a@\u2060everyone');
+    expect(p.content).toContain('https://@\u2060here.example/x');
+    expect(p.content).toContain('https://x.example/?q=@everyone#@here');
+    const s = slackPayload(reminder('https://user:pw@channel/@channel'), PUBLIC_URL);
+    expect(s.text).toContain('https://user:pw@\u2060channel/@channel');
+  });
+
   it("can't open a heading, a list or a numbered list at a line's start", () => {
     const mail: Message = {
       subject: 'Kept',
