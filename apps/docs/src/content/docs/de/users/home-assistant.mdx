@@ -109,7 +109,7 @@ Der Kalender **Fälligkeiten** wird im **Kalender**-Bereich von Home Assistant a
 
 ## Aktionen
 
-**Kept: Zählerstand protokollieren** (`kept.log_reading`) sendet einen Zählerstand für ein Fahrzeug (oder einen Zähler, über seine ID: die `meter_id` des **Zählerstand**-Sensors). In Kept erscheint er als Zählerstand von Home Assistant. Kept lehnt einen Zählerstand ab, der niedriger ist als der vorherige, und die Aktion schlägt mit Kepts Grund fehl; ein Sprung, den Kept für unwahrscheinlich hält, wartet im Posteingang auf Prüfung.
+**Kept: Zählerstand protokollieren** (`kept.log_reading`) sendet einen Zählerstand für ein Fahrzeug (oder einen Zähler, über seine ID: die `meter_id` des **Zählerstand**-Sensors). In Kept erscheint er als Zählerstand von Home Assistant. Kept lehnt einen Zählerstand ab, der niedriger ist als der vorherige, und die Aktion schlägt mit Kepts Grund fehl; ein Sprung, den Kept für unwahrscheinlich hält, wartet im Eingang auf Prüfung.
 
 **Kept: Zeitplan als erledigt markieren** (`kept.complete_schedule`) markiert einen Zeitplan an einem Tag als erledigt (heute, in der Zeitzone des Orts) und erfasst die Wartung; bei einem Zeitplan nach Zählerstand wird dessen Zählerstand verwendet. Ein einmaliger Zeitplan ist dann erledigt und verlässt die Zähler; ihn erneut als erledigt zu markieren, schlägt fehl.
 

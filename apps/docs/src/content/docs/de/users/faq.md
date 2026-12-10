@@ -29,7 +29,7 @@ falls du eine Kopie möchtest.
 ## Kann ich es ohne KI nutzen?
 
 Ja. Alles funktioniert außer dem Benennen von Dingen anhand von Fotos, dem Lesen von Belegen,
-dem Assistenten und der Suche nach Bedeutung. Ohne Anbieter warten erfasste Dinge im Posteingang
+dem Assistenten und der Suche nach Bedeutung. Ohne Anbieter warten erfasste Dinge im Eingang
 auf einen Namen, und die Suche nutzt Stichwörter. Siehe [KI-Anbieter](/de/users/ai-providers/).
 
 ## Welche KI-Anbieter funktionieren, und wer bezahlt?

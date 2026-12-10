@@ -1,6 +1,6 @@
 /**
- * A vehicle's tabs on its thing page: Overview · Readings · Services ·
- * Fuel · Schedules · Documents · Costs, as `?tab=` from `md` up and as one scrolling page with
+ * A vehicle's tabs on its thing page: Overview, Readings, Services,
+ * Fuel, Schedules, Documents, Costs, as `?tab=` from `md` up and as one scrolling page with
  * pinned section chips on a phone (thing-screen.tsx draws both). After them come the vehicle's
  * Details (the type's fields and Edit) and the thing's other sections (Paperwork, Value, Loans,
  * Claims, Links, History), so nothing a thing has is lost. Step 2's Meters section gives way to

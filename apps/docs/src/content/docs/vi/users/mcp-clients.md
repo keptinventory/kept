@@ -28,7 +28,7 @@ chính thức vẫn đang chờ, nên chưa xác nhận được những cái n�
 ## Trước khi bắt đầu
 
 - **Bật "Kết nối ChatGPT hoặc Claude" ở mỗi vị trí mà ứng dụng cần truy cập.** Nó nằm ở
-  **Cài đặt vị trí → Theo dõi gì**, và chỉ bật trong cài đặt sẵn **Hoàn thành**. Chủ sở hữu và
+  **Cài đặt vị trí → Theo dõi gì**, và chỉ bật trong cài đặt sẵn **Đầy đủ**. Chủ sở hữu và
   quản trị viên thay đổi nó. Ở một vị trí mà nó tắt, token hoặc trình kết nối không truy cập được gì.
 - **Ứng dụng chỉ tạo token qua `https`.** Cài đặt → Kết nối từ chối tạo token khi
   `KEPT_PUBLIC_URL` là `http` thuần túy. Không có cài đặt nào để tắt điều này. Xem

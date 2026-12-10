@@ -47,7 +47,7 @@ import { type PathStep, rowsOf, type ThingRow, ThingRowSchema } from '../things/
 //   with `moneyHidden: true`, where it hides money, and so are its pages (a receipt shows the
 //   price, as on the purchase view) and a money suggestion.
 // - A currency question carries its receipt's summary too (`receipt`: the shop as read, the total
-//   and the pages, under the same gate), so it reads as "ACE HARDWARE receipt · Total $ 312.5".
+//   and the pages, under the same gate), so it reads as "ACE HARDWARE receipt, Total $ 312.5".
 
 export const Flag = z.enum(['1', '0', 'true', 'false']).transform((v) => v === '1' || v === 'true');
 

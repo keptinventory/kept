@@ -1,6 +1,6 @@
 ---
 title: Mô-đun và mẫu cài đặt
-description: "Mỗi địa điểm theo dõi điều gì: các mẫu cài đặt Thiết yếu, Hộ gia đình và Hoàn thành, các mô-đun đằng sau chúng, và việc tắt một mẫu cài đặt này sẽ làm gì."
+description: "Mỗi địa điểm theo dõi điều gì: các mẫu cài đặt Thiết yếu, Hộ gia đình và Đầy đủ, các mô-đun đằng sau chúng, và việc tắt một mẫu cài đặt này sẽ làm gì."
 ---
 
 Mỗi địa điểm chạy trên một **mẫu cài đặt**: một tập hợp các **mô-đun** được bật cùng lúc. Một mẫu cài đặt là điểm khởi đầu: một chủ sở hữu hoặc quản trị viên có thể bật hoặc tắt từng mô-đun sau đó, và tắt một mô-đun chỉ ẩn nó đi. Không có gì bị xóa.
@@ -11,7 +11,7 @@ Bạn chọn mẫu cài đặt khi tạo địa điểm ([Các phút đầu tiê
 
 - **Thiết yếu**: tìm đồ vật: phòng, hộp, nhãn và tìm kiếm.
 - **Hộ gia đình**: thêm biên lai và bảo hành, lời nhắc, cho mượn, giấy tờ và phương tiện.
-- **Hoàn thành**: thêm nhiên liệu, đồ vật bạn dùng hết, mật khẩu và mã, chuyển nhà, và "Kết nối ChatGPT hoặc Claude".
+- **Đầy đủ**: thêm nhiên liệu, đồ vật bạn dùng hết, mật khẩu và mã, chuyển nhà, và "Kết nối ChatGPT hoặc Claude".
 
 Múi giờ và tiền tệ không phải là một phần của mẫu cài đặt: chúng ở **Cài đặt địa điểm → Chung**.
 
@@ -29,11 +29,11 @@ Các tên dưới đây là các công tắc trong **Theo dõi gì**.
 | **Cho mượn** | Hộ gia đình | Cho đồ vật đi mượn và mượn đồ vật lại. |
 | **Giấy tờ** | Hộ gia đình | Thư viện giấy tờ; ngày của tài liệu cung cấp cho lời nhắc. |
 | **Phương tiện** | Hộ gia đình | Phương tiện và máy móc. |
-| **Nhiên liệu** | Hoàn thành | Nhiên liệu và sạc. Cần **Phương tiện**. |
-| **Đồ vật bạn dùng hết** | Hoàn thành | **Giữ ít nhất** trên một đồ vật; tồn kho thấp hiện ra như một lời nhắc. |
-| **Chuyển nhà** | Hoàn thành | Chế độ chuyển nhà. Cần **Nhãn và mã QR**. |
-| **Mật khẩu và mã** | Hoàn thành | Các trường bí mật: ẩn cho đến khi ai đó được phép hiển thị một trường, được ghi lại. |
-| **Kết nối ChatGPT hoặc Claude** | Hoàn thành | Kết nối MCP, để một ứng dụng AI có thể làm việc với địa điểm. |
+| **Nhiên liệu** | Đầy đủ | Nhiên liệu và sạc. Cần **Phương tiện**. |
+| **Đồ vật bạn dùng hết** | Đầy đủ | **Giữ ít nhất** trên một đồ vật; tồn kho thấp hiện ra như một lời nhắc. |
+| **Chuyển nhà** | Đầy đủ | Chế độ chuyển nhà. Cần **Nhãn và mã QR**. |
+| **Mật khẩu và mã** | Đầy đủ | Các trường bí mật: ẩn cho đến khi ai đó được phép hiển thị một trường, được ghi lại. |
+| **Kết nối ChatGPT hoặc Claude** | Đầy đủ | Kết nối MCP, để một ứng dụng AI có thể làm việc với địa điểm. |
 
 ## AI trong địa điểm này
 

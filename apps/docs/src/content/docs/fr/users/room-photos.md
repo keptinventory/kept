@@ -1,9 +1,9 @@
 ---
 title: Photos de pièce
-description: Photographiez une pièce, un placard ou une étagère, et Kept répertorie ce qu'il contient en tant que brouillons dans la Boîte de réception, chacun avec sa propre image, en ignorant ce que Kept possède déjà.
+description: Photographiez une pièce, un placard ou une étagère, et Kept répertorie ce qu'il contient en tant que brouillons dans la Réception, chacun avec sa propre image, en ignorant ce que Kept possède déjà.
 ---
 
-**Pièce** est un mode de capture permettant de remplir Kept rapidement : prenez jusqu'à cinq photos d'une pièce, d'un placard ou d'une étagère, et l'IA liste chaque objet qu'elle voit. Kept fusionne le même objet vu sur deux photos, omet ce qui est déjà présent dans Kept, et place le reste dans la Boîte de réception sous forme de brouillons déjà associés à cette pièce, chacun avec son propre découpage issu de la photo.
+**Pièce** est un mode de capture permettant de remplir Kept rapidement : prenez jusqu'à cinq photos d'une pièce, d'un placard ou d'une étagère, et l'IA liste chaque objet qu'elle voit. Kept fusionne le même objet vu sur deux photos, omet ce qui est déjà présent dans Kept, et place le reste dans la Réception sous forme de brouillons déjà associés à cette pièce, chacun avec son propre découpage issu de la photo.
 
 ## Avant de commencer
 
@@ -25,7 +25,7 @@ Kept lit les étiquettes présentes sur les photos sur le téléphone avant leur
 
 ## Examinez la pièce
 
-La Boîte de réception affiche une seule carte **Pièce** en tête du lot de captures, avec les brouillons qu'elle a créés dessous :
+La Réception affiche une seule carte **Pièce** en tête du lot de captures, avec les brouillons qu'elle a créés dessous :
 
 - **Nouveaux objets** : chacun sous forme de brouillon dans la pièce, avec sa propre image, nom, marque, modèle et couleur remplis là où la photo les montrait. Acceptez, modifiez ou rejetez-les comme tout autre brouillon, ou utilisez **Accepter les noms** pour l'ensemble du lot. Un brouillon ressemblant à un objet déjà possédé est signalé comme doublon probable.
 - **Meubles de rangement** (étagères, bibliothèques, armoires, penderies, commodes) : **Ajouter comme lieu** transforme chacun en emplacement intérieur à la pièce, permettant d'y placer des objets. Les autres meubles (un canapé, un lit, une table) restent des brouillons comme tout autre objet.
