@@ -146,6 +146,15 @@ describe('the Discord message', () => {
     expect(p.content).toContain('\\`y\\`');
   });
 
+  it('leaves an @ inside a URL a person typed as it is, and quiets the mention beside it', () => {
+    const p = discordPayload(reminder('see https://evil.example/@here and @here'), PUBLIC_URL);
+    expect(p.content).toContain('https://evil.example/@here');
+    expect(p.content).not.toContain('https://evil.example/@\u2060here');
+    expect(p.content).toContain('and @\u2060here');
+    const s = slackPayload(reminder('https://x.example/@channel @channel'), PUBLIC_URL);
+    expect(s.text).toContain('https://x.example/@channel @\u2060channel');
+  });
+
   it("can't open a heading, a list or a numbered list at a line's start", () => {
     const mail: Message = {
       subject: 'Kept',
