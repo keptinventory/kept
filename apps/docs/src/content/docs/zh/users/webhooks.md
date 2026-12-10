@@ -7,6 +7,8 @@ description: "物品变化时向你自己的服务器发送带签名的 POST：�
 
 所有者和管理员在 **空间设置 → Webhooks** 中管理空间的 Webhook：**添加 Webhook**、填写地址，并选择它接收的事件。**设置 → 外部连接** 会列出你在各个空间中管理的 Webhook。
 
+空间还可以有一个**标签 webhook**：有人按下**打印**时，它的地址会收到标签的数据。它在自己的页面中设置，不属于上面的 webhook：参见[标签 Webhook](/zh/users/label-webhook/)。
+
 ## 事件
 
 | 事件 | 发送时机 |

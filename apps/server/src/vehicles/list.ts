@@ -21,7 +21,7 @@ import { correctedValueSql } from './meters.js';
 // they have nothing due.
 //
 // Filters (the `vehicles` surface): `q` (the name), `f.location`, `f.type`, `f.state` (default
-// `in_use`), `f.reading` (the estimate's advice: fresh · stale · unknown · none), `f.due`
+// `in_use`), `f.reading` (the estimate's advice: fresh, stale, unknown, none), `f.due`
 // (overdue: the next schedule is overdue; soon: it is due, or a document is expiring or
 // expired), each "is none of" when named in `not` (D205). Sorts: name (A to Z), lastReading
 // (newest first), nextDue (soonest first), location (then name); `dir` reverses.

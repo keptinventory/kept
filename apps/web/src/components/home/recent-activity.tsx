@@ -4,7 +4,7 @@
  * when and where, without the field changes).
  *
  * D240 (the approved Home design) adds:
- * - **All · Added · Moved · Checked** chips, each the feed's `kind` filter (@kept/shared
+ * - **All, Added, Moved, Checked** chips, each the feed's `kind` filter (@kept/shared
  *   ACTIVITY_KINDS), so "what did Alfred check yesterday" is one tap. A preview, not a list: the
  *   full list with its filters, search and pages is Activity.
  * - **Photos to review**, moved here from "Needs you": the newest open inbox items with their

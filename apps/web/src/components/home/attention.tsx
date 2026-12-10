@@ -4,7 +4,7 @@
  *
  * D240 (the approved Home design) replaced the row-per-kind panel with tiles that never move:
  *
- * - **Six fixed tiles:** overdue · due · expiring · lent out · uncertain · low stock. A zero shows
+ * - **Six fixed tiles:** overdue, due, expiring, lent out, uncertain, low stock. A zero shows
  *   muted and dashed, so a tile never jumps when its count changes. A tile whose module is off in
  *   every location (Lending, Consumables) is not shown: there is nothing it could count ("not applicable means hidden").
  * - **Borrowed in and long unseen** join after the six, only while they have a count, so the six

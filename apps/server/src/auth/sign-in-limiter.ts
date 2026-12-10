@@ -60,6 +60,9 @@ export function limiterKey(
     // 1.x (D248): testing a location's Paperless connection, and searching it, per person.
     | 'paperless-check'
     | 'paperless-search'
+    // kept#624: a label webhook's test send, per person; printing to it, per location.
+    | 'label-webhook-test'
+    | 'label-webhook-print'
     // Starts of "Set up again" for the authenticator app, per person.
     | 'two-factor-setup',
   ...parts: string[]

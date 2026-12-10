@@ -7,7 +7,7 @@ Kept ricorda chi ha i tuoi oggetti. Presta il trapano a un vicino con una scaden
 
 ## Attivalo
 
-Prestiti è un modulo: **Impostazioni del luogo → Cosa monitorare → Prestiti**. Fa parte dei preset **Famiglia** e **Completa**. Il luogo Personale di un nuovo account inizia su **Essenziali**, quindi attivalo lì se presti dal luogo Personale ([moduli e preset](/it/users/modules/)).
+Prestiti è un modulo: **Impostazioni del luogo → Cosa monitorare → Prestiti**. Fa parte dei preset **Famiglia** e **Completo**. Il luogo Personale di un nuovo account inizia su **Essenziali**, quindi attivalo lì se presti dal luogo Personale ([moduli e preset](/it/users/modules/)).
 
 Quando è disattivato, **Presta** su un oggetto e la pagina **Prestiti** lo indicano. Un proprietario o amministratore del luogo ha **Attiva qui i prestiti**: con un tocco si apre il modulo per prestare. Tutti gli altri vedono chi può attivarlo.
 

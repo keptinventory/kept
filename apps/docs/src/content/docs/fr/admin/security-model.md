@@ -24,7 +24,7 @@ Cela signifie pour vous : les requêtes ne s'exécutent jamais en tant que propr
 
 ## Clés et chiffrement
 
-- **`KEPT_SECRET_KEY`** scelle chaque valeur secrète : champs secrets des objets, clés IA, paramètres des canaux de notification, secrets de webhook, mots de passe des boîtes aux lettres électroniques entrantes, jetons API Paperless-ngx, clé privée web push, mot de passe de sauvegarde. AES-256-GCM
+- **`KEPT_SECRET_KEY`** scelle chaque valeur secrète : champs secrets des objets, clés IA, paramètres des canaux de notification, secrets de webhook, mots de passe des boîtes aux lettres électroniques entrantes, jetons API Paperless-ngx, secrets des webhooks d'étiquettes, clé privée web push, mot de passe de sauvegarde. AES-256-GCM
 avec une clé de données par ligne, chaque texte chiffré lié à sa table, sa ligne et son champ, de sorte qu'il ne puisse pas être échangé.
 - **`KEPT_AUTH_SECRET`** signe les sessions et les jetons. Il est séparé afin que l'un ou l'autre puisse être fait pivoter séparément.
 - **Générés au premier démarrage** lorsque les deux sont non définis, dans le volume de configuration (jamais le volume de données), avec une ligne de journal indiquant où. Définissez-les vous-même avec `kept admin gen-key` ; le démarrage refuse une clé inférieure à 32 octets, et refuse une clé définie sans l'autre.
@@ -35,6 +35,7 @@ avec une clé de données par ligne, chaque texte chiffré lié à sa table, sa 
 - **Les mots de passe des boîtes aux lettres électroniques entrantes sont en écriture seule :** le serveur, le nom d'utilisateur et le mot de passe d'une boîte aux lettres électroniques entrantes sont scellés ensemble ; la page affiche le serveur et le nom d'utilisateur, jamais le mot de passe.
 - **Les clés IA sont en écriture seule :** une fois enregistrées, Kept n'affiche que leurs quatre derniers caractères.
 - **Les jetons Paperless-ngx sont en écriture seule :** l'adresse Paperless et le jeton d'un lieu sont scellés ensemble ; la page affiche l'adresse, jamais le jeton, et le navigateur ne communique jamais avec Paperless en l'utilisant. Les miniatures et les téléchargements passent par Kept, après le contrôle d'accès propre à Kept.
+- **Le secret d'un webhook d'étiquettes est en écriture seule :** l'adresse, le nom d'en-tête, les paramètres et le secret du webhook d'étiquettes d'un lieu sont scellés ensemble, et une impression part vers la copie scellée, jamais vers l'adresse en clair que montre la page (une ligne modifiée en dehors de Kept est refusée tant qu'un propriétaire ou un administrateur ne l'a pas enregistrée de nouveau). La page affiche l'adresse, jamais le secret. Seul un propriétaire ou un administrateur peut le lire ou le modifier ; un jeton, jamais.
 
 ## Connexion
 
@@ -77,6 +78,8 @@ Telles qu'implémentées :
 | API et MCP, par jeton | 120 lectures et 30 écritures par minute |
 | Réinitialisation de mot de passe et lien magique | 3 par heure par compte |
 | Page d'un lien de partage | 60 vues par minute par lien |
+| Webhook d'étiquette, **Tester le webhook** | 6 par minute par personne |
+| Webhook d'étiquette, une impression | 30 par minute par lieu |
 
 Les limites sont stockées dans la base de données, donc les répliques les partagent. L'adresse du client provient du
 socket, ou de l'en-tête `X-Forwarded-For` uniquement lorsque la connexion provient d'une adresse figurant dans
@@ -84,7 +87,7 @@ socket, ou de l'en-tête `X-Forwarded-For` uniquement lorsque la connexion provi
 
 ## Requêtes sortantes (SSRF)
 
-Kept ne récupère que les adresses configurées par quelqu'un : l'URL de base d'un fournisseur d'IA, les webhooks, les notifications push,
+Kept ne récupère que les adresses configurées par quelqu'un : l'URL de base d'un fournisseur d'IA, les webhooks, le webhook d'étiquettes d'un lieu, les notifications push,
 un émetteur OIDC, les métadonnées d'un client OAuth, un serveur Homebox depuis lequel importer,
 les recherches de codes-barres,
 la vérification de mise à jour, la boîte aux lettres électroniques entrantes d'un lieu (IMAP) et le serveur Paperless-ngx d'un lieu. Chaque demande passe par le même garde-fou

@@ -24997,7 +24997,7 @@ msgstr "Raumfotos nach der Prüfung behalten"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "When you photograph a room, Kept cuts a picture for each thing it finds. Once you close the room in the inbox, the full photos are deleted, unless this is on: then they stay on the room's page."
-msgstr "Wenn du einen Raum fotografierst, schneidet Kept für jedes gefundene Ding ein Bild aus. Sobald du den Raum im Posteingang schließt, werden die ganzen Fotos gelöscht, außer dies ist an: dann bleiben sie auf der Seite des Raums."
+msgstr "Wenn du einen Raum fotografierst, schneidet Kept für jedes gefundene Ding ein Bild aus. Sobald du den Raum im Eingang schließt, werden die ganzen Fotos gelöscht, außer dies ist an: dann bleiben sie auf der Seite des Raums."
 
 #: src/map/card.tsx
 msgid "Photograph this room"
@@ -25022,11 +25022,11 @@ msgstr "Diesen Raum schließen?"
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {0}. The drafts and their pictures stay in the inbox."
-msgstr "Die Fotos bleiben bei {0}. Die Entwürfe und ihre Bilder bleiben im Posteingang."
+msgstr "Die Fotos bleiben bei {0}. Die Entwürfe und ihre Bilder bleiben im Eingang."
 
 #: src/components/inbox/room-review.tsx
 msgid "The full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Die ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Posteingang."
+msgstr "Die ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Eingang."
 
 #: src/components/inbox/room-review.tsx
 msgid "Room closed"
@@ -25038,7 +25038,7 @@ msgstr "Diese Fotos verwerfen?"
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos are deleted. Drafts already made stay in the inbox."
-msgstr "Die Fotos werden gelöscht. Schon angelegte Entwürfe bleiben im Posteingang."
+msgstr "Die Fotos werden gelöscht. Schon angelegte Entwürfe bleiben im Eingang."
 
 #: src/components/inbox/room-review.tsx
 msgid "Photos discarded"
@@ -25186,7 +25186,7 @@ msgstr "Raum gesendet"
 
 #: src/components/capture/capture-screen.tsx
 msgid "Kept lists what is in it in your Inbox."
-msgstr "Kept listet den Inhalt in deinem Posteingang auf."
+msgstr "Kept listet den Inhalt in deinem Eingang auf."
 
 #: src/components/capture/room-tray.tsx
 msgid "{n, plural, one {About # photo} other {About # photos}}"
@@ -29559,7 +29559,7 @@ msgstr "Foto {0} als Titelbild behalten"
 
 #: src/components/inbox/room-review.tsx
 msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Foto {n} bleibt als Titelbild bei {where}; die anderen ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Posteingang."
+msgstr "Foto {n} bleibt als Titelbild bei {where}; die anderen ganzen Fotos werden gelöscht. Die Entwürfe und ihre eigenen Bilder bleiben im Eingang."
 
 #: src/components/places/cover.tsx
 msgid "Photo {n}, the cover"
@@ -29571,7 +29571,7 @@ msgstr "Das Titelbild erscheint oben bei <0>{name}</0>, auf seiner Kachel, in de
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
-msgstr "Die Fotos bleiben bei {where}, Foto {n} als Titelbild. Die Entwürfe und ihre Bilder bleiben im Posteingang."
+msgstr "Die Fotos bleiben bei {where}, Foto {n} als Titelbild. Die Entwürfe und ihre Bilder bleiben im Eingang."
 
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"
@@ -30460,3 +30460,300 @@ msgstr "Die KI hat auf diesem Foto nichts gefunden"
 #: src/map/labels.ts
 msgid "Dishwasher"
 msgstr "Geschirrspüler"
+
+#. placeholder {0}: sent.copies ?? 1
+#: src/components/label-webhook/print-dialog.tsx
+msgid "{0, plural, one {# label sent to the printer} other {# labels sent to the printer}}"
+msgstr "{0, plural, one {# Etikett an den Drucker gesendet} other {# Etiketten an den Drucker gesendet}}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Add a parameter"
+msgstr "Parameter hinzufügen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "At most 500 characters."
+msgstr "Höchstens 500 Zeichen."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Change the webhook"
+msgstr "Webhook ändern"
+
+#. placeholder {0}: fmt.relative(w.updatedAt)
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changed {0}"
+msgstr "Geändert {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changing the URL or header removes the saved secret — enter it again to keep signing."
+msgstr "Wenn du die URL oder den Header änderst, wird das gespeicherte Geheimnis entfernt – gib es erneut ein, damit weiter signiert wird."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Copies"
+msgstr "Kopien"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Give the name and its value, or remove the row."
+msgstr "Gib Name und Wert an oder entferne die Zeile."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Header name"
+msgstr "Header-Name"
+
+#: src/components/label-webhook/words.ts
+msgid "Kept couldn't reach the receiver."
+msgstr "Kept konnte den Empfänger nicht erreichen."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't save the webhook"
+msgstr "Kept konnte den Webhook nicht speichern"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't send the sample"
+msgstr "Kept konnte das Beispiel nicht senden"
+
+#: src/components/history/labels.ts
+msgid "Label sent to the webhook"
+msgstr "Etikett an den Webhook gesendet"
+
+#: src/components/label-webhook/connection-settings.tsx
+#: src/components/location-settings.tsx
+#: src/routes/_app/settings.location.$id.label-webhook.tsx
+msgid "Label webhook"
+msgstr "Etiketten-Webhook"
+
+#: src/components/history/labels.ts
+msgid "Label webhook changed"
+msgstr "Etiketten-Webhook geändert"
+
+#: src/components/history/labels.ts
+msgid "Label webhook connected"
+msgstr "Etiketten-Webhook verbunden"
+
+#: src/components/history/labels.ts
+msgid "Label webhook disconnected"
+msgstr "Etiketten-Webhook getrennt"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook removed"
+msgstr "Etiketten-Webhook entfernt"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook saved"
+msgstr "Etiketten-Webhook gespeichert"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook set up"
+msgstr "Etiketten-Webhook eingerichtet"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
+msgstr "Buchstaben, Ziffern und Bindestriche, beginnend mit einem Buchstaben. Kein Name, den HTTP oder Kept selbst verwendet, etwa Host, Cookie, Content-* oder Kept-*."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No #fragment in the address."
+msgstr "Kein #Fragment in der Adresse."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No authentication"
+msgstr "Keine Authentifizierung"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No header"
+msgstr "Kein Header"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No secret"
+msgstr "Kein Geheimnis"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional name and value pairs, sent in every request. For example a printer name or a label size."
+msgstr "Optionale Name-Wert-Paare, die mit jeder Anfrage gesendet werden. Zum Beispiel ein Druckername oder eine Etikettengröße."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "Optional. Wird im Header oben gesendet und zum Signieren jeder Anfrage verwendet. Bei Authorization gib den ganzen Wert ein, zum Beispiel Bearer abc123."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. The header the secret travels in, for example Authorization."
+msgstr "Optional. Der Header, in dem das Geheimnis mitgeschickt wird, zum Beispiel Authorization."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter name {0}"
+msgstr "Parametername {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter value {0}"
+msgstr "Parameterwert {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameters"
+msgstr "Parameter"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print in browser instead"
+msgstr "Stattdessen im Browser drucken"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print label"
+msgstr "Etikett drucken"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "„Drucken“ öffnet für alle hier wieder den Druckdialog des Browsers. Das gespeicherte Geheimnis wird gelöscht."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "„Drucken“ sendet dann die Daten des Etiketts (Name, Kurz-ID, Ort) an eine Adresse, die du betreibst, etwa eine Druckbrücke oder n8n. Kept spricht nicht selbst mit dem Drucker."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "Druckbare Zeichen, kein Leerzeichen am Anfang oder Ende, höchstens 512."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove parameter {0}"
+msgstr "Parameter {0} entfernen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove secret"
+msgstr "Geheimnis entfernen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove the label webhook?"
+msgstr "Etiketten-Webhook entfernen?"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove webhook"
+msgstr "Webhook entfernen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Requests are sent unsigned and without authentication."
+msgstr "Anfragen werden ohne Signatur und ohne Authentifizierung gesendet."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Save the webhook again"
+msgstr "Webhook erneut speichern"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved – leave empty to keep it."
+msgstr "Gespeichert – leer lassen, um es zu behalten."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved settings need to be saved again"
+msgstr "Gespeicherte Einstellungen müssen erneut gespeichert werden"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Secret saved"
+msgstr "Geheimnis gespeichert"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Sending…"
+msgstr "Wird gesendet …"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Set up a webhook"
+msgstr "Webhook einrichten"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Signature only"
+msgstr "Nur Signatur"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Test webhook"
+msgstr "Webhook testen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "That name is used twice."
+msgstr "Dieser Name wird doppelt verwendet."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The label wasn't sent"
+msgstr "Das Etikett wurde nicht gesendet"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The printer didn't take the label"
+msgstr "Der Drucker hat das Etikett nicht angenommen"
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered {status} and refused the label."
+msgstr "Der Empfänger antwortete mit {status} und hat das Etikett abgelehnt."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to."
+msgstr "Der Empfänger hat mit einer Weiterleitung geantwortet, der Kept nicht folgt. Nutze die Adresse, auf die sie verweist."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't answer in time."
+msgstr "Der Empfänger hat nicht rechtzeitig geantwortet."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver didn't take the sample"
+msgstr "Der Empfänger hat das Beispiel nicht angenommen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver took the sample"
+msgstr "Der Empfänger hat das Beispiel angenommen"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret field was emptied: enter the secret again."
+msgstr "Das Geheimnisfeld wurde geleert: Gib das Geheimnis erneut ein."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is removed when you save."
+msgstr "Das Geheimnis wird beim Speichern entfernt."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The test sends a real sample label to the saved address. The receiver may really print a label."
+msgstr "Der Test sendet ein echtes Beispieletikett an die gespeicherte Adresse. Der Empfänger druckt möglicherweise wirklich ein Etikett."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "To the printer"
+msgstr "An den Drucker"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Webhook address"
+msgstr "Webhook-Adresse"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Where Kept sends the label. For example https://labels.example.com/print."
+msgstr "Wohin Kept das Etikett sendet. Zum Beispiel https://labels.example.com/print."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
+msgstr "Ohne Header-Name signiert das Geheimnis nur die Anfrage (Kept-Signature). Es wird nicht als Header gesendet."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "Nur Buchstaben, Ziffern und _ . -, bis zu 64 Zeichen."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "Geheimnis"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "Der Empfänger antwortete mit {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "Der Empfänger hat das Etikett nicht angenommen."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "Das gespeicherte Geheimnis wird entfernt"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+msgstr "Der gespeicherte Webhook lässt sich nicht lesen, entweder weil er nicht mehr mit seiner verschlüsselten Kopie übereinstimmt oder weil sich der geheime Schlüssel dieses Servers geändert hat, deshalb kann „Drucken“ nicht senden. Fülle ihn erneut aus und speichere, um ihn zu reparieren, oder entferne ihn. Das gespeicherte Geheimnis und die Parameter bleiben nicht erhalten: Gib sie erneut ein."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is sent in clear text"
+msgstr "Das Geheimnis wird im Klartext gesendet"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
+msgstr "Diese Adresse beginnt mit http://, deshalb kann jeder auf dem Netzwerkweg das Geheimnis und die Etikettendaten lesen. Verwende eine https://-Adresse, wenn der Empfänger sie anbietet."

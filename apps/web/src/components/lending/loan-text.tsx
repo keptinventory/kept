@@ -1,6 +1,6 @@
 /**
- * How a loan reads (D57): "With Murdock since 3 Oct · due 17 Oct" for a thing lent out, "From
- * Murdock since 10 Sep · due back 20 Oct" for one borrowed in, and copying T22's "polite
+ * How a loan reads (D57): "With Murdock since 3 Oct, due 17 Oct" for a thing lent out, "From
+ * Murdock since 10 Sep, due back 20 Oct" for one borrowed in, and copying T22's "polite
  * reminder", which Kept never sends (D57: Kept never messages people outside the household).
  */
 import type { LoanDirection } from '@kept/shared';

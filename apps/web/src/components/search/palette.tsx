@@ -1,5 +1,5 @@
 /**
- * The ⌘K command palette (frame 04 · 2; D24, D42): search as you type, jump to
+ * The ⌘K command palette (frame 04, 2; D24, D42): search as you type, jump to
  * a location or place, and a few actions, all by keyboard. The frame is React Aria's modal Dialog
  * (focus trapped, Escape closes, focus returns to where it was). Inside is an ARIA 1.2 combobox
  * with an always-open listbox: the input keeps focus, ↑↓ move the active option
@@ -277,7 +277,7 @@ export default function Palette({
       const step = e.key === 'ArrowDown' ? 1 : -1;
       setActive(enabled[(at + step + enabled.length) % enabled.length] ?? null);
     } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-      // ⌘↵ asks the assistant with the words typed (frame 04 · 2).
+      // ⌘↵ asks the assistant with the words typed (frame 04, 2).
       e.preventDefault();
       onAction('act:assistant');
     } else if (e.key === 'Enter') {

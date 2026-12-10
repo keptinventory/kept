@@ -1,5 +1,5 @@
 /**
- * Room photos: what a room capture is about to cost, shown before it is sent ("About 3 photos ·
+ * Room photos: what a room capture is about to cost, shown before it is sent ("About 3 photos,
  * up to ~31,000 tokens"). An upper bound, from the same estimators the server reserves with:
  * each photo is one read (its image, the room prompt, the whole JSON allowance), and more than
  * one photo adds one text-only merge. A model's reasoning is billed on top where it thinks.

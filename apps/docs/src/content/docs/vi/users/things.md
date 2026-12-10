@@ -23,7 +23,7 @@ Tên, **ID** và đường dẫn của nó nằm cạnh ảnh, hoặc phía trê
   ![Cùng hoạt động đó trong chủ đề tối](../../../../assets/screens/activity-desktop-dark.webp)
 
 - **Thùng rác** giữ đồ vật đã xóa trong 30 ngày; thành viên trở lên khôi phục, quản trị viên xóa vĩnh viễn.
-- **Mật khẩu và mã** (bản thiết lập Complete) là các trường bí mật: ẩn cho đến khi người được phép tiết lộ một cái, việc này được ghi lại.
+- **Mật khẩu và mã** (bản thiết lập Đầy đủ) là các trường bí mật: ẩn cho đến khi người được phép tiết lộ một cái, việc này được ghi lại.
 - **Liên kết** nối một đồ vật với đồ vật khác cùng địa điểm: phụ kiện, phụ tùng hoặc vật tư tiêu hao cho nó, đi kèm nó, thay thế nó, hoặc liên quan. Thêm hay gỡ một liên kết có thể hoàn tác trong 7 ngày. Một [ứng dụng đã kết nối hoặc token cá nhân](/vi/users/mcp-clients/) cũng thêm và gỡ liên kết: bằng công cụ `link_things` và `unlink_things`, hoặc `POST /api/v1/things/{id}/links` và `DELETE /api/v1/thing-links/{linkId}`. Liên kết Paperless chỉ tạo trong ứng dụng.
 
 Người xem thấy cùng trang nhưng không có hành động trừ **Sao chép liên kết**.
@@ -37,7 +37,7 @@ Thành viên trở lên dùng **Thêm kích thước** hoặc **Thay đổi**; c
 
 - **Khi chuyển nó** tới chỗ có kích thước bên trong, cửa sổ cho biết nó có vừa không, xoay một
   phần tư nếu cần, hoặc quá lớn bao nhiêu ở mỗi cạnh ("Rộng quá 4 cm"). Nó không bao giờ chặn việc
-  chuyển. Xem [Địa điểm](/vi/users/locations/).
+  chuyển. Xem [Kích thước: có vừa ở đây không?](/vi/users/locations/#kích-thước-có-vừa-ở-đây-không).
 - **Trong tủ rack**, **Trong tủ rack** cho biết khi thiết bị quá rộng hoặc quá sâu.
 - **Trên bản đồ** nó được vẽ đúng kích thước.
 

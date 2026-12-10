@@ -12,7 +12,7 @@ import { useInboxRun } from './actions';
 import type { ItemProps } from './item-card';
 import { BlockedReason, ItemShell } from './shell';
 
-/** "US dollar · USD", in the reader's language. */
+/** "US dollar, USD", in the reader's language. */
 function useCurrencyName() {
   const { i18n } = useLingui();
   return (code: string) => {

@@ -35,7 +35,7 @@ why the database itself must stay private to the server.
 ## Keys and encryption
 
 - **`KEPT_SECRET_KEY`** seals every secret value: secret fields on things, AI keys, notification
-  channel settings, webhook secrets, email-in mailbox passwords, Paperless-ngx API tokens, the
+  channel settings, webhook secrets, email-in mailbox passwords, Paperless-ngx API tokens, label webhook secrets, the
   web push private key, the backup password. AES-256-GCM
   with a per-row data key, each ciphertext bound to its table, row and field, so one can't be
   swapped for another.
@@ -55,6 +55,11 @@ why the database itself must stay private to the server.
 - **Paperless-ngx tokens are write-only:** a location's Paperless address and token are sealed
   together; the page shows the address, never the token, and the browser never talks to Paperless
   with it. Thumbnails and downloads come through Kept, after Kept's own access check.
+- **A label webhook's secret is write-only:** a location's label webhook address, header name,
+  parameters and secret are sealed together, and a print is sent to the sealed copy, never to the
+  plain address the page shows (a row changed outside Kept is refused until an owner or admin saves
+  it again). The page shows the address, never the secret. Only an owner or admin can read or change
+  it; a token never can.
 
 ## Signing in
 
@@ -130,6 +135,8 @@ As built:
 | API and MCP, per token | 120 reads and 30 writes a minute |
 | Password reset and magic link | 3 an hour per account |
 | A share link's page | 60 views a minute per link |
+| Label webhook, **Test webhook** | 6 a minute per person |
+| Label webhook, a print | 30 a minute per location |
 
 Limits are kept in the database, so replicas share them. The client's address comes from the
 socket, or from `X-Forwarded-For` only when the connection is from an address in
@@ -137,7 +144,7 @@ socket, or from `X-Forwarded-For` only when the connection is from an address in
 
 ## Outbound requests (SSRF)
 
-Kept fetches only addresses someone configured: an AI provider's base URL, webhooks, push,
+Kept fetches only addresses someone configured: an AI provider's base URL, webhooks, a location's label webhook, push,
 an OIDC issuer, an OAuth client's metadata, a Homebox server to import from, barcode lookups,
 the update check, a location's email-in mailbox (IMAP) and a location's Paperless-ngx. Each goes through the same guard
 ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):

@@ -1,5 +1,5 @@
 /**
- * A place's page has List · Grid · Map like its location's (#190), and its map opens on the
+ * A place's page has List, Grid, Map like its location's (#190), and its map opens on the
  * place: a floor on that floor, a room focused, a drawn place selected in its room, a place that
  * isn't drawn on its room with a note, and a place the map doesn't have explained with a link to
  * the location's map. Any map paints its controls before the 3D engine starts, a frame later.
