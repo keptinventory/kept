@@ -25,6 +25,7 @@ import {
 import { providerKeyAad } from '../ai/db-keys.js';
 import { createAiDeps } from '../ai/routes.js';
 import { type Keyring, seal } from '../crypto/envelope.js';
+import { JOB_POLICIES } from '../jobs/policies.js';
 import { type LoopDeps, RetryTurn, runTurn } from './loop.js';
 import { argsHash, type ConfirmItem, confirmProposals } from './proposals.js';
 import { turnJobData } from './turn-job.js';
@@ -1192,6 +1193,22 @@ describe('privacy, pauses and redaction', () => {
     expect(cancelled.status).toBe('cancelled');
     expect(await run(louis, turnId)).toEqual({ status: 'skipped', why: 'not_runnable' });
     expect(prompts).toHaveLength(0);
+  });
+
+  it('a running turn is left alone until its job could have expired, then taken over (#610)', async () => {
+    const { turnId } = await ask(louis, 'Stuck?');
+    await own(db, `UPDATE public.assistant_turns SET status = 'running' WHERE id = $1`, [turnId]);
+    const expiry = JOB_POLICIES['assistant-turn'].expireInSeconds * 1000;
+    const later = (ms: number) => ({ ...loop, now: () => new Date(Date.now() + ms) });
+    // Past the old 200 s, still inside the job's expiry: its first job may still be waiting.
+    expect(await runTurn(later(expiry - 60_000), scopeOf(louis), { turnId, locale: 'en' })).toEqual(
+      { status: 'skipped', why: 'not_runnable' },
+    );
+    expect(prompts).toHaveLength(0);
+    script.push(answer('Taken over.'));
+    expect(await runTurn(later(expiry + 60_000), scopeOf(louis), { turnId, locale: 'en' })).toEqual(
+      { status: 'done' },
+    );
   });
 
   it('Home’s cap paused: POST …/turns answers 409 ai_paused', async () => {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   AI_TASKS,
+  AI_WAIT_SECONDS,
+  aiWaitSeconds,
   budgetTaskOf,
   COST_SOURCES,
   concurrencyOf,
@@ -9,6 +11,7 @@ import {
   DEFAULT_MODELS,
   DEFAULT_REASONING,
   detectKind,
+  EMBED_WAIT_SECONDS,
   estimateImageTokens,
   estimateTextTokens,
   KIND_CONCURRENCY,
@@ -96,6 +99,19 @@ describe('defaults', () => {
   it('reasons low by default, with none on offer', () => {
     expect(REASONING_LEVELS).toEqual(['none', 'minimal', 'low', 'medium', 'high']);
     expect(DEFAULT_REASONING).toBe('low');
+  });
+
+  it('waits 80 s for an answer unless the provider says otherwise, 10 s to 4 minutes (#610)', () => {
+    expect(AI_WAIT_SECONDS).toEqual({ default: 80, min: 10, max: 240 });
+    expect(Object.isFrozen(AI_WAIT_SECONDS)).toBe(true);
+    expect(aiWaitSeconds(200)).toBe(200);
+    expect(aiWaitSeconds(10)).toBe(10);
+    expect(aiWaitSeconds(240)).toBe(240);
+    for (const v of [undefined, null, 9, 241, 80.5, Number.NaN, '120']) {
+      expect(aiWaitSeconds(v), String(v)).toBe(80);
+    }
+    // Embeddings keep their own 80 s whatever a provider's wait for answers.
+    expect(EMBED_WAIT_SECONDS).toBe(80);
   });
 
   it('has a data-use note key per kind', () => {

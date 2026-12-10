@@ -10661,6 +10661,10 @@ msgstr "请输入数字。"
 msgid "Enter a web address starting with https://."
 msgstr "请输入以 https:// 开头的网址。"
 
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "请输入整数秒数，{min} 到 {max}。"
+
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
 #: src/components/things/edit-form.tsx
@@ -13380,6 +13384,10 @@ msgstr "维修中（{0}）"
 #: src/components/home/install-sheet.tsx
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "在 Mac 版 Safari 中，选择<0>文件 › 添加到程序坞</0>。"
+
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "单位为秒，默认 {usual}。需要先加载的本地模型可能需要更长时间。"
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
@@ -31416,6 +31424,10 @@ msgstr "VIN"
 #: src/components/tags/palette.ts
 msgid "Violet"
 msgstr "紫罗兰色"
+
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "等待回答的时间"
 
 #: src/components/export/labels.ts
 msgid "Waiting"
