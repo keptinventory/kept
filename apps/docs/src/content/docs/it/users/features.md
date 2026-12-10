@@ -58,6 +58,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Il codice QR contiene il link o **Solo il
   codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. Modulo: Etichette e codici QR.
+- **[Stampa verso un webhook](/it/users/label-webhook/)**: **Stampa** invia i dati di un'etichetta a un indirizzo che imposti, per esempio uno script che comanda la tua stampante, invece di aprire la finestra di stampa del browser. Un'etichetta per stampa. Modulo: Etichette e codici QR.
 - **[Sessioni di scansione](/it/users/scanning-sessions/)**: conta una mensola, impacchetta una scatola, sposta una pila, una
   scansione dopo l'altra.
 - **[Scorciatoie dello scanner](/it/users/phone-app/)**: tieni premuta l'icona dell'app

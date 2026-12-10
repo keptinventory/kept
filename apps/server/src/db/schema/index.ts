@@ -14,6 +14,7 @@ export * from './floor-plans.js';
 export * from './fuel.js';
 export * from './imports.js';
 export * from './kits.js';
+export * from './label-webhooks.js';
 export * from './labels.js';
 export * from './lending.js';
 export * from './mailboxes.js';

@@ -44,6 +44,8 @@ images, **Partager en images** fait un PNG par étiquette. Le ruban étroit n’
 porte l’identifiant court en gros à la place : le scanner le lit dans le texte ([Lire un code sans QR
 code](#scanner-un-code-sans-qr-code)).
 
+Un lieu peut envoyer chaque étiquette à un service qui vous appartient, au lieu de la boîte de dialogue d'impression du navigateur : voir [Webhook d’étiquettes](/fr/users/label-webhook/).
+
 **Le code QR contient**, sous le support d’étiquettes pour les supports avec code QR : **Le lien** (par défaut), que l’appareil photo de n’importe quel téléphone ouvre, ou **Le code seul** : l’identifiant court seul, un code QR bien plus petit, plus facile à imprimer et à scanner sur de petites étiquettes. Seul le scanner de Kept lit une étiquette avec le code seul ; l’appareil photo d’un téléphone n’affiche que le texte. Les étiquettes des deux sortes continuent de fonctionner, et le choix est retenu sur ce navigateur, comme le support.
 
 ### Vos propres planches

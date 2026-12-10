@@ -9,6 +9,7 @@ import { Link, type LinkProps, useRouter } from '@tanstack/react-router';
 import {
   type ComponentProps,
   createContext,
+  type MouseEventHandler,
   type ReactNode,
   useCallback,
   useContext,
@@ -651,7 +652,13 @@ export function LinkButton({
   size = 'default',
   className,
   ...props
-}: LinkProps & { variant?: ButtonVariant; size?: ButtonSize; className?: string }) {
+}: LinkProps & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+  /** Runs before the navigation; `preventDefault()` keeps the link from going. */
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+}) {
   return <Link {...props} className={cn(buttonClass(variant, size), className)} />;
 }
 

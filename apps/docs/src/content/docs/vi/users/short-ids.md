@@ -29,6 +29,8 @@ Các loại giấy nhãn (khi **Đơn vị đo** là **Hệ Anh** trong Cài đ�
 
 Cuộn và dây in một nhãn mỗi trang, ở kích thước của nhãn: trong hộp thoại in, chọn máy in nhãn của bạn và kích thước đó. Với ứng dụng máy dán nhãn nhận hình ảnh, **Chia sẻ dưới dạng hình ảnh** tạo một PNG cho mỗi nhãn. Dây hẹp không có chỗ cho mã QR quét được, nên nó mang ID ngắn to thay vào đó: bộ quét đọc nó từ văn bản ([Quét mã không có mã QR](#quét-mã-không-có-mã-qr)).
 
+Một địa điểm có thể gửi từng nhãn đến một dịch vụ riêng thay cho hộp thoại in của trình duyệt: xem [Webhook nhãn](/vi/users/label-webhook/).
+
 **Mã QR chứa**, bên dưới loại nhãn, với các loại nhãn có mã QR: **Liên kết** (mặc định), mà camera của bất kỳ điện thoại nào cũng mở được, hoặc **Chỉ mã**: chỉ riêng ID ngắn, một mã QR nhỏ hơn nhiều, dễ in và dễ quét hơn trên nhãn nhỏ. Chỉ máy quét của Kept đọc được nhãn chỉ có mã; camera điện thoại chỉ hiện chữ. Nhãn của cả hai kiểu vẫn hoạt động, và lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn.
 
 ### Tờ nhãn của riêng bạn

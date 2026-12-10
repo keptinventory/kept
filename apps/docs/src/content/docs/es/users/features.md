@@ -56,6 +56,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el
   código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. Módulo: Etiquetas y códigos QR.
+- **[Imprimir a un webhook](/es/users/label-webhook/)**: **Imprimir** envía los datos de una etiqueta a una dirección que configuras, por ejemplo un script que maneja tu impresora, en lugar de abrir el diálogo de impresión del navegador. Una etiqueta por impresión. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
 - **[Accesos al escáner](/es/users/phone-app/)**: mantén pulsado el icono de la aplicación

@@ -24,6 +24,8 @@ Die Etikettenmaterialien (mit **Einheiten** auf **Imperial** unter Einstellungen
 
 Rollen und Band drucken ein Etikett pro Seite, in der Größe des Etiketts: im Druckdialog den Etikettendrucker und diese Größe wählen. Für eine Etikettierer-App, die Bilder nimmt, macht **Als Bilder teilen** ein PNG pro Etikett. Schmales Band hat keinen Platz für einen scannbaren QR-Code, daher trägt es stattdessen die kurze ID groß: der Scanner liest sie aus dem Text ([Scannen eines Codes ohne QR-Code](#scannen-eines-codes-ohne-qr-code)).
 
+Ein Standort kann jedes Etikett statt über den Druckdialog des Browsers an einen eigenen Dienst senden: siehe [Etiketten-Webhook](/de/users/label-webhook/).
+
 **Der QR-Code enthält**, unter dem Etikettenmaterial bei Materialien mit QR-Code: **Den Link** (die Voreinstellung), den jede Handykamera öffnet, oder **Nur den Code**: die kurze ID allein, ein viel kleinerer QR-Code, der sich auf kleinen Etiketten leichter drucken und scannen lässt. Ein Etikett nur mit dem Code liest nur der Scanner von Kept; eine Handykamera zeigt nur den Text. Etiketten beider Arten funktionieren weiter, und die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial.
 
 ### Eigene Bögen
