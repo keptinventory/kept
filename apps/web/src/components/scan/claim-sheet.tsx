@@ -6,7 +6,7 @@
  * leads with that place.
  *
  * Online, the claim is `POST /codes/:code/claim`; a 409 `label_claimed` means another phone won:
- * "This label was claimed on another phone for 'Camping box'" · Open that box · Use another label.
+ * "This label was claimed on another phone for 'Camping box'", Open that box, Use another label.
  * Offline (or when the call can't reach the server) the claim is a `claim_label` op in the queue,
  * pending until it syncs; the server decides who wins then (D112), and a loss comes back as a
  * notice.

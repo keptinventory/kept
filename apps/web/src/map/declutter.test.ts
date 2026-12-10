@@ -16,7 +16,7 @@ describe('declutter (map labels never overlap)', () => {
   });
 
   it('hides the lower priority of two that overlap: a room name beats contents', () => {
-    // "TV unit · 5" written over "Living room": the room's name stays.
+    // "TV unit, 5" written over "Living room": the room's name stays.
     const shown = declutter([box(40, 40, P.contents), box(60, 45, P.room)], VIEW);
     expect(shown).toEqual([false, true]);
   });

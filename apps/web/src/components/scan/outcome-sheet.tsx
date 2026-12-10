@@ -6,7 +6,7 @@
  *
  * - open (a Kept code) → the caller has already opened it; only an old label shows here (5c);
  * - claim → claim-sheet.tsx; several old labels → legacy-picker.tsx; a product → barcode-sheet.tsx;
- * - not in your Kept · not on this phone · not a Kept label → what it is, Scan again, Done.
+ * - not in your Kept, not on this phone, not a Kept label → what it is, Scan again, Done.
  *
  * A code read from its printed text with no QR (#303) answers here only when it can't simply
  * open: `PrintedCodeAnswer`.

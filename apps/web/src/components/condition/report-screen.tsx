@@ -50,7 +50,7 @@ import { ConditionPdfSheet } from './pdf-sheet';
 
 const PILL_TONE = { good: 'ok', fair: 'warn', poor: 'warn', damaged: 'danger' } as const;
 
-/** The report's title: "Move-in · 1 Sept 2026". */
+/** The report's title: "Move-in, 1 Sept 2026". */
 function useTitleOf() {
   const kinds = useConditionKindLabels();
   const dates = useConditionDates();

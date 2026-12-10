@@ -1,5 +1,5 @@
 /**
- * The signed-in frame. Phone: bottom tabs Home · Search · Capture · Inbox · More.
+ * The signed-in frame. Phone: bottom tabs Home, Search, Capture, Inbox, More.
  * 768 px and up: a sidebar with the entries, the locations list and the footer (version and
  * the Source code link, D147). The sidebar folds to an icon rail (D198): a button at its foot or
  * ⌘\ / Ctrl+\, remembered per device; tablets start on the rail. Entries whose step isn't built

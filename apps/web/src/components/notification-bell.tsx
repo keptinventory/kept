@@ -3,7 +3,7 @@
  * the app bar and desktop top bar). It opens the notification centre and shows the
  * unread count from `GET /api/v1/notifications/count` as a badge, the way the rail shows the
  * Inbox's (D198). Hidden on the centre itself, whose header carries its settings instead
- * (frame "7 · Notification centre").
+ * (frame "7, Notification centre").
  *
  * The page header (components/page.tsx) places it: after Scan on a phone, and between the search
  * field and Capture from 768 px, as the top bar does.

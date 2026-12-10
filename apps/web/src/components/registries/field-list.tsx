@@ -1,7 +1,7 @@
 /**
- * A type's or place kind's fields (frame 06 · 5): inherited fields first,
+ * A type's or place kind's fields (frame 06, 5): inherited fields first,
  * headed by the type they come from; then the type's own; then each field group's (D192), headed
- * "Device group · shared by …"; then archived fields (D92), which can be restored.
+ * "Device group, shared by …"; then archived fields (D92), which can be restored.
  *
  * Each row: label, kind (with unit and "repeatable"), required, and a note. A secret field shows a
  * lock; who may reveal it, and its policy, are the account owner's to set (D177), so the Policy

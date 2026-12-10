@@ -69,7 +69,7 @@ Chi tiết đầy đủ: [tìm kiếm](/vi/users/search/).
 
 ## Phương tiện và máy móc
 
-Bất kỳ đồ vật nào có loại được đo (mô tô, máy phát điện, nồi hơi) có **Đồng hồ đo**: ghi đọc, ghi bảo dưỡng, đặt lịch trình theo ngày hoặc theo đọc, và ghi nhiên liệu. **Phương tiện** (Hộ gia đình và Hoàn chỉnh) tập hợp các phương tiện ở một nơi, mỗi cái có tab cho tổng quan, đọc số, dịch vụ, tài liệu, chi phí và, trên Hoàn chỉnh, nhiên liệu.
+Bất kỳ đồ vật nào có loại được đo (mô tô, máy phát điện, nồi hơi) có **Đồng hồ đo**: ghi đọc, ghi bảo dưỡng, đặt lịch trình theo ngày hoặc theo đọc, và ghi nhiên liệu. **Phương tiện** (Hộ gia đình và Đầy đủ) tập hợp các phương tiện ở một nơi, mỗi cái có tab cho tổng quan, đọc số, dịch vụ, tài liệu, chi phí và, trên Đầy đủ, nhiên liệu.
 
 Chi tiết đầy đủ: [phương tiện và máy móc](/vi/users/vehicles/).
 

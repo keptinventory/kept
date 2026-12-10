@@ -33,7 +33,7 @@ I link usano gli ID, mai il percorso, quindi spostare un oggetto non rompe mai u
 
 ## Mobili con vani
 
-Uno scaffale a cubi, una libreria o una cassettiera è un posto, e ogni cubo, ripiano o cassetto è un posto al suo interno, con il suo nome, la sua etichetta e, se vuoi, il suo codice.
+Uno scaffale a cubi, una libreria o una cassettiera è un posto, e ogni cubo, ripiano o cassetto è un posto al suo interno, con il suo nome, la sua etichetta e, se vuoi, il suo codice. Anche un armadio rack è un mobile, misurato in unità rack ([Armadi rack](#armadi-rack)).
 
 - **Aggiungi qui → Stanza o punto → Mobile con vani…** crea il mobile e tutti i suoi vani in un solo passo. Scegli un modello: scaffale a cubi 1 × 4, 2 × 2, 2 × 4, 4 × 4 o 2 × 8, libreria (6 ripiani), cassettiera (9) o scaffalatura (4). Cambia il numero di ripiani o cassetti prima di aggiungerlo. Il tipo del mobile è **Mobili**; i suoi vani sono **Vano**, **Ripiano** o **Cassetto**.
 - **Come sta:** uno scaffale a cubi non quadrato può stare **In piedi** o giacere **Sdraiato**. Un 2 × 4 in piedi è 4 file di 2; sdraiato, 2 file di 4. I vani sono costruiti come sta.
@@ -107,7 +107,7 @@ Un armadio rack da 19 o da 10 pollici è un mobile misurato in unità rack (U). 
 - Le **app AI** possono fare lo stesso: `create_place` prende un modello di armadio con `units` e
   `numbering`; `update_place` prende `rack` (`units`, `numbering`, `width` 19 o 10, `mount` floor
   o wall) per impostare un luogo come armadio rack o modificarne uno; `update_thing` prende
-  `rack_units` e `rack_at`; e `search_things` trova l’apparato a un indirizzo.
+  `rack_units` e `rack_at`; e `search_things` trova l’apparato a un indirizzo ([Client MCP](/it/users/mcp-clients/#gli-strumenti)).
 
 ## La sua icona
 
@@ -124,7 +124,7 @@ Ogni luogo può avere una sua icona, così Casa, Garage e un box si distinguono.
 
 ## Misure: ci sta qui?
 
-Un posto può avere delle misure, e anche un oggetto ([Oggetti](/it/users/things/)), così Kept ti
+Un posto può avere delle misure, e anche un oggetto ([Oggetti](/it/users/things/#dimensioni)), così Kept ti
 dice se una cosa ci sta prima di spostarla.
 
 - **L’interno di un posto:** nella sua pagina, **Dimensioni → Aggiungi le misure**: larghezza,
@@ -143,7 +143,7 @@ dice se una cosa ci sta prima di spostarla.
   spostamento: una scatola morbida si schiaccia, un coperchio si toglie. Se manca una misura, non
   dice niente.
 - **Le stanze** qui non hanno misure: la misura di una stanza è il suo rettangolo sulla
-  [mappa](/it/users/location-map/).
+  [mappa](/it/users/location-map/#la-vera-misura-di-una-stanza).
 - **Armadi rack:** un apparato con misure viene confrontato con larghezza e profondità del rack
   (l’altezza sono le sue unità). L’apertura di un rack da 19 pollici è 450 mm, a meno che tu non
   gli dia un interno; la profondità conta quando la indichi. La pagina del rack, **Posizionalo** e
@@ -151,12 +151,12 @@ dice se una cosa ci sta prima di spostarla.
   perché un apparato profondo può sporgere dietro.
 - **App di IA:** `add_thing` e `update_thing` accettano `size` (le misure esterne) e `inside`,
   e `update_place` accetta `inside` e `outside`, ciascuno `[larghezza, profondità, altezza]` in
-  millimetri, null per cancellarne uno; `get_thing` li restituisce ([Client MCP](/it/users/mcp-clients/)).
+  millimetri, null per cancellarne uno; `get_thing` li restituisce ([Client MCP](/it/users/mcp-clients/#gli-strumenti)).
 
 ## La sua posizione
 
 La posizione di un luogo permette a **Suggerisci dove sono** di **Acquisisci** di sceglierlo quando
-sei lì ([Kept sul tuo telefono](/it/users/phone-app/)).
+sei lì ([Kept sul tuo telefono](/it/users/phone-app/#fotocamera-galleria-e-scansione)).
 
 - **Impostarla:** **Impostazioni del luogo → Generali → Posizione**, per proprietari e
   amministratori. **Usa dove sono ora** legge una volta la posizione del telefono (prima il browser

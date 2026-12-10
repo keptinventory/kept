@@ -3,7 +3,7 @@ title: Veicoli e macchine
 description: "Registra le letture, i servizi e il carburante per qualsiasi cosa misurata: auto, generatori, caldaie. Pianificazioni per data o per lettura, pianificazioni iniziali, consumabili da scorta e rapporto storico."
 ---
 
-Kept tiene traccia di qualsiasi cosa con un contatore: un'auto, un generatore, una caldaia, un tosaerba. Un oggetto il cui tipo è misurato ottiene **Contatori**: letture, servizi e pianificazioni. **Veicoli** (predefiniti Domestico e Completo) riunisce tutti i veicoli in un unico posto, ciascuno con schede per panoramica, letture, servizi, documenti, costi e, su Completo, carburante.
+Kept tiene traccia di qualsiasi cosa con un contatore: un'auto, un generatore, una caldaia, un tosaerba. Un oggetto il cui tipo è misurato ottiene **Contatori**: letture, servizi e pianificazioni. **Veicoli** (predefiniti Famiglia e Completo) riunisce tutti i veicoli in un unico posto, ciascuno con schede per panoramica, letture, servizi, documenti, costi e, su Completo, carburante.
 
 Questa pagina riguarda la registrazione delle letture e dei servizi, le pianificazioni, il carburante e il rapporto storico. Per le forme sulla mappa che un veicolo può trasportare, vedere [forme sulla mappa](/it/users/map-shapes/).
 

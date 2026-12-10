@@ -206,7 +206,7 @@ La página de IA no tiene botón para borrar una clave guardada; reemplázala, p
 ubicación.
 
 :::note[ChatGPT o Claude como cliente]
-"Conectar ChatGPT o Claude" (el ajuste preestablecido Complete) funciona al revés: tu aplicación de
+"Conectar ChatGPT o Claude" (el ajuste preestablecido Completo) funciona al revés: tu aplicación de
 IA lee y actualiza Kept mediante MCP, usando su propio modelo y suscripción, con un token que creas
 en **Configuración → Conexiones**. Consulta [conectar aplicaciones de IA](/es/users/mcp-clients/) y, para
 los detalles, [MCP](/es/developers/mcp/).

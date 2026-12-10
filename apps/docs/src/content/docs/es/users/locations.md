@@ -85,7 +85,8 @@ Los enlaces usan IDs, nunca la ruta, así que mover un objeto nunca rompe un enl
 ## Muebles con compartimentos
 
 Un estante de cubos, una estantería o una cómoda es un lugar, y cada cubo, estante o cajón es un
-lugar dentro de él, con su propio nombre, etiqueta y, si quieres, su propio código.
+lugar dentro de él, con su propio nombre, etiqueta y, si quieres, su propio código. Un bastidor de servidores también es un mueble, medido en unidades
+de rack ([Bastidores](#bastidores)).
 
 - **Añadir aquí → Sala o lugar → Mueble con compartimentos…** crea el mueble y todos sus
   compartimentos en un solo paso. Elige una plantilla: un estante de cubos 1 × 4, 2 × 2, 2 × 4, 4 × 4 o 2 × 8,
@@ -206,7 +207,7 @@ objeto dentro: cuántas unidades ocupa y en qué unidad empieza.
 - **Las apps de IA** pueden hacer lo mismo: `create_place` acepta una plantilla de bastidor con
   `units` y `numbering`; `update_place` acepta `rack` (`units`, `numbering`, `width` 19 o 10,
   `mount` floor o wall) para configurar un lugar como bastidor o cambiarlo; `update_thing` acepta
-  `rack_units` y `rack_at`; y `search_things` encuentra el equipo en una dirección.
+  `rack_units` y `rack_at`; y `search_things` encuentra el equipo en una dirección ([Clientes MCP](/es/users/mcp-clients/#las-herramientas)).
 
 ## Su icono
 
@@ -223,7 +224,7 @@ Cada ubicación puede tener su propio icono, para que Casa, Garaje y un trastero
 
 ## Medidas: ¿cabe aquí?
 
-Un lugar puede tener medidas, y un objeto también ([Objetos](/es/users/things/)), así Kept te dice
+Un lugar puede tener medidas, y un objeto también ([Objetos](/es/users/things/#tamaño)), así Kept te dice
 si algo cabe antes de moverlo.
 
 - **El interior de un lugar:** en su página, **Tamaño → Añadir medidas**: su ancho, fondo y alto
@@ -242,7 +243,7 @@ si algo cabe antes de moverlo.
   sobran 2 cm de alto**. Kept nunca lo tumba de lado ni impide el movimiento: una caja blanda cede
   y una tapa se quita. Si falta una medida, no dice nada.
 - **Las habitaciones** no tienen medidas aquí: su tamaño es su rectángulo en el
-  [mapa](/es/users/location-map/).
+  [mapa](/es/users/location-map/#el-tamaño-real-de-una-habitación).
 - **Bastidores:** el equipo con medidas se compara con el ancho y el fondo del bastidor (su alto son
   sus unidades). La abertura de un bastidor de 19 pulgadas es de 450 mm salvo que le des un
   interior; su fondo cuenta cuando se lo das. La página del bastidor, **Colocarlo** y la del objeto
@@ -250,12 +251,12 @@ si algo cabe antes de moverlo.
   sobresalir por detrás.
 - **Apps de IA:** `add_thing` y `update_thing` aceptan `size` (sus medidas por fuera) e
   `inside`, y `update_place` acepta `inside` y `outside`, cada uno `[ancho, fondo, alto]` en
-  milímetros, null para borrar uno; `get_thing` los devuelve ([Clientes MCP](/es/users/mcp-clients/)).
+  milímetros, null para borrar uno; `get_thing` los devuelve ([Clientes MCP](/es/users/mcp-clients/#las-herramientas)).
 
 ## Su posición
 
 La posición de una ubicación permite que **Sugerir dónde estoy** de Capturar la elija cuando estás
-allí ([Kept en tu teléfono](/es/users/phone-app/)).
+allí ([Kept en tu teléfono](/es/users/phone-app/#cámara-galería-y-escaneo)).
 
 - **Configurarla:** **Configuración de ubicación → General → Posición**, para propietarios y
   administradores. **Usar dónde estoy ahora** lee la posición del teléfono una vez (el navegador

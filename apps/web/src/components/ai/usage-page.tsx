@@ -1,11 +1,11 @@
 /**
  * AI usage (D206): how much AI was used, what it cost, who paid, and every
- * call. One page per scope: **Me** (everyone) · each **location** you administer · **Account**
+ * call. One page per scope: **Me** (everyone), each **location** you administer, **Account**
  * (its owner) at `/settings/ai/usage?scope=…&location=<id>`, and **Instance** at `/admin/ai/usage`
  * (per-account totals and the calls the instance key paid, with no location detail). The switch
  * shows only the scopes you have.
  *
- * In order: the paused banner; the period (This month "so far" · Last month · Last 3 months ·
+ * In order: the paused banner; the period (This month "so far", Last month, Last 3 months,
  * Custom, on Kept's calendar); totals and the caps; charts with their tables; outcome counts that
  * filter the list; and the call list on the filter strip with Export CSV. Periods are calendar
  * months in UTC, as caps are (D188). Everything is in the URL.

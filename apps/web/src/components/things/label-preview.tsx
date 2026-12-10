@@ -12,10 +12,13 @@
 import { labelStock } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { captureApi, captureKeys } from '@/api/capture/queries';
 import type { CreateLabelBatchBody } from '@/api/capture/types';
 import { PrinterIcon, ShareIcon } from '@/components/icons';
+import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
+import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import { useLabelMeasure } from '@/components/labels/fit';
 import { LabelCell } from '@/components/labels/label-cell';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
@@ -26,13 +29,23 @@ import { LinkButton, LoadingRows, Notice, useErrorText } from '@/components/page
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { canShareType } from '@/lib/files';
+import { useLocationName } from '@/lib/labels';
+import { isPlainClick } from '@/lib/plain-click';
 import { useThingCtx } from './context';
 
 /** The preview's width on screen, in CSS pixels: the label is zoomed to it. */
 const WIDTH = 260;
 
 export default function LabelPreview() {
-  const { thing } = useThingCtx();
+  const { thing, location } = useThingCtx();
+  const navigate = useNavigate();
+  const locationName = useLocationName()(location);
+  // With a label webhook set up (every member may ask), Print sends there; else the batch builder.
+  const route = useWebhookRoute(thing.locationId);
+  const viaWebhook = route.configured;
+  const [printing, setPrinting] = useState(false);
+  const toBuilder = () =>
+    void navigate({ to: '/labels', search: { loc: thing.locationId, things: thing.id } });
   const { t } = useLingui();
   const errorText = useErrorText();
   const stockText = useStockText();
@@ -114,15 +127,28 @@ export default function LabelPreview() {
         <figcaption className="text-small text-ink-2">{title}</figcaption>
       </figure>
       <div className="flex flex-wrap gap-2">
-        <LinkButton
-          to="/labels"
-          search={{ loc: thing.locationId, things: thing.id }}
-          variant="primary"
-          size="small"
-        >
-          <PrinterIcon className="size-4" />
-          <Trans>Print</Trans>
-        </LinkButton>
+        {viaWebhook ? (
+          <Button size="small" variant="primary" onPress={() => setPrinting(true)}>
+            <PrinterIcon className="size-4" />
+            <Trans>Print</Trans>
+          </Button>
+        ) : (
+          <LinkButton
+            to="/labels"
+            search={{ loc: thing.locationId, things: thing.id }}
+            variant="primary"
+            size="small"
+            onClick={(e) => {
+              // Pressed before the status arrived: wait for it, then go where it says.
+              if (!route.pending || !isPlainClick(e)) return;
+              e.preventDefault();
+              route.decide(() => setPrinting(true), toBuilder);
+            }}
+          >
+            <PrinterIcon className="size-4" />
+            <Trans>Print</Trans>
+          </LinkButton>
+        )}
         <Button
           size="small"
           variant="secondary"
@@ -133,6 +159,19 @@ export default function LabelPreview() {
           <Trans>Download</Trans>
         </Button>
       </div>
+      {viaWebhook ? (
+        <PrintToWebhookDialog
+          locationId={thing.locationId}
+          locationName={locationName}
+          target={{ kind: 'thing', id: thing.id }}
+          name={thing.name ?? ''}
+          code={thing.shortCode}
+          path={thing.path}
+          isOpen={printing}
+          onOpenChange={setPrinting}
+          onPrintInBrowser={toBuilder}
+        />
+      ) : null}
     </div>
   );
 }

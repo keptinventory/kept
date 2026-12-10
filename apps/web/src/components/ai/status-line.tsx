@@ -2,8 +2,8 @@
  * AI's state in one line (D206):
  *
  * - `useWaitingText(status)`: the progress line's words while work waits on the provider, never a
- *   banner: "Waiting for Groq · about 20 s", "Groq isn't answering · retrying at 14:05", and "Groq
- *   rejected the key · Replace key" (managers) or "AI isn't working here · ask Alfred" (others).
+ *   banner: "Waiting for Groq, about 20 s", "Groq isn't answering, retrying at 14:05", and "Groq
+ *   rejected the key, Replace key" (managers) or "AI isn't working here, ask Alfred" (others).
  * - `<KeyTrouble>`: the same for a rejected key or a provider that's down, as a notice on AI
  *   settings, with "Replace key" for managers.
  * - `<PaidByLine>`: who pays for AI in a location, for members and viewers ("AI here is paid by
@@ -24,7 +24,7 @@ const secondsUntil = (iso: string, now = Date.now()) =>
 
 /**
  * The progress line for work held by the provider (`status.waitingProvider`), or null when
- * nothing waits. A rate limit is "Waiting for Groq · about 20 s"; it is not a pause.
+ * nothing waits. A rate limit is "Waiting for Groq, about 20 s"; it is not a pause.
  */
 export function useWaitingText(): (status: AiStatus) => string | null {
   const { t } = useLingui();
