@@ -54,7 +54,7 @@ phone app then don't open.
 | Log detail | `info` | How much Kept writes to the Log tab. |
 | Outgoing mail | empty | `smtps://user:password@mail.example.org`: sign-in links, invites, reminders. Empty: no mail. |
 | Mail sender | `Kept <no-reply@your host>` | The From of Kept's mail. |
-| https on Kept's port | off | Serve the port over https with a certificate in `/ssl` (the DuckDNS or Let's Encrypt apps put one there). Restart the app after the certificate renews. |
+| https on Kept's port | off | Serve the port over https with a certificate in `/ssl` (the DuckDNS or Let's Encrypt apps put one there). The key can stay readable by root alone: each start copies both files where only Kept can read them. Restart the app after the certificate renews. |
 | Certificate file, Private key file | `fullchain.pem`, `privkey.pem` | File names in `/ssl`. |
 | HSTS | `on` | With https on, browsers use https for the host name on every port. `off` when Home Assistant itself, or another app on that host name, is on plain http ([below](#hsts-and-home-assistant-on-plain-http)). |
 | Sign-in length over http | empty: 12 hours | Days a sign-in lasts over plain http, 1 to 30, renewed as it is used. 7 suits a home network ([below](#sign-in-length-over-http)). No effect with https on. |

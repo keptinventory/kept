@@ -7,6 +7,8 @@ La página de un objeto tiene sus fotos, su nombre y **ID**, su ruta completa y 
 
 Su nombre, su **ID** y su ruta están junto a la foto, o encima de ella en un teléfono. En **Detalles**, las notas del objeto van primero.
 
+**Detalles** muestra solo lo que tiene un valor: ninguna fila para un tamaño, una fecha en que se vio por última vez o un tipo que el objeto no tiene, y ningún **Detalles** cuando no hay nada registrado. Los miembros y superiores siguen viendo **Tamaño** con **Añadir medidas**, el único lugar para dar un tamaño.
+
 - **Editar** abre los campos en su lugar. Si otra persona cambió el mismo campo desde que lo abriste, Kept muestra ambos valores y pregunta: **Mantener el mío**, **Mantener el suyo** o **Editar**. Los campos que solo uno de vosotros cambió se fusionan sin preguntar.
 - Dos flechas junto al enlace de vuelta a su lugar pasan al objeto anterior y al siguiente del mismo lugar o caja, de la A a la Z, en el orden de su lista; «2 de 12» entre ellas dice dónde estás. Con el teclado, `[` y `]` hacen lo mismo. Al editar, **Guardar y pasar al siguiente** guarda y abre los campos del siguiente objeto, para revisar un lote uno tras otro.
 - **Marca**: elige una de las marcas de la cuenta, o escribe un nombre nuevo y elige **Añadir “…”**. Cualquiera que edite objetos puede añadir una; los propietarios y administradores las renombran y fusionan en **Configuración → Cuenta → Marcas**. En la página de la marca, los propietarios y administradores le ponen un logo con **Agregar un logo**; aparece dondequiera que aparece la marca.
@@ -38,7 +40,7 @@ Unidades**). Los miembros y superiores usan **Añadir medidas** o **Cambiar**; l
 
 - **Al moverlo** a un sitio con interior, la ventana dice si cabe, girado un cuarto si hace falta,
   o cuánto sobra por cada lado ("Sobran 4 cm de ancho"). Nunca impide el movimiento. Consulta
-  [Ubicaciones](/es/users/locations/).
+  [Medidas: ¿cabe aquí?](/es/users/locations/#medidas-cabe-aquí).
 - **En un bastidor**, **En el bastidor** avisa si el equipo es demasiado ancho o profundo.
 - **En el mapa** se dibuja a su tamaño.
 

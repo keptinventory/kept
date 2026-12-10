@@ -29,9 +29,9 @@ I tipi di etichetta (con **Unità** su **Imperiale** in Impostazioni → Profilo
 Rotoli e nastro stampano un'etichetta per pagina, alla dimensione dell'etichetta: nella finestra di stampa, scegli la tua stampante di etichette e quella dimensione. Per un'app da etichettatrice che accetta immagini, **Condividi come immagini** genera un PNG per etichetta. Il nastro stretto non ha spazio per un codice QR scansionabile, quindi trasporta l'ID breve ingrandito: lo scanner lo legge dal testo ([Scansione di un codice senza QR
 code](#scansione-di-un-codice-senza-qr-code)).
 
-**Il codice QR contiene**, sotto il supporto per etichette per i supporti con codice QR: **Il link** (predefinito), che la fotocamera di qualsiasi telefono apre, oppure **Solo il codice**: il solo ID breve, un codice QR molto più piccolo, più facile da stampare e da scansionare sulle etichette piccole. Solo lo scanner di Kept legge un'etichetta con il solo codice; la fotocamera di un telefono mostra soltanto il testo. Le etichette di entrambi i tipi continuano a funzionare, e la scelta viene ricordata su questo browser, come il supporto.
+Un luogo può inviare ogni etichetta a un servizio tuo invece di usare la finestra di stampa del browser: vedi [Webhook delle etichette](/it/users/label-webhook/).
 
-Dopo la stampa, **Stampate bene?** chiede conferma sul lotto appena stampato e lo registra; da allora quegli oggetti e posti mostrano il nastro ambra. **Lotti recenti** indica cosa contiene ciascuno, quando e dove è stato realizzato e se ha stampato correttamente; quello non ancora confermato può essere segnato **Stampato bene** o **Non stampato** lì, e ristampato con gli stessi codici. Stampar di nuovo gli stessi oggetti mentre il foglio non è ancora confermato propone quel foglio invece di uno nuovo. Gli oggetti il cui ID è ancora in attesa non possono essere stampate.
+**Il codice QR contiene**, sotto il supporto per etichette per i supporti con codice QR: **Il link** (predefinito), che la fotocamera di qualsiasi telefono apre, oppure **Solo il codice**: il solo ID breve, un codice QR molto più piccolo, più facile da stampare e da scansionare sulle etichette piccole. Solo lo scanner di Kept legge un'etichetta con il solo codice; la fotocamera di un telefono mostra soltanto il testo. Le etichette di entrambi i tipi continuano a funzionare, e la scelta viene ricordata su questo browser, come il supporto.
 
 ### I tuoi fogli
 
@@ -71,6 +71,10 @@ contorno di ogni cella e una croce al centro, con un righello da 100 mm in orizz
 verticale. Appoggiala sul foglio di etichette controluce e guarda quanto le croci distano dal
 centro delle etichette: se escono 1 mm troppo a destra, inserisci −1 mm in orizzontale. Se il
 righello da 100 mm misura 99 mm, inserisci 101 %. Ristampa la pagina di prova per controllare.
+
+### Dopo la stampa
+
+Dopo la stampa, **Stampate bene?** chiede conferma sul lotto appena stampato e lo registra; da allora quegli oggetti e posti mostrano il nastro ambra. **Lotti recenti** indica cosa contiene ciascuno, quando e dove è stato realizzato e se ha stampato correttamente; quello non ancora confermato può essere segnato **Stampato bene** o **Non stampato** lì, e ristampato con gli stessi codici. Stampar di nuovo gli stessi oggetti mentre il foglio non è ancora confermato propone quel foglio invece di uno nuovo. Gli oggetti il cui ID è ancora in attesa non possono essere stampate.
 
 ## Scansione
 

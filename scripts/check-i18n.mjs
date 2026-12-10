@@ -19,14 +19,13 @@
 // plurals, or the message would drop a value or break at runtime. In Ukrainian, whose `one` is also
 // 21, 31 and 101, a plural's `one` branch must keep the number the other branches show.
 //
-// It does NOT fail on:
-//   - obsolete entries (in a catalogue, gone from the source): harmless at runtime (counted);
-//   - moved source references (`#:` lines): cosmetic.
+// It does NOT fail on obsolete entries (in a catalogue, gone from the source; counted) or moved
+// source references (`#:` lines): harmless at runtime. scripts/check-i18n-extract.mjs (ci-local's
+// `catalogues` step) fails on both, because the catalogues are kept exactly as
+// `pnpm --filter @kept/web i18n:extract` writes them; running it removes them.
 //
 //   node scripts/check-i18n.mjs                  the check
 //   node scripts/check-i18n.mjs --list-obsolete  also prints each obsolete message, per locale
-//                                                (delete those entries by hand; never a --clean
-//                                                re-extract, which rewrites the catalogues)
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';

@@ -1,0 +1,18 @@
+{
+  "label.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "label.webp",
+    "webm": "label.webm"
+  },
+  "numbers.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "numbers.webp",
+    "webm": "numbers.webm"
+  },
+  "thing.webp": {
+    "width": 960,
+    "height": 600
+  }
+}

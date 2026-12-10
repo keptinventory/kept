@@ -55,10 +55,14 @@ export function useFieldValue() {
   const { t } = useLingui();
   return useCallback(
     (field: Pick<ResolvedField, 'kind' | 'unit' | 'key'>, raw: unknown): ReactNode | null => {
-      if (raw === undefined || raw === null || raw === '') return null;
+      // Nothing, text of only spaces, or a list of those, is no value (#672). False and 0 are.
+      const blank = (v: unknown) =>
+        v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+      if (blank(raw)) return null;
       if (Array.isArray(raw)) {
-        if (raw.length === 0) return null;
-        const parts = raw.map((v, i) => (
+        const values = raw.filter((v) => !blank(v));
+        if (values.length === 0) return null;
+        const parts = values.map((v, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: values of one field, in order
           <span key={i} className="block">
             {PRINTED_KEYS.has(field.key) ? (
