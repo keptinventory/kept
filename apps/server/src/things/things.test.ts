@@ -1060,6 +1060,79 @@ describe('retype, duplicate and split', () => {
     expect(back.archivedCustom).toEqual({});
   });
 
+  it('names each archived value as its field did, never by another field of that key (#709)', async () => {
+    const [c] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon, capabilities)
+       VALUES ($1, 'Clothing', 'lucide:shirt', '{}') RETURNING id`,
+      [home.accountId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.type_fields (owner_account_id, type_id, key, label, kind)
+       VALUES ($1, $2, 'size', 'Size', 'text'), ($1, $2, 'fit', 'Fit (EU)', 'text')`,
+      [home.accountId, c?.id],
+    );
+    // Another account's `fit` is no field of Ann's things.
+    const [b] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon, capabilities)
+       VALUES ($1, 'Tailoring', 'lucide:scissors', '{}') RETURNING id`,
+      [bobs.accountId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.type_fields (owner_account_id, type_id, key, label, kind)
+       VALUES ($1, $2, 'fit', 'Cut', 'text')`,
+      [bobs.accountId, b?.id],
+    );
+    const retype = async (made: Json, typeId: string) =>
+      ok(
+        await call(t, `/api/v1/things/${made.id}/retype`, {
+          as: ann,
+          headers: { 'if-match': String(made.rowVersion) },
+          body: { typeId },
+        }),
+      );
+
+    const shirt = await createThing(t, ann, home, {
+      name: 'Shirt',
+      typeId: c?.id,
+      custom: { size: 'M', fit: 'Slim' },
+    });
+    const view = await retype(shirt, artwork);
+    expect(view.archivedCustom).toEqual({ size: 'M', fit: 'Slim' });
+    expect(view.archivedLabels).toEqual({
+      // The built-in batteries' `size` is "Battery size": the shirt's can't be vouched for.
+      size: { label: null, labelKey: null },
+      fit: { label: 'Fit (EU)', labelKey: null },
+    });
+
+    // A built-in's own key comes back as the key the web translates.
+    const cells = await createThing(t, ann, home, {
+      name: 'AA cells',
+      typeId: await builtinType(db, 'batteries'),
+      custom: { chemistry: 'NiMH' },
+    });
+    expect((await retype(cells, artwork)).archivedLabels).toEqual({
+      chemistry: { label: null, labelKey: 'chemistry' },
+    });
+
+    // And only for what the reader is shown: a viewer gets no name for a hidden amount.
+    const etching = await createThing(t, ann, home, {
+      name: 'Etching 2',
+      typeId: collectible,
+      custom: { maker: 'Goya', appraised: { amount: '5', currency: 'EGP' } },
+    });
+    expect((await retype(etching, artwork)).archivedLabels).toEqual({
+      maker: { label: 'Maker', labelKey: null },
+      appraised: { label: 'Appraised value', labelKey: null },
+    });
+    expect((await thingOf(vic, etching.id)).archivedLabels).toEqual({
+      maker: { label: 'Maker', labelKey: null },
+    });
+  });
+
   // catalogue: POST /api/v1/things/:id/duplicate
   it('duplicates: same place, new short ID, no serial, no purchase, audited', async () => {
     const made = await createThing(t, ann, home, {
