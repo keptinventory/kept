@@ -232,8 +232,9 @@ describe('the label webhook hooks', () => {
     await act(async () => {
       await result.current.mutateAsync({ target: THING }).catch(() => undefined);
     });
+    // The rejected press reaches the hook's state a render later; wait for it rather than race it.
+    await waitFor(() => expect(result.current.error).toMatchObject({ code: 'offline' }));
     expect(result.current.isPaused).toBe(false);
-    expect(result.current.error).toMatchObject({ code: 'offline' });
     expect(printAttempts).toBe(1);
     // The connection coming back sends nothing: the press already ended.
     await act(async () => {
