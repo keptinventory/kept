@@ -321,6 +321,28 @@ describe('kept-ha-start: the certificate and key for ssl', () => {
     }
   });
 
+  it('removes a copy a killed start left behind, ssl off included', async () => {
+    const { root, tlsDir } = await fixture();
+    try {
+      mkdirSync(tlsDir, { recursive: true });
+      writeFileSync(join(tlsDir, 'key.pem'), KEY, { mode: 0o400 });
+      const { code, out } = await run({}, { tlsDir });
+      expect(code, out).toBe(0);
+      expect(existsSync(tlsDir)).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('sets the EXIT trap before copying, so a copy that fails half way is removed too', async () => {
+    const { start } = await script();
+    const lines = start.split('\n');
+    const trap = lines.findIndex((l) => /^trap .*TLS_DIR.* EXIT$/.test(l));
+    const called = lines.findIndex((l) => /^private_tls$/.test(l));
+    expect(trap).toBeGreaterThan(-1);
+    expect(called).toBeGreaterThan(trap);
+  });
+
   it('runs right after the options are read, before anything runs as Kept’s user', async () => {
     const { start } = await script();
     const lines = start.split('\n');
