@@ -465,6 +465,37 @@ describe('a place’s number field', () => {
     expect(patches(mock)[0]?.body).toEqual({ custom: { width: 1000 } });
   });
 
+  it('saves the width and leaves a repeatable number field as it was', async () => {
+    const state = withWidth();
+    const room = state.inventory.places.find((pl) => pl.id === I.place.livingRoom);
+    if (!room) throw new Error('fixture');
+    room.fields = [
+      ...room.fields,
+      {
+        ...(room.fields[0] as ResolvedField),
+        id: 'f-shelves',
+        key: 'shelves',
+        label: 'Shelves',
+        repeatable: true,
+        sort: 1,
+      },
+    ];
+    room.custom = { ...room.custom, shelves: [5] };
+    const { user, mock } = await inGermany(`/p/${I.place.livingRoom}`, state);
+    await findHeading('Living room');
+    const section = (await screen.findByRole('heading', { name: 'Details' })).closest(
+      'section',
+    ) as HTMLElement;
+    const details = within(section);
+    await user.click(details.getByRole('button', { name: 'Edit' }));
+    const width = await details.findByRole('textbox', { name: 'Width' });
+    await user.clear(width);
+    await user.type(width, '3');
+    await user.click(details.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(patches(mock)).toHaveLength(1));
+    expect(patches(mock)[0]?.body).toEqual({ custom: { width: 3 } });
+  });
+
   it('refuses a number it can’t tell apart rather than guess', async () => {
     const { user, mock, details, width } = await editDetails();
     await user.clear(width);

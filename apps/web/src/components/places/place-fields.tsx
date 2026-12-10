@@ -105,9 +105,14 @@ function FieldsView({ place, fields }: { place: PlaceView; fields: ResolvedField
 }
 
 /** The edit form's value for a field ('' for empty; numbers stay text while typing, shown the
- * way the reader types them, #677: "2,5" in German). */
+ * way the reader types them, #677: "2,5" in German). A repeatable field's list is kept as it is,
+ * so a save that didn't touch it leaves it out. */
 const draftOf = (field: ResolvedField, v: unknown) =>
-  v === undefined || v === null ? '' : field.kind === 'number' ? numberText(v) : v;
+  v === undefined || v === null
+    ? ''
+    : field.kind === 'number' && !Array.isArray(v)
+      ? numberText(v)
+      : v;
 
 /** What a draft means to the server: '' is "remove" (null), a number field is read in the
  * reader's format (`parseNumber`). */
