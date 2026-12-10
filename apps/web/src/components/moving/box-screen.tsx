@@ -24,6 +24,8 @@ import { useAllLocations } from '@/api/queries';
 import { loadBox } from '@/components/boxcheck/load';
 import { BoxIcon, DocumentIcon, HomeIcon, QrIcon, TagIcon, TruckIcon } from '@/components/icons';
 import { IdChip, LabelTape } from '@/components/id-chip';
+import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
+import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import {
   EmptyState,
   ErrorState,
@@ -45,6 +47,7 @@ import { DialogFooter } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
+import { isPlainClick } from '@/lib/plain-click';
 import type { OfflineStore } from '@/offline/store';
 import { UnpackPanel, useBoxWrite } from './box-write';
 import { STATE_TONES, useBoxStateLabels, useBoxTitle } from './labels';
@@ -94,6 +97,12 @@ function BoxView({ move, box }: { move: Move; box: MoveBox }) {
   const locations = useAllLocations().data ?? [];
   const from = locations.find((l) => l.id === move.locationId);
   const canWrite = !!from && can(from.role, 'things.edit') && move.status === 'active';
+  // A box is a container: with a label webhook set up, "Print its label" sends there.
+  const labelLocation = box.locationId ?? move.locationId;
+  const route = useWebhookRoute(labelLocation, canWrite && box.visible);
+  const [printing, setPrinting] = useState(false);
+  const toBuilder = () =>
+    void navigate({ to: '/labels', search: { loc: labelLocation, things: box.containerId } });
   const [unpacking, setUnpacking] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -273,19 +282,44 @@ function BoxView({ move, box }: { move: Move; box: MoveBox }) {
               </Link>
             ) : null}
             {canWrite ? (
-              <Link
-                to="/labels"
-                search={{ loc: box.locationId ?? move.locationId, things: box.containerId }}
-                className={linkButton}
-              >
-                <TagIcon />
-                <Trans>Print its label</Trans>
-              </Link>
+              route.configured ? (
+                <Button variant="secondary" onPress={() => setPrinting(true)}>
+                  <TagIcon className="size-4" />
+                  <Trans>Print its label</Trans>
+                </Button>
+              ) : (
+                <Link
+                  to="/labels"
+                  search={{ loc: labelLocation, things: box.containerId }}
+                  className={linkButton}
+                  onClick={(e) => {
+                    // Pressed before the status arrived: wait for it, then go where it says.
+                    if (!route.pending || !isPlainClick(e)) return;
+                    e.preventDefault();
+                    route.decide(() => setPrinting(true), toBuilder);
+                  }}
+                >
+                  <TagIcon />
+                  <Trans>Print its label</Trans>
+                </Link>
+              )
             ) : null}
             <Button variant="secondary" isDisabled={!online} onPress={() => setSheet(true)}>
               <DocumentIcon className="size-4" />
               <Trans>Contents sheet</Trans>
             </Button>
+            {route.configured ? (
+              <PrintToWebhookDialog
+                locationId={labelLocation}
+                locationName={from?.name}
+                target={{ kind: 'thing', id: box.containerId }}
+                name={box.name ?? title}
+                code={box.shortCode}
+                isOpen={printing}
+                onOpenChange={setPrinting}
+                onPrintInBrowser={toBuilder}
+              />
+            ) : null}
           </div>
         ) : null}
 

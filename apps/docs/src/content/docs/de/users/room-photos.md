@@ -1,9 +1,9 @@
 ---
 title: Raumfotos
-description: Fotografiere einen Raum, einen Schrank oder ein Regal, und Kept listet den Inhalt als Entwürfe im Posteingang auf, jeweils mit eigenem Bild, wobei bereits vorhandene Objekte ausgelassen wird.
+description: Fotografiere einen Raum, einen Schrank oder ein Regal, und Kept listet den Inhalt als Entwürfe im Eingang auf, jeweils mit eigenem Bild, wobei bereits vorhandene Objekte ausgelassen wird.
 ---
 
-**Raum** ist ein Erfassungsmodus, um Kept schnell zu füllen: mache bis zu fünf Fotos von einem Raum, einem Schrank oder einem Regal, und KI listet jedes Objekt, das sie sieht. Kept führt gleiche Objekte, die in zwei Fotos zu sehen sind, zusammen, lässt heraus, was bereits in Kept ist, und legt den Rest als Entwürfe im Posteingang in diesem Raum ab, jeweils mit einem Bild, das aus dem Foto ausgeschnitten ist.
+**Raum** ist ein Erfassungsmodus, um Kept schnell zu füllen: mache bis zu fünf Fotos von einem Raum, einem Schrank oder einem Regal, und KI listet jedes Objekt, das sie sieht. Kept führt gleiche Objekte, die in zwei Fotos zu sehen sind, zusammen, lässt heraus, was bereits in Kept ist, und legt den Rest als Entwürfe im Eingang in diesem Raum ab, jeweils mit einem Bild, das aus dem Foto ausgeschnitten ist.
 
 ## Vor dem Start
 
@@ -33,7 +33,7 @@ Ein Objekt, dessen Etikett sichtbar ist, ist mit Sicherheit bekannt, egal wo es 
 
 ## Den Raum überprüfen
 
-Der Posteingang zeigt eine **Raum**-Karte am Anfang des Aufnahmebatches, wobei die von ihr erstellten Entwürfe darunter angezeigt werden:
+Der Eingang zeigt eine **Raum**-Karte am Anfang des Aufnahmebatches, wobei die von ihr erstellten Entwürfe darunter angezeigt werden:
 
 - **Neue Dinge**: jeweils ein Entwurf im Raum, mit seinem eigenen Bild, Namen, Marke, Modell, Farbe und 
   Typ, die dort ausgefüllt werden, wo das Foto sie zeigte. Akzeptiere, bearbeite oder verwerfe sie wie jeden Entwurf, 

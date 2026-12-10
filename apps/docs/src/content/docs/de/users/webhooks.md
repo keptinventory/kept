@@ -7,6 +7,8 @@ Ein **Webhook** ist Kept, das bei einer Änderung an einem Standort an eine von 
 
 Eigentümer und Admins verwalten die Webhooks eines Standorts in **Standorteinstellungen → Webhooks**: **Webhook hinzufügen**, die Adresse und die Ereignisse, auf die er reagiert. **Einstellungen → Verbindungen** listet die Webhooks, die du über deine Standorte hinweg verwaltest.
 
+Ein Standort kann außerdem einen **Etiketten-Webhook** haben, eine Adresse, die die Daten eines Etiketts erhält, wenn jemand **Drucken** drückt. Er wird auf einer eigenen Seite eingerichtet und ist keiner der obigen Webhooks: siehe [Etiketten-Webhook](/de/users/label-webhook/).
+
 ## Die Ereignisse
 
 | Ereignis | Wann gesendet |

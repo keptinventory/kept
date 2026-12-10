@@ -35,7 +35,7 @@ deve restare privato al server.
 ## Chiavi e cifratura
 
 - **`KEPT_SECRET_KEY`** sigilla ogni valore segreto: i campi segreti degli oggetti, le chiavi IA, le impostazioni dei
-  canali di notifica, i segreti dei webhook, le password delle caselle email-in, i token API di Paperless-ngx, la
+  canali di notifica, i segreti dei webhook, le password delle caselle email-in, i token API di Paperless-ngx, i segreti dei webhook delle etichette, la
   chiave privata del push web, la password dei backup. AES-256-GCM
   con una chiave dati per riga, ogni testo cifrato legato alla propria tabella, riga e campo, così non si possono scambiare tra loro.
 - **`KEPT_AUTH_SECRET`** firma sessioni e token. È separata così ognuna può essere ruotata da sola.
@@ -54,6 +54,7 @@ deve restare privato al server.
 - **I token di Paperless-ngx sono di sola scrittura:** l'indirizzo Paperless e il token di un luogo sono sigillati
   insieme; la pagina mostra l'indirizzo, mai il token, e il browser non comunica mai con Paperless
   usando il token. Le miniature e i download passano attraverso Kept, dopo il controllo di accesso di Kept.
+- **Il segreto di un webhook delle etichette è di sola scrittura:** indirizzo, nome dell'intestazione, parametri e segreto del webhook delle etichette di un luogo sono sigillati insieme, e una stampa va alla copia sigillata, mai all'indirizzo in chiaro che la pagina mostra (una riga modificata fuori da Kept viene rifiutata finché un proprietario o un amministratore non la salva di nuovo). La pagina mostra l'indirizzo, mai il segreto. Solo un proprietario o un amministratore può leggerlo o cambiarlo; un token mai.
 
 ## Accesso
 
@@ -127,6 +128,8 @@ Così come sono implementati:
 | API e MCP, per token | 120 letture e 30 scritture al minuto |
 | Reimpostazione della password e link magico | 3 all'ora per account |
 | Pagina di un link condiviso | 60 visualizzazioni al minuto per link |
+| Webhook delle etichette, **Prova il webhook** | 6 al minuto per persona |
+| Webhook delle etichette, una stampa | 30 al minuto per posizione |
 
 I limiti sono conservati nel database, così le repliche li condividono. L'indirizzo del client viene dal socket, o da
 `X-Forwarded-For` solo quando la connessione proviene da un indirizzo in
@@ -134,7 +137,7 @@ I limiti sono conservati nel database, così le repliche li condividono. L'indir
 
 ## Richieste in uscita (SSRF)
 
-Kept recupera solo gli indirizzi configurati da qualcuno: l'URL base di un provider IA, i webhook, il push,
+Kept recupera solo gli indirizzi configurati da qualcuno: l'URL base di un provider IA, i webhook, il webhook delle etichette di un luogo, il push,
 un emittente OIDC, i metadati di un client OAuth, un server Homebox da cui importare, le ricerche di codici a barre,
 il controllo aggiornamenti, la casella email-in (IMAP) di un luogo e il Paperless-ngx di un luogo. Ognuno passa per la stessa protezione
 ([`apps/server/src/net/ssrf.ts`](https://github.com/keptinventory/kept/blob/main/apps/server/src/net/ssrf.ts)):

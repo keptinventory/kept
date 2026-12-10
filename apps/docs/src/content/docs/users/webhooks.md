@@ -13,6 +13,8 @@ Owners and admins manage a location's webhooks in **Location settings → Webhoo
 webhook**, the address, and the events it takes. **Settings → Connections** lists the webhooks you
 manage across your locations.
 
+A location can also have one **label webhook**, an address that receives a label's data when someone presses **Print**. It is set up on its own page and is not one of the webhooks above: see [Label webhook](/users/label-webhook/).
+
 ## The events
 
 | Event | Sent when |

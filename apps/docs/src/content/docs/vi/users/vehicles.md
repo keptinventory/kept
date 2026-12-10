@@ -3,7 +3,7 @@ title: "Phương tiện và máy móc"
 description: "Ghi nhận chỉ số, bảo dưỡng và nhiên liệu cho bất kỳ thứ gì có đồng hồ đo: ô tô, máy phát điện, lò hơi. Lịch trình theo ngày hoặc theo chỉ số, lịch trình khởi đầu, vật tư từ tồn kho và báo cáo lịch sử."
 ---
 
-Kept theo dõi bất cứ thứ gì có đồng hồ đo: một chiếc ô tô, một máy phát điện, một lò hơi, một máy cắt cỏ. Một đồ vật có loại là metered sẽ có **Đồng hồ đo**: chỉ số, bảo dưỡng và lịch trình. **Phương tiện** (cài đặt sẵn Household và Complete) thu gom mọi phương tiện vào một nơi, mỗi chiếc có các thẻ cho tổng quan, chỉ số, bảo dưỡng, tài liệu, chi phí và, trên Complete, nhiên liệu.
+Kept theo dõi bất cứ thứ gì có đồng hồ đo: một chiếc ô tô, một máy phát điện, một lò hơi, một máy cắt cỏ. Một đồ vật có loại là metered sẽ có **Đồng hồ đo**: chỉ số, bảo dưỡng và lịch trình. **Phương tiện** (cài đặt sẵn Hộ gia đình và Đầy đủ) thu gom mọi phương tiện vào một nơi, mỗi chiếc có các thẻ cho tổng quan, chỉ số, bảo dưỡng, tài liệu, chi phí và, trên Đầy đủ, nhiên liệu.
 
 Trang này bao gồm ghi nhận chỉ số và bảo dưỡng, lịch trình, nhiên liệu và báo cáo lịch sử. Về các hình dạng bản đồ mà một phương tiện có thể mang theo, xem [hình dạng bản đồ](/vi/users/map-shapes/).
 
@@ -51,9 +51,9 @@ Một lịch trình là nhắc nhở để làm lại một việc, theo ngày h
 - Các lịch trình đến hạn và quá hạn xuất hiện trong **Cần bạn** của Trang chủ, trong nguồn lịch và trung tâm thông báo. Xem nhắc nhở và thông báo.
 - **Việc thêm một lịch có thể hoàn tác** trong 7 ngày, khi lịch chưa bị sửa hay làm xong. Một [ứng dụng đã kết nối hoặc token cá nhân](/vi/users/mcp-clients/) cũng thêm và sửa lịch: bằng công cụ `create_schedule` và `update_schedule`, hoặc `POST /api/v1/schedules` và `PATCH /api/v1/schedules/{id}` (với `If-Match` lấy từ `rowVersion` của danh sách). `active: false` tắt một lịch; không cách nào xóa lịch, trừ việc ứng dụng hoặc token hoàn tác lần thêm của chính nó khi chưa có gì chạm vào lịch kể từ đó.
 
-## Nhiên liệu (cài đặt sẵn Complete)
+## Nhiên liệu (cài đặt sẵn Đầy đủ)
 
-Trên cài đặt sẵn Complete, thẻ **Nhiên liệu** ghi nhận mỗi lần đổ. Biểu mẫu hỏi **số lượng** (theo đơn vị của bạn: lít, gallon, hoặc sạc tính bằng kWh cho xe điện) và **chi phí**; giá trên đơn vị được tính từ hai giá trị đó, không nhập tay. Nó cũng có ngày và giờ, **Đầy bình** hoặc **Đổ một phần**, đồng hồ công-tơ-mét (tùy chọn, đối chiếu với các chỉ số trước và sau nó), ảnh chụp đồng hồ công-tơ-mét, biên lai trạm, một ghi chú, và trạm — một trạm mới sẽ được thêm vào nhà cung cấp của bạn khi bạn lưu. **Tôi đã bỏ sót một lần đổ trước lần này** đánh dấu một khoảng trống, để tiêu thụ vẫn đúng: tiêu thụ được đo từ một lần đầy bình đến lần đầy bình tiếp theo, và hiển thị lại sau hai lần đầy bình có chỉ số đồng hồ công-tơ-mét.
+Trên cài đặt sẵn Đầy đủ, thẻ **Nhiên liệu** ghi nhận mỗi lần đổ. Biểu mẫu hỏi **số lượng** (theo đơn vị của bạn: lít, gallon, hoặc sạc tính bằng kWh cho xe điện) và **chi phí**; giá trên đơn vị được tính từ hai giá trị đó, không nhập tay. Nó cũng có ngày và giờ, **Đầy bình** hoặc **Đổ một phần**, đồng hồ công-tơ-mét (tùy chọn, đối chiếu với các chỉ số trước và sau nó), ảnh chụp đồng hồ công-tơ-mét, biên lai trạm, một ghi chú, và trạm — một trạm mới sẽ được thêm vào nhà cung cấp của bạn khi bạn lưu. **Tôi đã bỏ sót một lần đổ trước lần này** đánh dấu một khoảng trống, để tiêu thụ vẫn đúng: tiêu thụ được đo từ một lần đầy bình đến lần đầy bình tiếp theo, và hiển thị lại sau hai lần đầy bình có chỉ số đồng hồ công-tơ-mét.
 
 ## Đơn vị
 

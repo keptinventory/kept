@@ -7,7 +7,7 @@ Kept merkt sich, wer deine Gegenstände hat. Verleihe die Bohrmaschine an einen 
 
 ## Einschalten
 
-Verleihen ist ein Modul: **Standorteinstellungen → Was erfasst wird → Verleihen**. Es ist Teil der Presets **Haushalt** und **Erledigen**. Der persönliche Standort eines neuen Kontos startet mit **Basis**, also schalte es dort ein, wenn du von deinem persönlichen Standort aus verleihst ([Module und Presets](/de/users/modules/)).
+Verleihen ist ein Modul: **Standorteinstellungen → Was erfasst wird → Verleihen**. Es ist Teil der Presets **Haushalt** und **Vollständig**. Der persönliche Standort eines neuen Kontos startet mit **Basis**, also schalte es dort ein, wenn du von deinem persönlichen Standort aus verleihst ([Module und Presets](/de/users/modules/)).
 
 Wo es aus ist, sagen **Verleihen** an einem Gegenstand und die Seite **Verleihen** das. Ein Eigentümer oder Admin des Standorts bekommt **Verleihen hier einschalten**: ein Tippen, und das Verleihformular öffnet sich. Alle anderen sehen, wer es einschalten kann.
 

@@ -12,7 +12,7 @@ Les tags appartiennent au compte, donc chaque lieu les partage. Seuls les objets
 - **Page d'un objet :** **Tags → Ajouter un tag**. Choisissez-en un, ou tapez un nouveau nom et **Créer**. Un nom proche d'un tag existant est listé en premier sous **Vouliez-vous dire**, donc *Campng* ne devient pas un deuxième *Camping*.
 - **Ajout d'un objet :** le champ **Tags** dans **Ajout d'un objet**.
 - **Capture:** **Ajouter des tags** sous le nom. Les tags restent pour les prochaines photos, comme l'emplacement.
-- **Plusieurs à la fois :** **Sélectionner** dans le contenu d'un emplacement, la page d'un tag ou la Boîte de réception, puis
+- **Plusieurs à la fois :** **Sélectionner** dans le contenu d'un emplacement, la page d'un tag ou la Réception, puis
   **Ajouter des tags…** ou **Retirer des tags…**. Autres tags restent tels quels.
 - **Vue feuille de calcul :** la colonne **Tags** et **Tags…** pour une sélection.
 
@@ -44,7 +44,7 @@ Cliquez sur un tag dans la page d'un objet, ou sur une ligne dans **Paramètres 
 Le téléphone conserve vos tags : les puces s'affichent, et le filtre de tag fonctionne en recherche hors ligne. Les tags que vous ajoutez ou retirez, et ceux que vous créez, sont enregistrés sur le téléphone et synchronisés lorsque vous êtes de nouveau en ligne.
 
 ## IA et MCP
-- **Capture:** avec l'IA activée, une photo suggère des tags provenant de votre liste, jamais de nouveaux. Confirmez-les ou rejetez-les dans la Boîte de réception.
+- **Capture:** avec l'IA activée, une photo suggère des tags provenant de votre liste, jamais de nouveaux. Confirmez-les ou rejetez-les dans la Réception.
 - **MCP et l'assistant:** `get_thing` retourne les tags; `list_tags` les liste; `tag_things` les ajoute ou les enlève; `search_things` prend plusieurs tags, quelconques ou tous; `add_thing` et `update_thing` prennent les noms des tags.
 
 ## Importations

@@ -530,6 +530,22 @@ export const integrationGroups: IntegrationGroup[] = [
         },
       },
       {
+        id: 'label-webhook',
+        icon: 'webhook',
+        href: '/users/label-webhook/',
+        code: ['apps/server/src/label-webhook/', 'apps/web/src/components/label-webhook/'],
+        en: {
+          name: 'Label webhook',
+          title: 'Print labels through your own service',
+          body: 'Print sends the label to an address you run, such as a print bridge or n8n, instead of the browser.',
+        },
+        ar: {
+          name: 'خطاف ويب للملصقات',
+          title: 'اطبع الملصقات عبر خدمتك الخاصة',
+          body: 'يرسل «اطبع» الملصق إلى عنوان تديره أنت، مثل جسر طباعة أو n8n، بدلًا من المتصفح.',
+        },
+      },
+      {
         id: 'share-links',
         icon: 'share',
         href: '/users/everyday-use/#sharing-a-location',

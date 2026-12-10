@@ -106,7 +106,7 @@ Hộp: xem Vật chứa.
 
 **Mẫu vị trí**: nội thất và các ngăn của nó như một công thức: bố cục (ô vuông ngang và dọc, kệ hoặc ngăn kéo), các loại, tên và mẫu mã. Kept có kệ ô vuông, tủ sách, bộ ngăn kéo và kệ đựng; tài khoản tự thêm của mình tại **Cài đặt → Tài khoản → Mẫu → Nội thất**. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
 
-**Bộ cài đặt sẵn**: tập mô-đun địa điểm bắt đầu với: Cốt lõi, Gia đình hoặc Toàn bộ. [Mô-đun và bộ cài đặt sẵn](/vi/users/modules/)
+**Bộ cài đặt sẵn**: tập mô-đun địa điểm bắt đầu với: Thiết yếu, Hộ gia đình hoặc Đầy đủ. [Mô-đun và bộ cài đặt sẵn](/vi/users/modules/)
 
 ## R
 

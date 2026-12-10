@@ -61,7 +61,7 @@ reason, and the summary warns that the run isn't the full gate. From the script:
 |---|---|
 | `install` | `pnpm install --frozen-lockfile` |
 | `lint` | `pnpm lint`: Biome, logical CSS, the message catalogues, no local paths |
-| `catalogues` | `lingui extract` into a scratch copy; fails on a new message or an empty translation (`check-i18n-extract.mjs`) |
+| `catalogues` | `lingui extract --clean` into a scratch copy; fails on a new message, an empty translation, or a catalogue that isn't what the extract writes (`check-i18n-extract.mjs`) |
 | `typecheck` | `pnpm typecheck` |
 | `compose` | starts the dev database (and RustFS for S3) from `compose.dev.yaml` |
 | `test` | `pnpm test`, the whole vitest suite, with the S3 tests required to run |

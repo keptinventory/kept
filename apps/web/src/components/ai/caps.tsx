@@ -1,6 +1,6 @@
 /**
  * Caps and budgets (D19, D167, D206): monthly money and/or tokens
- * for the account, per location ("Home: USD 3.00 · inside the account's USD 5.00"), per person in
+ * for the account, per location ("Home: USD 3.00, inside the account's USD 5.00"), per person in
  * the account, a personal key's own cap, the instance's (overall and per account), and the
  * per-task budgets (tokens a minute, a day and a month). Money fields are plain inputs with Kept's
  * currency picker, never a native select. A location cap above the account's shows "can't be above
@@ -312,7 +312,7 @@ function CapRow({
   );
 }
 
-/** "60,000 a minute · 2,000,000 a day · 20,000,000 a month (the default)". */
+/** "60,000 a minute, 2,000,000 a day, 20,000,000 a month (the default)". */
 function BudgetLine({ cap, task }: { cap: AiCap | undefined; task: AiTask | undefined }) {
   const fmt = useFormat();
   const d = task === 'extraction' ? DEFAULT_BUDGETS.extraction : null;

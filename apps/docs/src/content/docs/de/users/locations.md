@@ -97,7 +97,8 @@ Links verwenden IDs, nie den Pfad, daher bricht das Verschieben eines Gegenstand
 ## Möbel mit Fächern
 
 Ein Würfelregal, ein Bücherregal oder eine Kommode ist ein Ort, und jeder Würfel, jedes Regalboden oder jede
-Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eigenem Code.
+Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eigenem Code. Ein Serverschrank ist auch ein Möbel, gemessen in Höheneinheiten
+([Serverschränke](#serverschränke)).
 
 - **Hier hinzufügen → Raum oder Platz → Möbel mit Fächern …** macht die Möbel und alle ihre Fächer in einem
   Schritt. Wähle eine Vorlage: ein Würfelregal 1 × 4, 2 × 2, 2 × 4, 4 × 4 oder 2 × 8, ein
@@ -226,7 +227,7 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
   `numbering`; `update_place` nimmt `rack` (`units`, `numbering`, `width` 19 oder 10, `mount`
   floor oder wall), um einen Ort als Serverschrank einzurichten oder einen zu ändern;
   `update_thing` nimmt `rack_units` und `rack_at`; `search_things` findet das Gerät an einer
-  Adresse.
+  Adresse ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ## Sein Symbol
 
@@ -246,7 +247,7 @@ aussehen.
 
 ## Maße: Passt es hier hinein?
 
-Ein Ort kann Maße haben, ein Gegenstand auch ([Dinge](/de/users/things/)), damit Kept sagen kann,
+Ein Ort kann Maße haben, ein Gegenstand auch ([Dinge](/de/users/things/#größe)), damit Kept sagen kann,
 ob etwas passt, bevor du es verschiebst.
 
 - **Innenmaße eines Orts:** auf seiner Seite **Größe → Maße angeben**: Breite, Tiefe und Höhe
@@ -265,7 +266,7 @@ ob etwas passt, bevor du es verschiebst.
   Verschieben nie auf: Eine weiche Kiste gibt nach, ein Deckel geht ab. Fehlt ein Maß, sagt es
   nichts.
 - **Räume** haben hier keine Maße: Die Größe eines Raums ist sein Rechteck auf der
-  [Karte](/de/users/location-map/).
+  [Karte](/de/users/location-map/#die-echte-größe-eines-raums).
 - **Serverschränke:** Geräte mit Maßen werden mit Breite und Tiefe des Schranks verglichen (die
   Höhe sind seine Höheneinheiten). Die Öffnung eines 19-Zoll-Schranks ist 450 mm, solange du dem
   Schrank keine Innenmaße gibst; seine Tiefe zählt, sobald du eine angibst. Die Seite des Schranks,
@@ -273,12 +274,12 @@ ob etwas passt, bevor du es verschiebst.
   gespeichert, denn tiefe Geräte dürfen hinten herausstehen.
 - **KI-Apps:** `add_thing` und `update_thing` nehmen `size` (die Außenmaße) und `inside`,
   `update_place` nimmt `inside` und `outside`, jeweils `[Breite, Tiefe, Höhe]` in Millimetern,
-  null löscht eines; `get_thing` gibt sie zurück ([MCP-Clients](/de/users/mcp-clients/)).
+  null löscht eines; `get_thing` gibt sie zurück ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ## Seine Position
 
 Mit der Position eines Standorts wählt **Vorschlagen, wo ich bin** in Erfassen ihn, wenn du dort
-bist ([Kept auf deinem Telefon](/de/users/phone-app/)).
+bist ([Kept auf deinem Telefon](/de/users/phone-app/#kamera-galerie-und-scannen)).
 
 - **Festlegen:** **Standorteinstellungen → Allgemein → Position**, für Eigentümer und Admins.
   **Meine aktuelle Position verwenden** liest die Position des Telefons einmal (der Browser fragt

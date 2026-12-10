@@ -9,8 +9,8 @@
  *    image.webp|image.heic|doc.pdf, expected.json, meta.json}`, where `meta.json` is
  *    `{mode, languages, locationCurrency?, meter?, notes?}` and `expected.json` the values.
  *
- * Expected values are described in score.ts. `mode` is a capture mode, or `multi` for the V2
- * probe (multi.ts).
+ * Expected values are described in score.ts. `mode` is a capture mode, or `multi` for several
+ * things in one photo (V2): THING with the many-things schema, as the worker sends it (run.ts).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';

@@ -1,6 +1,6 @@
 {
-  "id": "907d8db0-b8e0-4aa3-becb-f4909757a5e3",
-  "prevId": "b20e77b8-39ce-4202-ad7a-e8dd2f0491d6",
+  "id": "703f1772-b89c-45c5-875c-6c7f4ac448da",
+  "prevId": "93faad91-d955-4ccb-8479-8c5dbcd97706",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -9284,6 +9284,128 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.label_webhooks": {
+      "name": "label_webhooks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "header_name": {
+          "name": "header_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "config_ciphertext": {
+          "name": "config_ciphertext",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_version": {
+          "name": "key_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "row_version": {
+          "name": "row_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "change_seq": {
+          "name": "change_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "label_webhooks_location_id_locations_id_fk": {
+          "name": "label_webhooks_location_id_locations_id_fk",
+          "tableFrom": "label_webhooks",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "tableTo": "locations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "label_webhooks_location_uq": {
+          "name": "label_webhooks_location_uq",
+          "columns": [
+            "location_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "label_webhooks_url_chk": {
+          "name": "label_webhooks_url_chk",
+          "value": "char_length(url) BETWEEN 1 AND 500"
+        },
+        "label_webhooks_url_scheme_chk": {
+          "name": "label_webhooks_url_scheme_chk",
+          "value": "url ~ '^https?://'"
+        },
+        "label_webhooks_header_name_chk": {
+          "name": "label_webhooks_header_name_chk",
+          "value": "header_name IS NULL OR char_length(header_name) BETWEEN 1 AND 100"
+        },
+        "label_webhooks_key_version_chk": {
+          "name": "label_webhooks_key_version_chk",
+          "value": "key_version >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.label_batch_codes": {
       "name": "label_batch_codes",
       "schema": "",
@@ -13002,7 +13124,7 @@
       "checkConstraints": {
         "notification_channels_kind_chk": {
           "name": "notification_channels_kind_chk",
-          "value": "\"kind\" IN ('email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')"
+          "value": "\"kind\" IN ('email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise')"
         },
         "notification_channels_label_chk": {
           "name": "notification_channels_label_chk",
@@ -13014,7 +13136,7 @@
         },
         "notification_channels_config_chk": {
           "name": "notification_channels_config_chk",
-          "value": "(kind IN ('webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')) = (config_ciphertext IS NOT NULL)\n          AND (config_ciphertext IS NULL) = (key_version IS NULL)"
+          "value": "(kind IN ('webhook', 'ntfy', 'telegram', 'apprise')) = (config_ciphertext IS NOT NULL)\n          AND (config_ciphertext IS NULL) = (key_version IS NULL)"
         }
       },
       "isRLSEnabled": false
@@ -13148,7 +13270,7 @@
         },
         "notification_preferences_channel_chk": {
           "name": "notification_preferences_channel_chk",
-          "value": "\"channel\" IN ('inapp', 'email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')"
+          "value": "\"channel\" IN ('inapp', 'email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise')"
         },
         "notification_preferences_account_chk": {
           "name": "notification_preferences_account_chk",
