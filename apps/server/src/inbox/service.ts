@@ -31,7 +31,7 @@ import {
 } from '../meters/service.js';
 import { createDocument } from '../paperwork/documents.js';
 import { restorePlace } from '../places/service.js';
-import { updatePurchase } from '../purchases/service.js';
+import { deletePurchase, updatePurchase } from '../purchases/service.js';
 import { type PatchBody, purchaseRow } from '../purchases/view.js';
 import { placeAccepted } from '../room/map.js';
 import { enqueueReindex } from '../search/jobs.js';
@@ -433,10 +433,11 @@ async function acceptDocument(
 // discard, dismiss, not a duplicate
 // ---------------------------------------------------------------------------------------------
 
-/** POST /api/v1/inbox/:id/discard: the draft to the trash; the item waits hidden behind it. */
+/** POST /api/v1/inbox/:id/discard: a draft to the trash, or a receipt's draft purchase deleted. */
 export async function discard(ctx: Ctx, id: string, expected: number): Promise<ActionResult> {
   const item = await openItem(ctx.client, id, expected);
-  requireKind(item, 'draft');
+  requireKind(item, 'draft', 'receipt');
+  if (item.kind === 'receipt') return discardReceipt(ctx, item);
   if (!item.thing_id) throw notFound();
   await trashThing(ctx, item.thing_id, {});
   await audited(ctx.tx, {
@@ -449,6 +450,14 @@ export async function discard(ctx: Ctx, id: string, expected: number): Promise<A
   });
   const undo = await undoRef(ctx);
   return undo ? { undo } : {};
+}
+
+async function discardReceipt(ctx: Ctx, item: OpenItem): Promise<ActionResult> {
+  if (!item.purchase_id) throw notFound();
+  // Resolve first: the purchase's delete cascades to this item, and the audit says how it left.
+  await resolveItem(ctx, item, 'discarded');
+  await deletePurchase(purchaseCtx(ctx), item.purchase_id);
+  return {};
 }
 
 /** POST /api/v1/inbox/:id/dismiss. */

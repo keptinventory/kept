@@ -191,6 +191,20 @@ describe('the inbox', () => {
     expect(within(receipt).queryByText('Choose the currency.')).toBeNull();
   });
 
+  it('discards a receipt, with D or its button, after asking', async () => {
+    const { user, mock } = await renderApp('/inbox?f.kind=receipt');
+    const receipt = await card('Ace Hardware receipt');
+    await user.keyboard('d');
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    await user.click(within(asked).getByRole('button', { name: 'Cancel' }));
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const again = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    await user.click(within(again).getByRole('button', { name: 'Discard' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxDiscard(I.aceReceipt))).toBeDefined(),
+    );
+  });
+
   it('a receipt shown before its read fills the shop and the date when the read arrives', async () => {
     // The inbox polls while a photo is read, so the review can appear before the extraction has
     // filled the purchase (CI, 2026-10-09: Shop and Date stayed empty and Accept stayed off).

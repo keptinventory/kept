@@ -2767,6 +2767,7 @@ msgstr "Desactivado"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/things/meters-section.tsx
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discard"
@@ -2792,6 +2793,10 @@ msgstr "¿Descartar este trabajo?"
 msgid "Discard this reading?"
 msgstr "¿Descartar esta lectura?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "¿Descartar este recibo?"
+
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discarded"
 msgstr "Descartado"
@@ -2807,6 +2812,10 @@ msgstr "Descartados {x} borradores"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Se descartó la lectura"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Se descartó el recibo"
 
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
@@ -21511,6 +21520,10 @@ msgstr "¿Eliminar este informe?"
 #: src/components/condition/report-screen.tsx
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "Sus habitaciones, notas y fotos se van con él. Esto no se puede deshacer."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Sus fotos y lo que se leyó de ellas también se van. Esto no se puede deshacer."
 
 #: src/components/condition/report-screen.tsx
 msgid "Compare with"

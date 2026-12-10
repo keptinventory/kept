@@ -9015,6 +9015,7 @@ msgstr "Вимкнено"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9069,6 +9070,10 @@ msgstr "Відхилити цей план?"
 msgid "Discard this reading?"
 msgstr "Відхилити цей показник?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Відхилити цей чек?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "Скасувати цей сеанс?"
@@ -9100,6 +9105,10 @@ msgstr "Відхилено план поверху"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Показник відхилено"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Чек відхилено"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -13329,6 +13338,10 @@ msgstr "Його нагадування припиняються. Ви може�
 #: src/components/condition/report-screen.tsx
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "Його кімнати, нотатки та фото зникнуть разом із ним. Це не можна скасувати."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Його фото і те, що з них зчитано, теж зникають. Це не можна скасувати."
 
 #: src/components/hints/hint-copy.ts
 msgid "Its sections"

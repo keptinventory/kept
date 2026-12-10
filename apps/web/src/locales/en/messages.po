@@ -2767,6 +2767,7 @@ msgstr "Disabled"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/things/meters-section.tsx
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discard"
@@ -2792,6 +2793,10 @@ msgstr "Discard this job?"
 msgid "Discard this reading?"
 msgstr "Discard this reading?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Discard this receipt?"
+
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discarded"
 msgstr "Discarded"
@@ -2807,6 +2812,10 @@ msgstr "Discarded {x} drafts"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Discarded the reading"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Discarded the receipt"
 
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
@@ -21511,6 +21520,10 @@ msgstr "Delete this report?"
 #: src/components/condition/report-screen.tsx
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "Its rooms, notes and photos go with it. This can't be undone."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Its photos and what was read from them go too. This can't be undone."
 
 #: src/components/condition/report-screen.tsx
 msgid "Compare with"

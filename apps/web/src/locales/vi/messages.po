@@ -1912,6 +1912,7 @@ msgstr "Vô hiệu hóa {who}?"
 msgid "Disabled"
 msgstr "Đã tắt"
 
+#: src/components/inbox/receipt-review.tsx
 msgid "Discard"
 msgstr "Hủy bỏ"
 
@@ -1930,6 +1931,10 @@ msgstr "Hủy công việc này?"
 msgid "Discard this reading?"
 msgstr "Hủy chỉ số này?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Hủy biên lai này?"
+
 msgid "Discarded"
 msgstr "Đã hủy"
 
@@ -1941,6 +1946,10 @@ msgstr "Đã hủy {x} bản nháp"
 
 msgid "Discarded the reading"
 msgstr "Đã hủy chỉ số"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Đã hủy biên lai"
 
 msgid "Dismiss"
 msgstr "Đóng"
@@ -15304,6 +15313,10 @@ msgstr "Xóa báo cáo này?"
 
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "Các phòng, ghi chú và ảnh của nó cũng bị xóa theo. Không thể hoàn tác."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Ảnh của nó và những gì đã đọc từ đó cũng mất theo. Không thể hoàn tác."
 
 msgid "Compare with"
 msgstr "So sánh với"

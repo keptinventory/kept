@@ -2767,6 +2767,7 @@ msgstr "معطّل"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/things/meters-section.tsx
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discard"
@@ -2792,6 +2793,10 @@ msgstr "تجاهل هذه المهمة؟"
 msgid "Discard this reading?"
 msgstr "استبعاد هذه القراءة؟"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "استبعاد هذا الإيصال؟"
+
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discarded"
 msgstr "تم التجاهل"
@@ -2807,6 +2812,10 @@ msgstr "تُجوهلت {x} مسودات"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "تُجوهلت القراءة"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "تُجوهل الإيصال"
 
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
@@ -21511,6 +21520,10 @@ msgstr "حذف هذا التقرير؟"
 #: src/components/condition/report-screen.tsx
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "ستُحذف معه غرفه وملاحظاته وصوره. لا يمكن التراجع عن ذلك."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "تُحذف معه صوره وما قُرئ منها. لا يمكن التراجع عن هذا."
 
 #: src/components/condition/report-screen.tsx
 msgid "Compare with"

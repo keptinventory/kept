@@ -2767,6 +2767,7 @@ msgstr "Deaktiviert"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/things/meters-section.tsx
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discard"
@@ -2792,6 +2793,10 @@ msgstr "Diesen Job verwerfen?"
 msgid "Discard this reading?"
 msgstr "Diesen Zählerstand verwerfen?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Diesen Beleg verwerfen?"
+
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discarded"
 msgstr "Verworfen"
@@ -2807,6 +2812,10 @@ msgstr "{x} Entwürfe verworfen"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Ablesung verworfen"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Beleg verworfen"
 
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
@@ -21511,6 +21520,10 @@ msgstr "Dieses Protokoll löschen?"
 #: src/components/condition/report-screen.tsx
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "Seine Räume, Notizen und Fotos werden mitgelöscht. Das lässt sich nicht rückgängig machen."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Die Fotos und was daraus gelesen wurde, gehen mit. Das lässt sich nicht rückgängig machen."
 
 #: src/components/condition/report-screen.tsx
 msgid "Compare with"

@@ -1912,6 +1912,7 @@ msgstr "停用 {who}？"
 msgid "Disabled"
 msgstr "已停用"
 
+#: src/components/inbox/receipt-review.tsx
 msgid "Discard"
 msgstr "丢弃"
 
@@ -1930,6 +1931,10 @@ msgstr "要丢弃此任务吗？"
 msgid "Discard this reading?"
 msgstr "丢弃此读数？"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "丢弃此收据？"
+
 msgid "Discarded"
 msgstr "已放弃"
 
@@ -1941,6 +1946,10 @@ msgstr "已放弃 {x} 份草稿"
 
 msgid "Discarded the reading"
 msgstr "已放弃该读数"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "已丢弃该收据"
 
 msgid "Dismiss"
 msgstr "忽略"
@@ -15240,6 +15249,10 @@ msgstr "要删除此报告吗？"
 
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "其中的房间、备注和照片会一并删除。此操作无法撤销。"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "其照片和从中识别的内容也会一并删除。此操作无法撤销。"
 
 msgid "Compare with"
 msgstr "对比"

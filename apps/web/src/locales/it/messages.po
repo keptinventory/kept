@@ -2767,6 +2767,7 @@ msgstr "Disattivato"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/things/meters-section.tsx
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discard"
@@ -2792,6 +2793,10 @@ msgstr "Scartare questo job?"
 msgid "Discard this reading?"
 msgstr "Scartare questa lettura?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Scartare questo scontrino?"
+
 #: src/routes/_app/admin.jobs.tsx
 msgid "Discarded"
 msgstr "Scartato"
@@ -2807,6 +2812,10 @@ msgstr "{x} bozze scartate"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Lettura scartata"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Scontrino scartato"
 
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
@@ -21511,6 +21520,10 @@ msgstr "Eliminare questo verbale?"
 #: src/components/condition/report-screen.tsx
 msgid "Its rooms, notes and photos go with it. This can't be undone."
 msgstr "Le stanze, le note e le foto vanno via con lui. Non si può annullare."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Se ne vanno anche le foto e quanto letto. Non si può annullare."
 
 #: src/components/condition/report-screen.tsx
 msgid "Compare with"
