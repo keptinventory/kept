@@ -98,7 +98,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und wähle unabhängig von der
   Sprache eine Region für Daten, Zahlen und Beträge (Englisch mit `10.11.2026` und `1.234,50` für
   Deutschland), im Konto gespeichert, sodass E-Mails, Erinnerungen und PDFs ihr folgen; oder wähle
-  ein Datumsformat. Beträge werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
+  ein Datumsformat. Beträge und andere Zahlen werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
 
 ## Auf deinem Telefon
 

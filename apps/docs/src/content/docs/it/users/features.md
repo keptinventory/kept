@@ -101,7 +101,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   ucraino e vietnamita; scrivi per trovare la tua nel selettore, e scegli una regione a parte
   dalla lingua per date, numeri e importi (l'inglese con `10.11.2026` e `1.234,50` per la Germania),
   salvata nel tuo account così che email, promemoria e PDF la seguano; oppure scegli un formato di
-  data. Gli importi si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue.
+  data. Gli importi e gli altri numeri si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue.
 
 ## Sul telefono
 
