@@ -26,8 +26,6 @@ Los rollos y la cinta imprimen una etiqueta por página, del tamaño de la etiqu
 
 **El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
 
-Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo registra; a partir de entonces esos objetos y lugares muestran la cinta ámbar. **Lotes recientes** muestra lo que contiene cada uno, cuándo y dónde se hizo y si se imprimió; uno sin confirmar aún puede marcarse **Impreso correctamente** o **No impreso** ahí, y se reimprime con los mismos códigos. Imprimir los mismos objetos de nuevo mientras su hoja no está confirmada ofrece esa hoja en vez de una nueva. Los objetos cuyo ID sigue pendiente aún no pueden imprimirse.
-
 ### Tus propias hojas
 
 Una hoja que no está en la lista recibe su propia plantilla: Configuración → Cuenta →
@@ -68,6 +66,10 @@ el contorno de cada celda y una cruz en su centro, con una regla de 100 mm horiz
 vertical. Ponla sobre la hoja de etiquetas a contraluz y mira cuánto se separan las cruces del
 centro de las etiquetas: si salen 1 mm demasiado a la derecha, escribe −1 mm en horizontal. Si la
 regla de 100 mm mide 99 mm, escribe 101 %. Vuelve a imprimir la página de prueba para comprobarlo.
+
+### Después de imprimir
+
+Después, **¿Impreso OK?** pregunta sobre el lote que acabas de imprimir y lo registra; a partir de entonces esos objetos y lugares muestran la cinta ámbar. **Lotes recientes** muestra lo que contiene cada uno, cuándo y dónde se hizo y si se imprimió; uno sin confirmar aún puede marcarse **Impreso correctamente** o **No impreso** ahí, y se reimprime con los mismos códigos. Imprimir los mismos objetos de nuevo mientras su hoja no está confirmada ofrece esa hoja en vez de una nueva. Los objetos cuyo ID sigue pendiente aún no pueden imprimirse.
 
 ## Escanear
 
