@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -87,14 +87,47 @@ describe('mergePo', () => {
     expect([...merged(base, base, po(entry('Undo', 'Annuler'))).entries.keys()]).toEqual(['Undo']);
   });
 
-  it('fails when one side removed a message the other changed', () => {
+  it('keeps the changed side when the other removed the message (the extract settles it)', () => {
     const m = merged(
       base,
       po(entry('Save', 'Enregistrer')),
       po(entry('Save', 'Enregistrer'), entry('Undo', 'Défaire')),
     );
-    expect(m.keys).toEqual(['Undo']);
+    expect(m.conflicts).toEqual([]);
+    expect(m.kept).toEqual(['Undo']);
     expect(m.entries.get('Undo')).toBe('Défaire');
+    const mirrored = merged(
+      base,
+      po(entry('Save', 'Enregistrer'), entry('Undo', 'Défaire')),
+      po(entry('Save', 'Enregistrer')),
+    );
+    expect(mirrored.conflicts).toEqual([]);
+    expect(mirrored.entries.get('Undo')).toBe('Défaire');
+  });
+
+  it("takes the other side's flags and translator comments, and fails when both changed them", () => {
+    const flagged = (flag, comment) =>
+      po(
+        `\n${comment ? `# ${comment}\n` : ''}#: src/a.tsx\n${flag ? `#, ${flag}\n` : ''}msgid "Save"\nmsgstr "Enregistrer"\n`,
+        entry('Undo', 'Annuler'),
+      );
+    const fuzzy = merged(base, base, flagged('fuzzy'));
+    expect(fuzzy.conflicts).toEqual([]);
+    expect(fuzzy.text).toContain('#, fuzzy\nmsgid "Save"');
+    const noted = merged(base, base, flagged(null, 'Verb, on a button'));
+    expect(noted.conflicts).toEqual([]);
+    expect(noted.text).toContain('# Verb, on a button\n');
+    expect(merged(base, flagged(null, 'A verb'), flagged(null, 'A noun')).keys).toEqual(['Save']);
+  });
+
+  it('merges the header field by field: ours where ours changed it, else theirs', () => {
+    const head = (lang, team) =>
+      `msgid ""\nmsgstr ""\n"Language: ${lang}\\n"\n${team ? `"Language-Team: ${team}\\n"\n` : ''}${entry('Save', 'Enregistrer')}`;
+    const b = head('fr');
+    const m = mergePo(b, head('fr', 'French'), head('fr-FR'));
+    expect(m.text).toContain('"Language: fr-FR\\n"');
+    expect(m.text).toContain('"Language-Team: French\\n"');
+    expect(mergePo(b, b, head('fr', 'Weblate')).text).toContain('"Language-Team: Weblate\\n"');
   });
 
   it('merges gettext plurals by every msgstr[n]', () => {
@@ -126,8 +159,12 @@ describe('mergePo', () => {
     });
   });
 
-  it('refuses a catalogue that holds the same message twice', () => {
+  it('refuses a catalogue that holds the same message twice, or text that is no catalogue', () => {
     expect(() => mergePo(base, po(entry('Save', 'A'), entry('Save', 'B')), base)).toThrow(/twice/);
+    expect(() => mergePo(base, base, '<<<<<<< HEAD\n=======\n>>>>>>> x\n')).toThrow(
+      /not a readable catalogue/,
+    );
+    expect(mergePo('', base, base).conflicts).toEqual([]); // an empty base: both added the file
   });
 
   it('writes a catalogue Lingui reads back with every entry and the header', () => {
@@ -166,15 +203,51 @@ describe('po-merge as a command and a git merge driver', () => {
     expect(clash.stderr).toContain('Garder');
   });
 
+  it('runs through a symlinked path (as a linked driver path does)', () => {
+    const link = join(scratch, 'po-merge-link.mjs');
+    symlinkSync(script, link);
+    const [b, o, t] = ['lb.po', 'lo.po', 'lt.po'].map((n) => join(scratch, n));
+    writeFileSync(b, base);
+    writeFileSync(o, base);
+    writeFileSync(t, po(entry('Save', 'Enregistrer'), entry('Undo', 'Défaire')));
+    const run = spawnSync(process.execPath, [link, b, o, t], { encoding: 'utf8' });
+    expect(run.status).toBe(0);
+    expect(parsePo(readFileSync(o, 'utf8')).get('Undo')).toBe('Défaire');
+    // Wrong arguments reach main() too, so the link doesn't exit 0 doing nothing.
+    expect(spawnSync(process.execPath, [link], { encoding: 'utf8' }).status).toBe(2);
+  });
+
+  it('falls back to a line merge with conflict markers, exit 1, when a side holds a key twice', () => {
+    const [b, o, t] = ['db.po', 'do.po', 'dt.po'].map((n) => join(scratch, n));
+    writeFileSync(b, base);
+    writeFileSync(o, po(entry('Save', 'A'), entry('Save', 'B'), entry('Undo', 'Annuler')));
+    writeFileSync(t, po(entry('Save', 'C'), entry('Undo', 'Annuler')));
+    const run = spawnSync(process.execPath, [script, b, o, t], { encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('twice');
+    expect(readFileSync(o, 'utf8')).toMatch(/^<<<<<<< ours$/m);
+  });
+
   it('merges two branches that each added a translated message, with no conflict', () => {
     const dir = join(scratch, 'repo');
     mkdirSync(dir);
     const git = (...args) => {
       const r = spawnSync(
         'git',
-        ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args],
+        [
+          '-c',
+          'user.name=Test',
+          '-c',
+          'user.email=test@example.invalid',
+          '-c',
+          'commit.gpgsign=false',
+          '-c',
+          'core.hooksPath=/dev/null',
+          ...args,
+        ],
         { cwd: dir, encoding: 'utf8' },
       );
+      expect(r.status, `git ${args.join(' ')}: ${r.stderr}`).toBe(0);
       return r;
     };
     git('init', '-q', '-b', 'main');
@@ -192,8 +265,7 @@ describe('po-merge as a command and a git merge driver', () => {
     git('checkout', '-q', 'main');
     write(po(entry('Save', 'Enregistrer'), entry('Sort', 'Trier'), entry('Undo', 'Annuler')));
     git('commit', '-qam', 'sort');
-    const merge = git('merge', '--no-edit', 'share');
-    expect(merge.status).toBe(0);
+    git('merge', '--no-edit', 'share');
     expect(Object.fromEntries(parsePo(readFileSync(join(dir, file), 'utf8')))).toEqual({
       Save: 'Enregistrer',
       Sort: 'Trier',

@@ -53,9 +53,14 @@ check passes: the other side's translation is gone without a word.
 
 Merge the catalogues message by message instead. `scripts/po-merge.mjs` is a three-way merge of
 one catalogue: for each message (its `msgctxt` and `msgid`) it takes your translation if you
-changed it, otherwise theirs; it keeps messages either side added and drops one a side removed
-and the other left alone. When both sides changed the same message differently it keeps yours,
-lists each one (base, yours, theirs) and exits 1. Turn it on once per clone as a git merge driver:
+changed it, otherwise theirs. It compares what a person writes (every `msgstr`, flags such as
+`fuzzy`, translator comments) and merges the header the same way. It keeps messages either side
+added, drops one a side removed and the other left alone, and keeps one a side removed and the
+other changed (the extract drops it if the source no longer uses it). When both sides changed the
+same message differently it keeps yours, lists each one (base, yours, theirs) and exits 1. A
+catalogue it can't read message by message falls back to git's line merge, with conflict markers.
+"Yours" is git's: in a rebase it is the branch being rebased onto (main), and "theirs" is your
+own commit. Turn it on once per clone as a git merge driver:
 
 ```sh
 git config merge.kept-po.name "Kept catalogue merge"

@@ -1,6 +1,11 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { EXTRACT_LOCALE, extractEnv } from './i18n-extract.mjs';
+import { EXTRACT_LOCALE, extractEnv, linguiBin } from './i18n-extract.mjs';
+
+const repo = fileURLToPath(new URL('..', import.meta.url));
 
 // Lingui sorts `#:` references with a bare localeCompare, which follows the ICU default locale
 // (LC_ALL, LC_MESSAGES, LANG). Czech sorts "ch" after "h"; English doesn't.
@@ -25,5 +30,27 @@ describe('the extract locale', () => {
   });
   it('keeps the rest of the environment', () => {
     expect(extractEnv({ PATH: '/bin', X: '1' })).toMatchObject({ PATH: '/bin', X: '1' });
+  });
+});
+
+describe('the lingui it runs', () => {
+  it("is @lingui/cli's own bin script, run with node (no shell shim)", () => {
+    const bin = linguiBin();
+    expect(bin).toMatch(/@lingui[\\/]cli[\\/]dist[\\/]lingui\.js$/);
+    expect(existsSync(bin)).toBe(true);
+  });
+  it('runs when started through a symlinked path', () => {
+    mkdirSync(join(repo, '.tmp'), { recursive: true });
+    const dir = mkdtempSync(join(repo, '.tmp/i18n-extract-test-'));
+    try {
+      const link = join(dir, 'i18n-extract-link.mjs');
+      symlinkSync(join(repo, 'scripts/i18n-extract.mjs'), link);
+      // --help prints lingui extract's usage and writes nothing; a skipped main() prints nothing.
+      const run = spawnSync(process.execPath, [link, '--help'], { encoding: 'utf8' });
+      expect(run.status).toBe(0);
+      expect(run.stdout).toContain('Usage: lingui-extract');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
