@@ -30757,3 +30757,11 @@ msgstr "Le secret est envoyé en clair"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
 msgstr "Cette adresse commence par http://, donc toute personne sur le chemin réseau peut lire le secret et les données de l’étiquette. Utilise une adresse https:// si le récepteur en propose une."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Imprimer l’emplacement"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Décochez-le pour les objets qui changent de place. Scanner l’étiquette montre où se trouve l’objet maintenant."
