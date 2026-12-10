@@ -48,12 +48,6 @@ Un lieu peut envoyer chaque étiquette à un service qui vous appartient, au lie
 
 **Le code QR contient**, sous le support d’étiquettes pour les supports avec code QR : **Le lien** (par défaut), que l’appareil photo de n’importe quel téléphone ouvre, ou **Le code seul** : l’identifiant court seul, un code QR bien plus petit, plus facile à imprimer et à scanner sur de petites étiquettes. Seul le scanner de Kept lit une étiquette avec le code seul ; l’appareil photo d’un téléphone n’affiche que le texte. Les étiquettes des deux sortes continuent de fonctionner, et le choix est retenu sur ce navigateur, comme le support.
 
-Ensuite, **Bien imprimé ?** demande des nouvelles du lot que vous venez d’imprimer et l’enregistre ; à partir de là, ces
-objets et emplacements affichent le ruban ambré. **Lots récents** montre ce que contient chacun, quand et où il a été fait et s’il
-a été imprimé ; un lot non confirmé peut y être marqué **Bien imprimée** ou **Pas imprimée**, et se réimprime avec les mêmes
-codes. Réimprimer les mêmes objets pendant que leur feuille n’est pas confirmée propose cette feuille au lieu d’une nouvelle.
-Les objets dont l’identifiant est encore en attente ne peuvent pas encore être imprimés.
-
 ### Vos propres planches
 
 Une planche absente de la liste reçoit son propre modèle : Paramètres → Compte → **Étiquettes** →
@@ -95,6 +89,14 @@ largeur et une en hauteur. Posez-la sur la planche d'étiquettes devant une lumi
 l'écart entre les croix et le centre des étiquettes : si elles sortent 1 mm trop à droite,
 saisissez −1 mm en largeur. Si la règle de 100 mm mesure 99 mm, saisissez 101 %. Réimprimez la page
 de test pour vérifier.
+
+### Après l'impression
+
+Ensuite, **Bien imprimé ?** demande des nouvelles du lot que vous venez d’imprimer et l’enregistre ; à partir de là, ces
+objets et emplacements affichent le ruban ambré. **Lots récents** montre ce que contient chacun, quand et où il a été fait et s’il
+a été imprimé ; un lot non confirmé peut y être marqué **Bien imprimée** ou **Pas imprimée**, et se réimprime avec les mêmes
+codes. Réimprimer les mêmes objets pendant que leur feuille n’est pas confirmée propose cette feuille au lieu d’une nouvelle.
+Les objets dont l’identifiant est encore en attente ne peuvent pas encore être imprimés.
 
 ## Scanner
 

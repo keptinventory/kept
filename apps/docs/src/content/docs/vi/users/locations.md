@@ -33,7 +33,7 @@ Liên kết dùng ID, không bao giờ dùng đường dẫn, nên di chuyển �
 
 ## Đồ nội thất có ngăn
 
-Một kệ ô vuông, một tủ sách hoặc một bộ ngăn kéo là một vị trí, và mỗi ô vuông, kệ hoặc ngăn kéo là một vị trí bên trong nó, với tên, nhãn và, nếu bạn muốn, mã riêng của nó.
+Một kệ ô vuông, một tủ sách hoặc một bộ ngăn kéo là một vị trí, và mỗi ô vuông, kệ hoặc ngăn kéo là một vị trí bên trong nó, với tên, nhãn và, nếu bạn muốn, mã riêng của nó. Tủ rack cũng là đồ nội thất, đo bằng đơn vị rack ([Tủ rack](#tủ-rack)).
 
 - **Thêm tại đây → Phòng hoặc vị trí → Đồ nội thất có ngăn…** tạo đồ nội thất và tất cả ngăn của nó trong một bước. Chọn một mẫu: kệ ô vuông 1 × 4, 2 × 2, 2 × 4, 4 × 4 hoặc 2 × 8, tủ sách (6 kệ), bộ ngăn kéo (9) hoặc kệ đựng (4). Thay đổi số kệ hoặc ngăn kéo trước khi thêm. Loại của đồ nội thất là **Nội thất**; các ngăn của nó là **Ô vuông**, **Kệ** hoặc **Ngăn kéo**.
 - **Cách đặt:** một kệ ô vuông không vuông có thể đứng **Thẳng đứng** hoặc nằm **Nghiêng**. Một 2 × 4 thẳng đứng là 4 hàng 2; nghiêng, 2 hàng 4. Các ngăn được xây dựng như cách nó đứng.
@@ -105,7 +105,7 @@ Tủ rack 19 hoặc 10 inch là đồ nội thất đo bằng đơn vị rack (U
 - **Ứng dụng AI** có thể làm tương tự: `create_place` nhận mẫu tủ với `units` và `numbering`;
   `update_place` nhận `rack` (`units`, `numbering`, `width` 19 hoặc 10, `mount` floor hoặc wall)
   để thiết lập một chỗ thành tủ rack hoặc sửa tủ; `update_thing` nhận `rack_units` và `rack_at`;
-  và `search_things` tìm thiết bị tại một địa chỉ.
+  và `search_things` tìm thiết bị tại một địa chỉ ([Ứng dụng MCP](/vi/users/mcp-clients/#các-công-cụ)).
 
 ## Biểu tượng của nó
 
@@ -123,7 +123,7 @@ Mỗi địa điểm có thể có biểu tượng riêng, để Nhà, Gara và 
 
 ## Kích thước: có vừa ở đây không?
 
-Một chỗ có thể có kích thước, đồ vật cũng vậy ([Đồ vật](/vi/users/things/)), để Kept cho biết một
+Một chỗ có thể có kích thước, đồ vật cũng vậy ([Đồ vật](/vi/users/things/#kích-thước)), để Kept cho biết một
 món có vừa trước khi bạn chuyển nó.
 
 - **Bên trong của một chỗ:** trên trang của nó, **Kích thước → Thêm kích thước**: chiều rộng, sâu
@@ -141,19 +141,19 @@ món có vừa trước khi bạn chuyển nó.
   2 cm**. Kept không bao giờ đặt nằm nghiêng và không bao giờ chặn việc chuyển: hộp mềm thì ép
   được, nắp thì tháo được. Nếu thiếu một kích thước, nó không nói gì.
 - **Phòng** không có kích thước ở đây: kích thước phòng là hình chữ nhật của nó trên
-  [bản đồ](/vi/users/location-map/).
+  [bản đồ](/vi/users/location-map/#kích-thước-thực-của-phòng).
 - **Tủ rack:** thiết bị có kích thước được so với chiều rộng và sâu của tủ (chiều cao là số U của
   nó). Khoảng mở của tủ 19 inch là 450 mm nếu bạn không cho tủ kích thước bên trong; chiều sâu được
   tính khi bạn nhập. Trang của tủ, **Đặt vị trí** và trang của đồ vật ghi **Sâu quá 5 cm**; vị trí vẫn
   được lưu, vì thiết bị sâu có thể nhô ra phía sau.
 - **Ứng dụng AI:** `add_thing` và `update_thing` nhận `size` (kích thước bên ngoài) và
   `inside`, còn `update_place` nhận `inside` và `outside`, mỗi cái là `[rộng, sâu, cao]` theo
-  milimét, null để xoá một cái; `get_thing` trả chúng lại ([Ứng dụng MCP](/vi/users/mcp-clients/)).
+  milimét, null để xoá một cái; `get_thing` trả chúng lại ([Ứng dụng MCP](/vi/users/mcp-clients/#các-công-cụ)).
 
 ## Vị trí của nó
 
 Vị trí của một địa điểm giúp **Gợi ý vị trí của tôi** trong Chụp chọn địa điểm đó khi bạn ở đó
-([Kept trên điện thoại của bạn](/vi/users/phone-app/)).
+([Kept trên điện thoại của bạn](/vi/users/phone-app/#máy-ảnh-thư-viện-và-quét)).
 
 - **Đặt vị trí:** **Cài đặt địa điểm → Chung → Vị trí**, dành cho chủ sở hữu và quản trị viên.
   **Dùng vị trí hiện tại của tôi** đọc vị trí điện thoại một lần (trình duyệt hỏi trước) và điền

@@ -37,7 +37,7 @@ Thành viên trở lên dùng **Thêm kích thước** hoặc **Thay đổi**; c
 
 - **Khi chuyển nó** tới chỗ có kích thước bên trong, cửa sổ cho biết nó có vừa không, xoay một
   phần tư nếu cần, hoặc quá lớn bao nhiêu ở mỗi cạnh ("Rộng quá 4 cm"). Nó không bao giờ chặn việc
-  chuyển. Xem [Địa điểm](/vi/users/locations/).
+  chuyển. Xem [Kích thước: có vừa ở đây không?](/vi/users/locations/#kích-thước-có-vừa-ở-đây-không).
 - **Trong tủ rack**, **Trong tủ rack** cho biết khi thiết bị quá rộng hoặc quá sâu.
 - **Trên bản đồ** nó được vẽ đúng kích thước.
 

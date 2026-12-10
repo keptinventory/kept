@@ -77,7 +77,7 @@ tutti e tre i lati o nessuno, e **Annulla** le rimette.
 
 - **Spostandolo** in un posto con un interno, la finestra dice se ci sta, girato di un quarto se
   serve, o di quanto è troppo grande su ogni lato ("Troppo largo di 4 cm"). Non blocca mai lo
-  spostamento. Vedi [Luoghi](/it/users/locations/).
+  spostamento. Vedi [Misure: ci sta qui?](/it/users/locations/#misure-ci-sta-qui).
 - **In un rack**, **Nell'armadio rack** dice quando un apparato è troppo largo o troppo profondo.
 - **Sulla mappa** è disegnato alla sua misura.
 

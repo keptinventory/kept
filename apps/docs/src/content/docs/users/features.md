@@ -106,7 +106,7 @@ a location turns them on in **Location settings → What to track**
 - **Languages**: Arabic (right to left), English, French, German, Italian, Simplified Chinese,
   Spanish, Ukrainian and Vietnamese; type to find yours in the picker, and pick a region apart from
   the language for dates, numbers and money (English with `10.11.2026` and `1.234,50` for Germany), kept on your
-  account so emails, reminders and PDFs follow it; or choose a date format. Amounts are read as
+  account so emails, reminders and PDFs follow it; or choose a date format. Amounts and other numbers are read as
   your region writes them. [PDFs](/users/reports/), claim packs and the readable copy
   come out in your language. The user, admin and install docs are in each of them.
 
