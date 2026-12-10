@@ -4248,10 +4248,6 @@ msgstr "Kept no puede saber qué es esto desde aquí."
 msgid "Kept can't use the camera"
 msgstr "Kept no puede usar la cámara"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Two-factor needs a password, so afterwards set a new one with “Forgot your password?” on the sign-in page, then come back here."
-msgstr "Kept te envía por correo un enlace para iniciar sesión; abrirlo confirma la dirección. Abrirlo también elimina la contraseña, las llaves de acceso y las demás sesiones de esta cuenta, para que nadie que las configurara antes que tú conserve una forma de entrar. La autenticación de dos factores necesita una contraseña, así que después establece una nueva con “¿Olvidaste tu contraseña?” en la página para iniciar sesión y luego vuelve aquí."
-
 #: src/components/things/overview.tsx
 msgid "Kept from an earlier type. They're not lost; re-type back to use them again."
 msgstr "Conservados de un tipo anterior. No se perdieron; vuelve a escribirlos para usarlos de nuevo."
@@ -5695,10 +5691,6 @@ msgstr "Nada en este teléfono coincide con ‘<0>{q}</0>’"
 msgid "Nothing on this phone yet. Open Kept once while online to bring your places."
 msgstr "Aún no hay nada en este teléfono. Abre Kept una vez con conexión para traer tus lugares."
 
-#: src/components/things/overview.tsx
-msgid "Nothing recorded yet."
-msgstr "Aún no hay nada registrado."
-
 #: src/components/capture/share-arrival.tsx
 msgid "Nothing to keep from that share"
 msgstr "Nada que conservar de ese compartido."
@@ -5749,10 +5741,6 @@ msgstr "Desactivado en esta ubicación"
 #: src/routes/setup.tsx
 msgid "Off is right for a household: people join through an invite, or you add them."
 msgstr "Desactivado es lo adecuado para un hogar: la gente se une por invitación, o los agregas."
-
-#: src/routes/_app/settings.index.tsx
-msgid "Off. Some locations ask for it; until you turn it on they stay hidden for you."
-msgstr "Desactivado. Algunas ubicaciones lo solicitan; hasta que lo actives seguirán ocultas para ti."
 
 #: src/components/registries/registry-edit-sheet.tsx
 msgid "Offered when you add a warranty for this brand."
@@ -8074,10 +8062,6 @@ msgstr "Ese nombre ya está en esta lista. En su lugar, combina los dos."
 #: src/routes/signin/two-factor.tsx
 msgid "That passkey couldn't confirm it's you. Use a code instead."
 msgstr "Esa llave de acceso no pudo confirmar que eres tú. Usa un código en su lugar."
-
-#: src/routes/signin/index.tsx
-msgid "That passkey isn't registered here. Sign in another way, then add it."
-msgstr "Esa llave de acceso no está registrada aquí. Inicia sesión de otra manera y luego agrégala."
 
 #: src/components/change-email.tsx
 #: src/routes/_app/settings.two-factor.tsx
@@ -11842,10 +11826,6 @@ msgid "Printed on {printedOn}. Reprinting prints the same codes."
 msgstr "Impreso el {printedOn}. Reimprimir imprime los mismos códigos."
 
 #: src/routes/_print/labels.$batchId.tsx
-msgid "In the print dialog choose {stockTitle}, scale 100% and no margins, so each label lands in its cell."
-msgstr "En el diálogo de impresión elige {stockTitle}, escala del 100% y sin márgenes, para que cada etiqueta caiga en su celda."
-
-#: src/routes/_print/labels.$batchId.tsx
 msgid "In the print dialog choose your label printer and this label size."
 msgstr "En el diálogo de impresión elige tu impresora de etiquetas y este tamaño de etiqueta."
 
@@ -11918,10 +11898,6 @@ msgstr "{n, plural, one {# etiqueta} other {# etiquetas}}"
 #: src/routes/_app/labels.tsx
 msgid "Recent batches"
 msgstr "Lotes recientes"
-
-#: src/routes/_app/labels.tsx
-msgid "<0>{where}</0>, {stock}, {when}"
-msgstr "<0>{where}</0>, {stock}, {when}"
 
 #: src/routes/_app/labels.tsx
 msgid "Printed"
@@ -13899,10 +13875,6 @@ msgstr "Fecha de devolución"
 msgid "Due date changed"
 msgstr "Fecha de devolución cambiada"
 
-#: src/components/lending/thing-loans.tsx
-msgid "Earlier loans"
-msgstr "Préstamos anteriores"
-
 #: src/components/money/value-section.tsx
 msgid "Edit the valuation"
 msgstr "Editar la valoración"
@@ -14172,10 +14144,6 @@ msgstr "Opcional. Kept te recuerda antes de este día."
 #: src/components/lending/borrow-sheet.tsx
 msgid "Optional. Kept reminds you when it's due back."
 msgstr "Opcional. Kept te recuerda cuando debe devolverse."
-
-#: src/components/lending/lend-sheet.tsx
-msgid "Optional. Kept reminds you, never them, when it's overdue."
-msgstr "Opcional. Kept te recuerda, nunca a ellos, cuando está vencido."
 
 #: src/components/claims/claim-sheet.tsx
 msgid "Optional. Shown as \"Warranty saved you\" when the repair cost nothing."
@@ -17054,10 +17022,6 @@ msgid "If Homebox says \"Topic has been Shutdown\""
 msgstr "Si Homebox dice \"Topic has been Shutdown\""
 
 #: src/components/import/archive-step.tsx
-msgid "Restart Homebox and export again: v0.26 exports once each time it starts."
-msgstr "Reinicia Homebox y exporta de nuevo: v0.26 exporta una vez cada vez que se inicia."
-
-#: src/components/import/archive-step.tsx
 msgid "A Kept export always comes in as a new location, with its photos, documents, history and printed labels."
 msgstr "Una exportación de Kept siempre entra como una nueva ubicación, con sus fotos, documentos, historial y etiquetas impresas."
 
@@ -17125,30 +17089,6 @@ msgstr "Busca en el informe"
 msgid "A name or a reason"
 msgstr "Un nombre o un motivo"
 
-#: src/components/import/entity-report.tsx
-msgid "An attachment"
-msgstr "Un adjunto"
-
-#: src/components/import/entity-report.tsx
-msgid "A file"
-msgstr "Un archivo"
-
-#: src/components/import/entity-report.tsx
-msgid "A maintenance entry"
-msgstr "Una entrada de mantenimiento"
-
-#: src/components/import/entity-report.tsx
-msgid "A template"
-msgstr "Una plantilla"
-
-#: src/components/import/entity-report.tsx
-msgid "A thing or place"
-msgstr "Un objeto o lugar"
-
-#: src/components/import/entity-report.tsx
-msgid "An item or location"
-msgstr "Un artículo o ubicación"
-
 #: src/components/import/homebox-choices.tsx
 msgid "From the connection to Homebox. Choosing another relabels the amounts; it doesn't convert them."
 msgstr "Desde la conexión con Homebox. Elegir otra vuelve a etiquetar los montos; no los convierte."
@@ -17172,10 +17112,6 @@ msgstr "Artículos archivados"
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
 msgstr "Omitir"
-
-#: src/components/import/homebox-choices.tsx
-msgid "Import, tagged \"Archived in Homebox\""
-msgstr "Importar, etiquetado \"Archivado en Homebox\""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Add an \"Insured\" yes/no field"
@@ -17238,10 +17174,6 @@ msgid "A Kept type"
 msgstr "Un tipo de Kept"
 
 #: src/components/import/homebox-choices.tsx
-msgid "Created"
-msgstr "Creado"
-
-#: src/components/import/homebox-choices.tsx
 msgid "Homebox types"
 msgstr "Tipos de Homebox"
 
@@ -17256,10 +17188,6 @@ msgstr "{0, plural, one {# artículo} other {# artículos}}"
 #: src/components/import/homebox-choices.tsx
 msgid "Kept type for {name}"
 msgstr "Tipo de Kept para {name}"
-
-#: src/components/import/homebox-choices.tsx
-msgid "Create \"{name}\""
-msgstr "Crear \"{name}\""
 
 #: src/components/import/inspect-step.tsx
 msgid "{0, plural, one {item or location} other {items and locations}}"
@@ -17423,10 +17351,6 @@ msgid "Counted one by one in Kept; Homebox's quantity is kept in the notes."
 msgstr "Contado uno a uno en Kept; la cantidad de Homebox se guarda en las notas"
 
 #: src/components/import/labels.ts
-msgid "Quantity 0 became 1: Homebox gives 0 when none was set."
-msgstr "La cantidad 0 pasó a ser 1: Homebox muestra 0 cuando no se estableció nada"
-
-#: src/components/import/labels.ts
 msgid "Homebox keeps numbers whole, so any decimals were already lost there."
 msgstr "Homebox mantiene los números enteros, así que cualquier decimal ya se perdió allí"
 
@@ -17445,10 +17369,6 @@ msgstr "Esta moneda no está activada en Kept; los precios se guardan en las not
 #: src/components/import/labels.ts
 msgid "Kept can't hold this record yet; its text is kept in the thing's notes."
 msgstr "Kept no puede guardar este registro aún; su texto se guarda en las notas del objeto"
-
-#: src/components/import/labels.ts
-msgid "A location inside an item became a container."
-msgstr "Una ubicación dentro de un elemento se convirtió en un contenedor"
 
 #: src/components/import/labels.ts
 msgid "Notifiers are never imported: their addresses can hold passwords."
@@ -17509,10 +17429,6 @@ msgstr "Un objeto por fila, con una fila de encabezado que nombra las columnas"
 #: src/components/import/source-step.tsx
 msgid "A Homebox export"
 msgstr "Una exportación de Homebox"
-
-#: src/components/import/source-step.tsx
-msgid "Homebox v0.26 or newer: Collection settings → Export. Older than v0.26: update Homebox first."
-msgstr "Homebox v0.26 o más reciente: Collection settings → Export. Más antiguo que v0.26: actualiza Homebox primero"
 
 #: src/components/import/source-step.tsx
 msgid "A Kept export"
@@ -19907,10 +19823,6 @@ msgstr "Escríbelo de nuevo."
 msgid "updated {0}"
 msgstr "actualizado {0}"
 
-#: src/components/device/app-lock-settings.tsx
-msgid "Use Face ID or fingerprint"
-msgstr "Usar Face ID o la huella dactilar"
-
 #: src/components/device/keep-offline.tsx
 msgid "Whoever unlocks Kept on this phone sees prices and documents for this location."
 msgstr "Quien desbloquee Kept en este teléfono ve los precios y documentos de esta ubicación."
@@ -20891,10 +20803,6 @@ msgstr "Un antiguo miembro"
 #: src/routes/invite.tsx
 msgid "Join with Google"
 msgstr "Únete con Google"
-
-#: src/components/sign-in-methods.tsx
-msgid "That's your only way in. Add a password or another sign-in first."
-msgstr "Esa es tu única forma de entrar. Agrega una contraseña u otro método de iniciar sesión primero."
 
 #: src/components/sign-in-methods.tsx
 msgid "That didn't work. Try again."
@@ -22466,10 +22374,6 @@ msgid "Couldn’t save the map"
 msgstr "No pudiste guardar el mapa"
 
 #: src/map/map-view.tsx
-msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. Drag a room’s amber corner to resize it."
-msgstr "Arrastra cualquier objeto para moverlo. Suelta objetos pequeños en una encimera, escritorio, estante o caja; los objetos de pared van en la pared más cercana. Arrastra la esquina ámbar de la habitación para cambiar su tamaño."
-
-#: src/map/map-view.tsx
 msgid "Drag on empty ground to draw a new room on this floor."
 msgstr "Arrastra sobre el suelo vacío para dibujar una nueva habitación en este piso."
 
@@ -23017,10 +22921,6 @@ msgid "In Paperless, open My Profile and press the circular arrow by the API tok
 msgstr "En Paperless, abre Mi perfil y pulsa la flecha circular junto al token de API. Kept ve lo que ve ese usuario."
 
 #: src/components/paperless/documents.tsx
-msgid "From Paperless-ngx"
-msgstr "Desde Paperless-ngx"
-
-#: src/components/paperless/documents.tsx
 msgid "Link from Paperless"
 msgstr "Vincular desde Paperless"
 
@@ -23031,14 +22931,6 @@ msgstr "No se puede acceder a Paperless"
 #: src/components/paperless/documents.tsx
 msgid "The titles below are as Kept last saw them."
 msgstr "Los títulos de abajo son los últimos que Kept vio."
-
-#: src/components/paperless/documents.tsx
-msgid "No Paperless documents of this kind."
-msgstr "No hay documentos de Paperless de este tipo."
-
-#: src/components/paperless/documents.tsx
-msgid "Nothing linked yet. Link a receipt or a manual you already keep in Paperless."
-msgstr "Aún no hay nada vinculado. Vincula un recibo o un manual que ya tengas en Paperless."
 
 #: src/components/paperless/documents.tsx
 msgid "Paperless documents"
@@ -24808,10 +24700,6 @@ msgid "Name the move and say where it's going."
 msgstr "Nombra el traslado y di a dónde va."
 
 #: src/components/hints/hint-copy.ts
-msgid "One short tour per section. Replay any of them here, or tap Show me on its page."
-msgstr "Un breve recorrido por sección. Reprodúcelo aquí o toca Mostrarme en su página."
-
-#: src/components/hints/hint-copy.ts
 msgid "Open a claim when it breaks under warranty, and follow the repair."
 msgstr "Abre una reclamación cuando se rompa bajo garantía y sigue la reparación."
 
@@ -24842,10 +24730,6 @@ msgstr "Elige de dónde viene: una hoja de cálculo, Homebox o otro Kept"
 #: src/components/hints/hint-copy.ts
 msgid "Receipts, manuals and warranty cards from every thing and room."
 msgstr "Recibos, manuales y tarjetas de garantía de cada objeto y habitación"
-
-#: src/routes/_app/help.tsx
-msgid "Replay"
-msgstr "Reproducir"
 
 #: src/components/hints/tour.ts
 msgid "Sample: Cordless drill"
@@ -24916,17 +24800,8 @@ msgid "The place it's in. Tap to go back there."
 msgstr "El lugar donde está. Toca para volver allí"
 
 #: src/components/hints/hint-copy.ts
-msgid "Thing, receipt, label or reading. Pick one before the photo."
-msgstr "Objeto, recibo, etiqueta o lectura. Elige uno antes de la foto"
-
-#: src/components/hints/hint-copy.ts
 msgid "Things & places"
 msgstr "Objetos & lugares"
-
-#: src/components/hints/hint-copy.ts
-#: src/routes/_app/help.tsx
-msgid "Tours"
-msgstr "Recorridos"
 
 #: src/components/hints/hint-copy.ts
 msgid "Turn modules on or off here: lending, vehicles, schedules and the rest."
@@ -25593,10 +25468,6 @@ msgid "Unmatched ({0})"
 msgstr "No coincidente ({0})"
 
 #: src/components/scan/session/summary.tsx
-msgid "Blank labels can be claimed from Scan, one at a time."
-msgstr "Las etiquetas en blanco se pueden reclamar desde escanear, una a una."
-
-#: src/components/scan/session/summary.tsx
 msgid "Not in your Kept ({0})"
 msgstr "No está en tu Kept ({0})"
 
@@ -25747,10 +25618,6 @@ msgstr "Capítulo {c} de {n}"
 #: src/components/hints/hint-copy.ts
 msgid "step {done} of {total}"
 msgstr "paso {done} de {total}"
-
-#: src/routes/_app/help.tsx
-msgid "Chapters done: {doneCount} of {total}"
-msgstr "Capítulos realizados: {doneCount} de {total}"
 
 #: src/routes/_app/help.tsx
 msgid "Continue the tour"
@@ -27176,10 +27043,6 @@ msgstr "Reparar"
 msgid "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
 msgstr "Empieza con lo que necesitas; activa cualquier otra cosa más tarde en Configuración de ubicación → Qué rastrear. Desactivar algo nunca elimina nada."
 
-#: src/components/import/track-step.tsx
-msgid "{prices, plural, one {The backup has # price. With Essentials it stays in the notes; Household keeps prices and warranties as their own records.} other {The backup has # prices. With Essentials they stay in the notes; Household keeps prices and warranties as their own records.}}"
-msgstr "{prices, plural, one {La copia de seguridad tiene # precio. Con Essentials se queda en las notas; Household mantiene precios y garantías como sus propios registros.} other {La copia de seguridad tiene # precios. Con Essentials se quedan en las notas; Household mantiene precios y garantías como sus propios registros.}}"
-
 #: src/components/history/labels.ts
 msgid "Repaired an import"
 msgstr "Importación reparada"
@@ -27447,6 +27310,7 @@ msgstr "{room} se movió hacia la izquierda."
 #: src/map/map-view.tsx
 msgid "Moved {room} right."
 msgstr "{room} se movió hacia la derecha."
+
 #: src/components/places/contents-list.tsx
 msgid "Graph"
 msgstr "Grafo"
@@ -28148,10 +28012,6 @@ msgid "A new floor"
 msgstr "Un nuevo piso"
 
 #: src/map/floor-plan/panel.tsx
-msgid "Under 1 m: too small for the map."
-msgstr "Menos de 1 m: demasiado pequeño para el mapa."
-
-#: src/map/floor-plan/panel.tsx
 msgid "Already on the map."
 msgstr "Ya está en el mapa."
 
@@ -28413,63 +28273,6 @@ msgstr "Búsqueda realizada solo por nombres: no se ha establecido ningún model
 msgid "Their AI has no embeddings model, so \"laptop\" won't find a MacBook Pro. Each owner chooses a Search model in Settings → AI → Advanced; a Search model on this server's key covers every location without one."
 msgstr "La IA no tiene un modelo de embeddings, así que \"laptop\" no encontrará un MacBook Pro. Cada propietario elige un modelo de búsqueda en Configuración → IA → Avanzado; un modelo de búsqueda en la clave de este servidor cubre todas las ubicaciones sin uno."
 
-#: src/routes/_app/loc.$id.tsx
-msgid "Personal is yours alone: it has no members, invites or share links. Move a thing into a shared home when it becomes shared."
-msgstr "Personal es solo tuyo: no tiene miembros, invitaciones ni enlaces para compartir. Mueve un objeto a un hogar compartido cuando se vuelva compartido."
-
-#: src/routes/_app/settings.me.ai.tsx
-msgid "Used for Personal, your private threads, and questions that span owners."
-msgstr "Usado para Personal, tus hilos privados y preguntas que abarcan propietarios."
-
-#: src/routes/_app/index.tsx
-msgid "Your Personal location is ready for what's on you: keys, wallet, phone. Now add the place you live. It comes with the usual rooms, and you can change them."
-msgstr "Tu ubicación Personal está lista para lo que llevas contigo: llaves, billetera, teléfono. Ahora agrega el lugar donde vives. Viene con las habitaciones habituales, y puedes cambiarlas."
-
-#: src/components/ai/key-scope.tsx
-msgid "This key pays for all of <0>{ownerName}</0>'s homes: <1>{list}</1>. Your Personal location uses your personal key if you add one."
-msgstr "Esta clave paga por todos los hogares de <0>{ownerName}</0>: <1>{list}</1>. Tu ubicación Personal usa tu clave personal si la añades."
-
-#: src/routes/_app/settings.me.ai.tsx
-#: src/components/ai/settings-page.tsx
-msgid "Your own key is for Personal, your private threads, and questions that span owners."
-msgstr "Tu clave personal es para Personal, tus hilos privados y preguntas que abarcan propietarios."
-
-#: src/routes/_app/settings.index.tsx
-msgid "Your Personal location, profile and preferences, and your AI calls, as one file."
-msgstr "Tu ubicación Personal, perfil y preferencias, y tus llamadas a IA, como un archivo."
-
-#: src/components/export/export-sheet.tsx
-msgid "Your Personal location with its files, your profile and preferences, and the AI calls you made. Locations you own are exported one by one."
-msgstr "Tu ubicación Personal con sus archivos, tu perfil y preferencias, y las llamadas a IA que hiciste. Las ubicaciones que posees se exportan una por una."
-
-#: src/components/search/semantic-note.tsx
-msgid "Keyword search only here (no embeddings model)"
-msgstr "Solo búsqueda por palabras clave aquí (sin modelo de embeddings)"
-
-#: src/routes/_app/settings.index.tsx
-msgid "After 30 days, with your Personal location. You can keep it until then."
-msgstr "Después de 30 días, con tu ubicación Personal. Puedes mantenerla hasta entonces."
-
-#: src/components/delete-account.tsx
-msgid "Your account, your Personal location and everything in it are deleted 30 days from now. Until then you can sign in and keep the account; nothing else opens."
-msgstr "Tu cuenta, tu ubicación Personal y todo en ella se eliminarán dentro de 30 días. Hasta entonces puedes iniciar sesión y mantener la cuenta; nada más se abre."
-
-#: src/components/delete-account.tsx
-msgid "Your Personal location, profile and preferences, as one file."
-msgstr "Tu ubicación personal, perfil y preferencias, como un solo archivo."
-
-#: src/components/delete-account.tsx
-msgid "You asked for it, with your Personal location and everything in it. Until then nothing else in Kept opens. Keep the account to go back to it as it was."
-msgstr "Lo solicitaste, con tu ubicación personal y todo lo que contiene. Hasta entonces nada más en Kept se abre. Mantén la cuenta para volver a ella como estaba."
-
-#: src/components/import/track-step.tsx
-msgid "Also for Personal"
-msgstr "También para Personal"
-
-#: src/components/import/track-step.tsx
-msgid "Personal, your own location, tracks the same from when the import runs. The menu shows what any of your locations tracks."
-msgstr "Personal, tu propia ubicación registra lo mismo desde cuando se ejecuta la importación. El menú muestra lo que registra cualquiera de tus ubicaciones."
-
 msgid "Date format"
 msgstr "Formato de fecha"
 
@@ -28479,15 +28282,6 @@ msgstr "Predeterminado"
 
 msgid "Default leaves the year off this year’s dates. Purchase and warranty dates always show it."
 msgstr "Predeterminado omite el año de las fechas de este año. Las fechas de compra y garantía siempre lo muestran."
-
-msgid "How dates and times are written in English."
-msgstr "Cómo se escriben las fechas y horas en inglés."
-
-msgid "United Kingdom"
-msgstr "Reino Unido"
-
-msgid "United States"
-msgstr "Estados Unidos"
 
 msgid "Name {title}"
 msgstr "Nombre {title}"
@@ -30177,10 +29971,6 @@ msgstr "Aún no hay impresoras"
 msgid "No sheet templates yet"
 msgstr "Aún no hay plantillas de hoja"
 
-#: src/components/labels/label-setup.tsx
-msgid "None matches the search."
-msgstr "Nada coincide con la búsqueda."
-
 #: src/components/labels/sheet-editor.tsx
 msgid "Page"
 msgstr "Página"
@@ -30256,10 +30046,6 @@ msgstr "Escala vertical"
 #: src/components/labels/label-setup.tsx
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Escalada al {x} % en horizontal, {y} % en vertical"
-
-#: src/components/labels/label-setup.tsx
-msgid "Search sheets and printers"
-msgstr "Buscar hojas e impresoras"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"

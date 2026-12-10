@@ -3938,9 +3938,6 @@ msgstr "此手机上没有匹配「<0>{q}</0>」的内容"
 msgid "Nothing on this phone yet. Open Kept once while online to bring your places."
 msgstr "此手机上暂无离线数据。请在联网时打开一次 Kept 以同步你的位置。"
 
-msgid "Nothing recorded yet."
-msgstr "暂无记录。"
-
 msgid "Nothing to keep from that share"
 msgstr "此次分享中没有可保存的内容"
 
@@ -8291,9 +8288,6 @@ msgstr "{n, plural, one {# 个标签} other {# 个标签}}"
 
 msgid "Recent batches"
 msgstr "最近批次"
-
-msgid "<0>{where}</0>, {stock}, {when}"
-msgstr "<0>{where}</0>，{stock}，{when}"
 
 msgid "Printed"
 msgstr "已打印"
@@ -20353,15 +20347,6 @@ msgstr "默认"
 msgid "Default leaves the year off this year’s dates. Purchase and warranty dates always show it."
 msgstr "默认隐藏今年日期中的年份。购买日期与保修日期始终显示完整年份。"
 
-msgid "How dates and times are written in English."
-msgstr "英文中日期和时间的书写格式。"
-
-msgid "United Kingdom"
-msgstr "英国"
-
-msgid "United States"
-msgstr "美国"
-
 msgid "Name {title}"
 msgstr "命名 {title}"
 
@@ -21430,6 +21415,7 @@ msgstr "导轨之间的宽度和前后深度：设备按此检查。"
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "留空即可：每个格子会根据外部尺寸算出内部尺寸。"
+
 #: src/components/places/rack.tsx
 msgid "{0} is above U{1}: move it lower first."
 msgstr "{0} 在 U{1} 以上：请先把它往下移。"
@@ -21771,10 +21757,6 @@ msgstr "还没有打印机"
 msgid "No sheet templates yet"
 msgstr "还没有标签纸模板"
 
-#: src/components/labels/label-setup.tsx
-msgid "None matches the search."
-msgstr "没有符合搜索的结果。"
-
 #: src/components/labels/sheet-editor.tsx
 msgid "Page"
 msgstr "页面"
@@ -21850,10 +21832,6 @@ msgstr "纵向缩放"
 #: src/components/labels/label-setup.tsx
 msgid "Scaled {x} % across, {y} % down"
 msgstr "横向缩放 {x} %，纵向缩放 {y} %"
-
-#: src/components/labels/label-setup.tsx
-msgid "Search sheets and printers"
-msgstr "搜索标签纸和打印机"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"

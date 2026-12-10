@@ -4248,10 +4248,6 @@ msgstr "Kept can't tell what this is from here."
 msgid "Kept can't use the camera"
 msgstr "Kept can't use the camera"
 
-#: src/routes/_app/settings.two-factor.tsx
-msgid "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Two-factor needs a password, so afterwards set a new one with “Forgot your password?” on the sign-in page, then come back here."
-msgstr "Kept emails you a sign-in link; opening it confirms the address. Opening it also removes this account's password, passkeys and other sessions, so nobody who set them up before you keeps a way in. Two-factor needs a password, so afterwards set a new one with “Forgot your password?” on the sign-in page, then come back here."
-
 #: src/components/things/overview.tsx
 msgid "Kept from an earlier type. They're not lost; re-type back to use them again."
 msgstr "Kept from an earlier type. They're not lost; re-type back to use them again."
@@ -5695,10 +5691,6 @@ msgstr "Nothing on this phone matches ‘<0>{q}</0>’"
 msgid "Nothing on this phone yet. Open Kept once while online to bring your places."
 msgstr "Nothing on this phone yet. Open Kept once while online to bring your places."
 
-#: src/components/things/overview.tsx
-msgid "Nothing recorded yet."
-msgstr "Nothing recorded yet."
-
 #: src/components/capture/share-arrival.tsx
 msgid "Nothing to keep from that share"
 msgstr "Nothing to keep from that share"
@@ -5749,10 +5741,6 @@ msgstr "Off in this location"
 #: src/routes/setup.tsx
 msgid "Off is right for a household: people join through an invite, or you add them."
 msgstr "Off is right for a household: people join through an invite, or you add them."
-
-#: src/routes/_app/settings.index.tsx
-msgid "Off. Some locations ask for it; until you turn it on they stay hidden for you."
-msgstr "Off. Some locations ask for it; until you turn it on they stay hidden for you."
 
 #: src/components/registries/registry-edit-sheet.tsx
 msgid "Offered when you add a warranty for this brand."
@@ -8074,10 +8062,6 @@ msgstr "That name is already in this list. Merge the two instead."
 #: src/routes/signin/two-factor.tsx
 msgid "That passkey couldn't confirm it's you. Use a code instead."
 msgstr "That passkey couldn't confirm it's you. Use a code instead."
-
-#: src/routes/signin/index.tsx
-msgid "That passkey isn't registered here. Sign in another way, then add it."
-msgstr "That passkey isn't registered here. Sign in another way, then add it."
 
 #: src/components/change-email.tsx
 #: src/routes/_app/settings.two-factor.tsx
@@ -11842,10 +11826,6 @@ msgid "Printed on {printedOn}. Reprinting prints the same codes."
 msgstr "Printed on {printedOn}. Reprinting prints the same codes."
 
 #: src/routes/_print/labels.$batchId.tsx
-msgid "In the print dialog choose {stockTitle}, scale 100% and no margins, so each label lands in its cell."
-msgstr "In the print dialog choose {stockTitle}, scale 100% and no margins, so each label lands in its cell."
-
-#: src/routes/_print/labels.$batchId.tsx
 msgid "In the print dialog choose your label printer and this label size."
 msgstr "In the print dialog choose your label printer and this label size."
 
@@ -11918,10 +11898,6 @@ msgstr "{n, plural, one {# label} other {# labels}}"
 #: src/routes/_app/labels.tsx
 msgid "Recent batches"
 msgstr "Recent batches"
-
-#: src/routes/_app/labels.tsx
-msgid "<0>{where}</0>, {stock}, {when}"
-msgstr "<0>{where}</0>, {stock}, {when}"
 
 #: src/routes/_app/labels.tsx
 msgid "Printed"
@@ -13899,10 +13875,6 @@ msgstr "Due back"
 msgid "Due date changed"
 msgstr "Due date changed"
 
-#: src/components/lending/thing-loans.tsx
-msgid "Earlier loans"
-msgstr "Earlier loans"
-
 #: src/components/money/value-section.tsx
 msgid "Edit the valuation"
 msgstr "Edit the valuation"
@@ -14172,10 +14144,6 @@ msgstr "Optional. Kept reminds you before this day."
 #: src/components/lending/borrow-sheet.tsx
 msgid "Optional. Kept reminds you when it's due back."
 msgstr "Optional. Kept reminds you when it's due back."
-
-#: src/components/lending/lend-sheet.tsx
-msgid "Optional. Kept reminds you, never them, when it's overdue."
-msgstr "Optional. Kept reminds you, never them, when it's overdue."
 
 #: src/components/claims/claim-sheet.tsx
 msgid "Optional. Shown as \"Warranty saved you\" when the repair cost nothing."
@@ -17054,10 +17022,6 @@ msgid "If Homebox says \"Topic has been Shutdown\""
 msgstr "If Homebox says \"Topic has been Shutdown\""
 
 #: src/components/import/archive-step.tsx
-msgid "Restart Homebox and export again: v0.26 exports once each time it starts."
-msgstr "Restart Homebox and export again: v0.26 exports once each time it starts."
-
-#: src/components/import/archive-step.tsx
 msgid "A Kept export always comes in as a new location, with its photos, documents, history and printed labels."
 msgstr "A Kept export always comes in as a new location, with its photos, documents, history and printed labels."
 
@@ -17125,30 +17089,6 @@ msgstr "Search the report"
 msgid "A name or a reason"
 msgstr "A name or a reason"
 
-#: src/components/import/entity-report.tsx
-msgid "An attachment"
-msgstr "An attachment"
-
-#: src/components/import/entity-report.tsx
-msgid "A file"
-msgstr "A file"
-
-#: src/components/import/entity-report.tsx
-msgid "A maintenance entry"
-msgstr "A maintenance entry"
-
-#: src/components/import/entity-report.tsx
-msgid "A template"
-msgstr "A template"
-
-#: src/components/import/entity-report.tsx
-msgid "A thing or place"
-msgstr "A thing or place"
-
-#: src/components/import/entity-report.tsx
-msgid "An item or location"
-msgstr "An item or location"
-
 #: src/components/import/homebox-choices.tsx
 msgid "From the connection to Homebox. Choosing another relabels the amounts; it doesn't convert them."
 msgstr "From the connection to Homebox. Choosing another relabels the amounts; it doesn't convert them."
@@ -17172,10 +17112,6 @@ msgstr "Archived items"
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
 msgstr "Leave out"
-
-#: src/components/import/homebox-choices.tsx
-msgid "Import, tagged \"Archived in Homebox\""
-msgstr "Import, tagged \"Archived in Homebox\""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Add an \"Insured\" yes/no field"
@@ -17238,10 +17174,6 @@ msgid "A Kept type"
 msgstr "A Kept type"
 
 #: src/components/import/homebox-choices.tsx
-msgid "Created"
-msgstr "Created"
-
-#: src/components/import/homebox-choices.tsx
 msgid "Homebox types"
 msgstr "Homebox types"
 
@@ -17256,10 +17188,6 @@ msgstr "{0, plural, one {# item} other {# items}}"
 #: src/components/import/homebox-choices.tsx
 msgid "Kept type for {name}"
 msgstr "Kept type for {name}"
-
-#: src/components/import/homebox-choices.tsx
-msgid "Create \"{name}\""
-msgstr "Create \"{name}\""
 
 #: src/components/import/inspect-step.tsx
 msgid "{0, plural, one {item or location} other {items and locations}}"
@@ -17423,10 +17351,6 @@ msgid "Counted one by one in Kept; Homebox's quantity is kept in the notes."
 msgstr "Counted one by one in Kept; Homebox's quantity is kept in the notes."
 
 #: src/components/import/labels.ts
-msgid "Quantity 0 became 1: Homebox gives 0 when none was set."
-msgstr "Quantity 0 became 1: Homebox gives 0 when none was set."
-
-#: src/components/import/labels.ts
 msgid "Homebox keeps numbers whole, so any decimals were already lost there."
 msgstr "Homebox keeps numbers whole, so any decimals were already lost there."
 
@@ -17445,10 +17369,6 @@ msgstr "This currency isn't turned on in Kept; the prices are kept in the notes.
 #: src/components/import/labels.ts
 msgid "Kept can't hold this record yet; its text is kept in the thing's notes."
 msgstr "Kept can't hold this record yet; its text is kept in the thing's notes."
-
-#: src/components/import/labels.ts
-msgid "A location inside an item became a container."
-msgstr "A location inside an item became a container."
 
 #: src/components/import/labels.ts
 msgid "Notifiers are never imported: their addresses can hold passwords."
@@ -17509,10 +17429,6 @@ msgstr "One thing per row, with a header row naming the columns."
 #: src/components/import/source-step.tsx
 msgid "A Homebox export"
 msgstr "A Homebox export"
-
-#: src/components/import/source-step.tsx
-msgid "Homebox v0.26 or newer: Collection settings → Export. Older than v0.26: update Homebox first."
-msgstr "Homebox v0.26 or newer: Collection settings → Export. Older than v0.26: update Homebox first."
 
 #: src/components/import/source-step.tsx
 msgid "A Kept export"
@@ -19907,10 +19823,6 @@ msgstr "Type it again."
 msgid "updated {0}"
 msgstr "updated {0}"
 
-#: src/components/device/app-lock-settings.tsx
-msgid "Use Face ID or fingerprint"
-msgstr "Use Face ID or fingerprint"
-
 #: src/components/device/keep-offline.tsx
 msgid "Whoever unlocks Kept on this phone sees prices and documents for this location."
 msgstr "Whoever unlocks Kept on this phone sees prices and documents for this location."
@@ -20891,10 +20803,6 @@ msgstr "A former member"
 #: src/routes/invite.tsx
 msgid "Join with Google"
 msgstr "Join with Google"
-
-#: src/components/sign-in-methods.tsx
-msgid "That's your only way in. Add a password or another sign-in first."
-msgstr "That's your only way in. Add a password or another sign-in first."
 
 #: src/components/sign-in-methods.tsx
 msgid "That didn't work. Try again."
@@ -22466,10 +22374,6 @@ msgid "Couldn’t save the map"
 msgstr "Couldn’t save the map"
 
 #: src/map/map-view.tsx
-msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. Drag a room’s amber corner to resize it."
-msgstr "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. Drag a room’s amber corner to resize it."
-
-#: src/map/map-view.tsx
 msgid "Drag on empty ground to draw a new room on this floor."
 msgstr "Drag on empty ground to draw a new room on this floor."
 
@@ -23017,10 +22921,6 @@ msgid "In Paperless, open My Profile and press the circular arrow by the API tok
 msgstr "In Paperless, open My Profile and press the circular arrow by the API token. Kept sees what that user sees."
 
 #: src/components/paperless/documents.tsx
-msgid "From Paperless-ngx"
-msgstr "From Paperless-ngx"
-
-#: src/components/paperless/documents.tsx
 msgid "Link from Paperless"
 msgstr "Link from Paperless"
 
@@ -23031,14 +22931,6 @@ msgstr "Paperless can't be reached"
 #: src/components/paperless/documents.tsx
 msgid "The titles below are as Kept last saw them."
 msgstr "The titles below are as Kept last saw them."
-
-#: src/components/paperless/documents.tsx
-msgid "No Paperless documents of this kind."
-msgstr "No Paperless documents of this kind."
-
-#: src/components/paperless/documents.tsx
-msgid "Nothing linked yet. Link a receipt or a manual you already keep in Paperless."
-msgstr "Nothing linked yet. Link a receipt or a manual you already keep in Paperless."
 
 #: src/components/paperless/documents.tsx
 msgid "Paperless documents"
@@ -24808,10 +24700,6 @@ msgid "Name the move and say where it's going."
 msgstr "Name the move and say where it's going."
 
 #: src/components/hints/hint-copy.ts
-msgid "One short tour per section. Replay any of them here, or tap Show me on its page."
-msgstr "One short tour per section. Replay any of them here, or tap Show me on its page."
-
-#: src/components/hints/hint-copy.ts
 msgid "Open a claim when it breaks under warranty, and follow the repair."
 msgstr "Open a claim when it breaks under warranty, and follow the repair."
 
@@ -24842,10 +24730,6 @@ msgstr "Pick where it comes from: a spreadsheet, Homebox or another Kept."
 #: src/components/hints/hint-copy.ts
 msgid "Receipts, manuals and warranty cards from every thing and room."
 msgstr "Receipts, manuals and warranty cards from every thing and room."
-
-#: src/routes/_app/help.tsx
-msgid "Replay"
-msgstr "Replay"
 
 #: src/components/hints/tour.ts
 msgid "Sample: Cordless drill"
@@ -24916,17 +24800,8 @@ msgid "The place it's in. Tap to go back there."
 msgstr "The place it's in. Tap to go back there."
 
 #: src/components/hints/hint-copy.ts
-msgid "Thing, receipt, label or reading. Pick one before the photo."
-msgstr "Thing, receipt, label or reading. Pick one before the photo."
-
-#: src/components/hints/hint-copy.ts
 msgid "Things & places"
 msgstr "Things & places"
-
-#: src/components/hints/hint-copy.ts
-#: src/routes/_app/help.tsx
-msgid "Tours"
-msgstr "Tours"
 
 #: src/components/hints/hint-copy.ts
 msgid "Turn modules on or off here: lending, vehicles, schedules and the rest."
@@ -25593,10 +25468,6 @@ msgid "Unmatched ({0})"
 msgstr "Unmatched ({0})"
 
 #: src/components/scan/session/summary.tsx
-msgid "Blank labels can be claimed from Scan, one at a time."
-msgstr "Blank labels can be claimed from Scan, one at a time."
-
-#: src/components/scan/session/summary.tsx
 msgid "Not in your Kept ({0})"
 msgstr "Not in your Kept ({0})"
 
@@ -25747,10 +25618,6 @@ msgstr "Chapter {c} of {n}"
 #: src/components/hints/hint-copy.ts
 msgid "step {done} of {total}"
 msgstr "step {done} of {total}"
-
-#: src/routes/_app/help.tsx
-msgid "Chapters done: {doneCount} of {total}"
-msgstr "Chapters done: {doneCount} of {total}"
 
 #: src/routes/_app/help.tsx
 msgid "Continue the tour"
@@ -27176,10 +27043,6 @@ msgstr "Repair"
 msgid "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
 msgstr "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
 
-#: src/components/import/track-step.tsx
-msgid "{prices, plural, one {The backup has # price. With Essentials it stays in the notes; Household keeps prices and warranties as their own records.} other {The backup has # prices. With Essentials they stay in the notes; Household keeps prices and warranties as their own records.}}"
-msgstr "{prices, plural, one {The backup has # price. With Essentials it stays in the notes; Household keeps prices and warranties as their own records.} other {The backup has # prices. With Essentials they stay in the notes; Household keeps prices and warranties as their own records.}}"
-
 #: src/components/history/labels.ts
 msgid "Repaired an import"
 msgstr "Repaired an import"
@@ -27447,6 +27310,7 @@ msgstr "Moved {room} left."
 #: src/map/map-view.tsx
 msgid "Moved {room} right."
 msgstr "Moved {room} right."
+
 #: src/components/places/contents-list.tsx
 msgid "Graph"
 msgstr "Graph"
@@ -28148,10 +28012,6 @@ msgid "A new floor"
 msgstr "A new floor"
 
 #: src/map/floor-plan/panel.tsx
-msgid "Under 1 m: too small for the map."
-msgstr "Under 1 m: too small for the map."
-
-#: src/map/floor-plan/panel.tsx
 msgid "Already on the map."
 msgstr "Already on the map."
 
@@ -28413,63 +28273,6 @@ msgstr "Searched by name only: no embeddings model is set, so \"laptop\" won't f
 msgid "Their AI has no embeddings model, so \"laptop\" won't find a MacBook Pro. Each owner chooses a Search model in Settings → AI → Advanced; a Search model on this server's key covers every location without one."
 msgstr "Their AI has no embeddings model, so \"laptop\" won't find a MacBook Pro. Each owner chooses a Search model in Settings → AI → Advanced; a Search model on this server's key covers every location without one."
 
-#: src/routes/_app/loc.$id.tsx
-msgid "Personal is yours alone: it has no members, invites or share links. Move a thing into a shared home when it becomes shared."
-msgstr "Personal is yours alone: it has no members, invites or share links. Move a thing into a shared home when it becomes shared."
-
-#: src/routes/_app/settings.me.ai.tsx
-msgid "Used for Personal, your private threads, and questions that span owners."
-msgstr "Used for Personal, your private threads, and questions that span owners."
-
-#: src/routes/_app/index.tsx
-msgid "Your Personal location is ready for what's on you: keys, wallet, phone. Now add the place you live. It comes with the usual rooms, and you can change them."
-msgstr "Your Personal location is ready for what's on you: keys, wallet, phone. Now add the place you live. It comes with the usual rooms, and you can change them."
-
-#: src/components/ai/key-scope.tsx
-msgid "This key pays for all of <0>{ownerName}</0>'s homes: <1>{list}</1>. Your Personal location uses your personal key if you add one."
-msgstr "This key pays for all of <0>{ownerName}</0>'s homes: <1>{list}</1>. Your Personal location uses your personal key if you add one."
-
-#: src/routes/_app/settings.me.ai.tsx
-#: src/components/ai/settings-page.tsx
-msgid "Your own key is for Personal, your private threads, and questions that span owners."
-msgstr "Your own key is for Personal, your private threads, and questions that span owners."
-
-#: src/routes/_app/settings.index.tsx
-msgid "Your Personal location, profile and preferences, and your AI calls, as one file."
-msgstr "Your Personal location, profile and preferences, and your AI calls, as one file."
-
-#: src/components/export/export-sheet.tsx
-msgid "Your Personal location with its files, your profile and preferences, and the AI calls you made. Locations you own are exported one by one."
-msgstr "Your Personal location with its files, your profile and preferences, and the AI calls you made. Locations you own are exported one by one."
-
-#: src/components/search/semantic-note.tsx
-msgid "Keyword search only here (no embeddings model)"
-msgstr "Keyword search only here (no embeddings model)"
-
-#: src/routes/_app/settings.index.tsx
-msgid "After 30 days, with your Personal location. You can keep it until then."
-msgstr "After 30 days, with your Personal location. You can keep it until then."
-
-#: src/components/delete-account.tsx
-msgid "Your account, your Personal location and everything in it are deleted 30 days from now. Until then you can sign in and keep the account; nothing else opens."
-msgstr "Your account, your Personal location and everything in it are deleted 30 days from now. Until then you can sign in and keep the account; nothing else opens."
-
-#: src/components/delete-account.tsx
-msgid "Your Personal location, profile and preferences, as one file."
-msgstr "Your Personal location, profile and preferences, as one file."
-
-#: src/components/delete-account.tsx
-msgid "You asked for it, with your Personal location and everything in it. Until then nothing else in Kept opens. Keep the account to go back to it as it was."
-msgstr "You asked for it, with your Personal location and everything in it. Until then nothing else in Kept opens. Keep the account to go back to it as it was."
-
-#: src/components/import/track-step.tsx
-msgid "Also for Personal"
-msgstr "Also for Personal"
-
-#: src/components/import/track-step.tsx
-msgid "Personal, your own location, tracks the same from when the import runs. The menu shows what any of your locations tracks."
-msgstr "Personal, your own location, tracks the same from when the import runs. The menu shows what any of your locations tracks."
-
 msgid "Date format"
 msgstr "Date format"
 
@@ -28479,15 +28282,6 @@ msgstr "Default"
 
 msgid "Default leaves the year off this year’s dates. Purchase and warranty dates always show it."
 msgstr "Default leaves the year off this year’s dates. Purchase and warranty dates always show it."
-
-msgid "How dates and times are written in English."
-msgstr "How dates and times are written in English."
-
-msgid "United Kingdom"
-msgstr "United Kingdom"
-
-msgid "United States"
-msgstr "United States"
 
 msgid "Name {title}"
 msgstr "Name {title}"
@@ -30177,10 +29971,6 @@ msgstr "No printers yet"
 msgid "No sheet templates yet"
 msgstr "No sheet templates yet"
 
-#: src/components/labels/label-setup.tsx
-msgid "None matches the search."
-msgstr "None matches the search."
-
 #: src/components/labels/sheet-editor.tsx
 msgid "Page"
 msgstr "Page"
@@ -30256,10 +30046,6 @@ msgstr "Scale down"
 #: src/components/labels/label-setup.tsx
 msgid "Scaled {x} % across, {y} % down"
 msgstr "Scaled {x} % across, {y} % down"
-
-#: src/components/labels/label-setup.tsx
-msgid "Search sheets and printers"
-msgstr "Search sheets and printers"
 
 #: src/components/history/labels.ts
 msgid "Sheet template added"
