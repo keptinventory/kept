@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { DialogFooter } from '@/components/ui/dialog';
 import { TextField } from '@/components/ui/text-field';
-import { sep } from '@/lib/format';
+import { sep, useFormat } from '@/lib/format';
 import { useKeyHints } from '@/lib/key-hints';
 import { cn } from '@/lib/utils';
 import { undoEventsOf, useInboxRun } from './actions';
@@ -105,6 +105,7 @@ export function ExtractionLine({
   blocked: Blocked;
 }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const provider = useProviderName()(ai?.providerKind ?? null);
   const clock = useClock();
   const pausedUntil = usePausedUntil();
@@ -154,9 +155,10 @@ export function ExtractionLine({
       if (why === 'provider_down' && wait)
         return line(t`${provider} isn't answering, retrying at ${clock(wait.until)}`);
       const seconds = wait ? Math.round((Date.parse(wait.until) - Date.now()) / 1000) : 0;
+      const secs = fmt.num(seconds);
       return line(
         seconds > 0
-          ? t`Waiting for ${provider}, about ${seconds} s`
+          ? t`Waiting for ${provider}, about ${secs} s`
           : t`Waiting for ${provider}, next in line`,
       );
     }
