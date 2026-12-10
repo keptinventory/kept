@@ -248,18 +248,15 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   });
   const dragProps = (thing: ThingRow) => {
     if (!canEdit) return {};
-    const group =
-      selecting && selection.ids.has(thing.id)
-        ? things.filter((x) => selection.ids.has(x.id))
-        : [thing];
+    // A ticked row takes the selection, even one thing, and the move ends Select as Move does.
+    const ticked = selecting && selection.ids.has(thing.id);
+    const group = ticked ? things.filter((x) => selection.ids.has(x.id)) : [thing];
     return thingDragProps({
       things: group.map(dragged),
       locationId: parent.locationId,
+      ...(ticked ? { onMoved: stopSelecting } : {}),
       ...(group.length > 1
-        ? {
-            ghost: plural(group.length, { one: '# thing', other: '# things' }),
-            onMoved: stopSelecting,
-          }
+        ? { ghost: plural(group.length, { one: '# thing', other: '# things' }) }
         : {}),
     });
   };

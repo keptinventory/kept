@@ -187,6 +187,27 @@ describe('dropping onto the place tree beside the page', () => {
     expect(screen.queryByRole('checkbox', { name: 'Select Galaxy S23' })).toBeNull();
   });
 
+  it('with Select on and one thing ticked, dragging it moves it and ends Select', async () => {
+    wide();
+    const { user, mock } = await renderApp(`/loc/${IDS.home}`);
+    const tree = await panel();
+    await contents();
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select Galaxy S23' }));
+    const phone = within(await contents()).getByRole('link', { name: /Galaxy S23/ });
+
+    expect(drag(phone, within(tree).getByRole('link', { name: 'Kitchen' }))).toBe(true);
+    await waitFor(() =>
+      expect(mock.lastCall('POST', inventoryPaths.move)?.body).toEqual({
+        thingIds: [T.phone],
+        to: { placeId: P.kitchen },
+      }),
+    );
+    expect(await screen.findByText('Moved Galaxy S23 to Kitchen')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Select' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Select Galaxy S23' })).toBeNull();
+  });
+
   it('a thing dropped on a rack goes in, and its position sheet opens for a unit', async () => {
     wide();
     const { mock } = await renderApp(`/p/${P.homeUnplaced}`, { state: withRack() });
