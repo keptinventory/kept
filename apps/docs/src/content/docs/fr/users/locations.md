@@ -33,7 +33,7 @@ Les liens utilisent des identifiants, jamais le chemin, donc déplacer un objet 
 
 ## Mobilier à compartiments
 
-Une étagère cube, une bibliothèque ou une armoire à tiroirs constitue un seul emplacement, et chaque cube, étagère ou tiroir est un emplacement intérieur, avec son propre nom, son étiquette et, si vous le souhaitez, son propre code. Une baie serveur est aussi un meuble, mesuré en unités de rack ([Baies](#baies)).
+Une étagère cube, une bibliothèque ou une armoire à tiroirs constitue un seul emplacement, et chaque cube, étagère ou tiroir est un emplacement intérieur, avec son propre nom, son étiquette et, si vous le souhaitez, son propre code. Une baie serveur est aussi un meuble, mesurée en unités de rack ([Baies](#baies)).
 
 - **Ajouter ici → Pièce ou endroit → Meuble à compartiments…** crée le meuble et tous ses compartiments en une seule étape. Choisissez un modèle : une étagère cube 1 × 4, 2 × 2, 2 × 4, 4 × 4 ou 2 × 8, une bibliothèque (6 étagères), une armoire à tiroirs (9) ou une unité de rangement (4). Modifiez le nombre d'étagères ou de tiroirs avant de l'ajouter. Le type du meuble est **Meubles** ; ses compartiments sont **Case**, **Étagère** ou **Tiroir**.
 - **Comment il est posé :** une étagère cube qui n'est pas carrée peut être **Debout** ou **Couché**. Une étagère cube 2 × 4 debout comporte 4 rangées de 2 ; couchée, 2 rangées de 4. Les compartiments sont construits selon son orientation.
