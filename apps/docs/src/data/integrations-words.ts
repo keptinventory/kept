@@ -332,6 +332,43 @@ export const itemRows: Record<string, Record<OtherLang, Row>> = {
       '把物品关联到它在 Paperless 中的收据和说明书。想留存时，复制一份到 Kept。',
     ],
   },
+  'label-webhook': {
+    de: [
+      'Etiketten-Webhook',
+      'Etiketten über deinen eigenen Dienst drucken',
+      'Drucken sendet das Etikett statt an den Browser an eine Adresse, die du betreibst, etwa eine Druckbrücke oder n8n.',
+    ],
+    es: [
+      'Webhook de etiquetas',
+      'Imprime etiquetas con tu propio servicio',
+      'Imprimir envía la etiqueta a una dirección que tú gestionas, como un puente de impresión o n8n, en lugar del navegador.',
+    ],
+    fr: [
+      'Webhook d’étiquettes',
+      'Imprimer des étiquettes via votre propre service',
+      'Imprimer envoie l’étiquette à une adresse que vous exploitez, comme un pont d’impression ou n8n, au lieu du navigateur.',
+    ],
+    it: [
+      'Webhook delle etichette',
+      'Stampa le etichette con il tuo servizio',
+      'Stampa invia l’etichetta a un indirizzo che gestisci tu, come un ponte di stampa o n8n, invece che al browser.',
+    ],
+    uk: [
+      'Вебхук етикеток',
+      'Друк етикеток через ваш власний сервіс',
+      'Друк надсилає етикетку на адресу, яку ви ведете самі, наприклад міст друку чи n8n, замість браузера.',
+    ],
+    vi: [
+      'Webhook nhãn',
+      'In nhãn qua dịch vụ của riêng bạn',
+      'In sẽ gửi nhãn đến một địa chỉ do bạn vận hành, chẳng hạn cầu nối in hoặc n8n, thay vì trình duyệt.',
+    ],
+    zh: [
+      '标签 Webhook',
+      '通过你自己的服务打印标签',
+      '“打印”会把标签发送到你运营的地址，例如打印桥接或 n8n，而不是发给浏览器。',
+    ],
+  },
   reading: {
     de: [
       'Belege lesen',

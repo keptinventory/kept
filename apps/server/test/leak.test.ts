@@ -473,6 +473,10 @@ const FUNCTIONS: Record<string, { roles: string[]; definer: boolean }> = {
   // must see links the mover can't). Nobody calls the trigger.
   'kept.paperless_config(uuid)': { roles: SYS, definer: true },
   'kept.drop_moved_paperless_links()': { roles: NOBODY, definer: true },
+  // (0190) Label webhook: a location's webhook with its sealed secret, opened by the server once
+  // kept_app's checks passed; and the print dialog's yes/no for members, who read no row.
+  'kept.label_webhook_config(uuid)': { roles: SYS, definer: true },
+  'kept.label_webhook_configured(uuid)': { roles: APP, definer: true },
   // (0080) An archive import's target, set once by its creator; the prune-imports
   // job's view of abandoned runs and the door that clears one.
   'kept.set_import_target(uuid,uuid)': { roles: APP, definer: true },
@@ -967,6 +971,9 @@ describe('catalogue', () => {
                    has_column_privilege(r, 'public.mailboxes', 'config_ciphertext', 'SELECT')),
                   ('SELECT paperless_connections.config_ciphertext',
                    has_column_privilege(r, 'public.paperless_connections', 'config_ciphertext',
+                                        'SELECT')),
+                  ('SELECT label_webhooks.config_ciphertext',
+                   has_column_privilege(r, 'public.label_webhooks', 'config_ciphertext',
                                         'SELECT')),
                   ('SELECT share_links.token_hash',
                    has_column_privilege(r, 'public.share_links', 'token_hash', 'SELECT')),
@@ -2341,6 +2348,14 @@ const PROBES: Probe[] = [
     sql: 'SELECT p FROM (SELECT kept.share_link_preview($1, 0) AS p) x WHERE p IS NOT NULL',
     args: (i) => [i.shareLink],
     viewer: 'empty',
+  },
+  // (0190) Whether the victim's location has a label webhook: yes for whoever can see the
+  // location (a viewer too, the print dialog needs it), a plain false for everyone else.
+  {
+    name: 'label_webhook_configured',
+    sql: 'SELECT kept.label_webhook_configured($1) AS v',
+    args: (_i, t) => [t.locationId],
+    viewer: 'rows',
   },
 ];
 

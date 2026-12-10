@@ -28,7 +28,7 @@ copie.
 ## Puis-je l’utiliser sans IA ?
 
 Oui. Tout fonctionne sauf nommer les objets à partir de photos, lire les reçus, l’assistant et la recherche
-par sens. Sans fournisseur, les objets capturés attendent dans la Boîte de réception un nom, et la recherche utilise
+par sens. Sans fournisseur, les objets capturés attendent dans la Réception un nom, et la recherche utilise
 des mots-clés. Voir [fournisseurs d’IA](/fr/users/ai-providers/).
 
 ## Quels fournisseurs d’IA fonctionnent, et qui paie ?

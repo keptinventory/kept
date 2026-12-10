@@ -61,6 +61,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code
   QR contient le lien ou **Le code seul**, un code QR plus petit pour les petites étiquettes, que lit le
   scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. Module : Étiquettes et QR codes.
+- **[Imprimer vers un webhook](/fr/users/label-webhook/)** : **Imprimer** envoie les données d'une étiquette à une adresse que vous configurez, par exemple un script qui pilote votre imprimante, au lieu d'ouvrir la boîte de dialogue d'impression du navigateur. Une étiquette par impression. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.
 - **[Raccourcis du scanner](/fr/users/phone-app/)** : appui long sur l'icône de l'application
@@ -105,8 +106,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   ukrainien et vietnamien ; tapez pour trouver le vôtre dans le sélecteur, et choisissez une région
   indépendante de la langue pour les dates, les nombres et les montants (l’anglais avec
   `10.11.2026` et `1.234,50` pour l’Allemagne), enregistrée sur votre compte pour que les e-mails,
-  les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants sont lus comme
-  votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
+  les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants et les autres nombres sont lus
+  comme votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
 
 ## Sur votre téléphone
 

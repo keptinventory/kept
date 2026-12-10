@@ -7,6 +7,8 @@ Một **webhook** là Kept gửi POST đến một địa chỉ bạn chọn khi
 
 Chủ sở hữu và quản trị viên quản lý webhook của một địa điểm tại **Cài đặt địa điểm → Webhook**: **Thêm webhook**, địa chỉ, và các sự kiện nó nhận. **Cài đặt → Kết nối** liệt kê các webhook bạn quản lý trên các địa điểm của bạn.
 
+Một địa điểm cũng có thể có một **webhook nhãn**, địa chỉ nhận dữ liệu của một nhãn khi ai đó nhấn **In**. Nó được thiết lập ở trang riêng và không thuộc các webhook ở trên: xem [Webhook nhãn](/vi/users/label-webhook/).
+
 ## Các sự kiện
 
 | Sự kiện | Gửi khi |

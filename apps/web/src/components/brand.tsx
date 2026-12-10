@@ -1,5 +1,5 @@
 /**
- * The brand (D135, "B · Label tape"). The mark is a square of amber label tape with the tape's
+ * The brand (D135, "B, Label tape"). The mark is a square of amber label tape with the tape's
  * punched hole at the top start and a heavy mono K (the font's outline as a path), at every size;
  * the lockup is that mark with KEPT beside it in IBM Plex Mono SemiBold (the shipped font), also
  * as outlines. scripts/render-icons.mjs draws the favicon, app icons and README lockups from the
@@ -68,7 +68,7 @@ export function BrandLockup({ className, width = 96 }: { className?: string; wid
   );
 }
 
-/** The square mark, as the brand draws it (D135, "B · Label tape"). */
+/** The square mark, as the brand draws it (D135, "B, Label tape"). */
 export function AppMark({
   size = 32,
   label,

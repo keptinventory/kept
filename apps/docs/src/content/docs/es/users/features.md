@@ -56,6 +56,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el
   código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. Módulo: Etiquetas y códigos QR.
+- **[Imprimir a un webhook](/es/users/label-webhook/)**: **Imprimir** envía los datos de una etiqueta a una dirección que configuras, por ejemplo un script que maneja tu impresora, en lugar de abrir el diálogo de impresión del navegador. Una etiqueta por impresión. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
 - **[Accesos al escáner](/es/users/phone-app/)**: mantén pulsado el icono de la aplicación
@@ -101,7 +102,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   y vietnamita; escribe para encontrar el tuyo en el selector, y elige una región aparte del idioma
   para las fechas, los números y los importes (inglés con `10.11.2026` y `1.234,50` para Alemania),
   guardada en tu cuenta para que los correos, los recordatorios y los PDF la sigan; o elige un
-  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
+  formato de fecha. Los importes y demás números se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
 
 ## En tu teléfono
 

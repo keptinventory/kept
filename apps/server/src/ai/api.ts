@@ -4,7 +4,7 @@
  *
  * GET    /api/v1/ai/status?locationId                   → AiStatus (viewers too)
  * GET    /api/v1/ai/providers                           → {providers} the caller manages; never a key
- * PUT    /api/v1/ai/providers/:scope  (If-Match)        → the provider (instance · account · me)
+ * PUT    /api/v1/ai/providers/:scope  (If-Match)        → the provider (instance, account, me)
  * DELETE /api/v1/ai/providers/:id                       → 204
  * POST   /api/v1/ai/providers/:id/test                  → AiTestResult: two real calls, ledgered
  * GET    /api/v1/ai/providers/:id/models?refresh=1      → AiModelListing (not a model call)

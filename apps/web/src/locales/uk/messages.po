@@ -5700,7 +5700,7 @@ msgstr "Повернуто підказку"
 
 #: src/components/history/labels.ts
 msgid "Brought back an inbox item"
-msgstr "Повернуто елемент вхідних"
+msgstr "Повернуто елемент Вхідних"
 
 #: src/components/tags/palette.ts
 msgid "Brown"
@@ -6167,7 +6167,7 @@ msgstr "Додавання"
 
 #: src/components/hints/hint-copy.ts
 msgid "Capture & Inbox"
-msgstr "Додавання та вхідні"
+msgstr "Додавання та Вхідні"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Capture a receipt"
@@ -6411,7 +6411,7 @@ msgstr "Змінено вподобання"
 
 #: src/components/history/labels.ts
 msgid "Changed several inbox items at once"
-msgstr "Змінено кілька елементів вхідних одночасно"
+msgstr "Змінено кілька елементів Вхідних одночасно"
 
 #: src/assistant/confirm-card.tsx
 msgid "Changed since you asked"
@@ -8635,7 +8635,7 @@ msgstr "Днів попередження"
 
 #: src/components/history/labels.ts
 msgid "Dealt with an inbox item"
-msgstr "Опрацьовано елемент вхідних"
+msgstr "Опрацьовано елемент Вхідних"
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "Decimal mark"
@@ -13682,7 +13682,7 @@ msgstr "Kept перевіряє теку у вашій наявній пошто
 
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Kept checks it against your other readings when it syncs; if it doesn't fit, it waits in your Inbox."
-msgstr "Kept звіряє його з іншими показниками під час синхронізації; якщо він не сходиться, він чекає у вашій Вхідній скриньці."
+msgstr "Kept звіряє його з іншими показниками під час синхронізації; якщо він не сходиться, він чекає у ваших Вхідних."
 
 #: src/components/ops/status-tiles.tsx
 msgid "Kept checks it with each backup."
@@ -13802,7 +13802,7 @@ msgstr "Kept обмежує дії адміністратора через HTTP.
 
 #: src/components/capture/capture-screen.tsx
 msgid "Kept lists what is in it in your Inbox."
-msgstr "Kept перелічує, що в ній, у ваших вхідних."
+msgstr "Kept перелічує, що в ній, у ваших Вхідних."
 
 #: src/components/device/app-lock-settings.tsx
 msgid "Kept locks on this device now"
@@ -22339,7 +22339,7 @@ msgstr "Відновлено, але зміну все одно не вдало�
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Restored; the change waits in the inbox"
-msgstr "Відновлено; зміна очікує у вхідних"
+msgstr "Відновлено; зміна очікує у Вхідних"
 
 #: src/components/ops/snapshots-list.tsx
 msgid "Restoring is a command, not a button: <0>{command}</0> (the backup runbook has the steps)."
@@ -23457,7 +23457,7 @@ msgstr "Пошук шаблонів"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Search the inbox"
-msgstr "Пошук у вхідних"
+msgstr "Пошук у Вхідних"
 
 #: src/components/import/entity-report.tsx
 msgid "Search the report"
@@ -25530,7 +25530,7 @@ msgstr "Спершу зробіть фото"
 
 #: src/components/hints/hint-copy.ts
 msgid "Take a photo, or pick one with Gallery. It waits in your Inbox."
-msgstr "Сфотографуйте або виберіть фото з галереї. Воно чекатиме у вхідних."
+msgstr "Сфотографуйте або виберіть фото з галереї. Воно чекатиме у Вхідних."
 
 #: src/components/things/purchase-sheet.tsx
 msgid "Take it off"
@@ -26273,7 +26273,7 @@ msgstr "Перевірка цього коду за правилом форма�
 
 #: src/components/inbox/room-review.tsx
 msgid "The full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Повні фото видаляються. Чернетки та їхні власні картинки залишаються у вхідних."
+msgstr "Повні фото видаляються. Чернетки та їхні власні картинки залишаються у Вхідних."
 
 #: src/graph/graph-view.tsx
 msgid "The graph is drawn from Kept’s server. The list has everything offline."
@@ -26496,7 +26496,7 @@ msgstr "показник одометра йде назад"
 
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "The odometer reading looks off, so it waits in your Inbox for a look."
-msgstr "Показник одометра виглядає сумнівним, тож він чекає у вашій Вхідній скриньці на перевірку."
+msgstr "Показник одометра виглядає сумнівним, тож він чекає у ваших Вхідних на перевірку."
 
 #: src/components/fuel/fuel-tab.tsx
 msgid "The odometer reading waits for review"
@@ -26573,12 +26573,12 @@ msgstr "Запит фото не надіслано: ШІ може бути пр
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos are deleted. Drafts already made stay in the inbox."
-msgstr "Фото видаляються. Уже створені чернетки залишаються у вхідних."
+msgstr "Фото видаляються. Уже створені чернетки залишаються у Вхідних."
 
 #. placeholder {0}: room.target.name
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {0}. The drafts and their pictures stay in the inbox."
-msgstr "Фото залишаються на {0}. Чернетки та їхні картинки залишаються у вхідних."
+msgstr "Фото залишаються на {0}. Чернетки та їхні картинки залишаються у Вхідних."
 
 #: src/components/device/app-lock-settings.tsx
 msgid "The PIN keeps out someone holding this phone. Forgot it? Sign out and sign in again."
@@ -29935,7 +29935,7 @@ msgstr "Коли ви запитали"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "When you photograph a room, Kept cuts a picture for each thing it finds. Once you close the room in the inbox, the full photos are deleted, unless this is on: then they stay on the room's page."
-msgstr "Коли ви фотографуєте кімнату, Kept вирізає картинку для кожної знайденої речі. Коли ви закриєте кімнату у вхідних, повні фото видаляться, якщо це не ввімкнено: тоді вони залишаться на сторінці кімнати."
+msgstr "Коли ви фотографуєте кімнату, Kept вирізає картинку для кожної знайденої речі. Коли ви закриєте кімнату у Вхідних, повні фото видаляться, якщо це не ввімкнено: тоді вони залишаться на сторінці кімнати."
 
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "When you save"
@@ -31546,7 +31546,7 @@ msgstr "Залишити фото {0} обкладинкою"
 
 #: src/components/inbox/room-review.tsx
 msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr "Фото {n} залишається на {where} як обкладинка; інші повні фото видаляються. Чернетки та їхні власні картинки залишаються у вхідних."
+msgstr "Фото {n} залишається на {where} як обкладинка; інші повні фото видаляються. Чернетки та їхні власні картинки залишаються у Вхідних."
 
 #: src/components/places/cover.tsx
 msgid "Photo {n}, the cover"
@@ -31558,7 +31558,7 @@ msgstr "Обкладинка показується вгорі <0>{name}</0>, н
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
-msgstr "Фото залишаються на {where}, фото {n} як обкладинка. Чернетки та їхні картинки залишаються у вхідних."
+msgstr "Фото залишаються на {where}, фото {n} як обкладинка. Чернетки та їхні картинки залишаються у Вхідних."
 
 #: src/components/whats-new.tsx
 msgid "Updated to <0>{version}</0>"
@@ -32459,3 +32459,300 @@ msgstr "Введіть ціле число секунд, від {min} до {max}
 #: src/components/ai/advanced.tsx
 msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
 msgstr "У секундах, {usual}, якщо не змінити. Локальній моделі, яку спершу треба завантажити, може знадобитися більше часу."
+
+#. placeholder {0}: sent.copies ?? 1
+#: src/components/label-webhook/print-dialog.tsx
+msgid "{0, plural, one {# label sent to the printer} other {# labels sent to the printer}}"
+msgstr "{0, plural, one {# етикетку надіслано на принтер} few {# етикетки надіслано на принтер} many {# етикеток надіслано на принтер} other {# етикетки надіслано на принтер}}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Add a parameter"
+msgstr "Додати параметр"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "At most 500 characters."
+msgstr "Щонайбільше 500 символів."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Change the webhook"
+msgstr "Змінити вебхук"
+
+#. placeholder {0}: fmt.relative(w.updatedAt)
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changed {0}"
+msgstr "Змінено {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changing the URL or header removes the saved secret — enter it again to keep signing."
+msgstr "Зміна URL або заголовка видаляє збережений секрет — введіть його знову, щоб підпис тривав."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Copies"
+msgstr "Копії"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Give the name and its value, or remove the row."
+msgstr "Вкажіть назву та її значення або видаліть рядок."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Header name"
+msgstr "Назва заголовка"
+
+#: src/components/label-webhook/words.ts
+msgid "Kept couldn't reach the receiver."
+msgstr "Kept не зміг зв’язатися з отримувачем."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't save the webhook"
+msgstr "Kept не зміг зберегти вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't send the sample"
+msgstr "Kept не зміг надіслати зразок"
+
+#: src/components/history/labels.ts
+msgid "Label sent to the webhook"
+msgstr "Етикетку надіслано на вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+#: src/components/location-settings.tsx
+#: src/routes/_app/settings.location.$id.label-webhook.tsx
+msgid "Label webhook"
+msgstr "Вебхук етикеток"
+
+#: src/components/history/labels.ts
+msgid "Label webhook changed"
+msgstr "Вебхук етикеток змінено"
+
+#: src/components/history/labels.ts
+msgid "Label webhook connected"
+msgstr "Вебхук етикеток підключено"
+
+#: src/components/history/labels.ts
+msgid "Label webhook disconnected"
+msgstr "Вебхук етикеток відключено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook removed"
+msgstr "Вебхук етикеток видалено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook saved"
+msgstr "Вебхук етикеток збережено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook set up"
+msgstr "Вебхук етикеток налаштовано"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
+msgstr "Літери, цифри та дефіси, починаючи з літери. Не назва, яку вже використовує HTTP або сам Kept, як-от Host, Cookie, Content-* чи Kept-*."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No #fragment in the address."
+msgstr "Без #фрагмента в адресі."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No authentication"
+msgstr "Без автентифікації"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No header"
+msgstr "Без заголовка"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No secret"
+msgstr "Без секрету"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional name and value pairs, sent in every request. For example a printer name or a label size."
+msgstr "Необов’язкові пари «назва — значення», які надсилаються з кожним запитом. Наприклад, назва принтера або розмір етикетки."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "Необов’язково. Надсилається в заголовку вище й використовується для підпису кожного запиту. Для Authorization введіть значення повністю, наприклад Bearer abc123."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. The header the secret travels in, for example Authorization."
+msgstr "Необов’язково. Заголовок, у якому передається секрет, наприклад Authorization."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter name {0}"
+msgstr "Назва параметра {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter value {0}"
+msgstr "Значення параметра {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameters"
+msgstr "Параметри"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print in browser instead"
+msgstr "Друкувати в браузері"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print label"
+msgstr "Друкувати етикетку"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "«Друк» знову відкриватиме діалог друку браузера для всіх тут. Збережений секрет буде видалено."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "Тоді «Друк» надсилає дані етикетки (назву, короткий код, місце) на адресу, яку ви ведете самі, наприклад міст друку чи n8n. Сам Kept з принтером не спілкується."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "Друковані символи, без пробілу на початку й наприкінці, щонайбільше 512."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove parameter {0}"
+msgstr "Видалити параметр {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove secret"
+msgstr "Видалити секрет"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove the label webhook?"
+msgstr "Видалити вебхук етикеток?"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove webhook"
+msgstr "Видалити вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Requests are sent unsigned and without authentication."
+msgstr "Запити надсилаються без підпису й без автентифікації."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Save the webhook again"
+msgstr "Зберегти вебхук знову"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved – leave empty to keep it."
+msgstr "Збережено – залиште порожнім, щоб зберегти."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved settings need to be saved again"
+msgstr "Збережені налаштування потрібно зберегти знову"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Secret saved"
+msgstr "Секрет збережено"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Sending…"
+msgstr "Надсилання…"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Set up a webhook"
+msgstr "Налаштувати вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Signature only"
+msgstr "Лише підпис"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Test webhook"
+msgstr "Протестувати вебхук"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "That name is used twice."
+msgstr "Ця назва використана двічі."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The label wasn't sent"
+msgstr "Етикетку не надіслано"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The printer didn't take the label"
+msgstr "Принтер не прийняв етикетку"
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered {status} and refused the label."
+msgstr "Отримувач відповів {status} і відхилив етикетку."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to."
+msgstr "Отримувач відповів перенаправленням, якого Kept не виконує. Використайте адресу, на яку воно веде."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't answer in time."
+msgstr "Отримувач не відповів вчасно."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver didn't take the sample"
+msgstr "Отримувач не прийняв зразок"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver took the sample"
+msgstr "Отримувач прийняв зразок"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret field was emptied: enter the secret again."
+msgstr "Поле секрету очищено: введіть секрет знову."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is removed when you save."
+msgstr "Секрет буде видалено під час збереження."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The test sends a real sample label to the saved address. The receiver may really print a label."
+msgstr "Тест надсилає справжню зразкову етикетку на збережену адресу. Отримувач може справді надрукувати етикетку."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "To the printer"
+msgstr "На принтер"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Webhook address"
+msgstr "Адреса вебхука"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Where Kept sends the label. For example https://labels.example.com/print."
+msgstr "Куди Kept надсилає етикетку. Наприклад, https://labels.example.com/print."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
+msgstr "Без назви заголовка секрет лише підписує запит (Kept-Signature). Він не надсилається як заголовок."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "Лише літери, цифри та _ . -, до 64 символів."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "Секрет"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "Отримувач відповів {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "Отримувач не прийняв етикетку."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "Збережений секрет буде видалено"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+msgstr "Збережений вебхук не вдається прочитати: або він більше не збігається зі своєю запечатаною копією, або змінився секретний ключ цього сервера, тому «Друк» не може надсилати. Заповніть його знову й збережіть, щоб виправити, або видаліть його. Збережений секрет і параметри не зберігаються: введіть їх знову."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is sent in clear text"
+msgstr "Секрет надсилається відкритим текстом"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
+msgstr "Ця адреса починається з http://, тому будь-хто на шляху мережею може прочитати секрет і дані етикетки. Використайте адресу https://, якщо отримувач її підтримує."

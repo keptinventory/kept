@@ -58,7 +58,7 @@ Dentro de Home Assistant, Kept se abre desde la barra lateral. Los teléfonos, l
 | Opción | Qué |
 |---|---|
 | Dirección de Kept | Configúrala cuando `homeassistant.local` no se resuelva en tu red, o el puerto haya cambiado. `http(s)://host[:port]`, sin ruta. |
-| https en el puerto de Kept | Sirve el puerto sobre https con el certificado de Home Assistant desde `/ssl` (desde las apps DuckDNS o Let's Encrypt). Reinicia la app después de que se renueve el certificado. |
+| https en el puerto de Kept | Sirve el puerto sobre https con el certificado de Home Assistant desde `/ssl` (desde las apps DuckDNS o Let's Encrypt). La clave puede seguir siendo legible solo por root: cada inicio copia ambos archivos a un lugar que solo Kept puede leer. Reinicia la app después de que se renueve el certificado. |
 | HSTS | `on` por defecto. `off` cuando Home Assistant mismo, u otra app con ese nombre de host, está en http plano: el HSTS de Kept cubre el nombre de host en todos los puertos, incluido el 8123 ([HSTS](/es/install/reverse-proxy/#hsts)). |
 | Duración del inicio de sesión sobre http | Vacío: 12 horas, sin renovar. Días que dura un inicio de sesión sobre http plano, de 1 a 30, renovado al usarse. Sin efecto con https activo; el costo está en [Permanecer en tu red](/es/install/home-network/#permanecer-en-tu-red). |
 | Direcciones extra | Otras direcciones en las que responde este Kept, separadas por comas, como `http://192.0.2.20:8080`. Vacío: una. Se agregan a las propias de Home Assistant, nunca en su lugar ([más de una dirección](/es/install/home-network/#más-de-una-dirección)). |
@@ -98,4 +98,4 @@ Dentro de Home Assistant, Kept cuenta como https solo cuando Home Assistant mism
 
 Esta app ejecuta Kept; una integración aparte la trae a Home Assistant ([la app y la integración](/es/users/home-assistant/#la-app-y-la-integración)).
 
-Instala [la integración de Kept](/es/users/home-assistant/) con HACS y reinicia Home Assistant: Kept aparece como descubierto en **Configuración → Dispositivos y servicios**. Añádelo y luego permítelo en Kept (**Configuración → Conexiones**). Sin token que copiar y sin https: Kept y Home Assistant hablan por la red interna de Home Assistant.
+Instala [la integración de Kept](/es/users/home-assistant/) con HACS y reinicia Home Assistant: Kept aparece como descubierto en **Configuración → Dispositivos y servicios**. Añádelo y luego permítelo en Kept (**Configuración → Conexiones**). Sin token que copiar y sin https: Kept y Home Assistant hablan por la red interna de Home Assistant ([Configurar desde la app](/es/users/home-assistant/#configurar-desde-la-app)).

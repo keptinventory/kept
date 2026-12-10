@@ -100,5 +100,5 @@ Per tenere tutto sul tuo hardware, esegui un modello con Ollama e aggiungilo com
 La pagina IA non ha un pulsante per eliminare una chiave salvata; sostituiscila, mettila in pausa o disattiva l'IA per luogo.
 
 :::note[ChatGPT o Claude come client]
-"Collega ChatGPT o Claude" (il preset Complete) funziona al contrario: la tua app IA legge e aggiorna Kept via MCP, usando il proprio modello e abbonamento, con un token che crei in **Impostazioni → Connessioni**. Vedi [collegare app IA](/it/users/mcp-clients/) e, per i dettagli, [MCP](/it/developers/mcp/).
+"Collega ChatGPT o Claude" (il preset Completo) funziona al contrario: la tua app IA legge e aggiorna Kept via MCP, usando il proprio modello e abbonamento, con un token che crei in **Impostazioni → Connessioni**. Vedi [collegare app IA](/it/users/mcp-clients/) e, per i dettagli, [MCP](/it/developers/mcp/).
 :::

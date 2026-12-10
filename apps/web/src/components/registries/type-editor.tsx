@@ -1,5 +1,5 @@
 /**
- * The type editor (frame 06 · 5; D12, D92, D123, D154, D172, D177, D192),
+ * The type editor (frame 06, 5; D12, D92, D123, D154, D172, D177, D192),
  * the right-hand side of Account → Types and the whole of /types/<id>. In order:
  *
  * 1. Identity: name and icon (the picker is lazy, ./icon-choice), and where it sits in the tree.
@@ -160,7 +160,7 @@ function Editor({
   const body = changes(type, name, draft);
   const dirty = Object.keys(body).length > 0;
 
-  // A group's users, for "Device group · shared by TV / display, Phone and Tablet".
+  // A group's users, for "Device group, shared by TV / display, Phone and Tablet".
   const groupSharedBy = (groupId: string) =>
     types.filter((x) => x.fieldGroups.includes(groupId)).map((x) => typeName(x));
 

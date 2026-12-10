@@ -47,7 +47,7 @@ Ogni utente ha un luogo **Personale** fin dall'inizio: è solo tuo (nessun membr
 3. **Cosa monitorare.** Tre preset:
    - **Essenziali**: ricerca di oggetti: stanze, scatole, etichette e ricerca.
    - **Famiglia**: aggiunge ricevute e garanzie, promemori, prestiti, documenti e veicoli.
-   - **Completa**: aggiunge carburante, oggetti che esaurisci, password e codici, trasferimento di casa, e "Connetti ChatGPT o Claude".
+   - **Completo**: aggiunge carburante, oggetti che esaurisci, password e codici, trasferimento di casa, e "Connetti ChatGPT o Claude".
 
 Il fuso orario e la valuta provengono dal tuo browser. Modificali, e attiva o disattiva i singoli moduli nelle **Impostazioni del luogo** (**Generali** e **Cosa monitorare**). Disattivare un modulo lo nasconde; nulla viene cancellato.
 
@@ -124,18 +124,18 @@ Per un figlio o un genitore senza email, un proprietario o amministratore utiliz
 
 | Capitolo | Cosa mostra |
 |---|---|
-| Nozioni di base | Home, i tuoi luoghi, Scansione, Ricerca, e dove si trova tutto il resto |
+| Le basi | Home, i tuoi luoghi, Scansione, Ricerca, e dove si trova tutto il resto |
 | Oggetti e posti | aggiunta a un luogo, cosa vi si trova, e la pagina di un oggetto e le sue schede |
 | Grafo e mappa 3D | l'interruttore Lista, Griglia, Grafo, Tabella, Mappa (Tabella su un computer), il grafo in 2D o 3D, 3D o piano, spilli, piani e Disponi, dove una stanza si sposta insieme al suo contenuto |
-| Acquisizione e In arrivo | scegli cosa acquisire, l'otturatore, e verificare cosa Kept ha letto |
+| Acquisizione e in arrivo | scegli cosa acquisire, l'otturatore, e verificare cosa Kept ha letto |
 | Scansione | una sessione di scansione: conta, imballa o spostati, dove, e cosa cambia Finish |
 | Ricerca ed etichette | il campo di ricerca, le visualizzazioni salvate, Seleziona (sposta, stampa etichette, sposta nel cestino), stampa etichette e Scansione, che può mettere un'etichetta vuota su un posto che hai |
-| Spostamento | avvio di uno spostamento, le sue scatole, e dove si trovano |
-| Prestito | ciò che è prestato, Segna come restituito, e Presta su un oggetto |
-| Pianificazione e promemori | un nuovo programma, cosa è scaduto, Completa, e come raggiungerti i promemori |
+| Trasloco | avvio di uno spostamento, le sue scatole, e dove si trovano |
+| Prestiti | ciò che è prestato, Segna come restituito, e Presta su un oggetto |
+| Pianificazioni e promemoria | un nuovo programma, cosa è scaduto, Completa, e come raggiungerti i promemori |
 | Documenti e garanzie | la biblioteca dei documenti, ciò che sta scadendo, aggiunta di un file, richieste |
 | Veicoli e carburante | l'elenco dei veicoli, registrazione di una lettura o un servizio, i servizi che puoi aprire, e carburante |
-| Importazione ed esportazione | da dove proviene un importazione, il file, e l'esportazione |
+| Importa ed esporta | da dove proviene un importazione, il file, e l'esportazione |
 | Impostazioni e condivisione | notifiche, i tuoi luoghi, invita persone, cosa monitorare |
 
 - In alto: quanti capitoli sono completati, con una barra sottile, e **Fai il tour**. Quando alcuni sono completati, legge **Continua il tour** e riprende dal primo capitolo non ancora finito.

@@ -1,5 +1,5 @@
 {
-  "id": "f7aa8f6d-0678-4a60-8202-e2093d6bc462",
+  "id": "93faad91-d955-4ccb-8479-8c5dbcd97706",
   "prevId": "7c167c1d-4f67-4c85-8dae-7194fedd3577",
   "version": "7",
   "dialect": "postgresql",
@@ -852,13 +852,6 @@
           "notNull": true,
           "default": "'low'"
         },
-        "wait_seconds": {
-          "name": "wait_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 80
-        },
         "disabled_at": {
           "name": "disabled_at",
           "type": "timestamp with time zone",
@@ -1001,10 +994,6 @@
         "ai_providers_label_chk": {
           "name": "ai_providers_label_chk",
           "value": "char_length(label) <= 60"
-        },
-        "ai_providers_wait_seconds_chk": {
-          "name": "ai_providers_wait_seconds_chk",
-          "value": "wait_seconds BETWEEN 10 AND 240"
         },
         "ai_providers_base_url_chk": {
           "name": "ai_providers_base_url_chk",
@@ -9293,6 +9282,128 @@
       },
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.label_webhooks": {
+      "name": "label_webhooks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "header_name": {
+          "name": "header_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "config_ciphertext": {
+          "name": "config_ciphertext",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_version": {
+          "name": "key_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "row_version": {
+          "name": "row_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "change_seq": {
+          "name": "change_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "label_webhooks_location_id_locations_id_fk": {
+          "name": "label_webhooks_location_id_locations_id_fk",
+          "tableFrom": "label_webhooks",
+          "tableTo": "locations",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "label_webhooks_location_uq": {
+          "name": "label_webhooks_location_uq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "location_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "label_webhooks_url_chk": {
+          "name": "label_webhooks_url_chk",
+          "value": "char_length(url) BETWEEN 1 AND 500"
+        },
+        "label_webhooks_url_scheme_chk": {
+          "name": "label_webhooks_url_scheme_chk",
+          "value": "url ~ '^https?://'"
+        },
+        "label_webhooks_header_name_chk": {
+          "name": "label_webhooks_header_name_chk",
+          "value": "header_name IS NULL OR char_length(header_name) BETWEEN 1 AND 100"
+        },
+        "label_webhooks_key_version_chk": {
+          "name": "label_webhooks_key_version_chk",
+          "value": "key_version >= 1"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.label_batch_codes": {

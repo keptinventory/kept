@@ -9897,7 +9897,7 @@ msgstr "ذكاء اصطناعي"
 
 #: src/components/ai/ai-line.tsx
 msgid "AI, {provider}, {tokens} tokens"
-msgstr "ذكاء اصطناعي، {provider}، {tokens} رمزًا"
+msgstr "ذكاء اصطناعي، {provider}، {tokens} رمز"
 
 #: src/components/ai/call-detail.tsx
 msgid "AI call"
@@ -30472,3 +30472,300 @@ msgstr "أدخل عددًا صحيحًا من الثواني، من {min} إلى
 #: src/components/ai/advanced.tsx
 msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
 msgstr "بالثواني، {usual} ما لم تغيّرها. قد يحتاج نموذج محلي يُحمَّل أولًا إلى وقت أطول."
+
+#. placeholder {0}: sent.copies ?? 1
+#: src/components/label-webhook/print-dialog.tsx
+msgid "{0, plural, one {# label sent to the printer} other {# labels sent to the printer}}"
+msgstr "{0, plural, zero {لم يُرسل أي ملصق إلى الطابعة} one {أُرسل ملصق واحد إلى الطابعة} two {أُرسل ملصقان إلى الطابعة} few {أُرسلت # ملصقات إلى الطابعة} many {أُرسل # ملصقًا إلى الطابعة} other {أُرسل # ملصق إلى الطابعة}}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Add a parameter"
+msgstr "أضف معلمة"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "At most 500 characters."
+msgstr "500 حرف كحد أقصى."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Change the webhook"
+msgstr "غيّر خطاف الويب"
+
+#. placeholder {0}: fmt.relative(w.updatedAt)
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changed {0}"
+msgstr "عُدّل {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Changing the URL or header removes the saved secret — enter it again to keep signing."
+msgstr "تغيير الرابط أو الترويسة يزيل السر المحفوظ — أدخله مجددًا لتستمر في التوقيع."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Copies"
+msgstr "عدد النسخ"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Give the name and its value, or remove the row."
+msgstr "أدخل الاسم وقيمته، أو أزل الصف."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Header name"
+msgstr "اسم الترويسة"
+
+#: src/components/label-webhook/words.ts
+msgid "Kept couldn't reach the receiver."
+msgstr "تعذّر على Kept الوصول إلى المستقبِل."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't save the webhook"
+msgstr "تعذّر على Kept حفظ خطاف الويب"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Kept couldn't send the sample"
+msgstr "تعذّر على Kept إرسال العيّنة"
+
+#: src/components/history/labels.ts
+msgid "Label sent to the webhook"
+msgstr "أُرسل الملصق إلى خطاف الويب"
+
+#: src/components/label-webhook/connection-settings.tsx
+#: src/components/location-settings.tsx
+#: src/routes/_app/settings.location.$id.label-webhook.tsx
+msgid "Label webhook"
+msgstr "خطاف ويب للملصقات"
+
+#: src/components/history/labels.ts
+msgid "Label webhook changed"
+msgstr "تغيّر خطاف الويب للملصقات"
+
+#: src/components/history/labels.ts
+msgid "Label webhook connected"
+msgstr "رُبط خطاف الويب للملصقات"
+
+#: src/components/history/labels.ts
+msgid "Label webhook disconnected"
+msgstr "فُصل خطاف الويب للملصقات"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook removed"
+msgstr "أُزيل خطاف الويب للملصقات"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook saved"
+msgstr "حُفظ خطاف الويب للملصقات"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Label webhook set up"
+msgstr "أُعدّ خطاف الويب للملصقات"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
+msgstr "أحرف وأرقام وشرطات، وتبدأ بحرف. ليس اسمًا يستخدمه HTTP أو Kept نفسه، مثل Host وCookie وContent-* وKept-*."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No #fragment in the address."
+msgstr "لا يُسمح بـ #fragment في العنوان."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No authentication"
+msgstr "بلا مصادقة"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No header"
+msgstr "بلا ترويسة"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "No secret"
+msgstr "بلا سر"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional name and value pairs, sent in every request. For example a printer name or a label size."
+msgstr "أزواج اختيارية من الاسم والقيمة تُرسل مع كل طلب، مثل اسم الطابعة أو مقاس الملصق."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
+msgstr "اختياري. يُرسل في الترويسة أعلاه ويُستخدم لتوقيع كل طلب. مع Authorization، أدخل القيمة كاملة، مثل Bearer abc123."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Optional. The header the secret travels in, for example Authorization."
+msgstr "اختياري. الترويسة التي يُرسل فيها السر، مثل Authorization."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter name {0}"
+msgstr "اسم المعلمة {0}"
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameter value {0}"
+msgstr "قيمة المعلمة {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Parameters"
+msgstr "المعلمات"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print in browser instead"
+msgstr "اطبع في المتصفح بدلًا من ذلك"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Print label"
+msgstr "اطبع الملصق"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
+msgstr "تعود «اطبع» إلى نافذة الطباعة في المتصفح للجميع هنا. ويُحذف السر المحفوظ."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
+msgstr "يرسل «اطبع» بعدها بيانات الملصق (الاسم والرمز القصير والمكان) إلى عنوان تديره أنت، مثل جسر طباعة أو n8n. ولا يتواصل Kept مع الطابعة بنفسه."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Printable characters, no space at the start or end, at most 512."
+msgstr "أحرف قابلة للطباعة، بلا مسافة في البداية أو النهاية، بحد أقصى 512."
+
+#. placeholder {0}: i + 1
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove parameter {0}"
+msgstr "أزل المعلمة {0}"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove secret"
+msgstr "أزل السر"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove the label webhook?"
+msgstr "هل تريد إزالة خطاف الويب للملصقات؟"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Remove webhook"
+msgstr "أزل خطاف الويب"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Requests are sent unsigned and without authentication."
+msgstr "تُرسل الطلبات بلا توقيع وبلا مصادقة."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Save the webhook again"
+msgstr "احفظ خطاف الويب مجددًا"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved – leave empty to keep it."
+msgstr "محفوظ – اتركه فارغًا للإبقاء عليه."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Saved settings need to be saved again"
+msgstr "يجب حفظ الإعدادات المحفوظة مجددًا"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Secret saved"
+msgstr "حُفظ السر"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Set up a webhook"
+msgstr "أعدّ خطاف ويب"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Signature only"
+msgstr "توقيع فقط"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Test webhook"
+msgstr "اختبر خطاف الويب"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "That name is used twice."
+msgstr "هذا الاسم مستخدم مرتين."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The label wasn't sent"
+msgstr "لم يُرسل الملصق"
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "The printer didn't take the label"
+msgstr "لم تقبل الطابعة الملصق"
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered {status} and refused the label."
+msgstr "ردّ المستقبِل بالرمز {status} ورفض الملصق."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to."
+msgstr "ردّ المستقبِل بإعادة توجيه لا يتبعها Kept. استخدم العنوان الذي تؤدي إليه."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't answer in time."
+msgstr "لم يردّ المستقبِل في الوقت المناسب."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver didn't take the sample"
+msgstr "لم يقبل المستقبِل العيّنة"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver took the sample"
+msgstr "قبِل المستقبِل العيّنة"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret field was emptied: enter the secret again."
+msgstr "أُفرغ حقل السر: أدخل السر مجددًا."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is removed when you save."
+msgstr "يُزال السر عند الحفظ."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The test sends a real sample label to the saved address. The receiver may really print a label."
+msgstr "يرسل الاختبار ملصق عيّنة حقيقيًا إلى العنوان المحفوظ. وقد يطبع المستقبِل ملصقًا فعلًا."
+
+#: src/components/label-webhook/print-dialog.tsx
+msgid "To the printer"
+msgstr "إلى الطابعة"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Webhook address"
+msgstr "عنوان خطاف الويب"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Where Kept sends the label. For example https://labels.example.com/print."
+msgstr "المكان الذي يرسل إليه Kept الملصق. مثلًا https://labels.example.com/print."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
+msgstr "بلا اسم ترويسة يوقّع السر الطلب فقط (Kept-Signature)، ولا يُرسل كترويسة."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "Letters, digits and _ . - only, up to 64 characters."
+msgstr "أحرف وأرقام و _ . - فقط، حتى 64 حرفًا."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgctxt "webhook secret"
+msgid "Secret"
+msgstr "السر"
+
+#. placeholder {0}: result.status
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The receiver answered {0}."
+msgstr "ردّ المستقبِل بالرمز {0}."
+
+#: src/components/label-webhook/words.ts
+msgid "The receiver didn't take the label."
+msgstr "لم يقبل المستقبِل الملصق."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved secret is removed"
+msgstr "يُزال السر المحفوظ"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
+msgstr "تعذّرت قراءة خطاف الويب المحفوظ، إما لأنه لم يعد مطابقًا لنسخته المختومة أو لأن المفتاح السري لهذا الخادم تغيّر، لذا لا يستطيع «اطبع» الإرسال. املأه من جديد واحفظه لإصلاحه، أو أزله. السر المحفوظ والمعلمات لم يُحتفظ بهما: أدخلهما مجددًا."
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "The secret is sent in clear text"
+msgstr "يُرسل السر كنص واضح"
+
+#: src/components/label-webhook/connection-settings.tsx
+msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
+msgstr "يبدأ هذا العنوان بـ http://، لذا يستطيع أي شخص على مسار الشبكة قراءة السر وبيانات الملصق. استخدم عنوان https:// إذا كان المستقبِل يوفّره."

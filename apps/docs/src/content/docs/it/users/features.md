@@ -58,6 +58,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Il codice QR contiene il link o **Solo il
   codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. Modulo: Etichette e codici QR.
+- **[Stampa verso un webhook](/it/users/label-webhook/)**: **Stampa** invia i dati di un'etichetta a un indirizzo che imposti, per esempio uno script che comanda la tua stampante, invece di aprire la finestra di stampa del browser. Un'etichetta per stampa. Modulo: Etichette e codici QR.
 - **[Sessioni di scansione](/it/users/scanning-sessions/)**: conta una mensola, impacchetta una scatola, sposta una pila, una
   scansione dopo l'altra.
 - **[Scorciatoie dello scanner](/it/users/phone-app/)**: tieni premuta l'icona dell'app
@@ -101,7 +102,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   ucraino e vietnamita; scrivi per trovare la tua nel selettore, e scegli una regione a parte
   dalla lingua per date, numeri e importi (l'inglese con `10.11.2026` e `1.234,50` per la Germania),
   salvata nel tuo account così che email, promemoria e PDF la seguano; oppure scegli un formato di
-  data. Gli importi si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue.
+  data. Gli importi e gli altri numeri si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue.
 
 ## Sul telefono
 

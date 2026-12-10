@@ -1,9 +1,9 @@
 /**
- * The thing's actions: Move · Lend or Mark returned · Pick up (the carrying tray, D175) · Box check
- * (containers, D40) · Label · Split · Duplicate · Save as template (D76) · Mark seen · Not here · Change lifecycle ·
- * Archive or Unarchive ·
- * Re-type · Convert to place (containers) · Share a read-only link (containers, owners and admins,
- * never in Personal; 1.5, D233) · Trash, plus Copy link. On a phone
+ * The thing's actions: Move, Lend or Mark returned, Pick up (the carrying tray, D175), Box check
+ * (containers, D40), Label, Split, Duplicate, Save as template (D76), Mark seen, Not here, Change lifecycle,
+ * Archive or Unarchive,
+ * Re-type, Convert to place (containers), Share a read-only link (containers, owners and admins,
+ * never in Personal; 1.5, D233), Trash, plus Copy link. On a phone
  * they open as a bottom sheet; from `md` up, as a menu. Both are a React Aria Menu: arrow keys
  * move, Enter chooses, Escape closes.
  *

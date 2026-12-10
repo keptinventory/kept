@@ -288,7 +288,7 @@ function Check({ ok, children }: { ok: boolean; children: ReactNode }) {
 }
 
 /**
- * "✓ Photos ✓ Structured answers · Test used 2,700 tokens · ≈ USD 0.0022". The photo check's
+ * "✓ Photos ✓ Structured answers, Test used 2,700 tokens, ≈ USD 0.0022". The photo check's
  * `latencyMs` is 0 when no photo request was made (paused, or refused before it was sent), so
  * that one reads "not sent", never "not read".
  */

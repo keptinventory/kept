@@ -26,7 +26,7 @@ Kept fonctionne de la même manière sans.
   votre propre serveur fonctionne de la même manière.
 - **L'intégration** intègre Kept dans Home Assistant : les capteurs, le calendrier et les actions.
   Seule une intégration peut ajouter des entités, l'application ne le peut pas.
-- **Avec l'application, rien à copier :** Home Assistant trouve l'application Kept tout seul et demande à se connecter ; vous l'autorisez dans Kept. Pas de jeton, pas besoin de https.
+- **Avec l'application, rien à copier :** Home Assistant trouve l'application Kept tout seul et demande à se connecter ; vous l'autorisez dans Kept. Pas de jeton, pas besoin de https ([Configurer depuis l'application](#configurer-depuis-lapplication)).
 
 ## Avant de commencer
 
@@ -65,7 +65,7 @@ Un lieu ou un véhicule ajouté plus tard dans Kept apparaît après le recharge
 
 Avec l'[application Kept](/fr/install/home-assistant/) dans le même Home Assistant, il n'y a aucun jeton à créer ni à copier, et https n'est pas nécessaire.
 
-1. **Installez** l'intégration avec HACS (l'étape 2 de Configuration) et redémarrez Home Assistant.
+1. **Installez** l'intégration avec HACS (l'étape 2 de [Configuration](#configuration)) et redémarrez Home Assistant.
 2. **Ajoutez-la.** **Paramètres → Appareils et services** montre Kept comme découvert. Ajoutez-le et confirmez.
 3. **Autorisez-le dans Kept.** Home Assistant affiche un code et attend. Ouvrez Kept (la barre latérale convient) à **Paramètres → Connexions** : **Home Assistant demande à se connecter** affiche le même code. **Autoriser**, cochez les lieux et choisissez ce qu'il peut faire, comme pour un jeton.
 4. **Terminé.** Home Assistant termine tout seul et indique la version de Kept et vos lieux.
@@ -135,7 +135,7 @@ Le calendrier **Échéances** s'affiche dans le panneau **Calendrier** de Home A
 **Kept : Enregistrer un relevé** (`kept.log_reading`) envoie un relevé pour un véhicule (ou un compteur, par son identifiant :
 l'attribut `meter_id` du capteur **Relevé**). Il apparaît dans Kept comme un relevé de Home Assistant. Kept
 refuse un relevé inférieur au précédent, et l'action échoue avec la raison de Kept ; un saut
-que Kept juge improbable attend une vérification dans la Boîte de réception.
+que Kept juge improbable attend une vérification dans la Réception.
 
 **Kept : Marquer une planification comme faite** (`kept.complete_schedule`) marque une planification comme faite un jour (aujourd'hui,
 dans le fuseau horaire du lieu) et enregistre l'entretien, avec le relevé pour une planification par compteur.
