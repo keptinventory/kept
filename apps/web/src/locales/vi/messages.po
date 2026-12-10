@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# đồ vật dùng nó} other {# đồ vật dùng nó
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, one {Đã chuyển # đồ vật đến {1}} other {Đã chu
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {Đã chuyển # đồ vật đến {where}} other {Đã chuyển # đồ vật đến {where}}}"
@@ -17650,7 +17653,7 @@ msgstr "Đã di chuyển {room} sang phải."
 msgid "Moved {room} up."
 msgstr "Đã di chuyển {room} lên trên."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "Đã di chuyển {what} đến {to}"
 
@@ -30821,7 +30824,9 @@ msgstr "Cho đến khi hoàn tất thiết lập, bất kỳ ai mở được đ
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Cho đến khi bạn nhập mã từ ứng dụng mới, ứng dụng hiện tại của bạn vẫn hoạt động. Đóng cửa sổ này thì không có gì thay đổi."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

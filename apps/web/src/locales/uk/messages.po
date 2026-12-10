@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# річ його використовує} few {# ре
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, one {Переміщено # річ до {1}} few {Перем
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {Переміщено # річ до {where}} few {Переміщено # речі до {where}} many {Переміщено # речей до {where}} other {Переміщено # речі до {where}}}"
@@ -17650,7 +17653,7 @@ msgstr "Переміщено {room} праворуч."
 msgid "Moved {room} up."
 msgstr "Переміщено {room} угору."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "Переміщено {what} до {to}"
 
@@ -30821,7 +30824,9 @@ msgstr "Доки налаштування не завершено, будь-хт
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Доки ви не введете код із нового застосунку, ваш поточний застосунок продовжує працювати. Закрийте це — і нічого не зміниться."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx
