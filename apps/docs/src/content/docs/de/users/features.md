@@ -39,6 +39,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Dings ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
 - **[Käufe](/de/users/things/)**: wann und wo ein Ding gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
   und seine Belege, bearbeitbar von der Seite des Dings.
+- **[Eigene Reihenfolge](/de/users/locations/)**: die Orte in einem Ort und die Etagen eines Standorts in die Reihenfolge bringen, die du willst: zieh sie, oder nimm Nach oben und Nach unten. Die Karte stapelt die Etagen in dieser Reihenfolge.
 - **[Titelbilder für Orte](/de/users/locations/)**: ein Raum, ein Möbelstück oder ein Fach zeigt
   sein eigenes Foto im Raster, in der Suche und auf der Karte.
 - **[Raumfotos](/de/users/room-photos/)**: fotografiere einen Raum, einen Schrank oder ein Regal; Kept listet

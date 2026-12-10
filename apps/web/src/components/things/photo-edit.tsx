@@ -24,7 +24,7 @@
  * Personal tokens can do none of this (the routes are closed to them): the app does it.
  */
 
-import { can, type Role } from '@kept/shared';
+import { can, moveTo, type Role } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
 import { type DragEvent, useEffect, useRef, useState } from 'react';
@@ -67,14 +67,6 @@ export type PhotoOrderTarget = {
 type Direction = 'earlier' | 'later';
 
 const DRAG_TYPE = 'application/x-kept-photo';
-
-/** `ids` with `id` taken out and put where `target` was. */
-export function moveTo(ids: readonly string[], id: string, target: string): string[] {
-  const at = ids.indexOf(target);
-  if (at < 0 || id === target) return [...ids];
-  const rest = ids.filter((x) => x !== id);
-  return [...rest.slice(0, at), id, ...rest.slice(at)];
-}
 
 /** Whether a photo can be the cover: a file with a thumbnail, as lists show it. */
 const canCover = (ph: AttachmentView): boolean => !!ph.file?.thumbUrl && !ph.inReview;

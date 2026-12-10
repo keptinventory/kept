@@ -27304,8 +27304,8 @@ msgid "A place"
 msgstr "Ein Ort"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "A bis Z, Zahlen der Reihe nach. Etagen behalten die Reihenfolge, in der sie angelegt wurden."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "A bis Z, Zahlen der Reihe nach. Etagen kommen zuerst, in ihrer eigenen Reihenfolge."
 
 #: src/components/places/sub-places.tsx
 msgid "Choose places inside <0>{name}</0> to turn into boxes. A box is a thing: it moves with everything in it. Each keeps its ID, its label and what's in it, and one Undo turns them all back."
@@ -27341,8 +27341,8 @@ msgid "Move {0} up"
 msgstr "{0} nach oben"
 
 #: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Orte nach oben oder unten verschieben. Zurück zu A bis Z behält diese Reihenfolge für das nächste Mal."
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Zieh einen Ort oder verschieb ihn nach oben oder unten. Zurück zu A bis Z behält diese Reihenfolge für das nächste Mal."
 
 #: src/components/places/sub-places.tsx
 msgid "No places match"
@@ -30757,3 +30757,27 @@ msgstr "Das Geheimnis wird im Klartext gesendet"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
 msgstr "Diese Adresse beginnt mit http://, deshalb kann jeder auf dem Netzwerkweg das Geheimnis und die Etikettendaten lesen. Verwende eine https://-Adresse, wenn der Empfänger sie anbietet."
+
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Reihenfolge der Etagen"
+
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Reihenfolge der Etagen in {0}"
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Zieh eine Etage oder verschieb sie nach oben oder unten. Die erste ist auf der Karte das Erdgeschoss; die anderen Orte hier bleiben A bis Z."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Noch keine Etagen hier"
+
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Etagen von {0}"
+
+#: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Etagen in {name} neu angeordnet"

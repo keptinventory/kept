@@ -3432,8 +3432,8 @@ msgid "A to Z"
 msgstr "Від А до Я"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "Від А до Я, числа по порядку. Поверхи зберігають порядок створення."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "Від А до Я, числа по порядку. Поверхи йдуть першими, у власному порядку."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -16412,8 +16412,8 @@ msgid "Move it, lend it, print its label or move it to the Trash."
 msgstr "Перемістіть її, позичте, надрукуйте її етикетку або перемістіть її в кошик."
 
 #: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Переміщуйте місця вгору чи вниз. Повернення до «Від А до Я» зберігає цей порядок для наступного разу."
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Перетягніть місце або перемістіть його вгору чи вниз. Повернення до «Від А до Я» зберігає цей порядок для наступного разу."
 
 #: src/components/history/labels.ts
 msgid "Move started"
@@ -32744,3 +32744,27 @@ msgstr "Секрет надсилається відкритим текстом"
 #: src/components/label-webhook/connection-settings.tsx
 msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
 msgstr "Ця адреса починається з http://, тому будь-хто на шляху мережею може прочитати секрет і дані етикетки. Використайте адресу https://, якщо отримувач її підтримує."
+
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Порядок поверхів"
+
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Порядок поверхів у {0}"
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Перетягніть поверх або перемістіть його вгору чи вниз. Перший — найнижчий поверх на карті; інші місця тут лишаються від А до Я."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Тут ще немає поверхів"
+
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Поверхи {0}"
+
+#: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Задайте поверхам у {name} новий порядок"

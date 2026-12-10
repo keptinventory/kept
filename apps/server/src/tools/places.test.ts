@@ -206,8 +206,38 @@ describe('update_place', () => {
     ]);
     // At the end there is no step to take: refused, nothing written.
     expect(await refusal(louis, 'update_place', { place_id: c, move: 'down' })).toBe('conflict');
-    // The top of a location is always A to Z.
+    // The rest of the top of a location is always A to Z.
     expect(await refusal(louis, 'update_place', { place_id: pantry, move: 'up' })).toBe('conflict');
+  });
+
+  // #694: a floor at the top of a location moves as on the location's Order of the floors.
+  it('moves a floor at the top of a location up or down, audited on the location', async () => {
+    const floor = async (name: string) =>
+      (
+        await own<{ id: string }>(
+          db,
+          `INSERT INTO public.places (location_id, name, kind_key, sort)
+           VALUES ($1, $2, 'floor', (SELECT coalesce(max(sort) + 1, 0) FROM public.places
+                                      WHERE location_id = $1 AND parent_id IS NULL
+                                        AND kind_key = 'floor'))
+           RETURNING id`,
+          [home.id, name],
+        )
+      )[0]?.id as string;
+    const upstairs = await floor('Upstairs');
+    const downstairs = await floor('Downstairs');
+    const c = ctx(louis);
+    const up = await data(c, 'update_place', { place_id: downstairs, move: 'up' });
+    const order = up.order as string[];
+    expect(order.indexOf(downstairs)).toBe(order.indexOf(upstairs) - 1);
+    const [event] = await events(c.requestId);
+    expect(event).toMatchObject({ action: 'location.floor_order', entity_id: home.id });
+    expect(event?.undoable_until).toBeNull();
+    expect(up).toMatchObject({ audit_event_id: event?.id, undo_until: null });
+    // A viewer can't.
+    expect(await refusal(talia, 'update_place', { place_id: upstairs, move: 'up' })).toBe(
+      'forbidden',
+    );
   });
 
   it('refuses a field its kind doesn’t have, and a kind there is none of', async () => {

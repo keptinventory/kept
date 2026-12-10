@@ -26,19 +26,24 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   to what's inside a box (move it out, or trash it too) and about anything lent out, then one
   **Undo** brings them all back.
 - **Order:** places and things read A to Z with numbers in order (Box 2 before Box 10), the same
-  in the app, offline, in exports and for AI apps. Floors keep the order they were made in: the
-  first is the ground floor on the map. On a place, **Display → Things: sort by** orders its
-  things; its places stay A to Z.
+  in the app, offline, in exports and for AI apps. Floors come first, in their own order. On a
+  place, **Display → Things: sort by** orders its things; its places stay A to Z.
 - **Your own order:** on a place, **Manage → Order of the places here → Custom order** puts the
-  places inside it in the order you choose, with **Move up** and **Move down** on each (keyboard
-  too). **A to Z** comes back any time, and switching to **Custom order** again brings your order
-  back. The tree, the map, exports and AI apps follow it. A location's top level stays A to Z.
+  places inside it in the order you choose: drag one by its handle, or use **Move up** and
+  **Move down** on each (keyboard and screen readers too). **A to Z** comes back any time, and
+  switching to **Custom order** again brings your order back. The tree, the map, exports and AI
+  apps follow it.
+- **Order of the floors:** on a location's page, **Order of the floors** sets the order of the
+  floors at its top the same way: drag one, or use **Move up** and **Move down**. The map stacks
+  them in that order, the first is the ground floor. The other places at the top of a location
+  stay A to Z. It shows once there are two floors, for anyone who can edit there.
 - **Turn places into boxes…** on a place's **Manage** lists the places inside it: tick some, or
   **Select all**, and they become boxes in one step, each keeping its ID, label and contents. A
   place with places inside can't be ticked: a box holds things only. The toast's **Undo** turns
   them all back into places, as they were; it stays in the history for 7 days.
 - **The assistant and AI apps** can do the same: rename a place, change its kind, move it, set
-  its fields and the order of the places in it, and turn places into boxes (`update_place` and
+  its fields, the order of the places in it or of the floors at the top, and turn places into
+  boxes (`update_place` and
   `turn_into_boxes`, [MCP clients](/users/mcp-clients/)). The assistant shows a card to confirm
   first; Undo works as in the app.
 - **The place tree** (beside the page on a computer, **All places** on a phone) shows boxes under

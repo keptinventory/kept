@@ -1,4 +1,12 @@
-import { CHILD_ORDERS, can, customSchema, type FieldDef, newId, type Role } from '@kept/shared';
+import {
+  CHILD_ORDERS,
+  can,
+  customSchema,
+  type FieldDef,
+  moveTo,
+  newId,
+  type Role,
+} from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
@@ -980,21 +988,66 @@ export async function convertChildren(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Custom order: Move up / Move down among siblings
+// Custom order: Move up / Move down among siblings, and the floors at the top (#694)
 // ---------------------------------------------------------------------------------------------
 
-export const ReorderBody = z.object({
-  placeId: z.uuid(),
-  direction: z.enum(['up', 'down']),
-});
+/** One step (`direction`, Move up / Move down) or a drag (`to`: the place whose position it
+ * takes, shared `moveTo`); exactly one of the two. */
+export const ReorderBody = z
+  .object({
+    placeId: z.uuid(),
+    direction: z.enum(['up', 'down']).optional(),
+    to: z.uuid().optional(),
+  })
+  .refine((b) => (b.direction === undefined) !== (b.to === undefined), {
+    message: 'Send direction or to, one of the two.',
+    path: ['direction'],
+  });
 export type ReorderBody = z.infer<typeof ReorderBody>;
+
+/** The order after the step or the drag, from `before`; null when the place isn't there. */
+function reordered(before: readonly string[], body: ReorderBody): string[] | null {
+  const id = body.placeId.toLowerCase();
+  const i = before.indexOf(id);
+  if (i < 0) return null;
+  if (body.to !== undefined) {
+    const to = body.to.toLowerCase();
+    return before.includes(to) ? moveTo(before, id, to) : null;
+  }
+  const j = body.direction === 'up' ? i - 1 : i + 1;
+  if (j < 0 || j >= before.length) return [...before];
+  const after = [...before];
+  [after[i], after[j]] = [after[j] as string, after[i] as string];
+  return after;
+}
+
+/** Numbers the rows 0, 1, 2… in `after`'s order, writing only the `sort`s that change. */
+async function renumber(
+  client: pg.ClientBase,
+  rows: readonly { id: string; sort: number }[],
+  after: readonly string[],
+): Promise<void> {
+  const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
+  const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
+  if (changed.length === 0) return;
+  await client.query(
+    `UPDATE public.places p SET sort = v.n
+       FROM unnest($1::uuid[], $2::int[]) AS v(id, n)
+      WHERE p.id = v.id`,
+    [changed.map((x) => x.id), changed.map((x) => x.n)],
+  );
+}
+
+const sameOrder = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, n) => id === b[n]);
 
 /**
  * POST /api/v1/places/:id/reorder: one of the places inside `parentId` moved one step up or
- * down, while the parent is in Custom order (else 409). The parent's places are numbered
- * 0, 1, 2… in the order they now show, so a later move is always one step; only the rows whose
- * `sort` changes are written. Audited once on the parent, `place.reorder`, with the order before
- * and after; not undoable (the opposite move is the undo). At an edge nothing changes.
+ * down, or dragged onto another one's position, while the parent is in Custom order (else 409).
+ * The parent's places are numbered 0, 1, 2… in the order they now show, so a later move is
+ * always one step; only the rows whose `sort` changes are written. Audited once on the parent,
+ * `place.reorder`, with the order before and after; not undoable (the opposite move is the
+ * undo). At an edge, or onto itself, nothing changes and nothing is written.
  */
 export async function reorderChild(
   c: Ctx,
@@ -1013,28 +1066,74 @@ export async function reorderChild(
     [parentId],
   );
   const before = rows.map((r) => r.id);
-  const i = before.indexOf(body.placeId.toLowerCase());
-  if (i < 0) throw notFound();
+  const after = reordered(before, body);
+  if (!after) throw notFound();
   if (parent.childOrder !== 'custom') {
     throw conflict('Switch the places here to Custom order first.');
   }
-  const j = body.direction === 'up' ? i - 1 : i + 1;
-  if (j < 0 || j >= before.length) return { order: before };
-  const after = [...before];
-  [after[i], after[j]] = [after[j] as string, after[i] as string];
-  const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
-  const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
-  await c.client.query(
-    `UPDATE public.places p SET sort = v.n
-       FROM unnest($1::uuid[], $2::int[]) AS v(id, n)
-      WHERE p.id = v.id AND p.parent_id = $3`,
-    [changed.map((x) => x.id), changed.map((x) => x.n), parentId],
-  );
+  if (sameOrder(before, after)) return { order: before };
+  await renumber(c.client, rows, after);
   await audited(c.tx, {
     locationId: parent.locationId,
     actor: actor(c.scope),
     action: 'place.reorder',
     entity: { type: 'place', id: parentId },
+    before: { order: before, moved: null },
+    after: { order: after, moved: body.placeId.toLowerCase() },
+    requestId: c.requestId,
+  });
+  return { order: after };
+}
+
+/** The refusal for a place at the top of a location that has no position there. */
+export const TOP_IS_A_TO_Z =
+  'At the top of a location only floors have an order; the other places there are A to Z.';
+
+/**
+ * POST /api/v1/locations/:locationId/floors/reorder (#694): a floor at the top of the location
+ * moved one step up or down, or dragged onto another floor's position (Order of the floors, on
+ * the location's page). Only the top-level floors take part: the rest of the top level stays
+ * A to Z (places/order.ts), a floor inside a place goes by that place's order, and any of those
+ * is refused (409). The floors are numbered 0, 1, 2… in the order they now show, so the map
+ * stacks them that way, the first the ground. Audited once on the location,
+ * `location.floor_order`, with the order before and after; not undoable, as a place's
+ * Move up / Move down (the opposite move is the undo). At an edge nothing is written.
+ */
+export async function reorderFloors(
+  c: Ctx,
+  locationId: string,
+  body: ReorderBody,
+): Promise<{ order: string[] }> {
+  const me = await requireMembership(c.client, locationId);
+  requireCan(me.role, 'things.edit');
+  await lockTree(c.client, locationId);
+  const { rows } = await c.client.query<{ id: string; sort: number }>(
+    `SELECT p.id, p.sort FROM public.places p
+      WHERE p.location_id = $1 AND p.parent_id IS NULL AND p.kind_key = 'floor'
+        AND NOT p.is_unplaced AND p.deleted_at IS NULL
+      ORDER BY ${placeOrderSql('p')}`,
+    [locationId],
+  );
+  const before = rows.map((r) => r.id);
+  const after = reordered(before, body);
+  if (!after) {
+    // A place of this location that isn't a floor at the top: it has no position to change.
+    const named = [body.placeId, body.to].flatMap((id) => (id ? [id.toLowerCase()] : []));
+    const { rowCount } = await c.client.query(
+      `SELECT 1 FROM public.places
+        WHERE id = ANY($1::uuid[]) AND location_id = $2 AND deleted_at IS NULL`,
+      [named, locationId],
+    );
+    if (rowCount === named.length) throw conflict(TOP_IS_A_TO_Z);
+    throw notFound();
+  }
+  if (sameOrder(before, after)) return { order: before };
+  await renumber(c.client, rows, after);
+  await audited(c.tx, {
+    locationId,
+    actor: actor(c.scope),
+    action: 'location.floor_order',
+    entity: { type: 'location', id: locationId },
     before: { order: before, moved: null },
     after: { order: after, moved: body.placeId.toLowerCase() },
     requestId: c.requestId,

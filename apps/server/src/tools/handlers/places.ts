@@ -5,6 +5,8 @@ import { conflict, invalid, pgErrorOf } from '../../http/errors.js';
 import {
   convertChildren,
   reorderChild,
+  reorderFloors,
+  TOP_IS_A_TO_Z,
   type UpdatePlaceBody,
   updatePlace,
 } from '../../places/service.js';
@@ -20,10 +22,11 @@ import { writeResult } from './write.js';
 
 // The place tools (#313): update_place is the app's place form (Rename: name and kind; Move: the
 // place it is inside; its fields; Order of the places here: A to Z or Custom, and Move up / Move
-// down) and turn_into_boxes is "Turn places into boxes". Each calls the route's own operation
+// down; a floor at the top of a location, the location's Order of the floors, #694) and
+// turn_into_boxes is "Turn places into boxes". Each calls the route's own operation
 // (places/service.ts), which checks the role and the row's version and writes the app's audit
-// rows: `place.update` and `place.move` undoable for 7 days, `place.reorder` not (the opposite
-// step is its undo, as in the app), and one undoable `place.convert_to_container` per box, which
+// rows: `place.update` and `place.move` undoable for 7 days, `place.reorder` and
+// `location.floor_order` not (the opposite step is its undo, as in the app), and one undoable `place.convert_to_container` per box, which
 // the app's one Undo (POST /api/v1/audit/undo) turns back together. `turn` is furniture's Turn it
 // (#238, templates/furniture.ts): one undoable `place.turn`. Merging and splitting compartments
 // stay in the app: no tool merges (packages/mcp tools.test.ts), and a split alone only undoes one.
@@ -89,20 +92,30 @@ export const updatePlaceTool: Handler<'update_place'> = {
       await turnFurniture(op, id, { direction: input.turn, renumber: input.renumber === true });
     }
     let order: string[] | undefined;
-    let parentId: string | null = null;
+    // What the step is audited on: the parent place, or the location for a floor at the top.
+    let orderedOn: { type: 'place' | 'location'; id: string } | null = null;
     if (input.move) {
-      parentId = (await requirePlace(op.client, id)).parentId;
-      if (!parentId) {
-        throw conflict(
-          'The top of a location is always A to Z; only the places inside a place in Custom order move up or down.',
-        );
+      const moving = await requirePlace(op.client, id);
+      if (moving.parentId) {
+        orderedOn = { type: 'place', id: moving.parentId };
+        order = (await reorderChild(op, moving.parentId, { placeId: id, direction: input.move }))
+          .order;
+      } else {
+        // #694: the floors at the top have their order (Order of the floors); the rest is A to Z.
+        if (moving.kindKey !== 'floor' || moving.isUnplaced) {
+          throw conflict(
+            `${TOP_IS_A_TO_Z} Only floors there, and the places inside a place in Custom order, move up or down.`,
+          );
+        }
+        orderedOn = { type: 'location', id: loc.id };
+        order = (await reorderFloors(op, loc.id, { placeId: id, direction: input.move })).order;
       }
-      order = (await reorderChild(op, parentId, { placeId: id, direction: input.move })).order;
       // At an edge the operation writes nothing: there was no step to take.
       const { rowCount } = await op.client.query(
         `SELECT 1 FROM public.audit_events
-          WHERE request_id = $1 AND entity_id = $2 AND action = 'place.reorder'`,
-        [op.requestId, parentId],
+          WHERE request_id = $1 AND entity_id = $2
+            AND action IN ('place.reorder', 'location.floor_order')`,
+        [op.requestId, orderedOn.id],
       );
       if (!rowCount) {
         throw conflict(
@@ -110,11 +123,12 @@ export const updatePlaceTool: Handler<'update_place'> = {
         );
       }
     }
-    // A field change answers its own undoable event; a step alone, the parent's reorder.
+    // A field change answers its own undoable event; a step alone, the parent's reorder (or the
+    // location's, for a floor at the top).
     const event =
-      Object.keys(body).length > 0 || input.turn || !parentId
+      Object.keys(body).length > 0 || input.turn || !orderedOn
         ? await writeResult(op, 'place', id)
-        : await writeResult(op, 'place', parentId);
+        : await writeResult(op, orderedOn.type, orderedOn.id);
     return {
       data: {
         ...event,

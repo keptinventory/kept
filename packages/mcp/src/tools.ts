@@ -1105,7 +1105,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down in Custom order; `turn` (where its top went) turns furniture, with `renumber`.',
+      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down (Custom order, or a top floor); `turn` (where its top went) turns furniture, with `renumber`.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -1143,7 +1143,7 @@ export const TOOL_DEFS = Object.freeze({
         move: z
           .enum(['up', 'down'])
           .optional()
-          .describe('One step up or down; its parent must be in Custom order'),
+          .describe('One step up or down: its parent in Custom order, or a floor at the top'),
         // #238 (1.14.4): the app's "Turn it" on furniture made from a template.
         turn: z.enum(TURN_DIRECTIONS).optional(),
         renumber: z.boolean().optional(),

@@ -760,8 +760,14 @@ export type ConvertChildResult =
   | { placeId: string; status: 'refused'; reason: 'has_places' | 'not_here' };
 export type ConvertChildrenResult = { results: ConvertChildResult[] };
 
-/** POST /api/v1/places/:id/reorder: one of its places a step up or down (Custom order only). */
-export type ReorderBody = { placeId: string; direction: 'up' | 'down' };
+/**
+ * POST /api/v1/places/:id/reorder: one of its places a step up or down, or dragged onto another
+ * one's position (`to`), Custom order only. POST /api/v1/locations/:id/floors/reorder takes the
+ * same for the floors at the top of a location (#694).
+ */
+export type ReorderBody =
+  | { placeId: string; direction: 'up' | 'down' }
+  | { placeId: string; to: string };
 export type ReorderResult = { order: string[] };
 
 /** POST /api/v1/places/:id/label (`labels` module; printing is step 3). */
