@@ -1,6 +1,6 @@
 {
   "id": "b20e77b8-39ce-4202-ad7a-e8dd2f0491d6",
-  "prevId": "703f1772-b89c-45c5-875c-6c7f4ac448da",
+  "prevId": "f7aa8f6d-0678-4a60-8202-e2093d6bc462",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -852,6 +852,13 @@
           "notNull": true,
           "default": "'low'"
         },
+        "wait_seconds": {
+          "name": "wait_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 80
+        },
         "disabled_at": {
           "name": "disabled_at",
           "type": "timestamp with time zone",
@@ -994,6 +1001,10 @@
         "ai_providers_label_chk": {
           "name": "ai_providers_label_chk",
           "value": "char_length(label) <= 60"
+        },
+        "ai_providers_wait_seconds_chk": {
+          "name": "ai_providers_wait_seconds_chk",
+          "value": "wait_seconds BETWEEN 10 AND 240"
         },
         "ai_providers_base_url_chk": {
           "name": "ai_providers_base_url_chk",
@@ -9364,25 +9375,25 @@
         "label_webhooks_location_id_locations_id_fk": {
           "name": "label_webhooks_location_id_locations_id_fk",
           "tableFrom": "label_webhooks",
+          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
-          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "label_webhooks_location_uq": {
           "name": "label_webhooks_location_uq",
+          "nullsNotDistinct": false,
           "columns": [
             "location_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -13021,6 +13032,12 @@
         },
         "failing_since": {
           "name": "failing_since",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gone_at": {
+          "name": "gone_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
@@ -24929,10 +24946,10 @@
   "schemas": {
     "auth": "auth"
   },
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

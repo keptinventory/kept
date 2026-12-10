@@ -11,7 +11,6 @@ import {
 import type pg from 'pg';
 import { isUndeliverableEmail } from '../auth/emails.js';
 import type { Pools } from '../db/pools.js';
-import { CHANNEL_GONE_SQL } from '../notify/relay.js';
 import type { ChannelSenders, ChannelTarget, ReminderRecipient } from './channel.js';
 import type { OccurrenceRow } from './items.js';
 
@@ -239,7 +238,7 @@ export class RecipientBook {
     for (const [id, info] of await loadUsers(this.deps, client, missing)) this.users.set(id, info);
     const { rows } = await client.query<{ id: string; user_id: string; kind: ChannelKindBuilt }>(
       `SELECT id, user_id, kind FROM public.notification_channels
-        WHERE user_id = ANY($1::uuid[]) AND NOT ${CHANNEL_GONE_SQL}
+        WHERE user_id = ANY($1::uuid[]) AND gone_at IS NULL
         ORDER BY created_at, id`,
       [missing],
     );

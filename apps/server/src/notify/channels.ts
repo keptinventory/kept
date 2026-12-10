@@ -504,8 +504,9 @@ export async function testRelaySend(
     : { ok: false, ...(res.status !== undefined ? { status: res.status } : {}), error: res.error };
 }
 
-/** A send's mark on the channel: verified and not failing, failing since the first miss, or, for
- * a Discord or Slack webhook its service said is deleted, gone (relay.ts CHANNEL_GONE_SQL). */
+/** A send's mark on the channel: verified and not failing or gone; failing since the first miss;
+ * and for a Discord or Slack webhook its service said is deleted, `gone_at` too, so it isn't
+ * routed to or sent to again until a send gets through (the person's test, D411). */
 export async function markRelay(
   pools: Pick<Pools, 'system'>,
   channelId: string,
@@ -514,12 +515,13 @@ export async function markRelay(
   await withSystem(pools.system, (_t, c) =>
     c.query(
       res.ok
-        ? `UPDATE public.notification_channels SET verified_at = now(), failing_since = NULL
+        ? `UPDATE public.notification_channels
+              SET verified_at = now(), failing_since = NULL, gone_at = NULL
             WHERE id = $1`
         : res.error === 'webhook_gone'
           ? `UPDATE public.notification_channels
                 SET failing_since = coalesce(failing_since, now()),
-                    verified_at = coalesce(failing_since, now())
+                    gone_at = coalesce(gone_at, now())
               WHERE id = $1 AND kind IN ('discord', 'slack')`
           : `UPDATE public.notification_channels SET failing_since = coalesce(failing_since, now())
               WHERE id = $1`,

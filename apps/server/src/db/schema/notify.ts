@@ -57,6 +57,9 @@ export const notificationChannels = pgTable(
     keyVersion: integer('key_version'),
     verifiedAt: tstz('verified_at'),
     failingSince: tstz('failing_since'),
+    /** A Discord or Slack webhook its service said is deleted (a 404, D411, #611): not routed
+     * to or sent to until the person's test gets through, which clears it. */
+    goneAt: tstz('gone_at'),
     ...mutable(),
   },
   (t) => [

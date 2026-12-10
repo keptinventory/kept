@@ -52,7 +52,7 @@ import type { ReminderFacts } from './words.js';
 //   through. Admin alerts don't go to them.
 // - discord, slack (1.14.15, #611): the same, with the reminder email's words (chatMail) instead
 //   of a push's. A webhook its service says is gone (404) is skipped, not retried, and marked so
-//   it isn't routed to or sent to again (relay.ts CHANNEL_GONE_SQL) until the person's test gets
+//   it isn't routed to or sent to again (`gone_at`) until the person's test gets
 //   through: Discord asks that a deleted webhook isn't called again.
 
 export type SenderDeps = {
