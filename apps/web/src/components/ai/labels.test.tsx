@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderUI } from '@/test/render';
-import { tokensOf, useFailureReason } from './labels';
+import { tokensOf, useFailureReason, waitSecondsOf } from './labels';
 
 function Reason({ code }: { code: string }) {
   const why = useFailureReason();
@@ -40,5 +40,20 @@ describe('tokensOf', () => {
     expect(tokensOf('0', 'en-US')).toBeNull();
     expect(tokensOf('-5', 'en-US')).toBeNull();
     expect(tokensOf('lots', 'en-US')).toBeNull();
+  });
+});
+
+describe('waitSecondsOf', () => {
+  it('reads seconds in the reader’s digits, 10 to 240 (#610)', () => {
+    expect(waitSecondsOf('120', 'en-US')).toBe(120);
+    expect(waitSecondsOf('١٢٠', 'ar-EG')).toBe(120);
+    expect(waitSecondsOf(' 240 ', 'de-DE')).toBe(240);
+    expect(waitSecondsOf('10', 'en-US')).toBe(10);
+  });
+
+  it('is null for nothing, a fraction, or outside 10 to 240', () => {
+    for (const s of ['', '9', '241', '90,5', '1.5', 'slow', '-80']) {
+      expect(waitSecondsOf(s, 'en-US'), s).toBeNull();
+    }
   });
 });

@@ -124,7 +124,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 
 - **[Fournisseurs d'IA](/fr/users/ai-providers/)** : votre propre fournisseur ou aucun : OpenAI, Anthropic,
   Google, OpenRouter, Groq, ou un serveur local comme [Ollama](/fr/admin/ollama/). La capture rédige un
-  objet à partir d'une photo ; vous le confirmez.
+  objet à partir d'une photo ; vous le confirmez. Le temps que Kept attend une réponse se règle par
+  fournisseur, pour un modèle local lent.
 - **L'assistant** : posez la question en mots simples ; les modifications attendent votre accord.
 - **[Claude et autres applications d'IA](/fr/users/mcp-clients/)** : un serveur MCP à `/mcp` ; une
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un

@@ -24,6 +24,7 @@ import type { AiDeps } from '../ai/routes.js';
 import type { Pools } from '../db/pools.js';
 import { type Scope, withScope } from '../db/scope.js';
 import type { JobMeta } from '../jobs/boss.js';
+import { JOB_POLICIES } from '../jobs/policies.js';
 import { runTool, toolsFor } from '../tools/context.js';
 import type { ToolDeps } from '../tools/types.js';
 import { checkLinks, locationsIn, seenIn } from './cite.js';
@@ -86,7 +87,7 @@ export class RetryTurn extends Error {
 }
 
 /** How long a `running` turn is left alone: the job's expiry (JOB_POLICIES['assistant-turn']). */
-const STALE_RUNNING_MS = 200_000;
+const STALE_RUNNING_MS = JOB_POLICIES['assistant-turn'].expireInSeconds * 1000;
 /** Tools that write nothing and so run without a card: a capture link (D63). */
 const RUN_WITHOUT_CARD: ReadonlySet<ToolName> = new Set(['attach_link']);
 

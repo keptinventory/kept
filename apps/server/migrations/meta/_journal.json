@@ -1340,6 +1340,13 @@
       "breakpoints": true
     },
     {
+      "idx": 191,
+      "version": "7",
+      "when": 1796823357080,
+      "tag": "0191_ai_wait_seconds",
+      "breakpoints": true
+    },
+    {
       "idx": 192,
       "version": "7",
       "when": 1796835934878,
