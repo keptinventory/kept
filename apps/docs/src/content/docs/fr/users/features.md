@@ -28,7 +28,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
   dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
-  corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une valeur.
+  corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
+  valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
