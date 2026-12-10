@@ -206,16 +206,18 @@ RUN dpkg --purge --force-depends perl libperl5.36 perl-modules-5.36 \
 # postgresql-18 18.6-1.pgdg12+2, the client's own; postgresql-18-pgvector 0.8.7-1.pgdg12+1;
 # postgresql-common 294.pgdg12+2, Architecture: all; read again 2026-11-12, when PGDG moved
 # postgresql-client-common to 294 and the unpinned client-common no longer matched common 293, so
-# client-common is now pinned with the client in os-base). Perl and locales come back as their
-# dependencies. postgresql-common is installed first and told to make no cluster: the app's start
-# script makes its own under /data (docker/ha/kept-ha-start), and nothing may live outside /data.
+# client-common is now pinned with the client in os-base; read again 2026-12-10, when PGDG replaced
+# pgvector 0.8.7-1.pgdg12+1 with its rebuild 0.8.7-1.pgdg12+2, the same 0.8.7). Perl and locales
+# come back as their dependencies. postgresql-common is installed first and told to make no cluster:
+# the app's start script makes its own under /data (docker/ha/kept-ha-start), and nothing may live
+# outside /data.
 FROM os-base AS ha-os
 RUN apt-get update \
  && apt-get install -y --no-install-recommends postgresql-common=294.pgdg12+2 \
  && sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf \
  && apt-get install -y --no-install-recommends \
       postgresql-18=18.6-1.pgdg12+2 \
-      postgresql-18-pgvector=0.8.7-1.pgdg12+1 \
+      postgresql-18-pgvector=0.8.7-1.pgdg12+2 \
  && /usr/lib/postgresql/18/bin/postgres --version | grep -q '(PostgreSQL) 18\.' \
  && test -f /usr/share/postgresql/18/extension/vector.control \
  && test ! -e /var/lib/postgresql/18/main \
