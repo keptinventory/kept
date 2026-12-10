@@ -1,6 +1,6 @@
 {
   "id": "7dfe58b5-06a9-444a-86e9-a06007b15f0f",
-  "prevId": "7c167c1d-4f67-4c85-8dae-7194fedd3577",
+  "prevId": "703f1772-b89c-45c5-875c-6c7f4ac448da",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -9282,6 +9282,128 @@
       },
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.label_webhooks": {
+      "name": "label_webhooks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "header_name": {
+          "name": "header_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "config_ciphertext": {
+          "name": "config_ciphertext",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_version": {
+          "name": "key_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "row_version": {
+          "name": "row_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "change_seq": {
+          "name": "change_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "label_webhooks_location_id_locations_id_fk": {
+          "name": "label_webhooks_location_id_locations_id_fk",
+          "tableFrom": "label_webhooks",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "tableTo": "locations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "label_webhooks_location_uq": {
+          "name": "label_webhooks_location_uq",
+          "columns": [
+            "location_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "label_webhooks_url_chk": {
+          "name": "label_webhooks_url_chk",
+          "value": "char_length(url) BETWEEN 1 AND 500"
+        },
+        "label_webhooks_url_scheme_chk": {
+          "name": "label_webhooks_url_scheme_chk",
+          "value": "url ~ '^https?://'"
+        },
+        "label_webhooks_header_name_chk": {
+          "name": "label_webhooks_header_name_chk",
+          "value": "header_name IS NULL OR char_length(header_name) BETWEEN 1 AND 100"
+        },
+        "label_webhooks_key_version_chk": {
+          "name": "label_webhooks_key_version_chk",
+          "value": "key_version >= 1"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.label_batch_codes": {

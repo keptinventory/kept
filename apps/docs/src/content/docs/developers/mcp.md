@@ -91,7 +91,7 @@ accept's Undo leaves confirmed. A draft makes no place and no tag: an unknown ta
 `new_place`, is left out and reported in `not_set`. A draft never sends `thing.created`;
 accepting it sends `thing.updated`, as a capture's does. Until it is accepted, its expiry and its
 "keep at least" stay off the agenda, Consumables, Home and the map, so it reminds no one
-(migration 0192). A token holds at most 500 open drafts in a location; past that `draft_thing`
+(migration 0194). A token holds at most 500 open drafts in a location; past that `draft_thing`
 and the REST twin refuse until some are reviewed. The REST twin is
 `POST /api/v1/inbox/drafts` (`POST /things`' body, a write token); reviewing stays with the app.
 

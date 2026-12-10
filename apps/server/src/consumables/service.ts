@@ -173,7 +173,7 @@ export async function listConsumables(
     `r.location_id = ${p(locationId)}::uuid`,
     't.deleted_at IS NULL',
     `t.lifecycle = 'in_use'`,
-    // A draft keeps its minimum but isn't stock until a person accepts it (#501, 0192).
+    // A draft keeps its minimum but isn't stock until a person accepts it (#501, 0194).
     `t.review_state <> 'draft'`,
   ];
   if (q.state === 'low') where.push(LOW);

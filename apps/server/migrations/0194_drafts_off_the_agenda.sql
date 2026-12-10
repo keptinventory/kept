@@ -7,7 +7,7 @@
 -- the view is 0177's. The app's own reads of stock rules (Consumables, Home, the map) filter drafts
 -- the same way in their queries.
 -- Additive: CREATE OR REPLACE with the same columns; the release before reads the view as it was.
--- (Numbered after the open PRs' 0189 to 0191; renumbered at merge if those land first.)
+-- (Numbered after the open PRs' 0191 to 0193; renumbered at merge if those land first.)
 
 CREATE OR REPLACE VIEW public.agenda_items WITH (security_invoker = on) AS
 WITH loc AS (
