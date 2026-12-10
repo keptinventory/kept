@@ -63,6 +63,9 @@ import { type InboxItem, ITEM_COLUMNS, type ItemRow, itemsOf, LIVE_SUBJECT } fro
 // - discard (draft): the draft goes to the trash (`thing.trash`, undoable). The item is left
 //   open behind it, hidden like any item whose draft is in the trash, so the Undo toast brings
 //   both back; it goes with the draft when the trash is purged.
+// - discard (receipt): the item resolves `discarded` and its draft purchase is deleted as
+//   DELETE /purchases/:id would (lines, pages and extraction with it; no undo). A purchase that
+//   is already confirmed (a page added to it, or read again) is kept: only the item goes.
 // - currency: the draft purchase's currency, then the amounts AI read that waited for it.
 // - merge (duplicate): `into` is the survivor, either side of the pair; the other is merged into
 //   it by kept.merge_things() (D36), audited `thing.merge` with both as subjects.
@@ -433,7 +436,10 @@ async function acceptDocument(
 // discard, dismiss, not a duplicate
 // ---------------------------------------------------------------------------------------------
 
-/** POST /api/v1/inbox/:id/discard: a draft to the trash, or a receipt's draft purchase deleted. */
+/**
+ * POST /api/v1/inbox/:id/discard: a draft to the trash, or a receipt's draft purchase deleted
+ * (a confirmed purchase is kept).
+ */
 export async function discard(ctx: Ctx, id: string, expected: number): Promise<ActionResult> {
   const item = await openItem(ctx.client, id, expected);
   requireKind(item, 'draft', 'receipt');
@@ -454,9 +460,15 @@ export async function discard(ctx: Ctx, id: string, expected: number): Promise<A
 
 async function discardReceipt(ctx: Ctx, item: OpenItem): Promise<ActionResult> {
   if (!item.purchase_id) throw notFound();
+  const { rows } = await ctx.client.query<{ review_state: string }>(
+    'SELECT review_state FROM public.purchases WHERE id = $1 FOR UPDATE',
+    [item.purchase_id],
+  );
+  if (!rows[0]) throw notFound();
   // Resolve first: the purchase's delete cascades to this item, and the audit says how it left.
   await resolveItem(ctx, item, 'discarded');
-  await deletePurchase(purchaseCtx(ctx), item.purchase_id);
+  // A confirmed purchase got this item from a page added to it or a second read: it stays.
+  if (rows[0].review_state === 'draft') await deletePurchase(purchaseCtx(ctx), item.purchase_id);
   return {};
 }
 
