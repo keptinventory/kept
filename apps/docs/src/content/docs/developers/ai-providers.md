@@ -43,8 +43,8 @@ that has no structured outputs gets the schema written into the prompt instead (
 
 Providers are rows in `ai_providers` (`apps/server/src/db/schema/ai.ts`), scoped `instance`,
 `account` or `user`; there is no location scope. Each row holds the kind, an optional base URL,
-a model per task (`{vision, chat, embeddings}`), a reasoning level, and the key sealed as an
-envelope (`key_ciphertext`). People manage them in AI settings, through the routes in
+a model per task (`{vision, chat, embeddings}`), a reasoning level, how long a call waits for an
+answer (`wait_seconds`), and the key sealed as an envelope (`key_ciphertext`). People manage them in AI settings, through the routes in
 `apps/server/src/ai/api.ts` (`/api/v1/ai/providers`, `/api/v1/ai/caps`, `/api/v1/ai/usage`,
 `/api/v1/ai/calls`, and the admin price routes).
 
@@ -92,8 +92,17 @@ generation functions**. `ai/no-direct-calls.test.ts` fails on any `generateText`
    rate-limit headers, `ai/pacing.ts`) and the key's concurrency (1 for Groq, 2 otherwise);
 3. reserves its estimated cost against every budget bucket (`kept.ai_reserve`); a cap or a pause
    refuses with one `over_budget` ledger row;
-4. runs `generateText` with `maxRetries: 0`, an output-token cap and an 80 s timeout, with no
-   database transaction open;
+4. runs `generateText` with `maxRetries: 0`, an output-token cap and the provider's wait for an
+   answer (`callTimeoutMs`: `wait_seconds`, read through `kept.ai_provider_wait`, 80 s unless set,
+   10 to 240 s by `AI_WAIT_SECONDS` in `@kept/shared`), with no database transaction open.
+   Embeddings keep 80 s. The most, 240 s, stays inside the 5-minute key and payer leases the call
+   holds. The job expiries (`jobs/policies.ts`) count, for each call, the pacer's sleeps in place
+   (up to 3 × 10 s, step 2) before its wait: two calls for `extract` (a room photo's read and
+   merge), one for `enrich-aliases`, and for `assistant-turn` a last step started just inside the
+   turn's 180 s, its model call and then a query embedding for each of its at most four tool
+   calls. pg-boss doesn't expire those jobs, and run them again, while such a call still waits. A
+   search by meaning over locations paid by different providers embeds once for each provider,
+   which that count leaves out;
 5. maps the result to an outcome (`LEDGER_OUTCOMES`: `ok`, `refused`, `rate_limited`,
    `over_budget`, `provider_error`, `timeout`, `schema_invalid`, `truncated`);
 6. settles: works out the cost (`ai/cost.ts`), writes one `llm_calls` row and releases its leases.
@@ -130,10 +139,11 @@ and needed only when the answer names more than one (`keptObjects`): a box out o
 never rescaled.
 The parse records a record key the schema refuses (an alias language that isn't one) as `*`, never
 the key. `GET /api/v1/things/:id/extractions` lists each attempt's `dropped` paths with the rule each
-failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object by its
-index in the model's answer. Every path is walked against the schema of the attempt's mode and ends
-in `*` at the first part that doesn't fit, so a key the model made up is never shown, in rows stored
-before 1.14.12 too.
+failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object or the
+receipt line by its index in the model's answer (`modelIndexes`), even after the parse dropped an
+earlier one. The Inbox's view of a draft carries `found` too. Every path is walked against the
+schema of the attempt's mode and ends in `*` at the first part that doesn't fit, so a key the model
+made up is never shown, in rows stored before 1.14.12 too.
 
 A cap pauses the extraction (`paused_budget`); a provider limit makes it `waiting_provider`
 until the reset. Neither spends a retry. Fields below 0.6 confidence always wait for review.

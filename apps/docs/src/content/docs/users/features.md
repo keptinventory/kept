@@ -28,7 +28,8 @@ a location turns them on in **Location settings → What to track**
   sized from their furniture, and a plain answer when you move something: **Fits**, or **Too wide
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
-  trash you restore from.
+  trash you restore from. **Details** shows only the fields that have a value;
+  anyone who can edit still sees **Size**, to add one.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
 - **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
@@ -124,7 +125,8 @@ a location turns them on in **Location settings → What to track**
 
 - **[AI providers](/users/ai-providers/)**: your own provider or none: OpenAI, Anthropic, Google,
   OpenRouter, Groq, or a local server such as [Ollama](/admin/ollama/). Capture drafts a thing
-  from a photo; you confirm it.
+  from a photo; you confirm it. How long Kept waits for an answer is set per provider, for a slow
+  local model.
 - **The assistant**: ask in plain words; changes wait for your OK.
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)

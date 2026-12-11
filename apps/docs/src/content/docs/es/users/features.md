@@ -27,7 +27,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   sacadas de su mueble y una respuesta clara al mover algo: **Cabe**, o **Sobran 4 cm de ancho**.
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
-  papelera de la que puedes restaurar.
+  papelera de la que puedes restaurar. **Detalles** muestra solo los campos que tienen
+  un valor; quien puede editar sigue viendo **Tamaño**, para añadirlo.
 - **[Mover escaneando](/es/users/everyday-use/#mover-objetos)**: en **Mover**, **Escanear una etiqueta** lee el
   estante o la caja de destino; la × de cada campo empieza una búsqueda nueva.
 - **[Anterior y siguiente](/es/users/things/)**: en la página de un objeto, recorre los objetos del
@@ -119,7 +120,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 
 - **[Proveedores de IA](/es/users/ai-providers/):** tu propio proveedor o ninguno: OpenAI, Anthropic,
   Google, OpenRouter, Groq, o un servidor local como [Ollama](/es/admin/ollama/). Captura borradores de
-  un objeto a partir de una foto; tú lo confirmas.
+  un objeto a partir de una foto; tú lo confirmas. Cuánto espera Kept una respuesta se ajusta por
+  proveedor, para un modelo local lento.
 - **El asistente**: pregunta con palabras simples; los cambios esperan tu aprobación.
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)

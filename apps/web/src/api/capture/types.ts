@@ -235,6 +235,8 @@ export type InboxItem = {
     statusReason?: string;
     pausedUntil?: string;
     call?: AiCallSummary | null;
+    /** THING: how many things the answer named, when not one; 0 is "AI found nothing" (#649). */
+    found?: number;
   };
   receipt?: {
     purchaseId: string;
@@ -904,6 +906,9 @@ export type AiProvider = {
   models: AiModels;
   capabilities: { vision?: boolean; structured?: boolean };
   reasoning: ReasoningLevel;
+  /** How long a call waits for an answer, in seconds (#610; AI_WAIT_SECONDS, 80 unless set).
+   * Absent only from a server a release behind, whose wait was 80. */
+  waitSeconds?: number;
   disabled: boolean;
   rowVersion: number;
 };
@@ -920,6 +925,8 @@ export type PutAiProviderBody = {
   baseUrl?: string;
   models?: AiModels;
   reasoning?: ReasoningLevel;
+  /** Whole seconds, AI_WAIT_SECONDS.min to .max; anything else is a 400. */
+  waitSeconds?: number;
   label?: string;
 };
 

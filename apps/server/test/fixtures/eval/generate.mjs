@@ -199,7 +199,7 @@ const mug = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800">
 <ellipse cx="380" cy="260" rx="132" ry="18" fill="#3a1a12"/>
 </svg>`;
 
-// A shelf with three objects, for multi-item boxes (1.x): measured only.
+// A shelf with three objects, for multi-item boxes (the worker's several-things call).
 // Boxes (x, y, w, h in px of 1200×800): mug 150,400,190,160; book 450,250,90,310; plant 680,250,200,310.
 const shelf = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">
 <rect width="100%" height="100%" fill="#dfe6ea"/>

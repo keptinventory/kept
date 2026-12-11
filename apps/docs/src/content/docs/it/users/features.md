@@ -28,7 +28,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   cm**. Gli apparati vengono confrontati con il loro rack; la mappa disegna gli oggetti alla loro
   misura.
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
-  cestino da cui ripristinare.
+  cestino da cui ripristinare. **Dettagli** mostra solo i campi che hanno un
+  valore; chi può modificare vede ancora **Dimensioni**, per aggiungerle.
 - **[Spostare con la scansione](/it/users/everyday-use/#spostare-gli-oggetti)**: in **Sposta**, **Scansiona un’etichetta**
   legge lo scaffale o la scatola di destinazione; la × di ogni campo avvia una nuova ricerca.
 - **[Precedente e successivo](/it/users/things/)**: nella pagina di un oggetto, scorri gli oggetti
@@ -119,7 +120,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 
 - **[Fornitori di IA](/it/users/ai-providers/)**: il tuo fornitore o nessuno: OpenAI, Anthropic, Google,
   OpenRouter, Groq, o un server locale come [Ollama](/it/admin/ollama/). La cattura crea una bozza di oggetto
-  da una foto; tu la confermi.
+  da una foto; tu la confermi. Quanto Kept aspetta una risposta si imposta per fornitore, per un
+  modello locale lento.
 - **L'assistente**: chiedi in parole semplici; le modifiche attendono il tuo OK.
 - **[Claude e altre app di IA](/it/users/mcp-clients/)**: un server MCP su `/mcp`; un'app collegata
   resta collegata finché non la revochi. Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)

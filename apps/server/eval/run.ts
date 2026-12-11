@@ -12,7 +12,11 @@
  * by image.ts (`reencode`, GPS-free, 3072 px for evidence and 2048 px for a thing) → the mode's
  * prompt (prompts/, any selectable version) → `extract()` → `callModel` (the real door: pacing,
  * budgets, the ledger row, cost) on the in-memory ports (ai/memory.ts) → `parseLenient` →
- * `check()` (checks.ts). Tokens and cost are read back from the in-memory ledger.
+ * `check()` (checks.ts). Tokens and cost are read back from the in-memory ledger. A `multi` case
+ * (several things in one photo) is the worker's THING call with multi-item photos on: the
+ * many-things prompt in use (or each many-things version `--prompt thing=` names) and
+ * `schema: 'thing-many'`, then the things the worker keeps (checks.ts `keptObjects`), boxes
+ * scored. A THING case run under a many-things version sends that schema too.
  *
  * **Opt-in, paced, capped.** Nothing here runs in the normal test run except `score.test.ts`,
  * which uses the mock. The provider is the mock unless `--provider` is given. A real run:
@@ -38,9 +42,10 @@ import {
   type ProviderKind,
   REFERENCE_FIGURES,
   SUPPORTED_DEFAULT,
+  type ThingManyExtraction,
 } from '@kept/shared';
 import { defaultSettingsMiddleware, wrapLanguageModel } from 'ai';
-import { type AiRuntime, callModel, type ImageInput } from '../src/ai/call.js';
+import type { AiRuntime, ImageInput } from '../src/ai/call.js';
 import { fromMicro, type Price, toMicro } from '../src/ai/cost.js';
 import { extract } from '../src/ai/extract.js';
 import {
@@ -53,12 +58,17 @@ import { loadMockAnswers, type MockAnswers, mockKey } from '../src/ai/mock.js';
 import type { Resolved } from '../src/ai/ports.js';
 import { modelFor, type Reasoning } from '../src/ai/providers.js';
 import { WIRE_IN_USE, WIRE_VARIANTS, type WireVariant } from '../src/ai/wire.js';
-import { type CheckContext, check } from '../src/extraction/checks.js';
+import { type CheckContext, check, keptObjects } from '../src/extraction/checks.js';
 import { EVIDENCE_MAX_PX, reencode, THING_MAX_PX } from '../src/extraction/image.js';
-import { PROMPT_CHOICES, PROMPT_VERSIONS, promptFor } from '../src/extraction/prompts/index.js';
+import {
+  PROMPT_CHOICES,
+  PROMPT_VERSIONS,
+  promptFor,
+  THING_MANY_VERSION,
+} from '../src/extraction/prompts/index.js';
+import { MANY_VERSIONS } from '../src/extraction/prompts/thing.js';
 import { packageRoot } from '../src/package-root.js';
 import { type CaseSet, type EvalCase, type EvalMode, loadCases } from './cases.js';
-import { MULTI_PROMPT_VERSION, MULTI_WIRE, multiPrompt, parseMulti } from './multi.js';
 import { writeReport } from './report.js';
 import {
   type Bbox,
@@ -267,6 +277,9 @@ function tellingFetch(log: (line: string) => void): typeof fetch {
 
 type Planned = { c: EvalCase; version: string; index: number };
 
+/** A THING prompt version that asks for several things (prompts/thing.ts `MANY_VERSIONS`). */
+const isMany = (version: string) => (MANY_VERSIONS as readonly string[]).includes(version);
+
 function plan(opts: EvalOptions): Planned[] {
   const byId = new Map(opts.set.cases.map((c) => [c.id, c]));
   const picks = opts.only ?? opts.set.cases.map((c) => ({ id: c.id, repeat: 1 }));
@@ -274,9 +287,12 @@ function plan(opts: EvalOptions): Planned[] {
   for (const p of picks) {
     const c = byId.get(p.id);
     if (!c) throw new Error(`no case ${p.id} in ${opts.set.name}`);
+    const manyPicked = opts.prompts?.thing?.filter(isMany) ?? [];
     const versions =
       c.mode === 'multi'
-        ? [MULTI_PROMPT_VERSION]
+        ? manyPicked.length > 0
+          ? manyPicked
+          : [THING_MANY_VERSION]
         : (opts.prompts?.[c.mode] ?? [PROMPT_VERSIONS[c.mode]]);
     for (let index = 1; index <= p.repeat; index++) {
       for (const version of versions) out.push({ c, version, index });
@@ -436,8 +452,10 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
     }
 
     const requestId = `eval:${c.id}:${version}:${index}`.slice(0, 64);
-    let result: Awaited<ReturnType<typeof extract>> | Awaited<ReturnType<typeof callModel>> | null =
-      null;
+    // The worker's call: a `multi` case is THING with the many-things schema (extraction/job.ts).
+    const callMode = c.mode === 'multi' ? 'thing' : c.mode;
+    const many = callMode === 'thing' && isMany(version);
+    let result: Awaited<ReturnType<typeof extract>> | null = null;
     for (let attempt = 1; attempt <= 2; attempt++) {
       if (sentSoFar() >= opts.maxCalls) {
         stopped = 'budget_calls';
@@ -458,45 +476,25 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
         await sleep(wait);
       }
       const before = ledger.rows.length;
-      if (c.mode === 'multi') {
-        const prompt = multiPrompt();
-        result = await callModel(rt, {
-          resolved,
-          task: 'extract_thing',
-          locationId: 'eval',
-          userId: null,
-          links: {},
-          instructions: prompt.system,
-          text: prompt.text,
-          images: [img],
-          output: { name: 'kept_multi_probe', schema: MULTI_WIRE, parse: parseMulti },
-          maxOutputTokens: 1400 + 2048,
-          expectedOutputTokens: 600,
-          promptVersion: MULTI_PROMPT_VERSION,
-          requestId,
-          attempt,
-          jobId: requestId,
-        });
-      } else {
-        const prompt = promptFor(
-          c.mode,
-          { languages: c.languages, pages: 1, meter: c.meter ?? null },
-          version,
-        );
-        result = await extract(rt, {
-          mode: c.mode,
-          images: [img],
-          prompt,
-          locationId: 'eval',
-          userId: null,
-          links: {},
-          requestId,
-          attempt,
-          jobId: requestId,
-          resolved,
-          wire: opts.wire ?? WIRE_IN_USE,
-        });
-      }
+      const prompt = promptFor(
+        callMode,
+        { languages: c.languages, pages: 1, meter: c.meter ?? null },
+        version,
+      );
+      result = await extract(rt, {
+        mode: callMode,
+        images: [img],
+        prompt,
+        locationId: 'eval',
+        userId: null,
+        links: {},
+        requestId,
+        attempt,
+        jobId: requestId,
+        resolved,
+        wire: opts.wire ?? WIRE_IN_USE,
+        ...(many ? { schema: 'thing-many' as const } : {}),
+      });
       lastCallEnd = now().getTime();
       for (const r of ledger.rows.slice(before)) {
         if (!r.sent) continue;
@@ -527,18 +525,41 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
     const r: RunResult = { ...base, calls };
     if (result.status === 'ok') {
       r.status = 'ok';
-      if (c.mode === 'multi') {
-        const v = result.value as NonNullable<ReturnType<typeof parseMulti>>;
+      const got = result.value as { value: unknown; dropped: string[] };
+      // Several things: the ones the worker goes on with (a thing without a box is dropped
+      // when there are several), as job.ts reads a THING answer under the many-things schema.
+      const things = many
+        ? keptObjects((got.value as ThingManyExtraction).objects ?? [], got.dropped, true)
+        : null;
+      if (things?.none) {
+        // The model returned things and none was kept: the worker fails this as `no_object` (D409).
+        r.status = 'failed';
+        r.reason = 'no_object';
+        r.dropped = droppedReasons(things.dropped);
+        if (opts.keepDetails)
+          r.details = {
+            raw: got.value,
+            checked: null,
+            dropped: [...got.dropped, ...things.dropped],
+          };
+      } else if (c.mode === 'multi') {
+        const boxed = (things?.objects ?? []).flatMap((o) =>
+          o.bbox ? [{ name: o.name.value, confidence: o.name.confidence, bbox: o.bbox }] : [],
+        );
         const expected = (c.expected.objects ?? []) as { name?: unknown; bbox: Bbox }[];
-        r.multi = scoreMulti(expected, v.objects);
+        r.multi = scoreMulti(expected, boxed);
         r.multiLongSide = scoreMulti(
           expected,
-          v.objects.map((o) => ({ ...o, bbox: fromLongSide(o.bbox, img.width, img.height) })),
+          boxed.map((o) => ({ ...o, bbox: fromLongSide(o.bbox, img.width, img.height) })),
         );
-        if (opts.keepDetails) r.details = { raw: v, checked: null, dropped: v.dropped };
+        if (opts.keepDetails)
+          r.details = {
+            raw: got.value,
+            checked: null,
+            dropped: [...got.dropped, ...(things?.dropped ?? [])],
+          };
       } else {
         const mode = c.mode as ScoredMode;
-        const got = result.value as { value: unknown; dropped: string[] };
         const ctx: CheckContext = {
           timezone: opts.timezone ?? 'Africa/Cairo',
           languages: c.languages,
@@ -547,12 +568,15 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
           ],
           now: now(),
         };
-        const checked = check(mode, got.value as never, got.dropped, ctx);
+        // THING under the many-things schema: the first thing kept, as the worker checks it.
+        const read = things ? { objects: things.objects.slice(0, 1) } : got.value;
+        const checked = check(mode, read as never, got.dropped, ctx);
         const expected = expectedFields(mode, c.expected);
         const scoreCtx = { languages: c.languages, enabledCurrencies: ctx.enabledCurrencies };
         r.raw = scoreFields(mode, expected, rawPreds(mode, got.value, scoreCtx));
         r.checked = scoreFields(mode, expected, checkedPreds(checked));
-        r.dropped = droppedReasons(checked.dropped);
+        // The things dropped for want of a box count too, as the worker records them (job.ts).
+        r.dropped = droppedReasons([...(things?.dropped ?? []), ...checked.dropped]);
         const truth = c.expected.document_bbox as Bbox | undefined;
         if (mode === 'receipt' && Array.isArray(truth)) {
           const bbox =

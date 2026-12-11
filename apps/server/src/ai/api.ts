@@ -534,6 +534,7 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
             base_url: p.base_url,
             models: p.models,
             reasoning: p.reasoning,
+            wait_seconds: p.wait_seconds,
             label: p.label,
             key_hint: p.key_hint,
           };

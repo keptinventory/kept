@@ -70,11 +70,12 @@ llamadas hace, los tokens que consume y el coste según la tabla de precios, a p
   valores sugeridos para que los aceptes. Cada borrador rellenado con IA lleva una línea como
   "IA, Groq, 2,5 mil tokens", seguida de su coste y quién lo pagó; al tocarla se abre el detalle de
   la llamada, con el id de modelo completo.
-  Cuando la IA no encuentra nada en una foto del modo Objeto, la página del objeto dice "La IA no
-  encontró nada en esta foto". Cuando la respuesta nombra objetos pero ninguno se puede usar, la
-  página del objeto dice "No se pudo leer esta foto, nada de la respuesta se pudo usar" y la bandeja
-  de entrada dice "No se pudo leer esta foto (nada de la respuesta se pudo usar)", con **Volver a
-  ejecutar extracción** en la página del objeto y **Reintentar** en la bandeja de entrada.
+  Cuando la IA no encuentra nada en una foto del modo Objeto, la página del objeto y su borrador en
+  la bandeja de entrada dicen "La IA no encontró nada en esta foto". Cuando la respuesta nombra
+  objetos pero ninguno se puede usar, la página del objeto dice "No se pudo leer esta foto, nada de
+  la respuesta se pudo usar" y la bandeja de entrada dice "No se pudo leer esta foto (nada de la
+  respuesta se pudo usar)", con **Volver a ejecutar extracción** en la página del objeto y
+  **Reintentar** en la bandeja de entrada.
 - **Varios objetos en una foto** (modo Objeto; Administrador → Configuración, desactivado por
   defecto): la misma llamada nombra hasta 12 objetos en la foto. La primera rellena el borrador de la
   propia captura y conserva la foto; cada una de las demás se convierte en un borrador a su lado, en
@@ -191,6 +192,14 @@ Para mantenerlo todo en tu propio hardware, ejecuta un modelo con Ollama y añá
 modelos. Una dirección en tu red privada debe estar permitida por un administrador de la instancia en
 Administrador → Configuración primero. Configuración, memoria y el perfil de Compose:
 [Ollama](/es/admin/ollama/).
+
+**Cuánto espera Kept:** en **Avanzado**, **Tiempo de espera de la respuesta** es cuánto espera Kept
+cada respuesta de este proveedor: de 10 a 240 segundos, 80 salvo que lo cambies. Un modelo local que
+tiene que cargarse antes de responder puede necesitar más. Una llamada que se queda sin tiempo
+falla: una foto se intenta dos veces más y luego dice "No se pudo leer esta foto (el proveedor tardó
+demasiado)". **Guardar y probar** hace dos llamadas seguidas y cada una espera lo mismo, así que un
+proxy delante de Kept que corta las peticiones antes (nginx a los 60 segundos si no se le indica
+otra cosa) interrumpe la prueba. La búsqueda por significado mantiene sus propios 80 segundos.
 
 ## Apagar la IA
 

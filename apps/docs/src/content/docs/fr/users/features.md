@@ -28,7 +28,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
   dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
-  corbeille dont vous restaurez.
+  corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
+  valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
@@ -124,7 +125,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 
 - **[Fournisseurs d'IA](/fr/users/ai-providers/)** : votre propre fournisseur ou aucun : OpenAI, Anthropic,
   Google, OpenRouter, Groq, ou un serveur local comme [Ollama](/fr/admin/ollama/). La capture rédige un
-  objet à partir d'une photo ; vous le confirmez.
+  objet à partir d'une photo ; vous le confirmez. Le temps que Kept attend une réponse se règle par
+  fournisseur, pour un modèle local lent.
 - **L'assistant** : posez la question en mots simples ; les modifications attendent votre accord.
 - **[Claude et autres applications d'IA](/fr/users/mcp-clients/)** : un serveur MCP à `/mcp` ; une
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
