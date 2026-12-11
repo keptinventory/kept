@@ -14,7 +14,7 @@ import { tokenHash } from './claim-pack.js';
 // language: a link that never existed says the same, so a guess learns nothing. The token is
 // redacted from the request log (http/logger.ts), and only its sha256 is ever stored.
 
-const LANGS = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const;
+const LANGS = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const;
 type Lang = (typeof LANGS)[number];
 
 const EXPIRED: Record<Lang, { title: string; body: string }> = {
@@ -41,6 +41,10 @@ const EXPIRED: Record<Lang, { title: string; body: string }> = {
   it: {
     title: 'Questo link è scaduto',
     body: 'Chiedi un nuovo link a chi te l’ha condiviso.',
+  },
+  pl: {
+    title: 'Ten link wygasł',
+    body: 'Poproś o nowy link osobę, która go udostępniła.',
   },
   uk: {
     title: 'Термін дії цього посилання закінчився',

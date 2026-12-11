@@ -333,6 +333,7 @@ describe('the message table', () => {
     expect(mailLocale('uk-UA')).toBe('uk');
     expect(mailLocale('vi_VN')).toBe('vi');
     expect(mailLocale('zh-CN')).toBe('zh');
+    expect(mailLocale('pl-PL')).toBe('pl');
     expect(mailLocale('pt')).toBe('en');
     expect(mailLocale('')).toBe('en');
     expect(mailLocale(null)).toBe('en');
@@ -386,7 +387,7 @@ describe('the message table', () => {
   });
 
   it('writes every language beyond English and Arabic as its own text, never English left in', () => {
-    for (const locale of ['de', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const) {
+    for (const locale of ['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const) {
       for (const mail of EVERY_MAIL) {
         const en = messageFor(mail, 'en', ctx);
         const m = messageFor(mail, locale, ctx);
@@ -470,6 +471,16 @@ describe('the backup-code notice (#419)', () => {
     expect(uk(9)).toBe('Залишилося 9 резервних кодів.');
     expect(uk(21)).toBe('Залишився 21 резервний код.');
   });
+
+  it('says the codes left in Polish with its own plural forms, the verb too', () => {
+    const pl = (left: number) => messageFor(backupCodeUsed({ left }), 'pl', ctx).paragraphs[1];
+    expect(pl(1)).toBe('Został 1 kod zapasowy.');
+    expect(pl(2)).toBe('Zostały 2 kody zapasowe.');
+    expect(pl(5)).toBe('Zostało 5 kodów zapasowych.');
+    expect(pl(12)).toBe('Zostało 12 kodów zapasowych.');
+    expect(pl(22)).toBe('Zostały 22 kody zapasowe.');
+    expect(pl(0)).toMatch(/^To był Twój ostatni kod zapasowy\./);
+  });
 });
 
 describe('the operations alerts', () => {
@@ -513,7 +524,7 @@ describe('the operations alerts', () => {
     expect(en.paragraphs[0]).toBe('It is 91% full, with 1.5 GB left.');
     expect(messageFor(backup as MailBody, 'en', ctx).subject).toContain('backup disk');
     expect(messageFor(data as MailBody, 'fr', ctx).paragraphs[0]).toContain('1,5 Go');
-    for (const locale of ['es', 'uk', 'vi'] as const)
+    for (const locale of ['es', 'pl', 'uk', 'vi'] as const)
       expect(messageFor(data as MailBody, locale, ctx).paragraphs[0]).toContain('1,5');
   });
 });
@@ -537,6 +548,18 @@ describe('counts in a sentence', () => {
     expect(failed(5, 'uk')).toContain('5 фонових завдань завершилися');
     expect(failed(11, 'uk')).toContain('11 фонових завдань');
     expect(failed(21, 'uk')).toContain('21 фонове завдання завершилося');
+  });
+
+  it('takes the Polish form the number asks for, the verb too', () => {
+    expect(failed(0, 'pl')).toContain('nie powiodło się 0 zadań w tle');
+    expect(failed(1, 'pl')).toContain('nie powiodło się 1 zadanie w tle');
+    expect(failed(2, 'pl')).toContain('nie powiodły się 2 zadania w tle');
+    expect(failed(5, 'pl')).toContain('nie powiodło się 5 zadań w tle');
+    expect(failed(12, 'pl')).toContain('nie powiodło się 12 zadań w tle');
+    expect(failed(14, 'pl')).toContain('nie powiodło się 14 zadań w tle');
+    expect(failed(22, 'pl')).toContain('nie powiodły się 22 zadania w tle');
+    expect(failed(25, 'pl')).toContain('nie powiodło się 25 zadań w tle');
+    expect(failed(1.5, 'pl')).toContain('nie powiodło się 1,5 zadania w tle');
   });
 
   it('takes the Spanish singular only for one', () => {
@@ -567,6 +590,7 @@ describe('counts in a sentence', () => {
     expect(cap('es')).toContain('1.234.567');
     expect(cap('vi')).toContain('1.234.567');
     expect(cap('uk')).toContain('1\u00a0234\u00a0567');
+    expect(cap('pl')).toContain('1\u00a0234\u00a0567');
     const when = (locale: MailLocale) =>
       messageFor(
         {
@@ -579,6 +603,7 @@ describe('counts in a sentence', () => {
         ctx,
       ).subject;
     expect(when('es')).toContain('6 de noviembre de 2026');
+    expect(when('pl')).toContain('6 listopada 2026');
     expect(when('uk')).toContain('6 листопада 2026');
     expect(when('vi')).toContain('6 tháng 11, 2026');
     expect(when('zh')).toContain('2026年11月6日');
@@ -745,6 +770,7 @@ describe('renderMail', () => {
       ['es', 'dir="ltr"'],
       ['fr', 'dir="ltr"'],
       ['it', 'dir="ltr"'],
+      ['pl', 'dir="ltr"'],
       ['uk', 'dir="ltr"'],
       ['vi', 'dir="ltr"'],
       ['zh', 'dir="ltr"'],

@@ -256,6 +256,7 @@ const TEST_PUSH: Record<MailLocale, { title: string; body: string }> = {
   es: { title: 'Kept', body: 'Las notificaciones llegan a este dispositivo.' },
   fr: { title: 'Kept', body: 'Les notifications arrivent sur cet appareil.' },
   it: { title: 'Kept', body: 'Le notifiche arrivano su questo dispositivo.' },
+  pl: { title: 'Kept', body: 'Powiadomienia docierają do tego urządzenia.' },
   uk: { title: 'Kept', body: 'Сповіщення надходять на цей пристрій.' },
   vi: { title: 'Kept', body: 'Thông báo đến được thiết bị này.' },
   zh: { title: 'Kept', body: '通知已可送达此设备。' },

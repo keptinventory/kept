@@ -25,6 +25,12 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'bảo hành',
       '保修',
       '质保',
+      'gwarancja',
+      'gwarancje',
+      'gwarancji',
+      'gwarancyjna',
+      'gwarancyjne',
+      'gwarancyjny',
     ],
   ],
   [
@@ -51,6 +57,10 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       '使用手册',
       '用户手册',
       '操作指南',
+      'instrukcja',
+      'instrukcje',
+      'podręcznik',
+      'podręczniki',
     ],
   ],
   [
@@ -68,6 +78,10 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'рахунки',
       'hóa đơn',
       '发票',
+      'faktura',
+      'faktury',
+      'rachunek',
+      'rachunki',
     ],
   ],
   [
@@ -95,6 +109,12 @@ const WORDS: readonly [PaperlessKind, readonly string[]][] = [
       'phiếu thu',
       '收据',
       '小票',
+      'paragon',
+      'paragony',
+      'pokwitowanie',
+      'pokwitowania',
+      'dowód zakupu',
+      'dowody zakupu',
     ],
   ],
 ];
@@ -118,9 +138,13 @@ const FOLDED = WORDS.map(
 
 /** Names that hold a kind's word and mean something else: a checklist, proof of address, a bank
  * account. They're taken out before matching. */
-const NOT_KINDS = ['чек-лист', 'comprobante de domicilio', 'банківський рахунок'].map(
-  (phrase) => ` ${wordsOf(phrase)} `,
-);
+const NOT_KINDS = [
+  'чек-лист',
+  'comprobante de domicilio',
+  'банківський рахунок',
+  'rachunek bankowy',
+  'rachunki bankowe',
+].map((phrase) => ` ${wordsOf(phrase)} `);
 
 function kindOfName(name: string | null | undefined): PaperlessKind | null {
   if (!name) return null;

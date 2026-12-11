@@ -24,6 +24,7 @@ import { ES, ES_CHROME } from './messages-es.js';
 import { FR, FR_CHROME } from './messages-fr.js';
 import { IT, IT_CHROME } from './messages-it.js';
 import { NOTIFY_MESSAGES } from './messages-notify.js';
+import { PL, PL_CHROME } from './messages-pl.js';
 import { TRANSPARENCY_MESSAGES } from './messages-transparency.js';
 import { UK, UK_CHROME } from './messages-uk.js';
 import { VI, VI_CHROME } from './messages-vi.js';
@@ -37,7 +38,7 @@ export type { Chrome, Message, MessageContext } from './message-kit.js';
 // error, so a new mail kind can't ship untranslated. The test checks every kind renders in each.
 // English and Arabic live here; every other language in messages-<locale>.ts.
 
-export const MAIL_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const;
+export const MAIL_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const;
 export type MailLocale = (typeof MAIL_LOCALES)[number];
 
 /** The mail language for a BCP 47 tag (`ar-EG` → `ar`, `fr-CA` → `fr`); English for anything else. */
@@ -1053,6 +1054,7 @@ export const MESSAGES: Record<MailLocale, Table> = {
   es: { ...ES, ...NOTIFY_MESSAGES.es, ...TRANSPARENCY_MESSAGES.es },
   fr: { ...FR, ...NOTIFY_MESSAGES.fr, ...TRANSPARENCY_MESSAGES.fr },
   it: { ...IT, ...NOTIFY_MESSAGES.it, ...TRANSPARENCY_MESSAGES.it },
+  pl: { ...PL, ...NOTIFY_MESSAGES.pl, ...TRANSPARENCY_MESSAGES.pl },
   uk: { ...UK, ...NOTIFY_MESSAGES.uk, ...TRANSPARENCY_MESSAGES.uk },
   vi: { ...VI, ...NOTIFY_MESSAGES.vi, ...TRANSPARENCY_MESSAGES.vi },
   zh: { ...ZH, ...NOTIFY_MESSAGES.zh, ...TRANSPARENCY_MESSAGES.zh },
@@ -1075,6 +1077,7 @@ export const CHROME: Record<MailLocale, Chrome> = {
   es: ES_CHROME,
   fr: FR_CHROME,
   it: IT_CHROME,
+  pl: PL_CHROME,
   uk: UK_CHROME,
   vi: VI_CHROME,
   zh: ZH_CHROME,

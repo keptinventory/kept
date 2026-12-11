@@ -3,11 +3,12 @@ import { noAnswer, viewerRefusal, wordsLocale } from './words.js';
 
 // The assistant's fixed sentences: every interface language has its own.
 
-const ALL = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const;
+const ALL = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const;
 
 describe('wordsLocale()', () => {
   it.each([
     ['es-MX', 'es'],
+    ['pl-PL', 'pl'],
     ['uk-UA', 'uk'],
     ['vi', 'vi'],
     ['zh-CN', 'zh'],
