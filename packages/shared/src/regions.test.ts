@@ -26,10 +26,11 @@ describe('regions (#500)', () => {
     expect(usualRegion('es')).toBe('ES');
     expect(usualRegion('fr')).toBe('FR');
     expect(usualRegion('it')).toBe('IT');
+    expect(usualRegion('pl')).toBe('PL');
     expect(usualRegion('uk')).toBe('UA');
     expect(usualRegion('vi')).toBe('VN');
     expect(usualRegion('zh')).toBe('CN');
-    for (const l of ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'])
+    for (const l of ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])
       expect(REGIONS, l).toContain(usualRegion(l));
   });
 

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // one file lacks shows the raw option name in that language.
 
 const DIR = new URL('../homeassistant/kept/translations/', import.meta.url);
-const LANGUAGES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'];
+const LANGUAGES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'];
 // Home Assistant lists Latin American Spanish and Simplified Chinese under their own tags and
 // falls back to English from them, so they get the Spanish and Chinese files again.
 const FILES = [...LANGUAGES, 'es-419', 'zh-Hans'];

@@ -329,6 +329,8 @@ describe('formatAmount round-trips through parseAmount in every language (#474)'
     'es-MX',
     'fr',
     'it',
+    'pl',
+    'pl-PL',
     'uk',
     'vi',
     'zh',
