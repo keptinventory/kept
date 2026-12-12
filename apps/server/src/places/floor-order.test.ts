@@ -294,6 +294,67 @@ describe('a place that becomes a floor at the top goes last', () => {
     expect((await floors()).at(-1)).toBe(towerFloor);
   });
 
+  describe('Undo of a trash that kept the contents puts them back in their Custom order', () => {
+    /** A top-level Building in Custom order: Ground floor, Lobby, Upper floor, in that order. */
+    const building = async () => {
+      const b = await make('Building', 'zone');
+      const ground = await make('Ground', 'floor', b);
+      const lobby = await make('Lobby', 'room', b);
+      const upper = await make('Upper', 'floor', b);
+      await patch(b, { childOrder: 'custom' });
+      await own(
+        db,
+        `UPDATE public.places SET sort = CASE id WHEN $1 THEN 0 WHEN $2 THEN 1 ELSE 2 END
+          WHERE id = ANY (ARRAY[$1, $2, $3]::uuid[])`,
+        [ground, lobby, upper],
+      );
+      return { b, order: [ground, lobby, upper] };
+    };
+    const inside = async (parent: string) =>
+      (
+        await own<{ id: string }>(
+          db,
+          `SELECT p.id FROM public.places p WHERE p.parent_id = $1 AND p.deleted_at IS NULL
+            ORDER BY ${placeOrderSql('p')}`,
+          [parent],
+        )
+      ).map((r) => r.id);
+    const undo = (eventId: string) =>
+      call(t, `/api/v1/audit/${eventId}/undo`, { as: louis, body: {} });
+
+    it('restores each place’s position, after the trash sent the floors to the top', async () => {
+      const { b, order } = await building();
+      expect(await inside(b)).toEqual(order);
+      const res = await trash(b, { contents: 'move' });
+      ok(res);
+      // At the top, Ground and Upper went after the floors already there (#734).
+      expect((await floors()).slice(-2)).toEqual([order[0], order[2]]);
+      ok(await undo(res.headers['x-kept-audit-event'] as string));
+      expect(await inside(b)).toEqual(order);
+    });
+
+    it('still undoes a trash recorded before positions were (1.14.15): back in, by parent', async () => {
+      const { b, order } = await building();
+      const res = await trash(b, { contents: 'move' });
+      ok(res);
+      const eventId = res.headers['x-kept-audit-event'] as string;
+      const [row] = await own<{ keys: string[] }>(
+        db,
+        'SELECT array(SELECT jsonb_object_keys(diff)) AS keys FROM public.audit_events WHERE id = $1',
+        [eventId],
+      );
+      expect(row?.keys).toEqual(expect.arrayContaining(['moved_place_ids', 'moved_place_sorts']));
+      // The audit row as 1.14.15 wrote it: the ids moved out, no positions.
+      await own(
+        db,
+        `UPDATE public.audit_events SET diff = diff - 'moved_place_sorts' WHERE id = $1`,
+        [eventId],
+      );
+      ok(await undo(eventId));
+      expect((await inside(b)).sort()).toEqual([...order].sort());
+    });
+  });
+
   it('a floor the trash’s Undo puts at the top, its place still in the trash, goes after the floors', async () => {
     const barn = await make('Barn', 'zone');
     const barnFloor = await make('Barn floor', 'floor', barn);

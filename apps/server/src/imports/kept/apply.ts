@@ -686,8 +686,8 @@ export async function finishMove(
 /**
  * The Inbox items the imported drafts wait on (#730). An export carries a thing's and a
  * purchase's `review_state`, not the Inbox's open decisions (registry.ts), so a draft would come
- * in with nothing to accept it by: each draft thing not in the trash gets an open `draft` item
- * (naming its purchase when that is a draft too, as `draft_thing`'s do, so Accept confirms it), and
+ * in with nothing to accept it by: each draft thing gets an open `draft` item (naming its
+ * purchase when that is a draft too, as `draft_thing`'s do, so Accept confirms it), and
  * each draft purchase no such thing holds (a receipt capture's) an open `receipt` item. A capture's
  * draft and a connection's are the same rows; the item's source (a token of the old server) and
  * an extraction's suggestions don't travel. All in one batch, the run's, created by the importing

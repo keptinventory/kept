@@ -309,6 +309,15 @@ describe('Print to the webhook', () => {
     localStorage.removeItem('kept.labels.place');
   });
 
+  it('with "Print the place" off, the preview still draws the place: the webhook sends it (#695)', async () => {
+    localStorage.setItem('kept.labels.place', 'off');
+    const { user } = await renderApp(`/t/${T.box3}`, { state: withWebhook() });
+    const sheet = await openLabelSheet(user);
+    await within(sheet).findByRole('button', { name: 'Print' });
+    await waitFor(() => expect(sheet.querySelector('[data-slot="label-place"]')).not.toBeNull());
+    localStorage.removeItem('kept.labels.place');
+  });
+
   it('download_still_available', async () => {
     const { user } = await renderApp(`/t/${T.box3}`, { state: withWebhook() });
     const sheet = await openLabelSheet(user);

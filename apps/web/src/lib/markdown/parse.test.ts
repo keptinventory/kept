@@ -179,6 +179,8 @@ describe('safeHref', () => {
     '/\\evil.example/x',
     'kept:thing/K7D2QX',
     'https://',
+    'mailto:',
+    'mailto:?to=x@evil.example',
     '',
   ])('refuses %j', (raw) => {
     expect(safeHref(raw)).toBeNull();
