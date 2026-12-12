@@ -8,6 +8,7 @@ import { call, type Person, peopleApp, person } from '../../test/people.js';
 import { asOwner, ownerTx, seedTenant, seedUser } from '../../test/tenancy.js';
 import { MAX_INLINE_SLEEPS, MAX_INLINE_WAIT_MS } from '../ai/pacing.js';
 import { ScopeError, withScope, withSystem } from '../db/scope.js';
+import { BACKFILL_BUDGET_MS } from '../embeddings/backfill.js';
 import {
   createBoss,
   defineJob,
@@ -345,11 +346,12 @@ describe('policies and schedules', () => {
       retryBackoff: false,
       expireInSeconds: 910,
     });
+    // One embedding: the pacer's 30 s and its 80 s wait, then the store (#610).
     expect(JOB_POLICIES['embed-thing']).toEqual({
       retryLimit: 3,
       retryDelay: 30,
       retryBackoff: true,
-      expireInSeconds: 90,
+      expireInSeconds: 140,
     });
     expect(JOB_POLICIES['embed-backfill']).toEqual({
       retryLimit: 3,
@@ -378,14 +380,75 @@ describe('policies and schedules', () => {
     expect(JOB_POLICIES['assistant-turn'].expireInSeconds).toBeGreaterThan(
       TURN_LIMITS.turnTimeoutMs / 1000 + model + TURN_LIMITS.maxToolCallsPerStep * embed,
     );
+    // A thing's embedding: one request.
+    expect(JOB_POLICIES['embed-thing'].expireInSeconds).toBeGreaterThan(embed);
+    // The backfill starts no batch after its budget; that batch's request may wait its whole time.
+    expect(JOB_POLICIES['embed-backfill'].expireInSeconds).toBeGreaterThan(
+      BACKFILL_BUDGET_MS / 1000 + embed,
+    );
     // One call, its sleeps included, stays inside the 5-minute key and payer leases.
     expect(model).toBeLessThan(5 * 60);
-    // The scoped transaction runJob() holds open, idle, outlasts the job itself.
-    for (const name of ['extract', 'enrich-aliases', 'assistant-turn'] as const) {
+    // Every tenant job above holds a scoped transaction open, idle, that outlasts the job itself
+    // (a system job's handler holds none).
+    for (const name of ['extract', 'enrich-aliases', 'assistant-turn', 'embed-thing'] as const) {
       expect(heldTransactionSeconds(name), name).toBeGreaterThan(
         JOB_POLICIES[name].expireInSeconds,
       );
     }
+  });
+
+  it('knows which queues make model or embedding calls, so a new one is checked above', () => {
+    // The queues whose handlers call callModel or embedValues (directly, or through room
+    // finishing or search by meaning), each bounded in the test above. A new queue lands in one
+    // list or the other: one that makes calls needs its expiry derived from the calls it makes.
+    const calling = [
+      'extract',
+      'enrich-aliases',
+      'assistant-turn',
+      'embed-thing',
+      'embed-backfill',
+    ];
+    const notCalling = Object.keys(JOB_POLICIES).filter((n) => !calling.includes(n));
+    expect(notCalling.sort()).toEqual(
+      [
+        'repair-orphans',
+        'expire-memberships',
+        'audit-partitions',
+        'prune-stale-rows',
+        'check-admin-alerts',
+        'reindex',
+        'purge',
+        'notify-owner-new-member',
+        'send-invite-mail',
+        'import-csv',
+        'pdf-text',
+        'ai-maintenance',
+        'ai-notice',
+        'ai-rollover',
+        'report',
+        'purge-reports',
+        'report-schedules',
+        'backup',
+        'reminder-scan',
+        'reminder-deliver',
+        'reminder-digest',
+        'channel-webhook',
+        'claim-pack',
+        'purge-exports',
+        'export',
+        'import-homebox',
+        'import-kept',
+        'prune-imports',
+        'webhook-fanout',
+        'webhook-deliver',
+        'assistant-maintenance',
+        'transparency-notice',
+        'ops-watch',
+        'update-check',
+        'backup-verify',
+        'mail-in',
+      ].sort(),
+    );
   });
 
   it('gives the operations jobs their policies', () => {
