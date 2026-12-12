@@ -43,6 +43,10 @@ Một đồ vật được chụp khi chưa có tên mang nhãn **Bản nháp**:
 
 Để hoàn tất nhiều cái cùng lúc, đánh dấu chúng, rồi **Chấp nhận tên**. Bản nháp chưa có tên, hoặc còn giá trị cần xác nhận, vẫn đợi bạn xem lại.
 
+### Bản nháp từ một ứng dụng đã kết nối
+
+Một [ứng dụng đã kết nối](/vi/users/mcp-clients/), như một trợ lý đọc email mua hàng của bạn, có thể thêm đồ vật dưới dạng bản nháp bằng `draft_thing` thay vì thêm ngay. Mỗi cái chờ trong Hộp thư đến như một lần chụp, với một dòng cho biết kết nối nào đã thêm nó, cùng cửa hàng, ngày, giá và ghi chú mà nó đọc được. Kiểm tra chúng, rồi **Chấp nhận** để thêm đồ vật cùng giao dịch mua, hoặc **Hủy bỏ**. Cho đến khi bạn chấp nhận, giao dịch mua không được tính trong **Thống kê**. Những gì ứng dụng viết được hiển thị dưới dạng văn bản, đúng như nó đã viết.
+
 ## ID ngắn và nhãn
 
 Chi tiết đầy đủ: [ID ngắn và nhãn](/vi/users/short-ids/).

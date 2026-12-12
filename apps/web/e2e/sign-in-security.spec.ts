@@ -162,6 +162,19 @@ test('the authenticator app: on, a code, new backup codes, a backup code, set up
 }) => {
   test.setTimeout(240_000);
   const login = who().twoFactor;
+  // A failed attempt may have left the app on (or a set-up again half done), so the password alone
+  // wouldn't sign in: its retry starts with it off, with the first two statements of an instance
+  // admin's reset (admin/account-ops.ts resetTwoFactor; its sign-out doesn't matter to a new context).
+  await asAuth(async (q) => {
+    await q(
+      'DELETE FROM auth.two_factor WHERE user_id = (SELECT id FROM auth."user" WHERE email = $1)',
+      [login],
+    );
+    await q(
+      'UPDATE auth."user" SET two_factor_enabled = false, updated_at = now() WHERE email = $1',
+      [login],
+    );
+  });
   const { context, page } = await newPerson(browser);
   await signInWithPassword(page, login);
   await expect(page).toHaveURL(/\/$/);

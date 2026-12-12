@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: متأخر منذ {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}، أُضيف {count}، <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}، {count} لقطة، <0>{where}</0>"
 
@@ -3818,6 +3822,10 @@ msgstr "نحو {0} للتنزيل"
 msgid "about {tokens} tokens"
 msgstr "نحو {tokens} رمز"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "عن هذا الخادم: اضبطه من «كل المواقع»."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "مسار مطلق، أو نسبي إلى المجلد الرئيسي للمستخدم."
@@ -4186,6 +4194,10 @@ msgstr "أضِفه شيئًا جديدًا"
 msgid "Add as a place"
 msgstr "أضفه مكانًا"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "إضافة Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "إضافة مستند"
@@ -4275,6 +4287,10 @@ msgstr "أضف كلمات البحث"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "إضافة كلمات بحث بالذكاء الاصطناعي؟"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "إضافة Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -4449,6 +4465,14 @@ msgstr "أُضيف قالب"
 msgid "Added by <0>{0}</0>"
 msgstr "أضافه <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "أضافه اتصال"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "أضافه الاتصال {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "أُضيف إلى انتقال كصندوق"
@@ -4517,10 +4541,15 @@ msgstr "عُدِّل {0}"
 msgid "Admin"
 msgstr "مشرف"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "الإدارة"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "تنبيهات الإدارة"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -5928,6 +5957,7 @@ msgstr "الهامش السفلي"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9630,6 +9660,7 @@ msgstr "معطّل"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9684,6 +9715,10 @@ msgstr "أتتجاهل هذا المخطط؟"
 msgid "Discard this reading?"
 msgstr "استبعاد هذه القراءة؟"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "استبعاد هذا الإيصال؟"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "أتتجاهل هذه الجلسة؟"
@@ -9715,6 +9750,10 @@ msgstr "أُلغي مخطط طابق"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "تُجوهلت القراءة"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "تُجوهل الإيصال"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -10664,6 +10703,10 @@ msgstr "أدخل رقمًا."
 #: src/components/things/edit-form.tsx
 msgid "Enter a web address starting with https://."
 msgstr "أدخل عنوان ويب يبدأ بـ https://."
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "أدخل عددًا صحيحًا من الثواني، من {min} إلى {max}."
 
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -13385,6 +13428,10 @@ msgstr "قيد الإصلاح ({0})"
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "في Safari على Mac، اختر <0>ملف › إضافة إلى Dock</0>."
 
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "بالثواني، {usual} ما لم تغيّرها. قد يحتاج نموذج محلي يُحمَّل أولًا إلى وقت أطول."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
 msgstr "في الإعدادات ← الربط، أنشئ رمزًا يستطيع القراءة والتغيير، لموقع السيارة فقط. انسخه."
@@ -13830,6 +13877,10 @@ msgstr "هذا الشيء"
 msgid "It answered {code}."
 msgstr "أجاب بـ{code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "طلبت الخدمة من Kept أن يُبطئ. حاول مرة أخرى بعد دقيقة."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -14237,6 +14288,10 @@ msgstr "رمزه هو (اختياري)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "تبقى أجزاؤه حيث هي، وتزول القائمة فقط. يمكنك التراجع خلال ٧ أيام."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "تُحذف معه صوره وما قُرئ منها. لا يمكن التراجع عن هذا."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."
@@ -14812,8 +14867,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "يفتح Kept من أيقونته بملء الشاشة، ويعمل دون اتصال."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "يرفع Kept تنبيهًا هنا، ويراسل مشرفي الخادم مرة واحدة في اليوم على الأكثر، عندما يحتاج شيء على الخادم إلى تدخّل شخص."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "يرفع Kept تنبيهًا هنا عندما يحتاج شيء على الخادم إلى تدخّل شخص، ويُبلغ كل مشرف للخادم مرة واحدة في اليوم على الأكثر، عبر القنوات التي اختارها في إعدادات الإشعارات."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -14938,6 +14993,10 @@ msgstr "محفوظ حتى {keptUntil}."
 #: src/components/ops/status-tiles.tsx
 msgid "Kept warns at {warnAt}%."
 msgstr "ينبّه Kept عند {warnAt}٪."
+
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "كان Kept يُعاد تشغيله"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."
@@ -18313,6 +18372,10 @@ msgstr "ليس لديك حساب بعد؟ اطلب من أحد مستخدمي Ke
 msgid "No activity matches"
 msgstr "لا نشاط مطابق"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "لا يُبلَّغ أي مشرف بالتنبيهات: كل مشرفي الخادم أوقفوها كلها، أو لا يصل شيء مما اختاروه. تظهر هنا فقط."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "لا استدعاءات للذكاء الاصطناعي بعد"
@@ -19434,6 +19497,10 @@ msgstr "لا شيء هنا في نسخة هذا الهاتف."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "لا شيء هنا يطابق."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "لا شيء هنا يصلك الآن. تظهر تنبيهات الإدارة في الإدارة ← التنبيهات فقط."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22319,6 +22386,10 @@ msgstr "المفتاح الخاص محفوظ"
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "خاصة بك. تُحذف بعد {days} يومًا بلا سؤال جديد."
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "مشكلات هذا الخادم. تظهر دائمًا في الإدارة ← التنبيهات أيضًا."
+
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"
 msgstr "رمز شريطي لمنتج"
@@ -23305,6 +23376,14 @@ msgstr "التذكيرات والتنبيهات"
 #: src/routes/_app/admin.status.tsx
 msgid "Reminders have stopped going out"
 msgstr "توقف إرسال التذكيرات"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "تذكيرات في قناة Discord، بكلمات رسالة التذكير البريدية نفسها."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "تذكيرات في قناة Slack، بكلمات رسالة التذكير البريدية نفسها."
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
@@ -27803,6 +27882,10 @@ msgstr "كان ذلك اختبارًا بصور مصطنعة؛ ويعيد تقي
 msgid "That was already undone"
 msgstr "سبق التراجع عن ذلك"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "لم يعد خطاف الويب هذا موجودًا. أزله من هنا وأضف واحدًا جديدًا."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "سيتكرر بذلك مفتاح حقل: مجموعة أو أصل فيه بالفعل حقل يعرّفه هذا النوع. أزِل التعارض أولًا."
@@ -28184,6 +28267,10 @@ msgstr "توقّف الاستيراد"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "الوارد للأعضاء"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "رابط خطاف الويب الوارد الذي يعطيك إياه Slack، مثل https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28864,6 +28951,10 @@ msgstr "تعود القيمة إلى التي قبلها. يمكنك الترا�
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "قائمة المركبات تأتي من الخادم. تسجيل القراءة يعمل دون اتصال."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "رابط خطاف الويب الذي يعطيك إياه Discord، مثل https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31421,6 +31512,10 @@ msgstr "رقم الهيكل (VIN)"
 msgid "Violet"
 msgstr "بنفسجي"
 
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "مدة انتظار الإجابة"
+
 #: src/components/export/labels.ts
 msgid "Waiting"
 msgstr "بالانتظار"
@@ -31733,6 +31828,10 @@ msgstr "حُفظ خطاف الويب"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "استُبدل سرّ خطاف ويب"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "رابط خطاف الويب"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

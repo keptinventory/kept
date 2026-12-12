@@ -3,6 +3,36 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.14 (2026-12-10)
+
+### Highlights
+
+- **Details show what's filled in.** A thing's Details list only the fields that have a value. An empty field leaves no row (Size stays for anyone who can add one), a line under the box says how many are still empty, and a thing with none filled in has no Details box (#685).
+  <!-- whats-new ![things](details.webp) -->
+- **How long Kept waits for the AI.** Each AI provider has its own wait, from 10 to 240 seconds (80 unless you change it), for a slow model on your own machine. A photo read that runs out says the provider took too long (#686).
+  <!-- whats-new ![settings](ai-wait.webp) -->
+- **Fixes.** The Inbox says when the AI found nothing in a photo, and a receipt's history names the right line (#680). The Batteries field reads Battery size (#708). The mail-in port reads your region's digits (#683). The Home Assistant app runs Postgres 18.7 (#717).
+
+### Features
+
+- a setting for how long Kept waits for the AI (#686, closes #610) (09e1438)
+- **web:** Details shows only fields with a value (#685) (c3b24bd)
+
+### Fixes
+
+- **web:** the Batteries field reads Battery size (#708, closes #704) (ce3ee23)
+- receipt line paths name the model's own line, and the Inbox says AI found nothing (#680) (f7e08cf)
+- **web:** mail-in port reads the reader's digits (#683) (252931c)
+
+### Documentation
+
+- Details' filled-in fields in the README and features, and a link for the AI wait (#719) (6d4dad3)
+- **release:** the 1.14.13 record (#705) (77b6bf3)
+
+### Contributors
+
+@ibrahimroshdy
+
 ## 1.14.13 (2026-12-10)
 
 ### Highlights

@@ -95,7 +95,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   piece of furniture and compartment, purchases, tags (each with a page, as a list or a grid of
   photos), custom fields, quantities, saved views, search, an archive for what you no longer use
   and a trash you can restore from. Arrows on a thing's page step to the previous and next thing
-  in the same place. Furniture with
+  in the same place, and its Details show only the fields that have a value (Size stays for anyone
+  who can add one). Furniture with
   compartments you can turn, merge and split, from templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
@@ -126,7 +127,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Moving house.** Numbered boxes, a label and a contents sheet for each, tracked in the van,
   unpacked by scanning ([moving](https://keptinventory.info/users/moving/)).
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
-  ntfy, Telegram and a calendar feed.
+  ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
+  channels.
 - **Vehicles and machines.** Readings, services, fuel and running costs,
   [metric or imperial](https://keptinventory.info/users/vehicles/#units).
 - **The household.** Shared locations with roles and end dates, share links, stocktakes,
@@ -134,13 +136,16 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   [PDFs](https://keptinventory.info/users/reports/) in the reader's language.
 - **Capture.** Photograph a thing, a receipt, a label or a whole room, online or offline; your AI
   provider (OpenAI, Anthropic, Google, OpenRouter, Groq, or an OpenAI-compatible server such as
-  Ollama) suggests the details and you confirm them. Without one, you type them. Give a location
+  Ollama) suggests the details and you confirm them; for a slow local model, raise
+  [how long Kept waits](https://keptinventory.info/users/ai-providers/). Without one, you type
+  them. Give a location
   [its position](https://keptinventory.info/users/locations/#its-position) and Capture suggests it
   when you are there.
 - **AI assistant and MCP server.** Ask in plain words; changes wait for your OK. Claude and other
   AI agents connect at `/mcp` and stay connected ([how](https://keptinventory.info/users/mcp-clients/)).
   A personal token also reads and adds warranties, vendors and tags, links things to each other,
-  adds and changes schedules, and changes a thing's lifecycle.
+  adds and changes schedules, and changes a thing's lifecycle. An app can add things as drafts
+  that wait in the Inbox for your OK, such as purchases read from email.
 - **Home Assistant.** Install Kept as a Home Assistant app; an integration brings what's due into
   dashboards and automations, and the app offers to set it up: no token to copy
   ([Home Assistant](https://keptinventory.info/users/home-assistant/)).
@@ -172,7 +177,7 @@ included; Kept and its database use about 200–400 MB
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.13/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.14/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```

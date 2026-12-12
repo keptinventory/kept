@@ -1,4 +1,5 @@
 import {
+  type ChannelKindBuilt,
   MAX_RELAY_CHANNELS,
   MAX_WEBHOOK_CHANNELS,
   newId,
@@ -11,7 +12,7 @@ import type { Tx } from '../db/scope.js';
 import { withSystem } from '../db/scope.js';
 import { AppError, conflict, invalid, notFound } from '../http/errors.js';
 import type { Mailer } from '../mail/mailer.js';
-import { mailLocale } from '../mail/messages.js';
+import { mailLocale, messageFor } from '../mail/messages.js';
 import { auditMine } from './prefs.js';
 import { type PushTransport, pushToUser, testPush } from './push.js';
 import {
@@ -38,7 +39,8 @@ import {
 
 // A person's channels (D30, D139): one email channel (made lazily; managed
 // accounts never get one), one web-push channel whose devices are push_subscriptions, up to
-// five webhooks, and up to three ntfy and three Telegram channels (1.3, D227). kept_app reads every column but a webhook's sealed config; this file never
+// five webhooks, and up to three of each relay channel: ntfy, Telegram (1.3, D227), Apprise (D232),
+// Discord and Slack (1.14.15, #611). kept_app reads every column but a webhook's sealed config; this file never
 // selects `*` from notification_channels.
 
 /** What routes and jobs need to reach people (http/routes.ts InventoryDeps.notify). */
@@ -56,7 +58,7 @@ export type NotifyDeps = {
 
 export type ChannelView = {
   id: string;
-  kind: 'email' | 'webpush' | 'webhook' | 'ntfy' | 'telegram' | 'apprise';
+  kind: ChannelKindBuilt;
   label: string | null;
   displayHost: string | null;
   verifiedAt: string | null;
@@ -98,7 +100,7 @@ export async function myChannels(client: pg.ClientBase): Promise<ChannelView[]> 
   const { rows } = await client.query<ChannelRow>(
     `SELECT ${CHANNEL_COLUMNS} FROM public.notification_channels
       WHERE user_id = kept.current_user_id()
-      ORDER BY array_position(ARRAY['email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise'], kind),
+      ORDER BY array_position(ARRAY['email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack'], kind),
                created_at, id`,
   );
   const subs = await client.query<{
@@ -232,8 +234,9 @@ export async function createWebhook(
   return { channel, secret };
 }
 
-/** POST /api/v1/me/channels for ntfy, Telegram (D227) or Apprise (D232): the settings sealed, never
- * shown again. `allowPrivate`: the instance's setting, for Apprise's generic URLs. */
+/** POST /api/v1/me/channels for ntfy, Telegram (D227), Apprise (D232), Discord or Slack (#611):
+ * the settings sealed, never shown again, and audited by kind, label and host only.
+ * `allowPrivate`: the instance's setting, for Apprise's generic URLs. */
 export async function createRelayChannel(
   tx: Tx,
   client: pg.ClientBase,
@@ -472,7 +475,8 @@ export async function testWebhookSend(
     : { ok: false, ...(res.status !== undefined ? { status: res.status } : {}), error: res.error };
 }
 
-/** A test message to one ntfy, Telegram or Apprise channel (D227, D232), opened as kept_system. */
+/** A test message to one ntfy, Telegram, Apprise, Discord or Slack channel (D227, D232, #611),
+ * opened as kept_system. */
 export async function testRelaySend(
   deps: NotifyDeps,
   pools: Pick<Pools, 'system'>,
@@ -485,30 +489,42 @@ export async function testRelaySend(
   const channel = await withSystem(pools.system, (_t, c) => relayChannel(c, channelId, userId));
   if (!channel) throw notFound();
   const config = openRelayConfig(keyring, channel.id, channel.kind, channel.sealed);
-  const res = await sendRelay(config, relayTest(mailLocale(locale), publicUrl), {
+  const words = mailLocale(locale);
+  const res = await sendRelay(config, relayTest(words, publicUrl), {
     allowPrivate: await webhookAllowsPrivate(pools),
     appriseUrl: deps.appriseUrl ?? null,
+    // Discord and Slack carry the test email's words (#611).
+    mail: messageFor({ kind: 'channel-test', to: '' }, words, { publicUrl }),
+    publicUrl,
     ...(deps.transport?.relayFetch ? { fetchFor: deps.transport.relayFetch } : {}),
   });
-  await markRelay(pools, channel.id, res.ok);
+  await markRelay(pools, channel.id, res);
   return res.ok
     ? { ok: true, status: res.status }
     : { ok: false, ...(res.status !== undefined ? { status: res.status } : {}), error: res.error };
 }
 
-/** A send's mark on the channel: verified and not failing, or failing since the first miss. */
+/** A send's mark on the channel: verified and not failing or gone; failing since the first miss;
+ * and for a Discord or Slack webhook its service said is deleted, `gone_at` too, so it isn't
+ * routed to or sent to again until a send gets through (the person's test, D411). */
 export async function markRelay(
   pools: Pick<Pools, 'system'>,
   channelId: string,
-  ok: boolean,
+  res: { ok: boolean; error?: string },
 ): Promise<void> {
   await withSystem(pools.system, (_t, c) =>
     c.query(
-      ok
-        ? `UPDATE public.notification_channels SET verified_at = now(), failing_since = NULL
+      res.ok
+        ? `UPDATE public.notification_channels
+              SET verified_at = now(), failing_since = NULL, gone_at = NULL
             WHERE id = $1`
-        : `UPDATE public.notification_channels SET failing_since = coalesce(failing_since, now())
-            WHERE id = $1`,
+        : res.error === 'webhook_gone'
+          ? `UPDATE public.notification_channels
+                SET failing_since = coalesce(failing_since, now()),
+                    gone_at = coalesce(gone_at, now())
+              WHERE id = $1 AND kind IN ('discord', 'slack')`
+          : `UPDATE public.notification_channels SET failing_since = coalesce(failing_since, now())
+              WHERE id = $1`,
       [channelId],
     ),
   );
