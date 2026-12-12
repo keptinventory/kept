@@ -30,6 +30,16 @@ Tên, **ID** và đường dẫn của nó nằm cạnh ảnh, hoặc phía trê
 
 Người xem thấy cùng trang nhưng không có hành động trừ **Sao chép liên kết**.
 
+## Ghi chú
+
+Ghi chú của đồ vật hiện phía trên **Chi tiết**, có định dạng: ghi chú nhận Markdown, nên tiêu đề (`#`), danh sách gạch đầu dòng và đánh số, bảng, liên kết, chữ đậm, chữ nghiêng, mã và trích dẫn hiện đúng như vậy. Mỗi lần xuống dòng hiện như khi gõ, nên ghi chú viết bằng văn bản thường vẫn như trước. Trong **Sửa**, trường **Ghi chú** có **Viết** và **Xem trước**: **Xem trước** cho thấy ghi chú như trang sẽ hiện.
+
+- Chỉ địa chỉ web (`https://`, `http://`) và địa chỉ email (`mailto:`) mới thành liên kết, và liên kết web mở trong thẻ mới. Mọi liên kết khác hiện thành văn bản đúng như khi gõ. Khi chữ của một liên kết không cho biết nó dẫn tới đâu, trang web (hoặc địa chỉ email) của nó hiện ngay sau.
+- HTML hiện thành văn bản, không bao giờ thành mã định dạng.
+- Ảnh trong ghi chú không bao giờ được tải, nên không trang nào khác biết bạn đã mở trang: thay vào đó là mô tả của ảnh, dưới dạng liên kết mở ảnh khi bạn chọn.
+- Ở nơi ghi chú hiện ngắn gọn, trên thẻ của bản nháp trong Hộp thư đến hoặc một dòng của danh sách được chia sẻ, ghi chú hiện chữ mà không có định dạng. Một hộp được chia sẻ hiện ghi chú có định dạng.
+- Kept giữ ghi chú đúng như khi gõ: bản xuất, API và [ứng dụng đã kết nối](/vi/users/mcp-clients/) nhận cùng một văn bản, và ứng dụng đã kết nối cũng có thể viết Markdown. Ghi chú từ Homebox giữ nguyên Markdown ([Nhập và xuất](/vi/users/import-export/)).
+
 ## Kích thước
 
 **Chi tiết → Kích thước** chứa kích thước bên ngoài theo cách nó đang đặt, rộng × sâu × cao, và

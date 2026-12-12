@@ -96,7 +96,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   photos), custom fields, quantities, saved views, search, an archive for what you no longer use
   and a trash you can restore from. Arrows on a thing's page step to the previous and next thing
   in the same place, and its Details show only the fields that have a value (Size stays for anyone
-  who can add one). Furniture with
+  who can add one). Notes in Markdown (headings, lists, tables, links), with a preview while you
+  write. Furniture with
   compartments you can turn, merge and split, from templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you

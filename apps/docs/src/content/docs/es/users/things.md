@@ -31,6 +31,28 @@ Su nombre, su **ID** y su ruta están junto a la foto, o encima de ella en un te
 
 Los espectadores ven la misma página sin acciones excepto **Copiar enlace**.
 
+## Notas
+
+Las notas de un objeto aparecen sobre **Detalles**, con formato: admiten Markdown, así que los
+títulos (`#`), las listas con viñetas y numeradas, las tablas, los enlaces, la negrita, la cursiva,
+el código y las citas se ven como tales. Cada salto de línea se ve como se escribió, así que las
+notas escritas como texto sin formato se ven como antes. En **Editar**, el campo **Notas** tiene
+**Escribir** y **Vista previa**: **Vista previa** muestra la nota como la mostrará la página.
+
+- Solo las direcciones web (`https://`, `http://`) y de correo (`mailto:`) se convierten en
+  enlaces, y un enlace web se abre en una pestaña nueva. Cualquier otro enlace se ve como el texto
+  que se escribió. Cuando el texto de un enlace no dice adónde lleva, su sitio (o dirección de correo) aparece detrás.
+- El HTML se ve como texto, nunca como marcado.
+- Una imagen en una nota nunca se carga, así que ningún otro sitio sabe que abriste la página: en
+  su lugar se ve su descripción, como un enlace que abre la imagen cuando tú quieras.
+- Donde una nota se ve en corto, en la tarjeta de un borrador en la bandeja de entrada o en una
+  fila de una lista compartida, se ven sus palabras sin formato. Una caja compartida muestra sus
+  notas con formato.
+- Kept guarda la nota tal como se escribió: una exportación, la API y una
+  [app conectada](/es/users/mcp-clients/) reciben el mismo texto, y una app conectada también puede
+  escribir Markdown. Las notas de Homebox conservan su Markdown
+  ([Importar y exportar](/es/users/import-export/)).
+
 ## Tamaño
 
 **Detalles → Tamaño** guarda sus medidas por fuera tal como está colocado, ancho × fondo × alto, y

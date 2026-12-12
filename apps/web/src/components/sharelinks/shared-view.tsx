@@ -16,12 +16,14 @@ import type { Page } from '@/api/inventory/types';
 import type { SharedPage, SharedStep, SharedThing } from '@/api/sharelinks/types';
 import { BoxIcon } from '@/components/icons';
 import { ListSurface } from '@/components/list-surface';
+import { Markdown } from '@/components/markdown/markdown';
 import { EmptyState, LoadingRows } from '@/components/page';
 import { useConditionLabels } from '@/components/things/labels';
 import { useTypeName } from '@/components/things/names';
 import { TypeIcon } from '@/components/type-icon';
 import { Button } from '@/components/ui/button';
-import { useFormat } from '@/lib/format';
+import { sep, useFormat } from '@/lib/format';
+import { markdownText } from '@/lib/markdown/plain';
 import { firstOf, useListState } from '@/lib/url-state';
 
 type Query = UseInfiniteQueryResult<InfiniteData<SharedPage>>;
@@ -58,8 +60,8 @@ export function SharedHeader({ page }: { page: SharedPage }) {
             {box.condition ? (
               <span className="text-small text-ink-2">{conditions[box.condition]}</span>
             ) : null}
-            {box.description ? (
-              <p className="m-0 whitespace-pre-line break-words text-ink">{box.description}</p>
+            {box.description?.trim() ? (
+              <Markdown text={box.description} className="text-ink" />
             ) : null}
           </div>
         </div>
@@ -132,9 +134,13 @@ function SharedRow({ thing }: { thing: SharedThing }) {
         {thing.path.length ? (
           <span className="break-words text-small text-ink-3">{pathWords(thing.path)}</span>
         ) : null}
-        {thing.description ? (
-          <p className="m-0 whitespace-pre-line break-words text-small text-ink">
-            {thing.description}
+        {/* A row of the list: the notes' words (#613); the box above has them rendered. */}
+        {thing.description?.trim() ? (
+          <p
+            dir="auto"
+            className="m-0 whitespace-pre-line text-small text-ink [overflow-wrap:anywhere]"
+          >
+            {markdownText(thing.description, sep())}
           </p>
         ) : null}
       </div>

@@ -65,6 +65,19 @@ describe('a draft a connection added', () => {
     expect(draft.querySelector('script, i, b, img[src="x"]')).toBeNull();
   });
 
+  it('shows Markdown notes as their words, not as formatting (#613)', async () => {
+    const state = connectionDraft();
+    const thing = state.capture.seedThings.find((t) => t.id === CAPTURE_IDS.seed.driver);
+    if (!thing) throw new Error('no driver');
+    thing.notes = '# Order 1188\n\n- **Torx** bits, see [receipt](https://example.com/r)';
+    await renderApp('/inbox?f.kind=draft', { state, digits: 'western' });
+    const draft = await card(HOSTILE);
+    expect(draft.textContent).toContain('Order 1188');
+    expect(draft.textContent).toContain('Torx bits, see receipt');
+    expect(draft.textContent).not.toMatch(/# Order|\*\*Torx|\]\(https/);
+    expect(draft.querySelector('h3, strong, ul, a[href^="https://example.com"]')).toBeNull();
+  });
+
   it('is accepted and discarded as any draft is', async () => {
     const { user, mock } = await renderApp('/inbox?f.kind=draft', {
       state: connectionDraft(),

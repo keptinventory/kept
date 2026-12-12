@@ -251,6 +251,23 @@ describe('planHomebox over Home', () => {
     expect(phone.archived).toBe(false);
   });
 
+  it('keeps an item’s Markdown in the notes exactly as written (#613)', () => {
+    const id = idOf(home, 'Espresso machine');
+    const espresso = home.entities.get(id);
+    if (!espresso) throw new Error('fixture');
+    const description = '## Specs\n\n| Boiler | Pump |\n|:--|--:|\n| Dual | Rotary |';
+    const notes =
+      '- **Descale** monthly, see [the guide](https://example.com/descale)\n- `filtered` water <b>only</b>';
+    const data = {
+      ...home,
+      entities: new Map(home.entities).set(id, { ...espresso, description, notes }),
+    };
+    const plan = planHomebox(data, choices(data), lookups());
+    expect(
+      thing(plan.ops, 'Espresso machine').notes?.startsWith(`${description}\n\n${notes}\n\n`),
+    ).toBe(true);
+  });
+
   it('skips the archived item by default', () => {
     const plan = planHomebox(home, choices(home), lookups());
     expect(things(plan.ops).map((t) => t.name)).not.toContain('Old phone');

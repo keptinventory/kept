@@ -68,6 +68,7 @@ import would drop:
 | `HB.archived` | Your choice: **Archived** (the default), **In use**, or **Leave out**. One with a sale ends sold |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | A warranty from the purchase date, where Warranties is on |
 | `HB.warranty_details`, `HB.insured` | Lines in the notes |
+| `HB.description`, `HB.notes` | The notes, a blank line apart, their Markdown kept; the lines Kept adds come after another blank line |
 
 A price of 0 is read as no price (Homebox writes 0 when none was set), so an item with a purchase
 date and no price still comes in with its purchase: the date and the shop. Where Money is off, the
@@ -136,6 +137,7 @@ What comes over:
 | Collection | One location |
 | Locations (nested) | Rooms and spots, keeping the tree |
 | Items | Things; an item holding others becomes a box, never its whole type |
+| Description and notes | The thing's notes: the description, a blank line, then the notes, their Markdown kept |
 | Manufacturer, model, serial | Brand, model, serial |
 | Purchase date, shop and price | A purchase with its shop, and its price when it has one (Homebox's 0 is no price). A shop or a price with no date stays in the notes |
 | Warranty, lifetime warranty | A warranty |

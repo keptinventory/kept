@@ -45,6 +45,7 @@ Todos los Homebox pueden exportar una hoja de cálculo (hasta v0.25: **Herramien
 | `HB.archived` | Tu elección: **Archivado** (por defecto), **En uso**, o **Omitir**. Uno con una venta termina vendido |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Una garantía desde la fecha de compra, donde Garantías está activado |
 | `HB.warranty_details`, `HB.insured` | Líneas en las notas |
+| `HB.description`, `HB.notes` | Las notas, separadas por una línea en blanco, con su Markdown; las líneas que añade Kept van después de otra línea en blanco |
 
 Un precio de 0 se lee como sin precio (Homebox escribe 0 cuando no se fijó ninguno), así que un objeto con fecha de compra y sin precio llega igualmente con su compra: la fecha y la tienda. Donde Dinero y gastos está desactivado, toda la compra se queda en las notas, como con el ZIP de exportación. Las filas de ubicación que lista una hoja de cálculo de v0.26 o posterior se dejan fuera; los lugares vienen de la ruta de ubicación de cada objeto. Una hoja de cálculo no puede llevar fotos, archivos, mantenimiento u objetos dentro de objetos, y los campos personalizados solo se importan si los emparejas con un campo de un tipo. Para todo eso, usa el ZIP de exportación.
 
@@ -80,6 +81,7 @@ Qué se trae:
 | Colección | Una ubicación |
 | Ubicaciones (anidadas) | Habitaciones y puntos, manteniendo el árbol |
 | Objetos | Objetos; un objeto que contiene otros objetos se convierte en una caja, nunca en todo un tipo |
+| Descripción y notas | Las notas del objeto: la descripción, una línea en blanco y luego las notas, con su Markdown |
 | Fabricante, modelo, número de serie | Marca, modelo, número de serie |
 | Fecha de compra, tienda y precio | Una compra con su tienda, y su precio cuando lo tiene (el 0 de Homebox es sin precio). Una tienda o un precio sin fecha se quedan en las notas |
 | Garantía, garantía de por vida | Una garantía |
