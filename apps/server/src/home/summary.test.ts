@@ -196,6 +196,27 @@ describe('GET /api/v1/summary', () => {
     expect(s.totals).toMatchObject({ overdue: 2, due: 1, lentOut: 1, lowStock: 1 });
   });
 
+  it('leaves drafts out of things and unplaced: a draft is not in the inventory until accepted (#730)', async () => {
+    const home0 = ok(await call(t, '/api/v1/home', { as: ibrahim })) as unknown as HomeResponse;
+    const before = await summary(ibrahim);
+    const cardOf = (h: HomeResponse) => h.locations.find((l) => l.id === garage.id);
+    // A draft waiting in the Inbox, in the Garage's Unplaced (as a capture or a connection leaves it).
+    const drill = await createThing(t, ibrahim, garage, { name: 'Draft drill' });
+    await own(db, `UPDATE public.things SET review_state = 'draft' WHERE id = $1`, [drill.id]);
+    try {
+      const after = await summary(ibrahim);
+      expect(after.locations.find((l) => l.id === garage.id)?.counts).toEqual(
+        before.locations.find((l) => l.id === garage.id)?.counts,
+      );
+      expect(after.totals).toEqual(before.totals);
+      const home1 = ok(await call(t, '/api/v1/home', { as: ibrahim })) as unknown as HomeResponse;
+      expect(home1.attention.unplaced).toBe(home0.attention.unplaced);
+      expect(cardOf(home1)).toEqual(cardOf(home0));
+    } finally {
+      await own(db, 'DELETE FROM public.things WHERE id = $1', [drill.id]);
+    }
+  });
+
   it('shows only the locations the caller can see', async () => {
     const tal = await summary(talia);
     expect(tal.locations.map((l) => l.id).sort()).toEqual(

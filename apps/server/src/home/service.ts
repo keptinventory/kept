@@ -133,7 +133,8 @@ type LocationRow = {
 
 /** Her locations, Personal first then by name (the order of GET /locations), with what the
  * checklist and the cards need. A card counts the things in use: an ended one (sold, or a
- * borrowed thing given back) isn't in the house any more. */
+ * borrowed thing given back) isn't in the house any more, and a draft waiting in the Inbox isn't
+ * in it yet (#730); nor is a draft counted as needing a place. */
 async function locationRows(client: pg.ClientBase): Promise<LocationRow[]> {
   const { rows } = await client.query<LocationRow>(
     `SELECT l.id, l.kind, l.preset, m.role,
@@ -149,8 +150,11 @@ async function locationRows(client: pg.ClientBase): Promise<LocationRow[]> {
        FROM public.locations l
        JOIN public.memberships m ON m.location_id = l.id AND m.user_id = kept.current_user_id()
        LEFT JOIN (
-         SELECT t.location_id, count(*) FILTER (WHERE t.lifecycle = 'in_use') AS thing_count,
-                count(*) FILTER (WHERE pl.is_unplaced) AS unplaced_count
+         SELECT t.location_id,
+                count(*) FILTER (WHERE t.lifecycle = 'in_use' AND t.review_state <> 'draft')
+                  AS thing_count,
+                count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')
+                  AS unplaced_count
            FROM public.things t
            LEFT JOIN public.places pl ON pl.id = t.place_id
           WHERE t.deleted_at IS NULL
@@ -254,7 +258,7 @@ async function facts(client: pg.ClientBase, labelsOn: readonly string[]): Promis
          count(*) FILTER (WHERE t.lifecycle = 'in_use'
            AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months))::int
            AS long_unseen,
-         count(*) FILTER (WHERE pl.is_unplaced)::int AS unplaced
+         count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')::int AS unplaced
        FROM public.things t
        JOIN public.locations l ON l.id = t.location_id
        LEFT JOIN public.places pl ON pl.id = t.place_id
