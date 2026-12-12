@@ -17,6 +17,7 @@
  * the current UTC month; a price saved with `listingFetchedAt` is a `provider_listing` version.
  */
 import {
+  AI_WAIT_SECONDS,
   budgetTaskOf,
   CSV_BOM,
   CSV_EOL,
@@ -562,6 +563,13 @@ export function aiRoutes(state: MockState): MockRoute[] {
         return err(409, 'recovery_kit_required', 'Download the recovery kit first.');
       const kind = b.kind ?? (b.apiKey ? detectKind(b.apiKey) : existing?.kind) ?? null;
       if (!kind) return err(400, 'validation', 'Choose a provider.');
+      if (
+        b.waitSeconds !== undefined &&
+        (!Number.isInteger(b.waitSeconds) ||
+          b.waitSeconds < AI_WAIT_SECONDS.min ||
+          b.waitSeconds > AI_WAIT_SECONDS.max)
+      )
+        return err(400, 'validation', 'Invalid input.');
       if (kind === 'openai_compatible' && !b.baseUrl && !existing?.baseUrl)
         return err(400, 'validation', 'An OpenAI-compatible provider needs a base URL.');
       if (
@@ -597,6 +605,7 @@ export function aiRoutes(state: MockState): MockRoute[] {
               }),
         capabilities: b.apiKey ? {} : (existing?.capabilities ?? {}),
         reasoning: b.reasoning ?? existing?.reasoning ?? 'low',
+        waitSeconds: b.waitSeconds ?? existing?.waitSeconds ?? AI_WAIT_SECONDS.default,
         disabled: false,
         rowVersion: (existing?.rowVersion ?? 0) + 1,
       };

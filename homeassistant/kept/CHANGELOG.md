@@ -3,6 +3,12 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.14
+
+- Details show what's filled in. A thing's Details list only the fields that have a value. An empty field leaves no row (Size stays for anyone who can add one), a line under the box says how many are still empty, and a thing with none filled in has no Details box (#685).
+- How long Kept waits for the AI. Each AI provider has its own wait, from 10 to 240 seconds (80 unless you change it), for a slow model on your own machine. A photo read that runs out says the provider took too long (#686).
+- Fixes. The Inbox says when the AI found nothing in a photo, and a receipt's history names the right line (#680). The Batteries field reads Battery size (#708). The mail-in port reads your region's digits (#683). The Home Assistant app runs Postgres 18.7 (#717).
+
 ## 1.14.13
 
 - Print a label to a webhook. A location can send a label's words to an address its owners or admins set, such as a small script that drives a label printer, instead of the browser's print dialog. The address and its secret are stored sealed, and only an explicit Print sends (#639, thanks @strausmann).

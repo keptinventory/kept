@@ -1,6 +1,6 @@
 {
   "id": "7dfe58b5-06a9-444a-86e9-a06007b15f0f",
-  "prevId": "703f1772-b89c-45c5-875c-6c7f4ac448da",
+  "prevId": "907d8db0-b8e0-4aa3-becb-f4909757a5e3",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -852,6 +852,13 @@
           "notNull": true,
           "default": "'low'"
         },
+        "wait_seconds": {
+          "name": "wait_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 80
+        },
         "disabled_at": {
           "name": "disabled_at",
           "type": "timestamp with time zone",
@@ -994,6 +1001,10 @@
         "ai_providers_label_chk": {
           "name": "ai_providers_label_chk",
           "value": "char_length(label) <= 60"
+        },
+        "ai_providers_wait_seconds_chk": {
+          "name": "ai_providers_wait_seconds_chk",
+          "value": "wait_seconds BETWEEN 10 AND 240"
         },
         "ai_providers_base_url_chk": {
           "name": "ai_providers_base_url_chk",
@@ -13025,6 +13036,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "gone_at": {
+          "name": "gone_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -13124,7 +13141,7 @@
       "checkConstraints": {
         "notification_channels_kind_chk": {
           "name": "notification_channels_kind_chk",
-          "value": "\"kind\" IN ('email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise')"
+          "value": "\"kind\" IN ('email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')"
         },
         "notification_channels_label_chk": {
           "name": "notification_channels_label_chk",
@@ -13136,7 +13153,7 @@
         },
         "notification_channels_config_chk": {
           "name": "notification_channels_config_chk",
-          "value": "(kind IN ('webhook', 'ntfy', 'telegram', 'apprise')) = (config_ciphertext IS NOT NULL)\n          AND (config_ciphertext IS NULL) = (key_version IS NULL)"
+          "value": "(kind IN ('webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')) = (config_ciphertext IS NOT NULL)\n          AND (config_ciphertext IS NULL) = (key_version IS NULL)"
         }
       },
       "isRLSEnabled": false
@@ -13270,7 +13287,7 @@
         },
         "notification_preferences_channel_chk": {
           "name": "notification_preferences_channel_chk",
-          "value": "\"channel\" IN ('inapp', 'email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise')"
+          "value": "\"channel\" IN ('inapp', 'email', 'webpush', 'webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')"
         },
         "notification_preferences_account_chk": {
           "name": "notification_preferences_account_chk",

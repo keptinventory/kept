@@ -44,9 +44,9 @@ Caddy liest die `docker/caddy/Caddyfile` neben der Compose-Datei. Ein Checkout d
 beide Dateien; eine Installation ohne sie lädt sie einmal herunter:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.13/compose.full.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.14/compose.full.yaml
 mkdir -p docker/caddy
-curl -fsSLo docker/caddy/Caddyfile https://raw.githubusercontent.com/keptinventory/kept/v1.14.13/docker/caddy/Caddyfile
+curl -fsSLo docker/caddy/Caddyfile https://raw.githubusercontent.com/keptinventory/kept/v1.14.14/docker/caddy/Caddyfile
 docker compose --profile https up -d
 ```
 

@@ -170,8 +170,8 @@ export const NOTIFICATION_KINDS = [
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
-/** Every channel kind in the spec (D30). ntfy and Telegram came in 1.3 (D227); Apprise
- * is still to come (D130). */
+/** Every channel kind (D30). ntfy and Telegram came in 1.3 (D227), Apprise in 1.5 (D232), a
+ * Discord or Slack incoming webhook in 1.14.15 (#611). */
 export const CHANNEL_KINDS = [
   'email',
   'webpush',
@@ -179,11 +179,14 @@ export const CHANNEL_KINDS = [
   'ntfy',
   'telegram',
   'apprise',
+  'discord',
+  'slack',
 ] as const;
 export type ChannelKind = (typeof CHANNEL_KINDS)[number];
 
 /** The channels built: `notification_channels.kind`'s CHECK. 1.0 had email, web push and the
- * webhook; 1.3 adds ntfy and Telegram (D227); 1.5 adds Apprise (D232). */
+ * webhook; 1.3 adds ntfy and Telegram (D227); 1.5 adds Apprise (D232); 1.14.15 a Discord or Slack
+ * incoming webhook, with the reminder email's words (#611). */
 export const CHANNEL_KINDS_BUILT = [
   'email',
   'webpush',
@@ -191,6 +194,8 @@ export const CHANNEL_KINDS_BUILT = [
   'ntfy',
   'telegram',
   'apprise',
+  'discord',
+  'slack',
 ] as const satisfies readonly ChannelKind[];
 export type ChannelKindBuilt = (typeof CHANNEL_KINDS_BUILT)[number];
 
@@ -199,8 +204,18 @@ export const RELAY_CHANNEL_KINDS = [
   'ntfy',
   'telegram',
   'apprise',
+  'discord',
+  'slack',
 ] as const satisfies readonly ChannelKind[];
 export type RelayChannelKind = (typeof RELAY_CHANNEL_KINDS)[number];
+
+/** The relay channels that post to a chat's incoming webhook, with the reminder email's words
+ * (#611). */
+export const CHAT_CHANNEL_KINDS = [
+  'discord',
+  'slack',
+] as const satisfies readonly RelayChannelKind[];
+export type ChatChannelKind = (typeof CHAT_CHANNEL_KINDS)[number];
 
 /**
  * `notification_preferences.channel`: the built channels plus `inapp`. The centre isn't a channel
@@ -224,7 +239,8 @@ export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
 /** At most this many webhook channels per person (T7's trigger). */
 export const MAX_WEBHOOK_CHANNELS = 5;
 
-/** At most this many ntfy, Telegram and Apprise channels per person, of each kind (D227, D232). */
+/** At most this many ntfy, Telegram, Apprise, Discord and Slack channels per person, of each kind
+ * (D227, D232, #611). */
 export const MAX_RELAY_CHANNELS = 3;
 
 /** At most this many live calendar feed links per person (T7's trigger). */

@@ -1,6 +1,6 @@
 import { EXTRACTION_SCHEMAS, parseLenient } from '@kept/shared';
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { jpeg, kit, resolved, T0 } from '../../test/ai-kit.js';
 import { type CallRequest, callModel, capErrorCode } from './call.js';
 import type { Price } from './cost.js';
@@ -150,6 +150,36 @@ describe('callModel: outcomes', () => {
       retryable: true,
     });
     expect(ledger.rows[0]).toMatchObject({ sent: true, outcome: 'timeout' });
+  });
+
+  describe('how long it waits (#610)', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    async function waitedMs(provider: Parameters<typeof resolved>[1]) {
+      const { img, answers } = await withAnswer({ output: { value: { value: 1, confidence: 1 } } });
+      // No `callTimeoutMs`: the wait comes from the provider, as in production.
+      const { rt } = kit({ runtime: { mock: answers } });
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      const r = await callModel(
+        rt,
+        readingRequest(img, { resolved: resolved('openai_compatible', provider) }),
+      );
+      expect(r.status).toBe('ok');
+      expect(timeout).toHaveBeenCalledTimes(1);
+      return timeout.mock.calls[0]?.[0];
+    }
+
+    it("waits as long as the provider's own setting", async () => {
+      expect(await waitedMs({ waitSeconds: 200 })).toBe(200_000);
+    });
+
+    it('waits 80 s for a provider without one', async () => {
+      expect(await waitedMs({})).toBe(80_000);
+    });
+
+    it('never waits outside 10 s to 4 minutes, whatever the row says', async () => {
+      expect(await waitedMs({ waitSeconds: 3600 })).toBe(80_000);
+    });
   });
 
   it('a network failure is provider_error network, retryable', async () => {
