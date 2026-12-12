@@ -695,6 +695,8 @@ function RelayChannels({
   const [adding, setAdding] = useState(false);
   const mine = settings.channels.filter((c) => c.kind === kind);
   const full = mine.length >= MAX_RELAY_CHANNELS;
+  // In the reader's digits (#730), as the column header counts them.
+  const most = f.num(MAX_RELAY_CHANNELS);
   const brand = BRANDS[kind];
   const addTitle = useAddTitle();
 
@@ -774,7 +776,7 @@ function RelayChannels({
       >
         <span>
           {full ? (
-            <Trans>You have {MAX_RELAY_CHANNELS}, the most Kept allows.</Trans>
+            <Trans>You have {most}, the most Kept allows.</Trans>
           ) : kind === 'ntfy' ? (
             <Trans>Reminders on your phone through ntfy.sh or your own ntfy server.</Trans>
           ) : kind === 'telegram' ? (

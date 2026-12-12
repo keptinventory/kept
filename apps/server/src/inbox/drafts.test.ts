@@ -315,6 +315,109 @@ describe('draft_thing', () => {
     expect((await inbox(t, talia, `locationId=${home.id}`)).statusCode).toBe(403);
   });
 
+  it('shows on its Inbox card every other field Accept takes, when set (#730)', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const people = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.people (owner_account_id, display_name) VALUES ($1, 'Peter')
+       RETURNING id`,
+      [home.accountId],
+    );
+    const data = await drafted(asToken(louis, tok), {
+      items: [
+        kettle({
+          name: 'Water filter cartridges',
+          type: 'Batteries',
+          quantity: 2,
+          condition: 'new',
+          barcode: '5901234123457',
+          aliases: ['Filter jug'],
+          belongs_to: 'Peter',
+          manual_url: 'https://example.com/manual.pdf',
+          expires_on: '2027-06-01',
+          keep_at_least: 1,
+          acquired_from: 'A gift',
+          size: [250, 120, 280],
+          tags: ['Kitchen'],
+        }),
+      ],
+    });
+    const id = data.things[0].id as string;
+    const item = await listed(louis, id);
+    expect(item?.thing).toMatchObject({
+      quantity: 2,
+      tags: [{ name: 'Kitchen' }],
+      condition: 'new',
+      barcode: '5901234123457',
+      belongsTo: { id: people[0]?.id, displayName: 'Peter' },
+      manualUrl: 'https://example.com/manual.pdf',
+      expiresOn: '2027-06-01',
+      keepAtLeast: 1,
+      acquiredFrom: 'A gift',
+      size: { outside: { w: 250, d: 120, h: 280 } },
+      customSet: 0,
+    });
+    expect(Object.values(item?.thing?.aliases ?? {}).flat()).toEqual(['Filter jug']);
+    // A draft with none of them set says nothing of them.
+    const bare = await drafted(asToken(louis, tok), { items: [{ name: 'Plain jar' }] });
+    expect((await listed(louis, bare.things[0].id as string))?.thing).toMatchObject({
+      condition: null,
+      barcode: null,
+      belongsTo: null,
+      manualUrl: null,
+      expiresOn: null,
+      keepAtLeast: null,
+      acquiredFrom: null,
+      size: null,
+      customSet: 0,
+    });
+  });
+
+  it('counts only the type fields its page shows: no money field without Money, no archived field (#730)', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const [type] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon) VALUES ($1, 'Cordless drill', 'lucide:drill')
+       RETURNING id`,
+      [home.accountId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.type_fields (owner_account_id, type_id, key, label, kind, archived_at)
+       VALUES ($1, $2, 'voltage', 'Voltage', 'number', NULL),
+              ($1, $2, 'worth', 'Worth', 'money', NULL),
+              ($1, $2, 'old_code', 'Old code', 'text', now())`,
+      [home.accountId, type?.id],
+    );
+    const data = await drafted(asToken(louis, tok), { items: [{ name: 'Drill driver' }] });
+    const id = data.things[0].id as string;
+    await own(db, `UPDATE public.things SET type_id = $2, custom = $3 WHERE id = $1`, [
+      id,
+      type?.id,
+      JSON.stringify({ voltage: 18, worth: '120', old_code: 'X1' }),
+    ]);
+    expect((await listed(louis, id))?.thing?.customSet).toBe(2);
+    const money = async (enabled: boolean) =>
+      own(
+        db,
+        `INSERT INTO public.location_modules (location_id, module, enabled) VALUES ($1, 'money', $2)
+         ON CONFLICT (location_id, module) DO UPDATE SET enabled = EXCLUDED.enabled`,
+        [home.id, enabled],
+      );
+    const [was] = await own<{ enabled: boolean }>(
+      db,
+      `SELECT enabled FROM public.location_modules WHERE location_id = $1 AND module = 'money'`,
+      [home.id],
+    );
+    expect(was?.enabled).toBe(true);
+    await money(false);
+    try {
+      expect((await listed(louis, id))?.thing?.customSet).toBe(1);
+    } finally {
+      await money(true);
+    }
+  });
+
   it('accept makes it a thing with every field, through the Inbox’s own accept, and confirms its purchase', async () => {
     const tok = await token(louis, 'write', [home.id]);
     const data = await drafted(asToken(louis, tok), { items: [kettle({ quantity: 3 })] });
@@ -571,6 +674,64 @@ describe('a draft waits for a person', () => {
       'stock',
       'thing_expiry',
     ]);
+  });
+
+  it('keeps what a connection adds to a draft off the agenda and reminders until it is accepted (#730)', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const ctx = () => asToken(louis, tok);
+    const data = await drafted(ctx(), { items: [{ name: 'Washing machine' }] });
+    const id = data.things[0].id as string;
+    const run = async (name: string, args: Record<string, unknown>) => {
+      const env = (await runTool(ctx(), name, {
+        location_id: home.id,
+        ...args,
+      })) as Envelope<Answer>;
+      if (isToolError(env)) throw new Error(`${name}: ${env.error} (${env.hint})`);
+      return env.data;
+    };
+    // The same token writes on the draft: a warranty (with its registration deadline), a
+    // schedule and a loan; a document, and a meter with a reading, made as the app would.
+    const warranty = await run('add_warranty', {
+      thing_id: id,
+      kind: 'manufacturer',
+      ends_on: await cairoDay(5),
+    });
+    await own(db, 'UPDATE public.warranties SET registration_deadline = $2 WHERE id = $1', [
+      warranty.warranty_id,
+      await cairoDay(3),
+    ]);
+    await run('create_schedule', { thing_id: id, name: 'Descale', due_on: await cairoDay(2) });
+    await run('lend_thing', { thing_id: id, person: 'Murdock', due_on: await cairoDay(1) });
+    await own(
+      db,
+      `INSERT INTO public.expiring_documents (location_id, thing_id, kind, expires_on, created_by)
+       VALUES ($1, $2, 'insurance', $3, $4)`,
+      [home.id, id, await cairoDay(4), louis.userId],
+    );
+    const [meter] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.meters (location_id, thing_id, kind, unit, nudge_days)
+       VALUES ($1, $2, 'hours', 'h', 7) RETURNING id`,
+      [home.id, id],
+    );
+    await own(
+      db,
+      `INSERT INTO public.meter_readings (location_id, meter_id, value, taken_at)
+       VALUES ($1, $2, 10, now() - interval '20 days')`,
+      [home.id, meter?.id],
+    );
+    const sources = ['document', 'loan', 'reading_stale', 'registration', 'schedule', 'warranty'];
+
+    expect(await agendaOf(id)).toEqual([]);
+    await scan();
+    expect(
+      await own(db, 'SELECT 1 FROM public.reminder_occurrences WHERE thing_id = $1', [id]),
+    ).toEqual([]);
+
+    const item = await itemOf(id);
+    const res = await act(t, louis, item?.id as string, 'accept', {}, item?.row_version);
+    expect(res.statusCode, res.body).toBe(200);
+    expect((await agendaOf(id)).map((r) => r.source_type)).toEqual(sources);
   });
 
   it('holds at most 500 open drafts per connection in a location, then refuses with the limit', async () => {

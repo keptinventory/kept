@@ -670,7 +670,8 @@ export const NOT_EXPORTED: Readonly<Record<string, string>> = Object.freeze({
     'AI work on a floor plan waiting for review; the rooms it adds travel as places and map nodes',
   file_derivatives: 'derived: thumbnails are re-made from the originals',
   file_text: 'derived: text read from the PDFs',
-  inbox_items: 'open decisions, re-made by the importer',
+  inbox_items:
+    "this server's open decisions; the importer opens a draft's again, from its review_state (#730)",
   invites: 'pending invitations to this server',
   label_batches: 'print jobs; the codes travel in data/codes.ndjson',
   label_batch_codes: 'print jobs; the codes travel in data/codes.ndjson',

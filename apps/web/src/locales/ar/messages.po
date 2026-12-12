@@ -1852,6 +1852,10 @@ msgstr "{months, plural, zero {يُعدّ كل # شهر} one {يُعدّ كل ش
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, zero {كل {every} أو كل شهر} one {كل {every} أو كل شهر} two {كل {every} أو كل شهرين} few {كل {every} أو كل # أشهر} many {كل {every} أو كل # شهرًا} other {كل {every} أو كل # شهر}}"
 
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, zero {لا حقول أخرى في صفحته} one {حقل آخر في صفحته} two {حقلان آخران في صفحته} few {{moreCount} حقول أخرى في صفحته} many {{moreCount} حقلًا آخر في صفحته} other {{moreCount} حقل آخر في صفحته}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, zero {لا مزيد من الأيقونات المطابقة.} one {أيقونة أخرى مطابقة. اكتب المزيد لتضييق البحث.} two {أيقونتان أخريان مطابقتان. اكتب المزيد لتضييق البحث.} few {# أيقونات أخرى مطابقة. اكتب المزيد لتضييق البحث.} many {# أيقونة أخرى مطابقة. اكتب المزيد لتضييق البحث.} other {# أيقونة أخرى مطابقة. اكتب المزيد لتضييق البحث.}}"
@@ -4931,6 +4935,7 @@ msgstr "فُرِّغ بالفعل."
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "يُسمّى أيضًا"
@@ -5761,6 +5766,7 @@ msgstr "الشرفة، الممر، المخزن"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5815,6 +5821,7 @@ msgstr "قبل الترقية"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -6384,6 +6391,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "عاد من {person}، {condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "جاء من"
@@ -7790,6 +7798,7 @@ msgstr "خرسانة"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -9552,6 +9561,7 @@ msgstr "أُتلف"
 msgid "Detailed models"
 msgstr "نماذج مفصّلة"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -11213,6 +11223,7 @@ msgstr "انتهت المهلة، اسأل مرة أخرى"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -13633,6 +13644,7 @@ msgid "Inside {0}"
 msgstr "داخل {0}"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "من الداخل {insideBox}"
@@ -14430,6 +14442,7 @@ msgstr "احتفظ بها غلافًا"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "الاحتفاظ بما لا يقل عن"
 
@@ -16853,6 +16866,7 @@ msgstr "الحسابات المُدارة والمعطّلة لا يمكن أن 
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -22732,6 +22746,7 @@ msgstr "الكمية"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -26508,6 +26523,7 @@ msgstr "سطح بحوض"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -27380,6 +27396,7 @@ msgstr "الوسوم"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -32716,8 +32733,8 @@ msgid "You don't have permission to do that."
 msgstr "ليست لديك صلاحية لفعل ذلك."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "لديك {MAX_RELAY_CHANNELS}، وهو الحد الأقصى في Kept."
+msgid "You have {most}, the most Kept allows."
+msgstr "لديك {most}، وهو الحد الأقصى في Kept."
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."

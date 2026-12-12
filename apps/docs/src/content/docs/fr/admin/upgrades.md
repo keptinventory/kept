@@ -152,6 +152,12 @@ De la 1.14.4 à la 1.14.3 : la carte de la 1.14.3 a un minimum de 1 m. Une pièc
 jusqu'à ce que quelqu'un appuie sur **Terminé** dans **Organiser**, ce qui l'enregistre à 1 m (ou refuse, si cela la fait
 chevaucher la pièce suivante). Pour conserver ces tailles, n'organisez pas la carte tant que vous n'êtes pas revenu à la 1.14.4.
 
+De la 1.14.15 à la 1.14.14 : la 1.14.14 connaît six types de canaux, sans Discord ni Slack. Sa page
+**Paramètres → Moi → Notifications** ne peut pas afficher un canal Discord ou Slack : elle ne se
+charge donc pas pour qui en a un, et ces canaux n’envoient rien. Avant de revenir en arrière,
+demandez à chaque personne d’y retirer ses canaux Discord et Slack ; elle pourra les rajouter en
+1.14.15.
+
 ## Mises à niveau majeures de Postgres
 
 Le fichier Compose de Kept fixe Postgres 18 par digest, et ses mises à jour de dépendances ne proposent jamais de saut

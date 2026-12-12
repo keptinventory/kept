@@ -196,6 +196,52 @@ describe('GET /api/v1/summary', () => {
     expect(s.totals).toMatchObject({ overdue: 2, due: 1, lentOut: 1, lowStock: 1 });
   });
 
+  it('leaves drafts out of things, unplaced and loans: a draft is not in the inventory until accepted (#730)', async () => {
+    const home0 = ok(await call(t, '/api/v1/home', { as: ibrahim })) as unknown as HomeResponse;
+    const overview = async () => ok(await call(t, '/api/v1/home/overview', { as: ibrahim }));
+    const overview0 = await overview();
+    const before = await summary(ibrahim);
+    const cardOf = (h: HomeResponse) => h.locations.find((l) => l.id === garage.id);
+    // A draft waiting in the Inbox, in the Garage's Unplaced (as a capture or a connection leaves it).
+    const drill = await createThing(t, ibrahim, garage, { name: 'Draft drill' });
+    await own(db, `UPDATE public.things SET review_state = 'draft' WHERE id = $1`, [drill.id]);
+    // Lent out and borrowed in, as a connection's lend_thing / borrow_thing on the draft would.
+    const [bruce] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.people (owner_account_id, display_name) VALUES ($1, 'Bruce') RETURNING id`,
+      [garage.accountId],
+    );
+    const ladder = await createThing(t, ibrahim, garage, { name: 'Draft ladder' });
+    await own(db, `UPDATE public.things SET review_state = 'draft' WHERE id = $1`, [ladder.id]);
+    await own(
+      db,
+      `INSERT INTO public.loans (location_id, thing_id, direction, person_id, started_at, due_on,
+                                 created_by)
+       VALUES ($1, $2, 'out', $4, now() - interval '30 days', $5, $6),
+              ($1, $3, 'in', $4, now() - interval '30 days', $5, $6)`,
+      [garage.id, drill.id, ladder.id, bruce?.id, inDays(-10), ibrahim.userId],
+    );
+    try {
+      expect(await overview()).toEqual(overview0);
+      const after = await summary(ibrahim);
+      expect(after.locations.find((l) => l.id === garage.id)?.counts).toEqual(
+        before.locations.find((l) => l.id === garage.id)?.counts,
+      );
+      expect(after.totals).toEqual(before.totals);
+      const home1 = ok(await call(t, '/api/v1/home', { as: ibrahim })) as unknown as HomeResponse;
+      expect(home1.attention.unplaced).toBe(home0.attention.unplaced);
+      expect(cardOf(home1)).toEqual(cardOf(home0));
+    } finally {
+      await own(db, 'DELETE FROM public.loans WHERE thing_id = ANY ($1::uuid[])', [
+        [drill.id, ladder.id],
+      ]);
+      await own(db, 'DELETE FROM public.things WHERE id = ANY ($1::uuid[])', [
+        [drill.id, ladder.id],
+      ]);
+      await own(db, 'DELETE FROM public.people WHERE id = $1', [bruce?.id]);
+    }
+  });
+
   it('shows only the locations the caller can see', async () => {
     const tal = await summary(talia);
     expect(tal.locations.map((l) => l.id).sort()).toEqual(

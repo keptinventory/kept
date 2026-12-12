@@ -17,7 +17,7 @@ Gli importi e le esportazioni si trovano in **Impostazioni → Importa** e **Imp
 
 Ogni importazione viene controllata prima che venga scritto qualcosa: **Controlla l'importazione** mostra **Cosa farà l'importazione**, riga per riga, con il motivo di ogni oggetto che salta. Poi viene eseguita con una barra di avanzamento. Puoi lasciare la pagina; l'importazione continua, e Impostazioni → Importa mostra quanto è avanzata. Se si ferma, **Riprendi** prosegue dall'ultima riga. **Annulla l'importazione** conserva ciò che ha già importato.
 
-Eseguire di nuovo la stessa importazione salta ciò che ha già portato dentro, così non si creano mai duplicati. Un archivio (uno ZIP) può essere grande fino a 5 GB. Gli oggetti importati arrivano confermati, non nell'In arrivo.
+Eseguire di nuovo la stessa importazione salta ciò che ha già portato dentro, così non si creano mai duplicati. Un archivio (uno ZIP) può essere grande fino a 5 GB. Gli oggetti importati arrivano confermati, non nell'In arrivo. Le bozze di un'esportazione di Kept restano bozze (vedi sotto).
 
 ### Un foglio di calcolo (CSV)
 
@@ -139,6 +139,8 @@ Un'esportazione di Kept arriva sempre come **un nuovo luogo**, con i suoi oggett
 **Verbali di stato** tornano con i loro giorni, note, stanze e foto, e ogni foto conserva il momento in cui Kept l'ha ricevuta per la prima volta. Un report finito torna finito nello stesso momento, e rimane bloccato. Sul nuovo server, le foto e la conclusione sono a nome di chi le ha importate; la storia mostra ancora chi ha fatto ogni oggetto prima dell'importazione.
 
 **Traslochi** tornano con le loro scatole: numero di ogni scatola, stato e stanza in cui va, e un trasloco fatto viene rifatto. Un trasloco verso un altro luogo arriva come un trasloco dentro il nuovo, con le sue stanze da scegliere di nuovo.
+
+**Le bozze** restano bozze: un oggetto che aspetta in In arrivo, da un'acquisizione o da un'app collegata, aspetta anche nell'In arrivo del nuovo luogo, con il suo acquisto, e così una ricevuta ancora da controllare.
 
 Un'esportazione fatta da un Kept più recente del server in cui importi potrebbe essere rifiutata: aggiorna prima quel server.
 

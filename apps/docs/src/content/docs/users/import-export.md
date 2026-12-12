@@ -25,7 +25,7 @@ stops, **Resume** carries on from the last row. **Cancel the import** keeps what
 imported.
 
 Running the same import again skips what it already brought in, so a re-run never makes
-duplicates. An archive (a ZIP) can be up to 5 GB. Imported things arrive confirmed, not in the Inbox.
+duplicates. An archive (a ZIP) can be up to 5 GB. Imported things arrive confirmed, not in the Inbox. A Kept export's drafts stay drafts (below).
 
 ### A spreadsheet (CSV)
 
@@ -234,6 +234,9 @@ them; the history still shows who did each thing before the import.
 **Moves** come back with their boxes: each box's number, state and the room it goes to, and a
 move that was done is done again. A move to another location comes in as a move within the new
 one, with its rooms to choose again.
+
+**Drafts** stay drafts: a thing waiting in the Inbox, from a capture or a connected app, waits in
+the new location's Inbox too, with its purchase, and so does a receipt still to review.
 
 An export made by a newer Kept than the server you import into may be refused: update that server
 first.

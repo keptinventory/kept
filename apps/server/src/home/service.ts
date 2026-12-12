@@ -56,7 +56,8 @@ import { switchedOn } from '../locations/views.js';
 // GET /agenda's counts (agenda/query.ts, the same rows), and `agendaBySource` splits each by
 // source, so the web opens Schedules when every item of a row is a schedule and Expiring
 // otherwise. `lentOut` and `borrowedIn` are the open loans on live things in the locations with
-// Lending on, out and in (GET /loans?state=open's `counts.out` and `counts.in`).
+// Lending on, out and in (GET /loans?state=open's `counts.out` and `counts.in`), except that a
+// draft's loan waits until the draft is accepted (#730), as its agenda row does.
 //
 // Step 7 (last in the attention order): `lowStock`, the live things in use below their "keep at
 // least" (quantity < minimum) in the locations with Consumables on, as GET
@@ -133,7 +134,8 @@ type LocationRow = {
 
 /** Her locations, Personal first then by name (the order of GET /locations), with what the
  * checklist and the cards need. A card counts the things in use: an ended one (sold, or a
- * borrowed thing given back) isn't in the house any more. */
+ * borrowed thing given back) isn't in the house any more, and a draft waiting in the Inbox isn't
+ * in it yet (#730); nor is a draft counted as needing a place. */
 async function locationRows(client: pg.ClientBase): Promise<LocationRow[]> {
   const { rows } = await client.query<LocationRow>(
     `SELECT l.id, l.kind, l.preset, m.role,
@@ -149,8 +151,11 @@ async function locationRows(client: pg.ClientBase): Promise<LocationRow[]> {
        FROM public.locations l
        JOIN public.memberships m ON m.location_id = l.id AND m.user_id = kept.current_user_id()
        LEFT JOIN (
-         SELECT t.location_id, count(*) FILTER (WHERE t.lifecycle = 'in_use') AS thing_count,
-                count(*) FILTER (WHERE pl.is_unplaced) AS unplaced_count
+         SELECT t.location_id,
+                count(*) FILTER (WHERE t.lifecycle = 'in_use' AND t.review_state <> 'draft')
+                  AS thing_count,
+                count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')
+                  AS unplaced_count
            FROM public.things t
            LEFT JOIN public.places pl ON pl.id = t.place_id
           WHERE t.deleted_at IS NULL
@@ -254,7 +259,7 @@ async function facts(client: pg.ClientBase, labelsOn: readonly string[]): Promis
          count(*) FILTER (WHERE t.lifecycle = 'in_use'
            AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months))::int
            AS long_unseen,
-         count(*) FILTER (WHERE pl.is_unplaced)::int AS unplaced
+         count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')::int AS unplaced
        FROM public.things t
        JOIN public.locations l ON l.id = t.location_id
        LEFT JOIN public.places pl ON pl.id = t.place_id
@@ -267,14 +272,14 @@ async function facts(client: pg.ClientBase, labelsOn: readonly string[]): Promis
   return row;
 }
 
-/** Open loans on live things where Lending is on, out and in (D56, D57). */
+/** Open loans on live things where Lending is on, out and in (D56, D57); drafts left out (#730). */
 async function openLoans(client: pg.ClientBase): Promise<{ out: number; in: number }> {
   const { rows } = await client.query<{ out: number; in: number }>(
     `SELECT count(*) FILTER (WHERE o.direction = 'out')::int AS out,
             count(*) FILTER (WHERE o.direction = 'in')::int AS in
        FROM public.loans o
        JOIN public.things t ON t.id = o.thing_id
-      WHERE o.returned_at IS NULL AND t.deleted_at IS NULL
+      WHERE o.returned_at IS NULL AND t.deleted_at IS NULL AND t.review_state <> 'draft'
         AND kept.module_on(o.location_id, 'lending') AND ${notHidden('o.location_id')}`,
   );
   return rows[0] ?? { out: 0, in: 0 };

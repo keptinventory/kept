@@ -24,6 +24,7 @@ Một bảng điều khiển có thể hiển thị những gì bạn cần tron
 - Mỗi số lượng là số trên Trang chủ của Kept, cho các vị trí mà mã thông báo truy cập được.
 - `null` trong một vị trí: mô-đun đó tắt ở đó (Cho mượn cho `lentOut` và `borrowedIn`, Tiêu hao cho `lowStock`). `totals` cộng dồn các vị trí nơi nó áp dụng, nên chúng luôn là số.
 - Không có tên đồ vật, không có tiền.
+- `things`, `unplaced`, `lentOut` và `borrowedIn` không tính các bản nháp đang chờ trong Hộp thư đến.
 
 Giữ mã thông báo trong bí mật của bảng điều khiển, không phải trong tệp bạn chia sẻ. Mỗi ví dụ dùng `https://kept.example.org`: hãy đặt địa chỉ Kept của bạn.
 

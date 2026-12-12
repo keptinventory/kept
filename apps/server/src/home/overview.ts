@@ -184,8 +184,8 @@ type LoanTop = {
   due_on: string | null;
 };
 
-/** Open loans on live things where Lending is on: lent out per location, and the most urgent
- * loan each way (overdue first, by due date, then the oldest). */
+/** Open loans on live things where Lending is on, drafts left out (#730, as the agenda leaves
+ * their loans out): lent out per location, and the most urgent loan each way (overdue first, by due date, then the oldest). */
 async function loans(client: pg.ClientBase) {
   const { rows } = await client.query<{
     counts: { location_id: string; n: number }[];
@@ -195,7 +195,7 @@ async function loans(client: pg.ClientBase) {
        SELECT o.id, o.location_id, o.direction, o.due_on, o.started_at, o.person_id, t.name
          FROM public.loans o
          JOIN public.things t ON t.id = o.thing_id
-        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL
+        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL AND t.review_state <> 'draft'
           AND kept.module_on(o.location_id, 'lending') AND ${notHidden('o.location_id')})
      SELECT
        (SELECT coalesce(json_agg(c), '[]'::json) FROM (

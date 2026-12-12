@@ -1852,6 +1852,10 @@ msgstr "{months, plural, one {Kiểm kê mỗi tháng} other {Kiểm kê mỗi #
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, one {Mỗi {every} hoặc # tháng} other {Mỗi {every} hoặc # tháng}}"
 
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, other {Thêm {moreCount} trường trên trang của nó}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, one {Còn # biểu tượng khớp. Gõ thêm để thu hẹp.} other {Còn # biểu tượng khớp. Gõ thêm để thu hẹp.}}"
@@ -4931,6 +4935,7 @@ msgstr "Đã dỡ xong."
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "Còn được gọi là"
@@ -5761,6 +5766,7 @@ msgstr "Ban công, hành lang, kho"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5815,6 +5821,7 @@ msgstr "Trước khi nâng cấp"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -6384,6 +6391,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "{person} đã trả lại, {condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "Đến từ"
@@ -7790,6 +7798,7 @@ msgstr "Bê tông"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -9552,6 +9561,7 @@ msgstr "Đã hủy"
 msgid "Detailed models"
 msgstr "Mô hình chi tiết"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -11213,6 +11223,7 @@ msgstr "Đã hết hạn, hỏi lại"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -13633,6 +13644,7 @@ msgid "Inside {0}"
 msgstr "Bên trong {0}"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "Bên trong {insideBox}"
@@ -14430,6 +14442,7 @@ msgstr "Giữ làm ảnh bìa"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "Giữ ít nhất"
 
@@ -16853,6 +16866,7 @@ msgstr "Tài khoản được quản lý và tài khoản đã vô hiệu hóa k
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -22732,6 +22746,7 @@ msgstr "số lượng"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -26508,6 +26523,7 @@ msgstr "Mặt chậu rửa"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -27380,6 +27396,7 @@ msgstr "thẻ"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -32716,8 +32733,8 @@ msgid "You don't have permission to do that."
 msgstr "Bạn không có quyền làm việc đó."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "Bạn có {MAX_RELAY_CHANNELS}, mức tối đa Kept cho phép."
+msgid "You have {most}, the most Kept allows."
+msgstr "Bạn có {most}, mức tối đa Kept cho phép."
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."

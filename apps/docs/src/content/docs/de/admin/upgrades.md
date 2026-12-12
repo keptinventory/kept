@@ -167,6 +167,12 @@ Kantenlänge behält seine Größe, bis jemand in **Anordnen** auf **Erledigt** 
 1 m speichert (oder ablehnt, falls er dann mit dem nächsten Raum überlappt). Um diese Größen zu
 behalten, ordne die Karte nicht an, bis du wieder auf 1.14.4 bist.
 
+Von 1.14.15 zurück auf 1.14.14: 1.14.14 kennt sechs Kanalarten, ohne Discord und Slack. Seine
+**Einstellungen → Profil → Benachrichtigungen** können keinen Discord- oder Slack-Kanal anzeigen,
+also lädt die Seite für alle nicht, die einen haben, und diese Kanäle senden nichts. Lass vor dem
+Zurückgehen alle ihre Discord- und Slack-Kanäle dort entfernen; auf 1.14.15 können sie sie wieder
+hinzufügen.
+
 ## Postgres-Major-Upgrades
 
 Kepts Compose-Datei pinnt Postgres 18 auf einen Digest, und seine Dependency-Updates schlagen nie

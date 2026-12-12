@@ -29,6 +29,7 @@ le même appel.
   Consumables pour `lowStock`). Les `totals` additionnent les lieux où cela s'applique, donc ce sont
   toujours des nombres.
 - Pas de noms d'objets, pas d'argent.
+- `things`, `unplaced`, `lentOut` et `borrowedIn` ne comptent pas les brouillons qui attendent dans la Réception.
 
 Conservez le jeton dans les secrets du tableau de bord, pas dans un fichier que vous partagez. Chaque exemple utilise
 `https://kept.example.org` : indiquez l'adresse de votre Kept.

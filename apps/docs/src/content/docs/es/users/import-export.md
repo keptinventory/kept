@@ -19,7 +19,7 @@ Para mover un servidor entero, o un hogar entre servidores, consulta también
 
 Cada importación se revisa antes de escribir nada: **Revisar la importación** muestra **lo que hará la importación**, fila por fila, con el motivo de cualquier cosa que salte. Luego se ejecuta con una barra de progreso. Puedes salir de la página; la importación continúa, y Configuración → Importar muestra el avance. Si se detiene, **Reanudar** continúa desde la última fila. **Cancelar la importación** conserva lo que ya importó.
 
-Ejecutar la misma importación de nuevo omite lo que ya trajo, así que una repetición nunca crea duplicados. Un archivo (un ZIP) puede tener hasta 5 GB. Los objetos importados llegan confirmados, no en la Bandeja de entrada.
+Ejecutar la misma importación de nuevo omite lo que ya trajo, así que una repetición nunca crea duplicados. Un archivo (un ZIP) puede tener hasta 5 GB. Los objetos importados llegan confirmados, no en la Bandeja de entrada. Los borradores de una exportación de Kept siguen siendo borradores (ver abajo).
 
 ### Una hoja de cálculo (CSV)
 
@@ -142,6 +142,8 @@ Una exportación de Kept siempre entra como **Una nueva ubicación**, con sus ob
 Los informes de condición regresan con sus días, notas, habitaciones y fotos, y cada foto conserva la hora en que Kept la recibió primero. Un informe terminado regresa terminado a la misma hora, y se mantiene bloqueado. En el servidor nuevo, las fotos y la finalización quedan a nombre de la persona que las importó; el historial sigue mostrando quién hizo cada cosa antes de la importación.
 
 Los movimientos regresan con sus cajas: el número, el estado y la habitación a la que va cada caja, y un movimiento que se hizo se hace de nuevo. Un movimiento a otra ubicación entra como un movimiento dentro de la nueva, con sus habitaciones para elegir de nuevo.
+
+**Los borradores** siguen siendo borradores: un objeto que espera en la Bandeja de entrada, de una captura o de una aplicación conectada, espera también en la Bandeja de entrada de la nueva ubicación, con su compra, y lo mismo un recibo pendiente de revisar.
 
 Una exportación hecha por un Kept más nuevo que el servidor al que importas puede ser rechazada: actualiza ese servidor primero.
 

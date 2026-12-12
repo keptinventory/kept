@@ -1852,6 +1852,10 @@ msgstr "{months, plural, =1 {Підрахунок щомісяця} one {Під�
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, one {Кожні {every} або # місяць} few {Кожні {every} або # місяці} many {Кожні {every} або # місяців} other {Кожні {every} або # місяці}}"
 
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, one {Ще {moreCount} поле на її сторінці} few {Ще {moreCount} поля на її сторінці} many {Ще {moreCount} полів на її сторінці} other {Ще {moreCount} поля на її сторінці}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, one {Ще # збіг за значком. Введіть більше, щоб звузити пошук.} few {Ще # збіги за значком. Введіть більше, щоб звузити пошук.} many {Ще # збігів за значком. Введіть більше, щоб звузити пошук.} other {Ще # збіги за значком. Введіть більше, щоб звузити пошук.}}"
@@ -4931,6 +4935,7 @@ msgstr "Уже розпаковано."
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "Також називається"
@@ -5761,6 +5766,7 @@ msgstr "Балкон, коридор, підсобне приміщення"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5815,6 +5821,7 @@ msgstr "Перед оновленням"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -6384,6 +6391,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "Повернулося від {person}, {condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "Походить з"
@@ -7790,6 +7798,7 @@ msgstr "Бетон"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -9552,6 +9561,7 @@ msgstr "Знищено"
 msgid "Detailed models"
 msgstr "Детальні моделі"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -11213,6 +11223,7 @@ msgstr "Термін минув, запитайте знову"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -13633,6 +13644,7 @@ msgid "Inside {0}"
 msgstr "Усередині {0}"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "Усередині {insideBox}"
@@ -14430,6 +14442,7 @@ msgstr "Залишити обкладинкою"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "Тримати щонайменше"
 
@@ -16853,6 +16866,7 @@ msgstr "Керовані та вимкнені облікові записи н�
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -22732,6 +22746,7 @@ msgstr "кількість"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -26508,6 +26523,7 @@ msgstr "Стільниця з мийкою"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -27380,6 +27396,7 @@ msgstr "теги"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -32716,8 +32733,8 @@ msgid "You don't have permission to do that."
 msgstr "У вас немає дозволу на це."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "У вас {MAX_RELAY_CHANNELS} — щонайбільше, що дозволяє Kept."
+msgid "You have {most}, the most Kept allows."
+msgstr "У вас {most} — щонайбільше, що дозволяє Kept."
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."

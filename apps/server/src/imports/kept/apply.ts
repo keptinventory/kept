@@ -683,6 +683,52 @@ export async function finishMove(
   return (rowCount ?? 0) > 0;
 }
 
+/**
+ * The Inbox items the imported drafts wait on (#730). An export carries a thing's and a
+ * purchase's `review_state`, not the Inbox's open decisions (registry.ts), so a draft would come
+ * in with nothing to accept it by: each draft thing not in the trash gets an open `draft` item
+ * (naming its purchase when that is a draft too, as `draft_thing`'s do, so Accept confirms it), and
+ * each draft purchase no such thing holds (a receipt capture's) an open `receipt` item. A capture's
+ * draft and a connection's are the same rows; the item's source (a token of the old server) and
+ * an extraction's suggestions don't travel. All in one batch, the run's, created by the importing
+ * person. `ON CONFLICT DO NOTHING` (inbox_open_subject_uq): a resumed run opens nothing twice.
+ * A draft in the trash gets its item too, as a discard leaves it (inbox/service.ts): the Inbox
+ * hides it while the draft is in the trash and shows it again once restored; and its draft
+ * purchase is that draft's, not a receipt to review.
+ * Answers how many it opened.
+ */
+export async function openImportedDrafts(
+  client: pg.ClientBase,
+  locationId: string,
+  batchId: string,
+): Promise<number> {
+  const drafts = await client.query(
+    `INSERT INTO public.inbox_items (location_id, kind, thing_id, purchase_id, batch_id, created_by)
+     SELECT t.location_id, 'draft', t.id, p.id, $2, kept.current_user_id()
+       FROM public.things t
+       LEFT JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id
+       LEFT JOIN public.purchases p ON p.id = pl.purchase_id AND p.review_state = 'draft'
+      WHERE t.location_id = $1 AND t.review_state = 'draft'
+      ORDER BY t.created_at, t.id
+     ON CONFLICT DO NOTHING`,
+    [locationId, batchId],
+  );
+  const receipts = await client.query(
+    `INSERT INTO public.inbox_items (location_id, kind, purchase_id, batch_id, created_by)
+     SELECT p.location_id, 'receipt', p.id, $2, kept.current_user_id()
+       FROM public.purchases p
+      WHERE p.location_id = $1 AND p.review_state = 'draft'
+        AND NOT EXISTS (
+          SELECT 1 FROM public.purchase_lines pl
+            JOIN public.things t ON t.purchase_line_id = pl.id
+           WHERE pl.purchase_id = p.id AND t.review_state = 'draft')
+      ORDER BY p.created_at, p.id
+     ON CONFLICT DO NOTHING`,
+    [locationId, batchId],
+  );
+  return (drafts.rowCount ?? 0) + (receipts.rowCount ?? 0);
+}
+
 /** Why a sheet template or printer profile of the export can't be made in the account, or
  * null. */
 async function refuseLabelSetup(
