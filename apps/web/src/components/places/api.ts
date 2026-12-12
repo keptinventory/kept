@@ -58,8 +58,12 @@ export const placeApi = {
   /** Places inside `id` as boxes, one row each; `auditEvents` are what one Undo reverses. */
   convertChildren: (id: string, body: ConvertChildrenBody) =>
     written.post<ConvertChildrenResult>(p.placeConvertChildren(id), body),
-  /** One of its places a step up or down, while `id` is in Custom order. */
+  /** One of its places a step up or down, or onto another's position, while `id` is in Custom
+   * order. */
   reorder: (id: string, body: ReorderBody) => api.post<ReorderResult>(p.placeReorder(id), body),
+  /** #694: a floor at the top of the location a step up or down, or onto another floor's. */
+  reorderFloors: (locationId: string, body: ReorderBody) =>
+    api.post<ReorderResult>(p.floorReorder(locationId), body),
   label: (id: string) => api.post<LabelResult>(p.placeLabel(id)),
   /**
    * #435: the photos named go first, in that order, the others after them as they were; the

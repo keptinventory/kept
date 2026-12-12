@@ -41,6 +41,9 @@ a location turns them on in **Location settings → What to track**
   go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
+- **[Your own order](/users/locations/)**: put the places inside a place, and the floors of a
+  location, in the order you choose: drag them, or use Move up and Move down. The map stacks the
+  floors in that order.
 - **[Cover photos for places](/users/locations/)**: a room, a piece of furniture or a compartment
   shows its own photo in the grid, in search and on the map.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists

@@ -1,6 +1,6 @@
 /**
  * What a place's own Manage section does with the places inside it, loaded on demand
- * (sub-places-lazy.tsx; vite.config.ts ON_DEMAND_ENTRIES): both need a connection.
+ * (sub-places-lazy.tsx; vite.config.ts ON_DEMAND_ENTRIES): each needs a connection.
  *
  * - `BoxesSheet`, "Turn places into boxes": the places directly inside, with a search and Select
  *   all; the ticked ones become boxes in one step (POST …/convert-children-to-containers), each
@@ -8,21 +8,25 @@
  *   things only); the server says the same per row if it changed meanwhile. The toast's one Undo
  *   brings every box back as the place it was (all or none, POST /api/v1/audit/undo).
  * - `OrderSheet`, "Order of the places here": A to Z (the default) or Custom order. In Custom
- *   order each place has Move up and Move down buttons, so the order is set with the keyboard, a
- *   screen reader or a tap, never only by dragging; focus stays on the place that moved, and a
- *   polite status says where it went. Back to A to Z keeps the order for the next time.
+ *   order each place has a drag handle and Move up and Move down buttons, so the order is set
+ *   with the keyboard, a screen reader or a tap, never only by dragging (#694); focus stays on
+ *   the place that moved, and a polite status says where it went. Back to A to Z keeps the order
+ *   for the next time.
+ * - `FloorOrderSheet`, "Order of the floors", on a location's page (#694): the floors at its top,
+ *   the same rows; the map stacks them in this order.
  *
  * The places come from the location's tree (already on the page), sorted by the shared rule.
  */
-import { type ChildOrder, siblingOrder } from '@kept/shared';
+import { type ChildOrder, isTopFloor, siblingOrder } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type DragEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { inventoryApi } from '@/api/inventory/queries';
-import type { ConvertChildResult, PlaceNode, PlaceView } from '@/api/inventory/types';
+import type { ConvertChildResult, PlaceNode, PlaceView, ReorderBody } from '@/api/inventory/types';
+import { mapKeys } from '@/api/map/queries';
 import { useOfferUndo } from '@/components/history/undo';
-import { ChevronDownIcon, SearchIcon } from '@/components/icons';
+import { ChevronDownIcon, GripIcon, SearchIcon } from '@/components/icons';
 import { LoadingRows, Notice, useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
@@ -250,58 +254,62 @@ export function BoxesSheet({ place, onClose }: SubPlacesProps) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Order of the places here
+// Order of the places here, and Order of the floors
 // ---------------------------------------------------------------------------------------------
 
 type Direction = 'up' | 'down';
+type Move = { id: string; direction: Direction } | { id: string; to: string };
 
-export function OrderSheet({ place, onClose }: SubPlacesProps) {
+const DRAG_TYPE = 'application/x-kept-place';
+
+/**
+ * Places in an order you set: Move up and Move down on each (the keyboard's, a screen reader's
+ * and a tap's way, WCAG 2.5.7), and a handle to drag one onto another's position (a pointer
+ * enhancement, as a thing's photos have, things/photo-edit.tsx). Focus stays on the place that
+ * moved, and a polite status says where it went. `save` is the server's step or drag; its answer
+ * is the order shown until the tree catches up.
+ */
+function OrderRows({
+  label,
+  rows,
+  canOrder,
+  save,
+  onSaved,
+}: {
+  label: string;
+  rows: PlaceNode[];
+  canOrder: boolean;
+  save: (body: ReorderBody) => Promise<{ order: string[] }>;
+  onSaved: () => void;
+}) {
   const { t } = useLingui();
   const fmt = useFormat();
   const nameOf = usePlaceName();
   const errorText = useErrorText();
-  const invalidate = useInvalidateBrowse();
-  const { children, isPending } = useChildren(place);
-  const [mode, setMode] = useState<ChildOrder>(place.childOrder);
-  const [rowVersion, setRowVersion] = useState(place.rowVersion);
-  // The order the server answered last; until then, the tree's.
+  // The order the server answered last; until then, the one passed in.
   const [order, setOrder] = useState<string[] | null>(null);
   const [said, setSaid] = useState('');
+  const [dropOn, setDropOn] = useState<string | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement | null>());
+  const items = useRef(new Map<string, HTMLLIElement | null>());
   const refocus = useRef<{ id: string; direction: Direction } | null>(null);
 
-  const byId = new Map(children.map((c) => [c.id, c]));
-  const sorted =
-    mode === 'custom'
-      ? [...children].sort(siblingOrder('custom'))
-      : [...children].sort(siblingOrder('name'));
-  const rows =
-    mode === 'custom' && order
-      ? order.flatMap((id) => {
+  const byId = new Map(rows.map((c) => [c.id, c]));
+  const shown = order
+    ? [
+        ...order.flatMap((id) => {
           const c = byId.get(id);
           return c ? [c] : [];
-        })
-      : sorted;
-
-  const switchTo = useMutation({
-    mutationFn: (next: ChildOrder) =>
-      inventoryApi.updatePlace(place.id, { childOrder: next }, rowVersion),
-    onSuccess: async ({ body: view }) => {
-      setRowVersion(view.rowVersion);
-      setMode(view.childOrder);
-      setOrder(null);
-      void invalidate();
-    },
-    onError: (e) => {
-      setMode(place.childOrder);
-      toast({ title: errorText(e), tone: 'danger' });
-    },
-  });
+        }),
+        ...rows.filter((c) => !order.includes(c.id)),
+      ]
+    : rows;
+  const ids = shown.map((c) => c.id);
 
   const move = useMutation({
-    mutationFn: (v: { id: string; direction: Direction }) =>
-      placeApi.reorder(place.id, { placeId: v.id, direction: v.direction }),
-    onSuccess: async ({ order: next }, v) => {
+    mutationFn: (v: Move) =>
+      save('to' in v ? { placeId: v.id, to: v.to } : { placeId: v.id, direction: v.direction }),
+    onSuccess: ({ order: next }, v) => {
       setOrder(next);
       const at = next.indexOf(v.id);
       const moved = byId.get(v.id);
@@ -310,9 +318,11 @@ export function OrderSheet({ place, onClose }: SubPlacesProps) {
           t`${isolate(nameOf(moved))} moved to ${fmt.num(at + 1)} of ${fmt.num(next.length)}`,
         );
       // Focus stays on the place that moved: the same button, or the other one at an edge.
-      const edge = v.direction === 'up' ? at === 0 : at === next.length - 1;
-      refocus.current = { id: v.id, direction: edge ? flip(v.direction) : v.direction };
-      void invalidate();
+      const direction: Direction =
+        'to' in v ? (ids.indexOf(v.id) > at ? 'up' : 'down') : v.direction;
+      const edge = direction === 'up' ? at === 0 : at === next.length - 1;
+      refocus.current = { id: v.id, direction: edge ? flip(direction) : direction };
+      onSaved();
     },
     onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
   });
@@ -322,6 +332,126 @@ export function OrderSheet({ place, onClose }: SubPlacesProps) {
     if (!want) return;
     refocus.current = null;
     buttons.current.get(`${want.id}:${want.direction}`)?.focus();
+  });
+
+  const dropProps = (id: string) =>
+    canOrder
+      ? {
+          onDragOver: (e: DragEvent) => {
+            if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            setDropOn(id);
+          },
+          onDragLeave: () => setDropOn((cur) => (cur === id ? null : cur)),
+          onDrop: (e: DragEvent) => {
+            const moved = e.dataTransfer.getData(DRAG_TYPE);
+            setDropOn(null);
+            if (!moved) return;
+            e.preventDefault();
+            if (moved === id || move.isPending) return;
+            move.mutate({ id: moved, to: id });
+          },
+        }
+      : {};
+
+  return (
+    <>
+      <p role="status" aria-live="polite" className="sr-only">
+        {said}
+      </p>
+      <ol
+        aria-label={label}
+        className="m-0 grid max-h-[55dvh] list-none content-start overflow-y-auto rounded-[10px] border border-line p-0"
+      >
+        {shown.map((c, i) => (
+          <li
+            key={c.id}
+            ref={(el) => {
+              items.current.set(c.id, el);
+            }}
+            {...dropProps(c.id)}
+            className={cn(
+              'flex min-h-[60px] items-center gap-2 border-line border-b px-3 py-2 last:border-b-0',
+              dropOn === c.id && 'bg-sunken outline-2 -outline-offset-2 outline-info',
+            )}
+          >
+            <span className="min-w-0 flex-1">
+              <PlaceLabel place={c} />
+            </span>
+            {canOrder ? (
+              <>
+                {/* The drag handle: a pointer enhancement, hidden from assistive technology;
+                    Move up and Move down beside it are the accessible path. */}
+                <span
+                  aria-hidden="true"
+                  data-drag-handle=""
+                  draggable
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData(DRAG_TYPE, c.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    const row = items.current.get(c.id);
+                    if (row) e.dataTransfer.setDragImage?.(row, 16, 16);
+                  }}
+                  onDragEnd={() => setDropOn(null)}
+                  className="grid size-11 shrink-0 cursor-grab place-items-center rounded-lg text-ink-3 hover:bg-sunken active:cursor-grabbing"
+                >
+                  <GripIcon className="size-5" />
+                </span>
+                {(['up', 'down'] as const).map((direction) => (
+                  <Button
+                    key={direction}
+                    ref={(el) => {
+                      buttons.current.set(`${c.id}:${direction}`, el);
+                    }}
+                    size="icon"
+                    variant="ghost"
+                    aria-label={
+                      direction === 'up'
+                        ? t`Move ${isolate(nameOf(c))} up`
+                        : t`Move ${isolate(nameOf(c))} down`
+                    }
+                    // Never disabled while a move is on its way: a disabled button loses
+                    // the focus, and the keyboard would start again from the top.
+                    isDisabled={direction === 'up' ? i === 0 : i === shown.length - 1}
+                    onPress={() => {
+                      if (!move.isPending) move.mutate({ id: c.id, direction });
+                    }}
+                  >
+                    <ChevronDownIcon className={cn(direction === 'up' && 'rotate-180')} />
+                  </Button>
+                ))}
+              </>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+export function OrderSheet({ place, onClose }: SubPlacesProps) {
+  const { t } = useLingui();
+  const errorText = useErrorText();
+  const invalidate = useInvalidateBrowse();
+  const { children, isPending } = useChildren(place);
+  const [mode, setMode] = useState<ChildOrder>(place.childOrder);
+  const [rowVersion, setRowVersion] = useState(place.rowVersion);
+
+  const rows = [...children].sort(siblingOrder(mode));
+
+  const switchTo = useMutation({
+    mutationFn: (next: ChildOrder) =>
+      inventoryApi.updatePlace(place.id, { childOrder: next }, rowVersion),
+    onSuccess: async ({ body: view }) => {
+      setRowVersion(view.rowVersion);
+      setMode(view.childOrder);
+      void invalidate();
+    },
+    onError: (e) => {
+      setMode(place.childOrder);
+      toast({ title: errorText(e), tone: 'danger' });
+    },
   });
 
   return (
@@ -349,56 +479,84 @@ export function OrderSheet({ place, onClose }: SubPlacesProps) {
             ]}
             description={
               mode === 'custom'
-                ? t`Move places up or down. Back to A to Z keeps this order for next time.`
-                : t`A to Z, numbers in order. Floors keep the order they were made in.`
+                ? t`Drag a place, or move it up or down. Back to A to Z keeps this order for next time.`
+                : t`A to Z, numbers in order. Floors come first, in their own order.`
             }
           />
-          <p role="status" aria-live="polite" className="sr-only">
-            {said}
-          </p>
           {isPending ? (
             <LoadingRows rows={3} label={t`Loading places`} />
           ) : (
-            <ol
-              aria-label={t`Places inside ${isolate(place.name)}`}
-              className="m-0 grid max-h-[55dvh] list-none content-start overflow-y-auto rounded-[10px] border border-line p-0"
-            >
-              {rows.map((c, i) => (
-                <li
-                  key={c.id}
-                  className="flex min-h-[60px] items-center gap-2 border-line border-b px-3 py-2 last:border-b-0"
-                >
-                  <span className="min-w-0 flex-1">
-                    <PlaceLabel place={c} />
-                  </span>
-                  {mode === 'custom'
-                    ? (['up', 'down'] as const).map((direction) => (
-                        <Button
-                          key={direction}
-                          ref={(el) => {
-                            buttons.current.set(`${c.id}:${direction}`, el);
-                          }}
-                          size="icon"
-                          variant="ghost"
-                          aria-label={
-                            direction === 'up'
-                              ? t`Move ${isolate(nameOf(c))} up`
-                              : t`Move ${isolate(nameOf(c))} down`
-                          }
-                          // Never disabled while a move is on its way: a disabled button loses
-                          // the focus, and the keyboard would start again from the top.
-                          isDisabled={direction === 'up' ? i === 0 : i === rows.length - 1}
-                          onPress={() => {
-                            if (!move.isPending) move.mutate({ id: c.id, direction });
-                          }}
-                        >
-                          <ChevronDownIcon className={cn(direction === 'up' && 'rotate-180')} />
-                        </Button>
-                      ))
-                    : null}
-                </li>
-              ))}
-            </ol>
+            <OrderRows
+              // A fresh list for each order: the server's last answer belongs to the one it was.
+              key={mode}
+              label={t`Places inside ${isolate(place.name)}`}
+              rows={rows}
+              canOrder={mode === 'custom'}
+              save={(body) => placeApi.reorder(place.id, body)}
+              onSaved={() => void invalidate()}
+            />
+          )}
+          <DialogFooter>
+            <Button onPress={close}>
+              <Trans>Done</Trans>
+            </Button>
+          </DialogFooter>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+export type FloorOrderProps = { locationId: string; name: string; onClose: () => void };
+
+/**
+ * "Order of the floors" (#694), on a location's page: the floors at its top in the order the map
+ * stacks them, the first the ground floor. The rest of the top level stays A to Z, so only floors
+ * are listed (shared isTopFloor). Each step or drag goes to POST …/floors/reorder.
+ */
+export function FloorOrderSheet({ locationId, name, onClose }: FloorOrderProps) {
+  const { t } = useLingui();
+  const invalidate = useInvalidateBrowse();
+  const qc = useQueryClient();
+  const tree = usePlaceTree(locationId);
+  const floors = useMemo(
+    () => (tree.data?.places ?? []).filter(isTopFloor).sort(siblingOrder(undefined)),
+    [tree.data],
+  );
+
+  return (
+    <Sheet
+      isOpen
+      onOpenChange={(o) => !o && onClose()}
+      title={t`Order of the floors in ${isolate(name)}`}
+      wide
+    >
+      {({ close }) => (
+        <div className="grid gap-4">
+          <p className="m-0 text-small text-ink-2">
+            <Trans>
+              Drag a floor, or move it up or down. The first is the ground floor on the map; the
+              other places here stay A to Z.
+            </Trans>
+          </p>
+          {tree.isPending ? (
+            <LoadingRows rows={3} label={t`Loading places`} />
+          ) : floors.length === 0 ? (
+            <Notice title={t`No floors here yet`} />
+          ) : (
+            <OrderRows
+              label={t`Floors of ${isolate(name)}`}
+              rows={floors}
+              canOrder
+              save={(body) => placeApi.reorderFloors(locationId, body)}
+              onSaved={() => {
+                void invalidate();
+                // The map and the graph stack the floors in this order (the graph's key is
+                // graph/graph-view.tsx graphKey, named here so its chunk stays out of this one).
+                void qc.invalidateQueries({ queryKey: mapKeys.map(locationId) });
+                void qc.invalidateQueries({ queryKey: ['graph', locationId] });
+              }}
+            />
           )}
           <DialogFooter>
             <Button onPress={close}>

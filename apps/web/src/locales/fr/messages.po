@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "De A à Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "De A à Z, les nombres dans l'ordre. Les étages gardent l'ordre de leur création."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "De A à Z, les nombres dans l'ordre. Les étages viennent d'abord, dans leur propre ordre."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "Brouillons seulement"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Les brouillons sans nom ou avec des valeurs à confirmer restent à revoir."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Faites glisser un étage, ou montez-le ou descendez-le. Le premier est le rez-de-chaussée sur la carte ; les autres emplacements ici restent de A à Z."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Faites glisser un emplacement, ou montez-le ou descendez-le. Revenir à De A à Z garde cet ordre pour la prochaine fois."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Faites glisser un élément pour le déplacer. Posez les petits objets sur un plan de travail, un bureau, une étagère ou une boîte ; les objets muraux vont sur le mur le plus proche. Pour déplacer une pièce, appuyez longuement sur son sol, puis faites glisser. Faites glisser son coin ambré pour la redimensionner."
@@ -11837,6 +11845,11 @@ msgstr "Plans d’étage"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "Étages"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Étages de {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "Avancer la photo {n}"
 msgid "Move photo {n} later"
 msgstr "Reculer la photo {n}"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Montez ou descendez les emplacements. Revenir à De A à Z garde cet ordre pour la prochaine fois."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Déménagement commencé"
@@ -18566,6 +18575,10 @@ msgstr "Aucun plein pour l'instant"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "Aucun plein pour l'instant. Enregistrez-en un pour lancer la consommation et le coût au km."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Pas encore d'étages ici"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Ordre"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Ordre des étages"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Ordre des étages dans {0}"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "Ordre des emplacements ici"
@@ -22637,6 +22659,10 @@ msgstr "Mettre quelque chose ici"
 #: src/components/places/rack.tsx
 msgid "Put something in {where}"
 msgstr "Mettre quelque chose en {where}"
+
+#: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Étages de {name} remis dans un nouvel ordre"
 
 #: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"

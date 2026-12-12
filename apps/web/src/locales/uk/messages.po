@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "Від А до Я"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "Від А до Я, числа по порядку. Поверхи зберігають порядок створення."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "Від А до Я, числа по порядку. Поверхи йдуть першими, у власному порядку."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "Лише чернетки"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Чернетки без назви або зі значеннями, які потрібно підтвердити, залишаються вам на перевірку."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Перетягніть поверх або перемістіть його вгору чи вниз. Перший — найнижчий поверх на карті; інші місця тут лишаються від А до Я."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Перетягніть місце або перемістіть його вгору чи вниз. Повернення до «Від А до Я» зберігає цей порядок для наступного разу."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Перетягуйте будь-що, щоб перемістити. Кладіть дрібні речі на стільницю, стіл, полицю чи коробку; настінні речі — на найближчу стіну. Щоб перемістити кімнату, утримуйте її поверх, а потім тягніть. Тягніть її бурштиновий кут, щоб змінити розмір."
@@ -11837,6 +11845,11 @@ msgstr "Плани поверхів"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "Поверхи"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Поверхи {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "Перемістити фото {n} раніше"
 msgid "Move photo {n} later"
 msgstr "Перемістити фото {n} пізніше"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Переміщуйте місця вгору чи вниз. Повернення до «Від А до Я» зберігає цей порядок для наступного разу."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Переїзд розпочато"
@@ -18566,6 +18575,10 @@ msgstr "Заправлень ще немає"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "Заправлень ще немає. Зафіксуйте одне, щоб почати розрахунок витрат і вартості на кілометр."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Тут ще немає поверхів"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "Помаранчевий"
 msgid "Order"
 msgstr "Порядок"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Порядок поверхів"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Порядок поверхів у {0}"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "Порядок місць тут"
@@ -22639,12 +22661,16 @@ msgid "Put something in {where}"
 msgstr "Покласти щось у {where}"
 
 #: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Поверхи {name} в новому порядку"
+
+#: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
 msgstr "Фото {name} в новому порядку"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "Задайте місцям у {name} новий порядок"
+msgstr "Місця в {name} в новому порядку"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"

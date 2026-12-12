@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "A bis Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "A bis Z, Zahlen der Reihe nach. Etagen behalten die Reihenfolge, in der sie angelegt wurden."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "A bis Z, Zahlen der Reihe nach. Etagen kommen zuerst, in ihrer eigenen Reihenfolge."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "Nur Entwürfe"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Entwürfe ohne Namen oder mit zu bestätigenden Werten bleiben zur Prüfung."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Zieh eine Etage oder verschieb sie nach oben oder unten. Die erste ist auf der Karte das Erdgeschoss; die anderen Orte hier bleiben A bis Z."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Zieh einen Ort oder verschieb ihn nach oben oder unten. Zurück zu A bis Z behält diese Reihenfolge für das nächste Mal."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Ziehen Sie etwas, um es zu verschieben. Kleine Gegenstände lassen sich auf eine Arbeitsfläche, einen Schreibtisch, ein Regal oder eine Kiste legen; Gegenstände für die Wand kommen an die nächste Wand. Um einen Raum zu verschieben, halten Sie seinen Boden gedrückt und ziehen Sie dann. Ziehen Sie seine bernsteinfarbene Ecke, um ihn zu vergrößern oder zu verkleinern."
@@ -11837,6 +11845,11 @@ msgstr "Grundrisse"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "Etagen"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Etagen von {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "Foto {n} nach vorn"
 msgid "Move photo {n} later"
 msgstr "Foto {n} nach hinten"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Orte nach oben oder unten verschieben. Zurück zu A bis Z behält diese Reihenfolge für das nächste Mal."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Umzug begonnen"
@@ -18566,6 +18575,10 @@ msgstr "Noch keine Tankfüllungen"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "Noch keine Tankfüllungen. Erfasse eine, damit Verbrauch und Kosten pro km beginnen."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Noch keine Etagen hier"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "Orange"
 msgid "Order"
 msgstr "Reihenfolge"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Reihenfolge der Etagen"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Reihenfolge der Etagen in {0}"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "Reihenfolge der Orte hier"
@@ -22637,6 +22659,10 @@ msgstr "Hier etwas einbauen"
 #: src/components/places/rack.tsx
 msgid "Put something in {where}"
 msgstr "Etwas in {where} einbauen"
+
+#: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Etagen in {name} neu angeordnet"
 
 #: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"

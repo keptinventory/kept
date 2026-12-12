@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "من أ إلى ي"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "من أ إلى ي، والأرقام بترتيبها. تبقى الطوابق بترتيب إنشائها."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "من أ إلى ي، والأرقام بترتيبها. تأتي الطوابق أولًا، بترتيبها الخاص."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "المسودات فقط"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "المسودات بلا اسم أو بقيم تحتاج تأكيدًا تبقى لتراجعها."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "اسحب طابقًا، أو حرّكه إلى الأعلى أو الأسفل. الأول هو الطابق الأرضي على الخريطة، وتبقى الأماكن الأخرى هنا من أ إلى ي."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "اسحب مكانًا، أو حرّكه إلى الأعلى أو الأسفل. العودة إلى من أ إلى ي تحفظ هذا الترتيب للمرة القادمة."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "اسحب أي شيء لنقله. ضع الأشياء الصغيرة على سطح أو مكتب أو رف أو صندوق، وأشياء الحائط تُعلَّق على أقرب حائط. لنقل غرفة، اضغط مطولًا على أرضيتها ثم اسحب. اسحب زاويتها الكهرمانية لتغيير حجمها."
@@ -11837,6 +11845,11 @@ msgstr "مخططات الطوابق"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "الطوابق"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "طوابق {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "قدّم الصورة {n}"
 msgid "Move photo {n} later"
 msgstr "أخّر الصورة {n}"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "حرّك الأماكن إلى الأعلى أو الأسفل. العودة إلى من أ إلى ي تحفظ هذا الترتيب للمرة القادمة."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "بدأ الانتقال"
@@ -18566,6 +18575,10 @@ msgstr "لا تعبئات بعد"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "لا تعبئات بعد. سجّل واحدة ليبدأ حساب الاستهلاك وتكلفة الكيلومتر."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "لا طوابق هنا بعد"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "برتقالي"
 msgid "Order"
 msgstr "الترتيب"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "ترتيب الطوابق"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "ترتيب الطوابق في {0}"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "ترتيب الأماكن هنا"
@@ -22637,6 +22659,10 @@ msgstr "ضع شيئًا هنا"
 #: src/components/places/rack.tsx
 msgid "Put something in {where}"
 msgstr "ضع شيئًا في {where}"
+
+#: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "أُعيد ترتيب الطوابق في «{name}»"
 
 #: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"

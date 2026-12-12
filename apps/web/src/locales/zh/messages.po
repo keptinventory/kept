@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "按字母 A 到 Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "按 A–Z 及数字顺序排列。楼层则保留其创建顺序。"
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "按 A–Z 及数字顺序排列。楼层排在最前，按其自身顺序。"
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "仅草稿"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "没有名称或仍有数值待确认的草稿会保留在此供你核对。"
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "拖动楼层，或将其上移或下移。第一个是地图上的底层；此处其他位置仍按 A–Z 排列。"
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "拖动位置，或将其上移或下移。恢复按名称排序后，下次仍会保留此顺序。"
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "拖动任意元素即可移动。将小件物品放到台面、书桌、货架或箱子上；壁挂物品会自动吸附到最近的墙面。要移动房间，请按住地面拖动；拖动琥珀色角点可调整房间大小。"
@@ -11837,6 +11845,11 @@ msgstr "平面图"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "楼层"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "{0} 的楼层"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "将第 {n} 张照片前移"
 msgid "Move photo {n} later"
 msgstr "将第 {n} 张照片后移"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "上下移动位置以调整顺序。点击「恢复按名称排序」后，下次也将保留该排序方式。"
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "搬家已开始"
@@ -18566,6 +18575,10 @@ msgstr "暂无加油记录"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "暂无加油记录。记录一次即可开始统计油耗与每公里成本。"
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "这里还没有楼层"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "橙色"
 msgid "Order"
 msgstr "顺序"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "楼层顺序"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "{0} 的楼层顺序"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "此处位置的排序"
@@ -22639,12 +22661,16 @@ msgid "Put something in {where}"
 msgstr "在 {where} 放点东西"
 
 #: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "调整了 {name} 的楼层顺序"
+
+#: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
 msgstr "调整了 {name} 的照片顺序"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "调整 {name} 中位置的排列顺序"
+msgstr "调整了 {name} 中位置的顺序"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"

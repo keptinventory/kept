@@ -2,6 +2,8 @@
 import {
   comparePlaceSiblings,
   gearAbove,
+  isTopFloor,
+  moveTo,
   naturalCompare,
   rackOfShape,
   siblingOrder,
@@ -70,6 +72,24 @@ export function placesRoutes(state: MockState): MockRoute[] {
    * A place's fields come from its kind (task 13: `fields: ResolvedField[]`, resolved from the
    * place kind of the location's owner account), unless the stored place carries its own.
    */
+  /** The server's reorder: a step (`direction`) or a drag (`to`); null when one isn't there. */
+  const reordered = (ids: string[], b: ReorderBody): string[] | null => {
+    const i = ids.indexOf(b.placeId);
+    if (i < 0) return null;
+    if ('to' in b) return ids.includes(b.to) ? moveTo(ids, b.placeId, b.to) : null;
+    const j = b.direction === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= ids.length) return ids;
+    const out = [...ids];
+    [out[i], out[j]] = [out[j] as string, out[i] as string];
+    return out;
+  };
+  /** Numbers the places 0, 1, 2… in `order`. */
+  const renumber = (order: readonly string[]) =>
+    order.forEach((id, n) => {
+      const pl = inv().places.find((x) => x.id === id);
+      if (pl) pl.sort = n;
+    });
+
   const withKindFields = (view: PlaceView): PlaceView => {
     if (view.fields.length) return view;
     const kinds = inv().placeKinds[inv().accountOf[view.locationId] ?? ''] ?? [];
@@ -457,23 +477,47 @@ export function placesRoutes(state: MockState): MockRoute[] {
       const parent = visiblePlace(params.id);
       if (!parent) return notFound();
       if (!access().canWrite(parent.locationId)) return forbidden();
-      const b = body as ReorderBody;
       const kids = inv()
         .places.filter((c) => c.parentId === parent.id && !c.deletedAt)
         .map((c) => placeNodeOf(inv(), c))
         .sort(siblingOrder(parent.childOrder));
-      const order = kids.map((k) => k.id);
-      const i = order.indexOf(b.placeId);
-      if (i < 0) return notFound();
+      const order = reordered(
+        kids.map((k) => k.id),
+        body as ReorderBody,
+      );
+      if (!order) return notFound();
       if (parent.childOrder !== 'custom')
         return err(409, 'conflict', 'Switch the places here to Custom order first.');
-      const j = b.direction === 'up' ? i - 1 : i + 1;
-      if (j < 0 || j >= order.length) return { order };
-      [order[i], order[j]] = [order[j] as string, order[i] as string];
-      order.forEach((id, n) => {
-        const pl = inv().places.find((x) => x.id === id);
-        if (pl) pl.sort = n;
-      });
+      renumber(order);
+      return { order };
+    }),
+
+    // #694: the floors at the top of a location; the rest of the top level stays A to Z.
+    route('POST', p.floorReorder(':locationId'), ({ params, body }) => {
+      const locationId = params.locationId ?? '';
+      if (!access().visible(locationId)) return notFound();
+      if (!access().canWrite(locationId)) return forbidden();
+      const floors = inv()
+        .places.filter((c) => c.locationId === locationId && !c.deletedAt)
+        .map((c) => placeNodeOf(inv(), c))
+        .filter(isTopFloor)
+        .sort(siblingOrder(undefined));
+      const order = reordered(
+        floors.map((f) => f.id),
+        body as ReorderBody,
+      );
+      if (!order) {
+        const b = body as ReorderBody;
+        const here = livePlace(inv(), b.placeId);
+        return here?.locationId === locationId
+          ? err(
+              409,
+              'conflict',
+              'At the top of a location only floors have an order; the other places there are A to Z.',
+            )
+          : notFound();
+      }
+      renumber(order);
       return { order };
     }),
 

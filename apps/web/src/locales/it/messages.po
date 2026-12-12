@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "Dalla A alla Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "Dalla A alla Z, numeri in ordine. I piani mantengono l'ordine in cui sono stati creati."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "Dalla A alla Z, numeri in ordine. I piani vengono prima, nel loro ordine."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "Solo bozze"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Le bozze senza nome o con valori da confermare restano da rivedere."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Trascina un piano, o spostalo su o giù. Il primo è il piano terra sulla mappa; gli altri posti qui restano dalla A alla Z."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Trascina un posto, o spostalo su o giù. Tornare a Dalla A alla Z conserva questo ordine per la prossima volta."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Trascina qualunque cosa per spostarla. Appoggia le cose piccole su un piano, una scrivania, uno scaffale o una scatola; le cose da parete vanno sulla parete più vicina. Per spostare una stanza, tieni premuto il pavimento, poi trascina. Trascina l’angolo ambra per ridimensionarla."
@@ -11837,6 +11845,11 @@ msgstr "Piante"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "Piani"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Piani di {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "Sposta la foto {n} prima"
 msgid "Move photo {n} later"
 msgstr "Sposta la foto {n} dopo"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Sposta i posti su o giù. Tornare a Dalla A alla Z conserva questo ordine per la prossima volta."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Trasloco iniziato"
@@ -18566,6 +18575,10 @@ msgstr "Ancora nessun rifornimento"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "Ancora nessun rifornimento. Registrane uno per avviare il consumo e il costo al km."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Ancora nessun piano qui"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "Arancione"
 msgid "Order"
 msgstr "Ordine"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Ordine dei piani"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Ordine dei piani in {0}"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "Ordine dei posti qui"
@@ -22637,6 +22659,10 @@ msgstr "Metti qualcosa qui"
 #: src/components/places/rack.tsx
 msgid "Put something in {where}"
 msgstr "Metti qualcosa in {where}"
+
+#: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Piani di {name} rimessi in un nuovo ordine"
 
 #: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"

@@ -26,18 +26,22 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   con lo que hay dentro de una caja (sacarlo, o ponerlo también en la papelera) y sobre cualquier cosa prestada, luego un
   **Deshacer** los trae a todos de vuelta.
 - **Orden:** los lugares y objetos se leen **De la A a la Z** con los números en orden (Caja 2 antes que Caja 10), igual
-  en la app, sin conexión, en las exportaciones y para las apps de IA. Los pisos conservan el orden en que se crearon: el
-  primero es la planta baja en el mapa. En un lugar, **Visualización → Objetos: ordenar por** ordena sus
+  en la app, sin conexión, en las exportaciones y para las apps de IA. Los pisos van primero, en su propio
+  orden. En un lugar, **Visualización → Objetos: ordenar por** ordena sus
   objetos; sus lugares se quedan **De la A a la Z**.
 - **Tu propio orden:** en un lugar, **Gestionar → Orden de los lugares aquí → Orden personalizado** pone los
-  lugares de dentro en el orden que elijas, con **Subir** y **Bajar** en cada uno (también con el teclado). **De la A a la Z**
-  vuelve en cualquier momento, y cambiar a **Orden personalizado** otra vez trae tu orden de vuelta. El árbol, el mapa, las exportaciones y las apps de IA lo siguen. El nivel superior de una ubicación se queda **De la A a la Z**.
+  lugares de dentro en el orden que elijas: arrastra uno por su asa, o usa **Subir** y **Bajar** en cada uno (también con el teclado y lectores de pantalla). **De la A a la Z**
+  vuelve en cualquier momento, y cambiar a **Orden personalizado** otra vez trae tu orden de vuelta. El árbol, el mapa, las exportaciones y las apps de IA lo siguen.
+- **Orden de los pisos:** en la página de una ubicación, **Orden de los pisos** fija el orden de los
+  pisos de su nivel superior de la misma forma: arrastra uno, o usa **Subir** y **Bajar**. El mapa los
+  apila en ese orden, el primero es la planta baja. Los demás lugares del nivel superior de una
+  ubicación se quedan **De la A a la Z**. Aparece cuando hay dos pisos, para quien puede editar ahí.
 - **Convierte lugares en cajas…** en el **Gestionar** de un lugar lista los lugares de dentro: marca algunos, o
   **Seleccionar todo**, y se convierten en cajas en un paso, cada uno conservando su ID, etiqueta y contenido. Un
   lugar con lugares dentro no se puede marcar: una caja solo contiene objetos. El **Deshacer** del aviso los convierte
   de nuevo en lugares, como estaban; se queda en el historial durante 7 días.
 - **El asistente y las apps de IA** pueden hacer lo mismo: renombrar un lugar, cambiar su tipo, moverlo,
-  establecer sus campos y el orden de los lugares en él, y convertir lugares en cajas (`update_place` y
+  establecer sus campos, el orden de los lugares en él o de los pisos del nivel superior, y convertir lugares en cajas (`update_place` y
   `turn_into_boxes`, [clientes MCP](/es/users/mcp-clients/)). El asistente muestra una tarjeta para confirmar
   primero; Deshacer funciona como en la app.
 - **El árbol de lugares** (al lado de la página en una computadora, **Todos los lugares** en un teléfono) muestra las cajas bajo

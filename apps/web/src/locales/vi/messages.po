@@ -3700,8 +3700,8 @@ msgid "A to Z"
 msgstr "Từ A đến Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "Từ A đến Z, số theo thứ tự. Các tầng giữ nguyên thứ tự chúng được tạo."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "Từ A đến Z, số theo thứ tự. Các tầng đứng trước, theo thứ tự riêng."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -10073,6 +10073,14 @@ msgstr "Chỉ bản nháp"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Các bản nháp không có tên, hoặc có giá trị cần xác nhận, sẽ được để lại cho bạn xem lại."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Kéo một tầng, hoặc di chuyển nó lên hoặc xuống. Tầng đầu tiên là tầng trệt trên bản đồ; các vị trí khác ở đây vẫn theo A đến Z."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Kéo một vị trí, hoặc di chuyển nó lên hoặc xuống. Quay lại A đến Z sẽ giữ thứ tự này cho lần sau."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Kéo bất cứ thứ gì để di chuyển nó. Thả đồ vật nhỏ lên mặt bếp, bàn, kệ hoặc hộp; đồ treo tường sẽ vào tường gần nhất. Để di chuyển một phòng, giữ sàn của nó rồi kéo. Kéo góc màu hổ phách để đổi kích thước."
@@ -11837,6 +11845,11 @@ msgstr "Sơ đồ mặt bằng"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "Các tầng"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Các tầng của {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -17599,10 +17612,6 @@ msgstr "Đưa ảnh {n} lên trước"
 msgid "Move photo {n} later"
 msgstr "Đưa ảnh {n} ra sau"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Di chuyển vị trí lên hoặc xuống. Quay lại A đến Z sẽ giữ thứ tự này cho lần sau."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Đã bắt đầu chuyển nhà"
@@ -18566,6 +18575,10 @@ msgstr "Chưa có lần đổ nào"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "Chưa có lần đổ nào. Hãy ghi một lần để bắt đầu tính mức tiêu thụ và chi phí mỗi km."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Chưa có tầng nào ở đây"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -20872,6 +20885,15 @@ msgstr "Cam"
 msgid "Order"
 msgstr "Thứ tự"
 
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Thứ tự các tầng"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Thứ tự các tầng trong {0}"
+
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
 msgstr "Thứ tự các vị trí ở đây"
@@ -22639,12 +22661,16 @@ msgid "Put something in {where}"
 msgstr "Đặt thứ gì đó vào {where}"
 
 #: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Đã sắp xếp lại các tầng của {name}"
+
+#: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
 msgstr "Đã sắp xếp lại ảnh của {name}"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "Sắp xếp lại các vị trí trong {name} theo thứ tự mới"
+msgstr "Đã sắp xếp lại các vị trí trong {name}"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"

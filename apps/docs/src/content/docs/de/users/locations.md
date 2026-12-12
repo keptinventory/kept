@@ -27,21 +27,25 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   gefragt, was mit dem Inhalt einer Kiste passiert (herausnehmen oder ebenfalls wegwerfen) und
   ob etwas ausgeliehen ist, dann bringt ein **Rückgängig** alle zurück.
 - **Reihenfolge:** Orte und Gegenstände lesen sich A bis Z mit Zahlen in der Reihenfolge (Kiste 2 vor Kiste 10), gleich
-  in der App, offline, in Exporten und für KI-Apps. Stockwerke behalten die Reihenfolge, in der sie gemacht wurden: das
-  erste ist das Erdgeschoss auf der Karte. Auf einem Ort ordnet **Anzeige → Gegenstände: sortieren nach** dessen
+  in der App, offline, in Exporten und für KI-Apps. Etagen kommen zuerst, in ihrer eigenen
+  Reihenfolge. Auf einem Ort ordnet **Anzeige → Gegenstände: sortieren nach** dessen
   Gegenstände; seine Orte bleiben A bis Z.
 - **Eigene Reihenfolge:** Auf einem Ort setzt **Verwalten → Reihenfolge der Orte hier → Eigene Reihenfolge** die
-  Orte darin in die Reihenfolge, die du wählst, mit **Nach oben** und **Nach unten** auf jedem (Tastatur
-  auch). **A bis Z** kommt jederzeit zurück, und wenn du wieder auf **Eigene Reihenfolge**
-  wechselst, kommt deine Reihenfolge zurück. Der Baum, die Karte, Exporte und KI-Apps folgen ihr. Die
-  oberste Ebene eines Standorts bleibt A bis Z.
+  Orte darin in die Reihenfolge, die du wählst: zieh einen am Griff, oder nimm **Nach oben** und
+  **Nach unten** auf jedem (auch mit Tastatur und Screenreader). **A bis Z** kommt jederzeit zurück, und wenn du wieder auf **Eigene Reihenfolge**
+  wechselst, kommt deine Reihenfolge zurück. Der Baum, die Karte, Exporte und KI-Apps folgen ihr.
+- **Reihenfolge der Etagen:** Auf der Seite eines Standorts setzt **Reihenfolge der Etagen** die
+  Reihenfolge der Etagen ganz oben, genauso: zieh eine, oder nimm **Nach oben** und **Nach unten**.
+  Die Karte stapelt sie in dieser Reihenfolge, die erste ist das Erdgeschoss. Die übrigen Orte ganz
+  oben in einem Standort bleiben A bis Z. Der Knopf erscheint ab zwei Etagen, für alle, die dort
+  bearbeiten dürfen.
 - **Orte in Kisten umwandeln…** auf dem **Verwalten** eines Ortes listet die Orte darin auf: hake einige
   ab oder **Alle auswählen**, und sie werden in einem Schritt zu Kisten, jede behält ID, Etikett und Inhalt. Ein
   Ort mit Orten darin kann nicht abgehakt werden: eine Kiste enthält nur Gegenstände. Das
   **Rückgängig** des Toasts macht sie alle wieder zu Orten, wie sie waren; es bleibt 7 Tage in der
   Historie.
 - **Der Assistent und KI-Apps** können dasselbe: einen Ort umbenennen, seine Art ändern, ihn verschieben, seine
-  Felder und die Reihenfolge der Orte darin setzen, und Orte in Kisten umwandeln (`update_place` und
+  Felder, die Reihenfolge der Orte darin oder der Etagen ganz oben setzen, und Orte in Kisten umwandeln (`update_place` und
   `turn_into_boxes`, [MCP-Clients](/de/users/mcp-clients/)). Der Assistent zeigt zuerst eine Karte zur Bestätigung; Rückgängig funktioniert wie in der App.
 - **Der Ortsbaum** (neben der Seite auf einem Computer, **Alle Orte** auf einem Telefon) zeigt Kisten unter
   ihrem Ort mit, wie viele Gegenstände in jedem sind, bis zu 50 pro Ort, dann **+N Kisten**. Der Pfeil
