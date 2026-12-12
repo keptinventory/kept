@@ -143,6 +143,7 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `find_documents` | read | | Hóa đơn, sổ hướng dẫn hoặc bảo hành cho thứ gì ở đâu. |
 | `upcoming` | read | Nhắc nhở | Điều gì đến hạn, quá hạn hoặc sắp hết hạn: lịch trình, bảo hành, cho mượn và tồn kho thấp. |
 | `add_thing` | change | | Thêm một hoặc nhiều đồ vật, với vị trí mới nếu chưa có, và mọi trường mà trang tạo của ứng dụng đặt (xem bên dưới). |
+| `draft_thing` | change | | Thêm đồ vật dưới dạng bản nháp chờ trong Hộp thư đến cho đến khi bạn chấp nhận hoặc hủy bỏ từng cái, như các món mua đọc từ email: các trường của `add_thing`, nhưng không có vị trí mới, thẻ mới hay người mới (xem bên dưới). |
 | `update_thing` | change | | Thay đổi bất kỳ trường nào của đồ vật mà biểu mẫu sửa của ứng dụng thay đổi (xem bên dưới); `null` xóa một cái. |
 | `move_thing` | change | | Di chuyển đồ vật, hoặc một phần số lượng, đến vị trí hoặc chứa đựng khác. Vào tủ rack, `rack_units` và `rack_at` (như `update_thing` nhận) đặt nó vào một unit trong cùng bước; unit đã có thiết bị bị từ chối kèm id của thiết bị đó, và không gì bị di chuyển. Trong **Các thay đổi gần đây từ các kết nối**, việc di chuyển và đơn vị của nó là hai dòng: hoàn tác đơn vị trước, rồi đến việc di chuyển. Thẻ của trợ lý hoàn tác cả hai cùng lúc, tất cả hoặc không. |
 | `mark_seen` | change | | Tôi vừa thấy đồ vật này ở nơi Kept nói nó là. |
@@ -198,7 +199,9 @@ hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ,
 `units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
 hoặc của bạn.
 
-Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` và `update_schedule` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
+**Bản nháp.** `draft_thing` nhận các trường của `add_thing`, trừ vị trí mới. Mỗi đồ vật chờ trong [Hộp thư đến](/vi/users/everyday-use/#bản-nháp-từ-một-ứng-dụng-đã-kết-nối) dưới dạng bản nháp, kèm tên kết nối, giao dịch mua và ghi chú của nó, cho đến khi bạn chọn **Chấp nhận** hoặc **Hủy bỏ**; trước đó giao dịch mua của nó không được tính trong **Thống kê**. Nó không tạo vị trí, thẻ hay người: đồ vật vào vị trí được chỉ định bằng id, hoặc Chưa có vị trí, và thẻ hoặc người trong `belongs_to` mà Kept chưa có sẽ bị bỏ qua và liệt kê trong `not_set`. `inbox_url` trong câu trả lời dẫn tới Hộp thư đến. Một token cá nhân có quyền **Đọc và thay đổi** làm điều tương tự qua REST với `POST /api/v1/inbox/drafts`. Vị trí mới được yêu cầu cũng bị bỏ qua và liệt kê trong `not_set`, và một kết nối có tối đa 500 bản nháp đang chờ trong một địa điểm.
+
+Các công cụ chuyển nhà, `change_lifecycle`, `draft_thing`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` và `update_schedule` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

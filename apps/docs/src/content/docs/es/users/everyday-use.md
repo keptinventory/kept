@@ -76,6 +76,15 @@ de **Inicio** y de **Perspectivas** lo dejan fuera, y la búsqueda lo muestra co
 Para terminar varios a la vez, márcalos y luego **Aceptar nombres**. Los borradores sin nombre, o
 con valores por confirmar, quedan para que los revises.
 
+### Borradores de una aplicación conectada
+
+Una [aplicación conectada](/es/users/mcp-clients/), como un asistente que lee tus correos de compras, puede añadir
+objetos como borradores con `draft_thing` en vez de añadirlos al momento. Cada uno espera en la
+bandeja de entrada como una captura, con una línea que dice qué conexión lo añadió, y la tienda,
+la fecha, el precio y las notas que leyó. Revísalos y luego **Aceptar** para añadir el objeto con
+su compra, o **Descartar**. Hasta que lo aceptes, su compra no cuenta en **Perspectivas**. Lo que
+escribió una aplicación se muestra como texto, tal cual lo escribió.
+
 ## IDs cortos y etiquetas
 
 Detalle completo: [IDs cortos y etiquetas](/es/users/short-ids/).

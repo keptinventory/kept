@@ -453,7 +453,7 @@ test('The Graph & 3D map chapter points at the graph’s and the map’s own con
   for (let k = 0; k < 7; k++) {
     // The 3D map loads on demand, and a step waits for its control: slow on a busy CI runner.
     await expect(popover(page)).toBeVisible({ timeout: 30_000 });
-    await expect.poll(async () => (await stopOf(page)).anchor).not.toBeNull();
+    await expect.poll(async () => (await stopOf(page)).anchor, { timeout: 30_000 }).not.toBeNull();
     const s = await stopOf(page);
     anchors.push(s.anchor ?? '');
     const last = /step (\d+) of \1$/.test(s.progress);

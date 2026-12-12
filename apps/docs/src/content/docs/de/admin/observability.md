@@ -22,8 +22,7 @@ Ein Container, der nur den Worker ausführt (`KEPT_ROLE=worker`), stellt kein HT
 
 **Admin → Status** zeigt, was Aufmerksamkeit braucht: den Wiederherstellungskit, Mail, fehlgeschlagene Hintergrundjobs, den
 Erinnerungsscan und Backups: das Alter des Backups, die letzte Wiederherstellungsübung, Bucket-Versionierung, Festplatten-
-speicher, das Release und seine Migrationen, die Update-Prüfung, HTTPS und die Connectors. Admin-Warnungen
-erreichen Instanz-Admins in der App, per Mail und per Push; jede wird aufgelöst, wenn ihre Ursache beseitigt ist.
+speicher, das Release und seine Migrationen, die Update-Prüfung, HTTPS und die Connectors. Admin-Warnungen stehen unter **Admin → Warnungen** und erreichen jeden Instanz-Admin über die Kanäle, die er gewählt hat ([Benachrichtigungen](/de/admin/notifications/)); jede wird aufgelöst, wenn ihre Ursache beseitigt ist.
 
 ## Metriken
 

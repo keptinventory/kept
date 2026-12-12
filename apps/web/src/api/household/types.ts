@@ -714,10 +714,11 @@ export type AgendaPage = Page<AgendaItem> & {
 
 export type Channel = {
   id: string;
-  kind: 'email' | 'webpush' | 'webhook' | 'ntfy' | 'telegram' | 'apprise';
+  kind: 'email' | 'webpush' | 'webhook' | 'ntfy' | 'telegram' | 'apprise' | 'discord' | 'slack';
   label: string | null;
-  /** A webhook's or ntfy server's host only (`api.telegram.org` for Telegram): the URL, topic
-   * and tokens are never returned after the channel is made (D227). */
+  /** A webhook's or ntfy server's host only (`api.telegram.org` for Telegram, `discord.com`,
+   * `hooks.slack.com`): the URL, topic and tokens are never returned after the channel is made
+   * (D227, #611). */
   displayHost: string | null;
   verifiedAt: string | null;
   failingSince: string | null;
@@ -743,6 +744,9 @@ export type KindPreference = {
   telegram: boolean;
   /** 1.5 (D232); absent from older servers. */
   apprise?: boolean;
+  /** 1.14.15 (#611); absent from older servers. */
+  discord?: boolean;
+  slack?: boolean;
   isDefault: boolean;
   /** 1.5.x (D239): the channels chosen at this layer; for a location, those set there (they
    * differ from all locations). Absent from older servers. */
@@ -792,13 +796,16 @@ export type PutPreferencesBody = {
     enabled: boolean;
   }>;
 };
-/** POST /api/v1/me/channels. At most 5 webhooks, 3 ntfy, 3 Telegram (D227), 3 Apprise (D232). */
+/** POST /api/v1/me/channels. At most 5 webhooks, 3 ntfy, 3 Telegram (D227), 3 Apprise (D232), 3
+ * Discord and 3 Slack (#611). */
 export type CreateChannelBody =
   | { kind: 'webhook'; url: string; label?: string }
   | { kind: 'ntfy'; server: string; topic: string; token?: string; label?: string }
   | { kind: 'telegram'; botToken: string; chatId: string; label?: string }
   /** One or more Apprise URLs, separated by spaces or commas. */
-  | { kind: 'apprise'; urls: string; label?: string };
+  | { kind: 'apprise'; urls: string; label?: string }
+  /** A Discord or Slack incoming webhook URL, on discord.com or hooks.slack.com only (#611). */
+  | { kind: 'discord' | 'slack'; url: string; label?: string };
 /** 201: a webhook's signing secret, shown **once** (empty for ntfy and Telegram). */
 export type CreatedChannel = { channel: Channel; secret: string };
 /** POST /api/v1/me/channels/:id/test (5 an hour), /me/push-subscriptions/:id/test. */

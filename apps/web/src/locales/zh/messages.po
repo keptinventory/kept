@@ -977,11 +977,6 @@ msgstr "{0} 毫米"
 msgid "{0} months"
 msgstr "{0} 个月"
 
-#. placeholder {0}: fmt.num(empty)
-#: src/components/things/overview.tsx
-msgid "{0} more fields for this type are empty. Edit to fill them in."
-msgstr "此类型还有 {0} 个字段为空。点击编辑即可填写。"
-
 #. placeholder {0}: isolate(nameOf(moved))
 #. placeholder {1}: fmt.num(at + 1)
 #. placeholder {2}: fmt.num(next.length)
@@ -1615,6 +1610,10 @@ msgstr "已完成 {done} / {total}"
 #: src/components/documents/subject-paperwork.tsx
 msgid "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{earlier, plural, one {# 个更早期限} other {# 个更早期限}}"
+
+#: src/components/things/overview.tsx
+msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+msgstr "{empty, plural, other {此类型还有 {count} 个字段为空。点击编辑即可填写。}}"
 
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
@@ -2506,6 +2505,10 @@ msgstr "{what}：到期 {when}"
 #: src/map/card.tsx
 msgid "{what}: overdue since {when}"
 msgstr "{what}：自 {when} 起已逾期"
+
+#: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}，已添加 {count} 件，<0>{where}</0>"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
@@ -3818,6 +3821,10 @@ msgstr "约需下载 {0}"
 msgid "about {tokens} tokens"
 msgstr "约 {tokens} tokens"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "关于此服务器：请在「所有空间」下设置。"
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "绝对路径，或相对于用户主目录的路径。"
@@ -4186,6 +4193,10 @@ msgstr "添加为新物品"
 msgid "Add as a place"
 msgstr "添加为位置"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "添加 Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "添加文档"
@@ -4275,6 +4286,10 @@ msgstr "添加搜索关键词"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "使用 AI 添加搜索关键词？"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "添加 Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -4449,6 +4464,14 @@ msgstr "已添加模板"
 msgid "Added by <0>{0}</0>"
 msgstr "由 <0>{0}</0> 添加"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "由外部连接添加"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "由外部连接 {who} 添加"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "已作为箱子添加到搬家"
@@ -4517,10 +4540,15 @@ msgstr "已调整 {0}"
 msgid "Admin"
 msgstr "管理员"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "管理员"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "管理告警"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -5806,14 +5834,11 @@ msgstr "导轨旁（0U）"
 msgid "Best match first"
 msgstr "最佳匹配优先"
 
-#. placeholder {0}: fmt.num(MAX_PORT)
-#. placeholder {0}: fmt.num(thing.quantity - 1)
-#. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/things/split-sheet.tsx
-msgid "Between 1 and {0}."
-msgstr "请输入 1 到 {0} 之间的数字。"
+msgid "Between {min} and {max}."
+msgstr "请输入 {min} 到 {max} 之间的数字。"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
@@ -5928,6 +5953,7 @@ msgstr "下边距"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9591,6 +9617,10 @@ msgstr "位数"
 msgid "Digits in Arabic"
 msgstr "阿拉伯数字"
 
+#: src/components/things/overview.tsx
+msgid "Dimensions"
+msgstr "长宽高"
+
 #: src/map/labels.ts
 msgid "Dining chair"
 msgstr "餐椅"
@@ -9626,6 +9656,7 @@ msgstr "已停用"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9680,6 +9711,10 @@ msgstr "放弃此平面图？"
 msgid "Discard this reading?"
 msgstr "丢弃此读数？"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "丢弃此收据？"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "要放弃此次盘点会话吗？"
@@ -9711,6 +9746,10 @@ msgstr "已放弃平面图"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "已放弃该读数"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "已丢弃该收据"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -10660,6 +10699,10 @@ msgstr "请输入数字。"
 #: src/components/things/edit-form.tsx
 msgid "Enter a web address starting with https://."
 msgstr "请输入以 https:// 开头的网址。"
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "请输入整数秒数，{min} 到 {max}。"
 
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -13381,6 +13424,10 @@ msgstr "维修中（{0}）"
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "在 Mac 版 Safari 中，选择<0>文件 › 添加到程序坞</0>。"
 
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "单位为秒，默认 {usual}。需要先加载的本地模型可能需要更长时间。"
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
 msgstr "在「设置 → 连接」中创建一个仅针对该车辆所在空间、且具备读取和修改权限的令牌，然后复制它。"
@@ -13826,6 +13873,10 @@ msgstr "它"
 msgid "It answered {code}."
 msgstr "返回状态码 {code}。"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "服务要求 Kept 放慢发送速度。请一分钟后再试。"
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -14233,6 +14284,10 @@ msgstr "自带编码（可选）"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "套件中的部件会留在原处，仅删除套件列表本身。7 天内可撤销。"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "其照片和从中识别的内容也会一并删除。此操作无法撤销。"
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."
@@ -14808,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept 将以独立图标全屏打开，并支持离线使用。"
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "当服务器出现需要人工处理的事项时，Kept 会在此发出告警，并每天最多向实例管理员发送一封邮件通知。"
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "当服务器出现需要人工处理的事项时，Kept 会在此发出告警，并每天最多一次，通过每位实例管理员在通知设置中选择的渠道通知他们。"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -14934,6 +14989,10 @@ msgstr "保留至 {keptUntil}。"
 #: src/components/ops/status-tiles.tsx
 msgid "Kept warns at {warnAt}%."
 msgstr "Kept 会在达到 {warnAt}% 时发出警告。"
+
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "Kept 正在重启"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."
@@ -18313,6 +18372,10 @@ msgstr "还没有账号？请联系正在使用此 Kept 的人邀请你，打开
 msgid "No activity matches"
 msgstr "没有匹配的活动记录"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "没有管理员会收到告警通知：每位实例管理员都已全部关闭，或他们选择的方式都无法送达。告警只显示在这里。"
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "暂无 AI 调用记录"
@@ -19434,6 +19497,10 @@ msgstr "此手机的离线副本中没有任何内容。"
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "没有匹配的结果。"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "目前这里没有任何方式能通知到你。管理告警只会显示在「管理 → 告警」中。"
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22323,6 +22390,10 @@ msgstr "私钥已保存"
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "仅你可见。若 {days} 天内无新提问将自动删除。"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "此服务器的问题。也始终列在「管理 → 告警」中。"
+
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"
 msgstr "商品条形码"
@@ -23309,6 +23380,14 @@ msgstr "提醒与告警"
 #: src/routes/_app/admin.status.tsx
 msgid "Reminders have stopped going out"
 msgstr "提醒已停止发送"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "在 Discord 频道中发送提醒，文字与提醒邮件相同。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "在 Slack 频道中发送提醒，文字与提醒邮件相同。"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
@@ -26908,8 +26987,8 @@ msgid "Starts at"
 msgstr "起始于"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "STARTTLS (143)"
-msgstr "STARTTLS (143)"
+msgid "STARTTLS ({starttlsPort})"
+msgstr "STARTTLS ({starttlsPort})"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/condition/reports-screen.tsx
@@ -27807,6 +27886,10 @@ msgstr "此前为模拟照片测试；Kept 使用真实照片评估时会再次�
 msgid "That was already undone"
 msgstr "该操作此前已撤销"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "这个 Webhook 已不存在。请在这里移除它，再添加一个新的。"
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "这会导致字段键名重复：某个分组或父类型中已存在该类型定义的同名字段。请先解决冲突。"
@@ -28188,6 +28271,10 @@ msgstr "导入已停止"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "收件箱仅对成员开放"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "Slack 给你的传入 Webhook URL，例如 https://hooks.slack.com/services/…。"
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28872,6 +28959,10 @@ msgstr "估值将回退到上一条记录。7 天内可撤销此操作。"
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "车辆列表来自服务器。「记录读数」在离线状态下仍可使用。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "Discord 给你的 Webhook URL，例如 https://discord.com/api/webhooks/…。"
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -29750,8 +29841,8 @@ msgid "Title"
 msgstr "标题"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "TLS (993)"
-msgstr "TLS (993)"
+msgid "TLS ({tlsPort})"
+msgstr "TLS ({tlsPort})"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/timeline.tsx
@@ -31429,15 +31520,16 @@ msgstr "VIN"
 msgid "Violet"
 msgstr "紫罗兰色"
 
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "等待回答的时间"
+
 #: src/components/export/labels.ts
 msgid "Waiting"
 msgstr "等待中"
 
-#: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider}, about {seconds} s"
-msgstr "正在等待 {provider}，约 {seconds} 秒"
-
 #: src/components/ai/status-line.tsx
+#: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, about {secs} s"
 msgstr "正在等待 {provider}，约 {secs} 秒"
 
@@ -31741,6 +31833,10 @@ msgstr "Webhook 已保存"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Webhook 密钥已更换"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "Webhook URL"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

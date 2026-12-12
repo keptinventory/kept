@@ -87,6 +87,8 @@ Kept demande à OpenAI et Google des vecteurs de 768 nombres. Les autres modèle
 
 Pour garder tout sur votre propre matériel, exécutez un modèle avec Ollama et ajoutez-le comme fournisseur **Compatible OpenAI** avec son URL de base ; Kept ne remplit rien pour ce type, vous nommez donc les modèles. Une adresse sur votre réseau privé doit d’abord être autorisée par un administrateur d’instance dans Administration → Paramètres. Installation, mémoire et profil Compose : [Ollama](/fr/admin/ollama/).
 
+**Combien de temps Kept attend :** sous **Avancé**, **Délai d'attente de la réponse** est le temps que Kept attend chaque réponse de ce fournisseur : de 10 à 240 secondes, 80 sauf si vous le changez. Un modèle local qui doit se charger avant de répondre peut demander plus de temps. Un appel qui manque de temps échoue : une photo est réessayée deux fois, puis affiche "Impossible de lire cette photo (le fournisseur a mis trop de temps)". **Enregistrer et tester** fait deux appels l'un après l'autre, et chacun attend aussi longtemps, donc un proxy devant Kept qui coupe les requêtes plus tôt (nginx après 60 secondes, sauf réglage contraire) interrompt le test. La recherche par sens garde ses propres 80 secondes.
+
 ## Désactiver l’IA
 
 - **Pour un lieu :** **Paramètres du lieu → Ce que vous suivez**, sous **IA dans ce lieu**, désactivez **Capture par IA et assistant**. La capture fonctionne toujours ; les objets attendent dans la Réception pour être nommés.

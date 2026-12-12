@@ -146,6 +146,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `find_documents` | read | | Where is the receipt, manual or warranty for something. |
 | `upcoming` | read | Reminders | What is due, overdue or expiring soon: schedules, warranties, loans and low stock. |
 | `add_thing` | change | | Add one or more things, with a new place if it doesn't exist yet, and every field the app's create sheet sets (see below). |
+| `draft_thing` | change | | Add things as drafts that wait in the Inbox until you accept or discard each one, such as purchases read from emails: the fields `add_thing` takes, but no new place, tag or person (see below). |
 | `update_thing` | change | | Change any of a thing's fields the app's edit form changes (see below); `null` clears one. |
 | `move_thing` | change | | Move a thing, or some of a quantity, to another place or container. Into a rack, `rack_units` and `rack_at` (as `update_thing` takes them) put it at a unit in the same step; a unit that is taken is refused with the id of the gear there, and nothing moves. In **Recent changes by connections** the move and its unit are two rows: undo the unit first, then the move. The assistant's card undoes both as one, all or none. |
 | `mark_seen` | change | | I just saw this thing where Kept says it is. |
@@ -211,7 +212,9 @@ gear; `search_things` finds the gear at a unit's address, such as `RACK1-U12`. `
 `width`, `numbering`, `mount`) with no compartment fields, and `from` copies a rack template,
 built in or yours.
 
-The moving tools, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` and `update_schedule` are for connected apps only; the assistant in Kept doesn't use them.
+**Drafts.** `draft_thing` takes the fields `add_thing` takes, except a new place. Each thing waits in the [Inbox](/users/everyday-use/#drafts-from-a-connected-app) as a draft, with the connection's name, its purchase and its notes, until you **Accept** or **Discard** it; until then its purchase isn't counted in **Insights**. It makes no place, no tag and no person: a thing goes in the place given by id, or Unplaced, and a tag or a `belongs_to` person Kept doesn't have is left out and listed in `not_set`. The answer's `inbox_url` links to the Inbox. A personal token with **Read and change** does the same over REST with `POST /api/v1/inbox/drafts`. A new place asked for is left out and listed in `not_set` too, and a connection can have at most 500 drafts waiting in a location.
+
+The moving tools, `change_lifecycle`, `draft_thing`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` and `update_schedule` are for connected apps only; the assistant in Kept doesn't use them.
 
 Every tool that takes an id also takes a 6-character short ID such as `K7D2QX`. The full
 contracts are in

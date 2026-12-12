@@ -6,7 +6,7 @@ import type { AiDeps } from '../ai/routes.js';
 import type { Pools } from '../db/pools.js';
 import { type Scope, withScope } from '../db/scope.js';
 import { defineJob, type JobDefinition, type JobMeta } from '../jobs/boss.js';
-import { JOB_POLICIES } from '../jobs/policies.js';
+import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { JobQueue } from '../jobs/queue.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import {
@@ -201,8 +201,10 @@ export function embedThingJobs(deps: SystemJobDeps): JobDefinition[] {
         const app = deps.pools.app;
         if (!app) throw new Error('embed-thing: the worker has no kept_app pool');
         // runJob() holds this scoped transaction open, unused, while each step commits on its own
-        // connection around a provider call of up to 80 s.
-        await client.query(`SET LOCAL idle_in_transaction_session_timeout = '100s'`);
+        // connection around a provider call (the pacer's sleeps, then up to 80 s).
+        await client.query(
+          `SET LOCAL idle_in_transaction_session_timeout = '${heldTransactionSeconds(EMBED_THING_JOB)}s'`,
+        );
         const send = deps.sendTenant;
         const outcome = await embedThing(
           {

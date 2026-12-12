@@ -26,9 +26,7 @@ en passant), donc un déploiement séparé n'a pas besoin de remplacer le contr�
 **Administration → Statut** montre ce qui nécessite une attention : le kit de récupération, le courrier, les tâches
 d'arrière-plan échouées, l'analyse des rappels, et les sauvegardes : l'âge de la sauvegarde, le dernier
 exercice de restauration, la gestion des versions du compartiment, l'espace disque, la version et ses
-migrations, la vérification de mise à jour, HTTPS et les connecteurs. Les alertes d'administration
-atteignent les administrateurs de l'instance dans l'application, par courrier et par notification
-push ; chacune est résolue lorsque sa cause disparaît.
+migrations, la vérification de mise à jour, HTTPS et les connecteurs. Les alertes d'administration sont listées dans **Administration → Alertes** et parviennent à chaque administrateur de l'instance sur les canaux qu'il a choisis ([notifications](/fr/admin/notifications/)) ; chacune est résolue lorsque sa cause disparaît.
 
 ## Métriques
 

@@ -99,6 +99,7 @@ Authorization    Bearer kpt_…
 | `find_documents` | 读取 | | 某样东西的收据、说明书或保修在哪。 |
 | `upcoming` | 读取 | 提醒 | 哪些事项到期、逾期或即将过期：计划、保修、借出和低库存。 |
 | `add_thing` | 修改 | | 添加一件或多件物品，位置不存在时一并新建，并支持应用新建面板能设置的所有字段（见下文）。 |
+| `draft_thing` | 修改 | | 把物品作为草稿添加，在收件箱里等你逐一接受或丢弃，例如从邮件里读到的购买记录：字段与 `add_thing` 相同，但不新建位置、标签或人员（见下文）。 |
 | `update_thing` | 修改 | | 修改应用编辑表单能修改的任何物品字段（见下文）；`null` 会清空字段。 |
 | `move_thing` | 修改 | | 把一件物品或其中一部分数量移到另一个位置或容器。移入机柜时，`rack_units` 和 `rack_at`（与 `update_thing` 相同）会在同一步把它放到某个 U 位；被占用的 U 位会被拒绝并给出占用设备的 ID，且不会移动任何东西。 在 **关联应用最近的更改** 中，移动和它的 U 位是两行：先撤销 U 位，再撤销移动。助手卡片会把两者一起撤销，要么全部，要么都不。 |
 | `mark_seen` | 修改 | | 我刚在 Kept 记录的地方看到了这件物品。 |
@@ -142,7 +143,9 @@ Authorization    Bearer kpt_…
 
 **机架：** `update_place` 接受 `rack`（`units`、`numbering`、`width` 19 或 10、`mount` floor 或 wall），用于把位置设为机架或修改机架，像应用一样拒绝把单元数减到设备以下；`search_things` 能按单元地址找到设备，例如 `RACK1-U12`。`create_place_template` 和 `update_place_template` 接受机架 `layout`（`kind` `rack`、`units`、`width`、`numbering`、`mount`），不带隔层字段，`from` 可以复制一个机架模板，内置的或你自己的都行。
 
-搬家相关工具、`change_lifecycle`、`create_place_template`、`update_place_template`、`link_things`、`unlink_things`、`create_schedule` 和 `update_schedule` 只供已连接的应用使用；Kept 中的助手不使用它们。
+**草稿。** `draft_thing` 接受 `add_thing` 的字段，新位置除外。每件物品作为草稿在[收件箱](/zh/users/everyday-use/#来自已连接应用的草稿)里等待，显示添加它的连接名称、购买信息和备注，直到你选择 **接受** 或 **丢弃**；在此之前，它的购买不计入 **统计洞察**。它不新建位置、标签和人员：物品放进按 id 指定的位置，否则为未摆放；Kept 没有的标签或 `belongs_to` 人员会被略过，并列在 `not_set` 中。回答里的 `inbox_url` 链接到收件箱。拥有 **读取和修改** 权限的个人令牌可以通过 REST 的 `POST /api/v1/inbox/drafts` 做同样的事。请求的新位置同样会被略过并列在 `not_set` 中；每个连接在一个空间里最多可以有 500 份等待中的草稿。
+
+搬家相关工具、`change_lifecycle`、`draft_thing`、`create_place_template`、`update_place_template`、`link_things`、`unlink_things`、`create_schedule` 和 `update_schedule` 只供已连接的应用使用；Kept 中的助手不使用它们。
 
 每个接受 ID 的工具也接受 6 个字符的短 ID，例如 `K7D2QX`。完整的接口定义见 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts)。
 

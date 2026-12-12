@@ -44,7 +44,9 @@ same way.
   place's photo opens that sheet; no tool uploads a file.
 - **Capture's modes** (Thing, Receipt, Label, Reading): with AI connected, a receipt fills in the
   purchase, a label fills in brand, model and serial, and suggested values wait in the **Inbox**
-  for you to accept. Prices, dates and serials are never accepted for you.
+  for you to accept. Prices, dates and serials are never accepted for you. A receipt in the Inbox
+  can be discarded instead: unless its purchase was already confirmed, its photos and what was read
+  from them are deleted, and that can't be undone.
 - **Email-in** (Location settings → Email-in, owners and admins): Kept checks one folder of a
   mailbox you already have, over IMAP, every 10 minutes. Each message's photos and PDFs, or its
   text when it has none, become a draft receipt in the **Inbox**. Only mail that arrives after you

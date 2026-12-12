@@ -61,6 +61,10 @@ spec:
       # reads as its listening port.
       enableServiceLinks: false
       automountServiceAccountToken: false
+      # Kubernetes' default 30 s, counted from the preStop sleep, ends Kept before its own stop:
+      # up to 30 s for the job queue's running work (AI work is handed back at once), then the
+      # HTTP drain and the pools. 40 s as compose's stop_grace_period (#689); 45 behind the 5 s sleep.
+      terminationGracePeriodSeconds: 45
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -244,6 +248,10 @@ spec:
       # reads as its listening port.
       enableServiceLinks: false
       automountServiceAccountToken: false
+      # Kubernetes' default 30 s, counted from the preStop sleep, ends Kept before its own stop:
+      # up to 30 s for the job queue's running work (AI work is handed back at once), then the
+      # HTTP drain and the pools. 40 s as compose's stop_grace_period (#689); 45 behind the 5 s sleep.
+      terminationGracePeriodSeconds: 40
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

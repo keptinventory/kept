@@ -366,7 +366,7 @@ export async function attentionOf(
               trim_scale(r.min_quantity)::text AS min
          FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
         WHERE t.location_id = $1 AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'
-          AND t.quantity < r.min_quantity
+          AND t.review_state <> 'draft' AND t.quantity < r.min_quantity
         ORDER BY r.thing_id LIMIT ${ATTENTION_CAP}`,
       [locationId],
     );

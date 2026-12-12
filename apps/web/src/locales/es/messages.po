@@ -977,11 +977,6 @@ msgstr "{0} mm"
 msgid "{0} months"
 msgstr "{0} meses"
 
-#. placeholder {0}: fmt.num(empty)
-#: src/components/things/overview.tsx
-msgid "{0} more fields for this type are empty. Edit to fill them in."
-msgstr "{0} campos más para este tipo están vacíos. Edítalos para completarlos."
-
 #. placeholder {0}: isolate(nameOf(moved))
 #. placeholder {1}: fmt.num(at + 1)
 #. placeholder {2}: fmt.num(next.length)
@@ -1615,6 +1610,10 @@ msgstr "{done} de {total} hechos"
 #: src/components/documents/subject-paperwork.tsx
 msgid "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{earlier, plural, one {# término anterior} other {# términos anteriores}}"
+
+#: src/components/things/overview.tsx
+msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+msgstr "{empty, plural, one {{count} campo más para este tipo está vacío. Edítalo para completarlo.} other {{count} campos más para este tipo están vacíos. Edítalos para completarlos.}}"
 
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
@@ -2506,6 +2505,10 @@ msgstr "{what}: vence {when}"
 #: src/map/card.tsx
 msgid "{what}: overdue since {when}"
 msgstr "{what}: vencido desde {when}"
+
+#: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} añadido, <0>{where}</0>"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
@@ -3818,6 +3821,10 @@ msgstr "Aproximadamente {0} para descargar"
 msgid "about {tokens} tokens"
 msgstr "alrededor de {tokens} tokens"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Sobre este servidor: configúralo debajo de Todas las ubicaciones."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "Absoluta, o relativa a la carpeta personal del usuario."
@@ -4186,6 +4193,10 @@ msgstr "Añadir como un objeto nuevo"
 msgid "Add as a place"
 msgstr "Añadir como lugar"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Agregar Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "Agregar documento"
@@ -4275,6 +4286,10 @@ msgstr "Agrega palabras de búsqueda"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "¿Añadir palabras de búsqueda con IA?"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Agregar Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -4449,6 +4464,14 @@ msgstr "Añadió una plantilla"
 msgid "Added by <0>{0}</0>"
 msgstr "Agregado por <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Añadido por una conexión"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Añadido por la conexión {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "Agregado a un movimiento como caja"
@@ -4517,10 +4540,15 @@ msgstr "Ajustado {0}."
 msgid "Admin"
 msgstr "Administrador"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "Administrador"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Alertas de administración"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -5806,14 +5834,11 @@ msgstr "Junto a los rieles (0U)"
 msgid "Best match first"
 msgstr "Mejor coincidencia primero"
 
-#. placeholder {0}: fmt.num(MAX_PORT)
-#. placeholder {0}: fmt.num(thing.quantity - 1)
-#. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/things/split-sheet.tsx
-msgid "Between 1 and {0}."
-msgstr "Entre 1 y {0}."
+msgid "Between {min} and {max}."
+msgstr "Entre {min} y {max}."
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
@@ -5928,6 +5953,7 @@ msgstr "Margen inferior"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9591,6 +9617,10 @@ msgstr "Dígitos"
 msgid "Digits in Arabic"
 msgstr "Dígitos en árabe"
 
+#: src/components/things/overview.tsx
+msgid "Dimensions"
+msgstr "Dimensiones"
+
 #: src/map/labels.ts
 msgid "Dining chair"
 msgstr "Silla de comedor"
@@ -9626,6 +9656,7 @@ msgstr "Desactivado"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9680,6 +9711,10 @@ msgstr "¿Descartar este plano?"
 msgid "Discard this reading?"
 msgstr "¿Descartar esta lectura?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "¿Descartar este recibo?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "¿Descartar esta sesión?"
@@ -9711,6 +9746,10 @@ msgstr "Descartado un plano de planta"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Se descartó la lectura"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Se descartó el recibo"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -10660,6 +10699,10 @@ msgstr "Ingresa un número."
 #: src/components/things/edit-form.tsx
 msgid "Enter a web address starting with https://."
 msgstr "Ingresa una dirección web que empiece con https://."
+
+#: src/components/ai/advanced.tsx
+msgid "Enter a whole number of seconds, from {min} to {max}."
+msgstr "Ingresa un número entero de segundos, de {min} a {max}."
 
 #: src/components/sheet/labels.ts
 #: src/components/things/create-sheet.tsx
@@ -13381,6 +13424,10 @@ msgstr "En reparación ({0})"
 msgid "In Safari on a Mac, choose <0>File › Add to Dock</0>."
 msgstr "En Safari en una Mac, elige <0>Archivo › Añadir al Dock</0>."
 
+#: src/components/ai/advanced.tsx
+msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
+msgstr "En segundos, {usual} salvo que lo cambies. Un modelo local que primero tiene que cargarse puede necesitar más tiempo."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
 msgstr "En Configuración → Conexiones, crea un token que pueda leer y cambiar, solo para la ubicación del coche. Cópialo."
@@ -13826,6 +13873,10 @@ msgstr "ello"
 msgid "It answered {code}."
 msgstr "Respondió {code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "El servicio pidió a Kept que vaya más despacio. Inténtalo de nuevo en un minuto."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -14233,6 +14284,10 @@ msgstr "Su propio código (opcional)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Sus piezas se quedan donde están; solo desaparece la lista. Puedes deshacer esto durante 7 días."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Sus fotos y lo que se leyó de ellas también se van. Esto no se puede deshacer."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."
@@ -14808,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept se abre desde su propio icono, a pantalla completa y funciona sin conexión."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept crea una alerta aquí y envía un correo a los administradores de la instancia como máximo una vez al día, cuando algo del servidor necesita atención de una persona."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept crea una alerta aquí cuando algo del servidor necesita atención de una persona, y avisa a cada administrador de la instancia como máximo una vez al día, por los canales que eligió en sus ajustes de notificaciones."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -14934,6 +14989,10 @@ msgstr "Kept hasta {keptUntil}."
 #: src/components/ops/status-tiles.tsx
 msgid "Kept warns at {warnAt}%."
 msgstr "Kept advierte en {warnAt}%."
+
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "Kept se estaba reiniciando"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."
@@ -18313,6 +18372,10 @@ msgstr "¿Todavía no tienes cuenta? Pídele a alguien que use este Kept que te 
 msgid "No activity matches"
 msgstr "No hay actividad que coincida"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Ningún administrador se entera de las alertas: cada administrador de la instancia las tiene todas desactivadas, o nada de lo que eligió llega. Solo aparecen aquí."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "Aún no hay llamadas de IA"
@@ -19434,6 +19497,10 @@ msgstr "No hay nada aquí en la copia de este teléfono."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "Nada aquí coincide."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Nada de esto te llega ahora. Las alertas de administración solo aparecen en Admin → Alertas."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22323,6 +22390,10 @@ msgstr "clave privada guardada"
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "Privado para ti. Se elimina después de {days} días sin una pregunta nueva."
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Problemas con este servidor. Siempre aparecen también en Admin → Alertas."
+
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"
 msgstr "Código de barras del producto"
@@ -23309,6 +23380,14 @@ msgstr "Recordatorios y alertas"
 #: src/routes/_app/admin.status.tsx
 msgid "Reminders have stopped going out"
 msgstr "Los recordatorios han dejado de enviarse"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Recordatorios en un canal de Discord, con las mismas palabras que el correo de recordatorio."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Recordatorios en un canal de Slack, con las mismas palabras que el correo de recordatorio."
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
@@ -26908,8 +26987,8 @@ msgid "Starts at"
 msgstr "Empieza en"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "STARTTLS (143)"
-msgstr "STARTTLS (143)"
+msgid "STARTTLS ({starttlsPort})"
+msgstr "STARTTLS ({starttlsPort})"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/condition/reports-screen.tsx
@@ -27807,6 +27886,10 @@ msgstr "Eso fue una prueba con fotos falsas; La evaluación de Kept con fotos re
 msgid "That was already undone"
 msgstr "Eso ya se deshizo"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Ese webhook ya no existe. Quítalo aquí y agrega uno nuevo."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "Eso daría una clave de campo dos veces: un grupo o elemento superior ya tiene un campo que define este tipo. Elimina el conflicto primero."
@@ -28188,6 +28271,10 @@ msgstr "La importación se detuvo"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "La bandeja de entrada es para miembros"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "La URL del webhook entrante que te da Slack, como https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28872,6 +28959,10 @@ msgstr "El valor vuelve al anterior. Puedes deshacer esto durante 7 días."
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "La lista de vehículos proviene del servidor. Registrar una lectura sigue funcionando sin conexión."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "La URL del webhook que te da Discord, como https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -29750,8 +29841,8 @@ msgid "Title"
 msgstr "Título"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "TLS (993)"
-msgstr "TLS (993)"
+msgid "TLS ({tlsPort})"
+msgstr "TLS ({tlsPort})"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/timeline.tsx
@@ -31429,15 +31520,16 @@ msgstr "VIN"
 msgid "Violet"
 msgstr "Violeta"
 
+#: src/components/ai/advanced.tsx
+msgid "Wait for an answer"
+msgstr "Tiempo de espera de la respuesta"
+
 #: src/components/export/labels.ts
 msgid "Waiting"
 msgstr "Esperando"
 
-#: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider}, about {seconds} s"
-msgstr "Esperando por {provider}, aproximadamente {seconds} s"
-
 #: src/components/ai/status-line.tsx
+#: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, about {secs} s"
 msgstr "Esperando {provider}, aproximadamente {secs} s"
 
@@ -31741,6 +31833,10 @@ msgstr "Webhook guardado"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Secreto de webhook reemplazado"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL del webhook"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

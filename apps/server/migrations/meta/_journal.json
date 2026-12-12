@@ -1338,6 +1338,41 @@
       "when": 1796757570289,
       "tag": "0190_label_webhooks_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1796823357080,
+      "tag": "0191_ai_wait_seconds",
+      "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1796835934878,
+      "tag": "0192_discord_slack_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1796835943419,
+      "tag": "0193_discord_slack_channel_cap",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1796841600000,
+      "tag": "0194_drafts_off_the_agenda",
+      "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1796912743914,
+      "tag": "0195_admin_alert_preferences",
+      "breakpoints": true
     }
   ]
 }
