@@ -30,7 +30,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
-import { lastInCustomOrder, placeOrderSql } from './order.js';
+import { lastAmongTopFloors, lastInCustomOrder, placeOrderSql } from './order.js';
 import { allocateShortId } from './short-id.js';
 import { SizeBody } from './sizes.js';
 import {
@@ -354,8 +354,12 @@ export async function updatePlace(
     await c.client.query(`UPDATE public.places SET ${sets.join(', ')} WHERE id = $1`, values);
   }
   // Moved into a place in Custom order, it goes last there: a `sort` sent in the same PATCH is
-  // overridden (Move up / Move down set the position afterwards).
+  // overridden (Move up / Move down set the position afterwards). Made a floor at the top, by its
+  // kind or a move, it goes after the floors there the same way (#734).
   if (parentChanges) await lastInCustomOrder(c.client, id);
+  if (parentChanges || (body.kindKey !== undefined && body.kindKey !== before.kindKey)) {
+    await lastAmongTopFloors(c.client, before.locationId, [id]);
+  }
   const after = await requirePlace(c.client, id);
 
   const image = (p: PlaceRow) => {
@@ -578,6 +582,12 @@ export async function trashPlace(
         RETURNING p.id, old.parent_id AS was`,
       [holders, childParent, compartments],
     );
+    // A floor sent to the top goes after the floors there (#734).
+    await lastAmongTopFloors(
+      c.client,
+      loc,
+      places.map((r) => r.id),
+    );
     moved.push(...things.map((r) => r.id), ...places.map((r) => r.id));
     subjects.push(...things.map((r) => r.id));
     movedPlaces.push(...places.map((r) => ({ id: r.id, before: r.was, after: childParent })));
@@ -680,6 +690,12 @@ export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
                      WHERE q.id = p.parent_id AND q.deleted_at IS NOT NULL)
       RETURNING p.id, old.parent_id AS was_parent`,
     [restoredPlaces],
+  );
+  // A floor that went to the top goes after the floors there (#734).
+  await lastAmongTopFloors(
+    c.client,
+    loc,
+    orphanPlaces.map((r) => r.id),
   );
   const unplaced = await unplacedOf(c.client, loc);
   const { rows: orphanThings } = await c.client.query<Orphan>(

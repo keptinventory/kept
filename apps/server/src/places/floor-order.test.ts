@@ -3,6 +3,7 @@ import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { createLocation, eventsOf, type Json, type Loc, ok, own } from '../../test/things.js';
+import { placeOrderSql } from './order.js';
 
 // #694 (1.14.16): the floors at the top of a location have an order you change
 // (POST /api/v1/locations/:locationId/floors/reorder, "Order of the floors" on the location's
@@ -205,5 +206,106 @@ describe('a drag in a place in Custom order', () => {
       body: { placeId: s1, to: home.unplacedId },
     });
     expect(away.statusCode).toBe(404);
+  });
+});
+
+// #734: a place that becomes a floor at the top of a location other than by being made one (its
+// kind changed to Floor, moved to the top, or sent there by the trash or a restore) goes after the
+// floors already there, as a new floor does, instead of keeping its old `sort` and taking the
+// ground floor's place.
+describe('a place that becomes a floor at the top goes last', () => {
+  let flat: Loc;
+  const ids: Record<string, string> = {};
+
+  const make = async (name: string, kindKey: string, parentId: string | null = null) =>
+    ok(
+      await call(t, `/api/v1/locations/${flat.id}/places`, {
+        as: louis,
+        body: { name, kindKey, ...(parentId ? { parentId } : {}) },
+      }),
+      201,
+    ).id;
+  const patch = async (id: string, body: object) => {
+    const view = ok(await call(t, `/api/v1/places/${id}`, { as: louis, method: 'GET' }));
+    return ok(
+      await call(t, `/api/v1/places/${id}`, {
+        as: louis,
+        method: 'PATCH',
+        headers: { 'if-match': String((view as Json & { rowVersion: number }).rowVersion) },
+        body,
+      }),
+    );
+  };
+  const trash = (id: string, body: object = {}) =>
+    call(t, `/api/v1/places/${id}/trash`, { as: louis, body });
+  /** The floors at the top, in the order the map stacks them. */
+  const floors = async () =>
+    (
+      await own<{ id: string }>(
+        db,
+        `SELECT p.id FROM public.places p
+          WHERE p.location_id = $1 AND p.parent_id IS NULL AND p.kind_key = 'floor'
+            AND NOT p.is_unplaced AND p.deleted_at IS NULL
+          ORDER BY ${placeOrderSql('p')}`,
+        [flat.id],
+      )
+    ).map((r) => r.id);
+
+  beforeAll(async () => {
+    flat = await createLocation(t, db, ibrahim, 'complete', 'Flat');
+    await join(db, flat.id, louis.userId, 'member');
+    // Made before the floors, so it holds `sort` 0 and is older than all of them.
+    ids.study = await make('Study', 'room');
+    ids.ground = await make('Ground floor', 'floor');
+    ids.first = await make('First floor', 'floor');
+    ids.attic = await make('Attic', 'floor');
+  });
+
+  it('a room changed to a floor (the place form, PATCH) goes after the floors', async () => {
+    expect(await floors()).toEqual([ids.ground, ids.first, ids.attic]);
+    await patch(ids.study as string, { kindKey: 'floor' });
+    expect(await floors()).toEqual([ids.ground, ids.first, ids.attic, ids.study]);
+    // A rename, or any change that isn't to its kind or parent, keeps its position.
+    await patch(ids.ground as string, { name: 'Ground' });
+    expect(await floors()).toEqual([ids.ground, ids.first, ids.attic, ids.study]);
+  });
+
+  it('a floor moved to the top from inside a place goes after the floors', async () => {
+    const annex = await make('Annex', 'zone');
+    // A floor inside a place holds `sort` 0 there: at the top it would tie with the ground.
+    const annexFloor = await make('Annex floor', 'floor', annex);
+    await patch(annexFloor, { parentId: null });
+    expect((await floors()).at(-1)).toBe(annexFloor);
+  });
+
+  it('a floor the trash moves to the top goes after the floors', async () => {
+    const wing = await make('Wing', 'zone');
+    const wingFloor = await make('Wing floor', 'floor', wing);
+    ok(await trash(wing, { contents: 'move' }));
+    expect((await floors()).at(-1)).toBe(wingFloor);
+  });
+
+  it('a floor restored to the top, its place still in the trash, goes after the floors', async () => {
+    const tower = await make('Tower', 'zone');
+    const towerFloor = await make('Tower floor', 'floor', tower);
+    ok(await trash(towerFloor));
+    ok(await trash(tower));
+    ok(await call(t, `/api/v1/places/${towerFloor}/restore`, { as: louis, method: 'POST' }));
+    expect((await floors()).at(-1)).toBe(towerFloor);
+  });
+
+  it('a floor the trash’s Undo puts at the top, its place still in the trash, goes after the floors', async () => {
+    const barn = await make('Barn', 'zone');
+    const barnFloor = await make('Barn floor', 'floor', barn);
+    const res = await trash(barnFloor);
+    ok(res);
+    ok(await trash(barn));
+    ok(
+      await call(t, `/api/v1/audit/${res.headers['x-kept-audit-event'] as string}/undo`, {
+        as: louis,
+        body: {},
+      }),
+    );
+    expect((await floors()).at(-1)).toBe(barnFloor);
   });
 });
