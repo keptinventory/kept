@@ -49,6 +49,9 @@ die Handbücher eines Zimmers werden gleich benannt.
 - **Erfassungsmodi** (Gegenstand, Beleg, Etikett, Ablesung): mit KI-Verbindung füllt ein Beleg den Kauf aus,
   ein Etikett füllt Marke, Modell und Seriennummer aus, und vorgeschlagene Werte warten im **Eingang**
   darauf, dass du sie akzeptierst. Preise, Daten und Seriennummern werden niemals automatisch für dich angenommen.
+  Ein Beleg im **Eingang** kann stattdessen verworfen werden: Sofern sein Kauf nicht schon bestätigt
+  war, werden seine Fotos und das, was daraus gelesen wurde, gelöscht, und das lässt sich nicht
+  rückgängig machen.
 - **E-Mail-Eingang** (Standort-Einstellungen → E-Mail-Eingang, Besitzer und Administratoren): Kept überprüft einen Ordner eines
   Postfachs, das du bereits hast, über IMAP, alle 10 Minuten. Die Fotos und PDFs jeder Nachricht, oder deren Text
   wenn keine vorhanden sind, werden zu einem Entwurf-Beleg im **Eingang**. Nur E-Mails, die nachdem du

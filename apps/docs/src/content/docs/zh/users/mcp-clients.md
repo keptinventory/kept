@@ -143,7 +143,7 @@ Authorization    Bearer kpt_…
 
 **机架：** `update_place` 接受 `rack`（`units`、`numbering`、`width` 19 或 10、`mount` floor 或 wall），用于把位置设为机架或修改机架，像应用一样拒绝把单元数减到设备以下；`search_things` 能按单元地址找到设备，例如 `RACK1-U12`。`create_place_template` 和 `update_place_template` 接受机架 `layout`（`kind` `rack`、`units`、`width`、`numbering`、`mount`），不带隔层字段，`from` 可以复制一个机架模板，内置的或你自己的都行。
 
-**草稿。** `draft_thing` 接受 `add_thing` 的字段，新位置除外。每件物品作为草稿在[收件箱](/zh/users/everyday-use/)里等待，显示添加它的连接名称、购买信息和备注，直到你选择 **接受** 或 **丢弃**；在此之前，它的购买不计入 **统计洞察**。它不新建位置、标签和人员：物品放进按 id 指定的位置，否则为未摆放；Kept 没有的标签或 `belongs_to` 人员会被略过，并列在 `not_set` 中。回答里的 `inbox_url` 链接到收件箱。拥有 **读取和修改** 权限的个人令牌可以通过 REST 的 `POST /api/v1/inbox/drafts` 做同样的事。请求的新位置同样会被略过并列在 `not_set` 中；每个连接在一个空间里最多可以有 500 份等待中的草稿。
+**草稿。** `draft_thing` 接受 `add_thing` 的字段，新位置除外。每件物品作为草稿在[收件箱](/zh/users/everyday-use/#来自已连接应用的草稿)里等待，显示添加它的连接名称、购买信息和备注，直到你选择 **接受** 或 **丢弃**；在此之前，它的购买不计入 **统计洞察**。它不新建位置、标签和人员：物品放进按 id 指定的位置，否则为未摆放；Kept 没有的标签或 `belongs_to` 人员会被略过，并列在 `not_set` 中。回答里的 `inbox_url` 链接到收件箱。拥有 **读取和修改** 权限的个人令牌可以通过 REST 的 `POST /api/v1/inbox/drafts` 做同样的事。请求的新位置同样会被略过并列在 `not_set` 中；每个连接在一个空间里最多可以有 500 份等待中的草稿。
 
 搬家相关工具、`change_lifecycle`、`draft_thing`、`create_place_template`、`update_place_template`、`link_things`、`unlink_things`、`create_schedule` 和 `update_schedule` 只供已连接的应用使用；Kept 中的助手不使用它们。
 

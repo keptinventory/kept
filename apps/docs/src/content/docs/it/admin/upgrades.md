@@ -17,6 +17,14 @@ docker compose up -d
 La tua build da un checkout, invece: `git pull`, `docker build -t kept:local .`, poi
 `docker compose up -d` con `KEPT_IMAGE=kept:local`.
 
+Una risposta dell'assistente, una foto in lettura o un gruppo di alias in attesa dell'IA quando Kept
+si ferma viene restituito, non perso: la nuova versione lo riprende appena è in esecuzione, e la
+risposta continua dal suo ultimo passo. Solo un crash (il container terminato, l'host senza corrente)
+lascia quel lavoro in sospeso finché il suo job non scade, fino a circa 15 minuti per una risposta. Il
+servizio `kept` in `compose.yaml` dà a Kept 40 secondi per fermarsi (`stop_grace_period`), non i 10
+abituali di Docker: altro lavoro, come un backup, può richiedere fino a 30 secondi per finire. Se usi
+un tuo file compose, aggiungi la stessa riga.
+
 Anche un rilascio può cambiare `compose.yaml`; le sue note lo indicano. Scarica il file del rilascio sopra il tuo
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, oppure
 `compose.full.yaml` se usi quello); `.env` resta com'è.
