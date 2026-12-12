@@ -12,7 +12,7 @@ a location turns them on in **Location settings → What to track**
 - **[Locations, rooms and boxes](/users/locations/)**: homes, garages, storage units; places
   inside places. Move a box and what's in it moves too. A place tree you can widen or collapse,
   keep beside the page on a narrower window (never on a phone), and that keeps its place from page
-  to page.
+  to page. Drag things onto a place or a box in it to move them, several at once with Select.
 - **[Hide Personal](/users/locations/#hide-personal)**: take your Personal location out of the
   menu, Home, lists and search, and show it again any time.
 - **[A location's position](/users/locations/#its-position)**: set it from the phone or
@@ -64,7 +64,8 @@ a location turns them on in **Location settings → What to track**
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
   smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
-  printer's calibration with a test page. Module: Labels and QR codes.
+  printer's calibration with a test page. **Print the place** can be turned off for things that
+  move around. Module: Labels and QR codes.
 - **[Print to a webhook](/users/label-webhook/)**: **Print** sends a label's data to an address you set up, such as a script that drives your printer, instead of opening the browser's print dialog. One label per print. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.

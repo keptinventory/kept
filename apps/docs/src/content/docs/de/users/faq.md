@@ -28,8 +28,8 @@ falls du eine Kopie möchtest.
 
 ## Kann ich es ohne KI nutzen?
 
-Ja. Alles funktioniert außer dem Benennen von Dingen anhand von Fotos, dem Lesen von Belegen,
-dem Assistenten und der Suche nach Bedeutung. Ohne Anbieter warten erfasste Dinge im Eingang
+Ja. Alles funktioniert außer dem Benennen von Gegenständen anhand von Fotos, dem Lesen von Belegen,
+dem Assistenten und der Suche nach Bedeutung. Ohne Anbieter warten erfasste Gegenstände im Eingang
 auf einen Namen, und die Suche nutzt Stichwörter. Siehe [KI-Anbieter](/de/users/ai-providers/).
 
 ## Welche KI-Anbieter funktionieren, und wer bezahlt?
@@ -42,7 +42,7 @@ des Standortbesitzers abgerechnet, und du kannst die Kosten begrenzen. Siehe
 ## Funktioniert es offline?
 
 Auf einem Telefon mit installiertem Kept: Ja, zum Finden und Erfassen: Browsen, Suchen, Erfassen,
-Bewegen von Dingen, Ablesungen, Box-Kontrollen und Scannen von Etiketten. Änderungen an Details,
+Bewegen von Gegenständen, Ablesungen, Box-Kontrollen und Scannen von Etiketten. Änderungen an Details,
 Berichte, Importe und Exporte benötigen eine Verbindung. Was du offline tust, wird synchronisiert,
 wenn du wieder online bist. Siehe
 [Kept auf deinem Telefon](/de/users/phone-app/#was-offline-funktioniert).
@@ -62,13 +62,13 @@ mit 1 GB RAM und ein oder zwei CPU-Kernen (arm64) getestet. Siehe
 
 ## Wie viele Personen können ein Kept nutzen?
 
-Kept wird nach der Anzahl der Dinge dimensioniert, nicht nach Personen: die Ziele sind 10,000 Dinge an einem
+Kept wird nach der Anzahl der Gegenstände dimensioniert, nicht nach Personen: die Ziele sind 10,000 Gegenstände an einem
 Standort und 50,000 in einer Instanz; der 1-GB-Test verwendete 3,000 an einem Standort. Personen treten
 einem Standort per Einladung bei, und jeder Standort kann bis zu 20 verwaltete Konten für Personen
 ohne E-Mail umfassen. Siehe [Was wird benötigt](/de/install/hardware/) und
 [Personen einladen](/de/users/first-run/#5-leute-einladen).
 
-## Kann ich mehrere Haushalte führen oder nur einen Teil meiner Dinge teilen?
+## Kann ich mehrere Haushalte führen oder nur einen Teil meiner Gegenstände teilen?
 
 Ja. Jeder Standort (ein Zuhause, eine Garage, ein Lagerraum, das Haus der Eltern) wird einzeln geteilt,
 mit eigenen Mitgliedern und Rollen; das Teilen der Garage gibt nichts weiter frei. Eine Person
@@ -85,7 +85,7 @@ Beide behalten den Überblick darüber, was du besitzt und wo es ist. Kept hat z
 - **Offline-Nutzung** auf deinem Telefon, mit Etiketten, die du druckst und scannst.
 - **KI, falls du möchtest**: Erfassen anhand eines Fotos und ein MCP-Server für Assistenten.
 
-Es importiert ein Homebox-Backup, damit du es mit deinen eigenen Dingen ausprobieren kannst.
+Es importiert ein Homebox-Backup, damit du es mit deinen eigenen Gegenständen ausprobieren kannst.
 
 ## Kann ich von Homebox umziehen?
 

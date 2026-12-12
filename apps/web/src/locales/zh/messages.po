@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# 件物品使用它} other {# 件物品使用它}}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, =1 {已将 # 件物品移至 {1}} other {已将 # 件物品�
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {已将 # 件物品移至 {where}} other {已将 # 件物品移至 {where}}}"
@@ -15588,6 +15591,10 @@ msgstr "留空即可清除。"
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "留空即可：每个格子会根据外部尺寸算出内部尺寸。"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "经常挪动的物品可以不打印位置。扫码标签即可看到物品现在的位置。"
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -17718,7 +17725,7 @@ msgstr "已将{room}向右移动。"
 msgid "Moved {room} up."
 msgstr "已将 {room} 上移。"
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "已将 {what} 移至 {to}"
 
@@ -22292,6 +22299,10 @@ msgstr "打印页面尺寸"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "打印待处理标签（{n}）"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "打印位置"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -28631,6 +28642,10 @@ msgstr "两次输入的 PIN 码不一致，请重新输入新 PIN 码。"
 msgid "The place column separates places with"
 msgstr "位置列分隔多个位置的符号"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "位置不会打印。可在打印时更改。"
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "它所在的位置。轻点可返回该处。"
@@ -30938,7 +30953,9 @@ msgstr "在完成初始设置前，任何能打开此地址的人都可能尝试
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "在输入新验证器应用的验证码之前，你当前的验证器仍可正常使用。关闭此窗口不会做出任何更改。"
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

@@ -54,6 +54,12 @@ and scans more easily on small labels. Only Kept's own scanner reads a code-only
 camera shows just the text. Labels of both kinds keep working, and the choice is remembered on this
 browser, like the stock.
 
+**Print the place**, on by default: the place under each label's name, such as "Garage › Shelf
+2". Untick it for things that move around, so no label shows an old place: the name gets the room,
+and scanning the label shows where the thing is now. The choice is remembered on this browser, like
+the stock, and the print view has the same tick box, so you can change it when you reprint a batch
+or open one on another browser. Labels already printed don't change.
+
 ### Your own sheets
 
 A sheet that isn't in the list gets a template of its own: Settings → Account → **Labels** →

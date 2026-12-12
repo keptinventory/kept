@@ -3,13 +3,13 @@ title: Kurze IDs und Etiketten
 description: Sechsstellige IDs, Etiketten drucken auf Blättern, Rollen und Etikettiererband, was der Scanner mit jedem Code macht, den er liest, Scannen eines Codes ohne QR-Code und welchen Code Kept wo behält
 ---
 
-Wenn ein neues Ding auf den Server kommt, bekommt es eine kurze ID: sechs Buchstaben und Ziffern, wie `7KQ-4MZ`, die nie wiederverwendet wird. Bis dahin zeigt es **ID ausstehend**. Ein Etikett trägt die ID als Text und, auf allen Druckmaterialien außer schmalem Etikettiererband, in einem QR-Code, der das Ding öffnet. Ein Etikett behält seinen Code dauerhaft, sodass ein verlorengegangenes mit demselben Code nachgedruckt wird.
+Wenn ein neuer Gegenstand auf den Server kommt, bekommt er eine kurze ID: sechs Buchstaben und Ziffern, wie `7KQ-4MZ`, die nie wiederverwendet wird. Bis dahin zeigt er **ID ausstehend**. Ein Etikett trägt die ID als Text und, auf allen Druckmaterialien außer schmalem Etikettiererband, in einem QR-Code, der den Gegenstand öffnet. Ein Etikett behält seinen Code dauerhaft, sodass ein verlorengegangenes mit demselben Code nachgedruckt wird.
 
-Listen, Suchergebnisse und die ⌘K-Palette zeigen ein Ding bei seinem Namen. Sein Code erscheint dort als bernsteinfarbenes Etikettenband nur, sobald es ein gedrucktes Etikett hat: ein Etikett, das mit **Gut gedruckt?** bestätigt wurde, oder ein leeres Etikett, das dafür beansprucht wurde. Der Inhaltsbogen einer Umzugskiste zählt auch, sobald er auf die gleiche Weise bestätigt wurde ([Moving house](/de/users/moving/)). Bernstein bedeutet „dieses ist etikettiert“. Auf seiner eigenen Seite zeigt ein Ding oder Ort ohne gedrucktes Etikett seinen Code klein und grau, nach dem Rest; eines mit einem Etikett zeigt das Band. Ein Ding mit mehr als einem Etikett (zum Beispiel ein dafür beanspruchtes leeres Etikett) zeigt den Code des zuletzt gedruckten. Suche und Scanner finden ein Ding über jeden seiner Codes.
+Listen, Suchergebnisse und die ⌘K-Palette zeigen einen Gegenstand bei seinem Namen. Sein Code erscheint dort als bernsteinfarbenes Etikettenband nur, sobald er ein gedrucktes Etikett hat: ein Etikett, das mit **Gut gedruckt?** bestätigt wurde, oder ein leeres Etikett, das dafür beansprucht wurde. Der Inhaltsbogen einer Umzugskiste zählt auch, sobald er auf die gleiche Weise bestätigt wurde ([Moving house](/de/users/moving/)). Bernstein bedeutet „dieses ist etikettiert“. Auf seiner eigenen Seite zeigt ein Gegenstand oder Ort ohne gedrucktes Etikett seinen Code klein und grau, nach dem Rest; einer mit einem Etikett zeigt das Band. Ein Gegenstand mit mehr als einem Etikett (zum Beispiel ein dafür beanspruchtes leeres Etikett) zeigt den Code des zuletzt gedruckten. Suche und Scanner finden einen Gegenstand über jeden seiner Codes.
 
 ## Drucken
 
-**Drucken** (Etiketten im Menü, oder **Etikett** auf einem Ding): wähle, was zu drucken ist (eine Auswahl, **Alles etikettieren, was noch kein gedrucktes Etikett hat** an einem Ort oder Platz, oder ein **leeres Blatt**), wähle das **Etikettenmaterial**, lege fest, wo auf einem teilweise benutzten Blatt gestartet wird, und drucke aus dem Browser. Die **Blattvorschau** ist der Druck selbst, nur kleiner: dieselben QR-Codes, Namen und Orte, auf dieselben Zeilen umbrochen. Ein Name wird nie abgeschnitten: ein langer bricht um und seine Schrift wird kleiner, und einer, der immer noch nicht passt, wird vor dem Druck aufgelistet, mit einem Link zum Umbenennen. Die Seite ist auf das Papier des Blatts ohne Ränder eingestellt, sodass die Standardeinstellungen des Druckdialogs (Skalierung 100 %) jedes Etikett in seine Zelle setzen.
+**Drucken** (Etiketten im Menü, oder **Etikett** auf einem Gegenstand): wähle, was zu drucken ist (eine Auswahl, **Alles etikettieren, was noch kein gedrucktes Etikett hat** an einem Ort oder Platz, oder ein **leeres Blatt**), wähle das **Etikettenmaterial**, lege fest, wo auf einem teilweise benutzten Blatt gestartet wird, und drucke aus dem Browser. Die **Blattvorschau** ist der Druck selbst, nur kleiner: dieselben QR-Codes, Namen und Orte, auf dieselben Zeilen umbrochen. Ein Name wird nie abgeschnitten: ein langer bricht um und seine Schrift wird kleiner, und einer, der immer noch nicht passt, wird vor dem Druck aufgelistet, mit einem Link zum Umbenennen. Die Seite ist auf das Papier des Blatts ohne Ränder eingestellt, sodass die Standardeinstellungen des Druckdialogs (Skalierung 100 %) jedes Etikett in seine Zelle setzen.
 
 Die Etikettenmaterialien (mit **Einheiten** auf **Imperial** unter Einstellungen → Profil → Anzeige zeigt die Auswahl diese Größen in Zoll, auf zwei Dezimalstellen: die Etiketten des Letter-Blatts sind 2,63 × 1 in; gedruckt wird so oder so gleich):
 
@@ -27,6 +27,8 @@ Rollen und Band drucken ein Etikett pro Seite, in der Größe des Etiketts: im D
 Ein Standort kann jedes Etikett statt über den Druckdialog des Browsers an einen eigenen Dienst senden: siehe [Etiketten-Webhook](/de/users/label-webhook/).
 
 **Der QR-Code enthält**, unter dem Etikettenmaterial bei Materialien mit QR-Code: **Den Link** (die Voreinstellung), den jede Handykamera öffnet, oder **Nur den Code**: die kurze ID allein, ein viel kleinerer QR-Code, der sich auf kleinen Etiketten leichter drucken und scannen lässt. Ein Etikett nur mit dem Code liest nur der Scanner von Kept; eine Handykamera zeigt nur den Text. Etiketten beider Arten funktionieren weiter, und die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial.
+
+**Ort drucken**, standardmäßig an: der Ort unter dem Namen jedes Etiketts, etwa „Garage › Regal 2“. Schalte es aus für Gegenstände, die oft den Platz wechseln, damit kein Etikett einen alten Ort zeigt: Der Name bekommt den Platz, und ein Scan des Etiketts zeigt, wo der Gegenstand gerade ist. Die Wahl wird in diesem Browser gemerkt, wie das Etikettenmaterial, und die Druckansicht hat dasselbe Kästchen: Dort lässt sie sich beim Nachdruck eines Druckauftrags oder in einem anderen Browser ändern. Schon gedruckte Etiketten ändern sich nicht.
 
 ### Eigene Bögen
 
@@ -68,7 +70,7 @@ Etiketten liegen: Landen sie 1 mm zu weit rechts, gib quer −1 mm ein. Misst da
 
 ### Nach dem Drucken
 
-Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und protokolliert sie; von da an zeigen diese Dinge und Orte das bernsteinfarbene Band. **Letzte Chargen** zeigt, was jede enthält, wann und wo sie erstellt wurde und ob sie gedruckt hat; eine noch nicht bestätigte kann dort als **Gut gedruckt** oder **Nicht gedruckt** markiert werden und druckt mit denselben Codes nach. Druckt man dieselben Dinge erneut, während ihr Blatt noch unbestätigt ist, wird stattdessen dieses Blatt angeboten, nicht ein neues. Dinge, deren ID noch ausstehend ist, können noch nicht gedruckt werden.
+Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und protokolliert sie; von da an zeigen diese Gegenstände und Orte das bernsteinfarbene Band. **Letzte Chargen** zeigt, was jede enthält, wann und wo sie erstellt wurde und ob sie gedruckt hat; eine noch nicht bestätigte kann dort als **Gut gedruckt** oder **Nicht gedruckt** markiert werden und druckt mit denselben Codes nach. Druckt man dieselben Gegenstände erneut, während ihr Blatt noch unbestätigt ist, wird stattdessen dieses Blatt angeboten, nicht ein neues. Gegenstände, deren ID noch ausstehend ist, können noch nicht gedruckt werden.
 
 ## Scannen
 
@@ -78,12 +80,12 @@ Danach fragt **Gut gedruckt?** nach der Charge, die gerade gedruckt wurde, und p
 |---|---|
 | Ein Kept-Etikett für etwas, das du siehst | Öffnet es und markiert es gerade als gesehen |
 | Ein Kept-Code, gedruckt ohne QR-Code (schmales Band) | Öffnet es, aus dem Text gelesen, oder fragt zuerst **Ist das der Code?**, wenn das Lesen nicht eindeutig ist ([unten](#scannen-eines-codes-ohne-qr-code)) |
-| Ein leeres Etikett | Bietet **Neue Kiste hier**, **An ein vorhandenes Ding hängen** oder **An einen vorhandenen Ort hängen** (einen Raum, ein Regal oder einen Platz) an |
-| Ein Produktbarcode | Bietet an, es als neues Ding hinzuzufügen; mit vom Admin eingeschalteter Barcode-Suche wird es aus Open Food Facts, Open Products Facts oder Open Beauty Facts benannt |
-| Eine Seriennummer oder ein Asset-Tag, das ein Ding hat | Öffnet dieses Ding |
-| Ein Barcode, den ein Ding hat | Öffnet dieses Ding; bei mehreren Dingen wird gefragt, welches |
-| Ein Code, den noch nichts hat | Nennt seinen Typ und bietet an, es als neues Ding hinzuzufügen, wobei der Code als Barcode oder Seriennummer behalten wird |
-| Ein Homebox-Etikett, nach einem [Homebox-Import](/de/users/import-export/) | Öffnet das importierte Ding |
+| Ein leeres Etikett | Bietet **Neue Kiste hier**, **An einen vorhandenen Gegenstand hängen** oder **An einen vorhandenen Ort hängen** (einen Raum, ein Regal oder einen Platz) an |
+| Ein Produktbarcode | Bietet an, es als neuen Gegenstand hinzuzufügen; mit vom Admin eingeschalteter Barcode-Suche wird es aus Open Food Facts, Open Products Facts oder Open Beauty Facts benannt |
+| Eine Seriennummer oder ein Asset-Tag, das ein Gegenstand hat | Öffnet diesen Gegenstand |
+| Ein Barcode, den ein Gegenstand hat | Öffnet diesen Gegenstand; bei mehreren Gegenständen wird gefragt, welcher |
+| Ein Code, den noch nichts hat | Nennt seinen Typ und bietet an, es als neuen Gegenstand hinzuzufügen, wobei der Code als Barcode oder Seriennummer behalten wird |
+| Ein Homebox-Etikett, nach einem [Homebox-Import](/de/users/import-export/) | Öffnet den importierten Gegenstand |
 | Alles andere | Sagt, dass es kein Kept-Etikett ist |
 
 Ein für einen Ort beanspruchtes Etikett zeigt sich auf ihm als bernsteinfarbenes Band, wie eines, das für ihn gedruckt wurde. Beanspruchen funktioniert offline: es wartet auf dem Telefon, bis es synchronisiert, und wenn ein anderes Telefon dasselbe Etikett zuerst beansprucht hat, wird gesagt, was es hat. Mitglieder, Admins und Besitzer können beanspruchen; Betrachter können nicht.
@@ -92,7 +94,7 @@ Um einen Ort zu etikettieren, auf den du schon ein leeres Etikett geklebt hast, 
 
 Ein Etikett bleibt bei dem, worauf es klebt. Wenn [Fächer zusammengeführt werden](/de/users/locations/#fächer-zusammenführen-und-aufteilen), öffnen die Etiketten der entfernten Fächer das zusammengeführte Fach; eine Teilung gibt jedem sein Etikett zurück. Wenn Möbel [gedreht werden](/de/users/locations/#möbel-drehen), behält jedes Fach sein Etikett, egal ob es neu nummeriert wird oder nicht.
 
-Die Codes, die Kept liest, und wo ein neues Ding sie aufbewahrt:
+Die Codes, die Kept liest, und wo ein neuer Gegenstand sie aufbewahrt:
 
 | Code | Meist auf | Kept behält es als |
 |---|---|---|
@@ -110,10 +112,10 @@ Ein abgenutztes Etikett oder keine Kamera: **Code eingeben**. Die Capture-Kamera
 
 ### Scannen eines Codes ohne QR-Code
 
-Ein Etikett ohne QR-Code (schmales Band) scannt über seine gedruckte kurze ID. Richte **Scannen** auf den Code, sodass er etwa ein Drittel der Kamerabreite ausfüllt, und halte einen Moment still: Kept liest die sechs Zeichen aus dem Text und öffnet das Ding, wie es von einem QR-Code täte, und eine Meldung sagt, welchen Code es gelesen hat.
+Ein Etikett ohne QR-Code (schmales Band) scannt über seine gedruckte kurze ID. Richte **Scannen** auf den Code, sodass er etwa ein Drittel der Kamerabreite ausfüllt, und halte einen Moment still: Kept liest die sechs Zeichen aus dem Text und öffnet den Gegenstand, wie es von einem QR-Code täte, und eine Meldung sagt, welchen Code es gelesen hat.
 
 - **Auf dem Telefon, auch offline.** Das Lesen geschieht auf dem Telefon; das Bild wird nirgendwohin gesendet. Es funktioniert ohne Verbindung für alles in der Kopie des Telefons.
-- **Nie das falsche Ding.** Kept öffnet einen Code nur, wenn es jedes Zeichen zweimal hintereinander klar gelesen hat und der Code einer von deinen ist. Wenn es sich nicht sicher ist, zeigt es den gelesenen Code und was es öffnet, und fragt **Ist das der Code?**, bevor es öffnet. Ein Code, der zu keinem deiner Etiketten passt, öffnet nichts: **Erneut scannen** oder **Code eingeben**.
+- **Nie der falsche Gegenstand.** Kept öffnet einen Code nur, wenn es jedes Zeichen zweimal hintereinander klar gelesen hat und der Code einer von deinen ist. Wenn es sich nicht sicher ist, zeigt es den gelesenen Code und was es öffnet, und fragt **Ist das der Code?**, bevor es öffnet. Ein Code, der zu keinem deiner Etiketten passt, öffnet nichts: **Erneut scannen** oder **Code eingeben**.
 - **Nur Kepts eigener Druck.** Es liest die kurze ID so, wie Kept sie druckt, in seiner eigenen Schriftart. Ein Code, der per Hand in einen Etikettierer getippt wurde, in der Schrift des Etikettierers, liest vielleicht nicht: tippe ihn stattdessen ein.
 
 Nur **Scannen** liest gedruckte Codes. Scan-Sitzungen, die Kistenprüfung und die Erfassungskamera lesen
@@ -122,5 +124,5 @@ nur QR-Codes und Barcodes.
 ## Verwandte Themen
 
 - [Scan-Sitzungen](/de/users/scanning-sessions/) zum Scannen einer ganzen Kiste auf einmal.
-- [Tags](/de/users/tags/) um zu sagen, was ein Ding sonst noch ist.
+- [Tags](/de/users/tags/) um zu sagen, was ein Gegenstand sonst noch ist.
 - [Tägliche Nutzung](/de/users/everyday-use/) für das größere Bild.

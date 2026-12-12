@@ -10,7 +10,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 ## Inventario
 
 - **[Luoghi, stanze e scatole](/it/users/locations/)**: case, garage, unità di deposito; posti
-  dentro altri posti. Sposta una scatola e ciò che contiene si sposta con essa. Un albero di posti che puoi allargare, ridurre o tenere accanto alla pagina anche in una finestra più stretta (mai su un telefono), e che tiene il suo posto da una pagina all'altra.
+  dentro altri posti. Sposta una scatola e ciò che contiene si sposta con essa. Un albero di posti che puoi allargare, ridurre o tenere accanto alla pagina anche in una finestra più stretta (mai su un telefono), e che tiene il suo posto da una pagina all'altra. Trascina gli oggetti su un posto o una scatola dell'albero per spostarli, più di uno insieme con Seleziona.
 - **[Nascondi personale](/it/users/locations/#nascondi-personale)**: togli il tuo luogo personale dal
   menu, dalla Home, dagli elenchi e dalla ricerca, e mostralo di nuovo quando vuoi.
 - **[La posizione di un luogo](/it/users/locations/#la-sua-posizione)**: dal telefono o
@@ -59,7 +59,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Il grafo](/it/users/graph/)**: i posti, le scatole e gli oggetti di un luogo in 2D o 3D.
 - **[ID brevi ed etichette](/it/users/short-ids/)**: un ID breve e un codice QR su ogni scatola; scansionane uno per
   aprirla. Rotoli per etichettatrice o fogli da ufficio. Il codice QR contiene il link o **Solo il
-  codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. Modulo: Etichette e codici QR.
+  codice**, un codice QR più piccolo per le etichette piccole, che legge lo scanner di Kept. I tuoi modelli di foglio e la calibrazione di una stampante con pagina di prova. **Stampa il posto** si può togliere per gli oggetti che si spostano. Modulo: Etichette e codici QR.
 - **[Stampa verso un webhook](/it/users/label-webhook/)**: **Stampa** invia i dati di un'etichetta a un indirizzo che imposti, per esempio uno script che comanda la tua stampante, invece di aprire la finestra di stampa del browser. Un'etichetta per stampa. Modulo: Etichette e codici QR.
 - **[Sessioni di scansione](/it/users/scanning-sessions/)**: conta una mensola, impacchetta una scatola, sposta una pila, una
   scansione dopo l'altra.

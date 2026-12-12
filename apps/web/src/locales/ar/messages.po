@@ -447,6 +447,7 @@ msgstr "{0, plural, zero {لا يستخدمه أي شيء} one {يستخدمه �
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, zero {لم يُنقل شيء إلى {2}} one {نُقل شي�
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, zero {نُقل # شيء إلى {where}} one {نُقل شيء واحد إلى {where}} two {نُقل شيئان إلى {where}} few {نُقلت # أشياء إلى {where}} many {نُقل # شيئًا إلى {where}} other {نُقل # شيء إلى {where}}}"
@@ -15588,6 +15591,10 @@ msgstr "اتركه فارغًا لمسحه."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "اتركه فارغًا: تأخذ كل خانة مقاسها الداخلي من المقاس الخارجي."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "ألغِ تحديده للأشياء التي تتنقّل كثيرًا. مسح الملصق يُظهر مكان الشيء الآن."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -17718,7 +17725,7 @@ msgstr "نُقل «{room}» إلى اليمين."
 msgid "Moved {room} up."
 msgstr "نُقل «{room}» إلى الأعلى."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "نُقل «{what}» إلى «{to}»"
 
@@ -22292,6 +22299,10 @@ msgstr "مقاسات صفحات الطباعة"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "اطبع الملصقات المعلّقة ({n})"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "اطبع المكان"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -28631,6 +28642,10 @@ msgstr "رمزا PIN غير متطابقين. اكتب الرمز الجديد �
 msgid "The place column separates places with"
 msgstr "عمود المكان يفصل بين الأماكن بـ"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "المكان لا يُطبع على الملصق. غيّر ذلك عند الطباعة."
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "المكان الذي هو فيه. اضغط للعودة إليه."
@@ -30938,7 +30953,9 @@ msgstr "حتى يكتمل الإعداد، يمكن لأي شخص يفتح هذ�
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "حتى تُدخل رمزًا من التطبيق الجديد، يبقى تطبيقك الحالي يعمل. أغلق هذا ولن يتغير شيء."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

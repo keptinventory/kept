@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# objet l’utilise} other {# objets l’utilisent}}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, one {# objet déplacé vers {1}} other {# objets déplacés 
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {# objet déplacé vers {where}} other {# objets déplacés vers {where}}}"
@@ -15588,6 +15591,10 @@ msgstr "Laissez vide pour l’effacer."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Laissez vide : chaque compartiment prend son intérieur des dimensions extérieures."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Décochez-le pour les objets qui changent de place. Scanner l’étiquette montre où se trouve l’objet maintenant."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -17718,7 +17725,7 @@ msgstr "{room} déplacé vers la droite."
 msgid "Moved {room} up."
 msgstr "{room} déplacé vers le haut."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "Déplacé vers {to} : {what}"
 
@@ -22292,6 +22299,10 @@ msgstr "Formats de page à l’impression"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Imprimer les étiquettes en attente ({n})"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Imprimer l’emplacement"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -28631,6 +28642,10 @@ msgstr "Les PIN ne correspondent pas. Saisissez à nouveau le nouveau PIN."
 msgid "The place column separates places with"
 msgstr "La colonne emplacement sépare les emplacements par"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "L’emplacement n’est pas imprimé. Vous pouvez changer ce choix à l’impression."
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "L’endroit où il se trouve. Touchez pour y revenir."
@@ -30938,7 +30953,9 @@ msgstr "Tant que la configuration n’est pas terminée, toute personne pouvant 
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Tant que vous n’avez pas saisi un code de la nouvelle application, l’application actuelle continue de fonctionner. Fermez ceci et rien ne change."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

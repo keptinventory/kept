@@ -103,9 +103,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.
   [Sizes](https://keptinventory.info/users/locations/#sizes-does-it-fit-here) on things and places, so
   Kept says "Fits" or "Too wide by 4 cm" before you move something. A place tree you
-  can widen, collapse or keep beside the page, which keeps its place as you go. An icon of its own
-  for each location. Your own order for the places in a place and the floors of a location:
-  drag them, or use Move up and Move down. Hide your Personal location if you don't use it.
+  can widen, collapse or keep beside the page, which keeps its place as you go. Drag things onto it
+  to move them. An icon of its own for each location. Your own order for the places in a place and
+  the floors of a location: drag them, or use Move up and Move down. Hide your Personal location if
+  you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan
   if you have one; its places and things as a graph
   ([the map](https://keptinventory.info/users/location-map/)). Its shapes include a shelving unit
@@ -113,8 +114,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   aquarium and a stick vacuum ([map shapes](https://keptinventory.info/users/map-shapes/)).
 - **Labels and scanning.** Print label sheets with a short ID and a QR code, or a smaller QR code
   holding the code only, on built-in stocks or your own sheet templates, with a printer's
-  calibration and a test page; scan one to open the box it is on, or, in Move, the shelf or box
-  it goes to. Scan sessions count a shelf,
+  calibration and a test page, with or without the place under each name; scan one to open the
+  box it is on, or, in Move, the shelf or box it goes to. Scan sessions count a shelf,
   pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
   scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
   cameras; on a phone, sheets stay above the keyboard. On Android and computers, the installed

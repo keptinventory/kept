@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# đồ vật dùng nó} other {# đồ vật dùng nó
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, one {Đã chuyển # đồ vật đến {1}} other {Đã chu
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {Đã chuyển # đồ vật đến {where}} other {Đã chuyển # đồ vật đến {where}}}"
@@ -15588,6 +15591,10 @@ msgstr "Để trống để xóa nó."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Để trống: mỗi ngăn lấy kích thước bên trong từ kích thước bên ngoài."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Bỏ chọn cho đồ vật hay di chuyển. Quét nhãn sẽ thấy đồ vật đang ở đâu."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -17718,7 +17725,7 @@ msgstr "Đã di chuyển {room} sang phải."
 msgid "Moved {room} up."
 msgstr "Đã di chuyển {room} lên trên."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "Đã di chuyển {what} đến {to}"
 
@@ -22292,6 +22299,10 @@ msgstr "Kích thước trang in"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "In nhãn đang chờ ({n})"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "In vị trí"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -28631,6 +28642,10 @@ msgstr "Các mã PIN không khớp. Hãy nhập lại mã PIN mới."
 msgid "The place column separates places with"
 msgstr "Cột vị trí phân tách các vị trí bằng"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "Vị trí không được in. Bạn có thể đổi khi in."
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "Vị trí chứa nó. Nhấn để quay lại đó."
@@ -30938,7 +30953,9 @@ msgstr "Cho đến khi hoàn tất thiết lập, bất kỳ ai mở được đ
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Cho đến khi bạn nhập mã từ ứng dụng mới, ứng dụng hiện tại của bạn vẫn hoạt động. Đóng cửa sổ này thì không có gì thay đổi."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

@@ -10,7 +10,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 ## Inventar
 
 - **[Standorte, Räume und Boxen](/de/users/locations/)**: Häuser, Garagen, Lagerräume; Orte
-  in Orten. Bewege eine Box und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen und auch in schmaleren Fenstern neben der Seite halten kannst (nie auf einem Telefon), und der von Seite zu Seite seine Stelle behält.
+  in Orten. Bewege eine Box und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen und auch in schmaleren Fenstern neben der Seite halten kannst (nie auf einem Telefon), und der von Seite zu Seite seine Stelle behält. Ziehe Gegenstände auf einen Ort oder eine Kiste darin, um sie zu verschieben, mit Auswählen mehrere auf einmal.
 - **[Persönlich ausblenden](/de/users/locations/#persönlich-ausblenden)**: nimm deinen Standort „Persönlich“ aus dem
   Menü, der Startseite, Listen und Suche heraus und zeige ihn jederzeit wieder an.
 - **[Die Position eines Standorts](/de/users/locations/#seine-position)**: vom Telefon oder
@@ -23,42 +23,42 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Serverschränke](/de/users/locations/#serverschränke)**: ein Serverschrank in Höheneinheiten
   (HE), mit dem, was in welcher Einheit sitzt, auf seiner Seite und der Karte. Zwei Geräte in einer
   Einheit, oder über den oberen Rand hinaus, werden abgelehnt. Geräte per Ziehen oder Tastatur verschieben, etwas auf freie Einheiten einbauen und die Adresse einer Einheit scannen oder suchen, `RACK1-U12`. Über MCP setzt `move_thing` ein Gerät beim Verschieben auf eine Einheit.
-- **[Maße](/de/users/locations/#maße-passt-es-hier-hinein)**: Maße für Dinge und Orte, Fächer mit Maßen aus ihrem Möbel und
+- **[Maße](/de/users/locations/#maße-passt-es-hier-hinein)**: Maße für Gegenstände und Orte, Fächer mit Maßen aus ihrem Möbel und
   eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
-  Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
-- **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
+  Serverschrank verglichen; die Karte zeichnet Gegenstände in ihrer Größe.
+- **[Gegenstände](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst. **Details** zeigt nur die Felder, die einen
   Wert haben; wer bearbeiten kann, sieht **Größe** weiterhin, um sie anzugeben.
-- **[Verschieben per Scan](/de/users/everyday-use/#dinge-verschieben)**: in **Verschieben** liest **Etikett scannen** das
+- **[Verschieben per Scan](/de/users/everyday-use/#gegenstände-verschieben)**: in **Verschieben** liest **Etikett scannen** das
   Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
 - **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
   desselben Orts oder derselben Kiste blättern, auch mit `[` und `]`; **Speichern und weiter**
   bearbeitet sie nacheinander.
-- **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Ding, mit einer
+- **[Fotos, Belege, Anleitungen und Garantien](/de/users/photos-paperwork/)**: an jedem Gegenstand, mit einer
   Unterlagenbibliothek; Dateien behalten einen Namen, den du wählst; du wählst das Titelbild und die Reihenfolge der Fotos. Modul: Belege und Garantien, Unterlagen.
 - **[Ablegen zum Hinzufügen](/de/users/photos-paperwork/)**: Fotos und Dateien auf die Seite eines
-  Dings ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
-- **[Käufe](/de/users/things/)**: wann und wo ein Ding gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
-  und seine Belege, bearbeitbar von der Seite des Dings.
+  Gegenstands ziehen; Fotos kommen zu seinen Fotos, andere Dateien in die Unterlagen.
+- **[Käufe](/de/users/things/)**: wann und wo ein Gegenstand gekauft wurde, der Preis, Gesamtbetrag und Steuer des Belegs
+  und seine Belege, bearbeitbar von der Seite des Gegenstands.
 - **[Eigene Reihenfolge](/de/users/locations/)**: die Orte in einem Ort und die Etagen eines Standorts in die Reihenfolge bringen, die du willst: zieh sie, oder nimm Nach oben und Nach unten. Die Karte stapelt die Etagen in dieser Reihenfolge.
 - **[Titelbilder für Orte](/de/users/locations/)**: ein Raum, ein Möbelstück oder ein Fach zeigt
   sein eigenes Foto im Raster, in der Suche und auf der Karte.
 - **[Raumfotos](/de/users/room-photos/)**: fotografiere einen Raum, einen Schrank oder ein Regal; Kept listet
   auf, was darin ist, als Entwürfe zur Bestätigung. Benötigt einen KI-Anbieter.
-- **[Die Tabellenansicht](/de/users/spreadsheet/)**: viele Dinge auf einmal, in einer Tabelle bearbeitet.
+- **[Die Tabellenansicht](/de/users/spreadsheet/)**: viele Gegenstände auf einmal, in einer Tabelle bearbeitet.
 - **[Suche](/de/users/search/)**: Teil eines Namens, eine Seriennummer, der Text eines Belegs; wo jeder Treffer ist.
 - **[Schlagwörter](/de/users/tags/)**: über Orte und Typen hinweg; die Seite eines Schlagworts listet seine Gegenstände oder zeigt sie als Fotoraster.
 
-## Dinge finden
+## Gegenstände finden
 
 - **[Die Standortkarte](/de/users/location-map/)**: jeder Standort in 3D, mit Stockwerken, Räumen in ihrer
   echten Größe (ab 50 cm), Möbeln und ihren Fächern, und was darin ist. Startet aus einem Grundriss, wenn du einen hast. Größen in Metern oder in Fuß und Zoll. Zu ihren [Formen](/de/users/map-shapes/)
   gehören ein Regal, bemessen nach Breite, Tiefe, Höhe und Regalböden, eine Kücheninsel nach Breite, Tiefe und Höhe,
   eine Wasserfilteranlage, ein Backofen, ein Geschirrspüler, ein Ecksofa, eine Gitarre, ein Aquarium und ein Akku-Staubsauger.
-- **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
+- **[Der Graph](/de/users/graph/)**: Orte, Boxen und Gegenstände eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Der QR-Code enthält den Link oder **Nur den Code**,
-  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
+  einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. **Ort drucken** lässt sich für Gegenstände ausschalten, die oft den Platz wechseln. Modul: Etiketten und QR-Codes.
 - **[Auf einen Webhook drucken](/de/users/label-webhook/)**: **Drucken** sendet die Daten eines Etiketts an eine Adresse, die du einrichtest, etwa ein Skript, das deinen Drucker ansteuert, statt den Druckdialog des Browsers zu öffnen. Ein Etikett pro Druck. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
@@ -72,13 +72,13 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Erinnerungen und einer höflichen Nachricht zum Kopieren. Ausleiher brauchen kein Konto. Jeder
   Gegenstand zeigt, wer ihn der Reihe nach hatte, wie er zurückkam und wer ihn zurückgenommen hat.
   Modul: Verleihen.
-- **[Kits und Übergaben](/de/users/kits/)**: verleihe eine Box mit allem, was drin ist; jedes Ding kommt über
+- **[Kits und Übergaben](/de/users/kits/)**: verleihe eine Box mit allem, was drin ist; jeder Gegenstand kommt über
   seinen eigenen Eintrag zurück. Ein Kit merkt sich, was hineingehört.
 - **[Umzug](/de/users/moving/)**: nummerierte Boxen, ein Etikett und ein Inhaltsblatt für jede,
   im Transporter verfolgt, beim Auspacken per Scan. Funktioniert offline. Modul: Umzug.
 - **[Erinnerungen und Benachrichtigungen](/de/users/reminders/)**: Garantien, Services, Dokumente, Leihgaben und
   niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Admin-Warnungen erreichen jeden Instanz-Admin über die Kanäle, die er wählt. Modul: Erinnerungen.
-- **Was zur Neige geht**: ein Minimum pro Ding; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
+- **Was zur Neige geht**: ein Minimum pro Gegenstand; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
 - **[Fahrzeuge und Maschinen](/de/users/vehicles/)**: Zählerstände, Services, Kraftstoff und Betriebskosten.
   Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Modul: Fahrzeuge, Kraftstoff.
 - **Passwörter und Codes**: geheime Felder, verborgen bis jemand Berechtigtes eines aufdeckt, und protokolliert.
@@ -117,8 +117,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 ## KI, optional
 
 - **[KI-Anbieter](/de/users/ai-providers/)**: dein eigener Anbieter oder keiner: OpenAI, Anthropic, Google,
-  OpenRouter, Groq oder ein lokaler Server wie [Ollama](/de/admin/ollama/). Erfassung entwirft aus einem Foto ein
-  Ding; du bestätigst es. Wie lange Kept auf eine Antwort wartet, stellst du je Anbieter ein, für ein
+  OpenRouter, Groq oder ein lokaler Server wie [Ollama](/de/admin/ollama/). Erfassung entwirft aus einem Foto einen
+  Gegenstand; du bestätigst ihn. Wie lange Kept auf eine Antwort wartet, stellst du je Anbieter ein, für ein
   langsames lokales Modell.
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
