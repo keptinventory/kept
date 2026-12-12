@@ -83,7 +83,7 @@ mit `draft_thing` als Entwürfe hinzufügen, statt sie sofort anzulegen. Jeder w
 Erfassung im Eingang, mit einer Zeile, welche Verbindung ihn hinzugefügt hat, und dem Händler,
 Datum, Preis und den Notizen, die sie gelesen hat. Prüfe sie, dann **Übernehmen**, um den
 Gegenstand mit seinem Kauf anzulegen, oder **Verwerfen**. Bis du übernimmst, zählt sein Kauf nicht
-in **Einblicke**. Was eine App geschrieben hat, erscheint als Text, genau so, wie sie es schrieb.
+in **Einblicke**. Die Karte zeigt auch die anderen Felder, die sie gesetzt hat, etwa Menge, Größe, Ablaufdatum oder Schlagwörter, und verlinkt für die eigenen Felder ihres Typs auf die Seite des Gegenstands. Eine Garantie, Ausleihe oder ein Zeitplan an einem Entwurf erscheint nicht als fällig und schickt keine Erinnerung, bis du ihn übernimmst. Was eine App geschrieben hat, erscheint als Text, genau so, wie sie es schrieb.
 
 ## Kurz-IDs und Etiketten
 

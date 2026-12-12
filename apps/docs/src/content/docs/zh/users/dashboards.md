@@ -24,6 +24,7 @@ description: 在仪表盘上显示 Kept 的数量。可直接复制粘贴的 Hom
 - 每个数量与 Kept 首页上的相同，范围是令牌能访问的空间。
 - 某个空间中的 `null`：该功能模块在那里未开启（`lentOut` 和 `borrowedIn` 对应借出，`lowStock` 对应耗材）。`totals` 只累加适用的空间，所以始终是数字。
 - 不含物品名称，也不含金额。
+- `things` 和 `unplaced` 不计入在收件箱中等待的草稿。
 
 把令牌保存在仪表盘的密钥配置中，不要放在你会分享的文件里。每个示例都使用 `https://kept.example.org`：换成你的 Kept 地址。
 

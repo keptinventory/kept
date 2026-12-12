@@ -17,7 +17,7 @@ Les importations et les exportations se trouvent dans **Paramètres → Importer
 
 Chaque importation est vérifiée avant d'écrire quoi que ce soit : **Vérifier l'import** montre **Ce que l'import fera**, ligne par ligne, avec la raison de tout ce qu'elle saute. Puis elle s'exécute avec une barre de progression. Vous pouvez quitter la page ; l'importation se poursuit, et Paramètres → Importer montre le chemin parcouru. Si elle s'arrête, **Reprendre** continue depuis la dernière ligne. **Annuler l'import** conserve ce qui a déjà été importé.
 
-Lancer à nouveau la même importation saute ce qu'elle a déjà fait entrer, de sorte qu'une nouvelle exécution ne crée jamais de doublons. Une archive (un ZIP) peut aller jusqu'à 5 Go. Les objets importés arrivent confirmés, et non dans la Réception.
+Lancer à nouveau la même importation saute ce qu'elle a déjà fait entrer, de sorte qu'une nouvelle exécution ne crée jamais de doublons. Une archive (un ZIP) peut aller jusqu'à 5 Go. Les objets importés arrivent confirmés, et non dans la Réception. Les brouillons d'un export Kept restent des brouillons (voir plus bas).
 
 ### Un tableur (CSV)
 
@@ -137,6 +137,8 @@ Un export Kept arrive toujours comme **un nouveau lieu**, avec ses objets, empla
 **États des lieux** reviennent avec leurs jours, notes, pièces et photos, et chaque photo conserve l'heure à laquelle Kept l'a reçue pour la première fois. Un rapport terminé revient terminé à la même heure, et reste verrouillé. Sur le nouveau serveur, les photos et la fin sont au nom de la personne qui les a importées ; l'historique montre toujours qui a fait quoi avant l'importation.
 
 **Déménagements** reviennent avec leurs boîtes : le numéro, l'état et la pièce de destination de chaque boîte, et un déménagement fait est refait. Un déménagement vers un autre lieu entre comme un déménagement à l'intérieur du nouveau, avec ses pièces à choisir à nouveau.
+
+**Les brouillons** restent des brouillons : un objet qui attend dans la Réception, issu d'une capture ou d'une application connectée, attend aussi dans la Réception du nouveau lieu, avec son achat, tout comme un reçu encore à vérifier.
 
 Un export fait par un Kept plus récent que le serveur dans lequel vous importez peut être refusé : mettez ce serveur à jour d'abord.
 

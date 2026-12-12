@@ -20,7 +20,7 @@ Jeder Import wird geprüft, bevor etwas geschrieben wird: **Import prüfen** zei
 machen wird**, Zeile für Zeile, mit dem Grund für alles, was übersprungen wird. Dann läuft er mit einem Fortschrittsbalken.
 Du kannst die Seite verlassen; der Import läuft weiter, und Einstellungen → Import zeigt, wie weit er gekommen ist. Bricht er ab, macht **Fortsetzen** ab der letzten Zeile weiter. **Import abbrechen** behält, was schon importiert wurde.
 
-Einen Import erneut laufen zu lassen überspringt, was er schon geholt hat, also gibt ein erneuter Lauf nie Duplikate. Ein Archiv (ein ZIP) kann bis zu 5 GB groß sein. Importierte Gegenstände kommen bestätigt an, nicht im Eingang.
+Einen Import erneut laufen zu lassen überspringt, was er schon geholt hat, also gibt ein erneuter Lauf nie Duplikate. Ein Archiv (ein ZIP) kann bis zu 5 GB groß sein. Importierte Gegenstände kommen bestätigt an, nicht im Eingang. Entwürfe in einem Kept-Export bleiben Entwürfe (siehe unten).
 
 ### Eine Tabelle (CSV)
 
@@ -167,6 +167,8 @@ Ein Kept-Export kommt immer als **Ein neuer Standort**, mit seinen Gegenständen
 **Zustandsprotokolle** kommen mit ihren Tagen, Notizen, Räumen und Fotos zurück, und jedes Foto behält die Zeit, die Kept es zuerst erhalten hat. Ein beendetes Protokoll kommt zur gleichen Zeit beendet zurück und bleibt gesperrt. Auf dem neuen Server stehen die Fotos und die Fertigstellung unter dem Namen der Person, die sie importiert hat; der Verlauf zeigt weiter, wer vor dem Import jedes Ding getan hat.
 
 **Umzüge** kommen mit ihren Kisten zurück: die Nummer jeder Kiste, ihr Zustand und der Raum, in den sie geht, und ein erledigter Umzug ist wieder erledigt. Ein Umzug zu einem anderen Standort kommt als Umzug innerhalb des neuen, mit seinen Räumen, die neu zu wählen sind.
+
+**Entwürfe** bleiben Entwürfe: Ein Gegenstand, der im Eingang wartet, aus einer Erfassung oder von einer verbundenen App, wartet auch im Eingang des neuen Standorts, mit seinem Kauf, und ebenso ein Beleg, der noch zu prüfen ist.
 
 Ein Export, der von einem neueren Kept gemacht wurde als der Server, in den du importierst, kann abgelehnt werden: aktualisiere zuerst diesen Server.
 

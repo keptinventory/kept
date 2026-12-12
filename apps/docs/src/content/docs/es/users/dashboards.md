@@ -24,6 +24,7 @@ Un panel puede mostrar lo que necesitas en Kept: vencido, vence pronto, expira, 
 - Cada conteo es el que está en el Inicio de Kept, para las ubicaciones que alcanza el token.
 - `null` en una ubicación: ese módulo está apagado allí (Préstamos para `lentOut` y `borrowedIn`, Consumibles para `lowStock`). `totals` suma las ubicaciones donde aplica, así que siempre son números.
 - Sin nombres de objetos, sin dinero.
+- `things` y `unplaced` no cuentan los borradores que esperan en la Bandeja de entrada.
 
 Guarda el token en los secretos del panel, no en un archivo que compartas. Cada ejemplo usa `https://kept.example.org`: pon la dirección de tu Kept.
 

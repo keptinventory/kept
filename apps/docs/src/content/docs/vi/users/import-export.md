@@ -18,7 +18,7 @@ Nhập và xuất nằm trong **Cài đặt → Nhập** và **Cài đặt → X
 
 Mỗi lần nhập đều được kiểm tra trước khi ghi bất cứ thứ gì: **Kiểm tra lần nhập** hiển thị **Lần nhập sẽ làm gì**, từng hàng, với lý do cho bất cứ thứ gì nó bỏ qua. Sau đó nó chạy với thanh tiến trình. Bạn có thể rời trang; việc nhập tiếp tục, và Cài đặt → Nhập cho thấy đã tiến bao xa. Nếu nó dừng, **Tiếp tục** chạy tiếp từ hàng cuối. **Hủy lần nhập** giữ những gì đã nhập.
 
-Chạy lại cùng một lần nhập bỏ qua những gì đã đưa vào, nên chạy lại không bao giờ tạo bản sao. Một tệp nén (ZIP) lên đến 5 GB. Đồ vật nhập vào đến đã được xác nhận, không vào Hộp thư đến.
+Chạy lại cùng một lần nhập bỏ qua những gì đã đưa vào, nên chạy lại không bao giờ tạo bản sao. Một tệp nén (ZIP) lên đến 5 GB. Đồ vật nhập vào đến đã được xác nhận, không vào Hộp thư đến. Bản nháp trong bản xuất Kept vẫn là bản nháp (xem bên dưới).
 
 ### Một bảng tính (CSV)
 
@@ -158,6 +158,8 @@ người nào không được mời bởi việc nhập, nên mời từng ngư�
 **Báo cáo tình trạng** về với ngày, ghi chú, phòng và ảnh, và mỗi ảnh giữ lúc Kept nhận nó lần đầu. Báo cáo xong về xong cùng lúc, và vẫn khóa. Trên máy chủ mới, ảnh và lúc xong dưới tên người nhập; lịch sử vẫn cho ai làm gì trước nhập.
 
 **Chuyển nhà** về với hộp: số hộp, trạng thái và phòng nó đến, và chuyển nhà xong xong lại. Chuyển nhà đến địa điểm khác vào như chuyển nhà trong cái mới, với phòng chọn lại.
+
+**Bản nháp** vẫn là bản nháp: đồ vật đang chờ trong Hộp thư đến, từ một lần chụp hay từ một ứng dụng đã kết nối, cũng chờ trong Hộp thư đến của địa điểm mới, cùng giao dịch mua của nó, và biên lai còn chờ xem lại cũng vậy.
 
 Bản xuất bởi Kept mới hơn máy chủ bạn nhập vào có thể bị từ chối: cập nhật máy chủ đó trước.
 
