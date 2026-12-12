@@ -6,6 +6,9 @@
  * (labels/png.ts), through the share sheet where the browser shares files. The PNG is made
  * ahead, so a press shares in its own turn (iOS refuses a share that waited).
  *
+ * With "Print the place" off (#695, labels/print-place.ts) the preview leaves the place out as the
+ * print does, and a line under it says so, so the missing place is no mystery.
+ *
  * The thing page's Label card (from md) and its Label sheet (phones) show it. On demand
  * (vite.config.ts ON_DEMAND_ENTRIES): it reads the server only.
  */
@@ -21,7 +24,9 @@ import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
 import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import { useLabelMeasure } from '@/components/labels/fit';
 import { LabelCell } from '@/components/labels/label-cell';
+import { cellMetrics } from '@/components/labels/layout';
 import { labelPngs, shareOrDownload } from '@/components/labels/png';
+import { usePrintPlace } from '@/components/labels/print-place';
 import { useQrContent, useQrEncoder } from '@/components/labels/qr';
 import { DEFAULT_STOCK, rememberedStock, useStockText } from '@/components/labels/stock-picker';
 import { useLabelStocks, useLocationAccount } from '@/components/labels/stocks';
@@ -51,6 +56,7 @@ export default function LabelPreview() {
   const stockText = useStockText();
   const encode = useQrEncoder();
   const qr = useQrContent();
+  const place = usePrintPlace();
   const { measure } = useLabelMeasure();
   const [stockKey] = useState(rememberedStock);
   const own = useLabelStocks(useLocationAccount(thing.locationId));
@@ -75,7 +81,18 @@ export default function LabelPreview() {
   const [shareable] = useState(() => canShareType('kept-label.png', 'image/png'));
   const prepared = useQuery({
     // What the QR holds is in the key, so a new choice makes new PNGs.
-    queryKey: ['labels', 'pngs', 'thing', thing.id, stock.key, qr, label?.code, label?.name],
+    queryKey: [
+      'labels',
+      'pngs',
+      'thing',
+      thing.id,
+      stock.key,
+      qr,
+      place,
+      label?.code,
+      label?.name,
+      label?.path,
+    ],
     queryFn: () => labelPngs(stock, label ? [label] : []),
     enabled: shareable && !!label,
     staleTime: Number.POSITIVE_INFINITY,
@@ -109,6 +126,9 @@ export default function LabelPreview() {
     );
   const zoom = WIDTH / ((stock.cell.w * 96) / 25.4);
   const { title } = stockText(stock);
+  // The place this stock would print, left out by "Print the place". Not with a webhook: it
+  // always sends the place, and the receiver's template decides (payload.ts).
+  const placeLeftOut = !viaWebhook && !place && cellMetrics(stock).place && !!label.path?.trim();
   return (
     <div className="grid justify-items-start gap-3">
       <figure className="m-0 grid gap-1.5">
@@ -124,7 +144,14 @@ export default function LabelPreview() {
             </div>
           </div>
         </div>
-        <figcaption className="text-small text-ink-2">{title}</figcaption>
+        <figcaption className="grid text-small text-ink-2">
+          <span>{title}</span>
+          {placeLeftOut ? (
+            <span data-slot="label-place-off">
+              <Trans>The place is left out. Change this when you print.</Trans>
+            </span>
+          ) : null}
+        </figcaption>
       </figure>
       <div className="flex flex-wrap gap-2">
         {viaWebhook ? (

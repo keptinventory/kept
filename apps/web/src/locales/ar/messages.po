@@ -15575,6 +15575,10 @@ msgstr "اتركه فارغًا لمسحه."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "اتركه فارغًا: تأخذ كل خانة مقاسها الداخلي من المقاس الخارجي."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "ألغِ تحديده للأشياء التي تتنقّل كثيرًا. مسح الملصق يُظهر مكان الشيء الآن."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -22271,6 +22275,10 @@ msgstr "مقاسات صفحات الطباعة"
 msgid "Print pending labels ({n})"
 msgstr "اطبع الملصقات المعلّقة ({n})"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "اطبع المكان"
+
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
 msgstr "اطبع صفحة الاختبار على ورق عادي، وضعها على ورقة ملصقات أمام ضوء، وانظر كم تبعد علامات التقاطع عن منتصف الملصقات. إن طُبعت أبعد يمينًا بـ 1 مم، فأزِح الطباعة −1 مم بالعرض."
@@ -28604,6 +28612,10 @@ msgstr "رمزا PIN غير متطابقين. اكتب الرمز الجديد �
 #: src/components/import/choices-step.tsx
 msgid "The place column separates places with"
 msgstr "عمود المكان يفصل بين الأماكن بـ"
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "المكان لا يُطبع على الملصق. غيّر ذلك عند الطباعة."
 
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."

@@ -28,6 +28,8 @@ Una ubicación puede enviar cada etiqueta a un servicio propio en lugar de usar 
 
 **El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
 
+**Imprimir el lugar**, activado por defecto: el lugar bajo el nombre de cada etiqueta, como «Garaje › Estante 2». Desmárcalo para objetos que cambian de sitio, así ninguna etiqueta muestra un lugar antiguo: el nombre gana el espacio, y al escanear la etiqueta ves dónde está el objeto ahora. La elección se recuerda en este navegador, como el stock, y la vista de impresión tiene la misma casilla, así que puedes cambiarla al reimprimir un lote o al abrirlo en otro navegador. Las etiquetas ya impresas no cambian.
+
 ### Tus propias hojas
 
 Una hoja que no está en la lista recibe su propia plantilla: Configuración → Cuenta →

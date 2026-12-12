@@ -15575,6 +15575,10 @@ msgstr "Leave it empty to clear it."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Leave it empty: each compartment takes its inside from the outside."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Leave it off for things that move around. Scanning the label shows where a thing is now."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -22271,6 +22275,10 @@ msgstr "Print page sizes"
 msgid "Print pending labels ({n})"
 msgstr "Print pending labels ({n})"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Print the place"
+
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
 msgstr "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -28604,6 +28612,10 @@ msgstr "The PINs don’t match. Type the new PIN again."
 #: src/components/import/choices-step.tsx
 msgid "The place column separates places with"
 msgstr "The place column separates places with"
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "The place is left out. Change this when you print."
 
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
