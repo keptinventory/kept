@@ -28527,7 +28527,7 @@ msgid "The place column separates places with"
 msgstr "Cột vị trí phân tách các vị trí bằng"
 
 #: src/components/things/label-preview.tsx
-msgid "The place is left out. Change it when you print."
+msgid "The place is left out. Change this when you print."
 msgstr "Vị trí không được in. Bạn có thể đổi khi in."
 
 #: src/components/hints/hint-copy.ts

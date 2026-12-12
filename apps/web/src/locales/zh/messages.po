@@ -28527,7 +28527,7 @@ msgid "The place column separates places with"
 msgstr "位置列分隔多个位置的符号"
 
 #: src/components/things/label-preview.tsx
-msgid "The place is left out. Change it when you print."
+msgid "The place is left out. Change this when you print."
 msgstr "位置不会打印。可在打印时更改。"
 
 #: src/components/hints/hint-copy.ts

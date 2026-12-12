@@ -491,7 +491,7 @@ describe("a thing's label preview", () => {
     await within(sheet).findByRole('img', { name: /^The label as it prints/ });
     return sheet;
   }
-  const HINT = 'The place is left out. Change it when you print.';
+  const HINT = 'The place is left out. Change this when you print.';
 
   it('with "Print the place" on, shows the place and no hint', async () => {
     const sheet = await openLabel();

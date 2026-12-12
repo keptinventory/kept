@@ -28527,8 +28527,8 @@ msgid "The place column separates places with"
 msgstr "La colonna posto separa i posti con"
 
 #: src/components/things/label-preview.tsx
-msgid "The place is left out. Change it when you print."
-msgstr "Il posto non viene stampato. Puoi cambiarlo quando stampi."
+msgid "The place is left out. Change this when you print."
+msgstr "Il posto non viene stampato. Puoi cambiare questa scelta quando stampi."
 
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."

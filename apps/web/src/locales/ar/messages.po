@@ -28527,7 +28527,7 @@ msgid "The place column separates places with"
 msgstr "عمود المكان يفصل بين الأماكن بـ"
 
 #: src/components/things/label-preview.tsx
-msgid "The place is left out. Change it when you print."
+msgid "The place is left out. Change this when you print."
 msgstr "المكان لا يُطبع على الملصق. غيّر ذلك عند الطباعة."
 
 #: src/components/hints/hint-copy.ts

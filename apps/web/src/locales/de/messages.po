@@ -28527,7 +28527,7 @@ msgid "The place column separates places with"
 msgstr "Die Ort-Spalte trennt Orte mit"
 
 #: src/components/things/label-preview.tsx
-msgid "The place is left out. Change it when you print."
+msgid "The place is left out. Change this when you print."
 msgstr "Der Ort wird weggelassen. Ändern lässt sich das beim Drucken."
 
 #: src/components/hints/hint-copy.ts

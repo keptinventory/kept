@@ -126,8 +126,9 @@ export default function LabelPreview() {
     );
   const zoom = WIDTH / ((stock.cell.w * 96) / 25.4);
   const { title } = stockText(stock);
-  // The place this stock would print, left out by "Print the place".
-  const placeLeftOut = !place && cellMetrics(stock).place && !!label.path?.trim();
+  // The place this stock would print, left out by "Print the place". Not with a webhook: it
+  // always sends the place, and the receiver's template decides (payload.ts).
+  const placeLeftOut = !viaWebhook && !place && cellMetrics(stock).place && !!label.path?.trim();
   return (
     <div className="grid justify-items-start gap-3">
       <figure className="m-0 grid gap-1.5">
@@ -147,7 +148,7 @@ export default function LabelPreview() {
           <span>{title}</span>
           {placeLeftOut ? (
             <span data-slot="label-place-off">
-              <Trans>The place is left out. Change it when you print.</Trans>
+              <Trans>The place is left out. Change this when you print.</Trans>
             </span>
           ) : null}
         </figcaption>
