@@ -72,8 +72,6 @@ description: إعداد البريد الصادر وإشعارات الويب ا
 
 منذ الإصدار 1.14.15 يمكن للأشخاص أيضًا إضافة قنوات **Discord** و**Slack**، فيستطيع أي مستخدم أن يجعل الخادم يرسل طلبات POST إلى `discord.com` و`hooks.slack.com`، كما إلى `api.telegram.org` في Telegram. إن كانت حركة الخروج مقيدة بقائمة سماح، فاسمح بهذين المضيفين.
 
-منذ الإصدار 1.14.15 يمكن للأشخاص أيضًا إضافة قنوات **Discord** و**Slack**، فيستطيع أي مستخدم أن يجعل الخادم يرسل طلبات POST إلى `discord.com` و`hooks.slack.com`، كما إلى `api.telegram.org` في Telegram. إن كانت حركة الخروج مقيدة بقائمة سماح، فاسمح بهذين المضيفين.
-
 ## Apprise
 
 يصل [Apprise](https://github.com/caronc/apprise) إلى Discord وSlack وMatrix وSignal وPushover وأكثر من ١٠٠ خدمة أخرى. يتحدث Kept إلى خادم **Apprise API** تشغّله بجانبه، ولا يعرض **إضافة Apprise** على الأشخاص إلا عندما يشير `KEPT_APPRISE_URL` إلى خادم منها:
