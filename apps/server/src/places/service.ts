@@ -516,6 +516,10 @@ export async function trashPlace(
   let movedOut: {
     moved_thing_ids: string[];
     moved_place_ids: string[];
+    /** Where each place moved out stood among its siblings (its `sort`), for Undo to put it back
+     * in a place's Custom order and the floors' order (#734 moves a floor sent to the top). Not in
+     * a trash recorded by 1.14.15 or before: Undo then restores the parent only. */
+    moved_place_sorts: { id: string; sort: number }[];
     moved_to: { place_id: string | null; container_id: string | null; parent_id: string | null };
     /** What came out of a compartment rather than the place itself: id → the compartment. */
     moved_from?: Record<string, string>;
@@ -575,11 +579,11 @@ export async function trashPlace(
         RETURNING t.id, old.place_id AS was`,
       [holders, thingPlace, thingContainer],
     );
-    const { rows: places } = await c.client.query<{ id: string; was: string }>(
+    const { rows: places } = await c.client.query<{ id: string; was: string; sort: number }>(
       `UPDATE public.places p SET parent_id = $2::uuid
         WHERE p.parent_id = ANY ($1::uuid[]) AND p.deleted_at IS NULL
           AND NOT (p.id = ANY ($3::uuid[]))
-        RETURNING p.id, old.parent_id AS was`,
+        RETURNING p.id, old.parent_id AS was, old.sort AS sort`,
       [holders, childParent, compartments],
     );
     // A floor sent to the top goes after the floors there (#734).
@@ -597,6 +601,7 @@ export async function trashPlace(
     movedOut = {
       moved_thing_ids: things.map((r) => r.id),
       moved_place_ids: places.map((r) => r.id),
+      moved_place_sorts: places.map((r) => ({ id: r.id, sort: r.sort })),
       moved_to: { place_id: thingPlace, container_id: thingContainer, parent_id: childParent },
       ...(Object.keys(from).length > 0 ? { moved_from: from } : {}),
     };
