@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: прострочено з {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} додано через з’єднання, <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}, {count} додано, <0>{where}</0>"
 
@@ -4457,6 +4461,14 @@ msgstr "Додано шаблон"
 msgid "Added by <0>{0}</0>"
 msgstr "Додано <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Додано через з’єднання"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Додано через з’єднання {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "Додано до переїзду як коробка"
@@ -5936,6 +5948,7 @@ msgstr "Нижнє поле"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"

@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: متأخر منذ {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}، أُضيف {count}، <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}، {count} لقطة، <0>{where}</0>"
 
@@ -4457,6 +4461,14 @@ msgstr "أُضيف قالب"
 msgid "Added by <0>{0}</0>"
 msgstr "أضافه <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "أضافه اتصال"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "أضافه الاتصال {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "أُضيف إلى انتقال كصندوق"
@@ -5936,6 +5948,7 @@ msgstr "الهامش السفلي"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"

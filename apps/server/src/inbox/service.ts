@@ -53,6 +53,8 @@ import { type InboxItem, ITEM_COLUMNS, type ItemRow, itemsOf, LIVE_SUBJECT } fro
 // anything else, and anything in a location the caller can't write (inbox_items' policy), is
 // the same 404 as a random id.
 //
+// - accept (draft): a connection's draft (#501, drafts.ts) confirms the draft purchase it came
+//   with (`purchase.confirm`, not undone by the accept's undo: the purchase is the person's now).
 // - accept (draft): the accepted suggestions and `set` are one `thing.update` (undoable, D150)
 //   with `review_state = 'confirmed'` and the field provenance in the same event, so undoing it
 //   puts the draft back. A vehicle card's `document` suggestion becomes an
@@ -365,12 +367,42 @@ export async function accept(ctx: Ctx, id: string, expected: number, body: Accep
   if (accepted.includes('document')) {
     await acceptDocument(ctx, thing, byField.get('document') as Suggestion);
   }
+  await confirmDraftPurchase(ctx, item);
   await patchPayload(ctx.client, item.id, {
     suggestions: suggestions.filter((s) => !accepted.includes(s.field) && !rejected.has(s.field)),
     decided: { accepted, rejected: [...rejected] },
   });
   await resolveItem(ctx, item, Object.keys(set).length > 0 ? 'edited' : 'accepted');
   return {};
+}
+
+/**
+ * A draft that came with its own purchase (a connection's draft, #501: inbox/drafts.ts) brings
+ * it in with it: the purchase the item names, while it is still a draft, becomes confirmed,
+ * audited `purchase.confirm` as a receipt's is. Insights count it from then on. Any other draft
+ * names no purchase, and a receipt's purchase is confirmed by its own review, never here.
+ */
+export async function confirmDraftPurchase(
+  ctx: Pick<Ctx, 'tx' | 'client' | 'scope' | 'requestId'>,
+  item: ItemRow,
+): Promise<void> {
+  if (item.kind !== 'draft' || !item.purchase_id) return;
+  const { rows } = await ctx.client.query<{ id: string }>(
+    `UPDATE public.purchases SET review_state = 'confirmed'
+      WHERE id = $1 AND location_id = $2 AND review_state = 'draft' RETURNING id`,
+    [item.purchase_id, item.location_id],
+  );
+  if (!rows[0]) return;
+  await audited(ctx.tx, {
+    locationId: item.location_id,
+    actor: actor(ctx.scope),
+    action: 'purchase.confirm',
+    entity: { type: 'purchase', id: item.purchase_id },
+    before: { review_state: 'draft' },
+    after: { review_state: 'confirmed' },
+    ...(item.thing_id ? { subjects: [item.thing_id] } : {}),
+    requestId: ctx.requestId,
+  });
 }
 
 const DocumentValue = z.object({ kind: z.enum(DOCUMENT_KINDS), expiresOn: z.iso.date() });

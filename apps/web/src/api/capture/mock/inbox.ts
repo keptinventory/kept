@@ -108,6 +108,7 @@ export function inboxRoutes(state: MockState): MockRoute[] {
               model: t.model,
               colour: t.colour,
               serial: t.serial,
+              notes: t.notes ?? null,
               photos: photos ?? [],
               fieldStatus: fieldStatus ?? {},
             },

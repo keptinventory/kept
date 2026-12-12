@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: overdue since {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} added, <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}, {count} captured, <0>{where}</0>"
 
@@ -4457,6 +4461,14 @@ msgstr "Added a template"
 msgid "Added by <0>{0}</0>"
 msgstr "Added by <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Added by a connection"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Added by the connection {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "Added to a move as a box"
@@ -5936,6 +5948,7 @@ msgstr "Bottom margin"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"

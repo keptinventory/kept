@@ -1,3 +1,4 @@
+import { newId } from '@kept/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { KeptApp } from '../http/app.js';
@@ -13,7 +14,10 @@ import {
   retryRoom,
   SeenBody,
 } from '../room/review.js';
+import { applyTemplate } from '../templates/service.js';
+import { CreateBody } from '../things/validate.js';
 import { BulkBody, BulkResultSchema, bulk, registerInboxUndo } from './bulk.js';
+import { insertDraft } from './drafts.js';
 import {
   CandidatesQuery,
   CandidatesSchema,
@@ -43,6 +47,7 @@ import { InboxItemSchema, InboxPageSchema, InboxQuery, listInbox } from './view.
 // apps/web/src/api/capture/mock/inbox.ts.
 //
 // GET  /api/v1/inbox?locationId&mine&kind&batchId&q&cursor&limit → InboxPage          (view.ts)
+// POST /api/v1/inbox/drafts {POST /things' body}                  → 201 {itemId, thingId} (drafts.ts)
 // POST /api/v1/inbox/bulk {ids, action, typeId?, to?, tagIds?}   → {results, undo?}   (bulk.ts)
 // GET  /api/v1/inbox/:id/candidates?line                         → {things}           (receipt.ts)
 // POST /api/v1/inbox/:id/accept {accept?, reject?, set?}         → {}                 (service.ts)
@@ -68,6 +73,7 @@ const ActionResult = z.object({
 });
 const RestoreResult = z.object({ outcome: z.enum(['applied', 'needs_review', 'dropped']) });
 const Empty = z.object({}).optional();
+const DraftCreated = z.object({ itemId: z.uuid().nullable(), thingId: z.uuid() });
 
 /** The "To review" inbox. Registered by http/routes.ts; add routes here, never there. */
 export async function inboxRoutes(app: KeptApp, deps: InventoryDeps): Promise<void> {
@@ -81,6 +87,23 @@ export async function inboxRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
       scopedRead(pools, req, (tx, client, scope) =>
         listInbox(tx, client, scope, deps.files, req.query, paginate(req.query)),
       ),
+  );
+
+  // #501: a thing as a draft that waits here for a person, the REST twin of the MCP tool
+  // draft_thing. POST /things' body; open to a write token (tokens/access.ts), so a script that
+  // reads purchase emails can leave each one for a person to check. Its undo is a capture's.
+  app.post(
+    '/api/v1/inbox/drafts',
+    { schema: { body: CreateBody, response: { 201: DraftCreated } } },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => {
+        const ctx = { tx, client, scope, requestId: req.id, jobs: deps.jobs, files: deps.files };
+        const body = req.body.templateId
+          ? await applyTemplate(client, req.body.templateId, req.body.locationId, req.body)
+          : req.body;
+        const made = await insertDraft(ctx, body, { batchId: newId() });
+        return { status: 201, body: { itemId: made.itemId, thingId: made.thingId } };
+      }),
   );
 
   app.post(

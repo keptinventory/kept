@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: vencido desde {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} añadido, <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}, {count} capturado, <0>{where}</0>"
 
@@ -4457,6 +4461,14 @@ msgstr "Añadió una plantilla"
 msgid "Added by <0>{0}</0>"
 msgstr "Agregado por <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Añadido por una conexión"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Añadido por la conexión {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "Agregado a un movimiento como caja"
@@ -5936,6 +5948,7 @@ msgstr "Margen inferior"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"

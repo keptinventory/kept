@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}：自 {when} 起已逾期"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}，已添加 {count} 件，<0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}，已录入 {count} 件，<0>{where}</0>"
 
@@ -4457,6 +4461,14 @@ msgstr "已添加模板"
 msgid "Added by <0>{0}</0>"
 msgstr "由 <0>{0}</0> 添加"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "由外部连接添加"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "由外部连接 {who} 添加"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "已作为箱子添加到搬家"
@@ -5936,6 +5948,7 @@ msgstr "下边距"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
