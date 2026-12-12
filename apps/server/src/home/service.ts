@@ -56,7 +56,8 @@ import { switchedOn } from '../locations/views.js';
 // GET /agenda's counts (agenda/query.ts, the same rows), and `agendaBySource` splits each by
 // source, so the web opens Schedules when every item of a row is a schedule and Expiring
 // otherwise. `lentOut` and `borrowedIn` are the open loans on live things in the locations with
-// Lending on, out and in (GET /loans?state=open's `counts.out` and `counts.in`).
+// Lending on, out and in (GET /loans?state=open's `counts.out` and `counts.in`), except that a
+// draft's loan waits until the draft is accepted (#730), as its agenda row does.
 //
 // Step 7 (last in the attention order): `lowStock`, the live things in use below their "keep at
 // least" (quantity < minimum) in the locations with Consumables on, as GET
@@ -271,14 +272,14 @@ async function facts(client: pg.ClientBase, labelsOn: readonly string[]): Promis
   return row;
 }
 
-/** Open loans on live things where Lending is on, out and in (D56, D57). */
+/** Open loans on live things where Lending is on, out and in (D56, D57); drafts left out (#730). */
 async function openLoans(client: pg.ClientBase): Promise<{ out: number; in: number }> {
   const { rows } = await client.query<{ out: number; in: number }>(
     `SELECT count(*) FILTER (WHERE o.direction = 'out')::int AS out,
             count(*) FILTER (WHERE o.direction = 'in')::int AS in
        FROM public.loans o
        JOIN public.things t ON t.id = o.thing_id
-      WHERE o.returned_at IS NULL AND t.deleted_at IS NULL
+      WHERE o.returned_at IS NULL AND t.deleted_at IS NULL AND t.review_state <> 'draft'
         AND kept.module_on(o.location_id, 'lending') AND ${notHidden('o.location_id')}`,
   );
   return rows[0] ?? { out: 0, in: 0 };

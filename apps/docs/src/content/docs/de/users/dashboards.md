@@ -29,7 +29,7 @@ denselben Aufruf.
   Verbrauchsgüter bei `lowStock`). `totals` addiert die Standorte, wo es gilt, also sind sie
   immer Zahlen.
 - Keine Namen von Gegenständen, kein Geld.
-- `things` und `unplaced` zählen keine Entwürfe, die im Eingang warten.
+- `things`, `unplaced`, `lentOut` und `borrowedIn` zählen keine Entwürfe, die im Eingang warten.
 
 Bewahre den Token in den Secrets des Dashboards, nicht in einer Datei, die du teilst. Jedes Beispiel nutzt
 `https://kept.example.org`: trage die Adresse deines Kept ein.

@@ -29,7 +29,7 @@ la stessa chiamata.
   Consumabili per `lowStock`). `totals` somma i luoghi dove si applica, quindi sono
   sempre numeri.
 - Niente nomi di oggetti, niente soldi.
-- `things` e `unplaced` non contano le bozze che aspettano in In arrivo.
+- `things`, `unplaced`, `lentOut` e `borrowedIn` non contano le bozze che aspettano in In arrivo.
 
 Tieni il token nei segreti della dashboard, non in un file che condividi. Ogni esempio usa
 `https://kept.example.org`: metti l'indirizzo del tuo Kept.

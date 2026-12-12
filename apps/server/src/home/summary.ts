@@ -13,7 +13,8 @@ import { notHidden } from '../locations/hidden.js';
 // the same caller (home/summary.test.ts checks it):
 // - overdue, due, expiring: the agenda view's rows of that state, low stock left out
 //   (agenda/query.ts LISTED_SOURCES); the view already pauses a source whose module is off;
-// - lentOut, borrowedIn: open loans on live things, null where Lending is off;
+// - lentOut, borrowedIn: open loans on live things, drafts left out (#730), null where Lending
+//   is off;
 // - lowStock: things in use below their minimum, null where Consumables is off;
 // - uncertain, longUnseen (the location's own months), unplaced (drafts left out);
 // - things: the things in use, as a location card counts them, drafts left out: a draft waiting
@@ -116,7 +117,7 @@ export async function summaryOf(client: pg.ClientBase): Promise<SummaryResponse>
               count(*) FILTER (WHERE o.direction = 'in')::int AS borrowed_in
          FROM public.loans o
          JOIN public.things t ON t.id = o.thing_id
-        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL
+        WHERE o.returned_at IS NULL AND t.deleted_at IS NULL AND t.review_state <> 'draft'
         GROUP BY o.location_id
      ),
      st AS (

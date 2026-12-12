@@ -30,7 +30,7 @@ the same call.
   Consumables for `lowStock`). `totals` add up the locations where it applies, so they are
   always numbers.
 - No names of things, no money.
-- `things` and `unplaced` leave out drafts waiting in the Inbox.
+- `things`, `unplaced`, `lentOut` and `borrowedIn` leave out drafts waiting in the Inbox.
 
 Keep the token in the dashboard's secrets, not in a file you share. Each example uses
 `https://kept.example.org`: put your Kept's address.
