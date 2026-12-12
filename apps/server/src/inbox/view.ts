@@ -1,5 +1,6 @@
 import {
   type CAPTURE_MODES,
+  CONDITIONS,
   canonicalAmount,
   EXTRACTION_STATUSES,
   INBOX_KINDS,
@@ -14,6 +15,7 @@ import { type PageRequest, pageOf } from '../http/conventions.js';
 import { forbidden, invalid } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 import { namedOrShown } from '../locations/hidden.js';
+import { SizeSchema, sizeForView } from '../places/sizes.js';
 import { RoomViewSchema, roomViews } from '../room/view.js';
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { type Gate, gateFor } from '../serialize/gates.js';
@@ -113,6 +115,20 @@ export const InboxItemSchema = z.object({
     serial: z.string().nullable(),
     /** What the notes say, as written (a connection's draft carries them, #501). */
     notes: z.string().nullable(),
+    // #730: the rest of what Accept takes, so the person sees it before accepting. Null (or
+    // empty) when not set. Its type's own fields are counted only (`customSet`): their values
+    // are gated by field (money, secrets) on the thing's page, which the card links to.
+    barcode: z.string().nullable(),
+    condition: z.enum(CONDITIONS).nullable(),
+    aliases: z.record(z.string(), z.array(z.string())),
+    belongsTo: z.object({ id: z.uuid(), displayName: z.string() }).nullable(),
+    manualUrl: z.string().nullable(),
+    expiresOn: z.string().nullable(),
+    /** A consumable's minimum (its stock rule). */
+    keepAtLeast: z.number().nullable(),
+    acquiredFrom: z.string().nullable(),
+    size: SizeSchema.nullable(),
+    customSet: z.number().int(),
     photos: z.array(Photo),
     fieldStatus: z.record(z.string(), FieldStatus),
   }).optional(),
@@ -451,6 +467,17 @@ type ThingExtra = {
   serial: string | null;
   notes: string | null;
   field_status: Record<string, { state?: string; confidence?: number }> | null;
+  barcode: string | null;
+  condition: (typeof CONDITIONS)[number] | null;
+  aliases: Record<string, string[]> | null;
+  person_id: string | null;
+  person_name: string | null;
+  manual_url: string | null;
+  expires_on: string | null;
+  keep_at_least: number | null;
+  acquired_from: string | null;
+  size: unknown;
+  custom_set: number;
 };
 
 type ExtractionRow = CallRow & {
@@ -546,8 +573,15 @@ export async function itemsOf(
   if (thingIds.length > 0) {
     const { rows: ex } = await client.query<ThingExtra>(
       `SELECT t.id, t.brand_id, b.name AS brand_name, t.model, t.colour, t.serial, t.notes,
-              t.field_status
+              t.field_status, t.barcode, t.condition, t.aliases,
+              t.belongs_to_person_id AS person_id, p.display_name AS person_name, t.manual_url,
+              t.expires_on::text AS expires_on, r.min_quantity::float8 AS keep_at_least,
+              t.acquired_from, t.size,
+              (SELECT count(*)::int FROM jsonb_each(coalesce(t.custom, '{}'::jsonb)) e
+                WHERE e.value NOT IN ('null'::jsonb, '""'::jsonb, '[]'::jsonb)) AS custom_set
          FROM public.things t LEFT JOIN public.brands b ON b.id = t.brand_id
+         LEFT JOIN public.people p ON p.id = t.belongs_to_person_id
+         LEFT JOIN public.stock_rules r ON r.thing_id = t.id
         WHERE t.id = ANY ($1::uuid[])`,
       [thingIds],
     );
@@ -794,6 +828,19 @@ export async function itemsOf(
         colour: extra.colour,
         serial: extra.serial,
         notes: extra.notes,
+        barcode: extra.barcode,
+        condition: extra.condition,
+        aliases: extra.aliases ?? {},
+        belongsTo:
+          extra.person_id && extra.person_name
+            ? { id: extra.person_id, displayName: extra.person_name }
+            : null,
+        manualUrl: extra.manual_url,
+        expiresOn: extra.expires_on,
+        keepAtLeast: extra.keep_at_least,
+        acquiredFrom: extra.acquired_from,
+        size: sizeForView(extra.size),
+        customSet: extra.custom_set,
         photos: photos.get(row.id) ?? [],
         fieldStatus,
       };

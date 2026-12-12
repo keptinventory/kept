@@ -315,6 +315,64 @@ describe('draft_thing', () => {
     expect((await inbox(t, talia, `locationId=${home.id}`)).statusCode).toBe(403);
   });
 
+  it('shows on its Inbox card every other field Accept takes, when set (#730)', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const people = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.people (owner_account_id, display_name) VALUES ($1, 'Peter')
+       RETURNING id`,
+      [home.accountId],
+    );
+    const data = await drafted(asToken(louis, tok), {
+      items: [
+        kettle({
+          name: 'Water filter cartridges',
+          type: 'Batteries',
+          quantity: 2,
+          condition: 'new',
+          barcode: '5901234123457',
+          aliases: ['Filter jug'],
+          belongs_to: 'Peter',
+          manual_url: 'https://example.com/manual.pdf',
+          expires_on: '2027-06-01',
+          keep_at_least: 1,
+          acquired_from: 'A gift',
+          size: [250, 120, 280],
+          tags: ['Kitchen'],
+        }),
+      ],
+    });
+    const id = data.things[0].id as string;
+    const item = await listed(louis, id);
+    expect(item?.thing).toMatchObject({
+      quantity: 2,
+      tags: [{ name: 'Kitchen' }],
+      condition: 'new',
+      barcode: '5901234123457',
+      belongsTo: { id: people[0]?.id, displayName: 'Peter' },
+      manualUrl: 'https://example.com/manual.pdf',
+      expiresOn: '2027-06-01',
+      keepAtLeast: 1,
+      acquiredFrom: 'A gift',
+      size: { outside: { w: 250, d: 120, h: 280 } },
+      customSet: 0,
+    });
+    expect(Object.values(item?.thing?.aliases ?? {}).flat()).toEqual(['Filter jug']);
+    // A draft with none of them set says nothing of them.
+    const bare = await drafted(asToken(louis, tok), { items: [{ name: 'Plain jar' }] });
+    expect((await listed(louis, bare.things[0].id as string))?.thing).toMatchObject({
+      condition: null,
+      barcode: null,
+      belongsTo: null,
+      manualUrl: null,
+      expiresOn: null,
+      keepAtLeast: null,
+      acquiredFrom: null,
+      size: null,
+      customSet: 0,
+    });
+  });
+
   it('accept makes it a thing with every field, through the Inbox’s own accept, and confirms its purchase', async () => {
     const tok = await token(louis, 'write', [home.id]);
     const data = await drafted(asToken(louis, tok), { items: [kettle({ quantity: 3 })] });
