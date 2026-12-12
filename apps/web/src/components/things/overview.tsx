@@ -17,6 +17,7 @@ import { KeepAtLeastSection } from '@/components/consumables/lazy';
 import { readableKey } from '@/components/history/labels';
 import { useOfferUndo } from '@/components/history/undo';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
+import { Markdown } from '@/components/markdown/markdown';
 import { Pill, Section } from '@/components/page';
 import { GearSheet } from '@/components/places/rack-lazy';
 import { BrandMark } from '@/components/registries/brand-mark';
@@ -61,16 +62,14 @@ export function Overview({
     <div className="@container">
       <div className="grid items-start gap-5 lg:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid min-w-0 gap-5">
-          {/* The owner's own words lead (#671). Only a note with something in it: a blank one
-              leaves no section and no gap. The form has the notes while editing. */}
+          {/* The owner's own words lead (#671), in Markdown (#613). Only a note with something in
+              it: a blank one leaves no section and no gap. The form has the notes while editing. */}
           {thing.notes?.trim() && !editing ? (
             <Section title={t`Notes`}>
-              <p
-                dir="auto"
-                className="m-0 whitespace-pre-wrap rounded-[10px] border border-line bg-surface p-3.5 text-[15px] text-ink [overflow-wrap:anywhere]"
-              >
-                {thing.notes}
-              </p>
+              <Markdown
+                text={thing.notes}
+                className="rounded-[10px] border border-line bg-surface p-3.5 text-[15px] text-ink"
+              />
             </Section>
           ) : null}
           {/* #672: only rows with a value; with none left, no section, as for notes. A writer always

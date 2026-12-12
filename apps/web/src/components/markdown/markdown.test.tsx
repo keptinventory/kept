@@ -1,0 +1,173 @@
+/**
+ * Notes in Markdown (#613), as they render: each element the notes support, and the security
+ * set: nothing a note says becomes HTML, a script, an event handler, a link to anything but
+ * http, https or mailto, or an image that loads.
+ */
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { expectLogicalOnly, renderUI } from '@/test/render';
+import { Markdown } from './markdown';
+
+async function show(text: string, locale: 'en' | 'ar' = 'en') {
+  const view = await renderUI(
+    <div data-testid="note">
+      <Markdown text={text} />
+    </div>,
+    { locale },
+  );
+  return { ...view, note: screen.getByTestId('note') };
+}
+
+/** Everything in the note that could run or load something. */
+function hostile(root: HTMLElement) {
+  const handlers = [...root.querySelectorAll('*')].flatMap((el) =>
+    [...el.attributes].filter((a) => a.name.toLowerCase().startsWith('on')).map((a) => a.name),
+  );
+  return {
+    elements: root.querySelectorAll('script, style, iframe, object, embed, img, svg, form, input')
+      .length,
+    handlers,
+    hrefs: [...root.querySelectorAll('[href], [src]')].map(
+      (el) => el.getAttribute('href') ?? el.getAttribute('src'),
+    ),
+  };
+}
+
+describe('<Markdown> renders', () => {
+  it('headings below the page’s own, by level', async () => {
+    await show('# One\n## Two\n### Three');
+    expect(screen.getByRole('heading', { name: 'One', level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Two', level: 4 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Three', level: 5 })).toBeInTheDocument();
+  });
+
+  it('paragraphs with their line breaks', async () => {
+    const { note } = await show('Serial: 1234\nWarranty: 2 years\n\nStill works');
+    const paragraphs = note.querySelectorAll('p');
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs[0]?.querySelectorAll('br')).toHaveLength(1);
+    expect(paragraphs[0]).toHaveAttribute('dir', 'auto');
+  });
+
+  it('bold, italic, struck-through text and code', async () => {
+    const { note } = await show('**bold** *italic* ~~gone~~ `code`');
+    expect(note.querySelector('strong')).toHaveTextContent('bold');
+    expect(note.querySelector('em')).toHaveTextContent('italic');
+    expect(note.querySelector('del')).toHaveTextContent('gone');
+    expect(note.querySelector('code')).toHaveTextContent('code');
+  });
+
+  it('bulleted, numbered and nested lists', async () => {
+    const { note } = await show('- one\n- two\n  1. inner\n\n5. five');
+    const [outer, numbered] = screen
+      .getAllByRole('list')
+      .filter((l) => l.parentElement === note.firstElementChild);
+    expect(outer?.tagName).toBe('UL');
+    expect(within(outer as HTMLElement).getAllByRole('listitem')).toHaveLength(3);
+    expect(outer?.querySelector('ol li')).toHaveTextContent('inner');
+    expect(numbered).toHaveAttribute('start', '5');
+  });
+
+  it('a table, with its header and alignment in logical terms', async () => {
+    const { note } = await show('| Bit | Size |\n|:--|--:|\n| Wood | 6 mm |');
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Bit', 'Size']);
+    expect(screen.getAllByRole('cell').map((c) => c.textContent)).toEqual(['Wood', '6 mm']);
+    expect(screen.getAllByRole('cell')[1]?.className).toContain('text-end');
+    expectLogicalOnly(note);
+  });
+
+  it('a quote, a code block and a rule', async () => {
+    const { note } = await show('> quoted\n\n```\nline 1\n  line 2\n```\n\n---');
+    expect(note.querySelector('blockquote')).toHaveTextContent('quoted');
+    expect(note.querySelector('pre')?.textContent).toBe('line 1\n  line 2');
+    expect(note.querySelector('pre')).toHaveAttribute('dir', 'ltr');
+    expect(note.querySelector('hr')).not.toBeNull();
+  });
+
+  it('web links open in a new tab, without the page knowing where from, and not followed', async () => {
+    await show('[Manual](https://example.com/m.pdf) and https://example.com/b');
+    const manual = screen.getByRole('link', { name: 'Manual' });
+    expect(manual).toHaveAttribute('href', 'https://example.com/m.pdf');
+    expect(manual).toHaveAttribute('target', '_blank');
+    expect(manual).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+    expect(screen.getByRole('link', { name: 'https://example.com/b' })).toHaveAttribute(
+      'href',
+      'https://example.com/b',
+    );
+  });
+
+  it('an email link opens the mail app, in the same tab', async () => {
+    await show('[Write to Bruce](mailto:bruce@example.com)');
+    const link = screen.getByRole('link', { name: 'Write to Bruce' });
+    expect(link).toHaveAttribute('href', 'mailto:bruce@example.com');
+    expect(link).not.toHaveAttribute('target');
+  });
+
+  it('in Arabic each block takes its own direction, with logical CSS only', async () => {
+    const { note } = await show('# ملاحظات\n\n- بطارية\n- شاحن\n\nEnglish line', 'ar');
+    for (const el of note.querySelectorAll('h3, p, ul')) expect(el).toHaveAttribute('dir', 'auto');
+    expectLogicalOnly(note);
+  });
+
+  it('long words wrap instead of being cut', async () => {
+    const { note } = await show(`${'a'.repeat(300)}`);
+    expect(note.firstElementChild?.className).toContain('[overflow-wrap:anywhere]');
+    expect(note.innerHTML).not.toMatch(/truncate|text-ellipsis|line-clamp/);
+  });
+});
+
+describe('<Markdown> security', () => {
+  it('shows a script tag as text', async () => {
+    const { note } = await show('<script>alert(1)</script>');
+    expect(note).toHaveTextContent('<script>alert(1)</script>');
+    expect(hostile(note)).toEqual({ elements: 0, handlers: [], hrefs: [] });
+  });
+
+  it('shows event-handler attributes as text', async () => {
+    const { note } = await show(
+      '<img src=x onerror="alert(1)"> <a href="#" onclick="alert(1)">x</a>',
+    );
+    expect(note).toHaveTextContent('<img src=x onerror="alert(1)">');
+    expect(hostile(note)).toEqual({ elements: 0, handlers: [], hrefs: [] });
+  });
+
+  it('shows a raw HTML block as text', async () => {
+    const { note } = await show(
+      '<div style="position:fixed" onmouseover="alert(1)">\n<iframe src="//evil.example/x"></iframe>\n</div>',
+    );
+    expect(note).toHaveTextContent('<iframe src="//evil.example/x"></iframe>');
+    expect(hostile(note)).toEqual({ elements: 0, handlers: [], hrefs: [] });
+  });
+
+  it.each([
+    '[click](javascript:alert(1))',
+    '[click](JAVASCRIPT:alert(1))',
+    '[click](javascript&#58;alert(1))',
+    '<javascript:alert(1)>',
+    '[click](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)',
+    '[click](vbscript:msgbox(1))',
+    '[click](file:///etc/passwd)',
+    '[click](//evil.example)',
+    '[click](/settings)',
+  ])('shows %s as the text it was written as, not a link', async (src) => {
+    const { note } = await show(src);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(note).toHaveTextContent(src);
+    expect(hostile(note).hrefs).toEqual([]);
+  });
+
+  it('never loads a remote image: its alt text links to it, opened only by a click', async () => {
+    const { note } = await show('![Serial plate](https://tracker.example/pixel.gif)');
+    expect(hostile(note).elements).toBe(0);
+    const link = screen.getByRole('link', { name: /Serial plate/ });
+    expect(link).toHaveAttribute('href', 'https://tracker.example/pixel.gif');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+  });
+
+  it('shows an image with a data: address as its alt text only', async () => {
+    const { note } = await show('![tiny](data:image/gif;base64,R0lGODlhAQABAAAAACw=)');
+    expect(hostile(note)).toEqual({ elements: 0, handlers: [], hrefs: [] });
+    expect(note).toHaveTextContent('tiny');
+  });
+});
