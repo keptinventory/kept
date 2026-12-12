@@ -10,6 +10,8 @@ describe('fieldShown (#140)', () => {
     ['custom.serial_id', 'thing', true],
     ['place_id', 'thing', false],
     ['file_ids', 'thing', false],
+    // What a place's trash keeps so Undo puts the places it moved out back in order.
+    ['moved_place_sorts', 'place', false],
     ['thingIds', 'thing', false],
     ['id', 'thing', false],
     ['version', 'thing', false],

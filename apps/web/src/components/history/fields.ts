@@ -25,6 +25,8 @@ const HIDDEN = new Set([
   'cleared_schedules',
   'surface',
   'sort',
+  // A place's trash: where the places it moved out sat, so Undo puts them back in order.
+  'moved_place_sorts',
   'class',
   'has_gps',
   'derivative_state',

@@ -43,15 +43,27 @@ function wordsOf(nodes: Inline[]): string {
     .join('');
 }
 
-// The characters an address is written with. Anything else (a space, a bracket, a quote, a
-// letter of a script without spaces) ends one, so `请看example.com说明` still names example.com.
-const ADDRESS = /[a-z0-9.\-_~:/?#@!$&+=%]+/g;
-// Sentence punctuation around an address is not part of it.
-const EDGE = /^[.:!?]+|[.:!?]+$/g;
+// What an address is written with, all of it. Words split at spaces only; a piece with anything
+// else in it (an invisible or direction character, a letter of another script, `;`, `(`, a
+// backslash) names nothing, so a label can't make one address read as another.
+const ADDRESS = /^[a-z0-9.\-_~:/?#@!$&+=%]+$/;
+// Brackets, quotes and sentence punctuation around an address are not part of it.
+const OPEN = '([<"\'';
+const CLOSE = ')]>"\'.,:;!?';
 
-/** Each address written in the words, lower case, without the punctuation around it. */
+/** Each address written in the words, lower case, without what is around it. */
 function addresses(words: string): string[] {
-  return [...words.toLowerCase().matchAll(ADDRESS)].map((m) => m[0].replace(EDGE, ''));
+  const out: string[] = [];
+  for (const piece of words.toLowerCase().split(/\s+/)) {
+    // A loop, not a regex: a run of dots costs no more than its length.
+    let start = 0;
+    let end = piece.length;
+    while (start < end && OPEN.includes(piece.charAt(start))) start++;
+    while (end > start && CLOSE.includes(piece.charAt(end - 1))) end--;
+    const address = piece.slice(start, end);
+    if (address && ADDRESS.test(address)) out.push(address);
+  }
+  return out;
 }
 
 /**
