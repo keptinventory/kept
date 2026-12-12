@@ -51,8 +51,8 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   drag one of the ticked things to move them all. A place that can't take them doesn't light up:
   where they already are, a box onto itself, or a location you can only view. One thing dropped on
   a rack opens its position, to give it a unit; until then the rack lists it as not placed. The
-  toast's **Undo** puts them back. On a touch screen, press and hold a thing to pick it up. Without
-  dragging (the keyboard, a screen reader, a phone): **Select**, tick, then **Move**.
+  toast's **Undo** puts them back. Without dragging (the keyboard, a screen reader, a phone or a
+  tablet): **Select**, tick, then **Move**.
 - **Where it goes:** beside the page from 1280 px wide, inside it (**All places**) on a narrower
   window. **Settings → Me → Display → Place tree → Always beside** keeps it beside the page on a
   narrower window too: from 768 px with the sidebar collapsed, from 1024 px with it open. A phone
