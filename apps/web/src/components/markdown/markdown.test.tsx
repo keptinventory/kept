@@ -205,6 +205,16 @@ describe('<Markdown> security', () => {
     ['[mybank.com\u4E00evil.co](https://evil.co)', 'evil.co'],
     ['![mybank.com/\u200Bevil.co](https://evil.co/p.png)', 'evil.co'],
     ['[请看example.com说明](https://example.com/m)', 'example.com'],
+    // The second review: spaces a reader can't see, and anything shaped like a scheme.
+    ['[mybank.com/\uFEFFevil.co](https://evil.co)', 'evil.co'],
+    ['[support.app\uFEFFle.com](https://le.com/x)', 'le.com'],
+    ['[evil.co\uFEFF.mybank.com/login](https://evil.co/login)', 'evil.co'],
+    ['[mybank.com/\u200Aevil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com/\u2009evil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com/\u202Fevil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com/\u205Fevil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com://evil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com-login://evil.co/x](https://evil.co/x)', 'evil.co'],
   ])('names the host when the words only contain it inside another name: %s', async (src, host) => {
     const { note } = await show(src);
     expect(note.textContent).toMatch(new RegExp(`\\(${host.replace(/\./g, '\\.')}\\)$`));
@@ -240,6 +250,7 @@ describe('<Markdown> security', () => {
     '[help@mybank.com](mailto:help@mybank.com?cc=x@evil.example)',
     '[help@mybank.com](mailto:help@mybank.com?BCC=x@evil.example)',
     '[Two of us](mailto:a@example.com,b@evil.example)',
+    '[help@mybank.com](mailto:help@myb%D0%B0nk.com)',
   ])('an email link to anything but one address in plain sight is not a link: %s', async (src) => {
     await show(src);
     expect(screen.queryByRole('link')).toBeNull();

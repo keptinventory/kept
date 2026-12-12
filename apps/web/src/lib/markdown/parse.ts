@@ -86,7 +86,9 @@ export function safeHref(
   return url.href;
 }
 
-const ONE_ADDRESS = /^[^\s@,;<>"\p{Cf}]+@[^\s@,;<>"\p{Cf}]+$/u;
+// Plain ASCII only: an address is shown decoded after its link, and a lookalike letter in it
+// (`help@myb%D0%B0nk.com`) would read as the real one.
+const ONE_ADDRESS = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+$/;
 const RECIPIENT = /^(to|cc|bcc)$/i;
 
 // ---------------------------------------------------------------------------------------------

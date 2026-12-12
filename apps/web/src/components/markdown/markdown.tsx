@@ -47,6 +47,9 @@ function wordsOf(nodes: Inline[]): string {
 // else in it (an invisible or direction character, a letter of another script, `;`, `(`, a
 // backslash) names nothing, so a label can't make one address read as another.
 const ADDRESS = /^[a-z0-9.\-_~:/?#@!$&+=%]+$/;
+// Only a plain space, tab or line break separates words. JavaScript's `\s` also takes spaces a
+// reader can't see (U+FEFF, the hair and thin spaces), which would split one address in two.
+const SPACE = /[ \t\n\r]+/;
 // Brackets, quotes and sentence punctuation around an address are not part of it.
 const OPEN = '([<"\'';
 const CLOSE = ')]>"\'.,:;!?';
@@ -54,7 +57,7 @@ const CLOSE = ')]>"\'.,:;!?';
 /** Each address written in the words, lower case, without what is around it. */
 function addresses(words: string): string[] {
   const out: string[] = [];
-  for (const piece of words.toLowerCase().split(/\s+/)) {
+  for (const piece of words.toLowerCase().split(SPACE)) {
     // A loop, not a regex: a run of dots costs no more than its length.
     let start = 0;
     let end = piece.length;
@@ -68,7 +71,8 @@ function addresses(words: string): string[] {
 
 /**
  * Whether the words name the web host on its own, read as a person reads an address: the host
- * is what comes before the first `/`, `?` or `#`, after any `scheme://`. So `mybank.com/evil.co`,
+ * is what comes before the first `/`, `?` or `#`, after `http://` or `https://` (only those:
+ * `mybank.com://evil.co` names mybank.com, not evil.co). So `mybank.com/evil.co`,
  * `mybank.com?u=evil.co` and `support.apple.com` name mybank.com and support.apple.com, never
  * evil.co or le.com. An address with an `@` names no host: `mybank.com@evil.co` goes to evil.co.
  * One leading `www.` is the same site. `URL.host` is ASCII (punycode), so a label written with
@@ -77,7 +81,7 @@ function addresses(words: string): string[] {
 function namesHost(words: string, host: string): boolean {
   const site = host.replace(/^www\./, '');
   return addresses(words).some((a) => {
-    const said = a.replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#]/)[0] ?? '';
+    const said = a.replace(/^https?:\/\//, '').split(/[/?#]/)[0] ?? '';
     return !said.includes('@') && said.replace(/^www\./, '') === site;
   });
 }
