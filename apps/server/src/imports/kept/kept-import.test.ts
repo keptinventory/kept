@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../../test/app.js';
 import { type TestDb, testDb } from '../../../test/db.js';
 import { type TestFiles, testFiles, uniqueJpeg, upload } from '../../../test/files.js';
-import { act, draft, draftPurchase } from '../../../test/inbox.js';
+import { act, draft, draftPurchase, type InboxPageJson, inbox } from '../../../test/inbox.js';
 import { forgeKeptExport, stageKeptRun } from '../../../test/kept-export.js';
 import { auditOf, call, join, type Person, peopleApp, person } from '../../../test/people.js';
 import {
@@ -1524,6 +1524,74 @@ describe('drafts waiting in the Inbox (#730)', () => {
         [newLamp],
       );
       expect(after).toEqual({ thing: 'confirmed', purchase: 'confirmed' });
+    } finally {
+      await forged.cleanup();
+    }
+  });
+
+  it('a discarded draft exported with the trash keeps its item, hidden until it is restored, and its purchase opens no receipt', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Discarded at home');
+    const lamp = await draft(t, db, ibrahim, source, {
+      name: 'Desk lamp',
+      body: { purchase: { purchasedOn: '2026-11-03', currency: 'EGP', price: '450' } },
+      payload: { source: { kind: 'connection', tokenId: newId() } },
+    });
+    const [line] = await own<{ purchase_id: string }>(
+      db,
+      `SELECT pl.purchase_id FROM public.things t
+         JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id WHERE t.id = $1`,
+      [lamp.thingId],
+    );
+    await own(db, `UPDATE public.purchases SET review_state = 'draft' WHERE id = $1`, [
+      line?.purchase_id,
+    ]);
+    // Discarded: the draft goes to the trash, its item stays open behind it.
+    const discarded = await act(t, ibrahim, lamp.itemId, 'discard', {});
+    expect(discarded.statusCode, discarded.body).toBe(200);
+
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+      trashed: true,
+    });
+    try {
+      const target = await newTarget('Discarded, moved');
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const [moved] = await own<{ entity_id: string }>(
+        db,
+        `SELECT entity_id FROM public.import_source_ids
+          WHERE run_id = $1 AND entity_type = 'thing' AND source_id = $2`,
+        [runId, lamp.thingId],
+      );
+      const newLamp = moved?.entity_id as string;
+      const [row] = await own<{ review_state: string; trashed: boolean }>(
+        db,
+        `SELECT review_state, deleted_at IS NOT NULL AS trashed FROM public.things WHERE id = $1`,
+        [newLamp],
+      );
+      expect(row).toEqual({ review_state: 'draft', trashed: true });
+      const items = await own<{ kind: string; thing_id: string | null }>(
+        db,
+        'SELECT kind, thing_id FROM public.inbox_items WHERE location_id = $1',
+        [target.id],
+      );
+      // One draft item, none for its purchase.
+      expect(items).toEqual([{ kind: 'draft', thing_id: newLamp }]);
+      const listed = async () =>
+        ((await inbox(t, alfred, `locationId=${target.id}`)).json() as InboxPageJson).items.map(
+          (i) => i.thing?.id,
+        );
+      expect(await listed()).not.toContain(newLamp);
+      // Restored, its card is back.
+      const restored = await call(t, `/api/v1/things/${newLamp}/restore`, { as: alfred, body: {} });
+      expect(restored.statusCode, restored.body).toBe(200);
+      expect(await listed()).toContain(newLamp);
     } finally {
       await forged.cleanup();
     }

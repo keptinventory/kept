@@ -692,6 +692,9 @@ export async function finishMove(
  * draft and a connection's are the same rows; the item's source (a token of the old server) and
  * an extraction's suggestions don't travel. All in one batch, the run's, created by the importing
  * person. `ON CONFLICT DO NOTHING` (inbox_open_subject_uq): a resumed run opens nothing twice.
+ * A draft in the trash gets its item too, as a discard leaves it (inbox/service.ts): the Inbox
+ * hides it while the draft is in the trash and shows it again once restored; and its draft
+ * purchase is that draft's, not a receipt to review.
  * Answers how many it opened.
  */
 export async function openImportedDrafts(
@@ -705,7 +708,7 @@ export async function openImportedDrafts(
        FROM public.things t
        LEFT JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id
        LEFT JOIN public.purchases p ON p.id = pl.purchase_id AND p.review_state = 'draft'
-      WHERE t.location_id = $1 AND t.review_state = 'draft' AND t.deleted_at IS NULL
+      WHERE t.location_id = $1 AND t.review_state = 'draft'
       ORDER BY t.created_at, t.id
      ON CONFLICT DO NOTHING`,
     [locationId, batchId],
@@ -718,7 +721,7 @@ export async function openImportedDrafts(
         AND NOT EXISTS (
           SELECT 1 FROM public.purchase_lines pl
             JOIN public.things t ON t.purchase_line_id = pl.id
-           WHERE pl.purchase_id = p.id AND t.review_state = 'draft' AND t.deleted_at IS NULL)
+           WHERE pl.purchase_id = p.id AND t.review_state = 'draft')
       ORDER BY p.created_at, p.id
      ON CONFLICT DO NOTHING`,
     [locationId, batchId],
