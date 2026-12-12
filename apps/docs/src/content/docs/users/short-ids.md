@@ -58,7 +58,9 @@ browser, like the stock.
 2". Untick it for things that move around, so no label shows an old place: the name gets the room,
 and scanning the label shows where the thing is now. The choice is remembered on this browser, like
 the stock, and the print view has the same tick box, so you can change it when you reprint a batch
-or open one on another browser. Labels already printed don't change.
+or open one on another browser. Labels already printed don't change. A [label webhook](/users/label-webhook/)
+always sends the place, whatever **Print the place** says; the receiver's template decides whether
+to print it.
 
 ### Your own sheets
 
