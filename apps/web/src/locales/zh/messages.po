@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}：自 {when} 起已逾期"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}，已添加 {count} 件，<0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}，已录入 {count} 件，<0>{where}</0>"
 
@@ -4461,6 +4465,14 @@ msgstr "已添加模板"
 msgid "Added by <0>{0}</0>"
 msgstr "由 <0>{0}</0> 添加"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "由外部连接添加"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "由外部连接 {who} 添加"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "已作为箱子添加到搬家"
@@ -5945,6 +5957,7 @@ msgstr "下边距"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9643,6 +9656,7 @@ msgstr "已停用"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9697,6 +9711,10 @@ msgstr "放弃此平面图？"
 msgid "Discard this reading?"
 msgstr "丢弃此读数？"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "丢弃此收据？"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "要放弃此次盘点会话吗？"
@@ -9728,6 +9746,10 @@ msgstr "已放弃平面图"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "已放弃该读数"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "已丢弃该收据"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14262,6 +14284,10 @@ msgstr "自带编码（可选）"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "套件中的部件会留在原处，仅删除套件列表本身。7 天内可撤销。"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "其照片和从中识别的内容也会一并删除。此操作无法撤销。"
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."

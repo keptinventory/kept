@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: متأخر منذ {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}، أُضيف {count}، <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}، {count} لقطة، <0>{where}</0>"
 
@@ -4461,6 +4465,14 @@ msgstr "أُضيف قالب"
 msgid "Added by <0>{0}</0>"
 msgstr "أضافه <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "أضافه اتصال"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "أضافه الاتصال {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "أُضيف إلى انتقال كصندوق"
@@ -5945,6 +5957,7 @@ msgstr "الهامش السفلي"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9643,6 +9656,7 @@ msgstr "معطّل"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9697,6 +9711,10 @@ msgstr "أتتجاهل هذا المخطط؟"
 msgid "Discard this reading?"
 msgstr "استبعاد هذه القراءة؟"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "استبعاد هذا الإيصال؟"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "أتتجاهل هذه الجلسة؟"
@@ -9728,6 +9746,10 @@ msgstr "أُلغي مخطط طابق"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "تُجوهلت القراءة"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "تُجوهل الإيصال"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14262,6 +14284,10 @@ msgstr "رمزه هو (اختياري)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "تبقى أجزاؤه حيث هي، وتزول القائمة فقط. يمكنك التراجع خلال ٧ أيام."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "تُحذف معه صوره وما قُرئ منها. لا يمكن التراجع عن هذا."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."

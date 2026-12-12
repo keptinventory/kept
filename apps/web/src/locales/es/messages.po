@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: vencido desde {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} añadido, <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}, {count} capturado, <0>{where}</0>"
 
@@ -4461,6 +4465,14 @@ msgstr "Añadió una plantilla"
 msgid "Added by <0>{0}</0>"
 msgstr "Agregado por <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Añadido por una conexión"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Añadido por la conexión {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "Agregado a un movimiento como caja"
@@ -5945,6 +5957,7 @@ msgstr "Margen inferior"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9643,6 +9656,7 @@ msgstr "Desactivado"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9697,6 +9711,10 @@ msgstr "¿Descartar este plano?"
 msgid "Discard this reading?"
 msgstr "¿Descartar esta lectura?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "¿Descartar este recibo?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "¿Descartar esta sesión?"
@@ -9728,6 +9746,10 @@ msgstr "Descartado un plano de planta"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Se descartó la lectura"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Se descartó el recibo"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14262,6 +14284,10 @@ msgstr "Su propio código (opcional)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Sus piezas se quedan donde están; solo desaparece la lista. Puedes deshacer esto durante 7 días."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Sus fotos y lo que se leyó de ellas también se van. Esto no se puede deshacer."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."
