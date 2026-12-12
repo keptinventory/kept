@@ -9709,7 +9709,7 @@ msgstr "أتتجاهل هذا المخطط؟"
 
 #: src/components/things/meters-section.tsx
 msgid "Discard this reading?"
-msgstr "استبعاد هذه القراءة؟"
+msgstr "أتتجاهل هذه القراءة؟"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Discard this receipt?"
@@ -22951,7 +22951,7 @@ msgstr "عُدّلت قراءة"
 #: src/components/history/labels.ts
 #: src/components/things/meters-section.tsx
 msgid "Reading discarded"
-msgstr "استُبعدت القراءة"
+msgstr "تُجوهلت القراءة"
 
 #: src/components/inbox/labels.ts
 #: src/components/inbox/reading-review.tsx
