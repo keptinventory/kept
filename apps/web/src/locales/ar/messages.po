@@ -4186,6 +4186,10 @@ msgstr "أضِفه شيئًا جديدًا"
 msgid "Add as a place"
 msgstr "أضفه مكانًا"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "إضافة Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "إضافة مستند"
@@ -4275,6 +4279,10 @@ msgstr "أضف كلمات البحث"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "إضافة كلمات بحث بالذكاء الاصطناعي؟"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "إضافة Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -13834,6 +13842,10 @@ msgstr "هذا الشيء"
 msgid "It answered {code}."
 msgstr "أجاب بـ{code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "طلبت الخدمة من Kept أن يُبطئ. حاول مرة أخرى بعد دقيقة."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -23311,6 +23323,14 @@ msgid "Reminders have stopped going out"
 msgstr "توقف إرسال التذكيرات"
 
 #: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "تذكيرات في قناة Discord، بكلمات رسالة التذكير البريدية نفسها."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "تذكيرات في قناة Slack، بكلمات رسالة التذكير البريدية نفسها."
+
+#: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
 msgstr "تذكيرات في محادثة Telegram يرسلها بوت تنشئه."
 
@@ -27807,6 +27827,10 @@ msgstr "كان ذلك اختبارًا بصور مصطنعة؛ ويعيد تقي
 msgid "That was already undone"
 msgstr "سبق التراجع عن ذلك"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "لم يعد خطاف الويب هذا موجودًا. أزله من هنا وأضف واحدًا جديدًا."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "سيتكرر بذلك مفتاح حقل: مجموعة أو أصل فيه بالفعل حقل يعرّفه هذا النوع. أزِل التعارض أولًا."
@@ -28188,6 +28212,10 @@ msgstr "توقّف الاستيراد"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "الوارد للأعضاء"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "رابط خطاف الويب الوارد الذي يعطيك إياه Slack، مثل https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28868,6 +28896,10 @@ msgstr "تعود القيمة إلى التي قبلها. يمكنك الترا�
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "قائمة المركبات تأتي من الخادم. تسجيل القراءة يعمل دون اتصال."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "رابط خطاف الويب الذي يعطيك إياه Discord، مثل https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31741,6 +31773,10 @@ msgstr "حُفظ خطاف الويب"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "استُبدل سرّ خطاف ويب"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "رابط خطاف الويب"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

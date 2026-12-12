@@ -4186,6 +4186,10 @@ msgstr "添加为新物品"
 msgid "Add as a place"
 msgstr "添加为位置"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "添加 Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "添加文档"
@@ -4275,6 +4279,10 @@ msgstr "添加搜索关键词"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "使用 AI 添加搜索关键词？"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "添加 Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -13834,6 +13842,10 @@ msgstr "它"
 msgid "It answered {code}."
 msgstr "返回状态码 {code}。"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "服务要求 Kept 放慢发送速度。请一分钟后再试。"
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -23311,6 +23323,14 @@ msgid "Reminders have stopped going out"
 msgstr "提醒已停止发送"
 
 #: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "在 Discord 频道中发送提醒，文字与提醒邮件相同。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "在 Slack 频道中发送提醒，文字与提醒邮件相同。"
+
+#: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
 msgstr "由你创建的 Telegram 机器人在聊天中发送提醒。"
 
@@ -27807,6 +27827,10 @@ msgstr "此前为模拟照片测试；Kept 使用真实照片评估时会再次�
 msgid "That was already undone"
 msgstr "该操作此前已撤销"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "这个 Webhook 已不存在。请在这里移除它，再添加一个新的。"
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "这会导致字段键名重复：某个分组或父类型中已存在该类型定义的同名字段。请先解决冲突。"
@@ -28188,6 +28212,10 @@ msgstr "导入已停止"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "收件箱仅对成员开放"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "Slack 给你的传入 Webhook URL，例如 https://hooks.slack.com/services/…。"
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28868,6 +28896,10 @@ msgstr "估值将回退到上一条记录。7 天内可撤销此操作。"
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "车辆列表来自服务器。「记录读数」在离线状态下仍可使用。"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "Discord 给你的 Webhook URL，例如 https://discord.com/api/webhooks/…。"
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31741,6 +31773,10 @@ msgstr "Webhook 已保存"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Webhook 密钥已更换"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "Webhook URL"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

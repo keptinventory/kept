@@ -127,7 +127,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Moving house.** Numbered boxes, a label and a contents sheet for each, tracked in the van,
   unpacked by scanning ([moving](https://keptinventory.info/users/moving/)).
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
-  ntfy, Telegram and a calendar feed.
+  ntfy, Telegram, Discord, Slack and a calendar feed.
 - **Vehicles and machines.** Readings, services, fuel and running costs,
   [metric or imperial](https://keptinventory.info/users/vehicles/#units).
 - **The household.** Shared locations with roles and end dates, share links, stocktakes,

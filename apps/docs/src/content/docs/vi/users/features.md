@@ -43,7 +43,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Cho mượn và vay](/vi/users/lending/)**: ai có cái gì và khi nào phải trả, với nhắc nhở và tin nhắn lịch sự để sao chép. Người vay không cần tài khoản. Mỗi đồ vật cho thấy ai đã giữ nó, theo thứ tự, nó trở về ra sao và ai đã nhận lại. Mô-đun: Cho mượn.
 - **[Bộ đồ và bàn giao](/vi/users/kits/)**: cho mượn một hộp với mọi thứ bên trong; mỗi đồ vật quay lại trên bản ghi riêng của nó. Một bộ đồ nhớ những gì thuộc về nó.
 - **[Chuyển nhà](/vi/users/moving/)**: các hộp được số thứ tự, một nhãn và trang nội dung cho mỗi hộp, theo dõi trong xe tải, dỡ gói bằng cách quét. Hoạt động ngoại tuyến. Mô-đun: Chuyển nhà.
-- **[Nhắc nhở và thông báo](/vi/users/reminders/)**: bảo hành, dịch vụ, giấy tờ, vay mượn và tồn kho thấp, trong ứng dụng, qua thư, đẩy, ntfy, Telegram và nguồn lịch. Mô-đun: Nhắc nhở.
+- **[Nhắc nhở và thông báo](/vi/users/reminders/)**: bảo hành, dịch vụ, giấy tờ, vay mượn và tồn kho thấp, trong ứng dụng, qua thư, đẩy, ntfy, Telegram, Discord, Slack và nguồn lịch. Mô-đun: Nhắc nhở.
 - **Đồ vật bạn dùng hết**: một mức tối thiểu cho mỗi đồ vật; được thông báo khi nó gần hết. Mô-đun: Đồ vật bạn dùng hết.
 - **[Xe cộ và máy móc](/vi/users/vehicles/)**: chỉ số, dịch vụ, nhiên liệu và chi phí vận hành. Đồng hồ công-tơ-mét bằng km hoặc mi, với Đổi đơn vị để đổi tên hoặc quy đổi các chỉ số. Mô-đun: Xe cộ, Nhiên liệu.
 - **Mật khẩu và mã**: trường bí mật, ẩn cho đến khi người được phép hiện một cái, và được ghi log. Mô-đun: Mật khẩu và mã.

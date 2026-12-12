@@ -13,6 +13,7 @@ import {
   NOTIFY_KINDS,
   OCCURRENCE_KINDS,
   PREFERENCE_CHANNELS,
+  RELAY_CHANNEL_KINDS,
   resolvePreference,
   SOURCE_KINDS,
   SOURCE_MODULE,
@@ -124,7 +125,7 @@ describe('notification kinds and channels', () => {
     expect(NOTIFY_KINDS).toContain('reading_stale');
   });
 
-  it('builds email, push and webhook in 1.0, ntfy and Telegram in 1.3, Apprise in 1.5; preferences add in-app', () => {
+  it('builds email, push and webhook in 1.0, ntfy and Telegram in 1.3, Apprise in 1.5, Discord and Slack in 1.14.15; preferences add in-app', () => {
     expect(CHANNEL_KINDS_BUILT).toEqual([
       'email',
       'webpush',
@@ -132,7 +133,10 @@ describe('notification kinds and channels', () => {
       'ntfy',
       'telegram',
       'apprise',
+      'discord',
+      'slack',
     ]);
+    expect([...RELAY_CHANNEL_KINDS]).toEqual(['ntfy', 'telegram', 'apprise', 'discord', 'slack']);
     for (const c of CHANNEL_KINDS_BUILT) expect(CHANNEL_KINDS).toContain(c);
     expect(PREFERENCE_CHANNELS).toEqual([
       'inapp',
@@ -142,6 +146,8 @@ describe('notification kinds and channels', () => {
       'ntfy',
       'telegram',
       'apprise',
+      'discord',
+      'slack',
     ]);
   });
 

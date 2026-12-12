@@ -3,7 +3,7 @@ title: Courriel, push et le flux calendrier
 description: Configurer l'envoi de courriel et le web push pour un serveur Kept, et ce que les opérateurs doivent savoir sur les liens calendrier privés que les personnes créent.
 ---
 
-Kept contacte les personnes en dehors de l'application par **courriel**, **web push** vers un navigateur ou l'application installée, **ntfy**, **Telegram** et **Apprise**, et un **flux calendrier** auquel leur application calendrier s'abonne. Tout arrive aussi au centre de notifications de l'application, qui ne nécessite aucune configuration. Les personnes choisissent ce qui les atteint dans **Paramètres → Notifications** (Rappels et alertes → **Ouvrir**). Cette page est le côté opérateur. Toutes les variables sont listées dans la [référence de configuration](/fr/reference/configuration/).
+Kept contacte les personnes en dehors de l'application par **courriel**, **web push** vers un navigateur ou l'application installée, **ntfy**, **Telegram**, **Discord**, **Slack** et **Apprise**, et un **flux calendrier** auquel leur application calendrier s'abonne. Tout arrive aussi au centre de notifications de l'application, qui ne nécessite aucune configuration. Les personnes choisissent ce qui les atteint dans **Paramètres → Notifications** (Rappels et alertes → **Ouvrir**). Cette page est le côté opérateur. Toutes les variables sont listées dans la [référence de configuration](/fr/reference/configuration/).
 
 ## Courriel
 
@@ -63,6 +63,8 @@ Si la clé privée stockée ne peut pas être ouverte, parce que la clé secrèt
 ## ntfy et Telegram
 
 Les personnes ajoutent ces canaux elles-mêmes dans Paramètres → Moi → Notifications ; il n'y a rien à configurer sur le serveur. Kept publie vers le point de terminaison JSON d'un serveur ntfy et vers l'API Bot de Telegram (`api.telegram.org`), tous les deux à la fois et sous la même garde que les webhooks : un serveur ntfy sur une adresse privée fonctionne uniquement quand **Autoriser les adresses privées** est activé (Administration → Paramètres), et les redirections sont refusées. Leurs réglages (un sujet et un jeton ntfy, un jeton de bot Telegram) sont chiffrés comme le secret d'un webhook et couverts par la [rotation de clé](/fr/admin/recovery-kit/). Un envoi échoué est réessayé avec le rappel et marque le canal « En échec depuis » ; le prochain envoi qui passe l'efface. Les alertes d'administration ne leur sont pas envoyées.
+
+Depuis la 1.14.15, les personnes peuvent aussi ajouter des canaux **Discord** et **Slack** : tout utilisateur peut donc faire envoyer au serveur des requêtes POST vers `discord.com` et `hooks.slack.com`, comme vers `api.telegram.org` pour Telegram. Si le trafic sortant est filtré par une liste d'autorisation, autorisez ces hôtes.
 
 ## Apprise
 

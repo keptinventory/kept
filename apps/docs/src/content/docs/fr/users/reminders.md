@@ -1,6 +1,6 @@
 ---
 title: Rappels et notifications
-description: "Ce dont Kept vous rappelle, le fonctionnement du centre de notifications, la mise en place des canaux pour ntfy, Telegram et Apprise, et les réglages par lieu."
+description: "Ce dont Kept vous rappelle, le fonctionnement du centre de notifications, la mise en place des canaux pour ntfy, Telegram, Apprise, Discord et Slack, et les réglages par lieu."
 ---
 
 Kept vous rappelle les échéances planifiées, les garanties qui expirent et les délais d’enregistrement, les documents
@@ -49,7 +49,7 @@ Les colonnes sont vos canaux :
 - **Dans Kept** : le centre de notifications et **À traiter** dans Accueil.
 - **E-mail** : à l’adresse e-mail de votre compte.
 - **Push** : vers votre téléphone (si le push est configuré).
-- **Webhook / ntfy / Telegram / Apprise** : une fois que vous en avez ajouté un, une colonne apparaît pour chaque type.
+- **Webhook / ntfy / Telegram / Apprise / Discord / Slack** : une fois que vous en avez ajouté un, une colonne apparaît pour chaque type.
 
 Les avis membres et IA ne vont qu’à Kept et par e-mail. Désactiver **Dans Kept** pour un type le désactive partout : rien d’autre n’est envoyé pour lui. Sur téléphone, chaque type présente ses canaux sous forme d’interrupteurs.
 
@@ -75,6 +75,18 @@ Créez un robot avec @BotFather, envoyez-lui un message, puis ajoutez son jeton 
 ### Apprise
 
 Quand votre serveur dispose d’Apprise, collez une ou plusieurs URL Apprise, comme `discord://…`, pour atteindre Discord, Slack, Matrix, Signal et plus. Kept conserve tout cela chiffré et ne les réaffiche jamais. **Tester** en envoie un maintenant.
+
+### Discord et Slack
+
+Créez un webhook entrant pour le salon dans Discord ou le canal dans Slack, puis collez son URL :
+celle de Discord commence par `https://discord.com/api/webhooks/`, celle de Slack par `https://hooks.slack.com/services/`.
+Kept publie les mêmes mots que l’e-mail de rappel, avec un lien vers Kept. Tout le monde dans ce
+canal les lit, noms des objets, des endroits et des lieux compris : choisissez un canal privé.
+Les noms et les notes ne peuvent mentionner personne ni cacher un lien derrière d’autres mots ;
+une adresse web écrite dans un nom s’affiche quand même comme telle, comme dans l’e-mail.
+Quiconque a l’URL peut publier dans le canal : Kept la conserve donc chiffrée et ne la réaffiche
+jamais. **Tester** en envoie un maintenant. Si le service indique que le webhook n’existe plus,
+retirez-le et ajoutez-en un nouveau.
 
 ## Rappels de prêt
 

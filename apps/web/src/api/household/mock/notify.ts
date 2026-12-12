@@ -202,6 +202,37 @@ export function notifyRoutes(state: MockState): MockRoute[] {
     }),
     route('POST', p.channels, ({ body }) => {
       const b = body as CreateChannelBody;
+      // Discord and Slack (#611): only the service's own webhook URL, the URL never returned.
+      if (b.kind === 'discord' || b.kind === 'slack') {
+        if (h().channels.filter((c) => c.kind === b.kind).length >= MAX_RELAY_CHANNELS)
+          return err(409, 'conflict', `At most ${MAX_RELAY_CHANNELS}.`);
+        const host = b.kind === 'discord' ? 'discord.com' : 'hooks.slack.com';
+        const path =
+          b.kind === 'discord'
+            ? /^\/api(?:\/v\d{1,3})?\/webhooks\/\d{1,20}\/[A-Za-z0-9_-]{1,200}\/?$/
+            : /^\/services\/[A-Za-z0-9]{1,40}\/[A-Za-z0-9]{1,40}\/[A-Za-z0-9]{1,100}\/?$/;
+        let ok = false;
+        try {
+          const u = new URL(b.url.trim());
+          ok = u.protocol === 'https:' && u.host === host && !u.search && path.test(u.pathname);
+        } catch {}
+        if (!ok)
+          return invalid(
+            b.kind === 'discord'
+              ? 'url: a Discord webhook URL, like https://discord.com/api/webhooks/….'
+              : 'url: a Slack incoming webhook URL, like https://hooks.slack.com/services/….',
+          );
+        const channel: Channel = {
+          id: newId(),
+          kind: b.kind,
+          label: b.label ?? null,
+          displayHost: host,
+          verifiedAt: null,
+          failingSince: null,
+        };
+        h().channels.push(channel);
+        return reply(201, { channel, secret: '' });
+      }
       // ntfy, Telegram (D227) and Apprise (D232): checked as the server does, the settings never
       // returned.
       if (b.kind === 'ntfy' || b.kind === 'telegram' || b.kind === 'apprise') {

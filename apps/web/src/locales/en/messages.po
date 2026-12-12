@@ -4186,6 +4186,10 @@ msgstr "Add as a new thing"
 msgid "Add as a place"
 msgstr "Add as a place"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Add Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "Add document"
@@ -4275,6 +4279,10 @@ msgstr "Add search words"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "Add search words with AI?"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Add Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -13834,6 +13842,10 @@ msgstr "it"
 msgid "It answered {code}."
 msgstr "It answered {code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "It asked Kept to slow down. Try again in a minute."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -23311,6 +23323,14 @@ msgid "Reminders have stopped going out"
 msgstr "Reminders have stopped going out"
 
 #: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Reminders in a Discord channel, with the same words as the reminder email."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Reminders in a Slack channel, with the same words as the reminder email."
+
+#: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
 msgstr "Reminders in a Telegram chat, sent by a bot you make."
 
@@ -27807,6 +27827,10 @@ msgstr "That was a test with made-up photos; Kept's evaluation with real photos 
 msgid "That was already undone"
 msgstr "That was already undone"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "That webhook no longer exists. Remove it here and add a new one."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
@@ -28188,6 +28212,10 @@ msgstr "The import stopped"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "The inbox is for members"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28868,6 +28896,10 @@ msgstr "The value falls back to the one before it. You can undo this for 7 days.
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "The vehicles list comes from the server. Log a reading still works offline."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31741,6 +31773,10 @@ msgstr "Webhook saved"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Webhook secret replaced"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "Webhook URL"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx
