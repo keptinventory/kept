@@ -28,7 +28,8 @@ a location turns them on in **Location settings → What to track**
   sized from their furniture, and a plain answer when you move something: **Fits**, or **Too wide
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
-  trash you restore from.
+  trash you restore from. **Details** shows only the fields that have a value;
+  anyone who can edit still sees **Size**, to add one.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
 - **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same

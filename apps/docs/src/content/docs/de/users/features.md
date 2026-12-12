@@ -27,7 +27,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
-  Papierkorb, aus dem du wiederherstellst.
+  Papierkorb, aus dem du wiederherstellst. **Details** zeigt nur die Felder, die einen
+  Wert haben; wer bearbeiten kann, sieht **Größe** weiterhin, um sie anzugeben.
 - **[Verschieben per Scan](/de/users/everyday-use/#dinge-verschieben)**: in **Verschieben** liest **Etikett scannen** das
   Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
 - **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
