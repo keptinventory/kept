@@ -48,6 +48,8 @@ Un lieu peut envoyer chaque étiquette à un service qui vous appartient, au lie
 
 **Le code QR contient**, sous le support d’étiquettes pour les supports avec code QR : **Le lien** (par défaut), que l’appareil photo de n’importe quel téléphone ouvre, ou **Le code seul** : l’identifiant court seul, un code QR bien plus petit, plus facile à imprimer et à scanner sur de petites étiquettes. Seul le scanner de Kept lit une étiquette avec le code seul ; l’appareil photo d’un téléphone n’affiche que le texte. Les étiquettes des deux sortes continuent de fonctionner, et le choix est retenu sur ce navigateur, comme le support.
 
+**Imprimer l’emplacement**, coché par défaut : l’emplacement sous le nom de chaque étiquette, par exemple « Garage › Étagère 2 ». Décochez-le pour les objets qui changent de place, pour qu’aucune étiquette n’affiche un ancien emplacement : le nom prend la place libérée, et scanner l’étiquette montre où se trouve l’objet maintenant. Le choix est retenu sur ce navigateur, comme le support, et la vue d’impression a la même case : vous pouvez le changer en réimprimant un lot ou en l’ouvrant dans un autre navigateur. Les étiquettes déjà imprimées ne changent pas.
+
 ### Vos propres planches
 
 Une planche absente de la liste reçoit son propre modèle : Paramètres → Compte → **Étiquettes** →

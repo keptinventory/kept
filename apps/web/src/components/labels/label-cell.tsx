@@ -7,7 +7,7 @@
  * language (D143); the name and place take their own direction (`dir=auto`) and the browser
  * shapes Arabic (D97). A compact stock prints the QR and code only; tape prints the code large and
  * the name, with a QR only where the tape is wide enough, the code in a column of its own where it
- * isn't (#303).
+ * isn't (#303). The place prints only while the person's "Print the place" is on (#695).
  *
  * The name and place are never cut: fit.ts wraps them into lines and steps the font down to the
  * readable minimum, and each line is set as its own block, so the preview, the print and the
@@ -21,6 +21,7 @@ import { useMemo } from 'react';
 import type { LabelCellContent } from '@/api/capture/types';
 import { FIT_LINE_HEIGHT, type FittedText, fitLabel, type TextMeasure } from './fit';
 import { CODE_TRACKING, cellMetrics, LABEL_MONO, LABEL_SANS, mm, PLACE_INK } from './layout';
+import { usePrintPlace } from './print-place';
 import { type Encode, qrMatrix, qrPath, qrValue, useQrContent } from './qr';
 
 export function LabelCell({
@@ -38,14 +39,16 @@ export function LabelCell({
 }) {
   const m = cellMetrics(stock);
   const value = qrValue(label, useQrContent());
+  // "Print the place" (print-place.ts): off, the name has the column to itself.
+  const place = usePrintPlace();
   const qr = useMemo(() => {
     if (!encode || m.qr === 0) return null;
     const matrix = qrMatrix(encode, value);
     return { d: qrPath(matrix), n: matrix.length };
   }, [encode, value, m.qr]);
   const fit = useMemo(
-    () => fitLabel(stock, { name: label.name, path: label.path }, measure),
-    [stock, label.name, label.path, measure],
+    () => fitLabel(stock, { name: label.name, path: label.path }, measure, place),
+    [stock, label.name, label.path, measure, place],
   );
   const code = (
     <bdi

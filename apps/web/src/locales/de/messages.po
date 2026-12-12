@@ -15578,6 +15578,10 @@ msgstr "Leer lassen, um es zu leeren."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Leer lassen: Jedes Fach bekommt seine Innenmaße aus den Außenmaßen."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Lass es aus bei Gegenständen, die oft den Platz wechseln. Ein Scan des Etiketts zeigt, wo ein Gegenstand gerade ist."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -22274,6 +22278,10 @@ msgstr "Seitengrößen beim Drucken"
 msgid "Print pending labels ({n})"
 msgstr "Ausstehende Etiketten drucken ({n})"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Ort drucken"
+
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
 msgstr "Druck die Testseite auf normalem Papier, halte sie vor einer Lampe an einen Etikettenbogen und sieh, wie weit die Fadenkreuze von der Mitte der Etiketten liegen. Landen sie 1 mm zu weit rechts, verschieb den Druck um −1 mm quer."
@@ -28607,6 +28615,10 @@ msgstr "Die PINs stimmen nicht überein. Gib die neue PIN noch einmal ein."
 #: src/components/import/choices-step.tsx
 msgid "The place column separates places with"
 msgstr "Die Ort-Spalte trennt Orte mit"
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "Der Ort wird weggelassen. Ändern lässt sich das beim Drucken."
 
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."

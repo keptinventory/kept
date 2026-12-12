@@ -33,6 +33,8 @@ Một địa điểm có thể gửi từng nhãn đến một dịch vụ riên
 
 **Mã QR chứa**, bên dưới loại nhãn, với các loại nhãn có mã QR: **Liên kết** (mặc định), mà camera của bất kỳ điện thoại nào cũng mở được, hoặc **Chỉ mã**: chỉ riêng ID ngắn, một mã QR nhỏ hơn nhiều, dễ in và dễ quét hơn trên nhãn nhỏ. Chỉ máy quét của Kept đọc được nhãn chỉ có mã; camera điện thoại chỉ hiện chữ. Nhãn của cả hai kiểu vẫn hoạt động, và lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn.
 
+**In vị trí**, bật theo mặc định: vị trí dưới tên trên mỗi nhãn, như "Ga-ra › Kệ 2". Bỏ chọn cho đồ vật hay di chuyển, để không nhãn nào hiện vị trí cũ: tên được dùng chỗ trống đó, và quét nhãn sẽ thấy đồ vật đang ở đâu. Lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn, và trang in cũng có ô chọn này, nên bạn có thể đổi khi in lại một đợt hoặc mở nó trên trình duyệt khác. Nhãn đã in không thay đổi.
+
 ### Tờ nhãn của riêng bạn
 
 Một tờ không có trong danh sách sẽ có mẫu riêng: Cài đặt → Tài khoản → **Nhãn** → **Mẫu tờ nhãn
