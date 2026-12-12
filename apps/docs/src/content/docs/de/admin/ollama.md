@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-Die KI-Funktionen von Kept (Dinge aus Fotos und Belegen ausfüllen, der Assistent, die semantische Suche)
+Die KI-Funktionen von Kept (Gegenstände aus Fotos und Belegen ausfüllen, der Assistent, die semantische Suche)
 funktionieren mit jedem Anbieter, den der Eigentümer eines Standorts in **Einstellungen → KI** verbindet. Ollama führt das Modell
 auf deiner eigenen Hardware aus, sodass nichts das Gerät verlässt; Kept spricht es als **OpenAI-kompatiblen** Anbieter an.
 

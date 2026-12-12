@@ -8,7 +8,7 @@ Fotos gehen auf den Gegenstand; alles andere geht unter **Unterlagen**, als Orig
 Dokument). Eine Datei, die Kept noch nicht voranzeigen kann, wird dennoch behalten und mit **Vorschau nicht verfügbar** gekennzeichnet.
 
 Ein Beleg kann auch unter dem **Kauf** des Gegenstands abgelegt werden: dort gehört er zum Kauf, und jeder
-Gegenstand, der mit dem gleichen Beleg gekauft wurde, zeigt ihn ([Dinge](/de/users/things/)). Unter Unterlagen ist er
+Gegenstand, der mit dem gleichen Beleg gekauft wurde, zeigt ihn ([Gegenstände](/de/users/things/)). Unter Unterlagen ist er
 dem Gegenstand zugeordnet.
 
 **Eine Datei benennen** mit dem Bleistift daneben: „Versicherung 2026“, „Registrierungskarte“. Ein Dokument oder
@@ -64,7 +64,7 @@ die Handbücher eines Zimmers werden gleich benannt.
   **Schadensfall** dokumentiert eine Reparatur oder Ersatzleistung, und ein Schadensfall, der nichts kostet, zeigt
   „Garantie hat dir etwas gespart“. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen) liest die Garantien
   eines Gegenstands (`GET /api/v1/things/{id}/warranties`), auch lebenslange und abgelaufene, mit den Angaben zu jedem
-  Dokument, aber nie mit einem Link zu seiner Datei. Eines, das Dinge ändern darf, fügt eine Garantie
+  Dokument, aber nie mit einem Link zu seiner Datei. Eines, das Gegenstände ändern darf, fügt eine Garantie
   hinzu (`POST` an dieselbe Adresse) und kann das 7 Tage lang rückgängig machen, solange niemand sie
   bearbeitet oder einen Schadensfall oder ein Dokument hinzugefügt hat. Bearbeiten, Löschen und
   Schadensfälle bleiben in der App.

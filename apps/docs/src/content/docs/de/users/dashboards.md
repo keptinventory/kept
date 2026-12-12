@@ -28,7 +28,7 @@ denselben Aufruf.
 - `null` an einem Standort: Das Modul ist dort aus (Ausleihe bei `lentOut` und `borrowedIn`,
   Verbrauchsgüter bei `lowStock`). `totals` addiert die Standorte, wo es gilt, also sind sie
   immer Zahlen.
-- Keine Namen von Dingen, kein Geld.
+- Keine Namen von Gegenständen, kein Geld.
 
 Bewahre den Token in den Secrets des Dashboards, nicht in einer Datei, die du teilst. Jedes Beispiel nutzt
 `https://kept.example.org`: trage die Adresse deines Kept ein.
