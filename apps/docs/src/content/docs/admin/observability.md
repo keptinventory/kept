@@ -25,8 +25,7 @@ deployment needs no healthcheck override.
 
 **Admin → Status** shows what needs attention: the recovery kit, mail, failed background jobs, the
 reminder scan, and backups: the backup's age, the last restore drill, bucket versioning, disk
-space, the release and its migrations, the update check, HTTPS and the connectors. Admin alerts
-reach instance admins in the app, by mail and by push; each is resolved when its cause clears.
+space, the release and its migrations, the update check, HTTPS and the connectors. Admin alerts are listed in **Admin → Alerts** and reach each instance admin on the channels they chose ([notifications](/admin/notifications/)); each is resolved when its cause clears.
 
 ## Metrics
 

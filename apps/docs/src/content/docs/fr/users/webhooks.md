@@ -92,7 +92,7 @@ oubliées.
 ## Votre propre webhook, pour les rappels
 
 Indépendamment des webhooks d’un lieu, **Paramètres → Moi → Notifications** peut ajouter un webhook parmi vos canaux personnels, à côté
-de l’e-mail, du push, de ntfy, de Telegram et d’Apprise ([rappels](/fr/users/reminders/)).
+de l’e-mail, du push, de ntfy, de Telegram, d’Apprise, de Discord et de Slack ([rappels](/fr/users/reminders/)).
 Il reçoit un POST par rappel (`reminder.due`) avec les identifiants, le type du rappel, son type de source et sa date d’échéance, l’objet,
 l’emplacement ou le lieu concerné, ainsi qu’un lien vers Kept : aucun nom ni aucune valeur.
 Il est signé de la même manière, avec un secret affiché une seule fois.

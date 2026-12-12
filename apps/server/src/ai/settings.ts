@@ -17,6 +17,7 @@
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import {
+  AI_WAIT_SECONDS,
   DEFAULT_MODELS,
   detectKind,
   newId,
@@ -61,6 +62,8 @@ export const ProviderSchema = z.object({
   models: ModelsSchema,
   capabilities: z.object({ vision: z.boolean().optional(), structured: z.boolean().optional() }),
   reasoning: Reasoning,
+  /** How long a call waits for an answer, in seconds (#610). */
+  waitSeconds: z.number().int(),
   disabled: z.boolean(),
   rowVersion: z.number(),
 });
@@ -72,6 +75,7 @@ export const PutProviderBody = z.object({
   baseUrl: z.string().trim().max(300).optional(),
   models: ModelsSchema.optional(),
   reasoning: Reasoning.optional(),
+  waitSeconds: z.number().int().min(AI_WAIT_SECONDS.min).max(AI_WAIT_SECONDS.max).optional(),
   label: z.string().trim().max(60).optional(),
 });
 export type PutProviderBody = z.infer<typeof PutProviderBody>;
@@ -124,13 +128,14 @@ export type ProviderRow = {
   models: Models;
   capabilities: { vision?: boolean; structured?: boolean; testedAt?: string; model?: string };
   reasoning: z.infer<typeof Reasoning>;
+  wait_seconds: number;
   disabled_at: Date | null;
   row_version: number;
 };
 
 /** Every column kept_app may read (0040: never key_ciphertext or key_version). */
 const COLUMNS = `id, scope, owner_account_id, user_id, kind, model_list, model_list_at, label,
-  base_url, key_hint, models, capabilities, reasoning, disabled_at, row_version`;
+  base_url, key_hint, models, capabilities, reasoning, wait_seconds, disabled_at, row_version`;
 
 export function providerView(r: ProviderRow): ProviderView {
   const caps: ProviderView['capabilities'] = {};
@@ -151,6 +156,7 @@ export function providerView(r: ProviderRow): ProviderView {
     models,
     capabilities: caps,
     reasoning: r.reasoning,
+    waitSeconds: r.wait_seconds,
     disabled: r.disabled_at !== null,
     rowVersion: r.row_version,
   };
@@ -479,6 +485,7 @@ export async function saveProvider(
   const { current } = s.keys.get();
   const kindChanged = !!s.existing && s.existing.kind !== s.kind;
   const reasoning = s.body.reasoning ?? s.existing?.reasoning ?? 'low';
+  const waitSeconds = s.body.waitSeconds ?? s.existing?.wait_seconds ?? AI_WAIT_SECONDS.default;
   const label = s.body.label ?? s.existing?.label ?? null;
   const list = s.list === undefined ? (s.existing?.model_list ?? null) : s.list;
   const listedAt = s.list === undefined ? (s.existing?.model_list_at ?? null) : s.listedAt;
@@ -496,6 +503,7 @@ export async function saveProvider(
       'label = $6',
       'model_list = $7',
       'model_list_at = $8',
+      'wait_seconds = $9',
     ];
     const args: unknown[] = [
       id,
@@ -506,10 +514,11 @@ export async function saveProvider(
       label,
       list === null ? null : JSON.stringify(list),
       listedAt,
+      waitSeconds,
     ];
     if (sealed) {
       args.push(JSON.stringify(sealed), current.keyVersion, hint);
-      sets.push('key_ciphertext = $9', 'key_version = $10', 'key_hint = $11');
+      sets.push('key_ciphertext = $10', 'key_version = $11', 'key_hint = $12');
     }
     const { rows } = await client.query<ProviderRow>(
       `UPDATE public.ai_providers SET ${sets.join(', ')} WHERE id = $1 RETURNING ${COLUMNS}`,
@@ -526,8 +535,8 @@ export async function saveProvider(
     `INSERT INTO public.ai_providers (id, scope, owner_account_id, user_id, kind, base_url,
                                       models, capabilities, reasoning, label, model_list,
                                       model_list_at, key_ciphertext, key_version, key_hint,
-                                      created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, '{}', $8, $9, $10, $11, $12, $13, $14,
+                                      wait_seconds, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, '{}', $8, $9, $10, $11, $12, $13, $14, $15,
              kept.current_user_id())
      RETURNING ${COLUMNS}`,
     [
@@ -545,6 +554,7 @@ export async function saveProvider(
       sealed ? JSON.stringify(sealed) : null,
       sealed ? current.keyVersion : null,
       hint,
+      waitSeconds,
     ],
   );
   return { row: rows[0] as ProviderRow, keyReplaced: sealed !== null };

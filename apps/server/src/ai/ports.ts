@@ -42,6 +42,9 @@ export type ResolvedProvider = {
   reasoning: Reasoning;
   /** `capabilities.structured` (matters for `openai_compatible`). */
   structured?: boolean;
+  /** How long a call waits for its answer, in seconds (#610; `kept.ai_provider_wait`). Unset or
+   * out of range: `AI_WAIT_SECONDS.default`. */
+  waitSeconds?: number;
 };
 
 export type Payer = {

@@ -28,7 +28,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
   dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
-  corbeille dont vous restaurez.
+  corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
+  valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
@@ -80,7 +81,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déménagement](/fr/users/moving/)** : des boîtes numérotées, une étiquette et une fiche de contenu
   pour chacune, suivies dans le camion, déballées par scan. Fonctionne hors ligne. Module : Déménagement.
 - **[Rappels et notifications](/fr/users/reminders/)** : garanties, services, documents, prêts et stocks
-  bas, dans l'application, par courriel, push, ntfy, Telegram et un flux calendrier. Module : Rappels.
+  bas, dans l'application, par courriel, push, ntfy, Telegram, Discord, Slack et un flux calendrier. Les alertes d’administration parviennent à chaque administrateur d’instance sur les canaux qu’il choisit. Module : Rappels.
 - **Consommables** : un minimum par objet ; vous êtes prévenu quand le stock est bas. Module :
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts
@@ -125,13 +126,14 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 
 - **[Fournisseurs d'IA](/fr/users/ai-providers/)** : votre propre fournisseur ou aucun : OpenAI, Anthropic,
   Google, OpenRouter, Groq, ou un serveur local comme [Ollama](/fr/admin/ollama/). La capture rédige un
-  objet à partir d'une photo ; vous le confirmez.
+  objet à partir d'une photo ; vous le confirmez. Le temps que Kept attend une réponse se règle par
+  fournisseur, pour un modèle local lent.
 - **L'assistant** : posez la question en mots simples ; les modifications attendent votre accord.
 - **[Claude et autres applications d'IA](/fr/users/mcp-clients/)** : un serveur MCP à `/mcp` ; une
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
   [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit et ajoute aussi garanties,
   vendeurs et tags, lie des objets entre eux, ajoute et modifie des échéances, et change le cycle de vie d'un objet, comme le fait l'outil
-  `change_lifecycle`. Module : Connecter ChatGPT ou Claude.
+  `change_lifecycle`. Une application connectée peut aussi ajouter des objets comme brouillons qui attendent dans la Réception que vous les acceptiez, comme des achats lus dans vos e-mails. Module : Connecter ChatGPT ou Claude.
 
 ## Fonctionne avec
 

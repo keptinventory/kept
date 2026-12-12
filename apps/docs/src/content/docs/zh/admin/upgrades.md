@@ -16,6 +16,8 @@ docker compose up -d
 
 如果是从源码检出自行构建：先 `git pull`，再 `docker build -t kept:local .`，然后在 `KEPT_IMAGE=kept:local` 下执行 `docker compose up -d`。
 
+Kept 停止时，正在等待 AI 的助手回复、正在读取的照片或别名批次会被交回，而不是丢弃：新版本一运行就会接手，回复会从上一步继续。只有崩溃（容器被强制终止、主机断电）才会让这些工作搁置到其任务过期，回复最长约 15 分钟。`compose.yaml` 中的 `kept` 服务给 Kept 40 秒来停止（`stop_grace_period`），而不是 Docker 通常的 10 秒：其他工作（例如备份）可能需要最多 30 秒才能完成。如果你使用自己的 compose 文件，请加上同样的一行。
+
 新版本也可能修改 `compose.yaml`，版本说明中会写明。下载该版本的文件覆盖你的文件（`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`，如果你用的是 `compose.full.yaml`，就下载那个）；`.env` 保持不变。
 
 ### 需要新 compose.yaml 的设置

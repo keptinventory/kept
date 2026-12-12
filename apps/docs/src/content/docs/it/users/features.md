@@ -28,7 +28,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   cm**. Gli apparati vengono confrontati con il loro rack; la mappa disegna gli oggetti alla loro
   misura.
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
-  cestino da cui ripristinare.
+  cestino da cui ripristinare. **Dettagli** mostra solo i campi che hanno un
+  valore; chi può modificare vede ancora **Dimensioni**, per aggiungerle.
 - **[Spostare con la scansione](/it/users/everyday-use/#spostare-gli-oggetti)**: in **Sposta**, **Scansiona un’etichetta**
   legge lo scaffale o la scatola di destinazione; la × di ogni campo avvia una nuova ricerca.
 - **[Precedente e successivo](/it/users/things/)**: nella pagina di un oggetto, scorri gli oggetti
@@ -77,7 +78,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Trasloco](/it/users/moving/)**: scatole numerate, un'etichetta e un foglio dei contenuti per ognuna,
   tracciate nel furgone, disimballate scansionando. Funziona offline. Modulo: Trasloco.
 - **[Promemoria e notifiche](/it/users/reminders/)**: garanzie, manutenzioni, documenti, prestiti e
-  scorte basse, nell'app, per mail, push, ntfy, Telegram e un feed calendario. Modulo: Promemoria.
+  scorte basse, nell'app, per mail, push, ntfy, Telegram, Discord, Slack e un feed calendario. Gli avvisi di amministrazione raggiungono ogni amministratore dell'istanza sui canali che sceglie. Modulo: Promemoria.
 - **Oggetti che si esauriscono**: una quantità minima per oggetto; ti avvisa quando finisce. Modulo: Oggetti che si esauriscono.
 - **[Veicoli e macchine](/it/users/vehicles/)**: letture, manutenzioni, carburante e costi di gestione.
   Contachilometri in km o mi, con Cambia unità per cambiare il nome o convertire le letture. Modulo: Veicoli, Carburante.
@@ -120,12 +121,13 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 
 - **[Fornitori di IA](/it/users/ai-providers/)**: il tuo fornitore o nessuno: OpenAI, Anthropic, Google,
   OpenRouter, Groq, o un server locale come [Ollama](/it/admin/ollama/). La cattura crea una bozza di oggetto
-  da una foto; tu la confermi.
+  da una foto; tu la confermi. Quanto Kept aspetta una risposta si imposta per fornitore, per un
+  modello locale lento.
 - **L'assistente**: chiedi in parole semplici; le modifiche attendono il tuo OK.
 - **[Claude e altre app di IA](/it/users/mcp-clients/)**: un server MCP su `/mcp`; un'app collegata
   resta collegata finché non la revochi. Un [token personale](/it/users/mcp-clients/#crea-un-token-personale)
   legge e aggiunge anche garanzie, venditori e tag, collega oggetti tra loro, aggiunge e modifica pianificazioni, e cambia il ciclo di vita di un oggetto, come fa lo
-  strumento `change_lifecycle`. Modulo: Collega ChatGPT o Claude.
+  strumento `change_lifecycle`. Un'app collegata può anche aggiungere oggetti come bozze che aspettano in In arrivo finché non li accetti, come acquisti letti dalla tua email. Modulo: Collega ChatGPT o Claude.
 
 ## Funziona con
 

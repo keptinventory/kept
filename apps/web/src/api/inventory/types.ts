@@ -877,6 +877,12 @@ export type ThingView = ThingRow & {
   custom: Record<string, unknown>;
   /** Values of fields the type no longer has (D92: re-type archives, never deletes). */
   archivedCustom: Record<string, unknown>;
+  /**
+   * #709: each archived value's name, by key: an account field's `label`, or a built-in's
+   * `labelKey` to translate; both null when the server can't vouch for one name (show the key).
+   * Absent from a server older than 1.14.15.
+   */
+  archivedLabels?: Record<string, { label: string | null; labelKey: string | null }>;
   secrets: SecretSummary[];
   placeId: string | null;
   containerId: string | null;
