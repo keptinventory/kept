@@ -1168,17 +1168,21 @@ export async function planRow(
     }
   }
 
-  // Notes last: the mapped notes, the preset's lines, then what was kept as text.
-  const notesParts = cellsOf(run, row, 'notes').map((c) => c.value);
-  notesParts.push(...extra);
+  // Notes last: the mapped notes, the preset's lines, then what was kept as text. Notes are
+  // Markdown (#613), so each mapped column (Homebox's description, then its notes) is its own
+  // block, a blank line apart, and the lines Kept adds are one block after them: a single line
+  // break would join them to a table or a list above, as the Homebox archive import never does.
   const order = (column: string) => run.columns.indexOf(column);
-  notesParts.push(
+  const added = [
+    ...extra,
     ...ctx.text
       .map((x, i) => ({ ...x, i }))
       .sort((a, b) => order(a.column) - order(b.column) || a.i - b.i)
       .map((x) => x.line),
-  );
-  let notes: string | null = notesParts.length ? notesParts.join('\n') : null;
+  ];
+  const notesParts = cellsOf(run, row, 'notes').map((c) => c.value);
+  if (added.length) notesParts.push(added.join('\n'));
+  let notes: string | null = notesParts.length ? notesParts.join('\n\n') : null;
   if (notes && notes.length > NOTES_MAX) {
     notes = notes.slice(0, NOTES_MAX);
     ctx.issues.push(

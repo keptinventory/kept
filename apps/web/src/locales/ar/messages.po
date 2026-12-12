@@ -1740,6 +1740,10 @@ msgstr "{label}: كلٌّ من {summary}"
 msgid "{label}: not {summary}"
 msgstr "{label}: عدا {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}: كتابة أو معاينة"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, zero {لا ملصقات Homebox قديمة تفتح أشياءها هنا.} one {ملصق Homebox قديم واحد يفتح شيئه هنا الآن.} two {ملصقا Homebox قديمان يفتحان شيئيهما هنا الآن.} few {# ملصقات Homebox قديمة تفتح أشياءها هنا الآن.} many {# ملصقًا قديمًا من Homebox يفتح أشياءه هنا الآن.} other {# ملصق Homebox قديم يفتح أشياءه هنا الآن.}}"
@@ -13232,6 +13236,10 @@ msgstr "إن ضاع هذا الهاتف"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "إن فقدت هاتفك، يُدخلك كل رمز من هذه الرموز مرة واحدة. احفظها في مكان غير هذا الهاتف: مدير كلمات مرور أو ورقة مطبوعة."
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "صورة: <0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -16998,6 +17006,10 @@ msgstr "علّمها أنها سُرقت"
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "علّم على الخريطة ما يوشك على النفاد أو ما أُعير أو ما يستحق."
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "يمكنك استخدام Markdown هنا: العناوين والقوائم والجداول والروابط والخط العريض والمائل."
+
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
 msgstr "سُجّل «{name}» على أنه {status}"
@@ -19700,6 +19712,10 @@ msgstr "لا شيء يمكن حفظه من هذه المشاركة"
 msgid "Nothing to keep stocked yet"
 msgstr "لا شيء للحفاظ على مخزونه بعد"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "لا شيء للمعاينة بعد."
+
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
 msgstr "لا شيء للطباعة"
@@ -22129,6 +22145,7 @@ msgid "Preset for {name}"
 msgstr "باقة «{name}»"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "معاينة"
 
@@ -32598,6 +32615,10 @@ msgstr "يعمل دون اتصال. يبقى التخصيص معلقًا حتى 
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "يعمل فقط إلى أن يكتمل الإعداد. يستبدل الرمز القديم ويرفع الحظر الناتج عن الرموز الخاطئة. ويحتاج إلى تسجيل دخول مالك قاعدة البيانات: تملكه خدمة migrate في Compose، وفي Helm الحاوية التي تشغّل النسخ الاحتياطية."
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "كتابة"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

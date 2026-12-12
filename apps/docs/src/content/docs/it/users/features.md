@@ -30,6 +30,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
   cestino da cui ripristinare. **Dettagli** mostra solo i campi che hanno un
   valore; chi può modificare vede ancora **Dimensioni**, per aggiungerle.
+- **[Note in Markdown](/it/users/things/#note)**: titoli, elenchi, tabelle e link nelle note di un
+  oggetto, con **Anteprima** mentre scrivi; il Markdown di Homebox arriva com'era.
 - **[Spostare con la scansione](/it/users/everyday-use/#spostare-gli-oggetti)**: in **Sposta**, **Scansiona un’etichetta**
   legge lo scaffale o la scatola di destinazione; la × di ogni campo avvia una nuova ricerca.
 - **[Precedente e successivo](/it/users/things/)**: nella pagina di un oggetto, scorri gli oggetti

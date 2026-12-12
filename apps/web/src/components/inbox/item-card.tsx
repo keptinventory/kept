@@ -34,6 +34,7 @@ import { TextField } from '@/components/ui/text-field';
 import { addressOf } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { useKeyHints } from '@/lib/key-hints';
+import { markdownText } from '@/lib/markdown/plain';
 import { cn } from '@/lib/utils';
 import { undoEventsOf, useInboxRun } from './actions';
 import { ClaimItem } from './claim-item';
@@ -504,9 +505,10 @@ function DraftDetails({
           ))}
         </p>
       ) : null}
-      {thing.notes ? (
-        <p className="m-0 whitespace-pre-line" dir="auto">
-          {thing.notes}
+      {/* The notes' words, without their Markdown (#613): the thing's page renders them. */}
+      {thing.notes?.trim() ? (
+        <p className="m-0 whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">
+          {markdownText(thing.notes, sep())}
         </p>
       ) : null}
       {fields.length ? (

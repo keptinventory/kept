@@ -1740,6 +1740,10 @@ msgstr "{label}: tutti tra {summary}"
 msgid "{label}: not {summary}"
 msgstr "{label}: tranne {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}: scrivi o anteprima"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, one {# vecchia etichetta Homebox ora apre qui il suo oggetto.} other {# vecchie etichette Homebox ora aprono qui i loro oggetti.}}"
@@ -13232,6 +13236,10 @@ msgstr "Se perdi questo telefono"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "Se perdi il telefono, ognuno di questi codici ti fa accedere una volta. Conservali in un posto diverso da questo telefono: un gestore di password o un foglio stampato."
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "Immagine: <0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -16998,6 +17006,10 @@ msgstr "Segna come rubati"
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "Segna sulla mappa ciò che sta finendo, è in prestito o in scadenza."
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "Qui funziona il Markdown: titoli, elenchi, tabelle, link, grassetto e corsivo."
+
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
 msgstr "Stato di {name}: {status}"
@@ -19700,6 +19712,10 @@ msgstr "Niente da tenere da questa condivisione"
 msgid "Nothing to keep stocked yet"
 msgstr "Ancora niente da tenere in scorta"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "Ancora niente da mostrare in anteprima."
+
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
 msgstr "Niente da stampare"
@@ -22129,6 +22145,7 @@ msgid "Preset for {name}"
 msgstr "Preimpostazione per {name}"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "Anteprima"
 
@@ -32598,6 +32615,10 @@ msgstr "Funziona offline. L’assegnazione resta in sospeso fino alla sincronizz
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Funziona solo finché la configurazione non è completata. Sostituisce il vecchio codice e rimuove il blocco dovuto ai codici errati. Richiede l’accesso del proprietario del database: ce l’ha il servizio migrate di Compose e, con Helm, il pod che esegue i backup."
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "Scrivi"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

@@ -43,6 +43,7 @@ Ogni Homebox può esportare un foglio di calcolo (fino alla v0.25: **Strumenti �
 | `HB.archived` | Tua scelta: **Archiviato** (il predefinito), **In uso** o **Escludi**. Uno con una vendita finisce venduto |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Una garanzia dalla data di acquisto, dove Garanzie è attivo |
 | `HB.warranty_details`, `HB.insured` | Righe nelle note |
+| `HB.description`, `HB.notes` | Le note, separate da una riga vuota, con il loro Markdown; le righe che aggiunge Kept vengono dopo un'altra riga vuota |
 
 Un prezzo di 0 viene letto come nessun prezzo (Homebox scrive 0 quando nessuno era impostato), quindi un oggetto con una data di acquisto e senza prezzo arriva comunque con il suo acquisto: la data e il negozio. Dove Soldi e spese è disattivato, l'intero acquisto resta nelle note, come con lo ZIP di esportazione. Le righe di luogo che un foglio di calcolo dalla v0.26 in poi elenca vengono lasciate fuori; i posti vengono dal percorso di luogo di ogni oggetto. Un foglio di calcolo non può trasportare foto, file, manutenzione o oggetti dentro oggetti, e i campi personalizzati vengono importati solo se li associ a un campo di un tipo. Per tutto il resto, usa lo ZIP di esportazione.
 
@@ -77,6 +78,7 @@ Cosa passa:
 | Raccolta | Un luogo |
 | Luoghi (annidati) | Stanze e posti, mantenendo l'albero |
 | Articoli | Oggetti; un oggetto che contiene altri diventa una scatola, mai tutto il suo tipo |
+| Descrizione e note | Le note dell'oggetto: la descrizione, una riga vuota, poi le note, con il loro Markdown |
 | Produttore, modello, numero di serie | Marca, modello, numero di serie |
 | Data di acquisto, negozio e prezzo | Un acquisto con il suo negozio, e il suo prezzo quando ne ha uno (lo 0 di Homebox è nessun prezzo). Un negozio o un prezzo senza data resta nelle note |
 | Garanzia, garanzia a vita | Una garanzia |

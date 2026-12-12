@@ -30,6 +30,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
   valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
+- **[Notes en Markdown](/fr/users/things/#notes)** : titres, listes, tableaux et liens dans les notes
+  d'un objet, avec **Aperçu** pendant la saisie ; le Markdown de Homebox arrive tel quel.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du

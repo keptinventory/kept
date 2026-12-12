@@ -1740,6 +1740,10 @@ msgstr "{label}：{summary} 的全部内容"
 msgid "{label}: not {summary}"
 msgstr "{label}：非 {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}：编写或预览"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, one {已有 # 个旧 Homebox 标签在此对应到相应物品。} other {已有 # 个旧 Homebox 标签在此对应到相应物品。}}"
@@ -13232,6 +13236,10 @@ msgstr "如果这台手机丢失"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "如果不慎遗失手机，每个恢复码都可用于单次登录。请将它们妥善保存在手机之外的地方：例如密码管理器或打印纸页。"
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "图片：<0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -16998,6 +17006,10 @@ msgstr "将以下物品标为被盗"
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "在平面图上标出快用完、已借出或即将到期的物品。"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "此处支持 Markdown：标题、列表、表格、链接、粗体和斜体。"
+
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
 msgstr "已将 {name} 标为 {status}"
@@ -19700,6 +19712,10 @@ msgstr "此次分享中没有可保存的内容"
 msgid "Nothing to keep stocked yet"
 msgstr "暂无需要补货的常备物品"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "暂无可预览的内容。"
+
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
 msgstr "暂无可打印内容"
@@ -22129,6 +22145,7 @@ msgid "Preset for {name}"
 msgstr "适用于 {name} 的预设"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "预览"
 
@@ -32598,6 +32615,10 @@ msgstr "支持离线操作。标签领用会在同步前保持待处理状态；
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "仅在完成初始设置前有效。它会替换旧验证码并解除输错次数过多导致的锁定。需要数据库所有者的登录凭据：在 Compose 中位于 migrate 服务，在 Helm 中位于运行备份的 Pod。"
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "编写"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"
