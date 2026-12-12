@@ -52,6 +52,7 @@ weglassen würde:
 | `HB.archived` | Deine Wahl: **Archiviert** (Standard: auch in Kept archiviert, bleibt deins, weggelegt), **In Gebrauch** oder **Weglassen**. Eines mit Verkauf endet verkauft |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Eine Garantie ab Kaufdatum, wo Garantien an ist |
 | `HB.warranty_details`, `HB.insured` | Zeilen in den Notizen |
+| `HB.description`, `HB.notes` | Die Notizen, durch eine Leerzeile getrennt, ihr Markdown erhalten; die Zeilen, die Kept hinzufügt, folgen nach einer weiteren Leerzeile |
 
 Ein Preis von 0 wird als kein Preis gelesen (Homebox schreibt 0, wenn keiner gesetzt war), also kommt ein Artikel mit Kaufdatum und ohne Preis trotzdem mit seinem Kauf: dem Datum und dem Laden. Wo Geld und Ausgaben aus ist, bleibt der ganze Kauf in den Notizen, wie beim Export-ZIP. Die Standortzeilen, die ein v0.26- oder späteres Tabellenblatt auflistet, werden weggelassen; Orte kommen aus dem Ortspfad jedes Artikels. Eine Tabelle kann keine Fotos, Dateien, Wartung oder Artikel in Artikeln tragen, und eigene Felder werden nur importiert, wenn du sie einem Feld eines Typs zuordnest. Für all das nutze das Export-ZIP.
 
@@ -98,6 +99,7 @@ Was herüberkommt:
 | Collection | Ein Standort |
 | Locations (nested) | Räume und Plätze, Baum bleibt |
 | Items | Gegenstände; ein Artikel, der andere hält, wird zur Kiste, nie sein ganzer Typ |
+| Beschreibung und Notizen | Die Notizen des Gegenstands: die Beschreibung, eine Leerzeile, dann die Notizen, ihr Markdown erhalten |
 | Manufacturer, model, serial | Marke, Modell, Seriennummer |
 | Purchase date, shop and price | Ein Kauf mit seinem Laden, und seinem Preis, wenn er einen hat (die 0 von Homebox ist kein Preis). Ein Laden oder ein Preis ohne Datum bleibt in den Notizen |
 | Warranty, lifetime warranty | Eine Garantie |

@@ -29,6 +29,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Gegenstände](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
   Papierkorb, aus dem du wiederherstellst. **Details** zeigt nur die Felder, die einen
   Wert haben; wer bearbeiten kann, sieht **Größe** weiterhin, um sie anzugeben.
+- **[Notizen in Markdown](/de/users/things/#notizen)**: Überschriften, Listen, Tabellen und Links in den
+  Notizen eines Gegenstands, mit **Vorschau** beim Schreiben; das Markdown aus Homebox kommt an, wie es war.
 - **[Verschieben per Scan](/de/users/everyday-use/#gegenstände-verschieben)**: in **Verschieben** liest **Etikett scannen** das
   Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
 - **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände

@@ -74,6 +74,28 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
 
 Gli spettatori vedono la stessa pagina senza azioni eccetto **Copia link**.
 
+## Note
+
+Le note di un oggetto compaiono sopra **Dettagli**, formattate: accettano il Markdown, quindi
+titoli (`#`), elenchi puntati e numerati, tabelle, link, grassetto, corsivo, codice e citazioni
+compaiono come tali. Ogni a capo resta come è stato scritto, quindi le note scritte come testo
+semplice restano come prima. In **Modifica**, il campo **Note** ha **Scrivi** e **Anteprima**:
+**Anteprima** mostra la nota come la mostrerà la pagina.
+
+- Diventano link solo gli indirizzi web (`https://`, `http://`) e email (`mailto:`), e un link web
+  si apre in una nuova scheda. Ogni altro link compare come il testo che è stato scritto.
+- L'HTML compare come testo, mai come markup.
+- Un'immagine in una nota non viene mai caricata, così nessun altro sito sa che hai aperto la
+  pagina: al suo posto compare la sua descrizione, come link che apre l'immagine quando lo scegli
+  tu.
+- Dove una nota compare in breve, sulla scheda di una bozza in In arrivo o in una riga di un
+  elenco condiviso, mostra le sue parole senza formattazione. Una scatola condivisa mostra le sue
+  note formattate.
+- Kept conserva la nota come è stata scritta: un'esportazione, l'API e
+  un'[app collegata](/it/users/mcp-clients/) ricevono lo stesso testo, e un'app collegata può
+  scrivere anche Markdown. Le note da Homebox mantengono il loro Markdown
+  ([Importazione ed esportazione](/it/users/import-export/)).
+
 ## Dimensioni
 
 **Dettagli → Dimensioni** contiene le sue misure esterne così come sta, larghezza × profondità ×

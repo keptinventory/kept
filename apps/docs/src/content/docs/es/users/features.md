@@ -29,6 +29,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar. **Detalles** muestra solo los campos que tienen
   un valor; quien puede editar sigue viendo **Tamaño**, para añadirlo.
+- **[Notas en Markdown](/es/users/things/#notas)**: títulos, listas, tablas y enlaces en las notas de
+  un objeto, con **Vista previa** mientras escribes; el Markdown de Homebox llega tal como era.
 - **[Mover escaneando](/es/users/everyday-use/#mover-objetos)**: en **Mover**, **Escanear una etiqueta** lee el
   estante o la caja de destino; la × de cada campo empieza una búsqueda nueva.
 - **[Anterior y siguiente](/es/users/things/)**: en la página de un objeto, recorre los objetos del

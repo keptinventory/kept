@@ -30,6 +30,8 @@ a location turns them on in **Location settings → What to track**
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from. **Details** shows only the fields that have a value;
   anyone who can edit still sees **Size**, to add one.
+- **[Notes in Markdown](/users/things/#notes)**: headings, lists, tables and links in a thing's
+  notes, with **Preview** while you write; Homebox's Markdown comes in as it was.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
 - **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same

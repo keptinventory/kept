@@ -46,6 +46,7 @@ Mọi Homebox đều có thể xuất bảng tính (lên đến v0.25: **Công c
 | `HB.archived` | Lựa chọn của bạn: **Đã lưu trữ** (mặc định), **Đang sử dụng**, hoặc **Bỏ qua**. Một cái có bán kết thúc là đã bán |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Bảo hành từ ngày mua, nơi Bảo hành bật |
 | `HB.warranty_details`, `HB.insured` | Dòng trong ghi chú |
+| `HB.description`, `HB.notes` | Ghi chú, cách nhau một dòng trống, giữ nguyên Markdown; các dòng Kept thêm vào nằm sau một dòng trống nữa |
 
 Giá 0 được đọc như không có giá (Homebox viết 0 khi chưa đặt), nên một mục có ngày mua mà không có giá vẫn vào cùng lần mua của nó: ngày và cửa hàng. Ở nơi Tiền và chi tiêu tắt, cả lần mua ở lại trong ghi chú, như với tệp ZIP xuất. Các hàng vị trí mà bảng tính v0.26 hoặc mới hơn liệt kê bị bỏ qua; vị trí đến từ đường dẫn vị trí của mỗi mục. Bảng tính không mang được ảnh, tệp, bảo trì hoặc mục trong mục, và trường tùy chỉnh chỉ nhập nếu bạn khớp chúng với trường của loại. Để tất cả những đó, dùng tệp ZIP xuất.
 
@@ -86,6 +87,7 @@ Bước kiểm tra liệt kê mọi mục cần xem, mỗi cái với chuyện g
 | Bộ sưu tập | Một địa điểm |
 | Vị trí (lồng nhau) | Phòng và chỗ, giữ cây |
 | Mục | Đồ vật; mục chứa mục khác thành hộp, không phải toàn bộ loại |
+| Mô tả và ghi chú | Ghi chú của đồ vật: mô tả, một dòng trống, rồi ghi chú, giữ nguyên Markdown |
 | Nhà sản xuất, mẫu, số seri | Thương hiệu, mẫu, số seri |
 | Ngày mua, cửa hàng và giá | Một lần mua với cửa hàng của nó, và giá của nó khi có (số 0 của Homebox là không có giá). Cửa hàng hoặc giá không có ngày thì ở lại trong ghi chú |
 | Bảo hành, bảo hành trọn đời | Một bảo hành |

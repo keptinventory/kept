@@ -1,6 +1,6 @@
 ---
 title: Things
-description: "A thing's page and what you can do with it: edit and merge fields, the Actions menu, Archive, History and Activity, Trash, and secret fields."
+description: "A thing's page and what you can do with it: edit and merge fields, notes in Markdown, the Actions menu, Archive, History and Activity, Trash, and secret fields."
 ---
 
 A thing's page has its photos, its name and **ID**, its full path, and sections for what it
@@ -76,6 +76,24 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
   `DELETE /api/v1/thing-links/{linkId}`. Paperless links are made in the app only.
 
 Viewers see the same page with no actions except **Copy link**.
+
+## Notes
+
+A thing's notes show above **Details**, formatted: they take Markdown, so headings (`#`),
+bulleted and numbered lists, tables, links, bold, italic, code and quotes show as such. Each line
+break shows as typed, so notes written as plain text look as they did. In **Edit**, the **Notes**
+field has **Write** and **Preview**: **Preview** shows the note as the page will.
+
+- Only web addresses (`https://`, `http://`) and email addresses (`mailto:`) become links, and a
+  web link opens in a new tab. Any other link shows as the text it was typed as.
+- HTML shows as text, never as markup.
+- A picture in a note is never loaded, so no other site learns that you opened the page: its
+  description shows instead, as a link that opens the picture when you choose to.
+- Where a note shows in short, on a draft's card in the Inbox or a row of a shared list, it shows
+  its words without the formatting. A shared box shows its notes formatted.
+- Kept keeps the note as typed: an export, the API and a
+  [connected app](/users/mcp-clients/) get the same text, and a connected app can write Markdown
+  too. Notes from Homebox keep their Markdown ([import and export](/users/import-export/)).
 
 ## Size
 

@@ -43,6 +43,7 @@ Chaque Homebox peut exporter un tableur (jusqu'à la v0.25 : **Outils → Import
 | `HB.archived` | Votre choix : **Archivé** (par défaut), **En service**, ou **Laisser de côté**. Un objet avec une vente se termine vendu |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Une garantie à partir de la date d'achat, où Garanties est activé |
 | `HB.warranty_details`, `HB.insured` | Lignes dans les notes |
+| `HB.description`, `HB.notes` | Les notes, séparées par une ligne vide, avec leur Markdown ; les lignes qu'ajoute Kept viennent après une autre ligne vide |
 
 Un prix de 0 est lu comme pas de prix (Homebox écrit 0 quand aucun n'a été défini), donc un objet avec une date d'achat et sans prix arrive quand même avec son achat : la date et la boutique. Là où Argent et dépenses est désactivé, tout l'achat reste dans les notes, comme avec le ZIP d'export. Les lignes de lieu qu'un tableur de la v0.26 ou ultérieur énumère sont laissées de côté ; les emplacements viennent du chemin de lieu de chaque objet. Un tableur ne peut pas transporter de photos, de fichiers, de maintenance ni d'objets dans des objets, et les champs personnalisés ne sont importés que si vous les associez à un champ de type. Pour tout cela, utilisez le fichier ZIP d'export.
 
@@ -77,6 +78,7 @@ Ce qui passe :
 | Collection | Un lieu |
 | Lieux (imbriqués) | Pièces et endroits, en conservant l'arborescence |
 | Objets | Objets ; un objet contenant d'autres objets devient une boîte, jamais tout son type |
+| Description et notes | Les notes de l'objet : la description, une ligne vide, puis les notes, avec leur Markdown |
 | Fabricant, modèle, numéro de série | Marque, modèle, numéro de série |
 | Date d'achat, boutique et prix | Un achat avec sa boutique, et son prix quand il en a un (le 0 de Homebox signifie pas de prix). Une boutique ou un prix sans date reste dans les notes |
 | Garantie, garantie à vie | Une garantie |

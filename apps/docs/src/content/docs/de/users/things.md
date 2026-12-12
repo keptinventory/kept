@@ -41,6 +41,29 @@ eine Größe anzugeben.
 
 Viewer sehen die gleiche Seite ohne Aktionen außer **Link kopieren**.
 
+## Notizen
+
+Die Notizen eines Gegenstands stehen über **Details**, formatiert: Sie verstehen Markdown, also
+erscheinen Überschriften (`#`), Aufzählungen und nummerierte Listen, Tabellen, Links, Fett, Kursiv,
+Code und Zitate als solche. Jeder Zeilenumbruch bleibt, wie er getippt wurde, so sehen Notizen in
+reinem Text aus wie bisher. In **Bearbeiten** hat das Feld **Notizen** **Schreiben** und
+**Vorschau**: **Vorschau** zeigt die Notiz so, wie die Seite sie zeigen wird.
+
+- Nur Webadressen (`https://`, `http://`) und E-Mail-Adressen (`mailto:`) werden zu Links, und ein
+  Weblink öffnet sich in einem neuen Tab. Jeder andere Link erscheint als der Text, als der er
+  getippt wurde.
+- HTML erscheint als Text, nie als Auszeichnung.
+- Ein Bild in einer Notiz wird nie geladen, damit keine andere Website erfährt, dass du die Seite
+  geöffnet hast: Stattdessen erscheint seine Beschreibung, als Link, der das Bild öffnet, wenn du
+  es willst.
+- Wo eine Notiz verkürzt erscheint, auf der Karte eines Entwurfs im Eingang oder in einer Zeile
+  einer geteilten Liste, zeigt sie ihre Worte ohne Formatierung. Eine geteilte Kiste zeigt ihre
+  Notizen formatiert.
+- Kept speichert die Notiz, wie sie getippt wurde: Ein Export, die API und eine
+  [verbundene App](/de/users/mcp-clients/) bekommen denselben Text, und eine verbundene App kann
+  auch Markdown schreiben. Notizen aus Homebox behalten ihr Markdown
+  ([Import und Export](/de/users/import-export/)).
+
 ## Größe
 
 **Details → Größe** enthält seine Außenmaße, wie er steht, Breite × Tiefe × Höhe, und bei etwas,

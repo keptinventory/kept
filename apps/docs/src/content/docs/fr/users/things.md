@@ -30,6 +30,29 @@ Son nom, son **ID** et son chemin sont à côté de la photo, ou au-dessus sur u
 
 Les lecteurs voient la même page sans actions sauf **Copier le lien**.
 
+## Notes
+
+Les notes d'un objet s'affichent au-dessus de **Détails**, mises en forme : elles acceptent le
+Markdown, donc les titres (`#`), les listes à puces et numérotées, les tableaux, les liens, le
+gras, l'italique, le code et les citations s'affichent comme tels. Chaque retour à la ligne
+s'affiche tel que saisi, donc les notes écrites en texte brut restent comme avant. Dans
+**Modifier**, le champ **Notes** a **Écrire** et **Aperçu** : **Aperçu** montre la note telle que
+la page l'affichera.
+
+- Seules les adresses web (`https://`, `http://`) et e-mail (`mailto:`) deviennent des liens, et un
+  lien web s'ouvre dans un nouvel onglet. Tout autre lien s'affiche comme le texte saisi.
+- Le HTML s'affiche comme du texte, jamais comme du balisage.
+- Une image dans une note n'est jamais chargée, donc aucun autre site n'apprend que vous avez
+  ouvert la page : sa description s'affiche à la place, comme un lien qui ouvre l'image quand vous
+  le choisissez.
+- Là où une note s'affiche en bref, sur la carte d'un brouillon dans la Réception ou sur une ligne
+  d'une liste partagée, elle montre ses mots sans mise en forme. Une boîte partagée montre ses notes
+  mises en forme.
+- Kept garde la note telle que saisie : un export, l'API et une
+  [application connectée](/fr/users/mcp-clients/) reçoivent le même texte, et une application
+  connectée peut aussi écrire du Markdown. Les notes venues de Homebox gardent leur Markdown
+  ([Import et export](/fr/users/import-export/)).
+
 ## Taille
 
 **Détails → Taille** garde ses dimensions extérieures telles qu’il est posé, largeur × profondeur
