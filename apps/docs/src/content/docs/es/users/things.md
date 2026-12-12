@@ -1,6 +1,6 @@
 ---
 title: Objetos
-description: "La página de un objeto y lo que puedes hacer con él: editar y fusionar campos, el menú Acciones, Archivar, Historial y Actividad, Papelera y campos secretos."
+description: "La página de un objeto y lo que puedes hacer con él: editar y fusionar campos, notas en Markdown, el menú Acciones, Archivar, Historial y Actividad, Papelera y campos secretos."
 ---
 
 La página de un objeto tiene sus fotos, su nombre y **ID**, su ruta completa y secciones para lo que registra: **Detalles**, **Documentos y garantías**, **Valor**, **Medidores**, **Préstamos**, **Reclamos**, **Enlaces**, **Horarios** e **Historial**. Las secciones cuyo módulo esté desactivado en la ubicación no se muestran.

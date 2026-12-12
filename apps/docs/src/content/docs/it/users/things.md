@@ -1,6 +1,6 @@
 ---
 title: "Oggetti"
-description: "La pagina di un oggetto e ciò che puoi farci: modifica e unione dei campi, il menu Azioni, Archivio, Cronologia e Attività, Cestino e campi segreti."
+description: "La pagina di un oggetto e ciò che puoi farci: modifica e unione dei campi, note in Markdown, il menu Azioni, Archivio, Cronologia e Attività, Cestino e campi segreti."
 ---
 
 La pagina di un oggetto ha le sue foto, il suo nome e **ID**, il percorso completo, e le sezioni per quello che

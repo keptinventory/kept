@@ -1,6 +1,6 @@
 ---
 title: Đồ vật
-description: "Trang của một đồ vật và những gì bạn có thể làm với nó: sửa và gộp các trường, menu Hành động, Lưu trữ, Lịch sử và Hoạt động, Thùng rác, và các trường bí mật."
+description: "Trang của một đồ vật và những gì bạn có thể làm với nó: sửa và gộp các trường, ghi chú bằng Markdown, menu Hành động, Lưu trữ, Lịch sử và Hoạt động, Thùng rác, và các trường bí mật."
 ---
 
 Trang của một đồ vật có ảnh của nó, tên và **ID** của nó, đường dẫn đầy đủ của nó, và các phần cho những gì nó theo dõi: **Chi tiết**, **Giấy tờ và bảo hành**, **Giá trị**, **Đồng hồ đo**, **Lượt mượn**, **Yêu cầu bảo hành**, **Liên kết**, **Lịch trình** và **Lịch sử**. Các phần mà mô-đun của chúng bị tắt tại địa điểm sẽ không hiển thị.

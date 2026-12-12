@@ -1,6 +1,6 @@
 ---
 title: Objets
-description: "La page d'un objet et ce que vous pouvez y faire : modifier et fusionner des champs, le menu Actions, Archiver, Historique et Activité, la Corbeille et les champs secrets."
+description: "La page d'un objet et ce que vous pouvez y faire : modifier et fusionner des champs, les notes en Markdown, le menu Actions, Archiver, Historique et Activité, la Corbeille et les champs secrets."
 ---
 
 La page d'un objet contient ses photos, son nom et son **ID**, son chemin complet, et des sections pour ce qu'il suit : **Détails**, **Documents et garanties**, **Valeur**, **Compteurs**, **Prêts**, **Réclamations**, **Liens**, **Échéances** et **Historique**. Les sections dont le module est désactivé dans le lieu n'apparaissent pas.
