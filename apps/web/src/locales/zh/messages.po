@@ -22580,7 +22580,7 @@ msgstr "在 {where} 放点东西"
 
 #: src/components/history/labels.ts
 msgid "Put the floors of {name} in a new order"
-msgstr "调整 {name} 中楼层的排列顺序"
+msgstr "调整了 {name} 的楼层顺序"
 
 #: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
@@ -22588,7 +22588,7 @@ msgstr "调整了 {name} 的照片顺序"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "调整 {name} 中位置的排列顺序"
+msgstr "调整了 {name} 中位置的顺序"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"

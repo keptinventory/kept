@@ -22580,7 +22580,7 @@ msgstr "Đặt thứ gì đó vào {where}"
 
 #: src/components/history/labels.ts
 msgid "Put the floors of {name} in a new order"
-msgstr "Sắp xếp lại các tầng trong {name} theo thứ tự mới"
+msgstr "Đã sắp xếp lại các tầng của {name}"
 
 #: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
@@ -22588,7 +22588,7 @@ msgstr "Đã sắp xếp lại ảnh của {name}"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "Sắp xếp lại các vị trí trong {name} theo thứ tự mới"
+msgstr "Đã sắp xếp lại các vị trí trong {name}"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"
