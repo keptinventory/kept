@@ -3822,6 +3822,10 @@ msgstr "约需下载 {0}"
 msgid "about {tokens} tokens"
 msgstr "约 {tokens} tokens"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "关于此服务器：请在「所有空间」下设置。"
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "绝对路径，或相对于用户主目录的路径。"
@@ -4537,10 +4541,15 @@ msgstr "已调整 {0}"
 msgid "Admin"
 msgstr "管理员"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "管理员"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "管理告警"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -14854,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept 将以独立图标全屏打开，并支持离线使用。"
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "当服务器出现需要人工处理的事项时，Kept 会在此发出告警，并每天最多向实例管理员发送一封邮件通知。"
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "当服务器出现需要人工处理的事项时，Kept 会在此发出告警，并每天最多一次，通过每位实例管理员在通知设置中选择的渠道通知他们。"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18355,6 +18364,10 @@ msgstr "还没有账号？请联系正在使用此 Kept 的人邀请你，打开
 msgid "No activity matches"
 msgstr "没有匹配的活动记录"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "没有管理员会收到告警通知：每位实例管理员都已全部关闭，或他们选择的方式都无法送达。告警只显示在这里。"
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "暂无 AI 调用记录"
@@ -19476,6 +19489,10 @@ msgstr "此手机的离线副本中没有任何内容。"
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "没有匹配的结果。"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "目前这里没有任何方式能通知到你。管理告警只会显示在「管理 → 告警」中。"
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22360,6 +22377,10 @@ msgstr "私钥已保存"
 #: src/assistant/threads-list.tsx
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "仅你可见。若 {days} 天内无新提问将自动删除。"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "此服务器的问题。也始终列在「管理 → 告警」中。"
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"

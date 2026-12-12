@@ -6,7 +6,8 @@
  * never again), and a kind × channel table for all locations and per location (D239): a location
  * reads its own choice, else the one for all locations, else `defaultPreference()`; only
  * what differs is stored at each layer. Viewers' locations list only Membership. The AI monthly
- * summary is account-level.
+ * summary is account-level, and so are admin alerts (#612), which only an instance admin's table
+ * holds: email and push on until chosen, never In Kept or a webhook.
  *
  * The centre: the caller's notifications, newest first; a reminder's state and actions are read
  * from its source now (db.ts `notificationView`), so a returned loan reads `done` with no
@@ -14,7 +15,9 @@
  */
 import {
   ACCOUNT_LEVEL_KINDS,
+  adminAlertDefault,
   defaultPreference,
+  kindChannels,
   MAX_RELAY_CHANNELS,
   MAX_WEBHOOK_CHANNELS,
   NOTIFY_KINDS,
@@ -44,9 +47,13 @@ const invalid = (hint: string) => err(400, 'validation', 'The request is not val
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** The default on one channel, as the server's notify/prefs.ts preferenceDefault(): the shared
- * default everywhere but webhooks, which are on only once chosen. */
+ * default everywhere but webhooks, which are on only once chosen; admin alerts their own. */
 const channelDefault = (role: Role, kind: NotifyKind, channel: PreferenceChannel) =>
-  channel === 'webhook' ? false : defaultPreference({ role, kind });
+  kind === 'admin_alert'
+    ? adminAlertDefault(channel)
+    : channel === 'webhook'
+      ? false
+      : defaultPreference({ role, kind });
 
 /** The location kinds a table shows: every kind but the account-level ones. */
 const LOCATION_KINDS = NOTIFY_KINDS.filter(
@@ -85,6 +92,7 @@ export function notifyRoutes(state: MockState): MockRoute[] {
     const s = h().settings;
     const accountKinds: Partial<Record<NotifyKind, KindPreference>> = {};
     for (const kind of NOTIFY_KINDS) {
+      if (kind === 'admin_alert' && !state.me.user.instanceAdmin) continue;
       const pref = { isDefault: true, set: [] as PreferenceChannel[] } as KindPreference & {
         set: PreferenceChannel[];
       };
@@ -176,6 +184,12 @@ export function notifyRoutes(state: MockState): MockRoute[] {
         const account = (ACCOUNT_LEVEL_KINDS as readonly string[]).includes(item.kind);
         if (account && item.locationId !== null)
           return invalid('locationId: the AI summary is chosen for all locations only');
+        if (item.kind === 'admin_alert') {
+          if (!state.me.user.instanceAdmin)
+            return invalid('Admin alerts reach instance admins only.');
+          if (!kindChannels('admin_alert').includes(item.channel))
+            return invalid(`Admin alerts aren't sent by ${item.channel}.`);
+        }
         const cell = { locationId: item.locationId, kind: item.kind, channel: item.channel };
         if (item.locationId === null) {
           const fallback = accountFallback(item.kind, item.channel);

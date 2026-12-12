@@ -357,9 +357,16 @@ describe('the ntfy and Telegram senders', () => {
     expect(calls[1]?.url).toBe(`https://api.telegram.org/bot42:${'b'.repeat(35)}/sendMessage`);
     expect(calls[1]?.body).toMatchObject({ chat_id: '42' });
 
+    // An admin alert (#612): what its push says, in the reader's language.
     expect(
       await senders.telegram?.send(tg, to, { mode: 'alert', alert: 'backup_failed', details: {} }),
-    ).toMatchObject({ status: 'skipped' });
+    ).toEqual({ status: 'sent' });
+    const alert = alertPush('ar', PUBLIC_URL, {
+      mode: 'alert',
+      alert: 'backup_failed',
+      details: {},
+    });
+    expect(String(calls[2]?.body.text)).toContain(alert.title);
 
     // A refusal fails the delivery (retried) and marks the channel failing.
     status = 403;
@@ -427,7 +434,7 @@ describe('the ntfy and Telegram senders', () => {
     expect(String(calls[1]?.body.text)).toContain(digest.paragraphs[0] as string);
     expect(
       await senders.slack?.send(slack, to, { mode: 'alert', alert: 'backup_failed', details: {} }),
-    ).toMatchObject({ status: 'skipped' });
+    ).toEqual({ status: 'sent' });
 
     answers.push(() => Response.json({ message: 'Unknown Webhook' }, { status: 404 }));
     expect(await senders.discord?.send(discord, to, { mode: 'test' })).toEqual({
@@ -512,6 +519,163 @@ describe('the ntfy and Telegram senders', () => {
     });
     expect(
       await senders.apprise?.send(ch, to, { mode: 'alert', alert: 'backup_failed', details: {} }),
-    ).toMatchObject({ status: 'skipped' });
+    ).toEqual({ status: 'sent' });
+    expect(calls[1]?.body).toMatchObject({ type: 'warning' });
+  });
+
+  it('sends an admin alert with no more than its email says, urgent, and marks a refusing channel failing (#612)', async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    let status = 200;
+    const senders = createChannelSenders(
+      deps({
+        keyring: () => keyring,
+        transport: {
+          relayFetch: () =>
+            (async (input: string | URL | Request, init?: RequestInit) => {
+              calls.push({ url: String(input), body: JSON.parse(String(init?.body)) });
+              return status === 200
+                ? Response.json({ ok: true }, { status })
+                : new Response(null, { status });
+            }) as typeof fetch,
+        },
+      }),
+    );
+    const user = await seedUser(db, 'alert-relay');
+    const to = recipient({ userId: user, locale: 'en', email: null });
+    const message = {
+      mode: 'alert' as const,
+      alert: 'failed_jobs_rising' as const,
+      details: { failedLastHour: 7, byQueue: { 'reminder-deliver': 7 } },
+    };
+    const mail = messageFor(
+      { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
+      'en',
+      { publicUrl: PUBLIC_URL },
+    );
+    const emailText = [mail.subject, ...mail.paragraphs, mail.action?.label, mail.action?.url];
+
+    const ntfy = await relayChannelOf(user, {
+      kind: 'ntfy',
+      server: 'https://ntfy.example.org/',
+      topic: 'kept-admin',
+      token: null,
+    });
+    expect(await senders.ntfy?.send(ntfy, to, message)).toEqual({ status: 'sent' });
+    // ntfy: the push's words (the mail's subject and first line), urgent, linking where the mail does.
+    expect(calls[0]?.body).toMatchObject({
+      topic: 'kept-admin',
+      title: mail.subject,
+      message: mail.paragraphs[0],
+      click: mail.action?.url,
+      priority: 4,
+    });
+
+    const discord = await relayChannelOf(user, {
+      kind: 'discord',
+      url: `https://discord.com/api/webhooks/42/${'t'.repeat(60)}`,
+    });
+    expect(await senders.discord?.send(discord, to, message)).toEqual({ status: 'sent' });
+    const content = String(calls[1]?.body.content);
+    expect(content).toContain(mail.paragraphs[0] as string);
+    // Nothing beyond the email: every line of the message is a line of the mail, no footnote.
+    for (const line of content.split('\n')) {
+      const plain = line.replace(/\*\*/g, '').replace(/\\/g, '');
+      expect(emailText.some((t) => t && plain.includes(t.slice(0, 20)))).toBe(true);
+    }
+    if (mail.footnote) expect(content).not.toContain(mail.footnote.slice(0, 30));
+    expect(content).not.toContain('reminder-deliver');
+
+    // A refusal fails the send and marks the channel "Failing since", as for reminders.
+    status = 500;
+    expect(await senders.ntfy?.send(ntfy, to, message)).toEqual({
+      status: 'failed',
+      error: 'http_500',
+    });
+    const [row] = (
+      await ownerTx(db, (c) =>
+        c.query<{ failing_since: Date | null }>(
+          'SELECT failing_since FROM public.notification_channels WHERE id = $1',
+          [ntfy.id],
+        ),
+      )
+    ).rows;
+    expect(row?.failing_since).not.toBeNull();
+  });
+
+  it('keeps tenant data out of an admin alert in a shared room: no account name, spend or raw error (#612, D413)', async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const senders = createChannelSenders(
+      deps({
+        keyring: () => keyring,
+        transport: {
+          relayFetch: () =>
+            (async (_input: string | URL | Request, init?: RequestInit) => {
+              calls.push(JSON.parse(String(init?.body)));
+              return Response.json({ ok: true });
+            }) as typeof fetch,
+        },
+      }),
+    );
+    const user = await seedUser(db, 'alert-tenant');
+    const ntfy = await relayChannelOf(user, {
+      kind: 'ntfy',
+      server: 'https://ntfy.example.org/',
+      topic: 'kept-admin',
+      token: null,
+    });
+    const discord = await relayChannelOf(user, {
+      kind: 'discord',
+      url: `https://discord.com/api/webhooks/42/${'t'.repeat(60)}`,
+    });
+    const cap = (alert: 'ai_instance_cap_warning' | 'ai_instance_cap_reached') => ({
+      mode: 'alert' as const,
+      alert,
+      details: {
+        scope: 'instance_account',
+        target: 'Talia',
+        unit: 'money',
+        used: '173.29',
+        limit: '250',
+        currency: 'USD',
+        pausedUntil: '2031-02-01T00:00:00.000Z',
+      },
+    });
+    const failed = {
+      mode: 'alert' as const,
+      alert: 'backup_failed' as const,
+      details: { error: 'lstat /data/files/receipt-0042.pdf: no such file', lastOk: null },
+    };
+    for (const locale of MAIL_LOCALES) {
+      const to = recipient({ userId: user, locale, email: null });
+      for (const message of [
+        cap('ai_instance_cap_warning'),
+        cap('ai_instance_cap_reached'),
+        failed,
+        { ...failed, alert: 'backup_verify_failed' as const },
+      ]) {
+        // The email still names the account and its spend; the rooms don't.
+        const mail = messageFor(
+          { kind: 'admin-alert', to: '', alert: message.alert, details: message.details },
+          locale,
+          { publicUrl: PUBLIC_URL },
+        );
+        expect([mail.subject, ...mail.paragraphs].join(' ')).toMatch(/Talia|receipt-0042/);
+        calls.length = 0;
+        expect(await senders.ntfy?.send(ntfy, to, message)).toEqual({ status: 'sent' });
+        expect(await senders.discord?.send(discord, to, message)).toEqual({ status: 'sent' });
+        const [pushed, posted] = calls;
+        expect(String(pushed?.title)).not.toBe('');
+        expect(String(pushed?.message)).not.toBe('');
+        expect(String(posted?.content)).not.toBe('');
+        for (const text of [JSON.stringify(pushed), JSON.stringify(posted)]) {
+          expect(text, `${locale} ${message.alert}`).not.toMatch(
+            /Talia|receipt-0042|173|250|lstat/,
+          );
+        }
+        // A push to the admin's device says no more (it reaches a lock screen).
+        const push = alertPush(locale, PUBLIC_URL, message);
+        expect(JSON.stringify(push)).not.toMatch(/Talia|receipt-0042|173|250|lstat/);
+      }
+    }
   });
 });

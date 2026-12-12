@@ -110,7 +110,9 @@ aktiviert ist (Admin → Einstellungen), und Weiterleitungen werden abgelehnt. I
 ntfy-Thema und -Token, ein Telegram-Bot-Token) sind wie ein Webhook-Geheimnis verschlüsselt und
 unterliegen der [Schlüsselrotation](/de/admin/recovery-kit/). Ein fehlgeschlagener Sendeverlauf wird mit
 der Erinnerung wiederholt und markiert den Kanal als „Failing seit“; der nächste erfolgreiche Sendeverlauf
-hebt diese Markierung auf. Administrator-Warnungen gehen nicht an sie.
+hebt diese Markierung auf. Administrator-Warnungen gehen an sie, wenn ein Instanz-Admin sie dafür einschaltet (siehe Admin-Warnungen unten).
+
+Ab 1.14.15 können Personen auch **Discord**- und **Slack**-Kanäle hinzufügen; damit kann jede Person den Server POST-Anfragen an `discord.com` und `hooks.slack.com` senden lassen, wie an `api.telegram.org` für Telegram. Wer ausgehenden Verkehr per Allowlist beschränkt, gibt diese Hosts frei.
 
 Ab 1.14.15 können Personen auch **Discord**- und **Slack**-Kanäle hinzufügen; damit kann jede Person den Server POST-Anfragen an `discord.com` und `hooks.slack.com` senden lassen, wie an `api.telegram.org` für Telegram. Wer ausgehenden Verkehr per Allowlist beschränkt, gibt diese Hosts frei.
 
@@ -140,8 +142,30 @@ KEPT_APPRISE_URL: http://apprise:8000
   jeden Host zeigen, einschließlich Maschinen in deinem Netzwerk, daher lehnt Kept sie ab, außer
   **Private Adressen erlauben** ist aktiviert (Admin → Einstellungen).
 - Ein fehlgeschlagener Sendeverlauf (Apprise antwortet 424, wenn ein Dienst ablehnt) wird mit der
-  Erinnerung wiederholt und markiert den Kanal als „Failing seit“. Administrator-Warnungen gehen nicht
-  an Apprise.
+  Erinnerung wiederholt und markiert den Kanal als „Failing seit“. Administrator-Warnungen gehen an Apprise, wenn ein Instanz-Admin es dafür einschaltet.
+
+## Admin-Warnungen
+
+Admin-Warnungen (ein fehlgeschlagenes Backup, scheiternde Hintergrundjobs und Ähnliches) stehen unter
+**Admin → Warnungen** und erreichen jeden Instanz-Admin höchstens einmal täglich pro Warnung, über die
+Kanäle, die dieser Admin für **Admin-Warnungen** unter Einstellungen → Ich → Benachrichtigungen gewählt
+hat. Auf dem Server ist nichts einzustellen.
+
+- **E-Mail und Push**, bis der Admin es ändert, wie bisher. E-Mail lässt sich ausschalten.
+- **ntfy, Telegram, Apprise, Discord und Slack**, sobald der Admin sie einschaltet. Webhooks tragen
+  nie Admin-Warnungen.
+- Die Nachricht sagt nicht mehr als die E-Mail: Betreff, erste Zeile und Link per Push, ntfy,
+  Telegram und Apprise; der Text ohne Fußnote auf Discord und Slack.
+- Der Name eines Kontos, seine KI-Ausgaben und roher Fehlertext gehen nie in einen Push oder einen
+  Chatraum, den andere lesen könnten: Diese Nachrichten lassen sie weg, die E-Mail und Admin →
+  Warnungen behalten sie.
+- Wenn kein Instanz-Admin von einer Warnung erfahren würde (alle Kanäle aus oder keiner kommt an),
+  sagt Admin → Warnungen das.
+- Ein Kanal, der fehlschlägt, wird als „Failing seit“ markiert. Hat niemand die Warnung bekommen,
+  versucht es die nächste Prüfung erneut.
+- Ein Admin, der jeden Kanal ausschaltet, bekommt nichts, und seine Einstellungen sagen das. Die
+  Warnung steht weiter unter Admin → Warnungen.
+- Nur Instanz-Admins bekommen sie; wer keiner mehr ist, bekommt keine mehr.
 
 ## Der Kalender-Feed
 

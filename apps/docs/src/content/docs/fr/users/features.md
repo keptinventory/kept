@@ -80,7 +80,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déménagement](/fr/users/moving/)** : des boîtes numérotées, une étiquette et une fiche de contenu
   pour chacune, suivies dans le camion, déballées par scan. Fonctionne hors ligne. Module : Déménagement.
 - **[Rappels et notifications](/fr/users/reminders/)** : garanties, services, documents, prêts et stocks
-  bas, dans l'application, par courriel, push, ntfy, Telegram, Discord, Slack et un flux calendrier. Module : Rappels.
+  bas, dans l'application, par courriel, push, ntfy, Telegram, Discord, Slack et un flux calendrier. Les alertes d’administration parviennent à chaque administrateur d’instance sur les canaux qu’il choisit. Module : Rappels.
 - **Consommables** : un minimum par objet ; vous êtes prévenu quand le stock est bas. Module :
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts

@@ -32,6 +32,7 @@ Le notifiche push su telefono sono trattate in [Kept sul tuo telefono](/it/users
 - **Scorte**: scorte basse.
 - **Persone**: membri che si uniscono e lasciano.
 - **IA**: limiti di spesa e riepilogo mensile.
+- **Admin**: avvisi di amministrazione, solo per gli amministratori dell'istanza.
 
 Le colonne sono i tuoi canali:
 
@@ -41,6 +42,8 @@ Le colonne sono i tuoi canali:
 - **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: dopo averne aggiunto uno, appare una colonna per ogni tipo.
 
 Le notifiche relative ai membri e all'IA vanno solo a Kept e via email. Disattivando **In Kept** per un tipo, viene disattivato ovunque: nessun altro viene inviato per esso. Su un telefono, ogni tipo mostra i suoi canali come interruttori sotto.
+
+Gli **Avvisi di amministrazione** sono solo per gli amministratori dell'istanza: problemi di questo server, come un backup non riuscito. Arrivano via email e push finché non lo cambi, e su ntfy, Telegram, Apprise, Discord o Slack quando li attivi; mai a un webhook. Non hanno un interruttore **In Kept**: sono sempre elencati in **Admin → Avvisi**. Se nulla di ciò che è attivo può raggiungerti (tutti gli interruttori spenti, oppure email e push non configurati), la riga lo dice.
 
 ## Impostazioni per luogo
 

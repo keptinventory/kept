@@ -128,15 +128,23 @@ export function duePeriod(due: { dueOn: string } | { dueValue: string }): string
 
 /**
  * `notification_preferences.kind`: the reminder sources, plus the notices steps 1–3 could only
- * mail (membership changes, AI caps) and the AI monthly summary.
+ * mail (membership changes, AI caps), the AI monthly summary, and, for instance admins only,
+ * admin alerts (1.14.15, #612).
  */
-export const NOTIFY_KINDS = [...ACTIVE_SOURCE_TYPES, 'membership', 'ai_cap', 'ai_summary'] as const;
+export const NOTIFY_KINDS = [
+  ...ACTIVE_SOURCE_TYPES,
+  'membership',
+  'ai_cap',
+  'ai_summary',
+  'admin_alert',
+] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 /**
  * `notification_preferences_kind_chk`'s list (0067): the slot for step 5's stale-reading nudge
  * (D52) was held before it was built, so NOTIFY_KINDS took it with no migration; step 7's
- * low stock widened it (0103). The two lists are equal (reminders.test.ts).
+ * low stock widened it (0103), admin alerts (#612) again (0195). The two lists are equal
+ * (reminders.test.ts).
  */
 export const NOTIFY_KIND_SLOTS = [
   'schedule',
@@ -150,11 +158,15 @@ export const NOTIFY_KIND_SLOTS = [
   'membership',
   'ai_cap',
   'ai_summary',
+  'admin_alert',
 ] as const;
 
 /** Kinds that belong to a person's account, not a location: their preference row has a null
- * `location_id`. */
-export const ACCOUNT_LEVEL_KINDS = ['ai_summary'] as const satisfies readonly NotifyKind[];
+ * `location_id`. Admin alerts (#612) are about the server, so they are account-level too. */
+export const ACCOUNT_LEVEL_KINDS = [
+  'ai_summary',
+  'admin_alert',
+] as const satisfies readonly NotifyKind[];
 
 /**
  * `notifications.kind`, what the in-app centre lists (D39). A reminder carries its source in
@@ -289,11 +301,37 @@ export function resolvePreference(p: {
 const NOTICE_CHANNELS: readonly PreferenceChannel[] = ['inapp', 'email'];
 
 /**
+ * The channels an admin alert can reach (1.14.15, #612): email, push and every channel a person
+ * adds but the webhook (whose events are about a location's things). Never the centre: admin
+ * alerts are always listed in Admin → Alerts, which no switch turns off.
+ */
+export const ADMIN_ALERT_CHANNELS = [
+  'email',
+  'webpush',
+  'ntfy',
+  'telegram',
+  'apprise',
+  'discord',
+  'slack',
+] as const satisfies readonly PreferenceChannel[];
+
+/**
+ * An admin alert on a channel when the admin hasn't chosen (#612): email and push, as before
+ * 1.14.15, and none of the channels a person adds until they turn it on. The centre reads as on:
+ * the alert is always listed in Admin → Alerts.
+ */
+export function adminAlertDefault(channel: PreferenceChannel): boolean {
+  return channel === 'inapp' || channel === 'email' || channel === 'webpush';
+}
+
+/**
  * The channels a kind can reach (D239): reminders go to every channel the person has; the
  * notices (membership changes, AI caps, the AI monthly summary) land in Kept and go by email
- * only, so the settings table shows no switch for the others.
+ * only, so the settings table shows no switch for the others; admin alerts go by
+ * ADMIN_ALERT_CHANNELS (#612).
  */
 export function kindChannels(kind: NotifyKind): readonly PreferenceChannel[] {
+  if (kind === 'admin_alert') return ADMIN_ALERT_CHANNELS;
   return (ACTIVE_SOURCE_TYPES as readonly string[]).includes(kind)
     ? PREFERENCE_CHANNELS
     : NOTICE_CHANNELS;

@@ -77,7 +77,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
 - **[Trasloco](/it/users/moving/)**: scatole numerate, un'etichetta e un foglio dei contenuti per ognuna,
   tracciate nel furgone, disimballate scansionando. Funziona offline. Modulo: Trasloco.
 - **[Promemoria e notifiche](/it/users/reminders/)**: garanzie, manutenzioni, documenti, prestiti e
-  scorte basse, nell'app, per mail, push, ntfy, Telegram, Discord, Slack e un feed calendario. Modulo: Promemoria.
+  scorte basse, nell'app, per mail, push, ntfy, Telegram, Discord, Slack e un feed calendario. Gli avvisi di amministrazione raggiungono ogni amministratore dell'istanza sui canali che sceglie. Modulo: Promemoria.
 - **Oggetti che si esauriscono**: una quantità minima per oggetto; ti avvisa quando finisce. Modulo: Oggetti che si esauriscono.
 - **[Veicoli e macchine](/it/users/vehicles/)**: letture, manutenzioni, carburante e costi di gestione.
   Contachilometri in km o mi, con Cambia unità per cambiare il nome o convertire le letture. Modulo: Veicoli, Carburante.

@@ -12,10 +12,17 @@
  * whose module is off is shown paused (D113), a viewer sees only Membership, and the AI
  * summary says it's account-wide. A change stores only what differs from the layer below.
  *
+ * An instance admin also has **Admin alerts** (#612): problems with this server, on email, push
+ * and the channels they added (never In Kept or a webhook: they are always listed in Admin → Alerts).
+ * Email and push start on, the others off. When nothing that's on can reach them (mail or push
+ * not set up, every switch off), the row says so in place, so admin alerts are never silenced
+ * without the admin seeing it.
+ *
  * On a phone each kind is a row with its channels as labelled switches beneath it, never a wide
  * grid: nothing scrolls sideways and nothing is cut off.
  */
 import {
+  ADMIN_ALERT_CHANNELS,
   kindChannels,
   type ModuleId,
   NOTIFY_KINDS,
@@ -59,6 +66,7 @@ export function useNotifyKindLabels(): Record<NotifyKind, string> {
     membership: t`Members joining and leaving`,
     ai_cap: t`AI spending caps`,
     ai_summary: t`AI monthly summary`,
+    admin_alert: t`Admin alerts`,
   };
 }
 
@@ -87,6 +95,8 @@ export const KIND_GROUPS: ReadonlyArray<{ id: string; kinds: readonly NotifyKind
   { id: 'stock', kinds: ['stock'] },
   { id: 'people', kinds: ['membership'] },
   { id: 'ai', kinds: ['ai_cap', 'ai_summary'] },
+  // #612: only an instance admin's table has it.
+  { id: 'admin', kinds: ['admin_alert'] },
 ];
 
 /** The columns: In Kept, Email and Push always; each added kind of channel once you have one. */
@@ -145,6 +155,10 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
       const reason = <Trans>For your whole account: set it under All locations.</Trans>;
       return { kind, pref: null, reason };
     }
+    if (kind === 'admin_alert') {
+      const reason = <Trans>About this server: set it under All locations.</Trans>;
+      return { kind, pref: null, reason };
+    }
     const pref = current.kinds[kind];
     if (!pref) {
       const reason =
@@ -166,7 +180,24 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
     }
     return { kind, pref, reason: null };
   };
-  const rows: Row[] = NOTIFY_KINDS.map(rowFor);
+  // Admin alerts only where the server offers them: an instance admin's settings (#612).
+  const rows: Row[] = NOTIFY_KINDS.filter(
+    (k) => k !== 'admin_alert' || settings.account.kinds?.admin_alert !== undefined,
+  ).map(rowFor);
+
+  /** Whether a channel that's on would get through to you now (#612's warning). One marked
+   * Failing since doesn't: its last sends were refused. */
+  const reachesYou = (c: PreferenceChannel): boolean => {
+    if (c === 'email') return settings.smtpConfigured;
+    const working = settings.channels.filter((x) => x.kind === c && !x.failingSince);
+    if (c === 'webpush') {
+      return settings.push.available && working.some((x) => (x.subscriptions?.length ?? 0) > 0);
+    }
+    if (c === 'apprise' && settings.apprise?.available === false) return false;
+    return working.length > 0;
+  };
+  const alertsHeard = (pref: KindPreference) =>
+    ADMIN_ALERT_CHANNELS.some((c) => pref[c] && reachesYou(c));
   const anySet = current ? rows.some((r) => (r.pref?.set ?? []).length > 0) : false;
 
   const save = async (kind: NotifyKind, channel: PreferenceChannel, enabled: boolean) => {
@@ -201,8 +232,8 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
     const what = kindLabels[row.kind];
     const how = header(c);
     const here = current !== null && (pref.set ?? []).includes(c);
-    // In Kept off silences the kind entirely: the others wait for it.
-    const silenced = c !== 'inapp' && !pref.inapp;
+    // In Kept off silences the kind entirely: the others wait for it (where In Kept is a switch).
+    const silenced = c !== 'inapp' && kindChannels(row.kind).includes('inapp') && !pref.inapp;
     const label = here
       ? t`${what} by ${how} in ${where}, set for this location only`
       : t`${what} by ${how} in ${where}`;
@@ -227,6 +258,16 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
       <span className="[overflow-wrap:anywhere]">{kindLabels[row.kind]}</span>
       {row.reason ? (
         <span className="block text-[12px] text-ink-3">{row.reason}</span>
+      ) : row.kind === 'admin_alert' && row.pref ? (
+        alertsHeard(row.pref) ? (
+          <span className="block text-[12px] text-ink-3">
+            <Trans>Problems with this server. Always listed in Admin → Alerts too.</Trans>
+          </span>
+        ) : (
+          <span className="block text-[12px] text-warn">
+            <Trans>Nothing here reaches you now. Admin alerts show only in Admin → Alerts.</Trans>
+          </span>
+        )
       ) : row.pref && !row.pref.inapp ? (
         <span className="block text-[12px] text-ink-3">
           <Trans>In Kept is off, so nothing is sent.</Trans>
@@ -245,12 +286,13 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
     stock: t`Stock`,
     people: t`People`,
     ai: t`AI`,
+    admin: t({ message: 'Admin', context: 'settings section' }),
   };
   const groups = KIND_GROUPS.map((g) => ({
     ...g,
     label: groupLabels[g.id] ?? g.id,
     rows: g.kinds.flatMap((k) => rows.filter((r) => r.kind === k)),
-  }));
+  })).filter((g) => g.rows.length > 0);
 
   const options = [
     { id: ALL, label: t`All locations` },

@@ -351,6 +351,77 @@ describe('PUT /api/v1/me/notification-preferences', () => {
   });
 });
 
+describe('admin alerts in the table (#612)', () => {
+  const url = '/api/v1/me/notification-preferences';
+  const put = (as: Person, items: object[]) => call(t, url, { as, method: 'PUT', body: { items } });
+  const makeAdmin = (p: Person) =>
+    asOwner(db, (c) =>
+      c.query('INSERT INTO public.instance_admins (user_id) VALUES ($1)', [p.userId]),
+    );
+
+  it('an instance admin gets an Admin alerts row: email and push on, the channels added off', async () => {
+    const bruce = await person(t, db, 'bruce');
+    expect((await settings(bruce)).account.kinds.admin_alert).toBeUndefined();
+    await makeAdmin(bruce);
+    expect((await settings(bruce)).account.kinds.admin_alert).toEqual({
+      inapp: true,
+      email: true,
+      webpush: true,
+      webhook: false,
+      ntfy: false,
+      telegram: false,
+      apprise: false,
+      discord: false,
+      slack: false,
+      isDefault: true,
+      set: [],
+    });
+    // Never a location's row: admin alerts are about the server.
+    const home = await createLocation(t, db, bruce, 'complete');
+    const here = (await settings(bruce)).locations.find((l) => l.locationId === home.id);
+    expect(here?.kinds.admin_alert).toBeUndefined();
+  });
+
+  it('stores what differs, for all locations only, on the channels admin alerts go by', async () => {
+    const bruce = await person(t, db, 'bruce');
+    await makeAdmin(bruce);
+    const res = await put(bruce, [
+      { locationId: null, kind: 'admin_alert', channel: 'email', enabled: false },
+      { locationId: null, kind: 'admin_alert', channel: 'ntfy', enabled: true },
+    ]);
+    expect(res.statusCode, res.body).toBe(200);
+    expect((res.json() as Settings).account.kinds.admin_alert).toMatchObject({
+      email: false,
+      webpush: true,
+      ntfy: true,
+      isDefault: false,
+      set: ['email', 'ntfy'],
+    });
+    const home = await createLocation(t, db, bruce, 'complete');
+    for (const item of [
+      { locationId: home.id, kind: 'admin_alert', channel: 'email', enabled: false },
+      // Not sent this way: always listed in Admin, never a webhook.
+      { locationId: null, kind: 'admin_alert', channel: 'inapp', enabled: false },
+      { locationId: null, kind: 'admin_alert', channel: 'webhook', enabled: true },
+    ]) {
+      expect((await put(bruce, [item])).statusCode).toBe(400);
+    }
+  });
+
+  it('someone who isn’t an instance admin can’t set them', async () => {
+    const louis = await person(t, db, 'louis');
+    const res = await put(louis, [
+      { locationId: null, kind: 'admin_alert', channel: 'ntfy', enabled: true },
+    ]);
+    expect(res.statusCode).toBe(400);
+    expect(
+      await own(db, 'SELECT 1 FROM public.notification_preferences WHERE user_id = $1', [
+        louis.userId,
+      ]),
+    ).toEqual([]);
+  });
+});
+
 describe('all locations, and overrides per location', () => {
   const url = '/api/v1/me/notification-preferences';
   const put = (as: Person, items: object[]) => call(t, url, { as, method: 'PUT', body: { items } });

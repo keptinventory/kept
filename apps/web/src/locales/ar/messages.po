@@ -3822,6 +3822,10 @@ msgstr "نحو {0} للتنزيل"
 msgid "about {tokens} tokens"
 msgstr "نحو {tokens} رمز"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "عن هذا الخادم: اضبطه من «كل المواقع»."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "مسار مطلق، أو نسبي إلى المجلد الرئيسي للمستخدم."
@@ -4537,10 +4541,15 @@ msgstr "عُدِّل {0}"
 msgid "Admin"
 msgstr "مشرف"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "الإدارة"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "تنبيهات الإدارة"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -14854,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "يفتح Kept من أيقونته بملء الشاشة، ويعمل دون اتصال."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "يرفع Kept تنبيهًا هنا، ويراسل مشرفي الخادم مرة واحدة في اليوم على الأكثر، عندما يحتاج شيء على الخادم إلى تدخّل شخص."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "يرفع Kept تنبيهًا هنا عندما يحتاج شيء على الخادم إلى تدخّل شخص، ويُبلغ كل مشرف للخادم مرة واحدة في اليوم على الأكثر، عبر القنوات التي اختارها في إعدادات الإشعارات."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18355,6 +18364,10 @@ msgstr "ليس لديك حساب بعد؟ اطلب من أحد مستخدمي Ke
 msgid "No activity matches"
 msgstr "لا نشاط مطابق"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "لا يُبلَّغ أي مشرف بالتنبيهات: كل مشرفي الخادم أوقفوها كلها، أو لا يصل شيء مما اختاروه. تظهر هنا فقط."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "لا استدعاءات للذكاء الاصطناعي بعد"
@@ -19476,6 +19489,10 @@ msgstr "لا شيء هنا في نسخة هذا الهاتف."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "لا شيء هنا يطابق."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "لا شيء هنا يصلك الآن. تظهر تنبيهات الإدارة في الإدارة ← التنبيهات فقط."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22360,6 +22377,10 @@ msgstr "المفتاح الخاص محفوظ"
 #: src/assistant/threads-list.tsx
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "خاصة بك. تُحذف بعد {days} يومًا بلا سؤال جديد."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "مشكلات هذا الخادم. تظهر دائمًا في الإدارة ← التنبيهات أيضًا."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"

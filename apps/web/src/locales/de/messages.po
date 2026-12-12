@@ -3822,6 +3822,10 @@ msgstr "Etwa {0} zum Herunterladen"
 msgid "about {tokens} tokens"
 msgstr "etwa {tokens} Tokens"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Betrifft diesen Server: stell es unter Alle Orte ein."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "Absolut oder relativ zum Home-Ordner des Benutzers."
@@ -4537,10 +4541,15 @@ msgstr "{0} angepasst"
 msgid "Admin"
 msgstr "Admin"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "Admin"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Admin-Warnungen"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -14854,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept öffnet sich über sein eigenes Symbol im Vollbild und funktioniert offline."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Wenn auf dem Server etwas menschliches Eingreifen braucht, zeigt Kept hier eine Warnung an und schreibt den Instanz-Admins höchstens einmal am Tag eine E-Mail."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Wenn auf dem Server etwas menschliches Eingreifen braucht, zeigt Kept hier eine Warnung an und benachrichtigt jeden Instanz-Admin höchstens einmal am Tag über die Kanäle, die er in seinen Benachrichtigungseinstellungen gewählt hat."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18355,6 +18364,10 @@ msgstr "Noch kein Konto? Bitte jemanden, der diese Kept-Instanz nutzt, dich einz
 msgid "No activity matches"
 msgstr "Keine passende Aktivität"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Kein Admin erfährt von Warnungen: Jeder Instanz-Admin hat sie ganz ausgeschaltet, oder nichts von dem, was er gewählt hat, kommt an. Sie erscheinen nur hier."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "Noch keine KI-Aufrufe"
@@ -19476,6 +19489,10 @@ msgstr "Hier nichts in der Kopie dieses Telefons."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "Hier passt nichts."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Nichts hiervon erreicht dich gerade. Admin-Warnungen erscheinen nur unter Admin → Warnungen."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22360,6 +22377,10 @@ msgstr "privater Schlüssel gespeichert"
 #: src/assistant/threads-list.tsx
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "Privat. Gelöscht nach {days} Tagen ohne neue Frage."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Probleme mit diesem Server. Stehen immer auch unter Admin → Warnungen."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"

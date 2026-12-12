@@ -3822,6 +3822,10 @@ msgstr "Khoảng {0} cần tải xuống"
 msgid "about {tokens} tokens"
 msgstr "khoảng {tokens} token"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Về máy chủ này: đặt trong Tất cả các địa điểm."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "Đường dẫn tuyệt đối, hoặc tương đối so với thư mục home của người dùng."
@@ -4537,10 +4541,15 @@ msgstr "Đã điều chỉnh {0}"
 msgid "Admin"
 msgstr "Quản trị viên"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "Quản trị"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Cảnh báo quản trị"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -14854,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept mở từ biểu tượng riêng của nó, toàn màn hình, và hoạt động ngoại tuyến."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept đưa ra cảnh báo tại đây, và gửi email cho các quản trị viên máy chủ tối đa một lần mỗi ngày, khi có việc trên máy chủ cần người xử lý."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept đưa ra cảnh báo tại đây khi có việc trên máy chủ cần người xử lý, và báo cho từng quản trị viên máy chủ tối đa một lần mỗi ngày, qua các kênh họ đã chọn trong cài đặt thông báo."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18355,6 +18364,10 @@ msgstr "Chưa có tài khoản? Hãy nhờ người đang dùng Kept này mời 
 msgid "No activity matches"
 msgstr "Không có hoạt động nào khớp"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Không quản trị viên nào được báo về cảnh báo: mọi quản trị viên máy chủ đã tắt hết, hoặc không kênh nào họ chọn đến được. Cảnh báo chỉ hiện ở đây."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "Chưa có lần gọi AI nào"
@@ -19476,6 +19489,10 @@ msgstr "Không có gì ở đây trong bản sao trên điện thoại này."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "Không có gì ở đây khớp."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Hiện không kênh nào ở đây đến được bạn. Cảnh báo quản trị chỉ hiện trong Quản trị → Cảnh báo."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22360,6 +22377,10 @@ msgstr "đã lưu khóa riêng tư"
 #: src/assistant/threads-list.tsx
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "Chỉ riêng bạn. Bị xóa sau {days} ngày không có câu hỏi mới."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Sự cố của máy chủ này. Luôn được liệt kê cả trong Quản trị → Cảnh báo."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"

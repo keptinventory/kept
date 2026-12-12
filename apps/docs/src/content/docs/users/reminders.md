@@ -43,6 +43,7 @@ Push on a phone is covered in [Kept on your phone](/users/phone-app/#notificatio
 - **Stock**: low stock.
 - **People**: members joining and leaving.
 - **AI**: spending caps and the monthly summary.
+- **Admin**: admin alerts, for instance admins only.
 
 Columns are your channels:
 
@@ -54,6 +55,8 @@ Columns are your channels:
 Membership and AI notices only go to Kept and email. Turning **In Kept** off for a kind turns it
 off everywhere: nothing else is sent for it. On a phone, each kind shows its channels as switches
 underneath.
+
+**Admin alerts** are for instance admins only: problems with this server, such as a failed backup. They go by email and push until you change that, and to ntfy, Telegram, Apprise, Discord or Slack once you turn those on; never to a webhook. There's no **In Kept** switch: they're always listed in **Admin → Alerts**. If nothing that's on can reach you (every switch off, or mail and push not set up), the row says so.
 
 ## Per-location settings
 

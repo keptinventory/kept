@@ -3822,6 +3822,10 @@ msgstr "About {0} to download"
 msgid "about {tokens} tokens"
 msgstr "about {tokens} tokens"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "About this server: set it under All locations."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "Absolute, or relative to the user's home folder."
@@ -4537,10 +4541,15 @@ msgstr "Adjusted {0}"
 msgid "Admin"
 msgstr "Admin"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "Admin"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Admin alerts"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -14854,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept opens from its own icon, full screen, and works offline."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18355,6 +18364,10 @@ msgstr "No account yet? Ask someone who uses this Kept to invite you. The invite
 msgid "No activity matches"
 msgstr "No activity matches"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "No AI calls yet"
@@ -19476,6 +19489,10 @@ msgstr "Nothing here in this phone's copy."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "Nothing here matches."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22360,6 +22377,10 @@ msgstr "private key saved"
 #: src/assistant/threads-list.tsx
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "Private to you. Deleted after {days} days without a new question."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Problems with this server. Always listed in Admin → Alerts too."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"

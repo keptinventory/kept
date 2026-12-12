@@ -3822,6 +3822,10 @@ msgstr "Близько {0} до завантаження"
 msgid "about {tokens} tokens"
 msgstr "приблизно {tokens} токенів"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Стосується цього сервера: задайте його в розділі «Усі локації»."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "Абсолютний або відносний шлях до домашньої папки користувача."
@@ -4537,10 +4541,15 @@ msgstr "Налаштовано {0}"
 msgid "Admin"
 msgstr "Адміністратор"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "Адміністрування"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Попередження адміністрування"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -14854,8 +14863,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept відкривається з власної іконки на весь екран і працює офлайн."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept показує тут попередження й надсилає адміністраторам сервера лист щонайбільше раз на день, коли щось на сервері потребує людини."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept показує тут попередження, коли щось на сервері потребує людини, і щонайбільше раз на день повідомляє кожного адміністратора сервера каналами, які він вибрав у своїх налаштуваннях сповіщень."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18355,6 +18364,10 @@ msgstr "Ще немає облікового запису? Попросіть к
 msgid "No activity matches"
 msgstr "Немає відповідної активності"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Жоден адміністратор не дізнається про попередження: кожен адміністратор сервера вимкнув їх усі, або ніщо з вибраного ним не доходить. Їх видно лише тут."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "Викликів ШІ ще немає"
@@ -19476,6 +19489,10 @@ msgstr "У копії цього телефону тут нічого немає
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "Тут нічого не збігається."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Зараз ніщо з цього до вас не доходить. Попередження адміністрування видно лише в розділі «Адміністратор → Попередження»."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22360,6 +22377,10 @@ msgstr "приватний ключ збережено"
 #: src/assistant/threads-list.tsx
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "Приватна для вас. Видаляється через {days} днів без нового запитання."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Проблеми з цим сервером. Завжди є також у розділі «Адміністратор → Попередження»."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"

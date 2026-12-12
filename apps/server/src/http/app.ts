@@ -462,6 +462,8 @@ export async function buildApp(opts: AppOptions): Promise<KeptApp> {
       version: build.version,
       mailConfigured: opts.mailConfigured ?? false,
       backupConfigured: opts.backupConfigured ?? false,
+      push: opts.notify?.push ?? null,
+      appriseConfigured: !!opts.notify?.appriseUrl,
     });
   }
 
