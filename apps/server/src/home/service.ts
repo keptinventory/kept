@@ -45,7 +45,9 @@ import { switchedOn } from '../locations/views.js';
 //
 // The attention rows (order) use the same conditions as search's `state` filter
 // (search/query.ts STATE_SQL), so a count and the list it opens agree; the home test checks
-// that against the search route. The exception is "to review": it also counts the
+// that against the search route, except that Home leaves drafts out of uncertain, long unseen
+// and Unplaced (#730: a draft isn't in the inventory until it is accepted), where search's list
+// still includes them (a draft state). The other exception is "to review": it also counts the
 // open inbox items of her writable locations, "Mine" and everyone's (inbox_items' policy shows
 // members and above only; an item whose subject is in the trash is hidden, as in the inbox), and
 // a reading that waits in the inbox as an item is counted there, not again as a reading. The
@@ -255,8 +257,9 @@ async function facts(client: pg.ClientBase, labelsOn: readonly string[]): Promis
               AND NOT EXISTS (SELECT 1 FROM public.inbox_items i
                                WHERE i.meter_reading_id = r.id AND i.resolved_at IS NULL)))::int
            AS to_review,
-         count(*) FILTER (WHERE t.location_uncertain)::int AS uncertain,
-         count(*) FILTER (WHERE t.lifecycle = 'in_use'
+         count(*) FILTER (WHERE t.location_uncertain AND t.review_state <> 'draft')::int
+           AS uncertain,
+         count(*) FILTER (WHERE t.lifecycle = 'in_use' AND t.review_state <> 'draft'
            AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months))::int
            AS long_unseen,
          count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')::int AS unplaced
