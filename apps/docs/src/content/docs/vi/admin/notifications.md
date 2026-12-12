@@ -66,8 +66,6 @@ Người tự thêm các dịch vụ này trong **Cài đặt → Tôi → Thôn
 
 Từ 1.14.15, người dùng cũng có thể thêm kênh **Discord** và **Slack**, nên bất kỳ người dùng nào cũng có thể khiến máy chủ gửi POST đến `discord.com` và `hooks.slack.com`, như đến `api.telegram.org` với Telegram. Nếu lưu lượng đi ra bị giới hạn bằng danh sách cho phép, hãy cho phép các máy chủ này.
 
-Từ 1.14.15, người dùng cũng có thể thêm kênh **Discord** và **Slack**, nên bất kỳ người dùng nào cũng có thể khiến máy chủ gửi POST đến `discord.com` và `hooks.slack.com`, như đến `api.telegram.org` với Telegram. Nếu lưu lượng đi ra bị giới hạn bằng danh sách cho phép, hãy cho phép các máy chủ này.
-
 ## Apprise
 
 [Apprise](https://github.com/caronc/apprise) đến Discord, Slack, Matrix, Signal, Pushover và hơn 100 dịch vụ khác. Kept nói chuyện với một máy chủ **Apprise API** bạn chạy bên cạnh nó, và cung cấp **Thêm Apprise** cho người chỉ khi `KEPT_APPRISE_URL` trỏ đến một máy chủ như vậy:

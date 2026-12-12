@@ -114,8 +114,6 @@ hebt diese Markierung auf. Administrator-Warnungen gehen an sie, wenn ein Instan
 
 Ab 1.14.15 können Personen auch **Discord**- und **Slack**-Kanäle hinzufügen; damit kann jede Person den Server POST-Anfragen an `discord.com` und `hooks.slack.com` senden lassen, wie an `api.telegram.org` für Telegram. Wer ausgehenden Verkehr per Allowlist beschränkt, gibt diese Hosts frei.
 
-Ab 1.14.15 können Personen auch **Discord**- und **Slack**-Kanäle hinzufügen; damit kann jede Person den Server POST-Anfragen an `discord.com` und `hooks.slack.com` senden lassen, wie an `api.telegram.org` für Telegram. Wer ausgehenden Verkehr per Allowlist beschränkt, gibt diese Hosts frei.
-
 ## Apprise
 
 [Apprise](https://github.com/caronc/apprise) erreicht Discord, Slack, Matrix, Signal, Pushover und

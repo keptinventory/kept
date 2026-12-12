@@ -71,7 +71,7 @@ Một webhook được chuyển **Tắt** khi một chủ sở hữu hoặc qu�
 
 ## Webhook của bạn, cho nhắc nhở
 
-Riêng biệt với webhook của địa điểm, **Cài đặt → Tôi → Thông báo** có thể thêm một webhook làm một trong các kênh của bạn, bên cạnh email, push, ntfy, Telegram và Apprise ([nhắc nhở](/vi/users/reminders/)). Nó nhận một POST cho mỗi nhắc nhở (`reminder.due`) với các id, loại nhắc nhở, loại nguồn và ngày đến hạn, đồ vật, vị trí hoặc địa điểm nó liên quan, và một liên kết quay lại Kept: không có tên hay giá trị. Nó được ký theo cùng cách, với một mã bí mật chỉ hiện một lần.
+Riêng biệt với webhook của địa điểm, **Cài đặt → Tôi → Thông báo** có thể thêm một webhook làm một trong các kênh của bạn, bên cạnh email, push, ntfy, Telegram, Apprise, Discord và Slack ([nhắc nhở](/vi/users/reminders/)). Nó nhận một POST cho mỗi nhắc nhở (`reminder.due`) với các id, loại nhắc nhở, loại nguồn và ngày đến hạn, đồ vật, vị trí hoặc địa điểm nó liên quan, và một liên kết quay lại Kept: không có tên hay giá trị. Nó được ký theo cùng cách, với một mã bí mật chỉ hiện một lần.
 
 Một lần gửi thất bại được thử lại tối đa 10 lần trong khoảng 24 giờ; nếu không cái nào thành công, kênh được đánh dấu **Đang thất bại từ** và Kept gửi email cho bạn một lần. **Kiểm tra** gửi một cái ngay. Bạn có thể có tối đa năm cái.
 
