@@ -128,7 +128,7 @@ keine Einstellungen an.
   Monate** (`KEPT_BACKUP_KEEP_DAILY`, `_WEEKLY`, `_MONTHLY`). `KEPT_BACKUP_KEEP` aus der Alpha wird
   für ein Release als Tagesanzahl gelesen. Von den vor einem Upgrade angelegten Snapshots bleiben die letzten 3 erhalten.
 - **Ein verdächtig kleines Backup** (ein Dump unter der Hälfte der Größe des letzten guten, oder deutlich weniger
-  Dinge, Orte oder Dateien) wird trotzdem erstellt, aber in dieser Nacht wird nichts Altes entfernt und Admins werden
+  Gegenstände, Orte oder Dateien) wird trotzdem erstellt, aber in dieser Nacht wird nichts Altes entfernt und Admins werden
   benachrichtigt, sodass eine schlechte Nacht die guten Snapshots nie verdrängen kann.
 
 ## Überwachung

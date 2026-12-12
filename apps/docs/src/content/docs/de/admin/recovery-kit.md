@@ -5,7 +5,7 @@ sidebar:
   order: 4
 ---
 
-Kept versiegelt jeden geheimen Wert, den es speichert (AI-Schlüssel, und die Geheimnisse, die du bei Dingen aufbewahrst, wie beispielsweise das WLAN-Passwort eines Routers), mit `KEPT_SECRET_KEY`, und signiert Sitzungen mit `KEPT_AUTH_SECRET`. Weder befindet sich etwas davon in der Datenbank noch im Backup, und das absichtlich: wer dein Backup bekommt, soll dadurch nicht an deine Geheimnisse gelangen. Die andere Seite davon: **ohne den Schlüssel stellt eine Wiederherstellung alles wieder her außer den geheimen Werten und AI-Schlüsseln, die für immer unlesbar bleiben.**
+Kept versiegelt jeden geheimen Wert, den es speichert (AI-Schlüssel, und die Geheimnisse, die du bei Gegenständen aufbewahrst, wie beispielsweise das WLAN-Passwort eines Routers), mit `KEPT_SECRET_KEY`, und signiert Sitzungen mit `KEPT_AUTH_SECRET`. Weder befindet sich etwas davon in der Datenbank noch im Backup, und das absichtlich: wer dein Backup bekommt, soll dadurch nicht an deine Geheimnisse gelangen. Die andere Seite davon: **ohne den Schlüssel stellt eine Wiederherstellung alles wieder her außer den geheimen Werten und AI-Schlüsseln, die für immer unlesbar bleiben.**
 
 Das Wiederherstellungskit ist alles, was du benötigst, um Kept aus seinem Backup wiederherzustellen. Bewahre es in einem Passwort-Manager oder auf Papier auf, irgendwo sicher, wo es nicht zusammen mit dem Server verlorengehen würde.
 

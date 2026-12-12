@@ -1,11 +1,11 @@
 ---
 title: Einblicke
-description: "Ausgaben für Dinge, Wert nach Ort, Fahrzeugkosten und Garantieabdeckung über deine Standorte, pro Währung und niemals umgerechnet."
+description: "Ausgaben für Gegenstände, Wert nach Ort, Fahrzeugkosten und Garantieabdeckung über deine Standorte, pro Währung und niemals umgerechnet."
 ---
 
 **Einblicke** (in der Sidebar, und unter Mehr auf einem Telefon) zeigt Zahlen über deine Standorte mit Geld eingeschaltet, oder einen Standort ausgewählt mit dem **Standort**-Chip.
 
-## Ausgaben für Dinge
+## Ausgaben für Gegenstände
 
 Bestätigte Käufe, gruppiert nach dem Jahr, in dem du sie gekauft hast.
 
@@ -17,7 +17,7 @@ Bestätigte Käufe, gruppiert nach dem Jahr, in dem du sie gekauft hast.
 
 Jeder Gegenstand in Gebrauch, zu seiner letzten Bewertung, pro oberster Stelle. Ein Gegenstand in einer Box in einem Schrank zählt zum Raum.
 
-Dinge ohne Bewertung werden gezählt, aber fügen nichts hinzu: Kept schätzt niemals einen Wert.
+Gegenstände ohne Bewertung werden gezählt, aber fügen nichts hinzu: Kept schätzt niemals einen Wert.
 
 ## Fahrzeugkosten
 
@@ -25,7 +25,7 @@ Wo Fahrzeuge eingeschaltet ist: Kraftstoff, Service und Gebühren über deine Fa
 
 ## Garantieabdeckung
 
-Wo Garantien & Ansprüche eingeschaltet ist: wie viele Dinge unter Garantie sind, bald endend, bereits abgelaufen oder keine haben, was bald endet, und die reparierten Vorgänge dieses Jahres und letzten Jahres.
+Wo Garantien & Ansprüche eingeschaltet ist: wie viele Gegenstände unter Garantie sind, bald endend, bereits abgelaufen oder keine haben, was bald endet, und die reparierten Vorgänge dieses Jahres und letzten Jahres.
 
 ## Währungen und versteckte Beträge
 
