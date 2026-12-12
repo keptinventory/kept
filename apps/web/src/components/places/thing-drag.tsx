@@ -8,8 +8,8 @@
  * Select, tick, Move, for the keyboard, a screen reader and a phone alike (D414).
  *
  * The browser's own drag and drop, as the list's place rows had (D414): React Aria's drag hooks
- * would add about 110 KB to the precache. On a touch screen the browser starts a drag on a long
- * press, so a swipe still scrolls.
+ * would add about 110 KB to the precache. Whether a touch screen starts a drag (on a long press,
+ * say) is the browser's call and hasn't been checked on a phone or a tablet; Select is the way there.
  *
  * While a drag is on, the browser shows a target the data's types, not the data, so the dragged
  * things are kept here too: a target refuses what it can't take before the drop (no highlight,
@@ -74,11 +74,15 @@ export function thingsToMove(
   return drag.things.filter((x) => x.at !== id);
 }
 
-/** Makes a row the start of a drag. */
-export function thingDragProps(drag: ThingDrag) {
+/**
+ * Makes a row the start of a drag. `start` builds the drag when one begins, not on every render:
+ * with Select on, a ticked row's drag is every ticked thing.
+ */
+export function thingDragProps(start: () => ThingDrag) {
   return {
     draggable: true,
     onDragStart: (e: DragEvent) => {
+      const drag = start();
       e.dataTransfer.setData(THING_DRAG, drag.things.map((x) => x.id).join(','));
       e.dataTransfer.effectAllowed = 'move';
       current = drag;
