@@ -115,6 +115,9 @@ export function useFailureReason(): (outcome: LedgerOutcome, code?: string | nul
     switch (code) {
       case 'timeout':
         return t`the provider timed out`;
+      // Kept stopped (a deploy, a restart) while the call waited, and handed the work back (#688).
+      case 'interrupted':
+        return t`Kept was restarting`;
       case 'auth':
         return t`the provider rejected the key`;
       case 'quota':

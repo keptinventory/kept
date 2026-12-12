@@ -14990,6 +14990,10 @@ msgstr "Зберігається до {keptUntil}."
 msgid "Kept warns at {warnAt}%."
 msgstr "Kept попереджає за {warnAt}%."
 
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "Kept перезапускався"
+
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."
 msgstr "Kept ще не був готовий приймати файли на цьому пристрої. Тепер готовий: поверніться в інший застосунок і поділіться ще раз."

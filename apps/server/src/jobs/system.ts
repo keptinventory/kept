@@ -53,6 +53,10 @@ export type SystemJobDeps = {
   /** The nightly backup (restic). Omitted, or with no target and password in the
    * settings: the job runs and does nothing, and the status page says "No backup configured". */
   backup?: BackupJobConfig | null;
+  /** Aborted when the process begins a graceful stop (main.ts, #688): the jobs waiting on a
+   * model (`assistant-turn`, `extract`, `enrich-aliases`) end the call and hand their work back
+   * to the next process. Omitted: they run to their end. */
+  stopping?: AbortSignal;
   /** Step 3's AI provider layer (ai/routes.ts createAiDeps), for the `extract` job.
    * Omitted: every extraction it runs ends `no_provider`, and the capture stays a draft (D19). */
   ai?: AiDeps | null;
