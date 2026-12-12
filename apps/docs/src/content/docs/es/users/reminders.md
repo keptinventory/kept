@@ -1,6 +1,6 @@
 ---
 title: Recordatorios y notificaciones
-description: Lo que Kept te recuerda, cómo funciona el centro de notificaciones, configuración de canales para ntfy, Telegram y Apprise, y configuración por ubicación.
+description: Lo que Kept te recuerda, cómo funciona el centro de notificaciones, configuración de canales para ntfy, Telegram, Apprise, Discord y Slack, y configuración por ubicación.
 ---
 
 Kept te recuerda las programaciones vencidas, las garantías que están por vencer y las fechas límite de registro, los documentos
@@ -49,7 +49,7 @@ Las columnas son tus canales:
 - **En Kept**: el centro de notificaciones y Te necesita de la pantalla principal.
 - **Correo electrónico**: a la dirección de correo de tu cuenta.
 - **Push**: a tu teléfono (donde está configurado el push).
-- **Webhook / ntfy / Telegram / Apprise**: una vez que agregas uno, aparece una columna para cada tipo.
+- **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: una vez que agregas uno, aparece una columna para cada tipo.
 
 Los avisos de membresía y de IA solo van a Kept y al correo. Desactivar **En Kept** para un tipo lo desactiva
 en todas partes: no se envía nada más para ese tipo. En un teléfono, cada tipo muestra sus canales como interruptores
@@ -82,6 +82,18 @@ todo esto cifrado y no lo muestra de nuevo. **Prueba** envía uno ahora.
 Cuando tu servidor tiene Apprise, pega una o más URLs de Apprise, como `discord://…`, para llegar
 a Discord, Slack, Matrix, Signal y más. Kept mantiene todo esto cifrado y no lo muestra de nuevo.
 **Prueba** envía uno ahora.
+
+### Discord y Slack
+
+Crea un webhook entrante para el canal en Discord o Slack y pega su URL: la de Discord empieza
+por `https://discord.com/api/webhooks/`, la de Slack por `https://hooks.slack.com/services/`. Kept publica las mismas
+palabras que el correo de recordatorio, con un enlace de vuelta a Kept. Todos en ese canal las
+leen, incluidos los nombres de las cosas, los lugares y las ubicaciones, así que elige un canal
+privado. Los nombres y las notas no pueden mencionar a nadie ni esconder un enlace tras otras
+palabras; una dirección web escrita en un nombre se sigue viendo como tal, igual que en el correo.
+Cualquiera con la URL puede publicar en el canal, así que Kept la mantiene cifrada y no la muestra
+de nuevo. **Prueba** envía uno ahora. Si el servicio dice que el webhook ya no existe, quítalo y
+agrega uno nuevo.
 
 ## Recordatorios de préstamos
 

@@ -4,7 +4,7 @@ description: Richte ausgehende E-Mail und Web-Push für einen Kept-Server ein un
 ---
 
 Kept erreicht Personen außerhalb der App per **E-Mail**, **Web-Push** an einen Browser oder die installierte App,
-**ntfy**, **Telegram** und **Apprise**, sowie einem **Kalender-Feed**, den ihre Kalender-App abonniert. Alles landet auch im
+**ntfy**, **Telegram**, **Discord**, **Slack** und **Apprise**, sowie einem **Kalender-Feed**, den ihre Kalender-App abonniert. Alles landet auch im
 In-App-Benachrichtigungszentrum, das keiner Einrichtung bedarf. Personen wählen aus, was sie erhalten unter
 **Einstellungen → Benachrichtigungen** (Erinnerungen und Warnungen → **Öffnen**). Diese Seite ist die Seite des Betreibers.
 Jede Variable ist in der [Konfigurationsreferenz](/de/reference/configuration/) aufgeführt.
@@ -111,6 +111,8 @@ ntfy-Thema und -Token, ein Telegram-Bot-Token) sind wie ein Webhook-Geheimnis ve
 unterliegen der [Schlüsselrotation](/de/admin/recovery-kit/). Ein fehlgeschlagener Sendeverlauf wird mit
 der Erinnerung wiederholt und markiert den Kanal als „Failing seit“; der nächste erfolgreiche Sendeverlauf
 hebt diese Markierung auf. Administrator-Warnungen gehen nicht an sie.
+
+Ab 1.14.15 können Personen auch **Discord**- und **Slack**-Kanäle hinzufügen; damit kann jede Person den Server POST-Anfragen an `discord.com` und `hooks.slack.com` senden lassen, wie an `api.telegram.org` für Telegram. Wer ausgehenden Verkehr per Allowlist beschränkt, gibt diese Hosts frei.
 
 ## Apprise
 

@@ -72,6 +72,8 @@ export function useChannelLabels(): Record<PreferenceChannel, string> {
     ntfy: 'ntfy',
     telegram: 'Telegram',
     apprise: 'Apprise',
+    discord: 'Discord',
+    slack: 'Slack',
   };
 }
 
@@ -94,7 +96,9 @@ export function columnsFor(channels: readonly Channel[]): PreferenceChannel[] {
     'inapp',
     'email',
     'webpush',
-    ...(['webhook', 'ntfy', 'telegram', 'apprise'] as const).filter((k) => has(k)),
+    ...(['webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack'] as const).filter((k) =>
+      has(k),
+    ),
   ];
 }
 

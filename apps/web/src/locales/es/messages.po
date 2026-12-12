@@ -4186,6 +4186,10 @@ msgstr "Añadir como un objeto nuevo"
 msgid "Add as a place"
 msgstr "Añadir como lugar"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Agregar Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "Agregar documento"
@@ -4275,6 +4279,10 @@ msgstr "Agrega palabras de búsqueda"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "¿Añadir palabras de búsqueda con IA?"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Agregar Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -13843,6 +13851,10 @@ msgstr "ello"
 msgid "It answered {code}."
 msgstr "Respondió {code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "El servicio pidió a Kept que vaya más despacio. Inténtalo de nuevo en un minuto."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -23324,6 +23336,14 @@ msgid "Reminders have stopped going out"
 msgstr "Los recordatorios han dejado de enviarse"
 
 #: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Recordatorios en un canal de Discord, con las mismas palabras que el correo de recordatorio."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Recordatorios en un canal de Slack, con las mismas palabras que el correo de recordatorio."
+
+#: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
 msgstr "Recordatorios en un chat de Telegram, enviados por un bot que creas."
 
@@ -27820,6 +27840,10 @@ msgstr "Eso fue una prueba con fotos falsas; La evaluación de Kept con fotos re
 msgid "That was already undone"
 msgstr "Eso ya se deshizo"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Ese webhook ya no existe. Quítalo aquí y agrega uno nuevo."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "Eso daría una clave de campo dos veces: un grupo o elemento superior ya tiene un campo que define este tipo. Elimina el conflicto primero."
@@ -28201,6 +28225,10 @@ msgstr "La importación se detuvo"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "La bandeja de entrada es para miembros"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "La URL del webhook entrante que te da Slack, como https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28881,6 +28909,10 @@ msgstr "El valor vuelve al anterior. Puedes deshacer esto durante 7 días."
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "La lista de vehículos proviene del servidor. Registrar una lectura sigue funcionando sin conexión."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "La URL del webhook que te da Discord, como https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31754,6 +31786,10 @@ msgstr "Webhook guardado"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Secreto de webhook reemplazado"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL del webhook"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

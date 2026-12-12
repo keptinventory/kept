@@ -4186,6 +4186,10 @@ msgstr "Thêm dưới dạng một đồ vật mới"
 msgid "Add as a place"
 msgstr "Thêm làm vị trí"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Thêm Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "Thêm tài liệu"
@@ -4275,6 +4279,10 @@ msgstr "Thêm từ tìm kiếm"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "Thêm từ tìm kiếm bằng AI?"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Thêm Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -13843,6 +13851,10 @@ msgstr "nó"
 msgid "It answered {code}."
 msgstr "Máy chủ đã phản hồi mã {code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "Dịch vụ yêu cầu Kept gửi chậm lại. Hãy thử lại sau một phút."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -23324,6 +23336,14 @@ msgid "Reminders have stopped going out"
 msgstr "Lời nhắc đã ngừng được gửi đi"
 
 #: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Lời nhắc trong một kênh Discord, cùng lời lẽ với email nhắc nhở."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Lời nhắc trong một kênh Slack, cùng lời lẽ với email nhắc nhở."
+
+#: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
 msgstr "Lời nhắc trong một cuộc trò chuyện Telegram, gửi bởi bot do bạn tạo."
 
@@ -27820,6 +27840,10 @@ msgstr "Đó chỉ là lần kiểm tra với ảnh giả; Kept sẽ kiểm tra 
 msgid "That was already undone"
 msgstr "Việc đó đã được hoàn tác rồi"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Webhook này không còn tồn tại. Hãy gỡ nó ở đây và thêm một cái mới."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "Điều đó sẽ tạo trùng khóa trường: một nhóm hoặc loại cha đã có một trường mà loại này định nghĩa. Hãy xóa xung đột trước."
@@ -28201,6 +28225,10 @@ msgstr "Quá trình nhập đã dừng"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "Hộp thư đến dành cho thành viên"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "URL incoming webhook mà Slack cung cấp cho bạn, như https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28881,6 +28909,10 @@ msgstr "Giá trị sẽ trở về mức trước đó. Bạn có thể hoàn t�
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "Danh sách xe lấy từ máy chủ. Ghi chỉ số vẫn hoạt động ngoại tuyến."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "URL webhook mà Discord cung cấp cho bạn, như https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31754,6 +31786,10 @@ msgstr "Đã lưu webhook"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Đã thay thế khóa bí mật webhook"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL webhook"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

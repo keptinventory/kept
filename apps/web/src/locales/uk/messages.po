@@ -4186,6 +4186,10 @@ msgstr "Додати як нову річ"
 msgid "Add as a place"
 msgstr "Додати як місце"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Додати Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "Додати документ"
@@ -4275,6 +4279,10 @@ msgstr "Додати пошукові слова"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "Додати пошукові слова за допомогою ШІ?"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Додати Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -13843,6 +13851,10 @@ msgstr "її"
 msgid "It answered {code}."
 msgstr "Воно відповіло {code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "Сервіс попросив Kept надсилати повільніше. Спробуйте за хвилину."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -23324,6 +23336,14 @@ msgid "Reminders have stopped going out"
 msgstr "Нагадування перестали надсилатися"
 
 #: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Нагадування в каналі Discord тими самими словами, що й лист-нагадування."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Нагадування в каналі Slack тими самими словами, що й лист-нагадування."
+
+#: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
 msgstr "Нагадування в чаті Telegram, які надсилає бот, створений вами."
 
@@ -27820,6 +27840,10 @@ msgstr "Це був тест із вигаданими фото; оцінка Ke
 msgid "That was already undone"
 msgstr "Це вже було скасовано"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Цього вебхука більше немає. Видаліть його тут і додайте новий."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "Це дасть ключ поля двічі: у групи чи батьківського типу вже є поле, яке визначає цей тип. Спершу усуньте конфлікт."
@@ -28201,6 +28225,10 @@ msgstr "Імпорт зупинився"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "Вхідні призначені для учасників"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "URL вхідного вебхука, який дає вам Slack, наприклад https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28881,6 +28909,10 @@ msgstr "Значення повертається до попереднього.
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "Список транспортних засобів надходить із сервера. Запис показника працює й офлайн."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "URL вебхука, який дає вам Discord, наприклад https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31754,6 +31786,10 @@ msgstr "Вебхук збережено"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Секрет вебхука замінено"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL вебхука"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

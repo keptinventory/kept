@@ -1,6 +1,6 @@
 ---
 title: Erinnerungen und Benachrichtigungen
-description: Was Kept Ihnen erinnert, wie das Benachrichtigungszentrum funktioniert, Kanal-Einrichtung für ntfy, Telegram und Apprise sowie standortbezogene Einstellungen
+description: Was Kept Ihnen erinnert, wie das Benachrichtigungszentrum funktioniert, Kanal-Einrichtung für ntfy, Telegram, Apprise, Discord und Slack sowie standortbezogene Einstellungen
 ---
 Kept erinnert dich an fällige Zeitpläne, auslaufende Garantien, Anmeldefristen, Dokumente
 und Dinge, die ablaufen, überfällige Ausleihen, Zähler, die seit längerem nicht abgelesen wurden, Wenig Vorrat, Mitglieder, die beitreten und verlassen, und KI-Ausgabenbegrenzungen. **Braucht dich** auf der Startseite zeigt, was fällig oder überfällig ist; die Glocke öffnet das Benachrichtigungszentrum, wo **Erledigen**, **Verschieben**, **Verlängern** oder **Als zurückgegeben markieren** Anwendung finden.
@@ -39,7 +39,7 @@ Spalten sind deine Kanäle:
 - **In Kept**: das Benachrichtigungszentrum und **Braucht dich** auf der Startseite.
 - **E-Mail**: an deine Konten-E-Mail-Adresse.
 - **Push**: an dein Telefon (wo Push eingerichtet ist).
-- **Webhook / ntfy / Telegram / Apprise**: nachdem du einen hinzugefügt hast, erscheint für jede Art eine Spalte.
+- **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: nachdem du einen hinzugefügt hast, erscheint für jede Art eine Spalte.
 
 Mitglieds- und KI-Benachrichtigungen gehen nur an Kept und E-Mail. Das Ausschalten von **In Kept** für eine Art schaltet sie überall aus: nichts anderes wird dafür gesendet. Auf einem Telefon zeigt jede Art ihre Kanäle als Schalter darunter an.
 
@@ -68,6 +68,18 @@ Erstelle einen Bot mit @BotFather, sende ihm eine Nachricht, dann füge dessen T
 
 Wenn dein Server Apprise hat, füge eine oder mehrere Apprise-URLs hinzu, wie `discord://…`, um Discord, Slack, Matrix, Signal und mehr zu erreichen. Kept speichert alle verschlüsselt und zeigt sie nie wieder an.
 **Testen** sendet jetzt eine.
+
+### Discord und Slack
+
+Lege in Discord oder Slack einen eingehenden Webhook für den Kanal an und füge seine URL ein:
+Die von Discord beginnt mit `https://discord.com/api/webhooks/`, die von Slack mit `https://hooks.slack.com/services/`.
+Kept postet dieselben Worte wie die Erinnerungs-E-Mail, mit einem Link zurück zu Kept. Alle in
+diesem Kanal lesen sie, samt Namen von Dingen, Orten und Standorten, also wähle einen privaten
+Kanal. Namen und Notizen können niemanden erwähnen und keinen Link hinter anderen Worten
+verstecken; eine Webadresse, die in einem Namen steht, erscheint trotzdem als solche, wie in der
+E-Mail. Wer die URL hat, kann in den Kanal posten, deshalb speichert Kept sie verschlüsselt und
+zeigt sie nie wieder an. **Testen** sendet jetzt eine. Sagt der Dienst, dass es den Webhook nicht
+mehr gibt, entferne ihn und füge einen neuen hinzu.
 
 ## Leih-Erinnerungen
 
