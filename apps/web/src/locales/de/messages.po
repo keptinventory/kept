@@ -1848,6 +1848,10 @@ msgstr "{months, plural, one {Jeden Monat gezählt} other {Alle # Monate gezähl
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, one {Alle {every} oder jeden Monat} other {Alle {every} oder alle # Monate}}"
 
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, one {{moreCount} weiteres Feld auf seiner Seite} other {{moreCount} weitere Felder auf seiner Seite}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, one {# weiteres Symbol passt. Tippe mehr, um einzugrenzen.} other {# weitere Symbole passen. Tippe mehr, um einzugrenzen.}}"
@@ -4927,6 +4931,7 @@ msgstr "Bereits ausgepackt."
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "Auch genannt"
@@ -5757,6 +5762,7 @@ msgstr "Balkon, Flur, Abstellraum"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5811,6 +5817,7 @@ msgstr "Vor dem Upgrade"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -6380,6 +6387,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "Von {person} zurück, {condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "Herkunft"
@@ -7786,6 +7794,7 @@ msgstr "Beton"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -9548,6 +9557,7 @@ msgstr "Zerstört"
 msgid "Detailed models"
 msgstr "Detaillierte Modelle"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -11209,6 +11219,7 @@ msgstr "Abgelaufen, frag noch einmal"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -13625,6 +13636,7 @@ msgid "Inside {0}"
 msgstr "In {0}"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "Innen {insideBox}"
@@ -14422,6 +14434,7 @@ msgstr "Als Titelbild behalten"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "Mindestens behalten"
 
@@ -16845,6 +16858,7 @@ msgstr "Verwaltete und deaktivierte Konten können keine Admins sein."
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -22715,6 +22729,7 @@ msgstr "Menge"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -26491,6 +26506,7 @@ msgstr "Spülenschrank"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -27363,6 +27379,7 @@ msgstr "Schlagwörter"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -32695,8 +32712,8 @@ msgid "You don't have permission to do that."
 msgstr "Dazu hast du keine Berechtigung."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "Du hast {MAX_RELAY_CHANNELS}, mehr erlaubt Kept nicht."
+msgid "You have {most}, the most Kept allows."
+msgstr "Du hast {most}, mehr erlaubt Kept nicht."
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."
