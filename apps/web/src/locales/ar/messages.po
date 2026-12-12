@@ -9713,7 +9713,7 @@ msgstr "استبعاد هذه القراءة؟"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Discard this receipt?"
-msgstr "استبعاد هذا الإيصال؟"
+msgstr "أتتجاهل هذا الإيصال؟"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
