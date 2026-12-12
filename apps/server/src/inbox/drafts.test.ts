@@ -573,6 +573,64 @@ describe('a draft waits for a person', () => {
     ]);
   });
 
+  it('keeps what a connection adds to a draft off the agenda and reminders until it is accepted (#730)', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const ctx = () => asToken(louis, tok);
+    const data = await drafted(ctx(), { items: [{ name: 'Washing machine' }] });
+    const id = data.things[0].id as string;
+    const run = async (name: string, args: Record<string, unknown>) => {
+      const env = (await runTool(ctx(), name, {
+        location_id: home.id,
+        ...args,
+      })) as Envelope<Answer>;
+      if (isToolError(env)) throw new Error(`${name}: ${env.error} (${env.hint})`);
+      return env.data;
+    };
+    // The same token writes on the draft: a warranty (with its registration deadline), a
+    // schedule and a loan; a document, and a meter with a reading, made as the app would.
+    const warranty = await run('add_warranty', {
+      thing_id: id,
+      kind: 'manufacturer',
+      ends_on: await cairoDay(5),
+    });
+    await own(db, 'UPDATE public.warranties SET registration_deadline = $2 WHERE id = $1', [
+      warranty.warranty_id,
+      await cairoDay(3),
+    ]);
+    await run('create_schedule', { thing_id: id, name: 'Descale', due_on: await cairoDay(2) });
+    await run('lend_thing', { thing_id: id, person: 'Murdock', due_on: await cairoDay(1) });
+    await own(
+      db,
+      `INSERT INTO public.expiring_documents (location_id, thing_id, kind, expires_on, created_by)
+       VALUES ($1, $2, 'insurance', $3, $4)`,
+      [home.id, id, await cairoDay(4), louis.userId],
+    );
+    const [meter] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.meters (location_id, thing_id, kind, unit, nudge_days)
+       VALUES ($1, $2, 'hours', 'h', 7) RETURNING id`,
+      [home.id, id],
+    );
+    await own(
+      db,
+      `INSERT INTO public.meter_readings (location_id, meter_id, value, taken_at)
+       VALUES ($1, $2, 10, now() - interval '20 days')`,
+      [home.id, meter?.id],
+    );
+    const sources = ['document', 'loan', 'reading_stale', 'registration', 'schedule', 'warranty'];
+
+    expect(await agendaOf(id)).toEqual([]);
+    await scan();
+    expect(
+      await own(db, 'SELECT 1 FROM public.reminder_occurrences WHERE thing_id = $1', [id]),
+    ).toEqual([]);
+
+    const item = await itemOf(id);
+    const res = await act(t, louis, item?.id as string, 'accept', {}, item?.row_version);
+    expect(res.statusCode, res.body).toBe(200);
+    expect((await agendaOf(id)).map((r) => r.source_type)).toEqual(sources);
+  });
+
   it('holds at most 500 open drafts per connection in a location, then refuses with the limit', async () => {
     const tok = await token(bruce, 'write', [home.id]);
     const other = await token(bruce, 'write', [home.id]);
