@@ -1,9 +1,9 @@
 ---
 title: Zählungen und Bestandsaufnahmen
-description: Jede Zählung und jede Boxprüfung bleibt erhalten, mit dem, was gefunden wurde, was fehlte und wo sich jetzt jeder Gegenstand befindet. Zähle einen Ort gemeinsam, plane eine Zählung alle paar Monate, vergleiche mit der letzten und exportiere eine CSV.
+description: Jede Zählung und jeder Kistencheck bleibt erhalten, mit dem, was gefunden wurde, was fehlte und wo sich jetzt jeder Gegenstand befindet. Zähle einen Ort gemeinsam, plane eine Zählung alle paar Monate, vergleiche mit der letzten und exportiere eine CSV.
 ---
 
-Eine Zählung behält jedes Ergebnis. **Zählungen** listet jede Zählung und Boxprüfung eines Standorts, neueste
+Eine Zählung behält jedes Ergebnis. **Zählungen** listet jede Zählung und jeden Kistencheck eines Standorts, neueste
 zuerst, und die Seite einer Zählung zeigt, was sie gefunden hat, was fehlte und wo sich jetzt jeder Gegenstand befindet.
 
 Öffne sie über **Mehr → Zählungen**, über die Seite eines Standorts (**Zählungen**), oder über die Seite eines Orts
@@ -11,7 +11,7 @@ zuerst, und die Seite einer Zählung zeigt, was sie gefunden hat, was fehlte und
 
 ## Die Liste der Zählungen
 
-Suche nach dem, was gezählt wurde, und filtere nach Art (Zählungen, Boxprüfungen), Ort, wer gezählt hat, **Hat
+Suche nach dem, was gezählt wurde, und filtere nach Art (Zählungen, Kistenchecks), Ort, wer gezählt hat, **Hat
 Fehlendes** und Datum. Gruppiere nach Ort, Person oder Monat. Die Liste ist seitenweise, und jeder Filter steht in
 der Adresse, sodass eine gefilterte Liste als Lesezeichen gespeichert oder als Ansicht gespeichert werden kann.
 
@@ -19,7 +19,7 @@ der Adresse, sodass eine gefilterte Liste als Lesezeichen gespeichert oder als A
 
 - **Gefunden X von Y**, wann, wie lange es dauerte, wer gezählt hat (alle, bei einer gemeinsamen Zählung) und wer
   sie beendet hat.
-- **Seit der letzten Zählung** desselben Orts oder derselben Box: "1 neu fehlend, 0 wieder gefunden, 2 neue
+- **Seit der letzten Zählung** desselben Orts oder derselben Kiste: "1 neu fehlend, 0 wieder gefunden, 2 neue
   Gegenstände", mit einem Link zur vorherigen.
 - Seine Listen, jede Zeile verlinkt den Gegenstand mit dem, wo er sich jetzt befindet:
 
@@ -57,8 +57,8 @@ nachgesehen**: Sie werden als fehlend aufgeführt.
 
 Ein Gegenstand mit einer Menge (6 Dosen) zählt als alle, wenn sein Etikett gelesen wird. Nutze **−** und
 **+** in seiner Zeile, um zu sagen, wie viele du gefunden hast. Wenn du zu wenige gefunden hast, wähle **Rest als nicht
-hier markieren** dafür: der Rest wird als eigene Zeile abgetrennt und als nicht hier markiert, wie es eine
-Boxprüfung tut. Rückgängig machen fügt alles wieder zusammen.
+hier markieren** dafür: der Rest wird als eigene Zeile abgetrennt und als nicht hier markiert, wie es ein
+Kistencheck tut. Rückgängig machen fügt alles wieder zusammen.
 
 ## Gemeinsam zählen
 

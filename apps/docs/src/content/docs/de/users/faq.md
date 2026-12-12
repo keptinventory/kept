@@ -42,7 +42,7 @@ des Standortbesitzers abgerechnet, und du kannst die Kosten begrenzen. Siehe
 ## Funktioniert es offline?
 
 Auf einem Telefon mit installiertem Kept: Ja, zum Finden und Erfassen: Browsen, Suchen, Erfassen,
-Bewegen von Gegenständen, Ablesungen, Box-Kontrollen und Scannen von Etiketten. Änderungen an Details,
+Bewegen von Gegenständen, Ablesungen, Kistenchecks und Scannen von Etiketten. Änderungen an Details,
 Berichte, Importe und Exporte benötigen eine Verbindung. Was du offline tust, wird synchronisiert,
 wenn du wieder online bist. Siehe
 [Kept auf deinem Telefon](/de/users/phone-app/#was-offline-funktioniert).
@@ -79,7 +79,7 @@ kann mehreren Standorten angehören, und jeder hat einen privaten persönlichen 
 
 Beide behalten den Überblick darüber, was du besitzt und wo es ist. Kept hat zusätzlich:
 
-- **Eine 3D-Karte** deiner Etagen, Räume, Regale und Boxen.
+- **Eine 3D-Karte** deiner Etagen, Räume, Regale und Kisten.
 - **Fahrzeuge**: Ablesungen, Wartungen, Kraftstoff und ihre Kosten.
 - **Erinnerungen** für Garantien, Wartungen, Leihen und niedrigen Bestand.
 - **Offline-Nutzung** auf deinem Telefon, mit Etiketten, die du druckst und scannst.

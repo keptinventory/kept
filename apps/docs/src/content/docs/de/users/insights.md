@@ -15,7 +15,7 @@ Bestätigte Käufe, gruppiert nach dem Jahr, in dem du sie gekauft hast.
 
 ## Wert nach Ort
 
-Jeder Gegenstand in Gebrauch, zu seiner letzten Bewertung, pro oberster Stelle. Ein Gegenstand in einer Box in einem Schrank zählt zum Raum.
+Jeder Gegenstand in Gebrauch, zu seiner letzten Bewertung, pro oberster Stelle. Ein Gegenstand in einer Kiste in einem Schrank zählt zum Raum.
 
 Gegenstände ohne Bewertung werden gezählt, aber fügen nichts hinzu: Kept schätzt niemals einen Wert.
 

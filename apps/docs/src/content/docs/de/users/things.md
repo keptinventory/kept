@@ -1,6 +1,6 @@
 ---
 title: Gegenstände
-description: "Die Seite eines Gegenstands und was du damit machen kannst: Felder bearbeiten und zusammenführen, das Aktionen-Menü, Archiv, Verlauf und Aktivität, Papierkorb und geheime Felder."
+description: "Die Seite eines Gegenstands und was du damit machen kannst: Felder bearbeiten und zusammenführen, Notizen in Markdown, das Aktionen-Menü, Archiv, Verlauf und Aktivität, Papierkorb und geheime Felder."
 ---
 
 Die Seite eines Gegenstands hat seine Fotos, seinen Namen und **ID**, seinen vollständigen Pfad, und Abschnitte für das, was er

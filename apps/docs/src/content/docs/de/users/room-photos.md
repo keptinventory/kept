@@ -21,7 +21,7 @@ KI-Erfassung ist im Standort deaktiviert, kein Anbieter, der Fotos liest, ist ei
    es an diesem Ort; auf der [Ortskarte](/de/users/location-map/) hat eine Raumkarte **Diesen Raum fotografieren**.
 
 2. Überprüfe, wohin die Fotos gehen: der Ort-Chip oben. Eine Raumaufnahme geht in einen Raum, einen Fleck 
-   oder eine Box, niemals in den Nicht zugeordneten Bereich.
+   oder eine Kiste, niemals in den Nicht zugeordneten Bereich.
 
 3. Mache 1 bis 5 Fotos oder wähle sie mit **Galerie** aus. Stelle dich in die Türöffnung und mache pro Wand ein Foto. 
    Jedes Foto wartet in der Leiste, wo du es entfernen kannst.

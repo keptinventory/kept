@@ -23,11 +23,11 @@ Das Telefon speichert eine Kopie jedes Standorts, zu dem du gehörst, und aktual
 
 | Funktioniert offline | Braucht eine Verbindung |
 |---|---|
-| Standorte, Räume, Boxen und Gegenstände durchsuchen | Details eines Gegenstands bearbeiten, Einstellungen, Verwaltung |
+| Standorte, Räume, Kisten und Gegenstände durchsuchen | Details eines Gegenstands bearbeiten, Einstellungen, Verwaltung |
 | Suche, beschriftet **Auf diesem Telefon** | Der Assistent und KI-Benennung |
 | Erfassen, verschieben, als gesehen markieren, nicht hier | Importe, Exporte und Berichte |
 | Messung protokollieren, Raum oder Platz hinzufügen | Service protokollieren (enthält Geldbeträge) |
-| Boxkontrolle, für eine Box, die einmal online geöffnet wurde | Alles mit Geldbeträgen oder geheimen Werten |
+| Kistencheck, für eine Kiste, die einmal online geöffnet wurde | Alles mit Geldbeträgen oder geheimen Werten |
 | Label scannen, leeres Label beanspruchen | |
 
 Die Kopie enthält niemals geheime Werte oder Kontaktangaben von Personen. Geldbeträge und Dokumente bleiben vom Telefon fern, es sei denn, du hältst einen Standort offline hinter der App-Sperre (unten). Beim Abmelden wird die Kopie dieser Person vom Telefon entfernt.
