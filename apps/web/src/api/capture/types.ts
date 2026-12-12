@@ -224,9 +224,25 @@ export type InboxItem = {
    */
   thing?: ThingRow &
     Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> & {
+      /** What its notes say (a connection's draft carries them, #501). Absent from an older
+       * server. */
+      notes?: string | null;
       photos: InboxPhoto[];
       fieldStatus: Record<string, { state: FieldState; confidence?: number }>;
     };
+  /**
+   * #501: a draft a connected app or a personal token made, by the connection's name (people's
+   * words, shown as text; null when it can't be named).
+   */
+  source?: { kind: 'connection'; name: string | null };
+  /** #501: the purchase a connection's draft came with; the price of one, money gated. */
+  purchase?: {
+    purchasedOn: string | null;
+    shop: string | null;
+    price?: string;
+    currency?: string;
+    moneyHidden?: true;
+  };
   suggestions?: Suggestion[];
   /** "Naming…", "AI paused until 14:00", "Waiting for Groq". */
   extraction?: {
@@ -906,6 +922,9 @@ export type AiProvider = {
   models: AiModels;
   capabilities: { vision?: boolean; structured?: boolean };
   reasoning: ReasoningLevel;
+  /** How long a call waits for an answer, in seconds (#610; AI_WAIT_SECONDS, 80 unless set).
+   * Absent only from a server a release behind, whose wait was 80. */
+  waitSeconds?: number;
   disabled: boolean;
   rowVersion: number;
 };
@@ -922,6 +941,8 @@ export type PutAiProviderBody = {
   baseUrl?: string;
   models?: AiModels;
   reasoning?: ReasoningLevel;
+  /** Whole seconds, AI_WAIT_SECONDS.min to .max; anything else is a 400. */
+  waitSeconds?: number;
   label?: string;
 };
 

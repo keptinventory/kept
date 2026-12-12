@@ -68,6 +68,15 @@ page doesn't finish it; the Inbox does.
 To finish several at once, tick them, then **Accept names**. Drafts with no name, or with values
 to confirm, stay for you to review.
 
+### Drafts from a connected app
+
+A [connected app](/users/mcp-clients/), such as an assistant reading your purchase emails, can add things as
+drafts with `draft_thing` instead of adding them at once. Each one waits in the Inbox like a
+capture, with a line saying which connection added it, and the shop, date, price and notes it
+read. Check them, then **Accept** to add the thing with its purchase, or **Discard**. Until you
+accept, its purchase isn't counted in **Insights**. What an app wrote is shown as text, exactly as
+it wrote it.
+
 ## Short IDs and labels
 
 Full detail: [short IDs and labels](/users/short-ids/).

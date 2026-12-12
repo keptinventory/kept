@@ -119,7 +119,8 @@ export async function summaryOf(client: pg.ClientBase): Promise<SummaryResponse>
      st AS (
        SELECT r.location_id, count(*)::int AS low_stock
          FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
-        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND ${LOW}
+        WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
+          AND ${LOW}
         GROUP BY r.location_id
      )
      SELECT l.id, l.name, l.kind, l.timezone, l.lending, l.consumables,

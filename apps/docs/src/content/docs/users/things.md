@@ -28,7 +28,8 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
 - **Type**: Kept's built-in types and the account's own; change it in **Edit**, or tap the type
   at the top of the page (**No type** until it has one). A thing with no type just takes one. From
   one type to another, Kept lists the values that will be archived before you save: they stay
-  under **Archived fields** and come back if you switch back. Owners and admins change a built-in
+  under **Archived fields** and come back if you switch back. Each shows under its field's name,
+  or under its key when fields of different names share that key. Owners and admins change a built-in
   under **Settings → Account → Types** with **Customise**, which makes the account's copy; from
   then on the copy is the one every list offers, so a customised type shows once. The copy keeps
   the built-in's name, in each person's language, until someone renames it.
@@ -80,7 +81,9 @@ Viewers see the same page with no actions except **Copy link**.
 
 **Details → Size** holds its outside as it stands, width × depth × height, and for something that
 holds things its inside too, in your units (**Settings → Me → Display → Units**). Members and up
-use **Add a size** or **Change**; give all three sides, or none, and **Undo** puts it back.
+use **Add a size** or **Change**; give all three sides, or none, and **Undo** puts it back. When the
+thing's type has its own field called **Size**, and none called **Dimensions**, this row reads
+**Dimensions**, so the two differ.
 
 - **Moving it** somewhere with an inside, the move sheet says whether it fits, turned a quarter if
   need be, or how much it is too big on each side ("Too wide by 4 cm"). It never stops the move.
