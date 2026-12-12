@@ -480,6 +480,17 @@ describe('the report job and GET /api/v1/reports/:id', () => {
       expect(zhText, s).toContain(s);
     }
     expect(zhText).toMatch(/序列号：\s*SN-TV-0001/);
+    const pl = await report(ann, { scope: { locationId: home.id }, locale: 'pl' });
+    await out('report-pl.pdf', pl.pdf);
+    const plText = pdfText(pl.pdf).replace(/\u00a0/g, ' ');
+    for (const s of ['Raport inwentarza', 'Spis treści', tvCode]) {
+      expect(plText, s).toContain(s);
+    }
+    expect(plText).toMatch(/Numer seryjny:\s*SN-TV-0001/);
+    // Polish groups digits only from five up: the television alone, then the EGP total.
+    expect(plText).toContain('1250,50 EGP');
+    expect(plText).toContain('31 250,50 EGP');
+    expect(plText).not.toContain('Inventory report');
   });
 
   it('includes ended and trashed things only when asked', async () => {

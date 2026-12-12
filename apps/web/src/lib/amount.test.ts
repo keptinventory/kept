@@ -26,6 +26,7 @@ describe('amount fields read and write by the reader’s language (#474)', () =>
       'es',
       'fr',
       'it',
+      'pl',
       'uk',
       'vi',
       'zh',

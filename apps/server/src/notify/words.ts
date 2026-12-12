@@ -205,6 +205,14 @@ const ZH_DOCS: Record<string, string> = {
   lease: '租赁合同',
   contract: '合同',
 };
+const PL_DOCS: Record<string, string> = {
+  registration: 'Dowód rejestracyjny',
+  insurance: 'Ubezpieczenie',
+  licence: 'Licencja',
+  inspection: 'Przegląd',
+  lease: 'Umowa najmu',
+  contract: 'Umowa',
+};
 
 const EN = words(
   'en',
@@ -638,6 +646,55 @@ const ZH = words(
   },
 );
 
+// Polish: a name is always written as given (the nominative), so it stands before a colon or in
+// brackets, never where Polish would decline it; no verb agrees with it either.
+const PL = words(
+  'pl',
+  (f, day) => (f.sourceType === 'registration' ? `do ${day}` : day),
+  (v) => `przy ${v}`,
+  {
+    schedule: {
+      any: (n, w, f) => `${f.title ?? 'Serwis'} (${n}): do wykonania ${w}`,
+      overdue: (n, w, f) => `${f.title ?? 'Serwis'} (${n}): termin minął ${w}`,
+    },
+    warranty: {
+      any: (n, w, f) => `${n}: gwarancja${provider(f, (p) => ` (${p})`)} kończy się ${w}`,
+    },
+    registration: {
+      any: (n, w, f) => `${n}: zarejestruj gwarancję${provider(f, (p) => ` (${p})`)} ${w}`,
+    },
+    document: {
+      any: (n, w, f) => `${docTitle(f, PL_DOCS, 'Dokument')} (${n}): wygasa ${w}`,
+      overdue: (n, w, f) => `${docTitle(f, PL_DOCS, 'Dokument')} (${n}): ważność wygasła ${w}`,
+    },
+    loan: { any: (n, w) => `${n}: termin zwrotu minął ${w}` },
+    thing_expiry: {
+      any: (n, w) => `${n}: data ważności mija ${w}`,
+      overdue: (n, w) => `${n}: data ważności minęła ${w}`,
+    },
+    stock: { any: (n, w) => `${n}: niski zapas od ${w}` },
+    reading_stale: {
+      any: stale(
+        'pl',
+        { distance: 'Licznik przebiegu', hours: 'Licznik motogodzin', custom: 'Licznik' },
+        (l) => `„${l}”`,
+        (m, n, day) => `${m} (${n}): ostatni odczyt ${day}`,
+        (m, n, w) => `${m} (${n}): termin odczytu ${w}`,
+      ),
+    },
+  },
+  {
+    schedule: (f) => f.title ?? 'Termin serwisu',
+    warranty: () => 'Koniec gwarancji',
+    registration: () => 'Zarejestruj gwarancję',
+    document: (f) => docTitle(f, PL_DOCS, 'Dokument wygasa'),
+    loan: () => 'Termin zwrotu',
+    thing_expiry: () => 'Data ważności',
+    reading_stale: () => 'Potrzebny odczyt',
+    stock: () => 'Niski zapas',
+  },
+);
+
 export const REMINDER_WORDS: Record<MailLocale, Speaker> = {
   ar: AR,
   de: DE,
@@ -645,6 +702,7 @@ export const REMINDER_WORDS: Record<MailLocale, Speaker> = {
   es: ES,
   fr: FR,
   it: IT,
+  pl: PL,
   uk: UK,
   vi: VI,
   zh: ZH,
@@ -698,6 +756,18 @@ export const REMINDER_COUNT: Record<MailLocale, (n: number) => string> = {
   es: (n) => (n === 1 ? '1 recordatorio' : `${n} recordatorios`),
   fr: (n) => (n === 1 ? '1 rappel' : `${n} rappels`),
   it: (n) => `${n} promemoria`,
+  pl: (n) => {
+    const count = new Intl.NumberFormat('pl').format(n);
+    switch (new Intl.PluralRules('pl').select(n)) {
+      case 'one':
+        return `${count} przypomnienie`;
+      case 'many':
+        return `${count} przypomnień`;
+      default:
+        // few (2 to 4, 22 to 24, never 12 to 14) and a fraction (1,5) read the same.
+        return `${count} przypomnienia`;
+    }
+  },
   uk: (n) => {
     switch (new Intl.PluralRules('uk').select(n)) {
       case 'one':

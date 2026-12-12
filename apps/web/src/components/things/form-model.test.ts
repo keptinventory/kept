@@ -199,7 +199,7 @@ describe('a repeatable field’s text as its values (#664)', () => {
 
   // Where the reader writes a decimal comma, a comma between two digits is the decimal mark, so
   // "2,5" stays one value; a comma before a space or a non-digit still separates.
-  it.each(['de', 'es', 'fr', 'it', 'uk', 'vi'])(
+  it.each(['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi'])(
     'keeps a decimal comma in a number field in %s',
     (locale) => {
       expect(splitValues('2,5, 3,75', locale)).toEqual(['2,5', '3,75']);
@@ -229,7 +229,7 @@ describe('a repeatable field’s text as its values (#664)', () => {
 // "1,875" is one and seven eighths in German and one thousand eight hundred and seventy-five in
 // English. Read the other way, it is a silent 1000× error.
 describe('a number read in the reader’s language', () => {
-  const COMMA_DECIMAL = ['de', 'es', 'fr', 'it', 'uk', 'vi', 'en-DE'];
+  const COMMA_DECIMAL = ['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'en-DE'];
 
   it.each(COMMA_DECIMAL)('%s: the comma is the decimal mark, points group', (locale) => {
     expect(parseNumber('1,875', locale)).toBe(1.875);
@@ -296,6 +296,7 @@ describe('a number read in the reader’s language', () => {
       'es',
       'fr',
       'it',
+      'pl',
       'uk',
       'vi',
       'zh',

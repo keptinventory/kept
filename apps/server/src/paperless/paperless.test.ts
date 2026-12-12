@@ -323,6 +323,8 @@ describe('the Paperless client', () => {
     expect(kindOf('чек-лист', [])).toBe('document');
     expect(kindOf('Comprobante de domicilio', [])).toBe('document');
     expect(kindOf('Банківський рахунок', [])).toBe('document');
+    expect(kindOf('Rachunek bankowy', [])).toBe('document');
+    expect(kindOf(null, ['Rachunki bankowe'])).toBe('document');
     // The kinds beside them still read.
     expect(kindOf('Ticket', [])).toBe('receipt');
     expect(kindOf('Чек', [])).toBe('receipt');
@@ -343,6 +345,16 @@ describe('the Paperless client', () => {
     expect(kindOf('电钻保修卡', [])).toBe('warranty_doc');
     expect(kindOf('洗衣机说明书', [])).toBe('manual');
     expect(kindOf('超市购物小票', [])).toBe('receipt');
+    expect(kindOf('Karta gwarancyjna', [])).toBe('warranty_doc');
+    expect(kindOf(null, ['dom', 'Gwarancje'])).toBe('warranty_doc');
+    expect(kindOf('Instrukcja obsługi', [])).toBe('manual');
+    expect(kindOf('Podręcznik', [])).toBe('manual');
+    expect(kindOf('Faktura VAT', [])).toBe('invoice');
+    expect(kindOf('Rachunek za prąd', [])).toBe('invoice');
+    expect(kindOf('Paragon fiskalny', [])).toBe('receipt');
+    expect(kindOf('Pokwitowanie', [])).toBe('receipt');
+    expect(kindOf('Dowód zakupu', [])).toBe('receipt');
+    expect(kindOf('Dowód osobisty', [])).toBe('document'); // an identity card, not a proof
   });
 
   it("doesn't take one syllable of a Vietnamese word for the word", () => {

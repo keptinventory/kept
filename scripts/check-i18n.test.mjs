@@ -60,10 +60,12 @@ describe('compareCatalogues', () => {
 });
 
 describe('the languages the app ships', () => {
-  it('requires all nine in the config', () => {
-    expect(missingLocales(['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'])).toEqual([]);
-    expect(missingLocales(['en', 'ar'])).toEqual(['de', 'es', 'fr', 'it', 'uk', 'vi', 'zh']);
-    expect(missingLocales(['ar', 'de', 'en', 'fr', 'it'])).toEqual(['es', 'uk', 'vi', 'zh']);
+  it('requires all ten in the config', () => {
+    expect(missingLocales(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])).toEqual(
+      [],
+    );
+    expect(missingLocales(['en', 'ar'])).toEqual(['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']);
+    expect(missingLocales(['ar', 'de', 'en', 'fr', 'it'])).toEqual(['es', 'pl', 'uk', 'vi', 'zh']);
   });
 
   it('flags a translation that drops a placeholder, a tag or a plural', () => {

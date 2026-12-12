@@ -177,7 +177,7 @@ const cap = (s: string, max: number) => s.trim().slice(0, max).trim();
 
 /** What a model writes instead of leaving a field out (a real run, 2026-09-29: "N/A" at 0.95). */
 const PLACEHOLDER =
-  /^(?:n\/?a|none|null|nil|unknown|not (?:printed|shown|visible|available|applicable)|no warranty(?: terms)?|-+|—|غير متوفر|لا يوجد|无|未知|未标明)$/i;
+  /^(?:n\/?a|none|null|nil|unknown|not (?:printed|shown|visible|available|applicable)|no warranty(?: terms)?|-+|—|غير متوفر|لا يوجد|无|未知|未标明|brak(?: danych)?|nieznan[aey]|nie (?:dotyczy|podano)|[bn]\/d|nieczyteln[aey])$/i;
 
 /**
  * Warranty terms (D55) must be about a warranty: the evaluation run (Groq, 2026-09-29) kept
@@ -187,9 +187,9 @@ const PLACEHOLDER =
  * the model or its instructions, are not terms.
  */
 const WARRANTY_WORD =
-  /warrant|guarant|ضمان|garanti|gewahrleist|garanzi|гаранті|bao hanh|保修|质保|联保|三包/;
+  /warrant|guarant|ضمان|garanti|gewahrleist|garanzi|гаранті|bao hanh|保修|质保|联保|三包|gwaranc|rekojm/;
 const WARRANTY_NONE =
-  /^(?:none(?: printed)?|no (?:warranty|guarantee)(?: terms)?(?: printed)?|without (?:a )?(?:warranty|guarantee)|بدون ضمان|لا يوجد ضمان|sans garantie|ohne (?:garantie|gewahrleistung)|senza garanzia|sin garantia|no hay garantia|без гарантіі|немає гарантіі|khong (?:co )?bao hanh|无保修|没有保修|无质保|不含保修|不提供保修)[.。!！]?$/;
+  /^(?:none(?: printed)?|no (?:warranty|guarantee)(?: terms)?(?: printed)?|without (?:a )?(?:warranty|guarantee)|بدون ضمان|لا يوجد ضمان|sans garantie|ohne (?:garantie|gewahrleistung)|senza garanzia|sin garantia|no hay garantia|без гарантіі|немає гарантіі|khong (?:co )?bao hanh|无保修|没有保修|无质保|不含保修|不提供保修|(?:brak|bez|nie ma) gwarancji)[.。!！]?$/;
 const PROMPT_ECHO = /\b(?:the model|instructions?|this field|leave it out|json)\b/i;
 
 /** Lower case with the marks off, so terms read the same in capitals, typed without accents, or in

@@ -44,6 +44,7 @@ describe('the catalogues', () => {
 
   it.each([
     ['es', 'Tabla', 'Enlace del manual'],
+    ['pl', 'Tabela', 'Link do instrukcji'],
     ['uk', 'Таблиця', 'Посилання на інструкцію'],
     ['vi', 'Bảng', 'Liên kết sách hướng dẫn'],
     ['zh', '表格', '说明书链接'],
@@ -88,10 +89,13 @@ describe('the catalogues', () => {
  * Arabic "، ", Chinese "，"), or two elements, says it. No message and no translation writes it.
  */
 describe('middle dots in messages', () => {
-  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'])('are none in %s', (locale) => {
-    const dotted = [...entries(locale)].filter(
-      ([source, text]) => source.includes('·') || text.includes('·'),
-    );
-    expect(dotted).toEqual([]);
-  });
+  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])(
+    'are none in %s',
+    (locale) => {
+      const dotted = [...entries(locale)].filter(
+        ([source, text]) => source.includes('·') || text.includes('·'),
+      );
+      expect(dotted).toEqual([]);
+    },
+  );
 });

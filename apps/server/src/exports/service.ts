@@ -49,7 +49,7 @@ export const ExportOptionsBody = z
     readable: z.boolean(),
     pdf: z.boolean(),
     // The web's languages; the readable copy follows them (readable/labels.ts).
-    locale: z.enum(['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh']),
+    locale: z.enum(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']),
     digits: z.enum(['western', 'eastern']),
   })
   .partial()
@@ -272,7 +272,7 @@ export async function createExport(
   }>(
     'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
-  const locale = (['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'] as const).find(
+  const locale = (['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const).find(
     (l) => l === (profile[0]?.locale ?? '').slice(0, 2),
   );
   const chosen: ExportOptions = optionsOf({
