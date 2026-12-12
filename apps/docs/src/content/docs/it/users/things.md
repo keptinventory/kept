@@ -83,7 +83,7 @@ semplice restano come prima. In **Modifica**, il campo **Note** ha **Scrivi** e 
 **Anteprima** mostra la nota come la mostrerà la pagina.
 
 - Diventano link solo gli indirizzi web (`https://`, `http://`) e email (`mailto:`), e un link web
-  si apre in una nuova scheda. Ogni altro link compare come il testo che è stato scritto.
+  si apre in una nuova scheda. Ogni altro link compare come il testo che è stato scritto. Quando le parole di un link non dicono dove porta, il suo sito (o indirizzo email) compare dopo.
 - L'HTML compare come testo, mai come markup.
 - Un'immagine in una nota non viene mai caricata, così nessun altro sito sa che hai aperto la
   pagina: al suo posto compare la sua descrizione, come link che apre l'immagine quando lo scegli

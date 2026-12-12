@@ -51,7 +51,7 @@ reinem Text aus wie bisher. In **Bearbeiten** hat das Feld **Notizen** **Schreib
 
 - Nur Webadressen (`https://`, `http://`) und E-Mail-Adressen (`mailto:`) werden zu Links, und ein
   Weblink öffnet sich in einem neuen Tab. Jeder andere Link erscheint als der Text, als der er
-  getippt wurde.
+  getippt wurde. Sagen die Worte eines Links nicht, wohin er führt, steht seine Website (oder E-Mail-Adresse) dahinter.
 - HTML erscheint als Text, nie als Auszeichnung.
 - Ein Bild in einer Notiz wird nie geladen, damit keine andere Website erfährt, dass du die Seite
   geöffnet hast: Stattdessen erscheint seine Beschreibung, als Link, der das Bild öffnet, wenn du

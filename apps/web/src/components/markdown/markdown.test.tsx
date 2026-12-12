@@ -157,6 +157,32 @@ describe('<Markdown> security', () => {
     expect(hostile(note).hrefs).toEqual([]);
   });
 
+  it('names where a link goes when its words do not, so a label cannot hide the address (D416)', async () => {
+    const { note } = await show('[Open warranty](https://evil.example/claim?d=1)');
+    expect(screen.getByRole('link', { name: 'Open warranty' })).toHaveAttribute(
+      'href',
+      'https://evil.example/claim?d=1',
+    );
+    expect(note).toHaveTextContent('Open warranty (evil.example)');
+  });
+
+  it('adds nothing when the words already say where the link goes', async () => {
+    const { note } = await show(
+      '[The example.com manual](https://example.com/m.pdf), https://www.example.org/b and <https://example.net/c>',
+    );
+    expect(note.textContent).not.toMatch(/\((www\.)?example\.(com|org|net)\)/);
+  });
+
+  it('names the address of an email link whose words hide it', async () => {
+    const { note } = await show('[Write to Bruce](mailto:bruce@example.com)');
+    expect(note).toHaveTextContent('Write to Bruce (bruce@example.com)');
+  });
+
+  it('names where an image link goes', async () => {
+    const { note } = await show('![Serial plate](https://tracker.example/pixel.gif)');
+    expect(note).toHaveTextContent('(tracker.example)');
+  });
+
   it('never loads a remote image: its alt text links to it, opened only by a click', async () => {
     const { note } = await show('![Serial plate](https://tracker.example/pixel.gif)');
     expect(hostile(note).elements).toBe(0);

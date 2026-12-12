@@ -31,6 +31,41 @@ function Anchor({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
+/** The words of inline nodes, for comparing a link's label with where it goes. */
+function wordsOf(nodes: Inline[]): string {
+  return nodes
+    .map((n) => {
+      if (n.type === 'text' || n.type === 'code') return n.text;
+      if (n.type === 'image') return n.alt;
+      if (n.type === 'break') return ' ';
+      return 'children' in n ? wordsOf(n.children) : '';
+    })
+    .join('');
+}
+
+/**
+ * Where a link goes, said after it when its words don't (D416): a note written by a token or an
+ * assistant can label a link "Open warranty" and send it anywhere, on the thing page and on a
+ * public share page. The host for a web address, the address for an email link.
+ */
+function Destination({ href, words }: { href: string; words: string }) {
+  let where = '';
+  try {
+    const url = new URL(href);
+    where = url.protocol === 'mailto:' ? decodeURIComponent(url.pathname) : url.host;
+  } catch {
+    return null;
+  }
+  if (!where || words.toLowerCase().includes(where.toLowerCase())) return null;
+  return (
+    <span className="text-ink-2">
+      {' ('}
+      <bdi dir="ltr">{where}</bdi>
+      {')'}
+    </span>
+  );
+}
+
 function Inlines({ nodes }: { nodes: Inline[] }): ReactNode {
   return nodes.map((n, i) => {
     const key = `${n.type}${i}`;
@@ -65,19 +100,25 @@ function Inlines({ nodes }: { nodes: Inline[] }): ReactNode {
         );
       case 'link':
         return (
-          <Anchor key={key} href={n.href}>
-            <Inlines nodes={n.children} />
-          </Anchor>
+          <Fragment key={key}>
+            <Anchor href={n.href}>
+              <Inlines nodes={n.children} />
+            </Anchor>
+            <Destination href={n.href} words={wordsOf(n.children)} />
+          </Fragment>
         );
       case 'image': {
         const words = n.alt || n.href || '';
         if (!n.href) return <Fragment key={key}>{words}</Fragment>;
         return (
-          <Anchor key={key} href={n.href}>
-            <Trans>
-              Image: <bdi>{words}</bdi>
-            </Trans>
-          </Anchor>
+          <Fragment key={key}>
+            <Anchor href={n.href}>
+              <Trans>
+                Image: <bdi>{words}</bdi>
+              </Trans>
+            </Anchor>
+            <Destination href={n.href} words={n.alt} />
+          </Fragment>
         );
       }
     }

@@ -41,7 +41,7 @@ notas escritas como texto sin formato se ven como antes. En **Editar**, el campo
 
 - Solo las direcciones web (`https://`, `http://`) y de correo (`mailto:`) se convierten en
   enlaces, y un enlace web se abre en una pestaña nueva. Cualquier otro enlace se ve como el texto
-  que se escribió.
+  que se escribió. Cuando el texto de un enlace no dice adónde lleva, su sitio (o dirección de correo) aparece detrás.
 - El HTML se ve como texto, nunca como marcado.
 - Una imagen en una nota nunca se carga, así que ningún otro sitio sabe que abriste la página: en
   su lugar se ve su descripción, como un enlace que abre la imagen cuando tú quieras.

@@ -40,7 +40,7 @@ s'affiche tel que saisi, donc les notes écrites en texte brut restent comme ava
 la page l'affichera.
 
 - Seules les adresses web (`https://`, `http://`) et e-mail (`mailto:`) deviennent des liens, et un
-  lien web s'ouvre dans un nouvel onglet. Tout autre lien s'affiche comme le texte saisi.
+  lien web s'ouvre dans un nouvel onglet. Tout autre lien s'affiche comme le texte saisi. Quand le texte d’un lien ne dit pas où il mène, son site (ou son adresse e-mail) s’affiche après.
 - Le HTML s'affiche comme du texte, jamais comme du balisage.
 - Une image dans une note n'est jamais chargée, donc aucun autre site n'apprend que vous avez
   ouvert la page : sa description s'affiche à la place, comme un lien qui ouvre l'image quand vous

@@ -85,7 +85,7 @@ break shows as typed, so notes written as plain text look as they did. In **Edit
 field has **Write** and **Preview**: **Preview** shows the note as the page will.
 
 - Only web addresses (`https://`, `http://`) and email addresses (`mailto:`) become links, and a
-  web link opens in a new tab. Any other link shows as the text it was typed as.
+  web link opens in a new tab. Any other link shows as the text it was typed as. When a link's words don't say where it goes, its site (or email address) shows after it.
 - HTML shows as text, never as markup.
 - A picture in a note is never loaded, so no other site learns that you opened the page: its
   description shows instead, as a link that opens the picture when you choose to.

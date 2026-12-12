@@ -27,14 +27,23 @@ function lines(blocks: Block[], separator: string): string[] {
   });
 }
 
+/**
+ * Notes already turned into words: list rows and Inbox cards render again often, and a 5,000
+ * character note full of unmatched emphasis takes ~0.1 s to parse (the 1.14.16 security review).
+ * Bounded: the oldest entry goes first.
+ */
+const seen = new Map<string, string>();
+const SEEN_MAX = 200;
+
 /** The note's words, a line for each block. */
 export function markdownText(source: string, separator: string): string {
-  return lines(parse(source), separator)
+  const key = `${separator}\u0000${source}`;
+  const hit = seen.get(key);
+  if (hit !== undefined) return hit;
+  const words = lines(parse(source), separator)
     .filter((l) => l.trim() !== '')
     .join('\n');
-}
-
-/** The note's words on one line. */
-export function markdownLine(source: string, separator: string): string {
-  return markdownText(source, separator).replace(/\s+/g, ' ').trim();
+  if (seen.size >= SEEN_MAX) seen.delete(seen.keys().next().value as string);
+  seen.set(key, words);
+  return words;
 }
