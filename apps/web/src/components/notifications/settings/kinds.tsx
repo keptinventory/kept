@@ -47,6 +47,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { hashHref } from '@/lib/base-path';
+import { useFormat } from '@/lib/format';
 import { useLocationName, useModuleLabels } from '@/lib/labels';
 import { useMediaQuery, WIDE } from '@/lib/media';
 import { useOnline } from '@/lib/online';
@@ -123,6 +124,7 @@ type Row = {
 
 export function KindsByLocation({ settings }: { settings: NotificationSettings }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const qc = useQueryClient();
   const locations = useAllLocations();
   const nameOf = useLocationName();
@@ -144,9 +146,10 @@ export function KindsByLocation({ settings }: { settings: NotificationSettings }
 
   const columns = columnsFor(settings.channels);
   const header = (c: PreferenceChannel) => {
-    const n = settings.channels.filter((x) => x.kind === c).length;
+    const count = settings.channels.filter((x) => x.kind === c).length;
     const how = channelLabels[c];
-    return c !== 'email' && c !== 'webpush' && n > 1 ? t`${how} (${n})` : how;
+    const n = fmt.num(count);
+    return c !== 'email' && c !== 'webpush' && count > 1 ? t`${how} (${n})` : how;
   };
 
   const rowFor = (kind: NotifyKind): Row => {

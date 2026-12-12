@@ -583,6 +583,30 @@ describe('what reaches you', () => {
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByRole('region', { name: 'Due dates' })).toBeInTheDocument();
   });
+
+  it('counts two channels of one kind in the reader’s digits in the column header', async () => {
+    media(['(min-width: 768px)']);
+    await renderApp(PATH, {
+      locale: 'ar',
+      setup: (m) => {
+        for (const id of ['ch-ntfy-home', 'ch-ntfy-work'])
+          m.state.household.channels.push({
+            id,
+            kind: 'ntfy',
+            label: null,
+            displayHost: 'ntfy.example.org',
+            verifiedAt: null,
+            failingSince: null,
+          });
+      },
+    });
+    const table = await screen.findByRole('table', {}, { timeout: 3000 });
+    const headers = within(table)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+    expect(headers).toContain('ntfy (٢)');
+    expect(headers).not.toContain('ntfy (2)');
+  });
 });
 
 describe('digest, quiet hours, the calendar feed and the AI summary', () => {
