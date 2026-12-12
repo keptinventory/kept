@@ -13428,10 +13428,6 @@ msgstr "Trong Safari trên máy Mac, hãy chọn <0>Tệp › Thêm vào Dock</0
 msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
 msgstr "Tính bằng giây, {usual} nếu bạn không đổi. Một mô hình cục bộ phải tải trước có thể cần lâu hơn."
 
-#: src/components/ai/labels.ts
-msgid "Kept was restarting"
-msgstr "Kept đang khởi động lại"
-
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
 msgstr "Trong Cài đặt → Kết nối, tạo một token có thể đọc và thay đổi, chỉ cho địa điểm của xe. Sao chép nó."
@@ -14993,6 +14989,10 @@ msgstr "Giữ đến {keptUntil}."
 #: src/components/ops/status-tiles.tsx
 msgid "Kept warns at {warnAt}%."
 msgstr "Kept cảnh báo ở mức {warnAt}%."
+
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "Kept đang khởi động lại"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."

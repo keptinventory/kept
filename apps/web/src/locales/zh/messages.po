@@ -13428,10 +13428,6 @@ msgstr "在 Mac 版 Safari 中，选择<0>文件 › 添加到程序坞</0>。"
 msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
 msgstr "单位为秒，默认 {usual}。需要先加载的本地模型可能需要更长时间。"
 
-#: src/components/ai/labels.ts
-msgid "Kept was restarting"
-msgstr "Kept 正在重启"
-
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
 msgstr "在「设置 → 连接」中创建一个仅针对该车辆所在空间、且具备读取和修改权限的令牌，然后复制它。"
@@ -14993,6 +14989,10 @@ msgstr "保留至 {keptUntil}。"
 #: src/components/ops/status-tiles.tsx
 msgid "Kept warns at {warnAt}%."
 msgstr "Kept 会在达到 {warnAt}% 时发出警告。"
+
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "Kept 正在重启"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."

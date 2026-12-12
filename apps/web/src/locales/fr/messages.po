@@ -13428,10 +13428,6 @@ msgstr "Dans Safari sur Mac, choisissez <0>Fichier › Ajouter au Dock</0>."
 msgid "In seconds, {usual} unless you change it. A local model that has to load first may need longer."
 msgstr "En secondes, {usual} sauf si vous le changez. Un modèle local qui doit d'abord se charger peut demander plus de temps."
 
-#: src/components/ai/labels.ts
-msgid "Kept was restarting"
-msgstr "Kept redémarrait"
-
 #: src/components/connections/shortcut-recipe.tsx
 msgid "In Settings → Connections, make a token that can read and change, for the car's location only. Copy it."
 msgstr "Dans Paramètres → Connexions, créez un jeton qui peut lire et modifier, pour le lieu de la voiture seulement. Copiez-le."
@@ -14993,6 +14989,10 @@ msgstr "Conservé jusqu’au {keptUntil}."
 #: src/components/ops/status-tiles.tsx
 msgid "Kept warns at {warnAt}%."
 msgstr "Kept prévient à {warnAt} %."
+
+#: src/components/ai/labels.ts
+msgid "Kept was restarting"
+msgstr "Kept redémarrait"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Kept wasn't ready to receive files on this device yet. It is now: go back to the other app and share again."
