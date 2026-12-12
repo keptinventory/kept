@@ -14,6 +14,7 @@ import { Disclosure, DisclosurePanel, Heading, Button as RAButton } from 'react-
 import { inventoryApi } from '@/api/inventory/queries';
 import { OwnCodesSection } from '@/components/codes/own-codes';
 import { KeepAtLeastSection } from '@/components/consumables/lazy';
+import { readableKey } from '@/components/history/labels';
 import { useOfferUndo } from '@/components/history/undo';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
 import { Pill, Section } from '@/components/page';
@@ -127,7 +128,7 @@ function useDetailRows({
   onLabel?: (() => void) | undefined;
 }): ReactNode[] {
   const { thing, can } = useThingCtx();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const fmt = useFormat();
   const typeName = useTypeName();
   const fieldLabel = useFieldLabel();
@@ -173,9 +174,25 @@ function useDetailRows({
   add('barcode', t`Barcode`, filled(thing.barcode) ? <Printed>{thing.barcode}</Printed> : null);
   add('colour', t`Colour`, filled(thing.colour) ? <Bidi>{thing.colour}</Bidi> : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
-  // #484: its real size; writers may add one (nothing nags anyone else).
+  // #484: its real size; writers may add one (nothing nags anyone else). Beside a field of the
+  // type's own that reads "Size" too, it reads "Dimensions", so the two rows differ (#709),
+  // unless a field already reads "Dimensions" (the built-in furniture's, in a child type).
+  // Labels as the reader reads them, so a built-in's translation counts in every language.
   const sized = !!(thing.size?.outside || thing.size?.inside);
-  add('size', t`Size`, sized || can('things.edit') ? <SizeValue /> : null);
+  const sizeWord = t`Size`;
+  const dimensionsWord = t`Dimensions`;
+  const fieldReads = (word: string) =>
+    thing.fields.some(
+      (f) =>
+        !f.secret &&
+        !f.archivedAt &&
+        fieldLabel(f).trim().localeCompare(word, i18n.locale, { sensitivity: 'accent' }) === 0,
+    );
+  add(
+    'size',
+    fieldReads(sizeWord) && !fieldReads(dimensionsWord) ? dimensionsWord : sizeWord,
+    sized || can('things.edit') ? <SizeValue /> : null,
+  );
   // #373: gear in a rack: its units there, or not placed yet.
   add('rack', t`In the rack`, thing.rack ? <RackValue /> : null);
   add(
@@ -269,6 +286,14 @@ function Archived() {
   const fmt = useFormat();
   const fieldLabel = useFieldLabel();
   const entries = Object.entries(thing.archivedCustom);
+  // #709: the name the server vouches for; with none, the key itself, never the name of a
+  // built-in field that happens to share it. A server before 1.14.15 sends no names.
+  const nameOf = (key: string) => {
+    const known = thing.archivedLabels?.[key];
+    if (!known) return fieldLabel({ label: null, labelKey: key, key });
+    if (known.label || known.labelKey) return fieldLabel({ ...known, key });
+    return readableKey(key);
+  };
   return (
     <Disclosure className="grid gap-2">
       <Heading className="m-0">
@@ -288,7 +313,7 @@ function Archived() {
         </p>
         <KeyValues label={t`Archived fields`}>
           {entries.map(([key, value]) => (
-            <KV key={key} label={fieldLabel({ label: null, labelKey: key, key })}>
+            <KV key={key} label={nameOf(key)}>
               <Bidi>{Array.isArray(value) ? value.join(', ') : String(value)}</Bidi>
             </KV>
           ))}

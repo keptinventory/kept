@@ -80,9 +80,9 @@ function field(key: string, kind: ResolvedField['kind'], extra: Partial<Resolved
   } satisfies ResolvedField;
 }
 
-/** The Details list's row labels, in order. */
-function rows() {
-  const list = document.querySelector('dl[aria-label="Details"]');
+/** The Details list's row labels, in order (`details`: its name in the reader's language). */
+function rows(details = 'Details') {
+  const list = document.querySelector(`dl[aria-label="${details}"]`);
   if (!list) return [];
   return [...list.querySelectorAll(':scope > div > dt')].map((dt) => dt.textContent);
 }
@@ -217,5 +217,79 @@ describe('Details: only fields with a value (#672)', () => {
     expect(screen.queryByRole('heading', { name: 'Details' })).toBeNull();
     expect(document.querySelector('dl[aria-label="Details"]')).toBeNull();
     expect(screen.queryByText('Nothing recorded yet.')).toBeNull();
+  });
+});
+
+describe('Fields keep their own names (#709)', () => {
+  /** The archived values' row labels, the section opened. */
+  async function archivedRows(user: { click: (el: Element) => Promise<void> }, count: number) {
+    await user.click(await screen.findByRole('button', { name: `Archived fields, ${count}` }));
+    const list = document.querySelector('dl[aria-label="Archived fields"]');
+    return [...(list?.querySelectorAll(':scope > div > dt') ?? [])].map((dt) => dt.textContent);
+  }
+
+  it('an archived value keyed like a built-in field is not shown under its name', async () => {
+    const state = withTv((tv) => {
+      tv.archivedCustom = { size: 'M', fit: 'Slim', chemistry: 'NiMH' };
+    }, 'viewer');
+    // An account's own type with a "Size" keyed `size`, as the built-in batteries' "Battery size".
+    const [base] = state.inventory.types;
+    if (!base) throw new Error('fixture');
+    state.inventory.types.push({
+      ...structuredClone(base),
+      id: 't-clothing',
+      name: 'Clothing',
+      builtinKey: null,
+      fields: [
+        field('size', 'text', { label: 'Size' }),
+        field('fit', 'text', { label: 'Fit (EU)' }),
+      ],
+    });
+    const { user } = await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    const labels = await archivedRows(user, 3);
+    // `size` could be either field: the key itself, never "Battery size". `fit` is only
+    // Clothing's, `chemistry` only the built-in's.
+    expect(labels).toEqual(['Size', 'Fit (EU)', 'Chemistry']);
+  });
+
+  it('beside a type field called Size, the real size reads Dimensions', async () => {
+    const state = withTv((tv) => {
+      tv.size = { outside: { w: 1230, d: 80, h: 720 } };
+      tv.fields = [field('fit_size', 'text', { label: 'size' })];
+      tv.custom = { fit_size: 'M' };
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows()).toEqual(expect.arrayContaining(['Dimensions', 'size']));
+    expect(rows()).not.toContain('Size');
+  });
+
+  it('not when a field already reads Dimensions: a rug under the built-in furniture', async () => {
+    const state = withTv((tv) => {
+      tv.size = { outside: { w: 2000, d: 3000, h: 10 } };
+      tv.fields = [
+        field('dimensions', 'text', { label: null, labelKey: 'dimensions' }),
+        field('pile', 'text', { label: 'Size' }),
+      ];
+      tv.custom = { dimensions: '2 × 3 m', pile: 'Large' };
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, digits: 'western' });
+    await findHeading(TV_NAME);
+    expect(rows().filter((x) => x === 'Dimensions')).toHaveLength(1);
+    expect(rows().filter((x) => x === 'Size')).toHaveLength(2);
+  });
+
+  it('in Italian the built-in Dimensions field reads as Size does, so the real size moves aside', async () => {
+    const state = withTv((tv) => {
+      tv.size = { outside: { w: 2000, d: 3000, h: 10 } };
+      tv.fields = [field('dimensions', 'text', { label: null, labelKey: 'dimensions' })];
+      tv.custom = { dimensions: '2 × 3 m' };
+    }, 'viewer');
+    await renderApp(`/t/${TV}`, { state, locale: 'it', digits: 'western' });
+    await findHeading(TV_NAME);
+    // "Size" and the built-in `dimensions` are both "Dimensioni" there.
+    expect(rows('Dettagli')).toEqual(expect.arrayContaining(['Dimensioni', 'Misure']));
+    expect(rows('Dettagli').filter((x) => x === 'Dimensioni')).toHaveLength(1);
   });
 });

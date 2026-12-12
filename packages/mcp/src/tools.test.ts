@@ -71,6 +71,8 @@ const TABLE: Record<
   // Schedules (1.x, #620): the schedule sheet's New schedule and Edit, MCP only.
   create_schedule: ['write', 'schedules', '1.x'],
   update_schedule: ['write', 'schedules', '1.x'],
+  // Things as drafts for the Inbox (1.x, #501), MCP only.
+  draft_thing: ['write', null, '1.x'],
 };
 
 const MCP_ONLY = [
@@ -88,22 +90,55 @@ const MCP_ONLY = [
   'unlink_things',
   'create_schedule',
   'update_schedule',
+  'draft_thing',
 ];
 
 describe('TOOL_DEFS', () => {
   it('is exactly the plan’s table: scope, module and step', () => {
     expect(Object.keys(TOOL_DEFS).sort()).toEqual(Object.keys(TABLE).sort());
     for (const [name, d] of defs) expect([d.scope, d.module, d.since]).toEqual(TABLE[name]);
-    expect(TOOL_NAMES).toHaveLength(46);
+    expect(TOOL_NAMES).toHaveLength(47);
   });
 
-  it('offers every tool at both doors but Moving mode’s, change_lifecycle, the template writes, thing links and the schedule writes, which only MCP is offered', () => {
+  it('offers every tool at both doors but Moving mode’s, change_lifecycle, the template writes, thing links, the schedule writes and draft_thing, which only MCP is offered', () => {
     for (const [name, d] of defs) {
       expect([...d.doors].sort(), name).toEqual(
         MCP_ONLY.includes(name) ? ['mcp'] : ['assistant', 'mcp'],
       );
       expect(Object.isFrozen(d.doors)).toBe(true);
     }
+  });
+
+  it('draft_thing takes add_thing’s items; a new place is read only to say it was left out', () => {
+    const add = Object.keys(TOOL_DEFS.add_thing.input.shape.items.element.shape).sort();
+    const draft = Object.keys(TOOL_DEFS.draft_thing.input.shape.items.element.shape).sort();
+    expect(draft).toEqual(add);
+    const input = TOOL_DEFS.draft_thing.input;
+    const item = { name: 'Kettle', purchase: { shop: 'Ace', price: '39.99', currency: 'EUR' } };
+    expect(input.safeParse({ items: [item] }).success).toBe(true);
+    // Kept to be reported in not_set, never made: the schema the model reads says so.
+    const parsed = input.parse({ items: [{ ...item, new_place: { name: 'Attic' } }] }) as {
+      items: Record<string, unknown>[];
+    };
+    expect(parsed.items[0]?.new_place).toEqual({ name: 'Attic' });
+    expect(TOOL_DEFS.draft_thing.input.shape.items.element.shape.new_place.description).toMatch(
+      /not_set/,
+    );
+    const notSet = TOOL_DEFS.draft_thing.output.shape.not_set.unwrap().element;
+    expect(
+      notSet.parse({ item: 0, field: 'new_place', untrusted: { value: 'Attic' } }),
+    ).toBeTruthy();
+    expect(
+      notSet.parse({ item: 0, field: 'belongs_to', untrusted: { value: 'Murdock' } }),
+    ).toBeTruthy();
+    // A draft makes no tag and no person: the descriptions the model reads say so, not add_thing's.
+    const shape = TOOL_DEFS.draft_thing.input.shape.items.element.shape;
+    for (const field of ['tags', 'belongs_to'] as const) {
+      expect(shape[field].description, field).toMatch(/not_set/);
+      expect(shape[field].description, field).not.toMatch(/makes one/);
+    }
+    expect(input.safeParse({ items: [] }).success).toBe(false);
+    expect(TOOL_DEFS.draft_thing.annotations.destructiveHint).toBe(false);
   });
 
   it('moving: a box status is packed or in transit (unpacking is unpack_box), or a room', () => {

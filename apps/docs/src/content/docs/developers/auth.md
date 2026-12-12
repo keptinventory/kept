@@ -189,6 +189,9 @@ For scripts and Shortcuts: `Authorization: Bearer kpt_<lookup>_<secret>`
 - A write token links a thing to another (`POST /api/v1/things/:id/links`) and removes a link
   (`DELETE /api/v1/thing-links/:linkId`), as the MCP tools `link_things` and `unlink_things` do.
   Paperless links stay with the app (D248).
+- A write token adds a thing as a draft that waits in the Inbox for a person
+  (`POST /api/v1/inbox/drafts`, `POST /things`' body; 201 with `itemId` and `thingId`), as the MCP
+  tool `draft_thing` does. Accepting and discarding stay with the app.
 - 120 reads and 30 writes a minute per token, counted in Postgres (`kept.token_rate_hit()`); a
   429 says when to retry.
 - Its writes are audited as actor `token`, and it can undo only its own changes.

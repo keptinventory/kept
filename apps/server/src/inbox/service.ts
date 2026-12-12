@@ -31,7 +31,7 @@ import {
 } from '../meters/service.js';
 import { createDocument } from '../paperwork/documents.js';
 import { restorePlace } from '../places/service.js';
-import { updatePurchase } from '../purchases/service.js';
+import { deletePurchase, updatePurchase } from '../purchases/service.js';
 import { type PatchBody, purchaseRow } from '../purchases/view.js';
 import { placeAccepted } from '../room/map.js';
 import { enqueueReindex } from '../search/jobs.js';
@@ -53,6 +53,8 @@ import { type InboxItem, ITEM_COLUMNS, type ItemRow, itemsOf, LIVE_SUBJECT } fro
 // anything else, and anything in a location the caller can't write (inbox_items' policy), is
 // the same 404 as a random id.
 //
+// - accept (draft): a connection's draft (#501, drafts.ts) confirms the draft purchase it came
+//   with (`purchase.confirm`, not undone by the accept's undo: the purchase is the person's now).
 // - accept (draft): the accepted suggestions and `set` are one `thing.update` (undoable, D150)
 //   with `review_state = 'confirmed'` and the field provenance in the same event, so undoing it
 //   puts the draft back. A vehicle card's `document` suggestion becomes an
@@ -63,6 +65,9 @@ import { type InboxItem, ITEM_COLUMNS, type ItemRow, itemsOf, LIVE_SUBJECT } fro
 // - discard (draft): the draft goes to the trash (`thing.trash`, undoable). The item is left
 //   open behind it, hidden like any item whose draft is in the trash, so the Undo toast brings
 //   both back; it goes with the draft when the trash is purged.
+// - discard (receipt): the item resolves `discarded` and its draft purchase is deleted as
+//   DELETE /purchases/:id would (lines, pages and extraction with it; no undo). A purchase that
+//   is already confirmed (a page added to it, or read again) is kept: only the item goes.
 // - currency: the draft purchase's currency, then the amounts AI read that waited for it.
 // - merge (duplicate): `into` is the survivor, either side of the pair; the other is merged into
 //   it by kept.merge_things() (D36), audited `thing.merge` with both as subjects.
@@ -362,12 +367,42 @@ export async function accept(ctx: Ctx, id: string, expected: number, body: Accep
   if (accepted.includes('document')) {
     await acceptDocument(ctx, thing, byField.get('document') as Suggestion);
   }
+  await confirmDraftPurchase(ctx, item);
   await patchPayload(ctx.client, item.id, {
     suggestions: suggestions.filter((s) => !accepted.includes(s.field) && !rejected.has(s.field)),
     decided: { accepted, rejected: [...rejected] },
   });
   await resolveItem(ctx, item, Object.keys(set).length > 0 ? 'edited' : 'accepted');
   return {};
+}
+
+/**
+ * A draft that came with its own purchase (a connection's draft, #501: inbox/drafts.ts) brings
+ * it in with it: the purchase the item names, while it is still a draft, becomes confirmed,
+ * audited `purchase.confirm` as a receipt's is. Insights count it from then on. Any other draft
+ * names no purchase, and a receipt's purchase is confirmed by its own review, never here.
+ */
+export async function confirmDraftPurchase(
+  ctx: Pick<Ctx, 'tx' | 'client' | 'scope' | 'requestId'>,
+  item: ItemRow,
+): Promise<void> {
+  if (item.kind !== 'draft' || !item.purchase_id) return;
+  const { rows } = await ctx.client.query<{ id: string }>(
+    `UPDATE public.purchases SET review_state = 'confirmed'
+      WHERE id = $1 AND location_id = $2 AND review_state = 'draft' RETURNING id`,
+    [item.purchase_id, item.location_id],
+  );
+  if (!rows[0]) return;
+  await audited(ctx.tx, {
+    locationId: item.location_id,
+    actor: actor(ctx.scope),
+    action: 'purchase.confirm',
+    entity: { type: 'purchase', id: item.purchase_id },
+    before: { review_state: 'draft' },
+    after: { review_state: 'confirmed' },
+    ...(item.thing_id ? { subjects: [item.thing_id] } : {}),
+    requestId: ctx.requestId,
+  });
 }
 
 const DocumentValue = z.object({ kind: z.enum(DOCUMENT_KINDS), expiresOn: z.iso.date() });
@@ -433,10 +468,14 @@ async function acceptDocument(
 // discard, dismiss, not a duplicate
 // ---------------------------------------------------------------------------------------------
 
-/** POST /api/v1/inbox/:id/discard: the draft to the trash; the item waits hidden behind it. */
+/**
+ * POST /api/v1/inbox/:id/discard: a draft to the trash, or a receipt's draft purchase deleted
+ * (a confirmed purchase is kept).
+ */
 export async function discard(ctx: Ctx, id: string, expected: number): Promise<ActionResult> {
   const item = await openItem(ctx.client, id, expected);
-  requireKind(item, 'draft');
+  requireKind(item, 'draft', 'receipt');
+  if (item.kind === 'receipt') return discardReceipt(ctx, item);
   if (!item.thing_id) throw notFound();
   await trashThing(ctx, item.thing_id, {});
   await audited(ctx.tx, {
@@ -449,6 +488,20 @@ export async function discard(ctx: Ctx, id: string, expected: number): Promise<A
   });
   const undo = await undoRef(ctx);
   return undo ? { undo } : {};
+}
+
+async function discardReceipt(ctx: Ctx, item: OpenItem): Promise<ActionResult> {
+  if (!item.purchase_id) throw notFound();
+  const { rows } = await ctx.client.query<{ review_state: string }>(
+    'SELECT review_state FROM public.purchases WHERE id = $1 FOR UPDATE',
+    [item.purchase_id],
+  );
+  if (!rows[0]) throw notFound();
+  // Resolve first: the purchase's delete cascades to this item, and the audit says how it left.
+  await resolveItem(ctx, item, 'discarded');
+  // A confirmed purchase got this item from a page added to it or a second read: it stays.
+  if (rows[0].review_state === 'draft') await deletePurchase(purchaseCtx(ctx), item.purchase_id);
+  return {};
 }
 
 /** POST /api/v1/inbox/:id/dismiss. */

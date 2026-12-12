@@ -40,6 +40,7 @@ User-written strings in outputs sit under an `untrusted` key. Lists default to 2
 | `find_documents` | read | core |
 | `upcoming` | read | schedules |
 | `add_thing` | write | core |
+| `draft_thing` | write | core (MCP only) |
 | `update_thing` | write | core |
 | `move_thing` | write | core |
 | `mark_seen` | write | core |
@@ -77,6 +78,23 @@ thing page's purchase sheet does with the purchase routes (#348). `move_thing` t
 hint names the gear there by id, never by name (D179), and `update_thing` says it the same way.
 The answer lists the move's event and the position's in `audit_event_ids`, so one Undo (the
 assistant's, or `POST /api/v1/audit/undo`) reverses both.
+
+**Drafts (#501).** `draft_thing` takes `add_thing`'s items without `new_place`
+(`draftThingItem`), so the parity test covers it too. Each item goes through `insertDraft()` in
+`apps/server/src/inbox/drafts.ts`: `insertThing()` with `review_state` `draft` and a draft purchase,
+audited `thing.capture` as the token and undoable like a capture, then an inbox item of kind
+`draft` whose payload names the token (`source.tokenId`). The Inbox shows the token's name only to
+a person, through `kept.token_actor_names()` as History does, and renders it, the purchase and the
+notes as text. Accept and Discard are the Inbox's own (`accept()`, `discard()` in
+`inbox/service.ts`); accepting also confirms the draft's purchase (`purchase.confirm`), which the
+accept's Undo leaves confirmed. A draft makes no place, tag or person: an unknown tag, a
+`belongs_to` name no person has, or a `new_place`, is left out and reported in `not_set`
+(`itemFields()` with `draft: true`); `add_thing` still makes the tag and the person. A draft never sends `thing.created`;
+accepting it sends `thing.updated`, as a capture's does. Until it is accepted, its expiry and its
+"keep at least" stay off the agenda, Consumables, Home and the map, so it reminds no one
+(migration 0194). A token holds at most 500 open drafts in a location; past that `draft_thing`
+and the REST twin refuse until some are reviewed. The REST twin is
+`POST /api/v1/inbox/drafts` (`POST /things`' body, a write token); reviewing stays with the app.
 
 **A place's form.** `update_place` takes what the place page changes: its name and kind
 (Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
@@ -134,8 +152,8 @@ principal may write. `capabilities` lists what each location allows. Roles are c
 call, never cached in a token (D180).
 
 A tool's `doors` say who is offered it: MCP and the in-app assistant, unless it names fewer. The
-Moving mode tools (D251), `change_lifecycle`, the furniture template writes, the thing link
-tools and the schedule writes are MCP's only;
+Moving mode tools (D251), `change_lifecycle`, `draft_thing`, the furniture template writes, the
+thing link tools and the schedule writes are MCP's only;
 `runTool()` answers `tool_unavailable` at the other door.
 The furniture template tools (#432) call `templates/place-templates.ts`, the Settings form's own
 functions: owners and admins of every location a template is shared with, account-level
