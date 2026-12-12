@@ -3,7 +3,7 @@ title: Correo, push y el feed del calendario
 description: Configura el correo saliente y el push web en un servidor de Kept, y lo que los operadores deben saber sobre los enlaces privados del calendario que hace la gente.
 ---
 
-Kept llega a la gente fuera de la app por **correo**, **push web** a un navegador o la app instalada, **ntfy**, **Telegram** y **Apprise**, y un **feed del calendario** al que se suscribe su app de calendario. Todo también llega al centro de notificaciones de la app, que no necesita configuración. La gente elige qué le llega en **Configuración → Notificaciones** (Recordatorios y alertas → **Abrir**). Esta página es el lado del operador. Todas las variables están listadas en la [referencia de configuración](/es/reference/configuration/).
+Kept llega a la gente fuera de la app por **correo**, **push web** a un navegador o la app instalada, **ntfy**, **Telegram**, **Discord**, **Slack** y **Apprise**, y un **feed del calendario** al que se suscribe su app de calendario. Todo también llega al centro de notificaciones de la app, que no necesita configuración. La gente elige qué le llega en **Configuración → Notificaciones** (Recordatorios y alertas → **Abrir**). Esta página es el lado del operador. Todas las variables están listadas en la [referencia de configuración](/es/reference/configuration/).
 
 ## Correo
 
@@ -62,7 +62,9 @@ Si no se puede abrir la clave privada almacenada, porque la clave secreta con la
 
 ## ntfy y Telegram
 
-La gente los añade ella misma en Configuración → Yo → Notificaciones; no hay nada que configurar en el servidor. Kept publica en el endpoint JSON de un servidor ntfy y en la Bot API de Telegram (`api.telegram.org`), ambos a la vez y con la misma protección que los webhooks: un servidor ntfy en una dirección privada funciona solo cuando **Permitir direcciones privadas** está activado (Administrador → Configuración), y se rechazan las redirecciones. Sus ajustes (un topic y un token de ntfy, un token de bot de Telegram) se cifran como el secreto de un webhook y están cubiertos por la [rotación de claves](/es/admin/recovery-kit/). Un envío fallido se reintenta con el recordatorio y marca el canal "Failing since"; el siguiente envío que llega lo limpia. Las alertas de admin no van a ellos.
+La gente los añade ella misma en Configuración → Yo → Notificaciones; no hay nada que configurar en el servidor. Kept publica en el endpoint JSON de un servidor ntfy y en la Bot API de Telegram (`api.telegram.org`), ambos a la vez y con la misma protección que los webhooks: un servidor ntfy en una dirección privada funciona solo cuando **Permitir direcciones privadas** está activado (Administrador → Configuración), y se rechazan las redirecciones. Sus ajustes (un topic y un token de ntfy, un token de bot de Telegram) se cifran como el secreto de un webhook y están cubiertos por la [rotación de claves](/es/admin/recovery-kit/). Un envío fallido se reintenta con el recordatorio y marca el canal "Failing since"; el siguiente envío que llega lo limpia. Las alertas de admin van a ellos cuando un admin de la instancia los activa (ver Alertas de administración más abajo).
+
+Desde la 1.14.15 la gente también puede añadir canales de **Discord** y **Slack**, así que cualquier usuario puede hacer que el servidor envíe POST a `discord.com` y `hooks.slack.com`, como a `api.telegram.org` para Telegram. Si el tráfico de salida está limitado por una lista de permitidos, permite esos hosts.
 
 ## Apprise
 
@@ -81,7 +83,20 @@ KEPT_APPRISE_URL: http://apprise:8000
 - Cada persona añade sus propias **URLs de Apprise** (una o más, como `discord://…` o `mailto://…`). Se cifran como el secreto de un webhook, no se vuelven a mostrar y están cubiertas por la [rotación de claves](/es/admin/recovery-kit/).
 - Kept usa el `POST /notify/` sin estado de Apprise API y envía las URLs con cada mensaje, así que el servidor de Apprise no guarda nada. Se accede a él en tu red privada a propósito, con las redirecciones rechazadas.
 - Las URLs genéricas `json://`, `xml://` y `form://` de Apprise (y sus formas `s`) pueden apuntar a cualquier host, incluidas máquinas de tu red, así que Kept las rechaza salvo que **Permitir direcciones privadas** esté activado (Administrador → Configuración).
-- Un envío fallido (Apprise responde 424 cuando un servicio lo rechazó) se reintenta con el recordatorio y marca el canal "Failing since". Las alertas de admin no van a Apprise.
+- Un envío fallido (Apprise responde 424 cuando un servicio lo rechazó) se reintenta con el recordatorio y marca el canal "Failing since". Las alertas de admin van a Apprise cuando un admin de la instancia lo activa.
+
+## Alertas de administración
+
+Las alertas de administración (una copia de seguridad fallida, trabajos en segundo plano que fallan y similares) aparecen en **Admin → Alertas** y llegan a cada admin de la instancia como máximo una vez al día por alerta, por los canales que ese admin eligió para **Alertas de administración** en Configuración → Yo → Notificaciones. No hay nada que configurar en el servidor.
+
+- **Correo y push** hasta que el admin lo cambie, como antes. El correo se puede desactivar.
+- **ntfy, Telegram, Apprise, Discord y Slack** cuando el admin los activa. Los webhooks nunca llevan alertas de administración.
+- El mensaje no dice más que el correo: su asunto, su primera línea y su enlace por push, ntfy, Telegram y Apprise; su texto sin la nota al pie en Discord y Slack.
+- El nombre de una cuenta, su gasto en IA y el texto de error en bruto nunca van a un push ni a una sala de chat que otros puedan leer: esos mensajes los omiten, y el correo y Admin → Alertas los conservan.
+- Cuando ningún administrador de la instancia se enteraría de una alerta (todos los canales apagados, o ninguno llega), Admin → Alertas lo dice.
+- Un canal que falla se marca "Failing since". Si nadie recibió la alerta, la siguiente comprobación lo intenta de nuevo.
+- Un admin que desactiva todos los canales no recibe nada, y su configuración lo indica. La alerta sigue apareciendo en Admin → Alertas.
+- Solo las reciben los admins de la instancia; quien deja de serlo deja de recibirlas.
 
 ## El feed del calendario
 

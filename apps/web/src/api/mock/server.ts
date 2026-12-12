@@ -648,7 +648,15 @@ export function createMockApi(state: MockState): MockApi {
       return reply(204);
     });
   }
-  add('GET', paths.admin.alerts, () => requireAdmin() ?? { alerts: state.admin.alerts });
+  add(
+    'GET',
+    paths.admin.alerts,
+    () =>
+      requireAdmin() ?? {
+        alerts: state.admin.alerts,
+        nobodyTold: state.admin.nobodyTold ?? false,
+      },
+  );
   add('GET', paths.admin.status, () => requireAdmin() ?? state.admin.status);
   add('POST', paths.admin.recoveryKitAcknowledge, () => {
     state.admin.status.recoveryKitAcknowledged = true;

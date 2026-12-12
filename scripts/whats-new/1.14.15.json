@@ -1,0 +1,43 @@
+{
+  "media": [
+    {
+      "file": "channels.webp",
+      "path": "/settings/me/notifications",
+      "setup": [
+        { "click": { "role": "button", "name": "Add Discord" } },
+        { "waitFor": { "role": "dialog", "name": "Add Discord" } },
+        {
+          "fill": { "role": "textbox", "name": "Webhook URL" },
+          "text": "https://discord.com/api/webhooks/1000000000000000001/showcase-example"
+        },
+        { "fill": { "role": "textbox", "name": "Label" }, "text": "Family server" },
+        {
+          "click": {
+            "role": "button",
+            "name": "Add",
+            "in": { "role": "dialog", "name": "Add Discord" }
+          }
+        },
+        { "waitFor": { "role": "button", "name": "Remove Family server" } },
+        { "click": { "role": "button", "name": "Add Slack" } },
+        { "waitFor": { "role": "dialog", "name": "Add Slack" } },
+        {
+          "fill": { "role": "textbox", "name": "Webhook URL" },
+          "text": "https://hooks.slack.com/services/T0000SHOW/B0000CASE/showcaseexample"
+        },
+        { "fill": { "role": "textbox", "name": "Label" }, "text": "Workshop team" },
+        {
+          "click": {
+            "role": "button",
+            "name": "Add",
+            "in": { "role": "dialog", "name": "Add Slack" }
+          }
+        },
+        { "waitFor": { "role": "button", "name": "Remove Workshop team" } },
+        { "wait": 600 }
+      ],
+      "steps": [{ "scroll": 200 }],
+      "crop": [360, 220, 800, 500]
+    }
+  ]
+}

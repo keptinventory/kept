@@ -91,7 +91,7 @@ de enviar a él y sus entregas se olvidan.
 ## Tu propio webhook, para recordatorios
 
 Separado de los webhooks de una ubicación, **Configuración → Yo → Notificaciones** puede agregar un
-webhook como uno de tus propios canales, junto a correo electrónico, push, ntfy, Telegram y Apprise
+webhook como uno de tus propios canales, junto a correo electrónico, push, ntfy, Telegram, Apprise, Discord y Slack
 ([recordatorios](/es/users/reminders/)). Recibe un POST por recordatorio (`reminder.due`) con IDs, el
 tipo de recordatorio, su tipo de origen y fecha de vencimiento, el elemento, lugar o ubicación de
 que se trata, y un enlace de regreso a Kept: sin nombres ni valores. Se firma de la misma manera,

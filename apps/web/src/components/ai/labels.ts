@@ -3,7 +3,12 @@
  * plain language, and money as the ledger shows it. One place, so the usage page, the call list,
  * the call's detail, the AI line and "What uses AI" say the same thing the same way.
  */
-import type { LedgerOutcome, LedgerTask, ProviderKind } from '@kept/shared';
+import {
+  AI_WAIT_SECONDS,
+  type LedgerOutcome,
+  type LedgerTask,
+  type ProviderKind,
+} from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import type { AiCallSummary, PayerScope } from '@/api/capture/types';
 import { parseNumber } from '@/components/things/form-model';
@@ -110,6 +115,9 @@ export function useFailureReason(): (outcome: LedgerOutcome, code?: string | nul
     switch (code) {
       case 'timeout':
         return t`the provider timed out`;
+      // Kept stopped (a deploy, a restart) while the call waited, and handed the work back (#688).
+      case 'interrupted':
+        return t`Kept was restarting`;
       case 'auth':
         return t`the provider rejected the key`;
       case 'quota':
@@ -206,6 +214,17 @@ export function useTokens(): (n: number) => string {
 export function tokensOf(s: string, locale: string = currentFormatLocale()): number | null {
   const n = parseNumber(s.replace(/[\s_]/g, ''), locale);
   return n !== null && Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/**
+ * A provider's wait for an answer as typed (#610): whole seconds from `AI_WAIT_SECONDS.min` to
+ * `.max`, read in the reader's format (`parseNumber`), so "١٢٠" is 120; else null.
+ */
+export function waitSecondsOf(s: string, locale: string = currentFormatLocale()): number | null {
+  const n = parseNumber(s, locale);
+  return n !== null && Number.isInteger(n) && n >= AI_WAIT_SECONDS.min && n <= AI_WAIT_SECONDS.max
+    ? n
+    : null;
 }
 
 /** A read that didn't produce an answer (the AI line says why instead of "Read by"). */

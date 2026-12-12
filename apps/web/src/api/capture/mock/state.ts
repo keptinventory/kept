@@ -17,6 +17,7 @@
  * fixtures and their tests keep their counts.
  */
 import {
+  AI_WAIT_SECONDS,
   INBOX_KINDS,
   type InboxKind,
   RECOMMENDED,
@@ -675,6 +676,7 @@ export function captureFixtures(meId: string): CaptureState {
         models: { vision: RECOMMENDED.model },
         capabilities: { vision: true, structured: true },
         reasoning: 'low',
+        waitSeconds: AI_WAIT_SECONDS.default,
         disabled: false,
         rowVersion: 1,
       },

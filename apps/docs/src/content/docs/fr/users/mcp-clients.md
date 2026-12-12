@@ -104,6 +104,7 @@ Une application ne voit que les outils qu’elle peut appeler dans chaque lieu ;
 | `find_documents` | lecture | | Où est le reçu, le manuel ou la garantie d’un objet. |
 | `upcoming` | lecture | Rappels | Ce qui est à faire, en retard ou expire bientôt : échéances, garanties, prêts et stock faible. |
 | `add_thing` | modification | | Ajouter une ou plusieurs objets, avec un nouvel emplacement si nécessaire, et tous les champs définis par la fiche de création de l’application (voir ci-dessous). |
+| `draft_thing` | modification | | Ajouter des objets comme brouillons qui attendent dans la Réception que vous acceptiez ou rejetiez chacun, comme des achats lus dans des e-mails : les champs de `add_thing`, mais ni nouvel emplacement, ni nouveau tag, ni nouvelle personne (voir plus bas). |
 | `update_thing` | modification | | Modifier tous les champs d’un objet que le formulaire de modification de l’application change (voir ci-dessous) ; `null` en efface un. |
 | `move_thing` | modification | | Déplacer un objet, ou une partie d’une quantité, vers un autre emplacement ou contenant. Dans une baie, `rack_units` et `rack_at` (comme `update_thing` les prend) le placent sur une unité dans la même étape ; une unité prise est refusée avec l’id de l’équipement qui l’occupe, et rien ne bouge. Dans **Modifications récentes par les connexions**, le déplacement et son unité sont deux lignes : annulez d’abord l’unité, puis le déplacement. La carte de l’assistant annule les deux ensemble, tout ou rien. |
 | `mark_seen` | modification | | Je viens de voir cet objet là où Kept indique qu’il est. |
@@ -156,7 +157,9 @@ unité, comme `RACK1-U12`. `create_place_template` et `update_place_template` pr
 `units`, `width`, `numbering`, `mount`) sans champs de compartiments, et `from` copie un modèle de
 baie, intégré ou à vous.
 
-Les outils de déménagement, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` et `update_schedule` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
+**Brouillons.** `draft_thing` prend les champs de `add_thing`, sauf un nouvel emplacement. Chaque objet attend dans la [Réception](/fr/users/everyday-use/#brouillons-dune-application-connectée) comme brouillon, avec le nom de la connexion, son achat et ses notes, jusqu'à ce que vous choisissiez **Accepter** ou **Rejeter** ; d'ici là, son achat n'est pas compté dans **Statistiques**. Il ne crée ni emplacement, ni tag, ni personne : un objet va dans l'emplacement donné par son id, ou Sans emplacement, et un tag ou une personne de `belongs_to` que Kept n'a pas est laissé de côté et listé dans `not_set`. Le `inbox_url` de la réponse renvoie à la Réception. Un jeton personnel avec **Lecture et modification** fait de même en REST avec `POST /api/v1/inbox/drafts`. Un nouvel emplacement demandé est aussi laissé de côté et listé dans `not_set`, et une connexion peut avoir au plus 500 brouillons en attente dans un lieu.
+
+Les outils de déménagement, `change_lifecycle`, `draft_thing`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` et `update_schedule` sont réservés aux applications connectées ; l’assistant de Kept ne les utilise pas.
 
 Tout outil qui prend un identifiant accepte aussi un identifiant court de 6 caractères comme `K7D2QX`. Les contrats complets sont dans
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).
