@@ -9621,6 +9621,10 @@ msgstr "Cifre"
 msgid "Digits in Arabic"
 msgstr "Cifre in arabo"
 
+#: src/components/things/overview.tsx
+msgid "Dimensions"
+msgstr "Misure"
+
 #: src/map/labels.ts
 msgid "Dining chair"
 msgstr "Sedia da pranzo"
