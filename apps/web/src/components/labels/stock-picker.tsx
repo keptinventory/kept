@@ -21,8 +21,10 @@ import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { ChoiceCards } from '@/components/ui/segmented';
+import { TickBox } from '@/components/ui/tick-box';
 import { useFormat } from '@/lib/format';
 import { useUnitSystem } from '@/lib/units';
+import { setPrintPlace, usePrintPlace } from './print-place';
 import { type QrContent, setQrContent, useQrContent } from './qr';
 
 const STOCK_KEY = 'kept.labels.stock';
@@ -160,5 +162,19 @@ export function QrContentPicker() {
         },
       ]}
     />
+  );
+}
+
+/** "Print the place" (print-place.ts, #695): on by default, off for things that move around. */
+export function PrintPlaceChoice() {
+  const { t } = useLingui();
+  return (
+    <TickBox
+      isSelected={usePrintPlace()}
+      onChange={setPrintPlace}
+      description={t`Leave it off for things that move around. Scanning the label shows where a thing is now.`}
+    >
+      <Trans>Print the place</Trans>
+    </TickBox>
   );
 }
