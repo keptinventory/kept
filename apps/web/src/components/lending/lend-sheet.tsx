@@ -118,7 +118,9 @@ function LendForm({ onClose }: { onClose: () => void }) {
       // Read in the reader's format (#677): "1.000" is a thousand in German, never one.
       const n = parseNumber(count);
       if (n === null || !Number.isInteger(n) || n < 1 || n > thing.quantity) {
-        setError({ field: 'count', text: t`Between 1 and ${fmt.num(thing.quantity)}.` });
+        const min = fmt.num(1);
+        const max = fmt.num(thing.quantity);
+        setError({ field: 'count', text: t`Between ${min} and ${max}.` });
         return;
       }
       if (n < thing.quantity) body.quantity = String(n);

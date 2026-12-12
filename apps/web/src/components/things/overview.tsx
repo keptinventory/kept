@@ -7,7 +7,7 @@
  * from md, and a Label row in the details on a phone, which opens it.
  */
 import { shownRange } from '@kept/shared';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { Disclosure, DisclosurePanel, Heading, Button as RAButton } from 'react-aria-components';
@@ -263,12 +263,17 @@ function Details({ rows }: { rows: ReactNode[] }) {
   const empty = editableFields(thing.fields).filter(
     (f) => fieldValue(f, thing.custom[f.key]) === null,
   ).length;
+  const count = fmt.num(empty);
   return (
     <>
       <KeyValues label={t`Details`}>{rows}</KeyValues>
       {empty > 0 && can('things.edit') ? (
         <p className="m-0 text-small text-ink-3">
-          <Trans>{fmt.num(empty)} more fields for this type are empty. Edit to fill them in.</Trans>
+          <Plural
+            value={empty}
+            one={`${count} more field for this type is empty. Edit to fill it in.`}
+            other={`${count} more fields for this type are empty. Edit to fill them in.`}
+          />
         </p>
       ) : null}
     </>

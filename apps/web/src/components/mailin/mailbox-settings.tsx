@@ -195,12 +195,16 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
   const [problem, setProblem] = useState<string | null>(null);
   // Never swapped for the default when it can't be read: said, and Save stays off.
   const typedPort = portOf(port);
+  const min = fmt.num(1);
+  const max = fmt.num(MAX_PORT);
+  const tlsPort = fmt.num(PORTS.tls);
+  const starttlsPort = fmt.num(PORTS.starttls);
   const portProblem =
     typedPort && 'problem' in typedPort
       ? {
           number: t`Enter a number.`,
           whole: t`Enter a whole number.`,
-          range: t`Between 1 and ${fmt.num(MAX_PORT)}.`,
+          range: t`Between ${min} and ${max}.`,
         }[typedPort.problem]
       : null;
   const save = useMutation({
@@ -265,8 +269,8 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
             setPort(numberText(PORTS[v]));
           }}
           options={[
-            { id: 'tls', label: t`TLS (993)` },
-            { id: 'starttls', label: t`STARTTLS (143)` },
+            { id: 'tls', label: t`TLS (${tlsPort})` },
+            { id: 'starttls', label: t`STARTTLS (${starttlsPort})` },
           ]}
         />
         <TextField
