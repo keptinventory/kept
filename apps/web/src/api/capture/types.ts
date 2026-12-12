@@ -224,9 +224,25 @@ export type InboxItem = {
    */
   thing?: ThingRow &
     Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> & {
+      /** What its notes say (a connection's draft carries them, #501). Absent from an older
+       * server. */
+      notes?: string | null;
       photos: InboxPhoto[];
       fieldStatus: Record<string, { state: FieldState; confidence?: number }>;
     };
+  /**
+   * #501: a draft a connected app or a personal token made, by the connection's name (people's
+   * words, shown as text; null when it can't be named).
+   */
+  source?: { kind: 'connection'; name: string | null };
+  /** #501: the purchase a connection's draft came with; the price of one, money gated. */
+  purchase?: {
+    purchasedOn: string | null;
+    shop: string | null;
+    price?: string;
+    currency?: string;
+    moneyHidden?: true;
+  };
   suggestions?: Suggestion[];
   /** "Naming…", "AI paused until 14:00", "Waiting for Groq". */
   extraction?: {

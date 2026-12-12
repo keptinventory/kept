@@ -35,12 +35,13 @@ const preferenceChannel = textEnum('channel', PREFERENCE_CHANNELS);
 /**
  * Where a user's notices go (D30): one email channel (made lazily; managed accounts never
  * get one), one web-push channel (its devices are push_subscriptions), up to 5 webhooks, and up
- * to 3 ntfy, 3 Telegram and 3 Apprise channels (1.3, D227; 1.5, D232; triggers, 0055 and later).
- * A webhook's `{url, secret}`, an ntfy channel's server, topic and token, a Telegram bot's token and
- * chat, and an Apprise channel's URLs are sealed (table 'notification_channels', row id, field 'config'); kept_app can't SELECT
+ * to 3 ntfy, 3 Telegram, 3 Apprise, 3 Discord and 3 Slack channels (1.3, D227; 1.5, D232;
+ * 1.14.15, #611; triggers, 0055 and later). A webhook's `{url, secret}`, an ntfy channel's server,
+ * topic and token, a Telegram bot's token and chat, an Apprise channel's URLs and a Discord or
+ * Slack webhook URL are sealed (table 'notification_channels', row id, field 'config'); kept_app can't SELECT
  * them, only the system side opens them (notify/webhook.ts, notify/relay.ts). `display_host` is
  * what to show: the webhook's or ntfy server's host, `api.telegram.org` for Telegram, the services
- * an Apprise channel's URLs name (`discord, mailto`).
+ * an Apprise channel's URLs name (`discord, mailto`), `discord.com` or `hooks.slack.com`.
  */
 export const notificationChannels = pgTable(
   'notification_channels',
@@ -56,6 +57,9 @@ export const notificationChannels = pgTable(
     keyVersion: integer('key_version'),
     verifiedAt: tstz('verified_at'),
     failingSince: tstz('failing_since'),
+    /** A Discord or Slack webhook its service said is deleted (a 404, D411, #611): not routed
+     * to or sent to until the person's test gets through, which clears it. */
+    goneAt: tstz('gone_at'),
     ...mutable(),
   },
   (t) => [
@@ -64,7 +68,7 @@ export const notificationChannels = pgTable(
     check('notification_channels_display_host_chk', sql`char_length(display_host) <= 255`),
     check(
       'notification_channels_config_chk',
-      sql`(kind IN ('webhook', 'ntfy', 'telegram', 'apprise')) = (config_ciphertext IS NOT NULL)
+      sql`(kind IN ('webhook', 'ntfy', 'telegram', 'apprise', 'discord', 'slack')) = (config_ciphertext IS NOT NULL)
           AND (config_ciphertext IS NULL) = (key_version IS NULL)`,
     ),
     uniqueIndex('notification_channels_email_uq').on(t.userId).where(sql`kind = 'email'`),
@@ -111,7 +115,8 @@ export const pushSubscriptions = pgTable(
  * `defaultPreference()`, so a change to the defaults reaches everyone who never chose. A row with
  * no location is the person's choice for all their locations (1.5.x, D239), a row with one their
  * choice for that location; `resolvePreference()` reads location, then all locations, then the
- * default. The AI monthly summary is account-level only: its row never has a location.
+ * default. The AI monthly summary and admin alerts (#612) are account-level only: their rows never
+ * have a location.
  */
 export const notificationPreferences = pgTable(
   'notification_preferences',
@@ -131,7 +136,11 @@ export const notificationPreferences = pgTable(
     unique('notification_preferences_uq')
       .on(t.userId, t.locationId, t.kind, t.channel)
       .nullsNotDistinct(),
-    check('notification_preferences_account_chk', sql`kind <> 'ai_summary' OR location_id IS NULL`),
+    // Account-level kinds (ACCOUNT_LEVEL_KINDS): the AI summary, and admin alerts (#612, 0195).
+    check(
+      'notification_preferences_account_chk',
+      sql`kind NOT IN ('ai_summary', 'admin_alert') OR location_id IS NULL`,
+    ),
     index('notification_preferences_location_idx').on(t.locationId),
   ],
 );

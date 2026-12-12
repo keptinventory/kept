@@ -16,9 +16,18 @@ import {
   sendInTx,
   sendTenantJob,
   sendTenantJobs,
+  stopTakingJobs,
   type TenantJobContext,
 } from './boss.js';
 import { jobAdmin } from './failed.js';
+import {
+  attemptOf,
+  MAX_HAND_BACKS,
+  mayHandBack,
+  nextHandBack,
+  retriesLeft,
+  withHandBacks,
+} from './hand-back.js';
 import {
   AUDIT_MONTHS_AHEAD,
   aiMaintenance,
@@ -682,6 +691,56 @@ describe('the maintenance jobs', () => {
       ops: [{ idempotency_key: 'op-mid-00001' }, { idempotency_key: 'op-new-00001' }],
       inbox: [{ code: 'BBBBBB' }, { code: 'CCCCCC' }],
     });
+  });
+});
+
+describe('a graceful stop (#688)', () => {
+  it('a hand-back carries its count and the attempts spent; junk in the data counts as none', () => {
+    const job = { id: 'j', retryCount: 1, retryLimit: 2 };
+    const carried = withHandBacks(job, { handBacks: 2, spent: 1 });
+    expect(carried).toEqual({ ...job, handBacks: 2, spent: 1 });
+    // Two attempts spent before this one: attempt 3, the last of retryLimit 2.
+    expect(attemptOf(carried)).toBe(3);
+    expect(retriesLeft(carried)).toBe(false);
+    expect(nextHandBack(carried)).toEqual({ handBacks: 3, spent: 2 });
+    expect(mayHandBack(carried)).toBe(true);
+    expect(mayHandBack({ ...job, handBacks: MAX_HAND_BACKS })).toBe(false);
+    expect(withHandBacks(job, { handBacks: 'x', spent: -4 })).toEqual({
+      ...job,
+      handBacks: 0,
+      spent: 0,
+    });
+    expect(withHandBacks(job, null)).toEqual({ ...job, handBacks: 0, spent: 0 });
+    expect(withHandBacks(undefined, { handBacks: 1 })).toBeUndefined();
+  });
+
+  it('takes no more jobs once it begins, and lets the running one finish', async () => {
+    const name = `stopping-${randomUUID()}`;
+    const ran: string[] = [];
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => {
+      release = r;
+    });
+    const job = defineJob({
+      name,
+      kind: 'system',
+      policy: NO_RETRY,
+      handler: async (data) => {
+        ran.push((data as { n: string }).n);
+        if ((data as { n: string }).n === 'first') await held;
+      },
+    });
+    expect(await registerJobs(boss, [job], { pools: db.pools, ...FAST })).toEqual([name]);
+    const first = (await boss.send(name, { n: 'first' })) as string;
+    await until(async () => (await jobState(first)) === 'active');
+    await stopTakingJobs(boss, [name]);
+    // What a hand-back sends again: left for the next process.
+    const handedBack = (await boss.send(name, { n: 'handed back' })) as string;
+    release();
+    await until(async () => (await jobState(first)) === 'completed');
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(ran).toEqual(['first']);
+    expect(await jobState(handedBack)).toBe('created');
   });
 });
 

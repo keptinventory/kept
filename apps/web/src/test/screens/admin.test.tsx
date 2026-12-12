@@ -219,6 +219,19 @@ describe('Instance admin', () => {
     state.admin.alerts = [];
     await renderApp('/admin/alerts', { state });
     expect(await screen.findByText('Nothing needs you')).toBeInTheDocument();
+    expect(screen.queryByText(/No admin is told about alerts/)).toBeNull();
+  });
+
+  it('Alerts: says so when no admin would be told (#612)', async () => {
+    const state = ownerScenario();
+    state.admin.nobodyTold = true;
+    await renderApp('/admin/alerts', { state });
+    expect(
+      await screen.findByText(
+        'No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Open' })).toBeInTheDocument();
   });
 
   it('Status: asks for the recovery kit until it is acknowledged', async () => {

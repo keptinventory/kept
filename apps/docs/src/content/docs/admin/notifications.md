@@ -4,7 +4,7 @@ description: Set up outgoing mail and web push for a Kept server, and what opera
 ---
 
 Kept reaches people outside the app by **email**, **web push** to a browser or the installed app,
-**ntfy**, **Telegram** and **Apprise**, and a **calendar feed** their calendar app subscribes to. Everything also lands in
+**ntfy**, **Telegram**, **Discord**, **Slack** and **Apprise**, and a **calendar feed** their calendar app subscribes to. Everything also lands in
 the in-app notification centre, which needs no setup. People choose what reaches them in
 **Settings → Notifications** (Reminders and alerts → **Open**). This page is the operator's side.
 Every variable is listed in the [configuration reference](/reference/configuration/).
@@ -109,7 +109,11 @@ private address works only when **Allow private addresses** is on (Admin → Set
 redirects are refused. Their settings (an ntfy topic and token, a Telegram bot token) are
 encrypted like a webhook's secret and covered by [key rotation](/admin/recovery-kit/). A failed
 send is retried with the reminder and marks the channel "Failing since"; the next send that gets
-through clears it. Admin alerts don't go to them.
+through clears it. Admin alerts go to them when an instance admin turns them on (see Admin alerts below).
+
+From 1.14.15 people can also add **Discord** and **Slack** channels, so any user can make the server POST to `discord.com` and `hooks.slack.com`, as to `api.telegram.org` for Telegram. If outbound traffic is allowlisted, allow those hosts.
+
+From 1.14.15 people can also add **Discord** and **Slack** channels, so any user can make the server POST to `discord.com` and `hooks.slack.com`, as to `api.telegram.org` for Telegram. If outbound traffic is allowlisted, allow those hosts.
 
 ## Apprise
 
@@ -137,7 +141,29 @@ KEPT_APPRISE_URL: http://apprise:8000
   host, including machines on your network, so Kept refuses them unless **Allow private
   addresses** is on (Admin → Settings).
 - A failed send (Apprise answers 424 when a service refused) is retried with the reminder and marks
-  the channel "Failing since". Admin alerts don't go to Apprise.
+  the channel "Failing since". Admin alerts go to Apprise when an instance admin turns it on.
+
+## Admin alerts
+
+Admin alerts (a failed backup, background jobs failing and the like) are listed in
+**Admin → Alerts** and reach each instance admin at most once a day per alert, on the channels that
+admin chose for **Admin alerts** in Settings → Me → Notifications. There is nothing to set on the
+server.
+
+- **Email and push** until the admin changes it, as before. Email can be turned off.
+- **ntfy, Telegram, Apprise, Discord and Slack** once the admin turns them on. Webhooks never carry
+  admin alerts.
+- The message says no more than the email: its subject, first line and link by push, ntfy,
+  Telegram and Apprise; its text without the footnote on Discord and Slack.
+- An account's name, its AI spend and raw error text never go to a push or a chat room, where others
+  may read them: those messages leave them out, and the email and Admin → Alerts keep them.
+- When no instance admin would hear an alert (every channel off, or none that gets through), Admin →
+  Alerts says so.
+- A channel that fails is marked "Failing since". If nobody got the alert, the next check tries
+  again.
+- An admin who turns every channel off gets nothing, and their settings say so. The alert still
+  shows in Admin → Alerts.
+- Only instance admins get them; someone who stops being one stops getting them.
 
 ## The calendar feed
 

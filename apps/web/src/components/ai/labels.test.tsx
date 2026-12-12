@@ -16,6 +16,12 @@ describe('useFailureReason', () => {
     ).toBeInTheDocument();
   });
 
+  it('says a call cut short by Kept stopping was Kept restarting, not a provider timeout (#688)', async () => {
+    await renderUI(<Reason code="interrupted" />);
+    expect(screen.getByText('Kept was restarting')).toBeInTheDocument();
+    expect(screen.queryByText('the provider timed out')).toBeNull();
+  });
+
   it('keeps the generic line for an error code it does not know', async () => {
     await renderUI(<Reason code="something_new" />);
     expect(
