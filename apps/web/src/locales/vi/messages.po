@@ -1740,6 +1740,10 @@ msgstr "{label}: tất cả {summary}"
 msgid "{label}: not {summary}"
 msgstr "{label}: không phải {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}: viết hoặc xem trước"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, one {# nhãn Homebox cũ giờ đây mở đồ vật của nó tại đây.} other {# nhãn Homebox cũ giờ đây mở đồ vật của chúng tại đây.}}"
@@ -13221,6 +13225,10 @@ msgstr "Nếu điện thoại này bị mất"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "Nếu bạn mất điện thoại, mỗi mã này sẽ đăng nhập cho bạn một lần. Hãy giữ chúng ở nơi khác ngoài điện thoại này: trình quản lý mật khẩu hoặc một trang giấy in."
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "Hình ảnh: <0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -16984,6 +16992,10 @@ msgstr "Đánh dấu đã bị trộm"
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "Đánh dấu những gì sắp hết, đã cho mượn hoặc sắp đến hạn, trên bản đồ."
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "Có thể dùng Markdown ở đây: tiêu đề, danh sách, bảng, liên kết, in đậm và in nghiêng."
+
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
 msgstr "Đã đánh dấu {name} là {status}"
@@ -19686,6 +19698,10 @@ msgstr "Không có gì để giữ lại từ nội dung chia sẻ đó"
 msgid "Nothing to keep stocked yet"
 msgstr "Chưa có gì cần giữ tồn kho"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "Chưa có gì để xem trước."
+
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
 msgstr "Không có gì để in"
@@ -22115,6 +22131,7 @@ msgid "Preset for {name}"
 msgstr "Cài đặt sẵn cho {name}"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "Xem trước"
 
@@ -32581,6 +32598,10 @@ msgstr "Hoạt động ngoại tuyến. Yêu cầu nhận vẫn chờ cho đến
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Chỉ có hiệu lực cho tới khi hoàn tất thiết lập. Nó thay thế mã cũ và gỡ khóa do nhập sai mã. Nó cần thông tin đăng nhập của chủ sở hữu cơ sở dữ liệu: dịch vụ migrate của Compose có thông tin này, và với Helm là pod chạy sao lưu."
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "Viết"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"
