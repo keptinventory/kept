@@ -15588,6 +15588,10 @@ msgstr "Залиште порожнім, щоб очистити."
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Залиште порожнім: кожне відділення бере внутрішні розміри із зовнішніх."
 
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Вимкніть для речей, які переносять з місця на місце. Сканування етикетки покаже, де річ зараз."
+
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
@@ -22293,6 +22297,10 @@ msgstr "Розміри сторінок для друку"
 msgid "Print pending labels ({n})"
 msgstr "Надрукувати етикетки в очікуванні ({n})"
 
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Друкувати місце"
+
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
 msgstr "Надрукуйте тестову сторінку на звичайному папері, прикладіть до аркуша етикеток проти світла й подивіться, наскільки перехрестя віддалені від середини етикеток. Якщо вони на 1 мм правіше, зсуньте друк на −1 мм по горизонталі."
@@ -28630,6 +28638,10 @@ msgstr "PIN-коди не збігаються. Введіть новий PIN щ
 #: src/components/import/choices-step.tsx
 msgid "The place column separates places with"
 msgstr "Колонка місця розділяє місця знаком"
+
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "Місце не друкується. Змініть це під час друку."
 
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."

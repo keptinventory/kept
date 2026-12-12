@@ -62,7 +62,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code
   QR contient le lien ou **Le code seul**, un code QR plus petit pour les petites étiquettes, que lit le
-  scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. Module : Étiquettes et QR codes.
+  scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. **Imprimer l’emplacement** se décoche pour les objets qui changent de place. Module : Étiquettes et QR codes.
 - **[Imprimer vers un webhook](/fr/users/label-webhook/)** : **Imprimer** envoie les données d'une étiquette à une adresse que vous configurez, par exemple un script qui pilote votre imprimante, au lieu d'ouvrir la boîte de dialogue d'impression du navigateur. Une étiquette par impression. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.

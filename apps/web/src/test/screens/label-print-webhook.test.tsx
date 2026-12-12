@@ -299,6 +299,16 @@ describe('Print to the webhook', () => {
     expect(router.state.location.search).toMatchObject({ loc: IDS.home, things: T.box3 });
   });
 
+  it('with "Print the place" off, says nothing about it: the webhook sends the place either way (#695)', async () => {
+    localStorage.setItem('kept.labels.place', 'off');
+    const { user } = await renderApp(`/t/${T.box3}`, { state: withWebhook() });
+    const sheet = await openLabelSheet(user);
+    // Print is a button, not the builder's link, once the webhook's status has arrived.
+    await within(sheet).findByRole('button', { name: 'Print' });
+    expect(within(sheet).queryByText(/The place is left out/)).toBeNull();
+    localStorage.removeItem('kept.labels.place');
+  });
+
   it('download_still_available', async () => {
     const { user } = await renderApp(`/t/${T.box3}`, { state: withWebhook() });
     const sheet = await openLabelSheet(user);
