@@ -71,6 +71,8 @@ export function safeHref(
   }
   if (!protocols.includes(url.protocol)) return null;
   if (url.protocol !== 'mailto:' && !url.hostname) return null;
+  // An email link names its address; `mailto:?to=…` would hide it in the query.
+  if (url.protocol === 'mailto:' && !url.pathname) return null;
   return url.href;
 }
 

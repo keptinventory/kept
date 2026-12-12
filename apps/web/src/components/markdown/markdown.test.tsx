@@ -173,6 +173,42 @@ describe('<Markdown> security', () => {
     expect(note.textContent).not.toMatch(/\((www\.)?example\.(com|org|net)\)/);
   });
 
+  it.each([
+    ['[mybank.com/login](https://mybank.co/login)', 'mybank.co'],
+    ['[support.apple.com](https://le.com/x)', 'le.com'],
+    ['[evil.com.example.org](https://evil.com)', 'evil.com'],
+    ['[x@evil.com](https://evil.com)', 'evil.com'],
+    ['[See example.com:8443](https://example.com:8080/a)', 'example.com:8080'],
+    ['[Write to xbruce@example.com](mailto:bruce@example.com)', 'bruce@example.com'],
+  ])('names the host when the words only contain it inside another name: %s', async (src, host) => {
+    const { note } = await show(src);
+    expect(note.textContent).toMatch(new RegExp(`\\(${host.replace(/\./g, '\\.')}\\)$`));
+  });
+
+  it.each([
+    ['[Go to Example.COM now](https://example.com/a)', 'Go to Example.COM now'],
+    ['[example.com](https://www.example.com)', 'example.com'],
+    ['[www.example.com](https://example.com)', 'www.example.com'],
+    ['[Write to bruce@example.com](mailto:Bruce@Example.com)', 'Write to bruce@example.com'],
+    ['[example.com:8443/admin](https://example.com:8443/admin)', 'example.com:8443/admin'],
+    ['[(example.com)](https://example.com)', '(example.com)'],
+  ])('adds nothing when the words name the host on its own: %s', async (src, words) => {
+    const { note } = await show(src);
+    expect(note.textContent).toBe(words);
+  });
+
+  it('shows nothing after an email link with no address, which is not a link at all', async () => {
+    const { note } = await show('[Email support](mailto:?to=x@evil.example)');
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(note).toHaveTextContent('[Email support](mailto:?to=x@evil.example)');
+  });
+
+  it('names an email address that does not decode as it was written', async () => {
+    const { note } = await show('[Email support](mailto:x%ZZ@evil.example)');
+    expect(screen.getByRole('link', { name: 'Email support' })).toBeInTheDocument();
+    expect(note).toHaveTextContent('Email support (x%ZZ@evil.example)');
+  });
+
   it('names the address of an email link whose words hide it', async () => {
     const { note } = await show('[Write to Bruce](mailto:bruce@example.com)');
     expect(note).toHaveTextContent('Write to Bruce (bruce@example.com)');

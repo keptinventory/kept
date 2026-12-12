@@ -43,20 +43,63 @@ function wordsOf(nodes: Inline[]): string {
     .join('');
 }
 
+// What may sit next to a name without being part of a longer one. A host is a run of letters,
+// digits, dots and hyphens; an email address also takes the local-part characters, and `@`
+// before a host makes it the end of an email address, not the host itself.
+const HOST_CHAR = /[a-z0-9.@-]/;
+const MAIL_CHAR = /[a-z0-9.!#$%&'*+/=?^_`{|}~@-]/;
+const NAME_CHAR_AFTER = /[a-z0-9-]/;
+
+/**
+ * Whether `words` name `where` on its own: not inside a longer name, so `mybank.com` doesn't
+ * name `mybank.co`, `support.apple.com` doesn't name `le.com`, and `evil.com.example.org` or
+ * `x@evil.com` doesn't name `evil.com`. A dot after the name ends it only when no label follows.
+ * Both sides are lower case; `URL.host` is already ASCII (punycode), so a label written with
+ * lookalike letters never matches, and the host is shown.
+ */
+function names(words: string, where: string, before: RegExp): boolean {
+  for (let i = words.indexOf(where); i !== -1; i = words.indexOf(where, i + 1)) {
+    // `www.example.com` in the words names example.com too.
+    const start = words.startsWith('www.', i - 4) ? i - 4 : i;
+    const prev = words[start - 1];
+    const next = words[i + where.length];
+    const after = words[i + where.length + 1];
+    if (prev !== undefined && before.test(prev)) continue;
+    if (next !== undefined && NAME_CHAR_AFTER.test(next)) continue;
+    if (next === '.' && after !== undefined && /[a-z0-9]/.test(after)) continue;
+    return true;
+  }
+  return false;
+}
+
 /**
  * Where a link goes, said after it when its words don't (D416): a note written by a token or an
  * assistant can label a link "Open warranty" and send it anywhere, on the thing page and on a
  * public share page. The host for a web address, the address for an email link.
  */
 function Destination({ href, words }: { href: string; words: string }) {
-  let where = '';
+  let url: URL;
   try {
-    const url = new URL(href);
-    where = url.protocol === 'mailto:' ? decodeURIComponent(url.pathname) : url.host;
+    url = new URL(href);
   } catch {
     return null;
   }
-  if (!where || words.toLowerCase().includes(where.toLowerCase())) return null;
+  const mail = url.protocol === 'mailto:';
+  let where = url.host;
+  if (mail) {
+    // An address that doesn't decode is shown as it was written.
+    try {
+      where = decodeURIComponent(url.pathname);
+    } catch {
+      where = url.pathname;
+    }
+  }
+  if (!where) return null;
+  const said = words.toLowerCase();
+  const host = where.toLowerCase();
+  if (mail ? names(said, host, MAIL_CHAR) : names(said, host, HOST_CHAR)) return null;
+  // `example.com` names www.example.com: one leading `www.` is the same site.
+  if (!mail && host.startsWith('www.') && names(said, host.slice(4), HOST_CHAR)) return null;
   return (
     <span className="text-ink-2">
       {' ('}
