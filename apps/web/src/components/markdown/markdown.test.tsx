@@ -180,6 +180,11 @@ describe('<Markdown> security', () => {
     ['[x@evil.com](https://evil.com)', 'evil.com'],
     ['[See example.com:8443](https://example.com:8080/a)', 'example.com:8080'],
     ['[Write to xbruce@example.com](mailto:bruce@example.com)', 'bruce@example.com'],
+    ['[mybank.com/evil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com@evil.co](https://evil.co)', 'evil.co'],
+    ['[https://mybank.com@evil.co/x](https://evil.co/x)', 'evil.co'],
+    ['[mybank.com?u=evil.co](https://evil.co)', 'evil.co'],
+    ['[mybank.com#evil.co](https://evil.co)', 'evil.co'],
   ])('names the host when the words only contain it inside another name: %s', async (src, host) => {
     const { note } = await show(src);
     expect(note.textContent).toMatch(new RegExp(`\\(${host.replace(/\./g, '\\.')}\\)$`));
@@ -192,6 +197,9 @@ describe('<Markdown> security', () => {
     ['[Write to bruce@example.com](mailto:Bruce@Example.com)', 'Write to bruce@example.com'],
     ['[example.com:8443/admin](https://example.com:8443/admin)', 'example.com:8443/admin'],
     ['[(example.com)](https://example.com)', '(example.com)'],
+    ['[https://example.com/m](https://example.com/m)', 'https://example.com/m'],
+    ['[Manual: example.com.](https://example.com/m)', 'Manual: example.com.'],
+    ['[请看example.com说明](https://example.com/m)', '请看example.com说明'],
   ])('adds nothing when the words name the host on its own: %s', async (src, words) => {
     const { note } = await show(src);
     expect(note.textContent).toBe(words);

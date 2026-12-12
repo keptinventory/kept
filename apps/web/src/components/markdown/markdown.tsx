@@ -43,33 +43,36 @@ function wordsOf(nodes: Inline[]): string {
     .join('');
 }
 
-// What may sit next to a name without being part of a longer one. A host is a run of letters,
-// digits, dots and hyphens; an email address also takes the local-part characters, and `@`
-// before a host makes it the end of an email address, not the host itself.
-const HOST_CHAR = /[a-z0-9.@-]/;
-const MAIL_CHAR = /[a-z0-9.!#$%&'*+/=?^_`{|}~@-]/;
-const NAME_CHAR_AFTER = /[a-z0-9-]/;
+// The characters an address is written with. Anything else (a space, a bracket, a quote, a
+// letter of a script without spaces) ends one, so `请看example.com说明` still names example.com.
+const ADDRESS = /[a-z0-9.\-_~:/?#@!$&+=%]+/g;
+// Sentence punctuation around an address is not part of it.
+const EDGE = /^[.:!?]+|[.:!?]+$/g;
+
+/** Each address written in the words, lower case, without the punctuation around it. */
+function addresses(words: string): string[] {
+  return [...words.toLowerCase().matchAll(ADDRESS)].map((m) => m[0].replace(EDGE, ''));
+}
 
 /**
- * Whether `words` name `where` on its own: not inside a longer name, so `mybank.com` doesn't
- * name `mybank.co`, `support.apple.com` doesn't name `le.com`, and `evil.com.example.org` or
- * `x@evil.com` doesn't name `evil.com`. A dot after the name ends it only when no label follows.
- * Both sides are lower case; `URL.host` is already ASCII (punycode), so a label written with
+ * Whether the words name the web host on its own, read as a person reads an address: the host
+ * is what comes before the first `/`, `?` or `#`, after any `scheme://`. So `mybank.com/evil.co`,
+ * `mybank.com?u=evil.co` and `support.apple.com` name mybank.com and support.apple.com, never
+ * evil.co or le.com. An address with an `@` names no host: `mybank.com@evil.co` goes to evil.co.
+ * One leading `www.` is the same site. `URL.host` is ASCII (punycode), so a label written with
  * lookalike letters never matches, and the host is shown.
  */
-function names(words: string, where: string, before: RegExp): boolean {
-  for (let i = words.indexOf(where); i !== -1; i = words.indexOf(where, i + 1)) {
-    // `www.example.com` in the words names example.com too.
-    const start = words.startsWith('www.', i - 4) ? i - 4 : i;
-    const prev = words[start - 1];
-    const next = words[i + where.length];
-    const after = words[i + where.length + 1];
-    if (prev !== undefined && before.test(prev)) continue;
-    if (next !== undefined && NAME_CHAR_AFTER.test(next)) continue;
-    if (next === '.' && after !== undefined && /[a-z0-9]/.test(after)) continue;
-    return true;
-  }
-  return false;
+function namesHost(words: string, host: string): boolean {
+  const site = host.replace(/^www\./, '');
+  return addresses(words).some((a) => {
+    const said = a.replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#]/)[0] ?? '';
+    return !said.includes('@') && said.replace(/^www\./, '') === site;
+  });
+}
+
+/** Whether the words name the email address on its own (`mailto:` and a query aside). */
+function namesAddress(words: string, address: string): boolean {
+  return addresses(words).some((a) => a.replace(/^mailto:/, '').split('?')[0] === address);
 }
 
 /**
@@ -95,11 +98,8 @@ function Destination({ href, words }: { href: string; words: string }) {
     }
   }
   if (!where) return null;
-  const said = words.toLowerCase();
-  const host = where.toLowerCase();
-  if (mail ? names(said, host, MAIL_CHAR) : names(said, host, HOST_CHAR)) return null;
-  // `example.com` names www.example.com: one leading `www.` is the same site.
-  if (!mail && host.startsWith('www.') && names(said, host.slice(4), HOST_CHAR)) return null;
+  const lower = where.toLowerCase();
+  if (mail ? namesAddress(words, lower) : namesHost(words, lower)) return null;
   return (
     <span className="text-ink-2">
       {' ('}
