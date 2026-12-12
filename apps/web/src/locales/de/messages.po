@@ -1403,13 +1403,13 @@ msgstr "{count, plural, one {# Regalboden} other {# Regalböden}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {# thing taken out first} other {# things taken out first}}"
-msgstr "{count, plural, one {# Sache vorher herausgenommen} other {# Sachen vorher herausgenommen}}"
+msgstr "{count, plural, one {# Gegenstand vorher herausgenommen} other {# Gegenstände vorher herausgenommen}}"
 
 #: src/components/history/labels.ts
 #: src/components/tags/tag-page.tsx
 #: src/graph/words.ts
 msgid "{count, plural, one {# thing} other {# things}}"
-msgstr "{count, plural, one {# Sache} other {# Sachen}}"
+msgstr "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
 
 #: src/components/import/track-step.tsx
 msgid "{count, plural, one {# warranty} other {# warranties}}"
@@ -1450,7 +1450,7 @@ msgstr "{count, plural, one {Etiketten für # Ort erstellt} other {Etiketten fü
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Made labels for # thing} other {Made labels for # things}}"
-msgstr "{count, plural, one {Etiketten für # Sache erstellt} other {Etiketten für # Sachen erstellt}}"
+msgstr "{count, plural, one {Etiketten für # Gegenstand erstellt} other {Etiketten für # Gegenstände erstellt}}"
 
 #: src/components/sheet/bulk.tsx
 msgid "{count, plural, one {Move # thing} other {Move # things}}"
@@ -1458,15 +1458,15 @@ msgstr "{count, plural, one {# Gegenstand verschieben} other {# Gegenstände ver
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Moved # thing to {name}} other {Moved # things to {name}}}"
-msgstr "{count, plural, one {# Sache nach {name} verschoben} other {# Sachen nach {name} verschoben}}"
+msgstr "{count, plural, one {# Gegenstand nach {name} verschoben} other {# Gegenstände nach {name} verschoben}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Packed # thing into {name}} other {Packed # things into {name}}}"
-msgstr "{count, plural, one {# Sache in {name} gepackt} other {# Sachen in {name} gepackt}}"
+msgstr "{count, plural, one {# Gegenstand in {name} gepackt} other {# Gegenstände in {name} gepackt}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Packed # thing into boxes} other {Packed # things into boxes}}"
-msgstr "{count, plural, one {# Sache in Kisten gepackt} other {# Sachen in Kisten gepackt}}"
+msgstr "{count, plural, one {# Gegenstand in Kisten gepackt} other {# Gegenstände in Kisten gepackt}}"
 
 #: src/components/import/track-step.tsx
 msgid "{count, plural, one {Prices on # thing} other {Prices on # things}}"
@@ -1498,7 +1498,7 @@ msgstr "{count, plural, one {# Ort in eine Kiste umwandeln} other {# Orte in Kis
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {With # thing inside} other {With # things inside}}"
-msgstr "{count, plural, one {Mit # Sache darin} other {Mit # Sachen darin}}"
+msgstr "{count, plural, one {Mit # Gegenstand darin} other {Mit # Gegenständen darin}}"
 
 #: src/assistant/confirm-card.tsx
 msgid "{count} ×"
@@ -1851,7 +1851,7 @@ msgstr "{more, plural, one {# weiteres Symbol passt. Tippe mehr, um einzugrenzen
 
 #: src/graph/graph-view.tsx
 msgid "{more, plural, one {# more thing is counted in its place but not drawn.} other {# more things are counted in their places but not drawn.}}"
-msgstr "{more, plural, one {# weitere Sache ist an ihrem Ort gezählt, aber nicht gezeichnet.} other {# weitere Sachen sind an ihren Orten gezählt, aber nicht gezeichnet.}}"
+msgstr "{more, plural, one {# weiterer Gegenstand ist an seinem Ort gezählt, aber nicht gezeichnet.} other {# weitere Gegenstände sind an ihren Orten gezählt, aber nicht gezeichnet.}}"
 
 #: src/components/labels/batch-summary.ts
 msgid "{more, plural, one {# more} other {# more}}"
@@ -3542,7 +3542,7 @@ msgstr "Ein Bericht über Ihre Gegenstände mit Preisen, Werten und Belegen, und
 
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
-msgstr "Ein Raum lässt sich nicht verschieben; scanne Sachen oder Kisten"
+msgstr "Ein Raum lässt sich nicht verschieben; scanne Gegenstände oder Kisten"
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -11722,7 +11722,7 @@ msgstr "Einrichtung abschließen"
 
 #: src/components/hints/hint-copy.ts
 msgid "Finish shows what was found and what's missing. Missing things stay as they are unless you choose."
-msgstr "Abschließen zeigt, was gefunden wurde und was fehlt. Fehlende Sachen bleiben, wie sie sind, außer du entscheidest es."
+msgstr "Abschließen zeigt, was gefunden wurde und was fehlt. Fehlende Gegenstände bleiben, wie sie sind, außer du entscheidest es."
 
 #: src/components/condition/report-screen.tsx
 msgid "Finish this report?"
@@ -24856,7 +24856,7 @@ msgstr "Zum Auspacken scannen"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Scan where things go next"
-msgstr "Scanne, wohin die Sachen jetzt kommen"
+msgstr "Scanne, wohin die Gegenstände jetzt kommen"
 
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "Scan with their phone"
@@ -31326,7 +31326,7 @@ msgstr "Wert nach Ort"
 
 #: src/components/home/insights-teaser.tsx
 msgid "Value of what you own"
-msgstr "Wert deiner Sachen"
+msgstr "Wert deiner Gegenstände"
 
 #: src/components/history/labels.ts
 #: src/components/money/value-section.tsx
@@ -32259,7 +32259,7 @@ msgstr "Wo die Kisten sind"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Where things go"
-msgstr "Wohin die Sachen kommen"
+msgstr "Wohin die Gegenstände kommen"
 
 #: src/components/places/move-picker.tsx
 #: src/components/tray/tray.tsx
