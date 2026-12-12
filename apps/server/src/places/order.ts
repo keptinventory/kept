@@ -64,6 +64,37 @@ export function treeWalk<T extends { id: string; parent_id: string | null }>(
   return out;
 }
 
+/**
+ * Of `ids`, those that are now floors at the top of `locationId` (shared isTopFloor) go after the
+ * floors already there, as a new floor does (createPlace), in the order they had among themselves
+ * (#734). For a place whose kind or parent just changed: its kind changed to Floor, or it was
+ * moved, trashed out of or restored to the top. Kept as it was, its `sort` (0 for most places)
+ * could put it before the ground floor. The rest are left as they are.
+ */
+export async function lastAmongTopFloors(
+  client: pg.ClientBase,
+  locationId: string,
+  ids: readonly string[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  await client.query(
+    `WITH top AS (
+       SELECT coalesce(max(s.sort) + 1, 0) AS next FROM public.places s
+        WHERE s.location_id = $1 AND s.parent_id IS NULL AND s.kind_key = 'floor'
+          AND NOT s.is_unplaced AND s.deleted_at IS NULL AND NOT (s.id = ANY ($2::uuid[]))
+     ), now_top AS (
+       SELECT p.id, row_number() OVER (ORDER BY p.sort, p.created_at, p.id) - 1 AS k
+         FROM public.places p
+        WHERE p.id = ANY ($2::uuid[]) AND p.location_id = $1 AND p.parent_id IS NULL
+          AND p.kind_key = 'floor' AND NOT p.is_unplaced AND p.deleted_at IS NULL
+     )
+     UPDATE public.places p SET sort = top.next + now_top.k
+       FROM top, now_top
+      WHERE p.id = now_top.id`,
+    [locationId, ids],
+  );
+}
+
 /** A place made in, or moved into, a place in Custom order goes after its siblings there. Under
  * any other parent its `sort` stays as it is. */
 export async function lastInCustomOrder(client: pg.ClientBase, id: string): Promise<void> {

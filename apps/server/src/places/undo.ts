@@ -23,6 +23,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
+import { lastAmongTopFloors } from './order.js';
 import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 
 // The undo handlers of places (D58, D124, D150; T27's decision), registered with audit/undo.ts.
@@ -223,6 +224,12 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
                      WHERE q.id = p.parent_id AND q.deleted_at IS NOT NULL)
       RETURNING p.id, old.parent_id AS was_parent`,
     [restoredPlaces],
+  );
+  // A floor that went to the top goes after the floors there (#734).
+  await lastAmongTopFloors(
+    client,
+    loc,
+    orphanPlaces.map((r) => r.id),
   );
   const { rows: orphans } = await client.query<Orphan>(
     `UPDATE public.things t
