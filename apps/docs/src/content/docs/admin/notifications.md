@@ -113,6 +113,8 @@ through clears it. Admin alerts go to them when an instance admin turns them on 
 
 From 1.14.15 people can also add **Discord** and **Slack** channels, so any user can make the server POST to `discord.com` and `hooks.slack.com`, as to `api.telegram.org` for Telegram. If outbound traffic is allowlisted, allow those hosts.
 
+From 1.14.15 people can also add **Discord** and **Slack** channels, so any user can make the server POST to `discord.com` and `hooks.slack.com`, as to `api.telegram.org` for Telegram. If outbound traffic is allowlisted, allow those hosts.
+
 ## Apprise
 
 [Apprise](https://github.com/caronc/apprise) reaches Discord, Slack, Matrix, Signal, Pushover and

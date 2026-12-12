@@ -110,6 +110,8 @@ lo cancella. Gli avvisi amministrativi vanno a loro quando un amministratore del
 
 Dalla 1.14.15 le persone possono aggiungere anche canali **Discord** e **Slack**, quindi qualsiasi utente può far inviare al server richieste POST a `discord.com` e `hooks.slack.com`, come a `api.telegram.org` per Telegram. Se il traffico in uscita è limitato da una allowlist, consenti questi host.
 
+Dalla 1.14.15 le persone possono aggiungere anche canali **Discord** e **Slack**, quindi qualsiasi utente può far inviare al server richieste POST a `discord.com` e `hooks.slack.com`, come a `api.telegram.org` per Telegram. Se il traffico in uscita è limitato da una allowlist, consenti questi host.
+
 ## Apprise
 
 [Apprise](https://github.com/caronc/apprise) raggiunge Discord, Slack, Matrix, Signal, Pushover e

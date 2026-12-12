@@ -66,6 +66,8 @@ Les personnes ajoutent ces canaux elles-mêmes dans Paramètres → Moi → Noti
 
 Depuis la 1.14.15, les personnes peuvent aussi ajouter des canaux **Discord** et **Slack** : tout utilisateur peut donc faire envoyer au serveur des requêtes POST vers `discord.com` et `hooks.slack.com`, comme vers `api.telegram.org` pour Telegram. Si le trafic sortant est filtré par une liste d'autorisation, autorisez ces hôtes.
 
+Depuis la 1.14.15, les personnes peuvent aussi ajouter des canaux **Discord** et **Slack** : tout utilisateur peut donc faire envoyer au serveur des requêtes POST vers `discord.com` et `hooks.slack.com`, comme vers `api.telegram.org` pour Telegram. Si le trafic sortant est filtré par une liste d'autorisation, autorisez ces hôtes.
+
 ## Apprise
 
 [Apprise](https://github.com/caronc/apprise) atteint Discord, Slack, Matrix, Signal, Pushover et plus de 100 autres services. Kept communique avec un serveur **Apprise API** que vous exécutez à côté, et propose **Ajouter Apprise** aux personnes uniquement lorsque `KEPT_APPRISE_URL` pointe vers un :
