@@ -225,6 +225,24 @@
   }
 }
 
+/* The print sheet (print-dialog.tsx) settles in and out: a small rise with a fade, nothing more. */
+@keyframes kept-sheet-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes kept-sheet-out {
+  to {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
 /* D195: the ID chip runs out like label tape when the server allocates it (IdChip). The chip is
    always LTR, so the tape emerges from the left even in Arabic, like the printer's. */
 @keyframes kept-tape-print {

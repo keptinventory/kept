@@ -1,7 +1,7 @@
 /**
  * Log fuel (D28, D170, D11): a fill or a
  * charge on a vehicle. In order: when (today and now by default, on Kept's own date and time
- * pickers), the unit (L · kWh · gal, remembered per vehicle as its latest fill's), the amount,
+ * pickers), the unit (L, kWh, gal, remembered per vehicle as its latest fill's), the amount,
  * full or partial, "I missed a fill-up before this one" (D170: consumption skips the gap), the
  * cost and its currency (where money shows), the station (a vendor, created inline as a station,
  * D11), the odometer (optional, checked against its neighbours and refused at entry with the
@@ -25,8 +25,9 @@ import { useOfferUndo } from '@/components/history/undo';
 import { CameraIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { accessOf } from '@/components/schedules/access';
-import { amountOf, decimalOf, MoneyFields, useReadingRefusal } from '@/components/services/fields';
+import { amountOf, MoneyFields, useReadingRefusal } from '@/components/services/fields';
 import { useThingCtx } from '@/components/things/context';
+import { decimalOf } from '@/components/things/form-model';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { Sheet } from '@/components/things/sheet';
 import { putFile, useUploadErrorText } from '@/components/things/upload';

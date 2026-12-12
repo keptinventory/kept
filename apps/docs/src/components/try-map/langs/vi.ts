@@ -285,6 +285,7 @@ const pack: Pack = {
     rack_42u: 'Tủ rack máy chủ 42U',
     box: 'Hộp lưu trữ',
     washer: 'Máy giặt',
+    dishwasher: 'Máy rửa bát',
     water_purifier: 'Máy lọc nước',
     stick_vacuum: 'Máy hút bụi không dây',
     workbench: 'Bàn thợ',

@@ -17,6 +17,7 @@ import type { ResolvedField } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { useErrorText } from '@/components/page';
 import { Sheet } from '@/components/places/sheet';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { useFieldLabel } from '@/components/things/names';
 import { RegistryPicker, TypePicker } from '@/components/things/pickers';
 import { Button } from '@/components/ui/button';
@@ -43,9 +44,13 @@ type Draft = {
   brandId: string | null;
   model: string;
   colour: string;
+  /** As typed, in the reader's format (#677); read with `parseNumber` on save. */
   quantity: string;
   notes: string;
   custom: Record<string, unknown>;
+  /** A number field's text as typed, by key, until it is saved: read with `parseNumber` then, so
+   * "1." and "1," can be typed on the way to "1.5" and "1,5". */
+  typed: Record<string, string>;
   locationIds: string[];
 };
 
@@ -55,9 +60,10 @@ const draftOf = (t: AccountTemplate | null): Draft => ({
   brandId: t?.payload.brandId ?? null,
   model: t?.payload.model ?? '',
   colour: t?.payload.colour ?? '',
-  quantity: t?.payload.quantity ?? '',
+  quantity: numberText(t?.payload.quantity),
   notes: t?.payload.notes ?? '',
   custom: t?.payload.custom ?? {},
+  typed: {},
   locationIds: t?.locations.map((l) => l.id) ?? [],
 });
 
@@ -109,7 +115,7 @@ function TemplateForm({
   const locations = useAllLocations();
   const [d, setD] = useState<Draft>(() => draftOf(template));
   const atOpen = useChosenAtOpen(d.locationIds);
-  const [errors, setErrors] = useState<{ name?: string; locations?: string }>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
 
   // Shared only with locations of this account you administer (the policy).
@@ -127,18 +133,28 @@ function TemplateForm({
   });
   const fields = d.typeId ? templateFields(type.data?.fields ?? []) : [];
 
+  // Numbers in the reader's format (#677): "1,5" in German, "1.5" in English. A number field
+  // typed into is read from its text; one left alone keeps the template's value.
+  const quantity = parseNumber(d.quantity);
+  const typedNumbers = Object.fromEntries(
+    fields
+      .filter((f) => f.kind === 'number' && f.key in d.typed)
+      .map((f) => [f.key, parseNumber(d.typed[f.key] ?? '')]),
+  );
   const save = useMutation({
     mutationFn: () => {
+      const values: Record<string, unknown> = { ...d.custom, ...typedNumbers };
       const custom = Object.fromEntries(
-        Object.entries(d.custom).filter(
-          ([k, v]) => fields.some((f) => f.key === k) && v !== '' && v !== undefined,
+        Object.entries(values).filter(
+          ([k, v]) => fields.some((f) => f.key === k) && v !== '' && v !== undefined && v !== null,
         ),
       );
       const payload: TemplatePayload = {
         ...(d.brandId ? { brandId: d.brandId } : {}),
         ...(d.model.trim() ? { model: d.model.trim() } : {}),
         ...(d.colour.trim() ? { colour: d.colour.trim() } : {}),
-        ...(d.quantity.trim() ? { quantity: d.quantity.trim() } : {}),
+        // The API takes the canonical decimal ("1.5"); the text typed is the reader's.
+        ...(quantity !== null ? { quantity: String(quantity) } : {}),
         ...(d.notes.trim() ? { notes: d.notes.trim() } : {}),
         ...(Object.keys(custom).length ? { custom } : {}),
       };
@@ -168,6 +184,10 @@ function TemplateForm({
     if (!name) e.name = t`Give it a name.`;
     else if (name.length > TEMPLATE_NAME_MAX) e.name = t`At most 80 characters.`;
     if (d.locationIds.length === 0) e.locations = t`Share it with at least one location.`;
+    if (quantity !== null && (Number.isNaN(quantity) || quantity < 0))
+      e.quantity = t`Enter a number.`;
+    for (const [key, n] of Object.entries(typedNumbers))
+      if (Number.isNaN(n)) e[`custom.${key}`] = t`Enter a number.`;
     setErrors(e);
     if (Object.keys(e).length === 0) save.mutate();
   };
@@ -197,7 +217,7 @@ function TemplateForm({
         accountId={accountId}
         label={t`Type`}
         value={d.typeId}
-        onChange={(typeId) => set({ typeId, custom: {} })}
+        onChange={(typeId) => set({ typeId, custom: {}, typed: {} })}
       />
       <RegistryPicker
         kind="brands"
@@ -225,6 +245,7 @@ function TemplateForm({
         value={d.quantity}
         onChange={(quantity) => set({ quantity })}
         inputProps={{ inputMode: 'decimal', dir: 'ltr' }}
+        {...(errors.quantity ? { errorMessage: errors.quantity, isInvalid: true } : {})}
       />
       <TextField
         label={t`Notes`}
@@ -250,19 +271,23 @@ function TemplateForm({
               <TextField
                 key={f.key}
                 label={fieldLabel(f)}
-                value={String(d.custom[f.key] ?? '')}
+                value={
+                  f.kind === 'number'
+                    ? (d.typed[f.key] ?? numberText(d.custom[f.key]))
+                    : String(d.custom[f.key] ?? '')
+                }
                 onChange={(v) =>
-                  set({
-                    custom: {
-                      ...d.custom,
-                      [f.key]: f.kind === 'number' && v.trim() !== '' ? Number(v) : v,
-                    },
-                  })
+                  f.kind === 'number'
+                    ? set({ typed: { ...d.typed, [f.key]: v } })
+                    : set({ custom: { ...d.custom, [f.key]: v } })
                 }
                 inputProps={{
                   dir: f.kind === 'text' ? 'auto' : 'ltr',
                   ...(f.kind === 'number' ? { inputMode: 'decimal' as const } : {}),
                 }}
+                {...(errors[`custom.${f.key}`]
+                  ? { errorMessage: errors[`custom.${f.key}`], isInvalid: true }
+                  : {})}
               />
             ),
           )}

@@ -13,6 +13,8 @@ Owners and admins manage a location's webhooks in **Location settings → Webhoo
 webhook**, the address, and the events it takes. **Settings → Connections** lists the webhooks you
 manage across your locations.
 
+A location can also have one **label webhook**, an address that receives a label's data when someone presses **Print**. It is set up on its own page and is not one of the webhooks above: see [Label webhook](/users/label-webhook/).
+
 ## The events
 
 | Event | Sent when |
@@ -90,7 +92,7 @@ deliveries are forgotten.
 ## Your own webhook, for reminders
 
 Separate from a location's webhooks, **Settings → Me → Notifications** can add a webhook as one of
-your own channels, next to email, push, ntfy, Telegram and Apprise ([reminders](/users/reminders/)).
+your own channels, next to email, push, ntfy, Telegram, Apprise, Discord and Slack ([reminders](/users/reminders/)).
 It gets one POST per reminder (`reminder.due`) with ids, the reminder's kind, its source type and
 due date, the thing, place or location it's about, and a link back to Kept: no names or values.
 It is signed the same way, with a secret shown once.

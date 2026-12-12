@@ -139,6 +139,8 @@ contient au plus 20 comptes gérés.
 - **Les montants** sont lus comme votre région les écrit. Là où la virgule est le séparateur
   décimal, comme en France, `1.234` vaut mille deux cent trente-quatre et `12,50` douze et demi.
   Un montant qui peut se lire de deux façons, comme `0.125`, est refusé plutôt que deviné.
+  Les quantités, les champs numériques, les relevés de compteur, les échéances, les taux de change
+  ainsi que les prix et limites de l'IA se lisent de la même façon.
 - **Format de date** : **Par défaut** (29 Oct, avec l’année seulement pour les autres années), 29 Oct 2026,
   29/10/2026 ou 2026-10-29 (comme l’écrit le Royaume-Uni). Chaque choix affiche la date du jour
   écrite ainsi, dans votre région. Les dates d’achat et de
@@ -160,19 +162,19 @@ pas chacun :
 
 | Chapitre | Ce qu’il montre |
 |---|---|
-| Basics | Accueil, vos lieux, Scanner, Rechercher, et où se trouve tout le reste. |
-| Things & places | ajouter à un lieu, ce qu’il contient, et la page d’un objet et ses onglets. |
+| Les bases | Accueil, vos lieux, Scanner, Rechercher, et où se trouve tout le reste. |
+| Objets et emplacements | ajouter à un lieu, ce qu’il contient, et la page d’un objet et ses onglets. |
 | Graphe & carte 3D | le commutateur Liste, Grille, Graphe, Tableau, Carte (Tableau sur un ordinateur), le graphe en 2D ou 3D, en 3D ou en plan, les épingles, les étages et Ranger, où une pièce se déplace avec ce qu’elle contient. |
-| Capture & Inbox | choisir ce que vous capturez, le déclencheur, et relire ce que Kept a lu. |
-| Scanning | une session de scan : compter, emballer ou déplacer, où, et ce que Terminer change. |
-| Search & labels | le champ de recherche, les vues enregistrées, Sélectionner (déplacer, imprimer des étiquettes, Mettre à la corbeille), l’impression d’étiquettes et Scanner, qui peut poser une étiquette vierge sur un emplacement que vous avez. |
-| Moving | démarrer un déménagement, ses boîtes, et où elles sont. |
-| Lending | ce qui est prêté, Marquer comme rendu, et Prêter sur un objet. |
-| Schedules & reminders | un nouveau planning, ce qui est dû, Terminer, et comment les rappels vous parviennent. |
-| Paperwork & warranties | la bibliothèque de documents, ce qui expire, ajouter un fichier, les réclamations. |
-| Vehicles & fuel | la liste des véhicules, enregistrer un relevé ou un service, les services que vous pouvez ouvrir, et le carburant. |
-| Import & export | d’où vient un import, le fichier et l’export. |
-| Settings & sharing | les notifications, vos lieux, inviter des personnes, ce que vous suivez. |
+| Capture et Réception | choisir ce que vous capturez, le déclencheur, et relire ce que Kept a lu. |
+| Scan | une session de scan : compter, emballer ou déplacer, où, et ce que Terminer change. |
+| Recherche et étiquettes | le champ de recherche, les vues enregistrées, Sélectionner (déplacer, imprimer des étiquettes, Mettre à la corbeille), l’impression d’étiquettes et Scanner, qui peut poser une étiquette vierge sur un emplacement que vous avez. |
+| Déménagement | démarrer un déménagement, ses boîtes, et où elles sont. |
+| Prêts | ce qui est prêté, Marquer comme rendu, et Prêter sur un objet. |
+| Échéances et rappels | un nouveau planning, ce qui est dû, Terminer, et comment les rappels vous parviennent. |
+| Documents et garanties | la bibliothèque de documents, ce qui expire, ajouter un fichier, les réclamations. |
+| Véhicules et carburant | la liste des véhicules, enregistrer un relevé ou un service, les services que vous pouvez ouvrir, et le carburant. |
+| Import et export | d’où vient un import, le fichier et l’export. |
+| Paramètres et partage | les notifications, vos lieux, inviter des personnes, ce que vous suivez. |
 
 - En haut : combien de chapitres sont terminés, avec une barre fine, et **Faire la visite**. Une fois qu’un part est
   terminé, cela indique **Reprendre la visite** et reprend au premier chapitre que vous n’avez pas terminé.

@@ -1,6 +1,6 @@
 ---
 title: Módulos y preajustes
-description: "Qué sigue cada ubicación: los preajustes Essentials, Household y Complete, los módulos detrás de ellos y qué ocurre al desactivar uno."
+description: "Qué sigue cada ubicación: los preajustes Esenciales, Hogar y Completo, los módulos detrás de ellos y qué ocurre al desactivar uno."
 ---
 
 Cada ubicación funciona con un **preajuste**: un conjunto de **módulos** activados juntos. Un preajuste es un
@@ -8,8 +8,8 @@ punto de partida: un propietario o un administrador puede activar o desactivar m
 uno solo lo oculta. No se borra nada.
 
 Eliges el preajuste al crear la ubicación ([Tus primeros minutos](/es/users/first-run/)).
-La ubicación **Personal** de una cuenta nueva empieza en Essentials. Una importación de Homebox en una ubicación nueva
-también empieza en Essentials, con cada módulo para el que la copia de seguridad tenga datos marcado además
+La ubicación **Personal** de una cuenta nueva empieza en Esenciales. Una importación de Homebox en una ubicación nueva
+también empieza en Esenciales, con cada módulo para el que la copia de seguridad tenga datos marcado además
 ([importar desde Homebox](/es/users/import-export/#una-exportación-de-homebox)).
 
 ## Los tres preajustes
@@ -27,19 +27,19 @@ Los nombres siguientes son los interruptores en **Qué seguir**.
 
 | Módulo | Desde | Lo que aporta |
 |---|---|---|
-| **Etiquetas y códigos QR** | Essentials | Etiquetas imprimibles para objetos y lugares; escanear una etiqueta abre aquello en lo que está. |
-| **Conteos** | Essentials | **Contar aquí**, **Contar regularmente** y **Conteos pasados** en un lugar, **Contar esta caja** y **Conteos** en Herramientas: cada conteo y cada revisión de caja, guardados. |
-| **Dinero y gastos** | Household | Precios, totales y **Perspectivas**. Cada moneda en su propia línea, sin convertir nunca. |
-| **Recibos y garantías** | Household | Fechas de garantía; una garantía próxima a caducar aparece como recordatorio. |
-| **Recordatorios** | Household | Programaciones: qué toca, por fecha o por lectura. |
-| **Préstamos** | Household | Prestar objetos y pedirlos prestados. |
-| **Documentación** | Household | La biblioteca de documentación; las fechas de los documentos alimentan los recordatorios. |
-| **Vehículos** | Household | Vehículos y máquinas. |
-| **Combustible** | Complete | Combustible y carga. Necesita **Vehículos**. |
-| **Objetos que se te acaban** | Complete | **Mantén al menos** en una cosa; un stock bajo aparece como recordatorio. |
-| **Mudanza** | Complete | Modo mudanza. Necesita **Etiquetas y códigos QR**. |
-| **Contraseñas y códigos** | Complete | Campos secretos: ocultos hasta que alguien autorizado revela uno, lo cual queda registrado. |
-| **Conectar ChatGPT o Claude** | Complete | La conexión MCP, para que una app de IA pueda trabajar con la ubicación. |
+| **Etiquetas y códigos QR** | Esenciales | Etiquetas imprimibles para objetos y lugares; escanear una etiqueta abre aquello en lo que está. |
+| **Conteos** | Esenciales | **Contar aquí**, **Contar regularmente** y **Conteos pasados** en un lugar, **Contar esta caja** y **Conteos** en Herramientas: cada conteo y cada revisión de caja, guardados. |
+| **Dinero y gastos** | Hogar | Precios, totales y **Perspectivas**. Cada moneda en su propia línea, sin convertir nunca. |
+| **Recibos y garantías** | Hogar | Fechas de garantía; una garantía próxima a caducar aparece como recordatorio. |
+| **Recordatorios** | Hogar | Programaciones: qué toca, por fecha o por lectura. |
+| **Préstamos** | Hogar | Prestar objetos y pedirlos prestados. |
+| **Documentación** | Hogar | La biblioteca de documentación; las fechas de los documentos alimentan los recordatorios. |
+| **Vehículos** | Hogar | Vehículos y máquinas. |
+| **Combustible** | Completo | Combustible y carga. Necesita **Vehículos**. |
+| **Objetos que se te acaban** | Completo | **Mantén al menos** en una cosa; un stock bajo aparece como recordatorio. |
+| **Mudanza** | Completo | Modo mudanza. Necesita **Etiquetas y códigos QR**. |
+| **Contraseñas y códigos** | Completo | Campos secretos: ocultos hasta que alguien autorizado revela uno, lo cual queda registrado. |
+| **Conectar ChatGPT o Claude** | Completo | La conexión MCP, para que una app de IA pueda trabajar con la ubicación. |
 
 ## IA en esta ubicación
 

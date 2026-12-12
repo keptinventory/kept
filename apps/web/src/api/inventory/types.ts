@@ -871,6 +871,12 @@ export type ThingView = ThingRow & {
   custom: Record<string, unknown>;
   /** Values of fields the type no longer has (D92: re-type archives, never deletes). */
   archivedCustom: Record<string, unknown>;
+  /**
+   * #709: each archived value's name, by key: an account field's `label`, or a built-in's
+   * `labelKey` to translate; both null when the server can't vouch for one name (show the key).
+   * Absent from a server older than 1.14.15.
+   */
+  archivedLabels?: Record<string, { label: string | null; labelKey: string | null }>;
   secrets: SecretSummary[];
   placeId: string | null;
   containerId: string | null;
@@ -895,7 +901,7 @@ export type ThingView = ThingRow & {
    */
   repairAt?: { vendorName: string | null } | null;
   /**
-   * Step 4, T10 (D57): the open loan, which the web formats as "with Murdock since 3 Oct · due
+   * Step 4, T10 (D57): the open loan, which the web formats as "with Murdock since 3 Oct, due
    * 17 Oct". Shape proposed by T20 (the plan names `loanLine` only); a person's name is not a
    * contact detail, so nothing else about them is here.
    */

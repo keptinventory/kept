@@ -35,7 +35,7 @@
  * drop prices the person can't see.
  *
  * **From stock (D236).** Where Consumables is on, a line can say which consumable of the location
- * it used ("Oil filter · 4 left"); picking one names the line after it when it has no words yet.
+ * it used ("Oil filter, 4 left"); picking one names the line after it when it has no words yet.
  * Saving takes the line's quantity (1 when empty) off that thing's count; a draft takes nothing
  * until it is saved. More than is left is refused on the line: "Only 1 left of Oil filter."
  */
@@ -61,6 +61,7 @@ import { useOfferUndo } from '@/components/history/undo';
 import { CameraIcon, CheckIcon, DocumentIcon, PlusIcon, XIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { useInvalidateHousehold, useLocationAccess } from '@/components/schedules/access';
+import { decimalOf } from '@/components/things/form-model';
 import { useMeterName } from '@/components/things/meters-section';
 import { useLocationAccountId } from '@/components/things/pickers';
 import { Sheet } from '@/components/things/sheet';
@@ -77,7 +78,7 @@ import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { useMeterUnit, useTypedNumber } from '@/lib/units';
 import { cn } from '@/lib/utils';
-import { amountOf, decimalOf, MoneyFields, useReadingRefusal } from './fields';
+import { amountOf, MoneyFields, useReadingRefusal } from './fields';
 import {
   DollarQuestion,
   InvoiceReadStatus,

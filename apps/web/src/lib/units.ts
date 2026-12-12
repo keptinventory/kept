@@ -16,7 +16,8 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { useContext, useMemo, useSyncExternalStore } from 'react';
 import { keys } from '@/api/queries';
 import type { Me } from '@/api/types';
-import { formatLocale, type Locale, usePrefs } from './prefs';
+import { numberText } from '@/components/things/form-model';
+import { formatLocale, type Locale, numberLocale, usePrefs } from './prefs';
 
 const noSubscription = () => () => undefined;
 
@@ -89,19 +90,13 @@ export function useMeterUnit(): (unit: string | null | undefined) => string {
   }, [locale, digits, region]);
 }
 
-/** A plain number ("1400", "12.5") in Eastern digits with "٫"; anything else unchanged. */
-export function easternTyped(value: string): string {
-  return value
-    .replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
-    .replace(/\./g, '٫');
-}
-
-/** `(value) => value` as the reader types it: Eastern digits when they read Eastern digits. */
+/** `(value) => value` as the reader types it (`numberText`, #677): their decimal mark and digits,
+ * no grouping, so a prefilled field reads back unchanged ("45210,125" in German, "١٤٠٠٫٥" in
+ * Arabic digits). */
 export function useTypedNumber(): (value: string | number) => string {
-  const { locale, digits } = usePrefs();
-  const eastern = locale === 'ar' && digits === 'eastern';
-  return useMemo(
-    () => (value) => (eastern ? easternTyped(String(value)) : String(value)),
-    [eastern],
-  );
+  const { locale, digits, region } = usePrefs();
+  return useMemo(() => {
+    const tag = numberLocale(locale, digits, region);
+    return (value) => numberText(value, tag);
+  }, [locale, digits, region]);
 }

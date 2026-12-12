@@ -1,6 +1,6 @@
 /**
  * Caps and budgets (D19, D167, D206): monthly money and/or tokens
- * for the account, per location ("Home: USD 3.00 · inside the account's USD 5.00"), per person in
+ * for the account, per location ("Home: USD 3.00, inside the account's USD 5.00"), per person in
  * the account, a personal key's own cap, the instance's (overall and per account), and the
  * per-task budgets (tokens a minute, a day and a month). Money fields are plain inputs with Kept's
  * currency picker, never a native select. A location cap above the account's shows "can't be above
@@ -34,7 +34,7 @@ import { amountText, readAmount } from '@/lib/amount';
 import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { CapBar, useCapName } from './cap-bars';
-import { useMoney } from './labels';
+import { tokensOf, useMoney } from './labels';
 
 /** Where a new cap goes: its scope and the ids that name it. */
 export type CapTarget = {
@@ -56,8 +56,9 @@ function useTaskName(): (task: AiTask) => string {
         : t`Search`;
 }
 
-const digits = (s: string) => s.replace(/[\s,_]/g, '');
-const positive = (s: string) => s.trim() !== '' && Number(digits(s)) > 0;
+const positive = (s: string) => tokensOf(s) !== null;
+/** Typed but not a whole number of tokens in the reader's format: said, never saved as no cap. */
+const unread = (s: string) => s.trim() !== '' && tokensOf(s) === null;
 /** A money cap as typed, read by the reader's language (#474); NaN when it isn't an amount. */
 function amountValue(s: string): number {
   try {
@@ -102,6 +103,11 @@ function CapSheet({
     accountCap.monthlyCap.currency === currency &&
     amountValue(amount) > Number(accountCap.monthlyCap.amount);
   const aboveText = t`Can't be above the account's cap`;
+  const perMonth = tokensOf(month);
+  const perDay = tokensOf(day);
+  const perMinute = tokensOf(minute);
+  const notANumber = t`Enter a number.`;
+  const badTokens = unread(month) || (budget && (unread(day) || unread(minute)));
   const save = useMutation({
     mutationFn: () => {
       const body: PutAiCapBody = {
@@ -118,9 +124,9 @@ function CapSheet({
                   ? { amount: amountValue(amount).toFixed(2), currency }
                   : null,
             }),
-        ...(positive(month) ? { tokensPerMonth: Number(digits(month)) } : {}),
-        ...(budget && positive(day) ? { tokensPerDay: Number(digits(day)) } : {}),
-        ...(budget && positive(minute) ? { tokensPerMinute: Number(digits(minute)) } : {}),
+        ...(perMonth !== null ? { tokensPerMonth: perMonth } : {}),
+        ...(budget && perDay !== null ? { tokensPerDay: perDay } : {}),
+        ...(budget && perMinute !== null ? { tokensPerMinute: perMinute } : {}),
       };
       return captureApi.putAiCap(body, cap?.rowVersion);
     },
@@ -144,7 +150,7 @@ function CapSheet({
       className="grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate();
+        if (!badTokens) save.mutate();
       }}
     >
       {budget ? null : (
@@ -176,6 +182,8 @@ function CapSheet({
         value={month}
         onChange={setMonth}
         inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+        isInvalid={unread(month)}
+        {...(unread(month) ? { errorMessage: notANumber } : {})}
         description={
           budget ? undefined : (
             <Trans>Optional. A token cap also counts calls whose cost is unknown.</Trans>
@@ -189,12 +197,16 @@ function CapSheet({
             value={day}
             onChange={setDay}
             inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+            isInvalid={unread(day)}
+            {...(unread(day) ? { errorMessage: notANumber } : {})}
           />
           <TextField
             label={<Trans>Tokens a minute</Trans>}
             value={minute}
             onChange={setMinute}
             inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
+            isInvalid={unread(minute)}
+            {...(unread(minute) ? { errorMessage: notANumber } : {})}
           />
         </>
       ) : null}
@@ -207,7 +219,11 @@ function CapSheet({
         <Button variant="ghost" onPress={onClose}>
           <Trans>Cancel</Trans>
         </Button>
-        <Button type="submit" isDisabled={!online || nothing || above} isPending={save.isPending}>
+        <Button
+          type="submit"
+          isDisabled={!online || nothing || above || badTokens}
+          isPending={save.isPending}
+        >
           <Trans>Save limit</Trans>
         </Button>
       </DialogFooter>
@@ -296,7 +312,7 @@ function CapRow({
   );
 }
 
-/** "60,000 a minute · 2,000,000 a day · 20,000,000 a month (the default)". */
+/** "60,000 a minute, 2,000,000 a day, 20,000,000 a month (the default)". */
 function BudgetLine({ cap, task }: { cap: AiCap | undefined; task: AiTask | undefined }) {
   const fmt = useFormat();
   const d = task === 'extraction' ? DEFAULT_BUDGETS.extraction : null;

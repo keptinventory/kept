@@ -43,8 +43,8 @@ that has no structured outputs gets the schema written into the prompt instead (
 
 Providers are rows in `ai_providers` (`apps/server/src/db/schema/ai.ts`), scoped `instance`,
 `account` or `user`; there is no location scope. Each row holds the kind, an optional base URL,
-a model per task (`{vision, chat, embeddings}`), a reasoning level, and the key sealed as an
-envelope (`key_ciphertext`). People manage them in AI settings, through the routes in
+a model per task (`{vision, chat, embeddings}`), a reasoning level, how long a call waits for an
+answer (`wait_seconds`), and the key sealed as an envelope (`key_ciphertext`). People manage them in AI settings, through the routes in
 `apps/server/src/ai/api.ts` (`/api/v1/ai/providers`, `/api/v1/ai/caps`, `/api/v1/ai/usage`,
 `/api/v1/ai/calls`, and the admin price routes).
 
@@ -64,7 +64,14 @@ again). It also writes `ai_providers.model_list`, which the price prefill, the s
 "model missing" and Test's vision settlement read; the picker never does. OpenRouter's embeddings
 models come from its second listing, `GET /api/v1/embeddings/models`, and `:free` models are
 marked `free`. Any model id may be saved for any kind; one the listing doesn't name is kept in
-`model_list` with `typed: true`, so it is never flagged as no longer offered.
+`model_list` with `typed: true`, so it is never flagged as no longer offered. Every write of
+`model_list` (a listing, a save, a Test) rebuilds it from the provider's row locked inside the
+write, so what another of them committed meanwhile is kept. A listing whose provider changed base
+URL or key while it was asking stores nothing and answers with the stored list. `model_list_at` is
+when the provider was last asked; a save that only adds a typed model leaves it, and the price
+prefill with it. A save or a Test clears this server process's ten-minute cache once committed, and a listing
+that read the row before such a clear doesn't cache its answer. With several web replicas, another
+replica's cache can stay stale until it expires; the stored `model_list` is right either way.
 
 **Token estimates** (`estimateTextTokens` in `packages/shared/src/ai.ts`) count text the way a
 byte-pair tokenizer splits it: a word of up to six ASCII letters is a token, digits three to a
@@ -85,11 +92,70 @@ generation functions**. `ai/no-direct-calls.test.ts` fails on any `generateText`
    rate-limit headers, `ai/pacing.ts`) and the key's concurrency (1 for Groq, 2 otherwise);
 3. reserves its estimated cost against every budget bucket (`kept.ai_reserve`); a cap or a pause
    refuses with one `over_budget` ledger row;
-4. runs `generateText` with `maxRetries: 0`, an output-token cap and an 80 s timeout, with no
-   database transaction open;
+4. runs `generateText` with `maxRetries: 0`, an output-token cap and the provider's wait for an
+   answer (`callTimeoutMs`: `wait_seconds`, read through `kept.ai_provider_wait`, 80 s unless set,
+   10 to 240 s by `AI_WAIT_SECONDS` in `@kept/shared`), with no database transaction open.
+   Embeddings keep 80 s. The most, 240 s, stays inside the 5-minute key and payer leases the call
+   holds. The job expiries (`jobs/policies.ts`) count, for each call, the pacer's sleeps in place
+   (up to 3 × 10 s, step 2) before its wait: two calls for `extract` (a room photo's read and
+   merge), one for `enrich-aliases`, and for `assistant-turn` a last step started just inside the
+   turn's 180 s, its model call and then a query embedding for each of its at most four tool
+   calls. pg-boss doesn't expire those jobs, and run them again, while such a call still waits. A
+   search by meaning over locations paid by different providers embeds once for each provider,
+   which that count leaves out;
 5. maps the result to an outcome (`LEDGER_OUTCOMES`: `ok`, `refused`, `rate_limited`,
    `over_budget`, `provider_error`, `timeout`, `schema_invalid`, `truncated`);
 6. settles: works out the cost (`ai/cost.ts`), writes one `llm_calls` row and releases its leases.
+
+### When Kept stops
+
+A deploy or restart sends SIGTERM, and `stop()` in `apps/server/src/main.ts` first has the worker
+take no more jobs (`stopTakingJobs`, pg-boss `offWork`), then aborts the `stopping` signal the
+jobs that wait on a model hold: `assistant-turn`, `extract` and `enrich-aliases`. Their call ends
+at once (`signal` on `callModel`): it is settled and ledgered like any other, outcome `timeout`
+with the error code `interrupted`, on the tokens the provider reported, and the breaker and the
+provider's window are left alone. A call the stop reaches before it is sent is not sent and has no
+row, including one sleeping in the pacer for the provider's window (up to `MAX_INLINE_SLEEPS`
+times 10 s): the stop wakes it, and it holds no lease. Then the job hands its work back, as its
+last write, and returns:
+
+- an assistant turn goes back to `queued` (`status_reason` `interrupted`), its stored steps kept,
+  and its job is sent again in the same transaction (`assistant/loop.ts` `handBack`). The next
+  process claims a `queued` turn at once and resumes after the last stored step, so only the cut
+  call is made again;
+- a photo read goes back to `queued` (`interrupted`) and its job is sent again
+  (`extraction/job.ts`), also when the stop comes right after the claim, before its files are
+  read or a floor plan's page is drawn;
+- an enrichment batch is sent again as it was (`enrich/job.ts`).
+
+The re-sent job is new to pg-boss, so its data carries what the earlier jobs knew
+(`jobs/hand-back.ts`): `handBacks`, the hand-backs so far, and `spent`, the attempts already
+used. A hand-back spends no attempt and gives none back: the next job's ledger `attempt` and its
+retries count on from `spent`. A pause's re-send (a cap, the provider's window) keeps both as they
+came. After `MAX_HAND_BACKS` (3) a stop is an ordinary retryable failure
+(the cut call's `interrupted`): pg-boss retries it with the job's own retries, or it ends
+`failed`, so work stopped again and again can't loop for ever.
+
+If pg-boss's stop timeout fails the job just before its hand-back commits, the job's retry must
+not take the work from the job the hand-back sent. A turn claimed by a hand-back's job carries
+`status_reason` `handback_<n>` while it runs (the API shows no reason for a running turn), and a
+retry takes a `running` turn over at once only when its job's `handBacks` is at least `n`. An
+enrichment run's state keeps `handBacks`, and a job of the chain with a lower count stops as
+superseded. An extraction needs neither: its claim never takes over a `running` read before the
+expiry.
+
+With the RollingUpdate of a split or S3 install the new pod is already up and takes the work within
+its polling interval; with one container it is taken when Kept starts again. pg-boss's graceful
+stop still waits up to 30 s for whatever else is running: a turn's tool reads, a floor plan's PDF
+page, a room photo's merge (not cut short: it would fall back to names). Past that, pg-boss fails
+what is left, for its retry. The Compose files give the `kept` service `stop_grace_period: 40s`
+for that 30 s and the HTTP drain after it, since Docker's default is 10 s. The chart keeps
+Kubernetes's 30 s, about 25 s after its 5 s `preStop`: AI work is handed back within milliseconds
+either way, and other work a kill cuts short waits for its job's expiry, as after a crash.
+
+A crash hands nothing back. The row stays `running`, and the work is taken again only when its job
+expires (`jobs/policies.ts`): a turn's claim treats a `running` turn as stale on pg-boss's retry
+or after the expiry, an extraction's after the expiry.
 
 ## The ledger and spend
 
@@ -123,10 +189,11 @@ and needed only when the answer names more than one (`keptObjects`): a box out o
 never rescaled.
 The parse records a record key the schema refuses (an alias language that isn't one) as `*`, never
 the key. `GET /api/v1/things/:id/extractions` lists each attempt's `dropped` paths with the rule each
-failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object by its
-index in the model's answer. Every path is walked against the schema of the attempt's mode and ends
-in `*` at the first part that doesn't fit, so a key the model made up is never shown, in rows stored
-before 1.14.12 too.
+failed (`schema` for the parse, `no_box`, `low_confidence`…), each path naming the object or the
+receipt line by its index in the model's answer (`modelIndexes`), even after the parse dropped an
+earlier one. The Inbox's view of a draft carries `found` too. Every path is walked against the
+schema of the attempt's mode and ends in `*` at the first part that doesn't fit, so a key the model
+made up is never shown, in rows stored before 1.14.12 too.
 
 A cap pauses the extraction (`paused_budget`); a provider limit makes it `waiting_provider`
 until the reset. Neither spends a retry. Fields below 0.6 confidence always wait for review.

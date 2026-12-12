@@ -28,7 +28,8 @@ a location turns them on in **Location settings → What to track**
   sized from their furniture, and a plain answer when you move something: **Fits**, or **Too wide
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
-  trash you restore from.
+  trash you restore from. **Details** shows only the fields that have a value;
+  anyone who can edit still sees **Size**, to add one.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
 - **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
@@ -54,13 +55,14 @@ a location turns them on in **Location settings → What to track**
   real size (from 50 cm), furniture and its compartments, and what's inside. Starts from a floor
   plan if you have one. Sizes in metres or in feet and inches. Its [shapes](/users/map-shapes/)
   include a shelving unit sized by its width, depth, height and shelves, a kitchen island sized by
-  its width, depth and height, a water purifier, an oven, a corner sofa, a guitar, an aquarium and a
-  stick vacuum.
+  its width, depth and height, a water purifier, an oven, a dishwasher, a corner sofa, a guitar, an
+  aquarium and a stick vacuum.
 - **[The graph](/users/graph/)**: a location's places, boxes and things in 2D or 3D.
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
   smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
   printer's calibration with a test page. Module: Labels and QR codes.
+- **[Print to a webhook](/users/label-webhook/)**: **Print** sends a label's data to an address you set up, such as a script that drives your printer, instead of opening the browser's print dialog. One label per print. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.
 - **[Scanner shortcuts](/users/phone-app/)**: press and hold the installed app's icon for **Scan**
@@ -78,7 +80,7 @@ a location turns them on in **Location settings → What to track**
 - **[Moving house](/users/moving/)**: numbered boxes, a label and a contents sheet for each,
   tracked in the van, unpacked by scanning. Works offline. Module: Moving house.
 - **[Reminders and notifications](/users/reminders/)**: warranties, services, documents, loans and
-  low stock, in the app, by mail, push, ntfy, Telegram and a calendar feed. Module: Reminders.
+  low stock, in the app, by mail, push, ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts reach each instance admin on the channels they choose. Module: Reminders.
 - **Things you run out of**: a minimum per thing; told when it runs low. Module: Things you run out
   of.
 - **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel and running costs.
@@ -105,7 +107,7 @@ a location turns them on in **Location settings → What to track**
 - **Languages**: Arabic (right to left), English, French, German, Italian, Simplified Chinese,
   Spanish, Ukrainian and Vietnamese; type to find yours in the picker, and pick a region apart from
   the language for dates, numbers and money (English with `10.11.2026` and `1.234,50` for Germany), kept on your
-  account so emails, reminders and PDFs follow it; or choose a date format. Amounts are read as
+  account so emails, reminders and PDFs follow it; or choose a date format. Amounts and other numbers are read as
   your region writes them. [PDFs](/users/reports/), claim packs and the readable copy
   come out in your language. The user, admin and install docs are in each of them.
 
@@ -123,12 +125,13 @@ a location turns them on in **Location settings → What to track**
 
 - **[AI providers](/users/ai-providers/)**: your own provider or none: OpenAI, Anthropic, Google,
   OpenRouter, Groq, or a local server such as [Ollama](/admin/ollama/). Capture drafts a thing
-  from a photo; you confirm it.
+  from a photo; you confirm it. How long Kept waits for an answer is set per provider, for a slow
+  local model.
 - **The assistant**: ask in plain words; changes wait for your OK.
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)
   also reads and adds warranties, vendors and tags, links things to each other, adds and changes
-  schedules, and changes a thing's lifecycle, as the tool `change_lifecycle` does. Module: Connect ChatGPT or Claude.
+  schedules, and changes a thing's lifecycle, as the tool `change_lifecycle` does. A connected app can also add things as drafts that wait in the Inbox for you to accept, such as purchases read from your email. Module: Connect ChatGPT or Claude.
 
 ## Works with
 

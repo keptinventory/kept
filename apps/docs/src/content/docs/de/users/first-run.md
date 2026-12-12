@@ -63,7 +63,7 @@ einen eigenen Standort. Wähle **Dein erstes Zuhause erstellen** (oder **Neuer S
 3. **Was erfasst wird.** Drei Voreinstellungen:
    - **Basis**: Gegenstände finden: Räume, Boxen, Etiketten und Suche.
    - **Haushalt**: ergänzt Quittungen und Garantien, Erinnerungen, Ausleihen, Unterlagen und Fahrzeuge.
-   - **Erledigen**: ergänzt Kraftstoff, Gegenstände, die zur Neige gehen, Passwörter und Codes, Umzug und
+   - **Vollständig**: ergänzt Kraftstoff, Was zur Neige geht, Passwörter und Codes, Umzug und
      "ChatGPT oder Claude verbinden".
 
 Zeitzone und Währung kommen aus deinem Browser. Ändere sie und schalte einzelne Module ein oder aus in den
@@ -140,6 +140,8 @@ nimmt höchstens 20 davon auf.
 - **Beträge** werden so gelesen, wie deine Region sie schreibt. Wo das Komma das Dezimalzeichen ist,
   wie in Deutschland, ist `1.234` eintausendzweihundertvierunddreißig und `12,50` zwölfeinhalb. Ein
   Betrag, der sich auf zwei Arten lesen lässt, etwa `0.125`, wird abgelehnt statt geraten.
+  Mengen, Zahlenfelder, Zählerstände, Zeitpläne, Wechselkurse sowie KI-Preise und -Limits werden
+  genauso gelesen.
 - **Datumsformat**: **Standard** (29 Oct, mit dem Jahr nur für andere Jahre), 29 Oct 2026,
   29/10/2026 oder 2026-10-29 (so, wie das Vereinigte Königreich sie schreibt). Jede Wahl zeigt das heutige Datum
   auf diese Weise, in deiner Region. Kauf- und
@@ -163,16 +165,16 @@ Schritten:
 | Kapitel | Was es zeigt |
 |---|---|
 | Grundlagen | Home, deine Standorte, Scan, Suche und wo alles andere ist |
-| Gegenstände & Plätze | zu einem Standort hinzufügen, was darin ist, und die Seite eines Gegenstands sowie ihre Tabs |
+| Gegenstände & Orte | zu einem Standort hinzufügen, was darin ist, und die Seite eines Gegenstands sowie ihre Tabs |
 | Graph & 3D-Karte | die Liste, Raster, Graph, Tabelle, Karte umschalten (Tabelle am Computer), der Graph in 2D oder 3D, 3D oder Grundriss, Pins, Etagen und Anordnen, wo ein Raum sich mit dem mitbewegt, was darin ist |
 | Erfassen & Eingang | auswählen, was du erfasst, den Auslöser und das Überprüfen dessen, was Kept gelesen hat |
 | Scannen | eine Scan-Sitzung: zählen, packen oder verschieben, wo, und was Beenden ändert |
 | Suche & Etiketten | das Suchfeld, gespeicherte Ansichten, Auswählen (verschieben, Etiketten drucken, In den Papierkorb verschieben), Etiketten drucken und Scannen, womit du ein leeres Etikett auf einen Ort, den du hast, setzen kannst |
 | Umzug | einen Umzug starten, seine Boxen und wo sie sind |
-| Ausleihen | was ausgeliehen ist, Zurückgegeben markieren und Ausleihen an einem Gegenstand |
+| Verleihen | was ausgeliehen ist, Zurückgegeben markieren und Ausleihen an einem Gegenstand |
 | Zeitpläne & Erinnerungen | ein neuer Zeitplan, was fällig ist, Erledigen und wie Erinnerungen dich erreichen |
 | Unterlagen & Garantien | die Unterlagenbibliothek, was abläuft, eine Datei hinzufügen, Schadensfälle |
-| Fahrzeuge & Kraftstoff | die Fahrzeugliste, das Protokollieren eines Messwerts oder einer Wartung, die Wartungen, die du öffnen kannst, und Kraftstoff |
+| Fahrzeuge & Tanken | die Fahrzeugliste, das Protokollieren eines Messwerts oder einer Wartung, die Wartungen, die du öffnen kannst, und Kraftstoff |
 | Import & Export | woher ein Import kommt, die Datei und das Exportieren |
 | Einstellungen & Teilen | Benachrichtigungen, deine Standorte, Leute einladen, was erfasst wird |
 

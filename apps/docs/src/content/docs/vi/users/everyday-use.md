@@ -43,6 +43,10 @@ Một đồ vật được chụp khi chưa có tên mang nhãn **Bản nháp**:
 
 Để hoàn tất nhiều cái cùng lúc, đánh dấu chúng, rồi **Chấp nhận tên**. Bản nháp chưa có tên, hoặc còn giá trị cần xác nhận, vẫn đợi bạn xem lại.
 
+### Bản nháp từ một ứng dụng đã kết nối
+
+Một [ứng dụng đã kết nối](/vi/users/mcp-clients/), như một trợ lý đọc email mua hàng của bạn, có thể thêm đồ vật dưới dạng bản nháp bằng `draft_thing` thay vì thêm ngay. Mỗi cái chờ trong Hộp thư đến như một lần chụp, với một dòng cho biết kết nối nào đã thêm nó, cùng cửa hàng, ngày, giá và ghi chú mà nó đọc được. Kiểm tra chúng, rồi **Chấp nhận** để thêm đồ vật cùng giao dịch mua, hoặc **Hủy bỏ**. Cho đến khi bạn chấp nhận, giao dịch mua không được tính trong **Thống kê**. Những gì ứng dụng viết được hiển thị dưới dạng văn bản, đúng như nó đã viết.
+
 ## ID ngắn và nhãn
 
 Chi tiết đầy đủ: [ID ngắn và nhãn](/vi/users/short-ids/).
@@ -69,7 +73,7 @@ Chi tiết đầy đủ: [tìm kiếm](/vi/users/search/).
 
 ## Phương tiện và máy móc
 
-Bất kỳ đồ vật nào có loại được đo (mô tô, máy phát điện, nồi hơi) có **Đồng hồ đo**: ghi đọc, ghi bảo dưỡng, đặt lịch trình theo ngày hoặc theo đọc, và ghi nhiên liệu. **Phương tiện** (Hộ gia đình và Hoàn chỉnh) tập hợp các phương tiện ở một nơi, mỗi cái có tab cho tổng quan, đọc số, dịch vụ, tài liệu, chi phí và, trên Hoàn chỉnh, nhiên liệu.
+Bất kỳ đồ vật nào có loại được đo (mô tô, máy phát điện, nồi hơi) có **Đồng hồ đo**: ghi đọc, ghi bảo dưỡng, đặt lịch trình theo ngày hoặc theo đọc, và ghi nhiên liệu. **Phương tiện** (Hộ gia đình và Đầy đủ) tập hợp các phương tiện ở một nơi, mỗi cái có tab cho tổng quan, đọc số, dịch vụ, tài liệu, chi phí và, trên Đầy đủ, nhiên liệu.
 
 Chi tiết đầy đủ: [phương tiện và máy móc](/vi/users/vehicles/).
 

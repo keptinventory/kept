@@ -1,6 +1,6 @@
 /**
- * A location's page (frames 02 · 1–2): what it is, "Add here" (Thing · Box /
- * container · Room or spot), the Unplaced area with Sort them, then its places and every thing in
+ * A location's page (frames 02, 1–2): what it is, "Add here" (Thing, Box /
+ * container, Room or spot), the Unplaced area with Sort them, then its places and every thing in
  * it under the list standard, its Paperwork (D155), and the settings links and Leave (D180). Personal has no Members,
  * Invite or Leave (D114). "Print inventory" (D201) sits under the location's name, with the
  * insurance report where money shows, Incidents for owners and admins (D158), and Condition

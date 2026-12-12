@@ -1,8 +1,8 @@
 /**
  * Thing detail (D76, D156, D195). Phone: one scrolling page with anchored section
  * chips. From `md` up: tabs, with the open tab in the URL (`?tab=`). A container opens on its
- * Contents, with Details as a tab. Sections in order: Contents (containers) · Overview ·
- * Paperwork and warranties · Value · Meters (when metered) · Loans · Claims · Links · Schedules ·
+ * Contents, with Details as a tab. Sections in order: Contents (containers), Overview,
+ * Paperwork and warranties, Value, Meters (when metered), Loans, Claims, Links, Schedules,
  * History; step 4's follow their modules (Money, Lending, Warranties, Schedules).
  *
  * A viewer sees the same layout in the same order with no action menu, no Edit, no Mark seen or
@@ -87,7 +87,7 @@ export type ThingTab =
   | 'history'
   // A vehicle's own tabs (components/vehicles/vehicle-tabs.tsx).
   | VehicleTab;
-/** The tab order: Overview · Paperwork and warranties · Value · Meters · Loans · Claims · Links · Schedules · History. */
+/** The tab order: Overview, Paperwork and warranties, Value, Meters, Loans, Claims, Links, Schedules, History. */
 export const THING_TABS: readonly ThingTab[] = [
   'contents',
   // 1.14 (#170): a container's kit.
@@ -242,7 +242,7 @@ function Loaded({
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const vehicleActions = useVehicleActions();
-  // A vehicle: Overview · Readings · Services · Fuel · Schedules · Documents · Costs,
+  // A vehicle: Overview, Readings, Services, Fuel, Schedules, Documents, Costs,
   // then its Details and the rest (components/vehicles/vehicle-tabs.tsx).
   const asVehicle = useShowsAsVehicle(thing, location, moduleOn);
   const vehicleTitles = useVehicleTitles();
@@ -391,6 +391,8 @@ function Loaded({
         title={<bdi dir="auto">{thing.name ?? t`Untitled`}</bdi>}
         back={back}
         wide
+        // #670: from md the name sits beside the photo (ThingHeader), not at the top bar's edge.
+        titleInBody
         {...(placesPanel && tree.data?.places
           ? {
               aside: (
@@ -491,8 +493,11 @@ function Loaded({
             </TabList>
             {tabs.map((x) => (
               <TabPanel key={x} id={x}>
-                {/* The panel's own heading, so its cards' h3s follow an h2 (UI step-5 review M6). */}
-                <h2 className="sr-only">{titles[x]}</h2>
+                {/* The panel's own heading, so its cards' h3s follow an h2 (UI step-5 review M6).
+                    The details have their own h2s (Notes, Details), so not a second Details. */}
+                {(x === 'overview' && !asVehicle) || x === 'details' ? null : (
+                  <h2 className="sr-only">{titles[x]}</h2>
+                )}
                 {panel(x)}
               </TabPanel>
             ))}

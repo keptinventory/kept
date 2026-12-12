@@ -280,6 +280,7 @@ const pack: Pack = {
     rack_42u: 'Armadio rack 42U',
     box: 'Scatola',
     washer: 'Lavatrice',
+    dishwasher: 'Lavastoviglie',
     water_purifier: 'Depuratore d’acqua',
     stick_vacuum: 'Scopa elettrica',
     workbench: 'Banco da lavoro',

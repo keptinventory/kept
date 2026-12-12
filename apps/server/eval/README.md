@@ -4,7 +4,7 @@ Measures how well an AI provider reads Kept's capture photos, per mode and per f
 product's open assumptions are settled on evidence:
 
 - **V1**: vision models read seven-segment odometers reliably;
-- **V2**: providers return usable boxes for multi-item photos (1.x; measured only);
+- **V2**: providers return usable boxes for multi-item photos (the worker's several-things call, D230);
 - **V3**: Arabic registration cards and receipts are read correctly;
 - **V37**: Groq `qwen/qwen3.8-27b` is the cheapest *reliable* vision model;
 - and whether the receipt's paper outline is good enough to turn the crop on (plan Q11;
@@ -18,8 +18,9 @@ The worker's path, without the database: the photo re-encoded by `extraction/ima
 (GPS-free; 3,072 px for evidence, 2,048 px for a thing) → the mode's prompt
 (`extraction/prompts/`, any selectable version) → `extract()` → `callModel` (pacing, budgets,
 the ledger row and the cost, on the in-memory ports) → `parseLenient` → `checks.ts`. Tokens and
-cost are read back from the in-memory call ledger. The V2 probe (`multi.ts`) is evaluation only
-and goes through the same `callModel` door.
+cost are read back from the in-memory call ledger. A `multi` case (several things in one photo)
+is the worker's THING call with multi-item photos on: the many-things prompt and
+`schema: 'thing-many'`, then the things the worker keeps, their boxes scored.
 
 ## Running it
 
@@ -45,7 +46,7 @@ prints `skipped: no evaluation folder` and exits 0. The normal test run only run
 | `--provider` | `mock` | `groq`, `openai`, `anthropic`, `google`, `openrouter`, `compatible` (with `--base-url`) |
 | `--model` | | required for a real provider |
 | `--reasoning` | `low` | as the worker's provider setting |
-| `--prompt mode=v1,v2` | the version in use | repeatable; each case of that mode runs once per version |
+| `--prompt mode=v1,v2` | the version in use | repeatable; each case of that mode runs once per version. The many-things versions in `thing=` (`thing-many-v1`, `thing-many-v2`) also pick what the `multi` cases run, and a THING case run under one sends the many-things schema |
 | `--cases id*n,…` | every case once | `*n` repeats a case (reliability: the same photo, n answers) |
 | `--max-calls` | 20 | requests sent, 429s included; the run stops before passing it |
 | `--max-cost` | 0.50 | USD; `none` for no cap |
@@ -84,7 +85,7 @@ A folder of cases in either layout (both may be mixed):
    `doc.pdf`), `<case>/meta.json` (`{mode, languages, locationCurrency?, meter?}`) and
    `<case>/expected.json`.
 
-`mode` is `thing`, `receipt`, `label`, `reading`, or `multi` (the V2 probe). A reading case can
+`mode` is `thing`, `receipt`, `label`, `reading`, or `multi` (several things in one photo, V2). A reading case can
 give `"meter": {"kind": "distance", "unit": "km"}`, as the worker would.
 
 **Expected values** are the extraction shape (`packages/shared/src/extraction.ts`) without confidences. Only listed
@@ -136,7 +137,7 @@ prove only that the pipeline runs and catch gross failures. **V1 and V3 are not 
 **Still needed from the maintainer**, in `eval-data/` at the repository root (git-ignored), with
 a `cases.json`; at least 30 photos in all:
 
-- a busy TV area, a shelf and a drawer (THING, and the V2 probe);
+- a busy TV area, a shelf and a drawer (THING, and `multi`: several things);
 - real receipts: English and Arabic, printed and thermal, flat and crumpled, some filling the
   frame and some on a table, including a PDF;
 - a real odometer: a seven-segment display, and an analog drum if a car has one;

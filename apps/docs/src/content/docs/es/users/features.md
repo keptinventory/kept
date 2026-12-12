@@ -27,7 +27,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   sacadas de su mueble y una respuesta clara al mover algo: **Cabe**, o **Sobran 4 cm de ancho**.
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
-  papelera de la que puedes restaurar.
+  papelera de la que puedes restaurar. **Detalles** muestra solo los campos que tienen
+  un valor; quien puede editar sigue viendo **Tamaño**, para añadirlo.
 - **[Mover escaneando](/es/users/everyday-use/#mover-objetos)**: en **Mover**, **Escanear una etiqueta** lee el
   estante o la caja de destino; la × de cada campo empieza una búsqueda nueva.
 - **[Anterior y siguiente](/es/users/things/)**: en la página de un objeto, recorre los objetos del
@@ -51,11 +52,12 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   plano de piso si tienes uno. Tamaños en metros o en pies y pulgadas. Entre sus
   [formas](/es/users/map-shapes/) hay una estantería de almacenaje medida por su ancho, fondo, alto
   y estantes, una isla de cocina medida por su ancho, fondo y alto, un purificador de agua, un horno,
-  un sofá esquinero, una guitarra, un acuario y una aspiradora escoba.
+  un lavavajillas, un sofá esquinero, una guitarra, un acuario y una aspiradora escoba.
 - **[Gráfico](/es/users/graph/)**: los lugares, cajas y objetos de una ubicación en 2D o 3D.
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el
   código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. Módulo: Etiquetas y códigos QR.
+- **[Imprimir a un webhook](/es/users/label-webhook/)**: **Imprimir** envía los datos de una etiqueta a una dirección que configuras, por ejemplo un script que maneja tu impresora, en lugar de abrir el diálogo de impresión del navegador. Una etiqueta por impresión. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
 - **[Accesos al escáner](/es/users/phone-app/)**: mantén pulsado el icono de la aplicación
@@ -73,8 +75,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Mudanza de casa](/es/users/moving/)**: cajas numeradas, una etiqueta y una hoja de contenido para cada
   una, seguidas en la furgoneta, desempacadas mediante escaneo. Funciona sin conexión. Módulo: Mudanza de casa.
 - **[Recordatorios y notificaciones](/es/users/reminders/)**: garantías, servicios, documentos, préstamos y
-  bajo stock, en la app, por correo, notificación push, ntfy, Telegram y una fuente de calendario.
-  Módulo: Recordatorios.
+  bajo stock, en la app, por correo, notificación push, ntfy, Telegram, Discord, Slack y una fuente de calendario.
+  Las alertas de administración llegan a cada administrador de la instancia por los canales que elija. Módulo: Recordatorios.
 - **Objetos que se te acaban**: un mínimo por objeto; avisa cuando se agota. Módulo: Objetos que se te acaban.
 - **[Vehículos y máquinas](/es/users/vehicles/)**: lecturas, servicios, combustible y costos de funcionamiento.
   Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Módulo: Vehículos, Combustible.
@@ -101,7 +103,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   y vietnamita; escribe para encontrar el tuyo en el selector, y elige una región aparte del idioma
   para las fechas, los números y los importes (inglés con `10.11.2026` y `1.234,50` para Alemania),
   guardada en tu cuenta para que los correos, los recordatorios y los PDF la sigan; o elige un
-  formato de fecha. Los importes se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
+  formato de fecha. Los importes y demás números se leen como los escribe tu región. Los [PDF](/es/users/reports/), los paquetes de reclamación y la copia legible salen en tu idioma. La documentación para usuarios, administración e instalación también está en todos estos idiomas.
 
 ## En tu teléfono
 
@@ -118,12 +120,13 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 
 - **[Proveedores de IA](/es/users/ai-providers/):** tu propio proveedor o ninguno: OpenAI, Anthropic,
   Google, OpenRouter, Groq, o un servidor local como [Ollama](/es/admin/ollama/). Captura borradores de
-  un objeto a partir de una foto; tú lo confirmas.
+  un objeto a partir de una foto; tú lo confirmas. Cuánto espera Kept una respuesta se ajusta por
+  proveedor, para un modelo local lento.
 - **El asistente**: pregunta con palabras simples; los cambios esperan tu aprobación.
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)
   también lee y añade garantías, proveedores y etiquetas, enlaza objetos entre sí, añade y cambia horarios, y cambia el ciclo de vida de un objeto, como
-  hace la herramienta `change_lifecycle`. Módulo: Conectar ChatGPT o Claude.
+  hace la herramienta `change_lifecycle`. Una aplicación conectada también puede añadir objetos como borradores que esperan en la bandeja de entrada a que los aceptes, como compras leídas de tu correo. Módulo: Conectar ChatGPT o Claude.
 
 ## Funciona con
 

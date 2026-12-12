@@ -28,7 +28,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
   dessine les objets à leur taille.
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
-  corbeille dont vous restaurez.
+  corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
+  valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
@@ -55,12 +56,13 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   plan si vous en avez un. Tailles en mètres ou en pieds et pouces. Parmi ses
   [formes](/fr/users/map-shapes/), un rayonnage dimensionné par sa largeur, sa profondeur, sa hauteur
   et ses tablettes, un îlot central dimensionné par sa largeur, sa profondeur et sa hauteur, un
-  purificateur d’eau, un four, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
+  purificateur d’eau, un four, un lave-vaisselle, un canapé d’angle, une guitare, un aquarium et un aspirateur balai.
 - **[Le graphe](/fr/users/graph/)** : les emplacements, boîtes et objets d'un lieu, en 2D ou en 3D.
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code
   QR contient le lien ou **Le code seul**, un code QR plus petit pour les petites étiquettes, que lit le
   scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. Module : Étiquettes et QR codes.
+- **[Imprimer vers un webhook](/fr/users/label-webhook/)** : **Imprimer** envoie les données d'une étiquette à une adresse que vous configurez, par exemple un script qui pilote votre imprimante, au lieu d'ouvrir la boîte de dialogue d'impression du navigateur. Une étiquette par impression. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.
 - **[Raccourcis du scanner](/fr/users/phone-app/)** : appui long sur l'icône de l'application
@@ -78,7 +80,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déménagement](/fr/users/moving/)** : des boîtes numérotées, une étiquette et une fiche de contenu
   pour chacune, suivies dans le camion, déballées par scan. Fonctionne hors ligne. Module : Déménagement.
 - **[Rappels et notifications](/fr/users/reminders/)** : garanties, services, documents, prêts et stocks
-  bas, dans l'application, par courriel, push, ntfy, Telegram et un flux calendrier. Module : Rappels.
+  bas, dans l'application, par courriel, push, ntfy, Telegram, Discord, Slack et un flux calendrier. Les alertes d’administration parviennent à chaque administrateur d’instance sur les canaux qu’il choisit. Module : Rappels.
 - **Consommables** : un minimum par objet ; vous êtes prévenu quand le stock est bas. Module :
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts
@@ -105,8 +107,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   ukrainien et vietnamien ; tapez pour trouver le vôtre dans le sélecteur, et choisissez une région
   indépendante de la langue pour les dates, les nombres et les montants (l’anglais avec
   `10.11.2026` et `1.234,50` pour l’Allemagne), enregistrée sur votre compte pour que les e-mails,
-  les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants sont lus comme
-  votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
+  les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants et les autres nombres sont lus
+  comme votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
 
 ## Sur votre téléphone
 
@@ -123,13 +125,14 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 
 - **[Fournisseurs d'IA](/fr/users/ai-providers/)** : votre propre fournisseur ou aucun : OpenAI, Anthropic,
   Google, OpenRouter, Groq, ou un serveur local comme [Ollama](/fr/admin/ollama/). La capture rédige un
-  objet à partir d'une photo ; vous le confirmez.
+  objet à partir d'une photo ; vous le confirmez. Le temps que Kept attend une réponse se règle par
+  fournisseur, pour un modèle local lent.
 - **L'assistant** : posez la question en mots simples ; les modifications attendent votre accord.
 - **[Claude et autres applications d'IA](/fr/users/mcp-clients/)** : un serveur MCP à `/mcp` ; une
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
   [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit et ajoute aussi garanties,
   vendeurs et tags, lie des objets entre eux, ajoute et modifie des échéances, et change le cycle de vie d'un objet, comme le fait l'outil
-  `change_lifecycle`. Module : Connecter ChatGPT ou Claude.
+  `change_lifecycle`. Une application connectée peut aussi ajouter des objets comme brouillons qui attendent dans la Réception que vous les acceptiez, comme des achats lus dans vos e-mails. Module : Connecter ChatGPT ou Claude.
 
 ## Fonctionne avec
 

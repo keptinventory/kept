@@ -306,6 +306,7 @@ const pack: Pack = {
     rack_42u: 'Серверна стійка 42U',
     box: 'Коробка для зберігання',
     washer: 'Пральна машина',
+    dishwasher: 'Посудомийна машина',
     water_purifier: 'Очищувач води',
     stick_vacuum: 'Вертикальний пилосос',
     workbench: 'Верстак',

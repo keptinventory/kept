@@ -28,7 +28,7 @@ chính thức vẫn đang chờ, nên chưa xác nhận được những cái n�
 ## Trước khi bắt đầu
 
 - **Bật "Kết nối ChatGPT hoặc Claude" ở mỗi vị trí mà ứng dụng cần truy cập.** Nó nằm ở
-  **Cài đặt vị trí → Theo dõi gì**, và chỉ bật trong cài đặt sẵn **Hoàn thành**. Chủ sở hữu và
+  **Cài đặt vị trí → Theo dõi gì**, và chỉ bật trong cài đặt sẵn **Đầy đủ**. Chủ sở hữu và
   quản trị viên thay đổi nó. Ở một vị trí mà nó tắt, token hoặc trình kết nối không truy cập được gì.
 - **Ứng dụng chỉ tạo token qua `https`.** Cài đặt → Kết nối từ chối tạo token khi
   `KEPT_PUBLIC_URL` là `http` thuần túy. Không có cài đặt nào để tắt điều này. Xem
@@ -143,11 +143,12 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `find_documents` | read | | Hóa đơn, sổ hướng dẫn hoặc bảo hành cho thứ gì ở đâu. |
 | `upcoming` | read | Nhắc nhở | Điều gì đến hạn, quá hạn hoặc sắp hết hạn: lịch trình, bảo hành, cho mượn và tồn kho thấp. |
 | `add_thing` | change | | Thêm một hoặc nhiều đồ vật, với vị trí mới nếu chưa có, và mọi trường mà trang tạo của ứng dụng đặt (xem bên dưới). |
+| `draft_thing` | change | | Thêm đồ vật dưới dạng bản nháp chờ trong Hộp thư đến cho đến khi bạn chấp nhận hoặc hủy bỏ từng cái, như các món mua đọc từ email: các trường của `add_thing`, nhưng không có vị trí mới, thẻ mới hay người mới (xem bên dưới). |
 | `update_thing` | change | | Thay đổi bất kỳ trường nào của đồ vật mà biểu mẫu sửa của ứng dụng thay đổi (xem bên dưới); `null` xóa một cái. |
 | `move_thing` | change | | Di chuyển đồ vật, hoặc một phần số lượng, đến vị trí hoặc chứa đựng khác. Vào tủ rack, `rack_units` và `rack_at` (như `update_thing` nhận) đặt nó vào một unit trong cùng bước; unit đã có thiết bị bị từ chối kèm id của thiết bị đó, và không gì bị di chuyển. Trong **Các thay đổi gần đây từ các kết nối**, việc di chuyển và đơn vị của nó là hai dòng: hoàn tác đơn vị trước, rồi đến việc di chuyển. Thẻ của trợ lý hoàn tác cả hai cùng lúc, tất cả hoặc không. |
 | `mark_seen` | change | | Tôi vừa thấy đồ vật này ở nơi Kept nói nó là. |
 | `change_lifecycle` | change | | Đổi vòng đời của đồ vật, như **Đổi vòng đời** và **Lưu trữ** làm: đã bán, đã cho đi, đã mất, đã vứt bỏ, đã lưu trữ hoặc kết thúc khác, với khi nào, nó đến tay ai, bán được bao nhiêu và một ghi chú, hoặc dùng lại với `in_use`. Mỗi lần gọi gửi toàn bộ phần kết thúc, nên chi tiết nào bị bỏ sót sẽ bị xóa. Kept giữ đồ vật và lịch sử của nó, và có thể hoàn tác trong 7 ngày. |
-| `create_place` | change | | Thêm vị trí dưới vị trí khác, hoặc ở đỉnh vị trí. Với `template`, thêm nội thất và một vị trí cho mỗi ngăn của nó trong một bước, như [Nội thất với ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn) làm; một Hoàn tác lấy tất cả lại. Phòng lấy kích thước thực, `width_cm` và `length_cm` (50 cm đến 100 m), và lên [bản đồ](/vi/users/location-map/) với nó. Mẫu tủ rack nhận `units` và `numbering` ([Tủ rack](/vi/users/locations/#tủ-rack)). `template` cũng nhận một mẫu của bạn theo tên (`list_place_templates`); nếu hai mẫu trùng tên, Kept liệt kê chúng và hỏi mẫu nào. |
+| `create_place` | change | | Thêm vị trí dưới vị trí khác, hoặc ở đỉnh vị trí. Với `template`, thêm nội thất và một vị trí cho mỗi ngăn của nó trong một bước, như [Nội thất với ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn) làm; một Hoàn tác lấy tất cả lại. Phòng lấy kích thước thực, `width_cm` và `length_cm` (50 cm đến 100 m), và lên [bản đồ](/vi/users/location-map/) với nó. Mẫu tủ rack nhận `units` và `numbering` ([Tủ rack](/vi/users/locations/#tủ-rack)). `template` cũng nhận một mẫu của bạn theo tên ([`list_place_templates`](#các-công-cụ)); nếu hai mẫu trùng tên, Kept liệt kê chúng và hỏi mẫu nào. |
 | `update_place` | change | | Thay đổi vị trí như trang của nó làm: đổi tên, đổi loại, di chuyển vào vị trí khác hoặc lên đỉnh, đặt các trường, và thứ tự các vị trí trong nó (A đến Z hoặc Thứ tự tùy chỉnh, sau đó Di chuyển lên hoặc Di chuyển xuống). `turn` (`right` hoặc `left`, nơi đỉnh của nó đi) quay [nội thất với ngăn](/vi/users/locations/#xoay-đồ-nội-thất) sang bên hoặc ngửa, với `renumber` true hoặc false. Hoàn tác trong 7 ngày, trừ di chuyển lên hoặc xuống: di chuyển ngược lại hoàn tác nó. |
 | `turn_into_boxes` | change | | Chuyển tối đa 50 vị trí thành hộp, như **Chuyển vị trí thành hộp** làm. Mỗi cái giữ ID, nhãn và thứ trong nó; cái có vị trí bên trong vẫn là vị trí, và cái ở đỉnh vị trí cũng vậy (chuyển cái đó trong Kept). Một Hoàn tác chuyển tất cả lại. |
 | `list_place_templates` | read | | Có những mẫu nội thất nào: các mẫu có sẵn và mẫu của bạn dùng được ở đây, mỗi mẫu kèm bố cục, loại, mẫu tên và mã, liên kết sản phẩm, kích thước ngoài và có ảnh hay không. |
@@ -198,7 +199,9 @@ hoặc wall) để thiết lập một chỗ thành tủ rack hoặc sửa tủ,
 `units`, `width`, `numbering`, `mount`) không có trường ngăn, và `from` chép một mẫu tủ rack, có sẵn
 hoặc của bạn.
 
-Các công cụ chuyển nhà, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` và `update_schedule` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
+**Bản nháp.** `draft_thing` nhận các trường của `add_thing`, trừ vị trí mới. Mỗi đồ vật chờ trong [Hộp thư đến](/vi/users/everyday-use/) dưới dạng bản nháp, kèm tên kết nối, giao dịch mua và ghi chú của nó, cho đến khi bạn chọn **Chấp nhận** hoặc **Hủy bỏ**; trước đó giao dịch mua của nó không được tính trong **Thống kê**. Nó không tạo vị trí, thẻ hay người: đồ vật vào vị trí được chỉ định bằng id, hoặc Chưa có vị trí, và thẻ hoặc người trong `belongs_to` mà Kept chưa có sẽ bị bỏ qua và liệt kê trong `not_set`. `inbox_url` trong câu trả lời dẫn tới Hộp thư đến. Một token cá nhân có quyền **Đọc và thay đổi** làm điều tương tự qua REST với `POST /api/v1/inbox/drafts`. Vị trí mới được yêu cầu cũng bị bỏ qua và liệt kê trong `not_set`, và một kết nối có tối đa 500 bản nháp đang chờ trong một địa điểm.
+
+Các công cụ chuyển nhà, `change_lifecycle`, `draft_thing`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` và `update_schedule` chỉ dành cho ứng dụng đã kết nối; trợ lý trong Kept không dùng chúng.
 
 Mọi công cụ lấy id cũng lấy ID ngắn 6 ký tự như `K7D2QX`. Các hợp đồng đầy đủ ở
 [`packages/mcp/src/tools.ts`](https://github.com/keptinventory/kept/blob/main/packages/mcp/src/tools.ts).

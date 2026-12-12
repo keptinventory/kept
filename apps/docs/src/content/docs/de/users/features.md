@@ -27,7 +27,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
   Serverschrank verglichen; die Karte zeichnet Dinge in ihrer Größe.
 - **[Dinge](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
-  Papierkorb, aus dem du wiederherstellst.
+  Papierkorb, aus dem du wiederherstellst. **Details** zeigt nur die Felder, die einen
+  Wert haben; wer bearbeiten kann, sieht **Größe** weiterhin, um sie anzugeben.
 - **[Verschieben per Scan](/de/users/everyday-use/#dinge-verschieben)**: in **Verschieben** liest **Etikett scannen** das
   Regal oder die Kiste, wohin es kommt; das × in jedem Feld startet eine neue Suche.
 - **[Zurück und weiter](/de/users/things/)**: auf der Seite eines Gegenstands durch die Gegenstände
@@ -52,11 +53,12 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Die Standortkarte](/de/users/location-map/)**: jeder Standort in 3D, mit Stockwerken, Räumen in ihrer
   echten Größe (ab 50 cm), Möbeln und ihren Fächern, und was darin ist. Startet aus einem Grundriss, wenn du einen hast. Größen in Metern oder in Fuß und Zoll. Zu ihren [Formen](/de/users/map-shapes/)
   gehören ein Regal, bemessen nach Breite, Tiefe, Höhe und Regalböden, eine Kücheninsel nach Breite, Tiefe und Höhe,
-  eine Wasserfilteranlage, ein Backofen, ein Ecksofa, eine Gitarre, ein Aquarium und ein Akku-Staubsauger.
+  eine Wasserfilteranlage, ein Backofen, ein Geschirrspüler, ein Ecksofa, eine Gitarre, ein Aquarium und ein Akku-Staubsauger.
 - **[Der Graph](/de/users/graph/)**: Orte, Boxen und Dinge eines Standorts in 2D oder 3D.
 - **[Kurz-IDs und Etiketten](/de/users/short-ids/)**: eine Kurz-ID und ein QR-Code auf jeder Box; scanne einen, um
   sie zu öffnen. Etikettenrollen oder Bürobögen. Der QR-Code enthält den Link oder **Nur den Code**,
   einen kleineren QR-Code für kleine Etiketten, den der Scanner von Kept liest. Eigene Bogenvorlagen und die Kalibrierung eines Druckers mit Testseite. Modul: Etiketten und QR-Codes.
+- **[Auf einen Webhook drucken](/de/users/label-webhook/)**: **Drucken** sendet die Daten eines Etiketts an eine Adresse, die du einrichtest, etwa ein Skript, das deinen Drucker ansteuert, statt den Druckdialog des Browsers zu öffnen. Ein Etikett pro Druck. Modul: Etiketten und QR-Codes.
 - **[Scansitzungen](/de/users/scanning-sessions/)**: ein Regal zählen, eine Box packen, einen Stapel verschieben, ein Scan
   nach dem anderen.
 - **[Scanner-Schnellzugriffe](/de/users/phone-app/)**: das Symbol der installierten App gedrückt
@@ -74,7 +76,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Umzug](/de/users/moving/)**: nummerierte Boxen, ein Etikett und ein Inhaltsblatt für jede,
   im Transporter verfolgt, beim Auspacken per Scan. Funktioniert offline. Modul: Umzug.
 - **[Erinnerungen und Benachrichtigungen](/de/users/reminders/)**: Garantien, Services, Dokumente, Leihgaben und
-  niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram und einem Kalender-Feed. Modul: Erinnerungen.
+  niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Admin-Warnungen erreichen jeden Instanz-Admin über die Kanäle, die er wählt. Modul: Erinnerungen.
 - **Was zur Neige geht**: ein Minimum pro Ding; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
 - **[Fahrzeuge und Maschinen](/de/users/vehicles/)**: Zählerstände, Services, Kraftstoff und Betriebskosten.
   Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Modul: Fahrzeuge, Kraftstoff.
@@ -98,7 +100,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und wähle unabhängig von der
   Sprache eine Region für Daten, Zahlen und Beträge (Englisch mit `10.11.2026` und `1.234,50` für
   Deutschland), im Konto gespeichert, sodass E-Mails, Erinnerungen und PDFs ihr folgen; oder wähle
-  ein Datumsformat. Beträge werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
+  ein Datumsformat. Beträge und andere Zahlen werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
 
 ## Auf deinem Telefon
 
@@ -115,12 +117,13 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 
 - **[KI-Anbieter](/de/users/ai-providers/)**: dein eigener Anbieter oder keiner: OpenAI, Anthropic, Google,
   OpenRouter, Groq oder ein lokaler Server wie [Ollama](/de/admin/ollama/). Erfassung entwirft aus einem Foto ein
-  Ding; du bestätigst es.
+  Ding; du bestätigst es. Wie lange Kept auf eine Antwort wartet, stellst du je Anbieter ein, für ein
+  langsames lokales Modell.
 - **Der Assistent**: frag in einfachen Worten; Änderungen warten auf dein OK.
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
   bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)
   liest und ergänzt auch Garantien, Händler und Schlagwörter, verknüpft Gegenstände miteinander, legt Zeitpläne an und ändert sie und ändert den Status eines Gegenstands, wie es
-  das Werkzeug `change_lifecycle` tut. Modul: ChatGPT oder Claude verbinden.
+  das Werkzeug `change_lifecycle` tut. Eine verbundene App kann Gegenstände auch als Entwürfe hinzufügen, die im Eingang warten, bis du sie übernimmst, etwa Käufe aus deinen E-Mails. Modul: ChatGPT oder Claude verbinden.
 
 ## Funktioniert mit
 

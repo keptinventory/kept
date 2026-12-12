@@ -71,9 +71,10 @@ export function decimalCommaAsPoint(s: string): string {
   return s.replace(COMMA_BEFORE_DECIMALS, '$1.$2').replace(COMMA_AFTER_ZERO, '$1.$2');
 }
 
-/** The decimal mark `locale` writes (`,` in German, `.` in English), `.` for a tag Intl refuses. */
 const decimalMarks = new Map<string, string>();
-function decimalMark(locale: string): string {
+/** The decimal mark `locale` writes (`,` in German, `.` in English, `٫` in Arabic with Eastern
+ * digits), `.` for a tag Intl refuses. */
+export function decimalMark(locale: string): string {
   let mark = decimalMarks.get(locale);
   if (mark === undefined) {
     try {
@@ -132,24 +133,51 @@ export type ParseAmountOptions = {
  * more than 4 significant decimals or more than 12 integer digits.
  */
 export function parseAmount(input: string, { locale }: ParseAmountOptions = {}): string {
+  const parts = decimalParts(input, locale);
+  if (!parts) throw new AmountError(input);
+  const [int, frac] = parts;
+  if (int.length > MAX_INT_DIGITS || frac.length > MAX_DECIMALS) throw new AmountError(input);
+  return frac ? `${int}.${frac}` : int;
+}
+
+/** The integer and fractional digits of an unsigned number as `parseAmount` reads it, leading and
+ * trailing zeros dropped, or null when it isn't one. No limit on either part. */
+function decimalParts(input: string, locale: string | undefined): [string, string] | null {
   const western = input.trim().replace(LOCAL_DIGIT, westernDigit);
   let s: string;
   if (locale && decimalMark(locale) === ',' && !/[٫٬]/.test(western)) {
     const point = commaDecimalAsPoint(western);
-    if (point === null) throw new AmountError(input);
+    if (point === null) return null;
     s = point;
   } else {
     s = decimalCommaAsPoint(western.replace(/٫/g, '.')).replace(/٬/g, ',');
   }
   const m = GROUPED.exec(s);
-  if (!m) throw new AmountError(input);
+  if (!m) return null;
   const intRaw = (m[1] ?? '').replaceAll(',', '');
   const fracRaw = m[2] ?? '';
-  if (intRaw === '' && fracRaw === '') throw new AmountError(input);
-  const int = intRaw.replace(/^0+(?=\d)/, '') || '0';
-  const frac = fracRaw.replace(/0+$/, '');
-  if (int.length > MAX_INT_DIGITS || frac.length > MAX_DECIMALS) throw new AmountError(input);
-  return frac ? `${int}.${frac}` : int;
+  if (intRaw === '' && fracRaw === '') return null;
+  return [intRaw.replace(/^0+(?=\d)/, '') || '0', fracRaw.replace(/0+$/, '')];
+}
+
+/** A minus sign: `-`, or `−` (U+2212), which Swedish and Norwegian write. */
+const MINUS = /^[-\u2212]/;
+
+/**
+ * A number a person typed that isn't money (a custom number field, a quantity, a count), as a
+ * canonical decimal string (`"-1234.5"`), or null when it isn't one. Read exactly as `parseAmount`
+ * reads an amount, by the reader's `locale` (#474), with two differences: one leading minus is
+ * allowed (`-2,25` in German is `"-2.25"`), and neither part has a limit on its digits.
+ * Direction marks Intl puts around an Arabic minus are ignored.
+ */
+export function parseDecimal(input: string, { locale }: ParseAmountOptions = {}): string | null {
+  const s = input.replace(BIDI_MARKS, '').trim();
+  const negative = MINUS.test(s);
+  const parts = decimalParts(negative ? s.slice(1) : s, locale);
+  if (!parts) return null;
+  const [int, frac] = parts;
+  const n = frac ? `${int}.${frac}` : int;
+  return negative && n !== '0' ? `-${n}` : n;
 }
 
 /**

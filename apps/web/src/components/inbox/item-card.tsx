@@ -2,12 +2,14 @@
  * One inbox item (D18, D19, D36): the card for its kind. A draft shows its
  * photo and what AI filled in and accepted, the values that wait as Suggested (confirm `y` or
  * reject `n`), where naming is ("Naming…", "Waiting: AI paused until 1 Oct", "Waiting for Groq",
- * "Couldn't read this photo · Retry · Fill in by hand"), and the AI line. Accept (`a`), Edit
- * (`e`, inline, then Save), Move (`m`), Set type (`t`) and Discard (`d`).
+ * "Couldn't read this photo, Retry, Fill in by hand", "AI found nothing in this photo"), and the
+ * AI line. Accept (`a`), Edit (`e`, inline, then Save), Move (`m`), Set type (`t`) and Discard
+ * (`d`). A draft a connection added (#501) also says which one, and the purchase and notes it
+ * came with.
  */
 import { AUTO_ACCEPT } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { captureApi } from '@/api/capture/queries';
 import { type AiStatus, canAcceptSuggestion, type InboxItem } from '@/api/capture/types';
 import type { LocationSummary } from '@/api/types';
@@ -20,11 +22,12 @@ import { useTypeName } from '@/components/places/labels';
 import { PathText } from '@/components/places/rows';
 import { isChosen, TypePicker, WherePicker, type WhereValue } from '@/components/things/pickers';
 import { Sheet } from '@/components/things/sheet';
+import { Bidi, useMoney } from '@/components/things/values';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { DialogFooter } from '@/components/ui/dialog';
 import { TextField } from '@/components/ui/text-field';
-import { sep } from '@/lib/format';
+import { sep, useFormat } from '@/lib/format';
 import { useKeyHints } from '@/lib/key-hints';
 import { cn } from '@/lib/utils';
 import { undoEventsOf, useInboxRun } from './actions';
@@ -173,6 +176,9 @@ export function ExtractionLine({
           </div>
         </div>
       );
+    // The answer named no thing: the thing page's line, so the draft doesn't look unread.
+    case 'succeeded':
+      return x.found === 0 ? line(t`AI found nothing in this photo`) : null;
     default:
       return null;
   }
@@ -357,6 +363,7 @@ function DraftCard({
       }
     >
       <ExtractionLine item={item} ai={ai} blocked={blocked} onRetry={retry} onFillIn={startEdit} />
+      <DraftDetails item={item} thing={thing} />
       {suggestions.length ? (
         <div ref={suggestedRef} className="grid gap-2">
           {suggestions.map((s) => (
@@ -428,6 +435,70 @@ function DraftCard({
         current={thing.type?.id ?? null}
       />
     </ItemShell>
+  );
+}
+
+/**
+ * #501: what a connection's draft came with, for the person checking it: which connection added
+ * it, the purchase (shop, date, price of one) and the notes. All of it is people's words or an
+ * app's, shown as text in its own direction, never as markup.
+ */
+function DraftDetails({
+  item,
+  thing,
+}: {
+  item: InboxItem;
+  thing: NonNullable<InboxItem['thing']>;
+}) {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const money = useMoney();
+  const p = item.purchase;
+  const bought: ReactNode[] = p
+    ? [
+        p.shop ? <Bidi key="shop">{p.shop}</Bidi> : null,
+        p.purchasedOn ? <span key="on">{fmt.date(p.purchasedOn)}</span> : null,
+        p.price && p.currency ? (
+          <span key="price" className="tabular-nums">
+            {money(p.price, p.currency)}
+          </span>
+        ) : null,
+      ].filter((x) => x !== null)
+    : [];
+  const by = item.source?.name ?? null;
+  // An element, not a string: Lingui reads tags in a message's string values (`<b>x</b>` would
+  // lose its tags), and an element's text is never parsed. The name is shown as it was written.
+  const who = by ? <bdi dir="auto">{by}</bdi> : null;
+  if (!item.source && bought.length === 0 && !thing.notes) return null;
+  return (
+    <div className="grid gap-1 text-small text-ink-2 [overflow-wrap:anywhere]">
+      {item.source ? (
+        <p className="m-0" data-testid="draft-source">
+          {who ? (
+            <Trans>Added by the connection {who}</Trans>
+          ) : (
+            <Trans>Added by a connection</Trans>
+          )}
+        </p>
+      ) : null}
+      {bought.length ? (
+        <p className="m-0">
+          <span className="text-ink-3">{t`Bought`}</span>{' '}
+          {bought.map((b, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed short list
+            <span key={i}>
+              {i > 0 ? sep() : null}
+              {b}
+            </span>
+          ))}
+        </p>
+      ) : null}
+      {thing.notes ? (
+        <p className="m-0 whitespace-pre-line" dir="auto">
+          {thing.notes}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

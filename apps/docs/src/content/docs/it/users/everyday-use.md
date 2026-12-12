@@ -57,6 +57,15 @@ Modificarlo nella sua pagina non lo completa; lo fa In arrivo.
 Per completarne diverse insieme, selezionale, poi **Accetta i nomi**. Le bozze senza nome, o con
 valori da confermare, restano da controllare.
 
+### Bozze da un'app collegata
+
+Un'[app collegata](/it/users/mcp-clients/), come un assistente che legge le email dei tuoi acquisti, può aggiungere
+oggetti come bozze con `draft_thing` invece di aggiungerli subito. Ognuno aspetta in In arrivo come
+un'acquisizione, con una riga che dice quale connessione l'ha aggiunto, e il negozio, la data, il
+prezzo e le note che ha letto. Controllali, poi **Accetta** per aggiungere l'oggetto con il suo
+acquisto, o **Scarta**. Finché non accetti, il suo acquisto non conta in **Statistiche**. Ciò che
+un'app ha scritto appare come testo, esattamente come l'ha scritto.
+
 ## ID brevi ed etichette
 
 Dettagli completi: [ID brevi ed etichette](/it/users/short-ids/).
@@ -83,7 +92,7 @@ Dettagli completi: [ricerca](/it/users/search/).
 
 ## Veicoli e macchine
 
-Qualsiasi oggetto il cui tipo è misurato (un'auto, un generatore, una caldaia) ha i **Contatori**: registra una lettura, registra un'assistenza, imposta pianificazioni per data o per lettura, e registra il carburante. I **Veicoli** (Household e Complete) raccolgono i veicoli in un solo posto, ognuno con schede per panoramica, letture, assistenze, documenti, costi e, su Complete, carburante.
+Qualsiasi oggetto il cui tipo è misurato (un'auto, un generatore, una caldaia) ha i **Contatori**: registra una lettura, registra un'assistenza, imposta pianificazioni per data o per lettura, e registra il carburante. I **Veicoli** (Famiglia e Completo) raccolgono i veicoli in un solo posto, ognuno con schede per panoramica, letture, assistenze, documenti, costi e, su Completo, carburante.
 
 Dettagli completi: [veicoli e macchine](/it/users/vehicles/).
 

@@ -23,7 +23,7 @@ import { inventoryApi, inventoryKeys, nextCursor } from '@/api/inventory/queries
 import { useAllLocations } from '@/api/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { useErrorText } from '@/components/page';
-import { decimalOf } from '@/components/services/fields';
+import { decimalOf } from '@/components/things/form-model';
 import { useMeterName } from '@/components/things/meters-section';
 import { Sheet } from '@/components/things/sheet';
 import { Button } from '@/components/ui/button';

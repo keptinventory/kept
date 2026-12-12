@@ -1,11 +1,14 @@
 /**
  * Location settings → Email-in (1.4): connecting a mailbox, a refused sign-in said in
  * words, the saved password never shown, the recent mail, and removing it with a confirmation.
+ * The port is read in the reader's own format, as every number field is (#679): a port that
+ * can't be read says so and is never swapped for the default.
  */
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { seedMailbox } from '@/api/mailin/mock';
 import { mailinPaths } from '@/api/mailin/paths';
+import type { Mailbox } from '@/api/mailin/types';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { findHeading, renderApp } from '@/test/app';
 import { expectLogicalOnly } from '@/test/render';
@@ -118,6 +121,111 @@ describe('Location settings → Email-in', () => {
       expect(mock.lastCall('DELETE', mailinPaths.mailbox(IDS.home))).toBeTruthy(),
     );
     expect(await screen.findByRole('heading', { name: 'Connect a mailbox' })).toBeInTheDocument();
+  });
+
+  it('reads a port typed in Eastern Arabic digits or with a grouping mark', async () => {
+    const { user, mock } = await renderApp(PATH);
+    await findHeading('Email-in');
+    await user.type(
+      await screen.findByRole('textbox', { name: /IMAP server/ }),
+      'imap.home.example',
+    );
+    await user.type(screen.getByRole('textbox', { name: /User name/ }), 'receipts@home.example');
+    await user.type(screen.getByLabelText(/^Password/), 'secret-pass');
+    const port = screen.getByRole('textbox', { name: 'Port' });
+    await user.clear(port);
+    await user.type(port, '٩٩٩٣');
+    await user.click(screen.getByRole('button', { name: 'Connect' }));
+    await screen.findByRole('heading', { name: 'Change the mailbox' });
+    expect(mock.lastCall('PUT', mailinPaths.mailbox(IDS.home))?.body).toMatchObject({
+      port: 9993,
+      security: 'tls',
+    });
+
+    const again = screen.getByRole('textbox', { name: 'Port' });
+    await user.clear(again);
+    await user.type(again, '10,993');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PUT', mailinPaths.mailbox(IDS.home))?.body).toMatchObject({
+        port: 10993,
+      }),
+    );
+  });
+
+  it('says so for a port it cannot read and saves nothing; an empty port is the default', async () => {
+    const { user, mock } = await renderApp(PATH);
+    await findHeading('Email-in');
+    await user.type(
+      await screen.findByRole('textbox', { name: /IMAP server/ }),
+      'imap.home.example',
+    );
+    await user.type(screen.getByRole('textbox', { name: /User name/ }), 'receipts@home.example');
+    await user.type(screen.getByLabelText(/^Password/), 'secret-pass');
+    const port = screen.getByRole('textbox', { name: 'Port' });
+    const connect = screen.getByRole('button', { name: 'Connect' });
+
+    await user.clear(port);
+    await user.type(port, '99x3');
+    expect(await screen.findByText('Enter a number.')).toBeInTheDocument();
+    expect(port).toHaveAttribute('aria-invalid', 'true');
+    expect(connect).toBeDisabled();
+    await user.type(port, '{Enter}');
+
+    await user.clear(port);
+    await user.type(port, '99.5');
+    expect(await screen.findByText('Enter a whole number.')).toBeInTheDocument();
+    expect(connect).toBeDisabled();
+
+    await user.clear(port);
+    await user.type(port, '70000');
+    expect(await screen.findByText('Between 1 and 65,535.')).toBeInTheDocument();
+    expect(connect).toBeDisabled();
+    expect(mock.lastCall('PUT', mailinPaths.mailbox(IDS.home))).toBeUndefined();
+
+    // Left empty, the port is the security's own, as it always was.
+    await user.clear(port);
+    expect(screen.queryByText('Enter a number.')).toBeNull();
+    await user.click(screen.getByRole('radio', { name: 'STARTTLS (143)' }));
+    await user.clear(screen.getByRole('textbox', { name: 'Port' }));
+    await user.click(connect);
+    await screen.findByRole('heading', { name: 'Change the mailbox' });
+    expect(mock.lastCall('PUT', mailinPaths.mailbox(IDS.home))?.body).toMatchObject({
+      port: 143,
+      security: 'starttls',
+    });
+  });
+
+  it("shows a saved port in the reader's digits and saves it back unchanged", async () => {
+    const state = ownerScenario();
+    const mailbox: Mailbox = {
+      id: '01926f00-0000-7000-8000-0000000ma001',
+      host: 'imap.home.example',
+      port: 993,
+      security: 'tls',
+      username: 'receipts@home.example',
+      folder: 'Kept',
+      allowedSenders: [],
+      active: true,
+      disabledReason: null,
+      lastPolledAt: null,
+      lastError: null,
+      createdBy: { id: IDS.ibrahim, displayName: 'Ibrahim' },
+    };
+    seedMailbox(state, IDS.home, { password: 'x', mailbox, recent: [] });
+    const { user, mock } = await renderApp(PATH, { state, locale: 'ar' });
+    const port = await screen.findByRole('textbox', { name: 'المنفذ' });
+    expect(port).toHaveValue('٩٩٣');
+    await user.click(screen.getByRole('radio', { name: 'STARTTLS (143)' }));
+    expect(screen.getByRole('textbox', { name: 'المنفذ' })).toHaveValue('١٤٣');
+    await user.click(screen.getByRole('radio', { name: /^TLS/ }));
+    await user.click(screen.getByRole('button', { name: 'حفظ' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PUT', mailinPaths.mailbox(IDS.home))?.body).toMatchObject({
+        port: 993,
+        security: 'tls',
+      }),
+    );
   });
 
   it('is hidden from a member, and its page says who can change it', async () => {

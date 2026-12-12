@@ -30,7 +30,7 @@ import { buildApp, type KeptApp } from './http/app.js';
 import type { BuildInfo } from './http/health.js';
 import { createLogger } from './http/logger.js';
 import { loadWebBundle } from './http/web.js';
-import { createBoss, registerJobs, sendInTx, sendTenantJob } from './jobs/boss.js';
+import { createBoss, registerJobs, sendInTx, sendTenantJob, stopTakingJobs } from './jobs/boss.js';
 import { jobAdmin } from './jobs/failed.js';
 import { startWorkerHeartbeat } from './jobs/liveness.js';
 import { bossQueue, createRequestQueues } from './jobs/queue.js';
@@ -49,7 +49,7 @@ import { revokeTokensOnClaim } from './tokens/service.js';
 import { tokenHashKey } from './tokens/verify.js';
 import { setWebhookFanout } from './webhooks/fanout.js';
 
-// The server process (D81): one image, `KEPT_ROLE` = web · worker · all.
+// The server process (D81): one image, `KEPT_ROLE` = web, worker, all.
 //
 // Migrations are not run here: the one-shot `kept migrate` job does that, as kept_owner, before
 // the serving process starts. This process holds the owner login only when a
@@ -119,10 +119,18 @@ export async function startKept(env: Env, opts: StartOptions = {}): Promise<Runn
   const mail = createMailer(env, { localeOf: profileLocaleLookup(pools.system), logger });
 
   let stopHeartbeat: (() => void) | null = null;
+  // Aborted first thing in a stop (#688): the jobs waiting on a model hand their work back.
+  const stopping = new AbortController();
+  let queues: string[] = [];
   const stop = async () => {
-    // Stop taking requests and let in-flight ones finish, then let running jobs finish, then
-    // close the pools both were using.
+    // Take no more jobs, and have the running ones that wait on a model end the call and hand
+    // their work back to the next process (#688), in milliseconds rather than the call's minutes.
+    // Then stop taking requests and let in-flight ones finish, then let running jobs finish, then
+    // close the pools both were using. pg-boss's 30 s is the bound for the rest (a tool read, a
+    // floor plan's page, a room's merge): past it, it fails what is still running, for a retry.
     stopHeartbeat?.();
+    if (boss && queues.length > 0) await stopTakingJobs(boss, queues);
+    stopping.abort();
     await app?.close();
     setWebhookFanout(null);
     await boss?.stop({ graceful: true, timeout: 30_000 });
@@ -202,11 +210,12 @@ export async function startKept(env: Env, opts: StartOptions = {}): Promise<Runn
     // new one made under an advisory lock. The web makes it at boot; a worker on first send.
     const push = createPushSource(pools.system, env, () => secretKeys.get(), logger);
     if (works) {
-      await registerJobs(
+      queues = await registerJobs(
         boss,
         systemJobs({
           pools,
           log: logger,
+          stopping: stopping.signal,
           mailer,
           publicUrl: env.KEPT_PUBLIC_URL,
           files,

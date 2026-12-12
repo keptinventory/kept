@@ -191,6 +191,20 @@ describe('the inbox', () => {
     expect(within(receipt).queryByText('Choose the currency.')).toBeNull();
   });
 
+  it('discards a receipt, with D or its button, after asking', async () => {
+    const { user, mock } = await renderApp('/inbox?f.kind=receipt');
+    const receipt = await card('Ace Hardware receipt');
+    await user.keyboard('d');
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    await user.click(within(asked).getByRole('button', { name: 'Cancel' }));
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const again = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    await user.click(within(again).getByRole('button', { name: 'Discard' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxDiscard(I.aceReceipt))).toBeDefined(),
+    );
+  });
+
   it('a receipt shown before its read fills the shop and the date when the read arrives', async () => {
     // The inbox polls while a photo is read, so the review can appear before the extraction has
     // filled the purchase (CI, 2026-10-09: Shop and Date stayed empty and Accept stayed off).
@@ -455,6 +469,26 @@ describe('the inbox', () => {
     expect(
       within(list).getByRole('link', { name: 'Connect one in Settings → AI' }),
     ).toHaveAttribute('href', '/settings/ai');
+  });
+
+  it('a draft whose photo AI found nothing in says so, as the thing page does', async () => {
+    const found = (locale?: 'ar') => {
+      const state = ownerScenario();
+      const naming = state.capture.inbox.find((i) => i.id === I.naming);
+      if (!naming?.extraction) throw new Error('no naming draft');
+      naming.extraction = { ...naming.extraction, status: 'succeeded', found: 0 };
+      return renderApp('/inbox?f.kind=draft', { state, ...(locale ? { locale } : {}) });
+    };
+    const { unmount } = await found();
+    const list = await inboxList();
+    await waitFor(() => expect(list.textContent).toMatch(/AI found nothing in this photo/));
+    // Only that one draft: the others named their thing, or are still naming.
+    expect(within(list).getAllByText('AI found nothing in this photo')).toHaveLength(1);
+    unmount();
+    await found('ar');
+    expect(
+      await screen.findByText('لم يجد الذكاء الاصطناعي شيئًا في هذه الصورة', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
   });
 
   it('offline: read-only with the reason, and drafts on this phone waiting to sync', async () => {

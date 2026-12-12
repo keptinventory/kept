@@ -367,7 +367,7 @@ export function sampleHome(lang: Lang, today: Date = new Date(), pack?: Pack): S
   const on = (host: Node, model: MapModelKey, dx: number, dz: number, extra: Extra = {}, rot = 0) =>
     add(host.roomId, model, host.x + dx, host.z + dz, rot, extra, host.id);
 
-  // ---- Ground floor · Living room ------------------------------------------------------------
+  // ---- Ground floor, Living room ------------------------------------------------------------
   const stand = add('r1', 'tv_stand', 1.6, 0.15, 0, {
     brand: 'Home Centre',
     contents: [
@@ -700,7 +700,7 @@ export function sampleHome(lang: Lang, today: Date = new Date(), pack?: Pack): S
     ],
   });
 
-  // ---- First floor · Bedroom -----------------------------------------------------------------
+  // ---- First floor, Bedroom -----------------------------------------------------------------
   add('r7', 'bed', 1.15, 0.15, 0, { brand: 'IKEA', model: 'Malm, 160 cm' });
   const bedside = add('r7', 'bedside', 0.55, 0.15, 0, {
     contents: [

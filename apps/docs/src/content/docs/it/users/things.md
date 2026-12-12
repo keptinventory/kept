@@ -7,6 +7,14 @@ La pagina di un oggetto ha le sue foto, il suo nome e **ID**, il percorso comple
 traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Prestiti**, **Richieste**,
 **Collegamenti**, **Pianificazioni** e **Cronologia**. Le sezioni il cui modulo è disattivato nel luogo non vengono mostrate.
 
+Nome, **ID** e percorso stanno accanto alla foto, o sopra di essa sul telefono. In **Dettagli** le
+note dell'oggetto vengono per prime.
+
+**Dettagli** mostra solo ciò che ha un valore: nessuna riga per dimensioni, una data in cui è
+stato visto l'ultima volta o un tipo che l'oggetto non ha, e nessun **Dettagli** quando non c'è
+nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
+**Aggiungi le misure**, l'unico posto per indicarle.
+
 - **Modifica** apre i campi sul posto. Se qualcun altro ha modificato lo stesso campo da quando l'hai aperto,
   Kept mostra entrambi i valori e chiede: **Mantieni la mia**, **Mantieni la propria** o **Modifica**. I campi modificati solo da uno di voi vengono uniti senza chiedere.
 - Due frecce accanto al link per tornare al suo posto passano all'oggetto precedente e al
@@ -22,7 +30,8 @@ traccia: **Dettagli**, **Documenti e garanzie**, **Valore**, **Contatori**, **Pr
 - **Tipo**: i tipi predefiniti di Kept e quelli dell'account; modificarlo in **Modifica**, oppure toccare il tipo
   nella parte superiore della pagina (**Nessun tipo** finché non ne ha uno). Un oggetto senza tipo ne prende semplicemente uno. Da
   un tipo a un altro, Kept elenca i valori che saranno archiviati prima del salvataggio: essi rimangono
-  sotto **Campi archiviati** e ritornano se si torna indietro. Proprietari e amministratori modificano un tipo predefinito
+  sotto **Campi archiviati** e ritornano se si torna indietro. Ognuno compare con il nome del suo campo,
+  o con la sua chiave quando campi con nomi diversi condividono quella chiave. Proprietari e amministratori modificano un tipo predefinito
   sotto **Impostazioni → account → Tipi** con **Personalizza**, il quale crea una copia dell'account; da
   allora in poi la copia è quella che ogni elenco offre, quindi un tipo personalizzato appare una sola volta.
   La copia mantiene il nome del tipo integrato, nella lingua di ciascuno, finché qualcuno non la rinomina.
@@ -70,11 +79,12 @@ Gli spettatori vedono la stessa pagina senza azioni eccetto **Copia link**.
 **Dettagli → Dimensioni** contiene le sue misure esterne così come sta, larghezza × profondità ×
 altezza, e per qualcosa che contiene cose anche quelle interne, nelle tue unità (**Impostazioni →
 Profilo → Aspetto → Unità**). Membri e superiori usano **Aggiungi le misure** o **Cambia**;
-tutti e tre i lati o nessuno, e **Annulla** le rimette.
+tutti e tre i lati o nessuno, e **Annulla** le rimette. Quando il tipo dell'oggetto ha un proprio campo
+chiamato **Dimensioni** e nessuno chiamato **Misure**, questa riga si chiama **Misure**, così le due si distinguono.
 
 - **Spostandolo** in un posto con un interno, la finestra dice se ci sta, girato di un quarto se
   serve, o di quanto è troppo grande su ogni lato ("Troppo largo di 4 cm"). Non blocca mai lo
-  spostamento. Vedi [Luoghi](/it/users/locations/).
+  spostamento. Vedi [Misure: ci sta qui?](/it/users/locations/#misure-ci-sta-qui).
 - **In un rack**, **Nell'armadio rack** dice quando un apparato è troppo largo o troppo profondo.
 - **Sulla mappa** è disegnato alla sua misura.
 

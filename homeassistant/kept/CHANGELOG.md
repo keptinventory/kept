@@ -3,6 +3,19 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.14
+
+- Details show what's filled in. A thing's Details list only the fields that have a value. An empty field leaves no row (Size stays for anyone who can add one), a line under the box says how many are still empty, and a thing with none filled in has no Details box (#685).
+- How long Kept waits for the AI. Each AI provider has its own wait, from 10 to 240 seconds (80 unless you change it), for a slow model on your own machine. A photo read that runs out says the provider took too long (#686).
+- Fixes. The Inbox says when the AI found nothing in a photo, and a receipt's history names the right line (#680). The Batteries field reads Battery size (#708). The mail-in port reads your region's digits (#683). The Home Assistant app runs Postgres 18.7 (#717).
+
+## 1.14.13
+
+- Print a label to a webhook. A location can send a label's words to an address its owners or admins set, such as a small script that drives a label printer, instead of the browser's print dialog. The address and its secret are stored sealed, and only an explicit Print sends (#639, thanks @strausmann).
+- Numbers read the way you write them. Quantities, number fields, readings, schedules, exchange rates and AI prices and limits all read and show numbers in your region's format: 2,5 in German, Arabic digits in Arabic. A number that could mean two things is refused instead of guessed (#661, #662, thanks @canblmz1; #677, #679). Repeatable text fields keep spaces and commas while typing (#674).
+- The thing page and the map. A thing's name sits beside its photo, and its notes come first under Details (#676). The map has a dishwasher shape (#675).
+- Fixes. The Home Assistant app starts with ssl on when the key is root's alone (#673). A place with a repeatable number field saves its Details again (#699). The AI model list keeps a model you typed (#678). The docs use the app's own words in every language (#693, #700).
+
 ## 1.14.12
 
 - The name arrives on its own. A thing's page shows its name and fields as soon as AI has read the photo, without a reload, and looks again when a provider's wait ends (#650).

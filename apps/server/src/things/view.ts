@@ -282,6 +282,9 @@ export type ThingView = ThingRow & {
   fields: ResolvedFieldView[];
   custom: Record<string, unknown>;
   archivedCustom: Record<string, unknown>;
+  /** #709: each archived value's name, by key: an account field's `label`, or a built-in's
+   * `labelKey` (the web translates it), or both null when no one name can be vouched for. */
+  archivedLabels: Record<string, ArchivedLabel>;
   secrets: SecretSummary[];
   placeId: string | null;
   containerId: string | null;
@@ -310,7 +313,7 @@ export type ThingView = ThingRow & {
   currentValue?: CurrentValue | null;
   /** Step 4, T9 (D54): the claim in repair, "at <vendor>"; null when none is. */
   repairAt: { vendorName: string | null } | null;
-  /** Step 4, T10 (D57): the open loan, "with Murdock since 3 Oct · due 17 Oct" (the web words it);
+  /** Step 4, T10 (D57): the open loan, "with Murdock since 3 Oct, due 17 Oct" (the web words it);
    * a person's name only, never a contact detail. Null when it isn't on loan. */
   loanLine: ThingLoanLine | null;
   /** #373: how many rack units it takes (null: not given), and the rack it is directly in with
@@ -435,6 +438,8 @@ export async function viewOf(
   // stray key must never turn an amount into plain text).
   const customDefs = moneyAwareDefs(fields, r.custom, false);
   const archivedDefs = moneyAwareDefs(fields, r.archived_custom, true);
+  const archivedCustom = customForView(gate, archivedDefs, r.archived_custom);
+  const archivedLabels = await archivedLabelsOf(client, r.location_id, Object.keys(archivedCustom));
   return {
     ...row,
     brand:
@@ -462,7 +467,8 @@ export async function viewOf(
     fieldStatus: r.field_status ?? {},
     fields,
     custom: customForView(gate, customDefs, r.custom),
-    archivedCustom: customForView(gate, archivedDefs, r.archived_custom),
+    archivedCustom,
+    archivedLabels,
     secrets,
     placeId: r.place_id,
     containerId: r.container_id,
@@ -563,6 +569,50 @@ function moneyAwareDefs(
       kind: moneyShaped(v) ? 'money' : (field?.kind ?? 'text'),
       secret: field?.secret ?? false,
     });
+  }
+  return out;
+}
+
+/** An archived value's name: its field's own `label`, or a built-in's `labelKey`; both null when
+ * the key could have come from fields of different names. */
+export type ArchivedLabel = { label: string | null; labelKey: string | null };
+
+/**
+ * The name of each archived value (#709). `archived_custom` keeps only key and value, and a
+ * re-type may have archived it from any earlier type, so the name is the one every field of that
+ * key could have given it: the built-ins' and the location's account's types', archived fields
+ * included. One name among them: that name (an account field's label; a built-in's, or a
+ * customised copy's, as `labelKey`). Two or more (an account's own "Size" beside the built-in
+ * battery `size`), or none left: both null, and the web shows the key itself, never another
+ * field's name.
+ */
+async function archivedLabelsOf(
+  client: pg.ClientBase,
+  locationId: string,
+  keys: readonly string[],
+): Promise<Record<string, ArchivedLabel>> {
+  if (keys.length === 0) return {};
+  const { rows } = await client.query<{ key: string; label: string | null }>(
+    `SELECT DISTINCT f.key, f.label
+       FROM public.type_fields f
+      WHERE f.type_id IS NOT NULL AND f.key = ANY ($1::text[])
+        AND (f.owner_account_id IS NULL
+             OR f.owner_account_id =
+                (SELECT l.owner_account_id FROM public.locations l WHERE l.id = $2))`,
+    [keys, locationId],
+  );
+  const names = new Map<string, (string | null)[]>();
+  for (const r of rows) names.set(r.key, [...(names.get(r.key) ?? []), r.label]);
+  const out: Record<string, ArchivedLabel> = {};
+  for (const key of keys) {
+    const found = names.get(key) ?? [];
+    const only = found.length === 1 ? found[0] : undefined;
+    out[key] =
+      only === undefined
+        ? { label: null, labelKey: null }
+        : only === null
+          ? { label: null, labelKey: key }
+          : { label: only, labelKey: null };
   }
   return out;
 }
@@ -1036,6 +1086,10 @@ export const ThingViewSchema = ThingRowSchema.extend({
   fields: z.array(ResolvedFieldSchema),
   custom: z.record(z.string(), z.unknown()),
   archivedCustom: z.record(z.string(), z.unknown()),
+  archivedLabels: z.record(
+    z.string(),
+    z.object({ label: z.string().nullable(), labelKey: z.string().nullable() }),
+  ),
   secrets: z.array(
     z.object({
       fieldKey: z.string(),

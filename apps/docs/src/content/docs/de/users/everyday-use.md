@@ -76,6 +76,15 @@ eigenen Seite zu bearbeiten, schließt es nicht ab; das macht der Eingang.
 Mehrere auf einmal: hake sie an, dann **Namen übernehmen**. Entwürfe ohne Namen oder mit Werten zum
 Bestätigen bleiben, bis du sie prüfst.
 
+### Entwürfe von einer verbundenen App
+
+Eine [verbundene App](/de/users/mcp-clients/), etwa ein Assistent, der deine Kauf-E-Mails liest, kann Gegenstände
+mit `draft_thing` als Entwürfe hinzufügen, statt sie sofort anzulegen. Jeder wartet wie eine
+Erfassung im Eingang, mit einer Zeile, welche Verbindung ihn hinzugefügt hat, und dem Händler,
+Datum, Preis und den Notizen, die sie gelesen hat. Prüfe sie, dann **Übernehmen**, um den
+Gegenstand mit seinem Kauf anzulegen, oder **Verwerfen**. Bis du übernimmst, zählt sein Kauf nicht
+in **Einblicke**. Was eine App geschrieben hat, erscheint als Text, genau so, wie sie es schrieb.
+
 ## Kurz-IDs und Etiketten
 
 Full detail: [Kurz-IDs und Etiketten](/de/users/short-ids/).
@@ -125,8 +134,8 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
 
 Jedes Ding, dessen Typ gemessen wird (ein Auto, ein Generator, ein Kessel), hat **Zähler**: eine Ablesung
 erfassen, einen Service erfassen, Zeitpläne nach Datum oder Ablesung setzen und Kraftstoff erfassen. **Fahrzeuge**
-(Household und Complete) sammelt die Fahrzeuge an einem Ort, jedes mit Reitern für Übersicht, Ablesungen, Services,
-Dokumente, Kosten und, bei Complete, Kraftstoff.
+(Haushalt und Vollständig) sammelt die Fahrzeuge an einem Ort, jedes mit Reitern für Übersicht, Ablesungen, Services,
+Dokumente, Kosten und, bei der Voreinstellung Vollständig, Kraftstoff.
 
 Full detail: [Fahrzeuge und Maschinen](/de/users/vehicles/).
 

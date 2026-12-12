@@ -21,7 +21,7 @@ import type { Loan, ReturnBody } from '@/api/household/types';
 import { useOfferUndo } from '@/components/history/undo';
 import { useErrorText } from '@/components/page';
 import { useThingCtx } from '@/components/things/context';
-import { westernNumber } from '@/components/things/form-model';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { useBlocked, useHouseholdDone } from '@/components/things/household';
 import { PendingFiles, useAttachAll } from '@/components/things/pending-files';
 import { isChosen, WherePicker, type WhereValue } from '@/components/things/pickers';
@@ -93,7 +93,7 @@ function ReturnForm({ loan, onClose }: { loan: Loan; onClose: () => void }) {
   const myId = useMyId();
   const [condition, setCondition] = useState<Condition | null>(null);
   const [updateCondition, setUpdateCondition] = useState(false);
-  const [back, setBack] = useState(loan.quantity);
+  const [back, setBack] = useState(() => numberText(loan.quantity));
   const fmt = useFormat();
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string>();
@@ -131,8 +131,9 @@ function ReturnForm({ loan, onClose }: { loan: Loan; onClose: () => void }) {
     const taker = takenBackByInput(takenBackBy, myId);
     if (taker) body.takenBackBy = taker;
     if (out && Number(loan.quantity) > 1) {
-      const n = Number(westernNumber(back).trim());
-      if (!(n > 0) || n > Number(loan.quantity)) {
+      // Read in the reader's format (#677): "1.000" is a thousand in German, never one.
+      const n = parseNumber(back);
+      if (n === null || !(n > 0) || n > Number(loan.quantity)) {
         setError(t`How many came back: 1 to ${fmt.num(Number(loan.quantity))}.`);
         return;
       }

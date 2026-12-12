@@ -23,6 +23,7 @@ import {
   useErrorText,
 } from '@/components/page';
 import { isPrivateAddressError, PrivateAddressLink } from '@/components/private-address-link';
+import { numberText, parseNumber } from '@/components/things/form-model';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { PasswordField } from '@/components/ui/password-field';
@@ -32,6 +33,17 @@ import { toast } from '@/components/ui/toast';
 import { useFormat } from '@/lib/format';
 
 const PORTS: Record<ImapSecurity, number> = { tls: 993, starttls: 143 };
+const MAX_PORT = 65_535;
+
+/** A port as typed, read in the reader's own format (#679): Eastern digits and grouping marks
+ * too. `null` for an empty field (the security's own port), else the port or why it isn't one. */
+function portOf(s: string): { port: number } | { problem: 'number' | 'whole' | 'range' } | null {
+  const n = parseNumber(s);
+  if (n === null) return null;
+  if (Number.isNaN(n)) return { problem: 'number' };
+  if (!Number.isInteger(n)) return { problem: 'whole' };
+  return n < 1 || n > MAX_PORT ? { problem: 'range' } : { port: n };
+}
 
 function useMailErrorWords() {
   const { t } = useLingui();
@@ -169,23 +181,34 @@ function Status({ locationId, box }: { locationId: string; box: Mailbox }) {
 
 function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | null }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const qc = useQueryClient();
   const errorText = useErrorText();
   const words = useMailErrorWords();
   const [host, setHost] = useState(box?.host ?? '');
   const [security, setSecurity] = useState<ImapSecurity>(box?.security ?? 'tls');
-  const [port, setPort] = useState(String(box?.port ?? PORTS.tls));
+  const [port, setPort] = useState(() => numberText(box?.port ?? PORTS.tls));
   const [username, setUsername] = useState(box?.username ?? '');
   const [password, setPassword] = useState('');
   const [folder, setFolder] = useState(box?.folder ?? 'Kept');
   const [senders, setSenders] = useState((box?.allowedSenders ?? []).join(', '));
   const [problem, setProblem] = useState<string | null>(null);
+  // Never swapped for the default when it can't be read: said, and Save stays off.
+  const typedPort = portOf(port);
+  const portProblem =
+    typedPort && 'problem' in typedPort
+      ? {
+          number: t`Enter a number.`,
+          whole: t`Enter a whole number.`,
+          range: t`Between 1 and ${fmt.num(MAX_PORT)}.`,
+        }[typedPort.problem]
+      : null;
   const save = useMutation({
     mutationFn: () =>
       mailinApi.saveMailbox(locationId, {
         host: host.trim(),
         security,
-        port: Number(port) || PORTS[security],
+        port: typedPort && 'port' in typedPort ? typedPort.port : PORTS[security],
         username: username.trim(),
         ...(password ? { password } : {}),
         folder: folder.trim(),
@@ -205,11 +228,12 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
       setProblem(code ? words(code) : errorText(e));
     },
   });
+  const ready =
+    host.trim() && username.trim() && folder.trim() && (box || password) && !portProblem;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate();
+    if (!portProblem) save.mutate();
   };
-  const ready = host.trim() && username.trim() && folder.trim() && (box || password);
   return (
     <Section title={box ? <Trans>Change the mailbox</Trans> : <Trans>Connect a mailbox</Trans>}>
       {box ? null : (
@@ -238,7 +262,7 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
           value={security}
           onChange={(v) => {
             setSecurity(v);
-            setPort(String(PORTS[v]));
+            setPort(numberText(PORTS[v]));
           }}
           options={[
             { id: 'tls', label: t`TLS (993)` },
@@ -251,6 +275,8 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
           onChange={setPort}
           inputMode="numeric"
           autoComplete="off"
+          isInvalid={portProblem !== null}
+          {...(portProblem ? { errorMessage: portProblem } : {})}
         />
         <TextField
           label={t`User name`}

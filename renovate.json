@@ -22,6 +22,11 @@
       "enabled": false
     },
     {
+      "description": "vite and rolldown are one pair, kept in the pnpm catalog (pnpm-workspace.yaml, #658): one pull request moves both, and scripts/check-one-vitest.mjs fails it until the catalog's rolldown is the one the new vite depends on.",
+      "matchPackageNames": ["vite", "rolldown"],
+      "groupName": "vite and rolldown"
+    },
+    {
       "description": "The documentation site's toolchain (Astro, Starlight and its plugins) updates as one.",
       "matchFileNames": ["apps/docs/package.json"],
       "groupName": "docs site"

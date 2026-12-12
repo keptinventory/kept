@@ -77,6 +77,16 @@ fait.
 Pour en terminer plusieurs à la fois, cochez-les, puis **Accepter les noms**. Les brouillons sans
 nom, ou avec des valeurs à confirmer, restent à vérifier.
 
+### Brouillons d'une application connectée
+
+Une [application connectée](/fr/users/mcp-clients/), comme un assistant qui lit vos e-mails d'achat, peut ajouter des
+objets comme brouillons avec `draft_thing` au lieu de les ajouter tout de suite. Chacun attend dans
+la Réception comme une capture, avec une ligne indiquant quelle connexion l'a ajouté, et la
+boutique, la date, le prix et les notes qu'elle a lus. Vérifiez-les, puis **Accepter** pour ajouter
+l'objet avec son achat, ou **Rejeter**. Tant que vous n'avez pas accepté, son achat n'est pas
+compté dans **Statistiques**. Ce qu'une application a écrit s'affiche comme du texte, exactement
+comme elle l'a écrit.
+
 ## ID courts et étiquettes
 
 Détails complets : [ID courts et étiquettes](/fr/users/short-ids/).
@@ -127,9 +137,9 @@ entier. Sur ordinateur, ⌘K ou Ctrl+K ouvre la même recherche depuis n'importe
 
 Tout objet dont le type est mesuré (une voiture, un groupe électrogène, une chaudière) a des
 **Compteurs** : enregistrez un relevé, un entretien, programmez des échéances par date ou par
-relevé, et notez le carburant. **Véhicules** (Household et Complete) regroupe les véhicules en
+relevé, et notez le carburant. **Véhicules** (Foyer et Complet) regroupe les véhicules en
 un seul endroit, chacun avec des onglets pour l'aperçu, les relevés, les entretiens, les
-documents, les coûts et, en Complete, le carburant.
+documents, les coûts et, en Complet, le carburant.
 
 Détails complets : [véhicules et machines](/fr/users/vehicles/).
 

@@ -1,6 +1,6 @@
 /**
  * "Resume now" (D206): for whoever set the cap. "Home has used
- * USD 5.00 of USD 5.00 this month · Raise to [6.25] · Remove the cap · Keep paused". Raising or
+ * USD 5.00 of USD 5.00 this month, Raise to [6.25], Remove the cap, Keep paused". Raising or
  * removing resumes paused work at once, oldest first and paced (`POST /ai/caps/:id/resume`);
  * a manual pause just resumes. The raise is prefilled 25% above what was used.
  */
@@ -18,7 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { amountText, readAmount } from '@/lib/amount';
 import { useFormat } from '@/lib/format';
 import { useCapWho } from './cap-bars';
-import { useMoney } from './labels';
+import { tokensOf, useMoney } from './labels';
 
 /** 25% above what was used, rounded up to a cent (or a thousand tokens). */
 export function raisedBy25(used: number, tokens = false): string {
@@ -113,7 +113,8 @@ function ResumeForm({ cap, close }: { cap: AiCap; close: () => void }) {
   });
   /** The raise as typed: money read by the reader's language (#474), or tokens. */
   const raised = (): number => {
-    if (!cap.monthlyCap) return Number(raise);
+    // Tokens in the reader's format (#677): "1.000.000" is a million in German.
+    if (!cap.monthlyCap) return tokensOf(raise) ?? Number.NaN;
     try {
       return Number(readAmount(raise));
     } catch {
@@ -124,7 +125,7 @@ function ResumeForm({ cap, close }: { cap: AiCap; close: () => void }) {
   const raiseBody = (): ResumeAiBody =>
     cap.monthlyCap
       ? { raiseTo: { amount: raised().toFixed(2), currency: cap.monthlyCap.currency } }
-      : { raiseTo: { tokens: Math.round(Number(raise)) } };
+      : { raiseTo: { tokens: raised() } };
 
   return (
     <div className="grid gap-4">

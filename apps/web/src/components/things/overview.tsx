@@ -1,9 +1,10 @@
 /**
- * Overview: the thing's own details, then its type's fields (D154), each only when
- * it has a value; its tags (#209), changed in place, the form open or not; archived values
- * collapsed underneath (D92: re-typing archives, never deletes); then passwords and codes, and
- * the purchase. Edit swaps the details for the form in place. The label as it prints (#366) is a
- * card in the side column from md, and a Label row in the details on a phone, which opens it.
+ * Overview: the thing's notes when it has some (#671), then its own details and its type's
+ * fields (D154), each only when it has a value, and no Details at all when none has (#672); its
+ * tags (#209), changed in place, the form open or not; archived values collapsed underneath
+ * (D92: re-typing archives, never deletes); then passwords and codes, and the purchase. Edit swaps
+ * the details for the form in place. The label as it prints (#366) is a card in the side column
+ * from md, and a Label row in the details on a phone, which opens it.
  */
 import { shownRange } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -13,6 +14,7 @@ import { Disclosure, DisclosurePanel, Heading, Button as RAButton } from 'react-
 import { inventoryApi } from '@/api/inventory/queries';
 import { OwnCodesSection } from '@/components/codes/own-codes';
 import { KeepAtLeastSection } from '@/components/consumables/lazy';
+import { readableKey } from '@/components/history/labels';
 import { useOfferUndo } from '@/components/history/undo';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
 import { Pill, Section } from '@/components/page';
@@ -51,32 +53,17 @@ export function Overview({
   const labels = moduleOn('labels') && can('labels.use') && !!thing.shortCode;
   const { t } = useLingui();
   const editing = editor.session !== null;
+  const rows = useDetailRows({ onSplit, onLabel: labels && !wide ? onLabel : undefined });
+  const phoneEdit = can('things.edit') && !editing && !wide;
   return (
     // Two columns once the page's column has room for both, not by the window alone: the place
     // tree beside the page (#505) and the docked assistant narrow it.
     <div className="@container">
       <div className="grid items-start gap-5 lg:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid min-w-0 gap-5">
-          <Section
-            title={<Trans>Details</Trans>}
-            action={
-              can('things.edit') && !editing && !wide ? (
-                <Button variant="secondary" size="small" onPress={editor.start}>
-                  <PencilIcon className="size-4" />
-                  <Trans>Edit</Trans>
-                </Button>
-              ) : undefined
-            }
-          >
-            {editing ? (
-              <EditForm editor={editor} />
-            ) : (
-              <Details onSplit={onSplit} onLabel={labels && !wide ? onLabel : undefined} />
-            )}
-          </Section>
-          <ThingTags />
-          {!editing && Object.keys(thing.archivedCustom).length ? <Archived /> : null}
-          {thing.notes && !editing ? (
+          {/* The owner's own words lead (#671). Only a note with something in it: a blank one
+              leaves no section and no gap. The form has the notes while editing. */}
+          {thing.notes?.trim() && !editing ? (
             <Section title={t`Notes`}>
               <p
                 dir="auto"
@@ -86,6 +73,25 @@ export function Overview({
               </p>
             </Section>
           ) : null}
+          {/* #672: only rows with a value; with none left, no section, as for notes. A writer always
+              has the Size row (the one way to add a size), so a phone keeps its Edit here. */}
+          {editing || rows.length > 0 ? (
+            <Section
+              title={<Trans>Details</Trans>}
+              action={
+                phoneEdit ? (
+                  <Button variant="secondary" size="small" onPress={editor.start}>
+                    <PencilIcon className="size-4" />
+                    <Trans>Edit</Trans>
+                  </Button>
+                ) : undefined
+              }
+            >
+              {editing ? <EditForm editor={editor} /> : <Details rows={rows} />}
+            </Section>
+          ) : null}
+          <ThingTags />
+          {!editing && Object.keys(thing.archivedCustom).length ? <Archived /> : null}
         </div>
         <div className="grid min-w-0 gap-5">
           {labels && wide ? <LabelCard /> : null}
@@ -105,15 +111,24 @@ export function Overview({
   );
 }
 
-function Details({
+/** Text with something in it, or null: a value of only spaces is no value (#672). */
+const filled = (text: string | null | undefined) => (text?.trim() ? text : null);
+
+/**
+ * The Details rows that have a value (#672). No value: null, an empty or blank text, an empty
+ * list, no type, no size, never seen. A value someone chose shows, even 0 or No. Quantity 1 is
+ * the default and says nothing, so it shows only when it isn't 1 (0 included). A writer keeps
+ * the Size row with "Add a size": the Edit form has no size, so it is the one way to give one.
+ */
+function useDetailRows({
   onSplit,
   onLabel,
 }: {
   onSplit?: (() => void) | undefined;
   onLabel?: (() => void) | undefined;
-}) {
+}): ReactNode[] {
   const { thing, can } = useThingCtx();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const fmt = useFormat();
   const typeName = useTypeName();
   const fieldLabel = useFieldLabel();
@@ -128,7 +143,7 @@ function Details({
       </KV>,
     );
   };
-  add('type', t`Type`, typeName(thing.type));
+  add('type', t`Type`, thing.type ? typeName(thing.type) : null);
   add(
     'quantity',
     t`Quantity`,
@@ -147,20 +162,37 @@ function Details({
   add(
     'brand',
     t`Brand`,
-    thing.brand ? (
+    thing.brand && filled(thing.brand.name) ? (
       <span>
         <BrandMark brand={thing.brand} className="me-1.5" />
         <Bidi>{thing.brand.name}</Bidi>
       </span>
     ) : null,
   );
-  add('model', t`Model`, thing.model ? <Bidi>{thing.model}</Bidi> : null);
-  add('serial', t`Serial number`, thing.serial ? <Printed>{thing.serial}</Printed> : null);
-  add('barcode', t`Barcode`, thing.barcode ? <Printed>{thing.barcode}</Printed> : null);
-  add('colour', t`Colour`, thing.colour ? <Bidi>{thing.colour}</Bidi> : null);
+  add('model', t`Model`, filled(thing.model) ? <Bidi>{thing.model}</Bidi> : null);
+  add('serial', t`Serial number`, filled(thing.serial) ? <Printed>{thing.serial}</Printed> : null);
+  add('barcode', t`Barcode`, filled(thing.barcode) ? <Printed>{thing.barcode}</Printed> : null);
+  add('colour', t`Colour`, filled(thing.colour) ? <Bidi>{thing.colour}</Bidi> : null);
   add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
-  // #484: its real size; writers may add one (nothing nags anyone else).
-  add('size', t`Size`, thing.size || can('things.edit') ? <SizeValue /> : null);
+  // #484: its real size; writers may add one (nothing nags anyone else). Beside a field of the
+  // type's own that reads "Size" too, it reads "Dimensions", so the two rows differ (#709),
+  // unless a field already reads "Dimensions" (the built-in furniture's, in a child type).
+  // Labels as the reader reads them, so a built-in's translation counts in every language.
+  const sized = !!(thing.size?.outside || thing.size?.inside);
+  const sizeWord = t`Size`;
+  const dimensionsWord = t`Dimensions`;
+  const fieldReads = (word: string) =>
+    thing.fields.some(
+      (f) =>
+        !f.secret &&
+        !f.archivedAt &&
+        fieldLabel(f).trim().localeCompare(word, i18n.locale, { sensitivity: 'accent' }) === 0,
+    );
+  add(
+    'size',
+    fieldReads(sizeWord) && !fieldReads(dimensionsWord) ? dimensionsWord : sizeWord,
+    sized || can('things.edit') ? <SizeValue /> : null,
+  );
   // #373: gear in a rack: its units there, or not placed yet.
   add('rack', t`In the rack`, thing.rack ? <RackValue /> : null);
   add(
@@ -172,17 +204,21 @@ function Details({
       </Link>
     ) : null,
   );
-  const aliases = Object.values(thing.aliases).flat();
+  const aliases = Object.values(thing.aliases).flat().filter(filled);
   add('aliases', t`Also called`, aliases.length ? <Bidi>{aliases.join(sep())}</Bidi> : null);
   add('expires', t`Expires`, thing.expiresOn ? fmt.day(thing.expiresOn) : null);
   add(
     'manual',
     t`Manual`,
-    thing.manualUrl
+    filled(thing.manualUrl)
       ? fieldValue({ kind: 'url', unit: null, key: 'manual' }, thing.manualUrl)
       : null,
   );
-  add('acquiredFrom', t`Came from`, thing.acquiredFrom ? <Bidi>{thing.acquiredFrom}</Bidi> : null);
+  add(
+    'acquiredFrom',
+    t`Came from`,
+    filled(thing.acquiredFrom) ? <Bidi>{thing.acquiredFrom}</Bidi> : null,
+  );
   for (const f of thing.fields
     .filter((x) => !x.secret && !x.archivedAt)
     .sort((a, b) => a.sort - b.sort)) {
@@ -214,14 +250,19 @@ function Details({
       </Button>
     ) : null,
   );
-  if (rows.length === 0)
-    return (
-      <p className="m-0 text-small text-ink-3">
-        <Trans>Nothing recorded yet.</Trans>
-      </p>
-    );
-  // Fields the type has but that are still empty, as a gentle prompt for writers.
-  const empty = editableFields(thing.fields).filter((f) => thing.custom[f.key] == null).length;
+  return rows;
+}
+
+function Details({ rows }: { rows: ReactNode[] }) {
+  const { thing, can } = useThingCtx();
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const fieldValue = useFieldValue();
+  // Fields the type has but that are still empty, as a gentle prompt for writers: the ones the
+  // rows leave out for having no value (#672), blank text and lists of blanks included.
+  const empty = editableFields(thing.fields).filter(
+    (f) => fieldValue(f, thing.custom[f.key]) === null,
+  ).length;
   return (
     <>
       <KeyValues label={t`Details`}>{rows}</KeyValues>
@@ -240,6 +281,14 @@ function Archived() {
   const fmt = useFormat();
   const fieldLabel = useFieldLabel();
   const entries = Object.entries(thing.archivedCustom);
+  // #709: the name the server vouches for; with none, the key itself, never the name of a
+  // built-in field that happens to share it. A server before 1.14.15 sends no names.
+  const nameOf = (key: string) => {
+    const known = thing.archivedLabels?.[key];
+    if (!known) return fieldLabel({ label: null, labelKey: key, key });
+    if (known.label || known.labelKey) return fieldLabel({ ...known, key });
+    return readableKey(key);
+  };
   return (
     <Disclosure className="grid gap-2">
       <Heading className="m-0">
@@ -259,7 +308,7 @@ function Archived() {
         </p>
         <KeyValues label={t`Archived fields`}>
           {entries.map(([key, value]) => (
-            <KV key={key} label={fieldLabel({ label: null, labelKey: key, key })}>
+            <KV key={key} label={nameOf(key)}>
               <Bidi>{Array.isArray(value) ? value.join(', ') : String(value)}</Bidi>
             </KV>
           ))}
