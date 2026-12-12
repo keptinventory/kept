@@ -20,7 +20,14 @@ import { RoomViewSchema, roomViews } from '../room/view.js';
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
-import { type PathStep, rowsOf, type ThingRow, ThingRowSchema } from '../things/view.js';
+import { type ResolvedFieldView, resolvedFields } from '../things/fields.js';
+import {
+  type PathStep,
+  rowsOf,
+  shownCustomKeys,
+  type ThingRow,
+  ThingRowSchema,
+} from '../things/view.js';
 
 // The review inbox on the wire (D18, D19, D36, D175, D191). The web
 // contract is apps/web/src/api/capture/types.ts "inbox": InboxItem, InboxPage, InboxParams.
@@ -477,7 +484,8 @@ type ThingExtra = {
   keep_at_least: number | null;
   acquired_from: string | null;
   size: unknown;
-  custom_set: number;
+  type_id: string | null;
+  custom: Record<string, unknown> | null;
 };
 
 type ExtractionRow = CallRow & {
@@ -569,6 +577,7 @@ export async function itemsOf(
     rows.set(r.id, r);
   }
   const extras = new Map<string, ThingExtra>();
+  const customSet = new Map<string, number>();
   const photos = new Map<string, { fileId: string; thumbUrl: string | null }[]>();
   if (thingIds.length > 0) {
     const { rows: ex } = await client.query<ThingExtra>(
@@ -576,9 +585,7 @@ export async function itemsOf(
               t.field_status, t.barcode, t.condition, t.aliases,
               t.belongs_to_person_id AS person_id, p.display_name AS person_name, t.manual_url,
               t.expires_on::text AS expires_on, r.min_quantity::float8 AS keep_at_least,
-              t.acquired_from, t.size,
-              (SELECT count(*)::int FROM jsonb_each(coalesce(t.custom, '{}'::jsonb)) e
-                WHERE e.value NOT IN ('null'::jsonb, '""'::jsonb, '[]'::jsonb)) AS custom_set
+              t.acquired_from, t.size, t.type_id, t.custom
          FROM public.things t LEFT JOIN public.brands b ON b.id = t.brand_id
          LEFT JOIN public.people p ON p.id = t.belongs_to_person_id
          LEFT JOIN public.stock_rules r ON r.thing_id = t.id
@@ -586,6 +593,20 @@ export async function itemsOf(
       [thingIds],
     );
     for (const r of ex) extras.set(r.id, r);
+    // A type's own fields are counted as the thing page shows them: by the caller's gate
+    // (money only where it shows), live and not secret, with a value (#730).
+    const where = new Map(items.flatMap((i) => (i.thing_id ? [[i.thing_id, i.location_id]] : [])));
+    const typeFields = new Map<string, ResolvedFieldView[]>();
+    for (const r of ex) {
+      const gate = gates.get(where.get(r.id) ?? '');
+      if (!gate || !r.type_id || !r.custom) continue;
+      let fields = typeFields.get(r.type_id);
+      if (!fields) {
+        fields = await resolvedFields(client, r.type_id);
+        typeFields.set(r.type_id, fields);
+      }
+      customSet.set(r.id, shownCustomKeys(gate, fields, r.custom).length);
+    }
     const { rows: ph } = await client.query<{ thing_id: string; file_id: string }>(
       `SELECT a.thing_id, a.file_id FROM public.attachments a
         WHERE a.thing_id = ANY ($1::uuid[]) AND a.role = 'photo' AND a.file_id IS NOT NULL
@@ -840,7 +861,7 @@ export async function itemsOf(
         keepAtLeast: extra.keep_at_least,
         acquiredFrom: extra.acquired_from,
         size: sizeForView(extra.size),
-        customSet: extra.custom_set,
+        customSet: customSet.get(row.id) ?? 0,
         photos: photos.get(row.id) ?? [],
         fieldStatus,
       };

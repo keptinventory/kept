@@ -373,6 +373,51 @@ describe('draft_thing', () => {
     });
   });
 
+  it('counts only the type fields its page shows: no money field without Money, no archived field (#730)', async () => {
+    const tok = await token(louis, 'write', [home.id]);
+    const [type] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon) VALUES ($1, 'Cordless drill', 'lucide:drill')
+       RETURNING id`,
+      [home.accountId],
+    );
+    await own(
+      db,
+      `INSERT INTO public.type_fields (owner_account_id, type_id, key, label, kind, archived_at)
+       VALUES ($1, $2, 'voltage', 'Voltage', 'number', NULL),
+              ($1, $2, 'worth', 'Worth', 'money', NULL),
+              ($1, $2, 'old_code', 'Old code', 'text', now())`,
+      [home.accountId, type?.id],
+    );
+    const data = await drafted(asToken(louis, tok), { items: [{ name: 'Drill driver' }] });
+    const id = data.things[0].id as string;
+    await own(db, `UPDATE public.things SET type_id = $2, custom = $3 WHERE id = $1`, [
+      id,
+      type?.id,
+      JSON.stringify({ voltage: 18, worth: '120', old_code: 'X1' }),
+    ]);
+    expect((await listed(louis, id))?.thing?.customSet).toBe(2);
+    const money = async (enabled: boolean) =>
+      own(
+        db,
+        `INSERT INTO public.location_modules (location_id, module, enabled) VALUES ($1, 'money', $2)
+         ON CONFLICT (location_id, module) DO UPDATE SET enabled = EXCLUDED.enabled`,
+        [home.id, enabled],
+      );
+    const [was] = await own<{ enabled: boolean }>(
+      db,
+      `SELECT enabled FROM public.location_modules WHERE location_id = $1 AND module = 'money'`,
+      [home.id],
+    );
+    expect(was?.enabled).toBe(true);
+    await money(false);
+    try {
+      expect((await listed(louis, id))?.thing?.customSet).toBe(1);
+    } finally {
+      await money(true);
+    }
+  });
+
   it('accept makes it a thing with every field, through the Inbox’s own accept, and confirms its purchase', async () => {
     const tok = await token(louis, 'write', [home.id]);
     const data = await drafted(asToken(louis, tok), { items: [kettle({ quantity: 3 })] });
