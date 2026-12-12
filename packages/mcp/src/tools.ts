@@ -419,7 +419,9 @@ const thingFields = {
   barcode: z.string().max(64),
   colour: z.string().max(60),
   condition: z.enum(CONDITIONS),
-  notes: z.string().max(2000).describe('Only what no other field holds'),
+  // "Markdown works" (#613): the app renders a thing's notes; short, as every character here
+  // is sent to the assistant's model (assistant/prompt.test.ts).
+  notes: z.string().max(2000).describe('Only what no other field holds; Markdown works'),
   aliases: z.array(shortText(200)).max(20).describe('Other names for it'),
   tags: z
     .array(shortText(60))

@@ -319,6 +319,13 @@ describe('TOOL_DEFS', () => {
     }
   });
 
+  it('tells a client that a thing’s notes take Markdown, in every tool that sets them (#613)', () => {
+    for (const name of ['add_thing', 'update_thing', 'draft_thing'] as const) {
+      const json = JSON.stringify(z.toJSONSchema(TOOL_DEFS[name].input, { io: 'input' }));
+      expect(json, name).toMatch(/"notes":\{[^}]*Markdown works/);
+    }
+  });
+
   it('keeps user-written names under untrusted in outputs', () => {
     const json = JSON.stringify(z.toJSONSchema(TOOL_DEFS.where_is.output));
     expect(json).toContain('"untrusted"');
