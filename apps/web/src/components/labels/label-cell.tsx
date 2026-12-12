@@ -7,7 +7,8 @@
  * language (D143); the name and place take their own direction (`dir=auto`) and the browser
  * shapes Arabic (D97). A compact stock prints the QR and code only; tape prints the code large and
  * the name, with a QR only where the tape is wide enough, the code in a column of its own where it
- * isn't (#303). The place prints only while the person's "Print the place" is on (#695).
+ * isn't (#303). The place prints only while the person's "Print the place" is on (#695), or
+ * where a label webhook will print it (`printPlace`).
  *
  * The name and place are never cut: fit.ts wraps them into lines and steps the font down to the
  * readable minimum, and each line is set as its own block, so the preview, the print and the
@@ -29,6 +30,7 @@ export function LabelCell({
   stock,
   encode,
   measure,
+  printPlace,
 }: {
   label: LabelCellContent;
   stock: LabelStock;
@@ -36,11 +38,14 @@ export function LabelCell({
   encode: Encode | null;
   /** How the name and place are measured (`useLabelMeasure`). */
   measure: TextMeasure;
+  /** Whether the place prints, when not the person's "Print the place" (a label webhook always sends it). */
+  printPlace?: boolean;
 }) {
   const m = cellMetrics(stock);
   const value = qrValue(label, useQrContent());
   // "Print the place" (print-place.ts): off, the name has the column to itself.
-  const place = usePrintPlace();
+  const chosen = usePrintPlace();
+  const place = printPlace ?? chosen;
   const qr = useMemo(() => {
     if (!encode || m.qr === 0) return null;
     const matrix = qrMatrix(encode, value);
