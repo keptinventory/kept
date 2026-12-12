@@ -155,6 +155,12 @@ de lado mantiene su tamaño hasta que alguien toca **Listo** en **Organizar**, l
 eso provoca que se solape con la siguiente habitación). Para mantener esos tamaños, no organice el mapa hasta que
 vuelva a la versión 1.14.4.
 
+Desde la versión 1.14.15 hasta la 1.14.14: la 1.14.14 conoce seis tipos de canal, sin Discord ni
+Slack. Su **Configuración → Yo → Notificaciones** no puede mostrar un canal de Discord o Slack, así
+que la página no carga para quien tenga uno, y esos canales no envían nada. Antes de volver atrás,
+pide a cada persona que quite allí sus canales de Discord y Slack; podrá añadirlos de nuevo en la
+1.14.15.
+
 ## Actualizaciones mayores de Postgres
 
 El archivo Compose de Kept fija Postgres 18 por resumen, y sus actualizaciones de dependencia nunca proponen un

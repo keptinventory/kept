@@ -152,6 +152,11 @@ Dal 1.14.4 al 1.14.3: la mappa del 1.14.3 ha un minimo di 1 m. Una stanza di men
 finché qualcuno non tocca **Fatto** in **Sistema**, che la salva a 1 m (o rifiuta, se questo la fa
 sovrapporre alla stanza successiva). Per conservare quelle dimensioni, non sistemare la mappa finché non sei tornato al 1.14.4.
 
+Dal 1.14.15 al 1.14.14: il 1.14.14 conosce sei tipi di canale, senza Discord e Slack. La sua pagina
+**Impostazioni → Profilo → Notifiche** non può mostrare un canale Discord o Slack, quindi non si
+carica per chi ne ha uno, e quei canali non inviano nulla. Prima di tornare indietro, fai rimuovere
+a ogni persona lì i suoi canali Discord e Slack; potrà aggiungerli di nuovo sul 1.14.15.
+
 ## Major upgrade di Postgres
 
 Il file Compose di Kept fissa Postgres 18 per digest, e i suoi aggiornamenti delle dipendenze non propongono mai un major

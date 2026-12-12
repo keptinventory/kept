@@ -151,6 +151,11 @@ Từ 1.14.4 về 1.14.3: bản đồ của 1.14.3 có tối thiểu 1 m. Phòng 
 cho đến khi ai đó bấm **Xong** trong **Sắp xếp**, lúc đó nó lưu ở 1 m (hoặc từ chối, nếu điều đó làm nó
 chồng lên phòng kế tiếp). Để giữ những kích thước đó, đừng sắp xếp bản đồ cho đến khi bạn quay lại 1.14.4.
 
+Từ 1.14.15 về 1.14.14: 1.14.14 biết sáu loại kênh, không có Discord và Slack. Trang
+**Cài đặt → Tôi → Thông báo** của nó không hiển thị được kênh Discord hay Slack, nên ai có một kênh
+như vậy sẽ không tải được trang, và các kênh đó không gửi gì. Trước khi quay về, hãy nhờ từng người
+gỡ các kênh Discord và Slack của họ ở đó; họ có thể thêm lại trên 1.14.15.
+
 ## Nâng cấp Postgres major
 
 File Compose của Kept ghim Postgres 18 theo digest, và cập nhật phụ thuộc của nó không bao giờ đề xuất

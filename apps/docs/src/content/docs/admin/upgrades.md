@@ -153,6 +153,11 @@ From 1.14.4 back to 1.14.3: 1.14.3's map has a 1 m minimum. A room under 1 m a s
 until someone taps **Done** in **Arrange**, which saves it at 1 m (or refuses, if that makes it
 overlap the next room). To keep those sizes, don't arrange the map until you are back on 1.14.4.
 
+From 1.14.15 back to 1.14.14: 1.14.14 knows six channel kinds, without Discord and Slack. Its
+**Settings → Me → Notifications** can't show a Discord or Slack channel, so for anyone who has one
+the page fails to load, and those channels send nothing. Before rolling back, have each person
+remove their Discord and Slack channels there; they can add them again on 1.14.15.
+
 ## Postgres major upgrades
 
 Kept's Compose file pins Postgres 18 by digest, and its dependency updates never propose a major
