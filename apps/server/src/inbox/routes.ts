@@ -54,11 +54,12 @@ import { InboxItemSchema, InboxPageSchema, InboxQuery, listInbox } from './view.
 // POST /api/v1/inbox/:id/reading {action, value?, takenAt?, offset?} → {} ({item} still waiting)
 // POST /api/v1/inbox/:id/restore                                 → {outcome}
 // POST /api/v1/inbox/:id/dismiss                                 → {}
-// POST /api/v1/inbox/:id/discard                                 → {undo?}
+// POST /api/v1/inbox/:id/discard                                 → {undo?} ({} for a receipt)
 //
 // Every POST on an item takes the item's `rowVersion` as If-Match. An undoable write answers
 // X-Kept-Audit-Event (http/write.ts): a bulk action's `inbox.bulk` event (one per location
-// it spans), a discard's `thing.trash`, an accept's `thing.update`.
+// it spans), a draft's discard's `thing.trash`, an accept's `thing.update`. A receipt's discard
+// deletes its draft purchase and has no undo.
 
 const Params = z.object({ id: z.uuid() });
 const ActionResult = z.object({

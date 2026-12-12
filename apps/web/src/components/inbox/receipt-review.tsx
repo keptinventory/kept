@@ -24,6 +24,7 @@ import { Notice, Pill } from '@/components/page';
 import { CurrencyPicker, RegistryPicker } from '@/components/things/pickers';
 import { useMoney } from '@/components/things/values';
 import { Button } from '@/components/ui/button';
+import { useConfirm } from '@/components/ui/confirm';
 import { DatePicker } from '@/components/ui/date-picker';
 import { TextField } from '@/components/ui/text-field';
 import { amountText, readAmount } from '@/lib/amount';
@@ -48,6 +49,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
   const { t } = useLingui();
   const money = useMoney();
   const { run, busy } = useInboxRun();
+  const confirm = useConfirm();
   const r = item.receipt;
   const accountId = location?.ownerAccountId ?? '';
   const vendors = useQuery({
@@ -150,8 +152,22 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
       done: t`Accepted the receipt`,
     });
   };
+  const discard = async () => {
+    if (blocked) return;
+    const ok = await confirm({
+      title: t`Discard this receipt?`,
+      body: t`Its photos and what was read from them go too. This can't be undone.`,
+      confirmLabel: t`Discard`,
+      destructive: true,
+    });
+    if (ok)
+      void run(() => captureApi.inboxDiscard(item.id, item.rowVersion), {
+        done: t`Discarded the receipt`,
+      });
+  };
   useItemKeys(item.id, {
     accept,
+    drop: () => void discard(),
     link_receipt_line: () => {
       const radio =
         linesRef.current?.querySelector<HTMLInputElement>('input[type="radio"]:checked') ??
@@ -210,6 +226,15 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
             ) : (
               <Trans>Accept the receipt</Trans>
             )}
+          </Button>
+          <Button
+            size="small"
+            variant="secondary"
+            isDisabled={!!blocked}
+            aria-keyshortcuts="D"
+            onPress={() => void discard()}
+          >
+            <Trans>Discard</Trans>
           </Button>
           <BlockedReason reason={blockedReason} />
         </>
