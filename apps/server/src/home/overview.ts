@@ -211,7 +211,8 @@ async function loans(client: pg.ClientBase) {
   return rows[0] ?? { counts: [], top: [] };
 }
 
-/** Uncertain things per location, and the most recently flagged one and the longest unseen. */
+/** Uncertain things per location, and the most recently flagged one and the longest unseen;
+ * drafts left out (#730), as Home's counts leave them. */
 async function things(client: pg.ClientBase) {
   const { rows } = await client.query<{
     counts: { location_id: string; n: number }[];
@@ -221,17 +222,19 @@ async function things(client: pg.ClientBase) {
     `SELECT
        (SELECT coalesce(json_agg(c), '[]'::json) FROM (
           SELECT t.location_id, count(*)::int AS n FROM public.things t
-           WHERE t.deleted_at IS NULL AND t.location_uncertain AND ${notHidden('t.location_id')}
+           WHERE t.deleted_at IS NULL AND t.location_uncertain AND t.review_state <> 'draft'
+             AND ${notHidden('t.location_id')}
            GROUP BY t.location_id) c)
          AS counts,
        (SELECT json_build_object('location_id', t.location_id, 'name', t.name)
           FROM public.things t
-         WHERE t.deleted_at IS NULL AND t.location_uncertain AND ${notHidden('t.location_id')}
+         WHERE t.deleted_at IS NULL AND t.location_uncertain AND t.review_state <> 'draft'
+           AND ${notHidden('t.location_id')}
          ORDER BY t.updated_at DESC, t.id LIMIT 1) AS uncertain,
        (SELECT json_build_object('location_id', t.location_id, 'name', t.name,
                                  'last_seen_at', t.last_seen_at)
           FROM public.things t JOIN public.locations l ON l.id = t.location_id
-         WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use'
+         WHERE t.deleted_at IS NULL AND t.lifecycle = 'in_use' AND t.review_state <> 'draft'
            AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months)
            AND ${notHidden('t.location_id')}
          ORDER BY t.last_seen_at, t.id LIMIT 1) AS unseen`,

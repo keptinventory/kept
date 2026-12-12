@@ -419,9 +419,10 @@ const thingFields = {
   barcode: z.string().max(64),
   colour: z.string().max(60),
   condition: z.enum(CONDITIONS),
-  // "Markdown works" (#613): the app renders a thing's notes; short, as every character here
-  // is sent to the assistant's model (assistant/prompt.test.ts).
-  notes: z.string().max(2000).describe('Only what no other field holds; Markdown works'),
+  // "Markdown works" (#613): the app renders a thing's notes; the description is short, as every
+  // character of it is sent to the assistant's model (assistant/prompt.test.ts). As long as the
+  // app takes (things/validate.ts); the model never sees the length.
+  notes: z.string().max(5000).describe('Only what no other field holds; Markdown works'),
   aliases: z.array(shortText(200)).max(20).describe('Other names for it'),
   tags: z
     .array(shortText(60))
@@ -515,7 +516,7 @@ const updateFields = z
     custom,
     ...nullable(clearable),
     acquired_from: z.string().max(200).nullable().describe('Where it came from'),
-    provenance_notes: z.string().max(2000).nullable(),
+    provenance_notes: z.string().max(5000).nullable(),
     // #373: gear in a rack, as the thing page's position sheet sets it (the service checks the
     // ranges: the assistant's tools have a size budget).
     rack_units: rackFields.rack_units.nullable(),
@@ -530,7 +531,7 @@ const updateFields = z
         on_receipt: shortText(300),
         price: z.string().max(40).nullable(),
         currency: z.string().max(8),
-        notes: z.string().max(2000).nullable(),
+        notes: z.string().max(5000).nullable(),
       })
       .partial(),
   })

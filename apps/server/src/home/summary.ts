@@ -16,7 +16,7 @@ import { notHidden } from '../locations/hidden.js';
 // - lentOut, borrowedIn: open loans on live things, drafts left out (#730), null where Lending
 //   is off;
 // - lowStock: things in use below their minimum, null where Consumables is off;
-// - uncertain, longUnseen (the location's own months), unplaced (drafts left out);
+// - uncertain, longUnseen (the location's own months), unplaced: drafts left out of each;
 // - things: the things in use, as a location card counts them, drafts left out: a draft waiting
 //   in the Inbox isn't in the inventory until a person accepts it (#730, D412).
 // A null is "doesn't apply here", never zero; a total sums the locations where it applies.
@@ -92,8 +92,9 @@ export async function summaryOf(client: pg.ClientBase): Promise<SummaryResponse>
                 AS things,
               count(*) FILTER (WHERE pl.is_unplaced AND t.review_state <> 'draft')::int
                 AS unplaced,
-              count(*) FILTER (WHERE t.location_uncertain)::int AS uncertain,
-              count(*) FILTER (WHERE t.lifecycle = 'in_use'
+              count(*) FILTER (WHERE t.location_uncertain AND t.review_state <> 'draft')::int
+                AS uncertain,
+              count(*) FILTER (WHERE t.lifecycle = 'in_use' AND t.review_state <> 'draft'
                 AND t.last_seen_at < now() - make_interval(months => l.long_unseen_months))::int
                 AS long_unseen
          FROM public.things t

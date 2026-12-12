@@ -71,8 +71,25 @@ export function safeHref(
   }
   if (!protocols.includes(url.protocol)) return null;
   if (url.protocol !== 'mailto:' && !url.hostname) return null;
+  // An email link goes to one address in plain sight: not none (`mailto:?to=…`), not several, not
+  // one with a recipient hidden in the query (`?to=`, `?cc=`, `?bcc=`). A subject or body may stay.
+  if (url.protocol === 'mailto:') {
+    let address = url.pathname;
+    try {
+      address = decodeURIComponent(address);
+    } catch {
+      // Shown as written.
+    }
+    if (!ONE_ADDRESS.test(address)) return null;
+    for (const key of url.searchParams.keys()) if (RECIPIENT.test(key)) return null;
+  }
   return url.href;
 }
+
+// Plain ASCII only: an address is shown decoded after its link, and a lookalike letter in it
+// (`help@myb%D0%B0nk.com`) would read as the real one.
+const ONE_ADDRESS = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+$/;
+const RECIPIENT = /^(to|cc|bcc)$/i;
 
 // ---------------------------------------------------------------------------------------------
 // Blocks

@@ -242,6 +242,42 @@ describe('GET /api/v1/summary', () => {
     }
   });
 
+  it('leaves drafts out of uncertain and long unseen too, and out of what Home names for them (#730)', async () => {
+    const home0 = ok(await call(t, '/api/v1/home', { as: ibrahim })) as unknown as HomeResponse;
+    const overview = async () => ok(await call(t, '/api/v1/home/overview', { as: ibrahim }));
+    const overview0 = await overview();
+    const before = await summary(ibrahim);
+    // A draft flagged uncertain just now (Home's overview would name it as the latest), and one
+    // not seen for years (it would be the longest unseen).
+    const lamp = await createThing(t, ibrahim, garage, { name: 'Draft lamp' });
+    const jack = await createThing(t, ibrahim, garage, { name: 'Draft jack' });
+    await own(
+      db,
+      `UPDATE public.things SET review_state = 'draft', location_uncertain = true,
+              updated_at = now() + interval '1 hour'
+        WHERE id = $1`,
+      [lamp.id],
+    );
+    await own(
+      db,
+      `UPDATE public.things SET review_state = 'draft', last_seen_at = now() - interval '20 years'
+        WHERE id = $1`,
+      [jack.id],
+    );
+    try {
+      expect(await overview()).toEqual(overview0);
+      const after = await summary(ibrahim);
+      expect(after.locations.find((l) => l.id === garage.id)?.counts).toEqual(
+        before.locations.find((l) => l.id === garage.id)?.counts,
+      );
+      expect(after.totals).toEqual(before.totals);
+      const home1 = ok(await call(t, '/api/v1/home', { as: ibrahim })) as unknown as HomeResponse;
+      expect(home1.attention).toEqual(home0.attention);
+    } finally {
+      await own(db, 'DELETE FROM public.things WHERE id = ANY ($1::uuid[])', [[lamp.id, jack.id]]);
+    }
+  });
+
   it('shows only the locations the caller can see', async () => {
     const tal = await summary(talia);
     expect(tal.locations.map((l) => l.id).sort()).toEqual(

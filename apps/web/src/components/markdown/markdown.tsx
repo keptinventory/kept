@@ -43,20 +43,79 @@ function wordsOf(nodes: Inline[]): string {
     .join('');
 }
 
+// What an address is written with, all of it. Words split at spaces only; a piece with anything
+// else in it (an invisible or direction character, a letter of another script, `;`, `(`, a
+// backslash) names nothing, so a label can't make one address read as another.
+const ADDRESS = /^[a-z0-9.\-_~:/?#@!$&+=%]+$/;
+// Only a plain space, tab or line break separates words. JavaScript's `\s` also takes spaces a
+// reader can't see (U+FEFF, the hair and thin spaces), which would split one address in two.
+const SPACE = /[ \t\n\r]+/;
+// Brackets, quotes and sentence punctuation around an address are not part of it.
+const OPEN = '([<"\'';
+const CLOSE = ')]>"\'.,:;!?';
+
+/** Each address written in the words, lower case, without what is around it. */
+function addresses(words: string): string[] {
+  const out: string[] = [];
+  for (const piece of words.toLowerCase().split(SPACE)) {
+    // A loop, not a regex: a run of dots costs no more than its length.
+    let start = 0;
+    let end = piece.length;
+    while (start < end && OPEN.includes(piece.charAt(start))) start++;
+    while (end > start && CLOSE.includes(piece.charAt(end - 1))) end--;
+    const address = piece.slice(start, end);
+    if (address && ADDRESS.test(address)) out.push(address);
+  }
+  return out;
+}
+
+/**
+ * Whether the words name the web host on its own, read as a person reads an address: the host
+ * is what comes before the first `/`, `?` or `#`, after `http://` or `https://` (only those:
+ * `mybank.com://evil.co` names mybank.com, not evil.co). So `mybank.com/evil.co`,
+ * `mybank.com?u=evil.co` and `support.apple.com` name mybank.com and support.apple.com, never
+ * evil.co or le.com. An address with an `@` names no host: `mybank.com@evil.co` goes to evil.co.
+ * One leading `www.` is the same site. `URL.host` is ASCII (punycode), so a label written with
+ * lookalike letters never matches, and the host is shown.
+ */
+function namesHost(words: string, host: string): boolean {
+  const site = host.replace(/^www\./, '');
+  return addresses(words).some((a) => {
+    const said = a.replace(/^https?:\/\//, '').split(/[/?#]/)[0] ?? '';
+    return !said.includes('@') && said.replace(/^www\./, '') === site;
+  });
+}
+
+/** Whether the words name the email address on its own (`mailto:` and a query aside). */
+function namesAddress(words: string, address: string): boolean {
+  return addresses(words).some((a) => a.replace(/^mailto:/, '').split('?')[0] === address);
+}
+
 /**
  * Where a link goes, said after it when its words don't (D416): a note written by a token or an
  * assistant can label a link "Open warranty" and send it anywhere, on the thing page and on a
  * public share page. The host for a web address, the address for an email link.
  */
 function Destination({ href, words }: { href: string; words: string }) {
-  let where = '';
+  let url: URL;
   try {
-    const url = new URL(href);
-    where = url.protocol === 'mailto:' ? decodeURIComponent(url.pathname) : url.host;
+    url = new URL(href);
   } catch {
     return null;
   }
-  if (!where || words.toLowerCase().includes(where.toLowerCase())) return null;
+  const mail = url.protocol === 'mailto:';
+  let where = url.host;
+  if (mail) {
+    // An address that doesn't decode is shown as it was written.
+    try {
+      where = decodeURIComponent(url.pathname);
+    } catch {
+      where = url.pathname;
+    }
+  }
+  if (!where) return null;
+  const lower = where.toLowerCase();
+  if (mail ? namesAddress(words, lower) : namesHost(words, lower)) return null;
   return (
     <span className="text-ink-2">
       {' ('}

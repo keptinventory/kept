@@ -7,7 +7,8 @@
  * ahead, so a press shares in its own turn (iOS refuses a share that waited).
  *
  * With "Print the place" off (#695, labels/print-place.ts) the preview leaves the place out as the
- * print does, and a line under it says so, so the missing place is no mystery.
+ * print does, and a line under it says so, so the missing place is no mystery. With a label
+ * webhook it keeps the place: the webhook always sends it (payload.ts).
  *
  * The thing page's Label card (from md) and its Label sheet (phones) show it. On demand
  * (vite.config.ts ON_DEMAND_ENTRIES): it reads the server only.
@@ -140,7 +141,14 @@ export default function LabelPreview() {
         >
           <div style={{ zoom }}>
             <div style={{ inlineSize: `${stock.cell.w}mm`, blockSize: `${stock.cell.h}mm` }}>
-              <LabelCell label={label} stock={stock} encode={encode} measure={measure} />
+              <LabelCell
+                label={label}
+                stock={stock}
+                encode={encode}
+                measure={measure}
+                // A webhook sends the place whatever "Print the place" says: drawn as it prints.
+                printPlace={viaWebhook || place}
+              />
             </div>
           </div>
         </div>
