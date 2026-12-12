@@ -326,6 +326,23 @@ describe('TOOL_DEFS', () => {
     }
   });
 
+  it('takes notes as long as the app does: 5000 characters, in every tool that sets them', () => {
+    const loc = '01926f00-0000-7000-8000-000000000001';
+    const long = 'n'.repeat(5000);
+    const items = (notes: string) => ({ location_id: loc, items: [{ name: 'Drill', notes }] });
+    for (const name of ['add_thing', 'draft_thing'] as const) {
+      expect(TOOL_DEFS[name].input.safeParse(items(long)).success, name).toBe(true);
+      expect(TOOL_DEFS[name].input.safeParse(items(`${long}n`)).success, name).toBe(false);
+    }
+    const update = (fields: Record<string, unknown>) =>
+      TOOL_DEFS.update_thing.input.safeParse({ location_id: loc, thing_id: 'K7D2QX', fields });
+    expect(update({ notes: long }).success).toBe(true);
+    expect(update({ notes: `${long}n` }).success).toBe(false);
+    // The thing page's other notes: where it came from, and its purchase's.
+    expect(update({ provenance_notes: long }).success).toBe(true);
+    expect(update({ purchase: { notes: long } }).success).toBe(true);
+  });
+
   it('keeps user-written names under untrusted in outputs', () => {
     const json = JSON.stringify(z.toJSONSchema(TOOL_DEFS.where_is.output));
     expect(json).toContain('"untrusted"');
