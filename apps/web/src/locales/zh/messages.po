@@ -18345,6 +18345,10 @@ msgstr "下一节：{chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "下一步：<0>{title}</0>"
 
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "NFC 标签"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "每晚"
@@ -23909,6 +23913,10 @@ msgstr "要求为 {name} 启用双重验证？"
 msgid "Required"
 msgstr "必填"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "需要在 iPhone 上安装 Prepare Kept NFC Tag 快捷指令。"
+
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "重新校准比例"
@@ -26236,6 +26244,10 @@ msgstr "显示整个楼层"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "显示全屋"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "显示“写入 NFC 标签”"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32545,6 +32557,10 @@ msgstr "支持离线操作。标签领用会在同步前保持待处理状态；
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "仅在完成初始设置前有效。它会替换旧验证码并解除输错次数过多导致的锁定。需要数据库所有者的登录凭据：在 Compose 中位于 migrate 服务，在 Helm 中位于运行备份的 Pod。"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "写入 NFC 标签"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

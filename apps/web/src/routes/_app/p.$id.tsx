@@ -42,6 +42,7 @@ import {
   TrashIcon,
 } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
+import { WriteNfcTag } from '@/components/labels/write-nfc-tag';
 import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
 import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
 import {
@@ -323,7 +324,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
       ) : null}
       {canEdit && !place.isUnplaced ? (
         // #194: photos of this room, every object in them listed by AI into the inbox.
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <LinkButton
             size="small"
             variant="secondary"
@@ -333,6 +334,9 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
             <CameraIcon className="size-4" />
             <Trans>Fill from photos</Trans>
           </LinkButton>
+          {(location.effectiveModules ?? location.modules).includes('labels') ? (
+            <WriteNfcTag path={place.shortCode ? `/l/${place.shortCode}` : `/p/${place.id}`} />
+          ) : null}
         </div>
       ) : null}
 

@@ -18345,6 +18345,10 @@ msgstr "Tiếp theo: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Tiếp theo: <0>{title}</0>"
 
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "Thẻ NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Hàng đêm"
@@ -23909,6 +23913,10 @@ msgstr "Yêu cầu xác thực hai yếu tố cho {name}?"
 msgid "Required"
 msgstr "Bắt buộc"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Cần có phím tắt Prepare Kept NFC Tag trên iPhone của bạn."
+
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "Đổi tỷ lệ"
@@ -26236,6 +26244,10 @@ msgstr "Hiện toàn bộ tầng"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Hiện toàn bộ ngôi nhà"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "Hiện tùy chọn Ghi thẻ NFC"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32545,6 +32557,10 @@ msgstr "Hoạt động ngoại tuyến. Yêu cầu nhận vẫn chờ cho đến
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Chỉ có hiệu lực cho tới khi hoàn tất thiết lập. Nó thay thế mã cũ và gỡ khóa do nhập sai mã. Nó cần thông tin đăng nhập của chủ sở hữu cơ sở dữ liệu: dịch vụ migrate của Compose có thông tin này, và với Helm là pod chạy sao lưu."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Ghi thẻ NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

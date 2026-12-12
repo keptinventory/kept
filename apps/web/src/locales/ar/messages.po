@@ -18345,6 +18345,10 @@ msgstr "التالي: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "التالي: <0>{title}</0>"
 
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "ملصقات NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "ليلي"
@@ -23909,6 +23913,10 @@ msgstr "أتطلب التحقق بخطوتين في «{name}»؟"
 msgid "Required"
 msgstr "مطلوب"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "يتطلب اختصار Prepare Kept NFC Tag على iPhone."
+
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "أعد القياس"
@@ -26236,6 +26244,10 @@ msgstr "اعرض الطابق كاملًا"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "اعرض البيت كاملًا"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "إظهار خيار كتابة ملصق NFC"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32545,6 +32557,10 @@ msgstr "يعمل دون اتصال. يبقى التخصيص معلقًا حتى 
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "يعمل فقط إلى أن يكتمل الإعداد. يستبدل الرمز القديم ويرفع الحظر الناتج عن الرموز الخاطئة. ويحتاج إلى تسجيل دخول مالك قاعدة البيانات: تملكه خدمة migrate في Compose، وفي Helm الحاوية التي تشغّل النسخ الاحتياطية."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "كتابة ملصق NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

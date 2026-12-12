@@ -18345,6 +18345,10 @@ msgstr "Далі: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Далі: <0>{title}</0>"
 
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "Мітки NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Щоночі"
@@ -23909,6 +23913,10 @@ msgstr "Вимагати двофакторну автентифікацію д�
 msgid "Required"
 msgstr "Обов’язкове"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Потрібна команда Prepare Kept NFC Tag на вашому iPhone."
+
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "Змінити масштаб"
@@ -26236,6 +26244,10 @@ msgstr "Показати весь поверх"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Показати весь будинок"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "Показувати «Записати мітку NFC»"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32545,6 +32557,10 @@ msgstr "Працює офлайн. Претензія залишається в 
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Працює лише до завершення налаштування. Він замінює старий код і знімає блокування за неправильні коди. Йому потрібен вхід власника бази даних: його має сервіс migrate у Compose, а під Helm — под, що запускає резервні копії."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Записати мітку NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

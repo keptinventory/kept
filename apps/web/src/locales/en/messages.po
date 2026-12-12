@@ -18345,6 +18345,10 @@ msgstr "Next: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Next: <0>{title}</0>"
 
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "NFC tags"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Nightly"
@@ -23909,6 +23913,10 @@ msgstr "Require two-factor for {name}?"
 msgid "Required"
 msgstr "Required"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "Rescale"
@@ -26236,6 +26244,10 @@ msgstr "Show the whole floor"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Show the whole house"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "Show Write NFC tag"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32545,6 +32557,10 @@ msgstr "Works offline. The claim stays pending until it syncs; if another phone 
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Write NFC tag"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

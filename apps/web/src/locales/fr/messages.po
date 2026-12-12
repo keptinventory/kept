@@ -18345,6 +18345,10 @@ msgstr "Ensuite : {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Ensuite : <0>{title}</0>"
 
+#: src/routes/_app/settings.device.tsx
+msgid "NFC tags"
+msgstr "Tags NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Nocturne"
@@ -23909,6 +23913,10 @@ msgstr "Exiger la double authentification pour {name} ?"
 msgid "Required"
 msgstr "Obligatoire"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
+msgstr "Nécessite le raccourci Prepare Kept NFC Tag sur votre iPhone."
+
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "Remettre à l’échelle"
@@ -26236,6 +26244,10 @@ msgstr "Afficher tout l’étage"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Afficher toute la maison"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag"
+msgstr "Afficher « Écrire un tag NFC »"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32545,6 +32557,10 @@ msgstr "Fonctionne hors ligne. L’attribution reste en attente jusqu’à la sy
 #: src/components/setup-code-help.tsx
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Ne fonctionne que tant que la configuration n’est pas terminée. Remplace l’ancien code et lève le blocage dû aux codes erronés. Nécessite l’identifiant du propriétaire de la base de données : le service migrate de Compose le détient, et sous Helm, le pod qui exécute les sauvegardes."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Écrire un tag NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"
