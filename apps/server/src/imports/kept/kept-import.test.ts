@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../../test/app.js';
 import { type TestDb, testDb } from '../../../test/db.js';
 import { type TestFiles, testFiles, uniqueJpeg, upload } from '../../../test/files.js';
+import { act, draft, draftPurchase } from '../../../test/inbox.js';
 import { forgeKeptExport, stageKeptRun } from '../../../test/kept-export.js';
 import { auditOf, call, join, type Person, peopleApp, person } from '../../../test/people.js';
 import {
@@ -1413,6 +1414,116 @@ describe('the location icon (#393)', () => {
     try {
       const target = await importInto(forged, 'Home, odd icon');
       expect(await iconOf(target.id)).toBeNull();
+    } finally {
+      await forged.cleanup();
+    }
+  });
+});
+
+// #730: a draft waits in the Inbox, and its Inbox item doesn't travel (this server's open
+// decisions); the importer opens it again, so the draft can still be accepted.
+describe('drafts waiting in the Inbox (#730)', () => {
+  it('arrive with a draft Inbox item each (its draft purchase named), and a draft receipt with a receipt item', async () => {
+    const source = await createLocation(t, db, ibrahim, 'complete', 'Drafts at home');
+    // A connection's draft (#691): its purchase a draft too.
+    const lamp = await draft(t, db, ibrahim, source, {
+      name: 'Lamp',
+      body: { purchase: { purchasedOn: '2026-11-02', currency: 'EGP', price: '900' } },
+      payload: { source: { kind: 'connection', tokenId: newId() } },
+    });
+    const [line] = await own<{ purchase_id: string }>(
+      db,
+      `SELECT pl.purchase_id FROM public.things t
+         JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id WHERE t.id = $1`,
+      [lamp.thingId],
+    );
+    await own(db, `UPDATE public.purchases SET review_state = 'draft' WHERE id = $1`, [
+      line?.purchase_id,
+    ]);
+    // A capture's draft, with no purchase; a thing already accepted; a draft receipt.
+    const kettle = await draft(t, db, ibrahim, source, { name: 'Kettle' });
+    const mixer = await createThing(t, ibrahim, source, { name: 'Mixer' });
+    const receipt = await draftPurchase(db, source, [{ description: 'Batteries' }]);
+
+    const forged = await forgeKeptExport(db, {
+      userId: ibrahim.userId,
+      locationId: source.id,
+      files,
+    });
+    try {
+      const target = await newTarget('Drafts, moved');
+      const runId = await stageKeptRun(db, files, forged, {
+        userId: alfred.userId,
+        locationId: target.id,
+      });
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect(await runOf(runId)).toMatchObject({ status: 'done', error: null });
+      const map = new Map(
+        (
+          await own<{ source_id: string; entity_id: string }>(
+            db,
+            `SELECT source_id, entity_id FROM public.import_source_ids
+              WHERE run_id = $1 AND entity_type IN ('thing', 'purchase')`,
+            [runId],
+          )
+        ).map((r) => [r.source_id, r.entity_id]),
+      );
+      const items = await own<{
+        id: string;
+        kind: string;
+        thing_id: string | null;
+        purchase_id: string | null;
+        created_by: string;
+        resolved_at: Date | null;
+      }>(
+        db,
+        `SELECT id, kind, thing_id, purchase_id, created_by, resolved_at FROM public.inbox_items
+          WHERE location_id = $1 ORDER BY kind, thing_id`,
+        [target.id],
+      );
+      const newLamp = map.get(lamp.thingId);
+      const newKettle = map.get(kettle.thingId);
+      expect(newLamp && newKettle && map.get(mixer.id)).toBeTruthy();
+      expect(
+        items.map((i) => ({ kind: i.kind, thing: i.thing_id, purchase: i.purchase_id })),
+      ).toEqual(
+        expect.arrayContaining([
+          { kind: 'draft', thing: newLamp, purchase: map.get(line?.purchase_id as string) },
+          { kind: 'draft', thing: newKettle, purchase: null },
+          { kind: 'receipt', thing: null, purchase: map.get(receipt) },
+        ]),
+      );
+      expect(items).toHaveLength(3);
+      expect(items.every((i) => i.created_by === alfred.userId && i.resolved_at === null)).toBe(
+        true,
+      );
+
+      // A resumed run opens nothing twice.
+      await files.blobs.put(importArchiveKey(runId), forged.file, {
+        contentType: 'application/zip',
+        bytes: forged.bytes,
+      });
+      await running(runId, 2);
+      await runKeptImport(deps(), scopeOf(alfred), runId);
+      expect((await runOf(runId))?.status).toBe('done');
+      expect(
+        await count('SELECT count(*) AS n FROM public.inbox_items WHERE location_id = $1', [
+          target.id,
+        ]),
+      ).toBe(3);
+
+      // Accepted, the draft joins the inventory and its purchase is confirmed.
+      const lampItem = items.find((i) => i.thing_id === newLamp);
+      const res = await act(t, alfred, lampItem?.id as string, 'accept', {});
+      expect(res.statusCode, res.body).toBe(200);
+      const [after] = await own<{ thing: string; purchase: string }>(
+        db,
+        `SELECT t.review_state AS thing, p.review_state AS purchase FROM public.things t
+           JOIN public.purchase_lines pl ON pl.id = t.purchase_line_id
+           JOIN public.purchases p ON p.id = pl.purchase_id WHERE t.id = $1`,
+        [newLamp],
+      );
+      expect(after).toEqual({ thing: 'confirmed', purchase: 'confirmed' });
     } finally {
       await forged.cleanup();
     }
