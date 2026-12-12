@@ -414,6 +414,14 @@ export function inboxRoutes(state: MockState): MockRoute[] {
       const put = snapshot(item, t);
       if (t) t.deletedAt = now();
       resolve(item, 'discarded');
+      if (item.kind === 'receipt' && item.receipt) {
+        // The server deletes a receipt's draft purchase; its currency question goes with it.
+        const gone = item.receipt.purchaseId;
+        inv().purchases = inv().purchases.filter((x) => x.id !== gone);
+        for (const th of inv().things) if (th.purchase?.purchaseId === gone) th.purchase = null;
+        for (const other of cap().inbox)
+          if (!other.resolvedAt && other.receipt?.purchaseId === gone) resolve(other, 'discarded');
+      }
       if (!t) return {};
       const event = recordEvent(inv(), state.me.user, {
         action: 'thing.trash',

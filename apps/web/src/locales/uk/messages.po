@@ -9647,6 +9647,7 @@ msgstr "Вимкнено"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9701,6 +9702,10 @@ msgstr "Відхилити цей план?"
 msgid "Discard this reading?"
 msgstr "Відхилити цей показник?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Відхилити цей чек?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "Скасувати цей сеанс?"
@@ -9732,6 +9737,10 @@ msgstr "Відхилено план поверху"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Показник відхилено"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Чек відхилено"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14266,6 +14275,10 @@ msgstr "Власний код (необов’язково)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Його частини залишаються там, де є; зникає лише список. Ви можете скасувати це протягом 7 днів."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Його фото і те, що з них зчитано, теж зникають. Це не можна скасувати."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."

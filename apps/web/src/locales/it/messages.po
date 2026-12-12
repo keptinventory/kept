@@ -9647,6 +9647,7 @@ msgstr "Disattivato"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9701,6 +9702,10 @@ msgstr "Scartare questa pianta?"
 msgid "Discard this reading?"
 msgstr "Scartare questa lettura?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Scartare questo scontrino?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "Scartare questa sessione?"
@@ -9732,6 +9737,10 @@ msgstr "Pianta scartata"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Lettura scartata"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Scontrino scartato"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14266,6 +14275,10 @@ msgstr "Il suo codice (facoltativo)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Le parti restano dove sono; se ne va solo l'elenco. Puoi annullare per 7 giorni."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Se ne vanno anche le foto e quanto letto. Non si può annullare."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."

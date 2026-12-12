@@ -9647,6 +9647,7 @@ msgstr "Deaktiviert"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9701,6 +9702,10 @@ msgstr "Diesen Grundriss verwerfen?"
 msgid "Discard this reading?"
 msgstr "Diesen Zählerstand verwerfen?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Diesen Beleg verwerfen?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "Diese Sitzung verwerfen?"
@@ -9732,6 +9737,10 @@ msgstr "Grundriss verworfen"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Ablesung verworfen"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Beleg verworfen"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14266,6 +14275,10 @@ msgstr "Eigener Code (optional)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Die Teile bleiben, wo sie sind; nur die Liste geht. Du kannst das 7 Tage lang rückgängig machen."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Die Fotos und was daraus gelesen wurde, gehen mit. Das lässt sich nicht rückgängig machen."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."

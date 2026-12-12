@@ -9647,6 +9647,7 @@ msgstr "Đã tắt"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9701,6 +9702,10 @@ msgstr "Hủy sơ đồ này?"
 msgid "Discard this reading?"
 msgstr "Hủy chỉ số này?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Hủy biên lai này?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "Hủy phiên này?"
@@ -9732,6 +9737,10 @@ msgstr "Đã hủy một sơ đồ mặt bằng"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Đã hủy chỉ số"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Đã hủy biên lai"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14266,6 +14275,10 @@ msgstr "Mã riêng (không bắt buộc)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Các bộ phận của nó vẫn ở nguyên chỗ; chỉ danh sách bị xóa. Bạn có thể hoàn tác trong 7 ngày."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Ảnh của nó và những gì đã đọc từ đó cũng mất theo. Không thể hoàn tác."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."

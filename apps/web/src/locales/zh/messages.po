@@ -9647,6 +9647,7 @@ msgstr "已停用"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9701,6 +9702,10 @@ msgstr "放弃此平面图？"
 msgid "Discard this reading?"
 msgstr "丢弃此读数？"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "丢弃此收据？"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "要放弃此次盘点会话吗？"
@@ -9732,6 +9737,10 @@ msgstr "已放弃平面图"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "已放弃该读数"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "已丢弃该收据"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -14266,6 +14275,10 @@ msgstr "自带编码（可选）"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "套件中的部件会留在原处，仅删除套件列表本身。7 天内可撤销。"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "其照片和从中识别的内容也会一并删除。此操作无法撤销。"
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."
