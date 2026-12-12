@@ -240,6 +240,30 @@ describe('update_place', () => {
     );
   });
 
+  // #734: as the app's place form, a place at the top changed to a floor goes after the floors.
+  it('a place at the top changed to a floor goes after the floors there', async () => {
+    await own(
+      db,
+      `INSERT INTO public.places (location_id, name, kind_key, sort)
+       VALUES ($1, 'Cellar', 'floor', (SELECT coalesce(max(sort) + 1, 0) FROM public.places
+                                        WHERE location_id = $1 AND parent_id IS NULL
+                                          AND kind_key = 'floor'))`,
+      [home.id],
+    );
+    // Made by hand, so it holds `sort` 0.
+    const den = await place(db, home, 'Den');
+    await data(louis, 'update_place', { place_id: den, fields: { kind: 'floor' } });
+    const [top] = await own<{ max: number }>(
+      db,
+      `SELECT max(sort)::int AS max FROM public.places
+        WHERE location_id = $1 AND parent_id IS NULL AND kind_key = 'floor' AND id <> $2
+          AND deleted_at IS NULL`,
+      [home.id, den],
+    );
+    expect(top?.max).not.toBeNull();
+    expect((await row(den))?.sort).toBe((top?.max as number) + 1);
+  });
+
   it('refuses a field its kind doesn’t have, and a kind there is none of', async () => {
     const attic = await place(db, home, 'Attic');
     expect(
