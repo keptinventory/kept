@@ -2508,6 +2508,10 @@ msgid "{what}: overdue since {when}"
 msgstr "{what}: in ritardo dal {when}"
 
 #: src/components/inbox/inbox-list.tsx
+msgid "{when}, {count} added, <0>{where}</0>"
+msgstr "{when}, {count} aggiunti, <0>{where}</0>"
+
+#: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
 msgstr "{when}, {count} acquisiti, <0>{where}</0>"
 
@@ -3818,6 +3822,10 @@ msgstr "Circa {0} da scaricare"
 msgid "about {tokens} tokens"
 msgstr "circa {tokens} token"
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "About this server: set it under All locations."
+msgstr "Riguarda questo server: impostalo in Tutti i luoghi."
+
 #: src/components/ops/backup-target-form.tsx
 msgid "Absolute, or relative to the user's home folder."
 msgstr "Assoluto, o relativo alla cartella home dell'utente."
@@ -4186,6 +4194,10 @@ msgstr "Aggiungi come nuovo oggetto"
 msgid "Add as a place"
 msgstr "Aggiungi come posto"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Discord"
+msgstr "Aggiungi Discord"
+
 #: src/components/documents/subject-paperwork.tsx
 msgid "Add document"
 msgstr "Aggiungi documento"
@@ -4275,6 +4287,10 @@ msgstr "Aggiungi le parole di ricerca"
 #: src/components/import/enrich-offer.tsx
 msgid "Add search words with AI?"
 msgstr "Aggiungere parole di ricerca con l'IA?"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Add Slack"
+msgstr "Aggiungi Slack"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Add someone without email"
@@ -4449,6 +4465,14 @@ msgstr "Modello aggiunto"
 msgid "Added by <0>{0}</0>"
 msgstr "Aggiunto da <0>{0}</0>"
 
+#: src/components/inbox/item-card.tsx
+msgid "Added by a connection"
+msgstr "Aggiunto da una connessione"
+
+#: src/components/inbox/item-card.tsx
+msgid "Added by the connection {who}"
+msgstr "Aggiunto dalla connessione {who}"
+
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
 msgstr "Aggiunto a un trasloco come scatolone"
@@ -4517,10 +4541,15 @@ msgstr "{0} regolato"
 msgid "Admin"
 msgstr "Amministratore"
 
+#: src/components/notifications/settings/kinds.tsx
 #: src/components/settings-tabs.tsx
 msgctxt "settings section"
 msgid "Admin"
 msgstr "Admin"
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Admin alerts"
+msgstr "Avvisi di amministrazione"
 
 #: src/routes/_app/admin.users.tsx
 msgid "admin in {n}"
@@ -5928,6 +5957,7 @@ msgstr "Margine inferiore"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/purchase-section.tsx
 msgid "Bought"
@@ -9626,6 +9656,7 @@ msgstr "Disattivato"
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/reading-review.tsx
+#: src/components/inbox/receipt-review.tsx
 #: src/components/inbox/room-review.tsx
 #: src/components/scan/session/session-screen.tsx
 #: src/components/sheet/staging.tsx
@@ -9680,6 +9711,10 @@ msgstr "Scartare questa pianta?"
 msgid "Discard this reading?"
 msgstr "Scartare questa lettura?"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "Discard this receipt?"
+msgstr "Scartare questo scontrino?"
+
 #: src/components/scan/session/session-screen.tsx
 msgid "Discard this session?"
 msgstr "Scartare questa sessione?"
@@ -9711,6 +9746,10 @@ msgstr "Pianta scartata"
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
 msgstr "Lettura scartata"
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Discarded the receipt"
+msgstr "Scontrino scartato"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Disconnect"
@@ -13838,6 +13877,10 @@ msgstr "l’oggetto"
 msgid "It answered {code}."
 msgstr "Ha risposto {code}."
 
+#: src/components/notifications/settings/channels.tsx
+msgid "It asked Kept to slow down. Try again in a minute."
+msgstr "Il servizio ha chiesto a Kept di rallentare. Riprova tra un minuto."
+
 #. placeholder {0}: bdi(loan.person.name)
 #: src/components/lending/return-sheet.tsx
 msgid "It belongs to {0}: it leaves your counts and totals, and stays in its history."
@@ -14245,6 +14288,10 @@ msgstr "Il suo codice (facoltativo)"
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
 msgstr "Le parti restano dove sono; se ne va solo l'elenco. Puoi annullare per 7 giorni."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "Its photos and what was read from them go too. This can't be undone."
+msgstr "Se ne vanno anche le foto e quanto letto. Non si può annullare."
 
 #: src/components/schedules/schedule-row.tsx
 msgid "Its reminders stop. The services it recorded stay on their thing or place."
@@ -14820,8 +14867,8 @@ msgid "Kept opens from its own icon, full screen, and works offline."
 msgstr "Kept si apre dalla sua icona, a schermo intero, e funziona offline."
 
 #: src/routes/_app/admin.alerts.tsx
-msgid "Kept raises an alert here, and emails the instance admins at most once a day, when something on the server needs a person."
-msgstr "Kept mostra un avviso qui, e invia un’email agli amministratori dell’istanza al massimo una volta al giorno, quando qualcosa sul server richiede l’intervento di una persona."
+msgid "Kept raises an alert here when something on the server needs a person, and tells each instance admin at most once a day, on the channels they chose in their notification settings."
+msgstr "Kept mostra un avviso qui quando qualcosa sul server richiede l’intervento di una persona, e lo comunica a ogni amministratore dell’istanza al massimo una volta al giorno, sui canali scelti nelle sue impostazioni di notifica."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Kept read the first 60 rooms. Add the rest by drawing."
@@ -18321,6 +18368,10 @@ msgstr "Non hai ancora un account? Chiedi a qualcuno che usa questa istanza di K
 msgid "No activity matches"
 msgstr "Nessuna attività corrispondente"
 
+#: src/routes/_app/admin.alerts.tsx
+msgid "No admin is told about alerts: every instance admin has them all off, or nothing they chose gets through. They show only here."
+msgstr "Nessun amministratore viene avvisato: ogni amministratore dell’istanza li ha disattivati tutti, oppure nulla di ciò che ha scelto arriva. Compaiono solo qui."
+
 #: src/components/ai/call-list.tsx
 msgid "No AI calls yet"
 msgstr "Ancora nessuna chiamata all'IA"
@@ -19442,6 +19493,10 @@ msgstr "Niente qui nella copia di questo telefono."
 #: src/components/scan/claim-sheet.tsx
 msgid "Nothing here matches."
 msgstr "Qui non corrisponde niente."
+
+#: src/components/notifications/settings/kinds.tsx
+msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
+msgstr "Niente di questo ti raggiunge ora. Gli avvisi di amministrazione compaiono solo in Admin → Avvisi."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -22327,6 +22382,10 @@ msgstr "chiave privata salvata"
 msgid "Private to you. Deleted after {days} days without a new question."
 msgstr "Private. Eliminate dopo {days} giorni senza nuove domande."
 
+#: src/components/notifications/settings/kinds.tsx
+msgid "Problems with this server. Always listed in Admin → Alerts too."
+msgstr "Problemi di questo server. Sempre elencati anche in Admin → Avvisi."
+
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"
 msgstr "Codice a barre del prodotto"
@@ -23313,6 +23372,14 @@ msgstr "Promemoria e avvisi"
 #: src/routes/_app/admin.status.tsx
 msgid "Reminders have stopped going out"
 msgstr "I promemoria non partono più"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Discord channel, with the same words as the reminder email."
+msgstr "Promemoria in un canale Discord, con le stesse parole dell’email di promemoria."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Reminders in a Slack channel, with the same words as the reminder email."
+msgstr "Promemoria in un canale Slack, con le stesse parole dell’email di promemoria."
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Reminders in a Telegram chat, sent by a bot you make."
@@ -27811,6 +27878,10 @@ msgstr "Era un test con foto inventate; la valutazione di Kept con foto reali lo
 msgid "That was already undone"
 msgstr "Era già stato annullato"
 
+#: src/components/notifications/settings/channels.tsx
+msgid "That webhook no longer exists. Remove it here and add a new one."
+msgstr "Questo webhook non esiste più. Rimuovilo qui e aggiungine uno nuovo."
+
 #: src/components/registries/type-editor.tsx
 msgid "That would give a field key twice: a group or parent already has a field this type defines. Remove the clash first."
 msgstr "Così una chiave di campo comparirebbe due volte: un gruppo o un tipo padre ha già un campo definito da questo tipo. Prima risolvi il conflitto."
@@ -28192,6 +28263,10 @@ msgstr "L'importazione si è fermata"
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
 msgstr "La posta in arrivo è per i membri"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
+msgstr "L’URL del webhook in entrata che ti dà Slack, come https://hooks.slack.com/services/…."
 
 #: src/components/reports/insurance-report.tsx
 msgid "The insurance report needs Money on in a location, and a role that sees prices there."
@@ -28872,6 +28947,10 @@ msgstr "Il valore torna a quello precedente. Puoi annullare entro 7 giorni."
 #: src/components/vehicles/list.tsx
 msgid "The vehicles list comes from the server. Log a reading still works offline."
 msgstr "L'elenco dei veicoli arriva dal server. Registrare una lettura funziona anche offline."
+
+#: src/components/notifications/settings/channels.tsx
+msgid "The webhook URL Discord gives you, like https://discord.com/api/webhooks/…."
+msgstr "L’URL del webhook che ti dà Discord, come https://discord.com/api/webhooks/…."
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The weekly backup check found a problem"
@@ -31745,6 +31824,10 @@ msgstr "Webhook salvato"
 #: src/components/history/labels.ts
 msgid "Webhook secret replaced"
 msgstr "Segreto del webhook sostituito"
+
+#: src/components/notifications/settings/channels.tsx
+msgid "Webhook URL"
+msgstr "URL del webhook"
 
 #: src/components/location-settings.tsx
 #: src/components/notifications/settings/channels.tsx

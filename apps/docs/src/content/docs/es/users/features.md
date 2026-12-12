@@ -75,8 +75,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Mudanza de casa](/es/users/moving/)**: cajas numeradas, una etiqueta y una hoja de contenido para cada
   una, seguidas en la furgoneta, desempacadas mediante escaneo. Funciona sin conexión. Módulo: Mudanza de casa.
 - **[Recordatorios y notificaciones](/es/users/reminders/)**: garantías, servicios, documentos, préstamos y
-  bajo stock, en la app, por correo, notificación push, ntfy, Telegram y una fuente de calendario.
-  Módulo: Recordatorios.
+  bajo stock, en la app, por correo, notificación push, ntfy, Telegram, Discord, Slack y una fuente de calendario.
+  Las alertas de administración llegan a cada administrador de la instancia por los canales que elija. Módulo: Recordatorios.
 - **Objetos que se te acaban**: un mínimo por objeto; avisa cuando se agota. Módulo: Objetos que se te acaban.
 - **[Vehículos y máquinas](/es/users/vehicles/)**: lecturas, servicios, combustible y costos de funcionamiento.
   Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Módulo: Vehículos, Combustible.
@@ -126,7 +126,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)
   también lee y añade garantías, proveedores y etiquetas, enlaza objetos entre sí, añade y cambia horarios, y cambia el ciclo de vida de un objeto, como
-  hace la herramienta `change_lifecycle`. Módulo: Conectar ChatGPT o Claude.
+  hace la herramienta `change_lifecycle`. Una aplicación conectada también puede añadir objetos como borradores que esperan en la bandeja de entrada a que los aceptes, como compras leídas de tu correo. Módulo: Conectar ChatGPT o Claude.
 
 ## Funciona con
 

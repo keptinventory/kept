@@ -3,7 +3,7 @@ title: Thư, đẩy và feeds lịch
 description: Cài đặt thư đi và đẩy web cho một máy chủ Kept, và những điều người điều hành cần biết về các liên kết lịch riêng tư mọi người tạo.
 ---
 
-Kept liên lạc với người ngoài ứng dụng qua **email**, **thông báo đẩy** đến trình duyệt hoặc ứng dụng đã cài đặt, **ntfy**, **Telegram** và **Apprise**, và một **feeds lịch** ứng dụng lịch của người đó đăng ký. Tất cả cũng đến trung tâm thông báo trong ứng dụng, không cần thiết lập. Người chọn những gì đến với họ trong **Cài đặt → Thông báo** (Lời nhắc và cảnh báo → **Mở**). Trang này là phía người điều hành. Mọi biến được liệt kê trong [tài liệu tham khảo về cấu hình](/vi/reference/configuration/).
+Kept liên lạc với người ngoài ứng dụng qua **email**, **thông báo đẩy** đến trình duyệt hoặc ứng dụng đã cài đặt, **ntfy**, **Telegram**, **Discord**, **Slack** và **Apprise**, và một **feeds lịch** ứng dụng lịch của người đó đăng ký. Tất cả cũng đến trung tâm thông báo trong ứng dụng, không cần thiết lập. Người chọn những gì đến với họ trong **Cài đặt → Thông báo** (Lời nhắc và cảnh báo → **Mở**). Trang này là phía người điều hành. Mọi biến được liệt kê trong [tài liệu tham khảo về cấu hình](/vi/reference/configuration/).
 
 ## Thư
 
@@ -62,7 +62,11 @@ Nếu khóa riêng được lưu không thể mở, vì khóa bí mật dùng đ
 
 ## ntfy và Telegram
 
-Người tự thêm các dịch vụ này trong **Cài đặt → Tôi → Thông báo**; không có gì cần thiết lập trên máy chủ. Kept đăng đến điểm cuối JSON của máy chủ ntfy và đến Bot API của Telegram (`api.telegram.org`), cùng lúc và thông qua cùng bảo vệ như webhook: một máy chủ ntfy trên địa chỉ riêng tư chỉ hoạt động khi **Cho phép địa chỉ riêng tư** được bật (**Quản trị → Cài đặt**), và chuyển hướng bị từ chối. Cài đặt của chúng (một chủ đề và mã thông báo ntfy, một mã thông báo bot Telegram) được mã hóa như bí mật của webhook và được bao phủ bởi [xoay khóa](/vi/admin/recovery-kit/). Một lần gửi thất bại được thử lại với lời nhắc và đánh dấu kênh "Thất bại kể từ"; lần gửi sau nào thành công sẽ xóa dấu đó. Cảnh báo quản trị không được gửi đến chúng.
+Người tự thêm các dịch vụ này trong **Cài đặt → Tôi → Thông báo**; không có gì cần thiết lập trên máy chủ. Kept đăng đến điểm cuối JSON của máy chủ ntfy và đến Bot API của Telegram (`api.telegram.org`), cùng lúc và thông qua cùng bảo vệ như webhook: một máy chủ ntfy trên địa chỉ riêng tư chỉ hoạt động khi **Cho phép địa chỉ riêng tư** được bật (**Quản trị → Cài đặt**), và chuyển hướng bị từ chối. Cài đặt của chúng (một chủ đề và mã thông báo ntfy, một mã thông báo bot Telegram) được mã hóa như bí mật của webhook và được bao phủ bởi [xoay khóa](/vi/admin/recovery-kit/). Một lần gửi thất bại được thử lại với lời nhắc và đánh dấu kênh "Thất bại kể từ"; lần gửi sau nào thành công sẽ xóa dấu đó. Cảnh báo quản trị được gửi đến chúng khi một quản trị viên phiên bật chúng (xem Cảnh báo quản trị bên dưới).
+
+Từ 1.14.15, người dùng cũng có thể thêm kênh **Discord** và **Slack**, nên bất kỳ người dùng nào cũng có thể khiến máy chủ gửi POST đến `discord.com` và `hooks.slack.com`, như đến `api.telegram.org` với Telegram. Nếu lưu lượng đi ra bị giới hạn bằng danh sách cho phép, hãy cho phép các máy chủ này.
+
+Từ 1.14.15, người dùng cũng có thể thêm kênh **Discord** và **Slack**, nên bất kỳ người dùng nào cũng có thể khiến máy chủ gửi POST đến `discord.com` và `hooks.slack.com`, như đến `api.telegram.org` với Telegram. Nếu lưu lượng đi ra bị giới hạn bằng danh sách cho phép, hãy cho phép các máy chủ này.
 
 ## Apprise
 
@@ -81,7 +85,20 @@ KEPT_APPRISE_URL: http://apprise:8000
 - Mỗi người thêm các **URL Apprise** của riêng mình (một hoặc nhiều, như `discord://…` hoặc `mailto://…`). Chúng được mã hóa như bí mật của webhook, không bao giờ hiển thị lại, và được bao phủ bởi [xoay khóa](/vi/admin/recovery-kit/).
 - Kept sử dụng `POST /notify/` không trạng thái của Apprise API và gửi các URL với mỗi thông điệp, nên máy chủ Apprise không giữ gì. Nó được truy cập trên mạng riêng của bạn theo ý định, với chuyển hướng bị từ chối.
 - Các URL chung của Apprise như `json://`, `xml://` và `form://` (và các dạng `s` của chúng) có thể trỏ đến bất kỳ máy chủ nào, bao gồm máy trong mạng của bạn, nên Kept từ chối chúng trừ khi **Cho phép địa chỉ riêng tư** được bật (**Quản trị → Cài đặt**).
-- Một lần gửi thất bại (Apprise trả lời 424 khi một dịch vụ từ chối) được thử lại với lời nhắc và đánh dấu kênh "Thất bại kể từ". Cảnh báo quản trị không được gửi đến Apprise.
+- Một lần gửi thất bại (Apprise trả lời 424 khi một dịch vụ từ chối) được thử lại với lời nhắc và đánh dấu kênh "Thất bại kể từ". Cảnh báo quản trị được gửi đến Apprise khi một quản trị viên phiên bật nó.
+
+## Cảnh báo quản trị
+
+Cảnh báo quản trị (một lần sao lưu thất bại, các công việc nền liên tục lỗi và những việc tương tự) được liệt kê trong **Quản trị → Cảnh báo** và đến từng quản trị viên phiên tối đa một lần mỗi ngày cho mỗi cảnh báo, qua các kênh mà quản trị viên đó đã chọn cho **Cảnh báo quản trị** trong **Cài đặt → Tôi → Thông báo**. Không có gì cần thiết lập trên máy chủ.
+
+- **Email và thông báo đẩy** cho tới khi quản trị viên đổi, như trước đây. Có thể tắt email.
+- **ntfy, Telegram, Apprise, Discord và Slack** khi quản trị viên bật chúng. Webhook không bao giờ mang cảnh báo quản trị.
+- Tin nhắn không nói nhiều hơn email: tiêu đề, dòng đầu và liên kết qua thông báo đẩy, ntfy, Telegram và Apprise; nội dung không kèm chú thích cuối trên Discord và Slack.
+- Tên một tài khoản, chi tiêu AI của nó và nội dung lỗi thô không bao giờ đi vào thông báo đẩy hay phòng chat mà người khác có thể đọc: các tin nhắn đó bỏ chúng đi, còn email và Quản trị → Cảnh báo vẫn giữ.
+- Khi không quản trị viên máy chủ nào biết về một cảnh báo (mọi kênh đều tắt, hoặc không kênh nào đến được), Quản trị → Cảnh báo sẽ nói rõ.
+- Kênh gửi thất bại được đánh dấu "Thất bại kể từ". Nếu không ai nhận được cảnh báo, lần kiểm tra sau sẽ thử lại.
+- Quản trị viên tắt mọi kênh sẽ không nhận được gì, và phần cài đặt của họ báo điều đó. Cảnh báo vẫn hiện trong Quản trị → Cảnh báo.
+- Chỉ quản trị viên phiên nhận được chúng; ai thôi là quản trị viên thì thôi nhận.
 
 ## feeds lịch
 

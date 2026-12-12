@@ -47,6 +47,7 @@ import {
   attachLink,
   changeLifecycleTool,
   createPlaceTool,
+  draftThing,
   logReading,
   markSeenTool,
   moveThing,
@@ -70,6 +71,8 @@ const HANDLERS: HandlerTable = {
   thing_history: thingHistoryTool,
   find_documents: findDocuments,
   add_thing: addThing,
+  // 1.x (#501): add_thing's items as drafts for the Inbox, MCP only.
+  draft_thing: draftThing,
   update_thing: updateThingTool,
   move_thing: moveThing,
   mark_seen: markSeenTool,

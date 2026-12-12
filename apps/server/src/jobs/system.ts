@@ -164,7 +164,7 @@ async function backupWithoutOwnerLogin(
     'backup: set up, but this worker has no KEPT_OWNER_DATABASE_URL, so nothing was backed up',
   );
   await raiseAlert(
-    { pools: deps.pools, mailer: deps.mailer, log: deps.log },
+    { pools: deps.pools, mailer: deps.mailer, log: deps.log, channels: deps.channels ?? null },
     'backup_failed',
     'backup_failed',
     {
@@ -357,7 +357,12 @@ export function systemJobs(deps: SystemJobDeps): JobDefinition[] {
               readable: b.readable ?? null,
               bucketVersioning: () => bucketVersioningOf(blobs),
               log: deps.log,
-              alerts: { pools: deps.pools, mailer: deps.mailer, log: deps.log },
+              alerts: {
+                pools: deps.pools,
+                mailer: deps.mailer,
+                log: deps.log,
+                channels: deps.channels ?? null,
+              },
             },
             { kind, ...(runId ? { runId } : {}) },
           );

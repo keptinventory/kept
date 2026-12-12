@@ -76,7 +76,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Umzug](/de/users/moving/)**: nummerierte Boxen, ein Etikett und ein Inhaltsblatt für jede,
   im Transporter verfolgt, beim Auspacken per Scan. Funktioniert offline. Modul: Umzug.
 - **[Erinnerungen und Benachrichtigungen](/de/users/reminders/)**: Garantien, Services, Dokumente, Leihgaben und
-  niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram und einem Kalender-Feed. Modul: Erinnerungen.
+  niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Admin-Warnungen erreichen jeden Instanz-Admin über die Kanäle, die er wählt. Modul: Erinnerungen.
 - **Was zur Neige geht**: ein Minimum pro Ding; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
 - **[Fahrzeuge und Maschinen](/de/users/vehicles/)**: Zählerstände, Services, Kraftstoff und Betriebskosten.
   Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Modul: Fahrzeuge, Kraftstoff.
@@ -123,7 +123,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Claude und andere KI-Apps](/de/users/mcp-clients/)**: ein MCP-Server unter `/mcp`; eine verbundene App
   bleibt verbunden, bis du sie widerrufst. Ein [persönliches Token](/de/users/mcp-clients/#persönliches-token-erstellen)
   liest und ergänzt auch Garantien, Händler und Schlagwörter, verknüpft Gegenstände miteinander, legt Zeitpläne an und ändert sie und ändert den Status eines Gegenstands, wie es
-  das Werkzeug `change_lifecycle` tut. Modul: ChatGPT oder Claude verbinden.
+  das Werkzeug `change_lifecycle` tut. Eine verbundene App kann Gegenstände auch als Entwürfe hinzufügen, die im Eingang warten, bis du sie übernimmst, etwa Käufe aus deinen E-Mails. Modul: ChatGPT oder Claude verbinden.
 
 ## Funktioniert mit
 

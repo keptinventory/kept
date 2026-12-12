@@ -144,6 +144,7 @@ superior. La parte de Kept que necesita una herramienta es el nombre bajo **Qué
 | `find_documents` | lectura | | Dónde está el recibo, manual o garantía de algo. |
 | `upcoming` | lectura | Recordatorios | Qué vence, está vencido o expira pronto: horarios, garantías, préstamos y stock bajo. |
 | `add_thing` | cambio | | Añade uno o más objetos, con un lugar nuevo si no existe aún, y todos los campos que fija la hoja de creación de la app (ver abajo). |
+| `draft_thing` | cambio | | Añade objetos como borradores que esperan en la bandeja de entrada hasta que aceptes o descartes cada uno, como compras leídas de correos: los campos de `add_thing`, pero sin lugar, etiqueta ni persona nuevos (ver abajo). |
 | `update_thing` | cambio | | Cambia cualquiera de los campos de un objeto que cambia el formulario de edición de la app (ver abajo); `null` borra uno. |
 | `move_thing` | cambio | | Mueve un objeto, o parte de una cantidad, a otro lugar o contenedor. A un bastidor, `rack_units` y `rack_at` (como los toma `update_thing`) lo colocan en una unidad en el mismo paso; una unidad ocupada se rechaza con el id del equipo que la ocupa, y nada se mueve. En **Cambios recientes por conexiones** el movimiento y su unidad son dos filas: deshaz primero la unidad y luego el movimiento. La tarjeta del asistente deshace ambos juntos, todo o nada. |
 | `mark_seen` | cambio | | Acabo de ver este objeto donde Kept dice que está. |
@@ -207,7 +208,9 @@ como `RACK1-U12`. `create_place_template` y `update_place_template` aceptan un `
 `units`, `width`, `numbering`, `mount`) sin campos de compartimentos, y `from` copia una plantilla
 de bastidor, incluida o tuya.
 
-Las herramientas de mudanza, `change_lifecycle`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` y `update_schedule` son solo para apps conectadas; el asistente en Kept no las usa.
+**Borradores.** `draft_thing` acepta los campos de `add_thing`, salvo un lugar nuevo. Cada objeto espera en la [bandeja de entrada](/es/users/everyday-use/) como borrador, con el nombre de la conexión, su compra y sus notas, hasta que elijas **Aceptar** o **Descartar**; hasta entonces su compra no cuenta en **Perspectivas**. No crea lugares, etiquetas ni personas: un objeto va al lugar indicado por id, o queda Sin ubicar, y una etiqueta o una persona de `belongs_to` que Kept no tiene se omite y aparece en `not_set`. El `inbox_url` de la respuesta enlaza a la bandeja de entrada. Un token personal con **Leer y cambiar** hace lo mismo por REST con `POST /api/v1/inbox/drafts`. Un lugar nuevo pedido también se omite y aparece en `not_set`, y una conexión puede tener como mucho 500 borradores esperando en una ubicación.
+
+Las herramientas de mudanza, `change_lifecycle`, `draft_thing`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` y `update_schedule` son solo para apps conectadas; el asistente en Kept no las usa.
 
 Toda herramienta que tome un id también toma un ID corto de 6 caracteres como `K7D2QX`. Los
 contratos completos están en

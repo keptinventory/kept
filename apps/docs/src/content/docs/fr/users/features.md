@@ -80,7 +80,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déménagement](/fr/users/moving/)** : des boîtes numérotées, une étiquette et une fiche de contenu
   pour chacune, suivies dans le camion, déballées par scan. Fonctionne hors ligne. Module : Déménagement.
 - **[Rappels et notifications](/fr/users/reminders/)** : garanties, services, documents, prêts et stocks
-  bas, dans l'application, par courriel, push, ntfy, Telegram et un flux calendrier. Module : Rappels.
+  bas, dans l'application, par courriel, push, ntfy, Telegram, Discord, Slack et un flux calendrier. Les alertes d’administration parviennent à chaque administrateur d’instance sur les canaux qu’il choisit. Module : Rappels.
 - **Consommables** : un minimum par objet ; vous êtes prévenu quand le stock est bas. Module :
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts
@@ -132,7 +132,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   application connectée reste connectée jusqu'à ce que vous la révoquiez. Un
   [jeton personnel](/fr/users/mcp-clients/#créer-un-jeton-personnel) lit et ajoute aussi garanties,
   vendeurs et tags, lie des objets entre eux, ajoute et modifie des échéances, et change le cycle de vie d'un objet, comme le fait l'outil
-  `change_lifecycle`. Module : Connecter ChatGPT ou Claude.
+  `change_lifecycle`. Une application connectée peut aussi ajouter des objets comme brouillons qui attendent dans la Réception que vous les acceptiez, comme des achats lus dans vos e-mails. Module : Connecter ChatGPT ou Claude.
 
 ## Fonctionne avec
 

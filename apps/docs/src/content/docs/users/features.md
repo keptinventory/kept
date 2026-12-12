@@ -80,7 +80,7 @@ a location turns them on in **Location settings → What to track**
 - **[Moving house](/users/moving/)**: numbered boxes, a label and a contents sheet for each,
   tracked in the van, unpacked by scanning. Works offline. Module: Moving house.
 - **[Reminders and notifications](/users/reminders/)**: warranties, services, documents, loans and
-  low stock, in the app, by mail, push, ntfy, Telegram and a calendar feed. Module: Reminders.
+  low stock, in the app, by mail, push, ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts reach each instance admin on the channels they choose. Module: Reminders.
 - **Things you run out of**: a minimum per thing; told when it runs low. Module: Things you run out
   of.
 - **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel and running costs.
@@ -131,7 +131,7 @@ a location turns them on in **Location settings → What to track**
 - **[Claude and other AI apps](/users/mcp-clients/)**: an MCP server at `/mcp`; a connected app
   stays connected until you revoke it. A [personal token](/users/mcp-clients/#make-a-personal-token)
   also reads and adds warranties, vendors and tags, links things to each other, adds and changes
-  schedules, and changes a thing's lifecycle, as the tool `change_lifecycle` does. Module: Connect ChatGPT or Claude.
+  schedules, and changes a thing's lifecycle, as the tool `change_lifecycle` does. A connected app can also add things as drafts that wait in the Inbox for you to accept, such as purchases read from your email. Module: Connect ChatGPT or Claude.
 
 ## Works with
 
