@@ -79,7 +79,7 @@ Wenn sich deine Rolle ändert, während du läufst und du dort nicht mehr bearbe
 
 ## Grenzen auf dem iPhone
 
-- Keine Erschütterung: Web-Apps können auf dem iPhone nicht vibrieren. Der Ton und die farbige Box tragen jedes Lesen.
+- Keine Erschütterung: Web-Apps können auf dem iPhone nicht vibrieren. Der Ton und das farbige Feld tragen jedes Lesen.
 - Der Bildschirm kann in der installierten App immer noch verdunkeln: Halte ihn in **Einstellungen → Anzeige & Helligkeit → Automatische Sperre** wach, während du eine große Zählung läufst.
 - Das Lesen kann auf älteren iPhones langsamer sein. Halte das Telefon ein wenig weiter von dicht gepackten Etiketten, damit mehrere ins Bild passen.
 - Keine Lichtsteuerung über das Web.

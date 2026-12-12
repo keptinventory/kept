@@ -1,13 +1,13 @@
 ---
 title: Sets und Verleih
-description: Eine Box und alles darin verleihen, jedes Teil mit eigener Aufzeichnung. Jedes Teil einzeln zurückbringen, im Zustand, in dem es zurückkam, oder als verloren markieren. Ein Set merkt sich, was darin sein sollte.
+description: Eine Kiste und alles darin verleihen, jedes Teil mit eigener Aufzeichnung. Jedes Teil einzeln zurückbringen, im Zustand, in dem es zurückkam, oder als verloren markieren. Ein Set merkt sich, was darin sein sollte.
 ---
 
-Verleihst du eine Box mit zwölf Teilen darin, und kehrt eines nicht zurück oder kommt kaputt zurück: jedes Teil behält seine eigene Aufzeichnung, wer es hatte, wann und was passiert ist. Nichts geht verloren.
+Verleihst du eine Kiste mit zwölf Teilen darin, und kehrt eines nicht zurück oder kommt kaputt zurück: jedes Teil behält seine eigene Aufzeichnung, wer es hatte, wann und was passiert ist. Nichts geht verloren.
 
-## Eine Box oder ein Set verleihen
+## Eine Kiste oder ein Set verleihen
 
-**Verleihen** an einer Box funktioniert wie bei allem anderen: wem es geht, wann es zurück sein muss, in welchem Zustand es rausgeht, eine Notiz und Fotos. Es ist eine **Übergabe**, mit einer Zeile für die Box und einer für jedes Teil darin, bis ganz nach unten, jedes erinnert sich, wo es lag („in Camera bag › Lens pouch“).
+**Verleihen** an einer Kiste funktioniert wie bei allem anderen: wem es geht, wann es zurück sein muss, in welchem Zustand es rausgeht, eine Notiz und Fotos. Es ist eine **Übergabe**, mit einer Zeile für die Kiste und einer für jedes Teil darin, bis ganz nach unten, jedes erinnert sich, wo es lag („in Camera bag › Lens pouch“).
 
 - Etwas darin, das bereits verliehen, in Reparatur oder nicht mehr in Gebrauch ist, bleibt hier; Kept sagt das.
 - Ein Set listet auch seine **Teile nicht im Set** („Ersatzakku ist im Wohnzimmer“): klicke die an, die du auch verleihen willst.
@@ -18,11 +18,11 @@ Kept erinnert dich zwei Tage vorher, dass es zurück sein muss, und wenn es übe
 
 ## Während es verliehen ist
 
-Jedes Teil kann nicht an jemand anderen verliehen werden. Es zu verschieben, in den Papierkorb zu legen oder etwas Neues in die ausgeliehene Box zu legen **fragt zuerst** („Das ist bei Sam: erst als zurückgegeben markieren, oder weitermachen?“). Nichts ändert sich ohne dass du es sagst.
+Jedes Teil kann nicht an jemand anderen verliehen werden. Es zu verschieben, in den Papierkorb zu legen oder etwas Neues in die ausgeliehene Kiste zu legen **fragt zuerst** („Das ist bei Sam: erst als zurückgegeben markieren, oder weitermachen?“). Nichts ändert sich ohne dass du es sagst.
 
 ## Zurückgeben
 
-**Alles als zurückgegeben markieren** (auf der Box oder auf der Seite der Person) zeigt jedes noch ausgeliehene Teil, jedes als **Zurück** angehakt. Für jedes Teil wähle:
+**Alles als zurückgegeben markieren** (auf der Kiste oder auf der Seite der Person) zeigt jedes noch ausgeliehene Teil, jedes als **Zurück** angehakt. Für jedes Teil wähle:
 
 | Wahl | Was passiert |
 |---|---|
@@ -38,7 +38,7 @@ Die Übergabe sagt dann „11 von 12 zurückgekommen“. **Rückgängig** setzt 
 
 - **Verleih-Tab eines Teils**: jede Ausleihe, mit wem, womit es sonst rausging, beide Notizen und beide Zustände, und wie es endete.
 - **Seite der Person**: was sie noch hat, gruppiert nach Übergabe („3 Teile mit Camera bag“).
-- **Verleih-Tab einer Box**: ihre Übergaben und wie viele zurück kamen.
+- **Verleih-Tab einer Kiste**: ihre Übergaben und wie viele zurück kamen.
 - **Verlauf**: „Camera bag an Sam verliehen“, „Zurückgekommen von Sam, kaputt“, „Von Sam verloren“.
 
 ## Sets
