@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# objeto lo usa} other {# objetos lo usan}}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, one {Movido # objeto a {1}} other {Movidos # objetos a {2}}}
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {Movido # objeto a {where}} other {Movidos # objetos a {where}}}"
@@ -17713,7 +17716,7 @@ msgstr "{room} se movió hacia la derecha."
 msgid "Moved {room} up."
 msgstr "{room} se movió hacia arriba."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "Movido {what} a {to}"
 
@@ -30924,7 +30927,9 @@ msgstr "Hasta que la configuración termine, cualquiera que pueda abrir esta dir
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Hasta que ingreses un código de la nueva app, tu aplicación actual sigue funcionando. Cierra esto y nada cambia."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

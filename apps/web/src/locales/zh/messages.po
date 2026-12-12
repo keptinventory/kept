@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# 件物品使用它} other {# 件物品使用它}}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, =1 {已将 # 件物品移至 {1}} other {已将 # 件物品�
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {已将 # 件物品移至 {where}} other {已将 # 件物品移至 {where}}}"
@@ -17713,7 +17716,7 @@ msgstr "已将{room}向右移动。"
 msgid "Moved {room} up."
 msgstr "已将 {room} 上移。"
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "已将 {what} 移至 {to}"
 
@@ -30924,7 +30927,9 @@ msgstr "在完成初始设置前，任何能打开此地址的人都可能尝试
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "在输入新验证器应用的验证码之前，你当前的验证器仍可正常使用。关闭此窗口不会做出任何更改。"
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx

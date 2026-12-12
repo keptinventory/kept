@@ -45,6 +45,7 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   junto a un lugar pliega lo que está debajo; **Contraer todo** y **Abrir todo** hacen cada lugar a la vez.
   Kept recuerda tus pliegues para tu cuenta, en cada dispositivo. Los lugares por encima de la página en la que
   estás se quedan abiertos, incluso después de **Contraer todo**.
+- **Arrastra objetos sobre él:** arrastra un objeto de una lista (la de una ubicación, un lugar o una caja) sobre un lugar o una caja del árbol, o sobre un lugar de la lista, y se mueve allí. Con **Seleccionar** activo, arrastra uno de los objetos marcados para moverlos todos. Un lugar que no puede recibirlos no se ilumina: donde ya están, una caja sobre sí misma o una ubicación que solo puedes ver. Un solo objeto soltado sobre un bastidor abre su posición para darle una unidad; hasta entonces el bastidor lo muestra sin colocar. **Deshacer** en el aviso los devuelve. Sin arrastrar (teclado, lector de pantalla, teléfono o tableta): **Seleccionar**, marca y luego **Mover**.
 - **Dónde va:** al lado de la página desde 1280 px de ancho, dentro de ella (**Todos los lugares**)
   en una ventana más estrecha. **Configuración → Yo → Visualización → Árbol de lugares → Siempre al
   lado** lo mantiene al lado de la página también en una ventana más estrecha: desde 768 px con la

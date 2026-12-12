@@ -48,6 +48,7 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   neben einem Ort klappt ein, was darunter ist; **Alle einklappen** und **Alle ausklappen** machen jeden Ort auf
   einmal. Kept merkt sich deine Einklappungen für dein Konto, auf jedem Gerät. Die Orte über der Seite, auf der du bist,
   bleiben auf, auch nach **Alle einklappen**.
+- **Gegenstände darauf ziehen:** Ziehe einen Gegenstand aus einer Liste (der eines Standorts, eines Orts oder einer Kiste) auf einen Ort oder eine Kiste im Baum oder auf einen Ort in der Liste, und er wird dorthin verschoben. Mit **Auswählen** ziehst du einen der angehakten Gegenstände, um alle zu verschieben. Ein Ort, der sie nicht aufnehmen kann, leuchtet nicht auf: wo sie schon sind, eine Kiste auf sich selbst oder ein Standort, den du nur ansehen kannst. Ein einzelner Gegenstand, auf einen Serverschrank gezogen, öffnet seine Position, um ihm eine Höheneinheit zu geben; bis dahin führt ihn der Serverschrank als nicht eingebaut. **Rückgängig** in der Meldung holt sie zurück. Ohne Ziehen (Tastatur, Screenreader, Telefon oder Tablet): **Auswählen**, anhaken, dann **Verschieben**.
 - **Wo er steht:** neben der Seite ab 1280 px Breite, in schmaleren Fenstern in der Seite (**Alle
   Orte**). **Einstellungen → Profil → Anzeige → Ortsbaum → Immer daneben** hält ihn auch in
   schmaleren Fenstern neben der Seite: ab 768 px mit eingeklappter Seitenleiste, ab 1024 px mit
