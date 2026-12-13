@@ -64,6 +64,7 @@ export const inventoryPaths = {
   placeTurn: (id: string) => `${V1}/places/${seg(id)}/turn`,
   placeMergeCompartments: (id: string) => `${V1}/places/${seg(id)}/merge-compartments`,
   placeSplitCompartment: (id: string) => `${V1}/places/${seg(id)}/split-compartment`,
+  placeChangeLayout: (id: string) => `${V1}/places/${seg(id)}/change-layout`,
   /** GET `?locationId`: the account's place templates usable there. */
   placeTemplates: `${V1}/place-templates`,
   placeTemplate: (id: string) => `${V1}/place-templates/${seg(id)}`,
@@ -199,6 +200,7 @@ export const METHODS: Record<keyof typeof inventoryPaths, readonly Method[]> = {
   placeTurn: ['POST'],
   placeMergeCompartments: ['POST'],
   placeSplitCompartment: ['POST'],
+  placeChangeLayout: ['POST'],
   placeTemplates: ['GET'],
   placeTemplate: ['PATCH', 'DELETE'],
   accountPlaceTemplates: ['GET', 'POST'],

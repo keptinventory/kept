@@ -313,6 +313,38 @@ describe('update_place rows (#313)', () => {
     ]);
   });
 
+  it('shows a layout change as one row, and where the contents go as another (#436)', () => {
+    const [row] = change(
+      {
+        layout: { kind: 'drawers', rows: 3, remove_rows: [1], add_at: 'start', contents_to: HALL },
+        renumber: true,
+      },
+      {},
+    );
+    expect(row?.fields).toEqual([
+      {
+        key: 'layout',
+        after: {
+          t: 'layout',
+          kind: 'drawers',
+          rows: 3,
+          removeRows: [1],
+          addAt: 'start',
+          renumber: true,
+        },
+      },
+      { key: 'contentsTo', after: { t: 'path', v: ['Home', 'Hall'] } },
+    ]);
+    // A kind Kept doesn't know is left out; counts and removals only as whole numbers.
+    const [odd] = change({ layout: { kind: 'racks', columns: 'two', remove_columns: [2] } }, {});
+    expect(odd?.fields).toEqual([
+      {
+        key: 'layout',
+        after: { t: 'layout', removeColumns: [2], renumber: false },
+      },
+    ]);
+  });
+
   it('shows a place set up as a rack with nothing before (#484)', () => {
     const [row] = change({ fields: { rack: { units: 6 } } }, { rack: null });
     expect(row?.fields).toEqual([{ key: 'rackUnits', after: { t: 'text', v: '6U' } }]);

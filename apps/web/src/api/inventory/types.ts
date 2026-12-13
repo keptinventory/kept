@@ -686,10 +686,25 @@ export type FurnitureCompartment = {
   /** Its first own code. */
   code: string | null;
   things: number;
+  /** #436: its places (missing from a server before it). */
+  places?: number;
 };
 
 /** POST /places/:id/turn: as you face it, its top went to the right or the left. */
 export type TurnBody = { direction: 'right' | 'left'; renumber: boolean };
+
+/** POST /places/:id/change-layout (#436): each row and column after, as it stands, is the one it
+ * was (1-based) or null for a new one; `from` is the grid as the page showed it. */
+export type ChangeLayoutBody = {
+  from: { columns: number; rows: number };
+  kind: PlaceTemplateLayout['kind'];
+  rows: (number | null)[];
+  cols: (number | null)[];
+  renumber: boolean;
+  compartmentName?: string;
+  compartmentKind?: string;
+  contentsTo?: string;
+};
 
 export type CreatePlaceBody = {
   id?: string;

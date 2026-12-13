@@ -538,6 +538,7 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     shortCode: place.shortCode,
     code: c.codes[0] ?? null,
     things: inv.things.filter((t) => t.placeId === c.id && !t.deletedAt).length,
+    places: inv.places.filter((x) => x.parentId === c.id && !x.deletedAt).length,
   }));
   const { compartmentName, codePattern, orientation, templateId: _t, ...size } = p.layout;
   return {

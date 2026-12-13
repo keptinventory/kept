@@ -38,6 +38,17 @@ export type Val =
   | { t: 'step'; v: 'up' | 'down' }
   /** update_place (#238): furniture turned, its top to the right or left, renumbered or not. */
   | { t: 'turn'; v: 'right' | 'left'; renumber: boolean }
+  /** update_place (#436): furniture's layout changed: what the model asked, renumbered or not. */
+  | {
+      t: 'layout';
+      kind?: 'grid' | 'levels' | 'drawers';
+      rows?: number;
+      columns?: number;
+      removeRows?: number[];
+      removeColumns?: number[];
+      addAt?: 'end' | 'start';
+      renumber: boolean;
+    }
   /** create_place (#372): the room's width and length on the map, in whole centimetres. */
   | { t: 'roomSize'; w: number; d: number }
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
@@ -125,6 +136,8 @@ export type FieldKey =
   | 'order'
   | 'step'
   | 'turn'
+  | 'layout'
+  | 'contentsTo'
   | 'size'
   | 'places'
   | 'rack'
@@ -466,6 +479,34 @@ export function rowsOf(p: Proposal): CardRow[] {
       if (a.move === 'up' || a.move === 'down') push('step', { t: 'step', v: a.move });
       if (a.turn === 'right' || a.turn === 'left')
         push('turn', { t: 'turn', v: a.turn, renumber: a.renumber === true });
+      // #436: one row for the layout as asked, another for where the contents of those taken out go.
+      if (a.layout && typeof a.layout === 'object') {
+        const l = rec(a.layout);
+        const count = (v: unknown) =>
+          typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined;
+        const counts = (v: unknown) => {
+          const xs = Array.isArray(v) ? v.filter((x) => count(x) !== undefined) : [];
+          return xs.length ? (xs as number[]) : undefined;
+        };
+        const kind =
+          l.kind === 'grid' || l.kind === 'levels' || l.kind === 'drawers' ? l.kind : undefined;
+        const rows = count(l.rows);
+        const columns = count(l.columns);
+        const removeRows = counts(l.remove_rows);
+        const removeColumns = counts(l.remove_columns);
+        const addAt = l.add_at === 'end' || l.add_at === 'start' ? l.add_at : undefined;
+        push('layout', {
+          t: 'layout',
+          ...(kind ? { kind } : {}),
+          ...(rows ? { rows } : {}),
+          ...(columns ? { columns } : {}),
+          ...(removeRows ? { removeRows } : {}),
+          ...(removeColumns ? { removeColumns } : {}),
+          ...(addAt ? { addAt } : {}),
+          renumber: a.renumber === true,
+        });
+        if (l.contents_to !== undefined) push('contentsTo', pathOf(l.contents_to));
+      }
       return [{ ...base, verb: 'change', target: target(a.place_id), fields }];
     }
     case 'turn_into_boxes': {

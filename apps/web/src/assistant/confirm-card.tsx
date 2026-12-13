@@ -223,6 +223,10 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`Move`;
       case 'turn':
         return t`Turn`;
+      case 'layout':
+        return t`Layout`;
+      case 'contentsTo':
+        return t`What is in them goes to`;
       case 'size':
         return t`Size on the map`;
       case 'places':
@@ -339,6 +343,8 @@ function ValueView({ v }: { v: Val }) {
           {v.renumber ? t`Renumber` : t`Keep the codes`}
         </span>
       );
+    case 'layout':
+      return <LayoutView v={v} />;
     case 'roomSize':
       return <RoomSizeView w={v.w} d={v.d} />;
     case 'realSize':
@@ -1178,4 +1184,35 @@ function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: 
       )}
     </div>
   );
+}
+
+/** update_place's layout (#436), as the model asked it: the kind, the counts, the rows and columns
+ * taken out, which end new ones go, then Renumber or Keep the codes. */
+function LayoutView({ v }: { v: Extract<Val, { t: 'layout' }> }) {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const list = (xs: number[]) => xs.map((x) => fmt.num(x)).join(fmt.sep);
+  const parts: string[] = [];
+  if (v.kind === 'grid') parts.push(t`Cubes`);
+  if (v.kind === 'levels') parts.push(t`Shelves`);
+  if (v.kind === 'drawers') parts.push(t`Drawers`);
+  if (v.columns !== undefined) {
+    const n = fmt.num(v.columns);
+    parts.push(t`${n} across`);
+  }
+  if (v.rows !== undefined) {
+    const n = fmt.num(v.rows);
+    parts.push(t`${n} up`);
+  }
+  if (v.removeRows) {
+    const rows = list(v.removeRows);
+    parts.push(t`Rows taken out: ${rows}`);
+  }
+  if (v.removeColumns) {
+    const columns = list(v.removeColumns);
+    parts.push(t`Columns taken out: ${columns}`);
+  }
+  if (v.addAt === 'start') parts.push(t`New ones at the top or left`);
+  parts.push(v.renumber ? t`Renumber` : t`Keep the codes`);
+  return <span>{parts.join(fmt.sep)}</span>;
 }
