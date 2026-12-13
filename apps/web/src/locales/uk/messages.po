@@ -777,6 +777,11 @@ msgstr "{0, plural, one {Показати всі (#)} few {Показати вс
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {тег у ньому} few {теги в ньому} many {тегів у ньому} other {теги в ньому}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {Код {list} тепер на чомусь іншому, тож він там і лишається.} few {Коди {list} тепер на чомусь іншому, тож вони там і лишаються.} many {Коди {list} тепер на чомусь іншому, тож вони там і лишаються.} other {Коди {list} тепер на чомусь іншому, тож вони там і лишаються.}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"

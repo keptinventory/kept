@@ -777,6 +777,11 @@ msgstr "{0, plural, one {Hiển thị của mọi người (#)} other {Hiển th
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {thẻ trong đó} other {thẻ trong đó}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {Mã {list} giờ đã ở trên đồ vật khác nên vẫn giữ nguyên ở đó.} other {Các mã {list} giờ đã ở trên đồ vật khác nên vẫn giữ nguyên ở đó.}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"

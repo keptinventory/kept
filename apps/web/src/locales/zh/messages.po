@@ -777,6 +777,11 @@ msgstr "{0, plural, one {显示所有人的（#）} other {显示所有人的（
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {个分类标签} other {个分类标签}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {编码 {list} 现已被其他物品或位置占用，因此保留在那里。} other {编码 {list} 现已被其他物品或位置占用，因此保留在那里。}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"

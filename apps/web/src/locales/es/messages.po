@@ -777,6 +777,11 @@ msgstr "{0, plural, one {Mostrar de todos (#)} other {Mostrar de todos (#)}}"
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {etiqueta dentro} other {etiquetas dentro}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {El código {list} está ahora en otra cosa, así que se queda allí.} other {Los códigos {list} están ahora en otra cosa, así que se quedan allí.}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"
