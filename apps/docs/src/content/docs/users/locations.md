@@ -127,7 +127,7 @@ furniture too, measured in rack units ([Racks](#racks)).
   against the codes already there; if one doesn't fit, nothing is made and Kept names the code.
   Scanning or searching a code finds its compartment.
 - **Undo:** the toast's **Undo** puts the furniture and its compartments in the Trash and frees
-  their codes, as long as nothing was put in them or changed since.
+  their codes, as long as nothing was put in them or changed since. **Restore** from the Trash takes the codes back, unless something else has one by then.
 - **Labels:** on the new furniture, **Label everything here** prints a label for it and for every
   compartment, in counting order.
 - **Its page** shows the compartments as it stands, numbered as their labels are. Tap one to open
@@ -137,7 +137,7 @@ furniture too, measured in rack units ([Racks](#racks)).
   **Restore**. If something is in it or in any compartment, Kept asks only about that: **Move them
   to** the room it stands in (or **Choose another place**), or **Trash them too**. A box moves as
   it is, with what is inside it. A place you added to the furniture yourself counts as something in
-  it. The toast's **Undo** puts each one back in its own compartment.
+  it. The toast's **Undo** puts each one back in its own compartment. Its codes and its compartments' codes are free to use again at once; **Restore** or **Undo** takes each back unless something else has it by then.
 
 ### Turning furniture
 
