@@ -777,6 +777,11 @@ msgstr "{0, plural, one {عرض ما للجميع (#)} other {عرض ما للج
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, zero {وسم فيه} one {وسم فيه} two {وسمان فيه} few {وسوم فيه} many {وسمًا فيه} other {وسم فيه}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, zero {الرموز {list} على شيء آخر الآن، لذا تبقى هناك.} one {الرمز {list} على شيء آخر الآن، لذا يبقى هناك.} two {الرمزان {list} على شيء آخر الآن، لذا يبقيان هناك.} few {الرموز {list} على شيء آخر الآن، لذا تبقى هناك.} many {الرموز {list} على شيء آخر الآن، لذا تبقى هناك.} other {الرموز {list} على شيء آخر الآن، لذا تبقى هناك.}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"
@@ -1855,6 +1860,10 @@ msgstr "{months, plural, zero {كل {every} أو كل شهر} one {كل {every} 
 #: src/components/inbox/item-card.tsx
 msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
 msgstr "{more, plural, zero {لا حقول أخرى في صفحته} one {حقل آخر في صفحته} two {حقلان آخران في صفحته} few {{moreCount} حقول أخرى في صفحته} many {{moreCount} حقلًا آخر في صفحته} other {{moreCount} حقل آخر في صفحته}}"
+
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, zero {{shown}} one {{shown} ورمز آخر} two {{shown} ورمزان آخران} few {{shown} و# رموز أخرى} many {{shown} و# رمزًا آخر} other {{shown} و# رمز آخر}}"
 
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"

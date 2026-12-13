@@ -57,7 +57,7 @@ import { InboxItemSchema, InboxPageSchema, InboxQuery, listInbox } from './view.
 // POST /api/v1/inbox/:id/merge {into}                            → {}
 // POST /api/v1/inbox/:id/not-duplicate                           → {}
 // POST /api/v1/inbox/:id/reading {action, value?, takenAt?, offset?} → {} ({item} still waiting)
-// POST /api/v1/inbox/:id/restore                                 → {outcome}
+// POST /api/v1/inbox/:id/restore                                 → {outcome, codesNotTakenBack?}
 // POST /api/v1/inbox/:id/dismiss                                 → {}
 // POST /api/v1/inbox/:id/discard                                 → {undo?} ({} for a receipt)
 //
@@ -71,7 +71,11 @@ const ActionResult = z.object({
   item: InboxItemSchema.optional(),
   undo: z.object({ eventId: z.uuid(), until: z.string() }).optional(),
 });
-const RestoreResult = z.object({ outcome: z.enum(['applied', 'needs_review', 'dropped']) });
+const RestoreResult = z.object({
+  outcome: z.enum(['applied', 'needs_review', 'dropped']),
+  /** The place's codes its trash freed that something else holds now (#436). */
+  codesNotTakenBack: z.array(z.string()).optional(),
+});
 const Empty = z.object({}).optional();
 const DraftCreated = z.object({ itemId: z.uuid().nullable(), thingId: z.uuid() });
 

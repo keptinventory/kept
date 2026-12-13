@@ -133,7 +133,7 @@ Boîte : voir Conteneur.
 
 **Objet** : tout ce que vous suivez : une perceuse, une voiture, une boîte de câbles.
 
-**Corbeille** : où attendent pendant 30 jours les objets mis à la corbeille. Les membres et plus haut les restaurent ; les administrateurs les suppriment définitivement.
+**Corbeille** : où attendent pendant 30 jours les objets mis à la corbeille. Les membres et plus haut les restaurent ; les administrateurs les suppriment définitivement. Les codes d'un emplacement mis à la corbeille sont libres tout de suite ; **Restaurer** reprend chacun, sauf si autre chose l'a pris entre-temps.
 
 ## U
 

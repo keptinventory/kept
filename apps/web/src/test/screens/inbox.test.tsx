@@ -205,6 +205,22 @@ describe('the inbox', () => {
     );
   });
 
+  it('restoring a trashed place for a dropped change says which codes stayed elsewhere (#436)', async () => {
+    const { user, mock } = await renderApp('/inbox?f.kind=sync_drop&f.mine=all');
+    mock.on('POST', capturePaths.inboxRestore(':id'), () => ({
+      outcome: 'applied',
+      codesNotTakenBack: ['HC-1'],
+    }));
+    const drop = await card("A change couldn't apply");
+    await user.click(within(drop).getByRole('button', { name: 'Restore Hallway closet' }));
+    expect(await screen.findByText('Restored, and the change applied')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'The code \u2068HC-1\u2069 is on something else now, so it stays there.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('a receipt shown before its read fills the shop and the date when the read arrives', async () => {
     // The inbox polls while a photo is read, so the review can appear before the extraction has
     // filled the purchase (CI, 2026-10-09: Shop and Date stayed empty and Accept stayed off).

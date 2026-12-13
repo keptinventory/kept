@@ -55,7 +55,7 @@ import {
 //                                                  parentId?, custom?}
 // POST   /api/v1/places/:id/trash                 {contents?, moveTo?} → TrashResult, or 409
 //                                                  contents_choice_required with {counts}
-// POST   /api/v1/places/:id/restore               → {restored, hint?}
+// POST   /api/v1/places/:id/restore               → {restored, hint?, codesNotTakenBack?}
 // DELETE /api/v1/places/:id                       → 204 (owners and admins; trashed places only)
 // POST   /api/v1/places/:id/merge-into            {targetId, sourceRowVersion}, If-Match: the
 //                                                  target's → PlaceView of the target
@@ -86,7 +86,12 @@ const TrashResultSchema = z.object({
   moved: z.array(z.uuid()),
   trashBatchId: z.uuid(),
 });
-const RestoreResultSchema = z.object({ restored: z.array(z.uuid()), hint: z.string().optional() });
+const RestoreResultSchema = z.object({
+  restored: z.array(z.uuid()),
+  hint: z.string().optional(),
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack: z.array(z.string()).optional(),
+});
 
 /** If-Match when the client sent one: trash takes it, but the web contract sends none. */
 function optionalIfMatch(req: Parameters<typeof requireIfMatch>[0]): number | null {

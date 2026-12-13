@@ -777,6 +777,11 @@ msgstr "{0, plural, one {显示所有人的（#）} other {显示所有人的（
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {个分类标签} other {个分类标签}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {编码 {list} 现已被其他物品或位置占用，因此保留在那里。} other {编码 {list} 现已被其他物品或位置占用，因此保留在那里。}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"
@@ -1855,6 +1860,10 @@ msgstr "{months, plural, one {每 {every} 或 # 个月} other {每 {every} 或 #
 #: src/components/inbox/item-card.tsx
 msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
 msgstr "{more, plural, other {其页面上还有 {moreCount} 个字段}}"
+
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, one {{shown} 及另外 # 个} other {{shown} 及另外 # 个}}"
 
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"

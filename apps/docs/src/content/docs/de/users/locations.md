@@ -124,7 +124,7 @@ Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eig
   gegen die bereits vorhandenen Codes; wenn einer nicht passt, wird nichts gemacht und Kept nennt den Code.
   Ein Code scannen oder suchen findet sein Fach.
 - **Rückgängig:** Das **Rückgängig** des Toasts legt die Möbel und ihre Fächer in den Papierkorb und gibt ihre
-  Codes frei, solange nichts darin abgelegt oder seitdem geändert wurde.
+  Codes frei, solange nichts darin abgelegt oder seitdem geändert wurde. **Wiederherstellen** aus dem Papierkorb holt die Codes zurück, außer etwas anderes hat einen inzwischen.
 - **Etiketten:** Auf den neuen Möbeln druckt **Alles hier etikettieren** ein Etikett für sie und für jedes
   Fach in Zählreihenfolge.
 - **Seine Seite** zeigt die Fächer so, wie es steht, nummeriert wie ihre Etiketten. Tippe eines an,
@@ -134,7 +134,7 @@ Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eig
   mit zurück. Liegt etwas darin oder in einem Fach, fragt Kept nur danach: **Verschieben in** den
   Raum, in dem es steht (oder **Anderen Ort wählen**), oder **Auch sie in den Papierkorb**. Eine
   Kiste wandert so, wie sie ist, mit allem darin. Ein Ort, den du selbst zu den Möbeln hinzugefügt
-  hast, zählt als etwas darin. Das **Rückgängig** des Toasts legt alles zurück in sein Fach.
+  hast, zählt als etwas darin. Das **Rückgängig** des Toasts legt alles zurück in sein Fach. Seine Codes und die seiner Fächer sind sofort wieder frei; **Wiederherstellen** oder **Rückgängig** holt jeden zurück, außer etwas anderes hat ihn inzwischen.
 
 ### Möbel drehen
 

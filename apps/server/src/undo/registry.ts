@@ -12,6 +12,7 @@ import {
 } from '../audit/undo.js';
 import { AppError, conflict, notFound } from '../http/errors.js';
 import { lockLayout, type NewRoomRect } from '../map/service.js';
+import { freedFields, freeOwnCodes } from '../places/freed-codes.js';
 import { gateFor } from '../serialize/gates.js';
 import { undoFurniture } from '../templates/furniture.js';
 import { undoFurnitureCreate } from '../templates/place-templates.js';
@@ -316,14 +317,17 @@ async function undoPlaceCreate(args: UndoArgs): Promise<void> {
      RETURNING deleted_at`,
     [id, trashBatchId],
   );
+  // As every place's trash: its own codes are freed, for Restore to take back (#436).
+  const freed = freedFields(await freeOwnCodes(client, [id]));
   await args.audit({
     action: 'place.trash',
     entity: { type: 'place', id },
-    before: { deleted_at: null, trash_batch_id: null, ...(map ? { map } : {}) },
+    before: { deleted_at: null, trash_batch_id: null, ...(map ? { map } : {}), ...freed.before },
     after: {
       deleted_at: stamped[0]?.deleted_at ?? new Date(),
       trash_batch_id: trashBatchId,
       ...(map ? { map: null } : {}),
+      ...freed.after,
     },
   });
 }

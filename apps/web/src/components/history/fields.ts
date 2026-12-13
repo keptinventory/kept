@@ -64,6 +64,9 @@ const HIDDEN = new Set([
   'unprinted',
   // #507: the Homebox codes a removal took away, kept for its Undo; the sentence says it.
   'homebox_codes',
+  // #436: the codes a place's trash freed, by place, for Restore and Undo to take back; the
+  // trash's own `own_codes` line shows them.
+  'freed_codes',
 ]);
 
 /** Entities whose sentence says it all. */

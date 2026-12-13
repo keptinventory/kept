@@ -12,6 +12,9 @@ describe('fieldShown (#140)', () => {
     ['file_ids', 'thing', false],
     // What a place's trash keeps so Undo puts the places it moved out back in order.
     ['moved_place_sorts', 'place', false],
+    // The codes a place's trash freed, by place, for Restore and Undo (#436); `own_codes` shows.
+    ['freed_codes', 'place', false],
+    ['own_codes', 'place', true],
     ['thingIds', 'thing', false],
     ['id', 'thing', false],
     ['version', 'thing', false],

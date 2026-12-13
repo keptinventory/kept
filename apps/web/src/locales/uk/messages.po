@@ -777,6 +777,11 @@ msgstr "{0, plural, one {Показати всі (#)} few {Показати вс
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {тег у ньому} few {теги в ньому} many {тегів у ньому} other {теги в ньому}}"
 
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {Код {list} тепер на чомусь іншому, тож він там і лишається.} few {Коди {list} тепер на чомусь іншому, тож вони там і лишаються.} many {Коди {list} тепер на чомусь іншому, тож вони там і лишаються.} other {Коди {list} тепер на чомусь іншому, тож вони там і лишаються.}}"
+
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
 msgid "{0, plural, one {the last full fill} other {the last # full fills}}"
@@ -1855,6 +1860,10 @@ msgstr "{months, plural, one {Кожні {every} або # місяць} few {К�
 #: src/components/inbox/item-card.tsx
 msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
 msgstr "{more, plural, one {Ще {moreCount} поле на її сторінці} few {Ще {moreCount} поля на її сторінці} many {Ще {moreCount} полів на її сторінці} other {Ще {moreCount} поля на її сторінці}}"
+
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, one {{shown} і ще #} few {{shown} і ще #} many {{shown} і ще #} other {{shown} і ще #}}"
 
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"

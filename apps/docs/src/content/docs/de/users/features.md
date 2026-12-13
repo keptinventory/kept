@@ -10,7 +10,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 ## Inventar
 
 - **[Standorte, Räume und Kisten](/de/users/locations/)**: Häuser, Garagen, Lagerräume; Orte
-  in Orten. Bewege eine Kiste und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen und auch in schmaleren Fenstern neben der Seite halten kannst (nie auf einem Telefon), und der von Seite zu Seite seine Stelle behält. Ziehe Gegenstände auf einen Ort oder eine Kiste darin, um sie zu verschieben, mit Auswählen mehrere auf einmal.
+  in Orten. Bewege eine Kiste und was darin ist bewegt sich mit. Ein Ortsbaum, den du auf- und zuklappen und auch in schmaleren Fenstern neben der Seite halten kannst (nie auf einem Telefon), und der von Seite zu Seite seine Stelle behält. Ziehe Gegenstände auf einen Ort oder eine Kiste darin, um sie zu verschieben, mit Auswählen mehrere auf einmal. Die Codes eines weggelegten Orts sind sofort wieder frei.
 - **[Persönlich ausblenden](/de/users/locations/#persönlich-ausblenden)**: nimm deinen Standort „Persönlich“ aus dem
   Menü, der Startseite, Listen und Suche heraus und zeige ihn jederzeit wieder an.
 - **[Die Position eines Standorts](/de/users/locations/#seine-position)**: vom Telefon oder

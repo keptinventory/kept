@@ -23,6 +23,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
+import { freedCodesOf, takeBackCodes } from './freed-codes.js';
 import { lastAmongTopFloors } from './order.js';
 import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 
@@ -184,7 +185,9 @@ async function undoPlace(args: UndoArgs): Promise<void> {
  * that goes back takes its position there again (`moved_place_sorts`), so a place in Custom order
  * has its order back, though the trash moved a floor last among the top floors (#734); a trash
  * recorded by 1.14.15 or before has no positions, and its places keep the ones they have. Every
- * place and thing that moves gets its own line, as the trash's did (#441).
+ * place and thing that moves gets its own line, as the trash's did (#441). The own codes the
+ * trash freed (`freed_codes`, #436) go back to their places, each unless something else holds it
+ * now: the answer names those; a trash recorded before codes were freed has none to take back.
  */
 async function undoPlaceTrash(args: UndoArgs): Promise<void> {
   const { event, client } = args;
@@ -298,15 +301,21 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
     );
     placesBack = rows.map((r) => ({ id: r.id, before: to.parent_id, after: r.parent_id }));
   }
+  const codes = await takeBackCodes(client, loc, freedCodesOf(event.diff.freed_codes?.after));
 
   await args.audit({
     action: 'place.trash',
     entity: { type: 'place', id },
-    before: { deleted_at: seen.deletedAt, trash_batch_id: batch },
+    before: {
+      deleted_at: seen.deletedAt,
+      trash_batch_id: batch,
+      ...(codes.takenBack.length > 0 ? { own_codes: [] } : {}),
+    },
     after: {
       deleted_at: null,
       trash_batch_id: null,
       restored: restoredPlaces.length + restoredThings.length,
+      ...(codes.takenBack.length > 0 ? { own_codes: codes.takenBack } : {}),
     },
     subjects: [...restoredThings, ...back.map((b) => b.id)],
   });
@@ -317,6 +326,7 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
     ...placesBack,
   ]);
   await enqueueReindex(args.deps.jobs, client, loc);
+  if (codes.notTakenBack.length > 0) args.outcome.codesNotTakenBack = codes.notTakenBack;
 }
 
 /**

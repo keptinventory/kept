@@ -94,9 +94,9 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   thing to add them; you choose the cover photo and the order), a cover photo for each room,
   piece of furniture and compartment, purchases, tags (each with a page, as a list or a grid of
   photos), custom fields, quantities, saved views, search, an archive for what you no longer use
-  and a trash you can restore from. Arrows on a thing's page step to the previous and next thing
-  in the same place, and its Details show only the fields that have a value (Size stays for anyone
-  who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
+  and a trash you can restore from (a trashed place's codes are free to use again at once).
+  Arrows on a thing's page step to the previous and next thing in the same place, and its Details
+  show only the fields that have a value (Size stays for anyone who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
   lists, tables, links), with a preview while you write. Furniture with
   compartments you can turn, merge and split, from templates with a picture that you copy or
   make over MCP;

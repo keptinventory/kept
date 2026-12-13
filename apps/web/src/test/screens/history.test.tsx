@@ -69,6 +69,22 @@ describe('trash', () => {
     );
   });
 
+  it('restoring a place says which of its codes stayed on something else (#436)', async () => {
+    const { user, mock } = await renderApp('/trash');
+    mock.on('POST', inventoryPaths.placeRestore(':id'), ({ params }) => ({
+      restored: [params.id],
+      codesNotTakenBack: ['KS-01'],
+    }));
+    const list = await trashList();
+    await user.click(within(list).getByRole('button', { name: 'Restore Old shelf' }));
+    expect(await screen.findByText('Restored Old shelf')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /^The code \u2068KS-01\u2069 is on something else now, so it stays there\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('deletes permanently only after confirming (admins and above)', async () => {
     const { user, mock } = await renderApp('/trash');
     const list = await trashList();

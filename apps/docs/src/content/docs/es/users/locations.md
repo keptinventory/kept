@@ -110,7 +110,7 @@ de rack ([Bastidores](#bastidores)).
   contra los códigos que ya están; si uno no encaja, no se crea nada y Kept nombra el código.
   Escanear o buscar un código encuentra su compartimento.
 - **Deshacer:** el **Deshacer** del aviso pone el mueble y sus compartimentos en la papelera y libera
-  sus códigos, siempre que no se haya agregado nada en ellos ni se haya cambiado nada desde entonces.
+  sus códigos, siempre que no se haya agregado nada en ellos ni se haya cambiado nada desde entonces. **Restaurar** desde la papelera recupera los códigos, salvo que otra cosa tenga ya alguno.
 - **Etiquetas:** en el mueble nuevo, **Etiqueta todo aquí** imprime una etiqueta para él y para cada
   compartimento, en orden de conteo.
 - **Su página** muestra los compartimentos como se coloca, numerados como están sus etiquetas. Toca uno para abrirlo.
@@ -119,7 +119,7 @@ de rack ([Bastidores](#bastidores)).
   **Restaurar**. Si hay algo en él o en algún compartimento, Kept pregunta solo por eso:
   **Moverlos a** la habitación donde está (o **Elige otro lugar**), o **Tíralos también**. Una caja
   se mueve tal cual, con lo que tiene dentro. Un lugar que agregaste tú al mueble cuenta como algo
-  que hay en él. El **Deshacer** del aviso devuelve cada cosa a su compartimento.
+  que hay en él. El **Deshacer** del aviso devuelve cada cosa a su compartimento. Sus códigos y los de sus compartimentos quedan libres de inmediato; **Restaurar** o **Deshacer** recupera cada uno salvo que otra cosa lo tenga ya.
 
 ### Girar el mueble
 

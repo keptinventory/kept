@@ -953,6 +953,30 @@ describe('POST /api/v1/inbox/:id/restore', () => {
     expect((await eventsOf(db, home.id, jar.id)).map((e) => e.action)).toContain('thing.move');
     expect((await itemRow(db, item))?.resolution).toBe('restored');
   });
+
+  it('says which of the place’s codes it could not take back (#436)', async () => {
+    const shelf = await place(db, home, 'Low shelf');
+    ok(
+      await call(t, `/api/v1/places/${shelf}/codes`, { as: ibrahim, body: { code: 'LS-1' } }),
+      201,
+    );
+    const jar = await createThing(t, ibrahim, home, { name: 'Honey jar' });
+    ok(await call(t, `/api/v1/places/${shelf}/trash`, { as: ibrahim, body: {} }));
+    ok(
+      await call(t, `/api/v1/things/${jar.id}/codes`, { as: ibrahim, body: { code: 'LS-1' } }),
+      201,
+    );
+    const item = await inboxItem(db, home, ibrahim, {
+      kind: 'sync_drop',
+      payload: {
+        op: { op: 'move', payload: { thingIds: [jar.id], to: { placeId: shelf } } },
+        reason: 'target_trashed',
+        entity: { type: 'place', id: shelf, name: 'Low shelf' },
+      },
+    });
+    const res = ok(await act(t, ibrahim, item, 'restore', {}));
+    expect(res).toEqual({ outcome: 'applied', codesNotTakenBack: ['LS-1'] });
+  });
 });
 
 /** The status and body a request answered with, for the equal-answers checks. */
