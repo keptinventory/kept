@@ -1,9 +1,9 @@
 ---
 title: Paperless-ngx
-description: Verknüpfe ein Ding oder einen Ort mit seinen Belegen, Handbüchern und Garantiekarten in Paperless-ngx. Kept speichert die Verknüpfung und einen Titel, nicht die Datei, es sei denn, du kopierst sie herein.
+description: Verknüpfe einen Gegenstand oder einen Ort mit seinen Belegen, Handbüchern und Garantiekarten in Paperless-ngx. Kept speichert die Verknüpfung und einen Titel, nicht die Datei, es sei denn, du kopierst sie herein.
 ---
 
-Wenn du deine Unterlagen in [Paperless-ngx](https://docs.paperless-ngx.com/) hast, kann Kept ein Ding mit seinen
+Wenn du deine Unterlagen in [Paperless-ngx](https://docs.paperless-ngx.com/) hast, kann Kept einen Gegenstand mit seinen
 Dokumenten dort verknüpfen, statt dass du sie doppelt hochlädst. Der Bohrer zeigt seine Rechnung und
 sein Handbuch; die Küche zeigt die Rechnung des Kühlschranks.
 
@@ -33,7 +33,7 @@ testen** fragt Paperless erneut. Um das Token zu ändern, gib ein neues ein und 
 
 ## Dokumente verknüpfen
 
-Auf der Seite eines Dings, unter **Unterlagen**, steht **Aus Paperless verknüpfen** neben **Datei hinzufügen** (auf der
+Auf der Seite eines Gegenstands, unter **Unterlagen**, steht **Aus Paperless verknüpfen** neben **Datei hinzufügen** (auf der
 Seite eines Orts neben **Dokument hinzufügen**). Es öffnet eine Suche in deinem Paperless: Wörter aus dem Titel oder
 dem Text, ein Korrespondent, ein Typ oder ein Tag. Der Anfang eines Wortes genügt: `Camel` findet "Camelot".
 Die eigene Suchsyntax von Paperless wird beim Tippen übernommen, zum Beispiel `title:manual` oder `*amel*` für die
@@ -46,7 +46,7 @@ den Typ von Paperless und den Korrespondenten sowie sein Datum, mit:
 - **In Paperless öffnen**: die Seite des Dokuments in Paperless, in einem neuen Tab.
 - **Herunterladen**: das Dokument über Kept. Mitglieder und höher.
 - **In Kept kopieren**: siehe unten.
-- **Trennen**: es wird vom Ding entfernt. Paperless behält es.
+- **Trennen**: es wird vom Gegenstand entfernt. Paperless behält es.
 
 Die Art ergibt sich aus dem Dokumenttyp in Paperless, dann aus seinen Tags: *Beleg*, *Rechnung*,
 *Anleitung* und *Garantie* (und dieselben Wörter in den anderen Sprachen von Kept) werden
@@ -55,7 +55,7 @@ kopiert das Dokument mit dieser Art. Der **Art**-Filter in Unterlagen verengt Da
 
 **Aus einem [Homebox-Import](/de/users/import-export/#ein-homebox-export):** Ein Homebox-Link zu einem
 deiner Paperless-Dokumente (`…/documents/123` oder das der API `…/api/documents/123/download/`) an der
-Adresse, mit der dieser Standort verbunden ist, kommt als verknüpftes Dokument auf das Ding oder den Ort. Sein
+Adresse, mit der dieser Standort verbunden ist, kommt als verknüpftes Dokument auf den Gegenstand oder den Ort. Sein
 Titel kommt aus Paperless, seine Art aus dem Homebox-Anhangstyp. Verbinde Paperless, bevor du
 importierst; jeder andere Link bleibt ein einfacher Link.
 
@@ -69,7 +69,7 @@ viele es sind. Um später an den Titel von Paperless zu kommen, **Trenne** das D
 
 | | Verknüpft | In Kept kopiert |
 |---|---|---|
-| Was Kept speichert | Die Nummer des Dokuments in Paperless, seinen Titel, seine Art, seinen Typ, seinen Korrespondenten und sein Datum | Die Datei selbst, als Anhang am Ding |
+| Was Kept speichert | Die Nummer des Dokuments in Paperless, seinen Titel, seine Art, seinen Typ, seinen Korrespondenten und sein Datum | Die Datei selbst, als Anhang am Gegenstand |
 | Wenn Paperless nicht erreichbar ist | Die Titel werden weiterhin angezeigt, mit einem Hinweis, dass Paperless nicht erreichbar ist | Nichts ändert sich |
 | In Backups und Exporten von Kept | Nein: Eine Verknüpfung braucht das Paperless dieses Servers | Ja, wie jede andere Datei |
 | Wenn sich das Dokument in Paperless ändert | Sein Titel wird aktualisiert, wenn du es kopierst | Die Kopie bleibt, wie sie war |
@@ -90,19 +90,19 @@ Herunterladen bereitstellt (sein archiviertes PDF, wenn es eines erstellt hat), 
 Belege und Rechnungen sind Geld: Wo Geld für dich in einem Standort versteckt ist, sind auch verknüpfte Belege und
 Rechnungen versteckt, und du kannst ein verknüpftes Dokument nicht als Geld markieren.
 
-Ein [persönlicher Token](/de/users/mcp-clients/#persönliches-token-erstellen) liest die Verknüpfungen eines Dings oder Orts
+Ein [persönlicher Token](/de/users/mcp-clients/#persönliches-token-erstellen) liest die Verknüpfungen eines Gegenstands oder Orts
 (`GET /api/v1/paperless-links?thingId=…`), niemals die Verbindung, eine Suche, ein Vorschaubild oder ein
-Dokument. Das MCP-Werkzeug `get_thing` listet die verknüpften Dokumente eines Dings mit Titel.
+Dokument. Das MCP-Werkzeug `get_thing` listet die verknüpften Dokumente eines Gegenstands mit Titel.
 
 ## Datenschutz
 
 - Das Token wird mit Kept's geheimem Schlüssel versiegelt, wie ein Passwort für ein Postfach. Kept zeigt es nie an, protokolliert
   es nicht und setzt es nicht in einen Audit-Eintrag oder einen Export.
 - Dein Browser spricht nie mit dem Token mit Paperless. Suchen, Vorschaubilder und Downloads gehen
-  über Kept, das zuerst prüft, ob du das Ding sehen darfst. Vorschaubilder werden von Kept neu codiert und
+  über Kept, das zuerst prüft, ob du den Gegenstand sehen darfst. Vorschaubilder werden von Kept neu codiert und
   fünf Minuten lang behalten.
 - **In Paperless öffnen** ist ein gewöhnlicher Link: Du meldest dich selbst bei Paperless an.
-- Wenn du ein Ding in einen anderen Standort verschiebst, werden seine Verknüpfungen entfernt: Sie benennen Dokumente im Paperless des alten
+- Wenn du einen Gegenstand in einen anderen Standort verschiebst, werden seine Verknüpfungen entfernt: Sie benennen Dokumente im Paperless des alten
   Standorts, die Mitglieder des neuen Standorts vielleicht nicht sehen dürfen.
 
 ## Trennen
@@ -113,5 +113,5 @@ Dokumenten. In Kept kopierte Dokumente bleiben.
 ## Noch nicht fertig
 
 - Zwei-Wege-Synchronisierung: Kept ändert nichts in Paperless.
-- Belege automatisch Dingen zuordnen.
+- Belege automatisch Gegenständen zuordnen.
 - Kept's eigene Dateien an Paperless senden.

@@ -71,7 +71,7 @@ Kept-Signature: t=1792700000,v1=<64 hex characters>
 
 ## 你自己的 Webhook，用于提醒
 
-与空间的 Webhook 分开，**设置 → 我 → 通知** 可以添加一个 Webhook 作为你自己的通知渠道之一，与邮件、推送、ntfy、Telegram 和 Apprise 并列（[提醒](/zh/users/reminders/)）。每个提醒（`reminder.due`）会收到一个 POST，包含 ID、提醒的种类、来源类型和到期日、它涉及的物品、位置或空间，以及返回 Kept 的链接：不含名称或字段值。它的签名方式相同，密钥也只显示一次。
+与空间的 Webhook 分开，**设置 → 我 → 通知** 可以添加一个 Webhook 作为你自己的通知渠道之一，与邮件、推送、ntfy、Telegram、Apprise、Discord 和 Slack 并列（[提醒](/zh/users/reminders/)）。每个提醒（`reminder.due`）会收到一个 POST，包含 ID、提醒的种类、来源类型和到期日、它涉及的物品、位置或空间，以及返回 Kept 的链接：不含名称或字段值。它的签名方式相同，密钥也只显示一次。
 
 发送失败会在约 24 小时内重试最多 10 次；如果都没成功，该渠道会被标记为 **自该日期起持续失败**，Kept 会给你发一封邮件。**测试** 会立即发送一次。你最多可以有五个。
 

@@ -19,7 +19,7 @@ Para mover un servidor entero, o un hogar entre servidores, consulta también
 
 Cada importación se revisa antes de escribir nada: **Revisar la importación** muestra **lo que hará la importación**, fila por fila, con el motivo de cualquier cosa que salte. Luego se ejecuta con una barra de progreso. Puedes salir de la página; la importación continúa, y Configuración → Importar muestra el avance. Si se detiene, **Reanudar** continúa desde la última fila. **Cancelar la importación** conserva lo que ya importó.
 
-Ejecutar la misma importación de nuevo omite lo que ya trajo, así que una repetición nunca crea duplicados. Un archivo (un ZIP) puede tener hasta 5 GB. Los objetos importados llegan confirmados, no en la Bandeja de entrada.
+Ejecutar la misma importación de nuevo omite lo que ya trajo, así que una repetición nunca crea duplicados. Un archivo (un ZIP) puede tener hasta 5 GB. Los objetos importados llegan confirmados, no en la Bandeja de entrada. Los borradores de una exportación de Kept siguen siendo borradores (ver abajo).
 
 ### Una hoja de cálculo (CSV)
 
@@ -45,6 +45,7 @@ Todos los Homebox pueden exportar una hoja de cálculo (hasta v0.25: **Herramien
 | `HB.archived` | Tu elección: **Archivado** (por defecto), **En uso**, o **Omitir**. Uno con una venta termina vendido |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Una garantía desde la fecha de compra, donde Garantías está activado |
 | `HB.warranty_details`, `HB.insured` | Líneas en las notas |
+| `HB.description`, `HB.notes` | Las notas, separadas por una línea en blanco, con su Markdown; las líneas que añade Kept van después de otra línea en blanco |
 
 Un precio de 0 se lee como sin precio (Homebox escribe 0 cuando no se fijó ninguno), así que un objeto con fecha de compra y sin precio llega igualmente con su compra: la fecha y la tienda. Donde Dinero y gastos está desactivado, toda la compra se queda en las notas, como con el ZIP de exportación. Las filas de ubicación que lista una hoja de cálculo de v0.26 o posterior se dejan fuera; los lugares vienen de la ruta de ubicación de cada objeto. Una hoja de cálculo no puede llevar fotos, archivos, mantenimiento u objetos dentro de objetos, y los campos personalizados solo se importan si los emparejas con un campo de un tipo. Para todo eso, usa el ZIP de exportación.
 
@@ -80,6 +81,7 @@ Qué se trae:
 | Colección | Una ubicación |
 | Ubicaciones (anidadas) | Habitaciones y puntos, manteniendo el árbol |
 | Objetos | Objetos; un objeto que contiene otros objetos se convierte en una caja, nunca en todo un tipo |
+| Descripción y notas | Las notas del objeto: la descripción, una línea en blanco y luego las notas, con su Markdown |
 | Fabricante, modelo, número de serie | Marca, modelo, número de serie |
 | Fecha de compra, tienda y precio | Una compra con su tienda, y su precio cuando lo tiene (el 0 de Homebox es sin precio). Una tienda o un precio sin fecha se quedan en las notas |
 | Garantía, garantía de por vida | Una garantía |
@@ -140,6 +142,8 @@ Una exportación de Kept siempre entra como **Una nueva ubicación**, con sus ob
 Los informes de condición regresan con sus días, notas, habitaciones y fotos, y cada foto conserva la hora en que Kept la recibió primero. Un informe terminado regresa terminado a la misma hora, y se mantiene bloqueado. En el servidor nuevo, las fotos y la finalización quedan a nombre de la persona que las importó; el historial sigue mostrando quién hizo cada cosa antes de la importación.
 
 Los movimientos regresan con sus cajas: el número, el estado y la habitación a la que va cada caja, y un movimiento que se hizo se hace de nuevo. Un movimiento a otra ubicación entra como un movimiento dentro de la nueva, con sus habitaciones para elegir de nuevo.
+
+**Los borradores** siguen siendo borradores: un objeto que espera en la Bandeja de entrada, de una captura o de una aplicación conectada, espera también en la Bandeja de entrada de la nueva ubicación, con su compra, y lo mismo un recibo pendiente de revisar.
 
 Una exportación hecha por un Kept más nuevo que el servidor al que importas puede ser rechazada: actualiza ese servidor primero.
 

@@ -101,10 +101,12 @@ and the REST twin refuse until some are reviewed. The REST twin is
 `child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
 rack page's Change rack, or Set up as a rack on a place with no layout, refused with
 `rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is Move up /
-Move down in its parent's Custom order. It calls `updatePlace()` and `reorderChild()` in
-`apps/server/src/places/service.ts`, so the role check, If-Match (the assistant's card sends the
-place's version), the custom-field validation and the audit are the route's own: `place.update` or
-`place.move`, undoable, and `place.reorder`, not (the opposite step is its undo). `turn_into_boxes`
+Move down in its parent's Custom order, or, for a floor at the top of a location, in the location's
+Order of the floors (any other place at the top is refused: that level is A to Z). It calls
+`updatePlace()`, `reorderChild()` and `reorderFloors()` in `apps/server/src/places/service.ts`, so
+the role check, If-Match (the assistant's card sends the place's version), the custom-field
+validation and the audit are the route's own: `place.update` or `place.move`, undoable, and
+`place.reorder` or `location.floor_order`, not (the opposite step is its undo). `turn_into_boxes`
 groups the places by their parent and calls `convertChildren()` for each, the operation behind
 "Turn places into boxes": one undoable `place.convert_to_container` per box, undone together by
 `POST /api/v1/audit/undo`. A place at the top of a location is refused (`top_level`): the app's

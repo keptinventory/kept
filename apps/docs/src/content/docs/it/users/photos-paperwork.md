@@ -48,7 +48,9 @@ modo.
 - **Modalità di acquisizione** (Cosa, Ricevuta, Etichetta, Lettura): con l'AI collegata, una
   ricevuta compila l'acquisto, un'etichetta compila marca, modello e seriale, e i valori suggeriti
   aspettano nell'**In arrivo** da accettare. Prezzi, date e seriali non vengono mai accettati al
-  posto tuo.
+  posto tuo. Una ricevuta nell'**In arrivo** può invece essere scartata: a meno che il suo acquisto
+  non sia già stato confermato, le sue foto e ciò che ne è stato letto vengono eliminati, e non si
+  può annullare.
 - **Email in arrivo** (Impostazioni del luogo → Email in arrivo, proprietari e
   amministratori): Kept controlla una cartella di una casella di posta che hai già, via IMAP, ogni
   10 minuti. Le foto e i PDF di ogni messaggio, oppure il suo testo se non ne ha, diventano una

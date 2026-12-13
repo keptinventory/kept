@@ -58,7 +58,7 @@ Bei der Voreinstellung Vollständig registriert der **Tanken**-Tab jede Tankfül
 ## Einheiten
 
 - **Kilometerzähler**: der Kilometerzähler eines neuen Fahrzeugs zählt in **km**, oder in **mi**, wenn deine Einstellung **Einheiten** (Einstellungen → Profil → Anzeige) auf **Imperial** steht. Der Zähler eines Generators zählt Stunden.
-- **Einheit ändern**: Besitzer und Admins finden es auf der Kilometerzähler-Karte der Übersicht und an einem Zähler auf der Seite eines Dings. Ein Kilometerzähler wechselt auf eine von zwei Arten zwischen km und mi:
+- **Einheit ändern**: Besitzer und Admins finden es auf der Kilometerzähler-Karte der Übersicht und an einem Zähler auf der Seite eines Gegenstands. Ein Kilometerzähler wechselt auf eine von zwei Arten zwischen km und mi:
   - **Nur umbenennen**: die Ablesungen waren immer schon in der neuen Einheit. Jeder Wert bleibt, wie er ist.
   - **Zählerstände umrechnen**: jede Ablesung (auch die, die auf Prüfung warten), der Versatz nach einem Tausch, das Tageslimit und die Zeitpläne, die am Kilometerzähler laufen (alle so viele km, die Vorwarnung davor, die Ablesung, ab der er zählt, und ein Aufschieben bis zu einer Ablesung), werden mit 1 mi = 1,609344 km umgerechnet, auf das Tausendstel.
 

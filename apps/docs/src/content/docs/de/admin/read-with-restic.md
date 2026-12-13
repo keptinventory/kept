@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-Jeder nächtliche Snapshot enthält eine **lesbare Kopie** jedes Standorts: eine `index.html`, die du in einem Browser öffnest, eine Tabellenkalkulation (CSV) der Dinge, Miniaturansichten sowie die Belege und Dokumente, zu denen die Seiten verlinken. Er wird für den Tag geschrieben, an dem Kept nicht läuft: der Server ist abgebrannt, die Festplatte ist kaputt gegangen, oder Kept ist seit langem verschwunden. Alles, was du brauchst, ist:
+Jeder nächtliche Snapshot enthält eine **lesbare Kopie** jedes Standorts: eine `index.html`, die du in einem Browser öffnest, eine Tabellenkalkulation (CSV) der Gegenstände, Miniaturansichten sowie die Belege und Dokumente, zu denen die Seiten verlinken. Er wird für den Tag geschrieben, an dem Kept nicht läuft: der Server ist abgebrannt, die Festplatte ist kaputt gegangen, oder Kept ist seit langem verschwunden. Alles, was du brauchst, ist:
 
 - **restic**, das Backup-Programm, auf jedem Computer (Windows, macOS oder Linux). Seine Dokumentation listet ein Paket oder einen Download für jedes auf. Verwende Version 0.19.1, die Kept verwendet, oder neuer.
 - **Das Repository und sein Passwort**, aus [dem Wiederherstellungskit](/de/admin/recovery-kit/), und für einen S3-Bucket oder einen SFTP-Server, die Anmeldeinformationen, die das Kit zusammen mit ihnen auflistet.
@@ -43,7 +43,7 @@ Dies stellt nur die lesbare Kopie wieder her, nicht den Datenbankdump oder die v
 
 ## 4. Öffne es
 
-Öffne `kept-readable/backup/readable/index.html` in einem Browser. Es listet jeden Standort mit seinem Besitzer und dem Zeitpunkt, zu dem die Kopie erstellt wurde auf; jede Standort-eigene `index.html` listet ihre Orte und Dinge auf, mit ihren Fotos, Kaufdetails und Dokumenten. Die `README.txt` daneben sagt das gleiche aus.
+Öffne `kept-readable/backup/readable/index.html` in einem Browser. Es listet jeden Standort mit seinem Besitzer und dem Zeitpunkt, zu dem die Kopie erstellt wurde auf; jede Standort-eigene `index.html` listet ihre Orte und Gegenstände auf, mit ihren Fotos, Kaufdetails und Dokumenten. Die `README.txt` daneben sagt das gleiche aus.
 
 Die Seiten benötigen kein Netzwerk und laden nichts von irgendwo anders. Die CSV jedes Standorts öffnet sich in einer Tabellenkalkulation.
 

@@ -14,18 +14,17 @@
  * does), and the old type's fields leave the form until the new type's arrive with the save.
  */
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type ReactNode, useCallback, useState } from 'react';
-import { TextArea, TextField as TextFieldPrimitive } from 'react-aria-components';
+import { useCallback, useState } from 'react';
 import { isApiError } from '@/api/client';
 import { inventoryApi } from '@/api/inventory/queries';
 import { useTypeDetail } from '@/api/inventory/thing-api';
 import type { ResolvedField, ThingView } from '@/api/inventory/types';
 import { useOfferUndo } from '@/components/history/undo';
+import { MarkdownField } from '@/components/markdown/markdown-field';
 import { useErrorText } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { DatePicker } from '@/components/ui/date-picker';
-import { FieldError, inputClass, Label } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
@@ -208,34 +207,6 @@ export function useThingEditor() {
 
 export type ThingEditor = ReturnType<typeof useThingEditor>;
 
-function TextAreaField({
-  id,
-  label,
-  value,
-  onChange,
-  errorMessage,
-}: {
-  id: string;
-  label: ReactNode;
-  value: string;
-  onChange: (v: string) => void;
-  errorMessage?: string;
-}) {
-  return (
-    <TextFieldPrimitive
-      id={id}
-      value={value}
-      onChange={onChange}
-      isInvalid={!!errorMessage}
-      className="grid gap-1"
-    >
-      <Label>{label}</Label>
-      <TextArea dir="auto" rows={4} className={inputClass} />
-      <FieldError>{errorMessage}</FieldError>
-    </TextFieldPrimitive>
-  );
-}
-
 /** The form itself: the thing's own fields, then its type's (secrets have their own section). */
 export function EditForm({ editor }: { editor: ThingEditor }) {
   const { thing, location } = useThingCtx();
@@ -371,7 +342,7 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
           {...(err(`custom.${f.key}`) ? { errorMessage: err(`custom.${f.key}`) as string } : {})}
         />
       ))}
-      <TextAreaField
+      <MarkdownField
         id="edit-notes"
         label={t`Notes`}
         value={v.notes}

@@ -52,7 +52,7 @@ dem, was gefunden wurde, und was fehlte. Auch als Bestandsaufnahme bezeichnet.
 
 ## D
 
-**Entwurf**: ein Ding, das Erfassen ohne Namen gespeichert hat und das noch nicht übernommen ist. Es wartet im Eingang, bis es übernommen oder verworfen wird. [Erfassen und der Eingang](/de/users/everyday-use/#erfassen-und-der-eingang)
+**Entwurf**: ein Gegenstand, den Erfassen ohne Namen gespeichert hat und der noch nicht übernommen ist. Er wartet im Eingang, bis er übernommen oder verworfen wird. [Erfassen und der Eingang](/de/users/everyday-use/#erfassen-und-der-eingang)
 
 ## F
 
@@ -105,7 +105,7 @@ oder **Karte**. Kept merkt sich die Wahl pro Standort auf jedem Gerät.
 **Verleihen**: festhalten, dass ein Gegenstand oder ein Teil einer Menge bei jemandem ist, mit Fälligkeitsdatum, Zustand
 und Fotos.
 
-**Standort**: ein Zuhause, eine Garage, eine Lagerbox, ein Büro oder ein anderer Ort, an dem du Dinge aufbewahrst. Jeder
+**Standort**: ein Zuhause, eine Garage, eine Lagerbox, ein Büro oder ein anderer Ort, an dem du Gegenstände aufbewahrst. Jeder
 hat eigene Mitglieder, Rollen, Module, Zeitzone und Währung.
 
 ## M

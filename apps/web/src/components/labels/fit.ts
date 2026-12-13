@@ -81,15 +81,20 @@ export function wrapLines(text: string, width: number, widthOf: (s: string) => n
 /** Down to a hundredth of a millimetre, as the label's CSS sets it. */
 const floor2 = (n: number) => Math.floor(n * 100 + 1e-6) / 100;
 
-/** The name's and place's lines and sizes for one label on `stock`. */
+/**
+ * The name's and place's lines and sizes for one label on `stock`. With `place` off (the
+ * person's "Print the place", print-place.ts) the place is left out, as on a stock that never
+ * prints it, and the name has the whole column before it steps down.
+ */
 export function fitLabel(
   stock: LabelStock,
   text: { name?: string; path?: string },
   measure: TextMeasure,
+  place = true,
 ): LabelFit {
   const m = cellMetrics(stock);
   const name = text.name?.trim() ?? '';
-  const path = m.place ? (text.path?.trim() ?? '') : '';
+  const path = m.place && place ? (text.path?.trim() ?? '') : '';
   if (m.compact || (!name && !path)) return { name: null, path: null, fits: true };
   const width = m.text * SLACK;
   const room = stock.cell.h - 2 * m.pad;
@@ -118,13 +123,17 @@ export function fitLabel(
   }
 }
 
-/** The labels whose name and place don't fit `stock` even at the minimum, in print order. */
+/**
+ * The labels whose name and place (with `place` on) don't fit `stock` even at the minimum, in
+ * print order.
+ */
 export function labelsTooLong(
   stock: LabelStock,
   labels: readonly LabelCellContent[],
   measure: TextMeasure,
+  place = true,
 ): LabelCellContent[] {
-  return labels.filter((l) => !fitLabel(stock, l, measure).fits);
+  return labels.filter((l) => !fitLabel(stock, l, measure, place).fits);
 }
 
 /**

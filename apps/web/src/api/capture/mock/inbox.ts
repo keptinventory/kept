@@ -33,6 +33,7 @@ import {
   route,
   sessionGate,
 } from '../../mock/kit';
+import { pt } from '../../portability/mock/state';
 import { capturePaths as p } from '../paths';
 import {
   type CandidateMatch,
@@ -109,6 +110,19 @@ export function inboxRoutes(state: MockState): MockRoute[] {
               colour: t.colour,
               serial: t.serial,
               notes: t.notes ?? null,
+              barcode: t.barcode,
+              condition: t.condition,
+              aliases: t.aliases,
+              belongsTo: t.belongsTo,
+              manualUrl: t.manualUrl,
+              expiresOn: t.expiresOn,
+              keepAtLeast:
+                pt(state).stockRules.find((r) => r.thingId === t.id)?.minQuantity ?? null,
+              acquiredFrom: t.acquiredFrom,
+              size: t.size ?? null,
+              customSet: Object.values(t.custom ?? {}).filter(
+                (v) => v !== null && v !== '' && !(Array.isArray(v) && v.length === 0),
+              ).length,
               photos: photos ?? [],
               fieldStatus: fieldStatus ?? {},
             },

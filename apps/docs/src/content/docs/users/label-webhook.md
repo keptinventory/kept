@@ -75,7 +75,7 @@ One POST per print, as JSON. A thing and a container have the same shape, a cont
 | `url` | The thing's or place's page in Kept |
 | `own_codes` | Your own codes on it, alphabetical; empty if none |
 | `name` | Its name |
-| `path` | Where it is: the location's name first, then the places and containers above it |
+| `path` | Where it is: the location's name first, then the places and containers above it. Always sent, whatever **Print the place** says; your template decides whether to print it |
 | `location` | `id` and `name` of the location |
 | `copies` | How many to print, 1 to 99 |
 | `params` | The parameters you set, as they are; `{}` if none |

@@ -57,7 +57,7 @@ Un POST par impression, en JSON. Un objet et un contenant ont la même forme, le
 | `url` | La page de l’objet ou de l’emplacement dans Kept |
 | `own_codes` | Vos propres codes dessus, par ordre alphabétique ; vide s’il n’y en a pas |
 | `name` | Son nom |
-| `path` | Où il se trouve : le nom du lieu d’abord, puis les emplacements et contenants au-dessus |
+| `path` | Où il se trouve : le nom du lieu d’abord, puis les emplacements et contenants au-dessus. Toujours envoyé, quoi qu’indique **Imprimer l’emplacement** ; votre modèle décide de l’imprimer ou non |
 | `location` | `id` et `name` du lieu |
 | `copies` | Combien en imprimer, de 1 à 99 |
 | `params` | Les paramètres que vous avez définis, tels quels ; `{}` s’il n’y en a pas |

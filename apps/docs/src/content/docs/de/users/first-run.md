@@ -61,7 +61,7 @@ einen eigenen Standort. Wähle **Dein erstes Zuhause erstellen** (oder **Neuer S
    Jeder Standort hat auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben. **Überspringen** behält nur
    Ohne Ort.
 3. **Was erfasst wird.** Drei Voreinstellungen:
-   - **Basis**: Gegenstände finden: Räume, Boxen, Etiketten und Suche.
+   - **Basis**: Gegenstände finden: Räume, Kisten, Etiketten und Suche.
    - **Haushalt**: ergänzt Quittungen und Garantien, Erinnerungen, Ausleihen, Unterlagen und Fahrzeuge.
    - **Vollständig**: ergänzt Kraftstoff, Was zur Neige geht, Passwörter und Codes, Umzug und
      "ChatGPT oder Claude verbinden".
@@ -75,7 +75,7 @@ blendet es aus; nichts wird gelöscht.
 Der schnellste Weg ist **Erfassen**, der mittlere Tab auf dem Handy: richte die Kamera aus, drücke den Auslöser, und
 der Gegenstand wird dort gespeichert, wo der Ortschip oben steht. Ein Name ist beim Erfassen optional:
 mit einem verbundenen KI-Anbieter benennt Kept ihn anhand des Fotos; ohne einen warten unbenannte Gegenstände im
-**Eingang** auf einen Namen. Auf einem Computer fügt **Hier hinzufügen** auf einem Raum oder einer Box über ein Formular einen Gegenstand hinzu.
+**Eingang** auf einen Namen. Auf einem Computer fügt **Hier hinzufügen** auf einem Raum oder einer Kiste über ein Formular einen Gegenstand hinzu.
 [Alltägliche Nutzung](/de/users/everyday-use/) deckt Erfassen, Etiketten und den Rest ab.
 
 ## 5. Leute einladen
@@ -148,7 +148,7 @@ nimmt höchstens 20 davon auf.
   Garantiedaten zeigen immer das Jahr.
 - **Design**: **System** (folgt der hellen oder dunklen Einstellung des Geräts), **Hell** oder **Dunkel**.
 - **Einheiten**: **Metrisch** oder **Imperial**, gespeichert in deinem Konto statt auf dem Gerät, sodass jedes
-  Gerät ihr folgt. Imperial zeigt Raumgrößen, Möbelgrößen, die Höhe eines Dings an einer Wand und
+  Gerät ihr folgt. Imperial zeigt Raumgrößen, Möbelgrößen, die Höhe eines Gegenstands an einer Wand und
   die Größen des Etikettenmaterials in Fuß und Zoll, den Kraftstoffverbrauch in mpg oder mi/kWh, und ein
   Fahrzeug, das du hinzufügst, bekommt einen Kilometerzähler in Meilen. Was du gespeichert hast, ändert sich nie:
   Größen bleiben in Zentimetern und Ablesungen so, wie du sie eingegeben hast. Ein Kilometerzähler hat seine
@@ -170,7 +170,7 @@ Schritten:
 | Erfassen & Eingang | auswählen, was du erfasst, den Auslöser und das Überprüfen dessen, was Kept gelesen hat |
 | Scannen | eine Scan-Sitzung: zählen, packen oder verschieben, wo, und was Beenden ändert |
 | Suche & Etiketten | das Suchfeld, gespeicherte Ansichten, Auswählen (verschieben, Etiketten drucken, In den Papierkorb verschieben), Etiketten drucken und Scannen, womit du ein leeres Etikett auf einen Ort, den du hast, setzen kannst |
-| Umzug | einen Umzug starten, seine Boxen und wo sie sind |
+| Umzug | einen Umzug starten, seine Kartons und wo sie sind |
 | Verleihen | was ausgeliehen ist, Zurückgegeben markieren und Ausleihen an einem Gegenstand |
 | Zeitpläne & Erinnerungen | ein neuer Zeitplan, was fällig ist, Erledigen und wie Erinnerungen dich erreichen |
 | Unterlagen & Garantien | die Unterlagenbibliothek, was abläuft, eine Datei hinzufügen, Schadensfälle |

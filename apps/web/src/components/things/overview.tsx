@@ -7,7 +7,7 @@
  * from md, and a Label row in the details on a phone, which opens it.
  */
 import { shownRange } from '@kept/shared';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { Disclosure, DisclosurePanel, Heading, Button as RAButton } from 'react-aria-components';
@@ -17,6 +17,7 @@ import { KeepAtLeastSection } from '@/components/consumables/lazy';
 import { readableKey } from '@/components/history/labels';
 import { useOfferUndo } from '@/components/history/undo';
 import { ChevronDownIcon, PencilIcon } from '@/components/icons';
+import { Markdown } from '@/components/markdown/markdown';
 import { Pill, Section } from '@/components/page';
 import { GearSheet } from '@/components/places/rack-lazy';
 import { BrandMark } from '@/components/registries/brand-mark';
@@ -61,16 +62,14 @@ export function Overview({
     <div className="@container">
       <div className="grid items-start gap-5 lg:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid min-w-0 gap-5">
-          {/* The owner's own words lead (#671). Only a note with something in it: a blank one
-              leaves no section and no gap. The form has the notes while editing. */}
+          {/* The owner's own words lead (#671), in Markdown (#613). Only a note with something in
+              it: a blank one leaves no section and no gap. The form has the notes while editing. */}
           {thing.notes?.trim() && !editing ? (
             <Section title={t`Notes`}>
-              <p
-                dir="auto"
-                className="m-0 whitespace-pre-wrap rounded-[10px] border border-line bg-surface p-3.5 text-[15px] text-ink [overflow-wrap:anywhere]"
-              >
-                {thing.notes}
-              </p>
+              <Markdown
+                text={thing.notes}
+                className="rounded-[10px] border border-line bg-surface p-3.5 text-[15px] text-ink"
+              />
             </Section>
           ) : null}
           {/* #672: only rows with a value; with none left, no section, as for notes. A writer always
@@ -263,12 +262,17 @@ function Details({ rows }: { rows: ReactNode[] }) {
   const empty = editableFields(thing.fields).filter(
     (f) => fieldValue(f, thing.custom[f.key]) === null,
   ).length;
+  const count = fmt.num(empty);
   return (
     <>
       <KeyValues label={t`Details`}>{rows}</KeyValues>
       {empty > 0 && can('things.edit') ? (
         <p className="m-0 text-small text-ink-3">
-          <Trans>{fmt.num(empty)} more fields for this type are empty. Edit to fill them in.</Trans>
+          <Plural
+            value={empty}
+            one={`${count} more field for this type is empty. Edit to fill it in.`}
+            other={`${count} more fields for this type are empty. Edit to fill them in.`}
+          />
         </p>
       ) : null}
     </>

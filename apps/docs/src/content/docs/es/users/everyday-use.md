@@ -82,7 +82,7 @@ Una [aplicación conectada](/es/users/mcp-clients/), como un asistente que lee t
 objetos como borradores con `draft_thing` en vez de añadirlos al momento. Cada uno espera en la
 bandeja de entrada como una captura, con una línea que dice qué conexión lo añadió, y la tienda,
 la fecha, el precio y las notas que leyó. Revísalos y luego **Aceptar** para añadir el objeto con
-su compra, o **Descartar**. Hasta que lo aceptes, su compra no cuenta en **Perspectivas**. Lo que
+su compra, o **Descartar**. Hasta que lo aceptes, su compra no cuenta en **Perspectivas**. La tarjeta también muestra los demás campos que puso, como cantidad, tamaño, vencimiento o etiquetas, y enlaza a la página del objeto para los campos propios de su tipo. Una garantía, un préstamo o un horario añadidos a un borrador no aparecen como pendientes ni envían recordatorios hasta que lo aceptes. Lo que
 escribió una aplicación se muestra como texto, tal cual lo escribió.
 
 ## IDs cortos y etiquetas

@@ -7,7 +7,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 ## Kho đồ
 
-- **[Các địa điểm, phòng và hộp](/vi/users/locations/)**: nhà, gara, kho chứa; các vị trí bên trong vị trí. Di chuyển một hộp và đồ vật trong nó cũng di chuyển theo. Cây vị trí có thể mở rộng, thu gọn hoặc giữ bên cạnh trang cả khi cửa sổ hẹp hơn (không bao giờ trên điện thoại), và giữ chỗ của nó từ trang này sang trang khác.
+- **[Các địa điểm, phòng và hộp](/vi/users/locations/)**: nhà, gara, kho chứa; các vị trí bên trong vị trí. Di chuyển một hộp và đồ vật trong nó cũng di chuyển theo. Cây vị trí có thể mở rộng, thu gọn hoặc giữ bên cạnh trang cả khi cửa sổ hẹp hơn (không bao giờ trên điện thoại), và giữ chỗ của nó từ trang này sang trang khác. Kéo đồ vật vào một vị trí hoặc một hộp trong cây để di chuyển, nhiều cái cùng lúc với Chọn.
 - **[Ẩn Cá nhân](/vi/users/locations/#ẩn-cá-nhân)**: lấy vị trí Cá nhân ra khỏi menu, Trang chủ, danh sách và tìm kiếm, và hiện lại bất cứ khi nào.
 - **[Vị trí của địa điểm](/vi/users/locations/#vị-trí-của-nó)**: đặt từ điện thoại hoặc tự nhập, để Chụp gợi ý địa điểm bạn đang ở.
 - **[Biểu tượng của địa điểm](/vi/users/locations/#biểu-tượng-của-nó)**: mỗi địa điểm một biểu tượng, chọn từ biểu tượng của các loại đồ, hiện trong menu, ở Trang chủ và mọi danh sách. Nếu không chọn, dùng biểu tượng của loại.
@@ -17,11 +17,13 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
   nội thất, và một câu trả lời rõ ràng khi bạn chuyển đồ: **Vừa**, hoặc **Rộng quá 4 cm**. Thiết bị
   được so với tủ rack; bản đồ vẽ đồ vật đúng kích thước.
 - **[Đồ vật](/vi/users/things/)**: loại, trường tùy chỉnh, số lượng, tình trạng, kho lưu trữ, và thùng rác để khôi phục. **Chi tiết** chỉ hiện các trường có giá trị; ai có quyền sửa vẫn thấy **Kích thước** để thêm vào.
+- **[Ghi chú bằng Markdown](/vi/users/things/#ghi-chú)**: tiêu đề, danh sách, bảng và liên kết trong ghi chú của đồ vật, có **Xem trước** khi bạn viết; Markdown từ Homebox được giữ nguyên.
 - **[Di chuyển bằng cách quét](/vi/users/everyday-use/#di-chuyển-đồ-vật)**: trong **Di chuyển**, **Quét một nhãn** đọc kệ hoặc hộp nơi nó đến; dấu × ở mỗi trường bắt đầu tìm kiếm mới.
 - **[Trước và tiếp theo](/vi/users/things/)**: trên trang đồ vật, đi qua các đồ vật cùng vị trí hoặc hộp, cũng bằng `[` và `]`; **Lưu và tiếp theo** sửa lần lượt từng món.
 - **[Ảnh, hóa đơn, sách hướng dẫn và bảo hành](/vi/users/photos-paperwork/)**: trên mỗi đồ vật, với thư viện giấy tờ; tệp giữ tên bạn chọn; bạn chọn ảnh bìa và thứ tự ảnh. Mô-đun: Hóa đơn và bảo hành, Giấy tờ.
 - **[Thả để thêm](/vi/users/photos-paperwork/)**: kéo ảnh và tệp vào trang của một đồ vật; ảnh vào ảnh của nó, các tệp khác vào Giấy tờ.
 - **[Mua sắm](/vi/users/things/)**: khi và nơi đồ vật được mua, giá, tổng và thuế trên hóa đơn, và các hóa đơn, chỉnh sửa từ trang của đồ vật.
+- **[Thứ tự của bạn](/vi/users/locations/)**: đặt các vị trí bên trong một vị trí, và các tầng của một địa điểm, theo thứ tự bạn chọn: kéo chúng, hoặc dùng Di chuyển lên và Di chuyển xuống. Bản đồ xếp chồng các tầng theo thứ tự đó.
 - **[Ảnh bìa cho vị trí](/vi/users/locations/)**: một phòng, món đồ nội thất hay ngăn hiện ảnh riêng của nó trong lưới, trong tìm kiếm và trên bản đồ.
 - **[Ảnh phòng](/vi/users/room-photos/)**: chụp một phòng, tủ hoặc kệ; Kept liệt kê đồ vật trong đó như bản nháp để bạn xác nhận. Cần nhà cung cấp AI.
 - **[Chế độ xem bảng tính](/vi/users/spreadsheet/)**: nhiều đồ vật cùng lúc, chỉnh sửa trong bảng.
@@ -32,7 +34,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 
 - **[Bản đồ địa điểm](/vi/users/location-map/)**: mỗi địa điểm trong 3D, với các tầng, phòng kích thước thực (từ 50 cm), đồ gia dụng và ngăn, và đồ vật bên trong. Bắt đầu từ bản mặt bằng nếu bạn có. Kích thước bằng mét hoặc bằng feet và inch. Trong các [hình dạng](/vi/users/map-shapes/) của nó có tủ kệ đo theo chiều rộng, chiều sâu, chiều cao và số tầng kệ, đảo bếp đo theo chiều rộng, chiều sâu và chiều cao, máy lọc nước, lò nướng, máy rửa bát, sofa góc, đàn guitar, bể cá và máy hút bụi không dây.
 - **[Sơ đồ](/vi/users/graph/)**: vị trí, hộp và đồ vật của một địa điểm trong 2D hoặc 3D.
-- **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mã QR chứa liên kết hoặc **Chỉ mã**, một mã QR nhỏ hơn cho nhãn nhỏ mà máy quét của Kept đọc được. Mẫu tờ nhãn của riêng bạn, và hiệu chỉnh máy in với trang thử. Mô-đun: Nhãn và mã QR.
+- **[ID ngắn và nhãn](/vi/users/short-ids/)**: ID ngắn và mã QR trên mỗi hộp; quét một cái để mở nó. Cuộn máy dán nhãn hoặc giấy in văn phòng. Mã QR chứa liên kết hoặc **Chỉ mã**, một mã QR nhỏ hơn cho nhãn nhỏ mà máy quét của Kept đọc được. Mẫu tờ nhãn của riêng bạn, và hiệu chỉnh máy in với trang thử. Có thể tắt **In vị trí** cho đồ vật hay di chuyển. Mô-đun: Nhãn và mã QR.
 - **[In đến webhook](/vi/users/label-webhook/)**: **In** gửi dữ liệu của một nhãn đến địa chỉ bạn thiết lập, chẳng hạn một script điều khiển máy in của bạn, thay vì mở hộp thoại in của trình duyệt. Mỗi lần in một nhãn. Mô-đun: Nhãn và mã QR.
 - **[Phiên quét](/vi/users/scanning-sessions/)**: đếm một kệ, đóng gói một hộp, di chuyển một đống, lần quét sau lần quét.
 - **[Lối tắt trình quét](/vi/users/phone-app/)**: nhấn giữ biểu tượng ứng dụng đã cài để chọn **Scan** hoặc **Scan session**, vào thẳng trình quét.

@@ -164,6 +164,8 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
   'saved_view.create': () => 'Saved view added',
   'location.create': () => 'Location created',
   'location.update': () => 'Location settings changed',
+  // #694: Order of the floors, on the location's page.
+  'location.floor_order': (p) => `Put the floors of ${p.name} in a new order`,
   'location.modules': () => 'What to track changed',
   'location.delete': () => 'Location deleted',
   'location.restore': () => 'Location restored',

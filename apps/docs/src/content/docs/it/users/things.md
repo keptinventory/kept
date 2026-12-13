@@ -1,6 +1,6 @@
 ---
 title: "Oggetti"
-description: "La pagina di un oggetto e ciò che puoi farci: modifica e unione dei campi, il menu Azioni, Archivio, Cronologia e Attività, Cestino e campi segreti."
+description: "La pagina di un oggetto e ciò che puoi farci: modifica e unione dei campi, note in Markdown, il menu Azioni, Archivio, Cronologia e Attività, Cestino e campi segreti."
 ---
 
 La pagina di un oggetto ha le sue foto, il suo nome e **ID**, il percorso completo, e le sezioni per quello che
@@ -73,6 +73,28 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
 - **Collegamenti** uniscono un oggetto a un altro dello stesso luogo: accessorio, ricambio o consumabile per esso, in dotazione con esso, lo sostituisce o correlato. Aggiungerne o toglierne uno si può annullare per 7 giorni. Un'[app collegata o un token personale](/it/users/mcp-clients/) li aggiunge e li toglie anche: con gli strumenti `link_things` e `unlink_things`, o con `POST /api/v1/things/{id}/links` e `DELETE /api/v1/thing-links/{linkId}`. I collegamenti Paperless si fanno solo nell'app.
 
 Gli spettatori vedono la stessa pagina senza azioni eccetto **Copia link**.
+
+## Note
+
+Le note di un oggetto compaiono sopra **Dettagli**, formattate: accettano il Markdown, quindi
+titoli (`#`), elenchi puntati e numerati, tabelle, link, grassetto, corsivo, codice e citazioni
+compaiono come tali. Ogni a capo resta come è stato scritto, quindi le note scritte come testo
+semplice restano come prima. In **Modifica**, il campo **Note** ha **Scrivi** e **Anteprima**:
+**Anteprima** mostra la nota come la mostrerà la pagina.
+
+- Diventano link solo gli indirizzi web (`https://`, `http://`) e email (`mailto:`), e un link web
+  si apre in una nuova scheda. Ogni altro link compare come il testo che è stato scritto. Quando le parole di un link non dicono dove porta, il suo sito (o indirizzo email) compare dopo.
+- L'HTML compare come testo, mai come markup.
+- Un'immagine in una nota non viene mai caricata, così nessun altro sito sa che hai aperto la
+  pagina: al suo posto compare la sua descrizione, come link che apre l'immagine quando lo scegli
+  tu.
+- Dove una nota compare in breve, sulla scheda di una bozza in In arrivo o in una riga di un
+  elenco condiviso, mostra le sue parole senza formattazione. Una scatola condivisa mostra le sue
+  note formattate.
+- Kept conserva la nota come è stata scritta: un'esportazione, l'API e
+  un'[app collegata](/it/users/mcp-clients/) ricevono lo stesso testo, e un'app collegata può
+  scrivere anche Markdown. Le note da Homebox mantengono il loro Markdown
+  ([Importazione ed esportazione](/it/users/import-export/)).
 
 ## Dimensioni
 

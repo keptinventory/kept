@@ -337,6 +337,7 @@ export function useSummary() {
       'saved_view.create': () => t`Saved view added`,
       'location.create': () => t`Location created`,
       'location.update': () => t`Location settings changed`,
+      'location.floor_order': () => t`Put the floors of ${name} in a new order`,
       'location.modules': () => t`What to track changed`,
       'location.delete': () => t`Location deleted`,
       'location.restore': () => t`Location restored`,

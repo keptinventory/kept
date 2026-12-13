@@ -149,9 +149,10 @@ its polling interval; with one container it is taken when Kept starts again. pg-
 stop still waits up to 30 s for whatever else is running: a turn's tool reads, a floor plan's PDF
 page, a room photo's merge (not cut short: it would fall back to names). Past that, pg-boss fails
 what is left, for its retry. The Compose files give the `kept` service `stop_grace_period: 40s`
-for that 30 s and the HTTP drain after it, since Docker's default is 10 s. The chart keeps
-Kubernetes's 30 s, about 25 s after its 5 s `preStop`: AI work is handed back within milliseconds
-either way, and other work a kill cuts short waits for its job's expiry, as after a crash.
+for that 30 s and the HTTP drain after it, since Docker's default is 10 s. The chart gives a pod
+`terminationGracePeriodSeconds: 45`, its 5 s `preStop` and then the same 40 s (the worker, with no
+`preStop`, 40), not Kubernetes's 30. AI work is handed back within milliseconds either way, and
+other work a kill cuts short waits for its job's expiry, as after a crash.
 
 A crash hands nothing back. The row stays `running`, and the work is taken again only when its job
 expires (`jobs/policies.ts`): a turn's claim treats a `running` turn as stale on pg-boss's retry

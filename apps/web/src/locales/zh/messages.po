@@ -447,6 +447,7 @@ msgstr "{0, plural, one {# 件物品使用它} other {# 件物品使用它}}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +648,9 @@ msgstr "{0, plural, =1 {已将 # 件物品移至 {1}} other {已将 # 件物品�
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {已将 # 件物品移至 {where}} other {已将 # 件物品移至 {where}}}"
@@ -976,11 +979,6 @@ msgstr "{0} 毫米"
 #: src/components/registries/registry-page.tsx
 msgid "{0} months"
 msgstr "{0} 个月"
-
-#. placeholder {0}: fmt.num(empty)
-#: src/components/things/overview.tsx
-msgid "{0} more fields for this type are empty. Edit to fill them in."
-msgstr "此类型还有 {0} 个字段为空。点击编辑即可填写。"
 
 #. placeholder {0}: isolate(nameOf(moved))
 #. placeholder {1}: fmt.num(at + 1)
@@ -1616,6 +1614,10 @@ msgstr "已完成 {done} / {total}"
 msgid "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{earlier, plural, one {# 个更早期限} other {# 个更早期限}}"
 
+#: src/components/things/overview.tsx
+msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+msgstr "{empty, plural, other {此类型还有 {count} 个字段为空。点击编辑即可填写。}}"
+
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
 msgstr "{failures, plural, one {有 # 个已添加项未能移除。请检查网络连接并重试放弃，或选择保留。} other {有 # 个已添加项未能移除。请检查网络连接并重试放弃，或选择保留。}}"
@@ -1738,6 +1740,10 @@ msgstr "{label}：{summary} 的全部内容"
 msgid "{label}: not {summary}"
 msgstr "{label}：非 {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}：编写或预览"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, one {已有 # 个旧 Homebox 标签在此对应到相应物品。} other {已有 # 个旧 Homebox 标签在此对应到相应物品。}}"
@@ -1845,6 +1851,10 @@ msgstr "{months, plural, =1 {每月盘点一次} other {每 # 个月盘点一次
 #: src/components/schedules/labels.tsx
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, one {每 {every} 或 # 个月} other {每 {every} 或 # 个月}}"
+
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, other {其页面上还有 {moreCount} 个字段}}"
 
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
@@ -3698,8 +3708,8 @@ msgid "A to Z"
 msgstr "按字母 A 到 Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "按 A–Z 及数字顺序排列。楼层则保留其创建顺序。"
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "按 A–Z 及数字顺序排列。楼层排在最前，按其自身顺序。"
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -4925,6 +4935,7 @@ msgstr "已拆箱。"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "别名"
@@ -5755,6 +5766,7 @@ msgstr "阳台、走廊、储藏室"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5809,6 +5821,7 @@ msgstr "升级前"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -5835,14 +5848,11 @@ msgstr "导轨旁（0U）"
 msgid "Best match first"
 msgstr "最佳匹配优先"
 
-#. placeholder {0}: fmt.num(MAX_PORT)
-#. placeholder {0}: fmt.num(thing.quantity - 1)
-#. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/things/split-sheet.tsx
-msgid "Between 1 and {0}."
-msgstr "请输入 1 到 {0} 之间的数字。"
+msgid "Between {min} and {max}."
+msgstr "请输入 {min} 到 {max} 之间的数字。"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
@@ -6381,6 +6391,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "由 {person} 归还，成色：{condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "来源"
@@ -7787,6 +7798,7 @@ msgstr "混凝土"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -9549,6 +9561,7 @@ msgstr "已损毁"
 msgid "Detailed models"
 msgstr "精细模型"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -10073,6 +10086,14 @@ msgstr "仅草稿"
 #: src/components/inbox/bulk-bar.tsx
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "没有名称或仍有数值待确认的草稿会保留在此供你核对。"
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "拖动楼层，或将其上移或下移。第一个是地图上的底层；此处其他位置仍按 A–Z 排列。"
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "拖动位置，或将其上移或下移。恢复按名称排序后，下次仍会保留此顺序。"
 
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
@@ -11202,6 +11223,7 @@ msgstr "已过期，请重新提问"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -11838,6 +11860,11 @@ msgstr "平面图"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "楼层"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "{0} 的楼层"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -13209,6 +13236,10 @@ msgstr "如果这台手机丢失"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "如果不慎遗失手机，每个恢复码都可用于单次登录。请将它们妥善保存在手机之外的地方：例如密码管理器或打印纸页。"
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "图片：<0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -13613,6 +13644,7 @@ msgid "Inside {0}"
 msgstr "位于 {0} 内"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "内部 {insideBox}"
@@ -14410,6 +14442,7 @@ msgstr "保留为封面"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "至少保留"
 
@@ -15578,6 +15611,10 @@ msgstr "留空即可清除。"
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "留空即可：每个格子会根据外部尺寸算出内部尺寸。"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "经常挪动的物品可以不打印位置。扫码标签即可看到物品现在的位置。"
 
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
@@ -16829,6 +16866,7 @@ msgstr "受管账号与已停用账号不能设为管理员。"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -16967,6 +17005,10 @@ msgstr "将以下物品标为被盗"
 #: src/components/hints/hint-copy.ts
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "在平面图上标出快用完、已借出或即将到期的物品。"
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "此处支持 Markdown：标题、列表、表格、链接、粗体和斜体。"
 
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
@@ -17596,10 +17638,6 @@ msgstr "将第 {n} 张照片前移"
 msgid "Move photo {n} later"
 msgstr "将第 {n} 张照片后移"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "上下移动位置以调整顺序。点击「恢复按名称排序」后，下次也将保留该排序方式。"
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "搬家已开始"
@@ -17713,7 +17751,7 @@ msgstr "已将{room}向右移动。"
 msgid "Moved {room} up."
 msgstr "已将 {room} 上移。"
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "已将 {what} 移至 {to}"
 
@@ -18563,6 +18601,10 @@ msgstr "暂无加油记录"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "暂无加油记录。记录一次即可开始统计油耗与每公里成本。"
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "这里还没有楼层"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -19669,6 +19711,10 @@ msgstr "此次分享中没有可保存的内容"
 #: src/components/consumables/stock-list.tsx
 msgid "Nothing to keep stocked yet"
 msgstr "暂无需要补货的常备物品"
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "暂无可预览的内容。"
 
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
@@ -20868,6 +20914,15 @@ msgstr "橙色"
 #: src/components/places/sub-places.tsx
 msgid "Order"
 msgstr "顺序"
+
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "楼层顺序"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "{0} 的楼层顺序"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
@@ -22090,6 +22145,7 @@ msgid "Preset for {name}"
 msgstr "适用于 {name} 的预设"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "预览"
 
@@ -22274,6 +22330,10 @@ msgstr "打印页面尺寸"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "打印待处理标签（{n}）"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "打印位置"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -22632,12 +22692,16 @@ msgid "Put something in {where}"
 msgstr "在 {where} 放点东西"
 
 #: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "调整了 {name} 的楼层顺序"
+
+#: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
 msgstr "调整了 {name} 的照片顺序"
 
 #: src/components/history/labels.ts
 msgid "Put the places in {name} in a new order"
-msgstr "调整 {name} 中位置的排列顺序"
+msgstr "调整了 {name} 中位置的顺序"
 
 #: src/components/tray/tray.tsx
 msgid "Put them back"
@@ -22682,6 +22746,7 @@ msgstr "数量"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -26458,6 +26523,7 @@ msgstr "水槽台面"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -26983,8 +27049,8 @@ msgid "Starts at"
 msgstr "起始于"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "STARTTLS (143)"
-msgstr "STARTTLS (143)"
+msgid "STARTTLS ({starttlsPort})"
+msgstr "STARTTLS ({starttlsPort})"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/condition/reports-screen.tsx
@@ -27330,6 +27396,7 @@ msgstr "分类标签"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -28609,6 +28676,10 @@ msgstr "两次输入的 PIN 码不一致，请重新输入新 PIN 码。"
 msgid "The place column separates places with"
 msgstr "位置列分隔多个位置的符号"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "位置不会打印。可在打印时更改。"
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "它所在的位置。轻点可返回该处。"
@@ -29833,8 +29904,8 @@ msgid "Title"
 msgstr "标题"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "TLS (993)"
-msgstr "TLS (993)"
+msgid "TLS ({tlsPort})"
+msgstr "TLS ({tlsPort})"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/timeline.tsx
@@ -30916,7 +30987,9 @@ msgstr "在完成初始设置前，任何能打开此地址的人都可能尝试
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "在输入新验证器应用的验证码之前，你当前的验证器仍可正常使用。关闭此窗口不会做出任何更改。"
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx
@@ -31520,11 +31593,8 @@ msgstr "等待回答的时间"
 msgid "Waiting"
 msgstr "等待中"
 
-#: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider}, about {seconds} s"
-msgstr "正在等待 {provider}，约 {seconds} 秒"
-
 #: src/components/ai/status-line.tsx
+#: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, about {secs} s"
 msgstr "正在等待 {provider}，约 {secs} 秒"
 
@@ -32546,6 +32616,10 @@ msgstr "支持离线操作。标签领用会在同步前保持待处理状态；
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "仅在完成初始设置前有效。它会替换旧验证码并解除输错次数过多导致的锁定。需要数据库所有者的登录凭据：在 Compose 中位于 migrate 服务，在 Helm 中位于运行备份的 Pod。"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "编写"
+
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"
 msgstr "密码错误"
@@ -32659,8 +32733,8 @@ msgid "You don't have permission to do that."
 msgstr "你没有权限执行此操作。"
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "你已添加 {MAX_RELAY_CHANNELS} 个，达到 Kept 允许的上限。"
+msgid "You have {most}, the most Kept allows."
+msgstr "你已添加 {most} 个，达到 Kept 允许的上限。"
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."

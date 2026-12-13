@@ -12,7 +12,7 @@ a location turns them on in **Location settings → What to track**
 - **[Locations, rooms and boxes](/users/locations/)**: homes, garages, storage units; places
   inside places. Move a box and what's in it moves too. A place tree you can widen or collapse,
   keep beside the page on a narrower window (never on a phone), and that keeps its place from page
-  to page.
+  to page. Drag things onto a place or a box in it to move them, several at once with Select.
 - **[Hide Personal](/users/locations/#hide-personal)**: take your Personal location out of the
   menu, Home, lists and search, and show it again any time.
 - **[A location's position](/users/locations/#its-position)**: set it from the phone or
@@ -30,6 +30,8 @@ a location turns them on in **Location settings → What to track**
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from. **Details** shows only the fields that have a value;
   anyone who can edit still sees **Size**, to add one.
+- **[Notes in Markdown](/users/things/#notes)**: headings, lists, tables and links in a thing's
+  notes, with **Preview** while you write; Homebox's Markdown comes in as it was.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
 - **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
@@ -41,6 +43,9 @@ a location turns them on in **Location settings → What to track**
   go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
+- **[Your own order](/users/locations/)**: put the places inside a place, and the floors of a
+  location, in the order you choose: drag them, or use Move up and Move down. The map stacks the
+  floors in that order.
 - **[Cover photos for places](/users/locations/)**: a room, a piece of furniture or a compartment
   shows its own photo in the grid, in search and on the map.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists
@@ -61,7 +66,8 @@ a location turns them on in **Location settings → What to track**
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
   smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
-  printer's calibration with a test page. Module: Labels and QR codes.
+  printer's calibration with a test page. **Print the place** can be turned off for things that
+  move around. Module: Labels and QR codes.
 - **[Print to a webhook](/users/label-webhook/)**: **Print** sends a label's data to an address you set up, such as a script that drives your printer, instead of opening the browser's print dialog. One label per print. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.

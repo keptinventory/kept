@@ -72,7 +72,9 @@ signature first (below).
   holds them (both are ReadWriteOnce).
 - **Kept** runs as uid 10001 with a read-only root filesystem, no capabilities and `/tmp` in an
   `emptyDir`. Startup and readiness probes ask `/readyz`, liveness `/healthz`; a `preStop` sleep
-  lets the Service drop a pod before it stops. Service links are off: Kubernetes would otherwise
+  lets the Service drop a pod before it stops. A pod gets 45 s to stop (the worker 40 s), not
+  Kubernetes' 30: the 5 s sleep, then as long as compose's `stop_grace_period`, so running jobs
+  finish or hand their work back. Service links are off: Kubernetes would otherwise
   set `KEPT_PORT=tcp://…` for a Service named `kept`.
 - **Strategy.** `Recreate` whenever the pod holds a ReadWriteOnce volume (local files, generated
   keys, a backup directory), because the old pod must let go of it first; `RollingUpdate`

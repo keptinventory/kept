@@ -29,6 +29,7 @@ la stessa chiamata.
   Consumabili per `lowStock`). `totals` somma i luoghi dove si applica, quindi sono
   sempre numeri.
 - Niente nomi di oggetti, niente soldi.
+- Ogni conteggio lascia fuori le bozze finché non vengono accettate.
 
 Tieni il token nei segreti della dashboard, non in un file che condividi. Ogni esempio usa
 `https://kept.example.org`: metti l'indirizzo del tuo Kept.

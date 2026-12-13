@@ -57,7 +57,7 @@ Ein POST pro Druck, als JSON. Ein Gegenstand und ein Behälter haben dieselbe Fo
 | `url` | Die Seite des Gegenstands oder Ortes in Kept |
 | `own_codes` | Deine eigenen Codes darauf, alphabetisch; leer, wenn keine |
 | `name` | Sein Name |
-| `path` | Wo er ist: zuerst der Name des Standorts, dann die Orte und Behälter darüber |
+| `path` | Wo er ist: zuerst der Name des Standorts, dann die Orte und Behälter darüber. Immer gesendet, egal was **Ort drucken** sagt; deine Vorlage entscheidet, ob er gedruckt wird |
 | `location` | `id` und `name` des Standorts |
 | `copies` | Wie viele gedruckt werden sollen, 1 bis 99 |
 | `params` | Die Parameter, die du gesetzt hast, unverändert; `{}` wenn keine |

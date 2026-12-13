@@ -17,7 +17,7 @@ Les importations et les exportations se trouvent dans **Paramètres → Importer
 
 Chaque importation est vérifiée avant d'écrire quoi que ce soit : **Vérifier l'import** montre **Ce que l'import fera**, ligne par ligne, avec la raison de tout ce qu'elle saute. Puis elle s'exécute avec une barre de progression. Vous pouvez quitter la page ; l'importation se poursuit, et Paramètres → Importer montre le chemin parcouru. Si elle s'arrête, **Reprendre** continue depuis la dernière ligne. **Annuler l'import** conserve ce qui a déjà été importé.
 
-Lancer à nouveau la même importation saute ce qu'elle a déjà fait entrer, de sorte qu'une nouvelle exécution ne crée jamais de doublons. Une archive (un ZIP) peut aller jusqu'à 5 Go. Les objets importés arrivent confirmés, et non dans la Réception.
+Lancer à nouveau la même importation saute ce qu'elle a déjà fait entrer, de sorte qu'une nouvelle exécution ne crée jamais de doublons. Une archive (un ZIP) peut aller jusqu'à 5 Go. Les objets importés arrivent confirmés, et non dans la Réception. Les brouillons d'un export Kept restent des brouillons (voir plus bas).
 
 ### Un tableur (CSV)
 
@@ -43,6 +43,7 @@ Chaque Homebox peut exporter un tableur (jusqu'à la v0.25 : **Outils → Import
 | `HB.archived` | Votre choix : **Archivé** (par défaut), **En service**, ou **Laisser de côté**. Un objet avec une vente se termine vendu |
 | `HB.warranty_expires`, `HB.lifetime_warranty` | Une garantie à partir de la date d'achat, où Garanties est activé |
 | `HB.warranty_details`, `HB.insured` | Lignes dans les notes |
+| `HB.description`, `HB.notes` | Les notes, séparées par une ligne vide, avec leur Markdown ; les lignes qu'ajoute Kept viennent après une autre ligne vide |
 
 Un prix de 0 est lu comme pas de prix (Homebox écrit 0 quand aucun n'a été défini), donc un objet avec une date d'achat et sans prix arrive quand même avec son achat : la date et la boutique. Là où Argent et dépenses est désactivé, tout l'achat reste dans les notes, comme avec le ZIP d'export. Les lignes de lieu qu'un tableur de la v0.26 ou ultérieur énumère sont laissées de côté ; les emplacements viennent du chemin de lieu de chaque objet. Un tableur ne peut pas transporter de photos, de fichiers, de maintenance ni d'objets dans des objets, et les champs personnalisés ne sont importés que si vous les associez à un champ de type. Pour tout cela, utilisez le fichier ZIP d'export.
 
@@ -77,6 +78,7 @@ Ce qui passe :
 | Collection | Un lieu |
 | Lieux (imbriqués) | Pièces et endroits, en conservant l'arborescence |
 | Objets | Objets ; un objet contenant d'autres objets devient une boîte, jamais tout son type |
+| Description et notes | Les notes de l'objet : la description, une ligne vide, puis les notes, avec leur Markdown |
 | Fabricant, modèle, numéro de série | Marque, modèle, numéro de série |
 | Date d'achat, boutique et prix | Un achat avec sa boutique, et son prix quand il en a un (le 0 de Homebox signifie pas de prix). Une boutique ou un prix sans date reste dans les notes |
 | Garantie, garantie à vie | Une garantie |
@@ -137,6 +139,8 @@ Un export Kept arrive toujours comme **un nouveau lieu**, avec ses objets, empla
 **États des lieux** reviennent avec leurs jours, notes, pièces et photos, et chaque photo conserve l'heure à laquelle Kept l'a reçue pour la première fois. Un rapport terminé revient terminé à la même heure, et reste verrouillé. Sur le nouveau serveur, les photos et la fin sont au nom de la personne qui les a importées ; l'historique montre toujours qui a fait quoi avant l'importation.
 
 **Déménagements** reviennent avec leurs boîtes : le numéro, l'état et la pièce de destination de chaque boîte, et un déménagement fait est refait. Un déménagement vers un autre lieu entre comme un déménagement à l'intérieur du nouveau, avec ses pièces à choisir à nouveau.
+
+**Les brouillons** restent des brouillons : un objet qui attend dans la Réception, issu d'une capture ou d'une application connectée, attend aussi dans la Réception du nouveau lieu, avec son achat, tout comme un reçu encore à vérifier.
 
 Un export fait par un Kept plus récent que le serveur dans lequel vous importez peut être refusé : mettez ce serveur à jour d'abord.
 

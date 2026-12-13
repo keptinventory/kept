@@ -3,6 +3,13 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.15
+
+- Reminders in Discord and Slack. A Discord or Slack webhook is a reminder channel beside ntfy, Telegram and Apprise, in Settings, Me, Notifications. Reminders and the daily digest arrive with the same words as the email (#690).
+- Admin alerts where each admin wants them. An instance admin chooses where admin alerts go: email, push, ntfy, Telegram, Apprise, Discord or Slack. Email and push stay on until changed (#692).
+- An assistant's things wait in the Inbox. An MCP connection can add things as drafts for someone to check. They wait in the Inbox, and stay off reminders and Home until accepted (#691).
+- Fixes. AI work in progress is handed back when Kept stops, and picked up again (#689). A slow search-by-meaning job is no longer run twice at once (#718). Archived and custom fields keep their own names (#714). Four messages count and show numbers your way (#720). A receipt in the Inbox can be discarded, with D or its button, thanks to @cDurham (#706).
+
 ## 1.14.14
 
 - Details show what's filled in. A thing's Details list only the fields that have a value. An empty field leaves no row (Size stays for anyone who can add one), a line under the box says how many are still empty, and a thing with none filled in has no Details box (#685).

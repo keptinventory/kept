@@ -50,7 +50,8 @@ logement et les manuels d'une pièce se nomment de la même façon.
 - **Modes de capture** (Objet, Reçu, Étiquette, Relevé) : avec l'IA connectée, un reçu remplit l'achat, une
   étiquette remplit la marque, le modèle et le numéro de série, et les valeurs suggérées attendent dans la
   **Réception** pour que vous les acceptiez. Les prix, les dates et les numéros de série ne sont jamais
-  acceptés pour vous.
+  acceptés pour vous. Un reçu dans la **Réception** peut aussi être rejeté : sauf si son achat était déjà
+  confirmé, ses photos et ce qui en a été lu sont supprimés, et cela ne peut pas être annulé.
 - **Courriel entrant** (Paramètres du lieu → Courriel entrant, propriétaires et administrateurs) : Kept
   vérifie un dossier d'une boîte mail que vous possédez déjà, via IMAP, toutes les 10 minutes. Les photos et les
   PDF de chaque message, ou son texte lorsqu'il n'en contient pas, deviennent un brouillon de reçu dans la

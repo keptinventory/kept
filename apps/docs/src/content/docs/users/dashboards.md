@@ -30,6 +30,7 @@ the same call.
   Consumables for `lowStock`). `totals` add up the locations where it applies, so they are
   always numbers.
 - No names of things, no money.
+- Every count leaves drafts out until they are accepted.
 
 Keep the token in the dashboard's secrets, not in a file you share. Each example uses
 `https://kept.example.org`: put your Kept's address.

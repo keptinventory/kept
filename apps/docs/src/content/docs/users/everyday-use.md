@@ -70,12 +70,14 @@ to confirm, stay for you to review.
 
 ### Drafts from a connected app
 
-A [connected app](/users/mcp-clients/), such as an assistant reading your purchase emails, can add things as
-drafts with `draft_thing` instead of adding them at once. Each one waits in the Inbox like a
-capture, with a line saying which connection added it, and the shop, date, price and notes it
+A [connected app](/users/mcp-clients/), such as an assistant reading your purchase emails, can add
+things as drafts with `draft_thing` instead of adding them at once. Each one waits in the Inbox like
+a capture, with a line saying which connection added it, and the shop, date, price and notes it
 read. Check them, then **Accept** to add the thing with its purchase, or **Discard**. Until you
-accept, its purchase isn't counted in **Insights**. What an app wrote is shown as text, exactly as
-it wrote it.
+accept, its purchase isn't counted in **Insights**. The card also lists the other fields it set,
+such as quantity, size, expiry or tags, and links to the thing's page for its type's own. A
+warranty, loan or schedule added to a draft isn't listed as due and sends no reminder until you
+accept it. What an app wrote is shown as text, exactly as it wrote it.
 
 ## Short IDs and labels
 

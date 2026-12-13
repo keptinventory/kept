@@ -23,6 +23,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
+import { lastAmongTopFloors } from './order.js';
 import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 
 // The undo handlers of places (D58, D124, D150; T27's decision), registered with audit/undo.ts.
@@ -179,7 +180,10 @@ async function undoPlace(args: UndoArgs): Promise<void> {
  * is still in the trash goes to the top level (a place) or the Unplaced area (a thing). What the
  * trash moved out (`moved_thing_ids`, `moved_place_ids`, `moved_to`) goes back in, where it is
  * still where the trash put it; anything moved on since stays where it is now. What came out of
- * one of the furniture's compartments (`moved_from`, #445) goes back into that compartment. Every
+ * one of the furniture's compartments (`moved_from`, #445) goes back into that compartment. A place
+ * that goes back takes its position there again (`moved_place_sorts`), so a place in Custom order
+ * has its order back, though the trash moved a floor last among the top floors (#734); a trash
+ * recorded by 1.14.15 or before has no positions, and its places keep the ones they have. Every
  * place and thing that moves gets its own line, as the trash's did (#441).
  */
 async function undoPlaceTrash(args: UndoArgs): Promise<void> {
@@ -224,6 +228,12 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
       RETURNING p.id, old.parent_id AS was_parent`,
     [restoredPlaces],
   );
+  // A floor that went to the top goes after the floors there (#734).
+  await lastAmongTopFloors(
+    client,
+    loc,
+    orphanPlaces.map((r) => r.id),
+  );
   const { rows: orphans } = await client.query<Orphan>(
     `UPDATE public.things t
         SET place_id = (SELECT u.id FROM public.places u
@@ -246,6 +256,19 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
     const v = event.diff[field]?.after;
     return Array.isArray(v) ? (v as string[]) : [];
   };
+  /** Where each place moved out stood; none in a trash recorded by 1.14.15 or before. */
+  const sorts = (): { id: string; sort: number }[] => {
+    const v = event.diff.moved_place_sorts?.after;
+    return Array.isArray(v)
+      ? (v as unknown[]).filter(
+          (s): s is { id: string; sort: number } =>
+            typeof s === 'object' &&
+            s !== null &&
+            typeof (s as { id?: unknown }).id === 'string' &&
+            Number.isInteger((s as { sort?: unknown }).sort),
+        )
+      : [];
+  };
   // What came out of one of the furniture's compartments (#445) goes back into it, if it is
   // live again (it came back with the batch); anything else into the place itself.
   const from = JSON.stringify(event.diff.moved_from?.after ?? {});
@@ -265,11 +288,13 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
       [ids('moved_thing_ids'), id, to.place_id, to.container_id, loc, from],
     ));
     const { rows } = await client.query<{ id: string; parent_id: string }>(
-      `UPDATE public.places p SET parent_id = ${backInto('p', '$4', '$5')}
+      `UPDATE public.places p SET parent_id = ${backInto('p', '$4', '$5')},
+              sort = coalesce((SELECT (s ->> 'sort')::int FROM jsonb_array_elements($6::jsonb) s
+                                WHERE s ->> 'id' = p.id::text LIMIT 1), p.sort)
         WHERE p.id = ANY ($1::uuid[]) AND p.location_id = $4 AND p.deleted_at IS NULL
           AND p.parent_id IS NOT DISTINCT FROM $3::uuid
         RETURNING p.id, p.parent_id`,
-      [ids('moved_place_ids'), id, to.parent_id, loc, from],
+      [ids('moved_place_ids'), id, to.parent_id, loc, from, JSON.stringify(sorts())],
     );
     placesBack = rows.map((r) => ({ id: r.id, before: to.parent_id, after: r.parent_id }));
   }

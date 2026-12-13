@@ -21,6 +21,7 @@ import {
   mergePlace,
   ReorderBody,
   reorderChild,
+  reorderFloors,
   restorePlace,
   TrashBody,
   trashPlace,
@@ -64,8 +65,12 @@ import {
 //        {results: [{placeId, status: 'converted', thingId} | {placeId, status: 'refused',
 //        reason: 'has_places' | 'not_here'}]}; X-Kept-Audit-Event names one undoable
 //        `place.convert_to_container` per box, undone together through POST /api/v1/audit/undo
-// POST   /api/v1/places/:id/reorder               {placeId, direction: 'up' | 'down'} → {order}
-//                                                  (the place in Custom order, else 409)
+// POST   /api/v1/places/:id/reorder               {placeId, direction: 'up' | 'down'} or
+//                                                  {placeId, to} (a drag: to's position) →
+//                                                  {order} (the place in Custom order, else 409)
+// POST   /api/v1/locations/:locationId/floors/reorder {placeId, direction} or {placeId, to} →
+//                                                  {order}: the floors at the top (#694); any
+//                                                  other place there is A to Z (409)
 // POST   /api/v1/places/:id/label                 (labels module) → {code}
 //
 // GET/PUT /api/v1/locations/:locationId/place-folds: the outline's folds (#358), folds.ts.
@@ -296,6 +301,26 @@ export async function placeRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
         body: await reorderChild(
           ctx(tx, client, scope, req.id),
           req.params.id.toLowerCase(),
+          req.body,
+        ),
+      })),
+  );
+
+  app.post(
+    '/api/v1/locations/:locationId/floors/reorder',
+    {
+      schema: {
+        params: LocationParams,
+        body: ReorderBody,
+        response: { 200: z.object({ order: z.array(z.uuid()) }) },
+      },
+    },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 200,
+        body: await reorderFloors(
+          ctx(tx, client, scope, req.id),
+          req.params.locationId.toLowerCase(),
           req.body,
         ),
       })),

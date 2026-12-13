@@ -27,27 +27,32 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   gefragt, was mit dem Inhalt einer Kiste passiert (herausnehmen oder ebenfalls wegwerfen) und
   ob etwas ausgeliehen ist, dann bringt ein **Rückgängig** alle zurück.
 - **Reihenfolge:** Orte und Gegenstände lesen sich A bis Z mit Zahlen in der Reihenfolge (Kiste 2 vor Kiste 10), gleich
-  in der App, offline, in Exporten und für KI-Apps. Stockwerke behalten die Reihenfolge, in der sie gemacht wurden: das
-  erste ist das Erdgeschoss auf der Karte. Auf einem Ort ordnet **Anzeige → Gegenstände: sortieren nach** dessen
+  in der App, offline, in Exporten und für KI-Apps. Etagen kommen zuerst, in ihrer eigenen
+  Reihenfolge. Auf einem Ort ordnet **Anzeige → Gegenstände: sortieren nach** dessen
   Gegenstände; seine Orte bleiben A bis Z.
 - **Eigene Reihenfolge:** Auf einem Ort setzt **Verwalten → Reihenfolge der Orte hier → Eigene Reihenfolge** die
-  Orte darin in die Reihenfolge, die du wählst, mit **Nach oben** und **Nach unten** auf jedem (Tastatur
-  auch). **A bis Z** kommt jederzeit zurück, und wenn du wieder auf **Eigene Reihenfolge**
-  wechselst, kommt deine Reihenfolge zurück. Der Baum, die Karte, Exporte und KI-Apps folgen ihr. Die
-  oberste Ebene eines Standorts bleibt A bis Z.
+  Orte darin in die Reihenfolge, die du wählst: zieh einen am Griff, oder nimm **Nach oben** und
+  **Nach unten** auf jedem (auch mit Tastatur und Screenreader). **A bis Z** kommt jederzeit zurück, und wenn du wieder auf **Eigene Reihenfolge**
+  wechselst, kommt deine Reihenfolge zurück. Der Baum, die Karte, Exporte und KI-Apps folgen ihr.
+- **Reihenfolge der Etagen:** Auf der Seite eines Standorts setzt **Reihenfolge der Etagen** die
+  Reihenfolge der Etagen ganz oben, genauso: zieh eine, oder nimm **Nach oben** und **Nach unten**.
+  Die Karte stapelt sie in dieser Reihenfolge, die erste ist das Erdgeschoss. Die übrigen Orte ganz
+  oben in einem Standort bleiben A bis Z. Der Knopf erscheint ab zwei Etagen, für alle, die dort
+  bearbeiten dürfen.
 - **Orte in Kisten umwandeln…** auf dem **Verwalten** eines Ortes listet die Orte darin auf: hake einige
   ab oder **Alle auswählen**, und sie werden in einem Schritt zu Kisten, jede behält ID, Etikett und Inhalt. Ein
   Ort mit Orten darin kann nicht abgehakt werden: eine Kiste enthält nur Gegenstände. Das
   **Rückgängig** des Toasts macht sie alle wieder zu Orten, wie sie waren; es bleibt 7 Tage in der
   Historie.
 - **Der Assistent und KI-Apps** können dasselbe: einen Ort umbenennen, seine Art ändern, ihn verschieben, seine
-  Felder und die Reihenfolge der Orte darin setzen, und Orte in Kisten umwandeln (`update_place` und
+  Felder, die Reihenfolge der Orte darin oder der Etagen ganz oben setzen, und Orte in Kisten umwandeln (`update_place` und
   `turn_into_boxes`, [MCP-Clients](/de/users/mcp-clients/)). Der Assistent zeigt zuerst eine Karte zur Bestätigung; Rückgängig funktioniert wie in der App.
 - **Der Ortsbaum** (neben der Seite auf einem Computer, **Alle Orte** auf einem Telefon) zeigt Kisten unter
   ihrem Ort mit, wie viele Gegenstände in jedem sind, bis zu 50 pro Ort, dann **+N Kisten**. Der Pfeil
   neben einem Ort klappt ein, was darunter ist; **Alle einklappen** und **Alle ausklappen** machen jeden Ort auf
   einmal. Kept merkt sich deine Einklappungen für dein Konto, auf jedem Gerät. Die Orte über der Seite, auf der du bist,
   bleiben auf, auch nach **Alle einklappen**.
+- **Gegenstände darauf ziehen:** Ziehe einen Gegenstand aus einer Liste (der eines Standorts, eines Orts oder einer Kiste) auf einen Ort oder eine Kiste im Baum oder auf einen Ort in der Liste, und er wird dorthin verschoben. Mit **Auswählen** ziehst du einen der angehakten Gegenstände, um alle zu verschieben. Ein Ort, der sie nicht aufnehmen kann, leuchtet nicht auf: wo sie schon sind, eine Kiste auf sich selbst oder ein Standort, den du nur ansehen kannst. Ein einzelner Gegenstand, auf einen Serverschrank gezogen, öffnet seine Position, um ihm eine Höheneinheit zu geben; bis dahin führt ihn der Serverschrank als nicht eingebaut. **Rückgängig** in der Meldung holt sie zurück. Ohne Ziehen (Tastatur, Screenreader, Telefon oder Tablet): **Auswählen**, anhaken, dann **Verschieben**.
 - **Wo er steht:** neben der Seite ab 1280 px Breite, in schmaleren Fenstern in der Seite (**Alle
   Orte**). **Einstellungen → Profil → Anzeige → Ortsbaum → Immer daneben** hält ihn auch in
   schmaleren Fenstern neben der Seite: ab 768 px mit eingeklappter Seitenleiste, ab 1024 px mit
@@ -204,10 +209,10 @@ Gegenstand darin: wie viele Einheiten es belegt und bei welcher Einheit es begin
   oder drück **Verschieben**, dann die Pfeiltasten hoch und runter, jeder Schritt wird vorgelesen
   („U9, volle Tiefe“), und Enter zum Absetzen oder Escape zum Zurücksetzen (verlässt der Fokus
   es, kommt es auch zurück). Gespeichert wird erst beim Absetzen; **Rückgängig** setzt es zurück.
-- **Hier etwas einbauen** auf freien Einheiten: such ein Ding an diesem Standort nach Name oder
-  Code, oder gib unter **Oder ein neues Ding hinzufügen** einen Namen ein, und sag im Fenster, das
-  sich an diesen Einheiten öffnet, wo es sitzt. Ein Ding von woanders kommt beim Speichern in den
-  Serverschrank; war seine Einheit inzwischen belegt, kommt es dorthin zurück, wo es war.
+- **Hier etwas einbauen** auf freien Einheiten: such einen Gegenstand an diesem Standort nach Name oder
+  Code, oder gib unter **Oder einen neuen Gegenstand hinzufügen** einen Namen ein, und sag im Fenster, das
+  sich an diesen Einheiten öffnet, wo er sitzt. Ein Gegenstand von woanders kommt beim Speichern in den
+  Serverschrank; war seine Einheit inzwischen belegt, kommt er dorthin zurück, wo er war.
 - **Serverschrank ändern** ändert **Höheneinheiten** und **Nummeriert von**. Die Geräte bleiben,
   wo sie sind; nur die Nummern ihrer Einheiten ändern sich. Weniger Einheiten werden abgelehnt,
   solange ein Gerät über der neuen Oberkante sitzt („Switch sitzt über U10: Bau es erst tiefer
@@ -247,7 +252,7 @@ aussehen.
 
 ## Maße: Passt es hier hinein?
 
-Ein Ort kann Maße haben, ein Gegenstand auch ([Dinge](/de/users/things/#größe)), damit Kept sagen kann,
+Ein Ort kann Maße haben, ein Gegenstand auch ([Gegenstände](/de/users/things/#größe)), damit Kept sagen kann,
 ob etwas passt, bevor du es verschiebst.
 
 - **Innenmaße eines Orts:** auf seiner Seite **Größe → Maße angeben**: Breite, Tiefe und Höhe
@@ -293,7 +298,7 @@ bist ([Kept auf deinem Telefon](/de/users/phone-app/#kamera-galerie-und-scannen)
   Position entfernt ist, bei zweien den näheren. 150 m decken ein Haus mit Garten und die übliche
   Ungenauigkeit eines Telefons im Haus ab und unterscheiden trotzdem zwei Straßen.
 - **Wer sie sieht:** Eigentümer und Admins auf dieser Seite, und für den Vorschlag die Telefone
-  derer, die dort Dinge hinzufügen. Betrachter und geteilte Links bekommen sie nie. Der Verlauf sagt,
+  derer, die dort Gegenstände hinzufügen. Betrachter und geteilte Links bekommen sie nie. Der Verlauf sagt,
   dass sich die Position geändert hat, wer sie geändert hat und wann, nie wo. Ein Export des
   Standorts enthält sie, und der Import dieses Exports bringt sie zurück.
 

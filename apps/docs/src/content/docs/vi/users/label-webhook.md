@@ -57,7 +57,7 @@ Một POST cho mỗi lần in, dạng JSON. Một đồ vật và một vật ch
 | `url` | Trang của đồ vật hoặc địa điểm trong Kept |
 | `own_codes` | Các mã riêng của bạn trên đó, theo thứ tự bảng chữ cái; trống nếu không có |
 | `name` | Tên của nó |
-| `path` | Nó ở đâu: tên địa điểm trước, rồi các nơi và vật chứa phía trên nó |
+| `path` | Nó ở đâu: tên địa điểm trước, rồi các nơi và vật chứa phía trên nó. Luôn được gửi, dù **In vị trí** đang bật hay tắt; mẫu của bạn quyết định có in hay không |
 | `location` | `id` và `name` của địa điểm |
 | `copies` | In bao nhiêu bản, từ 1 đến 99 |
 | `params` | Các tham số bạn đã đặt, nguyên trạng; `{}` nếu không có |
