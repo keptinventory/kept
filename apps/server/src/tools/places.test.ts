@@ -471,6 +471,12 @@ describe('update_place', () => {
         renumber: false,
       }),
     ).toBe('validation');
+    // The tool leaves its ranges to the handler: a count of 0 or past the limit is refused.
+    for (const layout of [{ rows: 0 }, { rows: 41 }, { columns: 13 }, { remove_rows: [0] }]) {
+      expect(
+        await refusal(louis, 'update_place', { place_id: made.place.id, layout, renumber: false }),
+      ).toBe('validation');
+    }
     const mixed = ctx(louis);
     expect(
       await refusal(mixed, 'update_place', {

@@ -1,5 +1,5 @@
 import type { PlaceRef, ToolOutput } from '@kept/mcp';
-import { changeMap, RACK_LIMITS } from '@kept/shared';
+import { changeMap, PLACE_LAYOUT_LIMITS, RACK_LIMITS } from '@kept/shared';
 import { undoableEventIds } from '../../audit/audited.js';
 import { conflict, invalid, pgErrorOf } from '../../http/errors.js';
 import {
@@ -64,13 +64,20 @@ async function changeLayout(
 ): Promise<void> {
   const view = await furnitureViewOf(op.client, id);
   if (!view) throw conflict('This place has no compartments, so it has no layout to change.');
+  // The tool leaves its ranges to here (the assistant's size budget, prompt.test.ts).
   const outOf = (list: readonly number[] | undefined, size: number, what: string) => {
-    if ((list ?? []).some((i) => i > size)) {
+    if ((list ?? []).some((i) => i < 1 || i > size)) {
       throw invalid(`Check layout.remove_${what}: 1 to ${size} (list_contents shows them).`);
     }
   };
   outOf(l.remove_rows, view.rows, 'rows');
   outOf(l.remove_columns, view.columns, 'columns');
+  const tooMany = (n: number | undefined, most: number) => n !== undefined && (n < 1 || n > most);
+  if (tooMany(l.rows, PLACE_LAYOUT_LIMITS.count) || tooMany(l.columns, PLACE_LAYOUT_LIMITS.side)) {
+    throw invalid(
+      `Check layout: rows 1 to ${PLACE_LAYOUT_LIMITS.count}, columns 1 to ${PLACE_LAYOUT_LIMITS.side}.`,
+    );
+  }
   const kind = l.kind ?? view.layout.kind;
   const addAt = l.add_at ?? 'end';
   const body = ChangeLayoutBody.safeParse({

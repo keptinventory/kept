@@ -419,10 +419,9 @@ describe('TOOL_DEFS', () => {
     expect(ok({ layout: { rows: 5 } })).toBe(false);
     expect(ok({ turn: 'right' })).toBe(false);
     expect(ok({ renumber: true, fields: { name: 'Shelf' } })).toBe(false);
-    // Something to change, in range.
+    // Something to change; its ranges are the service's (the assistant's size budget), which
+    // refuses rows 0 or 41 (apps/server/src/tools/places.test.ts).
     expect(ok({ layout: {}, renumber: false })).toBe(false);
-    expect(ok({ layout: { rows: 0 }, renumber: false })).toBe(false);
-    expect(ok({ layout: { rows: 41 }, renumber: false })).toBe(false);
     expect(ok({ layout: { add_at: 'middle', rows: 2 }, renumber: false })).toBe(false);
   });
 

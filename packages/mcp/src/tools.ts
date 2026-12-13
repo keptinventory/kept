@@ -1233,46 +1233,20 @@ export const TOOL_DEFS = Object.freeze({
         // #436: the app's "Change layout", as the furniture stands (list_contents shows its grid).
         layout: z
           .object({
-            kind: z
-              .enum(PLACE_LAYOUT_KINDS)
-              .optional()
-              .describe(
-                '`grid`: cubes; `levels`: shelves; `drawers` (levels and drawers: one column)',
-              ),
-            rows: z
-              .number()
-              .int()
-              .min(1)
-              .max(PLACE_LAYOUT_LIMITS.count)
-              .optional()
-              .describe('How many rows (levels, drawers) after'),
-            columns: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side).optional(),
-            remove_rows: z
-              .array(z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count))
-              .max(PLACE_LAYOUT_LIMITS.count)
-              .optional()
-              .describe('Rows to take out, 1: the top'),
-            remove_columns: z
-              .array(z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side))
-              .max(PLACE_LAYOUT_LIMITS.side)
-              .optional()
-              .describe('Columns to take out, 1: the left'),
+            kind: z.enum(PLACE_LAYOUT_KINDS).optional().describe('`levels`, `drawers`: one column'),
+            // Counts and row numbers: ranges left to the service (the assistant's size budget).
+            rows: z.number().int().optional(),
+            columns: z.number().int().optional(),
+            remove_rows: z.array(z.number().int()).optional().describe('1: the top'),
+            remove_columns: z.array(z.number().int()).optional().describe('1: the left'),
             add_at: z
               .enum(['end', 'start'])
               .optional()
-              .describe(
-                'New rows go at the bottom (`end`, the default) or the top; new columns at the right or the left. Fewer are taken from the same end.',
-              ),
-            compartment_name: shortText(120)
-              .optional()
-              .describe(
-                'Their names after, e.g. `Drawer {n}`; on another kind, its own by default',
-              ),
+              .describe('Where new ones go, fewer come off: `end` (bottom, right), `start`'),
+            compartment_name: shortText(120).optional(),
             contents_to: idOrCode
               .optional()
-              .describe(
-                'A compartment that stays: what is in the ones taken out goes there (default: the furniture itself)',
-              ),
+              .describe('A compartment that stays, for what the removed hold'),
           })
           .refine(
             (l) =>
