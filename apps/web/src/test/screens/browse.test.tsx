@@ -850,6 +850,26 @@ describe('the place page', () => {
     );
   });
 
+  it("Undo of a trash says which codes it couldn't take back (#436)", async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`);
+    await findHeading('Office');
+    mock.on('POST', inventoryPaths.placeRestore(':id'), ({ params }) => ({
+      restored: [params.id],
+      codesNotTakenBack: ['OF-1', 'OF-2'],
+    }));
+    await user.click(screen.getByRole('button', { name: /^Move to trash/ }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Move Office to the trash?' });
+    await user.click(within(dialog).getByRole('radio', { name: /Trash them too/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Move to trash' }));
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Undone')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /^The codes \u2068OF-1\u2069, \u2068OF-2\u2069 are on something else now, so they stay there\.$/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('asks for a choice when the server says contents arrived (409)', async () => {
     const { user } = await renderApp(`/p/${P.livingRoom}`, {
       setup: (mock) =>

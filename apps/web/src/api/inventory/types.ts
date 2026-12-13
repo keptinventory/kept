@@ -745,7 +745,12 @@ export type ContentsChoiceDetails = {
 };
 
 /** POST /api/v1/places/:id/restore and /things/:id/restore. `hint` when a child went to Unplaced. */
-export type RestoreResult = { restored: string[]; hint?: string };
+export type RestoreResult = {
+  restored: string[];
+  hint?: string;
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 /** POST /api/v1/places/:id/convert-to-container → the same id as a thing. */
 export type ConvertToContainerBody = { typeId?: string };
@@ -1644,7 +1649,12 @@ export type ActorsResponse = { items: { id: string; displayName: string }[] };
  * (api/capture/types.ts UndoRefusedDetails): `changed_since` (with `field`, `conflicts` and
  * `changedBy`), `already_undone`, `expired` or `not_undoable`.
  */
-export type UndoResult = { undoOf: string; eventId: string };
+export type UndoResult = {
+  undoOf: string;
+  eventId: string;
+  /** An undone place trash: codes something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 // ----- home and hints --------------------------------------------------------------------------
 
