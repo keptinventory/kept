@@ -482,7 +482,11 @@ export type InboxReadingBody = {
  */
 export type InboxActionResult = { item?: InboxItem; undo?: UndoRef };
 /** POST /api/v1/inbox/:id/restore (a sync drop): the re-applied op's outcome. */
-export type InboxRestoreResult = { outcome: 'applied' | 'needs_review' | 'dropped' };
+export type InboxRestoreResult = {
+  outcome: 'applied' | 'needs_review' | 'dropped';
+  /** The restored place's codes its trash freed that something else holds now (#436). */
+  codesNotTakenBack?: string[];
+};
 
 // ----- labels ----------------------------------------------------------------------------------
 

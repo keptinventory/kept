@@ -351,6 +351,30 @@ export function placesRoutes(state: MockState): MockRoute[] {
       const trashed = [pl.id];
       const moved: string[] = [];
       const stamp = { deletedAt: now(), trashBatchId: batch, deletedBy: state.me.user.displayName };
+      // Undoable, as on the server (D150): the batch comes back, and what was moved out of it
+      // goes back in.
+      const wasThings = childThings.map((t) => ({
+        t,
+        placeId: t.placeId,
+        containerId: t.containerId,
+      }));
+      const wasPlaces = childPlaces.map((c) => ({ c, parentId: c.parentId }));
+      recordEvent(inv(), me(), {
+        action: 'place.trash',
+        entity: { type: 'place', id: pl.id },
+        locationId: pl.locationId,
+        name: pl.name,
+        undo: () => {
+          for (const row of [...inv().places, ...inv().things])
+            if (row.trashBatchId === batch)
+              Object.assign(row, { deletedAt: null, trashBatchId: null, deletedBy: null });
+          if (b.contents !== 'trash') {
+            for (const w of wasThings)
+              Object.assign(w.t, { placeId: w.placeId, containerId: w.containerId });
+            for (const w of wasPlaces) w.c.parentId = w.parentId;
+          }
+        },
+      });
       Object.assign(pl, stamp);
       for (const c of compartments) {
         Object.assign(c, stamp);

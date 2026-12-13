@@ -149,13 +149,20 @@ export function isUndoable(e: HistoryEvent, who: Who, now = Date.now()): boolean
   return e.actor.id === who.meId || role === 'owner' || role === 'admin';
 }
 
+/** How many codes the sentence names before "and N more". */
+const CODES_NAMED = 3;
+
 /**
  * The codes a trashed place gave up that something else holds now, so Restore or Undo left them
  * there (#436): a sentence for the toast, or undefined when every code came back.
  */
 export function codesNotTakenBackText(codes: readonly string[] | undefined): string | undefined {
   if (!codes?.length) return undefined;
-  const list = codes.map(isolate).join(sep());
+  // The first few by name, then how many more: a big piece of furniture frees dozens.
+  const shown = codes.slice(0, CODES_NAMED).map(isolate).join(sep());
+  const more = codes.length - CODES_NAMED;
+  const list =
+    more > 0 ? plural(more, { one: `${shown} and # more`, other: `${shown} and # more` }) : shown;
   return plural(codes.length, {
     one: `The code ${list} is on something else now, so it stays there.`,
     other: `The codes ${list} are on something else now, so they stay there.`,
