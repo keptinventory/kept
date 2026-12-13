@@ -191,7 +191,8 @@ ist Etikettenmaterial. [Kurz-IDs und Etiketten](/de/users/short-ids/)
 **Gegenstand**: alles, worüber du den Überblick behältst: eine Bohrmaschine, ein Auto, eine Kiste mit Kabeln.
 
 **Papierkorb**: wo weggelegte Gegenstände 30 Tage warten. Mitglieder und höher stellen sie wieder her; Admins löschen sie
-endgültig.
+endgültig. Die Codes eines weggelegten Orts sind sofort wieder frei; **Wiederherstellen** holt
+jeden zurück, außer etwas anderes hat ihn inzwischen.
 
 ## U
 
