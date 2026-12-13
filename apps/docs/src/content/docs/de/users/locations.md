@@ -169,7 +169,7 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
   kann, nutzt sie.
 - **Bild, Link und Maße einer Vorlage:** Eine Vorlage kann ein Bild (ein Produktfoto oder eine Zeichnung), einen Produktlink und ihre Außenmaße in Zentimetern haben. Möbel aus der Vorlage zeigen das Bild, markiert mit **Aus der Vorlage**, bis sie ein eigenes Foto haben. **Kopieren** bei einer Vorlage öffnet das Formular mit ihren Werten und ihrem Bild, benannt „… (Kopie)“; eine neue Vorlage kann **Ausgehend von** einer eingebauten oder einer eigenen beginnen.
 - **KI-Apps** können dasselbe: `create_place` nimmt ein `template`, und `update_place` ein `turn` oder ein `layout`
-  ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)). Zusammenführen und Aufteilen bleiben in der App. `list_place_templates` listet die eingebauten und eigenen Vorlagen, `create_place_template` legt eine an oder kopiert eine mit `from`, und `update_place_template` ändert eine; `create_place` nimmt eine Vorlage auch beim Namen.
+  ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)); eine Änderung der Aufteilung fügt dort nur hinzu und entfernt kein Fach. Zusammenführen und Aufteilen bleiben in der App. `list_place_templates` listet die eingebauten und eigenen Vorlagen, `create_place_template` legt eine an oder kopiert eine mit `from`, und `update_place_template` ändert eine; `create_place` nimmt eine Vorlage auch beim Namen.
 
 ### Aufteilung ändern
 

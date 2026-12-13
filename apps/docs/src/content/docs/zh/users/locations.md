@@ -66,7 +66,7 @@ description: "一切所在的树状结构：空间、房间和点位、箱子和
 - **撤销**可以撤回合并或拆分。
 - **自定义模板：** **设置 → 账号 → 模板 → 家具**中存放账号自己的位置模板：横向和纵向格数（立放时）、层板或抽屉数量、类型、名称和编码格式，并可共享给你选择的空间。所有者和管理员可以创建模板；能添加位置的人都可以使用。
 - **模板的图片、链接和尺寸：** 模板可以有一张图片（产品照片或示意图）、一个产品链接以及以厘米为单位的外部尺寸。用它创建的家具会显示这张图片，并标注**来自模板**，直到家具有了自己的照片。模板上的**复制**会打开一个表单，填好该模板的值和图片，名称为“…（副本）”；新模板可以**从这里开始**，基于内置模板或你自己的模板创建。
-- **AI 应用**也能做同样的事：`create_place` 接受 `template`，`update_place` 接受 `turn` 或 `layout`（[MCP 客户端](/zh/users/mcp-clients/#工具)）。合并和拆分只能在应用中进行。`list_place_templates` 列出内置模板和你的模板，`create_place_template` 新建模板或通过 `from` 复制模板，`update_place_template` 修改模板；`create_place` 也可以按名称指定模板。
+- **AI 应用**也能做同样的事：`create_place` 接受 `template`，`update_place` 接受 `turn` 或 `layout`（[MCP 客户端](/zh/users/mcp-clients/#工具)），在那里更改布局只会添加，不会移除任何隔层。合并和拆分只能在应用中进行。`list_place_templates` 列出内置模板和你的模板，`create_place_template` 新建模板或通过 `from` 复制模板，`update_place_template` 修改模板；`create_place` 也可以按名称指定模板。
 
 ### 更改布局
 

@@ -172,7 +172,7 @@ A cube insert or a removed shelf makes two or more compartments one.
   can add places uses them.
 - **A template's picture, link and size:** a template can have a picture (a product photo or a drawing), a product link and its outer size in centimetres. Furniture made from it shows the picture, marked **From the template**, until it has a photo of its own. **Copy** on a template opens the form filled in with its values and picture, named "… (copy)"; a new template can **Start from** a built-in one or one of yours.
 - **AI apps** can do the same: `create_place` takes a `template`, and `update_place` a `turn` or
-  a `layout` ([MCP clients](/users/mcp-clients/#the-tools)). Merging and splitting stay in the app. `list_place_templates` lists the built-in templates and yours, `create_place_template` makes one or copies one with `from`, and `update_place_template` changes one; `create_place` also takes a template by its name.
+  a `layout` ([MCP clients](/users/mcp-clients/#the-tools)); there a layout change only adds, and takes no compartment out. Merging and splitting stay in the app. `list_place_templates` lists the built-in templates and yours, `create_place_template` makes one or copies one with `from`, and `update_place_template` changes one; `create_place` also takes a template by its name.
 
 ### Changing the layout
 

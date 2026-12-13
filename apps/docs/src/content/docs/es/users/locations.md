@@ -153,7 +153,7 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
   pueda agregar lugares las usa.
 - **Imagen, enlace y medidas de una plantilla:** una plantilla puede tener una imagen (una foto del producto o un dibujo), un enlace del producto y sus medidas exteriores en centímetros. Los muebles hechos con ella muestran la imagen, marcada **De la plantilla**, hasta que tengan una foto propia. **Copiar** en una plantilla abre el formulario con sus valores y su imagen, con el nombre «… (copia)»; una plantilla nueva puede **Empezar a partir de** una incluida o una tuya.
 - **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn` o un `layout`
-  ([clientes MCP](/es/users/mcp-clients/#las-herramientas)). Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
+  ([clientes MCP](/es/users/mcp-clients/#las-herramientas)); ahí un cambio de distribución solo añade y no quita ningún compartimento. Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
 
 ### Cambiar la distribución
 

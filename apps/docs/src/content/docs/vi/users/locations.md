@@ -66,7 +66,7 @@ Một khay ô vuông hoặc một kệ gỡ ra làm hai hoặc nhiều ngăn th�
 - **Hoàn tác** đảo ngược cả hai.
 - **Mẫu của riêng bạn:** **Cài đặt → Tài khoản → Mẫu → Nội thất** có mẫu vị trí của tài khoản: ô vuông ngang và dọc (thẳng đứng), kệ hoặc ngăn kéo, các loại, tên và mẫu mã, chia sẻ với địa điểm bạn chọn. Chủ sở hữu và quản trị viên tạo chúng; bất kỳ ai có thể thêm vị trí dùng chúng.
 - **Ảnh, liên kết và kích thước của mẫu:** một mẫu có thể có ảnh (ảnh sản phẩm hoặc bản vẽ), liên kết sản phẩm và kích thước ngoài tính bằng cm. Đồ nội thất tạo từ mẫu hiển thị ảnh đó, đánh dấu **Từ mẫu**, cho đến khi có ảnh riêng. **Sao chép** một mẫu mở biểu mẫu đã điền sẵn giá trị và ảnh của nó, tên là "… (bản sao)"; một mẫu mới có thể **Bắt đầu từ** một mẫu có sẵn hoặc một mẫu của bạn.
-- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` hoặc một `layout` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)). Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
+- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` hoặc một `layout` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)); ở đó, đổi bố cục chỉ thêm và không bỏ bớt ngăn nào. Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
 
 ### Đổi bố cục
 
