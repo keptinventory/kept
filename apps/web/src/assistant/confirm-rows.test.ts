@@ -313,36 +313,57 @@ describe('update_place rows (#313)', () => {
     ]);
   });
 
-  it('shows a layout change as one row, and where the contents go as another (#436)', () => {
+  it('shows a layout change against the size it has, with where new ones go (#436)', () => {
+    const drawers = { kind: 'drawers', columns: 1, rows: 3 };
     const [row] = change(
-      {
-        layout: { kind: 'drawers', rows: 3, remove_rows: [1], add_at: 'start', contents_to: HALL },
-        renumber: true,
-      },
-      {},
+      { layout: { rows: 4, add_at: 'start' }, renumber: true },
+      { layout: drawers },
     );
     expect(row?.fields).toEqual([
       {
         key: 'layout',
+        before: { t: 'layout', ...drawers },
         after: {
           t: 'layout',
           kind: 'drawers',
-          rows: 3,
-          removeRows: [1],
-          addAt: 'start',
+          columns: 1,
+          rows: 4,
+          addAt: { axis: 'rows', at: 'start' },
           renumber: true,
         },
       },
-      { key: 'contentsTo', after: { t: 'path', v: ['Home', 'Hall'] } },
     ]);
-    // A kind Kept doesn't know is left out; counts and removals only as whole numbers.
-    const [odd] = change({ layout: { kind: 'racks', columns: 'two', remove_columns: [2] } }, {});
-    expect(odd?.fields).toEqual([
-      {
-        key: 'layout',
-        after: { t: 'layout', removeColumns: [2], renumber: false },
-      },
-    ]);
+    // A column more on a grid goes at the right unless the model said otherwise.
+    const [wider] = change(
+      { layout: { columns: 3 }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 3 } },
+    );
+    expect(wider?.fields[0]?.after).toEqual({
+      t: 'layout',
+      kind: 'grid',
+      columns: 3,
+      rows: 3,
+      addAt: { axis: 'cols', at: 'end' },
+      renumber: false,
+    });
+  });
+
+  it('marks a layout that would take compartments out, never as harmless (#436)', () => {
+    const [shelves] = change(
+      { layout: { kind: 'levels' }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 2 } },
+    );
+    expect(shelves?.fields[0]?.after).toEqual({
+      t: 'layout',
+      kind: 'levels',
+      columns: 1,
+      rows: 2,
+      fewer: true,
+      renumber: false,
+    });
+    // A kind Kept doesn't know and a count that isn't one are left out.
+    const [odd] = change({ layout: { kind: 'racks', columns: 'two' } }, {});
+    expect(odd?.fields).toEqual([{ key: 'layout', after: { t: 'layout', renumber: false } }]);
   });
 
   it('shows a place set up as a rack with nothing before (#484)', () => {

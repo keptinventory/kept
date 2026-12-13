@@ -1053,6 +1053,20 @@ describe('writes are proposals the person confirms', () => {
     });
   });
 
+  // #436: a layout card shows the furniture's size as it was, so a change reads against it.
+  it('an update_place card changing a layout holds the size as it stands', async () => {
+    const chest = await place(db, home, 'Hall chest');
+    await own(db, 'UPDATE public.places SET layout = $2 WHERE id = $1', [
+      chest,
+      JSON.stringify({ kind: 'drawers', count: 3, compartmentName: 'Drawer {n}' }),
+    ]);
+    const p = await proposePlace(
+      { place_id: chest, layout: { rows: 4 }, renumber: false },
+      'Add a drawer to the hall chest',
+    );
+    expect(p.before).toMatchObject({ layout: { kind: 'drawers', columns: 1, rows: 3 } });
+  });
+
   it('an update_place card setting a place up as a rack holds nothing before', async () => {
     const plain = await place(db, home, 'Cellar cabinet');
     const setUp = await proposePlace(

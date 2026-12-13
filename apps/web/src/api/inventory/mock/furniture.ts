@@ -224,7 +224,9 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
         ...(b.compartmentKind ? { compartmentKind: b.compartmentKind } : {}),
         kinds: Object.fromEntries(list.map((x) => [x.c.id, x.place.kindKey])),
       };
-      const problem = relayoutProblem(all, layout, change, b.contentsTo ?? null);
+      // The furniture itself is where contents go anyway: naming it is the default.
+      const dest = b.contentsTo === f.id ? undefined : b.contentsTo;
+      const problem = relayoutProblem(all, layout, change, dest ?? null);
       if (problem) return err(400, 'validation', `This layout can’t be made (${problem.reason}).`);
       const out = relayoutCompartments(all, layout, change, b.renumber, {
         name: layout.compartmentName,
@@ -253,7 +255,7 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
         const kind = out.kinds[c.id];
         if (place && kind) place.kindKey = kind;
       }
-      const to = b.contentsTo ?? f.id;
+      const to = dest ?? f.id;
       for (const x of inv().things) if (things.includes(x.id)) x.placeId = to;
       for (const x of inv().places) if (children.includes(x.id)) x.parentId = to;
       const batch = newId();

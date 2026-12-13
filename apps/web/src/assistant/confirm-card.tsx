@@ -224,9 +224,7 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
       case 'turn':
         return t`Turn`;
       case 'layout':
-        return t`Layout`;
-      case 'contentsTo':
-        return t`What is in them goes to`;
+        return t({ message: 'Layout', context: 'compartment' });
       case 'size':
         return t`Size on the map`;
       case 'places':
@@ -1186,33 +1184,42 @@ function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: 
   );
 }
 
-/** update_place's layout (#436), as the model asked it: the kind, the counts, the rows and columns
- * taken out, which end new ones go, then Renumber or Keep the codes. */
-function LayoutView({ v }: { v: Extract<Val, { t: 'layout' }> }) {
+/** update_place's layout (#436): the size in the kind's own words ("3 shelves", "2 across, 3 up"),
+ * where new ones go, a change that would take compartments out marked as one (it is refused: that
+ * is done on the furniture's page), then Renumber or Keep the codes. */
+export function LayoutView({ v }: { v: Extract<Val, { t: 'layout' }> }) {
   const { t } = useLingui();
   const fmt = useFormat();
-  const list = (xs: number[]) => xs.map((x) => fmt.num(x)).join(fmt.sep);
   const parts: string[] = [];
-  if (v.kind === 'grid') parts.push(t`Cubes`);
-  if (v.kind === 'levels') parts.push(t`Shelves`);
-  if (v.kind === 'drawers') parts.push(t`Drawers`);
-  if (v.columns !== undefined) {
-    const n = fmt.num(v.columns);
-    parts.push(t`${n} across`);
+  const rows = v.rows;
+  if (v.kind === 'levels' && rows !== undefined) {
+    parts.push(plural(rows, { one: '# shelf', other: '# shelves' }));
+  } else if (v.kind === 'drawers' && rows !== undefined) {
+    parts.push(plural(rows, { one: '# drawer', other: '# drawers' }));
+  } else if (v.columns !== undefined || rows !== undefined) {
+    const across = fmt.num(v.columns ?? 0);
+    const up = fmt.num(rows ?? 0);
+    if (v.columns !== undefined && rows !== undefined) parts.push(t`${across} across, ${up} up`);
+    else if (rows !== undefined) parts.push(t`${up} up`);
+    else parts.push(t`${across} across`);
+  } else if (v.kind) {
+    parts.push(v.kind === 'grid' ? t`Cubes` : v.kind === 'levels' ? t`Shelves` : t`Drawers`);
   }
-  if (v.rows !== undefined) {
-    const n = fmt.num(v.rows);
-    parts.push(t`${n} up`);
+  if (v.addAt) {
+    const { axis, at } = v.addAt;
+    if (axis === 'rows')
+      parts.push(at === 'end' ? t`new ones at the bottom` : t`new ones at the top`);
+    else parts.push(at === 'end' ? t`new ones at the right` : t`new ones at the left`);
   }
-  if (v.removeRows) {
-    const rows = list(v.removeRows);
-    parts.push(t`Rows taken out: ${rows}`);
-  }
-  if (v.removeColumns) {
-    const columns = list(v.removeColumns);
-    parts.push(t`Columns taken out: ${columns}`);
-  }
-  if (v.addAt === 'start') parts.push(t`New ones at the top or left`);
-  parts.push(v.renumber ? t`Renumber` : t`Keep the codes`);
-  return <span>{parts.join(fmt.sep)}</span>;
+  if (v.renumber !== undefined) parts.push(v.renumber ? t`Renumber` : t`Keep the codes`);
+  return (
+    <span className="grid gap-1">
+      <span>{parts.join(fmt.sep)}</span>
+      {v.fewer ? (
+        <span className="text-danger">
+          {t`This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here.`}
+        </span>
+      ) : null}
+    </span>
+  );
 }

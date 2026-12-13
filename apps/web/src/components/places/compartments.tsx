@@ -592,7 +592,7 @@ export function ChangeLayoutSheet({
         ? [plural(c.places ?? 0, { one: '# place', other: '# places' })]
         : []),
     ];
-    return parts.length > 0 ? parts.join(fmt.sep) : t`empty`;
+    return parts.length > 0 ? parts.join(fmt.sep) : t({ message: 'empty', context: 'compartment' });
   };
 
   const apply = useMutation({
@@ -753,7 +753,7 @@ export function ChangeLayoutSheet({
                       <span className="font-semibold">{fmt.num(c?.n ?? 0)}</span>
                       {fresh ? (
                         <span className="text-[11px] text-ink-3">
-                          <Trans>New</Trans>
+                          <Trans context="compartment">New</Trans>
                         </span>
                       ) : null}
                     </span>
