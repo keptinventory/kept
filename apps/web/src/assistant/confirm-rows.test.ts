@@ -346,6 +346,12 @@ describe('update_place rows (#313)', () => {
       addAt: { axis: 'cols', at: 'end' },
       renumber: false,
     });
+    // Rows and columns both more: both ends are named.
+    const [bigger] = change(
+      { layout: { columns: 3, rows: 4, add_at: 'start' }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 3 } },
+    );
+    expect(bigger?.fields[0]?.after).toMatchObject({ addAt: { axis: 'both', at: 'start' } });
   });
 
   it('marks a layout that would take compartments out, never as harmless (#436)', () => {

@@ -2313,7 +2313,7 @@ msgstr "{rows, plural, one {# hàng. Hãy cho biết mỗi cột là gì; các p
 
 #: src/assistant/confirm-card.tsx
 msgid "{rows, plural, one {# shelf} other {# shelves}}"
-msgstr "{rows, plural, one {# kệ} other {# kệ}}"
+msgstr "{rows, plural, one {# tầng kệ} other {# tầng kệ}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -18341,6 +18341,10 @@ msgid "new ones at the bottom"
 msgstr "ngăn mới ở dưới"
 
 #: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "ngăn mới ở dưới và bên phải"
+
+#: src/assistant/confirm-card.tsx
 msgid "new ones at the left"
 msgstr "ngăn mới bên trái"
 
@@ -18351,6 +18355,10 @@ msgstr "ngăn mới bên phải"
 #: src/assistant/confirm-card.tsx
 msgid "new ones at the top"
 msgstr "ngăn mới ở trên"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "ngăn mới ở trên và bên trái"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"

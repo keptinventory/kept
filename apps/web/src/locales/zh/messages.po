@@ -2313,7 +2313,7 @@ msgstr "{rows, plural, one {共 # 行。请指定每一列的含义；当前猜�
 
 #: src/assistant/confirm-card.tsx
 msgid "{rows, plural, one {# shelf} other {# shelves}}"
-msgstr "{rows, plural, one {# 层货架} other {# 层货架}}"
+msgstr "{rows, plural, one {# 块隔板} other {# 块隔板}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -18341,6 +18341,10 @@ msgid "new ones at the bottom"
 msgstr "新的放在底部"
 
 #: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "新的放在底部和右侧"
+
+#: src/assistant/confirm-card.tsx
 msgid "new ones at the left"
 msgstr "新的放在左侧"
 
@@ -18351,6 +18355,10 @@ msgstr "新的放在右侧"
 #: src/assistant/confirm-card.tsx
 msgid "new ones at the top"
 msgstr "新的放在顶部"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "新的放在顶部和左侧"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"

@@ -18341,6 +18341,10 @@ msgid "new ones at the bottom"
 msgstr "нові внизу"
 
 #: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "нові внизу й праворуч"
+
+#: src/assistant/confirm-card.tsx
 msgid "new ones at the left"
 msgstr "нові ліворуч"
 
@@ -18351,6 +18355,10 @@ msgstr "нові праворуч"
 #: src/assistant/confirm-card.tsx
 msgid "new ones at the top"
 msgstr "нові вгорі"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "нові вгорі й ліворуч"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"

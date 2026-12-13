@@ -46,7 +46,8 @@ export type Val =
       kind?: 'grid' | 'levels' | 'drawers';
       rows?: number;
       columns?: number;
-      addAt?: { axis: 'rows' | 'cols'; at: 'end' | 'start' };
+      /** Where new ones go: rows (bottom, top), columns (right, left), or both when both grow. */
+      addAt?: { axis: 'rows' | 'cols' | 'both'; at: 'end' | 'start' };
       fewer?: boolean;
       renumber?: boolean;
     }
@@ -500,12 +501,17 @@ export function rowsOf(p: Proposal): CardRow[] {
           n !== undefined && m !== undefined && n > m;
         const fewer = (n: number | undefined, m: number | undefined) =>
           n !== undefined && m !== undefined && n < m;
-        const axis = before
-          ? more(rows, before.rows)
-            ? 'rows'
-            : more(columns, before.columns)
-              ? 'cols'
-              : undefined
+        const grows = before
+          ? { rows: more(rows, before.rows), cols: more(columns, before.columns) }
+          : null;
+        const axis = grows
+          ? grows.rows && grows.cols
+            ? 'both'
+            : grows.rows
+              ? 'rows'
+              : grows.cols
+                ? 'cols'
+                : undefined
           : at
             ? l.columns !== undefined && l.rows === undefined
               ? 'cols'

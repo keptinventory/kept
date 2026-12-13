@@ -2313,7 +2313,7 @@ msgstr "{rows, plural, one {# riga. Indica cos'è ogni colonna; i suggerimenti v
 
 #: src/assistant/confirm-card.tsx
 msgid "{rows, plural, one {# shelf} other {# shelves}}"
-msgstr "{rows, plural, one {# scaffale} other {# scaffali}}"
+msgstr "{rows, plural, one {# ripiano} other {# ripiani}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -18341,6 +18341,10 @@ msgid "new ones at the bottom"
 msgstr "i nuovi in basso"
 
 #: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "i nuovi in basso e a destra"
+
+#: src/assistant/confirm-card.tsx
 msgid "new ones at the left"
 msgstr "i nuovi a sinistra"
 
@@ -18351,6 +18355,10 @@ msgstr "i nuovi a destra"
 #: src/assistant/confirm-card.tsx
 msgid "new ones at the top"
 msgstr "i nuovi in alto"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "i nuovi in alto e a sinistra"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"

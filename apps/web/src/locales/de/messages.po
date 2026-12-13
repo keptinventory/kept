@@ -2313,7 +2313,7 @@ msgstr "{rows, plural, one {# Zeile. Sag, was jede Spalte ist; die Vorschläge k
 
 #: src/assistant/confirm-card.tsx
 msgid "{rows, plural, one {# shelf} other {# shelves}}"
-msgstr "{rows, plural, one {# Regal} other {# Regale}}"
+msgstr "{rows, plural, one {# Fachboden} other {# Fachböden}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -18341,6 +18341,10 @@ msgid "new ones at the bottom"
 msgstr "neue unten"
 
 #: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "neue unten und rechts"
+
+#: src/assistant/confirm-card.tsx
 msgid "new ones at the left"
 msgstr "neue links"
 
@@ -18351,6 +18355,10 @@ msgstr "neue rechts"
 #: src/assistant/confirm-card.tsx
 msgid "new ones at the top"
 msgstr "neue oben"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "neue oben und links"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"

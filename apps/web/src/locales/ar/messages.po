@@ -18341,6 +18341,10 @@ msgid "new ones at the bottom"
 msgstr "الجديدة في الأسفل"
 
 #: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "الجديدة في الأسفل وعلى اليمين"
+
+#: src/assistant/confirm-card.tsx
 msgid "new ones at the left"
 msgstr "الجديدة على اليسار"
 
@@ -18351,6 +18355,10 @@ msgstr "الجديدة على اليمين"
 #: src/assistant/confirm-card.tsx
 msgid "new ones at the top"
 msgstr "الجديدة في الأعلى"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "الجديدة في الأعلى وعلى اليسار"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
