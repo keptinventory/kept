@@ -79,6 +79,7 @@ Một khay ô vuông hoặc một kệ gỡ ra làm hai hoặc nhiều ngăn th�
 - Bảng hiển thị lưới sau khi đổi, các ngăn mới đánh dấu **Mới**, và danh sách **Bị bỏ**, cùng thứ mỗi ngăn chứa. Một đường cắt qua ngăn đã gộp bị từ chối: hãy tách nó trước.
 - **Đồ bên trong chuyển đến** chỉ được hỏi khi một ngăn bị bỏ có chứa gì đó: chính đồ nội thất, hoặc một ngăn còn lại. Chỉ các ngăn trống được bỏ vào thùng rác, và mã của chúng được dùng lại ngay.
 - **Hoàn tác** đưa nó về như cũ, kể cả ngăn, mã và đồ bên trong, miễn là từ đó không có gì trong nó thay đổi.
+- **Khôi phục** từ thùng rác đưa ngăn bị bỏ trở lại như một vị trí thường bên trong đồ nội thất, không vào lưới; **Hoàn tác** đưa nó về lại lưới.
 
 ### Tủ rack
 

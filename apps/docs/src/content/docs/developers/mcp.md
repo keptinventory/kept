@@ -109,9 +109,11 @@ validation and the audit are the route's own: `place.update` or `place.move`, un
 `place.reorder` or `location.floor_order`, not (the opposite step is its undo). `turn` and `layout`
 call `turnFurniture()` and `changeFurnitureLayout()` in `apps/server/src/templates/furniture.ts`,
 the operations behind `POST /places/:id/turn` and `POST /places/:id/change-layout`; `layout`'s
-counts and removals become the route's row and column maps through `changeMap()` in
+counts become the route's row and column maps through `changeMap()` in
 `packages/shared/src/compartments.ts`, and both are one undoable event (`place.turn`,
-`place.change_layout`). `turn_into_boxes`
+`place.change_layout`). No tool puts anything in the Trash, so `layout` calls
+`changeFurnitureLayout()` with `{ tool: true }`: a change that would take compartments out is
+refused before anything is written, naming them, and the hints use the tool's field names. `turn_into_boxes`
 groups the places by their parent and calls `convertChildren()` for each, the operation behind
 "Turn places into boxes": one undoable `place.convert_to_container` per box, undone together by
 `POST /api/v1/audit/undo`. A place at the top of a location is refused (`top_level`): the app's

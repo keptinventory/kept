@@ -79,6 +79,7 @@ Un inserto a cubi o un ripiano rimosso rende un unico vano da due o più vani.
 - Il foglio mostra la griglia dopo la modifica, i vani nuovi segnati **Nuovo**, e l'elenco **Tolti**, con ciò che contiene ciascuno. Un taglio attraverso un vano unito viene rifiutato: dividilo prima.
 - **Quello che contengono va in** viene chiesto solo quando un vano tolto contiene qualcosa: il mobile stesso o un vano che resta. Nel cestino finiscono solo i vani vuoti, e i loro codici sono subito liberi.
 - **Annulla** lo rimette com'era, vani, codici e contenuto compresi, purché nulla sia cambiato da allora.
+- **Ripristina** dal cestino riporta un vano tolto come un posto normale dentro il mobile, non nella sua griglia; **Annulla** lo rimette nella griglia.
 
 ### Armadi rack
 

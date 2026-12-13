@@ -75,9 +75,10 @@ Un insert de cube ou une étagère retirée fusionne deux ou plusieurs compartim
 - **Taille :** des cases **En largeur** et **En hauteur**, ou combien d’étagères ou de tiroirs, tel qu’il se tient maintenant.
 - **Les nouvelles rangées vont** **En bas** ou **En haut**, et les nouvelles colonnes **À droite** ou **À gauche**. Quand il rétrécit, rangées et colonnes partent par ce même bout.
 - **Ses compartiments** est demandé à chaque fois, comme pour le tourner. **Renuméroter** les recompte depuis le haut à gauche, chacun avec le numéro, le nom et le code de sa nouvelle position ; un code dont l’emplacement disparaît est libéré. **Conserver les codes** garde chaque numéro, nom et code, et numérote les nouveaux compartiments après eux.
-- La feuille montre la grille après le changement, les nouveaux compartiments marqués **Neuf**, et la liste **Retirés**, avec ce que chacun contient. Une coupe à travers un compartiment fusionné est refusée : divisez-le d’abord.
+- La feuille montre la grille après le changement, les nouveaux compartiments marqués **Nouveau**, et la liste **Retirés**, avec ce que chacun contient. Une coupe à travers un compartiment fusionné est refusée : divisez-le d’abord.
 - **Ce qu’ils contiennent va dans** n’est demandé que si un compartiment retiré contient quelque chose : le meuble lui-même, ou un compartiment qui reste. Seuls les compartiments vides vont à la corbeille, et leurs codes sont libres aussitôt.
 - **Annuler** le remet comme il était, compartiments, codes et contenu compris, tant que rien n’y a changé depuis.
+- **Restaurer** depuis la corbeille ramène un compartiment retiré comme un simple emplacement dans le meuble, pas dans sa grille ; **Annuler** le remet dans la grille.
 
 ### Baies
 

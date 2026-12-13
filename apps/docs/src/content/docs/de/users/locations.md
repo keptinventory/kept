@@ -182,6 +182,7 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
 - Das Blatt zeigt das Raster nach der Änderung, neue Fächer mit **Neu** markiert, und die Liste **Entfernt**, mit dem, was jedes enthält. Ein Schnitt durch ein zusammengeführtes Fach wird abgelehnt: teile es zuerst auf.
 - **Was darin ist, kommt nach** wird nur gefragt, wenn ein entferntes Fach etwas enthält: das Möbel selbst oder ein Fach, das bleibt. Nur die leeren Fächer kommen in den Papierkorb, und ihre Codes sind sofort wieder frei.
 - **Rückgängig** stellt es wieder her, wie es war, mit Fächern, Codes und Inhalt, solange sich darin seitdem nichts geändert hat.
+- **Wiederherstellen** aus dem Papierkorb holt ein entferntes Fach als einfachen Ort im Möbel zurück, nicht in sein Raster; **Rückgängig** setzt es wieder ins Raster.
 
 ### Serverschränke
 

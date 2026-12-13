@@ -196,6 +196,8 @@ shelf, or cubes become drawers.
   compartments, and their codes are free to use again at once.
 - **Undo** puts it back as it was, compartments, codes and what was in them included, as long as
   nothing in it changed since.
+- **Restore** from the Trash brings a compartment taken out back as a plain place inside the
+  furniture, not into its grid; **Undo** puts it back in the grid.
 
 ### Racks
 
