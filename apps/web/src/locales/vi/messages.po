@@ -374,7 +374,9 @@ msgstr "{0, plural, one {# ảnh} other {# ảnh}}"
 msgid "{0, plural, one {# piece of furniture to add as a place} other {# pieces of furniture to add as places}}"
 msgstr "{0, plural, one {# món nội thất cần thêm làm vị trí} other {# món nội thất cần thêm làm vị trí}}"
 
+#. placeholder {0}: c.places ?? 0
 #. placeholder {0}: counts.places
+#: src/components/places/compartments.tsx
 #: src/components/places/trash-contents-dialog.tsx
 msgid "{0, plural, one {# place} other {# places}}"
 msgstr "{0, plural, one {# vị trí} other {# vị trí}}"
@@ -439,7 +441,7 @@ msgstr "{0, plural, one {# đồ vật dùng nó} other {# đồ vật dùng nó
 
 #. placeholder {0}: box.contents
 #. placeholder {0}: c.found
-#. placeholder {0}: count.found
+#. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
@@ -447,6 +449,7 @@ msgstr "{0, plural, one {# đồ vật dùng nó} other {# đồ vật dùng nó
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
@@ -1985,6 +1988,10 @@ msgstr "{n, plural, one {Đặt đồ vật bạn đang mang vào đây?} other 
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Gửi # ảnh} other {Gửi # ảnh}}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{n} across"
+msgstr "{n} ngang"
+
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "{n} đã thất bại trong giờ qua."
@@ -2020,6 +2027,10 @@ msgstr "{n} hàng trong audit_events_default. Hãy chuyển chúng vào phân v�
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} hàng trong llm_calls_default. Hãy chuyển chúng vào phân vùng theo tháng tương ứng với quyền kept_owner; cảnh báo sẽ tự hết sau đó."
+
+#: src/assistant/confirm-card.tsx
+msgid "{n} up"
+msgstr "{n} dọc"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2147,6 +2158,10 @@ msgstr "{name}, cùng {person}"
 #: src/components/moving/box-write.tsx
 msgid "{name}: {0}"
 msgstr "{name}: {0}"
+
+#: src/components/places/compartments.tsx
+msgid "{name}: {what}"
+msgstr "{name}: {what}"
 
 #: src/components/boxcheck/count-stepper.tsx
 msgid "{name}: how many you found, out of {total}"
@@ -3181,6 +3196,7 @@ msgstr "Một thư mục bên trong bucket, kết thúc bằng dấu gạch ché
 msgid "A former member"
 msgstr "Một cựu thành viên"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "A grid is 1 to {side} across and up, at most {most} cubes; shelves and drawers 1 to {count}."
 msgstr "Một lưới có từ 1 đến {side} ô theo chiều ngang và chiều dọc, tối đa {most} ô vuông; kệ và ngăn kéo từ 1 đến {count}."
@@ -3929,6 +3945,7 @@ msgstr "Toàn tài khoản"
 msgid "Acquired from"
 msgstr "Mua từ"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Across"
 msgstr "Chiều ngang"
@@ -5204,6 +5221,7 @@ msgid "Applies to every location, ones you add later too. Pick a location to cha
 msgstr "Áp dụng cho mọi địa điểm, kể cả địa điểm bạn thêm sau này. Chọn một địa điểm để chỉ đổi ở đó."
 
 #: src/components/filters/panel.tsx
+#: src/components/places/compartments.tsx
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -5539,6 +5557,22 @@ msgstr "Tối đa 500 ký tự."
 #: src/components/templates/template-sheet.tsx
 msgid "At most 80 characters."
 msgstr "Tối đa 80 ký tự."
+
+#: src/components/places/compartments.tsx
+msgid "At the bottom"
+msgstr "Ở dưới"
+
+#: src/components/places/compartments.tsx
+msgid "At the left"
+msgstr "Bên trái"
+
+#: src/components/places/compartments.tsx
+msgid "At the right"
+msgstr "Bên phải"
+
+#: src/components/places/compartments.tsx
+msgid "At the top"
+msgstr "Ở trên"
 
 #. placeholder {0}: p.cost.map((c) => approx(c.amount, c.currency)).join(' + ')
 #. placeholder {1}: p.calls
@@ -6761,6 +6795,10 @@ msgstr "Thay đổi tồn kho"
 msgid "Change kind"
 msgstr "Đổi loại"
 
+#: src/components/places/compartments.tsx
+msgid "Change layout…"
+msgstr "Đổi bố cục…"
+
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Change lifecycle"
 msgstr "Đổi vòng đời"
@@ -6805,6 +6843,10 @@ msgstr "Đổi ngày đến hạn"
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "Change the kind of {0}"
 msgstr "Đổi loại của {0}"
+
+#: src/components/places/compartments.tsx
+msgid "Change the layout of {unit}"
+msgstr "Đổi bố cục của {unit}"
 
 #: src/components/ai/caps.tsx
 msgid "Change the limit"
@@ -6964,6 +7006,14 @@ msgstr "Đã thay đổi lần bàn giao"
 #: src/components/history/labels.ts
 msgid "Changed the kind of {name}: {from} → {to}"
 msgstr "Đã đổi loại của {name}: {from} → {to}"
+
+#: src/components/history/labels.ts
+msgid "Changed the layout of {name}"
+msgstr "Đã đổi bố cục của {name}"
+
+#: src/components/places/compartments.tsx
+msgid "Changed the layout of {unit}"
+msgstr "Đã đổi bố cục của {unit}"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"
@@ -7714,6 +7764,14 @@ msgstr "Cột {n}"
 msgid "Columns"
 msgstr "Các cột"
 
+#: src/components/places/compartments.tsx
+msgid "Columns taken out"
+msgstr "Các cột bị bỏ"
+
+#: src/assistant/confirm-card.tsx
+msgid "Columns taken out: {columns}"
+msgstr "Các cột bị bỏ: {columns}"
+
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Được nhập vào, kèm ghi chú"
@@ -7751,6 +7809,10 @@ msgstr "Tên ngăn"
 #: src/map/card.tsx
 msgid "Compartments"
 msgstr "Các ngăn"
+
+#: src/components/places/compartments.tsx
+msgid "Compartments after the change"
+msgstr "Các ngăn sau khi đổi"
 
 #: src/components/places/compartments.tsx
 msgid "Compartments after turning"
@@ -9071,6 +9133,8 @@ msgstr "Kệ ô vuông {across} × {up}"
 msgid "Cube storage"
 msgstr "Hộc lưu trữ"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Cubes"
 msgstr "Các ô vuông"
@@ -10136,6 +10200,8 @@ msgstr "Ngăn kéo"
 msgid "Drawer {n}"
 msgstr "Ngăn kéo {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Drawers"
@@ -10304,9 +10370,17 @@ msgstr "Mỗi bản xuất được giữ ở đây trong bảy ngày sau khi s�
 msgid "Each gets the number and code of where it now stands, top left first. An old code opens the compartment now in its place; printed labels stay with theirs."
 msgstr "Mỗi ngăn nhận số và mã của vị trí hiện tại, bắt đầu từ góc trên bên trái. Mã cũ sẽ mở ngăn đang ở vị trí đó; nhãn đã in vẫn đi theo ngăn của nó."
 
+#: src/components/places/compartments.tsx
+msgid "Each gets the number and code of where it now stands, top left first. Printed labels stay with theirs; a code whose place is gone is freed."
+msgstr "Mỗi ngăn nhận số và mã của vị trí mới, bắt đầu từ góc trên bên trái. Nhãn đã in vẫn đi theo ngăn của nó; mã nào mất vị trí sẽ được giải phóng."
+
 #: src/components/hints/hint-copy.ts
 msgid "Each home, garage or office you keep. Open one to see what's in it."
 msgstr "Mỗi ngôi nhà, gara hoặc văn phòng bạn quản lý. Mở một cái để xem bên trong có gì."
+
+#: src/components/places/compartments.tsx
+msgid "Each keeps its number, name and codes; new ones are numbered after them."
+msgstr "Mỗi ngăn giữ số, tên và mã; ngăn mới được đánh số tiếp theo."
 
 #: src/components/lending/lend-sheet.tsx
 msgid "Each keeps its own record. Something already lent or in repair stays here."
@@ -10570,6 +10644,7 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Gửi qua email cho bạn: toàn bộ địa điểm, kèm ảnh, đúng như ngày hôm đó. Dừng trong Cài đặt → Tôi → Thông báo."
 
 #: src/components/history/timeline.tsx
+#: src/components/places/compartments.tsx
 msgid "empty"
 msgstr "trống"
 
@@ -14268,6 +14343,10 @@ msgstr "Các mục có số lượng bằng 0"
 msgid "Its compartments"
 msgstr "Các ngăn của nó"
 
+#: src/components/places/compartments.tsx
+msgid "Its compartments are"
+msgstr "Các ngăn của nó là"
+
 #: src/components/things/purchase-sheet.tsx
 msgid "Its date, shop, price and receipts go. The thing stays."
 msgstr "Ngày, cửa hàng, giá và biên lai sẽ bị xóa. Đồ vật vẫn giữ nguyên."
@@ -15581,6 +15660,7 @@ msgstr "Mới nhất:"
 msgid "Latitude"
 msgstr "Vĩ độ"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -18167,6 +18247,7 @@ msgid "Never"
 msgstr "Không bao giờ"
 
 #: src/components/history/labels.ts
+#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
 msgid "New"
 msgstr "Mới"
@@ -18196,6 +18277,10 @@ msgstr "Yêu cầu bảo hành mới"
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "New code"
 msgstr "Mã mới"
+
+#: src/components/places/compartments.tsx
+msgid "New columns go"
+msgstr "Cột mới thêm vào"
 
 #: src/components/condition/reports-screen.tsx
 msgid "New condition report"
@@ -18231,6 +18316,14 @@ msgstr "Địa điểm mới"
 msgid "New one-time code"
 msgstr "Mã dùng một lần mới"
 
+#: src/assistant/confirm-card.tsx
+msgid "New ones at the top or left"
+msgstr "Ngăn mới ở trên hoặc bên trái"
+
+#: src/components/places/compartments.tsx
+msgid "New ones go"
+msgstr "Ngăn mới thêm vào"
+
 #: src/routes/auth/reset.tsx
 #: src/routes/signin/code.tsx
 msgid "New password"
@@ -18259,6 +18352,10 @@ msgstr "Máy in mới"
 #: src/components/condition/reports-screen.tsx
 msgid "New report"
 msgstr "Báo cáo mới"
+
+#: src/components/places/compartments.tsx
+msgid "New rows go"
+msgstr "Hàng mới thêm vào"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/schedules/schedule-sheet.tsx
@@ -19619,6 +19716,10 @@ msgstr "Không có gì đang tạm dừng mà bạn có thể tiếp tục."
 msgid "Nothing is pushed or emailed in these hours; it waits until they end."
 msgstr "Trong những giờ này không có gì được đẩy hay gửi email; mọi thứ sẽ chờ đến khi hết khung giờ đó."
 
+#: src/components/places/compartments.tsx
+msgid "Nothing is put in the trash but the empty compartments."
+msgstr "Chỉ các ngăn trống được bỏ vào thùng rác."
+
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Nothing is recorded in this box. Add what you find in it."
 msgstr "Chưa ghi nhận gì trong hộp này. Hãy thêm những gì bạn tìm thấy trong đó."
@@ -19703,6 +19804,10 @@ msgstr "Chưa có lịch nào. Thêm các lịch thường dùng từ tab Lịch
 #: src/components/webhooks/deliveries.tsx
 msgid "Nothing sent yet"
 msgstr "Chưa gửi gì"
+
+#: src/components/places/compartments.tsx
+msgid "Nothing to change yet: choose another size or kind."
+msgstr "Chưa có gì để đổi: hãy chọn kích thước hoặc loại khác."
 
 #: src/components/device/keep-offline.tsx
 msgid "Nothing to download"
@@ -24420,6 +24525,14 @@ msgstr "Số hàng, cột hoặc lý do"
 msgid "Rows"
 msgstr "Các hàng"
 
+#: src/components/places/compartments.tsx
+msgid "Rows taken out"
+msgstr "Các hàng bị bỏ"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rows taken out: {rows}"
+msgstr "Các hàng bị bỏ: {rows}"
+
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Các hàng không có vị trí sẽ vào"
@@ -26157,6 +26270,8 @@ msgstr "Kệ"
 msgid "Shelf {n}"
 msgstr "Kệ {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 #: src/lib/labels.ts
@@ -26912,6 +27027,10 @@ msgstr "Tách {0} ra"
 msgid "Split {name}"
 msgstr "Tách {name}"
 
+#: src/components/places/compartments.tsx
+msgid "Split {name} first, or keep all its rows and columns."
+msgstr "Hãy tách {name} trước, hoặc giữ tất cả hàng và cột của nó."
+
 #: src/components/history/labels.ts
 msgid "Split a compartment of {name}"
 msgstr "Đã tách một ngăn của {name}"
@@ -27589,6 +27708,10 @@ msgstr "Đã gỡ khỏi biên lai"
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Taken on"
 msgstr "Ngày chụp"
+
+#: src/components/places/compartments.tsx
+msgid "Taken out"
+msgstr "Bị bỏ"
 
 #: src/components/history/labels.ts
 msgid "Taken out of a move"
@@ -31033,6 +31156,10 @@ msgstr "Không tiêu đề"
 msgid "Untitled draft"
 msgstr "Bản nháp không tiêu đề"
 
+#: src/components/places/compartments.tsx
+msgid "Up"
+msgstr "Chiều dọc"
+
 #: src/components/filters/panel.tsx
 msgid "Up to"
 msgstr "Tối đa"
@@ -32002,6 +32129,11 @@ msgstr "Điều gì xảy ra với {0}"
 #: src/components/places/trash-contents-dialog.tsx
 msgid "What happens to what's inside"
 msgstr "Điều gì xảy ra với những thứ bên trong"
+
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
+msgid "What is in them goes to"
+msgstr "Đồ bên trong chuyển đến"
 
 #: src/components/lending/borrow-sheet.tsx
 msgid "What is it called?"

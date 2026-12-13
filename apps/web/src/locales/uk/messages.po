@@ -374,7 +374,9 @@ msgstr "{0, plural, one {# фото} few {# фото} many {# фото} other {#
 msgid "{0, plural, one {# piece of furniture to add as a place} other {# pieces of furniture to add as places}}"
 msgstr "{0, plural, one {# меблів додати як місце} few {# меблів додати як місця} many {# меблів додати як місця} other {# меблів додати як місця}}"
 
+#. placeholder {0}: c.places ?? 0
 #. placeholder {0}: counts.places
+#: src/components/places/compartments.tsx
 #: src/components/places/trash-contents-dialog.tsx
 msgid "{0, plural, one {# place} other {# places}}"
 msgstr "{0, plural, one {# місце} few {# місця} many {# місць} other {# місця}}"
@@ -439,7 +441,7 @@ msgstr "{0, plural, one {# річ його використовує} few {# ре
 
 #. placeholder {0}: box.contents
 #. placeholder {0}: c.found
-#. placeholder {0}: count.found
+#. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
@@ -447,6 +449,7 @@ msgstr "{0, plural, one {# річ його використовує} few {# ре
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
@@ -1985,6 +1988,10 @@ msgstr "{n, plural, =1 {Покласти річ, яку ви несете, сю�
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Надіслати # фото} few {Надіслати # фото} many {Надіслати # фото} other {Надіслати # фото}}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{n} across"
+msgstr "{n} завширшки"
+
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "За останню годину сталося {n} збоїв."
@@ -2020,6 +2027,10 @@ msgstr "{n} рядків у audit_events_default. Перемістіть їх у
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} рядків у llm_calls_default. Перемістіть їх до розділу відповідного місяця від імені kept_owner; тоді попередження зникне."
+
+#: src/assistant/confirm-card.tsx
+msgid "{n} up"
+msgstr "{n} заввишки"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2147,6 +2158,10 @@ msgstr "{name}, з {person}"
 #: src/components/moving/box-write.tsx
 msgid "{name}: {0}"
 msgstr "{name}: {0}"
+
+#: src/components/places/compartments.tsx
+msgid "{name}: {what}"
+msgstr "{name}: {what}"
 
 #: src/components/boxcheck/count-stepper.tsx
 msgid "{name}: how many you found, out of {total}"
@@ -3181,6 +3196,7 @@ msgstr "Папка всередині сховища, що закінчуєть�
 msgid "A former member"
 msgstr "Колишній учасник"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "A grid is 1 to {side} across and up, at most {most} cubes; shelves and drawers 1 to {count}."
 msgstr "Сітка — це від 1 до {side} завширшки та заввишки, щонайбільше {most} кубів; полиці та шухляди — від 1 до {count}."
@@ -3929,6 +3945,7 @@ msgstr "Для всього облікового запису"
 msgid "Acquired from"
 msgstr "Отримано від"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Across"
 msgstr "Завширшки"
@@ -5204,6 +5221,7 @@ msgid "Applies to every location, ones you add later too. Pick a location to cha
 msgstr "Стосується всіх локацій, у тому числі тих, що ви додасте пізніше. Оберіть локацію, щоб змінити лише її."
 
 #: src/components/filters/panel.tsx
+#: src/components/places/compartments.tsx
 msgid "Apply"
 msgstr "Застосувати"
 
@@ -5539,6 +5557,22 @@ msgstr "Щонайбільше 500 символів."
 #: src/components/templates/template-sheet.tsx
 msgid "At most 80 characters."
 msgstr "Щонайбільше 80 символів."
+
+#: src/components/places/compartments.tsx
+msgid "At the bottom"
+msgstr "Унизу"
+
+#: src/components/places/compartments.tsx
+msgid "At the left"
+msgstr "Ліворуч"
+
+#: src/components/places/compartments.tsx
+msgid "At the right"
+msgstr "Праворуч"
+
+#: src/components/places/compartments.tsx
+msgid "At the top"
+msgstr "Угорі"
 
 #. placeholder {0}: p.cost.map((c) => approx(c.amount, c.currency)).join(' + ')
 #. placeholder {1}: p.calls
@@ -6761,6 +6795,10 @@ msgstr "Зміна запасу"
 msgid "Change kind"
 msgstr "Змінити вид"
 
+#: src/components/places/compartments.tsx
+msgid "Change layout…"
+msgstr "Змінити розкладку…"
+
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Change lifecycle"
 msgstr "Змінити життєвий цикл"
@@ -6805,6 +6843,10 @@ msgstr "Змінити строк"
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "Change the kind of {0}"
 msgstr "Змінити вид {0}"
+
+#: src/components/places/compartments.tsx
+msgid "Change the layout of {unit}"
+msgstr "Змінити розкладку {unit}"
 
 #: src/components/ai/caps.tsx
 msgid "Change the limit"
@@ -6964,6 +7006,14 @@ msgstr "Змінено передачу"
 #: src/components/history/labels.ts
 msgid "Changed the kind of {name}: {from} → {to}"
 msgstr "Змінено вид {name}: {from} → {to}"
+
+#: src/components/history/labels.ts
+msgid "Changed the layout of {name}"
+msgstr "Змінено розкладку {name}"
+
+#: src/components/places/compartments.tsx
+msgid "Changed the layout of {unit}"
+msgstr "Змінено розкладку {unit}"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"
@@ -7714,6 +7764,14 @@ msgstr "Колонка {n}"
 msgid "Columns"
 msgstr "Колонки"
 
+#: src/components/places/compartments.tsx
+msgid "Columns taken out"
+msgstr "Прибрані стовпці"
+
+#: src/assistant/confirm-card.tsx
+msgid "Columns taken out: {columns}"
+msgstr "Прибрані стовпці: {columns}"
+
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Надходить із приміткою"
@@ -7751,6 +7809,10 @@ msgstr "Назви відділень"
 #: src/map/card.tsx
 msgid "Compartments"
 msgstr "Відділення"
+
+#: src/components/places/compartments.tsx
+msgid "Compartments after the change"
+msgstr "Відділення після зміни"
 
 #: src/components/places/compartments.tsx
 msgid "Compartments after turning"
@@ -9071,6 +9133,8 @@ msgstr "Куб-полиця {across} × {up}"
 msgid "Cube storage"
 msgstr "Стелаж-куб"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Cubes"
 msgstr "Куби"
@@ -10136,6 +10200,8 @@ msgstr "Шухляда"
 msgid "Drawer {n}"
 msgstr "Шухляда {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Drawers"
@@ -10304,9 +10370,17 @@ msgstr "Кожен експорт зберігається тут сім дні�
 msgid "Each gets the number and code of where it now stands, top left first. An old code opens the compartment now in its place; printed labels stay with theirs."
 msgstr "Кожне отримує номер і код того місця, де воно тепер стоїть, спершу зліва зверху. Старий код відкриває відділення, що тепер на його місці; надруковані етикетки залишаються зі своїми."
 
+#: src/components/places/compartments.tsx
+msgid "Each gets the number and code of where it now stands, top left first. Printed labels stay with theirs; a code whose place is gone is freed."
+msgstr "Кожне отримує номер і код місця, де воно тепер стоїть, починаючи зліва вгорі. Надруковані етикетки лишаються зі своїми; код, чиє місце зникло, звільняється."
+
 #: src/components/hints/hint-copy.ts
 msgid "Each home, garage or office you keep. Open one to see what's in it."
 msgstr "Кожен дім, гараж або офіс, який ви ведете. Відкрийте, щоб побачити, що всередині."
+
+#: src/components/places/compartments.tsx
+msgid "Each keeps its number, name and codes; new ones are numbered after them."
+msgstr "Кожне зберігає номер, назву й коди; нові нумеруються після них."
 
 #: src/components/lending/lend-sheet.tsx
 msgid "Each keeps its own record. Something already lent or in repair stays here."
@@ -10570,6 +10644,7 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Надсилається вам електронною поштою: вся локація із фото, як вона є того дня. Зупиніть це в «Налаштування → Про мене → Сповіщення»."
 
 #: src/components/history/timeline.tsx
+#: src/components/places/compartments.tsx
 msgid "empty"
 msgstr "порожньо"
 
@@ -14268,6 +14343,10 @@ msgstr "Позиції з кількістю 0"
 msgid "Its compartments"
 msgstr "Його відділення"
 
+#: src/components/places/compartments.tsx
+msgid "Its compartments are"
+msgstr "Його відділення — це"
+
 #: src/components/things/purchase-sheet.tsx
 msgid "Its date, shop, price and receipts go. The thing stays."
 msgstr "Його дата, магазин, ціна та чеки зникають. Річ залишається."
@@ -15581,6 +15660,7 @@ msgstr "Останній:"
 msgid "Latitude"
 msgstr "Широта"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
@@ -18167,6 +18247,7 @@ msgid "Never"
 msgstr "Ніколи"
 
 #: src/components/history/labels.ts
+#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
 msgid "New"
 msgstr "Нове"
@@ -18196,6 +18277,10 @@ msgstr "Нова претензія"
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "New code"
 msgstr "Новий код"
+
+#: src/components/places/compartments.tsx
+msgid "New columns go"
+msgstr "Нові стовпці йдуть"
 
 #: src/components/condition/reports-screen.tsx
 msgid "New condition report"
@@ -18231,6 +18316,14 @@ msgstr "Нова локація"
 msgid "New one-time code"
 msgstr "Новий одноразовий код"
 
+#: src/assistant/confirm-card.tsx
+msgid "New ones at the top or left"
+msgstr "Нові вгорі або ліворуч"
+
+#: src/components/places/compartments.tsx
+msgid "New ones go"
+msgstr "Нові йдуть"
+
 #: src/routes/auth/reset.tsx
 #: src/routes/signin/code.tsx
 msgid "New password"
@@ -18259,6 +18352,10 @@ msgstr "Новий принтер"
 #: src/components/condition/reports-screen.tsx
 msgid "New report"
 msgstr "Новий звіт"
+
+#: src/components/places/compartments.tsx
+msgid "New rows go"
+msgstr "Нові рядки йдуть"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/schedules/schedule-sheet.tsx
@@ -19619,6 +19716,10 @@ msgstr "Нічого не зупинено, що можна було б відн
 msgid "Nothing is pushed or emailed in these hours; it waits until they end."
 msgstr "У ці години нічого не надсилається та не надходить поштою; воно чекає, доки вони закінчаться."
 
+#: src/components/places/compartments.tsx
+msgid "Nothing is put in the trash but the empty compartments."
+msgstr "До кошика потрапляють лише порожні відділення."
+
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Nothing is recorded in this box. Add what you find in it."
 msgstr "У цій коробці нічого не записано. Додайте те, що знайдете в ній."
@@ -19703,6 +19804,10 @@ msgstr "Нічого не заплановано. Додайте звичні з
 #: src/components/webhooks/deliveries.tsx
 msgid "Nothing sent yet"
 msgstr "Нічого ще не надіслано"
+
+#: src/components/places/compartments.tsx
+msgid "Nothing to change yet: choose another size or kind."
+msgstr "Поки нічого змінювати: виберіть інший розмір або вид."
 
 #: src/components/device/keep-offline.tsx
 msgid "Nothing to download"
@@ -24420,6 +24525,14 @@ msgstr "Номер рядка, колонка чи причина"
 msgid "Rows"
 msgstr "Рядки"
 
+#: src/components/places/compartments.tsx
+msgid "Rows taken out"
+msgstr "Прибрані рядки"
+
+#: src/assistant/confirm-card.tsx
+msgid "Rows taken out: {rows}"
+msgstr "Прибрані рядки: {rows}"
+
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Рядки без місця потрапляють до"
@@ -26157,6 +26270,8 @@ msgstr "Полиця"
 msgid "Shelf {n}"
 msgstr "Полиця {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 #: src/lib/labels.ts
@@ -26912,6 +27027,10 @@ msgstr "Відокремити {0}"
 msgid "Split {name}"
 msgstr "Розділити {name}"
 
+#: src/components/places/compartments.tsx
+msgid "Split {name} first, or keep all its rows and columns."
+msgstr "Спершу розділіть {name} або залиште всі його рядки й стовпці."
+
 #: src/components/history/labels.ts
 msgid "Split a compartment of {name}"
 msgstr "Розділити відділення {name}"
@@ -27589,6 +27708,10 @@ msgstr "Знято з чека"
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Taken on"
 msgstr "Зроблено"
+
+#: src/components/places/compartments.tsx
+msgid "Taken out"
+msgstr "Прибрані"
 
 #: src/components/history/labels.ts
 msgid "Taken out of a move"
@@ -31033,6 +31156,10 @@ msgstr "Без назви"
 msgid "Untitled draft"
 msgstr "Чернетка без назви"
 
+#: src/components/places/compartments.tsx
+msgid "Up"
+msgstr "Заввишки"
+
 #: src/components/filters/panel.tsx
 msgid "Up to"
 msgstr "До"
@@ -32002,6 +32129,11 @@ msgstr "Що станеться з {0}"
 #: src/components/places/trash-contents-dialog.tsx
 msgid "What happens to what's inside"
 msgstr "Що станеться з тим, що всередині"
+
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
+msgid "What is in them goes to"
+msgstr "Те, що в них, переходить до"
 
 #: src/components/lending/borrow-sheet.tsx
 msgid "What is it called?"
