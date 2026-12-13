@@ -1,9 +1,12 @@
+import { newId } from '@kept/shared';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
 import { createLocation, createThing, eventsOf, type Loc, ok, own } from '../../test/things.js';
+import { type Scope, withScope } from '../db/scope.js';
+import { type ChangeLayoutBody, changeFurnitureLayout } from './furniture.js';
 
 // Furniture's compartments after it is made (#238, 1.14.4): turning it (Renumber or Keep the
 // codes), merging compartments and splitting them, each one undoable event whose undo puts
@@ -58,6 +61,7 @@ type View = {
       shortCode: string | null;
       code: string | null;
       things: number;
+      places: number;
     }[];
   } | null;
 };
@@ -625,5 +629,405 @@ describe('the map and the labels', () => {
       }),
     ) as unknown as { labels: { code: string }[] };
     expect(merged.labels.map((l) => l.code)).toEqual([codes[0]]);
+  });
+});
+
+describe('changing the layout', () => {
+  // #436 (point 2): rows and columns, levels or drawers added or taken out, or the kind switched.
+  const relayout = (as: Person, id: string, body: Record<string, unknown>) =>
+    call(t, `/api/v1/places/${id}/change-layout`, { as, body });
+  const kindOf = async (id: string) =>
+    (
+      await own<{ kind_key: string; live: boolean; cell: unknown }>(
+        db,
+        'SELECT kind_key, deleted_at IS NULL AS live, cell FROM public.places WHERE id = $1',
+        [id],
+      )
+    )[0];
+
+  // catalogue: POST /api/v1/places/:id/change-layout
+  it('Keep the codes: a row at the bottom, new compartments numbered after the others, one Undo', async () => {
+    const s = await shelf('cube_2x2');
+    const was = grid(await furnitureOf(s.id));
+    const res = await relayout(louis, s.id, {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1, 2, null],
+      cols: [1, 2],
+      renumber: false,
+    });
+    const f = (ok(res) as unknown as { place: View }).place.furniture as NonNullable<
+      View['furniture']
+    >;
+    expect(f).toMatchObject({ columns: 2, rows: 3 });
+    expect(grid(f)).toEqual([...was, '5:Cube 5@3,1', '6:Cube 6@3,2']);
+    expect(f.compartments.find((c) => c.n === 1)?.code).toBe(`${s.code}-F0101`);
+    expect(f.compartments.find((c) => c.n === 5)?.code).toBe(`${s.code}-F0103`);
+    const fresh = f.compartments.find((c) => c.n === 5)?.id as string;
+    expect((await kindOf(fresh))?.kind_key).toBe('cube');
+    const [eventId] = auditIds(res);
+    const ev = (await eventsOf(db, home.id, s.id)).find((e) => e.id === eventId);
+    expect(ev?.action).toBe('place.change_layout');
+    expect(ev?.undoable_until).not.toBeNull();
+    expect(ev?.diff.layout_changed?.after).toEqual({ kind: 'grid', rows: 3, cols: 2 });
+    expect(ev?.diff.renumbered?.after).toBe(false);
+
+    ok(await undo(louis, eventId as string));
+    const back = await furnitureOf(s.id);
+    expect(back).toMatchObject({ columns: 2, rows: 2 });
+    expect(grid(back)).toEqual(was);
+    expect((await kindOf(fresh))?.live).toBe(false);
+    expect(await opens(ibrahim, `${s.code}-F0103`)).not.toBe(fresh);
+  });
+
+  it('only the app’s route takes compartments out: no flag is refused, and a token always is', async () => {
+    const s = await shelf('cube_2x2');
+    const was = grid(await furnitureOf(s.id));
+    const body: ChangeLayoutBody = {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1],
+      cols: [1, 2],
+      renumber: false,
+    };
+    const direct = (scope: Scope, opts?: { allowRemoval?: boolean }) =>
+      withScope(db.pools.app, scope, (tx, client) =>
+        changeFurnitureLayout(
+          { tx, client, scope, jobs: null, requestId: 'layout-direct' },
+          s.id,
+          body,
+          opts,
+        ),
+      );
+    const refused = {
+      status: 400,
+      hint: expect.stringMatching(
+        /^Taking compartments out puts them in the Trash.*Cube 3 and Cube 4\.$/,
+      ),
+    };
+    await expect(direct({ userId: ibrahim.userId, mfa: false })).rejects.toMatchObject(refused);
+    // A write token for Home, seeded as the owner (making one needs https).
+    const tokenId = newId();
+    await own(
+      db,
+      `INSERT INTO public.api_tokens (id, user_id, kind, name, lookup, hash, scope)
+       VALUES ($1, $2, 'personal', 'Layout', 'Lay01234', $3, 'write')`,
+      [tokenId, ibrahim.userId, 'a'.repeat(64)],
+    );
+    await own(db, 'INSERT INTO public.token_locations (token_id, location_id) VALUES ($1, $2)', [
+      tokenId,
+      home.id,
+    ]);
+    await expect(
+      direct({ userId: ibrahim.userId, mfa: false, tokenId }, { allowRemoval: true }),
+    ).rejects.toMatchObject(refused);
+    expect(grid(await furnitureOf(s.id))).toEqual(was);
+    expect(
+      (await eventsOf(db, home.id, s.id)).some((e) => e.action === 'place.change_layout'),
+    ).toBe(false);
+  });
+
+  it('contentsTo naming the furniture itself is the default, not a refusal', async () => {
+    const s = await shelf('cube_2x2');
+    const [, , c] = s.cells.map((x) => x.id) as [string, string, string];
+    const vase = await createThing(t, ibrahim, home, { name: 'Vase', placeId: c });
+    ok(
+      await relayout(ibrahim, s.id, {
+        from: { columns: 2, rows: 2 },
+        kind: 'grid',
+        rows: [1],
+        cols: [1, 2],
+        renumber: false,
+        contentsTo: s.id,
+      }),
+    );
+    const [thing] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [vase.id],
+    );
+    expect(thing?.place_id).toBe(s.id);
+  });
+
+  it('takes a row out: what is in it goes to the furniture, each with its own line; its codes are freed', async () => {
+    const s = await shelf('cube_2x2');
+    const [, , c, d] = s.cells.map((x) => x.id) as [string, string, string, string];
+    const shortC = await label(c);
+    const vase = await createThing(t, ibrahim, home, { name: 'Vase', placeId: c });
+    const tray = ok(
+      await call(t, `/api/v1/locations/${home.id}/places`, {
+        as: ibrahim,
+        body: { name: 'Tray', kindKey: 'zone', parentId: d },
+      }),
+      201,
+    ).id as string;
+    const before = await furnitureOf(s.id);
+    expect(before.compartments.find((x) => x.id === d)).toMatchObject({ things: 0, places: 1 });
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1],
+      cols: [1, 2],
+      renumber: false,
+    });
+    const f = (ok(res) as unknown as { place: View }).place.furniture as NonNullable<
+      View['furniture']
+    >;
+    expect(grid(f)).toEqual(['1:Cube 1@1,1', '2:Cube 2@1,2']);
+    // In the trash, the cell cleared; its codes free, its label still its own.
+    expect(await kindOf(c)).toMatchObject({ live: false, cell: null });
+    expect(await codesOf(c)).toEqual([]);
+    const [held] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.short_ids WHERE code = $1',
+      [shortC],
+    );
+    expect(held?.place_id).toBe(c);
+    const [thing] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [vase.id],
+    );
+    expect(thing?.place_id).toBe(s.id);
+    expect((await eventsOf(db, home.id, vase.id)).at(-1)?.action).toBe('thing.move');
+    const moves = (await eventsOf(db, home.id, tray)).filter((e) => e.action === 'place.move');
+    expect(moves.at(-1)?.diff.parent_id).toMatchObject({ before: d, after: s.id });
+    const ev = (await eventsOf(db, home.id, s.id)).find((e) => e.id === auditIds(res)[0]);
+    expect(ev?.diff.removed?.after).toEqual([c, d].sort());
+    expect(ev?.diff.freed_codes?.after).toEqual({
+      [c]: [`${s.code}-F0102`],
+      [d]: [`${s.code}-F0202`],
+    });
+    // The code is free for something else at once.
+    const hall = await room('Hall');
+    ok(
+      await call(t, `/api/v1/places/${hall}/codes`, {
+        as: ibrahim,
+        body: { code: `${s.code}-F0102` },
+      }),
+      201,
+    );
+    // So the Undo is refused whole: a freed code is used elsewhere.
+    const refused = await undo(ibrahim, auditIds(res)[0] as string);
+    expect(refused.statusCode, refused.body).toBe(409);
+    expect(await kindOf(d)).toMatchObject({ live: false });
+  });
+
+  it('sends what is in the compartments taken out to one that stays', async () => {
+    const s = await shelf('cube_1x4');
+    const [a, , , d] = s.cells.map((x) => x.id) as [string, string, string, string];
+    const cup = await createThing(t, ibrahim, home, { name: 'Cup', placeId: d });
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 1, rows: 4 },
+      kind: 'grid',
+      rows: [1, 2, 3],
+      cols: [1],
+      renumber: false,
+      contentsTo: a,
+    });
+    ok(res);
+    const [thing] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [cup.id],
+    );
+    expect(thing?.place_id).toBe(a);
+    // Undo puts the compartment back, its code and the cup in it.
+    ok(await undo(ibrahim, auditIds(res)[0] as string));
+    const [back] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [cup.id],
+    );
+    expect(back?.place_id).toBe(d);
+    expect(await codesOf(d)).toEqual([`${s.code}-F0104`]);
+    expect(await kindOf(d)).toMatchObject({ live: true, cell: { row: 4, col: 1 } });
+  });
+
+  it('Renumber: a row at the top, each numbered, named and coded by where it now stands', async () => {
+    const s = await shelf('cube_2x2');
+    const [a] = s.cells.map((x) => x.id) as [string];
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [null, 1, 2],
+      cols: [1, 2],
+      renumber: true,
+    });
+    const f = (ok(res) as unknown as { place: View }).place.furniture as NonNullable<
+      View['furniture']
+    >;
+    expect(f.compartments.find((x) => x.id === a)).toMatchObject({
+      n: 3,
+      name: 'Cube 3',
+      row: 2,
+      code: `${s.code}-F0102`,
+    });
+    expect(f.compartments.find((x) => x.n === 1)?.code).toBe(`${s.code}-F0101`);
+    ok(await undo(ibrahim, auditIds(res)[0] as string));
+    expect(await codesOf(a)).toEqual([`${s.code}-F0101`]);
+  });
+
+  it('Renumber refuses a code something else here has, changing nothing', async () => {
+    const s = await shelf('cube_2x2');
+    const hall = await room('Hall');
+    ok(
+      await call(t, `/api/v1/places/${hall}/codes`, {
+        as: ibrahim,
+        body: { code: `${s.code}-F0103` },
+      }),
+      201,
+    );
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [null, 1, 2],
+      cols: [1, 2],
+      renumber: true,
+    });
+    expect(res.statusCode, res.body).toBe(409);
+    expect(res.json().failed).toMatchObject({ code: `${s.code}-F0103`, reason: 'taken' });
+    expect((await furnitureOf(s.id)).rows).toBe(2);
+    // Keep the codes gives the new compartment none instead.
+    const kept = await relayout(ibrahim, s.id, {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1, 2, null],
+      cols: [1, 2],
+      renumber: false,
+    });
+    const f = (ok(kept) as unknown as { place: View }).place.furniture as NonNullable<
+      View['furniture']
+    >;
+    expect(f.compartments.find((x) => x.n === 5)?.code).toBeNull();
+    expect(f.compartments.find((x) => x.n === 6)?.code).toBe(`${s.code}-F0203`);
+  });
+
+  it('switches cubes to drawers: one column, each a drawer, its name following; Undo puts them back', async () => {
+    const s = await shelf('cube_1x4');
+    const [a, b] = s.cells.map((x) => x.id) as [string, string];
+    const place = ok(await call(t, `/api/v1/places/${b}`, { as: ibrahim }));
+    ok(
+      await call(t, `/api/v1/places/${b}`, {
+        as: ibrahim,
+        method: 'PATCH',
+        body: { name: 'Socks' },
+        headers: { 'if-match': String(place.rowVersion) },
+      }),
+    );
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 1, rows: 4 },
+      kind: 'drawers',
+      rows: [1, 2, 3, 4, null],
+      cols: [1],
+      renumber: false,
+      compartmentName: 'Drawer {n}',
+    });
+    const f = (ok(res) as unknown as { place: View & { furniture: { layout: unknown } } }).place
+      .furniture as NonNullable<View['furniture']> & { layout: unknown };
+    expect(f.layout).toEqual({ kind: 'drawers', count: 5, orientation: 'upright' });
+    expect(grid(f)).toEqual([
+      '1:Drawer 1@1,1',
+      '2:Socks@2,1',
+      '3:Drawer 3@3,1',
+      '4:Drawer 4@4,1',
+      '5:Drawer 5@5,1',
+    ]);
+    expect((await kindOf(a))?.kind_key).toBe('drawer');
+    expect((await kindOf(f.compartments[4]?.id as string))?.kind_key).toBe('drawer');
+    ok(await undo(ibrahim, auditIds(res)[0] as string));
+    expect((await kindOf(a))?.kind_key).toBe('cube');
+    const back = await furnitureOf(s.id);
+    expect(grid(back)[0]).toBe('1:Cube 1@1,1');
+    expect((back as unknown as { layout: { kind: string } }).layout.kind).toBe('grid');
+  });
+
+  it('refuses what it can’t do, and who can’t', async () => {
+    const s = await shelf('cube_2x2');
+    const body = {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1, 2, null],
+      cols: [1, 2],
+      renumber: false,
+    };
+    // The grid as the caller saw it isn't the grid now.
+    const stale = await relayout(ibrahim, s.id, { ...body, from: { columns: 2, rows: 3 } });
+    expect(stale.statusCode).toBe(409);
+    expect(stale.json().hint).toMatch(/changed meanwhile/i);
+    expect((await relayout(ibrahim, s.id, { ...body, rows: [2, 1] })).statusCode).toBe(400);
+    const nothing = await relayout(ibrahim, s.id, { ...body, rows: [1, 2] });
+    expect(nothing.statusCode).toBe(400);
+    expect(nothing.json().hint).toMatch(/nothing to change/i);
+    expect(
+      (await relayout(ibrahim, s.id, { ...body, kind: 'drawers', rows: [1, 2] })).statusCode,
+    ).toBe(400);
+    const [a, , c] = s.cells.map((x) => x.id) as [string, string, string];
+    expect((await relayout(ibrahim, s.id, { ...body, rows: [1], contentsTo: c })).statusCode).toBe(
+      400,
+    );
+    ok(await merge(ibrahim, s.id, [a, c]));
+    const cut = await relayout(ibrahim, s.id, { ...body, rows: [1] });
+    expect(cut.statusCode).toBe(400);
+    expect(cut.json().hint).toMatch(/Split Cube 1 first/);
+    expect((await relayout(talia, s.id, body)).statusCode).toBe(403);
+    expect((await relayout(alfred, s.id, body)).statusCode).toBe(404);
+    const plain = await room('Plain');
+    expect((await relayout(ibrahim, plain, body)).statusCode).toBe(409);
+  });
+
+  it('won’t undo once a new compartment holds something, or one taken out came back', async () => {
+    const s = await shelf('cube_1x4');
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 1, rows: 4 },
+      kind: 'grid',
+      rows: [1, 2, 3, 4, null],
+      cols: [1],
+      renumber: false,
+    });
+    const f = (ok(res) as unknown as { place: View }).place.furniture as NonNullable<
+      View['furniture']
+    >;
+    const fifth = f.compartments.find((x) => x.n === 5)?.id as string;
+    const lamp = await createThing(t, ibrahim, home, { name: 'Lamp', placeId: fifth });
+    const refused = await undo(ibrahim, auditIds(res)[0] as string);
+    expect(refused.statusCode).toBe(409);
+    await own(db, 'UPDATE public.things SET place_id = $2 WHERE id = $1', [lamp.id, s.id]);
+
+    const t2 = await shelf('cube_1x4');
+    const last = t2.cells[3]?.id as string;
+    const out = await relayout(ibrahim, t2.id, {
+      from: { columns: 1, rows: 4 },
+      kind: 'grid',
+      rows: [1, 2, 3],
+      cols: [1],
+      renumber: false,
+    });
+    ok(out);
+    ok(await call(t, `/api/v1/places/${last}/restore`, { as: ibrahim, body: {} }));
+    const again = await undo(ibrahim, auditIds(out)[0] as string);
+    expect(again.statusCode).toBe(409);
+    expect(again.json().reason).toBe('changed_since');
+  });
+
+  it('reindexes the location after the change and its undo', async () => {
+    const s = await shelf('cube_2x2');
+    sent.length = 0;
+    const res = await relayout(ibrahim, s.id, {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1, 2],
+      cols: [1, 2, null],
+      renumber: true,
+    });
+    ok(res);
+    const reindexed = () =>
+      sent.filter(
+        (j) => j.name === 'reindex' && (j.data as { locationId?: string }).locationId === home.id,
+      ).length;
+    expect(reindexed()).toBeGreaterThan(0);
+    sent.length = 0;
+    ok(await undo(ibrahim, auditIds(res)[0] as string));
+    expect(reindexed()).toBeGreaterThan(0);
   });
 });

@@ -403,6 +403,42 @@ describe('TOOL_DEFS', () => {
     expect(TOOL_DEFS.update_place.annotations.idempotentHint).toBe(false);
   });
 
+  it('update_place: `layout` adds rows or columns or switches the kind, with `renumber` asked', () => {
+    const input = TOOL_DEFS.update_place.input;
+    const ok = (v: object) => input.safeParse({ place_id: 'H4M9TR', ...v }).success;
+    expect(ok({ layout: { rows: 5 }, renumber: false })).toBe(true);
+    expect(ok({ layout: { kind: 'drawers', rows: 4 }, renumber: true })).toBe(true);
+    expect(ok({ layout: { columns: 3, add_at: 'start' }, renumber: false })).toBe(true);
+    expect(
+      ok({ layout: { compartment_name: 'Drawer {n}', kind: 'drawers' }, renumber: false }),
+    ).toBe(true);
+    // Renumbering is asked every time, as for a turn.
+    expect(ok({ layout: { rows: 5 } })).toBe(false);
+    expect(ok({ turn: 'right' })).toBe(false);
+    expect(ok({ renumber: true, fields: { name: 'Shelf' } })).toBe(false);
+    // A kind or a count to change; its ranges are the service's (the assistant's size budget),
+    // which refuses rows 0 or 41 and any change that takes compartments out
+    // (apps/server/src/tools/places.test.ts).
+    expect(ok({ layout: {}, renumber: false })).toBe(false);
+    expect(ok({ layout: { compartment_name: 'Box {n}' }, renumber: false })).toBe(false);
+    expect(ok({ layout: { add_at: 'middle', rows: 2 }, renumber: false })).toBe(false);
+    // Nothing that names compartments to take out, or where their contents go.
+    const layout = TOOL_DEFS.update_place.input.shape.layout.unwrap();
+    expect(Object.keys(layout.shape)).toEqual([
+      'kind',
+      'rows',
+      'columns',
+      'add_at',
+      'compartment_name',
+    ]);
+  });
+
+  it('list_contents: a piece of furniture answers its size, in a few words', () => {
+    const f = TOOL_DEFS.list_contents.output.shape.furniture;
+    expect(f.safeParse(undefined).success).toBe(true);
+    expect(f.safeParse({ kind: 'grid', columns: 2, rows: 2 }).success).toBe(true);
+  });
+
   it('turn_into_boxes: 1 to 50 places, each answered: a box, or why it stays a place', () => {
     const input = TOOL_DEFS.turn_into_boxes.input;
     expect(input.safeParse({ place_ids: ['H4M9TR'] }).success).toBe(true);

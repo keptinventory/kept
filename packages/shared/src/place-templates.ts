@@ -276,6 +276,13 @@ export const DEFAULT_COMPARTMENT_NAMES: Readonly<Record<PlaceLayoutKind, string>
   drawers: 'Drawer {n}',
 };
 
+/** The kind a layout's compartments get when nobody chooses one (a built-in place kind). */
+export const DEFAULT_COMPARTMENT_KINDS: Readonly<Record<PlaceLayoutKind, string>> = {
+  grid: 'cube',
+  levels: 'shelf',
+  drawers: 'drawer',
+};
+
 /** The layout with a count changed (levels and drawers); a grid is unchanged. */
 export function withCount(layout: PlaceLayout, count: number | undefined): PlaceLayout {
   if (count === undefined || layout.kind === 'grid') return layout;

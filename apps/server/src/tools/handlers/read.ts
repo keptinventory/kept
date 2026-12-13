@@ -19,6 +19,7 @@ import { SearchQuery } from '../../search/query.js';
 import type { SemanticInput } from '../../search/semantic.js';
 import { search } from '../../search/service.js';
 import { gateFor } from '../../serialize/gates.js';
+import { furnitureViewOf } from '../../templates/furniture-view.js';
 import { listThings } from '../../things/service.js';
 import { ListQuery } from '../../things/validate.js';
 import { viewOf } from '../../things/view.js';
@@ -558,13 +559,19 @@ export const listContents: Handler<'list_contents'> = {
       else items.push({ depth: e.depth, thing: thingSummaryOf(e.row, loc.name, loans) });
     }
     let parent: ToolOutput<'list_contents'>['parent'];
-    if ('placeId' in start) parent = await placeRefOf(op.client, start.placeId);
-    else {
+    let furniture: ToolOutput<'list_contents'>['furniture'];
+    if ('placeId' in start) {
+      parent = await placeRefOf(op.client, start.placeId);
+      // #436: furniture's size as it stands, on the first page only, for update_place's layout
+      // (its compartments are among the items).
+      const f = offset === 0 ? await furnitureViewOf(op.client, start.placeId) : null;
+      if (f) furniture = { kind: f.layout.kind, columns: f.columns, rows: f.rows };
+    } else {
       const v = await viewOf(op.tx, op.client, op.scope, null, start.containerId);
       parent = thingRefOf(v, loc.name);
     }
     return {
-      data: { parent, items },
+      data: { parent, items, ...(furniture ? { furniture } : {}) },
       nextCursor:
         offset + size < entries.length ? encodeToolCursor({ c: null, o: offset + size }) : null,
       cursorAt: (kept) => encodeToolCursor({ c: null, o: offset + kept }),

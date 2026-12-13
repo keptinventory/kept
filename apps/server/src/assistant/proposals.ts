@@ -10,6 +10,7 @@ import {
 import {
   type Condition,
   canonicalJson,
+  gridOf,
   PROPOSAL_TTL_MS,
   type ProposalRef,
   type ProposalStatus,
@@ -20,6 +21,7 @@ import type { Scope, Tx } from '../db/scope.js';
 import { withScope } from '../db/scope.js';
 import { AppError, notFound } from '../http/errors.js';
 import { findPlace, type PlaceRow, requirePlace } from '../places/view.js';
+import { layoutOf } from '../templates/furniture-view.js';
 import { viewOf } from '../things/view.js';
 import { runTool, unavailable as unavailableRefusal } from '../tools/context.js';
 import { placeRefOf, thingRefOf } from '../tools/output.js';
@@ -293,6 +295,11 @@ function placeBeforeOf(
     out.rack = rack
       ? { units: rack.units, numbering: rack.numbering, width: rack.width, mount: rack.mount }
       : null;
+  }
+  // #436: furniture's size as it stands, which a layout change reads against.
+  if (args.layout !== undefined) {
+    const layout = layoutOf(place.layout);
+    out.layout = layout ? { kind: layout.kind, ...gridOf(layout) } : null;
   }
   return out;
 }

@@ -313,6 +313,65 @@ describe('update_place rows (#313)', () => {
     ]);
   });
 
+  it('shows a layout change against the size it has, with where new ones go (#436)', () => {
+    const drawers = { kind: 'drawers', columns: 1, rows: 3 };
+    const [row] = change(
+      { layout: { rows: 4, add_at: 'start' }, renumber: true },
+      { layout: drawers },
+    );
+    expect(row?.fields).toEqual([
+      {
+        key: 'layout',
+        before: { t: 'layout', ...drawers },
+        after: {
+          t: 'layout',
+          kind: 'drawers',
+          columns: 1,
+          rows: 4,
+          addAt: { axis: 'rows', at: 'start' },
+          renumber: true,
+        },
+      },
+    ]);
+    // A column more on a grid goes at the right unless the model said otherwise.
+    const [wider] = change(
+      { layout: { columns: 3 }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 3 } },
+    );
+    expect(wider?.fields[0]?.after).toEqual({
+      t: 'layout',
+      kind: 'grid',
+      columns: 3,
+      rows: 3,
+      addAt: { axis: 'cols', at: 'end' },
+      renumber: false,
+    });
+    // Rows and columns both more: both ends are named.
+    const [bigger] = change(
+      { layout: { columns: 3, rows: 4, add_at: 'start' }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 3 } },
+    );
+    expect(bigger?.fields[0]?.after).toMatchObject({ addAt: { axis: 'both', at: 'start' } });
+  });
+
+  it('marks a layout that would take compartments out, never as harmless (#436)', () => {
+    const [shelves] = change(
+      { layout: { kind: 'levels' }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 2 } },
+    );
+    expect(shelves?.fields[0]?.after).toEqual({
+      t: 'layout',
+      kind: 'levels',
+      columns: 1,
+      rows: 2,
+      fewer: true,
+      renumber: false,
+    });
+    // A kind Kept doesn't know and a count that isn't one are left out.
+    const [odd] = change({ layout: { kind: 'racks', columns: 'two' } }, {});
+    expect(odd?.fields).toEqual([{ key: 'layout', after: { t: 'layout', renumber: false } }]);
+  });
+
   it('shows a place set up as a rack with nothing before (#484)', () => {
     const [row] = change({ fields: { rack: { units: 6 } } }, { rack: null });
     expect(row?.fields).toEqual([{ key: 'rackUnits', after: { t: 'text', v: '6U' } }]);

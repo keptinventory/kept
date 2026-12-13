@@ -66,7 +66,20 @@ Một khay ô vuông hoặc một kệ gỡ ra làm hai hoặc nhiều ngăn th�
 - **Hoàn tác** đảo ngược cả hai.
 - **Mẫu của riêng bạn:** **Cài đặt → Tài khoản → Mẫu → Nội thất** có mẫu vị trí của tài khoản: ô vuông ngang và dọc (thẳng đứng), kệ hoặc ngăn kéo, các loại, tên và mẫu mã, chia sẻ với địa điểm bạn chọn. Chủ sở hữu và quản trị viên tạo chúng; bất kỳ ai có thể thêm vị trí dùng chúng.
 - **Ảnh, liên kết và kích thước của mẫu:** một mẫu có thể có ảnh (ảnh sản phẩm hoặc bản vẽ), liên kết sản phẩm và kích thước ngoài tính bằng cm. Đồ nội thất tạo từ mẫu hiển thị ảnh đó, đánh dấu **Từ mẫu**, cho đến khi có ảnh riêng. **Sao chép** một mẫu mở biểu mẫu đã điền sẵn giá trị và ảnh của nó, tên là "… (bản sao)"; một mẫu mới có thể **Bắt đầu từ** một mẫu có sẵn hoặc một mẫu của bạn.
-- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)). Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
+- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` hoặc một `layout` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)); ở đó, đổi bố cục chỉ thêm và không bỏ bớt ngăn nào. Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
+
+### Đổi bố cục
+
+**Đổi bố cục…** trên trang của đồ nội thất, khi kệ khối thêm một hàng, tủ sách bớt một kệ, hoặc các ô vuông thành ngăn kéo.
+
+- **Các ngăn của nó là:** **Các ô vuông**, **Các kệ** hoặc **Các ngăn kéo**. Kệ và ngăn kéo là một cột, nên đổi từ ô vuông sang ngăn kéo sẽ giữ lại một cột.
+- **Kích thước:** ô vuông theo **Chiều ngang** và **Chiều dọc**, hoặc bao nhiêu kệ hay ngăn kéo, theo cách nó đang đứng.
+- **Hàng mới thêm vào** **Ở dưới** hoặc **Ở trên**, và cột mới **Bên phải** hoặc **Bên trái**. Khi nhỏ lại, hàng và cột bị bỏ ở cùng đầu đó.
+- **Các ngăn của nó** được hỏi mỗi lần, như khi xoay. **Đánh số lại** đếm lại từ góc trên bên trái, mỗi ngăn nhận số, tên và mã của vị trí mới; mã nào mất vị trí sẽ được giải phóng. **Giữ nguyên mã** giữ mọi số, tên và mã, và đánh số các ngăn mới tiếp theo.
+- Bảng hiển thị lưới sau khi đổi, các ngăn mới đánh dấu **Mới**, và danh sách **Bị bỏ**, cùng thứ mỗi ngăn chứa. Một đường cắt qua ngăn đã gộp bị từ chối: hãy tách nó trước.
+- **Đồ bên trong chuyển đến** chỉ được hỏi khi một ngăn bị bỏ có chứa gì đó: chính đồ nội thất, hoặc một ngăn còn lại. Chỉ các ngăn trống được bỏ vào thùng rác, và mã của chúng được dùng lại ngay.
+- **Hoàn tác** đưa nó về như cũ, kể cả ngăn, mã và đồ bên trong, miễn là từ đó không có gì trong nó thay đổi.
+- **Khôi phục** từ thùng rác đưa ngăn bị bỏ trở lại như một vị trí thường bên trong đồ nội thất, không vào lưới; **Hoàn tác** đưa nó về lại lưới.
 
 ### Tủ rack
 

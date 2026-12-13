@@ -350,3 +350,56 @@ describe('furniture made from a template, undone', () => {
     expect(await codesOn(drawers[1] as string)).toEqual(['DR-2']);
   });
 });
+
+describe('compartments a layout change took out', () => {
+  it('Restore from the Trash takes back the codes the change freed', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: {
+        template: { builtin: 'chest' },
+        name: 'Tallboy',
+        count: 3,
+        code: 'TLB',
+        codePattern: '{parent}-{n}',
+      },
+    });
+    const out = ok(res, 201) as unknown as {
+      place: { id: string };
+      compartments: { id: string; n: number }[];
+    };
+    const drawers = [...out.compartments].sort((a, b) => a.n - b.n).map((c) => c.id);
+    const third = drawers[2] as string;
+    ok(
+      await call(t, `/api/v1/places/${out.place.id}/change-layout`, {
+        as: ibrahim,
+        body: {
+          from: { columns: 1, rows: 3 },
+          kind: 'drawers',
+          rows: [1, 2],
+          cols: [1],
+          renumber: false,
+        },
+      }),
+    );
+    expect(await codesOn(third)).toEqual([]);
+    // The Trash says who took it out, as for a place trashed on its own.
+    const listed = ok(
+      await call(t, '/api/v1/trash', { as: ibrahim, method: 'GET' }),
+    ) as unknown as {
+      items: { id: string; deletedBy: { id: string } | null }[];
+    };
+    expect(listed.items.find((i) => i.id === third)?.deletedBy).toMatchObject({
+      id: ibrahim.userId,
+    });
+    const back = ok(await restore(third));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(third)).toEqual(['TLB-3']);
+    // It comes back as a plain place inside the chest, not a drawer of its grid.
+    const [row] = await own<{ live: boolean; cell: unknown; parent_id: string }>(
+      db,
+      'SELECT deleted_at IS NULL AS live, cell, parent_id FROM public.places WHERE id = $1',
+      [third],
+    );
+    expect(row).toEqual({ live: true, cell: null, parent_id: out.place.id });
+  });
+});

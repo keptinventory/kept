@@ -66,7 +66,20 @@ Un inserto a cubi o un ripiano rimosso rende un unico vano da due o più vani.
 - **Annulla** inverte entrambe le operazioni.
 - **I tuoi modelli:** **Impostazioni → Account → Modelli → Mobili** ha i modelli di posto dell'account: cubi in orizzontale e in verticale (in piedi), ripiani o cassetti, i tipi, i nomi e il modello di codice, condivisi con i luoghi che scegli. Proprietari e amministratori li creano; chiunque possa aggiungere posti li usa.
 - **Immagine, link e misure di un modello:** un modello può avere un'immagine (una foto del prodotto o un disegno), un link al prodotto e le sue misure esterne in centimetri. I mobili creati dal modello mostrano l'immagine, segnata **Dal modello**, finché non hanno una foto propria. **Copia** su un modello apre il modulo con i suoi valori e la sua immagine, con il nome «… (copia)»; un modello nuovo può **Partire da** uno integrato o da uno dei tuoi.
-- Le app AI possono fare lo stesso: `create_place` prende un `template`, e `update_place` un `turn` ([client MCP](/it/users/mcp-clients/#gli-strumenti)). Unire e dividere restano nell'app. `list_place_templates` elenca i modelli integrati e i tuoi, `create_place_template` ne crea uno o ne copia uno con `from`, e `update_place_template` ne cambia uno; `create_place` accetta anche un modello per nome.
+- Le app AI possono fare lo stesso: `create_place` prende un `template`, e `update_place` un `turn` o un `layout` ([client MCP](/it/users/mcp-clients/#gli-strumenti)); lì una modifica della disposizione aggiunge soltanto e non toglie nessun vano. Unire e dividere restano nell'app. `list_place_templates` elenca i modelli integrati e i tuoi, `create_place_template` ne crea uno o ne copia uno con `from`, e `update_place_template` ne cambia uno; `create_place` accetta anche un modello per nome.
+
+### Cambiare la disposizione
+
+**Cambia disposizione…** nella pagina del mobile, quando una scaffalatura a cubi guadagna una fila, una libreria perde un ripiano o i vani diventano cassetti.
+
+- **I suoi vani sono:** **Vani**, **Scaffali** o **Cassetti**. Scaffali e cassetti sono una colonna, quindi passare dai vani ai cassetti ne tiene una colonna.
+- **Dimensione:** vani **In larghezza** e **In altezza**, o quanti scaffali o cassetti, come sta ora.
+- **Le nuove file vanno** **In basso** o **In alto**, e le nuove colonne **A destra** o **A sinistra**. Quando diventa più piccolo, file e colonne escono dallo stesso lato.
+- **I suoi vani** viene chiesto ogni volta, come per ruotarlo. **Rinumera** li conta di nuovo dall'alto a sinistra, ognuno con numero, nome e codice della posizione in cui si trova ora; un codice il cui posto scompare viene liberato. **Mantieni i codici** tiene ogni numero, nome e codice e numera i vani nuovi dopo di loro.
+- Il foglio mostra la griglia dopo la modifica, i vani nuovi segnati **Nuovo**, e l'elenco **Tolti**, con ciò che contiene ciascuno. Un taglio attraverso un vano unito viene rifiutato: dividilo prima.
+- **Quello che contengono va in** viene chiesto solo quando un vano tolto contiene qualcosa: il mobile stesso o un vano che resta. Nel cestino finiscono solo i vani vuoti, e i loro codici sono subito liberi.
+- **Annulla** lo rimette com'era, vani, codici e contenuto compresi, purché nulla sia cambiato da allora.
+- **Ripristina** dal cestino riporta un vano tolto come un posto normale dentro il mobile, non nella sua griglia; **Annulla** lo rimette nella griglia.
 
 ### Armadi rack
 

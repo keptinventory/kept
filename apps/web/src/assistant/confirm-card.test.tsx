@@ -1,0 +1,121 @@
+/**
+ * The confirmation card's layout row (#436): the size in the kind's own words, where new ones
+ * go, and a change that would take compartments out marked as one, never as harmless.
+ */
+import type { Proposal } from '@kept/shared';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { renderUI } from '@/test/render';
+import { ConfirmCard, LayoutView } from './confirm-card';
+
+describe('a layout row', async () => {
+  it('says the size as the kind counts it', async () => {
+    const { unmount } = await renderUI(<LayoutView v={{ t: 'layout', kind: 'levels', rows: 3 }} />);
+    expect(screen.getByText('3 shelves')).toBeInTheDocument();
+    unmount();
+    await renderUI(<LayoutView v={{ t: 'layout', kind: 'drawers', columns: 1, rows: 4 }} />);
+    expect(screen.getByText('4 drawers')).toBeInTheDocument();
+  });
+
+  it('says a grid across and up, where new ones go, and Renumber or Keep the codes', async () => {
+    await renderUI(
+      <LayoutView
+        v={{
+          t: 'layout',
+          kind: 'grid',
+          columns: 2,
+          rows: 3,
+          addAt: { axis: 'rows', at: 'start' },
+          renumber: false,
+        }}
+      />,
+    );
+    expect(screen.getByText('2 across, 3 up, new ones at the top, Keep the codes')).toBeVisible();
+  });
+
+  it('says the right or the left for new columns', async () => {
+    await renderUI(
+      <LayoutView
+        v={{ t: 'layout', kind: 'grid', columns: 3, rows: 1, addAt: { axis: 'cols', at: 'end' } }}
+      />,
+    );
+    expect(screen.getByText('3 across, 1 up, new ones at the right')).toBeVisible();
+  });
+
+  it('names both ends when rows and columns both grow', async () => {
+    await renderUI(
+      <LayoutView
+        v={{ t: 'layout', kind: 'grid', columns: 3, rows: 4, addAt: { axis: 'both', at: 'end' } }}
+      />,
+    );
+    expect(screen.getByText('3 across, 4 up, new ones at the bottom and right')).toBeVisible();
+  });
+
+  it('marks fewer compartments as taking some out', async () => {
+    await renderUI(
+      <LayoutView v={{ t: 'layout', kind: 'levels', rows: 2, columns: 1, fewer: true }} />,
+    );
+    expect(
+      screen.getByText(
+        'This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here.',
+      ),
+    ).toBeVisible();
+  });
+});
+
+describe('a card with a layout that takes compartments out', () => {
+  const LOC = '0192f0c3-7c55-7000-8000-000000000001';
+  const SHELF = '0192f0c3-7c55-7000-8000-000000000006';
+  const card = (rows: number): Proposal => ({
+    id: 'p1',
+    batchId: 'b1',
+    turnId: 't1',
+    locationId: LOC,
+    tool: 'update_place',
+    args: { place_id: SHELF, layout: { rows }, renumber: false },
+    argsHash: '0',
+    before: { name: 'Bookcase', layout: { kind: 'levels', columns: 1, rows: 3 } },
+    refs: {
+      [LOC]: { kind: 'location', name: 'Home', path: [] },
+      [SHELF]: { kind: 'place', name: 'Bookcase', path: ['Home', 'Study'] },
+    },
+    status: 'open',
+    expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+  });
+  // The card links to places and asks the server: a router and a query client around it.
+  const withQueries = (p: Proposal) => {
+    const root = createRootRoute({
+      component: () => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ConfirmCard proposals={[p]} />
+        </QueryClientProvider>
+      ),
+    });
+    return (
+      <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />
+    );
+  };
+  const reason =
+    'This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here.';
+
+  it('disables Confirm, with the red line as its reason', async () => {
+    await renderUI(withQueries(card(2)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+  });
+
+  it('leaves Confirm alone when it only adds', async () => {
+    await renderUI(withQueries(card(5)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(confirm).toBeEnabled();
+    expect(screen.queryByText(reason)).toBeNull();
+  });
+});

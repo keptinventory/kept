@@ -38,6 +38,19 @@ export type Val =
   | { t: 'step'; v: 'up' | 'down' }
   /** update_place (#238): furniture turned, its top to the right or left, renumbered or not. */
   | { t: 'turn'; v: 'right' | 'left'; renumber: boolean }
+  /** update_place (#436): furniture's size, as it is (`before`) or will be: its kind, columns
+   * and rows; after, where new ones go, whether it would take compartments out (refused: that is
+   * done on the furniture's page), and Renumber or Keep the codes. */
+  | {
+      t: 'layout';
+      kind?: 'grid' | 'levels' | 'drawers';
+      rows?: number;
+      columns?: number;
+      /** Where new ones go: rows (bottom, top), columns (right, left), or both when both grow. */
+      addAt?: { axis: 'rows' | 'cols' | 'both'; at: 'end' | 'start' };
+      fewer?: boolean;
+      renumber?: boolean;
+    }
   /** create_place (#372): the room's width and length on the map, in whole centimetres. */
   | { t: 'roomSize'; w: number; d: number }
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
@@ -125,6 +138,7 @@ export type FieldKey =
   | 'order'
   | 'step'
   | 'turn'
+  | 'layout'
   | 'size'
   | 'places'
   | 'rack'
@@ -466,6 +480,62 @@ export function rowsOf(p: Proposal): CardRow[] {
       if (a.move === 'up' || a.move === 'down') push('step', { t: 'step', v: a.move });
       if (a.turn === 'right' || a.turn === 'left')
         push('turn', { t: 'turn', v: a.turn, renumber: a.renumber === true });
+      // #436: the size it will have against the size it has (`before`), where new ones go, and
+      // whether it would take compartments out, which no tool does (it is refused).
+      if (a.layout && typeof a.layout === 'object') {
+        const count = (v: unknown) =>
+          typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : undefined;
+        type Kind = 'grid' | 'levels' | 'drawers';
+        const kindOf = (v: unknown): Kind | undefined =>
+          v === 'grid' || v === 'levels' || v === 'drawers' ? v : undefined;
+        const l = rec(a.layout);
+        const was = b.layout && typeof b.layout === 'object' ? rec(b.layout) : null;
+        const before = was
+          ? { kind: kindOf(was.kind), columns: count(was.columns), rows: count(was.rows) }
+          : null;
+        const kind = kindOf(l.kind) ?? before?.kind;
+        const columns = count(l.columns) ?? (kind && kind !== 'grid' ? 1 : before?.columns);
+        const rows = count(l.rows) ?? before?.rows;
+        const at = l.add_at === 'end' || l.add_at === 'start' ? l.add_at : undefined;
+        const more = (n: number | undefined, m: number | undefined) =>
+          n !== undefined && m !== undefined && n > m;
+        const fewer = (n: number | undefined, m: number | undefined) =>
+          n !== undefined && m !== undefined && n < m;
+        const grows = before
+          ? { rows: more(rows, before.rows), cols: more(columns, before.columns) }
+          : null;
+        const axis = grows
+          ? grows.rows && grows.cols
+            ? 'both'
+            : grows.rows
+              ? 'rows'
+              : grows.cols
+                ? 'cols'
+                : undefined
+          : at
+            ? l.columns !== undefined && l.rows === undefined
+              ? 'cols'
+              : 'rows'
+            : undefined;
+        const size = (k: Kind | undefined, c: number | undefined, r: number | undefined) => ({
+          ...(k ? { kind: k } : {}),
+          ...(c ? { columns: c } : {}),
+          ...(r ? { rows: r } : {}),
+        });
+        push(
+          'layout',
+          {
+            t: 'layout',
+            ...size(kind, columns, rows),
+            ...(axis ? { addAt: { axis, at: at ?? 'end' } } : {}),
+            ...(before && (fewer(rows, before.rows) || fewer(columns, before.columns))
+              ? { fewer: true }
+              : {}),
+            renumber: a.renumber === true,
+          },
+          before ? { t: 'layout', ...size(before.kind, before.columns, before.rows) } : undefined,
+        );
+      }
       return [{ ...base, verb: 'change', target: target(a.place_id), fields }];
     }
     case 'turn_into_boxes': {
