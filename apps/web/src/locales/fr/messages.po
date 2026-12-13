@@ -1203,6 +1203,14 @@ msgstr "{a} sur {b} trouvés"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} cases"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} en largeur"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} en largeur, {up} en hauteur"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, one {Poser ici l’objet que vous avez en main ?} other {Pos
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Envoyer # photo} other {Envoyer # photos}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} en largeur"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "{n} en échec au cours de la dernière heure."
@@ -2027,10 +2031,6 @@ msgstr "{n} lignes dans audit_events_default. Déplacez-les dans la partition de
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} lignes dans llm_calls_default. Déplacez-les dans la partition de leur mois en tant que kept_owner ; l’alerte se résout alors."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} en hauteur"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "Invitation {role}"
 msgid "{role} until {until}"
 msgstr "{role} jusqu’au {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# tiroir} other {# tiroirs}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# ligne. Dites ce qu'est chaque colonne ; les suggestions viennent des en-têtes.} other {# lignes. Dites ce qu'est chaque colonne ; les suggestions viennent des en-têtes.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# étagère} other {# étagères}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} non lues"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# capture n'est pas synchronisée. Se déconnecter la supprime.} other {# captures ne sont pas synchronisées. Se déconnecter les supprime.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} en hauteur"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "Colonnes"
 msgid "Columns taken out"
 msgstr "Colonnes retirées"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "Colonnes retirées : {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Arrive, avec une note"
@@ -10644,7 +10652,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Envoyé par e-mail : tout le lieu, avec les photos, tel qu’il est ce jour-là. Arrêtez-le dans Paramètres → Moi → Notifications."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "vide"
+
 #: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "vide"
 
@@ -15660,9 +15672,13 @@ msgstr "Dernier :"
 msgid "Latitude"
 msgstr "Latitude"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
+msgid "Layout"
+msgstr "Disposition"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
 msgid "Layout"
 msgstr "Disposition"
 
@@ -18247,10 +18263,14 @@ msgid "Never"
 msgstr "Jamais"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
 msgid "New"
 msgstr "Neuf"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "New"
+msgstr "Nouveau"
 
 #: src/components/things/secrets.tsx
 msgid "New {label}"
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "Nouveau code à usage unique"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "Les nouveaux en haut ou à gauche"
+msgid "new ones at the bottom"
+msgstr "les nouveaux en bas"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "les nouveaux à gauche"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "les nouveaux à droite"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "les nouveaux en haut"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "Lignes"
 msgid "Rows taken out"
 msgstr "Rangées retirées"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "Rangées retirées : {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Les lignes sans emplacement vont dans"
@@ -29945,6 +29973,10 @@ msgstr "Cette connexion a expiré. Recommencez depuis la page de connexion."
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "Cette étape se coche d’elle-même la première fois que vous ouvrez Kept depuis son icône."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "Cela retire des compartiments, ce qui se fait sur la page du meuble : Kept le refusera ici."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "Cet objet est…"
@@ -32130,7 +32162,6 @@ msgstr "Ce que devient {0}"
 msgid "What happens to what's inside"
 msgstr "Que faire du contenu"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "Ce qu’ils contiennent va dans"

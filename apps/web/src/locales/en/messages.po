@@ -1203,6 +1203,14 @@ msgstr "{a} of {b} found"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} cubes"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} across"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} across, {up} up"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, one {Put the thing you're carrying here?} other {Put the # t
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Send # photo} other {Send # photos}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} across"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "{n} failed in the last hour."
@@ -2027,10 +2031,6 @@ msgstr "{n} rows in audit_events_default. Move them into their month's partition
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} up"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "{role} invite"
 msgid "{role} until {until}"
 msgstr "{role} until {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# drawer} other {# drawers}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# shelf} other {# shelves}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} unread"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} up"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "Columns"
 msgid "Columns taken out"
 msgstr "Columns taken out"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "Columns taken out: {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Comes in, with a note"
@@ -10644,7 +10652,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Emailed to you: the whole location, with photos, as it is that day. Stop it in Settings → Me → Notifications."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "empty"
+
 #: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "empty"
 
@@ -15660,9 +15672,13 @@ msgstr "Latest:"
 msgid "Latitude"
 msgstr "Latitude"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
+msgid "Layout"
+msgstr "Layout"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
 msgid "Layout"
 msgstr "Layout"
 
@@ -18247,8 +18263,12 @@ msgid "Never"
 msgstr "Never"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
+msgid "New"
+msgstr "New"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "New"
 msgstr "New"
 
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "New one-time code"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "New ones at the top or left"
+msgid "new ones at the bottom"
+msgstr "new ones at the bottom"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "new ones at the left"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "new ones at the right"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "new ones at the top"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "Rows"
 msgid "Rows taken out"
 msgstr "Rows taken out"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "Rows taken out: {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Rows without a place go to"
@@ -29945,6 +29973,10 @@ msgstr "This sign-in timed out. Start again from the sign-in page."
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "This step ticks itself the first time you open Kept from its icon."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "This thing is…"
@@ -32130,7 +32162,6 @@ msgstr "What happens to {0}"
 msgid "What happens to what's inside"
 msgstr "What happens to what's inside"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "What is in them goes to"

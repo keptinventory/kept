@@ -1203,6 +1203,14 @@ msgstr "{a} su {b} trovati"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} vani"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} in larghezza"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} in larghezza, {up} in altezza"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, one {Mettere qui l’oggetto che hai in mano?} other {Metter
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Invia # foto} other {Invia # foto}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} in larghezza"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "{n} non riusciti nell’ultima ora."
@@ -2027,10 +2031,6 @@ msgstr "{n} righe in audit_events_default. Spostale nella partizione del loro me
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} righe in llm_calls_default. Spostale nella partizione del loro mese come kept_owner; l’avviso si risolve allora."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} in altezza"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "Invito come {role}"
 msgid "{role} until {until}"
 msgstr "{role} fino al {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# cassetto} other {# cassetti}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# riga. Indica cos'è ogni colonna; i suggerimenti vengono dalle intestazioni.} other {# righe. Indica cos'è ogni colonna; i suggerimenti vengono dalle intestazioni.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# scaffale} other {# scaffali}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} da leggere"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# acquisizione non è sincronizzata. Uscire la elimina.} other {# acquisizioni non sono sincronizzate. Uscire le elimina.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} in altezza"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "Colonne"
 msgid "Columns taken out"
 msgstr "Colonne tolte"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "Colonne tolte: {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Arriva, con una nota"
@@ -10644,7 +10652,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Inviato per email: tutto il luogo, con le foto, com’è quel giorno. Interrompilo in Impostazioni → Profilo → Notifiche."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "vuoto"
+
 #: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "vuoto"
 
@@ -15660,11 +15672,15 @@ msgstr "Ultimo:"
 msgid "Latitude"
 msgstr "Latitudine"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
 msgstr "Layout"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
+msgid "Layout"
+msgstr "Disposizione"
 
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
@@ -18247,8 +18263,12 @@ msgid "Never"
 msgstr "Mai"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
+msgid "New"
+msgstr "Nuovo"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "New"
 msgstr "Nuovo"
 
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "Nuovo codice monouso"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "I nuovi in alto o a sinistra"
+msgid "new ones at the bottom"
+msgstr "i nuovi in basso"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "i nuovi a sinistra"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "i nuovi a destra"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "i nuovi in alto"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "Righe"
 msgid "Rows taken out"
 msgstr "File tolte"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "File tolte: {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Le righe senza posto vanno in"
@@ -29945,6 +29973,10 @@ msgstr "Questo accesso è scaduto. Ricomincia dalla pagina di accesso."
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "Questo passaggio si spunta da solo la prima volta che apri Kept dalla sua icona."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "Questo toglie dei vani, cosa che si fa nella pagina del mobile, quindi Kept la rifiuterà qui."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "Questo oggetto è…"
@@ -32130,7 +32162,6 @@ msgstr "Cosa succede a {0}"
 msgid "What happens to what's inside"
 msgstr "Cosa succede al contenuto"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "Quello che contengono va in"

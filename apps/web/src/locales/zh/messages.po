@@ -1203,6 +1203,14 @@ msgstr "已找到 {a} / {b}"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} 格"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "横向 {across} 格"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "横向 {across} 格，纵向 {up} 格"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, =1 {将携带的这件物品放到这里？} other {将携�
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {发送 # 张照片} other {发送 # 张照片}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "横向 {n} 格"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "过去一小时内有 {n} 项失败。"
@@ -2027,10 +2031,6 @@ msgstr "audit_events_default 中存在 {n} 行记录。请以 kept_owner 身份�
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "llm_calls_default 中有 {n} 行记录。请以 kept_owner 身份将它们移入对应月份的分区，之后此告警将自动解除。"
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "纵向 {n} 格"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "{role}邀请"
 msgid "{role} until {until}"
 msgstr "{role}，有效期至 {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# 个抽屉} other {# 个抽屉}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {共 # 行。请指定每一列的含义；当前猜测依据表头生成。} other {共 # 行。请指定每一列的含义；当前猜测依据表头生成。}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# 层货架} other {# 层货架}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} 条未读"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, =1 {有 # 条录入尚未同步，退出登录将会删除该记录。} other {有 # 条录入尚未同步，退出登录将会删除这些记录。}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "纵向 {up} 格"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "列"
 msgid "Columns taken out"
 msgstr "移除的列"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "移除的列：{columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "按此方式导入，并添加备注"
@@ -10644,7 +10652,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "已通过邮件发送给你：截至当日的整个空间数据（含照片）。可在「设置 → 我 → 通知」中关闭。"
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "空"
+
 #: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "空"
 
@@ -15660,9 +15672,13 @@ msgstr "最新："
 msgid "Latitude"
 msgstr "纬度"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
+msgid "Layout"
+msgstr "布局"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
 msgid "Layout"
 msgstr "布局"
 
@@ -18247,10 +18263,14 @@ msgid "Never"
 msgstr "从不"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
 msgid "New"
 msgstr "新建"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "New"
+msgstr "新增"
 
 #: src/components/things/secrets.tsx
 msgid "New {label}"
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "生成新的一次性登录码"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "新的放在顶部或左侧"
+msgid "new ones at the bottom"
+msgstr "新的放在底部"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "新的放在左侧"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "新的放在右侧"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "新的放在顶部"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "行"
 msgid "Rows taken out"
 msgstr "移除的行"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "移除的行：{rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "未指定位置的行将放入"
@@ -29945,6 +29973,10 @@ msgstr "本次登录已超时。请从登录页重新开始。"
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "当你首次从桌面图标打开 Kept 时，此步骤会自动勾选完成。"
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "此更改会移除隔层，这需要在家具页面上进行，所以 Kept 会在这里拒绝它。"
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "这件物品是…"
@@ -32130,7 +32162,6 @@ msgstr "如何处理 {0}"
 msgid "What happens to what's inside"
 msgstr "如何处理里面的物品"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "其中的物品移到"

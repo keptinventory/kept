@@ -1203,6 +1203,14 @@ msgstr "{a} з {b} знайдено"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} кубів"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} завширшки"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} завширшки, {up} заввишки"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, =1 {Покласти річ, яку ви несете, сю�
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Надіслати # фото} few {Надіслати # фото} many {Надіслати # фото} other {Надіслати # фото}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} завширшки"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "За останню годину сталося {n} збоїв."
@@ -2027,10 +2031,6 @@ msgstr "{n} рядків у audit_events_default. Перемістіть їх у
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} рядків у llm_calls_default. Перемістіть їх до розділу відповідного місяця від імені kept_owner; тоді попередження зникне."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} заввишки"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "Запрошення: {role}"
 msgid "{role} until {until}"
 msgstr "{role} до {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# шухляда} few {# шухляди} many {# шухляд} other {# шухляди}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# рядок. Скажіть, що означає кожна колонка; припущення походять із заголовків.} few {# рядки. Скажіть, що означає кожна колонка; припущення походять із заголовків.} many {# рядків. Скажіть, що означає кожна колонка; припущення походять із заголовків.} other {# рядки. Скажіть, що означає кожна колонка; припущення походять із заголовків.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# полиця} few {# полиці} many {# полиць} other {# полиці}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} непрочитаних"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# запис не синхронізовано. Вихід видалить його.} few {# записи не синхронізовано. Вихід видалить їх.} many {# записів не синхронізовано. Вихід видалить їх.} other {# записи не синхронізовано. Вихід видалить їх.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} заввишки"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "Колонки"
 msgid "Columns taken out"
 msgstr "Прибрані стовпці"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "Прибрані стовпці: {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Надходить із приміткою"
@@ -10644,9 +10652,13 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Надсилається вам електронною поштою: вся локація із фото, як вона є того дня. Зупиніть це в «Налаштування → Про мене → Сповіщення»."
 
 #: src/components/history/timeline.tsx
-#: src/components/places/compartments.tsx
 msgid "empty"
 msgstr "порожньо"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "empty"
+msgstr "порожнє"
 
 #: src/components/places/rack-elevation.tsx
 #: src/components/places/rows.tsx
@@ -15660,11 +15672,15 @@ msgstr "Останній:"
 msgid "Latitude"
 msgstr "Широта"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
 msgstr "Макет"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
+msgid "Layout"
+msgstr "Розкладка"
 
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
@@ -18247,8 +18263,12 @@ msgid "Never"
 msgstr "Ніколи"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
+msgid "New"
+msgstr "Нове"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "New"
 msgstr "Нове"
 
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "Новий одноразовий код"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "Нові вгорі або ліворуч"
+msgid "new ones at the bottom"
+msgstr "нові внизу"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "нові ліворуч"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "нові праворуч"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "нові вгорі"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "Рядки"
 msgid "Rows taken out"
 msgstr "Прибрані рядки"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "Прибрані рядки: {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Рядки без місця потрапляють до"
@@ -29945,6 +29973,10 @@ msgstr "Час входу минув. Почніть знову зі сторі�
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "Цей крок відмічається сам, коли ви вперше відкриєте Kept з його іконки."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "Це прибирає відділення, а це робиться на сторінці меблів, тож Kept тут відхилить зміну."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "Ця річ…"
@@ -32130,7 +32162,6 @@ msgstr "Що станеться з {0}"
 msgid "What happens to what's inside"
 msgstr "Що станеться з тим, що всередині"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "Те, що в них, переходить до"

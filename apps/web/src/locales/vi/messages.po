@@ -1203,6 +1203,14 @@ msgstr "{a} trên {b} đã tìm thấy"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} ô vuông"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} ngang"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} ngang, {up} dọc"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, one {Đặt đồ vật bạn đang mang vào đây?} other 
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {Gửi # ảnh} other {Gửi # ảnh}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} ngang"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "{n} đã thất bại trong giờ qua."
@@ -2027,10 +2031,6 @@ msgstr "{n} hàng trong audit_events_default. Hãy chuyển chúng vào phân v�
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} hàng trong llm_calls_default. Hãy chuyển chúng vào phân vùng theo tháng tương ứng với quyền kept_owner; cảnh báo sẽ tự hết sau đó."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} dọc"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "Lời mời {role}"
 msgid "{role} until {until}"
 msgstr "{role} đến {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# ngăn kéo} other {# ngăn kéo}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# hàng. Hãy cho biết mỗi cột là gì; các phỏng đoán dựa trên tiêu đề.} other {# hàng. Hãy cho biết mỗi cột là gì; các phỏng đoán dựa trên tiêu đề.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# kệ} other {# kệ}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} chưa đọc"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# lần chụp chưa đồng bộ. Đăng xuất sẽ xóa nó.} other {# lần chụp chưa đồng bộ. Đăng xuất sẽ xóa chúng.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} dọc"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "Các cột"
 msgid "Columns taken out"
 msgstr "Các cột bị bỏ"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "Các cột bị bỏ: {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Được nhập vào, kèm ghi chú"
@@ -10644,7 +10652,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Gửi qua email cho bạn: toàn bộ địa điểm, kèm ảnh, đúng như ngày hôm đó. Dừng trong Cài đặt → Tôi → Thông báo."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "trống"
+
 #: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "trống"
 
@@ -15660,9 +15672,13 @@ msgstr "Mới nhất:"
 msgid "Latitude"
 msgstr "Vĩ độ"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
+msgid "Layout"
+msgstr "Bố cục"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
 msgid "Layout"
 msgstr "Bố cục"
 
@@ -18247,8 +18263,12 @@ msgid "Never"
 msgstr "Không bao giờ"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
+msgid "New"
+msgstr "Mới"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "New"
 msgstr "Mới"
 
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "Mã dùng một lần mới"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "Ngăn mới ở trên hoặc bên trái"
+msgid "new ones at the bottom"
+msgstr "ngăn mới ở dưới"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "ngăn mới bên trái"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "ngăn mới bên phải"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "ngăn mới ở trên"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "Các hàng"
 msgid "Rows taken out"
 msgstr "Các hàng bị bỏ"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "Các hàng bị bỏ: {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Các hàng không có vị trí sẽ vào"
@@ -29945,6 +29973,10 @@ msgstr "Lần đăng nhập này đã hết thời gian. Hãy bắt đầu lại
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "Bước này sẽ tự đánh dấu lần đầu bạn mở Kept từ biểu tượng của nó."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "Thay đổi này bỏ bớt ngăn, việc đó làm trên trang của đồ nội thất, nên Kept sẽ từ chối ở đây."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "Thứ này là…"
@@ -32130,7 +32162,6 @@ msgstr "Điều gì xảy ra với {0}"
 msgid "What happens to what's inside"
 msgstr "Điều gì xảy ra với những thứ bên trong"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "Đồ bên trong chuyển đến"

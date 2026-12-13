@@ -1203,6 +1203,14 @@ msgstr "{a} von {b} gefunden"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} Fächer"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} breit"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} breit, {up} hoch"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, one {Den Gegenstand, den du dabeihast, hier ablegen?} other 
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, one {# Foto senden} other {# Fotos senden}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} breit"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "{n} in der letzten Stunde fehlgeschlagen."
@@ -2027,10 +2031,6 @@ msgstr "{n} Zeilen in audit_events_default. Verschiebe sie als kept_owner in die
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} Zeilen in llm_calls_default. Verschiebe sie als kept_owner in die Partition ihres Monats; dann löst sich die Warnung auf."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} hoch"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "Einladung als {role}"
 msgid "{role} until {until}"
 msgstr "{role} bis {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# Schublade} other {# Schubladen}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# Zeile. Sag, was jede Spalte ist; die Vorschläge kommen aus den Überschriften.} other {# Zeilen. Sag, was jede Spalte ist; die Vorschläge kommen aus den Überschriften.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# Regal} other {# Regale}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} ungelesen"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# Erfassung ist nicht synchronisiert. Abmelden löscht sie.} other {# Erfassungen sind nicht synchronisiert. Abmelden löscht sie.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} hoch"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "Spalten"
 msgid "Columns taken out"
 msgstr "Entfernte Spalten"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "Entfernte Spalten: {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Kommt an, mit einer Notiz"
@@ -10644,7 +10652,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Per E-Mail an dich: der ganze Standort mit Fotos, so wie er an dem Tag ist. Beenden unter Einstellungen → Profil → Benachrichtigungen."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "leer"
+
 #: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "leer"
 
@@ -15660,11 +15672,15 @@ msgstr "Zuletzt:"
 msgid "Latitude"
 msgstr "Breitengrad"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
 msgstr "Layout"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
+msgid "Layout"
+msgstr "Aufteilung"
 
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
@@ -18247,8 +18263,12 @@ msgid "Never"
 msgstr "Nie"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
+msgid "New"
+msgstr "Neu"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "New"
 msgstr "Neu"
 
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "Neuer Einmalcode"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "Neue oben oder links"
+msgid "new ones at the bottom"
+msgstr "neue unten"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "neue links"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "neue rechts"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "neue oben"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "Zeilen"
 msgid "Rows taken out"
 msgstr "Entfernte Reihen"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "Entfernte Reihen: {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Zeilen ohne Ort kommen nach"
@@ -29945,6 +29973,10 @@ msgstr "Diese Anmeldung ist abgelaufen. Beginne erneut auf der Anmeldeseite."
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "Dieser Schritt hakt sich von selbst ab, sobald du Kept zum ersten Mal über das Symbol öffnest."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "Das entfernt Fächer, was auf der Seite des Möbels geschieht, daher lehnt Kept es hier ab."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "Dieser Gegenstand ist…"
@@ -32130,7 +32162,6 @@ msgstr "Was mit {0} passiert"
 msgid "What happens to what's inside"
 msgstr "Was mit dem Inhalt passiert"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "Was darin ist, kommt nach"

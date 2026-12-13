@@ -1203,6 +1203,14 @@ msgstr "وُجد {a} من {b}"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} خانات"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} بالعرض"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} بالعرض و{up} بالارتفاع"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1988,10 +1996,6 @@ msgstr "{n, plural, zero {لا شيء معك لتضعه هنا.} one {أتضع �
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
 msgstr "{n, plural, zero {لا صور لإرسالها} one {أرسل صورة واحدة} two {أرسل صورتين} few {أرسل # صور} many {أرسل # صورة} other {أرسل # صورة}}"
 
-#: src/assistant/confirm-card.tsx
-msgid "{n} across"
-msgstr "{n} بالعرض"
-
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} failed in the last hour."
 msgstr "فشلت {n} في الساعة الأخيرة."
@@ -2027,10 +2031,6 @@ msgstr "{n} صفًا في audit_events_default. انقلها إلى قسم شه�
 #: src/routes/_app/admin.alerts.tsx
 msgid "{n} rows in llm_calls_default. Move them into their month's partition as kept_owner; the alert then resolves."
 msgstr "{n} صفًا في llm_calls_default. انقلها إلى قسم شهرها بصلاحية kept_owner، وعندها يُحل التنبيه."
-
-#: src/assistant/confirm-card.tsx
-msgid "{n} up"
-msgstr "{n} بالارتفاع"
 
 #: src/components/templates/place-template-list.tsx
 msgid "{name} (copy)"
@@ -2303,9 +2303,17 @@ msgstr "دعوة {role}"
 msgid "{role} until {until}"
 msgstr "{role} حتى {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, zero {لا أدراج} one {درج واحد} two {درجان} few {# أدراج} many {# درجًا} other {# درج}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, zero {لا صفوف. حدّد ما يمثّله كل عمود؛ التخمينات مأخوذة من العناوين.} one {صف واحد. حدّد ما يمثّله كل عمود؛ التخمينات مأخوذة من العناوين.} two {صفان. حدّد ما يمثّله كل عمود؛ التخمينات مأخوذة من العناوين.} few {# صفوف. حدّد ما يمثّله كل عمود؛ التخمينات مأخوذة من العناوين.} many {# صفًا. حدّد ما يمثّله كل عمود؛ التخمينات مأخوذة من العناوين.} other {# صف. حدّد ما يمثّله كل عمود؛ التخمينات مأخوذة من العناوين.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, zero {لا رفوف} one {رف واحد} two {رفّان} few {# رفوف} many {# رفًّا} other {# رف}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2468,6 +2476,10 @@ msgstr "{unreadText} غير مقروء"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, zero {لا توجد التقاطات تنتظر المزامنة.} one {التقاط واحد لم تتم مزامنته. تسجيل الخروج يحذفه.} two {التقاطان لم تتم مزامنتهما. تسجيل الخروج يحذفهما.} few {# التقاطات لم تتم مزامنتها. تسجيل الخروج يحذفها.} many {# التقاطًا لم تتم مزامنتها. تسجيل الخروج يحذفها.} other {# التقاط لم تتم مزامنتها. تسجيل الخروج يحذفها.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} بالارتفاع"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -7768,10 +7780,6 @@ msgstr "الأعمدة"
 msgid "Columns taken out"
 msgstr "الأعمدة المُزالة"
 
-#: src/assistant/confirm-card.tsx
-msgid "Columns taken out: {columns}"
-msgstr "الأعمدة المُزالة: {columns}"
-
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "يُستورد، مع ملاحظة"
@@ -10644,9 +10652,13 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "يُرسل إلى بريدك: الموقع كله، بالصور، كما هو في ذلك اليوم. أوقفه من الإعدادات ← أنا ← الإشعارات."
 
 #: src/components/history/timeline.tsx
-#: src/components/places/compartments.tsx
 msgid "empty"
 msgstr "فارغ"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "empty"
+msgstr "فارغة"
 
 #: src/components/places/rack-elevation.tsx
 #: src/components/places/rows.tsx
@@ -15660,11 +15672,15 @@ msgstr "الأحدث:"
 msgid "Latitude"
 msgstr "خط العرض"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/map/remembered.tsx
 msgid "Layout"
 msgstr "طريقة العرض"
+
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
+msgid "Layout"
+msgstr "التقسيم"
 
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
@@ -18247,10 +18263,14 @@ msgid "Never"
 msgstr "أبدًا"
 
 #: src/components/history/labels.ts
-#: src/components/places/compartments.tsx
 #: src/components/things/labels.ts
 msgid "New"
 msgstr "جديد"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "New"
+msgstr "جديدة"
 
 #: src/components/things/secrets.tsx
 msgid "New {label}"
@@ -18317,8 +18337,20 @@ msgid "New one-time code"
 msgstr "رمز جديد لمرة واحدة"
 
 #: src/assistant/confirm-card.tsx
-msgid "New ones at the top or left"
-msgstr "الجديدة في الأعلى أو على اليسار"
+msgid "new ones at the bottom"
+msgstr "الجديدة في الأسفل"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "الجديدة على اليسار"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "الجديدة على اليمين"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "الجديدة في الأعلى"
 
 #: src/components/places/compartments.tsx
 msgid "New ones go"
@@ -24529,10 +24561,6 @@ msgstr "الصفوف"
 msgid "Rows taken out"
 msgstr "الصفوف المُزالة"
 
-#: src/assistant/confirm-card.tsx
-msgid "Rows taken out: {rows}"
-msgstr "الصفوف المُزالة: {rows}"
-
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "الصفوف بلا مكان تذهب إلى"
@@ -29945,6 +29973,10 @@ msgstr "انتهت مهلة هذا الدخول. ابدأ من جديد من ص�
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "تكتمل هذه الخطوة تلقائيًا أول مرة تفتح فيها Kept من أيقونته."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "هذا يُزيل خانات، وهو ما يُفعل في صفحة الأثاث، لذا سيرفضه Kept هنا."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "هذا الشيء…"
@@ -32130,7 +32162,6 @@ msgstr "ماذا يحدث لـ {0}"
 msgid "What happens to what's inside"
 msgstr "ماذا يحدث لما في داخله"
 
-#: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
 msgstr "ما فيها ينتقل إلى"
