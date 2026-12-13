@@ -1861,6 +1861,10 @@ msgstr "{months, plural, one {Mỗi {every} hoặc # tháng} other {Mỗi {every
 msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
 msgstr "{more, plural, other {Thêm {moreCount} trường trên trang của nó}}"
 
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, one {{shown} và # mã khác} other {{shown} và # mã khác}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, one {Còn # biểu tượng khớp. Gõ thêm để thu hẹp.} other {Còn # biểu tượng khớp. Gõ thêm để thu hẹp.}}"

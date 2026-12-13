@@ -1861,6 +1861,10 @@ msgstr "{months, plural, zero {كل {every} أو كل شهر} one {كل {every} 
 msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
 msgstr "{more, plural, zero {لا حقول أخرى في صفحته} one {حقل آخر في صفحته} two {حقلان آخران في صفحته} few {{moreCount} حقول أخرى في صفحته} many {{moreCount} حقلًا آخر في صفحته} other {{moreCount} حقل آخر في صفحته}}"
 
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, zero {{shown}} one {{shown} ورمز آخر} two {{shown} ورمزان آخران} few {{shown} و# رموز أخرى} many {{shown} و# رمزًا آخر} other {{shown} و# رمز آخر}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, zero {لا مزيد من الأيقونات المطابقة.} one {أيقونة أخرى مطابقة. اكتب المزيد لتضييق البحث.} two {أيقونتان أخريان مطابقتان. اكتب المزيد لتضييق البحث.} few {# أيقونات أخرى مطابقة. اكتب المزيد لتضييق البحث.} many {# أيقونة أخرى مطابقة. اكتب المزيد لتضييق البحث.} other {# أيقونة أخرى مطابقة. اكتب المزيد لتضييق البحث.}}"
