@@ -35,8 +35,8 @@ import { writeResult } from './write.js';
 // `place.convert_to_container` per box, which the app's one Undo (POST /api/v1/audit/undo) turns
 // back together. `turn` is furniture's Turn it (#238, templates/furniture.ts): one undoable
 // `place.turn`; `layout` is its Change layout (#436): one undoable `place.change_layout`, its rows
-// and columns read from counts, the ones to take out and which end new ones go (shared
-// changeMap). Merging and splitting compartments stay in the app: no tool merges (packages/mcp
+// and columns read from counts and which end new ones go (shared changeMap). A change that takes
+// compartments out is refused: no tool puts anything in the Trash. Merging and splitting compartments stay in the app: no tool merges (packages/mcp
 // tools.test.ts), and a split alone only undoes one.
 
 const locationOf = (op: Op) => {
@@ -54,24 +54,15 @@ function loopRefusal(err: unknown): never {
 
 type LayoutInput = NonNullable<Parameters<Handler<'update_place'>['run']>[1]['layout']>;
 
-/** update_place's `layout`, as the furniture stands now, through the route's operation. */
-async function changeLayout(
-  op: Op,
-  locationId: string,
-  id: string,
-  l: LayoutInput,
-  renumber: boolean,
-): Promise<void> {
+/**
+ * update_place's `layout`, applied to the furniture as it stands now (whatever grid the model
+ * last saw), through the route's operation. No tool puts anything in the Trash: a change that
+ * would take compartments out is refused there, naming them, before anything is written.
+ */
+async function changeLayout(op: Op, id: string, l: LayoutInput, renumber: boolean): Promise<void> {
   const view = await furnitureViewOf(op.client, id);
   if (!view) throw conflict('This place has no compartments, so it has no layout to change.');
   // The tool leaves its ranges to here (the assistant's size budget, prompt.test.ts).
-  const outOf = (list: readonly number[] | undefined, size: number, what: string) => {
-    if ((list ?? []).some((i) => i < 1 || i > size)) {
-      throw invalid(`Check layout.remove_${what}: 1 to ${size} (list_contents shows them).`);
-    }
-  };
-  outOf(l.remove_rows, view.rows, 'rows');
-  outOf(l.remove_columns, view.columns, 'columns');
   const tooMany = (n: number | undefined, most: number) => n !== undefined && (n < 1 || n > most);
   if (tooMany(l.rows, PLACE_LAYOUT_LIMITS.count) || tooMany(l.columns, PLACE_LAYOUT_LIMITS.side)) {
     throw invalid(
@@ -83,22 +74,20 @@ async function changeLayout(
   const body = ChangeLayoutBody.safeParse({
     from: { columns: view.columns, rows: view.rows },
     kind,
-    rows: changeMap({ from: view.rows, to: l.rows, remove: l.remove_rows, addAt }),
-    // Levels and drawers are one column: without a count, the first (or the last, from the start).
+    rows: changeMap({ from: view.rows, to: l.rows, addAt }),
+    // Levels and drawers are one column: from more, that takes columns out, which is refused.
     cols: changeMap({
       from: view.columns,
       to: l.columns ?? (kind === 'grid' ? undefined : 1),
-      remove: l.remove_columns,
       addAt,
     }),
     renumber,
     ...(l.compartment_name ? { compartmentName: l.compartment_name } : {}),
-    ...(l.contents_to ? { contentsTo: await placeIn(op.client, locationId, l.contents_to) } : {}),
   });
   if (!body.success) {
     throw invalid(`Check layout: ${body.error.issues[0]?.message ?? 'it can’t be read.'}`);
   }
-  await changeFurnitureLayout(op, id, body.data);
+  await changeFurnitureLayout(op, id, body.data, { tool: true });
 }
 
 export const updatePlaceTool: Handler<'update_place'> = {
@@ -155,7 +144,7 @@ export const updatePlaceTool: Handler<'update_place'> = {
     }
     // #436: its layout changed, as the app's Change layout (one undoable `place.change_layout`).
     if (input.layout) {
-      await changeLayout(op, loc.id, id, input.layout, input.renumber === true);
+      await changeLayout(op, id, input.layout, input.renumber === true);
     }
     let order: string[] | undefined;
     // What the step is audited on: the parent place, or the location for a floor at the top.

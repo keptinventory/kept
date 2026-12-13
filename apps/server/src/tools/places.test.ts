@@ -401,81 +401,93 @@ describe('update_place', () => {
       }),
       201,
     ) as unknown as { place: { id: string }; compartments: { id: string; n: number }[] };
-    const [a, b, c3, d4] = [...made.compartments].sort((x, y) => x.n - y.n).map((x) => x.id);
-    // list_contents shows the grid a model chooses rows from.
-    const listed = await data(louis, 'list_contents', { place_id: made.place.id });
-    expect(listed.furniture).toEqual({
-      kind: 'grid',
-      columns: 2,
-      rows: 2,
-      compartments: [
-        { id: a, n: 1, row: 1, col: 1 },
-        { id: b, n: 2, row: 1, col: 2 },
-        { id: c3, n: 3, row: 2, col: 1 },
-        { id: d4, n: 4, row: 2, col: 2 },
-      ],
+    const [a, b] = [...made.compartments].sort((x, y) => x.n - y.n).map((x) => x.id);
+    // list_contents shows the grid on its first page only, in a few words.
+    const listed = await tool(louis, 'list_contents', { place_id: made.place.id, limit: 2 });
+    if (isToolError(listed)) throw new Error(listed.hint);
+    expect(listed.data.furniture).toEqual({ kind: 'grid', columns: 2, rows: 2 });
+    const next = await data(louis, 'list_contents', {
+      place_id: made.place.id,
+      cursor: listed.next_cursor,
     });
+    expect(next.furniture).toBeUndefined();
     // Any other place answers none.
     expect((await data(louis, 'list_contents', { place_id: study })).furniture).toBeUndefined();
 
-    // The top row out, its contents to compartment 3, a new row at the bottom.
-    const mug = await createThing(t, louis, home, { name: 'Mug', placeId: b as string });
+    // A row more at the bottom, the codes kept: one event, two new compartments.
     const c = ctx(louis);
     const d = await data(c, 'update_place', {
       place_id: made.place.id,
-      layout: { remove_rows: [1], rows: 2, contents_to: c3 },
+      layout: { rows: 3 },
       renumber: false,
     });
-    // The mug's own move line, then the change: the answer names the change.
     const written = await events(c.requestId);
-    expect(written.map((x) => x.action)).toEqual(['thing.move', 'place.change_layout']);
-    expect(written[1]?.id).toBe(d.audit_event_id);
-    const [moved] = await own<{ place_id: string }>(
-      db,
-      'SELECT place_id FROM public.things WHERE id = $1',
-      [mug.id],
-    );
-    expect(moved?.place_id).toBe(c3);
-    const after = await data(louis, 'list_contents', { place_id: made.place.id });
-    expect(after.furniture.compartments.map((x: Answer) => `${x.n}@${x.row},${x.col}`)).toEqual([
-      '3@1,1',
-      '4@1,2',
-      '5@2,1',
-      '6@2,2',
-    ]);
+    expect(written.map((x) => x.action)).toEqual(['place.change_layout']);
+    expect(written[0]?.id).toBe(d.audit_event_id);
+    const live = async () =>
+      (
+        await own<{ n: string }>(
+          db,
+          'SELECT count(*) AS n FROM public.places WHERE parent_id = $1 AND deleted_at IS NULL',
+          [made.place.id],
+        )
+      )[0]?.n;
+    expect(await live()).toBe('6');
     ok(await call(t, `/api/v1/audit/${d.audit_event_id}/undo`, { as: louis, body: {} }));
-    expect((await row(b as string))?.name).toBe('Cube 2');
+    expect(await live()).toBe('4');
 
-    // Drawers by count: one column, the first kept.
-    const e = ctx(louis);
-    await data(e, 'update_place', {
+    // No tool puts anything in the Trash: a change that takes compartments out is refused,
+    // naming them, and nothing is written.
+    const fewer = ctx(louis);
+    const refused = await tool(fewer, 'update_place', {
       place_id: made.place.id,
-      layout: { kind: 'drawers', rows: 3 },
+      layout: { rows: 1 },
+      renumber: false,
+    });
+    expect(isToolError(refused) && refused.error).toBe('validation');
+    expect(isToolError(refused) && refused.hint).toBe(
+      'Taking compartments out puts them in the Trash, so it is done on the furniture’s page in the app. This would take out Cube 3 and Cube 4.',
+    );
+    expect(await events(fewer.requestId)).toHaveLength(0);
+    expect(await live()).toBe('4');
+    // Drawers are one column: from two columns, that takes the second out.
+    const drawers = await tool(louis, 'update_place', {
+      place_id: made.place.id,
+      layout: { kind: 'drawers' },
       renumber: true,
     });
-    expect((await row(a as string))?.kind_key).toBe('drawer');
-    expect((await row(a as string))?.name).toBe('Drawer 1');
-    // The second column went to the trash.
-    const [gone] = await own<{ trashed: boolean }>(
-      db,
-      'SELECT deleted_at IS NOT NULL AS trashed FROM public.places WHERE id = $1',
-      [b],
+    expect(isToolError(drawers) && drawers.hint).toContain(
+      'This would take out Cube 2 and Cube 4.',
     );
-    expect(gone?.trashed).toBe(true);
+    expect((await row(b as string))?.name).toBe('Cube 2');
 
-    // Refused, and nothing written: a row it hasn't; a layout with a rename; renumber left out.
-    expect(
-      await refusal(louis, 'update_place', {
-        place_id: made.place.id,
-        layout: { remove_rows: [9] },
-        renumber: false,
+    // A kind switch that loses no column works: a bookcase's shelves become drawers.
+    const shelves = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: louis,
+        body: { parentId: study, template: { builtin: 'bookcase' }, name: 'Tall bookcase' },
       }),
-    ).toBe('validation');
-    // The tool leaves its ranges to the handler: a count of 0 or past the limit is refused.
-    for (const layout of [{ rows: 0 }, { rows: 41 }, { columns: 13 }, { remove_rows: [0] }]) {
-      expect(
-        await refusal(louis, 'update_place', { place_id: made.place.id, layout, renumber: false }),
-      ).toBe('validation');
+      201,
+    ) as unknown as { place: { id: string }; compartments: { id: string; n: number }[] };
+    const first = [...shelves.compartments].sort((x, y) => x.n - y.n)[0]?.id as string;
+    await data(louis, 'update_place', {
+      place_id: shelves.place.id,
+      layout: { kind: 'drawers', rows: 7 },
+      renumber: true,
+    });
+    expect((await row(first))?.kind_key).toBe('drawer');
+    expect((await row(first))?.name).toBe('Drawer 1');
+    expect((await row(a as string))?.name).toBe('Cube 1');
+
+    // The tool leaves its ranges to the handler: a count of 0 or past the limit is refused, in
+    // the tool's own words.
+    for (const layout of [{ rows: 0 }, { rows: 41 }, { columns: 13 }]) {
+      const out = await tool(louis, 'update_place', {
+        place_id: made.place.id,
+        layout,
+        renumber: false,
+      });
+      expect(isToolError(out) && out.hint).toBe('Check layout: rows 1 to 40, columns 1 to 12.');
     }
     const mixed = ctx(louis);
     expect(

@@ -749,11 +749,14 @@ export async function splitFurnitureCompartment(
   return requirePlace(c.client, f.place.id);
 }
 
-/** What a layout change can't do, in words (relayoutProblem). */
-function relayoutHint(p: RelayoutProblem): string {
+/** What a layout change can't do, in words (relayoutProblem); `tool`: in update_place's own
+ * field names, which send counts, not maps. */
+function relayoutHint(p: RelayoutProblem, tool = false): string {
   switch (p.reason) {
     case 'map':
-      return `Check body.${p.axis}: each is a ${p.axis === 'rows' ? 'row' : 'column'} it has, in order, once, or null for a new one.`;
+      return tool
+        ? `Check layout.${p.axis === 'rows' ? 'rows' : 'columns'}: how many it has after, 1 or more.`
+        : `Check body.${p.axis}: each is a ${p.axis === 'rows' ? 'row' : 'column'} it has, in order, once, or null for a new one.`;
     case 'one_column':
       return 'Levels and drawers are one column: keep one, or choose cubes.';
     case 'size':
@@ -763,7 +766,9 @@ function relayoutHint(p: RelayoutProblem): string {
     case 'cut':
       return `Split ${p.name} first, or keep all its rows and columns.`;
     case 'contents':
-      return 'Check body.contentsTo: choose a compartment of this furniture that stays.';
+      return tool
+        ? 'Check layout.contents_to: choose a compartment of this furniture that stays.'
+        : 'Check body.contentsTo: choose a compartment of this furniture that stays.';
   }
 }
 
@@ -772,13 +777,18 @@ export async function changeFurnitureLayout(
   c: Ctx,
   id: string,
   body: ChangeLayoutBody,
+  /** `tool`: update_place's `layout`. No tool puts anything in the Trash, so a change that takes
+   * compartments out is refused before anything is written, naming them; hints use its words. */
+  opts: { tool?: boolean } = {},
 ): Promise<PlaceRow> {
   const f = await begin(c, id);
   const was = gridOf(f.layout);
   if (was.columns !== body.from.columns || was.rows !== body.from.rows) {
     throw conflict('It changed meanwhile: look at its compartments again.');
   }
-  const contentsTo = body.contentsTo?.toLowerCase();
+  // The furniture itself is where contents go anyway: naming it is the default, not an error.
+  const named = body.contentsTo?.toLowerCase();
+  const contentsTo = named === f.place.id ? undefined : named;
   const change: LayoutChange = {
     kind: body.kind,
     rows: body.rows,
@@ -788,15 +798,27 @@ export async function changeFurnitureLayout(
     kinds: Object.fromEntries(f.kinds),
   };
   const problem = relayoutProblem(f.compartments, f.layout, change, contentsTo);
-  if (problem) throw invalid(relayoutHint(problem));
+  if (problem) throw invalid(relayoutHint(problem, opts.tool));
   const patterns = patternsOf(f);
   const out = relayoutCompartments(f.compartments, f.layout, change, body.renumber, patterns);
+  if (opts.tool && out.removed.length > 0) {
+    const names = [...out.removed].sort((x, y) => x.n - y.n).map((x) => x.name);
+    const listed =
+      names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+    throw invalid(
+      `Taking compartments out puts them in the Trash, so it is done on the furniture’s page in the app. This would take out ${listed}.`,
+    );
+  }
   if (out.namePattern && usesParent(out.namePattern) && !patterns.parent) {
     throw invalid('Give the furniture its own code: the compartments’ names use it.');
   }
   for (const x of [...out.kept, ...out.made]) {
     if (x.name.length === 0 || x.name.length > 120) {
-      throw invalid('Check body.compartmentName: each name is 1 to 120 characters.');
+      throw invalid(
+        opts.tool
+          ? 'Check layout.compartment_name: each name is 1 to 120 characters.'
+          : 'Check body.compartmentName: each name is 1 to 120 characters.',
+      );
     }
   }
   // A kind no compartment has yet must be one of the account's (or built in).

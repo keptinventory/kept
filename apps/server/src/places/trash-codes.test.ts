@@ -382,6 +382,15 @@ describe('compartments a layout change took out', () => {
       }),
     );
     expect(await codesOn(third)).toEqual([]);
+    // The Trash says who took it out, as for a place trashed on its own.
+    const listed = ok(
+      await call(t, '/api/v1/trash', { as: ibrahim, method: 'GET' }),
+    ) as unknown as {
+      items: { id: string; deletedBy: { id: string } | null }[];
+    };
+    expect(listed.items.find((i) => i.id === third)?.deletedBy).toMatchObject({
+      id: ibrahim.userId,
+    });
     const back = ok(await restore(third));
     expect(back.codesNotTakenBack).toBeUndefined();
     expect(await codesOn(third)).toEqual(['TLB-3']);

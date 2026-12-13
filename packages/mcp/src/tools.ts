@@ -823,27 +823,16 @@ export const TOOL_DEFS = Object.freeze({
           thing: thingSummary.optional(),
         }),
       ),
-      // #436: a piece of furniture's grid as it stands, for update_place's `layout`.
+      // #436: a piece of furniture's size as it stands (first page only), for update_place's
+      // `layout`; its compartments are among the items.
       furniture: z
         .object({
           kind: z.enum(PLACE_LAYOUT_KINDS),
           columns: z.number().int(),
           rows: z.number().int(),
-          compartments: z.array(
-            z.object({
-              id: uuid,
-              n: z.number().int().describe('Its number, the one on its label'),
-              row: z.number().int().describe('1: the top row'),
-              col: z.number().int().describe('1: the left column'),
-              span: z
-                .object({ rows: z.number().int(), cols: z.number().int() })
-                .optional()
-                .describe('A merged compartment: the rows and columns it covers'),
-            }),
-          ),
         })
         .optional()
-        .describe('Furniture with compartments: its grid as it stands, top left first'),
+        .describe('Furniture with compartments: its size as it stands'),
     }),
   }),
   thing_history: tool({
@@ -1189,7 +1178,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down; furniture: `turn` it or change its `layout`, with `renumber`.',
+      'Change a place: name, kind, parent, fields, rack, order inside. `move` steps it; furniture: `turn`, or `layout` (applies to its grid as it is now; takes no compartment out), with `renumber`.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -1234,29 +1223,19 @@ export const TOOL_DEFS = Object.freeze({
         layout: z
           .object({
             kind: z.enum(PLACE_LAYOUT_KINDS).optional().describe('`levels`, `drawers`: one column'),
-            // Counts and row numbers: ranges left to the service (the assistant's size budget).
+            // Counts: ranges left to the service (the assistant's size budget). Only more, or as
+            // many: taking compartments out puts them in the Trash, which no tool does.
             rows: z.number().int().optional(),
             columns: z.number().int().optional(),
-            remove_rows: z.array(z.number().int()).optional().describe('1: the top'),
-            remove_columns: z.array(z.number().int()).optional().describe('1: the left'),
             add_at: z
               .enum(['end', 'start'])
               .optional()
-              .describe('Where new ones go, fewer come off: `end` (bottom, right), `start`'),
+              .describe('Where new ones go: `end` (bottom, right), `start`'),
             compartment_name: shortText(120).optional(),
-            contents_to: idOrCode
-              .optional()
-              .describe('A compartment that stays, for what the removed hold'),
           })
-          .refine(
-            (l) =>
-              l.kind !== undefined ||
-              l.rows !== undefined ||
-              l.columns !== undefined ||
-              (l.remove_rows?.length ?? 0) > 0 ||
-              (l.remove_columns?.length ?? 0) > 0,
-            { message: 'a kind, a count, or rows or columns to take out' },
-          )
+          .refine((l) => l.kind !== undefined || l.rows !== undefined || l.columns !== undefined, {
+            message: 'a kind or a count',
+          })
           .optional(),
         renumber: z.boolean().optional(),
       })

@@ -562,22 +562,10 @@ export const listContents: Handler<'list_contents'> = {
     let furniture: ToolOutput<'list_contents'>['furniture'];
     if ('placeId' in start) {
       parent = await placeRefOf(op.client, start.placeId);
-      // #436: furniture's grid as it stands, so a model can choose rows for update_place's layout.
-      const f = await furnitureViewOf(op.client, start.placeId);
-      if (f) {
-        furniture = {
-          kind: f.layout.kind,
-          columns: f.columns,
-          rows: f.rows,
-          compartments: f.compartments.map((c) => ({
-            id: c.id,
-            n: c.n,
-            row: c.row,
-            col: c.col,
-            ...(c.rows * c.cols > 1 ? { span: { rows: c.rows, cols: c.cols } } : {}),
-          })),
-        };
-      }
+      // #436: furniture's size as it stands, on the first page only, for update_place's layout
+      // (its compartments are among the items).
+      const f = offset === 0 ? await furnitureViewOf(op.client, start.placeId) : null;
+      if (f) furniture = { kind: f.layout.kind, columns: f.columns, rows: f.rows };
     } else {
       const v = await viewOf(op.tx, op.client, op.scope, null, start.containerId);
       parent = thingRefOf(v, loc.name);

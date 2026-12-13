@@ -677,6 +677,28 @@ describe('changing the layout', () => {
     expect(await opens(ibrahim, `${s.code}-F0103`)).not.toBe(fresh);
   });
 
+  it('contentsTo naming the furniture itself is the default, not a refusal', async () => {
+    const s = await shelf('cube_2x2');
+    const [, , c] = s.cells.map((x) => x.id) as [string, string, string];
+    const vase = await createThing(t, ibrahim, home, { name: 'Vase', placeId: c });
+    ok(
+      await relayout(ibrahim, s.id, {
+        from: { columns: 2, rows: 2 },
+        kind: 'grid',
+        rows: [1],
+        cols: [1, 2],
+        renumber: false,
+        contentsTo: s.id,
+      }),
+    );
+    const [thing] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [vase.id],
+    );
+    expect(thing?.place_id).toBe(s.id);
+  });
+
   it('takes a row out: what is in it goes to the furniture, each with its own line; its codes are freed', async () => {
     const s = await shelf('cube_2x2');
     const [, , c, d] = s.cells.map((x) => x.id) as [string, string, string, string];
