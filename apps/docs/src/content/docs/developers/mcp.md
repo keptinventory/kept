@@ -111,9 +111,10 @@ call `turnFurniture()` and `changeFurnitureLayout()` in `apps/server/src/templat
 the operations behind `POST /places/:id/turn` and `POST /places/:id/change-layout`; `layout`'s
 counts become the route's row and column maps through `changeMap()` in
 `packages/shared/src/compartments.ts`, and both are one undoable event (`place.turn`,
-`place.change_layout`). No tool puts anything in the Trash, so `layout` calls
-`changeFurnitureLayout()` with `{ tool: true }`: a change that would take compartments out is
-refused before anything is written, naming them, and the hints use the tool's field names. `turn_into_boxes`
+`place.change_layout`). No tool puts anything in the Trash: only the app's route passes
+`{ allowRemoval: true }`, and a token-scoped call never removes, flag or not. Without it a change
+that would take compartments out is refused before anything is written, naming them, and the hints
+use the tool's field names. `turn_into_boxes`
 groups the places by their parent and calls `convertChildren()` for each, the operation behind
 "Turn places into boxes": one undoable `place.convert_to_container` per box, undone together by
 `POST /api/v1/audit/undo`. A place at the top of a location is refused (`top_level`): the app's

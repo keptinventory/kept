@@ -1,9 +1,12 @@
+import { newId } from '@kept/shared';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
 import { createLocation, createThing, eventsOf, type Loc, ok, own } from '../../test/things.js';
+import { type Scope, withScope } from '../db/scope.js';
+import { type ChangeLayoutBody, changeFurnitureLayout } from './furniture.js';
 
 // Furniture's compartments after it is made (#238, 1.14.4): turning it (Renumber or Keep the
 // codes), merging compartments and splitting them, each one undoable event whose undo puts
@@ -675,6 +678,53 @@ describe('changing the layout', () => {
     expect(grid(back)).toEqual(was);
     expect((await kindOf(fresh))?.live).toBe(false);
     expect(await opens(ibrahim, `${s.code}-F0103`)).not.toBe(fresh);
+  });
+
+  it('only the app’s route takes compartments out: no flag is refused, and a token always is', async () => {
+    const s = await shelf('cube_2x2');
+    const was = grid(await furnitureOf(s.id));
+    const body: ChangeLayoutBody = {
+      from: { columns: 2, rows: 2 },
+      kind: 'grid',
+      rows: [1],
+      cols: [1, 2],
+      renumber: false,
+    };
+    const direct = (scope: Scope, opts?: { allowRemoval?: boolean }) =>
+      withScope(db.pools.app, scope, (tx, client) =>
+        changeFurnitureLayout(
+          { tx, client, scope, jobs: null, requestId: 'layout-direct' },
+          s.id,
+          body,
+          opts,
+        ),
+      );
+    const refused = {
+      status: 400,
+      hint: expect.stringMatching(
+        /^Taking compartments out puts them in the Trash.*Cube 3 and Cube 4\.$/,
+      ),
+    };
+    await expect(direct({ userId: ibrahim.userId, mfa: false })).rejects.toMatchObject(refused);
+    // A write token for Home, seeded as the owner (making one needs https).
+    const tokenId = newId();
+    await own(
+      db,
+      `INSERT INTO public.api_tokens (id, user_id, kind, name, lookup, hash, scope)
+       VALUES ($1, $2, 'personal', 'Layout', 'Lay01234', $3, 'write')`,
+      [tokenId, ibrahim.userId, 'a'.repeat(64)],
+    );
+    await own(db, 'INSERT INTO public.token_locations (token_id, location_id) VALUES ($1, $2)', [
+      tokenId,
+      home.id,
+    ]);
+    await expect(
+      direct({ userId: ibrahim.userId, mfa: false, tokenId }, { allowRemoval: true }),
+    ).rejects.toMatchObject(refused);
+    expect(grid(await furnitureOf(s.id))).toEqual(was);
+    expect(
+      (await eventsOf(db, home.id, s.id)).some((e) => e.action === 'place.change_layout'),
+    ).toBe(false);
   });
 
   it('contentsTo naming the furniture itself is the default, not a refusal', async () => {

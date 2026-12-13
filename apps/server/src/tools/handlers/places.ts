@@ -87,7 +87,7 @@ async function changeLayout(op: Op, id: string, l: LayoutInput, renumber: boolea
   if (!body.success) {
     throw invalid(`Check layout: ${body.error.issues[0]?.message ?? 'it can’t be read.'}`);
   }
-  await changeFurnitureLayout(op, id, body.data, { tool: true });
+  await changeFurnitureLayout(op, id, body.data);
 }
 
 export const updatePlaceTool: Handler<'update_place'> = {

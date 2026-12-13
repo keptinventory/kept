@@ -777,10 +777,14 @@ export async function changeFurnitureLayout(
   c: Ctx,
   id: string,
   body: ChangeLayoutBody,
-  /** `tool`: update_place's `layout`. No tool puts anything in the Trash, so a change that takes
-   * compartments out is refused before anything is written, naming them; hints use its words. */
-  opts: { tool?: boolean } = {},
+  /** `allowRemoval`: only the app's own route sends it. Without it (update_place's `layout`, MCP,
+   * the assistant) a change that takes compartments out is refused before anything is written,
+   * naming them, and hints use update_place's words: no tool puts anything in the Trash. A token
+   * never takes compartments out, whatever the flag says. */
+  opts: { allowRemoval?: boolean } = {},
 ): Promise<PlaceRow> {
+  const tool = !opts.allowRemoval;
+  const mayRemove = opts.allowRemoval === true && c.scope.tokenId === undefined;
   const f = await begin(c, id);
   const was = gridOf(f.layout);
   if (was.columns !== body.from.columns || was.rows !== body.from.rows) {
@@ -798,10 +802,10 @@ export async function changeFurnitureLayout(
     kinds: Object.fromEntries(f.kinds),
   };
   const problem = relayoutProblem(f.compartments, f.layout, change, contentsTo);
-  if (problem) throw invalid(relayoutHint(problem, opts.tool));
+  if (problem) throw invalid(relayoutHint(problem, tool));
   const patterns = patternsOf(f);
   const out = relayoutCompartments(f.compartments, f.layout, change, body.renumber, patterns);
-  if (opts.tool && out.removed.length > 0) {
+  if (!mayRemove && out.removed.length > 0) {
     const names = [...out.removed].sort((x, y) => x.n - y.n).map((x) => x.name);
     const listed =
       names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
@@ -815,7 +819,7 @@ export async function changeFurnitureLayout(
   for (const x of [...out.kept, ...out.made]) {
     if (x.name.length === 0 || x.name.length > 120) {
       throw invalid(
-        opts.tool
+        tool
           ? 'Check layout.compartment_name: each name is 1 to 120 characters.'
           : 'Check body.compartmentName: each name is 1 to 120 characters.',
       );

@@ -342,7 +342,9 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
     (req, reply) =>
       scopedWrite(pools, req, reply, async (tx, client, scope) => {
         const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
-        const place = await changeFurnitureLayout(c, req.params.id.toLowerCase(), req.body);
+        const place = await changeFurnitureLayout(c, req.params.id.toLowerCase(), req.body, {
+          allowRemoval: true,
+        });
         return {
           status: 200,
           body: { place: await placeView(tx, client, scope, deps.files, place) },
