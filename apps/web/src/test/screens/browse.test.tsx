@@ -111,6 +111,21 @@ describe('the location page', () => {
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringMatching(/^Kitchen/)]);
   });
 
+  it('the search box keeps the keyboard when Select and Export leave its row and come back', async () => {
+    const { user, router } = await renderApp(`/loc/${IDS.home}`);
+    await list('Contents of Home');
+    const box = screen.getByRole('searchbox', { name: 'Search Home' });
+    expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument();
+    await user.type(box, 'kitch');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'kitch' }));
+    await list('Contents of Home');
+    expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
+    expect(box).toHaveFocus();
+    await user.clear(box);
+    await screen.findByRole('button', { name: 'Select' });
+    expect(box).toHaveFocus();
+  });
+
   it('the Display button sorts Z to A and newest first, in the strip row', async () => {
     const { user, router } = await renderApp(`/loc/${IDS.home}`);
     await list('Contents of Home');

@@ -567,18 +567,19 @@ function SearchBox({
       ) : null}
     </form>
   );
-  if (!end) return box;
+  // One tree with or without `end`, so the box isn't remounted, and keeps the keyboard, when its
+  // end controls come and go with the results. Without them the wrapper is no box of its own.
   return (
     <div
       className={cn(
-        'flex min-w-0 basis-full items-center gap-2',
+        end ? 'flex min-w-0 basis-full items-center gap-2' : 'contents',
         // Never narrower than the box's room and its end controls (#321: a chip beside it
         // covered Export); what doesn't fit beside it wraps to the next line.
-        !fullRow && 'md:min-w-min md:flex-[1_1_16rem]',
+        end && !fullRow && 'md:min-w-min md:flex-[1_1_16rem]',
       )}
     >
       {box}
-      <div className="shrink-0">{end}</div>
+      {end ? <div className="shrink-0">{end}</div> : null}
     </div>
   );
 }
