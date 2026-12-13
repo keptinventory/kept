@@ -168,8 +168,20 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
   das Codemuster, geteilt mit den Standorten, die du wählst. Besitzer und Admins machen sie; jeder, der Orte hinzufügen
   kann, nutzt sie.
 - **Bild, Link und Maße einer Vorlage:** Eine Vorlage kann ein Bild (ein Produktfoto oder eine Zeichnung), einen Produktlink und ihre Außenmaße in Zentimetern haben. Möbel aus der Vorlage zeigen das Bild, markiert mit **Aus der Vorlage**, bis sie ein eigenes Foto haben. **Kopieren** bei einer Vorlage öffnet das Formular mit ihren Werten und ihrem Bild, benannt „… (Kopie)“; eine neue Vorlage kann **Ausgehend von** einer eingebauten oder einer eigenen beginnen.
-- **KI-Apps** können dasselbe: `create_place` nimmt ein `template`, und `update_place` ein `turn`
+- **KI-Apps** können dasselbe: `create_place` nimmt ein `template`, und `update_place` ein `turn` oder ein `layout`
   ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)). Zusammenführen und Aufteilen bleiben in der App. `list_place_templates` listet die eingebauten und eigenen Vorlagen, `create_place_template` legt eine an oder kopiert eine mit `from`, und `update_place_template` ändert eine; `create_place` nimmt eine Vorlage auch beim Namen.
+
+### Aufteilung ändern
+
+**Aufteilung ändern…** auf der Seite des Möbels, wenn ein Würfelregal eine Reihe dazubekommt, ein Bücherregal ein Brett verliert oder aus Fächern Schubladen werden.
+
+- **Seine Fächer sind:** **Fächer**, **Regale** oder **Schubladen**. Regale und Schubladen sind eine Spalte; aus Fächern werden Schubladen in einer Spalte.
+- **Größe:** Fächer **Breit** und **Hoch**, oder wie viele Regale oder Schubladen, so wie es jetzt steht.
+- **Neue Reihen kommen** **Unten** oder **Oben**, neue Spalten **Rechts** oder **Links**. Wird es kleiner, fallen Reihen und Spalten am selben Ende weg.
+- **Seine Fächer** wird jedes Mal gefragt, wie beim Drehen. **Neu nummerieren** zählt sie wieder von oben links, jedes mit Nummer, Name und Code der Stelle, an der es jetzt steht; ein Code, dessen Stelle wegfällt, wird frei. **Codes behalten** behält jede Nummer, jeden Namen und Code und nummeriert neue Fächer danach.
+- Das Blatt zeigt das Raster nach der Änderung, neue Fächer mit **Neu** markiert, und die Liste **Entfernt**, mit dem, was jedes enthält. Ein Schnitt durch ein zusammengeführtes Fach wird abgelehnt: teile es zuerst auf.
+- **Was darin ist, kommt nach** wird nur gefragt, wenn ein entferntes Fach etwas enthält: das Möbel selbst oder ein Fach, das bleibt. Nur die leeren Fächer kommen in den Papierkorb, und ihre Codes sind sofort wieder frei.
+- **Rückgängig** stellt es wieder her, wie es war, mit Fächern, Codes und Inhalt, solange sich darin seitdem nichts geändert hat.
 
 ### Serverschränke
 

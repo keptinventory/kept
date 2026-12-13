@@ -18,7 +18,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[El icono de una ubicación](/es/users/locations/#su-icono)**: uno para cada ubicación, de los
   iconos de los tipos, en el menú, en Inicio y en cada lista. Sin uno, el del tipo.
 - **[Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)**: una estantería cúbica o
-  una cómoda, cada compartimento su propio lugar. Ponlo de lado, fusiona o divide
+  una cómoda, cada compartimento su propio lugar. Ponlo de lado, cambia su distribución, fusiona o divide
   compartimentos; sus etiquetas siguen funcionando. Tus plantillas tienen imagen, enlace del producto y medidas exteriores; copia una o deja que una app de IA la cree.
 - **[Bastidores](/es/users/locations/#bastidores)**: un bastidor de servidor en unidades de rack
   (U), con lo que ocupa cada unidad, en su página y en el mapa. Se rechazan dos equipos en una

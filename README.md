@@ -98,7 +98,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   Arrows on a thing's page step to the previous and next thing in the same place, and its Details
   show only the fields that have a value (Size stays for anyone who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
   lists, tables, links), with a preview while you write. Furniture with
-  compartments you can turn, merge and split, from templates with a picture that you copy or
+  compartments you can turn, merge, split and lay out again (a row more, a shelf fewer, cubes to
+  drawers), from templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
   drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.

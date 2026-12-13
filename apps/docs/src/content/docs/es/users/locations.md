@@ -152,8 +152,20 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
   el patrón de código, compartidos con las ubicaciones que elijas. Los dueños y administradores las crean; cualquiera que
   pueda agregar lugares las usa.
 - **Imagen, enlace y medidas de una plantilla:** una plantilla puede tener una imagen (una foto del producto o un dibujo), un enlace del producto y sus medidas exteriores en centímetros. Los muebles hechos con ella muestran la imagen, marcada **De la plantilla**, hasta que tengan una foto propia. **Copiar** en una plantilla abre el formulario con sus valores y su imagen, con el nombre «… (copia)»; una plantilla nueva puede **Empezar a partir de** una incluida o una tuya.
-- **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn`
+- **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn` o un `layout`
   ([clientes MCP](/es/users/mcp-clients/#las-herramientas)). Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
+
+### Cambiar la distribución
+
+**Cambiar distribución…** en la página del mueble, cuando una estantería de cubos gana una fila, una librería pierde un estante o los cubos pasan a ser gavetas.
+
+- **Sus compartimentos son:** **Cubos**, **Estantes** o **Gavetas**. Los estantes y las gavetas son una columna, así que pasar de cubos a gavetas deja una columna.
+- **Tamaño:** cubos de **Ancho** y **Alto**, o cuántos estantes o gavetas, tal como está ahora.
+- **Las filas nuevas van** **Abajo** o **Arriba**, y las columnas nuevas **A la derecha** o **A la izquierda**. Al hacerlo más pequeño, filas y columnas salen por ese mismo extremo.
+- **Sus compartimentos** se pregunta cada vez, como al girar. **Renumerar** los cuenta de nuevo desde arriba a la izquierda, cada uno con el número, el nombre y el código de donde queda ahora; se libera el código cuyo lugar desaparece. **Mantén los códigos** conserva cada número, nombre y código, y numera los compartimentos nuevos después.
+- La hoja muestra la cuadrícula tras el cambio, los compartimentos nuevos marcados como **Nuevo** y la lista **Quitados**, con lo que contiene cada uno. Se rechaza un corte que atraviese un compartimento fusionado: divídelo primero.
+- **Lo que contienen va a** solo se pregunta cuando un compartimento quitado contiene algo: el propio mueble o un compartimento que se queda. Solo van a la papelera los compartimentos vacíos, y sus códigos quedan libres al instante.
+- **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya cambiado en él desde entonces.
 
 ### Bastidores
 

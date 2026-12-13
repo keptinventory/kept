@@ -20,8 +20,8 @@ a location turns them on in **Location settings → What to track**
 - **[A location's icon](/users/locations/#its-icon)**: one for each location, from the icons types
   use, in the menu, on Home and in every list. Without one, the kind's icon.
 - **[Furniture with compartments](/users/locations/#furniture-with-compartments)**: a cube shelf or
-  a chest of drawers, each compartment its own place. Turn it on its side, merge or split
-  compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
+  a chest of drawers, each compartment its own place. Turn it on its side, change its layout, merge
+  or split compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
 - **[Racks](/users/locations/#racks)**: a server rack in rack units (U), with what sits in which
   unit, on its page and the map. Two pieces in one unit, or past the top, are refused. Move gear by dragging it or with the keyboard, put something on free units, and scan or search a unit's address, `RACK1-U12`. Over MCP, `move_thing` puts gear in at a unit.
 - **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments

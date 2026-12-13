@@ -65,7 +65,19 @@ Un insert de cube ou une étagère retirée fusionne deux ou plusieurs compartim
 - **Annuler** inverse l'opération dans les deux cas.
 - **Vos propres modèles :** **Paramètres → Compte → Modèles → Meubles** contient les modèles d'emplacement personnels du compte : cubes alignés et empilés (debout), étagères ou tiroirs, les types, les noms et le motif de code, partagés avec les lieux que vous sélectionnez. Les propriétaires et administrateurs les créent ; toute personne pouvant ajouter des emplacements les utilise.
 - **Image, lien et dimensions d'un modèle :** un modèle peut avoir une image (une photo du produit ou un dessin), un lien vers le produit et ses dimensions extérieures en centimètres. Les meubles faits à partir de ce modèle affichent l'image, marquée **Du modèle**, jusqu'à avoir leur propre photo. **Copier** sur un modèle ouvre le formulaire rempli avec ses valeurs et son image, nommé « … (copie) » ; un nouveau modèle peut **Partir de** un modèle intégré ou de l'un des vôtres.
-- Les **applications IA** peuvent faire de même : `create_place` prend un `template`, et `update_place` un `turn` ([clients MCP](/fr/users/mcp-clients/#les-outils)). La fusion et la division restent dans l'application. `list_place_templates` liste les modèles intégrés et les vôtres, `create_place_template` en crée un ou en copie un avec `from`, et `update_place_template` en modifie un ; `create_place` accepte aussi un modèle par son nom.
+- Les **applications IA** peuvent faire de même : `create_place` prend un `template`, et `update_place` un `turn` ou un `layout` ([clients MCP](/fr/users/mcp-clients/#les-outils)). La fusion et la division restent dans l'application. `list_place_templates` liste les modèles intégrés et les vôtres, `create_place_template` en crée un ou en copie un avec `from`, et `update_place_template` en modifie un ; `create_place` accepte aussi un modèle par son nom.
+
+### Changer la disposition
+
+**Changer la disposition…** sur la page du meuble, quand une étagère cube gagne une rangée, qu’une bibliothèque perd une tablette, ou que des cases deviennent des tiroirs.
+
+- **Ses compartiments sont :** **Cases**, **Étagères** ou **Tiroirs**. Les étagères et les tiroirs forment une colonne : passer des cases aux tiroirs en garde une colonne.
+- **Taille :** des cases **En largeur** et **En hauteur**, ou combien d’étagères ou de tiroirs, tel qu’il se tient maintenant.
+- **Les nouvelles rangées vont** **En bas** ou **En haut**, et les nouvelles colonnes **À droite** ou **À gauche**. Quand il rétrécit, rangées et colonnes partent par ce même bout.
+- **Ses compartiments** est demandé à chaque fois, comme pour le tourner. **Renuméroter** les recompte depuis le haut à gauche, chacun avec le numéro, le nom et le code de sa nouvelle position ; un code dont l’emplacement disparaît est libéré. **Conserver les codes** garde chaque numéro, nom et code, et numérote les nouveaux compartiments après eux.
+- La feuille montre la grille après le changement, les nouveaux compartiments marqués **Neuf**, et la liste **Retirés**, avec ce que chacun contient. Une coupe à travers un compartiment fusionné est refusée : divisez-le d’abord.
+- **Ce qu’ils contiennent va dans** n’est demandé que si un compartiment retiré contient quelque chose : le meuble lui-même, ou un compartiment qui reste. Seuls les compartiments vides vont à la corbeille, et leurs codes sont libres aussitôt.
+- **Annuler** le remet comme il était, compartiments, codes et contenu compris, tant que rien n’y a changé depuis.
 
 ### Baies
 

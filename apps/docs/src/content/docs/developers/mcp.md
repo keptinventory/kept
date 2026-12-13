@@ -106,7 +106,12 @@ Order of the floors (any other place at the top is refused: that level is A to Z
 `updatePlace()`, `reorderChild()` and `reorderFloors()` in `apps/server/src/places/service.ts`, so
 the role check, If-Match (the assistant's card sends the place's version), the custom-field
 validation and the audit are the route's own: `place.update` or `place.move`, undoable, and
-`place.reorder` or `location.floor_order`, not (the opposite step is its undo). `turn_into_boxes`
+`place.reorder` or `location.floor_order`, not (the opposite step is its undo). `turn` and `layout`
+call `turnFurniture()` and `changeFurnitureLayout()` in `apps/server/src/templates/furniture.ts`,
+the operations behind `POST /places/:id/turn` and `POST /places/:id/change-layout`; `layout`'s
+counts and removals become the route's row and column maps through `changeMap()` in
+`packages/shared/src/compartments.ts`, and both are one undoable event (`place.turn`,
+`place.change_layout`). `turn_into_boxes`
 groups the places by their parent and calls `convertChildren()` for each, the operation behind
 "Turn places into boxes": one undoable `place.convert_to_container` per box, undone together by
 `POST /api/v1/audit/undo`. A place at the top of a location is refused (`top_level`): the app's
