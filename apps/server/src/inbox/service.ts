@@ -853,11 +853,13 @@ export async function restore(
   ctx: Ctx,
   id: string,
   expected: number,
-): Promise<{ outcome: ReplayOutcome }> {
+): Promise<{ outcome: ReplayOutcome; codesNotTakenBack?: string[] }> {
   const item = await openItem(ctx.client, id, expected);
   requireKind(item, 'sync_drop');
   const entity = (item.payload.entity ?? {}) as { type?: unknown; id?: unknown };
   const tctx = { ...ctx };
+  // A place's codes the trash freed that something else holds now (#436), for the answer.
+  let notBack: string[] = [];
   if (typeof entity.id === 'string' && (entity.type === 'thing' || entity.type === 'place')) {
     const table = entity.type === 'thing' ? 'things' : 'places';
     const { rows } = await ctx.client.query<{ deleted: boolean }>(
@@ -865,8 +867,11 @@ export async function restore(
       [entity.id],
     );
     if (rows[0]?.deleted) {
-      if (entity.type === 'thing') await restoreThing(tctx, entity.id);
-      else await restorePlace(tctx, entity.id);
+      const back =
+        entity.type === 'thing'
+          ? await restoreThing(tctx, entity.id)
+          : await restorePlace(tctx, entity.id);
+      notBack = back.codesNotTakenBack ?? [];
     }
   }
   const op = (item.payload.op ?? {}) as { op?: unknown; payload?: unknown };
@@ -896,5 +901,5 @@ export async function restore(
   } else {
     await resolveItem(ctx, item, 'restored');
   }
-  return { outcome };
+  return { outcome, ...(notBack.length > 0 ? { codesNotTakenBack: notBack } : {}) };
 }

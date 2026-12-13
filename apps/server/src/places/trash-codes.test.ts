@@ -147,6 +147,68 @@ describe('trashing a place frees its own codes', () => {
     expect(onDrill?.thing_id).toBe(drill.id);
   });
 
+  it('says nothing of the codes of a place deleted for good since', async () => {
+    const room = await newPlace('Loft');
+    const crate = await newPlace('Crate', room);
+    ok(await giveCode('place', room, 'LO-1'), 201);
+    ok(await giveCode('place', crate, 'LO-2'), 201);
+    ok(await trash(room, { contents: 'trash' }));
+    expect(
+      (await call(t, `/api/v1/places/${crate}`, { as: ibrahim, method: 'DELETE' })).statusCode,
+    ).toBe(204);
+    const back = ok(await restore(room));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(room)).toEqual(['LO-1']);
+  });
+
+  it('reads only the trash event that stamped the batch, not another naming it', async () => {
+    const shelf = await newPlace('Rack');
+    ok(await giveCode('place', shelf, 'RK-1'), 201);
+    ok(await trash(shelf));
+    // The same batch named by an event a day away is not this trash.
+    const event = await trashEvent(shelf);
+    await own(db, `UPDATE public.audit_events SET at = at - interval '1 day' WHERE id = $1`, [
+      event?.id,
+    ]);
+    ok(await restore(shelf));
+    expect(await codesOn(shelf)).toEqual([]);
+  });
+
+  it('furniture trashed with its empty compartments frees every code, and Restore takes them back', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: {
+        template: { builtin: 'chest' },
+        name: 'Tallboy',
+        count: 2,
+        code: 'TB',
+        codePattern: '{parent}-{n}',
+      },
+    });
+    const out = ok(res, 201) as unknown as {
+      place: { id: string };
+      compartments: { id: string; n: number }[];
+    };
+    const drawers = [...out.compartments].sort((a, b) => a.n - b.n).map((c) => c.id);
+    const [d1, d2] = drawers as [string, string];
+    ok(await trash(out.place.id));
+    expect([
+      ...(await codesOn(out.place.id)),
+      ...(await codesOn(d1)),
+      ...(await codesOn(d2)),
+    ]).toEqual([]);
+    expect((await trashEvent(out.place.id))?.diff.freed_codes?.after).toEqual({
+      [out.place.id]: ['TB'],
+      [d1]: ['TB-1'],
+      [d2]: ['TB-2'],
+    });
+    const back = ok(await restore(out.place.id));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(out.place.id)).toEqual(['TB']);
+    expect(await codesOn(d1)).toEqual(['TB-1']);
+    expect(await codesOn(d2)).toEqual(['TB-2']);
+  });
+
   it('the trash list restores a place batch through one of its things, codes and all', async () => {
     const shelf = await newPlace('Pantry');
     ok(await giveCode('place', shelf, 'PA-1'), 201);
@@ -186,6 +248,36 @@ describe('Undo of a trash', () => {
     const done = ok(await undo(eventId as string));
     expect(done.codesNotTakenBack).toBeUndefined();
     expect(await codesOn(shelf)).toEqual(['SD-1']);
+  });
+});
+
+describe('Undo of a place made', () => {
+  it('frees its codes as a trash does, and Restore takes them back', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places`, {
+      as: ibrahim,
+      body: { name: 'Attic floor', kindKey: 'floor' },
+    });
+    const floor = ok(res, 201).id as string;
+    // Made with its size, so its create has an Undo (#372).
+    const made = await call(t, `/api/v1/locations/${home.id}/places`, {
+      as: ibrahim,
+      body: { name: 'Nook', kindKey: 'room', parentId: floor, map: { w: 200, d: 200 } },
+    });
+    const nook = ok(made, 201).id as string;
+    const [eventId] = auditIds(made);
+    // A code that came with it, written with no event of its own (an Undo is refused once the
+    // place changed since).
+    await own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', 'NK-1', $2)`,
+      [home.id, nook],
+    );
+    ok(await undo(eventId as string));
+    expect(await codesOn(nook)).toEqual([]);
+    expect((await trashEvent(nook))?.diff.freed_codes?.after).toEqual({ [nook]: ['NK-1'] });
+    ok(await restore(nook));
+    expect(await codesOn(nook)).toEqual(['NK-1']);
   });
 });
 

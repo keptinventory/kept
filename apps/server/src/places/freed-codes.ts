@@ -62,26 +62,35 @@ export function freedCodesOf(value: unknown): FreedCodes {
   return out;
 }
 
-/** The `freed_codes` of the trash event that stamped `batch` in `locationId` ({} without one). */
+/**
+ * The `freed_codes` of the trash event that stamped `batch` in `locationId` ({} without one):
+ * written in the same transaction as the places' `deleted_at`, so at the same instant (as
+ * trash/service.ts finds who trashed a batch).
+ */
 export async function freedByBatch(
   client: pg.ClientBase,
   locationId: string,
   batch: string | null,
+  deletedAt: Date | null,
 ): Promise<FreedCodes> {
-  if (!batch) return {};
+  if (!batch || !deletedAt) return {};
   const { rows } = await client.query<{ freed: unknown }>(
     `SELECT e.diff->'freed_codes'->'after' AS freed FROM public.audit_events e
       WHERE e.location_id = $1 AND e.action = 'place.trash'
+        AND e.at BETWEEN $3::timestamptz - interval '1 second'
+                     AND $3::timestamptz + interval '1 second'
         AND e.diff->'trash_batch_id'->>'after' = $2::text
       ORDER BY e.at DESC LIMIT 1`,
-    [locationId, batch],
+    [locationId, batch, deletedAt],
   );
   return freedCodesOf(rows[0]?.freed);
 }
 
 /**
  * Takes back each freed code to its place, when the place is live in `locationId` again and the
- * location has no code like it now, whatever its source. Answers what went back and what didn't.
+ * location has no code like it now, whatever its source. Answers what went back, and what
+ * something else holds now (`notTakenBack`). The code of a place that is gone (deleted for good
+ * since) or still in the trash is neither: it is left out without a word.
  */
 export async function takeBackCodes(
   client: pg.ClientBase,
@@ -105,11 +114,20 @@ export async function takeBackCodes(
     [locationId, JSON.stringify(pairs)],
   );
   const back = new Set(rows.map((r) => r.code));
+  const missed = pairs.filter((p) => !back.has(p.code));
+  const { rows: held } =
+    missed.length > 0
+      ? await client.query<{ code: string }>(
+          `SELECT f.code FROM jsonb_to_recordset($2::jsonb) AS f(place uuid, code text)
+            WHERE EXISTS (SELECT 1 FROM public.places p
+                           WHERE p.id = f.place AND p.location_id = $1 AND p.deleted_at IS NULL)
+              AND EXISTS (SELECT 1 FROM public.legacy_codes g
+                           WHERE g.location_id = $1 AND g.code = f.code)`,
+          [locationId, JSON.stringify(missed)],
+        )
+      : { rows: [] };
   return {
     takenBack: [...back].sort(),
-    notTakenBack: pairs
-      .map((p) => p.code)
-      .filter((c) => !back.has(c))
-      .sort(),
+    notTakenBack: held.map((r) => r.code).sort(),
   };
 }

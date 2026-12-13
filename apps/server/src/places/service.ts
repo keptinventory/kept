@@ -727,7 +727,11 @@ export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
     [restoredThings, unplaced],
   );
   // The codes the trash freed go back to their places, unless something else holds them now.
-  const codes = await takeBackCodes(c.client, loc, await freedByBatch(c.client, loc, batch));
+  const codes = await takeBackCodes(
+    c.client,
+    loc,
+    await freedByBatch(c.client, loc, batch, seen.deletedAt),
+  );
   const hints: string[] = [];
   if (orphanPlaces.length > 0) {
     hints.push('Some places went to the top level: where they were is still in the trash.');
