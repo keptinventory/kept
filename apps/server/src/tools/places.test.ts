@@ -391,6 +391,107 @@ describe('update_place', () => {
     expect(await events(both.requestId)).toHaveLength(0);
     expect((await row(made.place.id))?.name).toBe('Narrow cubes');
   });
+
+  it('changes furniture’s layout as the app’s Change layout: one undoable place.change_layout', async () => {
+    const study = await place(db, home, 'Box room');
+    const made = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: louis,
+        body: { parentId: study, template: { builtin: 'cube_2x2' }, name: 'Square cubes' },
+      }),
+      201,
+    ) as unknown as { place: { id: string }; compartments: { id: string; n: number }[] };
+    const [a, b, c3, d4] = [...made.compartments].sort((x, y) => x.n - y.n).map((x) => x.id);
+    // list_contents shows the grid a model chooses rows from.
+    const listed = await data(louis, 'list_contents', { place_id: made.place.id });
+    expect(listed.furniture).toEqual({
+      kind: 'grid',
+      columns: 2,
+      rows: 2,
+      compartments: [
+        { id: a, n: 1, row: 1, col: 1 },
+        { id: b, n: 2, row: 1, col: 2 },
+        { id: c3, n: 3, row: 2, col: 1 },
+        { id: d4, n: 4, row: 2, col: 2 },
+      ],
+    });
+    // Any other place answers none.
+    expect((await data(louis, 'list_contents', { place_id: study })).furniture).toBeUndefined();
+
+    // The top row out, its contents to compartment 3, a new row at the bottom.
+    const mug = await createThing(t, louis, home, { name: 'Mug', placeId: b as string });
+    const c = ctx(louis);
+    const d = await data(c, 'update_place', {
+      place_id: made.place.id,
+      layout: { remove_rows: [1], rows: 2, contents_to: c3 },
+      renumber: false,
+    });
+    // The mug's own move line, then the change: the answer names the change.
+    const written = await events(c.requestId);
+    expect(written.map((x) => x.action)).toEqual(['thing.move', 'place.change_layout']);
+    expect(written[1]?.id).toBe(d.audit_event_id);
+    const [moved] = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [mug.id],
+    );
+    expect(moved?.place_id).toBe(c3);
+    const after = await data(louis, 'list_contents', { place_id: made.place.id });
+    expect(after.furniture.compartments.map((x: Answer) => `${x.n}@${x.row},${x.col}`)).toEqual([
+      '3@1,1',
+      '4@1,2',
+      '5@2,1',
+      '6@2,2',
+    ]);
+    ok(await call(t, `/api/v1/audit/${d.audit_event_id}/undo`, { as: louis, body: {} }));
+    expect((await row(b as string))?.name).toBe('Cube 2');
+
+    // Drawers by count: one column, the first kept.
+    const e = ctx(louis);
+    await data(e, 'update_place', {
+      place_id: made.place.id,
+      layout: { kind: 'drawers', rows: 3 },
+      renumber: true,
+    });
+    expect((await row(a as string))?.kind_key).toBe('drawer');
+    expect((await row(a as string))?.name).toBe('Drawer 1');
+    // The second column went to the trash.
+    const [gone] = await own<{ trashed: boolean }>(
+      db,
+      'SELECT deleted_at IS NOT NULL AS trashed FROM public.places WHERE id = $1',
+      [b],
+    );
+    expect(gone?.trashed).toBe(true);
+
+    // Refused, and nothing written: a row it hasn't; a layout with a rename; renumber left out.
+    expect(
+      await refusal(louis, 'update_place', {
+        place_id: made.place.id,
+        layout: { remove_rows: [9] },
+        renumber: false,
+      }),
+    ).toBe('validation');
+    const mixed = ctx(louis);
+    expect(
+      await refusal(mixed, 'update_place', {
+        place_id: made.place.id,
+        fields: { name: 'Chest' },
+        layout: { rows: 4 },
+        renumber: false,
+      }),
+    ).toBe('validation');
+    expect(await events(mixed.requestId)).toHaveLength(0);
+    expect(
+      await refusal(louis, 'update_place', { place_id: made.place.id, layout: { rows: 4 } }),
+    ).toBe('validation');
+    expect(
+      await refusal(talia, 'update_place', {
+        place_id: made.place.id,
+        layout: { rows: 4 },
+        renumber: false,
+      }),
+    ).toBe('forbidden');
+  });
 });
 
 describe('turn_into_boxes', () => {

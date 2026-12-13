@@ -48,6 +48,7 @@ import {
   type ModuleId,
   normaliseInputCode,
   OUTER_SIZE_MAX_CM,
+  PLACE_LAYOUT_KINDS,
   PLACE_LAYOUT_LIMITS,
   PLACE_ORIENTATIONS,
   RACK_FACES,
@@ -822,6 +823,27 @@ export const TOOL_DEFS = Object.freeze({
           thing: thingSummary.optional(),
         }),
       ),
+      // #436: a piece of furniture's grid as it stands, for update_place's `layout`.
+      furniture: z
+        .object({
+          kind: z.enum(PLACE_LAYOUT_KINDS),
+          columns: z.number().int(),
+          rows: z.number().int(),
+          compartments: z.array(
+            z.object({
+              id: uuid,
+              n: z.number().int().describe('Its number, the one on its label'),
+              row: z.number().int().describe('1: the top row'),
+              col: z.number().int().describe('1: the left column'),
+              span: z
+                .object({ rows: z.number().int(), cols: z.number().int() })
+                .optional()
+                .describe('A merged compartment: the rows and columns it covers'),
+            }),
+          ),
+        })
+        .optional()
+        .describe('Furniture with compartments: its grid as it stands, top left first'),
     }),
   }),
   thing_history: tool({
@@ -1167,7 +1189,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down (Custom order, or a top floor); `turn` (where its top went) turns furniture, with `renumber`.',
+      'Change a place: its name, kind, parent, fields, rack or the order inside it. `move` steps it up or down; furniture: `turn` it or change its `layout`, with `renumber`.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -1208,18 +1230,75 @@ export const TOOL_DEFS = Object.freeze({
           .describe('One step up or down: its parent in Custom order, or a floor at the top'),
         // #238 (1.14.4): the app's "Turn it" on furniture made from a template.
         turn: z.enum(TURN_DIRECTIONS).optional(),
+        // #436: the app's "Change layout", as the furniture stands (list_contents shows its grid).
+        layout: z
+          .object({
+            kind: z
+              .enum(PLACE_LAYOUT_KINDS)
+              .optional()
+              .describe(
+                '`grid`: cubes; `levels`: shelves; `drawers` (levels and drawers: one column)',
+              ),
+            rows: z
+              .number()
+              .int()
+              .min(1)
+              .max(PLACE_LAYOUT_LIMITS.count)
+              .optional()
+              .describe('How many rows (levels, drawers) after'),
+            columns: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side).optional(),
+            remove_rows: z
+              .array(z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count))
+              .max(PLACE_LAYOUT_LIMITS.count)
+              .optional()
+              .describe('Rows to take out, 1: the top'),
+            remove_columns: z
+              .array(z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.side))
+              .max(PLACE_LAYOUT_LIMITS.side)
+              .optional()
+              .describe('Columns to take out, 1: the left'),
+            add_at: z
+              .enum(['end', 'start'])
+              .optional()
+              .describe(
+                'New rows go at the bottom (`end`, the default) or the top; new columns at the right or the left. Fewer are taken from the same end.',
+              ),
+            compartment_name: shortText(120)
+              .optional()
+              .describe(
+                'Their names after, e.g. `Drawer {n}`; on another kind, its own by default',
+              ),
+            contents_to: idOrCode
+              .optional()
+              .describe(
+                'A compartment that stays: what is in the ones taken out goes there (default: the furniture itself)',
+              ),
+          })
+          .refine(
+            (l) =>
+              l.kind !== undefined ||
+              l.rows !== undefined ||
+              l.columns !== undefined ||
+              (l.remove_rows?.length ?? 0) > 0 ||
+              (l.remove_columns?.length ?? 0) > 0,
+            { message: 'a kind, a count, or rows or columns to take out' },
+          )
+          .optional(),
         renumber: z.boolean().optional(),
       })
       .refine(
         (i) =>
-          Object.keys(i.fields ?? {}).length > 0 || i.move !== undefined || i.turn !== undefined,
-        { message: 'a field, a move or a turn', path: ['fields'] },
+          Object.keys(i.fields ?? {}).length > 0 ||
+          i.move !== undefined ||
+          i.turn !== undefined ||
+          i.layout !== undefined,
+        { message: 'a field, a move, a turn or a layout', path: ['fields'] },
       )
-      // Renumbering is asked every time furniture turns, as in the app.
-      .refine((i) => (i.turn === undefined) === (i.renumber === undefined), {
-        message: '`turn` and `renumber` together',
-        path: ['renumber'],
-      }),
+      // Renumbering is asked every time furniture turns or changes its layout, as in the app.
+      .refine(
+        (i) => (i.turn === undefined && i.layout === undefined) === (i.renumber === undefined),
+        { message: '`renumber` with `turn` or `layout`, and only then', path: ['renumber'] },
+      ),
     output: writeResult.extend({
       place: placeRef,
       changed_fields: z.array(z.string()),
