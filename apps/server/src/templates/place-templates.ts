@@ -50,6 +50,7 @@ import { codeOf, ruleFor } from '../codes/service.js';
 import { assertClientId, checkVersion } from '../http/conventions.js';
 import { AppError, conflict, forbidden, invalid, notFound, pgErrorOf } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
+import { freedFields, freeOwnCodes } from '../places/freed-codes.js';
 import { lastInCustomOrder } from '../places/order.js';
 import {
   type Ctx,
@@ -1139,12 +1140,8 @@ export async function undoFurnitureCreate(args: UndoArgs): Promise<void> {
       await lastChangedBy(client, event.locationId, { type: 'place', id: changed }, event.at),
     );
   }
-  const { rows: freed } = await client.query<{ code: string }>(
-    `DELETE FROM public.legacy_codes
-      WHERE place_id = ANY ($1::uuid[]) AND source = 'own' AND source_collection = ''
-      RETURNING code`,
-    [ids],
-  );
+  // Freed by place, so Restore from the Trash takes each back (places/freed-codes.ts, #436).
+  const freed = freedFields(await freeOwnCodes(client, ids));
   const trashBatchId = newId();
   await client.query(
     `UPDATE public.places SET deleted_at = now(), trash_batch_id = $2 WHERE id = ANY ($1::uuid[])`,
@@ -1157,11 +1154,11 @@ export async function undoFurnitureCreate(args: UndoArgs): Promise<void> {
   await args.audit({
     action: 'place.trash',
     entity: { type: 'place', id },
-    before: { deleted_at: null, trash_batch_id: null, own_codes: freed.map((r) => r.code).sort() },
+    before: { deleted_at: null, trash_batch_id: null, ...freed.before },
     after: {
       deleted_at: stamped[0]?.deleted_at ?? new Date(),
       trash_batch_id: trashBatchId,
-      own_codes: [],
+      ...freed.after,
     },
   });
 }

@@ -1,0 +1,260 @@
+import type { LightMyRequestResponse } from 'fastify';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { TestApp } from '../../test/app.js';
+import { type TestDb, testDb } from '../../test/db.js';
+import { call, type Person, peopleApp, person } from '../../test/people.js';
+import { createLocation, createThing, eventsOf, type Loc, ok, own } from '../../test/things.js';
+
+// A trashed place gives up its own codes at once (#436, point 4): the place, and every place
+// trashed with it (what was inside it, its compartments), so the same code can go on something
+// else straight away. The place's trash event records which codes each place freed; Restore and
+// Undo take back each one nobody has used since, and say which they couldn't.
+//
+// The household: Ibrahim owns Home.
+
+let db: TestDb;
+let t: TestApp;
+let ibrahim: Person;
+let home: Loc;
+
+beforeAll(async () => {
+  db = await testDb();
+  await db.reset();
+  t = await peopleApp(db);
+  ibrahim = await person(t, db, 'ibrahim');
+  home = await createLocation(t, db, ibrahim, 'household', 'Home');
+});
+
+afterAll(async () => {
+  await t.app.close();
+});
+
+const auditIds = (res: LightMyRequestResponse) =>
+  String(res.headers['x-kept-audit-event'] ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+let serial = 0;
+async function newPlace(name: string, parentId: string | null = null): Promise<string> {
+  serial += 1;
+  return ok(
+    await call(t, `/api/v1/locations/${home.id}/places`, {
+      as: ibrahim,
+      body: { name: `${name} ${serial}`, kindKey: parentId ? 'zone' : 'room', parentId },
+    }),
+    201,
+  ).id as string;
+}
+
+const giveCode = (kind: 'place' | 'thing', id: string, code: string) =>
+  call(t, `/api/v1/${kind}s/${id}/codes`, { as: ibrahim, body: { code } });
+
+const trash = (id: string, body: object = {}) =>
+  call(t, `/api/v1/places/${id}/trash`, { as: ibrahim, body });
+const restore = (id: string) => call(t, `/api/v1/places/${id}/restore`, { as: ibrahim, body: {} });
+const undo = (eventId: string) =>
+  call(t, `/api/v1/audit/${eventId}/undo`, { as: ibrahim, body: {} });
+
+/** The own codes on a place, sorted. */
+const codesOn = async (placeId: string) =>
+  (
+    await own<{ code: string }>(
+      db,
+      `SELECT code FROM public.legacy_codes
+        WHERE place_id = $1 AND source = 'own' ORDER BY code`,
+      [placeId],
+    )
+  ).map((r) => r.code);
+
+const trashEvent = async (placeId: string) =>
+  (await eventsOf(db, home.id, placeId)).filter((e) => e.action === 'place.trash').at(-1);
+
+describe('trashing a place frees its own codes', () => {
+  it('frees them at once, records them per place, and the code can go on a new place', async () => {
+    const shelf = await newPlace('Shelf');
+    ok(await giveCode('place', shelf, 'SH-01'), 201);
+    ok(await giveCode('place', shelf, 'SH-02'), 201);
+    ok(await trash(shelf));
+    expect(await codesOn(shelf)).toEqual([]);
+    const event = await trashEvent(shelf);
+    expect(event?.diff.own_codes).toMatchObject({ before: ['SH-01', 'SH-02'], after: [] });
+    expect(event?.diff.freed_codes?.after).toEqual({ [shelf]: ['SH-01', 'SH-02'] });
+    // The same code, on something new, at once.
+    const again = await newPlace('Shelf again');
+    ok(await giveCode('place', again, 'SH-01'), 201);
+    expect(await codesOn(again)).toEqual(['SH-01']);
+  });
+
+  it('frees the codes of the places trashed with it, and Restore takes them all back', async () => {
+    const room = await newPlace('Study');
+    const desk = await newPlace('Desk', room);
+    const drawer = await newPlace('Drawer', desk);
+    ok(await giveCode('place', room, 'ST-1'), 201);
+    ok(await giveCode('place', desk, 'ST-2'), 201);
+    ok(await giveCode('place', drawer, 'ST-3'), 201);
+    ok(await trash(room, { contents: 'trash' }));
+    expect([
+      ...(await codesOn(room)),
+      ...(await codesOn(desk)),
+      ...(await codesOn(drawer)),
+    ]).toEqual([]);
+    expect((await trashEvent(room))?.diff.freed_codes?.after).toEqual({
+      [room]: ['ST-1'],
+      [desk]: ['ST-2'],
+      [drawer]: ['ST-3'],
+    });
+    // Restoring through a place inside the batch brings back the whole batch, codes and all.
+    const back = ok(await restore(drawer));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(room)).toEqual(['ST-1']);
+    expect(await codesOn(desk)).toEqual(['ST-2']);
+    expect(await codesOn(drawer)).toEqual(['ST-3']);
+    const restored = (await eventsOf(db, home.id, drawer)).filter(
+      (e) => e.action === 'place.restore',
+    );
+    expect(restored.at(-1)?.diff.own_codes).toMatchObject({
+      before: [],
+      after: ['ST-1', 'ST-2', 'ST-3'],
+    });
+  });
+
+  it('a place moved out of the trashed one keeps its codes', async () => {
+    const room = await newPlace('Hall');
+    const hook = await newPlace('Hook', room);
+    ok(await giveCode('place', room, 'HA-1'), 201);
+    ok(await giveCode('place', hook, 'HA-2'), 201);
+    ok(await trash(room, { contents: 'move' }));
+    expect(await codesOn(room)).toEqual([]);
+    expect(await codesOn(hook)).toEqual(['HA-2']);
+  });
+
+  it('Restore says which codes it could not take back, and takes back the rest', async () => {
+    const box = await newPlace('Cupboard');
+    ok(await giveCode('place', box, 'CU-1'), 201);
+    ok(await giveCode('place', box, 'CU-2'), 201);
+    ok(await trash(box));
+    const drill = await createThing(t, ibrahim, home, { name: 'Drill' });
+    ok(await giveCode('thing', drill.id, 'CU-1'), 201);
+    const back = ok(await restore(box));
+    expect(back.codesNotTakenBack).toEqual(['CU-1']);
+    expect(await codesOn(box)).toEqual(['CU-2']);
+    const [onDrill] = await own<{ thing_id: string }>(
+      db,
+      `SELECT thing_id FROM public.legacy_codes WHERE location_id = $1 AND code = 'CU-1'`,
+      [home.id],
+    );
+    expect(onDrill?.thing_id).toBe(drill.id);
+  });
+
+  it('the trash list restores a place batch through one of its things, codes and all', async () => {
+    const shelf = await newPlace('Pantry');
+    ok(await giveCode('place', shelf, 'PA-1'), 201);
+    const jar = await createThing(t, ibrahim, home, { name: 'Jar', placeId: shelf });
+    ok(await trash(shelf, { contents: 'trash' }));
+    const back = ok(await call(t, `/api/v1/things/${jar.id}/restore`, { as: ibrahim, body: {} }));
+    expect(back.restored).toEqual(expect.arrayContaining([shelf, jar.id]));
+    expect(await codesOn(shelf)).toEqual(['PA-1']);
+  });
+});
+
+describe('Undo of a trash', () => {
+  it('takes back the codes nobody used since, and says which it could not', async () => {
+    const room = await newPlace('Attic');
+    const chest = await newPlace('Chest', room);
+    ok(await giveCode('place', room, 'AT-1'), 201);
+    ok(await giveCode('place', chest, 'AT-2'), 201);
+    const res = await trash(room, { contents: 'trash' });
+    ok(res);
+    const [eventId] = auditIds(res);
+    const other = await newPlace('Garage shelf');
+    ok(await giveCode('place', other, 'AT-2'), 201);
+    const done = ok(await undo(eventId as string));
+    expect(done.codesNotTakenBack).toEqual(['AT-2']);
+    expect(await codesOn(room)).toEqual(['AT-1']);
+    expect(await codesOn(chest)).toEqual([]);
+    expect(await codesOn(other)).toEqual(['AT-2']);
+    const undone = (await eventsOf(db, home.id, room)).filter((e) => e.undo_of === eventId);
+    expect(undone[0]?.diff.own_codes).toMatchObject({ before: [], after: ['AT-1'] });
+  });
+
+  it('takes them all back when they are still free', async () => {
+    const shelf = await newPlace('Shed');
+    ok(await giveCode('place', shelf, 'SD-1'), 201);
+    const res = await trash(shelf);
+    const [eventId] = auditIds(res);
+    const done = ok(await undo(eventId as string));
+    expect(done.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(shelf)).toEqual(['SD-1']);
+  });
+});
+
+describe('a trash recorded before codes were freed', () => {
+  /** A trash as 1.14.15 recorded it: the codes stayed on the place, the event has no field. */
+  async function oldTrash(code: string) {
+    const shelf = await newPlace('Old shelf');
+    ok(await giveCode('place', shelf, code), 201);
+    const res = await trash(shelf);
+    const [eventId] = auditIds(res);
+    await own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', $2, $3)`,
+      [home.id, code, shelf],
+    );
+    await own(
+      db,
+      `UPDATE public.audit_events SET diff = diff - 'freed_codes' - 'own_codes' WHERE id = $1`,
+      [eventId],
+    );
+    return { shelf, eventId: eventId as string };
+  }
+
+  it('restores, its codes still on it', async () => {
+    const { shelf } = await oldTrash('OLD-1');
+    const back = ok(await restore(shelf));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(shelf)).toEqual(['OLD-1']);
+  });
+
+  it('undoes, its codes still on it', async () => {
+    const { shelf, eventId } = await oldTrash('OLD-2');
+    const done = ok(await undo(eventId));
+    expect(done.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(shelf)).toEqual(['OLD-2']);
+  });
+});
+
+describe('furniture made from a template, undone', () => {
+  it('Restore from the Trash takes back the codes the Undo freed', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: {
+        template: { builtin: 'chest' },
+        name: 'Dresser',
+        count: 2,
+        code: 'DR',
+        codePattern: '{parent}-{n}',
+      },
+    });
+    const out = ok(res, 201) as unknown as {
+      place: { id: string };
+      compartments: { id: string; n: number }[];
+    };
+    const [eventId] = auditIds(res);
+    ok(await undo(eventId as string));
+    expect(await codesOn(out.place.id)).toEqual([]);
+    const event = await trashEvent(out.place.id);
+    const drawers = [...out.compartments].sort((a, b) => a.n - b.n).map((c) => c.id);
+    expect(event?.diff.freed_codes?.after).toEqual({
+      [out.place.id]: ['DR'],
+      [drawers[0] as string]: ['DR-1'],
+      [drawers[1] as string]: ['DR-2'],
+    });
+    const back = ok(await restore(out.place.id));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(out.place.id)).toEqual(['DR']);
+    expect(await codesOn(drawers[0] as string)).toEqual(['DR-1']);
+    expect(await codesOn(drawers[1] as string)).toEqual(['DR-2']);
+  });
+});
