@@ -207,6 +207,7 @@ export const AUDIT_ACTIONS = [
   'person.merge',
   'person.update',
   'place.arrange',
+  'place.change_layout',
   'place.codes',
   'place.convert_to_container',
   'place.create',

@@ -14,6 +14,10 @@ import type pg from 'pg';
 // where it is; the answer names it. A trash recorded before this (1.14.15 and before) has neither
 // field: its codes never left the place, and nothing is taken back.
 //
+// A layout change (#436, templates/furniture.ts) takes compartments out the same way: its
+// `place.change_layout` event records the batch they went to the trash in (`removed_batch`) and
+// their codes (`freed_codes`), so a Restore from the Trash takes them back as it does a trash's.
+//
 // Things are not affected: a trashed thing keeps its codes, and has a delete for good.
 
 /** Codes by place id. */
@@ -63,8 +67,9 @@ export function freedCodesOf(value: unknown): FreedCodes {
 }
 
 /**
- * The `freed_codes` of the trash event that stamped `batch` in `locationId` ({} without one):
- * written in the same transaction as the places' `deleted_at`, so at the same instant (as
+ * The `freed_codes` of the event that stamped `batch` in `locationId` ({} without one): a trash
+ * (`trash_batch_id`), or a layout change that took compartments out (`removed_batch`, #436).
+ * Written in the same transaction as the places' `deleted_at`, so at the same instant (as
  * trash/service.ts finds who trashed a batch).
  */
 export async function freedByBatch(
@@ -76,10 +81,12 @@ export async function freedByBatch(
   if (!batch || !deletedAt) return {};
   const { rows } = await client.query<{ freed: unknown }>(
     `SELECT e.diff->'freed_codes'->'after' AS freed FROM public.audit_events e
-      WHERE e.location_id = $1 AND e.action = 'place.trash'
+      WHERE e.location_id = $1
         AND e.at BETWEEN $3::timestamptz - interval '1 second'
                      AND $3::timestamptz + interval '1 second'
-        AND e.diff->'trash_batch_id'->>'after' = $2::text
+        AND ((e.action = 'place.trash' AND e.diff->'trash_batch_id'->>'after' = $2::text)
+          OR (e.action = 'place.change_layout'
+              AND e.diff->'removed_batch'->>'after' = $2::text))
       ORDER BY e.at DESC LIMIT 1`,
     [locationId, batch, deletedAt],
   );

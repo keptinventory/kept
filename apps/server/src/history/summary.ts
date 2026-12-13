@@ -96,6 +96,8 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
   'place.turn': (p) => `Turned ${p.name}`,
   'place.merge_compartments': (p) => `Merged compartments of ${p.name}`,
   'place.split': (p) => `Split a compartment of ${p.name}`,
+  // #436: rows, columns, levels or drawers added or taken out, or another kind.
+  'place.change_layout': (p) => `Changed the layout of ${p.name}`,
   // D236: a service line took the consumable off the shelf, or gave it back.
   'thing.stock_use': (p) => `Used ${p.name} in a service of ${p.service}`,
   'thing.stock_return': (p) => `Put ${p.name} back from a service of ${p.service}`,

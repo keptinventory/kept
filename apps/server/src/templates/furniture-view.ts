@@ -106,6 +106,8 @@ export const FurnitureViewSchema = z.object({
       /** Its first own code, if any. */
       code: z.string().nullable(),
       things: z.number().int(),
+      /** Its live child places (#436: what a layout change would move out of it). */
+      places: z.number().int(),
     }),
   ),
 });
@@ -129,13 +131,16 @@ export async function furnitureViewOf(
     cell: unknown;
     short_code: string | null;
     things: number;
+    places: number;
   }>(
     `SELECT p.id, p.name, p.cell,
             (SELECT s.code FROM public.short_ids s
               WHERE s.place_id = p.id AND s.is_primary AND s.state = 'assigned' LIMIT 1)
               AS short_code,
             (SELECT count(*) FROM public.things t
-              WHERE t.place_id = p.id AND t.deleted_at IS NULL)::int AS things
+              WHERE t.place_id = p.id AND t.deleted_at IS NULL)::int AS things,
+            (SELECT count(*) FROM public.places k
+              WHERE k.parent_id = p.id AND k.deleted_at IS NULL)::int AS places
        FROM public.places p
       WHERE p.parent_id = $1 AND p.deleted_at IS NULL AND p.cell IS NOT NULL
       ORDER BY p.sort, p.id`,
@@ -161,6 +166,7 @@ export async function furnitureViewOf(
       shortCode: r.short_code,
       code: c.codes[0] ?? null,
       things: r.things,
+      places: r.places,
     });
   }
   const { compartmentName, codePattern, orientation, ...size } = layout;

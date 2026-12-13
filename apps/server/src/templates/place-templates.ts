@@ -145,7 +145,7 @@ const patternHint = (pattern: string, code: boolean): string | null => {
   return problem ? (PATTERN_HINTS[problem.reason] ?? 'Check the pattern.') : null;
 };
 
-const NamePattern = z
+export const NamePattern = z
   .string()
   .trim()
   .min(1)
