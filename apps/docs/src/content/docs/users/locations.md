@@ -29,12 +29,12 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   in the app, offline, in exports and for AI apps. Floors come first, in their own order. On a
   place, **Display → Things: sort by** orders its things; its places stay A to Z.
 - **Your own order:** on a place, **Manage → Order of the places here → Custom order** puts the
-  places inside it in the order you choose: drag one by its handle, or use **Move up** and
-  **Move down** on each (keyboard and screen readers too). **A to Z** comes back any time, and
+  places inside it in the order you choose: drag one by its handle, or use the up and down arrows
+  beside it (keyboard and screen readers too). **A to Z** comes back any time, and
   switching to **Custom order** again brings your order back. The tree, the map, exports and AI
   apps follow it.
 - **Order of the floors:** on a location's page, **Order of the floors** sets the order of the
-  floors at its top the same way: drag one, or use **Move up** and **Move down**. The map stacks
+  floors at its top the same way: drag one, or use the up and down arrows beside it. The map stacks
   them in that order, the first is the ground floor. The other places at the top of a location
   stay A to Z. It shows once there are two floors, for anyone who can edit there.
 - **Turn places into boxes…** on a place's **Manage** lists the places inside it: tick some, or
@@ -179,7 +179,7 @@ A cube insert or a removed shelf makes two or more compartments one.
 **Change layout…** on the furniture's page, when a cube shelf gets another row, a bookcase loses a
 shelf, or cubes become drawers.
 
-- **Its compartments are:** **Cubes**, **Shelves** or **Drawers**. Shelves and drawers are one
+- **Its compartments are**: **Cubes**, **Shelves** or **Drawers**. Shelves and drawers are one
   column, so going from cubes to drawers keeps one column of them.
 - **Size:** cubes **Across** and **Up**, or how many shelves or drawers, as it stands now.
 - **New rows go** **At the bottom** or **At the top**, and new columns **At the right** or **At
