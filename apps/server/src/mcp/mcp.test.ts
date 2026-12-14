@@ -464,6 +464,80 @@ describe('/mcp names a new shop or person over a token', () => {
     expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
   });
 
+  it('log_fuel with a new station makes it, audited as the token, with the fill’s time and missed fill (#745, #746)', async () => {
+    const w = await writer();
+    const car = await createThing(t, louis, home, { name: 'Token car' });
+    const fill = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 38.5,
+      unit: 'L',
+      vendor: 'Misr Petroleum Nasr City',
+      taken_at: '2026-12-09T19:40:00+02:00',
+      missed_before: true,
+    });
+    const vendor = await vendorNamed('Misr Petroleum Nasr City');
+    expect(vendor).toBeDefined();
+    expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
+    const [row] = await own<{ vendor_id: string; taken_at: Date; missed_before: boolean }>(
+      db,
+      'SELECT vendor_id, taken_at, missed_before FROM public.fuel_entries WHERE id = $1',
+      [fill.fill_id],
+    );
+    expect(row?.vendor_id).toBe(vendor);
+    expect(row?.taken_at.toISOString()).toBe('2026-12-09T17:40:00.000Z');
+    expect(row?.missed_before).toBe(true);
+  });
+
+  it('log_fuel names a station Kept has under another spelling: the same vendor, no second vendor.create', async () => {
+    const w = await writer();
+    const car = await createThing(t, louis, home, { name: 'Second fill car' });
+    const first = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 30,
+      unit: 'L',
+      vendor: 'Total Energies Maadi',
+    });
+    const second = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 25,
+      unit: 'L',
+      vendor: '  total energies maadi ',
+    });
+    const vendor = await vendorNamed('Total Energies Maadi');
+    expect(vendor).toBeDefined();
+    expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
+    const rows = await own<{ vendor_id: string }>(
+      db,
+      'SELECT vendor_id FROM public.fuel_entries WHERE id = ANY($1::uuid[]) ORDER BY taken_at',
+      [[first.fill_id, second.fill_id]],
+    );
+    expect(rows).toEqual([{ vendor_id: vendor }, { vendor_id: vendor }]);
+  });
+
+  it('log_fuel is not offered to a viewer’s read token, and refused to it with the new fields', async () => {
+    const read = await connect((await token(talia, 'read', [home.id])).secret);
+    expect((await read.listTools()).tools.map((x) => x.name)).not.toContain('log_fuel');
+    const car = await createThing(t, louis, home, { name: 'Viewer token car' });
+    // A tool the token isn't offered is no tool at all to it.
+    await expect(
+      read.callTool({
+        name: 'log_fuel',
+        arguments: {
+          thing_id: car.id,
+          amount: 5,
+          unit: 'L',
+          vendor: 'Viewer Token Station',
+          taken_at: '2026-12-01T10:00:00Z',
+          missed_before: true,
+        },
+      }),
+    ).rejects.toThrow(/log_fuel not found/);
+    expect(await vendorNamed('Viewer Token Station')).toBeUndefined();
+    expect(
+      await own(db, 'SELECT 1 FROM public.fuel_entries WHERE thing_id = $1', [car.id]),
+    ).toEqual([]);
+  });
+
   it('add_thing for someone Kept has no person for makes the person, audited as the token', async () => {
     const w = await writer();
     await w.run('add_thing', { items: [{ name: 'Scarf', belongs_to: 'Murdock' }] });

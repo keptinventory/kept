@@ -31,11 +31,11 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   Reihenfolge. Auf einem Ort ordnet **Anzeige → Gegenstände: sortieren nach** dessen
   Gegenstände; seine Orte bleiben A bis Z.
 - **Eigene Reihenfolge:** Auf einem Ort setzt **Verwalten → Reihenfolge der Orte hier → Eigene Reihenfolge** die
-  Orte darin in die Reihenfolge, die du wählst: zieh einen am Griff, oder nimm **Nach oben** und
-  **Nach unten** auf jedem (auch mit Tastatur und Screenreader). **A bis Z** kommt jederzeit zurück, und wenn du wieder auf **Eigene Reihenfolge**
+  Orte darin in die Reihenfolge, die du wählst: zieh einen am Griff, oder nimm die Pfeile nach oben
+  und unten daneben (auch mit Tastatur und Screenreader). **A bis Z** kommt jederzeit zurück, und wenn du wieder auf **Eigene Reihenfolge**
   wechselst, kommt deine Reihenfolge zurück. Der Baum, die Karte, Exporte und KI-Apps folgen ihr.
 - **Reihenfolge der Etagen:** Auf der Seite eines Standorts setzt **Reihenfolge der Etagen** die
-  Reihenfolge der Etagen ganz oben, genauso: zieh eine, oder nimm **Nach oben** und **Nach unten**.
+  Reihenfolge der Etagen ganz oben, genauso: zieh eine, oder nimm die Pfeile nach oben und unten daneben.
   Die Karte stapelt sie in dieser Reihenfolge, die erste ist das Erdgeschoss. Die übrigen Orte ganz
   oben in einem Standort bleiben A bis Z. Der Knopf erscheint ab zwei Etagen, für alle, die dort
   bearbeiten dürfen.
@@ -175,7 +175,7 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
 
 **Aufteilung ändern…** auf der Seite des Möbels, wenn ein Würfelregal eine Reihe dazubekommt, ein Bücherregal ein Brett verliert oder aus Fächern Schubladen werden.
 
-- **Seine Fächer sind:** **Fächer**, **Regale** oder **Schubladen**. Regale und Schubladen sind eine Spalte; aus Fächern werden Schubladen in einer Spalte.
+- **Seine Fächer sind**: **Fächer**, **Regale** oder **Schubladen**. Regale und Schubladen sind eine Spalte; aus Fächern werden Schubladen in einer Spalte.
 - **Größe:** Fächer **Breit** und **Hoch**, oder wie viele Regale oder Schubladen, so wie es jetzt steht.
 - **Neue Reihen kommen** **Unten** oder **Oben**, neue Spalten **Rechts** oder **Links**. Wird es kleiner, fallen Reihen und Spalten am selben Ende weg.
 - **Seine Fächer** wird jedes Mal gefragt, wie beim Drehen. **Neu nummerieren** zählt sie wieder von oben links, jedes mit Nummer, Name und Code der Stelle, an der es jetzt steht; ein Code, dessen Stelle wegfällt, wird frei. **Codes behalten** behält jede Nummer, jeden Namen und Code und nummeriert neue Fächer danach.

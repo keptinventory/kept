@@ -30,10 +30,10 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   orden. En un lugar, **Visualización → Objetos: ordenar por** ordena sus
   objetos; sus lugares se quedan **De la A a la Z**.
 - **Tu propio orden:** en un lugar, **Gestionar → Orden de los lugares aquí → Orden personalizado** pone los
-  lugares de dentro en el orden que elijas: arrastra uno por su asa, o usa **Subir** y **Bajar** en cada uno (también con el teclado y lectores de pantalla). **De la A a la Z**
+  lugares de dentro en el orden que elijas: arrastra uno por su asa, o usa las flechas arriba y abajo que tiene al lado (también con el teclado y lectores de pantalla). **De la A a la Z**
   vuelve en cualquier momento, y cambiar a **Orden personalizado** otra vez trae tu orden de vuelta. El árbol, el mapa, las exportaciones y las apps de IA lo siguen.
 - **Orden de los pisos:** en la página de una ubicación, **Orden de los pisos** fija el orden de los
-  pisos de su nivel superior de la misma forma: arrastra uno, o usa **Subir** y **Bajar**. El mapa los
+  pisos de su nivel superior de la misma forma: arrastra uno, o usa las flechas arriba y abajo que tiene al lado. El mapa los
   apila en ese orden, el primero es la planta baja. Los demás lugares del nivel superior de una
   ubicación se quedan **De la A a la Z**. Aparece cuando hay dos pisos, para quien puede editar ahí.
 - **Convierte lugares en cajas…** en el **Gestionar** de un lugar lista los lugares de dentro: marca algunos, o
@@ -159,7 +159,7 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
 
 **Cambiar distribución…** en la página del mueble, cuando una estantería de cubos gana una fila, una librería pierde un estante o los cubos pasan a ser gavetas.
 
-- **Sus compartimentos son:** **Cubos**, **Estantes** o **Gavetas**. Los estantes y las gavetas son una columna, así que pasar de cubos a gavetas deja una columna.
+- **Sus compartimentos son**: **Cubos**, **Estantes** o **Gavetas**. Los estantes y las gavetas son una columna, así que pasar de cubos a gavetas deja una columna.
 - **Tamaño:** cubos de **Ancho** y **Alto**, o cuántos estantes o gavetas, tal como está ahora.
 - **Las filas nuevas van** **Abajo** o **Arriba**, y las columnas nuevas **A la derecha** o **A la izquierda**. Al hacerlo más pequeño, filas y columnas salen por ese mismo extremo.
 - **Sus compartimentos** se pregunta cada vez, como al girar. **Renumerar** los cuenta de nuevo desde arriba a la izquierda, cada uno con el número, el nombre y el código de donde queda ahora; se libera el código cuyo lugar desaparece. **Mantén los códigos** conserva cada número, nombre y código, y numera los compartimentos nuevos después.

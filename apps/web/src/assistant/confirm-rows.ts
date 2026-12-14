@@ -18,6 +18,8 @@ export type Val =
   | { t: 'path'; v: string[]; isNew?: boolean }
   | { t: 'num'; v: number; unit?: string }
   | { t: 'date'; v: string }
+  /** An instant shown as its day and time (a fill's taken_at, #746). */
+  | { t: 'at'; v: string }
   | { t: 'money'; amount: string; currency: string }
   | { t: 'yes'; v: boolean }
   | { t: 'list'; v: string[] }
@@ -114,6 +116,7 @@ export type FieldKey =
   | 'amount'
   | 'cost'
   | 'full'
+  | 'missedBefore'
   | 'value'
   | 'until'
   | 'delta'
@@ -677,12 +680,20 @@ export function rowsOf(p: Proposal): CardRow[] {
       return [{ ...base, verb: 'service', target: target(a.thing_id ?? a.place_id), fields }];
     }
     case 'log_fuel': {
+      // #746: when the fill happened, to the minute, when the call says (else it's now).
+      const at = str(a.taken_at);
+      if (at) push('when', { t: 'at', v: at });
       const amount = num(a.amount);
       if (amount !== undefined)
         push('amount', { t: 'num', v: amount, ...(str(a.unit) ? { unit: str(a.unit) } : {}) });
       push('cost', money(a.cost));
       if (typeof a.full === 'boolean') push('full', { t: 'yes', v: a.full });
+      if (typeof a.missed_before === 'boolean')
+        push('missedBefore', { t: 'yes', v: a.missed_before });
+      // #745: the station, by the name the fill is logged with.
+      push('vendor', text(a.vendor));
       if (num(a.reading) !== undefined) push('reading', { t: 'num', v: num(a.reading) as number });
+      push('notes', text(a.note));
       return [{ ...base, verb: 'fuel', target: target(a.thing_id), fields }];
     }
     case 'tag_things': {

@@ -166,7 +166,7 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
       case 'status':
         return t`Status`;
       case 'vendor':
-        return t`Done by`;
+        return verb === 'fuel' ? t`Station` : t`Done by`;
       case 'total':
         return t`Total`;
       case 'lines':
@@ -177,6 +177,8 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`Cost`;
       case 'full':
         return t`Full tank`;
+      case 'missedBefore':
+        return t`Missed a fill-up before this one`;
       case 'value':
         return t`Reading`;
       case 'until':
@@ -394,6 +396,8 @@ function ValueView({ v }: { v: Val }) {
       );
     case 'date':
       return <span>{f.day(v.v)}</span>;
+    case 'at':
+      return <span className="tabular-nums">{f.dateTime(v.v)}</span>;
     case 'money':
       return (
         <span className="font-mono text-[13px] tabular-nums">{money(v.amount, v.currency)}</span>

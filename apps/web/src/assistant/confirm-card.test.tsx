@@ -119,3 +119,68 @@ describe('a card with a layout that takes compartments out', () => {
     expect(screen.queryByText(reason)).toBeNull();
   });
 });
+
+describe('a fill’s card (#745, #746)', () => {
+  const LOC = '0192f0c3-7c55-7000-8000-000000000001';
+  const CAR = '0192f0c3-7c55-7000-8000-000000000007';
+  const fill: Proposal = {
+    id: 'p2',
+    batchId: 'b2',
+    turnId: 't2',
+    locationId: LOC,
+    tool: 'log_fuel',
+    args: {
+      thing_id: CAR,
+      amount: 40,
+      unit: 'L',
+      vendor: 'Wataniya Heliopolis',
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+    },
+    argsHash: '0',
+    before: {},
+    refs: {
+      [LOC]: { kind: 'location', name: 'Home', path: [] },
+      [CAR]: { kind: 'thing', name: 'Corolla', path: [] },
+    },
+    status: 'open',
+    expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+  };
+
+  const show = async (p: Proposal) => {
+    const root = createRootRoute({
+      component: () => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ConfirmCard proposals={[p]} />
+        </QueryClientProvider>
+      ),
+    });
+    await renderUI(
+      <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />,
+    );
+  };
+
+  it('shows the station, the time of the fill and that a fill before it is missing', async () => {
+    await show(fill);
+    expect(await screen.findByText('Station')).toBeVisible();
+    expect(screen.getByText('Wataniya Heliopolis')).toBeVisible();
+    expect(screen.queryByText('Done by')).toBeNull();
+    // The day and the time, in the tests' zone (Africa/Cairo), not the day alone.
+    expect(screen.getByText(/Dec\s10\D+08:15/)).toBeVisible();
+    expect(screen.getByText('Missed a fill-up before this one')).toBeVisible();
+  });
+
+  it('shows an old fill’s year with its time, and the fill’s note', async () => {
+    await show({
+      ...fill,
+      args: {
+        ...fill.args,
+        taken_at: '2023-03-05T10:00:00+02:00',
+        note: 'Receipt from the glovebox',
+      },
+    });
+    expect(await screen.findByText(/Mar\s5,\s2023\D+10:00/)).toBeVisible();
+    expect(screen.getByText('Notes')).toBeVisible();
+    expect(screen.getByText('Receipt from the glovebox')).toBeVisible();
+  });
+});

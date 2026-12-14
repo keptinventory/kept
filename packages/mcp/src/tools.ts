@@ -1735,10 +1735,12 @@ export const TOOL_DEFS = Object.freeze({
     name: 'log_fuel',
     title: 'Log fuel',
     description:
-      'Record a fill-up: the amount, its unit, the cost, whether it was full, and the odometer.',
+      'Record a fill-up: the amount, its unit, the cost, whether it was full, the odometer, the station, when, whether a fill before it was missed, and a note.',
     scope: 'write',
     module: 'fuel',
     since: 5,
+    // #745, #746: the fill form's station, time, "I missed a fill-up before this one" and note,
+    // with the route's limits (fuel/routes.ts Station and Note: trimmed, then 120 and 500).
     input: z.object({
       location_id: locationId,
       thing_id: idOrCode,
@@ -1747,6 +1749,10 @@ export const TOOL_DEFS = Object.freeze({
       cost: money.optional(),
       full: z.boolean().optional(),
       reading: z.number().finite().nonnegative().optional(),
+      vendor: z.string().trim().max(120).optional(),
+      taken_at: isoDateTime.optional(),
+      missed_before: z.boolean().optional(),
+      note: z.string().trim().max(500).optional(),
     }),
     output: writeResult.extend({ fill_id: uuid }),
   }),
