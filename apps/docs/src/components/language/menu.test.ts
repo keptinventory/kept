@@ -12,6 +12,7 @@ const LANGUAGES = [
   ['es', 'Español'],
   ['fr', 'Français'],
   ['it', 'Italiano'],
+  ['pl', 'Polski'],
   ['uk', 'Українська'],
   ['vi', 'Tiếng Việt'],
   ['zh', '简体中文'],

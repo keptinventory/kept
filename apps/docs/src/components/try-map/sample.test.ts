@@ -218,7 +218,7 @@ describe('the Try the map sample home', () => {
 });
 
 describe('the sample home in the other languages', () => {
-  const OTHERS: OtherLang[] = ['de', 'es', 'fr', 'it', 'uk', 'vi', 'zh'];
+  const OTHERS: OtherLang[] = ['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'];
   const en = sampleHome('en', TODAY);
   const shape = (s: typeof en) => ({
     rooms: s.view.rooms.map((r) => [r.id, r.levelId, r.layout]),
