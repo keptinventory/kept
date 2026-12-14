@@ -25,7 +25,7 @@ lewej, a skróty i Statystyki po prawej.
 - **Ostatnia aktywność**: 3 ostatnie wpisy na telefonie, 5 na komputerze; **Dodane**,
   **Przeniesione** i **Sprawdzone** zawężają listę, a **Cała aktywność** otwiera pełną listę.
   **Zdjęcia do przejrzenia** pokazuje, co czeka w Odebranych.
-- **Statystyki** (tam, gdzie włączony jest moduł Pieniądze i wydatki): ile wydałeś na przedmioty od
+- **Statystyki** (tam, gdzie włączony jest moduł Pieniądze i wydatki): Twoje wydatki na przedmioty od
   początku tego roku, wraz z poprzednimi latami, i wartość tego, co masz. Każda waluta w osobnym
   wierszu, nigdy nie przeliczana. Statystyki podają, które lokalizacje pomijają.
 

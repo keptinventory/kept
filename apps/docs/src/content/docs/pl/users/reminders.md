@@ -77,7 +77,7 @@ o tym mówi.
 - Tam, gdzie jesteś przeglądającym, dostajesz tylko powiadomienia o dołączaniu i odchodzeniu
   członków.
 - Tam, gdzie jesteś członkiem, Kept na początek wysyła tylko powiadomienia o pożyczeniach, które
-  sam zapisujesz: włącz tam to, czego chcesz.
+  samodzielnie zapisujesz: włącz tam to, czego chcesz.
 
 ## Konfiguracja kanałów
 
@@ -115,7 +115,7 @@ i dodaj nowy.
 
 **Pożycz** przedmiot (albo część ilości) członkowi lub kontaktowi, z terminem zwrotu i zdjęciami
 stanu. Kept nigdy nie pisze do osoby, której pożyczasz; **Skopiuj przypomnienie** daje Ci tekst, który
-wyślesz sam. Pudełko idzie razem z całą zawartością, każdy przedmiot w osobnym wierszu. Zobacz
+wyślesz samodzielnie. Pudełko idzie razem z całą zawartością, każdy przedmiot w osobnym wierszu. Zobacz
 [Zestawy i przekazania](/pl/users/kits/).
 
 ## Powiązane

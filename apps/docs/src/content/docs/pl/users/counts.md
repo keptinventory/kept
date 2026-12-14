@@ -30,7 +30,7 @@ dodać do zakładek albo zapisać jako widok.
 |---|---|
 | Znalezione | Odczytane podczas inwentaryzacji: oznaczone jako widziane |
 | Brakuje | Na liście, nieodczytane i nieoznaczone jako „nie ma tu” |
-| Znalezione gdzie indziej | Odczytane tutaj, ale według Kept było gdzie indziej, i tam je zostawiłeś |
+| Znalezione gdzie indziej | Odczytane tutaj, ale według Kept było gdzie indziej, i tam zostało |
 | Przeniesione tutaj | Znalezione gdzie indziej i przeniesione tutaj |
 | Oznaczone jako „nie ma tu” | Wybrane w podsumowaniu |
 | Pożyczone komuś, W naprawie, W koszu | Nigdy nie brakuje: są gdzie indziej z powodu, który Kept zna |
@@ -56,12 +56,12 @@ tak je zachowuje.
 Inwentaryzacja miejsca, w którym są inne miejsca (albo całej lokalizacji), ma **obszary**: samo
 miejsce i każde miejsce w środku. Obszar, w którym niczego nie odczytano, trafia do grupy **Niepoliczone**:
 jego przedmioty są wypisane pod „Niepoliczone: Tylna półka”, a nie pod „Brakuje”. Jeśli
-sprawdziłeś i tych przedmiotów naprawdę tam nie było, stuknij **Sprawdzone**: trafią do „Brakuje”.
+po sprawdzeniu tych przedmiotów naprawdę tam nie ma, stuknij **Sprawdzone**: trafią do „Brakuje”.
 
 ## Liczenie w sztukach
 
 Przedmiot z ilością (6 puszek) liczy się w całości, gdy odczytana zostanie jego etykieta. Użyj
-**−** i **+** w jego wierszu, żeby podać, ile znalazłeś. Jeśli znalazłeś mniej, wybierz dla niego
+**−** i **+** w jego wierszu, żeby podać, ile sztuk znaleziono. Jeśli znaleziono mniej, wybierz dla niego
 **Oznacz resztę jako „Nie ma tu”**: reszta zostaje wydzielona jako osobny wiersz, oznaczony jako
 „nie ma tu”, tak jak przy sprawdzaniu pudełka. Cofnięcie łączy je z powrotem.
 
@@ -78,7 +78,7 @@ dołączano przez kilka dni, zostaje otwarta, dopóki ktoś jej nie zakończy.
 
 Ekran rozpoczęcia inwentaryzacji mówi, ile przedmiotów w danym miejscu ma etykiety („Etykiety ma
 62% przedmiotów w tym miejscu”), z przyciskiem **Drukuj etykiety dla pozostałych**. Przedmiotu bez
-etykiety nigdy nie brakuje: zaznacz go w podsumowaniu, jeśli go widziałeś.
+etykiety nigdy nie brakuje: zaznacz go w podsumowaniu, jeśli był na miejscu.
 
 ## Planowane inwentaryzacje
 

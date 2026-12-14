@@ -61,7 +61,7 @@ szarą dla wszystkiego innego.
 - **Latarka** pojawia się w telefonach, które ją mają (Android).
 
 Zamknij aplikację, odśwież ją albo pozwól, żeby padła bateria: sesja zostaje w telefonie.
-**Skanuj → Wznów sesję** podejmuje ją od miejsca, w którym przerwałeś.
+**Skanuj → Wznów sesję** podejmuje ją od miejsca, w którym została przerwana.
 
 ## Zakończ i zapisz
 
@@ -70,7 +70,7 @@ Zamknij aplikację, odśwież ją albo pozwól, żeby padła bateria: sesja zost
 - **Znalezione**: oznaczone jako widziane, z godziną odczytu każdej etykiety.
 - **Brakuje**: domyślnie zostają bez zmian. Wybierz **Oznacz jako „Nie ma tu”** przy każdym albo
   **Oznacz wszystkie jako „Nie ma tu”**.
-- **Bez etykiety**: przedmioty z listy, które nie mają etykiety. Zaznacz te, które widziałeś.
+- **Bez etykiety**: przedmioty z listy, które nie mają etykiety. Zaznacz te, które są na miejscu.
 - **Znalezione gdzie indziej** i **W innej lokalizacji**: zostają bez zmian albo **Przenieś tutaj**.
 - **Niedopasowane**: puste etykiety i kody, które pasują do kilku przedmiotów. Każda pusta etykieta
   ma przycisk **Przypisz**: nowe pudełko, istniejący przedmiot albo istniejące miejsce. Naklej puste

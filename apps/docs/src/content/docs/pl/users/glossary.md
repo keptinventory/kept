@@ -202,8 +202,8 @@ etykietę. Taśma do etykieciarki to nośnik etykiet.
 **Przedmiot**: wszystko, czego pilnujesz: wiertarka, samochód, pudełko z kablami.
 
 **Kosz**: miejsce, w którym przedmioty przeniesione do kosza czekają 30 dni. Członkowie i wyższe
-role je przywracają; administratorzy usuwają je na zawsze. Kody miejsca przeniesionego do kosza od
-razu można użyć ponownie; **Przywróć** odzyskuje każdy z nich, chyba że w międzyczasie zajęło go
+role je przywracają; administratorzy usuwają je na zawsze. Kodów miejsca przeniesionego do kosza
+można od razu użyć ponownie; **Przywróć** odzyskuje każdy z nich, chyba że w międzyczasie zajęło go
 coś innego.
 
 ## U

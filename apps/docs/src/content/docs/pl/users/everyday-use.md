@@ -48,7 +48,7 @@ wyłączony w lokalizacji, się nie pokazują.
 
 **Dodawanie**, środkowa karta na telefonie, zapisuje przedmiot ze zdjęcia w miejscu, które pokazuje
 plakietka u góry. Zapisany bez nazwy, zaczyna jako szkic i czeka w Odebranych; z dostawcą AI Kept
-nadaje mu nazwę na podstawie zdjęcia. Przedmiot, któremu sam nadasz nazwę, zostaje zapisany tak,
+nadaje mu nazwę na podstawie zdjęcia. Przedmiot, któremu samodzielnie nadasz nazwę, zostaje zapisany tak,
 jak jest, a wartości, które AI dla niego odczyta, czekają w Odebranych jako sugestie.
 
 ### Co oznacza Szkic

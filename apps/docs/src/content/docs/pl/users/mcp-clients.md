@@ -57,8 +57,8 @@ bezpieczniej jest utworzyć osobny token dla każdej lokalizacji.
 Token, czyli `kpt_` i dwie części, pojawia się **tylko raz**, z przyciskiem **Kopiuj**. Kept zapisuje
 tylko jego odcisk, więc zgubionego tokenu nie da się pokazać ponownie: unieważnij go i utwórz nowy.
 
-W lokalizacji, która wymaga weryfikacji dwuetapowej, token działa tylko wtedy, gdy utworzysz go po
-zalogowaniu drugim składnikiem.
+W lokalizacji, która wymaga uwierzytelniania dwuskładnikowego, token działa tylko wtedy, gdy
+utworzysz go po zalogowaniu drugim składnikiem.
 
 ## Połącz klienta tokenem
 
@@ -99,7 +99,7 @@ Cię ponownie; Kept sprawdza Twoją zgodę przy każdym wywołaniu, więc **Unie
 **Ustawienia → Połączenia** działa od razu.
 
 Aplikacja musi zalogować się ponownie po wszystkim, co wylogowuje Twoje inne urządzenia: **Wyloguj się
-ze wszystkich innych urządzeń**, nowe hasło albo reset hasła, zmiana weryfikacji dwuetapowej, kodów
+ze wszystkich innych urządzeń**, nowe hasło albo reset hasła, zmiana uwierzytelniania dwuskładnikowego, kodów
 zapasowych albo kluczy dostępu, odłączenie logowania zewnętrznego, nowy adres e-mail, a także gdy
 administrator wyloguje Cię wszędzie albo wyłączy Twoje konto. Wylogowanie jednego wybranego urządzenia
 nie wylogowuje aplikacji.
@@ -131,7 +131,7 @@ Co blokuje konektor:
   nie scala, nie przekazuje własności, nie odsłania pola tajnego, nie wysyła pliku ani nie uruchamia
   własnego zapytania.
 - **Pliki przechodzą przez Ciebie.** `attach_link` daje aplikacji link, który otwiera arkusz dodawania
-  w Kept; zdjęcie albo paragon dodajesz tam sam, zalogowany.
+  w Kept; zdjęcie albo paragon dodajesz tam samodzielnie, po zalogowaniu.
 - **Limity na token**: 120 odczytów i 30 zmian na minutę. Odpowiedzi są krótkie i stronicowane, po 20
   pozycji, chyba że aplikacja poprosi o więcej, maksymalnie 200.
 - **Tekst pisany przez ludzi jest oznaczony jako niezaufany.** Nazwy i notatki trafiają do aplikacji
@@ -183,7 +183,7 @@ potrzebuje, to nazwa w sekcji **Co śledzić**.
 | `open_claim` | zmiana | Paragony i gwarancje | Otwórz reklamację gwarancyjną dla przedmiotu. |
 | `update_claim` | zmiana | Paragony i gwarancje | Zmień status albo numer referencyjny reklamacji. |
 | `log_service` | zmiana | | Zapisz serwis: datę, kto go wykonał, sumę, pozycje (każda może zużyć zapas materiału eksploatacyjnego), harmonogramy, które realizuje, i notatki. |
-| `log_fuel` | zmiana | Paliwo | Zapisz tankowanie: ilość, jednostkę, koszt, czy do pełna i stan licznika przebiegu. |
+| `log_fuel` | zmiana | Paliwo | Zapisz tankowanie: ilość, jednostkę, koszt, czy do pełna, stan licznika przebiegu, stację (`vendor`), kiedy to było (`taken_at`, teraz, jeśli nie podano), czy pominięto poprzednie tankowanie (`missed_before`) i notatkę (`note`). Nowa stacja zostaje dodana do Twoich sprzedawców, tak jak w aplikacji. |
 | `adjust_stock` | zmiana | Zapasy | Dodaj do zapasu materiału eksploatacyjnego albo z niego odejmij. |
 | `list_tags` | odczyt | | Jakie są tagi i ile przedmiotów ma każdy z nich. |
 | `tag_things` | zmiana | | Dodaj tagi do przedmiotów albo je zdejmij; nowa nazwa tworzy tag. |

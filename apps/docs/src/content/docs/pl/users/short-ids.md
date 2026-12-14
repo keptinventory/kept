@@ -109,7 +109,7 @@ wpisz 101%. Wydrukuj stronę testową jeszcze raz, żeby sprawdzić.
 
 ### Po wydrukowaniu
 
-Potem pytanie **Wydrukowano poprawnie?** dotyczy serii, którą właśnie wydrukowałeś, i zapisuje
+Potem pytanie **Wydrukowano poprawnie?** dotyczy właśnie wydrukowanej serii i zapisuje
 odpowiedź; od tej chwili te przedmioty i miejsca pokazują bursztynową taśmę. **Ostatnie serie**
 pokazują, co zawiera każda seria, kiedy i gdzie powstała i czy się wydrukowała; serię jeszcze
 niepotwierdzoną można tam oznaczyć jako **Wydrukowano poprawnie** albo **Niewydrukowane**, a

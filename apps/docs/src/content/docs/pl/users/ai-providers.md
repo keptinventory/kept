@@ -159,7 +159,7 @@ wysyłany jako dane, a nic, co Kept zachowuje z odpowiedzi, nie jest nazwą, adr
 rzutu poza etykietami i wymiarami pomieszczeń.
 
 Poniżej Kept podsumowuje, co dostawca deklaruje, że robi z danymi z API (trenowanie, przechowywanie),
-i linkuje do jego zasad. Serwer, który prowadzisz sam, zachowuje to, na co mu pozwolisz.
+i linkuje do jego zasad. Serwer, który prowadzisz samodzielnie, zachowuje to, na co mu pozwolisz.
 
 ## Wyszukiwanie i embeddingi
 
@@ -192,7 +192,7 @@ zmienną `KEPT_EMBEDDINGS` ([konfiguracja](/reference/configuration/)):
 
 Żeby wszystko zostało na Twoim sprzęcie, uruchom model w Ollama i dodaj go jako dostawcę
 **Zgodny z OpenAI** z jego bazowym adresem URL; dla tego rodzaju Kept niczego nie uzupełnia, więc
-modele podajesz sam. Adres w Twojej sieci prywatnej musi najpierw zostać dopuszczony przez
+modele podajesz samodzielnie. Adres w Twojej sieci prywatnej musi najpierw zostać dopuszczony przez
 administratora serwera w Administracja → Ustawienia. Konfiguracja, pamięć i profil Compose:
 [Ollama](/pl/admin/ollama/).
 

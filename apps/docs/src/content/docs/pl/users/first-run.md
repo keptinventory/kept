@@ -34,14 +34,14 @@ podłączyć później ([Dostawcy AI](/pl/users/ai-providers/)).
 ## 2. Przeczytaj listę pierwszych kroków na ekranie Start
 
 Ekran Start otwiera się sekcją **Pierwsze kroki**: to jeden wiersz z Twoimi postępami i następnym
-krokiem, wyliczony z tego, co naprawdę zrobiłeś, więc kroki odhaczają się same. Strzałka rozwija
+krokiem, wyliczony z tego, co naprawdę zostało zrobione, więc kroki odhaczają się same. Strzałka rozwija
 kroki:
 
 | Krok | O co prosi |
 |---|---|
 | **Przełącz Kept na HTTPS** | Widzi go administrator serwera, dopóki Kept działa po zwykłym HTTP. Telefony blokują przez HTTP aparat, instalację Kept, powiadomienia push i lokalizację. Zobacz [HTTPS](/pl/install/https/). |
 | **Utwórz swój pierwszy dom** | Lokalizacja, opisana niżej. |
-| **Dodaj 3 przedmioty** | Kilka takich, których nie chciałbyś zgubić. |
+| **Dodaj 3 przedmioty** | Kilka takich, których szkoda byłoby zgubić. |
 | **Wydrukuj swoją pierwszą etykietę** | Gdy w lokalizacji włączone są Etykiety. |
 | **Zaproś kogoś** | Link albo kod QR; nikt nie potrzebuje e-maila. |
 | **Podłącz dostawcę AI** | Nie widzą go zaproszeni członkowie ani lokalizacje z wariantem Podstawowy. |
@@ -135,7 +135,7 @@ zanim strona się narysuje:
   albo w języku, którego używasz, a drobne literówki nie przeszkadzają (`german`, `deutsch` i
   `francais` – wszystkie działają). Arabski układa całą aplikację od prawej do lewej. Strony
   logowania mają taki sam wybór. Dopóki nie wybierzesz języka, Kept używa języka przeglądarki.
-  E-maile i przypomnienia są w języku, który wybrałeś ostatnio.
+  E-maile i przypomnienia są w ostatnio wybranym języku.
 - **Cyfry w języku arabskim**: zachodnie (0123) albo wschodnie (٠١٢٣), widoczne tylko wtedy, gdy
   językiem jest arabski. Krótkie identyfikatory i numery seryjne zawsze zostają przy cyfrach
   zachodnich.
@@ -164,8 +164,8 @@ zanim strona się narysuje:
 - **Jednostki**: **Metryczne** albo **Imperialne**, zapisane na Twoim koncie, a nie na urządzeniu,
   więc stosuje je każde urządzenie. Imperialne pokazują w stopach i calach rozmiary pomieszczeń,
   rozmiary mebli, wysokość przedmiotu na ścianie i rozmiary nośników etykiet, zużycie paliwa w mpg
-  lub mi/kWh, a pojazd, który dodasz, dostaje licznik w milach. To, co już zapisałeś, nigdy się nie
-  zmienia: rozmiary zostają w centymetrach, a odczyty tak, jak je wpisałeś. Licznik ma własną
+  lub mi/kWh, a pojazd, który dodasz, dostaje licznik w milach. To, co już zapisane, nigdy się nie
+  zmienia: rozmiary zostają w centymetrach, a odczyty tak, jak je wpisano. Licznik ma własną
   jednostkę: zobacz [Pojazdy](/pl/users/vehicles/#jednostki).
 - **Szerokość treści**: **Na środku** albo **Na całą szerokość**, na ekranach od 768 px wzwyż.
 - **Drzewo miejsc**: **Na szerokich ekranach** (obok strony od 1280 px, poniżej wewnątrz niej) albo
@@ -224,12 +224,12 @@ pojawia się też kilka jednorazowych wskazówek.
 
 Po aktualizacji Kept okno **Co nowego w Kept** pokazuje, co się zmieniło, raz na wydanie dla każdej
 osoby, na każdym urządzeniu. Zaczyna się od **Zaktualizowano do wersji** i nowej wersji, a potem
-**z wersji** i wersji, której używałeś wcześniej, jeśli Kept ją zna. Nowości wydania to karty na
+**z wersji** i wersji używanej wcześniej, jeśli Kept ją zna. Nowości wydania to karty na
 jednym ekranie, każda z obrazkiem albo ikoną swojej sekcji, tytułem i jednym zdaniem; stuknij kartę,
 żeby otworzyć jej slajd, z krótkim klipem, jeśli jest. Między slajdami przechodzisz przyciskami
 **Dalej** i **Wstecz**, kropkami, strzałkami na klawiaturze albo przesunięciem palcem, a
 **Wszystkie nowości** wraca do kart. Wydanie z samymi poprawkami pokazuje tylko
-**Poprawki i drobne ulepszenia**. Jeśli pominąłeś jakieś wydania, **Także od wersji** wymienia je
+**Poprawki i drobne ulepszenia**. Jeśli jakieś wydania zostały pominięte, **Także od wersji** wymienia je
 pod nowym; rozwiń je, żeby zobaczyć nowości i informacje o każdym wydaniu. **Rozumiem** chowa kartę,
 a **Pomoc → Co nowego** pokazuje ją znowu. Klipy odtwarzają się bez dźwięku i można je wstrzymać;
 przy włączonym ograniczeniu ruchu stoją, dopóki nie naciśniesz **Odtwórz**. Offline nowość pokazuje

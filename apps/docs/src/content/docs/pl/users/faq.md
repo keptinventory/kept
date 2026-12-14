@@ -23,7 +23,7 @@ Ustawienia → Ja → Usuń moje konto, z hasłem. Najpierw przekaż każdą lok
 właścicielem (poza lokalizacją „Osobiste”), komuś innemu albo ją usuń; jedyny administrator serwera musi najpierw
 mianować innego administratora. Konto czeka potem 30 dni: po zalogowaniu widzisz datę i sposób, żeby
 je zachować, a nic innego się nie otwiera. Potem zostaje usunięte razem z Twoją lokalizacją „Osobiste”.
-To, co dodałeś do lokalizacji innych osób, tam zostaje. Jeśli chcesz mieć kopię,
+To, co dodasz do lokalizacji innych osób, tam zostaje. Jeśli chcesz mieć kopię,
 najpierw [wyeksportuj swoje dane](/pl/users/import-export/#eksportowanie).
 
 ## Czy mogę używać go bez AI?

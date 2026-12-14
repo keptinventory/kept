@@ -41,12 +41,12 @@ przez Google lub OIDC rozpoczęte przed aktualizacją
 
 Więcej w sekcji [Logowanie i bezpieczeństwo](/pl/users/sign-in-security/).
 
-### Zgubiłem telefon albo kody zapasowe
+### Zgubiony telefon albo kody zapasowe
 
 Kod zapasowy to drugi krok po haśle, zamiast 6-cyfrowego kodu z aplikacji uwierzytelniającej.
 Każdy działa raz.
 
-- **Nadal jesteś gdzieś zalogowany:** **Ustawienia → Logowanie i bezpieczeństwo**. **Nowe kody
+- **Któreś urządzenie jest nadal zalogowane:** **Ustawienia → Logowanie i bezpieczeństwo**. **Nowe kody
   zapasowe** tworzy dziesięć nowych (stare przestają działać); **Skonfiguruj ponownie** przenosi
   uwierzytelnianie dwuskładnikowe na nowy telefon.
 - **Nie możesz się zalogować i nie masz kodów zapasowych:** poproś administratora serwera.
@@ -56,7 +56,7 @@ Każdy działa raz.
 
 ### „Twoje konto zostanie usunięte …”
 
-Poprosiłeś o usunięcie konta, które czeka 30 dni; do tego czasu nic innego w Kept się nie otwiera.
+Konto, którego usunięcie zostało zlecone, czeka 30 dni; do tego czasu nic innego w Kept się nie otwiera.
 **Zachowaj moje konto** zatrzymuje usuwanie i przywraca konto w niezmienionym stanie. Zobacz
 [pytania i odpowiedzi](/pl/users/faq/#jak-usunąć-konto).
 
@@ -79,7 +79,7 @@ w dół, żeby odświeżyć.
 
 ### Zmiana wprowadzona offline nie została zastosowana
 
-Jeśli ktoś inny przeniósł do kosza, przeniósł albo usunął przedmiot, gdy byłeś offline, Twoja zmiana
+Jeśli ktoś inny przeniósł do kosza, przeniósł albo usunął przedmiot, gdy Twoje urządzenie było offline, Twoja zmiana
 w nim przepada, a wiersz to mówi, z przyciskiem **Przywróć**, żeby spróbować jeszcze raz. Inne
 zmiany, które wymagają decyzji, trafiają do sekcji **Odebrane**. Zobacz
 [synchronizacja, tak jak ją widzisz](/pl/users/phone-app/#synchronizacja-tak-jak-ją-widzisz).
@@ -168,8 +168,8 @@ Pełna lista: [co działa offline](/pl/users/phone-app/#co-działa-offline).
 ## Gdzie szukać pomocy
 
 - **Pytania i pomysły:** [Discussions](https://github.com/keptinventory/kept/discussions)
-- **Błąd:** [zgłoszenie](https://github.com/keptinventory/kept/issues/new/choose) z opisem, co
-  zrobiłeś i co zobaczyłeś
+- **Błąd:** [zgłoszenie](https://github.com/keptinventory/kept/issues/new/choose) z opisem
+  kroków i tego, co się pokazało
 - **Pomoc na Discordzie:** [serwer Kept](https://discord.gg/g4WCXPfuNv), kanał #help: jeden problem
   na wpis, Twoja wersja Kept i sposób uruchomienia (Docker Compose, Kubernetes), co się stało oraz
   logi z zamazanymi sekretami i danymi osobowymi

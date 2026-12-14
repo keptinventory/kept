@@ -14,7 +14,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Jeśli zamiast tego budujesz sam z checkoutu: `git pull`, `docker build -t kept:local .`, a potem
+Jeśli zamiast tego budujesz samodzielnie z checkoutu: `git pull`, `docker build -t kept:local .`, a potem
 `docker compose up -d` z `KEPT_IMAGE=kept:local`.
 
 Odpowiedź asystenta, odczytywane zdjęcie albo partia aliasów, które czekają na AI, gdy Kept się

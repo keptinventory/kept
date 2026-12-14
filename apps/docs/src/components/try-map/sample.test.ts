@@ -256,11 +256,12 @@ describe('the sample home in the other languages', () => {
     const side = (lang: Lang) => formatter(lang).side(3.58);
     expect(side('en')).toBe('3.58');
     expect(side('ar')).toBe('٣٫٥٨');
-    for (const lang of ['de', 'es', 'fr', 'it', 'uk', 'vi'] as const)
+    for (const lang of ['de', 'es', 'fr', 'it', 'pl', 'uk', 'vi'] as const)
       expect(side(lang)).toBe('3,58');
     expect(formatter('de').num(1234)).toBe('1.234');
     expect(formatter('uk').day('2026-11-06')).toMatch(/^6\s*лист/);
     expect(formatter('vi').day('2026-11-06')).toMatch(/^6\sthg\s11/);
+    expect(formatter('pl').day('2026-11-06')).toMatch(/^6\slis$/);
     expect(formatter('zh').side(3.58)).toBe('3.58');
     expect(formatter('zh').day('2026-11-06')).toBe('11月6日');
   });

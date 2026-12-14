@@ -31,7 +31,7 @@ Zapis serwisu obejmuje wizytę w warsztacie:
 Na karcie **Serwisy** pojazdu stuknij serwis, żeby go otworzyć: wszystko, co zawiera, łącznie z
 notatkami.
 
-- **Edytuj** otwiera ten sam formularz, wypełniony. Zapisanie zmienia tylko to, co zmieniłeś.
+- **Edytuj** otwiera ten sam formularz, wypełniony. Zapisanie zmienia tylko zmienione pola.
 - **Usuń** najpierw pyta, potem proponuje **Cofnij**. Jego pozycje i faktura znikają razem z nim;
   harmonogramy, które wykonał, liczą się od poprzedniego serwisu.
 - Kto może: osoba, która go zapisała, oraz właściciel i administratorzy lokalizacji. Przeglądający

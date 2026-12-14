@@ -16,7 +16,7 @@ zobaczenia ani typ, których przedmiot nie ma, a gdy nic nie jest zapisane, nie 
 **Szczegóły**. Członkowie i wyższe role nadal widzą **Rozmiar** z przyciskiem **Dodaj wymiary** –
 to jedyne miejsce, w którym podaje się rozmiar.
 
-- **Edytuj** otwiera pola na miejscu. Jeśli ktoś inny zmienił to samo pole, odkąd je otworzyłeś,
+- **Edytuj** otwiera pola na miejscu. Jeśli ktoś inny zmienił to samo pole od chwili jego otwarcia,
   Kept pokazuje obie wartości i pyta: **Zachowaj moją wersję**, **Zachowaj drugą wersję** czy
   **Edytuj**. Pola zmienione tylko przez jedną osobę scalają się bez pytania.
 - Dwie strzałki obok linku do miejsca przechodzą do poprzedniego i następnego przedmiotu w tym
@@ -98,8 +98,8 @@ pisane zwykłym tekstem wyglądają jak wcześniej. W trybie **Edytuj** pole **N
 - Linkami stają się tylko adresy stron (`https://`, `http://`) i adresy e-mail (`mailto:`), a link
   do strony otwiera się w nowej karcie. Każdy inny link pokazuje się jako tekst, tak jak go wpisano. Gdy słowa linku nie mówią, dokąd prowadzi, za nim pokazuje się jego witryna (albo adres e-mail).
 - HTML pokazuje się jako tekst, nigdy jako znaczniki.
-- Obrazek w notatce nigdy się nie wczytuje, więc żadna inna witryna nie dowie się, że otworzyłeś
-  stronę: zamiast niego widać jego opis jako link, który otwiera obrazek, gdy sam tego zechcesz.
+- Obrazek w notatce nigdy się nie wczytuje, więc żadna inna witryna nie dowie się o otwarciu
+  strony: zamiast niego widać jego opis jako link, który otwiera obrazek, dopiero gdy go wybierzesz.
 - Tam, gdzie notatka pokazuje się w skrócie – na karcie szkicu w Odebranych albo w wierszu
   udostępnionej listy – widać jej słowa bez formatowania. Udostępnione pudełko pokazuje swoje
   notatki sformatowane.

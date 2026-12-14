@@ -3,8 +3,8 @@ title: Protokoły stanu
 description: "Zapisz, w jakim stanie był wynajmowany dom przy wprowadzce i wyprowadzce, na wypadek sporu o kaucję. Porównaj je obok siebie i utwórz PDF."
 ---
 
-Protokoły stanu zapisują, w jakim stanie był wynajmowany dom, gdy się do niego wprowadzałeś i gdy
-się wyprowadzałeś, na wypadek sporu o kaucję. Każdy w lokalizacji może je czytać i tworzyć z nich
+Protokoły stanu zapisują, w jakim stanie był wynajmowany dom, w dniu wprowadzenia się i w dniu
+wyprowadzki, na wypadek sporu o kaucję. Każdy w lokalizacji może je czytać i tworzyć z nich
 PDF, także przeglądający; zapisują je członkowie i role wyższe.
 
 ## Nowy protokół

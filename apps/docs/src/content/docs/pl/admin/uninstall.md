@@ -21,9 +21,9 @@ sidebar:
    i hasła do bazy danych) i `kept-owner` (hasło danych logowania właściciela); przy
    `compose.full.yaml` także certyfikaty Caddy i modele Ollamy. Bez `--volumes` dane zostają
    na maszynie.
-3. Usuń obraz: `docker image rm ghcr.io/keptinventory/kept:<version>` (tag, którego używałeś, albo
+3. Usuń obraz: `docker image rm ghcr.io/keptinventory/kept:<version>` (tag uruchomionej wersji albo
    `kept:local` dla własnej kompilacji), oraz `.env` obok pliku Compose.
-4. Poza maszyną usuń to, co sam skonfigurowałeś dla Kept:
+4. Poza maszyną usuń to, co zostało osobno skonfigurowane dla Kept:
    - **zasobnik na pliki**, przy `KEPT_STORAGE=s3` (i jego stare wersje, jeśli wersjonowanie było
      włączone);
    - **kopię zapasową**: katalog `restic` na dysku kopii zapasowych, prefiks `restic/` w zasobniku

@@ -14,8 +14,8 @@ modułu.
   magazynowe; miejsca w miejscach. Przenieś pudełko, a jego zawartość przeniesie się razem z nim.
   Drzewo miejsc, które możesz rozwinąć albo zwinąć, trzymać obok strony w węższym oknie (nigdy na
   telefonie) i które pamięta swoje położenie między stronami. Przeciągnij przedmioty na miejsce
-  albo pudełko w drzewie, żeby je przenieść, także kilka naraz przez Zaznacz. Kody miejsca
-  przeniesionego do kosza od razu można użyć ponownie.
+  albo pudełko w drzewie, żeby je przenieść, także kilka naraz przez Zaznacz. Kodów miejsca
+  przeniesionego do kosza można od razu użyć ponownie.
 - **[Ukryj lokalizację „Osobiste”](/pl/users/locations/#ukrywanie-lokalizacji-osobiste)**: zabierz swoją lokalizację
   Osobiste z menu, ekranu Start, list i wyszukiwania, i pokaż ją z powrotem, kiedy chcesz.
 - **[Położenie lokalizacji](/pl/users/locations/#położenie-lokalizacji)**: ustaw je z telefonu albo wpisz
@@ -49,15 +49,15 @@ modułu.
   tego samego miejsca albo pudełka, także klawiszami `[` i `]`; **Zapisz i dalej** pozwala
   edytować je jeden po drugim.
 - **[Zdjęcia, paragony, instrukcje i gwarancje](/pl/users/photos-paperwork/)**: przy każdym
-  przedmiocie, z biblioteką dokumentów; pliki mają nazwę, którą wybierzesz; sam wybierasz zdjęcie
+  przedmiocie, z biblioteką dokumentów; pliki mają nazwę, którą wybierzesz; samodzielnie wybierasz zdjęcie
   okładki i kolejność. Moduł: Paragony i gwarancje, Dokumenty.
 - **[Upuść, żeby dodać](/pl/users/photos-paperwork/)**: przeciągnij zdjęcia i pliki na stronę
   przedmiotu; zdjęcia trafiają do jego zdjęć, inne pliki do Dokumentów.
 - **[Zakupy](/pl/users/things/)**: kiedy i gdzie przedmiot został kupiony, cena, suma i podatek z
   paragonu oraz jego paragony, edytowane ze strony przedmiotu.
 - **[Twoja kolejność](/pl/users/locations/)**: ułóż miejsca wewnątrz miejsca i piętra lokalizacji
-  w wybranej kolejności: przeciągnij je albo użyj Przesuń w górę i Przesuń w dół. Mapa układa
-  piętra w tej kolejności.
+  w wybranej kolejności: przeciągnij je albo użyj strzałek w górę i w dół obok każdego z nich. Mapa
+  układa piętra w tej kolejności.
 - **[Zdjęcia okładki miejsc](/pl/users/locations/)**: pomieszczenie, mebel albo przegródka
   pokazuje własne zdjęcie w siatce, w wyszukiwaniu i na mapie.
 - **[Zdjęcia pomieszczeń](/pl/users/room-photos/)**: sfotografuj pomieszczenie, szafkę albo półkę;

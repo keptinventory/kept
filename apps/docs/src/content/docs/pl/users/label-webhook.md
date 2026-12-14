@@ -3,7 +3,7 @@ title: Webhook etykiet
 description: "Wysyłaj etykietę do własnej usługi drukowania zamiast drukować w przeglądarce: konfiguracja, co wysyła Kept, jak to jest podpisane i drukowanie przez API."
 ---
 
-**Webhook etykiet** sprawia, że **Drukuj** na etykiecie wysyła ją pod adres, który sam prowadzisz,
+**Webhook etykiet** sprawia, że **Drukuj** na etykiecie wysyła ją pod adres, który samodzielnie prowadzisz,
 np. do mostka drukowania, małej usługi przed drukarką albo automatyzacji w n8n. Kept nie rozmawia
 sam z drukarką i nie rysuje etykiety: wysyła dane etykiety, a Twój odbiornik decyduje o układzie i
 o drukarce.

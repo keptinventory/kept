@@ -1,6 +1,6 @@
 ---
 title: Mapa lokalizacji
-description: Zobacz lokalizację jako trójwymiarową mapę jej pięter i pomieszczeń, sprawdź, gdzie co jest, i sam rozmieść pomieszczenia, półki i pudełka.
+description: Zobacz lokalizację jako trójwymiarową mapę jej pięter i pomieszczeń, sprawdź, gdzie co jest, i samodzielnie rozmieść pomieszczenia, półki i pudełka.
 ---
 
 import Clip from '../../../../components/Clip.astro';
@@ -38,7 +38,7 @@ wtedy, gdy ją otworzysz, więc reszta Kept działa tak samo szybko jak wcześni
 | **Pomieszczenia** | Każde miejsce bezpośrednio na piętrze (albo na najwyższym poziomie, gdy pięter nie ma), niezależnie od rodzaju. |
 | **Półki, szafki, strefy** | Miejsca bezpośrednio w pomieszczeniu. |
 | **Pudełka i inne pojemniki** | Pojemniki bezpośrednio w pomieszczeniu. |
-| **Wszystko inne** | Przedmiot, który sam umieścisz na mapie, np. telewizor albo samochód. |
+| **Wszystko inne** | Przedmiot, który samodzielnie umieścisz na mapie, np. telewizor albo samochód. |
 
 Nazwy nigdy na siebie nie nachodzą i nie są ucinane: gdy dwie by się zetknęły, zostaje nazwa
 pomieszczenia, a to, co jest na półce lub w pudełku, pokazuje się po wystarczającym przybliżeniu.
@@ -146,7 +146,7 @@ taką, jaką ułożono. **Zmień układ** uruchamia:
 - Zaznacz przedmiot, aby go obrócić (**Obróć**), zmienić jego **kształt** (zobacz niżej),
   postawić go na biurku, półce lub monitorze (**Umieść na…**), postawić coś na nim (**Umieść coś
   tutaj**), ustawić, jak wysoko wisi na ścianie (**Wysokość**), albo zdjąć go z mapy (**Usuń z
-  mapy**; tylko to, co sam tam umieściłeś).
+  mapy**; tylko to, co umieszczono tam ręcznie).
 
 **Gotowe** zapisuje cały układ naraz, a komunikat, który się pojawia, proponuje **Cofnij**.
 **Anuluj** przywraca mapę; jeśli coś się zmieniło, najpierw pyta (**Odrzucić te zmiany?**).
@@ -336,8 +336,8 @@ eksportu Kept razem z resztą układu. Przeglądający widzą, gdzie co wisi, al
 
 - **Najpierw typ.** Przedmiot typu telewizor, samochód, rower, motocykl lub pudełko od razu dostaje
   taki kształt. Typ, który tylko zawęża wybór (elektronika, sprzęt AGD, narzędzie), stawia
-  prawdopodobne kształty na początku sekcji **Sugerowane** i zostawia wybór Tobie. Typ, który
-  utworzyłeś sam, liczy się po nazwie: typ o nazwie „Television” działa jak typ telewizor.
+  prawdopodobne kształty na początku sekcji **Sugerowane** i zostawia wybór Tobie. Własny
+  typ liczy się po nazwie: typ o nazwie „Television” działa jak typ telewizor.
 - **Potem nazwa**, słowo po słowie, w każdym z języków Kept, wraz z popularnymi określeniami
   („couch”, „telly”, „Kühlschrank”, „تلفزيون”). Nazwa, która wskazuje jeden kształt
   („Samsung TV”), dostaje go sama; taka, która pasuje do dwóch („Screen”: telewizor lub monitor),

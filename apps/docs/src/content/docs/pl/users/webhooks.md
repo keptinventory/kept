@@ -109,6 +109,6 @@ Możesz mieć do pięciu takich webhooków.
 Kept odmawia wysyłania na adresy prywatne (takie jak `192.168.x.x`), więc webhooka nie da się
 skierować na router ani inną usługę w sieci serwera. Administrator serwera może na nie zezwolić w
 sekcji **Administracja → Rejestracja** (**Zezwól na adresy prywatne**) dla odbiorcy, którego
-hostujesz sam, np. Home Assistant. Ten sam przełącznik pozwala dostawcy AI, importowi z Homebox i
+hostujesz samodzielnie, np. Home Assistant. Ten sam przełącznik pozwala dostawcy AI, importowi z Homebox i
 logowaniu OIDC sięgać do tej sieci, więc włączaj go, wiedząc, kto może je dodawać. Zobacz
 [model bezpieczeństwa](/pl/admin/security-model/#żądania-wychodzące-ssrf).

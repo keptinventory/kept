@@ -34,13 +34,13 @@ jeszcze miejsca.
   pierwsze, we własnej kolejności. W miejscu **Wyświetlanie → Przedmioty: sortuj według** ustala
   kolejność jego przedmiotów; jego miejsca zostają od A do Z.
 - **Własna kolejność:** w miejscu **Zarządzaj → Kolejność miejsc tutaj → Własna kolejność** ustawia
-  miejsca w nim w wybranej przez Ciebie kolejności: przeciągnij miejsce za uchwyt albo użyj przy
-  nim **Przenieś wyżej** i **Przenieś niżej** (także z klawiatury i czytnika ekranu). **Od A do Z**
+  miejsca w nim w wybranej przez Ciebie kolejności: przeciągnij miejsce za uchwyt albo użyj strzałek w
+  górę i w dół obok niego (także z klawiatury i czytnika ekranu). **Od A do Z**
   możesz przywrócić w każdej chwili, a ponowne przełączenie na **Własna kolejność** przywraca Twoją
   kolejność. Drzewo, mapa, eksporty i aplikacje AI się do niej stosują.
 - **Kolejność pięter:** na stronie lokalizacji **Kolejność pięter** ustala w ten sam sposób
-  kolejność pięter na jej najwyższym poziomie: przeciągnij piętro albo użyj **Przenieś wyżej** i
-  **Przenieś niżej**. Mapa układa piętra w tej kolejności, pierwsze to parter. Inne miejsca na
+  kolejność pięter na jej najwyższym poziomie: przeciągnij piętro albo użyj strzałek w górę i w
+  dół obok niego. Mapa układa piętra w tej kolejności, pierwsze to parter. Inne miejsca na
   najwyższym poziomie lokalizacji zostają od A do Z. Opcja pojawia się, gdy są co najmniej dwa
   piętra, dla każdego, kto może tam edytować.
 - **Zamień miejsca w pudełka…** w menu **Zarządzaj** miejsca wymienia miejsca w nim: zaznacz
@@ -74,7 +74,7 @@ jeszcze miejsca.
   niej fokus i użyj strzałek oraz klawiszy Home i End. **Zwiń miejsca**, przycisk u góry drzewa,
   zwija je i oddaje stronie całe miejsce; **Rozwiń miejsca** przywraca je. To urządzenie zapamiętuje
   jedno i drugie.
-- **Pamięta, gdzie byłeś:** otwórz miejsce lub pudełko z drzewa, a na następnej stronie drzewo jest
+- **Pamięta położenie:** otwórz miejsce lub pudełko z drzewa, a na następnej stronie drzewo jest
   przewinięte tam, gdzie było, więc możesz przechodzić po pudełkach pomieszczenia jedno po drugim.
   Po przejściu z wyszukiwania, linku lub zeskanowanej etykiety drzewo przewija się do wiersza
   bieżącej strony. Przy pracy z klawiaturą fokus zostaje na tym wierszu. **Na górę**, za ostatnim
@@ -147,8 +147,8 @@ serwerowa też jest meblem, mierzonym w jednostkach rack ([Szafy rack](#szafy-ra
 - **Przeniesienie do kosza:** przegródki trafiają do kosza razem z meblem i wracają z nim po
   **Przywróć**. Jeśli coś jest w meblu albo w którejś przegródce, Kept pyta tylko o to: **Przenieś
   je do** pomieszczenia, w którym mebel stoi (lub **Wybierz inne miejsce**), albo **Przenieś je też
-  do kosza**. Pudełko przenosi się w całości, z zawartością. Miejsce, które sam dodałeś do mebla,
-  liczy się jako coś w nim. **Cofnij** w komunikacie odkłada każdy przedmiot do jego przegródki. Kody mebla i przegródek od razu można użyć ponownie; **Przywróć** lub **Cofnij** odzyskuje każdy z nich, chyba że coś innego już go ma.
+  do kosza**. Pudełko przenosi się w całości, z zawartością. Miejsce dodane do mebla ręcznie
+  liczy się jako coś w nim. **Cofnij** w komunikacie odkłada każdy przedmiot do jego przegródki. Kodów mebla i przegródek można od razu użyć ponownie; **Przywróć** lub **Cofnij** odzyskuje każdy z nich, chyba że coś innego już go ma.
 
 ### Obracanie mebli
 
@@ -190,7 +190,7 @@ Wkładka do regału albo wyjęta półka zamienia dwie lub więcej przegródek w
 **Zmień rozkład…** na stronie mebla, gdy regał z przegródkami dostaje kolejny rząd, regał na książki
 traci półkę albo przegródki zamieniają się w szuflady.
 
-- **Rodzaj przegródek:** **Siatka**, **Półki** lub **Szuflady**. Półki i szuflady to jedna kolumna,
+- **Rodzaj przegródek**: **Siatka**, **Półki** lub **Szuflady**. Półki i szuflady to jedna kolumna,
   więc przejście z przegródek na szuflady zostawia jedną ich kolumnę.
 - **Rozmiar:** przegródki **W poziomie** i **W pionie** albo liczba półek lub szuflad, tak jak mebel
   teraz stoi.
@@ -200,12 +200,12 @@ traci półkę albo przegródki zamieniają się w szuflady.
   przegródki znowu od lewego górnego rogu, każdą z numerem, nazwą i kodem miejsca, w którym teraz
   stoi; kod, którego miejsce zniknęło, zostaje zwolniony. **Zachowaj kody** zachowuje każdy numer,
   nazwę i kod, a nowe przegródki numeruje po nich.
-- Arkusz pokazuje siatkę po zmianie, nowe przegródki oznaczone jako **Nowy** oraz to, co zostanie
+- Arkusz pokazuje siatkę po zmianie, nowe przegródki oznaczone jako **Nowa** oraz to, co zostanie
   **Usunięte**, z zawartością każdej przegródki. Cięcie przez scaloną przegródkę jest odrzucane:
   najpierw ją podziel.
 - Pytanie **Ich zawartość trafi do** pada tylko wtedy, gdy usuwana przegródka coś zawiera: do
   samego mebla albo do przegródki, która zostaje. Do kosza trafiają tylko puste przegródki, a ich
-  kody od razu można użyć ponownie.
+  kodów można od razu użyć ponownie.
 - **Cofnij** przywraca wszystko tak, jak było, łącznie z przegródkami, kodami i zawartością, o ile
   nic się w meblu od tego czasu nie zmieniło.
 - **Przywróć** w koszu przywraca usuniętą przegródkę jako zwykłe miejsce w meblu, a nie do jego
@@ -364,7 +364,7 @@ pokazać. To Twoje własne ustawienie: nikt inny nie widzi zmiany.
   sam, gdy konto tej lokalizacji nie ma własnego klucza. Nigdy nie płaci za lokalizację
   udostępnioną.
 - **Asystent** pomija Osobiste, chyba że otworzysz go z Osobiste. **Połączenia** (tokeny osobiste i
-  połączone aplikacje) zachowują lokalizacje, które im przyznałeś, ukryte czy nie.
+  połączone aplikacje) zachowują przyznane im lokalizacje, ukryte czy nie.
 
 Nie możesz jej ukryć, dopóki to Twoja jedyna lokalizacja. Jeśli później stanie się Twoją jedyną
 lokalizacją (odejdziesz, zostaniesz usunięty, inna lokalizacja zostanie usunięta), sama znowu się

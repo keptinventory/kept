@@ -53,7 +53,7 @@ tytuł, typ i korespondenta z Paperless oraz datę, a do tego:
 
 Rodzaj wynika z typu dokumentu w Paperless, a potem z jego tagów: rozpoznawane są *Receipt*,
 *Invoice*, *Manual* i *Warranty* (oraz te same słowa w innych językach Kept), a wszystko inne jest
-dokumentem. Potem rodzaj możesz zmienić sam, a **Kopiuj do Kept** kopiuje dokument z tym rodzajem.
+dokumentem. Potem rodzaj możesz zmienić samodzielnie, a **Kopiuj do Kept** kopiuje dokument z tym rodzajem.
 Filtr **Rodzaj** w sekcji **Dokumenty** zawęża jednocześnie pliki i powiązane dokumenty.
 
 **Z [importu z Homebox](/pl/users/import-export/#eksport-z-homebox):** link z Homebox do jednego z

@@ -59,7 +59,7 @@ nagłówkiem pojawia się tylko wtedy, gdy jest coś do powiedzenia:
   odmówił Kept stałego miejsca na dane. Otwieraj Kept od czasu do czasu, żeby się synchronizował.
 
 **Gdy zmiany nie da się zastosować.** Jeśli ktoś inny przeniósł do kosza, przeniósł albo usunął
-przedmiot, gdy byłeś offline, Twoja zmiana w nim przepada, a wiersz to mówi, np. „Nie udało się
+przedmiot, gdy Twoje urządzenie było offline, Twoja zmiana w nim przepada, a wiersz to mówi, np. „Nie udało się
 zastosować zmiany. Przeniesiono do kosza: wiertarka (autor zmiany: Alfred)”, z przyciskiem
 **Przywróć**, żeby spróbować jeszcze raz. Inne zmiany, które wymagają decyzji, trafiają do sekcji
 **Odebrane** („2 zmiany wymagają sprawdzenia”).

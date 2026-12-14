@@ -26,7 +26,7 @@ powtarzać: plik, który jest już w miejscu docelowym z właściwym skrótem, z
 5. **Sprawdź:** `kept admin storage verify --store s3` sprawdza każdy plik, do którego odwołuje się
    baza danych.
 
-Stare pliki zostają tam, gdzie były; usuń je sam, gdy wszystko będzie w porządku.
+Stare pliki zostają tam, gdzie były; usuń je ręcznie, gdy wszystko będzie w porządku.
 
 ## Zanim wybierzesz S3
 

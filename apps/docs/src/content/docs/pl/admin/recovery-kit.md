@@ -61,7 +61,7 @@ Do tego czasu prosi o niego Administracja → Status; pobranie liczy się jako p
 statusu prosi ponownie, gdy pobrany zestaw jest nieaktualny: po zmianie ustawień kopii zapasowych
 albo po rotacji klucza (`kept admin rotate-key`).
 
-## Jeśli ustawiasz klucze sam
+## Jeśli ustawiasz klucze samodzielnie
 
 Gdy `KEPT_SECRET_KEY` i `KEPT_AUTH_SECRET` są w Twoim własnym środowisku (każdy wygenerujesz
 poleceniem `kept admin gen-key`), Kept używa ich bez zmian, a wolumen `kept-config` pozostaje pusty.
@@ -75,6 +75,6 @@ docker compose exec kept kept admin rotate-key
 
 ustawia nowy klucz jako bieżący i ponownie szyfruje nim każdy zapisany sekret. Polecenie wymaga
 danych logowania właściciela bazy danych, więc usługa `kept` musi mieć `KEPT_OWNER_DATABASE_URL`
-([dane logowania właściciela](/pl/admin/backups/#dane-logowania-właściciela)). Jeśli sam zarządzasz
+([dane logowania właściciela](/pl/admin/backups/#dane-logowania-właściciela)). Jeśli samodzielnie zarządzasz
 kluczami, polecenie mówi, co ustawić. Stary klucz trafia na listę wycofanych, więc kopie zapasowe
 sprzed rotacji nadal się otwierają: potem pobierz nowy zestaw.

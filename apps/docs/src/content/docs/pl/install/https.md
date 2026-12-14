@@ -96,7 +96,7 @@ Najpierw administrator konta włącza **Peer Expose** w Settings → Clients.
 
 ## Twingate
 
-Twingate udostępnia Kept Twoim urządzeniom bez otwierania portu, ale o certyfikat dbasz sam: daj
+Twingate udostępnia Kept Twoim urządzeniom bez otwierania portu, ale o certyfikat dbasz samodzielnie: daj
 Kept nazwę hosta w swojej domenie (`kept.example.org`), zdobądź dla niej certyfikat przez wyzwanie
 DNS (potrafią to Caddy, Traefik i cert-manager) i dodaj tę nazwę hosta jako zasób Twingate. Ustaw
 `KEPT_PUBLIC_URL` na `https://kept.example.org`.

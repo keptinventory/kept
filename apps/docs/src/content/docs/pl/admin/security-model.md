@@ -43,7 +43,7 @@ dlatego sama baza danych musi pozostać prywatna dla serwera.
 - **`KEPT_AUTH_SECRET`** podpisuje sesje i tokeny. Jest osobny, żeby każdy z nich można było zmienić
   niezależnie.
 - **Generowane przy pierwszym uruchomieniu**, gdy oba są nieustawione, do wolumenu konfiguracji
-  (nigdy do wolumenu danych), z jedną linią w logu mówiącą, gdzie. Możesz ustawić je sam przez
+  (nigdy do wolumenu danych), z jedną linią w logu mówiącą, gdzie. Możesz ustawić je samodzielnie przez
   `kept admin gen-key`; start odmawia klucza krótszego niż 32 bajty i odmawia, gdy ustawiono jeden
   bez drugiego.
 - **Żadnego z nich nie ma w bazie danych ani w kopii zapasowej.** Przechowuj
@@ -188,7 +188,7 @@ jak formuła, są neutralizowane.
 ## Co opuszcza serwer
 
 - **Nic o samym Kept.** Nie ma żadnej telemetrii; własna telemetria biblioteki logowania jest
-  wyłączona. Śledzenie i raportowanie błędów trafiają tylko do kolektora, który sam ustawisz
+  wyłączona. Śledzenie i raportowanie błędów trafiają tylko do kolektora, który samodzielnie ustawisz
   ([monitorowanie](/pl/admin/observability/#śledzenie-i-zgłaszanie-błędów)).
 - **Sprawdzanie aktualizacji jest domyślnie wyłączone.** Po włączeniu pyta GitHub o najnowsze wydanie
   raz dziennie i raz po aktualizacji, nie wysyłając nic poza samym żądaniem

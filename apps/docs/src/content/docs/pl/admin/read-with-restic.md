@@ -1,6 +1,6 @@
 ---
 title: Przeczytaj inwentarz samym restic
-description: Serwera już nie ma. Mając restic, hasło kopii zapasowej i dowolny komputer, otworzysz kopię do przeglądania wszystkiego, co miałeś – bez Kept i bez sieci.
+description: Serwera już nie ma. Mając restic, hasło kopii zapasowej i dowolny komputer, otworzysz kopię do przeglądania całego inwentarza – bez Kept i bez sieci.
 sidebar:
   order: 3
 ---

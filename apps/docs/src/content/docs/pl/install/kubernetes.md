@@ -21,7 +21,7 @@ Chart uruchamia ten sam obraz co Compose, z tymi samymi [zmiennymi środowiskowy
   nazwie.
 - **Postgres:** dołączony StatefulSet na tym samym przypiętym obrazie pgvector co w Compose, na
   szybki start, albo własny PostgreSQL 18. Z sekretem superużytkownika bazy (lub administratora
-  dostawcy) role i rozszerzenia Kept tworzy Job; bez niego uruchom sam
+  dostawcy) role i rozszerzenia Kept tworzy Job; bez niego uruchom samodzielnie
   [SQL dla zarządzanego Postgresa](/pl/install/managed-postgres/#sql).
 - **Migracje** działają w Jobie typu hook z loginem właściciela, więc nowa wersja nigdy nie zaczyna
   obsługiwać ruchu przed zastosowaniem swoich migracji. Gdy skonfigurowano cel kopii zapasowych, ten
@@ -34,7 +34,7 @@ Chart uruchamia ten sam obraz co Compose, z tymi samymi [zmiennymi środowiskowy
 - **Kopie zapasowe działają w workerze**, nigdy w CronJobie: to samo nocne zadanie co w Compose,
   konfigurowane w Administracja → Kopie zapasowe albo zablokowane przez wartości chartu.
 - **Osobne Deploymenty web i worker** to opcja; worker ma jedną replikę.
-- **Wolumeny zostają** po `helm uninstall`; żeby usunąć dane, usuń sam ich claimy (PVC).
+- **Wolumeny zostają** po `helm uninstall`; żeby usunąć dane, usuń ręcznie ich claimy (PVC).
 - `helm test` pyta działający Kept o `/readyz` i `/version`.
 
 Wersja chartu to wersja Kept: wydanie 1.0.1 publikuje chart 1.0.1. Z każdym wydaniem chart trafia

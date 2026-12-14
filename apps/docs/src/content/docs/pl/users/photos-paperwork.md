@@ -31,7 +31,7 @@ i instrukcje w pomieszczeniu nazywasz tak samo.
   zdjęciami. **+** (Powiększ) albo dwuklik pokazuje zdjęcie w pełnym rozmiarze, żeby je przesuwać;
   **−** (Pomniejsz) znowu dopasowuje je do ekranu. W telefonie gest szczypania używa powiększenia
   samej przeglądarki. **×** (Zamknij), Escape albo Wstecz zamyka podgląd, a strona zostaje na
-  zdjęciu, na którym skończyłeś. Zdjęcie, które już jest na stronie, otwiera się też bez internetu.
+  ostatnio oglądanym zdjęciu. Zdjęcie, które już jest na stronie, otwiera się też bez internetu.
 - **Zdjęcie główne i kolejność:** **Edytuj zdjęcia**, pod zdjęciem, wypisuje zdjęcia przedmiotu po
   kolei. Pierwsze to **Zdjęcie główne**, pokazywane na listach i na górze strony. **Ustaw jako
   główne** przesuwa zdjęcie na początek; przeciągnij zdjęcie na inne albo użyj strzałek obok
