@@ -66,6 +66,43 @@ describe('log_service rows', () => {
   });
 });
 
+describe('log_fuel rows', () => {
+  const fuel = (args: Record<string, unknown>) =>
+    rowsOf({
+      ...proposal(
+        { thing_id: CAR, amount: 40, unit: 'L', ...args },
+        { [CAR]: { kind: 'thing', name: 'Corolla', path: [] } },
+      ),
+      tool: 'log_fuel',
+    })[0];
+
+  it('shows the station, the time of the fill and a missed fill (#745, #746)', () => {
+    const row = fuel({
+      vendor: 'Wataniya Heliopolis',
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+    });
+    expect(row?.verb).toBe('fuel');
+    const field = (k: string) => row?.fields.find((f) => f.key === k)?.after;
+    expect(field('vendor')).toEqual({ t: 'text', v: 'Wataniya Heliopolis' });
+    expect(field('when')).toEqual({ t: 'at', v: '2026-12-10T08:15:00+02:00' });
+    expect(field('missedBefore')).toEqual({ t: 'yes', v: true });
+  });
+
+  it('shows the fill’s note, as the form takes it', () => {
+    const row = fuel({ note: 'Receipt from the glovebox' });
+    expect(row?.fields.find((f) => f.key === 'notes')?.after).toEqual({
+      t: 'text',
+      v: 'Receipt from the glovebox',
+    });
+  });
+
+  it('shows none of them when the fill leaves them out', () => {
+    const keys = fuel({})?.fields.map((f) => f.key);
+    expect(keys).toEqual(['amount']);
+  });
+});
+
 describe('add_thing rows', () => {
   const SHELF = '0192f0c3-7c55-7000-8000-000000000004';
   const TYPE = '0192f0c3-7c55-7000-8000-000000000005';

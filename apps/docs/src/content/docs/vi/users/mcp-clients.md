@@ -169,7 +169,7 @@ hoạt động với cả hai loại truy cập; công cụ **thay đổi** cầ
 | `open_claim` | change | Hóa đơn và bảo hành | Mở yêu cầu bảo hành cho đồ vật. |
 | `update_claim` | change | Hóa đơn và bảo hành | Thay đổi trạng thái hoặc tham chiếu của yêu cầu. |
 | `log_service` | change | | Ghi dịch vụ: ngày, ai làm, tổng cộng, các dòng (mỗi dòng có thể dùng tồn kho từ tiêu hao), các lịch trình nó hoàn thành, và ghi chú. |
-| `log_fuel` | change | Nhiên liệu | Ghi lần đổ xăng: lượng, đơn vị, chi phí, có đầy không, và đồng hồ km. |
+| `log_fuel` | change | Nhiên liệu | Ghi lần đổ xăng: lượng, đơn vị, chi phí, có đầy không, đồng hồ km, trạm (`vendor`), lúc đổ (`taken_at`, bây giờ nếu không ghi), có bỏ sót lần đổ nào trước đó không (`missed_before`) và một ghi chú (`note`). Trạm mới được thêm vào nhà cung cấp của bạn, như trong ứng dụng. |
 | `adjust_stock` | change | Đồ vật bạn dùng hết | Thêm vào hoặc lấy từ tồn kho của tiêu hao. |
 | `list_tags` | read | | Những thẻ nào có, với bao nhiêu đồ vật có mỗi thẻ. |
 | `tag_things` | change | | Thêm thẻ vào đồ vật, hoặc gỡ chúng; tên mới tạo thẻ. |
