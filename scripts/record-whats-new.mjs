@@ -19,8 +19,9 @@
 // it opens, the steps that set it up off camera and the steps it records, and the part of the
 // 1280×800 screen it keeps (`crop`, CSS pixels, 16:10). A `.webp` file is a picture: the screen
 // once its steps are done. The steps (`run` below): go, click, hover, wait, waitFor, press, type,
-// fill, scroll, clickAll; a target is { role, name, exact?, in? } or { text } or { css } or
-// { option } (a segmented control's label), a name between slashes is a regular expression.
+// fill, scroll, clickAll, drag (a target onto `to`); a target is { role, name, exact?, in? } or
+// { text } or { css } or { option } (a segmented control's label), a name between slashes is a
+// regular expression.
 //
 // Dev only, set up as scripts/record-tour.mjs and scripts/capture-screens.mjs are: it builds the
 // demo bundle as this version (`KEPT_VERSION=<version> pnpm --filter @kept/web build:demo`;
@@ -175,6 +176,39 @@ function drawPointer() {
       },
       true,
     );
+    // A drag (the `drag` step): the browser sends dragover, not mousemove, while it is on, and
+    // its drag image isn't painted into the page, so the page's own (setDragImage) follows here.
+    let chip = null;
+    const set = DataTransfer.prototype.setDragImage;
+    DataTransfer.prototype.setDragImage = function (el, x, y) {
+      chip?.remove();
+      chip = el.cloneNode(true);
+      chip.removeAttribute('class');
+      chip.className = el.className.replace(/(^|\s)-?top-\S+/g, '');
+      Object.assign(chip.style, {
+        position: 'fixed',
+        insetBlockStart: '0',
+        insetInlineStart: '0',
+        zIndex: '2147483646',
+        pointerEvents: 'none',
+        opacity: '0.92',
+      });
+      document.body.append(chip);
+      return set.call(this, el, x, y);
+    };
+    const follow = (e) => {
+      if (!e.clientX && !e.clientY) return;
+      pointer.style.transform = `translate(${e.clientX - 3}px, ${e.clientY - 2}px)`;
+      if (chip) chip.style.transform = `translate(${e.clientX + 18}px, ${e.clientY + 14}px)`;
+    };
+    addEventListener('dragover', follow, true);
+    addEventListener('dragenter', follow, true);
+    const done = () => {
+      chip?.remove();
+      chip = null;
+    };
+    addEventListener('drop', done, true);
+    addEventListener('dragend', done, true);
     addEventListener(
       'mousedown',
       (e) => {
@@ -305,6 +339,24 @@ try {
           }
         } else if (step.click) await el.click();
         else await el.hover();
+      } else if (step.drag) {
+        // Drags `drag` onto `to` (the browser's own drag and drop), gliding the drawn pointer.
+        const from = target(step.drag);
+        const to = target(step.to);
+        await from.waitFor({ state: 'visible' });
+        if (!live) await from.dragTo(to);
+        else {
+          await from.scrollIntoViewIfNeeded();
+          const a = await from.boundingBox();
+          await glide(a.x + Math.min(a.width / 2, 120), a.y + a.height / 2, step.ms ?? 600);
+          await page.waitForTimeout(200);
+          await page.mouse.down();
+          await glide(pos.x + 12, pos.y + 6, 120);
+          const b = await to.boundingBox();
+          await glide(b.x + Math.min(b.width / 2, 90), b.y + b.height / 2, step.dragMs ?? 1100);
+          await page.waitForTimeout(step.over ?? 500);
+          await page.mouse.up();
+        }
       } else if (step.clickAll) {
         const all = target({ ...step.clickAll, all: true });
         for (let n = 0; n < 20 && (await all.count()) > 0; n++) await all.first().click();
@@ -351,6 +403,8 @@ try {
         await track();
         const grab = (async () => {
           while (recording) {
+            // A step can scroll the page part-way (a dialog closing gives the scroll back).
+            await track();
             const { data } = await cdp.send('Page.captureScreenshot', {
               format: 'jpeg',
               quality: 92,
