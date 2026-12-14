@@ -144,7 +144,7 @@ Termin, Wygasające, Pożyczone komuś, Niepewne i Niski zapas. [Start](/pl/user
 ## O
 
 **Właściciel**: rola, do której należy lokalizacja. Wszystko, co może administrator, a do tego
-zasady logowania dwuskładnikowego, przekazanie i usunięcie lokalizacji. Właściciel jest jeden.
+zasady uwierzytelniania dwuskładnikowego, przekazanie i usunięcie lokalizacji. Właściciel jest jeden.
 
 ## P
 

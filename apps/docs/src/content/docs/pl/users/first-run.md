@@ -106,7 +106,7 @@ zamknięta, zaproszenie to jedyny sposób na utworzenie konta.
 
 | Rola | Co może robić w tej lokalizacji |
 |---|---|
-| **Właściciel** | Wszystko, łącznie z zasadami logowania dwuskładnikowego, przekazaniem i usunięciem. Właściciel jest jeden. |
+| **Właściciel** | Wszystko, łącznie z zasadami uwierzytelniania dwuskładnikowego, przekazaniem i usunięciem. Właściciel jest jeden. |
 | **Administrator** | Zaprasza i usuwa członków i przeglądających, zmienia ustawienia i moduły, importuje i eksportuje, tworzy linki udostępniania i pakiety dla ubezpieczyciela, usuwa na stałe. Tylko właściciel nadaje i odbiera rolę administratora. |
 | **Członek** | Dodaje, edytuje, przenosi, pożycza i wyrzuca do kosza przedmioty; zapisuje odczyty i serwisy; drukuje etykiety; korzysta z dodawania z AI. Widzi kwoty. |
 | **Przeglądający** | Tylko ogląda i wyszukuje. Kwoty są ukryte, chyba że lokalizacja pozwala przeglądającym je widzieć; asystent odpowiada, ale niczego nie zmienia. |
