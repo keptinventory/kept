@@ -175,7 +175,7 @@ eine Rolle ab Mitglied. Der Teil von Kept, den ein Werkzeug braucht, ist der Nam
 | `open_claim` | ändern | Quittungen und Garantien | Öffne einen Garantieanspruch für einen Gegenstand. |
 | `update_claim` | ändern | Quittungen und Garantien | Ändere Status oder Referenz eines Anspruchs. |
 | `log_service` | ändern | | Erfasse einen Service: Datum, wer ihn gemacht hat, Summe, Zeilen (jede kann Bestand aus einem Verbrauchsgut nutzen), die Termine, die er abschließt, und Notizen. |
-| `log_fuel` | ändern | Kraftstoff | Erfasse eine Tankfüllung: Menge, Einheit, Kosten, ob voll, und den Kilometerstand. |
+| `log_fuel` | ändern | Kraftstoff | Erfasse eine Tankfüllung: Menge, Einheit, Kosten, ob voll, den Kilometerstand, die Tankstelle (`vendor`), wann sie war (`taken_at`, sonst jetzt) und ob davor eine Tankfüllung fehlt (`missed_before`). Eine neue Tankstelle wird wie in der App zu deinen Lieferanten hinzugefügt. |
 | `adjust_stock` | ändern | Was zur Neige geht | Erhöhe oder verringere den Bestand eines Verbrauchsguts. |
 | `list_tags` | lesen | | Welche Tags es gibt, mit wie vielen Gegenständen jeweils eines haben. |
 | `tag_things` | ändern | | Füge Tags zu Gegenständen hinzu oder entferne sie; ein neuer Name erstellt den Tag. |

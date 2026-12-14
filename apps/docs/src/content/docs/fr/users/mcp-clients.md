@@ -130,7 +130,7 @@ Une application ne voit que les outils qu’elle peut appeler dans chaque lieu ;
 | `open_claim` | modification | Reçus et garanties | Ouvrir une réclamation de garantie pour un objet. |
 | `update_claim` | modification | Reçus et garanties | Modifier le statut ou la référence d’une réclamation. |
 | `log_service` | modification | | Enregistrer un service : date, qui l’a fait, total, lignes (chacune peut utiliser du stock d’un consommable), les échéances qu’il complète, et des notes. |
-| `log_fuel` | modification | Carburant | Enregistrer un plein : quantité, unité, coût, si c’est un plein complet, et l’odomètre. |
+| `log_fuel` | modification | Carburant | Enregistrer un plein : quantité, unité, coût, si c’est un plein complet, l’odomètre, la station (`vendor`), quand il a eu lieu (`taken_at`, maintenant sauf indication) et si un plein précédent manque (`missed_before`). Une nouvelle station est ajoutée à vos fournisseurs, comme dans l’app. |
 | `adjust_stock` | modification | Consommables | Ajouter ou retirer du stock d’un consommable. |
 | `list_tags` | lecture | | Quelles étiquettes il y a, et combien d'objets ont chacun. |
 | `tag_things` | modification | | Ajouter des étiquettes à des objets, ou les retirer ; un nouveau nom crée l’étiquette. |

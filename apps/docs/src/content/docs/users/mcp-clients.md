@@ -172,7 +172,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `open_claim` | change | Receipts and warranties | Open a warranty claim for a thing. |
 | `update_claim` | change | Receipts and warranties | Change a claim's status or reference. |
 | `log_service` | change | | Record a service: date, who did it, total, lines (each may use stock from a consumable), the schedules it completes, and notes. |
-| `log_fuel` | change | Fuel | Record a fill-up: amount, unit, cost, whether full, and the odometer. |
+| `log_fuel` | change | Fuel | Record a fill-up: amount, unit, cost, whether full, the odometer, the station (`vendor`), when it happened (`taken_at`, now unless set) and whether a fill before it was missed (`missed_before`). A new station is added to your vendors, as in the app. |
 | `adjust_stock` | change | Things you run out of | Add to or take from a consumable's stock. |
 | `list_tags` | read | | Which tags there are, with how many things have each. |
 | `tag_things` | change | | Add tags to things, or take them off; a new name makes the tag. |

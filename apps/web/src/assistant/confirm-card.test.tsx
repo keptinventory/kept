@@ -119,3 +119,50 @@ describe('a card with a layout that takes compartments out', () => {
     expect(screen.queryByText(reason)).toBeNull();
   });
 });
+
+describe('a fill’s card (#745, #746)', () => {
+  const LOC = '0192f0c3-7c55-7000-8000-000000000001';
+  const CAR = '0192f0c3-7c55-7000-8000-000000000007';
+  const fill: Proposal = {
+    id: 'p2',
+    batchId: 'b2',
+    turnId: 't2',
+    locationId: LOC,
+    tool: 'log_fuel',
+    args: {
+      thing_id: CAR,
+      amount: 40,
+      unit: 'L',
+      vendor: 'Wataniya Heliopolis',
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+    },
+    argsHash: '0',
+    before: {},
+    refs: {
+      [LOC]: { kind: 'location', name: 'Home', path: [] },
+      [CAR]: { kind: 'thing', name: 'Corolla', path: [] },
+    },
+    status: 'open',
+    expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+  };
+
+  it('shows the station, the time of the fill and that a fill before it is missing', async () => {
+    const root = createRootRoute({
+      component: () => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ConfirmCard proposals={[fill]} />
+        </QueryClientProvider>
+      ),
+    });
+    await renderUI(
+      <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />,
+    );
+    expect(await screen.findByText('Station')).toBeVisible();
+    expect(screen.getByText('Wataniya Heliopolis')).toBeVisible();
+    expect(screen.queryByText('Done by')).toBeNull();
+    // The day and the time, in the tests' zone (Africa/Cairo), not the day alone.
+    expect(screen.getByText(/Dec\s10\D+08:15/)).toBeVisible();
+    expect(screen.getByText('Missed a fill-up before this one')).toBeVisible();
+  });
+});
