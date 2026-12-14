@@ -407,6 +407,19 @@ describe('TOOL_DEFS', () => {
     expect(parse({ vendor: 'x'.repeat(120) }).success).toBe(true);
     expect(parse({ vendor: 'x'.repeat(121) }).success).toBe(false);
     expect(parse({ missed_before: 'yes' }).success).toBe(false);
+    // Trimmed before the limit, as the route's Station is.
+    const padded = parse({ vendor: `  ${'x'.repeat(120)} ` });
+    expect(padded.success && padded.data.vendor).toBe('x'.repeat(120));
+  });
+
+  it('log_fuel takes the fill form’s note: 500 characters, trimmed, as the route does', () => {
+    const input = TOOL_DEFS.log_fuel.input;
+    const parse = (note: string) =>
+      input.safeParse({ thing_id: 'K7D2QX', amount: 40, unit: 'L', note });
+    const ok = parse('  Receipt from the glovebox ');
+    expect(ok.success && ok.data.note).toBe('Receipt from the glovebox');
+    expect(parse('n'.repeat(500)).success).toBe(true);
+    expect(parse('n'.repeat(501)).success).toBe(false);
   });
 
   it('update_place: the place form’s fields, a step up or down, never nothing', () => {

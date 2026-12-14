@@ -488,6 +488,32 @@ describe('/mcp names a new shop or person over a token', () => {
     expect(row?.missed_before).toBe(true);
   });
 
+  it('log_fuel names a station Kept has under another spelling: the same vendor, no second vendor.create', async () => {
+    const w = await writer();
+    const car = await createThing(t, louis, home, { name: 'Second fill car' });
+    const first = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 30,
+      unit: 'L',
+      vendor: 'Total Energies Maadi',
+    });
+    const second = await w.run('log_fuel', {
+      thing_id: car.id,
+      amount: 25,
+      unit: 'L',
+      vendor: '  total energies maadi ',
+    });
+    const vendor = await vendorNamed('Total Energies Maadi');
+    expect(vendor).toBeDefined();
+    expect(await creates(w.id)).toEqual([{ action: 'vendor.create', entity_id: vendor }]);
+    const rows = await own<{ vendor_id: string }>(
+      db,
+      'SELECT vendor_id FROM public.fuel_entries WHERE id = ANY($1::uuid[]) ORDER BY taken_at',
+      [[first.fill_id, second.fill_id]],
+    );
+    expect(rows).toEqual([{ vendor_id: vendor }, { vendor_id: vendor }]);
+  });
+
   it('log_fuel is not offered to a viewer’s read token, and refused to it with the new fields', async () => {
     const read = await connect((await token(talia, 'read', [home.id])).secret);
     expect((await read.listTools()).tools.map((x) => x.name)).not.toContain('log_fuel');

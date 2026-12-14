@@ -61,6 +61,7 @@ export const logFuelTool: Handler<'log_fuel'> = {
       isFull: input.full ?? true,
       ...(input.missed_before !== undefined ? { missedBefore: input.missed_before } : {}),
       ...(station ? { vendor: { name: station } } : {}),
+      ...(input.note ? { note: input.note } : {}),
       ...(input.reading !== undefined
         ? { reading: { value: decimalOf(input.reading, 'reading', 0, 99_999_999_999) } }
         : {}),

@@ -693,6 +693,7 @@ export function rowsOf(p: Proposal): CardRow[] {
       // #745: the station, by the name the fill is logged with.
       push('vendor', text(a.vendor));
       if (num(a.reading) !== undefined) push('reading', { t: 'num', v: num(a.reading) as number });
+      push('notes', text(a.note));
       return [{ ...base, verb: 'fuel', target: target(a.thing_id), fields }];
     }
     case 'tag_things': {

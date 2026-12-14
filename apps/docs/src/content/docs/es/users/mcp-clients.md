@@ -170,7 +170,7 @@ superior. La parte de Kept que necesita una herramienta es el nombre bajo **Qué
 | `open_claim` | cambio | Recibos y garantías | Abre una reclamación de garantía para un objeto. |
 | `update_claim` | cambio | Recibos y garantías | Cambia el estado o la referencia de una reclamación. |
 | `log_service` | cambio | | Registra un servicio: fecha, quién lo hizo, total, líneas (cada una puede usar stock de un consumible), los horarios que completa, y notas. |
-| `log_fuel` | cambio | Combustible | Registra un repostaje: cantidad, unidad, coste, si fue lleno, el odómetro, la estación (`vendor`), cuándo fue (`taken_at`, ahora si no se indica) y si falta un repostaje anterior (`missed_before`). Una estación nueva se agrega a tus proveedores, como en la app. |
+| `log_fuel` | cambio | Combustible | Registra un repostaje: cantidad, unidad, coste, si fue lleno, el odómetro, la estación (`vendor`), cuándo fue (`taken_at`, ahora si no se indica), si falta un repostaje anterior (`missed_before`) y una nota (`note`). Una estación nueva se agrega a tus proveedores, como en la app. |
 | `adjust_stock` | cambio | Objetos que se te acaban | Añade o quita del stock de un consumible. |
 | `list_tags` | lectura | | Qué etiquetas hay, con cuántos objetos tienen cada una. |
 | `tag_things` | cambio | | Añade etiquetas a objetos, o quítalas; un nombre nuevo crea la etiqueta. |

@@ -93,9 +93,10 @@ describe('the tools as the model sees them', () => {
     // layout, adding only: no tool takes compartments out), its counts left to the service:
     // 17,664, so 17,700; every tool together 21,654, so 21,700. Then log_fuel's `vendor`,
     // `taken_at` and `missed_before` (#745, #746: the fill form's station, time and missed fill),
-    // with no descriptions: 17,776, so 17,800; every tool together 21,766, so 21,800. A step still
-    // sends only what fits the provider's limit (select.ts).
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_800);
+    // with no descriptions: 17,776, so 17,800; every tool together 21,766, so 21,800. Then its
+    // `note` (the fill form's): 17,801, so 17,900; every tool together 21,791, still under 21,800.
+    // A step still sends only what fits the provider's limit (select.ts).
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_900);
     expect(sizeOf()).toBeLessThan(21_800);
   });
 

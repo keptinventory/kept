@@ -147,22 +147,40 @@ describe('a fill’s card (#745, #746)', () => {
     expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
   };
 
-  it('shows the station, the time of the fill and that a fill before it is missing', async () => {
+  const show = async (p: Proposal) => {
     const root = createRootRoute({
       component: () => (
         <QueryClientProvider client={new QueryClient()}>
-          <ConfirmCard proposals={[fill]} />
+          <ConfirmCard proposals={[p]} />
         </QueryClientProvider>
       ),
     });
     await renderUI(
       <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />,
     );
+  };
+
+  it('shows the station, the time of the fill and that a fill before it is missing', async () => {
+    await show(fill);
     expect(await screen.findByText('Station')).toBeVisible();
     expect(screen.getByText('Wataniya Heliopolis')).toBeVisible();
     expect(screen.queryByText('Done by')).toBeNull();
     // The day and the time, in the tests' zone (Africa/Cairo), not the day alone.
     expect(screen.getByText(/Dec\s10\D+08:15/)).toBeVisible();
     expect(screen.getByText('Missed a fill-up before this one')).toBeVisible();
+  });
+
+  it('shows an old fill’s year with its time, and the fill’s note', async () => {
+    await show({
+      ...fill,
+      args: {
+        ...fill.args,
+        taken_at: '2023-03-05T10:00:00+02:00',
+        note: 'Receipt from the glovebox',
+      },
+    });
+    expect(await screen.findByText(/Mar\s5,\s2023\D+10:00/)).toBeVisible();
+    expect(screen.getByText('Notes')).toBeVisible();
+    expect(screen.getByText('Receipt from the glovebox')).toBeVisible();
   });
 });

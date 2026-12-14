@@ -169,7 +169,7 @@ superiore. La parte di Kept di cui uno strumento ha bisogno è il nome sotto **C
 | `open_claim` | modifica | Ricevute e garanzie | Apri una richiesta di garanzia per un oggetto. |
 | `update_claim` | modifica | Ricevute e garanzie | Modifica lo stato o il riferimento di una richiesta. |
 | `log_service` | modifica | | Registra un intervento: data, chi l'ha fatto, totale, righe (ciascuna può usare scorte da un consumabile), gli programmi che completa e note. |
-| `log_fuel` | modifica | Carburante | Registra un rifornimento: quantità, unità, costo, se pieno, l'odometro, la stazione (`vendor`), quando è avvenuto (`taken_at`, adesso se non indicato) e se manca un rifornimento precedente (`missed_before`). Una nuova stazione viene aggiunta ai tuoi fornitori, come nell'app. |
+| `log_fuel` | modifica | Carburante | Registra un rifornimento: quantità, unità, costo, se pieno, l'odometro, la stazione (`vendor`), quando è avvenuto (`taken_at`, adesso se non indicato), se manca un rifornimento precedente (`missed_before`) e una nota (`note`). Una nuova stazione viene aggiunta ai tuoi fornitori, come nell'app. |
 | `adjust_stock` | modifica | Oggetti che si esauriscono | Aggiungi o togli dalle scorte di un consumabile. |
 | `list_tags` | lettura | | Quali etichette ci sono, con quanti oggetti hanno ciascuno. |
 | `tag_things` | modifica | | Aggiungi etichette a oggetti, o toglieli; un nome nuovo crea l'etichetta. |

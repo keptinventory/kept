@@ -89,6 +89,14 @@ describe('log_fuel rows', () => {
     expect(field('missedBefore')).toEqual({ t: 'yes', v: true });
   });
 
+  it('shows the fill’s note, as the form takes it', () => {
+    const row = fuel({ note: 'Receipt from the glovebox' });
+    expect(row?.fields.find((f) => f.key === 'notes')?.after).toEqual({
+      t: 'text',
+      v: 'Receipt from the glovebox',
+    });
+  });
+
   it('shows none of them when the fill leaves them out', () => {
     const keys = fuel({})?.fields.map((f) => f.key);
     expect(keys).toEqual(['amount']);

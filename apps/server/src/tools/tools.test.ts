@@ -1331,10 +1331,11 @@ describe('log_fuel', () => {
         taken_at: Date;
         vendor_id: string | null;
         missed_before: boolean;
+        note: string | null;
         reading_at: Date | null;
       }>(
         db,
-        `SELECT f.taken_at, f.vendor_id, f.missed_before, r.taken_at AS reading_at
+        `SELECT f.taken_at, f.vendor_id, f.missed_before, f.note, r.taken_at AS reading_at
            FROM public.fuel_entries f LEFT JOIN public.meter_readings r ON r.id = f.meter_reading_id
           WHERE f.id = $1`,
         [id],
@@ -1401,8 +1402,10 @@ describe('log_fuel', () => {
       reading: 1200,
       taken_at: '2026-12-10T08:15:00+02:00',
       missed_before: true,
+      note: '  Receipt from the glovebox ',
     });
     const row = await fillOf(out.fill_id);
+    expect(row?.note).toBe('Receipt from the glovebox');
     expect(row?.taken_at.toISOString()).toBe('2026-12-10T06:15:00.000Z');
     expect(row?.reading_at?.toISOString()).toBe('2026-12-10T06:15:00.000Z');
     expect(row?.missed_before).toBe(true);
@@ -1449,6 +1452,7 @@ describe('log_fuel', () => {
     const row = await fillOf(out.fill_id);
     expect(row?.vendor_id).toBeNull();
     expect(row?.missed_before).toBe(false);
+    expect(row?.note).toBeNull();
     expect(row?.taken_at.getTime()).toBeGreaterThanOrEqual(before - 1000);
     expect(row?.taken_at.getTime()).toBeLessThanOrEqual(Date.now());
   });
