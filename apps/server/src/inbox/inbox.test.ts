@@ -681,6 +681,61 @@ describe('receipts', () => {
     );
   });
 
+  // #728: answering it later would patch the confirmed purchase from a read that was thrown away.
+  it("closes a confirmed purchase's open currency question with its discarded receipt", async () => {
+    const r = await receipt(home, [{ description: 'Paint' }]);
+    const q = await inboxItem(db, home, ibrahim, {
+      kind: 'currency',
+      purchaseId: r.purchaseId,
+      extractionId: r.extractionId,
+      payload: { seen: '$', options: ['USD', 'CAD'], extractionId: r.extractionId },
+    });
+    await own(
+      db,
+      `UPDATE public.purchases SET review_state = 'confirmed', purchased_on = '2026-10-03'
+        WHERE id = $1`,
+      [r.purchaseId],
+    );
+    ok(await act(t, ibrahim, r.itemId, 'discard', {}));
+    expect(await itemRow(db, q)).toMatchObject({ resolution: 'discarded' });
+    expect(await eventsOf(db, home.id, q)).toMatchObject([
+      { action: 'inbox.resolve', diff: { resolution: { after: 'discarded' } } },
+    ]);
+    expect(
+      (await page(ibrahim, `locationId=${home.id}&kind=currency`)).items.some((i) => i.id === q),
+    ).toBe(false);
+    const [p] = await own<{ currency: string | null }>(
+      db,
+      'SELECT currency::text AS currency FROM public.purchases WHERE id = $1',
+      [r.purchaseId],
+    );
+    expect(p?.currency).toBeNull();
+  });
+
+  // #728: the discard dialog says what stays, so the item says whether the purchase is confirmed.
+  it("gives a receipt and its currency question the purchase's review state", async () => {
+    const r = await receipt(home, [{ description: 'Paint' }]);
+    const q = await inboxItem(db, home, ibrahim, {
+      kind: 'currency',
+      purchaseId: r.purchaseId,
+      extractionId: r.extractionId,
+      payload: { seen: '$', options: ['USD', 'CAD'] },
+    });
+    const listed = async () => (await page(ibrahim, `locationId=${home.id}`)).items;
+    const before = await listed();
+    expect(before.find((i) => i.id === r.itemId)?.receipt?.reviewState).toBe('draft');
+    expect(before.find((i) => i.id === q)?.receipt?.reviewState).toBe('draft');
+    await own(
+      db,
+      `UPDATE public.purchases SET review_state = 'confirmed', purchased_on = '2026-10-03'
+        WHERE id = $1`,
+      [r.purchaseId],
+    );
+    const after = await listed();
+    expect(after.find((i) => i.id === r.itemId)?.receipt?.reviewState).toBe('confirmed');
+    expect(after.find((i) => i.id === q)?.receipt?.reviewState).toBe('confirmed');
+  });
+
   it('refuses a member discarding a receipt whose pages someone else added (403): it stays open', async () => {
     const r = await receipt(home, [{ description: 'Nails' }]);
     const res = await act(t, louis, r.itemId, 'discard', {});

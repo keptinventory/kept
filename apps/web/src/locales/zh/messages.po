@@ -28934,6 +28934,10 @@ msgstr "已达到服务商速率限制"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "采购信息不完整，已保存在备注中。"
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos."
+msgstr "该采购记录保持不变，其照片也会保留。"
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "二维码内容"

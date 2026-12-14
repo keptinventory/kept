@@ -28934,6 +28934,10 @@ msgstr "se alcanzó el límite de tasa del proveedor"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "La compra está incompleta; se mantuvo en las notas."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos."
+msgstr "La compra se queda como está, con sus fotos."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "El código QR contiene"

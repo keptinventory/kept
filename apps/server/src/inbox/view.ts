@@ -57,6 +57,8 @@ import {
 //   price, as on the purchase view) and a money suggestion.
 // - A currency question carries its receipt's summary too (`receipt`: the shop as read, the total
 //   and the pages, under the same gate), so it reads as "ACE HARDWARE receipt, Total $ 312.5".
+// - `receipt.reviewState` is the purchase's: discarding the receipt of a confirmed purchase keeps
+//   it with its photos, and the web's discard dialog says so (#728).
 
 export const Flag = z.enum(['1', '0', 'true', 'false']).transform((v) => v === '1' || v === 'true');
 
@@ -171,6 +173,8 @@ export const InboxItemSchema = z.object({
   receipt: z
     .object({
       purchaseId: z.uuid(),
+      /** The purchase's own: a confirmed one stays when its receipt item is discarded (#728). */
+      reviewState: z.enum(['draft', 'confirmed']),
       pages: z.array(Photo),
       vendorSeen: z.string().optional(),
       purchasedOn: z.string().optional(),
@@ -505,6 +509,7 @@ type PurchaseRow = {
   tax: string | null;
   vendor_id: string | null;
   vendor_name: string | null;
+  review_state: 'draft' | 'confirmed';
 };
 
 type LineRow = {
@@ -653,7 +658,8 @@ export async function itemsOf(
   if (purchaseIds.length > 0) {
     const { rows: ps } = await client.query<PurchaseRow>(
       `SELECT p.id, p.purchased_on::text AS purchased_on, p.currency::text AS currency,
-              p.total::text AS total, p.tax::text AS tax, p.vendor_id, v.name AS vendor_name
+              p.total::text AS total, p.tax::text AS tax, p.vendor_id, v.name AS vendor_name,
+              p.review_state
          FROM public.purchases p LEFT JOIN public.vendors v ON v.id = p.vendor_id
         WHERE p.id = ANY ($1::uuid[])`,
       [purchaseIds],
@@ -923,6 +929,7 @@ export async function itemsOf(
       const ls = lines.get(i.purchase_id) ?? [];
       out.receipt = {
         purchaseId: i.purchase_id,
+        reviewState: p?.review_state ?? 'draft',
         pages: money ? (pages.get(i.purchase_id) ?? []) : [],
         ...(vendorSeen ? { vendorSeen } : {}),
         ...(p?.purchased_on ? { purchasedOn: p.purchased_on } : {}),

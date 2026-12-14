@@ -28934,6 +28934,10 @@ msgstr "è stato raggiunto il limite di frequenza del fornitore"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "L'acquisto è incompleto; tenuto nelle note."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos."
+msgstr "L’acquisto resta com’è, con le sue foto."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "Il codice QR contiene"
