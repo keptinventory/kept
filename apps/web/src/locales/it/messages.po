@@ -17469,6 +17469,7 @@ msgstr "Minimo da tenere modificato"
 msgid "Missed a fill-up before it"
 msgstr "Un rifornimento saltato prima"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/fuel/fuel-tab.tsx
 msgid "Missed a fill-up before this one"
 msgstr "Rifornimento saltato prima di questo"
@@ -27232,6 +27233,7 @@ msgstr "STARTTLS ({starttlsPort})"
 msgid "State"
 msgstr "Stato"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/fuel/fuel-tab.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "Station"
