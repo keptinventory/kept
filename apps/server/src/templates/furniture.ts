@@ -1265,6 +1265,10 @@ export async function undoFurniture(
   );
   const kindOf = new Map(kinds.map((k) => [k.id, k.kind_key]));
   // The codes of the compartments going to the trash, read before applyImage deletes them.
+  // The same set applyImage deletes (`gone`: a code the target doesn't hold). `code in
+  // before.codes` is not redundant for undoFurniture in general: a place that is in the trash in
+  // `before` keeps a code `before` holds. For Add compartments `before` has no places, so it
+  // never applies there.
   const batch = opts.recordFreedCodes ? newId() : undefined;
   const freed: FreedCodes = {};
   if (batch) {
