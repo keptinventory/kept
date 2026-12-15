@@ -11,7 +11,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router';
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderUI } from '@/test/render';
 import { ConfirmCard, LayoutView } from './confirm-card';
 
@@ -67,6 +67,8 @@ describe('a layout row', async () => {
   });
 });
 
+afterEach(() => vi.restoreAllMocks());
+
 describe('a card with a layout that takes compartments out', () => {
   const LOC = '0192f0c3-7c55-7000-8000-000000000001';
   const SHELF = '0192f0c3-7c55-7000-8000-000000000006';
@@ -109,6 +111,20 @@ describe('a card with a layout that takes compartments out', () => {
     expect(confirm).toHaveAccessibleDescription(reason);
     // The sentence is on the card once, under Confirm, not repeated in the row.
     expect(screen.getAllByText(reason)).toHaveLength(1);
+  });
+
+  // Offline adds "Needs a connection" beside the lock's reason; it never replaces it, and Confirm's
+  // description never points at something that isn't there.
+  it('keeps the reason and a valid description while offline', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await renderUI(withQueries(card(2)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(screen.getByText('Needs a connection')).toBeVisible();
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+    const id = confirm.getAttribute('aria-describedby') ?? '';
+    expect(id).not.toBe('');
+    expect(document.getElementById(id)).not.toBeNull();
   });
 
   it('leaves Confirm alone when it only adds', async () => {
@@ -180,6 +196,18 @@ describe('a card that adds compartments (#436)', () => {
     // The sentence is on the card once: under Confirm, not repeated in the row.
     expect(screen.getAllByText(reason)).toHaveLength(1);
     expect(screen.getByText(reason)).toBeVisible();
+  });
+
+  it('keeps the reason and a valid description while offline', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await renderUI(withQueries(card({ from: 'bookcase' }, true)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(screen.getByText('Needs a connection')).toBeVisible();
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+    const id = confirm.getAttribute('aria-describedby') ?? '';
+    expect(id).not.toBe('');
+    expect(document.getElementById(id)).not.toBeNull();
   });
 
   it('says "No codes" for a null code pattern', async () => {

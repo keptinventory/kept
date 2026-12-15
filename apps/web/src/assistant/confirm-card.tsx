@@ -1134,7 +1134,10 @@ export function ConfirmCard({
             <p className="m-0 text-small text-ink-2">
               <Trans>Needs a connection</Trans>
             </p>
-          ) : takingOut ? (
+          ) : null}
+          {/* The reason a lock holds is said whether or not there is a connection: Confirm's
+              description points at it, so it is always on the card while the lock is. */}
+          {takingOut ? (
             <p id={takesOutId} className="m-0 text-danger text-small">
               <TakesOut />
             </p>
