@@ -17,7 +17,7 @@
  *   Undo in step 3's toast, undoing every event the writes recorded, newest first (D150, D213).
  * - Offline, Confirm is disabled with "Needs a connection".
  * - A ticked layout row that would take compartments out (#436): Confirm is disabled, the red line
- *   under Confirm as its reason; no tool puts anything in the Trash.
+ *   under the row as its reason; no tool puts anything in the Trash.
  * - A ticked Add compartments row on a place that has compartments already (#436): Confirm is
  *   disabled with "This place already has compartments." as its reason. The other refusals
  *   (Unplaced, a floor, a compartment) come from the server on Confirm, as any refusal does.
@@ -1219,8 +1219,8 @@ function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: 
   );
 }
 
-/** Why a layout row can't be confirmed: it takes compartments out, which no tool does. Said once,
- * under Confirm, as the reason it is unavailable while that row is ticked. */
+/** Why a layout row can't be confirmed: it takes compartments out, which no tool does. Under the
+ * row and, while that row is ticked, as the reason Confirm is unavailable. */
 function TakesOut() {
   return (
     <Trans>
@@ -1269,8 +1269,8 @@ export function AddCompartmentsView({ v }: { v: Extract<Val, { t: 'addCompartmen
 }
 
 /** update_place's layout (#436): the size in the kind's own words ("3 shelves", "2 across, 3 up"),
- * where new ones go, then Renumber or Keep the codes. A change that would take compartments out
- * is refused (that is done on the furniture's page); the card says so once, under Confirm. */
+ * where new ones go, a change that would take compartments out marked as one (it is refused: that
+ * is done on the furniture's page), then Renumber or Keep the codes. */
 export function LayoutView({ v }: { v: Extract<Val, { t: 'layout' }> }) {
   const { t } = useLingui();
   const fmt = useFormat();
@@ -1301,5 +1301,14 @@ export function LayoutView({ v }: { v: Extract<Val, { t: 'layout' }> }) {
       );
   }
   if (v.renumber !== undefined) parts.push(v.renumber ? t`Renumber` : t`Keep the codes`);
-  return <span>{parts.join(fmt.sep)}</span>;
+  return (
+    <span className="grid gap-1">
+      <span>{parts.join(fmt.sep)}</span>
+      {v.fewer ? (
+        <span className="text-danger">
+          <TakesOut />
+        </span>
+      ) : null}
+    </span>
+  );
 }
