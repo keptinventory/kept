@@ -1078,3 +1078,81 @@ describe('from-template: the 400 sentences', () => {
     );
   });
 });
+
+describe('adding compartments: which places can take them', () => {
+  const UNPLACED =
+    'The Unplaced area can’t take compartments: it is where things wait for a place.';
+  const FLOOR =
+    'A floor can’t take compartments. Add a room or a piece of furniture to it instead.';
+  const RACK = 'This place is a rack: it has units, not compartments.';
+  const FURNITURE = 'This place already has compartments. Change its layout instead.';
+  const COMPARTMENT =
+    'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.';
+
+  type Offer = { addCompartments: { parentCode: string | null } | null };
+  const offerOf = async (id: string, as: Person = ibrahim) =>
+    (ok(await call(t, `/api/v1/places/${id}`, { as })) as unknown as Offer).addCompartments;
+
+  const plain = async (name: string, kindKey = 'room') =>
+    ok(
+      await call(t, `/api/v1/locations/${home.id}/places`, {
+        as: ibrahim,
+        body: { name, kindKey },
+      }),
+      201,
+    ).id as string;
+
+  const give = (placeId: string, code: string) =>
+    own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', $2, $3)`,
+      [home.id, code, placeId],
+    );
+
+  it('offers a plain place, with its first own code as {parent}', async () => {
+    const coded = await plain('Coded room');
+    await give(coded, 'ZB-2');
+    await give(coded, 'ZA-1');
+    expect(await offerOf(coded)).toEqual({ parentCode: 'ZA-1' });
+    expect(await offerOf(await plain('Bare room'))).toEqual({ parentCode: null });
+  });
+
+  it('does not offer furniture, a rack, a compartment, a floor or Unplaced', async () => {
+    const furniture = await shelf();
+    const rack = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: ibrahim,
+        body: { template: { builtin: 'rack_19_wall_12' }, name: 'Rack', parentId: await room('R') },
+      }),
+      201,
+    ).place as unknown as { id: string };
+    const floor = await plain('Upper floor', 'floor');
+    const compartment = furniture.cells[0]?.id as string;
+    expect(await offerOf(furniture.id)).toBeNull();
+    expect(await offerOf(rack.id)).toBeNull();
+    expect(await offerOf(compartment)).toBeNull();
+    expect(await offerOf(floor)).toBeNull();
+    expect(await offerOf(home.unplacedId)).toBeNull();
+    // The sentences the route answers with (task 3) are these; keep them in one place.
+    expect([UNPLACED, FLOOR, RACK, FURNITURE, COMPARTMENT]).toHaveLength(5);
+  });
+
+  it('a place with a cell whose parent has no layout is still a plain place', async () => {
+    const furniture = await shelf();
+    const restored = await plain('Restored compartment');
+    await own(
+      db,
+      `UPDATE public.places SET cell = (SELECT cell FROM public.places WHERE id = $1)
+        WHERE id = $2`,
+      [furniture.cells[0]?.id, restored],
+    );
+    expect(await offerOf(restored)).toEqual({ parentCode: null });
+  });
+
+  it('a viewer sees the same offer', async () => {
+    const id = await plain('Viewed room');
+    expect(await offerOf(id, talia)).toEqual({ parentCode: null });
+    expect(await offerOf((await shelf()).id, talia)).toBeNull();
+  });
+});

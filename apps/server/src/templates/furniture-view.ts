@@ -9,6 +9,7 @@ import {
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
+import type { PlaceRow } from '../places/view.js';
 
 // What a furniture place's page shows of its compartments (#238; PlaceView.furniture), the
 // stored layout read back, and which places are its compartments (a trash takes them, #445). Apart from furniture.ts, which writes them, so places/view.ts can use
@@ -195,4 +196,47 @@ export async function furnitureViewOf(
     compartments: compartments.sort((a, b) => a.n - b.n),
     trashed,
   };
+}
+
+export type AddCompartmentsOffer =
+  | { ok: true; parentCode: string | null }
+  | { ok: false; problem: string };
+
+/** Why a place can't take compartments, in the sentences the route answers with (409). */
+export const ADD_COMPARTMENTS_PROBLEMS = {
+  unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
+  floor: 'A floor can’t take compartments. Add a room or a piece of furniture to it instead.',
+  rack: 'This place is a rack: it has units, not compartments.',
+  furniture: 'This place already has compartments. Change its layout instead.',
+  compartment:
+    'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.',
+} as const;
+
+/**
+ * Whether a place can be made into furniture (#436): a plain place can; the Unplaced area, a floor,
+ * a rack, furniture and a compartment can't. `parentCode` is its first own code (`{parent}`).
+ * Judged on the stored layout as it is, not `layoutOf`: that reads a rack as no layout.
+ */
+export async function addCompartmentsOffer(
+  client: pg.ClientBase,
+  place: Pick<PlaceRow, 'id' | 'isUnplaced' | 'kindKey' | 'layout'>,
+): Promise<AddCompartmentsOffer> {
+  const no = (problem: string): AddCompartmentsOffer => ({ ok: false, problem });
+  if (place.isUnplaced) return no(ADD_COMPARTMENTS_PROBLEMS.unplaced);
+  if (place.kindKey === 'floor') return no(ADD_COMPARTMENTS_PROBLEMS.floor);
+  const layout = place.layout as { kind?: unknown } | null;
+  if (layout !== null && layout !== undefined) {
+    return no(
+      layout.kind === 'rack' ? ADD_COMPARTMENTS_PROBLEMS.rack : ADD_COMPARTMENTS_PROBLEMS.furniture,
+    );
+  }
+  const { rows } = await client.query<{ is_compartment: boolean }>(
+    `SELECT (me.cell IS NOT NULL AND parent.layout IS NOT NULL) AS is_compartment
+       FROM public.places me
+       LEFT JOIN public.places parent ON parent.id = me.parent_id
+      WHERE me.id = $1`,
+    [place.id],
+  );
+  if (rows[0]?.is_compartment) return no(ADD_COMPARTMENTS_PROBLEMS.compartment);
+  return { ok: true, parentCode: (await ownCodes(client, [place.id])).get(place.id)?.[0] ?? null };
 }
