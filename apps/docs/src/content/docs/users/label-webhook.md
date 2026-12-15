@@ -242,7 +242,7 @@ A token can't read or change the webhook's settings: that is done in the app, by
 ## Addresses on your own network
 
 Kept refuses to send to private addresses (such as `192.168.x.x`). For a receiver on your own
-network, an instance admin allows them in **Admin → Sign-up** (**Allow private addresses**). The same
+network, an instance admin allows them in **Admin → Settings → Allow private addresses**. The same
 switch lets an AI provider, a Homebox import, an OIDC sign-in and every other webhook reach that
 network, so turn it on knowing who can add those. See the
 [security model](/admin/security-model/#outbound-requests-ssrf).

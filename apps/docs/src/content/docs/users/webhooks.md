@@ -104,7 +104,7 @@ marked **Failing since** and Kept emails you once. **Test** sends one now. You c
 
 Kept refuses to post to private addresses (such as `192.168.x.x`), so a webhook can't be aimed at a
 router or another service on the server's network. An instance admin can allow them in
-**Admin → Sign-up** (**Allow private addresses**), for a receiver you host yourself, such as Home
+**Admin → Settings → Allow private addresses**, for a receiver you host yourself, such as Home
 Assistant. The same switch lets an AI provider, a Homebox import and an OIDC sign-in reach that
 network, so turn it on knowing who can add those. See the
 [security model](/admin/security-model/#outbound-requests-ssrf).
