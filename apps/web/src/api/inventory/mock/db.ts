@@ -445,6 +445,8 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
   furniture: 'This place already has compartments: change its layout instead.',
   compartment:
     'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
+  holdsCompartments:
+    'This place holds compartments of another piece of furniture: move them out first.',
 } as const;
 
 /** Where the codes mock keeps a place's own codes (it registers itself; the furniture mock keeps
@@ -452,9 +454,10 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
 export const placeOwnCodes = new WeakMap<InventoryState, (placeId: string) => string[]>();
 
 /**
- * Whether a place can be made into furniture (#436), by the server's five rules in the server's
+ * Whether a place can be made into furniture (#436), by the server's six rules in the server's
  * order (templates/furniture-view.ts addCompartmentsOffer): not the Unplaced area, not a floor,
- * not a rack or furniture (judged on the raw layout), not a compartment of furniture. `parentCode`
+ * not a rack or furniture (judged on the raw layout), not a compartment of furniture, not a place
+ * holding another furniture's compartments. `parentCode`
  * is its first own code, `{parent}`.
  */
 export function addCompartmentsOffer(
@@ -467,6 +470,9 @@ export function addCompartmentsOffer(
   if (p.layout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.furniture };
   const parent = p.cell ? inv.places.find((x) => x.id === p.parentId) : undefined;
   if (parent?.layout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.compartment };
+  if (inv.places.some((x) => x.parentId === p.id && !x.deletedAt && x.cell)) {
+    return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.holdsCompartments };
+  }
   const codes = [...(placeOwnCodes.get(inv)?.(p.id) ?? []), ...(p.ownCodes ?? [])].sort();
   return { ok: true, parentCode: codes[0] ?? null };
 }

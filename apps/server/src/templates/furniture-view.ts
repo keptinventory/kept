@@ -210,11 +210,14 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
   furniture: 'This place already has compartments: change its layout instead.',
   compartment:
     'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
+  holdsCompartments:
+    'This place holds compartments of another piece of furniture: move them out first.',
 } as const;
 
 /**
  * Whether a place can be made into furniture (#436): a plain place can; the Unplaced area, a floor,
- * a rack, furniture and a compartment can't. `parentCode` is its first own code (`{parent}`).
+ * a rack, furniture, a compartment and a place that still holds another furniture's compartments
+ * (a moved compartment keeps its cell) can't. `parentCode` is its first own code (`{parent}`).
  * Judged on the stored layout as it is, not `layoutOf`: that reads a rack as no layout.
  */
 export async function addCompartmentsOffer(
@@ -238,5 +241,12 @@ export async function addCompartmentsOffer(
     [place.id],
   );
   if (rows[0]?.is_compartment) return no(ADD_COMPARTMENTS_PROBLEMS.compartment);
+  // A compartment moved in with "Move" keeps its cell: it would overlap the new grid.
+  const { rows: held } = await client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public.places
+      WHERE parent_id = $1 AND deleted_at IS NULL AND cell IS NOT NULL`,
+    [place.id],
+  );
+  if ((held[0]?.n ?? 0) > 0) return no(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments);
   return { ok: true, parentCode: (await ownCodes(client, [place.id])).get(place.id)?.[0] ?? null };
 }

@@ -477,6 +477,8 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     furniture: 'This place already has compartments: change its layout instead.',
     compartment:
       'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
+    holdsCompartments:
+      'This place holds compartments of another piece of furniture: move them out first.',
   };
 
   it('offers a plain place, with its first own code, and nothing to the places that can’t take them', async () => {
@@ -524,6 +526,28 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     const kid = places.find((x) => x.parentId === P.bedroom && x.cell);
     expect(await message(kid?.id as string)).toBe(SENTENCES.compartment);
     expect(places.length).toBe(before + 8);
+  });
+
+  it('refuses a place that holds a compartment of another piece of furniture, writing nothing', async () => {
+    const { state } = setup();
+    const places = state.inventory.places;
+    await add(P.bedroom, { template: { builtin: 'cube_2x4' } });
+    const kids = places.filter((x) => x.parentId === P.bedroom && x.cell);
+    // Moved into the office with "Move", a compartment keeps its cell.
+    const moved = kids[0];
+    if (!moved || !kids[1]) throw new Error('fixture');
+    moved.parentId = P.office;
+    const before = places.length;
+    expect((await inventoryApi.place(P.office)).addCompartments).toBeNull();
+    const e = await refused(add(P.office, { template: { builtin: 'cube_2x4' } }));
+    expect(e.status).toBe(409);
+    expect(e.hint).toBe(SENTENCES.holdsCompartments);
+    expect(places.length).toBe(before);
+    // One in the trash doesn't count.
+    moved.parentId = P.bedroom;
+    kids[1].parentId = P.office;
+    kids[1].deletedAt = new Date().toISOString();
+    expect((await inventoryApi.place(P.office)).addCompartments).toEqual({ parentCode: null });
   });
 
   it('makes the compartments as from-template does, after the last live child, and Undo takes them back', async () => {

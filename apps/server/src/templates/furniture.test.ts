@@ -1099,6 +1099,7 @@ describe('adding compartments: which places can take them', () => {
   const FURNITURE = 'This place already has compartments: change its layout instead.';
   const COMPARTMENT =
     'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.';
+  const HOLDS = 'This place holds compartments of another piece of furniture: move them out first.';
 
   /** What the server decides for a place, asked directly (the view reduces it to null). */
   const offerFor = (id: string) =>
@@ -1175,6 +1176,25 @@ describe('adding compartments: which places can take them', () => {
       [furniture.cells[0]?.id, restored],
     );
     expect(await offerOf(restored)).toEqual({ parentCode: null });
+  });
+
+  it('does not offer a place that holds a compartment of another piece of furniture', async () => {
+    const furniture = await shelf();
+    const host = await plain('Host room');
+    // "Move" keeps the compartment's cell, so it would overlap the new grid.
+    await own(db, 'UPDATE public.places SET parent_id = $1 WHERE id = $2', [
+      host,
+      furniture.cells[0]?.id,
+    ]);
+    expect(await offerOf(host)).toBeNull();
+    expect(await offerFor(host)).toEqual({ ok: false, problem: HOLDS });
+    // One in the trash doesn't count: it isn't there.
+    const other = await plain('Other host room');
+    await own(db, 'UPDATE public.places SET parent_id = $1, deleted_at = now() WHERE id = $2', [
+      other,
+      furniture.cells[1]?.id,
+    ]);
+    expect(await offerOf(other)).toEqual({ parentCode: null });
   });
 
   it('a viewer sees the same offer', async () => {
@@ -1376,6 +1396,23 @@ describe('adding compartments to a plain place (#436)', () => {
       expect((res.json() as { hint: string }).hint, what).toBe(sentence);
       expect(await stateOf(home, id), what).toEqual(was);
     }
+  });
+
+  it('refuses a place that holds a compartment of another piece of furniture, and writes nothing', async () => {
+    const furniture = await shelf();
+    const host = await plain('Phantom host');
+    await own(db, 'UPDATE public.places SET parent_id = $1 WHERE id = $2', [
+      host,
+      furniture.cells[0]?.id,
+    ]);
+    const was = await stateOf(home, host);
+    const res = await add(ibrahim, host, CUBES);
+    expect(res.statusCode).toBe(409);
+    expect((res.json() as { hint: string }).hint).toBe(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments);
+    expect(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments).toBe(
+      'This place holds compartments of another piece of furniture: move them out first.',
+    );
+    expect(await stateOf(home, host)).toEqual(was);
   });
 
   it('refuses a rack template: built-in and the account’s own', async () => {
