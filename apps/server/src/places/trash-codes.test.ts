@@ -458,3 +458,49 @@ describe('compartments the Undo of Add compartments trashed', () => {
     for (const r of rows) expect(r).toEqual({ live: true, cell: null, parent_id: cupboard });
   });
 });
+
+describe('a plain place that was given compartments, then trashed', () => {
+  it('takes its compartments and every code with it, and Restore brings them back as they were', async () => {
+    const cupboard = await newPlace('Trash cupboard');
+    ok(await giveCode('place', cupboard, 'TCB'), 201);
+    ok(
+      await call(t, `/api/v1/places/${cupboard}/add-compartments`, {
+        as: ibrahim,
+        body: { template: { builtin: 'chest' }, count: 2, codePattern: '{parent}-{n}' },
+      }),
+    );
+    const kids = await own<{ id: string }>(
+      db,
+      'SELECT id FROM public.places WHERE parent_id = $1 ORDER BY sort',
+      [cupboard],
+    );
+    const [d1, d2] = kids.map((k) => k.id) as [string, string];
+    ok(await trash(cupboard));
+    const gone = await own<{ live: boolean }>(
+      db,
+      'SELECT deleted_at IS NULL AS live FROM public.places WHERE id = ANY ($1::uuid[])',
+      [[cupboard, d1, d2]],
+    );
+    expect(gone).toEqual([{ live: false }, { live: false }, { live: false }]);
+    const left = [...(await codesOn(cupboard)), ...(await codesOn(d1)), ...(await codesOn(d2))];
+    expect(left).toEqual([]);
+    expect((await trashEvent(cupboard))?.diff.freed_codes?.after).toEqual({
+      [cupboard]: ['TCB'],
+      [d1]: ['TCB-1'],
+      [d2]: ['TCB-2'],
+    });
+    const back = ok(await restore(cupboard));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(cupboard)).toEqual(['TCB']);
+    expect(await codesOn(d1)).toEqual(['TCB-1']);
+    expect(await codesOn(d2)).toEqual(['TCB-2']);
+    // Still compartments: the cell and the layout came back with them.
+    const cells = await own<{ cell: unknown }>(
+      db,
+      'SELECT cell FROM public.places WHERE parent_id = $1 AND deleted_at IS NULL',
+      [cupboard],
+    );
+    expect(cells).toHaveLength(2);
+    for (const r of cells) expect(r.cell).not.toBeNull();
+  });
+});
