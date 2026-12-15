@@ -205,11 +205,11 @@ export type AddCompartmentsOffer =
 /** Why a place can't take compartments, in the sentences the route answers with (409). */
 export const ADD_COMPARTMENTS_PROBLEMS = {
   unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
-  floor: 'A floor can’t take compartments. Add a room or a piece of furniture to it instead.',
+  floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
   rack: 'This place is a rack: it has units, not compartments.',
-  furniture: 'This place already has compartments. Change its layout instead.',
+  furniture: 'This place already has compartments: change its layout instead.',
   compartment:
-    'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.',
+    'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
 } as const;
 
 /**

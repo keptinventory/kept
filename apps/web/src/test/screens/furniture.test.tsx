@@ -472,11 +472,11 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
   const RACK = { kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'floor' } as const;
   const SENTENCES = {
     unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
-    floor: 'A floor can’t take compartments. Add a room or a piece of furniture to it instead.',
+    floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
     rack: 'This place is a rack: it has units, not compartments.',
-    furniture: 'This place already has compartments. Change its layout instead.',
+    furniture: 'This place already has compartments: change its layout instead.',
     compartment:
-      'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.',
+      'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
   };
 
   it('offers a plain place, with its first own code, and nothing to the places that can’t take them', async () => {
@@ -862,14 +862,14 @@ describe('Add compartments… on a place’s page (#436)', () => {
         409,
         'conflict',
         'That conflicts with the current state.',
-        'This place already has compartments. Change its layout instead.',
+        'This place already has compartments: change its layout instead.',
       ),
     );
     const dialog = await openAdd(user);
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     expect(
       await within(dialog).findByText(
-        'This place already has compartments. Change its layout instead.',
+        'This place already has compartments: change its layout instead.',
       ),
     ).toBeVisible();
   });

@@ -1094,11 +1094,11 @@ describe('adding compartments: which places can take them', () => {
   const UNPLACED =
     'The Unplaced area can’t take compartments: it is where things wait for a place.';
   const FLOOR =
-    'A floor can’t take compartments. Add a room or a piece of furniture to it instead.';
+    'A floor can’t take compartments: add a room or a piece of furniture to it instead.';
   const RACK = 'This place is a rack: it has units, not compartments.';
-  const FURNITURE = 'This place already has compartments. Change its layout instead.';
+  const FURNITURE = 'This place already has compartments: change its layout instead.';
   const COMPARTMENT =
-    'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.';
+    'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.';
 
   /** What the server decides for a place, asked directly (the view reduces it to null). */
   const offerFor = (id: string) =>
