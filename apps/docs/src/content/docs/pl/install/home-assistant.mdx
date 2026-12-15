@@ -1,0 +1,126 @@
+---
+title: Instalacja jako aplikacja Home Assistant
+description: Zainstaluj Kept ze sklepu z aplikacjami Home Assistant – z własną bazą danych, w kopiach zapasowych Home Assistant i z dostępem z paska bocznego.
+sidebar:
+  order: 2
+  label: Home Assistant
+---
+
+import HomeAssistantButton from '../../../../components/HomeAssistantButton.astro';
+
+Kept działa jako aplikacja Home Assistant: Kept i jego własna baza danych w jednej aplikacji, na Home
+Assistant OS. Bez Docker Compose, bez wymyślania haseł, a kopie zapasowe Home Assistant go obejmują.
+
+## Aplikacja Home Assistant czy zwykła instalacja?
+
+Ten sam Kept, ta sama wersja, te same funkcje: przedmioty, miejsca, mapa i graf, skanowanie, etykiety,
+AI, MCP, importy, Paperless, kilka osób.
+
+| | Aplikacja Home Assistant | [Compose](/pl/install/compose/) lub [Kubernetes](/pl/install/kubernetes/) |
+|---|---|---|
+| Otwieranie | Pasek boczny Home Assistant i własny adres Kept (port 8080) | Własny adres Kept |
+| Instalacja, aktualizacja | Sklep z aplikacjami Home Assistant | `docker compose`, `helm` |
+| Pierwsze konto | Administrator Home Assistant konfiguruje bez kodu | Kod konfiguracji z logu Kept |
+| Ustawienia | Karta **Konfiguracja** aplikacji | `.env` lub wartości chartu |
+| Offline, instalacja aplikacji na telefon, push | Własny adres Kept przez https; nie na pasku bocznym | Przez https |
+| Klucze dostępu, OIDC, Google | Własny adres Kept (https dla kluczy dostępu; https i publiczna nazwa domeny dla Google) | Adres Kept |
+| Kopie zapasowe | Kopie zapasowe Home Assistant; poza urządzenie przez jego [lokalizacje kopii zapasowych](https://www.home-assistant.io/common-tasks/general/backups/) | Własne nocne kopie zapasowe Kept: restic do folderu, S3 lub SFTP |
+| Zdjęcia i pliki | W danych aplikacji | Na dysku albo w S3 |
+
+- **Aplikacja:** masz już Home Assistant OS.
+- **Compose lub Kubernetes:** wszystko inne; albo zdjęcia i pliki w S3; albo własne kopie zapasowe Kept
+  poza urządzeniem.
+
+## Instalacja
+
+<HomeAssistantButton />
+
+1. **Ustawienia → Aplikacje → Zainstaluj aplikację → ⋮ → Repozytoria**, dodaj
+   `https://github.com/keptinventory/kept` (albo użyj przycisku powyżej).
+2. Znajdź **Kept**, potem **Zainstaluj**, potem **Uruchom**.
+3. **Otwórz interfejs WWW**. Kept otwiera się wewnątrz Home Assistant, także na pasku bocznym.
+
+| Potrzebujesz | |
+|---|---|
+| Home Assistant OS | Aplikacje wymagają Supervisora: nie Home Assistant Container ani Core. Supervisor 2026.10.4 lub nowszy |
+| `aarch64` lub `amd64` | Raspberry Pi 4 lub 5 z systemem 64-bitowym, mini PC, maszyna wirtualna |
+| 4 GB pamięci | 2 GB wystarczą przy niewielu innych aplikacjach; Kept z bazą danych zużywa bezczynnie około 250–320 MB |
+
+## Pierwsze uruchomienie
+
+- **Administrator** Home Assistant, który otwiera Kept z Home Assistant, konfiguruje go bez kodu
+  (Supervisor 2026.10.4 lub nowszy; w starszych wersjach kod jest potrzebny).
+- Wszyscy inni wpisują kod konfiguracji z karty **Dziennik** aplikacji (`KEPT SETUP CODE: XXX-XXX`).
+- Kept ma własne konta. Ludzie logują się do Kept raz, także wewnątrz Home Assistant; domownicy
+  nie muszą być administratorami Home Assistant, aby używać go z paska bocznego.
+
+## Adres Kept
+
+Wewnątrz Home Assistant Kept otwiera się z paska bocznego. Telefony, drukowane etykiety z kodami QR,
+linki w mailach, integracja i aplikacje AI potrzebują adresu, który działa poza sesją Home Assistant,
+więc aplikacja serwuje Kept także na **porcie 8080**. Karta **Dziennik** go podaje, np.
+`Kept is at http://homeassistant.local:8080`.
+
+| Opcja | Co robi |
+|---|---|
+| Adres Kept | Ustaw, gdy `homeassistant.local` nie rozwiązuje się w Twojej sieci albo port się zmienił. `http(s)://host[:port]`, bez ścieżki. |
+| https na porcie Kept | Serwuje port przez https z certyfikatem Home Assistant z `/ssl` (z aplikacji DuckDNS lub Let's Encrypt). Klucz może zostać czytelny tylko dla roota: każdy start kopiuje oba pliki tam, gdzie czyta je wyłącznie Kept. Po odnowieniu certyfikatu uruchom aplikację ponownie. |
+| HSTS | Domyślnie `on`. `off`, gdy sam Home Assistant albo inna aplikacja pod tą nazwą hosta działa na zwykłym http: HSTS Kept obejmuje nazwę hosta na każdym porcie, także 8123 ([HSTS](/pl/install/reverse-proxy/#hsts)). |
+| Czas logowania przez http | Puste: 12 godzin, bez odnawiania. Liczba dni, przez które trwa logowanie przez zwykłe http, od 1 do 30, odnawiana podczas używania. Bez znaczenia przy włączonym https; koszt opisuje [Tylko w sieci domowej](/pl/install/home-network/#tylko-w-sieci-domowej). |
+| Dodatkowe adresy | Inne adresy, na których odpowiada ten Kept, rozdzielone przecinkami, np. `http://192.0.2.20:8080`. Puste: jeden. Dodawane do własnych adresów Home Assistant, nigdy zamiast nich ([więcej niż jeden adres](/pl/install/home-network/#więcej-niż-jeden-adres)). |
+| Poczta wychodząca | Adres URL `smtps://`: linki logowania, zaproszenia i przypomnienia mailem. |
+| OIDC, Google | Logowanie przez własnego dostawcę tożsamości albo przez Google. Puste: wyłączone. |
+| Serwer Apprise | Serwer Apprise API dla kanałów powiadomień Apprise. Puste: brak. |
+| Rejestracja | `true` lub `false` trwale ją otwiera lub zamyka; gdy nieustawione, decyduje administrator. |
+| Limit przesyłania (MB) | Od 1 do 2048; domyślnie 25. |
+
+Dostawca odsyła ludzi na własny adres Kept, nigdy do Home Assistant. Adres przekierowania do
+zarejestrowania: `<Kept's address>/api/v1/auth/callback/oidc` dla OIDC,
+`<Kept's address>/api/v1/auth/callback/google` dla Google. Karta **Dziennik** wypisuje go, gdy
+logowanie jest skonfigurowane. Wewnątrz Home Assistant **Zaloguj się przez …** otwiera adres Kept w nowej karcie.
+
+Google odrzuca adres przekierowania na http, na nazwie `.local` lub na adresie IP
+([zasady Google](https://developers.google.com/identity/protocols/oauth2/web-server#uri-validation)): ustaw opcję **Adres Kept** na https z publiczną nazwą domeny,
+np. nazwą DuckDNS z opcją **https na porcie Kept**. Karta **Dziennik** ostrzega, gdy adres się nie nadaje.
+
+Wyłączenie portu 8080 (Konfiguracja → Sieć) zostawia tylko pasek boczny: etykiety i aplikacja na telefon
+przestają się wtedy otwierać.
+
+## Co wymaga https
+
+| | Zwykłe http | https |
+|---|---|---|
+| Przedmioty, miejsca, wyszukiwanie, etykiety, zdjęcia z pliku | tak | tak |
+| Integracja Kept skonfigurowana z aplikacji | tak | tak |
+| Tokeny osobiste (skrypty), pokazywanie sekretów, eksporty | nie | tak |
+| Klucze dostępu, aparat, instalacja aplikacji na telefon, push | nie | tak |
+
+Wewnątrz Home Assistant Kept liczy się jako https tylko wtedy, gdy sam Home Assistant jest serwowany przez https.
+Proxy przed Home Assistant, które kończy TLS, musi wysyłać `X-Forwarded-Proto: https`, inaczej Kept widzi
+zwykłe http. Klucze dostępu należą do własnego adresu Kept: tam loguj się kluczem dostępu. Więcej o
+[sieci domowej](/pl/install/home-network/).
+
+## Kopie zapasowe i aktualizacje
+
+- **Kopie zapasowe:** kopie zapasowe Home Assistant obejmują Kept: bazę danych jako zrzut, zdjęcia, pliki
+  i klucze Kept. Nie wyłączaj szyfrowania kopii zapasowych Home Assistant. Przywrócenie kopii przywraca Kept;
+  pierwszy start po przywróceniu trwa trochę dłużej.
+- **Kopia zapasowa przy zatrzymanym Kept** zawiera zrzut, który Kept zapisał przy ostatnim poprawnym
+  zatrzymaniu: Home Assistant prosi o świeży zrzut tylko działającą aplikację. Po awarii uruchom Kept przed zrobieniem kopii.
+- **Własne kopie zapasowe Kept** nie działają w aplikacji: potrzebują loginu właściciela bazy danych, którego
+  aplikacja nie udostępnia działającemu serwerowi. Administracja → Kopie zapasowe o tym informuje i linkuje do kopii zapasowych Home Assistant.
+- **Poza urządzeniem:** dodaj udział sieciowy albo lokalizację w chmurze w ustawieniach kopii zapasowych Home Assistant
+  ([kopie zapasowe Home Assistant](https://www.home-assistant.io/common-tasks/general/backups/)).
+- **Aktualizacje:** wersja aplikacji to wersja Kept. Aktualizacja zachowuje dane Kept i przy starcie aktualizuje
+  jego bazę danych. Włącz **Zachowaj kopię zapasową poprzedniej wersji** w oknie aktualizacji Home Assistant: własna
+  migawka Kept przed aktualizacją jest w aplikacji wyłączona.
+
+## Integracja
+
+Ta aplikacja uruchamia Kept; osobna integracja wprowadza go do Home Assistant
+([aplikacja i integracja](/pl/users/home-assistant/#aplikacja-i-integracja)).
+
+Zainstaluj [integrację Kept](/pl/users/home-assistant/) przez HACS i uruchom ponownie Home Assistant: Kept
+pojawi się jako wykryty w **Ustawienia → Urządzenia oraz usługi**. Dodaj go, a potem zezwól na to w Kept
+(**Ustawienia → Połączenia**). Bez kopiowania tokenu i bez https: Kept i Home Assistant rozmawiają
+przez wewnętrzną sieć Home Assistant ([Konfiguracja z aplikacji](/pl/users/home-assistant/#konfiguracja-z-aplikacji)).
