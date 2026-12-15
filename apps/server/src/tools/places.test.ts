@@ -665,6 +665,8 @@ describe('update_place with a template (#436)', () => {
       'Check template: code_pattern uses only the placeholders a template’s codes do.',
     );
     // An orientation outside the two is the schema's to refuse, naming the field, before the handler.
+    // Zod's exact message is pinned on purpose: it proves the answer is the schema's own and echoes
+    // no value; adjust the sentence on a zod upgrade.
     expect(await hint({ from: 'cube_2x4', orientation: 'diagonal' })).toBe(
       'Check template.orientation: Invalid option: expected one of "upright"|"side"',
     );
