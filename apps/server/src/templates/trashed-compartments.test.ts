@@ -189,6 +189,18 @@ describe('a drawer trashed on its own, then a layout change', () => {
     expect(cellsOf(await furnitureOf(c.id))).toEqual(['1,1', '2,1', '3,1']);
   });
 
+  it('still undoes the layout change when it was deleted for good since', async () => {
+    const c = await chest();
+    const [, two] = c.drawers as [string, string, string];
+    ok(await trash(two));
+    ok(await drawersTo(c.id, 3, [null, 1, 2, 3]));
+    const gone = await call(t, `/api/v1/places/${two}`, { as: ibrahim, method: 'DELETE' });
+    expect(gone.statusCode).toBeLessThan(300);
+    ok(await undo(await lastEvent(c.id, 'place.change_layout')));
+    expect(cellsOf(await furnitureOf(c.id))).toEqual(['1,1', '3,1']);
+    expect(await placeRow(two)).toBeUndefined();
+  });
+
   it('won’t undo the layout change once it is back from the trash', async () => {
     const c = await chest();
     const [, two] = c.drawers as [string, string, string];
