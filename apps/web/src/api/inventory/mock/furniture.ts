@@ -46,7 +46,6 @@ import {
 } from './db';
 import { mockPlaceTemplates } from './place-templates';
 
-/** What only a place's own settings or a rack may carry: Add compartments refuses them (400). */
 const GENERIC = {
   validation: 'The request is not valid.',
   conflict: 'That conflicts with the current state.',
@@ -66,6 +65,7 @@ const BUILTIN_KEYS = new Set<string>([
   ...BUILTIN_RACK_TEMPLATE_KEYS,
 ]);
 
+/** What only a place's own settings or a rack may carry: Add compartments refuses them (400). */
 const NOT_ITS_OWN = ['id', 'parentId', 'name', 'code', 'units', 'numbering'] as const;
 
 export function furnitureRoutes(state: MockState): MockRoute[] {
@@ -161,7 +161,8 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
         return refuse(
           400,
           'validation',
-          `Check ${[...(named ? ['body'] : []), ...(templateOk ? [] : ['body.template'])].join(', ')}.`,
+          // Zod puts `unrecognized_keys` (path: the body) after the shape's own issues.
+          `Check ${[...(templateOk ? [] : ['body.template']), ...(named ? ['body'] : [])].join(', ')}.`,
         );
       const place = livePlace(inv(), params.id ?? '');
       if (!place || !access().visible(place.locationId)) return notFound();

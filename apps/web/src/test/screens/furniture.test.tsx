@@ -620,6 +620,15 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     expect(await status(P.homeUnplaced, { template: { builtin: 'nonsense' }, name: 'X' })).toBe(
       400,
     );
+    // Both at once: the shape's issue first, then the unrecognised key (the server's order).
+    const both = await refused(
+      add(P.office, { template: { builtin: 'nonsense' }, name: 'X' } as AddCompartmentsBody),
+    );
+    expect(both.hint).toBe('Check body.template, body.');
+    const extra = await refused(
+      add(P.office, { template: { builtin: 'cube_2x4' }, name: 'X' } as AddCompartmentsBody),
+    );
+    expect(extra.hint).toBe('Check body.');
     expect(await status(P.homeUnplaced, { template: { builtin: 'cube_2x4' } })).toBe(409);
     // An unknown built-in fails the schema, before the place (404) and its offer (409): with no
     // `name` too.
