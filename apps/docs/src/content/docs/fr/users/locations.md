@@ -73,12 +73,13 @@ Un insert de cube ou une étagère retirée fusionne deux ou plusieurs compartim
 
 - **Ses compartiments sont** : **Cases**, **Étagères** ou **Tiroirs**. Les étagères et les tiroirs forment une colonne : passer des cases aux tiroirs en garde une colonne.
 - **Taille :** des cases **En largeur** et **En hauteur**, ou combien d’étagères ou de tiroirs, tel qu’il se tient maintenant.
-- **Les nouvelles rangées vont** **En bas** ou **En haut**, et les nouvelles colonnes **À droite** ou **À gauche**. Quand il rétrécit, rangées et colonnes partent par ce même bout.
-- **Ses compartiments** est demandé à chaque fois, comme pour le tourner. **Renuméroter** les recompte depuis le haut à gauche, chacun avec le numéro, le nom et le code de sa nouvelle position ; un code dont l’emplacement disparaît est libéré. **Conserver les codes** garde chaque numéro, nom et code, et numérote les nouveaux compartiments après eux.
+- **Les nouvelles rangées vont** **En bas** ou **En haut**, et **Les nouvelles colonnes vont** **À droite** ou **À gauche** ; pour des étagères et des tiroirs, c’est **Les nouveaux vont**. Quand il rétrécit, le même choix devient **Rangées retirées** et **Colonnes retirées**, ou **Retirés** pour des étagères et des tiroirs : elles partent par ce bout.
+- **Ses compartiments** est demandé à chaque fois, comme pour le tourner. **Renuméroter** les recompte depuis le haut à gauche, chacun avec le numéro, le nom et le code de sa nouvelle position ; un code dont l’emplacement disparaît est libéré. **Conserver les codes** garde chaque numéro, nom et code, et numérote les nouveaux compartiments après eux et après ceux qui sont à la corbeille.
 - La feuille montre la grille après le changement, les nouveaux compartiments marqués **Nouveau**, et la liste **Retirés**, avec ce que chacun contient. Une coupe à travers un compartiment fusionné est refusée : divisez-le d’abord.
 - **Ce qu’ils contiennent va dans** n’est demandé que si un compartiment retiré contient quelque chose : le meuble lui-même, ou un compartiment qui reste. Seuls les compartiments vides vont à la corbeille, et leurs codes sont libres aussitôt.
 - **Annuler** le remet comme il était, compartiments, codes et contenu compris, tant que rien n’y a changé depuis.
 - **Restaurer** depuis la corbeille ramène un compartiment retiré comme un simple emplacement dans le meuble, pas dans sa grille ; **Annuler** le remet dans la grille.
+- **Un compartiment mis seul à la corbeille** garde sa place dans la grille : un changement de disposition ou une rotation le déplace avec sa rangée et sa colonne, et **Restaurer** ou **Annuler** l’y remet. Si sa rangée ou sa colonne a été retirée, ou si sa place est prise, il revient comme un simple emplacement dans le meuble.
 
 ### Baies
 

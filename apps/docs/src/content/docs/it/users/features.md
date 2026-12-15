@@ -83,7 +83,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   scorte basse, nell'app, per mail, push, ntfy, Telegram, Discord, Slack e un feed calendario. Gli avvisi di amministrazione raggiungono ogni amministratore dell'istanza sui canali che sceglie. Modulo: Promemoria.
 - **Oggetti che si esauriscono**: una quantità minima per oggetto; ti avvisa quando finisce. Modulo: Oggetti che si esauriscono.
 - **[Veicoli e macchine](/it/users/vehicles/)**: letture, manutenzioni, carburante e costi di gestione.
-  Contachilometri in km o mi, con Cambia unità per cambiare il nome o convertire le letture. Modulo: Veicoli, Carburante.
+  Contachilometri in km o mi, con Cambia unità per cambiare il nome o convertire le letture. Anche un'app di IA registra un rifornimento: la stazione, quando è avvenuto, un rifornimento saltato e una nota ([`log_fuel`](/it/users/mcp-clients/#gli-strumenti)). Modulo: Veicoli, Carburante.
 - **Password e codici**: campi segreti, nascosti finché qualcuno autorizzato non ne rivela uno, e registrati.
   Modulo: Password e codici.
 - **[Rapporti sullo stato](/it/users/condition-reports/)**: ingresso e uscita, stanza per stanza, con

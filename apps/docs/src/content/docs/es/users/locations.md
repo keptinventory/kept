@@ -130,7 +130,7 @@ de rack ([Bastidores](#bastidores)).
 - Cada vez se pregunta sobre sus compartimentos, porque las etiquetas ya están puestas:
   - **Renumerar:** cada compartimento obtiene el número, nombre y código del lugar donde ahora está, contado
     de nuevo desde la esquina superior izquierda. Un código antiguo aún funciona: abre el compartimento que ahora está en el lugar que nombró. Vuelve a imprimir las etiquetas para los nuevos nombres.
-  - **Mantén los códigos:** solo cambia cómo se coloca. Cada compartimento conserva su número, nombre y
+  - **Mantener los códigos:** solo cambia cómo se coloca. Cada compartimento conserva su número, nombre y
     códigos.
 - La hoja muestra la nueva cuadrícula antes de girarlo. Un nombre o un código que escribiste tú se queda con
   su compartimento en cualquier caso.
@@ -161,12 +161,13 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
 
 - **Sus compartimentos son**: **Cubos**, **Estantes** o **Gavetas**. Los estantes y las gavetas son una columna, así que pasar de cubos a gavetas deja una columna.
 - **Tamaño:** cubos de **Ancho** y **Alto**, o cuántos estantes o gavetas, tal como está ahora.
-- **Las filas nuevas van** **Abajo** o **Arriba**, y las columnas nuevas **A la derecha** o **A la izquierda**. Al hacerlo más pequeño, filas y columnas salen por ese mismo extremo.
-- **Sus compartimentos** se pregunta cada vez, como al girar. **Renumerar** los cuenta de nuevo desde arriba a la izquierda, cada uno con el número, el nombre y el código de donde queda ahora; se libera el código cuyo lugar desaparece. **Mantén los códigos** conserva cada número, nombre y código, y numera los compartimentos nuevos después.
+- **Las filas nuevas van** **Abajo** o **Arriba**, y **Las columnas nuevas van** **A la derecha** o **A la izquierda**; en estantes y gavetas dice **Los nuevos van**. Al hacerlo más pequeño, la misma elección es **Filas quitadas** y **Columnas quitadas**, o **Quitados** en estantes y gavetas: salen por ese extremo.
+- **Sus compartimentos** se pregunta cada vez, como al girar. **Renumerar** los cuenta de nuevo desde arriba a la izquierda, cada uno con el número, el nombre y el código de donde queda ahora; se libera el código cuyo lugar desaparece. **Mantener los códigos** conserva cada número, nombre y código, y numera los compartimentos nuevos después de ellos y de los que están en la papelera.
 - La hoja muestra la cuadrícula tras el cambio, los compartimentos nuevos marcados como **Nuevo** y la lista **Quitados**, con lo que contiene cada uno. Se rechaza un corte que atraviese un compartimento fusionado: divídelo primero.
 - **Lo que contienen va a** solo se pregunta cuando un compartimento quitado contiene algo: el propio mueble o un compartimento que se queda. Solo van a la papelera los compartimentos vacíos, y sus códigos quedan libres al instante.
 - **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya cambiado en él desde entonces.
 - **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula.
+- **Un compartimento que mandas solo a la papelera** conserva su lugar en la cuadrícula: un cambio de distribución o un giro lo mueve con su fila y su columna, y **Restaurar** o **Deshacer** lo devuelve ahí. Si se quitó su fila o su columna, o su lugar está ocupado, vuelve como un lugar normal dentro del mueble.
 
 ### Bastidores
 

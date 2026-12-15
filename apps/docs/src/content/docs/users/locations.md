@@ -182,12 +182,14 @@ shelf, or cubes become drawers.
 - **Its compartments are**: **Cubes**, **Shelves** or **Drawers**. Shelves and drawers are one
   column, so going from cubes to drawers keeps one column of them.
 - **Size:** cubes **Across** and **Up**, or how many shelves or drawers, as it stands now.
-- **New rows go** **At the bottom** or **At the top**, and new columns **At the right** or **At
-  the left**. When it gets smaller, rows and columns come off that same end.
+- **New rows go** **At the bottom** or **At the top**, and **New columns go** **At the right** or
+  **At the left**; for shelves and drawers it reads **New ones go**. When it gets smaller, the same
+  choice is **Rows taken out** and **Columns taken out**, or **Taken out** for shelves and drawers:
+  they come off that end.
 - **Its compartments** is asked every time, as for turning. **Renumber** counts them again from the
   top left, each with the number, name and code of where it now stands; a code whose place is gone
   is freed. **Keep the codes** keeps every number, name and code, and numbers the new compartments
-  after them.
+  after them and after those in the Trash.
 - The sheet shows the grid after the change, the new compartments marked **New**, and what is
   **Taken out**, with what each holds. A cut through a merged compartment is refused: split it
   first.
@@ -198,6 +200,10 @@ shelf, or cubes become drawers.
   nothing in it changed since.
 - **Restore** from the Trash brings a compartment taken out back as a plain place inside the
   furniture, not into its grid; **Undo** puts it back in the grid.
+- **A compartment you put in the Trash on its own** keeps its place in the grid: a layout change or
+  a turn moves it with its row and column, and **Restore** or **Undo** puts it back there. If its
+  row or column was taken out, or its place is taken, it comes back as a plain place inside the
+  furniture.
 
 ### Racks
 

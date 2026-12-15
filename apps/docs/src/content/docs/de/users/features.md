@@ -82,7 +82,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Admin-Warnungen erreichen jeden Instanz-Admin über die Kanäle, die er wählt. Modul: Erinnerungen.
 - **Was zur Neige geht**: ein Minimum pro Gegenstand; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
 - **[Fahrzeuge und Maschinen](/de/users/vehicles/)**: Zählerstände, Services, Kraftstoff und Betriebskosten.
-  Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Modul: Fahrzeuge, Kraftstoff.
+  Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Eine KI-App protokolliert auch eine Tankfüllung: Tankstelle, Zeitpunkt, eine vergessene Tankfüllung und eine Notiz ([`log_fuel`](/de/users/mcp-clients/#die-werkzeuge)). Modul: Fahrzeuge, Kraftstoff.
 - **Passwörter und Codes**: geheime Felder, verborgen bis jemand Berechtigtes eines aufdeckt, und protokolliert.
   Modul: Passwörter und Codes.
 - **[Zustandsberichte](/de/users/condition-reports/)**: Einzug und Auszug, Raum für Raum, mit Fotos.

@@ -88,7 +88,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts
   d'utilisation. Compteurs kilométriques en km ou mi, avec Changer d’unité pour changer le nom ou
-  convertir les relevés. Module : Véhicules, Carburant.
+  convertir les relevés. Une application d’IA enregistre aussi un plein : la station, quand il a eu lieu, un plein oublié et une note ([`log_fuel`](/fr/users/mcp-clients/#les-outils)). Module : Véhicules, Carburant.
 - **Mots de passe et codes** : des champs secrets, masqués jusqu'à ce qu'une personne autorisée en
   révèle un, et journalisés. Module : Mots de passe et codes.
 - **[Rapports d'état](/fr/users/condition-reports/)** : entrée et sortie, pièce par pièce, avec photos.

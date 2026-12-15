@@ -90,8 +90,9 @@ a location turns them on in **Location settings → What to track**
 - **Things you run out of**: a minimum per thing; told when it runs low. Module: Things you run out
   of.
 - **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel and running costs.
-  Odometers in km or mi, with Change unit to relabel or convert the readings. Module: Vehicles,
-  Fuel.
+  Odometers in km or mi, with Change unit to relabel or convert the readings. An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](/users/mcp-clients/#the-tools)). Module: Vehicles, Fuel.
 - **Passwords and codes**: secret fields, hidden until someone allowed reveals one, and logged.
   Module: Passwords and codes.
 - **[Condition reports](/users/condition-reports/)**: move-in and move-out, room by room, with

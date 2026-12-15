@@ -80,6 +80,9 @@ you save. **I missed a fill-up before this one** marks a gap, so consumption sta
 consumption is measured from one full fill to the next, and shows again after two full fills with
 odometer readings.
 
+The assistant and MCP clients can log a fill the same way (`log_fuel`), with the station, when
+it happened, a missed fill and a note.
+
 ## Units
 
 - **Odometer**: a new vehicle's odometer counts in **km**, or in **mi** when your **Units**
