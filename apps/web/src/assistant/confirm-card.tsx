@@ -19,8 +19,9 @@
  * - A ticked layout row that would take compartments out (#436): Confirm is disabled, the red line
  *   under the row as its reason; no tool puts anything in the Trash.
  * - A ticked Add compartments row on a place that has compartments already (#436): Confirm is
- *   disabled with "This place already has compartments." as its reason. The other refusals
- *   (Unplaced, a floor, a compartment) come from the server on Confirm, as any refusal does.
+ *   disabled; "This place already has compartments." is under the row and is Confirm's reason.
+ *   The other refusals (Unplaced, a floor, a compartment) come from the server on Confirm, as
+ *   any refusal does.
  */
 import { type Condition, formatBox, formatRoomSide } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -1243,8 +1244,9 @@ function AlreadyHasCompartments() {
 const hasCompartmentsAlready = (row: CardRow) =>
   row.fields.some((f) => f.after.t === 'addCompartments' && f.after.has === true);
 
-/** update_place's template (#436): the template as the model sent it, then only what it gave. The
- * reason a place can't take it (compartments already) is said once, under the card's Confirm. */
+/** update_place's template (#436): the template as the model sent it, then only what it gave. A
+ * place that has compartments already is marked under the row and, while that row is ticked, as
+ * the reason Confirm is unavailable (the same pattern as the layout row). */
 export function AddCompartmentsView({ v }: { v: Extract<Val, { t: 'addCompartments' }> }) {
   const { t } = useLingui();
   const fmt = useFormat();
@@ -1264,6 +1266,11 @@ export function AddCompartmentsView({ v }: { v: Extract<Val, { t: 'addCompartmen
         {v.from ? <bdi>{v.from}</bdi> : t`No template`}
         {rest.length ? `${fmt.sep}${rest.join(fmt.sep)}` : null}
       </span>
+      {v.has ? (
+        <span className="text-danger">
+          <AlreadyHasCompartments />
+        </span>
+      ) : null}
     </span>
   );
 }

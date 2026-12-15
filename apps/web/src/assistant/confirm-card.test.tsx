@@ -194,9 +194,13 @@ describe('a card that adds compartments (#436)', () => {
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(confirm).toBeDisabled();
     expect(confirm).toHaveAccessibleDescription(reason);
-    // The sentence is on the card once: under Confirm, not repeated in the row.
-    expect(screen.getAllByText(reason)).toHaveLength(1);
-    expect(screen.getByText(reason)).toBeVisible();
+    // The sentence is said twice, as on the layout card: under the row and under Confirm.
+    const said = screen.getAllByText(reason);
+    expect(said).toHaveLength(2);
+    for (const el of said) expect(el).toBeVisible();
+    const id = confirm.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(id)).toHaveTextContent(reason);
+    expect(screen.getByRole('listitem')).toHaveTextContent(reason);
   });
 
   it('keeps the reason and a valid description while offline', async () => {
