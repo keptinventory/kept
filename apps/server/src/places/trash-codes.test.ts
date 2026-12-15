@@ -403,3 +403,58 @@ describe('compartments a layout change took out', () => {
     expect(row).toEqual({ live: true, cell: null, parent_id: out.place.id });
   });
 });
+
+describe('compartments the Undo of Add compartments trashed', () => {
+  it('Restore gives back a code unless something else has it by then, and brings back a plain place', async () => {
+    const cupboard = await newPlace('Cupboard');
+    ok(await giveCode('place', cupboard, 'UCB'), 201);
+    const added = await call(t, `/api/v1/places/${cupboard}/add-compartments`, {
+      as: ibrahim,
+      body: { template: { builtin: 'chest' }, count: 3, codePattern: '{parent}-{n}' },
+    });
+    ok(added);
+    const kids = await own<{ id: string; name: string }>(
+      db,
+      'SELECT id, name FROM public.places WHERE parent_id = $1 ORDER BY sort, name',
+      [cupboard],
+    );
+    expect(kids).toHaveLength(3);
+    const [first, second] = kids.map((k) => k.id) as [string, string];
+    expect(await codesOn(first)).toEqual(['UCB-1']);
+
+    ok(await undo(auditIds(added)[0] as string));
+    expect(await codesOn(first)).toEqual([]);
+    // The undo's event records the batch and the codes by place, and the Trash names who did it.
+    const event = (await eventsOf(db, home.id, cupboard))
+      .filter((e) => e.action === 'place.add_compartments')
+      .at(-1);
+    expect(event?.diff.freed_codes?.after).toEqual({
+      [first]: ['UCB-1'],
+      [second]: ['UCB-2'],
+      [kids[2]?.id as string]: ['UCB-3'],
+    });
+    const listed = ok(
+      await call(t, '/api/v1/trash', { as: ibrahim, method: 'GET' }),
+    ) as unknown as { items: { id: string; deletedBy: { id: string } | null }[] };
+    expect(listed.items.find((i) => i.id === first)?.deletedBy).toMatchObject({
+      id: ibrahim.userId,
+    });
+
+    // The same code goes on something else meanwhile: Restore names it and keeps the rest.
+    const other = await newPlace('Other');
+    ok(await giveCode('place', other, 'UCB-1'), 201);
+    const back = ok(await restore(first));
+    expect(back.codesNotTakenBack).toEqual(['UCB-1']);
+    expect(await codesOn(first)).toEqual([]);
+    // The batch comes back whole: the other two get their codes back at once, as plain places.
+    expect(await codesOn(second)).toEqual(['UCB-2']);
+    expect(await codesOn(kids[2]?.id as string)).toEqual(['UCB-3']);
+    const rows = await own<{ live: boolean; cell: unknown; parent_id: string }>(
+      db,
+      'SELECT deleted_at IS NULL AS live, cell, parent_id FROM public.places WHERE parent_id = $1',
+      [cupboard],
+    );
+    expect(rows).toHaveLength(3);
+    for (const r of rows) expect(r).toEqual({ live: true, cell: null, parent_id: cupboard });
+  });
+});

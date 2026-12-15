@@ -1778,4 +1778,275 @@ describe('adding compartments to a plain place (#436)', () => {
     expect((lost.json() as { hint: string }).hint).toBe(ADD_COMPARTMENTS_PROBLEMS.furniture);
     expect((await children(id)).filter((c) => c.cell !== null)).toHaveLength(8);
   });
+
+  describe('undoing added compartments', () => {
+    let seq = 0;
+    const next = () => {
+      seq += 1;
+      return seq;
+    };
+    const undoIt = (as: Person, eventId: string) =>
+      call(t, `/api/v1/audit/${eventId}/undo`, { as, body: {} });
+    /** A plain cupboard with the cube grid added: its id, its compartments, the add event. */
+    const added = async (name: string) => {
+      const id = await plain(name, 'shelf');
+      await give(id, `UC${next()}`);
+      const res = await add(ibrahim, id, { ...CUBES, codePattern: '{parent}-F{col:02}{row:02}' });
+      ok(res);
+      const cells = (await children(id)).filter((c) => c.cell !== null).map((c) => c.id);
+      return { id, cells, event: auditIds(res)[0] as string, code: (await codesOf(id))[0] };
+    };
+    /** 409, changed_since, and exactly this first field; the furniture is as it was. */
+    const refusedAt = async (as: Person, a: Awaited<ReturnType<typeof added>>, field: string) => {
+      const was = { kids: await children(a.id), layout: (await row(a.id)).layout };
+      const res = await undoIt(as, a.event);
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.json()).toMatchObject({ reason: 'changed_since', field });
+      // Nothing was written: the compartments and the layout are as the refusal found them.
+      expect(await children(a.id)).toEqual(was.kids);
+      expect((await row(a.id)).layout).toEqual(was.layout);
+      expect(was.layout).not.toBeNull();
+    };
+    const nameOf = (id: string, name: string) =>
+      own(db, 'UPDATE public.places SET name = $2 WHERE id = $1', [id, name]);
+    const compartmentsOf = async (id: string) => (await children(id)).filter((c) => c.live);
+    const firstTwo = (a: { cells: string[] }) => [a.cells[0] as string, a.cells[1] as string];
+
+    it('trashes the compartments, frees their codes and clears the layout; the place, its codes and its contents stay', async () => {
+      const a = await added('Undo cupboard');
+      const thing = await createThing(t, ibrahim, home, { name: 'Torch', placeId: a.id });
+      const codesBefore = await codesOf(a.id);
+      const withCodes = await own<{ code: string; place_id: string }>(
+        db,
+        `SELECT code, place_id FROM public.legacy_codes
+          WHERE place_id = ANY ($1::uuid[]) AND source = 'own'`,
+        [a.cells],
+      );
+      ok(await undoIt(ibrahim, a.event));
+      const body = ok(await call(t, `/api/v1/places/${a.id}`, { as: ibrahim })) as unknown as View;
+      expect(body.furniture).toBeNull();
+      const [direct] = await own<{ is_null: boolean }>(
+        db,
+        'SELECT layout IS NULL AS is_null FROM public.places WHERE id = $1',
+        [a.id],
+      );
+      expect(direct?.is_null).toBe(true);
+      const kids = await children(a.id);
+      expect(kids).toHaveLength(8);
+      expect(kids.every((c) => !c.live)).toBe(true);
+      const trashed = await own<{ deleted_at: Date | null; cell: unknown; batch: string | null }>(
+        db,
+        `SELECT deleted_at, cell, trash_batch_id AS batch FROM public.places
+          WHERE id = ANY ($1::uuid[])`,
+        [a.cells],
+      );
+      expect(trashed.every((r) => r.deleted_at !== null && r.cell === null)).toBe(true);
+      expect(new Set(trashed.map((r) => r.batch)).size).toBe(1);
+      expect(await codesOf(a.id)).toEqual(codesBefore);
+      const [held] = await own<{ place_id: string }>(
+        db,
+        'SELECT place_id FROM public.things WHERE id = $1',
+        [thing.id],
+      );
+      expect(held?.place_id).toBe(a.id);
+      // Their codes are free: the same codes can be given to something else at once.
+      expect(withCodes.length).toBeGreaterThan(0);
+      const hall = await plain('Hall for the codes');
+      for (const r of withCodes) await give(hall, r.code);
+      expect(await codesOf(hall)).toEqual(withCodes.map((r) => r.code).sort());
+    });
+
+    it('after Undo the place is offered Add compartments again, and adding works a second time', async () => {
+      const a = await added('Twice cupboard');
+      ok(await undoIt(ibrahim, a.event));
+      const offered = ok(await call(t, `/api/v1/places/${a.id}`, { as: ibrahim })) as unknown as {
+        addCompartments: { parentCode: string | null } | null;
+      };
+      expect(offered.addCompartments).not.toBeNull();
+      const again = ok(await add(ibrahim, a.id, CUBES)) as unknown as { place: View };
+      expect(again.place.furniture).toMatchObject({ columns: 2, rows: 4 });
+      expect((await compartmentsOf(a.id)).filter((c) => c.cell !== null)).toHaveLength(8);
+    });
+
+    it('refuses once a compartment holds a thing (contents)', async () => {
+      const a = await added('Thing cupboard');
+      await createThing(t, ibrahim, home, { name: 'Cup', placeId: a.cells[0] as string });
+      await refusedAt(ibrahim, a, 'contents');
+    });
+
+    it('refuses once a compartment holds a place (contents)', async () => {
+      const a = await added('Place cupboard');
+      await plain('Inner box', 'room', home, a.cells[0] as string);
+      await refusedAt(ibrahim, a, 'contents');
+    });
+
+    it('refuses once a compartment was renamed (compartments)', async () => {
+      const a = await added('Renamed cupboard');
+      await nameOf(a.cells[0] as string, 'Cables');
+      await refusedAt(ibrahim, a, 'compartments');
+    });
+
+    it('refuses once a compartment got a code (codes)', async () => {
+      const a = await added('Coded cupboard');
+      await give(a.cells[0] as string, `UCX${next()}`);
+      await refusedAt(ibrahim, a, 'codes');
+    });
+
+    it('refuses once a compartment got a label (labels)', async () => {
+      const a = await added('Labelled cupboard');
+      ok(await call(t, `/api/v1/places/${a.cells[0]}/label`, { as: ibrahim, body: {} }));
+      await refusedAt(ibrahim, a, 'labels');
+    });
+
+    it('refuses once the furniture was turned (layout)', async () => {
+      const a = await added('Turned cupboard');
+      ok(
+        await call(t, `/api/v1/places/${a.id}/turn`, {
+          as: ibrahim,
+          body: { direction: 'right', renumber: false },
+        }),
+      );
+      await refusedAt(ibrahim, a, 'layout');
+    });
+
+    it('refuses once compartments were merged (compartments)', async () => {
+      const a = await added('Merged cupboard');
+      ok(
+        await call(t, `/api/v1/places/${a.id}/merge-compartments`, {
+          as: ibrahim,
+          body: { compartmentIds: firstTwo(a) },
+        }),
+      );
+      await refusedAt(ibrahim, a, 'compartments');
+    });
+
+    it('refuses once a merged compartment was split (compartments)', async () => {
+      const a = await added('Split cupboard');
+      ok(
+        await call(t, `/api/v1/places/${a.id}/merge-compartments`, {
+          as: ibrahim,
+          body: { compartmentIds: firstTwo(a) },
+        }),
+      );
+      const big = (await furnitureOf(a.id)).compartments.find((c) => c.rows * c.cols > 1);
+      ok(
+        await call(t, `/api/v1/places/${a.id}/split-compartment`, {
+          as: ibrahim,
+          body: { compartmentId: big?.id },
+        }),
+      );
+      await refusedAt(ibrahim, a, 'compartments');
+    });
+
+    it('refuses after a layout change (layout)', async () => {
+      const a = await added('Relaid cupboard');
+      ok(
+        await call(t, `/api/v1/places/${a.id}/change-layout`, {
+          as: ibrahim,
+          body: {
+            from: { columns: 2, rows: 4 },
+            kind: 'grid',
+            rows: [1, 2, 3, 4, null],
+            cols: [1, 2],
+            renumber: false,
+          },
+        }),
+      );
+      await refusedAt(ibrahim, a, 'layout');
+    });
+
+    it('refuses once the siblings were reordered (compartments)', async () => {
+      const a = await added('Reordered cupboard');
+      await own(db, `UPDATE public.places SET child_order = 'custom' WHERE id = $1`, [a.id]);
+      ok(
+        await call(t, `/api/v1/places/${a.id}/reorder`, {
+          as: ibrahim,
+          body: { placeId: a.cells[0], direction: 'down' },
+        }),
+      );
+      await refusedAt(ibrahim, a, 'compartments');
+    });
+
+    it('refuses after “Label everything here” (labels)', async () => {
+      const a = await added('Label-all cupboard');
+      // The labels screen's run for everything unprinted under the place gives each compartment
+      // its short ID and audits `place.label` on it.
+      ok(
+        await call(t, '/api/v1/labels/batches', {
+          as: ibrahim,
+          body: {
+            stock: 'a4_24_70x37',
+            locationId: home.id,
+            kind: 'places',
+            unprinted: { placeId: a.id },
+          },
+        }),
+        201,
+      );
+      const labelled = await own(
+        db,
+        `SELECT 1 FROM public.audit_events
+          WHERE action = 'place.label' AND entity_id = ANY ($1::uuid[])`,
+        [a.cells],
+      );
+      expect(labelled.length).toBeGreaterThan(0);
+      await refusedAt(ibrahim, a, 'labels');
+    });
+
+    it('does not refuse after the place itself was renamed', async () => {
+      const a = await added('Renamed place');
+      await nameOf(a.id, 'Renamed place, again');
+      ok(await undoIt(ibrahim, a.event));
+    });
+
+    it('does not refuse after the place was moved to another parent', async () => {
+      const a = await added('Moved place');
+      const elsewhere = await plain('Elsewhere', 'room');
+      await own(db, 'UPDATE public.places SET parent_id = $2 WHERE id = $1', [a.id, elsewhere]);
+      ok(await undoIt(ibrahim, a.event));
+    });
+
+    it('a later audit event on a new compartment refuses', async () => {
+      const a = await added('Icon cupboard');
+      const target = a.cells[2] as string;
+      const place = ok(await call(t, `/api/v1/places/${target}`, { as: ibrahim }));
+      ok(
+        await call(t, `/api/v1/places/${target}`, {
+          as: ibrahim,
+          method: 'PATCH',
+          body: { icon: 'lucide:package' },
+          headers: { 'if-match': String(place.rowVersion) },
+        }),
+      );
+      await refusedAt(ibrahim, a, 'compartments');
+    });
+
+    it('refuses a viewer, and anyone once the 7 days are over', async () => {
+      const a = await added('Guarded undo');
+      expect((await undoIt(talia, a.event)).statusCode).toBe(403);
+      await own(
+        db,
+        `UPDATE public.audit_events SET undoable_until = now() - interval '1 minute' WHERE id = $1`,
+        [a.event],
+      );
+      const late = await undoIt(ibrahim, a.event);
+      expect(late.statusCode).toBe(409);
+      expect(late.json()).toMatchObject({ reason: 'expired' });
+    });
+
+    it('reindexes the location after adding and after the undo', async () => {
+      const id = await plain('Indexed cupboard');
+      sent.length = 0;
+      const res = await add(ibrahim, id, CUBES);
+      ok(res);
+      const reindexed = () =>
+        sent.filter(
+          (j) => j.name === 'reindex' && (j.data as { locationId?: string }).locationId === home.id,
+        ).length;
+      expect(reindexed()).toBeGreaterThan(0);
+      sent.length = 0;
+      ok(await undoIt(ibrahim, auditIds(res)[0] as string));
+      expect(reindexed()).toBeGreaterThan(0);
+    });
+  });
 });

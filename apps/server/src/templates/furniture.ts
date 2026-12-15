@@ -407,9 +407,11 @@ type Moved = { things: Relocation[]; places: PlaceRelocation[] };
 async function applyImage(w: Writer, now: Image, target: Image): Promise<Moved> {
   const { client } = w;
   if (!same(now.layout, target.layout)) {
+    // A layout without a key is no layout (#436): the place Add compartments made furniture goes
+    // back to a plain place, whose `layout` is NULL, not `{}` (imageNow reads NULL as `{}`).
     await client.query('UPDATE public.places SET layout = $2 WHERE id = $1', [
       w.furnitureId,
-      JSON.stringify(target.layout),
+      Object.keys(target.layout).length === 0 ? null : JSON.stringify(target.layout),
     ]);
   }
   // Places that are live in the target: made, brought back, or changed.
@@ -1180,7 +1182,16 @@ const isImage = (v: unknown): v is Image =>
  * written back, with the reverse audited under the same action. The places it made go to the
  * trash; the ones it took out come back with their codes and contents.
  */
-export async function undoFurniture(args: UndoArgs): Promise<void> {
+export async function undoFurniture(
+  args: UndoArgs,
+  opts: {
+    /** The compartments the undo puts in the trash give up their codes, which the undo's own
+     * event records (`removed_batch`, `freed_codes`) so a Restore takes them back. */
+    recordFreedCodes?: boolean;
+    /** Further checks that run once the image has been compared, before anything is written. */
+    check?: (client: pg.ClientBase) => Promise<void>;
+  } = {},
+): Promise<void> {
   const { client, event } = args;
   const id = event.entityId;
   const change = event.diff.furniture;
@@ -1247,11 +1258,21 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
     );
     if ((holds[0]?.n ?? 0) > 0) throw undoConflict(['contents']);
   }
+  await opts.check?.(client);
   const { rows: kinds } = await client.query<{ id: string; kind_key: string }>(
     'SELECT id, kind_key FROM public.places WHERE id = ANY ($1::uuid[])',
     [ids],
   );
   const kindOf = new Map(kinds.map((k) => [k.id, k.kind_key]));
+  // The codes of the compartments going to the trash, read before applyImage deletes them.
+  const batch = opts.recordFreedCodes ? newId() : undefined;
+  const freed: FreedCodes = {};
+  if (batch) {
+    for (const [code, place] of Object.entries(now.codes)) {
+      if (before.places[place]?.live || !now.places[place]?.live || code in before.codes) continue;
+      freed[place] = [...(freed[place] ?? []), code].sort();
+    }
+  }
   const moved = await applyImage(
     {
       client,
@@ -1259,6 +1280,7 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
       furnitureId: id,
       userId: args.scope.userId,
       kindOf: (x) => kindOf.get(x) ?? 'cube',
+      ...(batch ? { batch } : {}),
     },
     now,
     before,
@@ -1272,8 +1294,51 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
     action: event.action,
     entity: { type: 'place', id },
     before: { furniture: now },
-    after: { furniture: before },
+    after: {
+      furniture: before,
+      ...(batch ? { removed_batch: batch } : {}),
+      ...(Object.keys(freed).length > 0 ? { freed_codes: freed } : {}),
+    },
     ...(moved.things.length > 0 ? { subjects: moved.things.map((m) => m.id) } : {}),
   });
   await enqueueReindex(args.deps.jobs, client, event.locationId);
+}
+
+/**
+ * Undo of Add compartments (#436): the compartments go to the trash, as one batch with their
+ * cell cleared and their codes freed, and the layout goes back to none (NULL). Refused (409
+ * `changed_since`) once anything about them changed: a thing or a place in one, a rename, a code,
+ * a label, a new order, or the furniture turned, merged, split or given another layout
+ * (undoFurniture's comparison). The place, its codes and what is in it stay, and renaming or
+ * moving the place doesn't count. A later event on a compartment (an icon, a photo) is a change
+ * the image doesn't hold, so it refuses too, as undoFurnitureCreate does.
+ */
+export async function undoAddCompartments(args: UndoArgs): Promise<void> {
+  const made = args.event.diff.compartments?.after;
+  if (!Array.isArray(made)) throw notUndoable();
+  const ids = made.filter((x): x is string => typeof x === 'string');
+  await undoFurniture(args, {
+    recordFreedCodes: true,
+    check: async (client) => {
+      const { rows: later } = await client.query<{ entity_id: string }>(
+        `SELECT e.entity_id FROM public.audit_events e
+          WHERE e.location_id = $1 AND e.entity_type = 'place'
+            AND e.entity_id = ANY ($2::uuid[]) AND e.at > $3
+          ORDER BY e.at DESC LIMIT 1`,
+        [args.event.locationId, ids, args.event.at],
+      );
+      const changed = later[0]?.entity_id;
+      if (changed) {
+        throw undoConflict(
+          ['compartments'],
+          await lastChangedBy(
+            client,
+            args.event.locationId,
+            { type: 'place', id: changed },
+            args.event.at,
+          ),
+        );
+      }
+    },
+  });
 }
