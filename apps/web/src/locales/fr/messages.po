@@ -28934,6 +28934,10 @@ msgstr "la limite de débit du fournisseur a été atteinte"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "L'achat est incomplet ; gardé dans les notes."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "L’achat reste tel quel, avec ses photos. Impossible d'annuler."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "Le code QR contient"

@@ -28934,6 +28934,10 @@ msgstr "بُلغ حدّ المعدّل لدى المزوّد"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "الشراء غير مكتمل؛ حُفظ في الملاحظات."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "يبقى الشراء كما هو، مع صوره. لا يمكن التراجع عن هذا."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "يحمل رمز QR"

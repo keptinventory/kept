@@ -28934,6 +28934,10 @@ msgstr "the provider's rate limit was reached"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "The purchase is incomplete; kept in the notes."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "The purchase stays as it is, with its photos. This can't be undone."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "The QR code holds"
