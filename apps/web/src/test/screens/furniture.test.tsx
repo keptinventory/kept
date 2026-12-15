@@ -5,17 +5,19 @@
  * account's own place templates in Settings → Account → Templates. Against the mock server.
  */
 import { screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isApiError, written } from '@/api/client';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { mockPlaceTemplates } from '@/api/inventory/mock/place-templates';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import { inventoryApi } from '@/api/inventory/queries';
 import type { AddCompartmentsBody, FromTemplateBody } from '@/api/inventory/types';
+import { mapKeys } from '@/api/map/queries';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { err } from '@/api/mock/kit';
 import { createMockApi } from '@/api/mock/server';
 import { findHeading, renderApp } from '@/test/app';
+import { fakeVisualViewport, overlayOf } from '@/test/visual-viewport';
 
 const P = INV_IDS.place;
 const region = () => screen.getByRole('region', { name: 'Notifications' });
@@ -677,5 +679,206 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     ]);
     expect(places.length).toBe(before);
     expect(office.layout).toBeUndefined();
+  });
+});
+
+describe('Add compartments… on a place’s page (#436)', () => {
+  const ENTRY = /^Add compartments…/;
+  const RACK = { kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'floor' } as const;
+  const planned = (code: string[] | null = null) => {
+    const state = ownerScenario();
+    const office = state.inventory.places.find((x) => x.id === P.office);
+    if (office && code) office.ownCodes = code;
+    return state;
+  };
+  const rename = () => screen.findByRole('button', { name: /^Rename/ });
+  async function openAdd(user: Awaited<ReturnType<typeof renderApp>>['user']) {
+    await user.click(await screen.findByRole('button', { name: ENTRY }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add compartments to Office' });
+    // The form is a chunk of its own, fetched when the sheet opens.
+    await within(dialog).findByRole('button', { name: /Template$/ });
+    return dialog;
+  }
+
+  it('shows Add compartments… on a plain place and not on furniture, a rack, a compartment, a floor or Unplaced', async () => {
+    const plain = await renderApp(`/p/${P.office}`, { state: planned() });
+    await findHeading('Office');
+    expect(await screen.findByRole('button', { name: ENTRY })).toBeVisible();
+    plain.unmount();
+
+    // Each of the other five, made so by the mock as by the server.
+    const state = ownerScenario();
+    const places = state.inventory.places;
+    vi.stubGlobal('fetch', createMockApi(state).fetch);
+    await written.post(p.placeAddCompartments(P.bedroom), { template: { builtin: 'cube_2x4' } });
+    const compartment = places.find((x) => x.parentId === P.bedroom && x.cell)?.id as string;
+    const floor = places.find((x) => x.id === P.livingRoom);
+    if (floor) floor.kindKey = 'floor';
+    const rack = places.find((x) => x.id === P.kitchen);
+    if (rack) rack.rackLayout = RACK;
+    for (const id of [P.bedroom, compartment, P.livingRoom, P.kitchen]) {
+      const shown = await renderApp(`/p/${id}`, { state });
+      // Manage is drawn (Rename is in it), and the entry is not.
+      await rename();
+      expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
+      shown.unmount();
+    }
+    const unplaced = await renderApp(`/p/${P.homeUnplaced}`, { state });
+    await findHeading(/Unplaced/);
+    expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
+    unplaced.unmount();
+  });
+
+  it('a viewer does not see the entry', async () => {
+    const state = planned();
+    for (const l of state.locations) if (l.id === IDS.home) l.role = 'viewer';
+    await renderApp(`/p/${P.office}`, { state });
+    await findHeading('Office');
+    expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Rename/ })).toBeNull();
+  });
+
+  it('the dialog has no Name and no own-code field, and no rack templates', async () => {
+    const { user } = await renderApp(`/p/${P.office}`, { state: planned() });
+    const dialog = await openAdd(user);
+    expect(within(dialog).queryByLabelText('Name')).toBeNull();
+    expect(within(dialog).queryByLabelText('Its own code (optional)')).toBeNull();
+    expect(within(dialog).getByLabelText('Compartment names')).toBeVisible();
+    expect(within(dialog).getByLabelText('Compartment codes (optional)')).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: /Template$/ }));
+    expect(await screen.findByRole('option', { name: 'Bookcase' })).toBeVisible();
+    expect(screen.queryByRole('option', { name: /rack|\dU/ })).toBeNull();
+  });
+
+  it('previews the compartment codes from the place’s own code', async () => {
+    const { user } = await renderApp(`/p/${P.office}`, { state: planned(['KX01']) });
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('radio', { name: 'On its side' }));
+    await user.type(
+      within(dialog).getByLabelText('Compartment codes (optional)'),
+      '{{parent}-F{{col:02}{{row:02}',
+    );
+    expect(within(dialog).getByText('KX01-F0101 … KX01-F0402')).toBeVisible();
+    await user.clear(within(dialog).getByLabelText('Compartment names'));
+    await user.type(within(dialog).getByLabelText('Compartment names'), '{{parent_name} {{n}');
+    expect(
+      within(dialog).getByText(
+        (_, el) => el?.tagName === 'P' && el.textContent === 'Office 1 … Office 8',
+      ),
+    ).toBeVisible();
+  });
+
+  it('posts the template, orientation, names and code pattern to the place, and offers Undo', async () => {
+    const { user, mock, queryClient } = await renderApp(`/p/${P.office}`, {
+      state: planned(['KX01']),
+    });
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('radio', { name: 'On its side' }));
+    await user.type(
+      within(dialog).getByLabelText('Compartment codes (optional)'),
+      '{{parent}-F{{col:02}{{row:02}',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+
+    expect(await within(region()).findByText('Added compartments to Office')).toBeVisible();
+    const call = mock.lastCall('POST', p.placeAddCompartments(P.office));
+    expect(call?.body).toEqual({
+      template: { builtin: 'cube_2x4' },
+      orientation: 'side',
+      compartmentName: 'Cube {n}',
+      codePattern: '{parent}-F{col:02}{row:02}',
+    });
+    // The dialog closes; the page now offers no second round.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('button', { name: ENTRY })).toBeNull());
+    expect(queryClient.isFetching()).toBe(0);
+
+    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
+    expect(await within(region()).findByText('Undone')).toBeVisible();
+    expect(await screen.findByRole('button', { name: ENTRY })).toBeVisible();
+  });
+
+  it('says the place needs a code when the pattern uses {parent} and it has none, and sends nothing', async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`, { state: planned() });
+    const dialog = await openAdd(user);
+    await user.type(
+      within(dialog).getByLabelText('Compartment codes (optional)'),
+      '{{parent}-{{n}',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(
+      within(dialog).getByText('Give the place its own code first: these codes start with it.'),
+    ).toBeVisible();
+    expect(mock.lastCall('POST', p.placeAddCompartments(P.office))).toBeUndefined();
+  });
+
+  it('names a refused code and keeps the dialog open', async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`, { state: planned(['KX01']) });
+    mock.on('POST', p.placeAddCompartments(P.office), () =>
+      err(409, 'conflict', 'That conflicts with the current state.', undefined, {
+        failed: { code: 'KX01-3', reason: 'taken' },
+      }),
+    );
+    const dialog = await openAdd(user);
+    await user.type(
+      within(dialog).getByLabelText('Compartment codes (optional)'),
+      '{{parent}-{{n}',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(
+      await within(dialog).findByText('KX01-3 is already on something else here.'),
+    ).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Add compartments to Office' })).toBeVisible();
+  });
+
+  it('shows the server’s sentence when it refuses the place', async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`, { state: planned() });
+    mock.on('POST', p.placeAddCompartments(P.office), () =>
+      err(
+        409,
+        'conflict',
+        'That conflicts with the current state.',
+        'This place already has compartments. Change its layout instead.',
+      ),
+    );
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(
+      await within(dialog).findByText(
+        'This place already has compartments. Change its layout instead.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('refreshes the map after adding', async () => {
+    const { user, queryClient } = await renderApp(`/p/${P.office}`, { state: planned() });
+    const spy = vi.spyOn(queryClient, 'invalidateQueries');
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await within(region()).findByText('Added compartments to Office');
+    expect(spy).toHaveBeenCalledWith({ queryKey: mapKeys.all });
+  });
+
+  describe('on a phone', () => {
+    let phone: ReturnType<typeof fakeVisualViewport>;
+    beforeEach(() => {
+      phone = fakeVisualViewport(844);
+    });
+    afterEach(() => phone.restore());
+
+    it('works at 375 px: the first field and the Add button stay reachable with a short viewport', async () => {
+      const { user } = await renderApp(`/p/${P.office}`, { state: planned() });
+      const dialog = await openAdd(user);
+      // The keyboard opens: the overlay follows the visible box, the sheet scrolls inside it.
+      phone.keyboard(380, 0);
+      const overlay = overlayOf(dialog);
+      expect(overlay.style.height).toBe('380px');
+      const body = dialog.closest('[class*="rounded-t-2xl"]');
+      expect(body?.className).toContain('max-h-[calc(var(--sheet-vh,100dvh)*0.92)]');
+      expect(within(dialog).getByRole('button', { name: /Template$/ })).toBeVisible();
+      expect(within(dialog).getByRole('button', { name: 'Add' })).toBeVisible();
+      // Logical CSS only: nothing in the form pins a physical side.
+      expect(dialog.innerHTML).not.toMatch(/\b(?:ml|mr|pl|pr|left|right)-/);
+    });
   });
 });
