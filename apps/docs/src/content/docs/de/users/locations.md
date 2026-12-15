@@ -139,7 +139,7 @@ Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eig
 ### Fächer zu einem Ort hinzufügen
 
 Ein Regal, ein Schrank oder eine Truhe, die du als einfachen Ort angelegt hast, kann später Fächer bekommen,
-ohne dass du ihn neu machst.
+ohne dass du den Ort neu anlegst.
 
 - **Fächer hinzufügen…** steht unter **Verwalten** auf der Seite eines Ortes ohne Fächer. Fülle es aus wie
   **Möbel mit Fächern …**: eine Vorlage, wie es steht, die Anzahl der Regalböden oder Schubladen, die Namen und die
@@ -147,8 +147,8 @@ ohne dass du ihn neu machst.
 - Der Ort behält seinen Namen, seine Art, seine Codes, sein Etikett, sein Foto und was darin liegt; nichts wird
   verschoben. Seine Fächer entstehen in ihm.
 - `{parent}` in einem Namen oder Codemuster ist der erste eigene Code des Ortes. Ein Ort ohne Code kann `{parent}`
-  in den **Fachcodes** nicht verwenden: Kept sagt es und macht nichts. Lass sie leer oder nimm ein Muster ohne
-  `{parent}`.
+  in den **Namen der Fächer** oder den **Codes der Fächer (optional)** nicht verwenden: Kept sagt es und macht
+  nichts. Nimm ein Muster ohne `{parent}` und lass die Codes leer, wenn du keine willst.
 - In der **Eigenen Reihenfolge** stehen die neuen Fächer hinter den Orten, die schon darin sind. A bis Z sortiert sie
   mit ein.
 - **Rückgängig** nimmt die Fächer wieder heraus, solange nichts darin abgelegt oder seitdem geändert wurde: kein
@@ -156,9 +156,10 @@ ohne dass du ihn neu machst.
   Möbel gedreht, zusammengeführt, geteilt oder in seiner Aufteilung geändert wurde, und nach **Alles hier
   etikettieren**, weil das den Fächern Kurz-IDs gibt. Den Ort selbst umzubenennen oder zu verschieben hindert es nicht.
   Danach ist der Ort wieder ein einfacher Ort und bietet **Fächer hinzufügen…** erneut an; **Wiederherstellen** aus dem
-  Papierkorb bringt die Fächer und ihre Codes zurück.
-- **Was Kept ablehnt**, je mit einem Satz: Möbel, die schon Fächer haben (ändere stattdessen ihre Aufteilung), einen
-  Serverschrank, ein Fach, den Bereich **Ohne Ort** und eine Etage.
+  Papierkorb bringt sie als einfache Orte darin zurück, mit ihren Codes.
+- **Wo es nicht angeboten wird:** Die App zeigt **Fächer hinzufügen…** nicht bei Möbeln, die schon Fächer haben
+  (ändere stattdessen ihre Aufteilung), bei einem Serverschrank, einem Fach, dem Bereich **Ohne Ort** und einer Etage.
+  Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
 - **KI-Apps** schaffen das mit `update_place` und einem `template` ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ### Möbel drehen

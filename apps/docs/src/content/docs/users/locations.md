@@ -149,10 +149,10 @@ making it again.
   drawers, the compartments' names and codes. There is no name and no parent place to ask for:
   it is this place.
 - The place keeps its name, its kind, its codes, its label, its photo and what is in it, and
-  nothing moves. Its compartments are made inside it. Its kind stays as it is.
+  nothing moves. Its compartments are made inside it.
 - `{parent}` in a name or a code pattern is the place's first own code. A place with no code
-  can't use `{parent}` in **Compartment codes**: Kept says so and makes nothing. Leave them empty
-  or use a pattern without it.
+  can't use `{parent}` in the **Compartment names** or the **Compartment codes (optional)**: Kept says so and
+  makes nothing. Use a pattern without it, and leave the codes empty if you don't want any.
 - In **Custom order**, the new compartments go after the places already in it. In A to Z, they
   sort with them.
 - **Undo** takes the compartments out again, as long as nothing was put in them or changed
@@ -160,9 +160,10 @@ making it again.
   once the furniture was turned, merged, split or given another layout, and after **Label
   everything here**, because that gives the compartments short IDs. Renaming or moving the place
   itself doesn't stop it. Afterwards the place is a plain place again and offers **Add
-  compartments…** once more; **Restore** from the Trash gives the compartments and their codes back.
-- **What Kept refuses**, each with a sentence: a piece of furniture that already has compartments
-  (change its layout instead), a rack, a compartment, the Unplaced area and a floor.
+  compartments…** once more; **Restore** from the Trash gives them back, with their codes, as plain places inside it.
+- **Where it isn't offered:** the app doesn't show **Add compartments…** on furniture that already
+  has compartments (change its layout instead), a rack, a compartment, the Unplaced area or a
+  floor. Asked directly, through the API or an AI app, Kept refuses each with a sentence of its own.
 - **AI apps** can do it with `update_place` and a `template` ([MCP clients](/users/mcp-clients/#the-tools)).
 
 ### Turning furniture
