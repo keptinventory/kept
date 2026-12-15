@@ -301,6 +301,9 @@ function placeBeforeOf(
     const layout = layoutOf(place.layout);
     out.layout = layout ? { kind: layout.kind, ...gridOf(layout) } : null;
   }
+  // #436: Add compartments' card knows only whether the place has furniture already. Unplaced,
+  // floors and compartments are refused by the server at confirmation (no lookup here).
+  if (args.template !== undefined) out.has_layout = place.layout != null;
   return out;
 }
 

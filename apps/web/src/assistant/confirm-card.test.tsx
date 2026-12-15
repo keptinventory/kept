@@ -120,6 +120,74 @@ describe('a card with a layout that takes compartments out', () => {
   });
 });
 
+describe('a card that adds compartments (#436)', () => {
+  const LOC = '0192f0c3-7c55-7000-8000-000000000001';
+  const WALL = '0192f0c3-7c55-7000-8000-000000000008';
+  const card = (template: Record<string, unknown>, hasLayout: boolean): Proposal => ({
+    id: 'p3',
+    batchId: 'b3',
+    turnId: 't3',
+    locationId: LOC,
+    tool: 'update_place',
+    args: { place_id: WALL, template },
+    argsHash: '0',
+    before: { name: 'Garage wall', has_layout: hasLayout },
+    refs: {
+      [LOC]: { kind: 'location', name: 'Home', path: [] },
+      [WALL]: { kind: 'place', name: 'Garage wall', path: ['Home', 'Garage'] },
+    },
+    status: 'open',
+    expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+  });
+  const withQueries = (p: Proposal) => {
+    const root = createRootRoute({
+      component: () => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ConfirmCard proposals={[p]} />
+        </QueryClientProvider>
+      ),
+    });
+    return (
+      <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />
+    );
+  };
+  const reason = 'This place already has compartments.';
+
+  it('shows the add-compartments row and the template as sent', async () => {
+    await renderUI(
+      withQueries(
+        card({ from: 'bookcase', count: 4, orientation: 'side', code_pattern: 'G{n}' }, false),
+      ),
+    );
+    expect(await screen.findByText('Add compartments')).toBeVisible();
+    expect(screen.getByText('bookcase')).toBeVisible();
+    expect(screen.getByText(/4 compartments/)).toBeVisible();
+    expect(screen.getByText(/On its side/)).toBeVisible();
+    expect(screen.getByText(/G\{n\}/)).toBeVisible();
+  });
+
+  it('shows only what was given', async () => {
+    await renderUI(withQueries(card({ from: 'chest' }, false)));
+    expect(await screen.findByText('chest')).toBeVisible();
+    expect(screen.queryByText(/\d compartment/)).toBeNull();
+    expect(screen.queryByText(/On its side|Upright/)).toBeNull();
+  });
+
+  it('disables Confirm when the place already has compartments, with the reason', async () => {
+    await renderUI(withQueries(card({ from: 'bookcase' }, true)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+  });
+
+  it('leaves Confirm alone on a place without compartments', async () => {
+    await renderUI(withQueries(card({ from: 'bookcase' }, false)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(confirm).toBeEnabled();
+    expect(screen.queryByText(reason)).toBeNull();
+  });
+});
+
 describe('a fill’s card (#745, #746)', () => {
   const LOC = '0192f0c3-7c55-7000-8000-000000000001';
   const CAR = '0192f0c3-7c55-7000-8000-000000000007';

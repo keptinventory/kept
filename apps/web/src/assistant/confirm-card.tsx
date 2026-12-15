@@ -18,6 +18,9 @@
  * - Offline, Confirm is disabled with "Needs a connection".
  * - A ticked layout row that would take compartments out (#436): Confirm is disabled, the red line
  *   under the row as its reason; no tool puts anything in the Trash.
+ * - A ticked Add compartments row on a place that has compartments already (#436): Confirm is
+ *   disabled with "This place already has compartments." as its reason. The other refusals
+ *   (Unplaced, a floor, a compartment) come from the server on Confirm, as any refusal does.
  */
 import { type Condition, formatBox, formatRoomSide } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -229,6 +232,8 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`Turn`;
       case 'layout':
         return t({ message: 'Layout', context: 'compartment' });
+      case 'addCompartments':
+        return t`Add compartments`;
       case 'size':
         return t`Size on the map`;
       case 'places':
@@ -347,6 +352,8 @@ function ValueView({ v }: { v: Val }) {
       );
     case 'layout':
       return <LayoutView v={v} />;
+    case 'addCompartments':
+      return <AddCompartmentsView v={v} />;
     case 'roomSize':
       return <RoomSizeView w={v.w} d={v.d} />;
     case 'realSize':
@@ -853,6 +860,8 @@ export function ConfirmCard({
   );
   const takingOut = rows.some((r) => ticked.has(r.key) && takesCompartmentsOut(r));
   const takesOutId = useId();
+  const alreadyId = useId();
+  const already = rows.some((r) => ticked.has(r.key) && hasCompartmentsAlready(r));
 
   const invalidate = () =>
     Promise.all([
@@ -1099,10 +1108,16 @@ export function ConfirmCard({
           <div className="grid grid-cols-2 gap-2">
             <Button
               variant="primary"
-              isDisabled={!online || count === 0 || !editsValid || takingOut || cancel.isPending}
+              isDisabled={
+                !online || count === 0 || !editsValid || takingOut || already || cancel.isPending
+              }
               isPending={confirm.isPending}
               onPress={() => confirm.mutate()}
-              {...(takingOut ? { 'aria-describedby': takesOutId } : {})}
+              {...(takingOut
+                ? { 'aria-describedby': takesOutId }
+                : already
+                  ? { 'aria-describedby': alreadyId }
+                  : {})}
             >
               <Plural value={count} one="Confirm #" other="Confirm #" />
             </Button>
@@ -1122,6 +1137,10 @@ export function ConfirmCard({
           ) : takingOut ? (
             <p id={takesOutId} className="m-0 text-danger text-small">
               <TakesOut />
+            </p>
+          ) : already ? (
+            <p id={alreadyId} className="m-0 text-danger text-small">
+              <AlreadyHasCompartments />
             </p>
           ) : null}
         </footer>
@@ -1211,6 +1230,43 @@ function TakesOut() {
 /** A ticked row whose layout would take compartments out (#436). */
 const takesCompartmentsOut = (row: CardRow) =>
   row.fields.some((f) => f.after.t === 'layout' && f.after.fewer === true);
+
+/** Why an Add compartments row can't be confirmed: the place has compartments already. */
+function AlreadyHasCompartments() {
+  return <Trans>This place already has compartments.</Trans>;
+}
+
+/** A ticked Add compartments row on a place that has compartments already (#436). */
+const hasCompartmentsAlready = (row: CardRow) =>
+  row.fields.some((f) => f.after.t === 'addCompartments' && f.after.has === true);
+
+/** update_place's template (#436): the template as the model sent it, then only what it gave, and
+ * the reason when the place has compartments already. */
+export function AddCompartmentsView({ v }: { v: Extract<Val, { t: 'addCompartments' }> }) {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const rest: string[] = [];
+  if (v.count !== undefined)
+    rest.push(plural(v.count, { one: '# compartment', other: '# compartments' }));
+  if (v.orientation) rest.push(v.orientation === 'side' ? t`On its side` : t`Upright`);
+  if (v.codePattern !== undefined) {
+    const pattern = isolate(v.codePattern ?? '');
+    rest.push(v.codePattern === null ? t`No codes` : t`Codes ${pattern}`);
+  }
+  return (
+    <span className="grid gap-1">
+      <span>
+        <bdi>{v.from}</bdi>
+        {rest.length ? `${fmt.sep}${rest.join(fmt.sep)}` : null}
+      </span>
+      {v.has ? (
+        <span className="text-danger">
+          <AlreadyHasCompartments />
+        </span>
+      ) : null}
+    </span>
+  );
+}
 
 /** update_place's layout (#436): the size in the kind's own words ("3 shelves", "2 across, 3 up"),
  * where new ones go, a change that would take compartments out marked as one (it is refused: that
