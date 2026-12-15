@@ -100,7 +100,12 @@ async function changeLayout(op: Op, id: string, l: LayoutInput, renumber: boolea
   await changeFurnitureLayout(op, id, body.data);
 }
 
-type TemplateInput = NonNullable<Parameters<Handler<'update_place'>['run']>[1]['template']>;
+type TemplateInput = {
+  template: string;
+  orientation: 'upright' | 'side' | undefined;
+  count: number | undefined;
+  code_pattern: string | null | undefined;
+};
 
 /**
  * update_place's `template`: compartments added to a plain place through the route's operation,
@@ -109,7 +114,7 @@ type TemplateInput = NonNullable<Parameters<Handler<'update_place'>['run']>[1]['
  * compartments, a floor, a rack, a code already taken) come through as they are.
  */
 async function addCompartmentsFrom(op: Op, id: string, t: TemplateInput): Promise<void> {
-  const template = await templateRefOf(op, locationOf(op).id, t.from);
+  const template = await templateRefOf(op, locationOf(op).id, t.template);
   const body = AddCompartmentsBody.safeParse({
     template,
     ...(t.orientation ? { orientation: t.orientation } : {}),
@@ -124,7 +129,7 @@ async function addCompartmentsFrom(op: Op, id: string, t: TemplateInput): Promis
         ? 'count is a whole number, 1 or more.'
         : field === 'codePattern'
           ? 'code_pattern is a pattern with the placeholders a template’s codes use, or null for none.'
-          : `from is one of ${BUILTIN_PLACE_TEMPLATE_KEYS.join(', ')}, or a template's id or name.`;
+          : `template is one of ${BUILTIN_PLACE_TEMPLATE_KEYS.join(', ')}, or a template's id or name.`;
     throw invalid(`Check template: ${why}`);
   }
   await addCompartments(op, id, body.data);
@@ -191,8 +196,13 @@ export const updatePlaceTool: Handler<'update_place'> = {
     }
     // #436: compartments added to a plain place, as the app's Add compartments (one undoable
     // `place.add_compartments`).
-    if (input.template) {
-      await addCompartmentsFrom(op, id, input.template);
+    if (input.template !== undefined) {
+      await addCompartmentsFrom(op, id, {
+        template: input.template,
+        orientation: input.orientation,
+        count: input.count,
+        code_pattern: input.code_pattern,
+      });
     }
     let order: string[] | undefined;
     // What the step is audited on: the parent place, or the location for a floor at the top.

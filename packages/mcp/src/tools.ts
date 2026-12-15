@@ -1238,16 +1238,12 @@ export const TOOL_DEFS = Object.freeze({
           })
           .optional(),
         // #436: the app's "Add compartments…" on a plain place, from a template as create_place
-        // takes it. Its count's range is the service's (the assistant's size budget); the
-        // compartments' names are the template's own.
-        template: z
-          .object({
-            from: z.string().min(1).max(80),
-            orientation: z.enum(PLACE_ORIENTATIONS).optional(),
-            count: z.number().int().optional(),
-            code_pattern: z.string().max(100).nullable().optional(),
-          })
-          .optional(),
+        // takes it, with its `orientation`, `count` and `code_pattern` beside it. The compartments'
+        // names are the template's own.
+        template: z.string().min(1).max(80).optional(),
+        orientation: z.enum(PLACE_ORIENTATIONS).optional(),
+        count: z.number().int().min(1).max(PLACE_LAYOUT_LIMITS.count).optional(),
+        code_pattern: z.string().max(100).nullable().optional(),
         renumber: z.boolean().optional(),
       })
       .refine(
@@ -1258,6 +1254,16 @@ export const TOOL_DEFS = Object.freeze({
           i.layout !== undefined ||
           i.template !== undefined,
         { message: 'a field, a move, a turn, a layout or a template', path: ['fields'] },
+      )
+      // `orientation`, `count` and `code_pattern` belong to `template`, and only to it.
+      .refine(
+        (i) =>
+          i.template !== undefined ||
+          (i.orientation === undefined && i.count === undefined && i.code_pattern === undefined),
+        {
+          message: '`orientation`, `count` and `code_pattern` go with `template`, and only then',
+          path: ['template'],
+        },
       )
       // Renumbering is asked every time furniture turns or changes its layout, as in the app.
       .refine(

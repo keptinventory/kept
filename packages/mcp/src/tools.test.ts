@@ -1,4 +1,4 @@
-import { MODULE_IDS } from '@kept/shared';
+import { MODULE_IDS, PLACE_LAYOUT_LIMITS } from '@kept/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
@@ -471,31 +471,42 @@ describe('TOOL_DEFS', () => {
     ]);
   });
 
-  it('update_place: `template` adds compartments from a template, nothing else beside it', () => {
+  it('update_place: `template` adds compartments from a template, flat like create_place', () => {
     const input = TOOL_DEFS.update_place.input;
     const ok = (v: object) => input.safeParse({ place_id: 'H4M9TR', ...v }).success;
-    expect(ok({ template: { from: 'cube_2x4' } })).toBe(true);
+    expect(ok({ template: 'cube_2x4' })).toBe(true);
     expect(
       ok({
-        template: {
-          from: 'Wide cube shelf',
-          orientation: 'side',
-          count: 5,
-          code_pattern: '{parent}-F{col:02}{row:02}',
-        },
+        template: 'Wide cube shelf',
+        orientation: 'side',
+        count: 5,
+        code_pattern: '{parent}-F{col:02}{row:02}',
       }),
     ).toBe(true);
-    expect(ok({ template: { from: 'cube_2x4', code_pattern: null } })).toBe(true);
-    // `from` is the one thing it needs; a count's range is the service's (the size budget).
-    expect(ok({ template: {} })).toBe(false);
-    expect(ok({ template: { orientation: 'upright' } })).toBe(false);
-    expect(ok({ template: { from: '' } })).toBe(false);
-    expect(ok({ template: { from: 'cube_2x4', orientation: 'diagonal' } })).toBe(false);
+    expect(ok({ template: 'cube_2x4', code_pattern: null })).toBe(true);
+    // The template is a name, not an object, and not empty.
+    expect(ok({ template: '' })).toBe(false);
+    expect(ok({ template: { from: 'cube_2x4' } })).toBe(false);
+    expect(ok({ template: 'cube_2x4', orientation: 'diagonal' })).toBe(false);
+    // The same ranges as create_place's: a count is 1 to the layout limit.
+    expect(ok({ template: 'cube_2x4', count: 0 })).toBe(false);
+    expect(ok({ template: 'cube_2x4', count: PLACE_LAYOUT_LIMITS.count + 1 })).toBe(false);
+    expect(ok({ template: 'cube_2x4', count: PLACE_LAYOUT_LIMITS.count })).toBe(true);
+    // `orientation`, `count` and `code_pattern` go with `template`, and only then.
+    for (const alone of [{ orientation: 'upright' }, { count: 3 }, { code_pattern: null }]) {
+      const res = input.safeParse({ place_id: 'H4M9TR', fields: { name: 'X' }, ...alone });
+      expect(res.success).toBe(false);
+      expect(res.error?.issues[0]).toMatchObject({
+        path: ['template'],
+        message: '`orientation`, `count` and `code_pattern` go with `template`, and only then',
+      });
+    }
     // One kind of change per call: `renumber` stays with `turn` and `layout`.
-    expect(ok({ template: { from: 'cube_2x4' }, renumber: false })).toBe(false);
-    // No name for the compartments: the template's own.
-    const template = TOOL_DEFS.update_place.input.shape.template.unwrap();
-    expect(Object.keys(template.shape)).toEqual(['from', 'orientation', 'count', 'code_pattern']);
+    expect(ok({ template: 'cube_2x4', renumber: false })).toBe(false);
+    // The fields sit beside the template under create_place's names, as a flat form.
+    expect(Object.keys(TOOL_DEFS.update_place.input.shape)).toEqual(
+      expect.arrayContaining(['template', 'orientation', 'count', 'code_pattern']),
+    );
     // No new tool, and the table above holds: update_place is still write, no module, 1.x.
     expect(TOOL_NAMES).not.toContain('add_compartments');
   });

@@ -514,7 +514,7 @@ describe('update_place', () => {
 });
 
 describe('update_place with a template (#436)', () => {
-  const CUBES = { from: 'cube_2x4' };
+  const CUBES = { template: 'cube_2x4' };
   const ONE_KIND_PER_CALL =
     'Send fields, turn, layout, template and move as separate update_place calls, one each.';
 
@@ -558,7 +558,8 @@ describe('update_place with a template (#436)', () => {
     const c = ctx(louis);
     const d = await data(c, 'update_place', {
       place_id: cupboard,
-      template: { from: 'cube_2x4', code_pattern: '{parent}-F{col:02}{row:02}' },
+      ...CUBES,
+      code_pattern: '{parent}-F{col:02}{row:02}',
     });
     const written = await events(c.requestId);
     expect(written.map((x) => x.action)).toEqual(['place.add_compartments']);
@@ -574,7 +575,7 @@ describe('update_place with a template (#436)', () => {
     const shelf = await place(db, home, 'Named shelf');
     await give(shelf, 'NS1');
     const first = await ownTemplate('Wide cube shelf');
-    await data(louis, 'update_place', { place_id: shelf, template: { from: 'wide CUBE shelf' } });
+    await data(louis, 'update_place', { place_id: shelf, template: 'wide CUBE shelf' });
     expect(await live(shelf)).toBe(6);
     // A second template of the same name: the caller asks which, and passes an id.
     const second = await ownTemplate('Wide cube shelf');
@@ -582,13 +583,13 @@ describe('update_place with a template (#436)', () => {
     await give(other, 'OS1');
     const out = await tool(louis, 'update_place', {
       place_id: other,
-      template: { from: 'Wide cube shelf' },
+      template: 'Wide cube shelf',
     });
     expect(isToolError(out) && out.error).toBe('validation');
     expect(isToolError(out) && out.hint).toContain(first);
     expect(isToolError(out) && out.hint).toContain(second);
     expect(await live(other)).toBe(0);
-    await data(louis, 'update_place', { place_id: other, template: { from: second } });
+    await data(louis, 'update_place', { place_id: other, template: second });
     expect(await live(other)).toBe(6);
   });
 
@@ -605,7 +606,7 @@ describe('update_place with a template (#436)', () => {
       const c = ctx(louis);
       const out = await tool(c, 'update_place', {
         place_id: plain,
-        template: CUBES,
+        ...CUBES,
         ...extra,
       });
       expect(isToolError(out) && out.error, label).toBe('validation');
@@ -620,9 +621,9 @@ describe('update_place with a template (#436)', () => {
     const cabinet = await place(db, home, 'Renumber cabinet');
     await give(cabinet, 'RC1');
     for (const renumber of [true, false]) {
-      expect(
-        await refusal(louis, 'update_place', { place_id: cabinet, template: CUBES, renumber }),
-      ).toBe('validation');
+      expect(await refusal(louis, 'update_place', { place_id: cabinet, ...CUBES, renumber })).toBe(
+        'validation',
+      );
     }
     expect(await live(cabinet)).toBe(0);
   });
@@ -642,7 +643,7 @@ describe('update_place with a template (#436)', () => {
     });
     expect(viaRoute.statusCode).toBe(409);
     const c = ctx(louis);
-    const out = await tool(c, 'update_place', { place_id: made.place.id, template: CUBES });
+    const out = await tool(c, 'update_place', { place_id: made.place.id, ...CUBES });
     expect(isToolError(out) && out.error).toBe('conflict');
     expect(isToolError(out) && out.hint).toContain(ADD_COMPARTMENTS_PROBLEMS.furniture);
     expect(await events(c.requestId)).toHaveLength(0);
@@ -652,29 +653,34 @@ describe('update_place with a template (#436)', () => {
   it('refuses a count or an orientation the template can’t take, naming that field only', async () => {
     const shed = await place(db, home, 'Hint shed');
     await give(shed, 'HS1');
-    const hint = async (template: Record<string, unknown>) => {
-      const out = await tool(louis, 'update_place', { place_id: shed, template });
+    const hint = async (fields: Record<string, unknown>) => {
+      const out = await tool(louis, 'update_place', { place_id: shed, ...fields });
       expect(isToolError(out) && out.error).toBe('validation');
       return isToolError(out) ? out.hint : '';
     };
-    expect(await hint({ from: 'cube_2x4', count: 0 })).toBe(
-      'Check template: count is a whole number, 1 or more.',
+    // A count outside 1 and the layout limit is the schema's to refuse, as create_place's is.
+    expect(await hint({ ...CUBES, count: 0 })).toBe(
+      'Check count: Too small: expected number to be >=1',
     );
     // Its own sentence for each field, and no value of the caller's in it.
     const codePatternHint =
       'Check template: code_pattern is a pattern with the placeholders a template’s codes use, or null for none.';
-    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).toBe(codePatternHint);
+    expect(await hint({ ...CUBES, code_pattern: '{nope}' })).toBe(codePatternHint);
     // An empty pattern is refused too (null is how a caller asks for no codes), with the same sentence.
-    expect(await hint({ from: 'cube_2x4', code_pattern: '' })).toBe(codePatternHint);
+    expect(await hint({ ...CUBES, code_pattern: '' })).toBe(codePatternHint);
     // An orientation outside the two is the schema's to refuse, naming the field, before the handler.
     // Zod's exact message is pinned on purpose: it proves the answer is the schema's own and echoes
     // no value; adjust the sentence on a zod upgrade.
-    expect(await hint({ from: 'cube_2x4', orientation: 'diagonal' })).toBe(
-      'Check template.orientation: Invalid option: expected one of "upright"|"side"',
+    expect(await hint({ ...CUBES, orientation: 'diagonal' })).toBe(
+      'Check orientation: Invalid option: expected one of "upright"|"side"',
     );
-    // An empty `from` is the schema's to refuse too (a template has a name, id or key).
-    expect(await hint({ from: '' })).toBe(
-      'Check template.from: Too small: expected string to have >=1 characters',
+    // An empty template name is the schema's to refuse too (a template has a name, id or key).
+    expect(await hint({ template: '' })).toBe(
+      'Check template: Too small: expected string to have >=1 characters',
+    );
+    // The fields beside it need a template: the schema's to refuse, naming `template`.
+    expect(await hint({ fields: { name: 'X' }, count: 3 })).toBe(
+      'Check template: `orientation`, `count` and `code_pattern` go with `template`, and only then',
     );
     expect(await live(shed)).toBe(0);
   });
@@ -689,7 +695,7 @@ describe('update_place with a template (#436)', () => {
       ['Garage-only shelf', 'validation'],
     ] as const) {
       const c = ctx(louis);
-      const out = await tool(c, 'update_place', { place_id: cabinet, template: { from } });
+      const out = await tool(c, 'update_place', { place_id: cabinet, template: from });
       expect(isToolError(out) && out.error, from).toBe(error);
       expect(await events(c.requestId), from).toHaveLength(0);
     }
@@ -710,7 +716,7 @@ describe('update_place with a template (#436)', () => {
       await refusal(c, 'update_place', {
         location_id: home.id,
         place_id: bench,
-        template: CUBES,
+        ...CUBES,
       }),
     ).toBe('not_found');
     expect(await events(c.requestId)).toHaveLength(0);
@@ -719,7 +725,7 @@ describe('update_place with a template (#436)', () => {
       await refusal(ctx(ibrahim, { scope: 'read' }), 'update_place', {
         location_id: garage.id,
         place_id: bench,
-        template: CUBES,
+        ...CUBES,
       }),
     ).toBe('token_scope');
     expect(await live(bench)).toBe(0);
@@ -728,20 +734,18 @@ describe('update_place with a template (#436)', () => {
   it('refuses a viewer and a read-only connection, and a template of the wrong kind', async () => {
     const hall = await place(db, home, 'Viewer hall');
     await give(hall, 'VH1');
-    expect(await refusal(talia, 'update_place', { place_id: hall, template: CUBES })).toBe(
-      'forbidden',
-    );
+    expect(await refusal(talia, 'update_place', { place_id: hall, ...CUBES })).toBe('forbidden');
     expect(
       await refusal(ctx(louis, { scope: 'read' }), 'update_place', {
         place_id: hall,
-        template: CUBES,
+        ...CUBES,
       }),
     ).toBe('token_scope');
     // A rack is not compartments, and `from` is required.
-    expect(
-      await refusal(louis, 'update_place', { place_id: hall, template: { from: 'rack_42u' } }),
-    ).toBe('validation');
-    expect(await refusal(louis, 'update_place', { place_id: hall, template: {} })).toBe(
+    expect(await refusal(louis, 'update_place', { place_id: hall, template: 'rack_42u' })).toBe(
+      'validation',
+    );
+    expect(await refusal(louis, 'update_place', { place_id: hall, template: '' })).toBe(
       'validation',
     );
     expect(await live(hall)).toBe(0);

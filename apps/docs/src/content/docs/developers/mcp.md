@@ -111,7 +111,7 @@ call `turnFurniture()` and `changeFurnitureLayout()` in `apps/server/src/templat
 the operations behind `POST /places/:id/turn` and `POST /places/:id/change-layout`; `layout`'s
 counts become the route's row and column maps through `changeMap()` in
 `packages/shared/src/compartments.ts`, and both are one undoable event (`place.turn`,
-`place.change_layout`). `template` (`from`, `orientation`, `count`, `code_pattern`; one kind of change per call) calls
+`place.change_layout`). `template` (a key, id or name, with `orientation`, `count` and `code_pattern` beside it, as `create_place` takes them; one kind of change per call) calls
 `addCompartments()` in the same file, the operation behind `POST /places/:id/add-compartments`: the
 template is found as `create_place` finds it, a place that can't take compartments (furniture, a
 rack, a compartment, a floor, the Unplaced area) is a 409, and it is one undoable `place.add_compartments`. No tool puts anything in the Trash: only the app's route passes

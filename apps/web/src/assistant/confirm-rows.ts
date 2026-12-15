@@ -551,16 +551,16 @@ export function rowsOf(p: Proposal): CardRow[] {
           before ? { t: 'layout', ...size(before.kind, before.columns, before.rows) } : undefined,
         );
       }
-      // #436: Add compartments, the template as the model sent it; the card only knows whether the
-      // place has compartments already (the other refusals come from the server on Confirm).
-      if (a.template && typeof a.template === 'object') {
-        const t = rec(a.template);
-        // A `from` that isn't readable text still gets its row (the card says "No template").
-        const from = str(t.from) ?? '';
-        const count = num(t.count);
+      // #436: Add compartments, the template as the model sent it with the fields beside it; the
+      // card only knows whether the place has compartments already (the other refusals come from
+      // the server on Confirm).
+      if (typeof a.template === 'string') {
+        // A name that isn't readable text still gets its row (the card says "No template").
+        const from = str(a.template) ?? '';
+        const count = num(a.count);
         const orientation =
-          t.orientation === 'upright' || t.orientation === 'side' ? t.orientation : undefined;
-        const pattern = t.code_pattern;
+          a.orientation === 'upright' || a.orientation === 'side' ? a.orientation : undefined;
+        const pattern = a.code_pattern;
         push('addCompartments', {
           t: 'addCompartments',
           from,

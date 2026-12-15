@@ -1077,12 +1077,12 @@ describe('writes are proposals the person confirms', () => {
       JSON.stringify({ kind: 'drawers', count: 3, compartmentName: 'Drawer {n}' }),
     ]);
     const without = await proposePlace(
-      { place_id: plain, template: { from: 'bookcase' } },
+      { place_id: plain, template: 'bookcase' },
       'Add a bookcase’s shelves to the garage wall',
     );
     expect(without.before).toMatchObject({ callId: 'pl1', has_layout: false });
     const withOne = await proposePlace(
-      { place_id: built, template: { from: 'bookcase' } },
+      { place_id: built, template: 'bookcase' },
       'Add a bookcase’s shelves to the garage chest',
     );
     expect(withOne.before).toMatchObject({ callId: 'pl1', has_layout: true });
@@ -1095,7 +1095,7 @@ describe('writes are proposals the person confirms', () => {
       JSON.stringify({ kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'wall' }),
     ]);
     const p = await proposePlace(
-      { place_id: rack, template: { from: 'bookcase' } },
+      { place_id: rack, template: 'bookcase' },
       'Add a bookcase’s shelves to the garage rack',
     );
     expect(p.before).toMatchObject({ callId: 'pl1', has_layout: false });
@@ -1119,7 +1119,7 @@ describe('writes are proposals the person confirms', () => {
       [home.id, 'GW', wall],
     );
     const p = await proposePlace(
-      { place_id: wall, template: { from: 'bookcase', count: 3 } },
+      { place_id: wall, template: 'bookcase', count: 3 },
       'Add three shelves to the garage wall',
     );
     const r = await confirmOne(p, 'req-compartments');

@@ -139,13 +139,13 @@ describe('a card with a layout that takes compartments out', () => {
 describe('a card that adds compartments (#436)', () => {
   const LOC = '0192f0c3-7c55-7000-8000-000000000001';
   const WALL = '0192f0c3-7c55-7000-8000-000000000008';
-  const card = (template: Record<string, unknown>, hasLayout: boolean): Proposal => ({
+  const card = (fields: Record<string, unknown>, hasLayout: boolean): Proposal => ({
     id: 'p3',
     batchId: 'b3',
     turnId: 't3',
     locationId: LOC,
     tool: 'update_place',
-    args: { place_id: WALL, template },
+    args: { place_id: WALL, ...fields },
     argsHash: '0',
     before: { name: 'Garage wall', has_layout: hasLayout },
     refs: {
@@ -172,7 +172,7 @@ describe('a card that adds compartments (#436)', () => {
   it('the card shows the add-compartments row and the template as sent', async () => {
     await renderUI(
       withQueries(
-        card({ from: 'bookcase', count: 4, orientation: 'side', code_pattern: 'G{n}' }, false),
+        card({ template: 'bookcase', count: 4, orientation: 'side', code_pattern: 'G{n}' }, false),
       ),
     );
     expect(await screen.findByText('Add compartments')).toBeVisible();
@@ -183,14 +183,14 @@ describe('a card that adds compartments (#436)', () => {
   });
 
   it('shows only what was given', async () => {
-    await renderUI(withQueries(card({ from: 'chest' }, false)));
+    await renderUI(withQueries(card({ template: 'chest' }, false)));
     expect(await screen.findByText(/chest/)).toBeVisible();
     expect(screen.queryByText(/\d compartment/)).toBeNull();
     expect(screen.queryByText(/On its side|Upright/)).toBeNull();
   });
 
   it('Confirm is disabled when the place already has compartments', async () => {
-    await renderUI(withQueries(card({ from: 'bookcase' }, true)));
+    await renderUI(withQueries(card({ template: 'bookcase' }, true)));
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(confirm).toBeDisabled();
     expect(confirm).toHaveAccessibleDescription(reason);
@@ -205,7 +205,7 @@ describe('a card that adds compartments (#436)', () => {
 
   it('keeps the reason and a valid description while offline', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    await renderUI(withQueries(card({ from: 'bookcase' }, true)));
+    await renderUI(withQueries(card({ template: 'bookcase' }, true)));
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(screen.getByText('Needs a connection')).toBeVisible();
     expect(confirm).toBeDisabled();
@@ -216,18 +216,18 @@ describe('a card that adds compartments (#436)', () => {
   });
 
   it('says "No codes" for a null code pattern', async () => {
-    await renderUI(withQueries(card({ from: 'bookcase', code_pattern: null }, false)));
+    await renderUI(withQueries(card({ template: 'bookcase', code_pattern: null }, false)));
     expect(await screen.findByText(/No codes/)).toBeVisible();
     expect(screen.queryByText(/Codes /)).toBeNull();
   });
 
   it('still shows a row when the template has no readable name', async () => {
-    await renderUI(withQueries(card({ from: '  ' }, false)));
+    await renderUI(withQueries(card({ template: '  ' }, false)));
     expect(await screen.findByText('No template')).toBeVisible();
   });
 
   it('leaves Confirm alone on a place without compartments', async () => {
-    await renderUI(withQueries(card({ from: 'bookcase' }, false)));
+    await renderUI(withQueries(card({ template: 'bookcase' }, false)));
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(confirm).toBeEnabled();
     expect(screen.queryByText(reason)).toBeNull();
