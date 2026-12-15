@@ -276,6 +276,7 @@ export function useSummary() {
       'place.merge_compartments': () => t`Merged compartments of ${name}`,
       'place.split': () => t`Split a compartment of ${name}`,
       'place.change_layout': () => t`Changed the layout of ${name}`,
+      'place.add_compartments': () => t`Added compartments to ${name}`,
       'place.convert_to_container': () => t`Turned ${name} into a box`,
       'place.label': () => t`Labelled ${name}`,
       'attachment.create': () => t`Attached a file to ${name}`,

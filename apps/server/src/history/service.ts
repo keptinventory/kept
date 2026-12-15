@@ -327,6 +327,7 @@ const OWN_FIELDS: Readonly<Record<string, readonly string[]>> = {
   'place.merge_compartments': [],
   'place.split': [],
   'place.change_layout': [],
+  'place.add_compartments': [],
 };
 
 /**

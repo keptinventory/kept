@@ -5,14 +5,18 @@ import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
 import { createLocation, createThing, eventsOf, type Loc, ok, own } from '../../test/things.js';
+import { setTimeLimitsForTests } from '../codes/format-rule.js';
 import { type Scope, withScope } from '../db/scope.js';
 import { requirePlace } from '../places/view.js';
+import { tokenAccessOf } from '../tokens/access.js';
 import {
   ADD_COMPARTMENTS_PROBLEMS,
+  addCompartments,
   addCompartmentsOffer,
   type ChangeLayoutBody,
   changeFurnitureLayout,
 } from './furniture.js';
+import { checkAllCodes } from './place-templates.js';
 
 // Furniture's compartments after it is made (#238, 1.14.4): turning it (Renumber or Keep the
 // codes), merging compartments and splitting them, each one undoable event whose undo puts
@@ -1176,5 +1180,537 @@ describe('adding compartments: which places can take them', () => {
     const id = await plain('Viewed room');
     expect(await offerOf(id, talia)).toEqual({ parentCode: null });
     expect(await offerOf((await shelf()).id, talia)).toBeNull();
+  });
+});
+
+describe('adding compartments to a plain place (#436)', () => {
+  let garage: Loc;
+  let restoreLimits: () => void;
+  beforeAll(async () => {
+    garage = await createLocation(t, db, ibrahim, 'household', 'Garage');
+    restoreLimits = setTimeLimitsForTests({ vet: 5_000, check: 5_000 });
+  });
+  afterAll(() => restoreLimits());
+
+  const add = (as: Person, id: string, body: Record<string, unknown>) =>
+    call(t, `/api/v1/places/${id}/add-compartments`, { as, body });
+  const CUBES = { template: { builtin: 'cube_2x4' } };
+
+  const plain = async (name: string, kindKey = 'room', loc: Loc = home, parentId?: string) =>
+    ok(
+      await call(t, `/api/v1/locations/${loc.id}/places`, {
+        as: ibrahim,
+        body: { name, kindKey, ...(parentId ? { parentId } : {}) },
+      }),
+      201,
+    ).id as string;
+  const give = (placeId: string, code: string, loc: Loc = home) =>
+    own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', $2, $3)`,
+      [loc.id, code, placeId],
+    );
+  const row = async (id: string) =>
+    (
+      await own<{
+        kind_key: string;
+        name: string;
+        layout: Record<string, unknown> | null;
+        child_order: string;
+      }>(db, 'SELECT kind_key, name, layout, child_order FROM public.places WHERE id = $1', [id])
+    )[0] as {
+      kind_key: string;
+      name: string;
+      layout: Record<string, unknown> | null;
+      child_order: string;
+    };
+  const children = (id: string) =>
+    own<{ id: string; name: string; sort: number; cell: unknown; kind_key: string; live: boolean }>(
+      db,
+      `SELECT id, name, sort, cell, kind_key, deleted_at IS NULL AS live FROM public.places
+        WHERE parent_id = $1 ORDER BY sort, name`,
+      [id],
+    );
+  /** What a refusal must leave alone: the location's places and codes, and the place's layout. */
+  const stateOf = async (loc: Loc, id: string) => ({
+    places: await own(db, 'SELECT id, parent_id, sort FROM public.places WHERE location_id = $1', [
+      loc.id,
+    ]),
+    codes: await own(
+      db,
+      'SELECT code, place_id FROM public.legacy_codes WHERE location_id = $1 ORDER BY code',
+      [loc.id],
+    ),
+    layout: (await row(id)).layout,
+  });
+  const owner = async (body: Record<string, unknown>, loc: Loc = home) =>
+    ok(
+      await call(t, `/api/v1/accounts/${loc.accountId}/place-templates`, {
+        as: ibrahim,
+        body: { kindKey: 'furniture', locationIds: [loc.id], ...body },
+      }),
+      201,
+    ).id as string;
+  const setRule = async (
+    loc: Loc,
+    rule: { pattern: string; message: string; example: string } | null,
+  ) => {
+    const current = ok(await call(t, `/api/v1/locations/${loc.id}/own-codes`, { as: ibrahim }));
+    ok(
+      await call(t, `/api/v1/locations/${loc.id}/own-codes`, {
+        as: ibrahim,
+        method: 'PUT',
+        body: { numbering: { enabled: false, prefix: '', pad: 4 }, rule },
+        headers: { 'if-match': String(current.rowVersion) },
+      }),
+    );
+  };
+
+  it('adds a cube grid to a plain place: it keeps its name, kind, codes and contents', async () => {
+    const id = await plain('Cupboard', 'shelf');
+    await give(id, 'CB1');
+    const thing = await createThing(t, ibrahim, home, { name: 'Torch', placeId: id });
+    const res = await add(ibrahim, id, CUBES);
+    const body = ok(res) as unknown as { place: View & { kindKey: string } };
+    expect(body.place.furniture).toMatchObject({ columns: 2, rows: 4 });
+    expect(body.place.furniture?.compartments.map((c) => c.name).sort()).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Cube ${n}`).sort(),
+    );
+    expect(body.place.kindKey).toBe('shelf');
+    expect(body.place.name).toBe('Cupboard');
+    expect((await children(id)).every((c) => c.kind_key === 'cube' && c.live)).toBe(true);
+    const held = await own<{ place_id: string }>(
+      db,
+      'SELECT place_id FROM public.things WHERE id = $1',
+      [thing.id],
+    );
+    expect(held[0]?.place_id).toBe(id);
+    expect(await codesOf(id)).toEqual(['CB1']);
+  });
+
+  it('leaves places that were already inside, and does not adopt them', async () => {
+    const id = await plain('Cupboard with a box');
+    const old = await plain('Old box', 'room', home, id);
+    const body = ok(await add(ibrahim, id, CUBES)) as unknown as {
+      place: View & { counts: { places: number } };
+    };
+    const kept = (await children(id)).find((c) => c.id === old);
+    expect(kept).toMatchObject({ cell: null, live: true });
+    expect(body.place.furniture?.compartments.map((c) => c.id)).not.toContain(old);
+    expect(body.place.counts.places).toBe(9);
+  });
+
+  // catalogue: POST /api/v1/places/:id/add-compartments
+  it('makes one place.add_compartments event, undoable, naming the template', async () => {
+    const id = await plain('Audited cupboard');
+    const res = await add(louis, id, CUBES);
+    ok(res);
+    const [eventId] = auditIds(res);
+    expect(eventId).toBeTruthy();
+    const events = (await eventsOf(db, home.id, id)).filter(
+      (e) => e.action === 'place.add_compartments',
+    );
+    expect(events).toHaveLength(1);
+    const ev = events[0];
+    expect(ev?.id).toBe(eventId);
+    expect(ev?.undoable_until).not.toBeNull();
+    const furniture = ev?.diff.furniture as unknown as {
+      before: { places: Record<string, unknown> };
+      after: { places: Record<string, unknown> };
+    };
+    expect(Object.keys(furniture.before.places)).toEqual([]);
+    expect(Object.keys(furniture.after.places)).toHaveLength(8);
+    expect(ev?.diff.template?.after).toBe('cube_2x4');
+  });
+
+  it('uses the account’s own template and stores its id in the layout', async () => {
+    const id = await plain('Wide cupboard');
+    await give(id, 'WC1');
+    const template = await owner({
+      name: 'Wide cube shelf',
+      layout: { kind: 'grid', across: 3, up: 2 },
+      compartmentKindKey: 'cube',
+      compartmentName: 'Fach {n}',
+      codePattern: '{parent}-F{col:02}{row:02}',
+    });
+    const body = ok(await add(ibrahim, id, { template: { id: template } })) as unknown as {
+      place: View;
+    };
+    expect(body.place.furniture?.compartments.map((c) => c.name).sort()).toEqual(
+      [1, 2, 3, 4, 5, 6].map((n) => `Fach ${n}`),
+    );
+    expect((await row(id)).layout).toMatchObject({ templateId: template, kind: 'grid' });
+    expect(body.place.furniture?.compartments.map((c) => c.code)).toContain('WC1-F0302');
+    expect(await codesOf(id)).toEqual(['WC1']);
+  });
+
+  it('refuses with the offer’s sentence: 409 for furniture, a rack, a compartment, a floor and Unplaced', async () => {
+    const furniture = await shelf();
+    const rack = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: ibrahim,
+        body: {
+          template: { builtin: 'rack_19_wall_12' },
+          name: 'Rack',
+          parentId: await room('RR'),
+        },
+      }),
+      201,
+    ).place as unknown as { id: string };
+    const floor = await plain('Top floor', 'floor');
+    const cases: [string, string, string][] = [
+      ['furniture', furniture.id, ADD_COMPARTMENTS_PROBLEMS.furniture],
+      ['rack', rack.id, ADD_COMPARTMENTS_PROBLEMS.rack],
+      ['compartment', furniture.cells[0]?.id as string, ADD_COMPARTMENTS_PROBLEMS.compartment],
+      ['floor', floor, ADD_COMPARTMENTS_PROBLEMS.floor],
+      ['unplaced', home.unplacedId, ADD_COMPARTMENTS_PROBLEMS.unplaced],
+    ];
+    for (const [what, id, sentence] of cases) {
+      const was = await stateOf(home, id);
+      const res = await add(ibrahim, id, CUBES);
+      expect(res.statusCode, what).toBe(409);
+      expect((res.json() as { hint: string }).hint, what).toBe(sentence);
+      expect(await stateOf(home, id), what).toEqual(was);
+    }
+  });
+
+  it('refuses a rack template: built-in and the account’s own', async () => {
+    const id = await plain('Not a rack');
+    const builtin = await add(ibrahim, id, { template: { builtin: 'rack_19_wall_12' } });
+    expect(builtin.statusCode).toBe(400);
+    expect((builtin.json() as { hint: string }).hint).toBe(
+      'Check body.template: there is no such built-in template.',
+    );
+    const rack = await owner({
+      name: 'Own rack',
+      layout: { kind: 'rack', units: 24, width: 19, numbering: 'top', mount: 'floor' },
+    });
+    const own1 = await add(ibrahim, id, { template: { id: rack } });
+    expect(own1.statusCode).toBe(400);
+    expect((own1.json() as { hint: string }).hint).toBe(
+      'Check body.template: racks have units, not compartments.',
+    );
+    expect((await row(id)).layout).toBeNull();
+  });
+
+  it('refuses units, numbering, name, code, id and parentId in the body', async () => {
+    const id = await plain('Strict cupboard');
+    for (const extra of [
+      { units: 12 },
+      { numbering: 'top' },
+      { name: 'Other' },
+      { code: 'X1' },
+      { id: newId() },
+      { parentId: home.unplacedId },
+    ]) {
+      const res = await add(ibrahim, id, { ...CUBES, ...extra });
+      expect(res.statusCode, JSON.stringify(extra)).toBe(400);
+    }
+    expect((await row(id)).layout).toBeNull();
+  });
+
+  it('refuses side on a square grid, count on a grid, and a name over 120 characters', async () => {
+    const id = await plain('Y'.repeat(118));
+    const hint = async (body: Record<string, unknown>) => {
+      const res = await add(ibrahim, id, body);
+      expect(res.statusCode).toBe(400);
+      return (res.json() as { hint: string }).hint;
+    };
+    expect(await hint({ template: { builtin: 'cube_2x2' }, orientation: 'side' })).toBe(
+      'Check body.orientation: only a grid that isn’t square can lie on its side.',
+    );
+    expect(await hint({ ...CUBES, count: 3 })).toBe(
+      'Check body.count: only levels and drawers take a count.',
+    );
+    expect(await hint({ ...CUBES, compartmentName: 'Cube {n} {parent_name}' })).toBe(
+      'Check body.compartmentName: each name is 1 to 120 characters.',
+    );
+    expect((await row(id)).layout).toBeNull();
+  });
+
+  it('refuses a template whose compartment kind is not a kind of this account', async () => {
+    const id = await plain('Cupboard for a gone kind');
+    ok(
+      await call(t, `/api/v1/accounts/${home.accountId}/place-kinds`, {
+        as: ibrahim,
+        body: { key: 'pigeonhole', name: 'Pigeonhole', icon: 'lucide:grid-2x2' },
+      }),
+      201,
+    );
+    const template = await owner({
+      name: 'Pigeonholes',
+      layout: { kind: 'grid', across: 2, up: 2 },
+      compartmentKindKey: 'pigeonhole',
+      compartmentName: 'Hole {n}',
+    });
+    await own(
+      db,
+      `UPDATE public.place_kinds SET archived_at = now()
+        WHERE key = 'pigeonhole' AND owner_account_id = $1`,
+      [home.accountId],
+    );
+    const res = await add(ibrahim, id, { template: { id: template } });
+    expect(res.statusCode, res.body).toBe(400);
+    expect((res.json() as { hint: string }).hint).toBe(
+      'Check body.kindKey: there is no place kind "pigeonhole".',
+    );
+    expect((await row(id)).layout).toBeNull();
+    expect(await children(id)).toEqual([]);
+  });
+
+  it('refuses a template that is not shared with this location', async () => {
+    const id = await plain('Home cupboard');
+    const elsewhere = await owner(
+      {
+        name: 'Garage only',
+        layout: { kind: 'grid', across: 2, up: 2 },
+        compartmentKindKey: 'cube',
+        compartmentName: 'Cube {n}',
+      },
+      garage,
+    );
+    expect((await add(ibrahim, id, { template: { id: elsewhere } })).statusCode).toBe(404);
+    expect((await row(id)).layout).toBeNull();
+  });
+
+  it('members and up only; a viewer gets 403, another household 404, a trashed place 404', async () => {
+    const id = await plain('Guarded cupboard');
+    expect((await add(talia, id, CUBES)).statusCode).toBe(403);
+    expect((await add(alfred, id, CUBES)).statusCode).toBe(404);
+    const trashed = await plain('Trashed cupboard');
+    await own(
+      db,
+      'UPDATE public.places SET deleted_at = now(), trash_batch_id = $2 WHERE id = $1',
+      [trashed, newId()],
+    );
+    expect((await add(ibrahim, trashed, CUBES)).statusCode).toBe(404);
+    expect((await row(id)).layout).toBeNull();
+    expect((await add(louis, id, CUBES)).statusCode).toBe(200);
+  });
+
+  describe('tokens', () => {
+    // Over HTTP a token never reaches the route: it isn't listed in tokens/access.ts, as turn and
+    // change-layout aren't. The service is held to the same line on its own (the pattern of
+    // "changing the layout"): a token's scope reaches `addCompartments` directly, and RLS decides.
+    const seed = async (scope: 'read' | 'write', locations: Loc[]) => {
+      const tokenId = newId();
+      await own(
+        db,
+        `INSERT INTO public.api_tokens (id, user_id, kind, name, lookup, hash, scope)
+         VALUES ($1, $2, 'personal', 'Compartments', $3, $4, $5)`,
+        [tokenId, ibrahim.userId, tokenId.slice(-8), 'b'.repeat(64), scope],
+      );
+      for (const loc of locations) {
+        await own(
+          db,
+          'INSERT INTO public.token_locations (token_id, location_id) VALUES ($1, $2)',
+          [tokenId, loc.id],
+        );
+      }
+      return { userId: ibrahim.userId, mfa: false, tokenId } satisfies Scope;
+    };
+    const direct = (scope: Scope, id: string) =>
+      withScope(db.pools.app, scope, (tx, client) =>
+        addCompartments(
+          { tx, client, scope, jobs: null, requestId: 'add-compartments-direct' },
+          id,
+          { template: { builtin: 'cube_2x4' } },
+        ),
+      );
+
+    it('a token without write scope is refused: the route is closed to tokens, whatever the scope', () => {
+      expect(tokenAccessOf('POST', '/api/v1/places/:id/add-compartments')).toBe('none');
+      expect(tokenAccessOf('POST', '/api/v1/places/:id/turn')).toBe('none');
+    });
+
+    it('a token limited to location A against a place in location B is 404', async () => {
+      const inHome = await plain('Cupboard in Home');
+      const scope = await seed('write', [garage]);
+      await expect(direct(scope, inHome)).rejects.toMatchObject({ status: 404 });
+      expect((await row(inHome)).layout).toBeNull();
+    });
+
+    it('a read-only token is refused: 404, as turn answers it', async () => {
+      const id = await plain('Cupboard for a reader');
+      const scope = await seed('read', [home]);
+      await expect(direct(scope, id)).rejects.toMatchObject({ status: 404 });
+      expect((await row(id)).layout).toBeNull();
+      expect(
+        (await eventsOf(db, home.id, id)).some((e) => e.action === 'place.add_compartments'),
+      ).toBe(false);
+    });
+  });
+
+  it('reindexes the location', async () => {
+    const id = await plain('Searchable cupboard');
+    sent.length = 0;
+    ok(await add(ibrahim, id, CUBES));
+    expect(
+      sent.filter(
+        (j) => j.name === 'reindex' && (j.data as { locationId?: string }).locationId === home.id,
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('{parent} is the place’s first own code; the compartments get codes from it', async () => {
+    const id = await plain('Coded cupboard');
+    await give(id, 'CB2');
+    const body = ok(
+      await add(ibrahim, id, { ...CUBES, codePattern: '{parent}-F{col:02}{row:02}' }),
+    ) as unknown as { place: View };
+    const f = body.place.furniture as NonNullable<View['furniture']>;
+    const codes = f.compartments.map((c) => c.code).sort();
+    expect(codes).toEqual([1, 2, 3, 4].flatMap((r) => [1, 2].map((c) => `CB2-F0${c}0${r}`)).sort());
+    expect(codes[0]).toBe('CB2-F0101');
+    expect(codes.at(-1)).toBe('CB2-F0204');
+    for (const c of f.compartments) expect(await opens(ibrahim, c.code as string)).toBe(c.id);
+  });
+
+  it('refuses {parent} for a place without an own code, writing nothing', async () => {
+    const id = await plain('Bare cupboard');
+    const was = await stateOf(home, id);
+    const res = await add(ibrahim, id, { ...CUBES, codePattern: '{parent}-F{col:02}{row:02}' });
+    expect(res.statusCode).toBe(400);
+    expect((res.json() as { hint: string }).hint).toBe(
+      'Give the furniture its own code: the compartments’ codes start with it.',
+    );
+    expect(await stateOf(home, id)).toEqual(was);
+    expect((await row(id)).layout).toBeNull();
+  });
+
+  it('with several own codes the first by order is used, and a later Turn finds it again', async () => {
+    const id = await plain('Two-code cupboard');
+    await give(id, 'YB-2');
+    await give(id, 'YA-1');
+    const added = ok(
+      await add(ibrahim, id, { ...CUBES, codePattern: '{parent}-F{col:02}{row:02}' }),
+    ) as unknown as { place: View };
+    expect(added.place.furniture?.compartments.every((c) => c.code?.startsWith('YA-1-F'))).toBe(
+      true,
+    );
+    const turned = ok(
+      await turn(ibrahim, id, { direction: 'right', renumber: true }),
+    ) as unknown as {
+      place: View;
+    };
+    const f = turned.place.furniture as NonNullable<View['furniture']>;
+    expect(f.layout.orientation).toBe('side');
+    expect(f.compartments.every((c) => c.code?.startsWith('YA-1-F'))).toBe(true);
+  });
+
+  it('refuses a code something else here has, naming it, and writes nothing', async () => {
+    const taken = await plain('Holder of a code');
+    await give(taken, 'TK-F0102');
+    const id = await plain('Cupboard in conflict');
+    await give(id, 'TK');
+    const was = await stateOf(home, id);
+    const res = await add(ibrahim, id, { ...CUBES, codePattern: '{parent}-F{col:02}{row:02}' });
+    expect(res.statusCode).toBe(409);
+    expect((res.json() as { failed: unknown }).failed).toEqual({
+      code: 'TK-F0102',
+      reason: 'taken',
+    });
+    expect(await stateOf(home, id)).toEqual(was);
+    expect(await children(id)).toEqual([]);
+    expect(await codesOf(id)).toEqual(['TK']);
+    expect((await row(id)).layout).toBeNull();
+  });
+
+  it('refuses a code the location’s format rule refuses', async () => {
+    const id = await plain('Ruled cupboard', 'room', garage);
+    await give(id, 'GA1', garage);
+    await setRule(garage, {
+      pattern: 'GA\\d(-F01\\d{2})?',
+      message: 'Codes are GA, a digit, then -F01 and two digits.',
+      example: 'GA1-F0102',
+    });
+    try {
+      const was = await stateOf(garage, id);
+      const res = await add(ibrahim, id, { ...CUBES, codePattern: '{parent}-F{col:02}{row:02}' });
+      expect(res.statusCode, res.body).toBe(400);
+      expect((res.json() as { failed: unknown }).failed).toEqual({
+        code: 'GA1-F0201',
+        reason: 'rule',
+      });
+      expect(await stateOf(garage, id)).toEqual(was);
+    } finally {
+      await setRule(garage, null);
+    }
+  });
+
+  it('names two equal codes as the same check does for from-template: 400 duplicate', async () => {
+    // No pattern within the limits makes two equal codes (a brute-force over every grid up to
+    // 100 compartments and every {n}/{row}/{col} concatenation found none), so the check the
+    // route runs is asked directly: the second of two equal codes is named, nothing is written.
+    const id = await plain('Duplicate cupboard');
+    const was = await stateOf(home, id);
+    await expect(
+      withScope(db.pools.app, { userId: ibrahim.userId, mfa: false }, (_tx, client) =>
+        checkAllCodes(client, home.id, ['DUP-1', 'DUP-2', 'DUP-1']),
+      ),
+    ).rejects.toMatchObject({
+      status: 400,
+      extra: { failed: { code: 'DUP-1', reason: 'duplicate' } },
+    });
+    expect(await stateOf(home, id)).toEqual(was);
+  });
+
+  describe('where the compartments go in the order', () => {
+    const withChildren = async (order: 'custom' | 'name') => {
+      const id = await plain(`Cupboard ${order}`);
+      const a = await plain('Alpha', 'room', home, id);
+      const b = await plain('Beta', 'room', home, id);
+      const c = await plain('Gamma', 'room', home, id);
+      const d = await plain('Trashed', 'room', home, id);
+      await own(db, 'UPDATE public.places SET child_order = $2 WHERE id = $1', [id, order]);
+      for (const [place, sort] of [
+        [a, 0],
+        [b, 1],
+        [c, 7],
+      ] as const) {
+        await own(db, 'UPDATE public.places SET sort = $2 WHERE id = $1', [place, sort]);
+      }
+      await own(
+        db,
+        'UPDATE public.places SET sort = 40, deleted_at = now(), trash_batch_id = $2 WHERE id = $1',
+        [d, newId()],
+      );
+      return id;
+    };
+    const cellSorts = async (id: string) =>
+      (await children(id)).filter((c) => c.cell !== null).map((c) => c.sort);
+
+    it('puts the compartments after the last live child in Custom order', async () => {
+      const id = await withChildren('custom');
+      ok(await add(ibrahim, id, CUBES));
+      expect(await cellSorts(id)).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
+      expect((await row(id)).child_order).toBe('custom');
+    });
+
+    it('leaves A to Z alone', async () => {
+      const id = await withChildren('name');
+      ok(await add(ibrahim, id, CUBES));
+      expect(await cellSorts(id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+      expect((await row(id)).child_order).toBe('name');
+    });
+
+    it('the grid follows the cell, not the list order', async () => {
+      const id = await withChildren('custom');
+      const body = ok(await add(ibrahim, id, CUBES)) as unknown as { place: View };
+      const fresh = await shelf('cube_2x4');
+      expect(grid(body.place.furniture as NonNullable<View['furniture']>)).toEqual(
+        grid(await furnitureOf(fresh.id)),
+      );
+    });
+  });
+
+  it('two calls at once: one wins, the other gets 409 “already has compartments”', async () => {
+    const id = await plain('Contested cupboard');
+    const [one, two] = await Promise.all([add(ibrahim, id, CUBES), add(louis, id, CUBES)]);
+    expect([one.statusCode, two.statusCode].sort()).toEqual([200, 409]);
+    const lost = one.statusCode === 409 ? one : two;
+    expect((lost.json() as { hint: string }).hint).toBe(ADD_COMPARTMENTS_PROBLEMS.furniture);
+    expect((await children(id)).filter((c) => c.cell !== null)).toHaveLength(8);
   });
 });
