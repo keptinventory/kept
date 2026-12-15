@@ -60,12 +60,12 @@ Jeder Webhook listet unter **Zustellungen** die letzten 30 Tage, neueste zuerst:
 
 - **Wartet auf Versand**: in der Warteschlange.
 - **Zugestellt**: dein Server hat mit einem 2xx-Status geantwortet.
-- **Fehlgeschlagen, erneuter Versuch**: jede andere Antwort, keine Antwort innerhalb von 10 Sekunden oder eine Weiterleitung (Kept folgt Weiterleitungen nicht). Kept versucht es erneut.
+- **Fehlgeschlagen, wird erneut versucht**: jede andere Antwort, keine Antwort innerhalb von 10 Sekunden oder eine Weiterleitung (Kept folgt Weiterleitungen nicht). Kept versucht es erneut.
 - **Aufgegeben**: alle 10 Versuche über etwa 24 Stunden sind fehlgeschlagen.
 
 Pro Standort gehen höchstens 10 Zustellungen pro Sekunde raus, damit ein Schub von Änderungen deinen Server nicht überschwemmt.
 
-Wenn eine Zustellung aufgibt, wird der Webhook mit diesem Datum als **Fehlgeschlagen seit** markiert und Instanz-Admins erhalten einen Hinweis. Er sendet weiter; die nächste Zustellung, die durchkommt, löscht die Markierung.
+Wenn eine Zustellung aufgibt, wird der Webhook mit diesem Datum als **Schlägt seit … fehl** markiert und Instanz-Admins erhalten einen Hinweis. Er sendet weiter; die nächste Zustellung, die durchkommt, löscht die Markierung.
 
 Ein Webhook wird auf **Aus** gestellt, wenn ein Eigentümer oder Admin ihn ausschaltet, oder wenn die Person, die ihn angelegt hat, nicht mehr Admin des Standorts ist. Das Löschen ist endgültig: Kept sendet nicht mehr an ihn und seine Zustellungen werden vergessen.
 
@@ -73,8 +73,8 @@ Ein Webhook wird auf **Aus** gestellt, wenn ein Eigentümer oder Admin ihn aussc
 
 Unabhängig von den Webhooks eines Standorts kannst du unter **Einstellungen → Profil → Benachrichtigungen** einen Webhook als einen deiner eigenen Kanäle hinzufügen, neben E-Mail, Push, ntfy, Telegram, Apprise, Discord und Slack ([Erinnerungen](/de/users/reminders/)). Er erhält einen POST pro Erinnerung (`reminder.due`) mit IDs, der Art der Erinnerung, dem Quelltyp und dem Fälligkeitsdatum, dem Gegenstand, Ort oder Standort, um den es geht, und einem Link zurück zu Kept: keine Namen oder Werte. Er wird auf die gleiche Weise signiert, mit einem Geheimnis, das einmalig angezeigt wird.
 
-Ein fehlgeschlagener Versand wird bis zu 10-mal über etwa 24 Stunden wiederholt; kommt keiner durch, wird der Kanal als **Fehlgeschlagen seit** markiert und Kept schickt dir einmalig eine E-Mail. **Testen** sendet sofort einen. Du kannst bis zu fünf haben.
+Ein fehlgeschlagener Versand wird bis zu 10-mal über etwa 24 Stunden wiederholt; kommt keiner durch, wird der Kanal als **Fehlerhaft seit …** markiert und Kept schickt dir einmalig eine E-Mail. **Testen** sendet sofort einen. Du kannst bis zu fünf haben.
 
 ## Adressen in deinem eigenen Netzwerk
 
-Kept verweigert das Posten an private Adressen (wie `192.168.x.x`), sodass ein Webhook nicht auf einen Router oder einen anderen Dienst im Netzwerk des Servers zielen kann. Ein Instanz-Admin kann sie in **Admin → Registrierung** freigeben (**Private Adressen erlauben**), für einen von dir selbst betriebenen Empfänger, etwa Home Assistant. Derselbe Schalter lässt einen KI-Anbieter, einen Homebox-Import und eine OIDC-Anmeldung dieses Netzwerk erreichen, also aktiviere ihn bewusst, wer solche hinzufügen kann. Siehe das [Sicherheitsmodell](/de/admin/security-model/#ausgehende-anfragen-ssrf).
+Kept verweigert das Posten an private Adressen (wie `192.168.x.x`), sodass ein Webhook nicht auf einen Router oder einen anderen Dienst im Netzwerk des Servers zielen kann. Ein Instanz-Admin kann sie unter **Admin → Einstellungen → Private Adressen erlauben** freigeben, für einen von dir selbst betriebenen Empfänger, etwa Home Assistant. Derselbe Schalter lässt einen KI-Anbieter, einen Homebox-Import und eine OIDC-Anmeldung dieses Netzwerk erreichen, also schalte ihn nur ein, wenn du weißt, wer solche hinzufügen darf. Siehe das [Sicherheitsmodell](/de/admin/security-model/#ausgehende-anfragen-ssrf).

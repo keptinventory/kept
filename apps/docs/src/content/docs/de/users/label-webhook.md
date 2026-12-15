@@ -201,7 +201,7 @@ Ein Token kann die Einstellungen des Webhooks weder lesen noch ändern: Das gesc
 
 ## Adressen in deinem eigenen Netzwerk
 
-Kept verweigert das Senden an private Adressen (wie `192.168.x.x`). Für einen Empfänger in deinem eigenen Netzwerk erlaubt ein Instanz-Admin sie in **Admin → Registrierung** (**Private Adressen erlauben**). Derselbe Schalter lässt einen KI-Anbieter, einen Homebox-Import, eine OIDC-Anmeldung und jeden anderen Webhook dieses Netzwerk erreichen, also schalte ihn nur ein, wenn du weißt, wer solche hinzufügen darf. Siehe das [Sicherheitsmodell](/de/admin/security-model/#ausgehende-anfragen-ssrf).
+Kept verweigert das Senden an private Adressen (wie `192.168.x.x`). Für einen Empfänger in deinem eigenen Netzwerk erlaubt ein Instanz-Admin sie unter **Admin → Einstellungen → Private Adressen erlauben**. Derselbe Schalter lässt einen KI-Anbieter, einen Homebox-Import, eine OIDC-Anmeldung und jeden anderen Webhook dieses Netzwerk erreichen, also schalte ihn nur ein, wenn du weißt, wer solche hinzufügen darf. Siehe das [Sicherheitsmodell](/de/admin/security-model/#ausgehende-anfragen-ssrf).
 
 ## Wenn etwas nicht stimmt
 
