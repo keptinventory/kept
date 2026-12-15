@@ -1105,6 +1105,15 @@ export async function addCompartments(
   const codes = plan.cells.flatMap((x) => (x.code ? [x.code] : []));
   await checkAllCodes(c.client, locationId, codes);
 
+  // A child in the trash that still has a cell is one an older Move or merge left behind (#756
+  // clears it now): read as a hole, it would sit in the new grid and count in its numbers. Its
+  // cell is cleared; Undo doesn't put it back, as a Restore would give it none anyway.
+  await c.client.query(
+    `UPDATE public.places SET cell = NULL
+      WHERE parent_id = $1 AND deleted_at IS NOT NULL AND cell IS NOT NULL`,
+    [id],
+  );
+
   // After the last live child in Custom order; A to Z counts from 0 and is left as it is.
   let basis = 0;
   if (place.childOrder === 'custom') {

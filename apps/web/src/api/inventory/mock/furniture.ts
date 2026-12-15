@@ -247,6 +247,10 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
         return refuse(409, 'conflict', `${taken} is already on something else here.`, {
           failed: { code: taken, reason: 'taken' },
         });
+      // A child in the trash that still has a cell (an old row) loses it, as on the server.
+      for (const x of inv().places) {
+        if (x.parentId === place.id && x.deletedAt && x.cell) delete x.cell;
+      }
       // After the last live child in Custom order; A to Z counts from 0 and is left as it is.
       const live = inv().places.filter((x) => x.parentId === place.id && !x.deletedAt);
       const basis =

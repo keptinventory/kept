@@ -1416,6 +1416,47 @@ describe('adding compartments to a plain place (#436)', () => {
     expect(await stateOf(home, host)).toEqual(was);
   });
 
+  it('clears the cell of an old trashed compartment under the place, so it is no hole in the new grid', async () => {
+    const old = await shelf();
+    const host = await plain('Old trash host');
+    const cell = (
+      await own<{ cell: unknown }>(db, 'SELECT cell FROM public.places WHERE id = $1', [
+        old.cells[7]?.id,
+      ])
+    )[0]?.cell;
+    // An old row: a compartment trashed after a Move or merge left its cell behind (before #756).
+    await own(db, 'UPDATE public.places SET parent_id = $1, deleted_at = now() WHERE id = $2', [
+      host,
+      old.cells[7]?.id,
+    ]);
+    expect(cell).not.toBeNull();
+    ok(await add(ibrahim, host, { template: { builtin: 'cube_2x2' } }));
+    const f = await furnitureOf(host);
+    expect(f.trashed).toEqual([]);
+    const [gone] = await own<{ cell: unknown }>(
+      db,
+      'SELECT cell FROM public.places WHERE id = $1',
+      [old.cells[7]?.id],
+    );
+    expect(gone?.cell).toBeNull();
+    // Adding a row with "Keep the codes": the new numbers go on from the grid's own.
+    ok(
+      await call(t, `/api/v1/places/${host}/change-layout`, {
+        as: ibrahim,
+        body: {
+          from: { columns: 2, rows: 2 },
+          kind: 'grid',
+          rows: [1, 2, null],
+          cols: [1, 2],
+          renumber: false,
+        },
+      }),
+    );
+    expect((await furnitureOf(host)).compartments.map((x) => x.n).sort((x, y) => x - y)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
+  });
+
   it('refuses a rack template: built-in and the account’s own', async () => {
     const id = await plain('Not a rack');
     const builtin = await add(ibrahim, id, { template: { builtin: 'rack_19_wall_12' } });

@@ -550,6 +550,20 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     expect((await inventoryApi.place(P.office)).addCompartments).toEqual({ parentCode: null });
   });
 
+  it('clears the cell of an old trashed child, so it is no hole in the new grid', async () => {
+    const { state } = setup();
+    const places = state.inventory.places;
+    await add(P.bedroom, { template: { builtin: 'cube_2x4' } });
+    const old = places.find((x) => x.parentId === P.bedroom && x.cell);
+    if (!old) throw new Error('fixture');
+    // An old row: trashed after a Move left its cell behind, under a plain place.
+    old.parentId = P.office;
+    old.deletedAt = new Date().toISOString();
+    await add(P.office, { template: { builtin: 'cube_2x2' } });
+    expect(old.cell).toBeUndefined();
+    expect((await inventoryApi.place(P.office)).furniture?.trashed).toEqual([]);
+  });
+
   it('makes the compartments as from-template does, after the last live child, and Undo takes them back', async () => {
     const { state, mock } = setup();
     const places = state.inventory.places;
