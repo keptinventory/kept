@@ -4262,7 +4262,7 @@ msgstr "Fächer zu <0>{current}</0> hinzufügen"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Fächer hinzufügen …"
+msgstr "Fächer hinzufügen…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -26373,7 +26373,7 @@ msgstr "Regalböden"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Regalböden, Schubladen oder Würfel – der Inhalt bleibt erhalten"
+msgstr "Regalböden, Schubladen oder Würfelfächer – der Inhalt bleibt erhalten"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
