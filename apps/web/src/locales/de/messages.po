@@ -32178,7 +32178,7 @@ msgstr "Was mit dem Inhalt passiert"
 
 #: src/components/places/compartments.tsx
 msgid "What is in them goes to"
-msgstr "Was darin ist, kommt nach"
+msgstr "Was darin ist, kommt in"
 
 #: src/components/lending/borrow-sheet.tsx
 msgid "What is it called?"

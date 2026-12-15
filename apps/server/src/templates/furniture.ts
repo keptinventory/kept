@@ -23,6 +23,7 @@ import {
   type StoredCell,
   splitCompartment,
   storedCellOf,
+  type TrashedMove,
   TURN_DIRECTIONS,
   turnCompartments,
   usesParent,
@@ -91,6 +92,11 @@ import { checkAllCodes, NamePattern } from './place-templates.js';
 //   codes freed, which the event records (`removed_batch`, `freed_codes`) so a Restore from the
 //   Trash takes the codes back (places/freed-codes.ts). Another kind gives every compartment its
 //   kind: the image records kinds then (`kinds`).
+// - A compartment in the trash on its own keeps its cell, a hole in the grid meanwhile (#436). A
+//   turn moves its cell with the unit, and a layout change with its row and column, or clears it
+//   when they go (it comes back as a plain place); the image records it as a place in the trash
+//   (`live: false`), so the undo puts its cell back. Restore and Undo of its trash check the cell
+//   against the grid as it is then (places/compartment-cells.ts).
 // Short IDs move through kept.move_compartment_short_ids() (0167): kept_app can't write a short
 // ID's place itself.
 
@@ -140,6 +146,8 @@ type Furniture = {
   raw: Record<string, unknown>;
   layout: Stored;
   compartments: Compartment[];
+  /** Its compartments in the trash on their own, with their cell (holes in the grid). */
+  trashed: Compartment[];
   kinds: Map<string, string>;
   /** The furniture's own codes, sorted: `{parent}`. */
   own: string[];
@@ -184,8 +192,19 @@ async function readFurniture(client: pg.ClientBase, place: PlaceRow): Promise<Fu
       ),
     );
   }
+  // The ones in the trash with a cell: each moves with its hole, and keeps its number taken.
+  const { rows: gone } = await client.query<{ id: string; name: string; cell: unknown }>(
+    `SELECT id, name, cell FROM public.places
+      WHERE parent_id = $1 AND deleted_at IS NOT NULL AND cell IS NOT NULL
+      ORDER BY sort, id FOR UPDATE`,
+    [place.id],
+  );
+  const trashed = gone.flatMap((r) => {
+    const cell = parseCell(r.cell);
+    return cell ? [compartmentOf({ id: r.id, name: r.name, cell }, grid, [], [])] : [];
+  });
   const own = (await ownCodes(client, [place.id])).get(place.id) ?? [];
-  return { place, raw, layout, compartments, kinds, own };
+  return { place, raw, layout, compartments, trashed, kinds, own };
 }
 
 async function shortIdsOf(client: pg.ClientBase, ids: readonly string[]) {
@@ -244,15 +263,18 @@ export type Image = {
   kinds?: Record<string, string>;
 };
 
-/** The image of the furniture as it is now, for `places`, `things` and `children`. */
+/** The image of the furniture as it is now, for `places`, `things` and `children`. `holes`:
+ * compartments in the trash whose cell a change moves, as places only (their codes and short IDs
+ * aren't the change's). */
 async function imageNow(
   client: pg.ClientBase,
   furnitureId: string,
   places: readonly string[],
   things: readonly string[] = [],
   children: readonly string[] = [],
-  opts: { kinds?: boolean } = {},
+  opts: { kinds?: boolean; holes?: readonly string[] } = {},
 ): Promise<Image> {
+  const holes = new Set(opts.holes ?? []);
   const { rows: f } = await client.query<{ layout: Record<string, unknown> | null }>(
     'SELECT layout FROM public.places WHERE id = $1',
     [furnitureId],
@@ -269,7 +291,7 @@ async function imageNow(
     `SELECT id, name, sort, cell, deleted_at IS NULL AS live, parent_id, kind_key
        FROM public.places
       WHERE id = ANY ($1::uuid[])`,
-    [places],
+    [[...places, ...holes]],
   );
   const image: Image = {
     layout: f[0]?.layout ?? {},
@@ -285,7 +307,7 @@ async function imageNow(
     image.places[p.id] = { name: p.name, sort: p.sort, cell: p.cell, live: p.live };
     if (image.kinds) image.kinds[p.id] = p.kind_key;
   }
-  const ids = Object.keys(image.places);
+  const ids = Object.keys(image.places).filter((id) => !holes.has(id));
   for (const [place, codes] of await ownCodes(client, ids)) {
     for (const code of codes) image.codes[code] = place;
   }
@@ -545,6 +567,15 @@ function imageAfter(now: Image, list: readonly Compartment[], renumber: boolean)
   return target;
 }
 
+/** Each hole moved: its compartment's cell in the trash where the change takes it, or none. */
+function moveHoles(now: Image, target: Image, moves: readonly TrashedMove[]) {
+  for (const m of moves) {
+    const was = now.places[m.id];
+    if (!was) continue;
+    target.places[m.id] = { ...was, cell: m.to ? storedCellOf(m.to) : null, live: false };
+  }
+}
+
 async function record(
   c: Ctx,
   f: Furniture,
@@ -585,10 +616,20 @@ export async function turnFurniture(c: Ctx, id: string, body: TurnBody): Promise
     throw conflict('Only a grid that isn’t square can stand on its side.');
   }
   const patterns = patternsOf(f);
-  const out = turnCompartments(f.compartments, f.layout, body.direction, body.renumber, patterns);
+  const out = turnCompartments(
+    f.compartments,
+    f.layout,
+    body.direction,
+    body.renumber,
+    patterns,
+    f.trashed,
+  );
   const ids = f.compartments.map((x) => x.id);
-  const now = await imageNow(c.client, f.place.id, ids);
+  const now = await imageNow(c.client, f.place.id, ids, [], [], {
+    holes: out.trashed.map((x) => x.id),
+  });
   const target = imageAfter(now, out.compartments, body.renumber);
+  moveHoles(now, target, out.trashed);
   target.layout = { ...f.raw, orientation: out.orientation };
   const fresh = Object.keys(target.codes).filter((code) => !(code in now.codes));
   await checkAllCodes(c.client, f.place.locationId, fresh, ids);
@@ -804,7 +845,14 @@ export async function changeFurnitureLayout(
   const problem = relayoutProblem(f.compartments, f.layout, change, contentsTo);
   if (problem) throw invalid(relayoutHint(problem, tool));
   const patterns = patternsOf(f);
-  const out = relayoutCompartments(f.compartments, f.layout, change, body.renumber, patterns);
+  const out = relayoutCompartments(
+    f.compartments,
+    f.layout,
+    change,
+    body.renumber,
+    patterns,
+    f.trashed,
+  );
   if (!mayRemove && out.removed.length > 0) {
     const names = [...out.removed].sort((x, y) => x.n - y.n).map((x) => x.name);
     const listed =
@@ -859,9 +907,10 @@ export async function changeFurnitureLayout(
     ids,
     things.map((r) => r.id),
     children.map((r) => r.id),
-    { kinds: true },
+    { kinds: true, holes: out.trashed.map((x) => x.id) },
   );
   const target = imageAfter(now, out.kept, body.renumber);
+  moveHoles(now, target, out.trashed);
   const switched = body.kind !== f.layout.kind;
   const { kind: _k, across: _a, up: _u, count: _n, orientation: _o, ...rest } = f.raw;
   target.layout = {
@@ -961,10 +1010,27 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
     throw conflict("Can't undo: that furniture no longer exists.");
   }
   if (place.deletedAt) throw undoConflict(['deleted_at']);
-  const ids = [...new Set([...Object.keys(before.places), ...Object.keys(after.places)])];
+  // A compartment in the trash both before and after is one whose hole the change moved: its
+  // cell goes back, unless it is gone for good since (nothing to put back).
+  const holes = Object.keys(after.places).filter(
+    (x) => before.places[x]?.live === false && after.places[x]?.live === false,
+  );
+  const ids = [...new Set([...Object.keys(before.places), ...Object.keys(after.places)])].filter(
+    (x) => !holes.includes(x),
+  );
   const things = [...new Set([...Object.keys(before.things), ...Object.keys(after.things)])];
   const children = [...new Set([...Object.keys(before.children), ...Object.keys(after.children)])];
-  const now = await imageNow(client, id, ids, things, children, { kinds: !!after.kinds });
+  const now = await imageNow(client, id, ids, things, children, {
+    kinds: !!after.kinds,
+    holes,
+  });
+  for (const x of holes) {
+    if (now.places[x]) continue;
+    delete before.places[x];
+    delete after.places[x];
+    if (before.kinds) delete before.kinds[x];
+    if (after.kinds) delete after.kinds[x];
+  }
   const changed = changedFields(now, after);
   if (changed.length > 0) {
     throw undoConflict(

@@ -136,7 +136,9 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
   channels.
 - **Vehicles and machines.** Readings, services, fuel and running costs,
-  [metric or imperial](https://keptinventory.info/users/vehicles/#units).
+  [metric or imperial](https://keptinventory.info/users/vehicles/#units). An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](https://keptinventory.info/users/mcp-clients/#the-tools)).
 - **The household.** Shared locations with roles and end dates, share links, stocktakes,
   condition reports, an insurance report and insights.
   [PDFs](https://keptinventory.info/users/reports/) in the reader's language.

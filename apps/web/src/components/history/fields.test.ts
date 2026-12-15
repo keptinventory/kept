@@ -15,6 +15,8 @@ describe('fieldShown (#140)', () => {
     // The codes a place's trash freed, by place, for Restore and Undo (#436); `own_codes` shows.
     ['freed_codes', 'place', false],
     ['own_codes', 'place', true],
+    // Where a compartment moved out of its furniture sat, for Undo (#436).
+    ['cell', 'place', false],
     ['thingIds', 'thing', false],
     ['id', 'thing', false],
     ['version', 'thing', false],

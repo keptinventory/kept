@@ -311,6 +311,32 @@ describe('changing the layout (#436)', () => {
     await waitFor(() => expect(grid()).toHaveLength(8));
   });
 
+  it('numbers a new one after one in the trash, in the preview and once applied', async () => {
+    const { state, id } = withShelf();
+    const last = state.inventory.places.find((x) => x.id.endsWith('f108')) as StoredPlace;
+    last.deletedAt = new Date().toISOString();
+    const { user } = await renderApp(`/p/${id}`, { state, digits: 'western' });
+    await findHeading('Cube shelf 01');
+    const sheet = await openSheet(user);
+    const up = within(sheet).getByRole('textbox', { name: 'Up' });
+    await user.clear(up);
+    await user.type(up, '5');
+    await user.click(within(sheet).getByRole('radio', { name: 'At the top' }));
+    await user.click(within(sheet).getByRole('radio', { name: /^Keep the codes/ }));
+    const after = within(sheet).getByRole('list', { name: 'Compartments after the change' });
+    expect(
+      within(after)
+        .getAllByText('New')
+        .map((x) => x.parentElement?.textContent),
+    ).toEqual(['9New', '10New']);
+    await user.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(grid()).toHaveLength(9));
+    expect(grid().some((x) => x.startsWith('8KX01'))).toBe(false);
+    // Its hole went down with its row.
+    const now = state.inventory.places.find((x) => x.id === last.id);
+    expect(now?.cell).toMatchObject({ row: 5, col: 2 });
+  });
+
   it('takes the top row out: says what each holds, and where it goes', async () => {
     const { state, id } = withShelf();
     thingIn(state, '01970000-0000-7000-8000-00000000f101', 'Board games');

@@ -82,7 +82,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   Las alertas de administración llegan a cada administrador de la instancia por los canales que elija. Módulo: Recordatorios.
 - **Objetos que se te acaban**: un mínimo por objeto; avisa cuando se agota. Módulo: Objetos que se te acaban.
 - **[Vehículos y máquinas](/es/users/vehicles/)**: lecturas, servicios, combustible y costos de funcionamiento.
-  Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Módulo: Vehículos, Combustible.
+  Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Una app de IA también registra un llenado: la estación, cuándo fue, un llenado saltado y una nota ([`log_fuel`](/es/users/mcp-clients/#las-herramientas)). Módulo: Vehículos, Combustible.
 - **Contraseñas y códigos**: campos secretos, ocultos hasta que alguien autorizado revela uno, y registrado.
   Módulo: Contraseñas y códigos.
 - **[Informes de condición](/es/users/condition-reports/)**: entrada y salida, habitación por habitación,

@@ -295,6 +295,8 @@ export function placesRoutes(state: MockState): MockRoute[] {
           mount: rack.mount ?? pl.rackLayout?.mount ?? shape?.mount ?? 'floor',
         };
       }
+      // A compartment moved out of its furniture leaves its cell there.
+      if (b.parentId !== undefined && b.parentId !== pl.parentId) pl.cell = undefined;
       Object.assign(pl, rest);
       if (custom) {
         for (const [key, value] of Object.entries(custom)) {

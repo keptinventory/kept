@@ -47,7 +47,7 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Chuyển nhà](/vi/users/moving/)**: các hộp được số thứ tự, một nhãn và trang nội dung cho mỗi hộp, theo dõi trong xe tải, dỡ gói bằng cách quét. Hoạt động ngoại tuyến. Mô-đun: Chuyển nhà.
 - **[Nhắc nhở và thông báo](/vi/users/reminders/)**: bảo hành, dịch vụ, giấy tờ, vay mượn và tồn kho thấp, trong ứng dụng, qua thư, đẩy, ntfy, Telegram, Discord, Slack và nguồn lịch. Cảnh báo quản trị đến từng quản trị viên phiên qua các kênh họ chọn. Mô-đun: Nhắc nhở.
 - **Đồ vật bạn dùng hết**: một mức tối thiểu cho mỗi đồ vật; được thông báo khi nó gần hết. Mô-đun: Đồ vật bạn dùng hết.
-- **[Xe cộ và máy móc](/vi/users/vehicles/)**: chỉ số, dịch vụ, nhiên liệu và chi phí vận hành. Đồng hồ công-tơ-mét bằng km hoặc mi, với Đổi đơn vị để đổi tên hoặc quy đổi các chỉ số. Mô-đun: Xe cộ, Nhiên liệu.
+- **[Xe cộ và máy móc](/vi/users/vehicles/)**: chỉ số, dịch vụ, nhiên liệu và chi phí vận hành. Đồng hồ công-tơ-mét bằng km hoặc mi, với Đổi đơn vị để đổi tên hoặc quy đổi các chỉ số. Một ứng dụng AI cũng ghi một lần đổ: trạm, thời điểm, một lần đổ bị bỏ sót và một ghi chú ([`log_fuel`](/vi/users/mcp-clients/#các-công-cụ)). Mô-đun: Xe cộ, Nhiên liệu.
 - **Mật khẩu và mã**: trường bí mật, ẩn cho đến khi người được phép hiện một cái, và được ghi log. Mô-đun: Mật khẩu và mã.
 - **[Báo cáo tình trạng](/vi/users/condition-reports/)**: nhập và xuất, phòng theo phòng, có ảnh.
 - **[Báo cáo, bảo hiểm và khiếu nại](/vi/users/reports/)**: kho đồ vật dạng PDF, báo cáo bảo hiểm, gói khiếu nại.

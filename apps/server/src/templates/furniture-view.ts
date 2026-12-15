@@ -110,6 +110,9 @@ export const FurnitureViewSchema = z.object({
       places: z.number().int(),
     }),
   ),
+  /** Its compartments in the trash on their own (#436): their numbers, which Keep the codes
+   * numbers new ones after. */
+  trashed: z.array(z.object({ id: z.uuid(), n: z.number().int() })),
 });
 export type FurnitureView = z.infer<typeof FurnitureViewSchema>;
 
@@ -169,6 +172,18 @@ export async function furnitureViewOf(
       places: r.places,
     });
   }
+  const { rows: gone } = await client.query<{ id: string; name: string; cell: unknown }>(
+    `SELECT id, name, cell FROM public.places
+      WHERE parent_id = $1 AND deleted_at IS NOT NULL AND cell IS NOT NULL
+      ORDER BY sort, id`,
+    [placeId],
+  );
+  const trashed = gone.flatMap((r) => {
+    const cell = parseCell(r.cell);
+    if (!cell) return [];
+    const c = compartmentOf({ id: r.id, name: r.name, cell }, grid, [], []);
+    return [{ id: r.id, n: Math.max(c.n, ...c.parts.map((p) => p.n)) }];
+  });
   const { compartmentName, codePattern, orientation, ...size } = layout;
   return {
     layout: { ...size, orientation },
@@ -178,5 +193,6 @@ export async function furnitureViewOf(
     compartmentName,
     codePattern,
     compartments: compartments.sort((a, b) => a.n - b.n),
+    trashed,
   };
 }

@@ -553,11 +553,28 @@ export function ChangeLayoutSheet({
     const list = asRules(furniture.compartments);
     const problem = relayoutProblem(list, layout, change);
     if (problem) return { change, problem, preview: null };
-    const preview = relayoutCompartments(list, layout, change, mode === 'renumber', {
-      name: null,
-      code: null,
-      parent: null,
-    });
+    // Its compartments in the trash: new ones are numbered after them too, as the server does
+    // (only their numbers count here: no cell, so no hole to move).
+    const trashed: Compartment[] = (furniture.trashed ?? []).map((x) => ({
+      id: x.id,
+      name: '',
+      row: 0,
+      col: 0,
+      rows: 1,
+      cols: 1,
+      n: x.n,
+      codes: [],
+      shortIds: [],
+      parts: [],
+    }));
+    const preview = relayoutCompartments(
+      list,
+      layout,
+      change,
+      mode === 'renumber',
+      { name: null, code: null, parent: null },
+      trashed,
+    );
     return { change, problem: null, preview };
   }, [kind, rows, cols, rowsAt, colsAt, mode, furniture]);
   const preview = plan.preview;

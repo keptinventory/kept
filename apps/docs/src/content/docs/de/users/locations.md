@@ -177,12 +177,14 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
 
 - **Seine Fächer sind**: **Fächer**, **Regale** oder **Schubladen**. Regale und Schubladen sind eine Spalte; aus Fächern werden Schubladen in einer Spalte.
 - **Größe:** Fächer **Breit** und **Hoch**, oder wie viele Regale oder Schubladen, so wie es jetzt steht.
-- **Neue Reihen kommen** **Unten** oder **Oben**, neue Spalten **Rechts** oder **Links**. Wird es kleiner, fallen Reihen und Spalten am selben Ende weg.
-- **Seine Fächer** wird jedes Mal gefragt, wie beim Drehen. **Neu nummerieren** zählt sie wieder von oben links, jedes mit Nummer, Name und Code der Stelle, an der es jetzt steht; ein Code, dessen Stelle wegfällt, wird frei. **Codes behalten** behält jede Nummer, jeden Namen und Code und nummeriert neue Fächer danach.
+- **Neue Reihen kommen** **Unten** oder **Oben**, und **Neue Spalten kommen** **Rechts** oder **Links**; bei Regalen und Schubladen heißt es **Neue kommen**. Wird es kleiner, lautet dieselbe Wahl **Entfernte Reihen** und **Entfernte Spalten**, oder **Entfernt** bei Regalen und Schubladen: Sie fallen an diesem Ende weg.
+- **Seine Fächer** wird jedes Mal gefragt, wie beim Drehen. **Neu nummerieren** zählt sie wieder von oben links, jedes mit Nummer, Name und Code der Stelle, an der es jetzt steht; ein Code, dessen Stelle wegfällt, wird frei. **Codes behalten** behält jede Nummer, jeden Namen und Code und nummeriert neue Fächer danach und nach denen, die du allein in den Papierkorb gelegt hast. **Neu nummerieren** zählt nicht mit, was im Papierkorb liegt; stellst du später ein Fach wieder her, kann es also einen Namen doppelt geben.
 - Das Blatt zeigt das Raster nach der Änderung, neue Fächer mit **Neu** markiert, und die Liste **Entfernt**, mit dem, was jedes enthält. Ein Schnitt durch ein zusammengeführtes Fach wird abgelehnt: teile es zuerst auf.
-- **Was darin ist, kommt nach** wird nur gefragt, wenn ein entferntes Fach etwas enthält: das Möbel selbst oder ein Fach, das bleibt. Nur die leeren Fächer kommen in den Papierkorb, und ihre Codes sind sofort wieder frei.
+- **Was darin ist, kommt in** wird nur gefragt, wenn ein entferntes Fach etwas enthält: das Möbel selbst oder ein Fach, das bleibt. Nur die leeren Fächer kommen in den Papierkorb, und ihre Codes sind sofort wieder frei.
 - **Rückgängig** stellt es wieder her, wie es war, mit Fächern, Codes und Inhalt, solange sich darin seitdem nichts geändert hat.
 - **Wiederherstellen** aus dem Papierkorb holt ein entferntes Fach als einfachen Ort im Möbel zurück, nicht in sein Raster; **Rückgängig** setzt es wieder ins Raster.
+- **Ein Fach, das du allein in den Papierkorb legst**, behält seine Stelle im Raster: Eine Änderung der Aufteilung oder ein Drehen verschiebt es mit seiner Reihe und Spalte, und **Wiederherstellen** oder **Rückgängig** setzt es dorthin zurück. Wurde seine Reihe oder Spalte entfernt oder ist seine Stelle belegt, kommt es als einfacher Ort im Möbel zurück.
+- **Ein Fach, das du an einen anderen Ort verschiebst**, verlässt das Raster und ist dort ein einfacher Ort. **Rückgängig** setzt es an seine Stelle zurück, wenn sie noch frei ist.
 
 ### Serverschränke
 

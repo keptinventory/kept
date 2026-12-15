@@ -1,3 +1,4 @@
+import type { StoredCell } from '@kept/shared';
 import type pg from 'pg';
 import { actorOf } from '../audit/actor.js';
 import type { FieldClass } from '../audit/classes.js';
@@ -23,6 +24,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
+import { freeStrandedCells, numberedCell } from './compartment-cells.js';
 import { freedCodesOf, takeBackCodes } from './freed-codes.js';
 import { lastAmongTopFloors } from './order.js';
 import { findPlace, type PlaceRow, placeKindOf } from './view.js';
@@ -38,7 +40,8 @@ import { findPlace, type PlaceRow, placeKindOf } from './view.js';
 // location (a trashed one is a 409), a kind it goes back to must still be offered (an archived or
 // deleted one is a 409), and the place-loop trigger still guards the tree (409). A
 // money field of the place's kind is undone only by someone who sees money there, as for an edit
-// (409 `module_off`).
+// (409 `module_off`). A compartment moved out of its furniture goes back in its cell (`cell`),
+// when that is still free there; else it is a plain place inside (compartment-cells.ts).
 //
 // `place.trash` (T20): the trashed batch comes back, and what the trash moved out goes back in
 // (undoPlaceTrash below).
@@ -52,14 +55,19 @@ const COLUMNS = [
   'parent_id',
   'size',
   'layout',
+  'cell',
 ] as const;
 /** Columns written back as JSON (#484). */
-const JSONB = new Set<string>(['size', 'layout']);
+const JSONB = new Set<string>(['size', 'layout', 'cell']);
 type Column = (typeof COLUMNS)[number];
 const IS_COLUMN = new Set<string>(COLUMNS);
 
-/** The place as updatePlace() audits it, with the custom keys named. */
-function imageOf(p: PlaceRow, customKeys: readonly string[]): Record<string, unknown> {
+/** The place as updatePlace() audits it, with the custom keys named and its cell. */
+function imageOf(
+  p: PlaceRow,
+  customKeys: readonly string[],
+  cell: StoredCell | null,
+): Record<string, unknown> {
   const out: Record<string, unknown> = {
     name: p.name,
     kind_key: p.kindKey,
@@ -69,6 +77,7 @@ function imageOf(p: PlaceRow, customKeys: readonly string[]): Record<string, unk
     parent_id: p.parentId,
     size: p.size ?? null,
     layout: p.layout ?? null,
+    cell,
   };
   for (const key of customKeys) out[`custom.${key}`] = p.custom[key] ?? null;
   return out;
@@ -97,7 +106,8 @@ async function undoPlace(args: UndoArgs): Promise<void> {
   const customKeys = Object.keys(diff)
     .filter((f) => f.startsWith('custom.'))
     .map((f) => f.slice('custom.'.length));
-  const conflicts = changedSince(diff, imageOf(current, customKeys));
+  const cell = await numberedCell(client, id);
+  const conflicts = changedSince(diff, imageOf(current, customKeys, cell));
   if (conflicts.length > 0) {
     const who = await lastChangedBy(client, event.locationId, { type: 'place', id }, event.at);
     throw undoConflict(conflicts, who);
@@ -162,12 +172,13 @@ async function undoPlace(args: UndoArgs): Promise<void> {
   if (sets.length > 0) {
     await client.query(`UPDATE public.places SET ${sets.join(', ')} WHERE id = $1`, values);
   }
+  if ('parent_id' in back) await freeStrandedCells(client, [id]);
   const after = (await findPlace(client, id)) as PlaceRow;
   await args.audit({
     action: event.action,
     entity: { type: 'place', id },
-    before: imageOf(current, customKeys),
-    after: imageOf(after, customKeys),
+    before: imageOf(current, customKeys, cell),
+    after: imageOf(after, customKeys, await numberedCell(client, id)),
     fieldClasses: classes,
   });
   if (after.parentId !== current.parentId || after.name !== current.name) {
@@ -237,6 +248,8 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
     loc,
     orphanPlaces.map((r) => r.id),
   );
+  // A compartment whose cell is gone or taken now comes back as a plain place (#436).
+  await freeStrandedCells(client, restoredPlaces);
   const { rows: orphans } = await client.query<Orphan>(
     `UPDATE public.things t
         SET place_id = (SELECT u.id FROM public.places u
