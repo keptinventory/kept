@@ -457,8 +457,7 @@ export const placeOwnCodes = new WeakMap<InventoryState, (placeId: string) => st
  * Whether a place can be made into furniture (#436), by the server's six rules in the server's
  * order (templates/furniture-view.ts addCompartmentsOffer): not the Unplaced area, not a floor,
  * not a rack or furniture (judged on the raw layout), not a compartment of furniture, not a place
- * holding another furniture's compartments. `parentCode`
- * is its first own code, `{parent}`.
+ * holding another furniture's compartments. `parentCode` is its first own code, `{parent}`.
  */
 export function addCompartmentsOffer(
   inv: InventoryState,

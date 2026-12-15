@@ -162,8 +162,10 @@ making it again.
   itself doesn't stop it. Afterwards the place is a plain place again and offers **Add
   compartments…** once more; **Restore** from the Trash gives them back, with their codes, as plain places inside it.
 - **Where it isn't offered:** the app doesn't show **Add compartments…** on furniture that already
-  has compartments (change its layout instead), a rack, a compartment, the Unplaced area or a
-  floor. Asked directly, through the API or an AI app, Kept refuses each with a sentence of its own.
+  has compartments (change its layout instead), a rack, a compartment, the Unplaced area, a
+  floor, or a place that still holds compartments moved in from another piece of furniture with
+  **Move** (move them out first). Asked directly, through the API or an AI app, Kept refuses each
+  with a sentence of its own.
 - **AI apps** can do it with `update_place` and a `template` ([MCP clients](/users/mcp-clients/#the-tools)).
 
 ### Turning furniture

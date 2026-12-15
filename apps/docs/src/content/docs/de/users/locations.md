@@ -158,8 +158,9 @@ ohne dass du den Ort neu anlegst.
   Danach ist der Ort wieder ein einfacher Ort und bietet **Fächer hinzufügen…** erneut an; **Wiederherstellen** aus dem
   Papierkorb bringt sie als einfache Orte darin zurück, mit ihren Codes.
 - **Wo es nicht angeboten wird:** Die App zeigt **Fächer hinzufügen…** nicht bei Möbeln, die schon Fächer haben
-  (ändere stattdessen ihre Aufteilung), bei einem Serverschrank, einem Fach, dem Bereich **Ohne Ort** und einer Etage.
-  Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
+  (ändere stattdessen ihre Aufteilung), bei einem Serverschrank, einem Fach, dem Bereich **Ohne Ort**, einer Etage und
+  einem Ort, der noch Fächer von anderen Möbeln enthält, die mit **Verschieben** hineingekommen sind (verschiebe sie
+  zuerst hinaus). Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
 - **KI-Apps** schaffen das mit `update_place` und einem `template` ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ### Möbel drehen
