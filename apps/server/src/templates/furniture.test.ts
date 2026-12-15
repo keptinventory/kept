@@ -1181,7 +1181,8 @@ describe('adding compartments: which places can take them', () => {
   it('does not offer a place that holds a compartment of another piece of furniture', async () => {
     const furniture = await shelf();
     const host = await plain('Host room');
-    // "Move" keeps the compartment's cell, so it would overlap the new grid.
+    // An old row (a Move before #756 cleared the cell) keeps its cell, which would overlap the
+    // new grid; the SQL stands in for that Move.
     await own(db, 'UPDATE public.places SET parent_id = $1 WHERE id = $2', [
       host,
       furniture.cells[0]?.id,

@@ -533,7 +533,7 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     const places = state.inventory.places;
     await add(P.bedroom, { template: { builtin: 'cube_2x4' } });
     const kids = places.filter((x) => x.parentId === P.bedroom && x.cell);
-    // Moved into the office with "Move", a compartment keeps its cell.
+    // An old row: moved into the office with "Move" before it cleared the cell, it keeps its cell.
     const moved = kids[0];
     if (!moved || !kids[1]) throw new Error('fixture');
     moved.parentId = P.office;
