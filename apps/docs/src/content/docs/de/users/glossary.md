@@ -58,7 +58,7 @@ dem, was gefunden wurde, und was fehlte. Auch als Bestandsaufnahme bezeichnet.
 
 ## F
 
-**Möbel**: eine Ortsart für Aufbewahrungsmöbel, die mit ihren Fächern in einem Schritt hinzugefügt oder später damit ausgestattet wird: ein
+**Möbel**: eine Ortsart für Aufbewahrungsmöbel, die mit ihren Fächern in einem Schritt hinzugefügt wird: ein
 Würfelregal, ein Bücherregal, eine Kommode. Möbel, die auf der Karte eingezeichnet sind, z. B. ein Schreibtisch, sind
 stattdessen ein Gegenstand mit einer Form. [Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)
 

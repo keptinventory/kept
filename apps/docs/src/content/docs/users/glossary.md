@@ -58,7 +58,7 @@ is kept, with what was found and what was missing. Also called a stocktake.
 
 ## F
 
-**Furniture**: a place kind for storage furniture added with its compartments in one step, or given them later: a cube
+**Furniture**: a place kind for storage furniture added with its compartments in one step: a cube
 shelf, a bookcase, a chest of drawers. Furniture drawn on the map, such as a desk, is a thing with
 a shape instead. [Furniture with compartments](/users/locations/#furniture-with-compartments)
 
