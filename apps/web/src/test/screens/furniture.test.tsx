@@ -5,13 +5,16 @@
  * account's own place templates in Settings → Account → Templates. Against the mock server.
  */
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isApiError, written } from '@/api/client';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { mockPlaceTemplates } from '@/api/inventory/mock/place-templates';
 import { inventoryPaths as p } from '@/api/inventory/paths';
-import type { FromTemplateBody } from '@/api/inventory/types';
+import { inventoryApi } from '@/api/inventory/queries';
+import type { AddCompartmentsBody, FromTemplateBody } from '@/api/inventory/types';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { err } from '@/api/mock/kit';
+import { createMockApi } from '@/api/mock/server';
 import { findHeading, renderApp } from '@/test/app';
 
 const P = INV_IDS.place;
@@ -439,5 +442,141 @@ describe('Furniture made from a template with a picture (#432)', () => {
     expect(await screen.findByRole('img', { name: /^The cover of/ })).toBeVisible();
     expect(screen.queryByText('From the template')).not.toBeInTheDocument();
     expect(screen.queryByTitle('From the template')).not.toBeInTheDocument();
+  });
+});
+
+describe('Add compartments to a plain place (#436), against the mock', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const setup = () => {
+    const state = ownerScenario();
+    const mock = createMockApi(state);
+    vi.stubGlobal('fetch', mock.fetch);
+    return { state, mock };
+  };
+  const add = (id: string, body: AddCompartmentsBody) =>
+    written.post<{ place: Awaited<ReturnType<typeof inventoryApi.place>> }>(
+      p.placeAddCompartments(id),
+      body,
+    );
+  const refused = async (run: Promise<unknown>) => {
+    const e = await run.then(
+      () => null,
+      (x: unknown) => x,
+    );
+    if (!isApiError(e)) throw new Error('expected a refusal');
+    return e;
+  };
+  const RACK = { kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'floor' } as const;
+  const SENTENCES = {
+    unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
+    floor: 'A floor can’t take compartments. Add a room or a piece of furniture to it instead.',
+    rack: 'This place is a rack: it has units, not compartments.',
+    furniture: 'This place already has compartments. Change its layout instead.',
+    compartment:
+      'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.',
+  };
+
+  it('offers a plain place, with its first own code, and nothing to the places that can’t take them', async () => {
+    const { state } = setup();
+    const places = state.inventory.places;
+    const at = (id: string) => places.find((x) => x.id === id);
+    const offer = async (id: string) => (await inventoryApi.place(id)).addCompartments;
+
+    expect(await offer(P.office)).toEqual({ parentCode: null });
+    (at(P.office) as NonNullable<ReturnType<typeof at>>).ownCodes = ['OF02', 'OF01'];
+    expect(await offer(P.office)).toEqual({ parentCode: 'OF01' });
+    // Not offered: the Unplaced area, a floor, a rack.
+    expect(await offer(P.homeUnplaced)).toBeNull();
+    const floor = at(P.livingRoom) as NonNullable<ReturnType<typeof at>>;
+    floor.kindKey = 'floor';
+    expect(await offer(P.livingRoom)).toBeNull();
+    const rack = at(P.kitchen) as NonNullable<ReturnType<typeof at>>;
+    rack.rackLayout = RACK;
+    expect(await offer(P.kitchen)).toBeNull();
+    // Furniture, and a compartment of it.
+    const made = await add(P.bedroom, { template: { builtin: 'cube_2x4' } });
+    expect(made.body.place.addCompartments).toBeNull();
+    const kid = places.find((x) => x.parentId === P.bedroom && x.cell);
+    expect(await offer(kid?.id as string)).toBeNull();
+  });
+
+  it('refuses each of the five places with the server’s sentence, writing nothing', async () => {
+    const { state } = setup();
+    const places = state.inventory.places;
+    const before = places.length;
+    const body: AddCompartmentsBody = { template: { builtin: 'cube_2x4' } };
+    const message = async (id: string) => (await refused(add(id, body))).message;
+    const status = async (id: string) => (await refused(add(id, body))).status;
+
+    expect(await status(P.homeUnplaced)).toBe(409);
+    expect(await message(P.homeUnplaced)).toBe(SENTENCES.unplaced);
+    const floor = places.find((x) => x.id === P.livingRoom);
+    if (floor) floor.kindKey = 'floor';
+    expect(await message(P.livingRoom)).toBe(SENTENCES.floor);
+    const rack = places.find((x) => x.id === P.kitchen);
+    if (rack) rack.rackLayout = RACK;
+    expect(await message(P.kitchen)).toBe(SENTENCES.rack);
+    await add(P.bedroom, { template: { builtin: 'cube_2x4' } });
+    expect(await message(P.bedroom)).toBe(SENTENCES.furniture);
+    const kid = places.find((x) => x.parentId === P.bedroom && x.cell);
+    expect(await message(kid?.id as string)).toBe(SENTENCES.compartment);
+    expect(places.length).toBe(before + 8);
+  });
+
+  it('makes the compartments as from-template does, after the last live child, and Undo takes them back', async () => {
+    const { state, mock } = setup();
+    const places = state.inventory.places;
+    const office = places.find((x) => x.id === P.office);
+    if (!office) throw new Error('fixture');
+    office.childOrder = 'custom';
+    office.ownCodes = ['OF01'];
+    const desk = places.find((x) => x.id === P.deskDrawer);
+    if (desk) desk.sort = 4;
+    const made = await add(P.office, {
+      template: { builtin: 'cube_2x4' },
+      compartmentName: '{parent_name} {n}',
+      codePattern: '{parent}-{n}',
+    });
+    const view = made.body.place;
+    expect(view.name).toBe('Office');
+    expect(view.childOrder).toBe('custom');
+    expect(view.furniture?.layout.orientation).toBe('upright');
+    expect(view.addCompartments).toBeNull();
+    const kids = places.filter((x) => x.parentId === P.office && x.cell);
+    expect(kids.map((x) => x.name)).toEqual(Array.from({ length: 8 }, (_, i) => `Office ${i + 1}`));
+    // After the last live child (sort 4), the grid counted on from there.
+    expect(kids.map((x) => x.sort)).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(kids[0]?.ownCodes).toEqual(['OF01-1']);
+    expect(desk?.cell).toBeUndefined();
+    expect(mock.lastCall('POST', p.placeAddCompartments(P.office))?.body).toMatchObject({
+      template: { builtin: 'cube_2x4' },
+    });
+
+    const event = state.inventory.events.at(-1);
+    expect(event?.action).toBe('place.add_compartments');
+    expect(event?.entity).toMatchObject({ type: 'place', id: P.office });
+
+    // Undo: the compartments in the trash with no cell, the layout gone, the offer back.
+    await written.post(p.undo(event?.id as string));
+    expect(office.layout).toBeUndefined();
+    expect(places.filter((x) => x.parentId === P.office && x.cell && !x.deletedAt)).toEqual([]);
+    expect(places.filter((x) => x.parentId === P.office && x.deletedAt)).toHaveLength(8);
+    expect((await inventoryApi.place(P.office)).addCompartments).toEqual({ parentCode: 'OF01' });
+    expect(desk?.deletedAt).toBeNull();
+  });
+
+  it('refuses a template that isn’t furniture, a body that names the place’s own things, a side on a square grid and a count on a grid', async () => {
+    const { state } = setup();
+    const before = state.inventory.places.length;
+    const status = async (body: unknown) =>
+      (await refused(add(P.office, body as AddCompartmentsBody))).status;
+    expect(await status({ template: { builtin: 'rack_19_42' } })).toBe(400);
+    expect(await status({ template: { builtin: 'cube_2x4' }, name: 'Other' })).toBe(400);
+    expect(await status({ template: { builtin: 'cube_2x4' }, units: 12 })).toBe(400);
+    expect(await status({ template: { builtin: 'cube_2x2' }, orientation: 'side' })).toBe(400);
+    expect(await status({ template: { builtin: 'cube_2x4' }, count: 3 })).toBe(400);
+    expect(await status({ template: { builtin: 'nonsense' } })).toBe(404);
+    expect(state.inventory.places.length).toBe(before);
   });
 });

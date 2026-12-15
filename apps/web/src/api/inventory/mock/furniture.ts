@@ -5,13 +5,19 @@
  * undoable event. Short IDs aren't moved here; the demo's labels don't need them to.
  */
 import {
+  builtinPlaceTemplate,
+  builtinRackTemplate,
   type Compartment,
   canTurn,
+  cellsOf,
   codesHeld,
+  DEFAULT_COMPARTMENT_NAMES,
   fillPattern,
   gridOf,
+  layoutProblem,
   mergeCompartments,
   mergeProblem,
+  type PlaceLayout,
   positionCode,
   relayoutCompartments,
   relayoutProblem,
@@ -20,13 +26,15 @@ import {
   storedCellOf,
   type TrashedMove,
   turnCompartments,
+  withCount,
 } from '@kept/shared';
 import type { MockState } from '../../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, reply, route } from '../../mock/kit';
 import { inventoryPaths as p } from '../paths';
-import type { ChangeLayoutBody, TurnBody } from '../types';
+import type { AddCompartmentsBody, ChangeLayoutBody, TurnBody } from '../types';
 import {
   accessOf,
+  addCompartmentsOffer,
   compartmentsOf,
   livePlace,
   newId,
@@ -34,6 +42,10 @@ import {
   recordEvent,
   type StoredPlace,
 } from './db';
+import { mockPlaceTemplates } from './place-templates';
+
+/** What only a place's own settings or a rack may carry: Add compartments refuses them (400). */
+const NOT_ITS_OWN = ['id', 'parentId', 'name', 'code', 'units', 'numbering'] as const;
 
 export function furnitureRoutes(state: MockState): MockRoute[] {
   const inv = () => state.inventory;
@@ -107,6 +119,90 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
   };
 
   return [
+    // #436: a plain place made into furniture, with the same compartments, names and codes
+    // from-template makes, after the last live child; one undoable event.
+    route('POST', p.placeAddCompartments(':id'), ({ params, body }) => {
+      const place = livePlace(inv(), params.id ?? '');
+      if (!place || !access().visible(place.locationId)) return notFound();
+      if (!access().canWrite(place.locationId)) return forbidden();
+      const offer = addCompartmentsOffer(inv(), place);
+      if (!offer.ok) return err(409, 'conflict', offer.problem);
+      const b = body as AddCompartmentsBody;
+      if (NOT_ITS_OWN.some((k) => k in (b as object)))
+        return err(400, 'validation', 'The request is not valid.');
+      const own =
+        b.template && 'id' in b.template
+          ? mockPlaceTemplates(inv())
+              .filter((x) => x.locations.some((l) => l.id === place.locationId))
+              .find((x) => x.id === (b.template as { id: string }).id)
+          : undefined;
+      const rackKey = b.template && 'builtin' in b.template ? b.template.builtin : null;
+      if ((own && own.layout.kind === 'rack') || (rackKey && builtinRackTemplate(rackKey)))
+        return err(400, 'validation', 'Check body.template: racks have units, not compartments.');
+      const source = own ?? (rackKey ? builtinPlaceTemplate(rackKey) : null);
+      if (!source) return notFound();
+      const base = source.layout as PlaceLayout;
+      if (b.count !== undefined && base.kind === 'grid')
+        return err(400, 'validation', 'The request is not valid.');
+      const layout = withCount(base, b.count);
+      if (layoutProblem(layout) || (b.orientation === 'side' && !canTurn(layout)))
+        return err(400, 'validation', 'The request is not valid.');
+      const pattern =
+        b.compartmentName ?? own?.compartmentName ?? DEFAULT_COMPARTMENT_NAMES[layout.kind];
+      const codePattern = b.codePattern !== undefined ? b.codePattern : (own?.codePattern ?? null);
+      const orientation = b.orientation ?? 'upright';
+      const cells = cellsOf(layout, orientation);
+      const parents = { parent: offer.parentCode, parentName: place.name };
+      const codeAt = (cell: (typeof cells)[number]) =>
+        codePattern ? fillPattern(codePattern, { ...cell, ...parents }).toUpperCase() : null;
+      // After the last live child in Custom order; A to Z counts from 0 and is left as it is.
+      const live = inv().places.filter((x) => x.parentId === place.id && !x.deletedAt);
+      const basis =
+        place.childOrder === 'custom' ? live.reduce((m, x) => Math.max(m, x.sort + 1), 0) : 0;
+      const kids: StoredPlace[] = cells.map((cell) => {
+        const code = codeAt(cell);
+        return {
+          id: newId(),
+          locationId: place.locationId,
+          parentId: place.id,
+          name: fillPattern(pattern, { ...cell, ...parents }),
+          kindKey: source.compartmentKindKey ?? 'shelf',
+          icon: null,
+          isUnplaced: false,
+          shortCode: null,
+          fields: [],
+          custom: {},
+          secrets: [],
+          rowVersion: 1,
+          sort: basis + cell.n - 1,
+          cell: { row: cell.row, col: cell.col, n: cell.n },
+          deletedAt: null,
+          trashBatchId: null,
+          deletedBy: null,
+          ...(code ? { ownCodes: [code] } : {}),
+        };
+      });
+      place.layout = {
+        ...layout,
+        orientation,
+        compartmentName: pattern,
+        codePattern: codePattern ?? null,
+        ...(own ? { templateId: own.id } : {}),
+      };
+      inv().places.push(...kids);
+      const ids = new Set(kids.map((k) => k.id));
+      const undo = () => {
+        place.layout = undefined;
+        for (const k of inv().places)
+          if (ids.has(k.id)) {
+            k.deletedAt = new Date().toISOString();
+            k.cell = undefined;
+            k.ownCodes = [];
+          }
+      };
+      return done(place, 'place.add_compartments', undo);
+    }),
+
     route('POST', p.placeTurn(':id'), ({ params, body }) => {
       const got = furnitureOf(params.id ?? '');
       if ('no' in got) return got.no;
