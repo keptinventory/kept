@@ -906,15 +906,18 @@ describe('Add compartments… on a place’s page (#436)', () => {
     });
     const dialog = await openAdd(user);
     held = true;
-    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
-    // hidden: the page behind the dialog is inert, so the entry is looked for there too.
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: ENTRY, hidden: true })).toBeNull(),
-    );
-    expect(screen.getByRole('dialog', { name: 'Add compartments to Office' })).toBeVisible();
-    expect(screen.queryByText('Added compartments to Office')).toBeNull();
-
-    release();
+    try {
+      await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+      // hidden: the page behind the dialog is inert, so the entry is looked for there too.
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: ENTRY, hidden: true })).toBeNull(),
+      );
+      expect(screen.getByRole('dialog', { name: 'Add compartments to Office' })).toBeVisible();
+      expect(screen.queryByText('Added compartments to Office')).toBeNull();
+    } finally {
+      // A failed check must not leave the gate shut.
+      release();
+    }
     await waitFor(() =>
       expect(within(region()).getByText('Added compartments to Office')).toBeVisible(),
     );
