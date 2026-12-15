@@ -6809,7 +6809,7 @@ msgstr "Змінити вид"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
-msgstr "Змінити розкладку…"
+msgstr "Змінити компонування…"
 
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Change lifecycle"
@@ -6858,7 +6858,7 @@ msgstr "Змінити вид {0}"
 
 #: src/components/places/compartments.tsx
 msgid "Change the layout of {unit}"
-msgstr "Змінити розкладку {unit}"
+msgstr "Змінити компонування {unit}"
 
 #: src/components/ai/caps.tsx
 msgid "Change the limit"
@@ -7021,11 +7021,11 @@ msgstr "Змінено вид {name}: {from} → {to}"
 
 #: src/components/history/labels.ts
 msgid "Changed the layout of {name}"
-msgstr "Змінено розкладку {name}"
+msgstr "Змінено компонування {name}"
 
 #: src/components/places/compartments.tsx
 msgid "Changed the layout of {unit}"
-msgstr "Змінено розкладку {unit}"
+msgstr "Змінено компонування {unit}"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"

@@ -6809,7 +6809,7 @@ msgstr "تغيير النوع"
 
 #: src/components/places/compartments.tsx
 msgid "Change layout…"
-msgstr "تغيير التقسيم…"
+msgstr "تغيير ترتيب الخانات…"
 
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Change lifecycle"
@@ -6858,7 +6858,7 @@ msgstr "تغيير نوع {0}"
 
 #: src/components/places/compartments.tsx
 msgid "Change the layout of {unit}"
-msgstr "تغيير تقسيم «{unit}»"
+msgstr "تغيير ترتيب خانات «{unit}»"
 
 #: src/components/ai/caps.tsx
 msgid "Change the limit"
@@ -7021,11 +7021,11 @@ msgstr "تغيّر نوع «{name}»: من {from} إلى {to}"
 
 #: src/components/history/labels.ts
 msgid "Changed the layout of {name}"
-msgstr "غُيّر تقسيم «{name}»"
+msgstr "غُيّر ترتيب خانات «{name}»"
 
 #: src/components/places/compartments.tsx
 msgid "Changed the layout of {unit}"
-msgstr "غُيّر تقسيم «{unit}»"
+msgstr "غُيّر ترتيب خانات «{unit}»"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"

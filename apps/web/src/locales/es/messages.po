@@ -7021,11 +7021,11 @@ msgstr "Cambió el tipo de {name}: {from} → {to}"
 
 #: src/components/history/labels.ts
 msgid "Changed the layout of {name}"
-msgstr "Cambió la distribución de {name}"
+msgstr "Distribución de {name} cambiada"
 
 #: src/components/places/compartments.tsx
 msgid "Changed the layout of {unit}"
-msgstr "Cambió la distribución de {unit}"
+msgstr "Distribución de {unit} cambiada"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"
@@ -14622,7 +14622,7 @@ msgstr "Mantén el código como"
 #: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "Keep the codes"
-msgstr "Mantén los códigos"
+msgstr "Mantener los códigos"
 
 #: src/components/registries/field-sheet.tsx
 msgid "Keep the label to 80 characters."
