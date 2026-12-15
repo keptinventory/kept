@@ -6,7 +6,13 @@ import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
 import { createLocation, createThing, eventsOf, type Loc, ok, own } from '../../test/things.js';
 import { type Scope, withScope } from '../db/scope.js';
-import { type ChangeLayoutBody, changeFurnitureLayout } from './furniture.js';
+import { requirePlace } from '../places/view.js';
+import {
+  ADD_COMPARTMENTS_PROBLEMS,
+  addCompartmentsOffer,
+  type ChangeLayoutBody,
+  changeFurnitureLayout,
+} from './furniture.js';
 
 // Furniture's compartments after it is made (#238, 1.14.4): turning it (Renumber or Keep the
 // codes), merging compartments and splitting them, each one undoable event whose undo puts
@@ -1089,6 +1095,12 @@ describe('adding compartments: which places can take them', () => {
   const COMPARTMENT =
     'A compartment can’t have compartments of its own. Add them to the furniture or to a place inside it.';
 
+  /** What the server decides for a place, asked directly (the view reduces it to null). */
+  const offerFor = (id: string) =>
+    withScope(db.pools.app, { userId: ibrahim.userId, mfa: false }, async (_tx, client) =>
+      addCompartmentsOffer(client, await requirePlace(client, id)),
+    );
+
   type Offer = { addCompartments: { parentCode: string | null } | null };
   const offerOf = async (id: string, as: Person = ibrahim) =>
     (ok(await call(t, `/api/v1/places/${id}`, { as })) as unknown as Offer).addCompartments;
@@ -1134,13 +1146,23 @@ describe('adding compartments: which places can take them', () => {
     expect(await offerOf(compartment)).toBeNull();
     expect(await offerOf(floor)).toBeNull();
     expect(await offerOf(home.unplacedId)).toBeNull();
-    // The sentences the route answers with (task 3) are these; keep them in one place.
-    expect([UNPLACED, FLOOR, RACK, FURNITURE, COMPARTMENT]).toHaveLength(5);
+    expect(await offerFor(home.unplacedId)).toEqual({ ok: false, problem: UNPLACED });
+    expect(await offerFor(floor)).toEqual({ ok: false, problem: FLOOR });
+    expect(await offerFor(rack.id)).toEqual({ ok: false, problem: RACK });
+    expect(await offerFor(furniture.id)).toEqual({ ok: false, problem: FURNITURE });
+    expect(await offerFor(compartment)).toEqual({ ok: false, problem: COMPARTMENT });
+    expect(ADD_COMPARTMENTS_PROBLEMS.rack).toBe(RACK);
   });
 
   it('a place with a cell whose parent has no layout is still a plain place', async () => {
     const furniture = await shelf();
-    const restored = await plain('Restored compartment');
+    const restored = ok(
+      await call(t, `/api/v1/locations/${home.id}/places`, {
+        as: ibrahim,
+        body: { name: 'Restored compartment', kindKey: 'room', parentId: await room('Plain room') },
+      }),
+      201,
+    ).id as string;
     await own(
       db,
       `UPDATE public.places SET cell = (SELECT cell FROM public.places WHERE id = $1)

@@ -53,14 +53,13 @@ import {
   type Relocation,
 } from '../things/relocate.js';
 import { layoutOf, ownCodes, type Stored } from './furniture-view.js';
+import { checkAllCodes, NamePattern } from './place-templates.js';
 
 export {
   ADD_COMPARTMENTS_PROBLEMS,
   type AddCompartmentsOffer,
   addCompartmentsOffer,
 } from './furniture-view.js';
-
-import { checkAllCodes, NamePattern } from './place-templates.js';
 
 // Furniture's compartments after it is made (#238, 1.14.4): turning the unit, merging and
 // splitting compartments. The rules are packages/shared compartments.ts; this module reads the
