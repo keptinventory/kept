@@ -1909,7 +1909,32 @@ describe('adding compartments to a plain place (#436)', () => {
       await refusedAt(ibrahim, a, 'layout');
     });
 
-    it('refuses once compartments were merged (compartments)', async () => {
+    it('refuses once the furniture was turned and turned back (layout)', async () => {
+      const a = await added('Turned back cupboard');
+      for (const direction of ['right', 'left']) {
+        ok(
+          await call(t, `/api/v1/places/${a.id}/turn`, {
+            as: ibrahim,
+            body: { direction, renumber: false },
+          }),
+        );
+      }
+      await refusedAt(ibrahim, a, 'layout');
+    });
+
+    it('refuses once the layout was changed and changed back (layout)', async () => {
+      const a = await added('Relaid back cupboard');
+      const relay = (from: { columns: number; rows: number }, rows: (number | null)[]) =>
+        call(t, `/api/v1/places/${a.id}/change-layout`, {
+          as: ibrahim,
+          body: { from, kind: 'grid', rows, cols: [1, 2], renumber: false },
+        });
+      ok(await relay({ columns: 2, rows: 4 }, [1, 2, 3, 4, null]));
+      ok(await relay({ columns: 2, rows: 5 }, [1, 2, 3, 4]));
+      await refusedAt(ibrahim, a, 'layout');
+    });
+
+    it('refuses once compartments were merged (layout)', async () => {
       const a = await added('Merged cupboard');
       ok(
         await call(t, `/api/v1/places/${a.id}/merge-compartments`, {
@@ -1917,10 +1942,10 @@ describe('adding compartments to a plain place (#436)', () => {
           body: { compartmentIds: firstTwo(a) },
         }),
       );
-      await refusedAt(ibrahim, a, 'compartments');
+      await refusedAt(ibrahim, a, 'layout');
     });
 
-    it('refuses once a merged compartment was split (compartments)', async () => {
+    it('refuses once a merged compartment was split (layout)', async () => {
       const a = await added('Split cupboard');
       ok(
         await call(t, `/api/v1/places/${a.id}/merge-compartments`, {
@@ -1935,7 +1960,7 @@ describe('adding compartments to a plain place (#436)', () => {
           body: { compartmentId: big?.id },
         }),
       );
-      await refusedAt(ibrahim, a, 'compartments');
+      await refusedAt(ibrahim, a, 'layout');
     });
 
     it('refuses after a layout change (layout)', async () => {

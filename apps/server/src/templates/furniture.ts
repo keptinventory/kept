@@ -1188,6 +1188,8 @@ export async function undoFurniture(
     /** The compartments the undo puts in the trash give up their codes, which the undo's own
      * event records (`removed_batch`, `freed_codes`) so a Restore takes them back. */
     recordFreedCodes?: boolean;
+    /** A check that runs before the image is compared, so its refusal names its own field. */
+    first?: (client: pg.ClientBase) => Promise<void>;
     /** Further checks that run once the image has been compared, before anything is written. */
     check?: (client: pg.ClientBase) => Promise<void>;
   } = {},
@@ -1206,6 +1208,7 @@ export async function undoFurniture(
     throw conflict("Can't undo: that furniture no longer exists.");
   }
   if (place.deletedAt) throw undoConflict(['deleted_at']);
+  await opts.first?.(client);
   // A compartment in the trash both before and after is one whose hole the change moved: its
   // cell goes back, unless it is gone for good since (nothing to put back).
   const holes = Object.keys(after.places).filter(
@@ -1313,8 +1316,8 @@ export async function undoFurniture(
  * cell cleared and their codes freed, and the layout goes back to none (NULL). Refused (409
  * `changed_since`) once anything about them changed: a thing or a place in one, a rename, a code,
  * a label, a new order, or the furniture turned, merged, split or given another layout
- * (undoFurniture's comparison). The place, its codes and what is in it stay, and renaming or
- * moving the place doesn't count. A later event on a compartment (an icon, a photo) is a change
+ * (undoFurniture's comparison, and the events for a change that was put back). The place, its
+ * codes and what is in it stay, and renaming or moving the place doesn't count. A later event on a compartment (an icon, a photo) is a change
  * the image doesn't hold, so it refuses too, as undoFurnitureCreate does.
  */
 export async function undoAddCompartments(args: UndoArgs): Promise<void> {
@@ -1323,6 +1326,29 @@ export async function undoAddCompartments(args: UndoArgs): Promise<void> {
   const ids = made.filter((x): x is string => typeof x === 'string');
   await undoFurniture(args, {
     recordFreedCodes: true,
+    first: async (client) => {
+      // The furniture turned, merged, split or given another layout since, even if it was put back
+      // so the image looks as it did: the comparison can't see that, the events can.
+      const { rows: reshaped } = await client.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM public.audit_events e
+          WHERE e.location_id = $1 AND e.entity_type = 'place' AND e.entity_id = $2
+            AND e.action IN ('place.turn', 'place.merge_compartments', 'place.split',
+                             'place.change_layout')
+            AND e.at > $3`,
+        [args.event.locationId, args.event.entityId, args.event.at],
+      );
+      if ((reshaped[0]?.n ?? 0) > 0) {
+        throw undoConflict(
+          ['layout'],
+          await lastChangedBy(
+            client,
+            args.event.locationId,
+            { type: 'place', id: args.event.entityId as string },
+            args.event.at,
+          ),
+        );
+      }
+    },
     check: async (client) => {
       const { rows: later } = await client.query<{ entity_id: string }>(
         `SELECT e.entity_id FROM public.audit_events e
