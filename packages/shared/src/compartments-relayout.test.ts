@@ -8,6 +8,7 @@ import {
   mergeCompartments,
   relayoutCompartments,
   relayoutProblem,
+  turnCompartments,
 } from './compartments.js';
 import {
   cellsOf,
@@ -307,6 +308,91 @@ describe('merged compartments and holes', () => {
     );
     expect(out.made.map((c) => `${c.row},${c.col}`)).toEqual(['3,1', '3,2']);
     expect([...out.kept, ...out.made].some((c) => c.row === 1 && c.col === 2)).toBe(false);
+  });
+});
+
+describe('a compartment in the trash on its own', () => {
+  const drawers = (count: number) =>
+    ({ kind: 'drawers', count, orientation: 'upright' }) as FurnitureLayout;
+  const chest = () => made(drawers(3), '{parent}-{n}', 'Drawer {n}');
+  const drawerPatterns = { name: 'Drawer {n}', code: '{parent}-{n}', parent: 'CC' };
+
+  it('moves its hole with its row when a drawer goes on at the top', () => {
+    const all = chest();
+    const live = all.filter((c) => c.id !== 'B');
+    const out = relayoutCompartments(
+      live,
+      drawers(3),
+      { kind: 'drawers', rows: [null, 1, 2, 3], cols: [1] },
+      false,
+      drawerPatterns,
+      [by(all, 'B')],
+    );
+    expect(out.trashed).toEqual([{ id: 'B', to: expect.objectContaining({ row: 3, col: 1 }) }]);
+    expect(out.made.map((c) => c.row)).toEqual([1]);
+    expect(by(out.kept, 'A').row).toBe(2);
+  });
+
+  it('has no cell any more when its row goes', () => {
+    const all = chest();
+    const out = relayoutCompartments(
+      all.filter((c) => c.id !== 'B'),
+      drawers(3),
+      { kind: 'drawers', rows: [1, 3], cols: [1] },
+      false,
+      drawerPatterns,
+      [by(all, 'B')],
+    );
+    expect(out.trashed).toEqual([{ id: 'B', to: null }]);
+    expect(out.removed).toEqual([]);
+  });
+
+  it('is left out when its hole doesn’t move', () => {
+    const all = chest();
+    const out = relayoutCompartments(
+      all.filter((c) => c.id !== 'B'),
+      drawers(3),
+      { kind: 'drawers', rows: [1, 2, 3, null], cols: [1] },
+      false,
+      drawerPatterns,
+      [by(all, 'B')],
+    );
+    expect(out.trashed).toEqual([]);
+  });
+
+  it('keeps its number: Keep the codes numbers a new one after it', () => {
+    const all = chest();
+    const out = relayoutCompartments(
+      all.filter((c) => c.id !== 'C'),
+      drawers(3),
+      { kind: 'drawers', rows: [1, 2, 3, null], cols: [1] },
+      false,
+      drawerPatterns,
+      [by(all, 'C')],
+    );
+    expect(out.made.map((c) => [c.row, c.n, c.name, c.codes])).toEqual([
+      [4, 4, 'Drawer 4', ['CC-4']],
+    ]);
+  });
+});
+
+describe('a compartment in the trash, turned', () => {
+  it('turns its hole with the unit', () => {
+    const layout = grid(2, 3);
+    const all = made(layout);
+    const out = turnCompartments(
+      all.filter((c) => c.id !== 'A'),
+      layout,
+      'right',
+      false,
+      patterns,
+      [by(all, 'A')],
+    );
+    // Clockwise, the top left of a 2 × 3 goes to the top right of the 3 × 2.
+    expect(out.trashed).toEqual([{ id: 'A', to: expect.objectContaining({ row: 1, col: 3 }) }]);
+    expect(
+      coverageProblem([...out.compartments, out.trashed[0]?.to as Compartment], out.grid),
+    ).toBe(null);
   });
 });
 

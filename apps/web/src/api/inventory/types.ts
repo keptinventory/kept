@@ -670,6 +670,9 @@ export type FurnitureView = {
   compartmentName: string | null;
   codePattern: string | null;
   compartments: FurnitureCompartment[];
+  /** #436: its compartments in the trash on their own, by number (Keep the codes numbers new
+   * ones after them); missing from a server before it. */
+  trashed?: { id: string; n: number }[];
 };
 
 export type FurnitureCompartment = {

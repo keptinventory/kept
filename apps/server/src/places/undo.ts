@@ -23,6 +23,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
+import { freeStrandedCells } from './compartment-cells.js';
 import { freedCodesOf, takeBackCodes } from './freed-codes.js';
 import { lastAmongTopFloors } from './order.js';
 import { findPlace, type PlaceRow, placeKindOf } from './view.js';
@@ -237,6 +238,8 @@ async function undoPlaceTrash(args: UndoArgs): Promise<void> {
     loc,
     orphanPlaces.map((r) => r.id),
   );
+  // A compartment whose cell is gone or taken now comes back as a plain place (#436).
+  await freeStrandedCells(client, restoredPlaces);
   const { rows: orphans } = await client.query<Orphan>(
     `UPDATE public.things t
         SET place_id = (SELECT u.id FROM public.places u
