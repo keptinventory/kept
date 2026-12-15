@@ -75,12 +75,13 @@ Un inserto a cubi o un ripiano rimosso rende un unico vano da due o più vani.
 - **I suoi vani sono**: **Vani**, **Scaffali** o **Cassetti**. Scaffali e cassetti sono una colonna, quindi passare dai vani ai cassetti ne tiene una colonna.
 - **Dimensione:** vani **In larghezza** e **In altezza**, o quanti scaffali o cassetti, come sta ora.
 - **Le nuove file vanno** **In basso** o **In alto**, e **Le nuove colonne vanno** **A destra** o **A sinistra**; per scaffali e cassetti dice **I nuovi vanno**. Quando diventa più piccolo, la stessa scelta è **File tolte** e **Colonne tolte**, o **Tolti** per scaffali e cassetti: escono da quel lato.
-- **I suoi vani** viene chiesto ogni volta, come per ruotarlo. **Rinumera** li conta di nuovo dall'alto a sinistra, ognuno con numero, nome e codice della posizione in cui si trova ora; un codice il cui posto scompare viene liberato. **Mantieni i codici** tiene ogni numero, nome e codice e numera i vani nuovi dopo di loro e dopo quelli nel cestino.
+- **I suoi vani** viene chiesto ogni volta, come per ruotarlo. **Rinumera** li conta di nuovo dall'alto a sinistra, ognuno con numero, nome e codice della posizione in cui si trova ora; un codice il cui posto scompare viene liberato. **Mantieni i codici** tiene ogni numero, nome e codice e numera i vani nuovi dopo di loro e dopo quelli che hai messo da soli nel cestino. **Rinumera** non conta ciò che è nel cestino, quindi ripristinarne uno più tardi può ripetere un nome.
 - Il foglio mostra la griglia dopo la modifica, i vani nuovi segnati **Nuovo**, e l'elenco **Tolti**, con ciò che contiene ciascuno. Un taglio attraverso un vano unito viene rifiutato: dividilo prima.
 - **Quello che contengono va in** viene chiesto solo quando un vano tolto contiene qualcosa: il mobile stesso o un vano che resta. Nel cestino finiscono solo i vani vuoti, e i loro codici sono subito liberi.
 - **Annulla** lo rimette com'era, vani, codici e contenuto compresi, purché nulla sia cambiato da allora.
 - **Ripristina** dal cestino riporta un vano tolto come un posto normale dentro il mobile, non nella sua griglia; **Annulla** lo rimette nella griglia.
 - **Un vano messo da solo nel cestino** tiene il suo posto nella griglia: un cambio di disposizione o una rotazione lo sposta con la sua fila e la sua colonna, e **Ripristina** o **Annulla** lo rimette lì. Se la sua fila o colonna è stata tolta, o il suo posto è occupato, torna come un posto normale dentro il mobile.
+- **Un vano che sposti in un altro posto** esce dalla griglia e lì è un posto normale. **Annulla** lo rimette dov'era, se è ancora libero.
 
 ### Armadi rack
 

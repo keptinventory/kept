@@ -189,7 +189,8 @@ shelf, or cubes become drawers.
 - **Its compartments** is asked every time, as for turning. **Renumber** counts them again from the
   top left, each with the number, name and code of where it now stands; a code whose place is gone
   is freed. **Keep the codes** keeps every number, name and code, and numbers the new compartments
-  after them and after those in the Trash.
+  after them and after those you put in the Trash on their own. **Renumber** doesn't count what is
+  in the Trash, so restoring one later can repeat a name.
 - The sheet shows the grid after the change, the new compartments marked **New**, and what is
   **Taken out**, with what each holds. A cut through a merged compartment is refused: split it
   first.
@@ -204,6 +205,8 @@ shelf, or cubes become drawers.
   a turn moves it with its row and column, and **Restore** or **Undo** puts it back there. If its
   row or column was taken out, or its place is taken, it comes back as a plain place inside the
   furniture.
+- **A compartment you move to another place** leaves the grid and is a plain place there. **Undo**
+  puts it back where it was, if that is still free.
 
 ### Racks
 

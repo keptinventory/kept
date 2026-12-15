@@ -75,12 +75,13 @@ Một khay ô vuông hoặc một kệ gỡ ra làm hai hoặc nhiều ngăn th�
 - **Các ngăn của nó là**: **Các ô vuông**, **Các kệ** hoặc **Các ngăn kéo**. Kệ và ngăn kéo là một cột, nên đổi từ ô vuông sang ngăn kéo sẽ giữ lại một cột.
 - **Kích thước:** ô vuông theo **Chiều ngang** và **Chiều dọc**, hoặc bao nhiêu kệ hay ngăn kéo, theo cách nó đang đứng.
 - **Hàng mới thêm vào** **Ở dưới** hoặc **Ở trên**, và **Cột mới thêm vào** **Bên phải** hoặc **Bên trái**; với kệ và ngăn kéo là **Ngăn mới thêm vào**. Khi nhỏ lại, cùng lựa chọn đó là **Các hàng bị bỏ** và **Các cột bị bỏ**, hoặc **Bị bỏ** với kệ và ngăn kéo: chúng bị bỏ ở đầu đó.
-- **Các ngăn của nó** được hỏi mỗi lần, như khi xoay. **Đánh số lại** đếm lại từ góc trên bên trái, mỗi ngăn nhận số, tên và mã của vị trí mới; mã nào mất vị trí sẽ được giải phóng. **Giữ nguyên mã** giữ mọi số, tên và mã, và đánh số các ngăn mới tiếp theo sau chúng và sau các ngăn trong thùng rác.
+- **Các ngăn của nó** được hỏi mỗi lần, như khi xoay. **Đánh số lại** đếm lại từ góc trên bên trái, mỗi ngăn nhận số, tên và mã của vị trí mới; mã nào mất vị trí sẽ được giải phóng. **Giữ nguyên mã** giữ mọi số, tên và mã, và đánh số các ngăn mới tiếp theo sau chúng và sau các ngăn bạn đã bỏ riêng vào thùng rác. **Đánh số lại** không tính những gì trong thùng rác, nên khôi phục một ngăn sau đó có thể làm trùng tên.
 - Bảng hiển thị lưới sau khi đổi, các ngăn mới đánh dấu **Mới**, và danh sách **Bị bỏ**, cùng thứ mỗi ngăn chứa. Một đường cắt qua ngăn đã gộp bị từ chối: hãy tách nó trước.
 - **Đồ bên trong chuyển đến** chỉ được hỏi khi một ngăn bị bỏ có chứa gì đó: chính đồ nội thất, hoặc một ngăn còn lại. Chỉ các ngăn trống được bỏ vào thùng rác, và mã của chúng được dùng lại ngay.
 - **Hoàn tác** đưa nó về như cũ, kể cả ngăn, mã và đồ bên trong, miễn là từ đó không có gì trong nó thay đổi.
 - **Khôi phục** từ thùng rác đưa ngăn bị bỏ trở lại như một vị trí thường bên trong đồ nội thất, không vào lưới; **Hoàn tác** đưa nó về lại lưới.
 - **Một ngăn bạn bỏ riêng vào thùng rác** giữ chỗ của nó trong lưới: đổi bố cục hoặc xoay sẽ di chuyển nó cùng hàng và cột của nó, và **Khôi phục** hoặc **Hoàn tác** đưa nó về đó. Nếu hàng hoặc cột của nó đã bị bỏ, hoặc chỗ của nó đã có ngăn khác, nó trở lại như một vị trí thường bên trong đồ nội thất.
+- **Một ngăn bạn chuyển đến vị trí khác** rời khỏi lưới và trở thành một vị trí thường ở đó. **Hoàn tác** đưa nó về chỗ cũ nếu chỗ đó còn trống.
 
 ### Tủ rack
 
