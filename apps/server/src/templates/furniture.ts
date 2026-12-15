@@ -1317,8 +1317,9 @@ export async function undoFurniture(
  * `changed_since`) once anything about them changed: a thing or a place in one, a rename, a code,
  * a label, a new order, or the furniture turned, merged, split or given another layout
  * (undoFurniture's comparison, and the events for a change that was put back). The place, its
- * codes and what is in it stay, and renaming or moving the place doesn't count. A later event on a compartment (an icon, a photo) is a change
- * the image doesn't hold, so it refuses too, as undoFurnitureCreate does.
+ * codes and what is in it stay, and renaming or moving the place doesn't count. A later event on
+ * a compartment (an icon, a photo) is a change the image doesn't hold, so it refuses too, as
+ * undoFurnitureCreate does.
  */
 export async function undoAddCompartments(args: UndoArgs): Promise<void> {
   const made = args.event.diff.compartments?.after;

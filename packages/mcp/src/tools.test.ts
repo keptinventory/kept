@@ -504,8 +504,9 @@ describe('TOOL_DEFS', () => {
     // One kind of change per call: `renumber` stays with `turn` and `layout`.
     expect(ok({ template: 'cube_2x4', renumber: false })).toBe(false);
     // The fields sit beside the template under create_place's names, as a flat form.
-    expect(Object.keys(TOOL_DEFS.update_place.input.shape)).toEqual(
-      expect.arrayContaining(['template', 'orientation', 'count', 'code_pattern']),
+    const flat = ['template', 'orientation', 'count', 'code_pattern'];
+    expect(Object.keys(TOOL_DEFS.update_place.input.shape).filter((k) => flat.includes(k))).toEqual(
+      flat,
     );
     // No new tool, and the table above holds: update_place is still write, no module, 1.x.
     expect(TOOL_NAMES).not.toContain('add_compartments');
