@@ -68,7 +68,9 @@ function inHole(t: Compartment, live: readonly Compartment[], grid: Grid): boole
 }
 
 /** Where a compartment in the trash goes with a change: its cell after, or null when its row or
- * column went (it comes back as a plain place). */
+ * column went (it comes back as a plain place). One whose hole stays is among them when the
+ * columns change: a cell stored without a number is counted from the columns, so it is told its
+ * number now. */
 export type TrashedMove = { id: string; to: Compartment | null };
 
 const samePlace = (a: Compartment, b: Compartment) =>
@@ -315,7 +317,8 @@ export type Turned = {
   orientation: PlaceOrientation;
   grid: Grid;
   compartments: Compartment[];
-  /** The compartments in the trash whose hole turned with the unit, where each now is. */
+  /** The compartments in the trash whose hole turned with the unit, where each now is (also one
+   * that stays where it was, for its number). */
   trashed: TrashedMove[];
 };
 
@@ -349,8 +352,9 @@ export function turnCompartments(
   const moved = list.map((c) => turnedOne(c, grid, dir));
   const holes = trashed
     .filter((t) => inHole(t, list, grid))
-    .map((t) => ({ id: t.id, to: turnedOne(t, grid, dir) }))
-    .filter((m) => !samePlace(m.to, trashed.find((t) => t.id === m.id) as Compartment));
+    .map((t) => ({ t, to: turnedOne(t, grid, dir) }))
+    .filter(({ t, to }) => next.columns !== grid.columns || !samePlace(to, t))
+    .map(({ t, to }) => ({ id: t.id, to }));
   const orientation = turnedOrientation(layout.orientation);
   if (!renumber) return { orientation, grid: next, compartments: moved, trashed: holes };
   return {
@@ -691,7 +695,8 @@ export type Relaid = {
   made: Compartment[];
   /** The compartments taken out, as they were. */
   removed: Compartment[];
-  /** The compartments in the trash whose hole moved, or whose row or column went (`to` null). */
+  /** The compartments in the trash whose hole moved, or whose row or column went (`to` null), and
+   * those whose hole stays while the columns or the kind change. */
   trashed: TrashedMove[];
   /** The kind of each compartment after, kept and new, by id (a kept one whose kind isn't known
    * and doesn't change is left out). */
@@ -772,7 +777,8 @@ export function relayoutCompartments(
     change,
   )) {
     const to = goes(f) || cut(f) ? null : moveTo(f.c);
-    if (to && samePlace(to, f.c) && change.kind === layout.kind) continue;
+    const stays = to && samePlace(to, f.c) && next.columns === was.columns;
+    if (stays && change.kind === layout.kind) continue;
     holes.push({ id: f.c.id, to });
   }
   const covered = new Set(list.flatMap((c) => cellsCovered(c).map(key)));

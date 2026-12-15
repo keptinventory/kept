@@ -12,6 +12,9 @@ import { createLocation, eventsOf, type Loc, ok, own } from '../../test/things.j
 // as a plain place, so the furniture never locks up. Keep the codes numbers a new compartment after
 // the ones in the trash too, so it never takes the number and code of one that comes back.
 //
+// A compartment moved out of its furniture, live, leaves its cell there: it is a plain place where
+// it goes, and Undo of the move puts it back in its cell when that is free.
+//
 // The household: Ibrahim owns Home.
 
 let db: TestDb;
@@ -54,13 +57,16 @@ async function chest(count = 3) {
   return { id: out.place.id, code, drawers };
 }
 
-/** A 2 × 4 cube shelf (2 across, 4 up). */
-async function cubes() {
+/** A 2 × 4 cube shelf (2 across, 4 up), or one from a template of the account. */
+async function cubes(templateId?: string) {
   serial += 1;
   const out = ok(
     await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
       as: ibrahim,
-      body: { template: { builtin: 'cube_2x4' }, name: `Cube shelf ${serial}` },
+      body: {
+        template: templateId ? { id: templateId } : { builtin: 'cube_2x4' },
+        name: `Cube shelf ${serial}`,
+      },
     }),
     201,
   ) as unknown as { place: { id: string }; compartments: { id: string; n: number }[] };
@@ -281,5 +287,167 @@ describe('Keep the codes after the last drawer went to the trash', () => {
       'Drawer 4',
     ]);
     expect(cellsOf(back)).toEqual(['1,1', '2,1', '3,1', '4,1']);
+  });
+});
+
+describe('a cube trashed on its own whose hole stays while the columns change', () => {
+  // A new shelf's cells are stored as a row and a column: the number comes from the columns.
+  it('keeps its number through a layout change, and the change still undoes', async () => {
+    const s = await cubes();
+    const three = s.cells[2]?.id as string;
+    ok(await trash(three));
+    const stored = (await placeRow(three)).cell;
+    expect(stored).toEqual({ row: 2, col: 1 });
+    const wider = {
+      from: { columns: 2, rows: 4 },
+      kind: 'grid',
+      rows: [1, 2, 3, 4],
+      cols: [1, 2, null],
+      renumber: false,
+    };
+    ok(await relayout(s.id, wider));
+    expect((await placeRow(three)).cell).toEqual({ row: 2, col: 1, n: 3 });
+    ok(await undo(await lastEvent(s.id, 'place.change_layout')));
+    expect((await placeRow(three)).cell).toEqual(stored);
+
+    ok(await relayout(s.id, wider));
+    ok(await restore(three));
+    const f = await furnitureOf(s.id);
+    expect(f.compartments.find((x) => x.id === three)).toMatchObject({ n: 3, name: 'Cube 3' });
+    expect(new Set(f.compartments.map((x) => x.n)).size).toBe(12);
+    // Counted again, no two have one name.
+    ok(
+      await relayout(s.id, {
+        from: { columns: 3, rows: 4 },
+        kind: 'grid',
+        rows: [1, 2, 3, 4, null],
+        cols: [1, 2, 3],
+        renumber: true,
+      }),
+    );
+    const after = await furnitureOf(s.id);
+    expect(after.compartments.map((x) => x.name).sort()).toEqual(
+      Array.from({ length: 15 }, (_, i) => `Cube ${i + 1}`).sort(),
+    );
+  });
+
+  it('keeps its number through a turn, and the turn still undoes', async () => {
+    const template = ok(
+      await call(t, `/api/v1/accounts/${home.accountId}/place-templates`, {
+        as: ibrahim,
+        body: {
+          name: 'Cube shelf 2 × 3',
+          layout: { kind: 'grid', across: 2, up: 3 },
+          kindKey: 'furniture',
+          compartmentKindKey: 'cube',
+          compartmentName: 'Cube {n}',
+          codePattern: null,
+          locationIds: [home.id],
+        },
+      }),
+      201,
+    ) as unknown as { id: string };
+    const s = await cubes(template.id);
+    const four = s.cells[3]?.id as string;
+    ok(await trash(four));
+    const stored = (await placeRow(four)).cell;
+    expect(stored).toEqual({ row: 2, col: 2 });
+    const turn = () =>
+      call(t, `/api/v1/places/${s.id}/turn`, {
+        as: ibrahim,
+        body: { direction: 'right', renumber: false },
+      });
+    ok(await turn());
+    expect((await placeRow(four)).cell).toEqual({ row: 2, col: 2, n: 4 });
+    ok(await undo(await lastEvent(s.id, 'place.turn')));
+    expect((await placeRow(four)).cell).toEqual(stored);
+    ok(await turn());
+    ok(await restore(four));
+    const f = await furnitureOf(s.id);
+    expect(f.compartments.map((x) => x.n).sort()).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe('a drawer moved out of its chest', () => {
+  const version = async (id: string) =>
+    (
+      await own<{ v: number }>(db, 'SELECT row_version AS v FROM public.places WHERE id = $1', [id])
+    )[0]?.v as number;
+  const moveTo = async (id: string, parentId: string) =>
+    call(t, `/api/v1/places/${id}`, {
+      as: ibrahim,
+      method: 'PATCH',
+      headers: { 'if-match': `"${await version(id)}"` },
+      body: { parentId },
+    });
+
+  it('into another chest is a plain place there: both chests still change', async () => {
+    const a = await chest();
+    const b = await chest();
+    const two = a.drawers[1] as string;
+    ok(await moveTo(two, b.id));
+    expect(await placeRow(two)).toMatchObject({ live: true, cell: null });
+    expect(cellsOf(await furnitureOf(b.id))).toEqual(['1,1', '2,1', '3,1']);
+    ok(await drawersTo(b.id, 3, [1, 2, 3, null]));
+    ok(await drawersTo(a.id, 3, [1, 2, 3, null]));
+  });
+
+  it('Undo of the move puts it back in its cell, with its number', async () => {
+    const s = await cubes();
+    const b = await chest();
+    const three = s.cells[2]?.id as string;
+    ok(await moveTo(three, b.id));
+    ok(await undo(await lastEvent(three, 'place.move')));
+    const f = await furnitureOf(s.id);
+    expect(f.compartments.find((x) => x.id === three)).toMatchObject({ row: 2, col: 1, n: 3 });
+    expect(new Set(cellsOf(f)).size).toBe(8);
+
+    // A column goes on at the right meanwhile: the cell is free still, the number its own.
+    ok(await moveTo(three, b.id));
+    ok(
+      await relayout(s.id, {
+        from: { columns: 2, rows: 4 },
+        kind: 'grid',
+        rows: [1, 2, 3, 4],
+        cols: [1, 2, null],
+        renumber: false,
+      }),
+    );
+    ok(await undo(await lastEvent(three, 'place.move')));
+    expect((await furnitureOf(s.id)).compartments.find((x) => x.id === three)).toMatchObject({
+      row: 2,
+      col: 1,
+      n: 3,
+    });
+  });
+
+  it('Undo of the move leaves it a plain place when its cell is taken by now', async () => {
+    const a = await chest();
+    const b = await chest();
+    const two = a.drawers[1] as string;
+    ok(await moveTo(two, b.id));
+    // A drawer goes on at the top: Drawer 1 stands on row 2 now.
+    ok(await drawersTo(a.id, 3, [null, 1, 2, 3]));
+    ok(await undo(await lastEvent(two, 'place.move')));
+    expect(await placeRow(two)).toMatchObject({ live: true, cell: null });
+    ok(await drawersTo(a.id, 4, [1, 2, 3, 4, null]));
+  });
+
+  it('a chest merged into another brings its drawers as plain places', async () => {
+    const a = await chest();
+    const b = await chest();
+    ok(await trash(a.drawers[2] as string));
+    ok(
+      await call(t, `/api/v1/places/${a.id}/merge-into`, {
+        as: ibrahim,
+        headers: { 'if-match': `"${await version(b.id)}"` },
+        body: { targetId: b.id, sourceRowVersion: await version(a.id) },
+      }),
+    );
+    for (const id of a.drawers) expect((await placeRow(id)).cell).toBeNull();
+    const f = await furnitureOf(b.id);
+    expect(cellsOf(f)).toEqual(['1,1', '2,1', '3,1']);
+    expect(f.trashed).toEqual([]);
+    ok(await drawersTo(b.id, 3, [1, 2, 3, null]));
   });
 });

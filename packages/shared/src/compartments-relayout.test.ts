@@ -3,11 +3,14 @@ import {
   type Compartment,
   changeMap,
   codesHeld,
+  compartmentOf,
   coverageProblem,
+  type Grid,
   type LayoutChange,
   mergeCompartments,
   relayoutCompartments,
   relayoutProblem,
+  storedCellOf,
   turnCompartments,
 } from './compartments.js';
 import {
@@ -360,6 +363,29 @@ describe('a compartment in the trash on its own', () => {
     expect(out.trashed).toEqual([]);
   });
 
+  it('is told its number when its hole stays but the columns change', () => {
+    // As from-template stores a cell: a row and a column, the number worked out from the columns.
+    const before: Grid = { columns: 2, rows: 4 };
+    const cube = compartmentOf(
+      { id: 'C', name: 'Cube 3', cell: { row: 2, col: 1 } },
+      before,
+      [],
+      [],
+    );
+    expect(cube.n).toBe(3);
+    const out = relayoutCompartments(
+      made(grid(2, 4)).filter((c) => c.id !== 'C'),
+      grid(2, 4),
+      change({ rows: [1, 2, 3, 4], cols: [1, 2, null] }),
+      false,
+      patterns,
+      [cube],
+    );
+    expect(out.trashed.map((m) => [m.id, m.to && storedCellOf(m.to)])).toEqual([
+      ['C', { row: 2, col: 1, n: 3 }],
+    ]);
+  });
+
   it('keeps its number: Keep the codes numbers a new one after it', () => {
     const all = chest();
     const out = relayoutCompartments(
@@ -393,6 +419,29 @@ describe('a compartment in the trash, turned', () => {
     expect(
       coverageProblem([...out.compartments, out.trashed[0]?.to as Compartment], out.grid),
     ).toBe(null);
+  });
+
+  it('is told its number when a turn leaves its hole where it is', () => {
+    const layout = grid(2, 3);
+    // Row 2, column 2 of 2 across × 3 up stays at row 2, column 2 turned right.
+    const cube = compartmentOf(
+      { id: 'D', name: 'Cube 4', cell: { row: 2, col: 2 } },
+      { columns: 2, rows: 3 },
+      [],
+      [],
+    );
+    expect(cube.n).toBe(4);
+    const out = turnCompartments(
+      made(layout).filter((c) => c.id !== 'D'),
+      layout,
+      'right',
+      false,
+      patterns,
+      [cube],
+    );
+    expect(out.trashed.map((m) => [m.id, m.to && storedCellOf(m.to)])).toEqual([
+      ['D', { row: 2, col: 2, n: 4 }],
+    ]);
   });
 });
 

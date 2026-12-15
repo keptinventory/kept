@@ -30,7 +30,7 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
-import { freeStrandedCells } from './compartment-cells.js';
+import { freeStrandedCells, numberedCell, takeCells } from './compartment-cells.js';
 import { freedByBatch, freedFields, freeOwnCodes, takeBackCodes } from './freed-codes.js';
 import { lastAmongTopFloors, lastInCustomOrder, placeOrderSql } from './order.js';
 import { allocateShortId } from './short-id.js';
@@ -352,9 +352,12 @@ export async function updatePlace(
   if (body.rack !== undefined) {
     put('layout', JSON.stringify(await rackLayoutFor(c.client, before, body.rack)), '::jsonb');
   }
+  // A compartment moved out of its furniture leaves its cell there; Undo puts it back.
+  const cell = parentChanges ? await numberedCell(c.client, id) : null;
   if (sets.length > 0) {
     await c.client.query(`UPDATE public.places SET ${sets.join(', ')} WHERE id = $1`, values);
   }
+  if (parentChanges) await takeCells(c.client, [id]);
   // Moved into a place in Custom order, it goes last there: a `sort` sent in the same PATCH is
   // overridden (Move up / Move down set the position afterwards). Made a floor at the top, by its
   // kind or a move, it goes after the floors there the same way (#734).
@@ -386,8 +389,8 @@ export async function updatePlace(
     actor: actor(c.scope),
     action: moveOnly ? 'place.move' : 'place.update',
     entity: { type: 'place', id },
-    before: image(before),
-    after: image(after),
+    before: { ...image(before), ...(cell ? { cell } : {}) },
+    after: { ...image(after), ...(cell ? { cell: null } : {}) },
     fieldClasses: classes,
     requestId: c.requestId,
     undoableUntil: undoableUntil(),
@@ -879,6 +882,11 @@ export async function mergePlace(
     id,
     targetId,
   ]);
+  // Furniture's compartments, live or in the trash, leave its grid with it.
+  await takeCells(
+    c.client,
+    movedPlaces.map((r) => r.id),
+  );
   await audited(c.tx, {
     locationId: source.locationId,
     actor: actor(c.scope),
