@@ -217,7 +217,8 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
 /**
  * Whether a place can be made into furniture (#436): a plain place can; the Unplaced area, a floor,
  * a rack, furniture, a compartment and a place that still holds another furniture's compartments
- * (one left behind by a Move before #756 cleared the cell) can't. `parentCode` is its first own code (`{parent}`).
+ * (one moved or merged in before #756, when a Move or merge kept the cell) can't. `parentCode` is
+ * its first own code (`{parent}`).
  * Judged on the stored layout as it is, not `layoutOf`: that reads a rack as no layout.
  */
 export async function addCompartmentsOffer(
@@ -241,8 +242,8 @@ export async function addCompartmentsOffer(
     [place.id],
   );
   if (rows[0]?.is_compartment) return no(ADD_COMPARTMENTS_PROBLEMS.compartment);
-  // A compartment moved in with "Move" before #756 kept its cell (a move clears it now), and old
-  // rows are not cleaned up: it would overlap the new grid.
+  // A compartment moved or merged in before #756, when a Move or merge kept the cell, still has
+  // it (a move clears it now, old rows are not cleaned up): it would overlap the new grid.
   const { rows: held } = await client.query<{ n: number }>(
     `SELECT count(*)::int AS n FROM public.places
       WHERE parent_id = $1 AND deleted_at IS NULL AND cell IS NOT NULL`,

@@ -156,11 +156,11 @@ ohne dass du den Ort neu anlegst.
   Möbel gedreht, zusammengeführt, geteilt oder in seiner Aufteilung geändert wurde, und nach **Alles hier
   etikettieren**, weil das den Fächern Kurz-IDs gibt. Den Ort selbst umzubenennen oder zu verschieben hindert es nicht.
   Danach ist der Ort wieder ein einfacher Ort und bietet **Fächer hinzufügen…** erneut an; **Wiederherstellen** aus dem
-  Papierkorb bringt sie als einfache Orte darin zurück, mit ihren Codes.
+  Papierkorb bringt sie als einfache Orte darin zurück, mit ihren Codes, außer etwas anderes hat einen inzwischen.
 - **Wo es nicht angeboten wird:** Die App zeigt **Fächer hinzufügen…** nicht bei Möbeln, die schon Fächer haben
   (ändere stattdessen ihre Aufteilung), bei einem Serverschrank, einem Fach, dem Bereich **Ohne Ort**, einer Etage und
-  einem Ort, der noch Fächer von anderen Möbeln enthält, die eine ältere Version beim **Verschieben** dort zurückgelassen
-  hat (verschiebe sie zuerst hinaus). Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
+  einem Ort, der noch Fächer von anderen Möbeln enthält, die eine ältere Version beim Verschieben oder Zusammenführen dort
+  zurückgelassen hat (verschiebe sie zuerst hinaus). Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
 - **KI-Apps** schaffen das mit `update_place` und einem `template` ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ### Möbel drehen
