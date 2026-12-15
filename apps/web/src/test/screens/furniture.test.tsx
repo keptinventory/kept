@@ -700,33 +700,51 @@ describe('Add compartments… on a place’s page (#436)', () => {
     return dialog;
   }
 
-  it('shows Add compartments… on a plain place and not on furniture, a rack, a compartment, a floor or Unplaced', async () => {
-    const plain = await renderApp(`/p/${P.office}`, { state: planned() });
+  it('shows Add compartments… on a plain place', async () => {
+    await renderApp(`/p/${P.office}`, { state: planned() });
     await findHeading('Office');
     expect(await screen.findByRole('button', { name: ENTRY })).toBeVisible();
-    plain.unmount();
+  });
 
-    // Each of the other five, made so by the mock as by the server.
-    const state = ownerScenario();
-    const places = state.inventory.places;
-    vi.stubGlobal('fetch', createMockApi(state).fetch);
-    await written.post(p.placeAddCompartments(P.bedroom), { template: { builtin: 'cube_2x4' } });
-    const compartment = places.find((x) => x.parentId === P.bedroom && x.cell)?.id as string;
-    const floor = places.find((x) => x.id === P.livingRoom);
-    if (floor) floor.kindKey = 'floor';
-    const rack = places.find((x) => x.id === P.kitchen);
-    if (rack) rack.rackLayout = RACK;
-    for (const id of [P.bedroom, compartment, P.livingRoom, P.kitchen]) {
-      const shown = await renderApp(`/p/${id}`, { state });
+  // Each kind of place the server won't take it for, made so by the mock as by the server.
+  const refusedKinds = {
+    furniture: async () => {
+      await written.post(p.placeAddCompartments(P.bedroom), { template: { builtin: 'cube_2x4' } });
+      return P.bedroom;
+    },
+    compartment: async (state: ReturnType<typeof planned>) => {
+      await written.post(p.placeAddCompartments(P.bedroom), { template: { builtin: 'cube_2x4' } });
+      return state.inventory.places.find((x) => x.parentId === P.bedroom && x.cell)?.id as string;
+    },
+    floor: async (state: ReturnType<typeof planned>) => {
+      const floor = state.inventory.places.find((x) => x.id === P.livingRoom);
+      if (floor) floor.kindKey = 'floor';
+      return P.livingRoom;
+    },
+    rack: async (state: ReturnType<typeof planned>) => {
+      const rack = state.inventory.places.find((x) => x.id === P.kitchen);
+      if (rack) rack.rackLayout = RACK;
+      return P.kitchen;
+    },
+  };
+  it.each(Object.keys(refusedKinds) as (keyof typeof refusedKinds)[])(
+    'does not show Add compartments… on a %s',
+    async (kind) => {
+      const state = ownerScenario();
+      vi.stubGlobal('fetch', createMockApi(state).fetch);
+      const id = await refusedKinds[kind](state);
+      await renderApp(`/p/${id}`, { state });
       // Manage is drawn (Rename is in it), and the entry is not.
       await rename();
       expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
-      shown.unmount();
-    }
-    const unplaced = await renderApp(`/p/${P.homeUnplaced}`, { state });
+    },
+  );
+
+  it('the Unplaced area has no Manage section at all, so no entry (guarded by isUnplaced)', async () => {
+    await renderApp(`/p/${P.homeUnplaced}`, { state: ownerScenario() });
     await findHeading(/Unplaced/);
+    expect(screen.queryByRole('heading', { name: 'Manage' })).toBeNull();
     expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
-    unplaced.unmount();
   });
 
   it('a viewer does not see the entry', async () => {
@@ -780,14 +798,20 @@ describe('Add compartments… on a place’s page (#436)', () => {
     );
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
 
-    expect(await within(region()).findByText('Added compartments to Office')).toBeVisible();
+    // The body first, before anything waits for a toast: what is the place's own is not sent.
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.placeAddCompartments(P.office))).toBeDefined(),
+    );
     const call = mock.lastCall('POST', p.placeAddCompartments(P.office));
+    for (const own of ['name', 'code', 'parentId', 'id'])
+      expect(call?.body).not.toHaveProperty(own);
     expect(call?.body).toEqual({
       template: { builtin: 'cube_2x4' },
       orientation: 'side',
       compartmentName: 'Cube {n}',
       codePattern: '{parent}-F{col:02}{row:02}',
     });
+    expect(await within(region()).findByText('Added compartments to Office')).toBeVisible();
     // The dialog closes; the page now offers no second round.
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(screen.queryByRole('button', { name: ENTRY })).toBeNull());
@@ -848,6 +872,31 @@ describe('Add compartments… on a place’s page (#436)', () => {
         'This place already has compartments. Change its layout instead.',
       ),
     ).toBeVisible();
+  });
+
+  it('closes cleanly once the compartments are in: the page is usable and focus is not lost', async () => {
+    const { user } = await renderApp(`/p/${P.office}`, { state: planned() });
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await within(region()).findByText('Added compartments to Office');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // Not inert any more, and focus is on something that is still on the page.
+    expect(screen.getByRole('heading', { name: 'Office' })).toBeVisible();
+    expect(document.activeElement?.isConnected).toBe(true);
+    expect(document.activeElement).not.toBe(dialog);
+    // And the sheet's open state was reset with it: when Undo brings the entry back, the
+    // dialog does not open again by itself.
+    await user.click(within(region()).getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByRole('button', { name: ENTRY })).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Cancel closes the dialog and gives focus back to the menu entry', async () => {
+    const { user } = await renderApp(`/p/${P.office}`, { state: planned() });
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('button', { name: ENTRY })).toHaveFocus());
   });
 
   it('refreshes the map after adding', async () => {

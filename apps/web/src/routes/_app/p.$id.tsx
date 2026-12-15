@@ -458,16 +458,6 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
               subtitle={<Trans>Put it inside another place in {locationName}</Trans>}
               onPress={() => setOpen('move')}
             />
-            {/* #436: the server decides which places can take compartments; null where it won't.
-                An older server sends no field: also nothing to offer. */}
-            {place.addCompartments ? (
-              <ActionRow
-                icon={<GridIcon />}
-                title={<Trans>Add compartments…</Trans>}
-                subtitle={<Trans>Shelves, drawers or cubes, keeping what's in it</Trans>}
-                onPress={() => setOpen('compartments')}
-              />
-            ) : null}
             {admin ? (
               <ActionRow
                 icon={<LinkIcon />}
@@ -491,6 +481,16 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
                 onPress={() => setOpen('boxes')}
               />
             )}
+            {/* #436: next to the other ways to change what a place is. The server decides which
+                places can take compartments (null where it won't, and from an older server). */}
+            {place.addCompartments ? (
+              <ActionRow
+                icon={<GridIcon />}
+                title={<Trans>Add compartments…</Trans>}
+                subtitle={<Trans>Shelves, drawers or cubes, keeping what's in it</Trans>}
+                onPress={() => setOpen('compartments')}
+              />
+            ) : null}
             {place.counts.places > 1 ? (
               <ActionRow
                 icon={<ArrowUpDownIcon />}
@@ -527,14 +527,14 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
 
       <RenameSheet place={place} isOpen={open === 'rename'} onClose={close} />
       <ReparentSheet place={place} isOpen={open === 'move'} onClose={close} />
-      {place.addCompartments ? (
-        <CompartmentsSheet
-          place={place}
-          parentCode={place.addCompartments.parentCode}
-          isOpen={open === 'compartments'}
-          onClose={close}
-        />
-      ) : null}
+      {/* Not tied to addCompartments: it turns null once the compartments are in, while the
+          sheet is still closing (as Rename and Merge, it is gated by `open` alone). */}
+      <CompartmentsSheet
+        place={place}
+        parentCode={place.addCompartments?.parentCode ?? null}
+        isOpen={open === 'compartments'}
+        onClose={close}
+      />
       <MergePlaceDialog
         place={place}
         isOpen={open === 'merge'}
@@ -748,13 +748,16 @@ function CompartmentsSheet({
   isOpen: boolean;
   onClose: () => void;
 }) {
-  const { t } = useLingui();
   const current = place.name;
   return (
     <Sheet
       isOpen={isOpen}
       onOpenChange={(o) => !o && onClose()}
-      title={t`Add compartments to ${current}`}
+      title={
+        <Trans>
+          Add compartments to <bdi>{current}</bdi>
+        </Trans>
+      }
     >
       {({ close }) => (
         <FurnitureForm

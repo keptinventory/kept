@@ -185,6 +185,7 @@ export function FurnitureForm({ locationId, parentId, existing, onDone }: Furnit
     queryFn: () => placeTemplateApi.usable(locationId),
   });
 
+  const noRacks = !!existing;
   const choices = useMemo<Choice[]>(() => {
     const all: Choice[] = [
       ...BUILTIN_PLACE_TEMPLATES.map((b) => ({
@@ -232,8 +233,8 @@ export function FurnitureForm({ locationId, parentId, existing, onDone }: Furnit
       ),
     ];
     // #436: a place gets compartments, not units: no rack, built-in or the account's own.
-    return existing ? all.filter((c) => !c.rack) : all;
-  }, [own.data, builtinName, rackName, existing]);
+    return noRacks ? all.filter((c) => !c.rack) : all;
+  }, [own.data, builtinName, rackName, noRacks]);
 
   const [choiceId, setChoiceId] = useState('builtin:cube_2x4');
   const choice = choices.find((c) => c.id === choiceId) ?? (choices[0] as Choice);
