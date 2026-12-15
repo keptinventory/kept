@@ -576,7 +576,69 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     expect(await status({ template: { builtin: 'cube_2x4' }, units: 12 })).toBe(400);
     expect(await status({ template: { builtin: 'cube_2x2' }, orientation: 'side' })).toBe(400);
     expect(await status({ template: { builtin: 'cube_2x4' }, count: 3 })).toBe(400);
-    expect(await status({ template: { builtin: 'nonsense' } })).toBe(404);
+    // The server's answers: an unknown built-in is a 400, a template of another's an 404.
+    const unknown = await refused(add(P.office, { template: { builtin: 'nonsense' } }));
+    expect([unknown.status, unknown.message]).toEqual([
+      400,
+      'Check body.template: there is no such built-in template.',
+    ]);
+    expect(await status({ template: { id: '01900000-0000-7000-8000-00000000dead' } })).toBe(404);
     expect(state.inventory.places.length).toBe(before);
+  });
+
+  it('answers 400, not 500, to an empty body or no template, and checks the body before anything else', async () => {
+    const { state } = setup();
+    const status = async (id: string, body?: unknown) =>
+      (await refused(add(id, body as AddCompartmentsBody))).status;
+    expect(await status(P.office)).toBe(400);
+    expect(await status(P.office, {})).toBe(400);
+    expect(await status(P.office, { template: {} })).toBe(400);
+    // The body's schema comes first: `name` and an unknown template are 400 even on a place
+    // that would be 409 (the Unplaced area) or 404 (no such place).
+    expect(await status(P.homeUnplaced, { template: { builtin: 'nonsense' }, name: 'X' })).toBe(
+      400,
+    );
+    expect(await status(P.homeUnplaced, { template: { builtin: 'cube_2x4' } })).toBe(409);
+    expect(await status('01900000-0000-7000-8000-00000000beef', { name: 'X' })).toBe(400);
+    expect(
+      await status('01900000-0000-7000-8000-00000000beef', { template: { builtin: 'cube_2x4' } }),
+    ).toBe(404);
+    expect(state.inventory.places.find((x) => x.id === P.office)?.layout).toBeUndefined();
+  });
+
+  it('refuses a name over 120 characters and a code taken meanwhile, writing nothing', async () => {
+    const { state } = setup();
+    const places = state.inventory.places;
+    const office = places.find((x) => x.id === P.office);
+    if (!office) throw new Error('fixture');
+    office.ownCodes = ['OF01'];
+    const before = places.length;
+    const long = await refused(
+      add(P.office, { template: { builtin: 'cube_2x4' }, compartmentName: 'x'.repeat(121) }),
+    );
+    expect([long.status, long.message]).toEqual([
+      400,
+      'Check body.compartmentName: each name is 1 to 120 characters.',
+    ]);
+    const needsCode = await refused(
+      add(P.bedroom, { template: { builtin: 'cube_2x4' }, codePattern: '{parent}-{n}' }),
+    );
+    expect([needsCode.status, needsCode.message]).toEqual([
+      400,
+      'Give the furniture its own code: the compartments’ codes start with it.',
+    ]);
+    // Another place in the location holds OF01-3 already.
+    const other = places.find((x) => x.id === P.kitchen);
+    if (other) other.ownCodes = ['OF01-3'];
+    const taken = await refused(
+      add(P.office, { template: { builtin: 'cube_2x4' }, codePattern: '{parent}-{n}' }),
+    );
+    expect([taken.status, taken.message, taken.details]).toEqual([
+      409,
+      'OF01-3 is already on something else here.',
+      { failed: { code: 'OF01-3', reason: 'taken' } },
+    ]);
+    expect(places.length).toBe(before);
+    expect(office.layout).toBeUndefined();
   });
 });

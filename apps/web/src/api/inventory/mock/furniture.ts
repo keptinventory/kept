@@ -26,6 +26,7 @@ import {
   storedCellOf,
   type TrashedMove,
   turnCompartments,
+  usesParent,
   withCount,
 } from '@kept/shared';
 import type { MockState } from '../../mock/fixtures';
@@ -122,21 +123,29 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
     // #436: a plain place made into furniture, with the same compartments, names and codes
     // from-template makes, after the last live child; one undoable event.
     route('POST', p.placeAddCompartments(':id'), ({ params, body }) => {
+      // The server's order: the body's schema (400, before anything is looked up), who may and
+      // whether the place can take them (404, 403, 409), the template (400 unknown built-in, 404
+      // not the caller's), then the plan and the codes.
+      const b = (body ?? {}) as AddCompartmentsBody;
+      const t = b.template as { builtin?: unknown; id?: unknown } | undefined;
+      const templateOk =
+        !!t && typeof t === 'object' && (typeof t.builtin === 'string' || typeof t.id === 'string');
+      if (!templateOk || NOT_ITS_OWN.some((k) => k in (b as object)))
+        return err(400, 'validation', 'The request is not valid.');
       const place = livePlace(inv(), params.id ?? '');
       if (!place || !access().visible(place.locationId)) return notFound();
       if (!access().canWrite(place.locationId)) return forbidden();
       const offer = addCompartmentsOffer(inv(), place);
       if (!offer.ok) return err(409, 'conflict', offer.problem);
-      const b = body as AddCompartmentsBody;
-      if (NOT_ITS_OWN.some((k) => k in (b as object)))
-        return err(400, 'validation', 'The request is not valid.');
+      if ('builtin' in b.template && !builtinPlaceTemplate(b.template.builtin))
+        return err(400, 'validation', 'Check body.template: there is no such built-in template.');
       const own =
-        b.template && 'id' in b.template
+        'id' in b.template
           ? mockPlaceTemplates(inv())
               .filter((x) => x.locations.some((l) => l.id === place.locationId))
               .find((x) => x.id === (b.template as { id: string }).id)
           : undefined;
-      const rackKey = b.template && 'builtin' in b.template ? b.template.builtin : null;
+      const rackKey = 'builtin' in b.template ? b.template.builtin : null;
       if ((own && own.layout.kind === 'rack') || (rackKey && builtinRackTemplate(rackKey)))
         return err(400, 'validation', 'Check body.template: racks have units, not compartments.');
       const source = own ?? (rackKey ? builtinPlaceTemplate(rackKey) : null);
@@ -155,17 +164,61 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
       const parents = { parent: offer.parentCode, parentName: place.name };
       const codeAt = (cell: (typeof cells)[number]) =>
         codePattern ? fillPattern(codePattern, { ...cell, ...parents }).toUpperCase() : null;
+      // The plan's refusals (templates/compartment-plan.ts), before anything is written.
+      if (
+        (codePattern && usesParent(codePattern) && !offer.parentCode) ||
+        (usesParent(pattern) && !offer.parentCode)
+      )
+        return err(
+          400,
+          'validation',
+          codePattern && usesParent(codePattern) && !offer.parentCode
+            ? 'Give the furniture its own code: the compartments’ codes start with it.'
+            : 'Give the furniture its own code: the compartments’ names use it.',
+        );
+      const names = cells.map((cell) => fillPattern(pattern, { ...cell, ...parents }).trim());
+      if (names.some((n) => n.length === 0 || n.length > 120))
+        return err(
+          400,
+          'validation',
+          'Check body.compartmentName: each name is 1 to 120 characters.',
+        );
+      const codes = cells.flatMap((cell) => codeAt(cell) ?? []);
+      const twice = codes.find((c, i) => codes.indexOf(c) !== i);
+      if (twice)
+        return err(
+          400,
+          'validation',
+          `${twice} would be on two places here. Change the code pattern.`,
+          undefined,
+          { failed: { code: twice, reason: 'duplicate' } },
+        );
+      // Taken by something else in the location: an own code on a live place, or any code the
+      // codes mock holds (the server reads legacy_codes).
+      const held = new Set([
+        ...inv()
+          .places.filter((x) => x.locationId === place.locationId && !x.deletedAt)
+          .flatMap((x) => x.ownCodes ?? []),
+        ...state.capture.legacyCodes
+          .filter((c) => c.locationId === place.locationId)
+          .map((c) => c.code),
+      ]);
+      const taken = codes.find((c) => held.has(c));
+      if (taken)
+        return err(409, 'conflict', `${taken} is already on something else here.`, undefined, {
+          failed: { code: taken, reason: 'taken' },
+        });
       // After the last live child in Custom order; A to Z counts from 0 and is left as it is.
       const live = inv().places.filter((x) => x.parentId === place.id && !x.deletedAt);
       const basis =
         place.childOrder === 'custom' ? live.reduce((m, x) => Math.max(m, x.sort + 1), 0) : 0;
-      const kids: StoredPlace[] = cells.map((cell) => {
+      const kids: StoredPlace[] = cells.map((cell, i) => {
         const code = codeAt(cell);
         return {
           id: newId(),
           locationId: place.locationId,
           parentId: place.id,
-          name: fillPattern(pattern, { ...cell, ...parents }),
+          name: names[i] as string,
           kindKey: source.compartmentKindKey ?? 'shelf',
           icon: null,
           isUnplaced: false,
