@@ -1031,3 +1031,50 @@ describe('changing the layout', () => {
     expect(reindexed()).toBeGreaterThan(0);
   });
 });
+
+// Characterization (#436): the sentences a bad `from-template` body gets back. They pin what
+// `createFromTemplate` says before and after its compartment planning moved into
+// `planCompartments` (compartment-plan.ts).
+describe('from-template: the 400 sentences', () => {
+  const make = async (body: Record<string, unknown>) =>
+    call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: { template: { builtin: 'cube_2x4' }, name: 'Sentence shelf', ...body },
+    });
+  const refused = (res: LightMyRequestResponse, hint: string) => {
+    expect(res.statusCode).toBe(400);
+    expect(res.json().hint).toBe(hint);
+  };
+
+  it('refuses a count on a grid', async () => {
+    refused(await make({ count: 3 }), 'Check body.count: only levels and drawers take a count.');
+  });
+
+  it('refuses lying on its side for a square grid', async () => {
+    refused(
+      await make({ template: { builtin: 'cube_2x2' }, orientation: 'side' }),
+      'Check body.orientation: only a grid that isn’t square can lie on its side.',
+    );
+  });
+
+  it('refuses {parent} in the code pattern without a code', async () => {
+    refused(
+      await make({ codePattern: '{parent}-F{n}' }),
+      'Give the furniture its own code: the compartments’ codes start with it.',
+    );
+  });
+
+  it('refuses {parent} in the name pattern without a code', async () => {
+    refused(
+      await make({ compartmentName: 'Cube {parent} {n}' }),
+      'Give the furniture its own code: the compartments’ names use it.',
+    );
+  });
+
+  it('refuses a compartment name over 120 characters', async () => {
+    refused(
+      await make({ name: 'Y'.repeat(118), compartmentName: 'Cube {n} {parent_name}' }),
+      'Check body.compartmentName: each name is 1 to 120 characters.',
+    );
+  });
+});
