@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person, type RecordedJob } from '../../test/people.js';
+import { ownerClient } from '../../test/tenancy.js';
 import { createLocation, createThing, eventsOf, type Loc, ok, own } from '../../test/things.js';
 import { setTimeLimitsForTests } from '../codes/format-rule.js';
 import { type Scope, withScope } from '../db/scope.js';
@@ -1322,6 +1323,8 @@ describe('adding compartments to a plain place (#436)', () => {
     expect(Object.keys(furniture.before.places)).toEqual([]);
     expect(Object.keys(furniture.after.places)).toHaveLength(8);
     expect(ev?.diff.template?.after).toBe('cube_2x4');
+    expect(ev?.diff.compartment_codes?.after).toEqual([]);
+    expect(ev?.diff.own_codes).toBeUndefined();
   });
 
   it('uses the account’s own template and stores its id in the layout', async () => {
@@ -1654,6 +1657,62 @@ describe('adding compartments to a plain place (#436)', () => {
       extra: { failed: { code: 'DUP-1', reason: 'duplicate' } },
     });
     expect(await stateOf(home, id)).toEqual(was);
+  });
+
+  describe('a rename between the checks and the lock', () => {
+    // The call reads the place, checks the body, then waits for the tree's lock. A rename
+    // committed while it waits must count: `{parent_name}` and the 120-character limit use the
+    // name under the lock. Deterministic: this test holds the lock itself, starts the call,
+    // waits until the call is queued behind it (pg_locks), renames, and releases.
+    const renameWhileWaiting = async (id: string, name: string, body: Record<string, unknown>) => {
+      const holder = await ownerClient(db);
+      try {
+        await holder.query('BEGIN');
+        await holder.query(
+          `SELECT pg_advisory_xact_lock(hashtext('kept.places'), hashtext($1::text))`,
+          [home.id],
+        );
+        const pending = add(ibrahim, id, body);
+        for (let i = 0; i < 200; i++) {
+          const { rows } = await holder.query(
+            `SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
+          );
+          if (rows.length > 0) break;
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        await holder.query('UPDATE public.places SET name = $2 WHERE id = $1', [id, name]);
+        await holder.query('COMMIT');
+        return await pending;
+      } finally {
+        await holder.end();
+      }
+    };
+
+    it('names the compartments after the name under the lock', async () => {
+      const id = await plain('Before the rename');
+      const res = await renameWhileWaiting(id, 'After the rename', {
+        template: { builtin: 'cube_2x2' },
+        compartmentName: 'Cube {n} of {parent_name}',
+      });
+      const body = ok(res) as unknown as { place: View };
+      expect(body.place.furniture?.compartments.map((c) => c.name).sort()).toEqual(
+        [1, 2, 3, 4].map((n) => `Cube ${n} of After the rename`),
+      );
+    });
+
+    it('holds a name that became too long to the 120-character limit', async () => {
+      const id = await plain('Short');
+      const res = await renameWhileWaiting(id, 'Y'.repeat(118), {
+        template: { builtin: 'cube_2x2' },
+        compartmentName: 'Cube {n} {parent_name}',
+      });
+      expect(res.statusCode, res.body).toBe(400);
+      expect((res.json() as { hint: string }).hint).toBe(
+        'Check body.compartmentName: each name is 1 to 120 characters.',
+      );
+      expect((await row(id)).layout).toBeNull();
+      expect(await children(id)).toEqual([]);
+    });
   });
 
   describe('where the compartments go in the order', () => {

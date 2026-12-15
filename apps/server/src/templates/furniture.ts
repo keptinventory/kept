@@ -1045,7 +1045,8 @@ async function beginPlain(c: Ctx, id: string): Promise<PlaceRow> {
  * codes (400 rule or duplicate, 409 taken: nothing written).
  *
  * Unlike from-template, a code taken meanwhile by a writer outside the tree's lock is not caught
- * with a savepoint (applyImage doesn't, as for Turn and Change layout): the call is a 500 and
+ * with a savepoint (applyImage doesn't, as for Turn and Change layout): the unique violation on
+ * `legacy_codes`' primary key answers 404 (http/errors.ts maps a primary key to not found), and
  * nothing is written, as the transaction rolls back.
  */
 export async function addCompartments(
@@ -1070,7 +1071,7 @@ export async function addCompartments(
     layout: found.layout as PlaceLayout,
     compartmentKindKey: found.compartmentKindKey as string,
   };
-  const planFor = (parent: string | null) =>
+  const planFor = (parent: string | null, parentName: string) =>
     planCompartments({
       layout: source.layout,
       count: body.count,
@@ -1078,10 +1079,10 @@ export async function addCompartments(
       compartmentName: body.compartmentName,
       codePattern: body.codePattern,
       parent,
-      parentName: seen.name,
+      parentName,
       defaults: { compartmentName: source.compartmentName, codePattern: source.codePattern },
     });
-  const early = planFor(parentCode);
+  const early = planFor(parentCode, seen.name);
   const { rows: loc } = await c.client.query<{ owner_account_id: string }>(
     'SELECT owner_account_id FROM public.locations WHERE id = $1',
     [locationId],
@@ -1091,11 +1092,13 @@ export async function addCompartments(
   await checkKinds(c.client, accountId, [source.compartmentKindKey]);
 
   // Everything above is refused without the lock; under it the place is judged again, and
-  // planned again if its first code changed meanwhile.
+  // planned again if its first code or its name changed meanwhile (`{parent}` and
+  // `{parent_name}` are read under the lock, and so is the 120-character check on the names).
   await lockTree(c.client, locationId);
   const place = await requirePlace(c.client, id, { lock: true });
   const parentNow = refuse(await addCompartmentsOffer(c.client, place));
-  const plan = parentNow === parentCode ? early : planFor(parentNow);
+  const plan =
+    parentNow === parentCode && place.name === seen.name ? early : planFor(parentNow, place.name);
 
   const codes = plan.cells.flatMap((x) => (x.code ? [x.code] : []));
   await checkAllCodes(c.client, locationId, codes);
@@ -1150,7 +1153,7 @@ export async function addCompartments(
     'place.add_compartments',
     before,
     after,
-    { template: source.ref, compartments: ids, own_codes: codes },
+    { template: source.ref, compartments: ids, compartment_codes: codes },
     moved,
   );
   await enqueueReindex(c.jobs, c.client, locationId);
