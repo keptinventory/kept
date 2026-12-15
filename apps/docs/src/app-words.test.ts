@@ -115,3 +115,21 @@ describe('notes in Markdown (#613)', () => {
     expect(page(lang, 'users/features.md')).toContain(`(${prefix}/users/things/#${anchor})`);
   });
 });
+
+describe('Adding compartments to an existing place (#436)', () => {
+  it.each(['en', 'de'] as const)(
+    'the page quotes the menu entry as the app shows it, in %s',
+    (lang) => {
+      const text = page(lang, 'users/locations.md');
+      expect(text).toContain(`**${appWord(lang, 'Add compartments…')}**`);
+    },
+  );
+
+  it.each([
+    ['en', '### Adding compartments to a place', 'adding-compartments-to-a-place'],
+    ['de', '### Fächer zu einem Ort hinzufügen', 'fächer-zu-einem-ort-hinzufügen'],
+  ] as const)('the section exists and the glossary links to it, in %s', (lang, heading, anchor) => {
+    expect(page(lang, 'users/locations.md')).toContain(`\n${heading}\n`);
+    expect(page(lang, 'users/glossary.md')).toContain(`#${anchor}`);
+  });
+});

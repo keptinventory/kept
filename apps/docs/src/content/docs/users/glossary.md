@@ -34,8 +34,10 @@ incident, shared with the insurer by a download link. [Reports](/users/reports/)
 
 **Compartment**: a place inside furniture made from a place template: a cube, a shelf or a
 drawer, with its own name, label and, if you like, its own code. Compartments side by side can
-be merged into one, and split again.
-[Furniture with compartments](/users/locations/#furniture-with-compartments)
+be merged into one, and split again. They are made with the furniture, or added later to a place
+that has none.
+[Furniture with compartments](/users/locations/#furniture-with-compartments),
+[Adding compartments to a place](/users/locations/#adding-compartments-to-a-place)
 
 **Condition report**: a record of how a rented home was when you moved in and when you moved out,
 for a deposit dispute. [Condition reports](/users/condition-reports/)
@@ -56,7 +58,7 @@ is kept, with what was found and what was missing. Also called a stocktake.
 
 ## F
 
-**Furniture**: a place kind for storage furniture added with its compartments in one step: a cube
+**Furniture**: a place kind for storage furniture added with its compartments in one step, or given them later: a cube
 shelf, a bookcase, a chest of drawers. Furniture drawn on the map, such as a desk, is a thing with
 a shape instead. [Furniture with compartments](/users/locations/#furniture-with-compartments)
 
@@ -150,7 +152,8 @@ container, not a place.
 **Place template**: furniture and its compartments as one recipe: the layout (cubes across and
 up, shelves or drawers), the kinds, the names and a code pattern. Kept has cube shelves, a
 bookcase, a chest of drawers and a shelving unit; an account adds its own under **Settings →
-Account → Templates → Furniture**.
+Account → Templates → Furniture**. It makes a new piece of furniture, or adds compartments to a
+place that is already there.
 [Furniture with compartments](/users/locations/#furniture-with-compartments)
 
 **Preset**: the set of modules a location starts with: Essentials, Household or Complete.

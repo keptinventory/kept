@@ -139,6 +139,32 @@ furniture too, measured in rack units ([Racks](#racks)).
   it is, with what is inside it. A place you added to the furniture yourself counts as something in
   it. The toast's **Undo** puts each one back in its own compartment. Its codes and its compartments' codes are free to use again at once; **Restore** or **Undo** takes each back unless something else has it by then.
 
+### Adding compartments to a place
+
+A shelf, a cupboard or a chest you made as a plain place can get compartments later, without
+making it again.
+
+- **Add compartments…** is under **Manage** on the page of a place that has none. Fill it in as
+  for **Furniture with compartments…**: a template, how it stands, the number of shelves or
+  drawers, the compartments' names and codes. There is no name and no parent place to ask for:
+  it is this place.
+- The place keeps its name, its kind, its codes, its label, its photo and what is in it, and
+  nothing moves. Its compartments are made inside it. Its kind stays as it is.
+- `{parent}` in a name or a code pattern is the place's first own code. A place with no code
+  can't use `{parent}` in **Compartment codes**: Kept says so and makes nothing. Leave them empty
+  or use a pattern without it.
+- In **Custom order**, the new compartments go after the places already in it. In A to Z, they
+  sort with them.
+- **Undo** takes the compartments out again, as long as nothing was put in them or changed
+  since: no thing or place in one, no rename, no code, no new order among them. It is refused
+  once the furniture was turned, merged, split or given another layout, and after **Label
+  everything here**, because that gives the compartments short IDs. Renaming or moving the place
+  itself doesn't stop it. Afterwards the place is a plain place again and offers **Add
+  compartments…** once more; **Restore** from the Trash gives the compartments and their codes back.
+- **What Kept refuses**, each with a sentence: a piece of furniture that already has compartments
+  (change its layout instead), a rack, a compartment, the Unplaced area and a floor.
+- **AI apps** can do it with `update_place` and a `template` ([MCP clients](/users/mcp-clients/#the-tools)).
+
 ### Turning furniture
 
 **Turn it…** on the furniture's page, for a cube shelf that isn't square.
@@ -171,7 +197,7 @@ A cube insert or a removed shelf makes two or more compartments one.
   the code pattern, shared with the locations you choose. Owners and admins make them; anyone who
   can add places uses them.
 - **A template's picture, link and size:** a template can have a picture (a product photo or a drawing), a product link and its outer size in centimetres. Furniture made from it shows the picture, marked **From the template**, until it has a photo of its own. **Copy** on a template opens the form filled in with its values and picture, named "… (copy)"; a new template can **Start from** a built-in one or one of yours.
-- **AI apps** can do the same: `create_place` takes a `template`, and `update_place` a `turn` or
+- **AI apps** can do the same: `create_place` takes a `template`, and `update_place` a `template`, a `turn` or
   a `layout` ([MCP clients](/users/mcp-clients/#the-tools)); there a layout change only adds, and takes no compartment out. Merging and splitting stay in the app. `list_place_templates` lists the built-in templates and yours, `create_place_template` makes one or copies one with `from`, and `update_place_template` changes one; `create_place` also takes a template by its name.
 
 ### Changing the layout

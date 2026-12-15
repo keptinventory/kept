@@ -136,6 +136,31 @@ Schublade ist ein Ort darin, mit eigenem Namen, Etikett und, wenn du willst, eig
   Kiste wandert so, wie sie ist, mit allem darin. Ein Ort, den du selbst zu den Möbeln hinzugefügt
   hast, zählt als etwas darin. Das **Rückgängig** des Toasts legt alles zurück in sein Fach. Seine Codes und die seiner Fächer sind sofort wieder frei; **Wiederherstellen** oder **Rückgängig** holt jeden zurück, außer etwas anderes hat ihn inzwischen.
 
+### Fächer zu einem Ort hinzufügen
+
+Ein Regal, ein Schrank oder eine Truhe, die du als einfachen Ort angelegt hast, kann später Fächer bekommen,
+ohne dass du ihn neu machst.
+
+- **Fächer hinzufügen…** steht unter **Verwalten** auf der Seite eines Ortes ohne Fächer. Fülle es aus wie
+  **Möbel mit Fächern …**: eine Vorlage, wie es steht, die Anzahl der Regalböden oder Schubladen, die Namen und die
+  Codes der Fächer. Einen Namen und einen übergeordneten Ort gibt es hier nicht: Es ist dieser Ort.
+- Der Ort behält seinen Namen, seine Art, seine Codes, sein Etikett, sein Foto und was darin liegt; nichts wird
+  verschoben. Seine Fächer entstehen in ihm.
+- `{parent}` in einem Namen oder Codemuster ist der erste eigene Code des Ortes. Ein Ort ohne Code kann `{parent}`
+  in den **Fachcodes** nicht verwenden: Kept sagt es und macht nichts. Lass sie leer oder nimm ein Muster ohne
+  `{parent}`.
+- In der **Eigenen Reihenfolge** stehen die neuen Fächer hinter den Orten, die schon darin sind. A bis Z sortiert sie
+  mit ein.
+- **Rückgängig** nimmt die Fächer wieder heraus, solange nichts darin abgelegt oder seitdem geändert wurde: kein
+  Gegenstand und kein Ort in einem, keine Umbenennung, kein Code, keine neue Reihenfolge. Es wird abgelehnt, sobald das
+  Möbel gedreht, zusammengeführt, geteilt oder in seiner Aufteilung geändert wurde, und nach **Alles hier
+  etikettieren**, weil das den Fächern Kurz-IDs gibt. Den Ort selbst umzubenennen oder zu verschieben hindert es nicht.
+  Danach ist der Ort wieder ein einfacher Ort und bietet **Fächer hinzufügen…** erneut an; **Wiederherstellen** aus dem
+  Papierkorb bringt die Fächer und ihre Codes zurück.
+- **Was Kept ablehnt**, je mit einem Satz: Möbel, die schon Fächer haben (ändere stattdessen ihre Aufteilung), einen
+  Serverschrank, ein Fach, den Bereich **Ohne Ort** und eine Etage.
+- **KI-Apps** schaffen das mit `update_place` und einem `template` ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
+
 ### Möbel drehen
 
 **Drehen…** auf der Seite der Möbel, für ein Würfelregal, das nicht quadratisch ist.
@@ -168,7 +193,7 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
   das Codemuster, geteilt mit den Standorten, die du wählst. Besitzer und Admins machen sie; jeder, der Orte hinzufügen
   kann, nutzt sie.
 - **Bild, Link und Maße einer Vorlage:** Eine Vorlage kann ein Bild (ein Produktfoto oder eine Zeichnung), einen Produktlink und ihre Außenmaße in Zentimetern haben. Möbel aus der Vorlage zeigen das Bild, markiert mit **Aus der Vorlage**, bis sie ein eigenes Foto haben. **Kopieren** bei einer Vorlage öffnet das Formular mit ihren Werten und ihrem Bild, benannt „… (Kopie)“; eine neue Vorlage kann **Ausgehend von** einer eingebauten oder einer eigenen beginnen.
-- **KI-Apps** können dasselbe: `create_place` nimmt ein `template`, und `update_place` ein `turn` oder ein `layout`
+- **KI-Apps** können dasselbe: `create_place` nimmt ein `template`, und `update_place` ein `template`, ein `turn` oder ein `layout`
   ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)); eine Änderung der Aufteilung fügt dort nur hinzu und entfernt kein Fach. Zusammenführen und Aufteilen bleiben in der App. `list_place_templates` listet die eingebauten und eigenen Vorlagen, `create_place_template` legt eine an oder kopiert eine mit `from`, und `update_place_template` ändert eine; `create_place` nimmt eine Vorlage auch beim Namen.
 
 ### Aufteilung ändern
