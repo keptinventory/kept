@@ -489,6 +489,7 @@ describe('TOOL_DEFS', () => {
     // `from` is the one thing it needs; a count's range is the service's (the size budget).
     expect(ok({ template: {} })).toBe(false);
     expect(ok({ template: { orientation: 'upright' } })).toBe(false);
+    expect(ok({ template: { from: '' } })).toBe(false);
     expect(ok({ template: { from: 'cube_2x4', orientation: 'diagonal' } })).toBe(false);
     // One kind of change per call: `renumber` stays with `turn` and `layout`.
     expect(ok({ template: { from: 'cube_2x4' }, renumber: false })).toBe(false);

@@ -1242,7 +1242,7 @@ export const TOOL_DEFS = Object.freeze({
         // compartments' names are the template's own.
         template: z
           .object({
-            from: z.string().max(80),
+            from: z.string().min(1).max(80),
             orientation: z.enum(PLACE_ORIENTATIONS).optional(),
             count: z.number().int().optional(),
             code_pattern: z.string().max(100).nullable().optional(),

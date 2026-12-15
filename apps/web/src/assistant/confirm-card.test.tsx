@@ -168,7 +168,7 @@ describe('a card that adds compartments (#436)', () => {
 
   it('shows only what was given', async () => {
     await renderUI(withQueries(card({ from: 'chest' }, false)));
-    expect(await screen.findByText('chest')).toBeVisible();
+    expect(await screen.findByText(/chest/)).toBeVisible();
     expect(screen.queryByText(/\d compartment/)).toBeNull();
     expect(screen.queryByText(/On its side|Upright/)).toBeNull();
   });

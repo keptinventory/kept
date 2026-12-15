@@ -555,22 +555,20 @@ export function rowsOf(p: Proposal): CardRow[] {
       // place has compartments already (the other refusals come from the server on Confirm).
       if (a.template && typeof a.template === 'object') {
         const t = rec(a.template);
-        {
-          // A blank `from` still gets its row (the card says "No template"); Kept refuses it.
-          const from = str(t.from) ?? '';
-          const count = num(t.count);
-          const orientation =
-            t.orientation === 'upright' || t.orientation === 'side' ? t.orientation : undefined;
-          const pattern = t.code_pattern;
-          push('addCompartments', {
-            t: 'addCompartments',
-            from,
-            ...(count !== undefined ? { count } : {}),
-            ...(orientation ? { orientation } : {}),
-            ...(typeof pattern === 'string' || pattern === null ? { codePattern: pattern } : {}),
-            ...(b.has_layout === true ? { has: true } : {}),
-          });
-        }
+        // A `from` that isn't readable text still gets its row (the card says "No template").
+        const from = str(t.from) ?? '';
+        const count = num(t.count);
+        const orientation =
+          t.orientation === 'upright' || t.orientation === 'side' ? t.orientation : undefined;
+        const pattern = t.code_pattern;
+        push('addCompartments', {
+          t: 'addCompartments',
+          from,
+          ...(count !== undefined ? { count } : {}),
+          ...(orientation ? { orientation } : {}),
+          ...(typeof pattern === 'string' || pattern === null ? { codePattern: pattern } : {}),
+          ...(b.has_layout === true ? { has: true } : {}),
+        });
       }
       return [{ ...base, verb: 'change', target: target(a.place_id), fields }];
     }

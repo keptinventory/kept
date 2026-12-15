@@ -670,6 +670,10 @@ describe('update_place with a template (#436)', () => {
     expect(await hint({ from: 'cube_2x4', orientation: 'diagonal' })).toBe(
       'Check template.orientation: Invalid option: expected one of "upright"|"side"',
     );
+    // An empty `from` is the schema's to refuse too (a template has a name, id or key).
+    expect(await hint({ from: '' })).toBe(
+      'Check template.from: Too small: expected string to have >=1 characters',
+    );
     expect(await live(shed)).toBe(0);
   });
 
