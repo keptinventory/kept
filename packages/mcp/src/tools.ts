@@ -1178,7 +1178,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: name, kind, parent, fields, rack, order inside. `move` steps it; furniture: `turn`, or `layout` (applies to its grid as it is now; takes no compartment out), with `renumber`.',
+      'Change a place: name, kind, parent, fields, rack, order inside. `move` steps it; furniture: `turn`, `layout` (adds only), with `renumber`; `template` adds compartments to a plain place.',
     scope: 'write',
     module: null,
     since: '1.x',
@@ -1237,6 +1237,17 @@ export const TOOL_DEFS = Object.freeze({
             message: 'a kind or a count',
           })
           .optional(),
+        // #436: the app's "Add compartments…" on a plain place, from a template as create_place
+        // takes it. Its count's range is the service's (the assistant's size budget); the
+        // compartments' names are the template's own.
+        template: z
+          .object({
+            from: z.string().max(80),
+            orientation: z.enum(PLACE_ORIENTATIONS).optional(),
+            count: z.number().int().optional(),
+            code_pattern: z.string().max(100).nullable().optional(),
+          })
+          .optional(),
         renumber: z.boolean().optional(),
       })
       .refine(
@@ -1244,8 +1255,9 @@ export const TOOL_DEFS = Object.freeze({
           Object.keys(i.fields ?? {}).length > 0 ||
           i.move !== undefined ||
           i.turn !== undefined ||
-          i.layout !== undefined,
-        { message: 'a field, a move, a turn or a layout', path: ['fields'] },
+          i.layout !== undefined ||
+          i.template !== undefined,
+        { message: 'a field, a move, a turn, a layout or a template', path: ['fields'] },
       )
       // Renumbering is asked every time furniture turns or changes its layout, as in the app.
       .refine(

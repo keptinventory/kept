@@ -12,6 +12,7 @@ import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { call, join, type Person, peopleApp, person } from '../../test/people.js';
 import { createLocation, createThing, type Loc, ok, own, place } from '../../test/things.js';
+import { ADD_COMPARTMENTS_PROBLEMS } from '../templates/furniture-view.js';
 import { runTool, toolsFor } from './context.js';
 import type { ToolContext, ToolVia } from './types.js';
 
@@ -509,6 +510,165 @@ describe('update_place', () => {
         renumber: false,
       }),
     ).toBe('forbidden');
+  });
+});
+
+describe('update_place with a template (#436)', () => {
+  const CUBES = { from: 'cube_2x4' };
+  const ONE_KIND_PER_CALL =
+    'Send fields, turn, layout, template and move as separate update_place calls, one each.';
+
+  const give = (placeId: string, code: string) =>
+    own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', $2, $3)`,
+      [home.id, code, placeId],
+    );
+  const live = async (id: string) =>
+    Number(
+      (
+        await own<{ n: string }>(
+          db,
+          'SELECT count(*) AS n FROM public.places WHERE parent_id = $1 AND deleted_at IS NULL',
+          [id],
+        )
+      )[0]?.n,
+    );
+  const ownTemplate = async (name: string) =>
+    ok(
+      await call(t, `/api/v1/accounts/${home.accountId}/place-templates`, {
+        as: ibrahim,
+        body: {
+          name,
+          layout: { kind: 'grid', across: 3, up: 2 },
+          kindKey: 'furniture',
+          compartmentKindKey: 'cube',
+          compartmentName: 'Fach {n}',
+          codePattern: '{parent}-F{col:02}{row:02}',
+          locationIds: [home.id],
+        },
+      }),
+      201,
+    ).id as string;
+
+  it('adds the compartments from a template: one undoable place.add_compartments event', async () => {
+    const cupboard = await place(db, home, 'Plain cupboard');
+    await give(cupboard, 'PC1');
+    const c = ctx(louis);
+    const d = await data(c, 'update_place', {
+      place_id: cupboard,
+      template: { from: 'cube_2x4', code_pattern: '{parent}-F{col:02}{row:02}' },
+    });
+    const written = await events(c.requestId);
+    expect(written.map((x) => x.action)).toEqual(['place.add_compartments']);
+    expect(written[0]).toMatchObject({ id: d.audit_event_id, entity_id: cupboard });
+    expect(written[0]?.undoable_until).not.toBeNull();
+    expect(d.changed_fields).toEqual([]);
+    expect(await live(cupboard)).toBe(8);
+    ok(await call(t, `/api/v1/audit/${d.audit_event_id}/undo`, { as: louis, body: {} }));
+    expect(await live(cupboard)).toBe(0);
+  });
+
+  it('takes a template by its name and refuses a name two templates share, listing their ids', async () => {
+    const shelf = await place(db, home, 'Named shelf');
+    await give(shelf, 'NS1');
+    const first = await ownTemplate('Wide cube shelf');
+    await data(louis, 'update_place', { place_id: shelf, template: { from: 'wide CUBE shelf' } });
+    expect(await live(shelf)).toBe(6);
+    // A second template of the same name: the caller asks which, and passes an id.
+    const second = await ownTemplate('Wide cube shelf');
+    const other = await place(db, home, 'Other shelf');
+    await give(other, 'OS1');
+    const out = await tool(louis, 'update_place', {
+      place_id: other,
+      template: { from: 'Wide cube shelf' },
+    });
+    expect(isToolError(out) && out.error).toBe('validation');
+    expect(isToolError(out) && out.hint).toContain(first);
+    expect(isToolError(out) && out.hint).toContain(second);
+    expect(await live(other)).toBe(0);
+    await data(louis, 'update_place', { place_id: other, template: { from: second } });
+    expect(await live(other)).toBe(6);
+  });
+
+  it('refuses template together with fields, a move, a turn or a layout, and writes nothing', async () => {
+    const plain = await place(db, home, 'Mixed plain');
+    await give(plain, 'MP1');
+    const cases: [string, Record<string, unknown>][] = [
+      ['fields', { fields: { name: 'Renamed' } }],
+      ['move', { move: 'up' }],
+      ['turn', { turn: 'left', renumber: false }],
+      ['layout', { layout: { rows: 3 }, renumber: false }],
+    ];
+    for (const [label, extra] of cases) {
+      const c = ctx(louis);
+      const out = await tool(c, 'update_place', {
+        place_id: plain,
+        template: CUBES,
+        ...extra,
+      });
+      expect(isToolError(out) && out.error, label).toBe('validation');
+      expect(isToolError(out) && out.hint, label).toBe(ONE_KIND_PER_CALL);
+      expect(await events(c.requestId), label).toHaveLength(0);
+    }
+    expect(await live(plain)).toBe(0);
+    expect((await row(plain))?.name).toBe('Mixed plain');
+  });
+
+  it('refuses renumber with template: it stays with turn and layout', async () => {
+    const cabinet = await place(db, home, 'Renumber cabinet');
+    await give(cabinet, 'RC1');
+    for (const renumber of [true, false]) {
+      expect(
+        await refusal(louis, 'update_place', { place_id: cabinet, template: CUBES, renumber }),
+      ).toBe('validation');
+    }
+    expect(await live(cabinet)).toBe(0);
+  });
+
+  it('refuses a place that has compartments with the route’s 409 sentence', async () => {
+    const study = await place(db, home, 'Furnished study');
+    const made = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: louis,
+        body: { parentId: study, template: { builtin: 'cube_2x2' }, name: 'Furnished cubes' },
+      }),
+      201,
+    ) as unknown as { place: { id: string } };
+    const viaRoute = await call(t, `/api/v1/places/${made.place.id}/add-compartments`, {
+      as: louis,
+      body: { template: { builtin: 'cube_2x4' } },
+    });
+    expect(viaRoute.statusCode).toBe(409);
+    const c = ctx(louis);
+    const out = await tool(c, 'update_place', { place_id: made.place.id, template: CUBES });
+    expect(isToolError(out) && out.error).toBe('conflict');
+    expect(isToolError(out) && out.hint).toContain(ADD_COMPARTMENTS_PROBLEMS.furniture);
+    expect(await events(c.requestId)).toHaveLength(0);
+    expect(await live(made.place.id)).toBe(4);
+  });
+
+  it('refuses a viewer and a read-only connection, and a template of the wrong kind', async () => {
+    const hall = await place(db, home, 'Viewer hall');
+    await give(hall, 'VH1');
+    expect(await refusal(talia, 'update_place', { place_id: hall, template: CUBES })).toBe(
+      'forbidden',
+    );
+    expect(
+      await refusal(ctx(louis, { scope: 'read' }), 'update_place', {
+        place_id: hall,
+        template: CUBES,
+      }),
+    ).toBe('token_scope');
+    // A rack is not compartments, and `from` is required.
+    expect(
+      await refusal(louis, 'update_place', { place_id: hall, template: { from: 'rack_42u' } }),
+    ).toBe('validation');
+    expect(await refusal(louis, 'update_place', { place_id: hall, template: {} })).toBe(
+      'validation',
+    );
+    expect(await live(hall)).toBe(0);
   });
 });
 

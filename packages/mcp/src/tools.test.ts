@@ -471,6 +471,34 @@ describe('TOOL_DEFS', () => {
     ]);
   });
 
+  it('update_place: `template` adds compartments from a template, nothing else beside it', () => {
+    const input = TOOL_DEFS.update_place.input;
+    const ok = (v: object) => input.safeParse({ place_id: 'H4M9TR', ...v }).success;
+    expect(ok({ template: { from: 'cube_2x4' } })).toBe(true);
+    expect(
+      ok({
+        template: {
+          from: 'Wide cube shelf',
+          orientation: 'side',
+          count: 5,
+          code_pattern: '{parent}-F{col:02}{row:02}',
+        },
+      }),
+    ).toBe(true);
+    expect(ok({ template: { from: 'cube_2x4', code_pattern: null } })).toBe(true);
+    // `from` is the one thing it needs; a count's range is the service's (the size budget).
+    expect(ok({ template: {} })).toBe(false);
+    expect(ok({ template: { orientation: 'upright' } })).toBe(false);
+    expect(ok({ template: { from: 'cube_2x4', orientation: 'diagonal' } })).toBe(false);
+    // One kind of change per call: `renumber` stays with `turn` and `layout`.
+    expect(ok({ template: { from: 'cube_2x4' }, renumber: false })).toBe(false);
+    // No name for the compartments: the template's own.
+    const template = TOOL_DEFS.update_place.input.shape.template.unwrap();
+    expect(Object.keys(template.shape)).toEqual(['from', 'orientation', 'count', 'code_pattern']);
+    // No new tool, and the table above holds: update_place is still write, no module, 1.x.
+    expect(TOOL_NAMES).not.toContain('add_compartments');
+  });
+
   it('list_contents: a piece of furniture answers its size, in a few words', () => {
     const f = TOOL_DEFS.list_contents.output.shape.furniture;
     expect(f.safeParse(undefined).success).toBe(true);

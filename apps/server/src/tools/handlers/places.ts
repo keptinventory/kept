@@ -1,5 +1,10 @@
 import type { PlaceRef, ToolOutput } from '@kept/mcp';
-import { changeMap, PLACE_LAYOUT_LIMITS, RACK_LIMITS } from '@kept/shared';
+import {
+  BUILTIN_PLACE_TEMPLATE_KEYS,
+  changeMap,
+  PLACE_LAYOUT_LIMITS,
+  RACK_LIMITS,
+} from '@kept/shared';
 import { undoableEventIds } from '../../audit/audited.js';
 import { conflict, invalid, pgErrorOf } from '../../http/errors.js';
 import {
@@ -13,6 +18,8 @@ import {
 import { currentSize, sizeFromTool } from '../../places/sizes.js';
 import { requirePlace } from '../../places/view.js';
 import {
+  AddCompartmentsBody,
+  addCompartments,
   ChangeLayoutBody,
   changeFurnitureLayout,
   turnFurniture,
@@ -23,6 +30,7 @@ import { viewOf } from '../../things/view.js';
 import { placeRefOf, thingRefOf } from '../output.js';
 import { locationOfRef, placeIn } from '../resolve.js';
 import type { Handler, Op } from '../types.js';
+import { templateRefOf } from './place-templates.js';
 import { writeResult } from './write.js';
 
 // The place tools (#313): update_place is the app's place form (Rename: name and kind; Move: the
@@ -34,7 +42,7 @@ import { writeResult } from './write.js';
 // `location.floor_order` not (the opposite step is its undo, as in the app), and one undoable
 // `place.convert_to_container` per box, which the app's one Undo (POST /api/v1/audit/undo) turns
 // back together. `turn` is furniture's Turn it (#238, templates/furniture.ts): one undoable
-// `place.turn`; `layout` is its Change layout (#436): one undoable `place.change_layout`, its rows
+// `place.turn`; `template` is its Add compartments (#436): one undoable `place.add_compartments`; `layout` is its Change layout (#436): one undoable `place.change_layout`, its rows
 // and columns read from counts and which end new ones go (shared changeMap). A change that takes
 // compartments out is refused: no tool puts anything in the Trash. Merging and splitting compartments stay in the app: no tool merges (packages/mcp
 // tools.test.ts), and a split alone only undoes one.
@@ -90,6 +98,35 @@ async function changeLayout(op: Op, id: string, l: LayoutInput, renumber: boolea
   await changeFurnitureLayout(op, id, body.data);
 }
 
+type TemplateInput = NonNullable<Parameters<Handler<'update_place'>['run']>[1]['template']>;
+
+/**
+ * update_place's `template`: compartments added to a plain place through the route's operation,
+ * the template found as create_place finds it (a built-in key, an id, or the account's by name; a
+ * name two share is refused with their ids). The route's own refusals (a place that has
+ * compartments, a floor, a rack, a code already taken) come through as they are.
+ */
+async function addCompartmentsFrom(
+  op: Op,
+  id: string,
+  locationId: string,
+  t: TemplateInput,
+): Promise<void> {
+  const template = await templateRefOf(op, locationId, t.from);
+  const body = AddCompartmentsBody.safeParse({
+    template,
+    ...(t.orientation ? { orientation: t.orientation } : {}),
+    ...(t.count !== undefined ? { count: t.count } : {}),
+    ...(t.code_pattern !== undefined ? { codePattern: t.code_pattern } : {}),
+  });
+  if (!body.success) {
+    throw invalid(
+      `Check template: one of ${[...BUILTIN_PLACE_TEMPLATE_KEYS].join(', ')}, or a template's id or name; and code_pattern's placeholders.`,
+    );
+  }
+  await addCompartments(op, id, body.data);
+}
+
 export const updatePlaceTool: Handler<'update_place'> = {
   action: 'things.edit',
   subjectLocation: (client, input) => locationOfRef(client, input.place_id),
@@ -103,10 +140,13 @@ export const updatePlaceTool: Handler<'update_place'> = {
       Object.keys(f).length > 0,
       input.turn !== undefined,
       input.layout !== undefined,
+      input.template !== undefined,
       input.move !== undefined,
     ];
     if (asked.filter(Boolean).length > 1) {
-      throw invalid('Send fields, turn, layout and move as separate update_place calls, one each.');
+      throw invalid(
+        'Send fields, turn, layout, template and move as separate update_place calls, one each.',
+      );
     }
     const body: UpdatePlaceBody = {};
     if (f.name !== undefined) body.name = f.name;
@@ -146,6 +186,11 @@ export const updatePlaceTool: Handler<'update_place'> = {
     if (input.layout) {
       await changeLayout(op, id, input.layout, input.renumber === true);
     }
+    // #436: compartments added to a plain place, as the app's Add compartments (one undoable
+    // `place.add_compartments`).
+    if (input.template) {
+      await addCompartmentsFrom(op, id, loc.id, input.template);
+    }
     let order: string[] | undefined;
     // What the step is audited on: the parent place, or the location for a floor at the top.
     let orderedOn: { type: 'place' | 'location'; id: string } | null = null;
@@ -181,7 +226,7 @@ export const updatePlaceTool: Handler<'update_place'> = {
     // A field change answers its own undoable event; a step alone, the parent's reorder (or the
     // location's, for a floor at the top).
     const event =
-      Object.keys(body).length > 0 || input.turn || input.layout || !orderedOn
+      Object.keys(body).length > 0 || input.turn || input.layout || input.template || !orderedOn
         ? await writeResult(op, 'place', id)
         : await writeResult(op, orderedOn.type, orderedOn.id);
     return {
