@@ -506,7 +506,7 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     const places = state.inventory.places;
     const before = places.length;
     const body: AddCompartmentsBody = { template: { builtin: 'cube_2x4' } };
-    const message = async (id: string) => (await refused(add(id, body))).message;
+    const message = async (id: string) => (await refused(add(id, body))).hint;
     const status = async (id: string) => (await refused(add(id, body))).status;
 
     expect(await status(P.homeUnplaced)).toBe(409);
@@ -578,9 +578,31 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     expect(await status({ template: { builtin: 'cube_2x4' }, count: 3 })).toBe(400);
     // The server's answers: an unknown built-in is a 400, a template of another's an 404.
     const unknown = await refused(add(P.office, { template: { builtin: 'nonsense' } }));
-    expect([unknown.status, unknown.message]).toEqual([
+    expect([unknown.status, unknown.hint]).toEqual([400, 'Check body.template.']);
+    // A rack's key passes the schema (the server's enum holds both lists) and is no furniture.
+    const rackKey = await refused(add(P.office, { template: { builtin: 'rack_19_42' } }));
+    expect([rackKey.status, rackKey.hint]).toEqual([
       400,
       'Check body.template: there is no such built-in template.',
+    ]);
+    // A custom rack template is a rack, not a missing built-in.
+    mockPlaceTemplates(state.inventory).push({
+      id: '01900000-0000-7000-8000-00000000a4c4',
+      name: 'Own rack',
+      layout: { kind: 'rack', units: 24, width: 19, numbering: 'top', mount: 'floor' },
+      kindKey: 'furniture',
+      compartmentKindKey: null,
+      compartmentName: null,
+      codePattern: null,
+      locations: [{ id: IDS.home, name: 'Home' }],
+      rowVersion: 1,
+    });
+    const ownRack = await refused(
+      add(P.office, { template: { id: '01900000-0000-7000-8000-00000000a4c4' } }),
+    );
+    expect([ownRack.status, ownRack.hint]).toEqual([
+      400,
+      'Check body.template: racks have units, not compartments.',
     ]);
     expect(await status({ template: { id: '01900000-0000-7000-8000-00000000dead' } })).toBe(404);
     expect(state.inventory.places.length).toBe(before);
@@ -599,6 +621,12 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
       400,
     );
     expect(await status(P.homeUnplaced, { template: { builtin: 'cube_2x4' } })).toBe(409);
+    // An unknown built-in fails the schema, before the place (404) and its offer (409): with no
+    // `name` too.
+    expect(await status(P.homeUnplaced, { template: { builtin: 'nonsense' } })).toBe(400);
+    expect(
+      await status('01900000-0000-7000-8000-00000000beef', { template: { builtin: 'nonsense' } }),
+    ).toBe(400);
     expect(await status('01900000-0000-7000-8000-00000000beef', { name: 'X' })).toBe(400);
     expect(
       await status('01900000-0000-7000-8000-00000000beef', { template: { builtin: 'cube_2x4' } }),
@@ -616,14 +644,14 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     const long = await refused(
       add(P.office, { template: { builtin: 'cube_2x4' }, compartmentName: 'x'.repeat(121) }),
     );
-    expect([long.status, long.message]).toEqual([
+    expect([long.status, long.hint]).toEqual([
       400,
       'Check body.compartmentName: each name is 1 to 120 characters.',
     ]);
     const needsCode = await refused(
       add(P.bedroom, { template: { builtin: 'cube_2x4' }, codePattern: '{parent}-{n}' }),
     );
-    expect([needsCode.status, needsCode.message]).toEqual([
+    expect([needsCode.status, needsCode.hint]).toEqual([
       400,
       'Give the furniture its own code: the compartments’ codes start with it.',
     ]);
@@ -633,7 +661,7 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     const taken = await refused(
       add(P.office, { template: { builtin: 'cube_2x4' }, codePattern: '{parent}-{n}' }),
     );
-    expect([taken.status, taken.message, taken.details]).toEqual([
+    expect([taken.status, taken.hint, taken.details]).toEqual([
       409,
       'OF01-3 is already on something else here.',
       { failed: { code: 'OF01-3', reason: 'taken' } },
