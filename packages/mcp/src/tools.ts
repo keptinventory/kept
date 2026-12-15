@@ -1178,7 +1178,7 @@ export const TOOL_DEFS = Object.freeze({
     name: 'update_place',
     title: 'Change a place',
     description:
-      'Change a place: name, kind, parent, fields, rack, order inside. `move` steps it; furniture: `turn`, `layout` (adds only), with `renumber`; `template` adds compartments to a plain place.',
+      'Change a place: name, kind, parent, fields, rack, order. `move` steps it. Furniture: `turn`, `layout` (sizes against its grid now), `renumber` with them; `template` (key, id, name) adds compartments.',
     scope: 'write',
     module: null,
     since: '1.x',

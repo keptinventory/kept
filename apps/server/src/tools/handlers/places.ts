@@ -3,6 +3,7 @@ import {
   BUILTIN_PLACE_TEMPLATE_KEYS,
   changeMap,
   PLACE_LAYOUT_LIMITS,
+  PLACE_ORIENTATIONS,
   RACK_LIMITS,
 } from '@kept/shared';
 import { undoableEventIds } from '../../audit/audited.js';
@@ -42,9 +43,11 @@ import { writeResult } from './write.js';
 // `location.floor_order` not (the opposite step is its undo, as in the app), and one undoable
 // `place.convert_to_container` per box, which the app's one Undo (POST /api/v1/audit/undo) turns
 // back together. `turn` is furniture's Turn it (#238, templates/furniture.ts): one undoable
-// `place.turn`; `template` is its Add compartments (#436): one undoable `place.add_compartments`; `layout` is its Change layout (#436): one undoable `place.change_layout`, its rows
-// and columns read from counts and which end new ones go (shared changeMap). A change that takes
-// compartments out is refused: no tool puts anything in the Trash. Merging and splitting compartments stay in the app: no tool merges (packages/mcp
+// `place.turn`; `template` is its Add compartments (#436): one undoable
+// `place.add_compartments`; `layout` is its Change layout (#436): one undoable
+// `place.change_layout`, its rows and columns read from counts and which end new ones go (shared
+// changeMap). A change that takes compartments out is refused: no tool puts anything in the
+// Trash. Merging and splitting compartments stay in the app: no tool merges (packages/mcp
 // tools.test.ts), and a split alone only undoes one.
 
 const locationOf = (op: Op) => {
@@ -106,13 +109,8 @@ type TemplateInput = NonNullable<Parameters<Handler<'update_place'>['run']>[1]['
  * name two share is refused with their ids). The route's own refusals (a place that has
  * compartments, a floor, a rack, a code already taken) come through as they are.
  */
-async function addCompartmentsFrom(
-  op: Op,
-  id: string,
-  locationId: string,
-  t: TemplateInput,
-): Promise<void> {
-  const template = await templateRefOf(op, locationId, t.from);
+async function addCompartmentsFrom(op: Op, id: string, t: TemplateInput): Promise<void> {
+  const template = await templateRefOf(op, locationOf(op).id, t.from);
   const body = AddCompartmentsBody.safeParse({
     template,
     ...(t.orientation ? { orientation: t.orientation } : {}),
@@ -120,9 +118,17 @@ async function addCompartmentsFrom(
     ...(t.code_pattern !== undefined ? { codePattern: t.code_pattern } : {}),
   });
   if (!body.success) {
-    throw invalid(
-      `Check template: one of ${[...BUILTIN_PLACE_TEMPLATE_KEYS].join(', ')}, or a template's id or name; and code_pattern's placeholders.`,
-    );
+    // The hint names the field the first issue points at, never the value sent.
+    const field = body.error.issues[0]?.path[0];
+    const why =
+      field === 'count'
+        ? 'count is a whole number, 1 or more.'
+        : field === 'orientation'
+          ? `orientation is ${PLACE_ORIENTATIONS.join(' or ')}.`
+          : field === 'codePattern'
+            ? 'code_pattern uses only the placeholders a template’s codes do.'
+            : `from is one of ${BUILTIN_PLACE_TEMPLATE_KEYS.join(', ')}, or a template's id or name.`;
+    throw invalid(`Check template: ${why}`);
   }
   await addCompartments(op, id, body.data);
 }
@@ -189,7 +195,7 @@ export const updatePlaceTool: Handler<'update_place'> = {
     // #436: compartments added to a plain place, as the app's Add compartments (one undoable
     // `place.add_compartments`).
     if (input.template) {
-      await addCompartmentsFrom(op, id, loc.id, input.template);
+      await addCompartmentsFrom(op, id, input.template);
     }
     let order: string[] | undefined;
     // What the step is audited on: the parent place, or the location for a floor at the top.

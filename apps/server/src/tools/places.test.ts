@@ -535,7 +535,7 @@ describe('update_place with a template (#436)', () => {
         )
       )[0]?.n,
     );
-  const ownTemplate = async (name: string) =>
+  const ownTemplate = async (name: string, shared: Loc = home) =>
     ok(
       await call(t, `/api/v1/accounts/${home.accountId}/place-templates`, {
         as: ibrahim,
@@ -546,7 +546,7 @@ describe('update_place with a template (#436)', () => {
           compartmentKindKey: 'cube',
           compartmentName: 'Fach {n}',
           codePattern: '{parent}-F{col:02}{row:02}',
-          locationIds: [home.id],
+          locationIds: [shared.id],
         },
       }),
       201,
@@ -647,6 +647,68 @@ describe('update_place with a template (#436)', () => {
     expect(isToolError(out) && out.hint).toContain(ADD_COMPARTMENTS_PROBLEMS.furniture);
     expect(await events(c.requestId)).toHaveLength(0);
     expect(await live(made.place.id)).toBe(4);
+  });
+
+  it('refuses a count or an orientation the template can’t take, naming that field only', async () => {
+    const shed = await place(db, home, 'Hint shed');
+    await give(shed, 'HS1');
+    const hint = async (template: Record<string, unknown>) => {
+      const out = await tool(louis, 'update_place', { place_id: shed, template });
+      expect(isToolError(out) && out.error).toBe('validation');
+      return isToolError(out) ? out.hint : '';
+    };
+    expect(await hint({ from: 'cube_2x4', count: 0 })).toBe(
+      'Check template: count is a whole number, 1 or more.',
+    );
+    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).toContain('code_pattern');
+    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).not.toContain('{nope}');
+    expect(await live(shed)).toBe(0);
+  });
+
+  it('answers a template not shared with this location as not found, and a place of another location too', async () => {
+    const elsewhere = await ownTemplate('Garage-only shelf', garage);
+    const cabinet = await place(db, home, 'Unshared cabinet');
+    await give(cabinet, 'UC1');
+    // By its id the template is not found; by its name nothing here has it (the tool's own words).
+    for (const [from, error] of [
+      [elsewhere, 'not_found'],
+      ['Garage-only shelf', 'validation'],
+    ] as const) {
+      const c = ctx(louis);
+      const out = await tool(c, 'update_place', { place_id: cabinet, template: { from } });
+      expect(isToolError(out) && out.error, from).toBe(error);
+      expect(await events(c.requestId), from).toHaveLength(0);
+    }
+    expect(await live(cabinet)).toBe(0);
+  });
+
+  it('refuses a connection limited to one location, or to read, aimed at a place in another', async () => {
+    const bench = await place(db, garage, 'Garage bench');
+    await own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', 'GB1', $2)`,
+      [garage.id, bench],
+    );
+    // Asked with Home as the location (the one it is limited to), Garage's place is not there.
+    const c = ctx(ibrahim);
+    expect(
+      await refusal(c, 'update_place', {
+        location_id: home.id,
+        place_id: bench,
+        template: CUBES,
+      }),
+    ).toBe('not_found');
+    expect(await events(c.requestId)).toHaveLength(0);
+    // A read-only connection is refused before anything else, here or there.
+    expect(
+      await refusal(ctx(ibrahim, { scope: 'read' }), 'update_place', {
+        location_id: garage.id,
+        place_id: bench,
+        template: CUBES,
+      }),
+    ).toBe('token_scope');
+    expect(await live(bench)).toBe(0);
   });
 
   it('refuses a viewer and a read-only connection, and a template of the wrong kind', async () => {
