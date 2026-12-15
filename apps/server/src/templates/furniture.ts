@@ -1107,7 +1107,9 @@ export async function addCompartments(
 
   // A child in the trash that still has a cell is one an older Move or merge left behind (#756
   // clears it now): read as a hole, it would sit in the new grid and count in its numbers. Its
-  // cell is cleared; Undo doesn't put it back, as a Restore would give it none anyway.
+  // cell is cleared; Undo doesn't put it back, as a Restore would give it none anyway. The
+  // clearing is not part of the event's image or audit diff: the row is in the Trash and belongs
+  // to other furniture.
   await c.client.query(
     `UPDATE public.places SET cell = NULL
       WHERE parent_id = $1 AND deleted_at IS NOT NULL AND cell IS NOT NULL`,
