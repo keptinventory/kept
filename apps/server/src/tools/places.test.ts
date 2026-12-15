@@ -661,9 +661,11 @@ describe('update_place with a template (#436)', () => {
       'Check template: count is a whole number, 1 or more.',
     );
     // Its own sentence for each field, and no value of the caller's in it.
-    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).toBe(
-      'Check template: code_pattern uses only the placeholders a template’s codes do.',
-    );
+    const codePatternHint =
+      'Check template: code_pattern is a pattern with the placeholders a template’s codes use, or null for none.';
+    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).toBe(codePatternHint);
+    // An empty pattern is refused too (null is how a caller asks for no codes), with the same sentence.
+    expect(await hint({ from: 'cube_2x4', code_pattern: '' })).toBe(codePatternHint);
     // An orientation outside the two is the schema's to refuse, naming the field, before the handler.
     // Zod's exact message is pinned on purpose: it proves the answer is the schema's own and echoes
     // no value; adjust the sentence on a zod upgrade.

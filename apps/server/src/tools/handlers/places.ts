@@ -123,7 +123,7 @@ async function addCompartmentsFrom(op: Op, id: string, t: TemplateInput): Promis
       field === 'count'
         ? 'count is a whole number, 1 or more.'
         : field === 'codePattern'
-          ? 'code_pattern uses only the placeholders a template’s codes do.'
+          ? 'code_pattern is a pattern with the placeholders a template’s codes use, or null for none.'
           : `from is one of ${BUILTIN_PLACE_TEMPLATE_KEYS.join(', ')}, or a template's id or name.`;
     throw invalid(`Check template: ${why}`);
   }
