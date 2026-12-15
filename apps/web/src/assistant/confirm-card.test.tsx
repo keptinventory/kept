@@ -58,15 +58,12 @@ describe('a layout row', async () => {
     expect(screen.getByText('3 across, 4 up, new ones at the bottom and right')).toBeVisible();
   });
 
-  it('marks fewer compartments as taking some out', async () => {
+  it('leaves the reason to the card: the row itself only says the size', async () => {
     await renderUI(
       <LayoutView v={{ t: 'layout', kind: 'levels', rows: 2, columns: 1, fewer: true }} />,
     );
-    expect(
-      screen.getByText(
-        'This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here.',
-      ),
-    ).toBeVisible();
+    expect(screen.getByText('2 shelves')).toBeVisible();
+    expect(screen.queryByText(/takes compartments out/)).toBeNull();
   });
 });
 
@@ -110,6 +107,8 @@ describe('a card with a layout that takes compartments out', () => {
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(confirm).toBeDisabled();
     expect(confirm).toHaveAccessibleDescription(reason);
+    // The sentence is on the card once, under Confirm, not repeated in the row.
+    expect(screen.getAllByText(reason)).toHaveLength(1);
   });
 
   it('leaves Confirm alone when it only adds', async () => {
