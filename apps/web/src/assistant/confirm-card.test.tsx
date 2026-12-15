@@ -153,14 +153,14 @@ describe('a card that adds compartments (#436)', () => {
   };
   const reason = 'This place already has compartments.';
 
-  it('shows the add-compartments row and the template as sent', async () => {
+  it('the card shows the add-compartments row and the template as sent', async () => {
     await renderUI(
       withQueries(
         card({ from: 'bookcase', count: 4, orientation: 'side', code_pattern: 'G{n}' }, false),
       ),
     );
     expect(await screen.findByText('Add compartments')).toBeVisible();
-    expect(screen.getByText('bookcase')).toBeVisible();
+    expect(screen.getByText(/bookcase/)).toBeVisible();
     expect(screen.getByText(/4 compartments/)).toBeVisible();
     expect(screen.getByText(/On its side/)).toBeVisible();
     expect(screen.getByText(/G\{n\}/)).toBeVisible();
@@ -173,11 +173,25 @@ describe('a card that adds compartments (#436)', () => {
     expect(screen.queryByText(/On its side|Upright/)).toBeNull();
   });
 
-  it('disables Confirm when the place already has compartments, with the reason', async () => {
+  it('Confirm is disabled when the place already has compartments', async () => {
     await renderUI(withQueries(card({ from: 'bookcase' }, true)));
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(confirm).toBeDisabled();
     expect(confirm).toHaveAccessibleDescription(reason);
+    // The sentence is on the card once: under Confirm, not repeated in the row.
+    expect(screen.getAllByText(reason)).toHaveLength(1);
+    expect(screen.getByText(reason)).toBeVisible();
+  });
+
+  it('says "No codes" for a null code pattern', async () => {
+    await renderUI(withQueries(card({ from: 'bookcase', code_pattern: null }, false)));
+    expect(await screen.findByText(/No codes/)).toBeVisible();
+    expect(screen.queryByText(/Codes /)).toBeNull();
+  });
+
+  it('still shows a row when the template has no readable name', async () => {
+    await renderUI(withQueries(card({ from: '  ' }, false)));
+    expect(await screen.findByText('No template')).toBeVisible();
   });
 
   it('leaves Confirm alone on a place without compartments', async () => {

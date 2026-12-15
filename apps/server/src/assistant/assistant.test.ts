@@ -1097,7 +1097,7 @@ describe('writes are proposals the person confirms', () => {
     expect(p.before).not.toHaveProperty('has_layout');
   });
 
-  it('confirming an add-compartments card runs it as the person and appends the result', async () => {
+  it('confirming runs the tool as the person and appends the result', async () => {
     const wall = await place(db, home, 'Garage wall');
     await own(
       db,

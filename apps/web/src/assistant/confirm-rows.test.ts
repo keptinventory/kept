@@ -435,6 +435,20 @@ describe('update_place rows (#313)', () => {
     ]);
   });
 
+  it('keeps a null code pattern as null, and a blank template name as a row (#436)', () => {
+    const [none] = change(
+      { template: { from: 'chest', code_pattern: null } },
+      { has_layout: false },
+    );
+    expect(none?.fields[0]?.after).toEqual({
+      t: 'addCompartments',
+      from: 'chest',
+      codePattern: null,
+    });
+    const [blank] = change({ template: { from: '  ' } }, { has_layout: false });
+    expect(blank?.fields[0]?.after).toEqual({ t: 'addCompartments', from: '' });
+  });
+
   it('marks the row when the place already has compartments (#436)', () => {
     const [row] = change({ template: { from: 'chest' } }, { has_layout: true });
     expect(row?.fields[0]?.after).toEqual({ t: 'addCompartments', from: 'chest', has: true });

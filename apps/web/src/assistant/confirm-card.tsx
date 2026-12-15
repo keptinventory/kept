@@ -1240,8 +1240,8 @@ function AlreadyHasCompartments() {
 const hasCompartmentsAlready = (row: CardRow) =>
   row.fields.some((f) => f.after.t === 'addCompartments' && f.after.has === true);
 
-/** update_place's template (#436): the template as the model sent it, then only what it gave, and
- * the reason when the place has compartments already. */
+/** update_place's template (#436): the template as the model sent it, then only what it gave. The
+ * reason a place can't take it (compartments already) is said once, under the card's Confirm. */
 export function AddCompartmentsView({ v }: { v: Extract<Val, { t: 'addCompartments' }> }) {
   const { t } = useLingui();
   const fmt = useFormat();
@@ -1249,21 +1249,18 @@ export function AddCompartmentsView({ v }: { v: Extract<Val, { t: 'addCompartmen
   if (v.count !== undefined)
     rest.push(plural(v.count, { one: '# compartment', other: '# compartments' }));
   if (v.orientation) rest.push(v.orientation === 'side' ? t`On its side` : t`Upright`);
-  if (v.codePattern !== undefined) {
-    const pattern = isolate(v.codePattern ?? '');
-    rest.push(v.codePattern === null ? t`No codes` : t`Codes ${pattern}`);
+  if (v.codePattern === null) {
+    rest.push(t`No codes`);
+  } else if (v.codePattern !== undefined) {
+    const pattern = isolate(v.codePattern);
+    rest.push(t`Codes ${pattern}`);
   }
   return (
     <span className="grid gap-1">
       <span>
-        <bdi>{v.from}</bdi>
+        {v.from ? <bdi>{v.from}</bdi> : t`No template`}
         {rest.length ? `${fmt.sep}${rest.join(fmt.sep)}` : null}
       </span>
-      {v.has ? (
-        <span className="text-danger">
-          <AlreadyHasCompartments />
-        </span>
-      ) : null}
     </span>
   );
 }
