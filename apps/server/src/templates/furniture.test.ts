@@ -1674,8 +1674,14 @@ describe('adding compartments to a plain place (#436)', () => {
         );
         const pending = add(ibrahim, id, body);
         for (let i = 0; i < 200; i++) {
+          // This database, this very key (two int4 keys: classid, objid, objsubid 2), waiting.
           const { rows } = await holder.query(
-            `SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
+            `SELECT 1 FROM pg_locks
+              WHERE locktype = 'advisory' AND NOT granted AND objsubid = 2
+                AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                AND classid = hashtext('kept.places')::oid
+                AND objid = hashtext($1::text)::oid`,
+            [home.id],
           );
           if (rows.length > 0) break;
           await new Promise((r) => setTimeout(r, 50));
