@@ -1432,7 +1432,7 @@ describe('adding compartments to a plain place (#436)', () => {
     expect(cell).not.toBeNull();
     ok(await add(ibrahim, host, { template: { builtin: 'cube_2x2' } }));
     const f = await furnitureOf(host);
-    expect(f.trashed).toEqual([]);
+    expect((f as { trashed?: unknown }).trashed).toEqual([]);
     const [gone] = await own<{ cell: unknown }>(
       db,
       'SELECT cell FROM public.places WHERE id = $1',
