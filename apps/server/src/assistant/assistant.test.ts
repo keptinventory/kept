@@ -1088,6 +1088,19 @@ describe('writes are proposals the person confirms', () => {
     expect(withOne.before).toMatchObject({ callId: 'pl1', has_layout: true });
   });
 
+  it('an update_place card with a template on a rack does not say it has compartments', async () => {
+    const rack = await place(db, home, 'Garage rack');
+    await own(db, 'UPDATE public.places SET layout = $2 WHERE id = $1', [
+      rack,
+      JSON.stringify({ kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'wall' }),
+    ]);
+    const p = await proposePlace(
+      { place_id: rack, template: { from: 'bookcase' } },
+      'Add a bookcase’s shelves to the garage rack',
+    );
+    expect(p.before).toMatchObject({ callId: 'pl1', has_layout: false });
+  });
+
   it('an update_place card without a template holds no has_layout', async () => {
     const plain = await place(db, home, 'Garage bench');
     const p = await proposePlace(
