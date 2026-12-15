@@ -14,7 +14,7 @@ import { inventoryApi } from '@/api/inventory/queries';
 import type { AddCompartmentsBody, FromTemplateBody } from '@/api/inventory/types';
 import { mapKeys } from '@/api/map/queries';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
-import { err } from '@/api/mock/kit';
+import { err, PASS } from '@/api/mock/kit';
 import { createMockApi } from '@/api/mock/server';
 import { findHeading, renderApp } from '@/test/app';
 import { fakeVisualViewport, overlayOf } from '@/test/visual-viewport';
@@ -889,6 +889,36 @@ describe('Add compartments… on a place’s page (#436)', () => {
     await user.click(within(region()).getByRole('button', { name: 'Undo' }));
     expect(await screen.findByRole('button', { name: ENTRY })).toBeVisible();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('stays open while the lists refresh, even after the place no longer offers the entry', async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`, { state: planned() });
+    // The contents list is held back once Add is pressed: the place is back first, and it no
+    // longer offers Add compartments…, while the success callback still waits for the lists.
+    let held = false;
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    mock.on('GET', p.placeContents(P.office), async () => {
+      if (held) await gate;
+      return PASS;
+    });
+    const dialog = await openAdd(user);
+    held = true;
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    // hidden: the page behind the dialog is inert, so the entry is looked for there too.
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: ENTRY, hidden: true })).toBeNull(),
+    );
+    expect(screen.getByRole('dialog', { name: 'Add compartments to Office' })).toBeVisible();
+    expect(screen.queryByText('Added compartments to Office')).toBeNull();
+
+    release();
+    await waitFor(() =>
+      expect(within(region()).getByText('Added compartments to Office')).toBeVisible(),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('Cancel closes the dialog and gives focus back to the menu entry', async () => {
