@@ -3,7 +3,6 @@ import {
   BUILTIN_PLACE_TEMPLATE_KEYS,
   changeMap,
   PLACE_LAYOUT_LIMITS,
-  PLACE_ORIENTATIONS,
   RACK_LIMITS,
 } from '@kept/shared';
 import { undoableEventIds } from '../../audit/audited.js';
@@ -123,11 +122,9 @@ async function addCompartmentsFrom(op: Op, id: string, t: TemplateInput): Promis
     const why =
       field === 'count'
         ? 'count is a whole number, 1 or more.'
-        : field === 'orientation'
-          ? `orientation is ${PLACE_ORIENTATIONS.join(' or ')}.`
-          : field === 'codePattern'
-            ? 'code_pattern uses only the placeholders a template’s codes do.'
-            : `from is one of ${BUILTIN_PLACE_TEMPLATE_KEYS.join(', ')}, or a template's id or name.`;
+        : field === 'codePattern'
+          ? 'code_pattern uses only the placeholders a template’s codes do.'
+          : `from is one of ${BUILTIN_PLACE_TEMPLATE_KEYS.join(', ')}, or a template's id or name.`;
     throw invalid(`Check template: ${why}`);
   }
   await addCompartments(op, id, body.data);

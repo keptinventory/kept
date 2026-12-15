@@ -660,8 +660,14 @@ describe('update_place with a template (#436)', () => {
     expect(await hint({ from: 'cube_2x4', count: 0 })).toBe(
       'Check template: count is a whole number, 1 or more.',
     );
-    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).toContain('code_pattern');
-    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).not.toContain('{nope}');
+    // Its own sentence for each field, and no value of the caller's in it.
+    expect(await hint({ from: 'cube_2x4', code_pattern: '{nope}' })).toBe(
+      'Check template: code_pattern uses only the placeholders a template’s codes do.',
+    );
+    // An orientation outside the two is the schema's to refuse, naming the field, before the handler.
+    expect(await hint({ from: 'cube_2x4', orientation: 'diagonal' })).toBe(
+      'Check template.orientation: Invalid option: expected one of "upright"|"side"',
+    );
     expect(await live(shed)).toBe(0);
   });
 
@@ -682,7 +688,7 @@ describe('update_place with a template (#436)', () => {
     expect(await live(cabinet)).toBe(0);
   });
 
-  it('refuses a connection limited to one location, or to read, aimed at a place in another', async () => {
+  it('refuses a place of another location and a read-only connection', async () => {
     const bench = await place(db, garage, 'Garage bench');
     await own(
       db,
@@ -690,7 +696,7 @@ describe('update_place with a template (#436)', () => {
        VALUES ($1, 'own', '', 'GB1', $2)`,
       [garage.id, bench],
     );
-    // Asked with Home as the location (the one it is limited to), Garage's place is not there.
+    // Asked with Home as the location, Garage's place is not there.
     const c = ctx(ibrahim);
     expect(
       await refusal(c, 'update_place', {
