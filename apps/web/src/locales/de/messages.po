@@ -28935,8 +28935,8 @@ msgid "The purchase is incomplete; kept in the notes."
 msgstr "Der Kauf ist unvollständig; in den Notizen behalten."
 
 #: src/components/inbox/receipt-review.tsx
-msgid "The purchase stays as it is, with its photos."
-msgstr "Der Kauf bleibt, wie er ist, mit seinen Fotos."
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "Der Kauf bleibt, wie er ist, mit seinen Fotos. Das lässt sich nicht rückgängig machen."
 
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"

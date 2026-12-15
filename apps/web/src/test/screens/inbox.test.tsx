@@ -215,7 +215,11 @@ describe('the inbox', () => {
         "Its photos and what was read from them go too. This can't be undone.",
       ),
     ).toBeInTheDocument();
-    expect(within(asked).queryByText('The purchase stays as it is, with its photos.')).toBeNull();
+    expect(
+      within(asked).queryByText(
+        "The purchase stays as it is, with its photos. This can't be undone.",
+      ),
+    ).toBeNull();
   });
 
   // #728: the server keeps a confirmed purchase, so the dialog says the photos stay.
@@ -229,7 +233,9 @@ describe('the inbox', () => {
     await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
     const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
     expect(
-      within(asked).getByText('The purchase stays as it is, with its photos.'),
+      within(asked).getByText(
+        "The purchase stays as it is, with its photos. This can't be undone.",
+      ),
     ).toBeInTheDocument();
     expect(within(asked).queryByText(/Its photos and what was read from them go too/)).toBeNull();
     await user.click(within(asked).getByRole('button', { name: 'Discard' }));

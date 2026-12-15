@@ -159,7 +159,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
       // A confirmed purchase (a page added to it, or read again) is kept by the server (#728).
       body:
         r?.reviewState === 'confirmed'
-          ? t`The purchase stays as it is, with its photos.`
+          ? t`The purchase stays as it is, with its photos. This can't be undone.`
           : t`Its photos and what was read from them go too. This can't be undone.`,
       confirmLabel: t`Discard`,
       destructive: true,
