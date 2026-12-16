@@ -60,7 +60,7 @@ describe('compareCatalogues', () => {
 });
 
 describe('the languages the app ships', () => {
-  it('requires all ten in the config', () => {
+  it('requires every shipped language in the config', () => {
     expect(missingLocales(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])).toEqual(
       [],
     );
