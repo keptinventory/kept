@@ -211,6 +211,37 @@ const WORDS: Record<MailLocale, Words> = {
     },
     providers: { ...NAMES, openai_compatible: 'un server compatibile con OpenAI' },
   },
+  // The provider stands where Polish keeps it as written („na Groq”, „przetwarza teraz Groq”), so
+  // „serwer zgodny z OpenAI” reads right in the same places.
+  pl: {
+    oidcOn: {
+      subject: (name) => `Zmieniono logowanie przez ${name} w Kept`,
+      body: (name) =>
+        `Osoba zarządzająca tym serwerem Kept zmieniła logowanie przez ${name}. Twoje hasło, klucze dostępu i linki do logowania wysyłane e-mailem działają bez zmian.`,
+    },
+    oidcOff: {
+      subject: 'Logowanie przez konto zewnętrzne jest wyłączone w Kept',
+      body: 'Osoba zarządzająca tym serwerem Kept wyłączyła logowanie przez konto zewnętrzne. Zaloguj się hasłem, kluczem dostępu albo linkiem do logowania wysłanym e-mailem.',
+    },
+    oidcFootnote:
+      'Każdy, kto ma tu konto, dostaje wiadomość, gdy zmienia się sposób logowania. Jeśli ta zmiana Cię zaskoczyła, zapytaj osobę zarządzającą tym serwerem Kept.',
+    smtp: {
+      subject: (sender) => `Kept wysyła teraz e-maile z adresu ${sender}`,
+      body: (sender) =>
+        `Osoba zarządzająca tym serwerem Kept zmieniła sposób wysyłania e-maili. Wiadomości z Kept przychodzą teraz z adresu ${sender}, tak jak ta.`,
+      footnote:
+        'Każdy, kto ma tu konto, dostaje wiadomość o takiej zmianie. Jeśli wiadomość rzekomo od Kept przyjdzie z innego adresu, nie klikaj zawartych w niej linków.',
+    },
+    ai: {
+      subject: (provider) => `Domyślny dostawca AI w Kept to teraz ${provider}`,
+      body: (provider) =>
+        `Osoba zarządzająca tym serwerem Kept zmieniła domyślnego dostawcę AI na ${provider}. Tam, gdzie Twoje lokalizacje korzystają z AI tego serwera, to, co wysyłasz do AI (zdjęcia, paragony i pytania), przetwarza teraz ${provider}.`,
+      action: 'Otwórz ustawienia AI',
+      footnote:
+        'W ustawieniach AI widać, z którego dostawcy korzysta każda z Twoich lokalizacji. Właściciel lokalizacji może tam wybrać innego.',
+    },
+    providers: { ...NAMES, openai_compatible: 'serwer zgodny z OpenAI' },
+  },
   uk: {
     oidcOn: {
       subject: (name) => `Вхід через ${name} змінено в Kept`,
@@ -334,6 +365,7 @@ export const TRANSPARENCY_MESSAGES: Record<MailLocale, TransparencyTable> = {
   es: table('es'),
   fr: table('fr'),
   it: table('it'),
+  pl: table('pl'),
   uk: table('uk'),
   vi: table('vi'),
   zh: table('zh'),
