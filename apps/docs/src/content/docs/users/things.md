@@ -1,6 +1,6 @@
 ---
 title: Things
-description: "A thing's page and what you can do with it: edit and merge fields, the Actions menu, Archive, History and Activity, Trash, and secret fields."
+description: "A thing's page and what you can do with it: edit and merge fields, notes in Markdown, the Actions menu, Archive, History and Activity, Trash, and secret fields."
 ---
 
 A thing's page has its photos, its name and **ID**, its full path, and sections for what it
@@ -28,7 +28,8 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
 - **Type**: Kept's built-in types and the account's own; change it in **Edit**, or tap the type
   at the top of the page (**No type** until it has one). A thing with no type just takes one. From
   one type to another, Kept lists the values that will be archived before you save: they stay
-  under **Archived fields** and come back if you switch back. Owners and admins change a built-in
+  under **Archived fields** and come back if you switch back. Each shows under its field's name,
+  or under its key when fields of different names share that key. Owners and admins change a built-in
   under **Settings → Account → Types** with **Customise**, which makes the account's copy; from
   then on the copy is the one every list offers, so a customised type shows once. The copy keeps
   the built-in's name, in each person's language, until someone renames it.
@@ -76,11 +77,31 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
 
 Viewers see the same page with no actions except **Copy link**.
 
+## Notes
+
+A thing's notes show above **Details**, formatted: they take Markdown, so headings (`#`),
+bulleted and numbered lists, tables, links, bold, italic, code and quotes show as such. Each line
+break shows as typed, so notes written as plain text look as they did. In **Edit**, the **Notes**
+field has **Write** and **Preview**: **Preview** shows the note as the page will.
+
+- Only web addresses (`https://`, `http://`) and email addresses (`mailto:`) become links, and a
+  web link opens in a new tab. Any other link shows as the text it was typed as. When a link's words don't say where it goes, its site (or email address) shows after it.
+- HTML shows as text, never as markup.
+- A picture in a note is never loaded, so no other site learns that you opened the page: its
+  description shows instead, as a link that opens the picture when you choose to.
+- Where a note shows in short, on a draft's card in the Inbox or a row of a shared list, it shows
+  its words without the formatting. A shared box shows its notes formatted.
+- Kept keeps the note as typed: an export, the API and a
+  [connected app](/users/mcp-clients/) get the same text, and a connected app can write Markdown
+  too. Notes from Homebox keep their Markdown ([import and export](/users/import-export/)).
+
 ## Size
 
 **Details → Size** holds its outside as it stands, width × depth × height, and for something that
 holds things its inside too, in your units (**Settings → Me → Display → Units**). Members and up
-use **Add a size** or **Change**; give all three sides, or none, and **Undo** puts it back.
+use **Add a size** or **Change**; give all three sides, or none, and **Undo** puts it back. When the
+thing's type has its own field called **Size**, and none called **Dimensions**, this row reads
+**Dimensions**, so the two differ.
 
 - **Moving it** somewhere with an inside, the move sheet says whether it fits, turned a quarter if
   need be, or how much it is too big on each side ("Too wide by 4 cm"). It never stops the move.

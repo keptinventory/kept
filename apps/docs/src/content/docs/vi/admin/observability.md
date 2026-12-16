@@ -19,7 +19,7 @@ Một container chỉ chạy worker (`KEPT_ROLE=worker`) không phục vụ HTTP
 
 ## Trang trạng thái và cảnh báo
 
-**Quản trị → Trạng thái** hiển thị những gì cần chú ý: bộ khôi phục, thư, các công việc nền thất bại, quét nhắc nhở, và sao lưu: tuổi của bản sao lưu, lần khoan khôi phục gần nhất, phiên bản bucket, dung lượng đĩa, bản phát hành và các migration của nó, kiểm tra cập nhật, HTTPS và các bộ nối. Cảnh báo quản trị đến quản trị viên thể hiện trong ứng dụng, qua thư và đẩy (push); mỗi cái được giải quyết khi nguyên nhân của nó biến mất.
+**Quản trị → Trạng thái** hiển thị những gì cần chú ý: bộ khôi phục, thư, các công việc nền thất bại, quét nhắc nhở, và sao lưu: tuổi của bản sao lưu, lần khoan khôi phục gần nhất, phiên bản bucket, dung lượng đĩa, bản phát hành và các migration của nó, kiểm tra cập nhật, HTTPS và các bộ nối. Cảnh báo quản trị được liệt kê trong **Quản trị → Cảnh báo** và đến từng quản trị viên qua các kênh họ đã chọn ([thông báo](/vi/admin/notifications/)); mỗi cái được giải quyết khi nguyên nhân của nó biến mất.
 
 ## Chỉ số
 

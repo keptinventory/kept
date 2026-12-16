@@ -57,6 +57,15 @@ Modificarlo nella sua pagina non lo completa; lo fa In arrivo.
 Per completarne diverse insieme, selezionale, poi **Accetta i nomi**. Le bozze senza nome, o con
 valori da confermare, restano da controllare.
 
+### Bozze da un'app collegata
+
+Un'[app collegata](/it/users/mcp-clients/), come un assistente che legge le email dei tuoi acquisti, può aggiungere
+oggetti come bozze con `draft_thing` invece di aggiungerli subito. Ognuno aspetta in In arrivo come
+un'acquisizione, con una riga che dice quale connessione l'ha aggiunto, e il negozio, la data, il
+prezzo e le note che ha letto. Controllali, poi **Accetta** per aggiungere l'oggetto con il suo
+acquisto, o **Scarta**. Finché non accetti, il suo acquisto non conta in **Statistiche**. La scheda mostra anche gli altri campi che ha impostato, come quantità, dimensioni, scadenza o tag, e rimanda alla pagina dell'oggetto per i campi propri del suo tipo. Una garanzia, un prestito o una pianificazione aggiunti a una bozza non risultano in scadenza e non mandano promemoria finché non la accetti. Ciò che
+un'app ha scritto appare come testo, esattamente come l'ha scritto.
+
 ## ID brevi ed etichette
 
 Dettagli completi: [ID brevi ed etichette](/it/users/short-ids/).

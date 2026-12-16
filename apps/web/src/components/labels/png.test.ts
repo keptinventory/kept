@@ -9,12 +9,13 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { hasQr, LABEL_STOCKS, labelStock } from '@kept/shared';
 import { encode } from 'uqr';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { LabelCellContent } from '@/api/capture/types';
 import { readPrintedCode } from '@/camera/printed-code/recognise';
 import { drawText, plane } from '@/test/font-raster';
 import { loadMono, loadSans } from '@/test/printed-code-glyphs';
-import { drawLabel, type LabelContext, labelPixelSize } from './png';
+import { drawLabel, type LabelContext, labelPixelSize, labelPngs } from './png';
+import { resetPrintPlace, setPrintPlace } from './print-place';
 import { qrMatrix } from './qr';
 
 const require = createRequire(import.meta.url);
@@ -159,12 +160,66 @@ describe('drawLabel', () => {
     expect(name?.x).toBeGreaterThan(texts[0]?.x ?? 0);
   });
 
+  it('with "Print the place" off, writes the code and the name, not the place (#695)', () => {
+    const stock = labelStock('thermal_50x30');
+    const { width, height } = labelPixelSize(stock);
+    const on = raster(width, height);
+    drawLabel(on.ctx, stock, label(), qrMatrix(encode, label().url));
+    expect(on.texts.map((t) => t.text).join(' ')).toContain('Garage › Shelf A');
+    const off = raster(width, height);
+    drawLabel(off.ctx, stock, label(), qrMatrix(encode, label().url), false);
+    const written = off.texts.map((t) => t.text);
+    expect(written[0]).toBe('7KQ‑4MZ');
+    expect(written.join(' ')).not.toContain('Garage');
+    expect(written.join(' ')).toContain(label().name);
+  });
+
   it('prints only the QR and the code on the compact stock', () => {
     const stock = labelStock('a4_65_38x21');
     const { width, height } = labelPixelSize(stock);
     const { ctx, texts } = raster(width, height);
     drawLabel(ctx, stock, label(), qrMatrix(encode, label().url));
     expect(texts.map((t) => t.text)).toEqual(['7KQ‑4MZ']);
+  });
+});
+
+describe('labelPngs', () => {
+  afterEach(() => {
+    resetPrintPlace();
+    vi.unstubAllGlobals();
+  });
+
+  /** Makes the PNGs on stand-in canvases; the text each one was written, label by label. */
+  async function pngTexts(stock: ReturnType<typeof labelStock>, labels: LabelCellContent[]) {
+    const { width, height } = labelPixelSize(stock);
+    const written: Text[][] = [];
+    vi.stubGlobal('document', {
+      createElement: () => {
+        const r = raster(width, height);
+        written.push(r.texts);
+        return {
+          width: 0,
+          height: 0,
+          getContext: () => r.ctx,
+          toBlob: (done: (b: Blob | null) => void) =>
+            done(new Blob(['png'], { type: 'image/png' })),
+        };
+      },
+    });
+    const files = await labelPngs(stock, labels);
+    expect(files.map((f) => f.name)).toEqual(labels.map((l) => `kept-${l.code}.png`));
+    return written.map((texts) => texts.map((t) => t.text).join(' '));
+  }
+
+  it('follows "Print the place": off, the PNGs leave the place out (#695)', async () => {
+    const stock = labelStock('thermal_50x30');
+    const [on] = await pngTexts(stock, [label()]);
+    expect(on).toContain('Garage › Shelf A');
+    setPrintPlace(false);
+    const [off] = await pngTexts(stock, [label()]);
+    expect(off).not.toContain('Garage');
+    expect(off).toContain('7KQ‑4MZ');
+    expect(off).toContain(label().name);
   });
 });
 

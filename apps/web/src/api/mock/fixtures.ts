@@ -60,6 +60,8 @@ export type MockState = {
     settings: AdminSettings;
     jobs: FailedJob[];
     alerts: AdminAlert[];
+    /** No instance admin would hear an alert now (#612); false when unset. */
+    nobodyTold?: boolean;
     status: AdminStatus;
   };
   /** Places, things, registries, search, files, trash, home (api/inventory/mock). */

@@ -1,5 +1,6 @@
 /**
- * "Turn places into boxes" and "Order of the places here", loaded on demand (#270): their chunk
+ * "Turn places into boxes", "Order of the places here" and the location's "Order of the floors"
+ * (#694), loaded on demand (#270): their chunk
  * (vite.config.ts ON_DEMAND_ENTRIES: ./sub-places.tsx) is out of the precache, fetched the first
  * time one opens, then kept by the service worker. Both need a connection anyway; offline before
  * that, the sheet says so.
@@ -8,9 +9,9 @@ import { useLingui } from '@lingui/react/macro';
 import { lazy, Suspense } from 'react';
 import { Notice } from '@/components/page';
 import { Sheet } from './sheet';
-import type { SubPlacesProps } from './sub-places';
+import type { FloorOrderProps, SubPlacesProps } from './sub-places';
 
-function Unavailable({ onClose }: SubPlacesProps) {
+function Unavailable({ onClose }: { onClose: () => void }) {
   const { t } = useLingui();
   return (
     <Sheet isOpen onOpenChange={(o) => !o && onClose()} title={t`Places inside`}>
@@ -27,6 +28,11 @@ const LazyBoxes = lazy(() =>
 const LazyOrder = lazy(() =>
   import('./sub-places')
     .then((m) => ({ default: m.OrderSheet }))
+    .catch(() => ({ default: Unavailable })),
+);
+const LazyFloorOrder = lazy(() =>
+  import('./sub-places')
+    .then((m) => ({ default: m.FloorOrderSheet }))
     .catch(() => ({ default: Unavailable })),
 );
 
@@ -46,6 +52,16 @@ export function OrderSheet({ isOpen, ...props }: SubPlacesProps & { isOpen: bool
   return (
     <Suspense fallback={null}>
       <LazyOrder {...props} />
+    </Suspense>
+  );
+}
+
+/** A location's "Order of the floors" (#694), mounted while open. */
+export function FloorOrderSheet({ isOpen, ...props }: FloorOrderProps & { isOpen: boolean }) {
+  if (!isOpen) return null;
+  return (
+    <Suspense fallback={null}>
+      <LazyFloorOrder {...props} />
     </Suspense>
   );
 }

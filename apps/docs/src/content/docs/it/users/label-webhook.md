@@ -57,7 +57,7 @@ Un POST per stampa, in JSON. Un oggetto e un contenitore hanno la stessa forma, 
 | `url` | La pagina dell'oggetto o del posto in Kept |
 | `own_codes` | I tuoi codici su di esso, in ordine alfabetico; vuoto se non ce ne sono |
 | `name` | Il suo nome |
-| `path` | Dove si trova: prima il nome del luogo, poi i posti e i contenitori sopra di esso |
+| `path` | Dove si trova: prima il nome del luogo, poi i posti e i contenitori sopra di esso. Inviato sempre, qualunque cosa dica **Stampa il posto**; il tuo modello decide se stamparlo |
 | `location` | `id` e `name` del luogo |
 | `copies` | Quante stamparne, da 1 a 99 |
 | `params` | I parametri che hai impostato, così come sono; `{}` se non ce ne sono |

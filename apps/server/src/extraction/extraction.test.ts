@@ -1,7 +1,7 @@
 import type { LanguageModelV4CallOptions } from '@ai-sdk/provider';
 import { newId } from '@kept/shared';
 import { MockLanguageModelV4 } from 'ai/test';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { fixture, type TestFiles, testFiles, uniqueJpeg, upload } from '../../test/files.js';
@@ -53,7 +53,7 @@ const keyring = new Map([[1, MASTER.key]]);
 const silent = { warn: () => {}, info: () => {}, error: () => {} };
 let answers: Record<string, MockAnswer> = {};
 let overrides: Partial<AiRuntime> = {};
-const resent: { id: string; at: Date }[] = [];
+const resent: { id: string; at: Date; carry?: { handBacks: number; spent: number } }[] = [];
 
 const deps = (): ExtractionJobDeps => ({
   pools: db.pools,
@@ -66,8 +66,8 @@ const deps = (): ExtractionJobDeps => ({
       ),
   },
   files,
-  sendLater: async (_client, id, at) => {
-    resent.push({ id, at });
+  sendLater: async (_client, id, at, carry) => {
+    resent.push({ id, at, ...(carry ? { carry } : {}) });
   },
   log: silent,
   cropToPaper: true,
@@ -1475,6 +1475,216 @@ describe('pauses, retries and failures', () => {
     expect(await run(bruce, id)).toEqual({ status: 'skipped', why: 'missing' });
     expect((await extraction(id))?.status).toBe('queued');
     expect(await calls(id)).toEqual([]);
+  });
+
+  describe('when Kept stops (#688)', () => {
+    /** A provider that answers nothing until the call is aborted. */
+    function hanging() {
+      const asked: LanguageModelV4CallOptions[] = [];
+      overrides = {
+        modelFactory: () =>
+          new MockLanguageModelV4({
+            doGenerate: (options) => {
+              asked.push(options);
+              return new Promise<never>((_, reject) => {
+                const signal = options.abortSignal;
+                const stop = () =>
+                  reject(signal?.reason ?? new DOMException('aborted', 'AbortError'));
+                if (signal?.aborted) stop();
+                else signal?.addEventListener('abort', stop, { once: true });
+              });
+            },
+          }),
+      };
+      return asked;
+    }
+
+    it('a photo being read is handed back: queued, sent again, the call settled', async () => {
+      const { id, key } = await queued();
+      const asked = hanging();
+      const stopping = new AbortController();
+      const reading = runExtraction(
+        { ...deps(), stopping: stopping.signal },
+        { userId: louis.userId, mfa: false },
+        id,
+        job(0),
+      );
+      await vi.waitFor(() => expect(asked).toHaveLength(1));
+      const at = Date.now();
+      stopping.abort();
+      expect(await reading).toEqual({ status: 'handed_back' });
+      expect(await extraction(id)).toMatchObject({
+        status: 'queued',
+        status_reason: 'interrupted',
+        llm_call_id: null,
+        result: null,
+      });
+      expect(resent).toHaveLength(1);
+      expect(resent[0]?.id).toBe(id);
+      expect(resent[0]?.at.getTime()).toBeGreaterThanOrEqual(at - 1000);
+      expect(resent[0]?.at.getTime()).toBeLessThanOrEqual(Date.now());
+      // The cut call: one sent row, settled, its leases let go, the provider not blamed.
+      expect(await calls(id)).toMatchObject([
+        { sent: true, outcome: 'timeout', error_code: 'interrupted', attempt: 1 },
+      ]);
+      expect(await own(db, 'SELECT lease_key FROM public.ai_leases')).toEqual([]);
+      expect(
+        await own(
+          db,
+          'SELECT 1 FROM public.ai_breakers WHERE cardinality(recent_errors) > 0 OR reason IS NOT NULL',
+        ),
+      ).toEqual([]);
+      // The next process reads it at once: a fresh job, no stale wait, its attempts unspent.
+      overrides = {};
+      answers[key] = { output: thingAnswer() };
+      expect((await run(louis, id, job(0))).status).toBe('succeeded');
+    });
+
+    it('a photo claimed after the stop began is not sent', async () => {
+      const { id } = await queued();
+      const asked = hanging();
+      const stopping = new AbortController();
+      stopping.abort();
+      expect(
+        await runExtraction(
+          { ...deps(), stopping: stopping.signal },
+          { userId: louis.userId, mfa: false },
+          id,
+          job(0),
+        ),
+      ).toEqual({ status: 'handed_back' });
+      expect(asked).toHaveLength(0);
+      expect(await calls(id)).toEqual([]);
+      expect(await extraction(id)).toMatchObject({
+        status: 'queued',
+        status_reason: 'interrupted',
+      });
+      expect(resent.map((r) => r.id)).toEqual([id]);
+    });
+
+    it('a stop between the claim and the parts reads no file and sends nothing', async () => {
+      const { id } = await queued();
+      const asked = hanging();
+      const stopping = new AbortController();
+      let reads = 0;
+      const watched = {
+        ...files,
+        blobs: {
+          ...files.blobs,
+          stream: (key: string) => {
+            reads += 1;
+            return files.blobs.stream(key);
+          },
+        },
+      } as typeof files;
+      // The stop fires as the claim commits, before the blob reads (or a floor plan's page).
+      const app = db.pools.app;
+      const pools = {
+        ...db.pools,
+        app: new Proxy(app, {
+          get(target, prop, receiver) {
+            const v = Reflect.get(target, prop, receiver);
+            if (prop !== 'connect') return typeof v === 'function' ? v.bind(target) : v;
+            return async () => {
+              const client = await target.connect();
+              const release = client.release.bind(client);
+              client.release = (...a: Parameters<typeof release>) => {
+                stopping.abort();
+                return release(...a);
+              };
+              return client;
+            };
+          },
+        }),
+      } as typeof db.pools;
+      expect(
+        await runExtraction(
+          { ...deps(), pools, files: watched, stopping: stopping.signal },
+          { userId: louis.userId, mfa: false },
+          id,
+          job(0),
+        ),
+      ).toEqual({ status: 'handed_back' });
+      expect(reads).toBe(0);
+      expect(asked).toHaveLength(0);
+      expect(await calls(id)).toEqual([]);
+      expect(await extraction(id)).toMatchObject({
+        status: 'queued',
+        status_reason: 'interrupted',
+      });
+    });
+
+    it('a hand-back keeps the attempts spent: the photo has no more retries in the next process', async () => {
+      const { id, key } = await queued();
+      const stopping = new AbortController();
+      stopping.abort();
+      // Handed back on its second attempt (retryCount 1).
+      await runExtraction(
+        { ...deps(), stopping: stopping.signal },
+        { userId: louis.userId, mfa: false },
+        id,
+        job(1),
+      );
+      expect(resent.map((r) => r.carry)).toEqual([{ handBacks: 1, spent: 1 }]);
+      // The next job is fresh to pg-boss (retryCount 0) but carries the attempt: its call is
+      // attempt 2, and a retryable failure on attempt 3 of 3 ends the read.
+      answers[key] = { error: { status: 500 } };
+      await expect(run(louis, id, { ...job(0), handBacks: 1, spent: 1 })).rejects.toBeInstanceOf(
+        RetryExtraction,
+      );
+      expect(await run(louis, id, { ...job(1), handBacks: 1, spent: 1 })).toMatchObject({
+        status: 'failed',
+        reason: 'provider_error',
+      });
+      expect((await calls(id)).map((c) => c.attempt)).toEqual([2, 3]);
+    });
+
+    it('a pause after a hand-back keeps the count and the attempts on the re-sent job', async () => {
+      const { id, key } = await queued();
+      answers[key] = { error: { status: 429, headers: { 'retry-after': '7' } } };
+      expect(await run(louis, id, { ...job(0), handBacks: 1, spent: 1 })).toMatchObject({
+        status: 'waiting_provider',
+        resent: true,
+      });
+      expect(resent.map((r) => r.carry)).toEqual([{ handBacks: 1, spent: 1 }]);
+    });
+
+    it('after three hand-backs a stop is an ordinary retryable failure', async () => {
+      const { id } = await queued();
+      const asked = hanging();
+      const stopping = new AbortController();
+      const reading = runExtraction(
+        { ...deps(), stopping: stopping.signal },
+        { userId: louis.userId, mfa: false },
+        id,
+        { ...job(0), handBacks: 3, spent: 0 },
+      );
+      await vi.waitFor(() => expect(asked).toHaveLength(1));
+      stopping.abort();
+      await expect(reading).rejects.toBeInstanceOf(RetryExtraction);
+      expect(resent).toEqual([]);
+      expect(await extraction(id)).toMatchObject({
+        status: 'queued',
+        status_reason: 'interrupted',
+      });
+      // On the last attempt it fails, saying why.
+      const again = runExtraction(
+        { ...deps(), stopping: stopping.signal },
+        { userId: louis.userId, mfa: false },
+        id,
+        { ...job(2), handBacks: 3, spent: 0 },
+      );
+      expect(await again).toMatchObject({ status: 'failed', reason: 'interrupted' });
+    });
+
+    it('a crash hands nothing back: a running read is left alone until the job could expire', async () => {
+      const { id } = await queued();
+      // A worker that died mid-call: the row says running, nothing was sent again.
+      await own(db, `UPDATE public.extractions SET status = 'running' WHERE id = $1`, [id]);
+      expect(await run(louis, id, job(0))).toEqual({ status: 'skipped', why: 'not_runnable' });
+      expect(await calls(id)).toEqual([]);
+      expect(resent).toEqual([]);
+    });
   });
 });
 

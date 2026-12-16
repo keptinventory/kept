@@ -11,6 +11,7 @@ import {
   type Tenant,
   userEmail,
 } from '../../test/tenancy.js';
+import { markRelay } from '../notify/channels.js';
 import type {
   ChannelMessage,
   ChannelSender,
@@ -442,6 +443,34 @@ describe('recipients', () => {
         .sort((a, b) => a.user_id.localeCompare(b.user_id))
         .map((d) => ({ ...d, status: 'queued', not_before: null })),
     ]);
+  });
+
+  it('a Discord or Slack webhook its service said is gone is not routed to; one failing for another reason still is (#611)', async () => {
+    const chat = async (kind: 'discord' | 'slack') =>
+      (
+        await own<{ id: string }>(
+          `INSERT INTO public.notification_channels (user_id, kind, display_host, config_ciphertext,
+                                                     key_version)
+           VALUES ($1, $2, 'x', '{"v": 1}', 1) RETURNING id`,
+          [ibrahim.userId, kind],
+        )
+      )[0]?.id as string;
+    const gone = await chat('discord');
+    const busy = await chat('discord');
+    const slack = await chat('slack');
+    await markRelay(db.pools, gone, { ok: false, error: 'webhook_gone' });
+    await markRelay(db.pools, busy, { ok: false, error: 'rate_limited' });
+    await markRelay(db.pools, slack, { ok: false, error: 'webhook_gone' });
+    await markRelay(db.pools, slack, { ok: true });
+    const lent = await loan(drill, ibrahim.userId, murdock, plus(-2));
+    await runScan({ ...deps(), channels: { discord: recorder(), slack: recorder() } });
+    const routed = await own<{ channel_id: string }>(
+      `SELECT d.channel_id FROM public.reminder_deliveries d
+         JOIN public.reminder_occurrences o ON o.id = d.occurrence_id
+        WHERE o.source_id = $1`,
+      [lent],
+    );
+    expect(routed.map((r) => r.channel_id).sort()).toEqual([busy, slack].sort());
   });
 
   it('a user who hid Lending gets no loan reminder, and still gets the rest (0056)', async () => {

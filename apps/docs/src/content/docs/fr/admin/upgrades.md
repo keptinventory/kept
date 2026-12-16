@@ -17,6 +17,14 @@ docker compose up -d
 Votre propre compilation à partir d'une copie du dépôt plutôt : `git pull`, `docker build -t kept:local .`, puis
 `docker compose up -d` avec `KEPT_IMAGE=kept:local`.
 
+Une réponse de l'assistant, une photo en cours de lecture ou un lot d'alias qui attend l'IA quand Kept
+s'arrête est rendu, pas perdu : la nouvelle version le reprend dès qu'elle tourne, et la réponse
+continue depuis sa dernière étape. Seul un plantage (le conteneur tué, l'hôte privé de courant) laisse
+ce travail en attente jusqu'à l'expiration de sa tâche, jusqu'à environ 15 minutes pour une réponse. Le
+service `kept` de `compose.yaml` donne à Kept 40 secondes pour s'arrêter (`stop_grace_period`), et non
+les 10 habituelles de Docker : un autre travail, comme une sauvegarde, peut prendre jusqu'à
+30 secondes pour se terminer. Si vous gardez votre propre fichier compose, ajoutez la même ligne.
+
 Une version peut aussi modifier `compose.yaml` ; ses notes l'indiquent. Téléchargez le fichier de la version par-dessus le vôtre
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, ou
 `compose.full.yaml` si vous utilisez celui-là) ; `.env` reste tel quel.
@@ -143,6 +151,12 @@ Kept enregistre les migrations de chaque version dans la base de données et vé
 De la 1.14.4 à la 1.14.3 : la carte de la 1.14.3 a un minimum de 1 m. Une pièce de moins de 1 m de côté conserve sa taille
 jusqu'à ce que quelqu'un appuie sur **Terminé** dans **Organiser**, ce qui l'enregistre à 1 m (ou refuse, si cela la fait
 chevaucher la pièce suivante). Pour conserver ces tailles, n'organisez pas la carte tant que vous n'êtes pas revenu à la 1.14.4.
+
+De la 1.14.15 à la 1.14.14 : la 1.14.14 connaît six types de canaux, sans Discord ni Slack. Sa page
+**Paramètres → Moi → Notifications** ne peut pas afficher un canal Discord ou Slack : elle ne se
+charge donc pas pour qui en a un, et ces canaux n’envoient rien. Avant de revenir en arrière,
+demandez à chaque personne d’y retirer ses canaux Discord et Slack ; elle pourra les rajouter en
+1.14.15.
 
 ## Mises à niveau majeures de Postgres
 

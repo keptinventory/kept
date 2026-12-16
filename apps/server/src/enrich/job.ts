@@ -26,11 +26,17 @@
  *    - a retryable failure → thrown while pg-boss retries remain; after them, and for a final
  *      failure (`truncated`, `schema_invalid`…), the batch is skipped and counted, and the run
  *      continues with the next.
+ * 4. **Kept stopping** (#688, `stopping`): the call is aborted and settled, or not made, and the
+ *    same batch is sent again for now, for the next process to take at once, with the attempts
+ *    it spent and the chain's hand-back count (jobs/hand-back.ts; past MAX_HAND_BACKS a stop is a
+ *    retryable failure). The count is also the run state's `handBacks`: a job of the chain with a
+ *    lower one (pg-boss's retry of the job that handed back) stops as superseded. Nothing of this
+ *    run is written after the hand-back. A crash still waits for the job's expiry.
  */
 import { aliasSuggestionField, can, newId, normalize, type Role } from '@kept/shared';
 import type pg from 'pg';
 import { FOREVER } from '../ai/breaker.js';
-import { type CallResult, callModel } from '../ai/call.js';
+import { type CallResult, callModel, isInterrupted } from '../ai/call.js';
 import type { AiDeps } from '../ai/routes.js';
 import { actorOf } from '../audit/actor.js';
 import { auditedMany } from '../audit/audited.js';
@@ -40,6 +46,14 @@ import { type Scope, type Tx, withScope } from '../db/scope.js';
 import { cleanAliases, scriptAliases } from '../extraction/checks.js';
 import { languagesOf } from '../extraction/job.js';
 import { defineJob, type JobDefinition, type JobMeta } from '../jobs/boss.js';
+import {
+  attemptOf,
+  attemptsSpent,
+  type HandBackData,
+  MAX_HAND_BACKS,
+  retriesLeft,
+  withHandBacks,
+} from '../jobs/hand-back.js';
 import { heldTransactionSeconds, JOB_POLICIES } from '../jobs/policies.js';
 import type { SystemJobDeps } from '../jobs/system.js';
 import { type PendingThing, pendingThings, planCall } from './estimate.js';
@@ -55,7 +69,7 @@ import {
 
 export const ENRICH_JOB = 'enrich-aliases';
 
-export type EnrichJobData = { runId: string; jobId: string; after?: string | null };
+export type EnrichJobData = { runId: string; jobId: string; after?: string | null } & HandBackData;
 
 /** `import_runs.inspect.enrich`: where a run's enrichment stands. */
 export type EnrichState = {
@@ -74,6 +88,8 @@ export type EnrichState = {
   reason: string | null;
   startedAt: string;
   updatedAt: string;
+  /** Hand-backs the chain has made as Kept stopped (#688); absent before the first. */
+  handBacks?: number;
 };
 
 export type EnrichJobDeps = {
@@ -83,6 +99,8 @@ export type EnrichJobDeps = {
    * for when its pause ends. */
   send: (client: pg.ClientBase, data: EnrichJobData, startAfter: Date) => Promise<void>;
   log: { info: (obj: object, msg: string) => void; error: (obj: object, msg: string) => void };
+  /** Aborted when Kept begins a graceful stop (#688): the batch is handed back. */
+  stopping?: AbortSignal;
 };
 
 export type BatchOutcome =
@@ -90,7 +108,9 @@ export type BatchOutcome =
   | { status: 'done' | 'failed'; reason?: string }
   | { status: 'applied'; things: number; aliases: number; suggested: number; refused: number }
   | { status: 'skipped'; reason: string }
-  | { status: 'paused' | 'waiting'; until: Date; reason: string; resent: boolean };
+  | { status: 'paused' | 'waiting'; until: Date; reason: string; resent: boolean }
+  /** Kept is stopping (#688): the same batch sent again for the next process. */
+  | { status: 'handed_back' };
 
 /** Thrown for pg-boss to retry the batch. */
 export class RetryEnrichment extends Error {
@@ -155,6 +175,10 @@ async function claim(
     if (!run?.location_id) return { status: 'stopped', why: 'missing' } as const;
     const state = run.enrich;
     if (state?.jobId !== data.jobId) return { status: 'stopped', why: 'superseded' } as const;
+    // A job from before the chain's last hand-back: the one that hand-back sent runs the batch.
+    if ((data.handBacks ?? 0) < (state.handBacks ?? 0)) {
+      return { status: 'stopped', why: 'superseded' } as const;
+    }
     if (state.status === 'done' || state.status === 'failed') {
       return { status: 'stopped', why: 'not_running' } as const;
     }
@@ -188,9 +212,6 @@ async function claim(
     return { locationId: run.location_id, state: running, languages, things };
   });
 }
-
-const retriesLeft = (job: JobMeta | undefined) =>
-  job !== undefined && job.retryCount < job.retryLimit;
 
 type Answer = Map<number, Record<string, string[]>>;
 type AuditEvent = Parameters<typeof auditedMany>[1][number];
@@ -294,18 +315,45 @@ async function suggest(
   return true;
 }
 
+/** Step 4: Kept is stopping. The same batch again, for now, while the chain is still this one. */
+async function handBack(
+  deps: EnrichJobDeps,
+  scope: Scope,
+  data: EnrichJobData,
+  job: JobMeta | undefined,
+): Promise<BatchOutcome> {
+  const carry = { handBacks: (data.handBacks ?? 0) + 1, spent: attemptsSpent(job) };
+  const resent = await withScope(deps.pools.app, scope, async (_tx, client) => {
+    const run = await readEnrichRun(client, data.runId, true);
+    if (!run?.enrich || run.enrich.jobId !== data.jobId) return false;
+    await writeEnrichState(client, data.runId, { ...run.enrich, handBacks: carry.handBacks });
+    await deps.send(client, { ...data, ...carry }, new Date());
+    return true;
+  });
+  return resent ? { status: 'handed_back' } : { status: 'stopped', why: 'superseded' };
+}
+
 /** One batch of the chain `data.jobId`, in `scope`. */
 export async function runEnrichBatch(
   deps: EnrichJobDeps,
   scope: Scope,
   data: EnrichJobData,
-  job?: JobMeta,
+  given?: JobMeta,
 ): Promise<BatchOutcome> {
   const claimed = await claim(deps, scope, data);
   if ('status' in claimed) return claimed;
+  // What earlier hand-backs of this batch carried (#688).
+  const job = withHandBacks(given, data);
+  const handsBack = (data.handBacks ?? 0) < MAX_HAND_BACKS;
   const ai = deps.ai as AiDeps;
   const last = (claimed.things.at(-1) as PendingThing).id;
-  const next: EnrichJobData = { runId: data.runId, jobId: data.jobId, after: last };
+  // The next batch keeps the chain's hand-back count; its attempts start afresh.
+  const next: EnrichJobData = {
+    runId: data.runId,
+    jobId: data.jobId,
+    after: last,
+    ...(data.handBacks ? { handBacks: data.handBacks } : {}),
+  };
   const requestId = (job?.id ?? `enrich:${data.jobId}`).slice(0, 64);
   const state = claimed.state;
 
@@ -319,6 +367,8 @@ export async function runEnrichBatch(
     });
     if (!resolved) {
       result = null;
+    } else if (deps.stopping?.aborted && handsBack) {
+      return await handBack(deps, scope, data, job);
     } else {
       const call = planCall(resolved, claimed.things, claimed.languages);
       result = await callModel<Answer>(rt, {
@@ -339,8 +389,9 @@ export async function runEnrichBatch(
         expectedOutputTokens: call.expectedOutputTokens,
         promptVersion: ENRICH_PROMPT_VERSION,
         requestId,
-        attempt: Math.min(20, (job?.retryCount ?? 0) + 1),
+        attempt: attemptOf(job),
         jobId: job?.id ?? data.jobId,
+        ...(deps.stopping ? { signal: deps.stopping } : {}),
       });
     }
   } catch (e) {
@@ -355,6 +406,8 @@ export async function runEnrichBatch(
     };
   }
 
+  // Cut short by the stop: the call is settled, and the next process sends this batch again.
+  if (result && isInterrupted(result) && handsBack) return handBack(deps, scope, data, job);
   if (result === null) {
     await withScope(deps.pools.app, scope, (_tx, client) =>
       writeEnrichState(client, data.runId, { ...state, status: 'failed', reason: 'no_provider' }),
@@ -416,6 +469,8 @@ export async function runEnrichBatch(
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const counted = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 100;
+
 /** The `enrich-aliases` job, aggregated by jobs/portability.ts. */
 export function enrichJobs(deps: SystemJobDeps): JobDefinition[] {
   return [
@@ -451,12 +506,15 @@ export function enrichJobs(deps: SystemJobDeps): JobDefinition[] {
               await send(c, ENRICH_JOB, next, { startAfter });
             },
             log: deps.log,
+            ...(deps.stopping ? { stopping: deps.stopping } : {}),
           },
           scope,
           {
             runId: d.runId.toLowerCase(),
             jobId: d.jobId.toLowerCase(),
             after: d.after?.toLowerCase() ?? null,
+            ...(counted(d.handBacks) ? { handBacks: d.handBacks } : {}),
+            ...(counted(d.spent) ? { spent: d.spent } : {}),
           },
           job,
         );

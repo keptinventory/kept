@@ -276,6 +276,7 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
         }
       : null,
     size: t.size ?? null,
+    archivedLabels: archivedLabelsOf(inv, t.archivedCustom),
     ...rowOf(inv, t),
     brand: brandOf(inv, t.brand),
     isContainer: t.isContainer || contents.length > 0,
@@ -288,6 +289,30 @@ export function viewOf(inv: InventoryState, t: StoredThing): ThingView {
     }),
     ...inv.step4?.view(t),
   };
+}
+
+/**
+ * Each archived value's name, as the server gives it (#709, things/view.ts): the one name every
+ * type's field of that key carries (a label, or a built-in's key to translate), else none.
+ */
+function archivedLabelsOf(
+  inv: InventoryState,
+  archived: Record<string, unknown>,
+): NonNullable<ThingView['archivedLabels']> {
+  const out: NonNullable<ThingView['archivedLabels']> = {};
+  for (const key of Object.keys(archived)) {
+    const names = new Set(
+      inv.types.flatMap((x) => x.fields.filter((f) => f.key === key).map((f) => f.label)),
+    );
+    const [only] = names;
+    out[key] =
+      names.size !== 1
+        ? { label: null, labelKey: null }
+        : only
+          ? { label: only, labelKey: null }
+          : { label: null, labelKey: key };
+  }
+  return out;
 }
 
 /** A place's photos in their order (#435), as the server orders them: by sort. */
@@ -513,6 +538,7 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     shortCode: place.shortCode,
     code: c.codes[0] ?? null,
     things: inv.things.filter((t) => t.placeId === c.id && !t.deletedAt).length,
+    places: inv.places.filter((x) => x.parentId === c.id && !x.deletedAt).length,
   }));
   const { compartmentName, codePattern, orientation, templateId: _t, ...size } = p.layout;
   return {
@@ -523,17 +549,23 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     compartmentName,
     codePattern,
     compartments: compartments.sort((a, b) => a.n - b.n),
+    trashed: compartmentsOf(inv, p.id, grid, true).map(({ c }) => ({
+      id: c.id,
+      n: Math.max(c.n, ...c.parts.map((x) => x.n)),
+    })),
   };
 }
 
-/** Furniture's live compartments, with the rules' view of each. */
+/** Furniture's live compartments (or, `trashed`, those in the trash on their own, whose cells are
+ * holes), with the rules' view of each. */
 export function compartmentsOf(
   inv: InventoryState,
   furnitureId: string,
   grid: { columns: number; rows: number },
+  trashed = false,
 ) {
   return inv.places
-    .filter((k) => k.parentId === furnitureId && !k.deletedAt && k.cell)
+    .filter((k) => k.parentId === furnitureId && !!k.deletedAt === trashed && k.cell)
     .map((place) => ({
       place,
       c: compartmentOf(

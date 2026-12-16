@@ -370,12 +370,37 @@ describe('the nightly job', () => {
     await asOwner(db, (c) =>
       c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`),
     );
+    // An instance admin with a phone (#612): the alert reaches it through the job's senders.
+    const pushed: string[] = [];
+    await asOwner(db, async (c) => {
+      await c.query(
+        'INSERT INTO public.instance_admins (user_id) VALUES ($1) ON CONFLICT DO NOTHING',
+        [ibrahim.userId],
+      );
+      await c.query(
+        `INSERT INTO public.notification_channels (user_id, kind) VALUES ($1, 'webpush')`,
+        [ibrahim.userId],
+      );
+      await c.query(
+        `INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth)
+         VALUES ($1, 'https://push.example.test/no-owner-login', 'k', 'a')`,
+        [ibrahim.userId],
+      );
+    });
     const jobWith = (rawEnv: Record<string, string>) =>
       systemJobs({
         ...jobDeps,
         pools: db.pools,
         files,
         backup: { ...backupConfig(rawEnv, restic), ownerUrl: null },
+        channels: {
+          webpush: {
+            send: async (_target, _to, message) => {
+              if (message.mode === 'alert') pushed.push(String(message.details.error));
+              return { status: 'sent' };
+            },
+          },
+        },
       }).find((j) => j.name === 'backup');
     // Not set up: nothing, and no failing job every night.
     const idle = jobWith({});
@@ -392,6 +417,7 @@ describe('the nightly job', () => {
     await expect(set.handler(null)).resolves.toBeUndefined();
     // The mail says when the last good one finished, not "no backup has succeeded yet".
     expect(await alerts()).toEqual([['backup_no_owner_login', lastOk]]);
+    expect(pushed).toEqual(['backup_no_owner_login']);
     expect(restic.calls).toEqual([]);
     // No longer set up: the alert has nothing left to fail, so it resolves.
     await idle.handler(null);
@@ -399,6 +425,11 @@ describe('the nightly job', () => {
     await asOwner(db, async (c) => {
       await c.query(`DELETE FROM public.admin_alerts WHERE kind = 'backup_failed'`);
       await c.query(`DELETE FROM public.instance_settings WHERE key = 'backup_metrics'`);
+      await c.query(`DELETE FROM public.push_subscriptions WHERE user_id = $1`, [ibrahim.userId]);
+      await c.query(
+        `DELETE FROM public.notification_channels WHERE user_id = $1 AND kind = 'webpush'`,
+        [ibrahim.userId],
+      );
     });
   });
 

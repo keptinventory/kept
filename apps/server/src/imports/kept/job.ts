@@ -27,6 +27,7 @@ import {
   type Known,
   NOT_APPLIED,
   needsOrder,
+  openImportedDrafts,
   REGISTRY_ENTITIES,
   type Row,
   rememberSourceId,
@@ -61,7 +62,8 @@ import { clearRunKey, readSecrets, sealedKeyOf, writeSecrets } from './secrets.j
 // After the rows: the secrets (only with the passphrase given, D68), in one transaction that also
 // clears the sealed key; then the history in batches through kept.import_history(), each
 // its own short transaction (it may create audit partitions); then every thing without a label
-// gets one, the run is done, its key cleared and its archive deleted.
+// gets one, every draft its Inbox item again (apply.ts openImportedDrafts, #730), the run is done,
+// its key cleared and its archive deleted.
 //
 // One `import.run` audit event per chunk, as the person, with the things made as its subjects,
 // and a last one with the totals.
@@ -489,6 +491,8 @@ async function finish(s: Session): Promise<void> {
     const run = await readState(client, s.runId, true);
     if (run?.status !== 'running') throw new Stop();
     const labelled = await ensurePrimaryCodes(client, s.locationId);
+    // The drafts' Inbox items, opened again here (#730): the run's id is their batch.
+    const drafts = await openImportedDrafts(client, s.locationId, s.runId);
     await clearRunKey(client, s.runId);
     await client.query(
       `UPDATE public.import_runs
@@ -514,6 +518,7 @@ async function finish(s: Session): Promise<void> {
         secrets_skipped: s.totals.secretsSkipped,
         history: s.totals.history,
         history_dropped: s.totals.historyDropped,
+        ...(drafts > 0 ? { drafts } : {}),
       },
       requestId: `import:${s.runId}`,
     });

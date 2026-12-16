@@ -10,7 +10,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 ## Inventario
 
 - **[Ubicaciones, habitaciones y cajas](/es/users/locations/)**: hogares, garajes, unidades de almacenamiento; lugares
-  dentro de lugares. Mover una caja y lo que contiene también se mueve. Un árbol de ubicaciones que puedes ampliar, colapsar o mantener al lado de la página también en una ventana más estrecha (nunca en un teléfono), y que conserva su sitio de una página a otra.
+  dentro de lugares. Mover una caja y lo que contiene también se mueve. Un árbol de ubicaciones que puedes ampliar, colapsar o mantener al lado de la página también en una ventana más estrecha (nunca en un teléfono), y que conserva su sitio de una página a otra. Arrastra objetos sobre un lugar o una caja del árbol para moverlos, varios a la vez con Seleccionar. Los códigos de un lugar tirado quedan libres de inmediato.
 - **[Ocultar Personal](/es/users/locations/#ocultar-personal)**: quita tu ubicación Personal del
   menú, Inicio, listas y búsqueda, y muestra de nuevo cuando quieras.
 - **[La posición de una ubicación](/es/users/locations/#su-posición)**: desde el teléfono o
@@ -18,7 +18,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[El icono de una ubicación](/es/users/locations/#su-icono)**: uno para cada ubicación, de los
   iconos de los tipos, en el menú, en Inicio y en cada lista. Sin uno, el del tipo.
 - **[Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)**: una estantería cúbica o
-  una cómoda, cada compartimento su propio lugar. Ponlo de lado, fusiona o divide
+  una cómoda, cada compartimento su propio lugar. Ponlo de lado, cambia su distribución, fusiona o divide
   compartimentos; sus etiquetas siguen funcionando. Tus plantillas tienen imagen, enlace del producto y medidas exteriores; copia una o deja que una app de IA la cree.
 - **[Bastidores](/es/users/locations/#bastidores)**: un bastidor de servidor en unidades de rack
   (U), con lo que ocupa cada unidad, en su página y en el mapa. Se rechazan dos equipos en una
@@ -29,6 +29,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
   papelera de la que puedes restaurar. **Detalles** muestra solo los campos que tienen
   un valor; quien puede editar sigue viendo **Tamaño**, para añadirlo.
+- **[Notas en Markdown](/es/users/things/#notas)**: títulos, listas, tablas y enlaces en las notas de
+  un objeto, con **Vista previa** mientras escribes; el Markdown de Homebox llega tal como era.
 - **[Mover escaneando](/es/users/everyday-use/#mover-objetos)**: en **Mover**, **Escanear una etiqueta** lee el
   estante o la caja de destino; la × de cada campo empieza una búsqueda nueva.
 - **[Anterior y siguiente](/es/users/things/)**: en la página de un objeto, recorre los objetos del
@@ -38,6 +40,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Suelta para añadir](/es/users/photos-paperwork/)**: arrastra fotos y archivos a la página de un objeto; las fotos van a sus fotos, los demás archivos a Documentación.
 - **[Compras](/es/users/things/)**: cuándo y dónde se compró un objeto, el precio, el total e impuesto del
   recibo, y sus recibos, editados desde la página del objeto.
+- **[Tu propio orden](/es/users/locations/)**: pon los lugares dentro de un lugar, y los pisos de una ubicación, en el orden que elijas: arrástralos, o usa las flechas arriba y abajo junto a cada uno. El mapa apila los pisos en ese orden.
 - **[Fotos de portada para lugares](/es/users/locations/)**: una habitación, un mueble o un compartimento muestra su propia foto en la cuadrícula, en la búsqueda y en el mapa.
 - **[Fotos de habitaciones](/es/users/room-photos/)**: fotografía una habitación, un armario o un estante; Kept muestra
   lo que contiene como borradores para que confirmes. Necesita un proveedor de IA.
@@ -56,7 +59,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Gráfico](/es/users/graph/)**: los lugares, cajas y objetos de una ubicación en 2D o 3D.
 - **[IDs cortos y etiquetas](/es/users/short-ids/)**: un ID corto y un código QR en cada caja; escanea uno
   para abrirlo. Rolos de etiquetadora o hojas de oficina. El código QR contiene el enlace o **Solo el
-  código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. Módulo: Etiquetas y códigos QR.
+  código**, un código QR más pequeño para etiquetas pequeñas que lee el escáner de Kept. Tus propias plantillas de hoja y la calibración de una impresora con página de prueba. **Imprimir el lugar** se puede desactivar para objetos que cambian de sitio. Módulo: Etiquetas y códigos QR.
 - **[Imprimir a un webhook](/es/users/label-webhook/)**: **Imprimir** envía los datos de una etiqueta a una dirección que configuras, por ejemplo un script que maneja tu impresora, en lugar de abrir el diálogo de impresión del navegador. Una etiqueta por impresión. Módulo: Etiquetas y códigos QR.
 - **[Sesiones de escaneo](/es/users/scanning-sessions/)**: cuenta una estantería, empaqueta una caja,
   mueve una pila, un escaneo tras otro.
@@ -75,11 +78,11 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Mudanza de casa](/es/users/moving/)**: cajas numeradas, una etiqueta y una hoja de contenido para cada
   una, seguidas en la furgoneta, desempacadas mediante escaneo. Funciona sin conexión. Módulo: Mudanza de casa.
 - **[Recordatorios y notificaciones](/es/users/reminders/)**: garantías, servicios, documentos, préstamos y
-  bajo stock, en la app, por correo, notificación push, ntfy, Telegram y una fuente de calendario.
-  Módulo: Recordatorios.
+  bajo stock, en la app, por correo, notificación push, ntfy, Telegram, Discord, Slack y una fuente de calendario.
+  Las alertas de administración llegan a cada administrador de la instancia por los canales que elija. Módulo: Recordatorios.
 - **Objetos que se te acaban**: un mínimo por objeto; avisa cuando se agota. Módulo: Objetos que se te acaban.
 - **[Vehículos y máquinas](/es/users/vehicles/)**: lecturas, servicios, combustible y costos de funcionamiento.
-  Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Módulo: Vehículos, Combustible.
+  Odómetros en km o mi, con Cambiar unidad para cambiar el nombre o convertir las lecturas. Una app de IA también registra un llenado: la estación, cuándo fue, un llenado saltado y una nota ([`log_fuel`](/es/users/mcp-clients/#las-herramientas)). Módulo: Vehículos, Combustible.
 - **Contraseñas y códigos**: campos secretos, ocultos hasta que alguien autorizado revela uno, y registrado.
   Módulo: Contraseñas y códigos.
 - **[Informes de condición](/es/users/condition-reports/)**: entrada y salida, habitación por habitación,
@@ -126,7 +129,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Claude y otras aplicaciones de IA](/es/users/mcp-clients/):** un servidor MCP en `/mcp`; una aplicación
   conectada permanece conectada hasta que la revoques. Un [token personal](/es/users/mcp-clients/#crea-un-token-personal)
   también lee y añade garantías, proveedores y etiquetas, enlaza objetos entre sí, añade y cambia horarios, y cambia el ciclo de vida de un objeto, como
-  hace la herramienta `change_lifecycle`. Módulo: Conectar ChatGPT o Claude.
+  hace la herramienta `change_lifecycle`. Una aplicación conectada también puede añadir objetos como borradores que esperan en la bandeja de entrada a que los aceptes, como compras leídas de tu correo. Módulo: Conectar ChatGPT o Claude.
 
 ## Funciona con
 

@@ -475,6 +475,7 @@ export function captureFixtures(meId: string): CaptureState {
         currency: { seen: '$', options: ['USD', 'CAD'] },
         receipt: {
           purchaseId: I.purchase.currency,
+          reviewState: 'draft',
           pages: [{ fileId: I.file.receiptPage, thumbUrl: null }],
           vendorSeen: 'Hardware Depot',
           total: '42.50',
@@ -512,6 +513,7 @@ export function captureFixtures(meId: string): CaptureState {
         createdByName: 'تاليا',
         receipt: {
           purchaseId: I.purchase.arReceipt,
+          reviewState: 'draft',
           pages: [{ fileId: cid(45), thumbUrl: null }],
           vendorSeen: 'بي تك',
           purchasedOn: '2026-09-20',
@@ -607,6 +609,7 @@ export function captureFixtures(meId: string): CaptureState {
         batchId: I.batch.garageShelves,
         receipt: {
           purchaseId: I.purchase.ace,
+          reviewState: 'draft',
           pages: [{ fileId: cid(53), thumbUrl: null }],
           vendorSeen: 'Ace Hardware',
           purchasedOn: '2026-10-03',

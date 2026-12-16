@@ -19,7 +19,7 @@ Un contenedor que ejecuta solo el worker (`KEPT_ROLE=worker`) no sirve HTTP. El 
 
 ## La página de estado y las alertas
 
-**Administrador → Estado** muestra lo que necesita atención: el kit de recuperación, el correo, los trabajos en segundo plano fallidos, el escaneo de recordatorios y las copias de seguridad: la antigüedad de la copia de seguridad, el último simulacro de restauración, el versionado del bucket, el espacio en disco, la release y sus migraciones, la comprobación de actualización, HTTPS y los conectores. Las alertas de administrador llegan a los administradores de la instancia en la app, por correo y por push; cada una se resuelve cuando desaparece su causa.
+**Administrador → Estado** muestra lo que necesita atención: el kit de recuperación, el correo, los trabajos en segundo plano fallidos, el escaneo de recordatorios y las copias de seguridad: la antigüedad de la copia de seguridad, el último simulacro de restauración, el versionado del bucket, el espacio en disco, la release y sus migraciones, la comprobación de actualización, HTTPS y los conectores. Las alertas de administrador aparecen en **Admin → Alertas** y llegan a cada administrador de la instancia por los canales que eligió ([notificaciones](/es/admin/notifications/)); cada una se resuelve cuando desaparece su causa.
 
 ## Métricas
 

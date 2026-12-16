@@ -17,6 +17,14 @@ docker compose up -d
 Your own build from a checkout instead: `git pull`, `docker build -t kept:local .`, then
 `docker compose up -d` with `KEPT_IMAGE=kept:local`.
 
+An assistant reply, a photo being read or an alias batch that is waiting on the AI when Kept stops
+is handed back, not dropped: the new version picks it up as soon as it runs, and the reply carries
+on from its last step. Only a crash (the container killed, the host losing power) leaves that work
+until its job expires, up to about 15 minutes for a reply. The `kept` service in `compose.yaml`
+gives Kept 40 seconds to stop (`stop_grace_period`), not Docker's usual 10: other work, such as a
+backup, may take up to 30 seconds to finish. If you keep your own compose file, add the same
+line.
+
 A release can change `compose.yaml` too; its notes say so. Download the release's file over yours
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, or
 `compose.full.yaml` if you run that one); `.env` stays as it is.
@@ -144,6 +152,11 @@ Kept records each release's migrations in the database, and checks at start:
 From 1.14.4 back to 1.14.3: 1.14.3's map has a 1 m minimum. A room under 1 m a side keeps its size
 until someone taps **Done** in **Arrange**, which saves it at 1 m (or refuses, if that makes it
 overlap the next room). To keep those sizes, don't arrange the map until you are back on 1.14.4.
+
+From 1.14.15 back to 1.14.14: 1.14.14 knows six channel kinds, without Discord and Slack. Its
+**Settings → Me → Notifications** can't show a Discord or Slack channel, so for anyone who has one
+the page fails to load, and those channels send nothing. Before rolling back, have each person
+remove their Discord and Slack channels there; they can add them again on 1.14.15.
 
 ## Postgres major upgrades
 

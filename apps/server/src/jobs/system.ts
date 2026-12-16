@@ -53,6 +53,10 @@ export type SystemJobDeps = {
   /** The nightly backup (restic). Omitted, or with no target and password in the
    * settings: the job runs and does nothing, and the status page says "No backup configured". */
   backup?: BackupJobConfig | null;
+  /** Aborted when the process begins a graceful stop (main.ts, #688): the jobs waiting on a
+   * model (`assistant-turn`, `extract`, `enrich-aliases`) end the call and hand their work back
+   * to the next process. Omitted: they run to their end. */
+  stopping?: AbortSignal;
   /** Step 3's AI provider layer (ai/routes.ts createAiDeps), for the `extract` job.
    * Omitted: every extraction it runs ends `no_provider`, and the capture stays a draft (D19). */
   ai?: AiDeps | null;
@@ -160,7 +164,7 @@ async function backupWithoutOwnerLogin(
     'backup: set up, but this worker has no KEPT_OWNER_DATABASE_URL, so nothing was backed up',
   );
   await raiseAlert(
-    { pools: deps.pools, mailer: deps.mailer, log: deps.log },
+    { pools: deps.pools, mailer: deps.mailer, log: deps.log, channels: deps.channels ?? null },
     'backup_failed',
     'backup_failed',
     {
@@ -353,7 +357,12 @@ export function systemJobs(deps: SystemJobDeps): JobDefinition[] {
               readable: b.readable ?? null,
               bucketVersioning: () => bucketVersioningOf(blobs),
               log: deps.log,
-              alerts: { pools: deps.pools, mailer: deps.mailer, log: deps.log },
+              alerts: {
+                pools: deps.pools,
+                mailer: deps.mailer,
+                log: deps.log,
+                channels: deps.channels ?? null,
+              },
             },
             { kind, ...(runId ? { runId } : {}) },
           );

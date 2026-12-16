@@ -21,6 +21,7 @@ import {
   LABEL_SANS,
   PLACE_INK,
 } from './layout';
+import { currentPrintPlace } from './print-place';
 import { currentQrContent, loadQr, qrMatrix, qrValue } from './qr';
 
 export const PNG_DPI = 300;
@@ -63,6 +64,8 @@ export function drawLabel(
   stock: LabelStock,
   label: LabelCellContent,
   matrix: readonly (readonly boolean[])[],
+  /** "Print the place" (print-place.ts). */
+  place = true,
 ) {
   const { width, height } = labelPixelSize(stock);
   const m = cellMetrics(stock);
@@ -120,7 +123,7 @@ export function drawLabel(
     ctx.font = `${weight} 100px ${LABEL_SANS}`;
     return (ctx.measureText(text).width / 100) * size;
   };
-  const fit = fitLabel(stock, label, measure);
+  const fit = fitLabel(stock, label, measure, place);
   for (const [part, text, weight, color] of [
     [fit.name, label.name, 600, '#000000'],
     [fit.path, label.path, 400, PLACE_INK],
@@ -166,13 +169,14 @@ export async function labelPngs(
   const { width, height } = labelPixelSize(stock);
   const files: File[] = [];
   const content = currentQrContent();
+  const place = currentPrintPlace();
   for (const label of labels) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('no 2d canvas');
-    drawLabel(ctx, stock, label, qrMatrix(encode, qrValue(label, content)));
+    drawLabel(ctx, stock, label, qrMatrix(encode, qrValue(label, content)), place);
     const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
     if (!blob) throw new Error('canvas.toBlob gave nothing');
     files.push(new File([blob], `kept-${label.code}.png`, { type: 'image/png' }));

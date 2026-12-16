@@ -8,6 +8,7 @@ import { call, type Person, peopleApp, person } from '../../test/people.js';
 import { asOwner, ownerTx, seedTenant, seedUser } from '../../test/tenancy.js';
 import { MAX_INLINE_SLEEPS, MAX_INLINE_WAIT_MS } from '../ai/pacing.js';
 import { ScopeError, withScope, withSystem } from '../db/scope.js';
+import { BACKFILL_BUDGET_MS } from '../embeddings/backfill.js';
 import {
   createBoss,
   defineJob,
@@ -15,9 +16,18 @@ import {
   sendInTx,
   sendTenantJob,
   sendTenantJobs,
+  stopTakingJobs,
   type TenantJobContext,
 } from './boss.js';
 import { jobAdmin } from './failed.js';
+import {
+  attemptOf,
+  MAX_HAND_BACKS,
+  mayHandBack,
+  nextHandBack,
+  retriesLeft,
+  withHandBacks,
+} from './hand-back.js';
 import {
   AUDIT_MONTHS_AHEAD,
   aiMaintenance,
@@ -336,11 +346,12 @@ describe('policies and schedules', () => {
       retryBackoff: false,
       expireInSeconds: 910,
     });
+    // One embedding: the pacer's 30 s and its 80 s wait, then the store (#610).
     expect(JOB_POLICIES['embed-thing']).toEqual({
       retryLimit: 3,
       retryDelay: 30,
       retryBackoff: true,
-      expireInSeconds: 90,
+      expireInSeconds: 140,
     });
     expect(JOB_POLICIES['embed-backfill']).toEqual({
       retryLimit: 3,
@@ -369,14 +380,75 @@ describe('policies and schedules', () => {
     expect(JOB_POLICIES['assistant-turn'].expireInSeconds).toBeGreaterThan(
       TURN_LIMITS.turnTimeoutMs / 1000 + model + TURN_LIMITS.maxToolCallsPerStep * embed,
     );
+    // A thing's embedding: one request.
+    expect(JOB_POLICIES['embed-thing'].expireInSeconds).toBeGreaterThan(embed);
+    // The backfill starts no batch after its budget; that batch's request may wait its whole time.
+    expect(JOB_POLICIES['embed-backfill'].expireInSeconds).toBeGreaterThan(
+      BACKFILL_BUDGET_MS / 1000 + embed,
+    );
     // One call, its sleeps included, stays inside the 5-minute key and payer leases.
     expect(model).toBeLessThan(5 * 60);
-    // The scoped transaction runJob() holds open, idle, outlasts the job itself.
-    for (const name of ['extract', 'enrich-aliases', 'assistant-turn'] as const) {
+    // Every tenant job above holds a scoped transaction open, idle, that outlasts the job itself
+    // (a system job's handler holds none).
+    for (const name of ['extract', 'enrich-aliases', 'assistant-turn', 'embed-thing'] as const) {
       expect(heldTransactionSeconds(name), name).toBeGreaterThan(
         JOB_POLICIES[name].expireInSeconds,
       );
     }
+  });
+
+  it('knows which queues make model or embedding calls, so a new one is checked above', () => {
+    // The queues whose handlers call callModel or embedValues (directly, or through room
+    // finishing or search by meaning), each bounded in the test above. A new queue lands in one
+    // list or the other: one that makes calls needs its expiry derived from the calls it makes.
+    const calling = [
+      'extract',
+      'enrich-aliases',
+      'assistant-turn',
+      'embed-thing',
+      'embed-backfill',
+    ];
+    const notCalling = Object.keys(JOB_POLICIES).filter((n) => !calling.includes(n));
+    expect(notCalling.sort()).toEqual(
+      [
+        'repair-orphans',
+        'expire-memberships',
+        'audit-partitions',
+        'prune-stale-rows',
+        'check-admin-alerts',
+        'reindex',
+        'purge',
+        'notify-owner-new-member',
+        'send-invite-mail',
+        'import-csv',
+        'pdf-text',
+        'ai-maintenance',
+        'ai-notice',
+        'ai-rollover',
+        'report',
+        'purge-reports',
+        'report-schedules',
+        'backup',
+        'reminder-scan',
+        'reminder-deliver',
+        'reminder-digest',
+        'channel-webhook',
+        'claim-pack',
+        'purge-exports',
+        'export',
+        'import-homebox',
+        'import-kept',
+        'prune-imports',
+        'webhook-fanout',
+        'webhook-deliver',
+        'assistant-maintenance',
+        'transparency-notice',
+        'ops-watch',
+        'update-check',
+        'backup-verify',
+        'mail-in',
+      ].sort(),
+    );
   });
 
   it('gives the operations jobs their policies', () => {
@@ -619,6 +691,56 @@ describe('the maintenance jobs', () => {
       ops: [{ idempotency_key: 'op-mid-00001' }, { idempotency_key: 'op-new-00001' }],
       inbox: [{ code: 'BBBBBB' }, { code: 'CCCCCC' }],
     });
+  });
+});
+
+describe('a graceful stop (#688)', () => {
+  it('a hand-back carries its count and the attempts spent; junk in the data counts as none', () => {
+    const job = { id: 'j', retryCount: 1, retryLimit: 2 };
+    const carried = withHandBacks(job, { handBacks: 2, spent: 1 });
+    expect(carried).toEqual({ ...job, handBacks: 2, spent: 1 });
+    // Two attempts spent before this one: attempt 3, the last of retryLimit 2.
+    expect(attemptOf(carried)).toBe(3);
+    expect(retriesLeft(carried)).toBe(false);
+    expect(nextHandBack(carried)).toEqual({ handBacks: 3, spent: 2 });
+    expect(mayHandBack(carried)).toBe(true);
+    expect(mayHandBack({ ...job, handBacks: MAX_HAND_BACKS })).toBe(false);
+    expect(withHandBacks(job, { handBacks: 'x', spent: -4 })).toEqual({
+      ...job,
+      handBacks: 0,
+      spent: 0,
+    });
+    expect(withHandBacks(job, null)).toEqual({ ...job, handBacks: 0, spent: 0 });
+    expect(withHandBacks(undefined, { handBacks: 1 })).toBeUndefined();
+  });
+
+  it('takes no more jobs once it begins, and lets the running one finish', async () => {
+    const name = `stopping-${randomUUID()}`;
+    const ran: string[] = [];
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => {
+      release = r;
+    });
+    const job = defineJob({
+      name,
+      kind: 'system',
+      policy: NO_RETRY,
+      handler: async (data) => {
+        ran.push((data as { n: string }).n);
+        if ((data as { n: string }).n === 'first') await held;
+      },
+    });
+    expect(await registerJobs(boss, [job], { pools: db.pools, ...FAST })).toEqual([name]);
+    const first = (await boss.send(name, { n: 'first' })) as string;
+    await until(async () => (await jobState(first)) === 'active');
+    await stopTakingJobs(boss, [name]);
+    // What a hand-back sends again: left for the next process.
+    const handedBack = (await boss.send(name, { n: 'handed back' })) as string;
+    release();
+    await until(async () => (await jobState(first)) === 'completed');
+    await new Promise((r) => setTimeout(r, 2_000));
+    expect(ran).toEqual(['first']);
+    expect(await jobState(handedBack)).toBe('created');
   });
 });
 

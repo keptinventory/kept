@@ -3,7 +3,7 @@ title: Umzug
 description: Packe dein Zuhause in nummerierte Kartons, drucke für jeden ein Etikett und ein Inhaltsblatt, behalte sie im Transporter im Blick und scanne jeden Karton zum Auspacken in seinen Raum.
 ---
 
-**Umzug** verpackt ein Zuhause in nummerierte Kartons und packt sie am anderen Ende aus. Jeder Karton ist ein gewöhnlicher Kept-Karton, daher bleibt alles, was du hineinlegst, die ganze Zeit auffindbar: suche nach dem Wasserkocher und Kept sagt **Box 7**. Zuhause in der neuen Wohnung scannst du das Etikett eines Kartons, wählst den Raum, und der Karton samt Inhalt ist mit einem Mal dort.
+**Umzug** verpackt ein Zuhause in nummerierte Kartons und packt sie am anderen Ende aus. Jeder Karton ist ein gewöhnlicher Kept-Karton, daher bleibt alles, was du hineinlegst, die ganze Zeit auffindbar: suche nach dem Wasserkocher und Kept sagt **Karton 7**. Zuhause in der neuen Wohnung scannst du das Etikett eines Kartons, wählst den Raum, und der Karton samt Inhalt ist mit einem Mal dort.
 
 Es funktioniert auf dem Handy ohne Netz – und das ist am Umzugstag meistens so.
 
@@ -24,8 +24,8 @@ Ziehst du in ein neues Zuhause? Lege es zuerst als Standort an, mit seinen Räum
 
 ## 2. Packen
 
-- **Karton hinzufügen** vergibt die nächste Nummer: Box 1, Box 2 und so weiter. Wähle jetzt den **Zielraum**, wenn du ihn kennst; er steht auf dem Inhaltsblatt des Kartons, und das Auspacken beginnt damit.
-- Fülle einen Karton von seiner Seite aus: **Karton öffnen**, um Dinge hinzuzufügen oder umzuräumen, oder **Mit dem Scanner packen**: scanne Dinge, um sie aufzunehmen, und dann das Etikett des Kartons, um sie hineinzulegen.
+- **Karton hinzufügen** vergibt die nächste Nummer: Karton 1, Karton 2 und so weiter. Wähle jetzt den **Zielraum**, wenn du ihn kennst; er steht auf dem Inhaltsblatt des Kartons, und das Auspacken beginnt damit.
+- Fülle einen Karton von seiner Seite aus: **Karton öffnen**, um Gegenstände hinzuzufügen oder umzuräumen, oder **Mit dem Scanner packen**: scanne Gegenstände, um sie aufzunehmen, und dann das Etikett des Kartons, um sie hineinzulegen.
 - **Etiketten drucken** druckt ein Etikett für jeden Karton (jedes Etikettenblatt, das Kept unterstützt). Klebe eins auf jeden Karton, an eine Seite, die du in einem Stapel siehst.
 - **Inhaltsblätter** erstellt ein PDF mit einer Seite pro Karton: seiner Nummer, dem Zielraum, dem Inhalt und seinem Code. Klebe es an den Karton; der Code darauf scannt wie das Etikett. Wenn es gedruckt ist, erfasst **Gut gedruckt?** unter dem PDF das, und diese Kartons zeigen ihren Code als bernsteinfarbenes Etikettenband, wie es ein von **Etiketten drucken** gedrucktes Etikett tut.
 
@@ -37,7 +37,7 @@ Die Übersicht beginnt mit den Zahlen (**Gepackt**, **Unterwegs**, **Ausgepackt*
 
 ## 4. Auspacken
 
-![Zum Auspacken scannen auf dem Handy: Box 1, geht in die Küche, mit Auspacken in die Küche](../../../../assets/screens/moving-phone-light.webp)
+![Zum Auspacken scannen auf dem Handy: Karton 1, geht in die Küche, mit Auspacken in die Küche](../../../../assets/screens/moving-phone-light.webp)
 
 1. **Zum Auspacken scannen** beim Umzug und richte die Kamera auf das Etikett eines Kartons oder auf sein Inhaltsblatt. (Keine Kamera? **Code eingeben** funktioniert genauso.)
 2. Der Zielraum ist schon gewählt; ändere ihn, wenn du möchtest.
@@ -72,6 +72,6 @@ Eine mit **Lesen und ändern** verbundene App (ChatGPT, Claude: [App verbinden](
 | Umzug beginnen, Kartons hinzufügen, packen, markieren und auspacken | | Ja | Ja |
 | Umzug löschen (seine Kartons bleiben, als Kartons) | | Ja | Ja |
 
-Das Auspacken in einen anderen Standort setzt voraus, dass du dort auch Dinge hinzufügen kannst. Jede Änderung steht in der Historie des Kartons und in der Aktivität des Standorts.
+Das Auspacken in einen anderen Standort setzt voraus, dass du dort auch Gegenstände hinzufügen kannst. Jede Änderung steht in der Historie des Kartons und in der Aktivität des Standorts.
 
-Ein Kept-Export enthält auch die Umzüge: die Nummer, den Zustand und den Zielraum jedes Kartons, mit den Kartons und allem darin als Dingen, wo sie sind. Importiert wird ein Umzug in einen anderen Standort zu einem Umzug innerhalb des neuen, mit seinen Räumen, die man erneut wählen kann (der Export enthält einen Standort). Ein bereits in einen anderen Standort ausgepackter Karton ist stattdessen in dem Export dieses Standorts enthalten, als Ding.
+Ein Kept-Export enthält auch die Umzüge: die Nummer, den Zustand und den Zielraum jedes Kartons, mit den Kartons und allem darin als Gegenständen, wo sie sind. Importiert wird ein Umzug in einen anderen Standort zu einem Umzug innerhalb des neuen, mit seinen Räumen, die man erneut wählen kann (der Export enthält einen Standort). Ein bereits in einen anderen Standort ausgepackter Karton ist stattdessen in dem Export dieses Standorts enthalten, als Gegenstand.

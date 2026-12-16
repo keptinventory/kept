@@ -91,7 +91,8 @@ export type ChannelMessage =
   | { mode: 'immediate'; item: ReminderItem }
   /** The daily digest (D29): every waiting item, all locations, one message per channel. */
   | { mode: 'digest'; digestOn: string; items: ReminderItem[] }
-  /** An admin alert to an instance admin's own channel (D166; only web push in step 4). */
+  /** An admin alert to an instance admin's own channel (D166): web push since step 4; ntfy,
+   * Telegram, Apprise, Discord and Slack when the admin turns them on (#612). */
   | { mode: 'alert'; alert: AdminAlertKind; details: Record<string, unknown> }
   /** A channel's test from Settings → Me → Notifications (T15's routes, through the
    * `reminder-deliver` job's `{kind: 'test'}` data, or called directly). */

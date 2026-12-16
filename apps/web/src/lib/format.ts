@@ -38,7 +38,10 @@ export type Formatter = {
   date: (iso: string) => string;
   /** "Sat 31 Oct 2026". */
   longDay: (iso: string) => string;
-  /** "12 Oct, 09:12"; with the year, or as 12/10/2026, 09:12 or 2026-10-12 09:12 when chosen. */
+  /**
+   * "12 Oct, 09:12"; with the year in another year, as `day` (an old fill, #746), or always when
+   * chosen; or as 12/10/2026, 09:12 or 2026-10-12 09:12 when chosen.
+   */
   dateTime: (iso: string) => string;
   /** "Friday 26 September". */
   today: (d?: Date) => string;
@@ -156,7 +159,9 @@ export function makeFormatter(
       const d = toDate(value);
       if (dateFormat === 'iso') return `${iso(d)} ${time.format(d)}`;
       if (dateFormat === 'numeric') return plain(dtNumeric.format(d));
-      if (dateFormat === 'medium') return dtYear.format(d);
+      if (dateFormat === 'medium' || d.getFullYear() !== new Date().getFullYear()) {
+        return dtYear.format(d);
+      }
       return dt.format(d);
     },
     today: (d = new Date()) => weekday.format(d),

@@ -39,7 +39,7 @@ const inventory: PdfWords['inventory'] = {
   subtotal: 'Zwischensumme',
   bought: 'Gekauft',
   confidential:
-    'Privat: eine Aufstellung dessen, was du besitzt. Bewahre sie so sorgfältig auf wie die Dinge, die darin stehen.',
+    'Privat: eine Aufstellung dessen, was du besitzt. Bewahre sie so sorgfältig auf wie die Gegenstände, die darin stehen.',
   empty: 'Nichts entspricht diesem Bericht.',
   unplaced: 'Ohne Ort',
   trashed: 'Im Papierkorb',

@@ -21,6 +21,7 @@ import {
   mergePlace,
   ReorderBody,
   reorderChild,
+  reorderFloors,
   restorePlace,
   TrashBody,
   trashPlace,
@@ -54,7 +55,7 @@ import {
 //                                                  parentId?, custom?}
 // POST   /api/v1/places/:id/trash                 {contents?, moveTo?} → TrashResult, or 409
 //                                                  contents_choice_required with {counts}
-// POST   /api/v1/places/:id/restore               → {restored, hint?}
+// POST   /api/v1/places/:id/restore               → {restored, hint?, codesNotTakenBack?}
 // DELETE /api/v1/places/:id                       → 204 (owners and admins; trashed places only)
 // POST   /api/v1/places/:id/merge-into            {targetId, sourceRowVersion}, If-Match: the
 //                                                  target's → PlaceView of the target
@@ -64,8 +65,12 @@ import {
 //        {results: [{placeId, status: 'converted', thingId} | {placeId, status: 'refused',
 //        reason: 'has_places' | 'not_here'}]}; X-Kept-Audit-Event names one undoable
 //        `place.convert_to_container` per box, undone together through POST /api/v1/audit/undo
-// POST   /api/v1/places/:id/reorder               {placeId, direction: 'up' | 'down'} → {order}
-//                                                  (the place in Custom order, else 409)
+// POST   /api/v1/places/:id/reorder               {placeId, direction: 'up' | 'down'} or
+//                                                  {placeId, to} (a drag: to's position) →
+//                                                  {order} (the place in Custom order, else 409)
+// POST   /api/v1/locations/:locationId/floors/reorder {placeId, direction} or {placeId, to} →
+//                                                  {order}: the floors at the top (#694); any
+//                                                  other place there is A to Z (409)
 // POST   /api/v1/places/:id/label                 (labels module) → {code}
 //
 // GET/PUT /api/v1/locations/:locationId/place-folds: the outline's folds (#358), folds.ts.
@@ -81,7 +86,12 @@ const TrashResultSchema = z.object({
   moved: z.array(z.uuid()),
   trashBatchId: z.uuid(),
 });
-const RestoreResultSchema = z.object({ restored: z.array(z.uuid()), hint: z.string().optional() });
+const RestoreResultSchema = z.object({
+  restored: z.array(z.uuid()),
+  hint: z.string().optional(),
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack: z.array(z.string()).optional(),
+});
 
 /** If-Match when the client sent one: trash takes it, but the web contract sends none. */
 function optionalIfMatch(req: Parameters<typeof requireIfMatch>[0]): number | null {
@@ -296,6 +306,26 @@ export async function placeRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
         body: await reorderChild(
           ctx(tx, client, scope, req.id),
           req.params.id.toLowerCase(),
+          req.body,
+        ),
+      })),
+  );
+
+  app.post(
+    '/api/v1/locations/:locationId/floors/reorder',
+    {
+      schema: {
+        params: LocationParams,
+        body: ReorderBody,
+        response: { 200: z.object({ order: z.array(z.uuid()) }) },
+      },
+    },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => ({
+        status: 200,
+        body: await reorderFloors(
+          ctx(tx, client, scope, req.id),
+          req.params.locationId.toLowerCase(),
           req.body,
         ),
       })),

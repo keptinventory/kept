@@ -191,7 +191,7 @@ supporto per etichette. [ID brevi ed etichette](/it/users/short-ids/)
 **Oggetto**: qualsiasi cosa di cui tieni traccia: un trapano, un'auto, una scatola di cavi.
 
 **Cestino**: dove gli oggetti cestinati aspettano per 30 giorni. I membri e superiori li ripristinano; gli amministratori li eliminano
-per sempre.
+per sempre. I codici di un posto cestinato sono subito liberi; **Ripristina** riprende ciascuno, a meno che nel frattempo non sia su qualcos'altro.
 
 ## U
 

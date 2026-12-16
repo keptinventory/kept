@@ -19,6 +19,9 @@
  * One press, one request: the create. The preview's dry run isn't asked again when the create
  * lands (the labels queries are refreshed, the preview left out), so a print is one dry run when
  * the builder opens and one create.
+ *
+ * "Print the place" (#695) leaves the place out of every label, for things that move around; the
+ * choice is remembered on this browser (print-place.ts) and the print view follows it.
  */
 import { hasQr, isSheet, type LabelStock, labelStock } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -46,11 +49,13 @@ import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { labelsTooLong, useLabelMeasure } from './fit';
 import { LabelCell } from './label-cell';
-import { perPage } from './layout';
+import { cellMetrics, perPage } from './layout';
+import { usePrintPlace } from './print-place';
 import { useQrEncoder } from './qr';
 import { blankSample, StartCellPicker } from './start-cell';
 import {
   DEFAULT_STOCK,
+  PrintPlaceChoice,
   QrContentPicker,
   rememberedStock,
   StockPicker,
@@ -196,7 +201,11 @@ export function BatchBuilder({
   });
 
   const nothingLeft = nothingToLabel(create.error);
-  const tooLong = useMemo(() => labelsTooLong(stock, labels, measure), [stock, labels, measure]);
+  const place = usePrintPlace();
+  const tooLong = useMemo(
+    () => labelsTooLong(stock, labels, measure, place),
+    [stock, labels, measure, place],
+  );
   const already = preview.data?.unconfirmed ?? null;
   const first = labels[0];
   const { title: stockTitle } = stockText(stock);
@@ -287,6 +296,8 @@ export function BatchBuilder({
           }}
         />
         {hasQr(stock) ? <QrContentPicker /> : null}
+        {/* Only where this stock prints a place, and there are names to print it under. */}
+        {cellMetrics(stock).place && !blank ? <PrintPlaceChoice /> : null}
 
         {tooLong.length > 0 ? <TooLong labels={tooLong} /> : null}
         {create.isError ? (

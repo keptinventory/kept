@@ -55,6 +55,8 @@ export type ExtractRequest<M extends ExtractionMode> = {
   /** A RECEIPT read as a service invoice, each line with its kind
    * (`ServiceInvoiceExtraction`). Same ledger task and output allowance as RECEIPT. */
   schema?: 'service-invoice' | 'thing-many';
+  /** Kept stopping (#688): callModel's `signal`. */
+  signal?: AbortSignal;
 };
 
 export type ExtractResult<M extends ExtractionMode> =
@@ -111,5 +113,6 @@ export async function extract<M extends ExtractionMode>(
     requestId: req.requestId,
     attempt: req.attempt,
     jobId: req.jobId,
+    ...(req.signal ? { signal: req.signal } : {}),
   });
 }

@@ -11,10 +11,11 @@ import { asOwner } from '../../test/tenancy.js';
 import { createLocation, own } from '../../test/things.js';
 import type { Keyring, MasterKey, Sealed } from '../crypto/envelope.js';
 import { fixedSecretKeys } from '../crypto/keyring.js';
-import { withScope } from '../db/scope.js';
+import { withScope, withSystem } from '../db/scope.js';
+import { createLogger } from '../http/logger.js';
 import { guardedFetch } from '../net/ssrf.js';
 import { LOCATION_KINDS } from './prefs.js';
-import { openRelayConfig, TELEGRAM_API } from './relay.js';
+import { openRelayConfig, relayChannel, TELEGRAM_API } from './relay.js';
 import { fixedPushSource } from './vapid.js';
 import { openWebhookConfig, verifyWebhook } from './webhook.js';
 
@@ -37,6 +38,14 @@ const telegram = {
   answer: { ok: true } as object,
   status: 200,
 };
+/** Discord's and Slack's webhook hosts, stood in for (fixed too): every call, and the answer. */
+const chat = {
+  calls: [] as Array<{ url: string; body: Record<string, unknown> }>,
+  status: 200,
+};
+const CHAT_HOSTS = ['https://discord.com/', 'https://hooks.slack.com/'];
+/** Everything the app logged (#611: a webhook URL never is). */
+const logLines: string[] = [];
 
 type KindPref = {
   inapp: boolean;
@@ -46,6 +55,8 @@ type KindPref = {
   ntfy: boolean;
   telegram: boolean;
   apprise: boolean;
+  discord: boolean;
+  slack: boolean;
   isDefault: boolean;
   set: string[];
 };
@@ -81,6 +92,10 @@ beforeAll(async () => {
   hook = await startReceiver({ tls: false });
   service = await startReceiver({ tls: true });
   t = await peopleApp(db, {
+    logger: createLogger(
+      { KEPT_LOG_LEVEL: 'debug', KEPT_LOG_FORMAT: 'json' },
+      { write: (line: string) => void logLines.push(line) },
+    ),
     mailConfigured: true,
     secretKeys: fixedSecretKeys({ current: master, keyring }),
     notify: {
@@ -101,6 +116,10 @@ beforeAll(async () => {
         relayFetch: (allowPrivate) =>
           (async (input: string | URL | Request, init?: RequestInit) => {
             const url = String(input instanceof Request ? input.url : input);
+            if (CHAT_HOSTS.some((h) => url.startsWith(h))) {
+              chat.calls.push({ url, body: JSON.parse(String(init?.body)) });
+              return new Response(chat.status === 204 ? null : '{}', { status: chat.status });
+            }
             if (!url.startsWith(TELEGRAM_API)) return guardedFetch({ allowPrivate })(input, init);
             telegram.calls.push({ url, body: JSON.parse(String(init?.body)) });
             return Response.json(telegram.answer, { status: telegram.status });
@@ -200,6 +219,8 @@ describe('GET /api/v1/me/notification-settings', () => {
       ntfy: true,
       telegram: true,
       apprise: true,
+      discord: true,
+      slack: true,
       isDefault: true,
       set: [],
     });
@@ -327,6 +348,77 @@ describe('PUT /api/v1/me/notification-preferences', () => {
         })
       ).statusCode,
     ).toBe(400);
+  });
+});
+
+describe('admin alerts in the table (#612)', () => {
+  const url = '/api/v1/me/notification-preferences';
+  const put = (as: Person, items: object[]) => call(t, url, { as, method: 'PUT', body: { items } });
+  const makeAdmin = (p: Person) =>
+    asOwner(db, (c) =>
+      c.query('INSERT INTO public.instance_admins (user_id) VALUES ($1)', [p.userId]),
+    );
+
+  it('an instance admin gets an Admin alerts row: email and push on, the channels added off', async () => {
+    const bruce = await person(t, db, 'bruce');
+    expect((await settings(bruce)).account.kinds.admin_alert).toBeUndefined();
+    await makeAdmin(bruce);
+    expect((await settings(bruce)).account.kinds.admin_alert).toEqual({
+      inapp: true,
+      email: true,
+      webpush: true,
+      webhook: false,
+      ntfy: false,
+      telegram: false,
+      apprise: false,
+      discord: false,
+      slack: false,
+      isDefault: true,
+      set: [],
+    });
+    // Never a location's row: admin alerts are about the server.
+    const home = await createLocation(t, db, bruce, 'complete');
+    const here = (await settings(bruce)).locations.find((l) => l.locationId === home.id);
+    expect(here?.kinds.admin_alert).toBeUndefined();
+  });
+
+  it('stores what differs, for all locations only, on the channels admin alerts go by', async () => {
+    const bruce = await person(t, db, 'bruce');
+    await makeAdmin(bruce);
+    const res = await put(bruce, [
+      { locationId: null, kind: 'admin_alert', channel: 'email', enabled: false },
+      { locationId: null, kind: 'admin_alert', channel: 'ntfy', enabled: true },
+    ]);
+    expect(res.statusCode, res.body).toBe(200);
+    expect((res.json() as Settings).account.kinds.admin_alert).toMatchObject({
+      email: false,
+      webpush: true,
+      ntfy: true,
+      isDefault: false,
+      set: ['email', 'ntfy'],
+    });
+    const home = await createLocation(t, db, bruce, 'complete');
+    for (const item of [
+      { locationId: home.id, kind: 'admin_alert', channel: 'email', enabled: false },
+      // Not sent this way: always listed in Admin, never a webhook.
+      { locationId: null, kind: 'admin_alert', channel: 'inapp', enabled: false },
+      { locationId: null, kind: 'admin_alert', channel: 'webhook', enabled: true },
+    ]) {
+      expect((await put(bruce, [item])).statusCode).toBe(400);
+    }
+  });
+
+  it('someone who isn’t an instance admin can’t set them', async () => {
+    const louis = await person(t, db, 'louis');
+    const res = await put(louis, [
+      { locationId: null, kind: 'admin_alert', channel: 'ntfy', enabled: true },
+    ]);
+    expect(res.statusCode).toBe(400);
+    expect(
+      await own(db, 'SELECT 1 FROM public.notification_preferences WHERE user_id = $1', [
+        louis.userId,
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -870,5 +962,171 @@ describe('Apprise channels', () => {
       body: { kind: 'apprise', urls: 'discord://a/b' },
     });
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe('Discord and Slack channels (#611)', () => {
+  const TOKEN = 'kEpT-tOkEn_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP';
+  const DISCORD = `https://discord.com/api/webhooks/123456789012345678/${TOKEN}`;
+  const SLACK_SECRET = 'SlAcKsEcReT0123456789abc';
+  // Built from parts: a whole Slack webhook URL in the source trips secret scanning.
+  const SLACK = ['https://hooks.slack.com/services', 'T0001', 'B0002', SLACK_SECRET].join('/');
+
+  beforeEach(() => {
+    chat.calls.length = 0;
+    chat.status = 200;
+  });
+
+  const make = (as: Person, body: object) =>
+    call(t, '/api/v1/me/channels', { as, body: body as Record<string, unknown> });
+
+  // catalogue: POST /api/v1/me/channels
+  it('makes a Discord channel: its URL sealed, never returned, logged or audited; a test posts the email’s words', async () => {
+    const bruce = await person(t, db, 'bruce');
+    logLines.length = 0;
+    const res = await make(bruce, { kind: 'discord', url: DISCORD, label: 'Family server' });
+    expect(res.statusCode, res.body).toBe(201);
+    const { channel, secret } = res.json() as { channel: Channel; secret: string };
+    expect(secret).toBe('');
+    expect(channel).toMatchObject({
+      kind: 'discord',
+      label: 'Family server',
+      displayHost: 'discord.com',
+    });
+    expect(res.body).not.toContain(TOKEN);
+    const [row] = await own<{ config_ciphertext: Sealed }>(
+      db,
+      'SELECT config_ciphertext FROM public.notification_channels WHERE id = $1',
+      [channel.id],
+    );
+    expect(JSON.stringify(row?.config_ciphertext)).not.toContain(TOKEN);
+    expect(
+      openRelayConfig(keyring, channel.id, 'discord', row?.config_ciphertext as Sealed),
+    ).toEqual({ kind: 'discord', url: DISCORD });
+
+    const listed = await call(t, '/api/v1/me/notification-settings', { as: bruce });
+    expect(listed.body).not.toContain(TOKEN);
+    const mine = (listed.json() as Settings).channels.find((c) => c.id === channel.id);
+    expect(mine).toMatchObject({ kind: 'discord', displayHost: 'discord.com' });
+    // The kinds table has a Discord column, on by default like push.
+    expect((listed.json() as Settings).account.kinds.schedule).toMatchObject({ discord: true });
+
+    const created = (await accountAudit(bruce.userId)).find((e) => e.action === 'channel.create');
+    expect(created?.entity_id).toBe(channel.id);
+    expect(JSON.stringify(created?.diff)).not.toContain(TOKEN);
+    expect(JSON.stringify(created?.diff)).not.toContain('webhooks/');
+
+    const test = await call(t, `/api/v1/me/channels/${channel.id}/test`, {
+      as: bruce,
+      method: 'POST',
+    });
+    expect(test.json()).toEqual({ ok: true, status: 200 });
+    expect(chat.calls).toHaveLength(1);
+    expect(chat.calls[0]?.url).toBe(`${DISCORD}?wait=true`);
+    expect(chat.calls[0]?.body).toEqual({
+      content: expect.stringContaining('/settings/me/notifications'),
+      allowed_mentions: { parse: [] },
+      flags: 4,
+    });
+    expect(
+      (await settings(bruce)).channels.find((c) => c.id === channel.id)?.verifiedAt,
+    ).not.toBeNull();
+
+    chat.status = 404;
+    const gone = await call(t, `/api/v1/me/channels/${channel.id}/test`, {
+      as: bruce,
+      method: 'POST',
+    });
+    expect(gone.json()).toEqual({ ok: false, status: 404, error: 'webhook_gone' });
+    expect(gone.body).not.toContain(TOKEN);
+    expect(
+      (await settings(bruce)).channels.find((c) => c.id === channel.id)?.failingSince,
+    ).not.toBeNull();
+    // Marked gone, it is not sent to (D411); the person's own test still is, and one that gets
+    // through brings it back.
+    const goneRow = await withSystem(db.pools.system, (_t, c) =>
+      relayChannel(c, channel.id, bruce.userId),
+    );
+    expect(goneRow?.gone).toBe(true);
+    chat.status = 200;
+    const back = await call(t, `/api/v1/me/channels/${channel.id}/test`, {
+      as: bruce,
+      method: 'POST',
+    });
+    expect(back.json()).toEqual({ ok: true, status: 200 });
+    expect(
+      (await settings(bruce)).channels.find((c) => c.id === channel.id)?.failingSince,
+    ).toBeNull();
+    const backRow = await withSystem(db.pools.system, (_t, c) =>
+      relayChannel(c, channel.id, bruce.userId),
+    );
+    expect(backRow?.gone).toBe(false);
+
+    const removed = await call(t, `/api/v1/me/channels/${channel.id}`, {
+      as: bruce,
+      method: 'DELETE',
+    });
+    expect(removed.statusCode).toBe(204);
+    const deleted = (await accountAudit(bruce.userId)).find((e) => e.action === 'channel.delete');
+    expect(deleted?.entity_id).toBe(channel.id);
+    expect(JSON.stringify(deleted?.diff)).not.toContain(TOKEN);
+
+    expect(logLines.length).toBeGreaterThan(0);
+    expect(logLines.join('\n')).not.toContain(TOKEN);
+  });
+
+  it('makes a Slack channel and tests it with the email’s words, a link Kept made', async () => {
+    const bruce = await person(t, db, 'bruce');
+    logLines.length = 0;
+    const res = await make(bruce, { kind: 'slack', url: SLACK });
+    expect(res.statusCode, res.body).toBe(201);
+    const { channel } = res.json() as { channel: Channel };
+    expect(channel).toMatchObject({ kind: 'slack', label: null, displayHost: 'hooks.slack.com' });
+    expect(res.body).not.toContain(SLACK_SECRET);
+
+    const test = await call(t, `/api/v1/me/channels/${channel.id}/test`, {
+      as: bruce,
+      method: 'POST',
+    });
+    expect(test.json()).toEqual({ ok: true, status: 200 });
+    expect(chat.calls[0]?.url).toBe(SLACK);
+    expect(chat.calls[0]?.body).toEqual({
+      text: expect.stringMatching(/<https?:\/\/[^|>]+\/settings\/me\/notifications\|[^>]+>$/),
+      unfurl_links: false,
+      unfurl_media: false,
+    });
+
+    chat.status = 400;
+    const refused = await call(t, `/api/v1/me/channels/${channel.id}/test`, {
+      as: bruce,
+      method: 'POST',
+    });
+    expect(refused.json()).toEqual({ ok: false, status: 400, error: 'slack_400' });
+    expect(logLines.join('\n')).not.toContain(SLACK_SECRET);
+  });
+
+  it('refuses another host, a private address and http, without echoing the URL; at most 3 of each', async () => {
+    const bruce = await person(t, db, 'bruce');
+    for (const url of [
+      DISCORD.replace('discord.com', 'evil.example.org'),
+      DISCORD.replace('discord.com', '127.0.0.1'),
+      DISCORD.replace('discord.com', '192.168.1.10'),
+      DISCORD.replace('https:', 'http:'),
+      SLACK,
+    ]) {
+      const res = await make(bruce, { kind: 'discord', url });
+      expect(res.statusCode, url).toBe(400);
+      expect(res.json()).toMatchObject({ hint: expect.stringContaining('Discord webhook URL') });
+      expect(res.body).not.toContain(TOKEN);
+      expect(res.body).not.toContain(SLACK_SECRET);
+    }
+    const slackBad = await make(bruce, { kind: 'slack', url: `${hook.url}/services/T/B/X` });
+    expect(slackBad.statusCode).toBe(400);
+    for (let i = 0; i < 3; i++) {
+      expect((await make(bruce, { kind: 'slack', url: SLACK })).statusCode).toBe(201);
+    }
+    expect((await make(bruce, { kind: 'slack', url: SLACK })).statusCode).toBe(409);
+    expect((await make(bruce, { kind: 'discord', url: DISCORD })).statusCode).toBe(201);
+    expect(chat.calls).toHaveLength(0);
   });
 });

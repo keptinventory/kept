@@ -1,4 +1,12 @@
-import { CHILD_ORDERS, can, customSchema, type FieldDef, newId, type Role } from '@kept/shared';
+import {
+  CHILD_ORDERS,
+  can,
+  customSchema,
+  type FieldDef,
+  moveTo,
+  newId,
+  type Role,
+} from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
@@ -22,7 +30,9 @@ import {
   type PlaceRelocation,
   relocationOf,
 } from '../things/relocate.js';
-import { lastInCustomOrder, placeOrderSql } from './order.js';
+import { freeStrandedCells, numberedCell, takeCells } from './compartment-cells.js';
+import { freedByBatch, freedFields, freeOwnCodes, takeBackCodes } from './freed-codes.js';
+import { lastAmongTopFloors, lastInCustomOrder, placeOrderSql } from './order.js';
 import { allocateShortId } from './short-id.js';
 import { SizeBody } from './sizes.js';
 import {
@@ -342,12 +352,19 @@ export async function updatePlace(
   if (body.rack !== undefined) {
     put('layout', JSON.stringify(await rackLayoutFor(c.client, before, body.rack)), '::jsonb');
   }
+  // A compartment moved out of its furniture leaves its cell there; Undo puts it back.
+  const cell = parentChanges ? await numberedCell(c.client, id) : null;
   if (sets.length > 0) {
     await c.client.query(`UPDATE public.places SET ${sets.join(', ')} WHERE id = $1`, values);
   }
+  if (parentChanges) await takeCells(c.client, [id]);
   // Moved into a place in Custom order, it goes last there: a `sort` sent in the same PATCH is
-  // overridden (Move up / Move down set the position afterwards).
+  // overridden (Move up / Move down set the position afterwards). Made a floor at the top, by its
+  // kind or a move, it goes after the floors there the same way (#734).
   if (parentChanges) await lastInCustomOrder(c.client, id);
+  if (parentChanges || (body.kindKey !== undefined && body.kindKey !== before.kindKey)) {
+    await lastAmongTopFloors(c.client, before.locationId, [id]);
+  }
   const after = await requirePlace(c.client, id);
 
   const image = (p: PlaceRow) => {
@@ -372,8 +389,8 @@ export async function updatePlace(
     actor: actor(c.scope),
     action: moveOnly ? 'place.move' : 'place.update',
     entity: { type: 'place', id },
-    before: image(before),
-    after: image(after),
+    before: { ...image(before), ...(cell ? { cell } : {}) },
+    after: { ...image(after), ...(cell ? { cell: null } : {}) },
     fieldClasses: classes,
     requestId: c.requestId,
     undoableUntil: undoableUntil(),
@@ -496,6 +513,8 @@ export async function trashPlace(
 
   const batch = newId();
   const trashed: string[] = [id];
+  /** The places in this batch: whose own codes are freed (freed-codes.ts). */
+  const trashedPlaces: string[] = [id];
   const moved: string[] = [];
   const subjects: string[] = [];
   const loc = place.locationId;
@@ -504,6 +523,10 @@ export async function trashPlace(
   let movedOut: {
     moved_thing_ids: string[];
     moved_place_ids: string[];
+    /** Where each place moved out stood among its siblings (its `sort`), for Undo to put it back
+     * in a place's Custom order and the floors' order (#734 moves a floor sent to the top). Not in
+     * a trash recorded by 1.14.15 or before: Undo then restores the parent only. */
+    moved_place_sorts: { id: string; sort: number }[];
     moved_to: { place_id: string | null; container_id: string | null; parent_id: string | null };
     /** What came out of a compartment rather than the place itself: id → the compartment. */
     moved_from?: Record<string, string>;
@@ -526,6 +549,7 @@ export async function trashPlace(
       [inside, batch],
     );
     trashed.push(...places.map((r) => r.id), ...things.map((r) => r.id));
+    trashedPlaces.push(...places.map((r) => r.id));
     subjects.push(...things.map((r) => r.id));
   } else if (hasContents) {
     // Where the contents go (T25 decision 6): by default, the place's parent, or at the top
@@ -563,12 +587,18 @@ export async function trashPlace(
         RETURNING t.id, old.place_id AS was`,
       [holders, thingPlace, thingContainer],
     );
-    const { rows: places } = await c.client.query<{ id: string; was: string }>(
+    const { rows: places } = await c.client.query<{ id: string; was: string; sort: number }>(
       `UPDATE public.places p SET parent_id = $2::uuid
         WHERE p.parent_id = ANY ($1::uuid[]) AND p.deleted_at IS NULL
           AND NOT (p.id = ANY ($3::uuid[]))
-        RETURNING p.id, old.parent_id AS was`,
+        RETURNING p.id, old.parent_id AS was, old.sort AS sort`,
       [holders, childParent, compartments],
+    );
+    // A floor sent to the top goes after the floors there (#734).
+    await lastAmongTopFloors(
+      c.client,
+      loc,
+      places.map((r) => r.id),
     );
     moved.push(...things.map((r) => r.id), ...places.map((r) => r.id));
     subjects.push(...things.map((r) => r.id));
@@ -579,6 +609,7 @@ export async function trashPlace(
     movedOut = {
       moved_thing_ids: things.map((r) => r.id),
       moved_place_ids: places.map((r) => r.id),
+      moved_place_sorts: places.map((r) => ({ id: r.id, sort: r.sort })),
       moved_to: { place_id: thingPlace, container_id: thingContainer, parent_id: childParent },
       ...(Object.keys(from).length > 0 ? { moved_from: from } : {}),
     };
@@ -592,21 +623,25 @@ export async function trashPlace(
       [compartments, batch],
     );
     trashed.push(...rows.map((r) => r.id));
+    trashedPlaces.push(...rows.map((r) => r.id));
   }
 
   await c.client.query(
     'UPDATE public.places SET deleted_at = now(), trash_batch_id = $2 WHERE id = $1',
     [id, batch],
   );
+  // Their own codes are free to use again at once; Restore and Undo take them back (#436).
+  const freed = freedFields(await freeOwnCodes(c.client, trashedPlaces));
   await audited(c.tx, {
     locationId: loc,
     actor: actor(c.scope),
     action: 'place.trash',
     entity: { type: 'place', id },
-    before: { deleted_at: null, trash_batch_id: null },
+    before: { deleted_at: null, trash_batch_id: null, ...freed.before },
     after: {
       deleted_at: new Date(),
       trash_batch_id: batch,
+      ...freed.after,
       contents: hasContents ? (body?.contents ?? null) : null,
       // The history line says "with N inside": the compartments are part of the furniture.
       trashed: trashed.filter((x) => !isCompartment.has(x)).length,
@@ -633,7 +668,12 @@ export async function trashPlace(
 // Restore
 // ---------------------------------------------------------------------------------------------
 
-export type RestoreResult = { restored: string[]; hint?: string };
+export type RestoreResult = {
+  restored: string[];
+  hint?: string;
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
   const seen = await requirePlace(c.client, id, { trashed: 'any' });
@@ -673,6 +713,14 @@ export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
       RETURNING p.id, old.parent_id AS was_parent`,
     [restoredPlaces],
   );
+  // A floor that went to the top goes after the floors there (#734).
+  await lastAmongTopFloors(
+    c.client,
+    loc,
+    orphanPlaces.map((r) => r.id),
+  );
+  // A compartment whose cell is gone or taken now comes back as a plain place (#436).
+  await freeStrandedCells(c.client, restoredPlaces);
   const unplaced = await unplacedOf(c.client, loc);
   const { rows: orphanThings } = await c.client.query<Orphan>(
     `UPDATE public.things t SET place_id = $2::uuid, container_id = NULL
@@ -683,6 +731,12 @@ export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
                          WHERE x.id = t.container_id AND x.deleted_at IS NOT NULL))
       RETURNING ${ORPHAN_RETURNING}`,
     [restoredThings, unplaced],
+  );
+  // The codes the trash freed go back to their places, unless something else holds them now.
+  const codes = await takeBackCodes(
+    c.client,
+    loc,
+    await freedByBatch(c.client, loc, batch, seen.deletedAt),
   );
   const hints: string[] = [];
   if (orphanPlaces.length > 0) {
@@ -698,8 +752,17 @@ export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
     actor: actor(c.scope),
     action: 'place.restore',
     entity: { type: 'place', id },
-    before: { deleted_at: seen.deletedAt, trash_batch_id: batch },
-    after: { deleted_at: null, trash_batch_id: null, restored: restored.length },
+    before: {
+      deleted_at: seen.deletedAt,
+      trash_batch_id: batch,
+      ...(codes.takenBack.length > 0 ? { own_codes: [] } : {}),
+    },
+    after: {
+      deleted_at: null,
+      trash_batch_id: null,
+      restored: restored.length,
+      ...(codes.takenBack.length > 0 ? { own_codes: codes.takenBack } : {}),
+    },
     subjects: restoredThings,
     requestId: c.requestId,
   });
@@ -715,7 +778,11 @@ export async function restorePlace(c: Ctx, id: string): Promise<RestoreResult> {
   if (orphanPlaces.length + orphanThings.length > 0) {
     await enqueueReindex(c.jobs, c.client, loc);
   }
-  return { restored, ...(hints.length ? { hint: hints.join(' ') } : {}) };
+  return {
+    restored,
+    ...(hints.length ? { hint: hints.join(' ') } : {}),
+    ...(codes.notTakenBack.length > 0 ? { codesNotTakenBack: codes.notTakenBack } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -815,6 +882,11 @@ export async function mergePlace(
     id,
     targetId,
   ]);
+  // Furniture's compartments, live or in the trash, leave its grid with it.
+  await takeCells(
+    c.client,
+    movedPlaces.map((r) => r.id),
+  );
   await audited(c.tx, {
     locationId: source.locationId,
     actor: actor(c.scope),
@@ -980,21 +1052,66 @@ export async function convertChildren(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Custom order: Move up / Move down among siblings
+// Custom order: Move up / Move down among siblings, and the floors at the top (#694)
 // ---------------------------------------------------------------------------------------------
 
-export const ReorderBody = z.object({
-  placeId: z.uuid(),
-  direction: z.enum(['up', 'down']),
-});
+/** One step (`direction`, Move up / Move down) or a drag (`to`: the place whose position it
+ * takes, shared `moveTo`); exactly one of the two. */
+export const ReorderBody = z
+  .object({
+    placeId: z.uuid(),
+    direction: z.enum(['up', 'down']).optional(),
+    to: z.uuid().optional(),
+  })
+  .refine((b) => (b.direction === undefined) !== (b.to === undefined), {
+    message: 'Send direction or to, one of the two.',
+    path: ['direction'],
+  });
 export type ReorderBody = z.infer<typeof ReorderBody>;
+
+/** The order after the step or the drag, from `before`; null when the place isn't there. */
+function reordered(before: readonly string[], body: ReorderBody): string[] | null {
+  const id = body.placeId.toLowerCase();
+  const i = before.indexOf(id);
+  if (i < 0) return null;
+  if (body.to !== undefined) {
+    const to = body.to.toLowerCase();
+    return before.includes(to) ? moveTo(before, id, to) : null;
+  }
+  const j = body.direction === 'up' ? i - 1 : i + 1;
+  if (j < 0 || j >= before.length) return [...before];
+  const after = [...before];
+  [after[i], after[j]] = [after[j] as string, after[i] as string];
+  return after;
+}
+
+/** Numbers the rows 0, 1, 2… in `after`'s order, writing only the `sort`s that change. */
+async function renumber(
+  client: pg.ClientBase,
+  rows: readonly { id: string; sort: number }[],
+  after: readonly string[],
+): Promise<void> {
+  const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
+  const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
+  if (changed.length === 0) return;
+  await client.query(
+    `UPDATE public.places p SET sort = v.n
+       FROM unnest($1::uuid[], $2::int[]) AS v(id, n)
+      WHERE p.id = v.id`,
+    [changed.map((x) => x.id), changed.map((x) => x.n)],
+  );
+}
+
+const sameOrder = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, n) => id === b[n]);
 
 /**
  * POST /api/v1/places/:id/reorder: one of the places inside `parentId` moved one step up or
- * down, while the parent is in Custom order (else 409). The parent's places are numbered
- * 0, 1, 2… in the order they now show, so a later move is always one step; only the rows whose
- * `sort` changes are written. Audited once on the parent, `place.reorder`, with the order before
- * and after; not undoable (the opposite move is the undo). At an edge nothing changes.
+ * down, or dragged onto another one's position, while the parent is in Custom order (else 409).
+ * The parent's places are numbered 0, 1, 2… in the order they now show, so a later move is
+ * always one step; only the rows whose `sort` changes are written. Audited once on the parent,
+ * `place.reorder`, with the order before and after; not undoable (the opposite move is the
+ * undo). At an edge, or onto itself, nothing changes and nothing is written.
  */
 export async function reorderChild(
   c: Ctx,
@@ -1013,28 +1130,76 @@ export async function reorderChild(
     [parentId],
   );
   const before = rows.map((r) => r.id);
-  const i = before.indexOf(body.placeId.toLowerCase());
-  if (i < 0) throw notFound();
+  const after = reordered(before, body);
+  if (!after) throw notFound();
   if (parent.childOrder !== 'custom') {
     throw conflict('Switch the places here to Custom order first.');
   }
-  const j = body.direction === 'up' ? i - 1 : i + 1;
-  if (j < 0 || j >= before.length) return { order: before };
-  const after = [...before];
-  [after[i], after[j]] = [after[j] as string, after[i] as string];
-  const sortOf = new Map(rows.map((r) => [r.id, r.sort]));
-  const changed = after.flatMap((id, n) => (sortOf.get(id) === n ? [] : [{ id, n }]));
-  await c.client.query(
-    `UPDATE public.places p SET sort = v.n
-       FROM unnest($1::uuid[], $2::int[]) AS v(id, n)
-      WHERE p.id = v.id AND p.parent_id = $3`,
-    [changed.map((x) => x.id), changed.map((x) => x.n), parentId],
-  );
+  if (sameOrder(before, after)) return { order: before };
+  await renumber(c.client, rows, after);
   await audited(c.tx, {
     locationId: parent.locationId,
     actor: actor(c.scope),
     action: 'place.reorder',
     entity: { type: 'place', id: parentId },
+    before: { order: before, moved: null },
+    after: { order: after, moved: body.placeId.toLowerCase() },
+    requestId: c.requestId,
+  });
+  return { order: after };
+}
+
+/** The refusal for a place at the top of a location that has no position there. */
+export const TOP_IS_A_TO_Z =
+  'At the top of a location only floors have an order; the other places there are A to Z.';
+
+/**
+ * POST /api/v1/locations/:locationId/floors/reorder (#694): a floor at the top of the location
+ * moved one step up or down, or dragged onto another floor's position (Order of the floors, on
+ * the location's page). Only the top-level floors take part: the rest of the top level stays
+ * A to Z (places/order.ts), a floor inside a place goes by that place's order, and any of those
+ * is refused (409). The floors are numbered 0, 1, 2… in the order they now show, so the map
+ * stacks them that way, the first the ground. Audited once on the location,
+ * `location.floor_order`, with the order before and after; not undoable, as a place's
+ * Move up / Move down (the opposite move is the undo). At an edge nothing is written.
+ */
+export async function reorderFloors(
+  c: Ctx,
+  locationId: string,
+  body: ReorderBody,
+): Promise<{ order: string[] }> {
+  const me = await requireMembership(c.client, locationId);
+  requireCan(me.role, 'things.edit');
+  await lockTree(c.client, locationId);
+  const { rows } = await c.client.query<{ id: string; sort: number }>(
+    `SELECT p.id, p.sort FROM public.places p
+      WHERE p.location_id = $1 AND p.parent_id IS NULL AND p.kind_key = 'floor'
+        AND NOT p.is_unplaced AND p.deleted_at IS NULL
+      ORDER BY ${placeOrderSql('p')}`,
+    [locationId],
+  );
+  const before = rows.map((r) => r.id);
+  const after = reordered(before, body);
+  if (!after) {
+    // A place of this location that isn't a floor at the top: it has no position to change.
+    const named = [
+      ...new Set([body.placeId, body.to].flatMap((id) => (id ? [id.toLowerCase()] : []))),
+    ];
+    const { rowCount } = await c.client.query(
+      `SELECT 1 FROM public.places
+        WHERE id = ANY($1::uuid[]) AND location_id = $2 AND deleted_at IS NULL`,
+      [named, locationId],
+    );
+    if (rowCount === named.length) throw conflict(TOP_IS_A_TO_Z);
+    throw notFound();
+  }
+  if (sameOrder(before, after)) return { order: before };
+  await renumber(c.client, rows, after);
+  await audited(c.tx, {
+    locationId,
+    actor: actor(c.scope),
+    action: 'location.floor_order',
+    entity: { type: 'location', id: locationId },
     before: { order: before, moved: null },
     after: { order: after, moved: body.placeId.toLowerCase() },
     requestId: c.requestId,

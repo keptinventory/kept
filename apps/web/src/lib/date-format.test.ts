@@ -146,6 +146,18 @@ describe('date format', () => {
     expect(makeFormatter('en-GB', 'medium').dateTime(at)).toBe('15 Jun 2026, 09:12');
   });
 
+  it('a date and time in another year carries the year, as a day does; this year’s doesn’t', () => {
+    // An old fill on the assistant's card (#746): "Mar 5, 10:00" alone reads as this March.
+    const old = '2023-03-05T08:00:00Z'; // 10:00 in Cairo
+    expect(makeFormatter('en-GB').dateTime(old)).toBe('5 Mar 2023, 10:00');
+    expect(makeFormatter('en').dateTime(old)).toBe('Mar 5, 2023, 10:00');
+    expect(makeFormatter('ar-u-nu-arab').dateTime(old)).toContain('٢٠٢٣');
+    expect(makeFormatter('ar-u-nu-arab').dateTime(old)).toContain('١٠:٠٠');
+    const now = `${year}-06-15T06:12:00Z`;
+    expect(makeFormatter('en-GB').dateTime(now)).toBe('15 Jun, 09:12');
+    expect(makeFormatter('ar-u-nu-arab').dateTime(now)).not.toMatch(/[٠-٩]{4}/);
+  });
+
   it('is remembered on the device; auto forgets the choice', () => {
     setDateFormat('iso');
     expect(localStorage.getItem(DATE_FORMAT_KEY)).toBe('iso');

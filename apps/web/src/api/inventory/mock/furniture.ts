@@ -1,8 +1,8 @@
 /**
  * Mock handlers for furniture's compartments (#238, 1.14.4; apps/server/src/templates/
- * furniture.ts): turning the unit, merging and splitting compartments, through the same rules
- * the server uses (packages/shared compartments.ts), each one undoable event. Short IDs aren't
- * moved here; the demo's labels don't need them to.
+ * furniture.ts): turning the unit, merging and splitting compartments, and changing its layout
+ * (#436), through the same rules the server uses (packages/shared compartments.ts), each one
+ * undoable event. Short IDs aren't moved here; the demo's labels don't need them to.
  */
 import {
   type Compartment,
@@ -13,15 +13,18 @@ import {
   mergeCompartments,
   mergeProblem,
   positionCode,
+  relayoutCompartments,
+  relayoutProblem,
   type StoredCell,
   splitCompartment,
   storedCellOf,
+  type TrashedMove,
   turnCompartments,
 } from '@kept/shared';
 import type { MockState } from '../../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, reply, route } from '../../mock/kit';
 import { inventoryPaths as p } from '../paths';
-import type { TurnBody } from '../types';
+import type { ChangeLayoutBody, TurnBody } from '../types';
 import {
   accessOf,
   compartmentsOf,
@@ -45,7 +48,8 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
     if (!f.layout) return { no: err(409, 'conflict', 'This place has no compartments.') } as const;
     const grid = gridOf(f.layout);
     const list = compartmentsOf(inv(), f.id, grid);
-    return { f, grid, list } as const;
+    const trashed = compartmentsOf(inv(), f.id, grid, true).map((x) => x.c);
+    return { f, grid, list, trashed } as const;
   };
 
   /** Everything the change may touch, copied, and an undo that puts it back. */
@@ -83,6 +87,14 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
     }
   };
 
+  /** A compartment in the trash goes where its hole went, or has no cell any more. */
+  const moveHoles = (moves: readonly TrashedMove[]) => {
+    for (const m of moves) {
+      const place = inv().places.find((x) => x.id === m.id);
+      if (place) place.cell = m.to ? storedCellOf(m.to) : undefined;
+    }
+  };
+
   const done = (f: StoredPlace, action: string, undo: () => void) => {
     recordEvent(inv(), me(), {
       action,
@@ -98,12 +110,12 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
     route('POST', p.placeTurn(':id'), ({ params, body }) => {
       const got = furnitureOf(params.id ?? '');
       if ('no' in got) return got.no;
-      const { f, list } = got;
+      const { f, list, trashed } = got;
       const layout = f.layout;
       if (!layout || !canTurn(layout))
         return err(409, 'conflict', 'Only a grid that isn’t square can stand on its side.');
       const b = body as TurnBody;
-      const { undo } = snapshot([f.id, ...list.map((x) => x.c.id)]);
+      const { undo } = snapshot([f.id, ...[...list.map((x) => x.c), ...trashed].map((x) => x.id)]);
       const parent = f.ownCodes?.[0] ?? null;
       const out = turnCompartments(
         list.map((x) => x.c),
@@ -111,9 +123,11 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
         b.direction,
         b.renumber,
         { name: layout.compartmentName, code: layout.codePattern, parent },
+        trashed,
       );
       f.layout = { ...layout, orientation: out.orientation };
       write(out.compartments, b.renumber);
+      moveHoles(out.trashed);
       return done(f, 'place.turn', undo);
     }),
 
@@ -202,6 +216,98 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
         });
       }
       return done(f, 'place.split', undo);
+    }),
+
+    route('POST', p.placeChangeLayout(':id'), ({ params, body }) => {
+      const got = furnitureOf(params.id ?? '');
+      if ('no' in got) return got.no;
+      const { f, grid, list, trashed } = got;
+      const layout = f.layout;
+      if (!layout) return notFound();
+      const b = body as ChangeLayoutBody;
+      if (b.from.columns !== grid.columns || b.from.rows !== grid.rows)
+        return err(409, 'conflict', 'It changed meanwhile: look at its compartments again.');
+      const all = list.map((x) => x.c);
+      const change = {
+        kind: b.kind,
+        rows: b.rows,
+        cols: b.cols,
+        ...(b.compartmentName ? { compartmentName: b.compartmentName } : {}),
+        ...(b.compartmentKind ? { compartmentKind: b.compartmentKind } : {}),
+        kinds: Object.fromEntries(list.map((x) => [x.c.id, x.place.kindKey])),
+      };
+      // The furniture itself is where contents go anyway: naming it is the default.
+      const dest = b.contentsTo === f.id ? undefined : b.contentsTo;
+      const problem = relayoutProblem(all, layout, change, dest ?? null);
+      if (problem) return err(400, 'validation', `This layout can’t be made (${problem.reason}).`);
+      const patterns = {
+        name: layout.compartmentName,
+        code: layout.codePattern,
+        parent: f.ownCodes?.[0] ?? null,
+      };
+      const out = relayoutCompartments(all, layout, change, b.renumber, patterns, trashed);
+      const removed = out.removed.map((x) => x.id);
+      const things = inv()
+        .things.filter((x) => x.placeId && removed.includes(x.placeId) && !x.deletedAt)
+        .map((x) => x.id);
+      const children = inv()
+        .places.filter((x) => x.parentId && removed.includes(x.parentId) && !x.deletedAt)
+        .map((x) => x.id);
+      const { undo, made } = snapshot(
+        [f.id, ...[...all, ...trashed].map((x) => x.id), ...children],
+        things,
+      );
+      const switched = b.kind !== layout.kind;
+      const { compartmentName, codePattern, templateId } = layout;
+      f.layout = {
+        ...out.layout,
+        compartmentName: switched || b.compartmentName ? out.namePattern : compartmentName,
+        codePattern,
+        ...(templateId ? { templateId } : {}),
+      };
+      write(out.kept, b.renumber);
+      moveHoles(out.trashed);
+      for (const c of out.kept) {
+        const place = livePlace(inv(), c.id);
+        const kind = out.kinds[c.id];
+        if (place && kind) place.kindKey = kind;
+      }
+      const to = dest ?? f.id;
+      for (const x of inv().things) if (things.includes(x.id)) x.placeId = to;
+      for (const x of inv().places) if (children.includes(x.id)) x.parentId = to;
+      const batch = newId();
+      for (const id of removed) {
+        const place = livePlace(inv(), id);
+        if (!place) continue;
+        place.deletedAt = new Date().toISOString();
+        place.trashBatchId = batch;
+        place.cell = undefined;
+        place.ownCodes = [];
+      }
+      for (const c of out.made) {
+        made.add(c.id);
+        inv().places.push({
+          id: c.id,
+          locationId: f.locationId,
+          parentId: f.id,
+          name: c.name,
+          kindKey: out.kinds[c.id] ?? 'cube',
+          icon: null,
+          isUnplaced: false,
+          shortCode: null,
+          fields: [],
+          custom: {},
+          secrets: [],
+          rowVersion: 1,
+          sort: c.n - 1,
+          deletedAt: null,
+          trashBatchId: null,
+          deletedBy: null,
+          cell: storedCellOf(c),
+          ownCodes: [...c.codes],
+        });
+      }
+      return done(f, 'place.change_layout', undo);
     }),
   ];
 }

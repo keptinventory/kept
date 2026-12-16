@@ -92,7 +92,7 @@ consegne vengono dimenticate.
 ## Il tuo webhook, per i promemoria
 
 Separatamente dai webhook di un luogo, in **Impostazioni → Profilo → Notifiche** puoi aggiungere un webhook come uno dei
-tuoi canali, accanto a email, push, ntfy, Telegram e Apprise ([promemoria](/it/users/reminders/)).
+tuoi canali, accanto a email, push, ntfy, Telegram, Apprise, Discord e Slack ([promemoria](/it/users/reminders/)).
 Riceve un POST per promemoria (`reminder.due`) con gli id, il tipo di promemoria, il tipo di origine e
 la data di scadenza, l'oggetto, il posto o il luogo di cui tratta, e un link di ritorno a Kept: niente nomi né valori.
 È firmato allo stesso modo, con un segreto mostrato una sola volta.

@@ -4,6 +4,7 @@ import {
   BUILTIN_PLACE_TEMPLATE_KEYS,
   BUILTIN_RACK_TEMPLATE_KEYS,
   type ModuleId,
+  newId,
   normalize,
   parseAmount,
   RACK_LIMITS,
@@ -15,6 +16,7 @@ import { undoableEventIds } from '../../audit/audited.js';
 import { undoableUntil } from '../../audit/undo.js';
 import { deleteStockRule, putStockRule } from '../../consumables/service.js';
 import { AppError, invalid, notFound } from '../../http/errors.js';
+import { insertDraft } from '../../inbox/drafts.js';
 import { personFor } from '../../lending/service.js';
 import { createReading } from '../../meters/service.js';
 import { createPlace } from '../../places/service.js';
@@ -28,6 +30,7 @@ import { createFromTemplate, FromTemplateBody } from '../../templates/place-temp
 import { thingRackOf } from '../../templates/rack-view.js';
 import { moveThings } from '../../things/move.js';
 import {
+  type CreateInput,
   insertThing,
   liveThing,
   markSeen,
@@ -47,6 +50,7 @@ import {
   locationOfRef,
   personOf,
   placeIn,
+  tagsNamed,
   targetIn,
   thingIn,
   typeNamed,
@@ -207,61 +211,12 @@ export const addThing: Handler<'add_thing'> = {
         target = { placeId: unplaced };
         placed.push({ item: i, status: 'unplaced', place: null });
       }
-      const typeId =
-        item.type_id ?? (item.type ? await typeNamed(op.client, loc.id, item.type) : null);
-      if (item.type && !typeId)
-        notSet.push({ item: i, field: 'type', untrusted: { value: item.type } });
-      const brandId = item.brand?.trim() ? await brandEnsured(op, loc.id, item.brand) : null;
-      // A tag no tag has yet is made where the role may (#209); else it is reported, not set.
-      const tags = item.tags?.length ? await ensureTags(op, loc.id, item.tags) : null;
-      for (const value of tags?.missing ?? [])
-        notSet.push({ item: i, field: 'tag', untrusted: { value } });
-      const belongsTo = item.belongs_to
-        ? await personFor(op, loc.id, await personOf(op.client, loc.id, item.belongs_to))
-        : null;
-      const p = item.purchase;
-      const vendorId = p?.shop
-        ? ((await vendorNamed(op.client, loc.id, p.shop)) ??
-          (await vendorFor(op, loc.id, { name: p.shop }, 'store')))
-        : null;
       const id = await insertThing(
         op,
         {
           locationId: loc.id,
           ...target,
-          name: item.name,
-          ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
-          ...(typeId ? { typeId } : {}),
-          ...(brandId ? { brandId } : {}),
-          ...(item.model ? { model: item.model } : {}),
-          ...(item.serial ? { serial: item.serial } : {}),
-          ...(item.barcode ? { barcode: item.barcode } : {}),
-          ...(item.colour ? { colour: item.colour } : {}),
-          ...(item.condition ? { condition: item.condition } : {}),
-          ...(item.notes ? { notes: item.notes } : {}),
-          ...(item.aliases?.length ? { aliases: aliasesByLanguage(op.locale, item.aliases) } : {}),
-          ...(tags?.ids.length ? { tagIds: tags.ids } : {}),
-          ...(belongsTo ? { belongsToPersonId: belongsTo } : {}),
-          ...(item.manual_url ? { manualUrl: item.manual_url } : {}),
-          ...(item.expires_on ? { expiresOn: item.expires_on } : {}),
-          ...(item.expiry_lead_days !== undefined ? { expiryLeadDays: item.expiry_lead_days } : {}),
-          ...(item.acquired_from?.trim() ? { acquiredFrom: item.acquired_from.trim() } : {}),
-          ...(item.custom ? { custom: item.custom } : {}),
-          ...(item.size || item.inside
-            ? { size: sizeFromTool({ outside: item.size, inside: item.inside }) ?? null }
-            : {}),
-          ...(p
-            ? {
-                purchase: {
-                  purchasedOn: p.purchased_on ?? (await todayIn(op.client, loc.id)),
-                  // A price comes with its currency (the tool's schema checks), or neither.
-                  ...(p.price !== undefined && p.currency !== undefined
-                    ? { currency: p.currency, price: parseAmount(p.price) }
-                    : {}),
-                  ...(vendorId ? { vendorId } : {}),
-                },
-              }
-            : {}),
+          ...(await itemFields(op, loc.id, i, item, notSet, { draft: false })),
         },
         { audit: { action: 'thing.create', undoableUntil: until } },
       );
@@ -284,6 +239,178 @@ export const addThing: Handler<'add_thing'> = {
         places,
         placed,
         ...(notSet.length > 0 ? { not_set: notSet } : {}),
+      },
+    };
+  },
+};
+
+/** add_thing's and draft_thing's `not_set`: a type, brand, tag or person an item named that
+ * wasn't set. */
+type NotSet = {
+  item: number;
+  field: 'type' | 'brand' | 'tag' | 'new_place' | 'belongs_to';
+  untrusted: { value: string };
+}[];
+
+/**
+ * An item's own fields as insertThing() takes them, its place aside: the type and the person by
+ * name, the brand and the shop made if new (as the create sheet does), the tags and the person
+ * (made where the role may, unless `draft` is on: a draft makes neither), and the purchase. A type,
+ * tag or (for a draft) person that isn't there goes to `notSet`.
+ */
+async function itemFields(
+  op: Op,
+  locationId: string,
+  i: number,
+  item: ToolInput<'draft_thing'>['items'][number],
+  notSet: NotSet,
+  opts: { draft: boolean },
+): Promise<
+  Omit<CreateInput, 'locationId' | 'placeId' | 'containerId' | 'name'> & { name: string }
+> {
+  const typeId =
+    item.type_id ?? (item.type ? await typeNamed(op.client, locationId, item.type) : null);
+  if (item.type && !typeId)
+    notSet.push({ item: i, field: 'type', untrusted: { value: item.type } });
+  const brandId = item.brand?.trim() ? await brandEnsured(op, locationId, item.brand) : null;
+  // A tag no tag has yet is made where the role may (#209); else it is reported, not set.
+  const tags = item.tags?.length
+    ? opts.draft
+      ? await tagsNamed(op.client, locationId, item.tags)
+      : await ensureTags(op, locationId, item.tags)
+    : null;
+  for (const value of tags?.missing ?? [])
+    notSet.push({ item: i, field: 'tag', untrusted: { value } });
+  // A person a draft names is one Kept has: a name nobody goes by is reported, not made (a person
+  // made from a connection's text would stay behind after a Discard).
+  const person = item.belongs_to ? await personOf(op.client, locationId, item.belongs_to) : null;
+  if (item.belongs_to && person && opts.draft && 'name' in person)
+    notSet.push({ item: i, field: 'belongs_to', untrusted: { value: item.belongs_to } });
+  const belongsTo =
+    person && !(opts.draft && 'name' in person) ? await personFor(op, locationId, person) : null;
+  const p = item.purchase;
+  const vendorId = p?.shop
+    ? ((await vendorNamed(op.client, locationId, p.shop)) ??
+      (await vendorFor(op, locationId, { name: p.shop }, 'store')))
+    : null;
+  return {
+    name: item.name,
+    ...(item.quantity !== undefined ? { quantity: item.quantity } : {}),
+    ...(typeId ? { typeId } : {}),
+    ...(brandId ? { brandId } : {}),
+    ...(item.model ? { model: item.model } : {}),
+    ...(item.serial ? { serial: item.serial } : {}),
+    ...(item.barcode ? { barcode: item.barcode } : {}),
+    ...(item.colour ? { colour: item.colour } : {}),
+    ...(item.condition ? { condition: item.condition } : {}),
+    ...(item.notes ? { notes: item.notes } : {}),
+    ...(item.aliases?.length ? { aliases: aliasesByLanguage(op.locale, item.aliases) } : {}),
+    ...(tags?.ids.length ? { tagIds: tags.ids } : {}),
+    ...(belongsTo ? { belongsToPersonId: belongsTo } : {}),
+    ...(item.manual_url ? { manualUrl: item.manual_url } : {}),
+    ...(item.expires_on ? { expiresOn: item.expires_on } : {}),
+    ...(item.expiry_lead_days !== undefined ? { expiryLeadDays: item.expiry_lead_days } : {}),
+    ...(item.acquired_from?.trim() ? { acquiredFrom: item.acquired_from.trim() } : {}),
+    ...(item.custom ? { custom: item.custom } : {}),
+    ...(item.size || item.inside
+      ? { size: sizeFromTool({ outside: item.size, inside: item.inside }) ?? null }
+      : {}),
+    ...(p
+      ? {
+          purchase: {
+            purchasedOn: p.purchased_on ?? (await todayIn(op.client, locationId)),
+            // A price comes with its currency (the tool's schema checks), or neither.
+            ...(p.price !== undefined && p.currency !== undefined
+              ? { currency: p.currency, price: parseAmount(p.price) }
+              : {}),
+            ...(vendorId ? { vendorId } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// draft_thing (#501, D412): add_thing's items saved as drafts that wait in the Inbox, as a capture
+// without a name does (inbox/drafts.ts). No place, tag or person is made for a draft: an item
+// waits in the place or container it names, else Unplaced; a `new_place`, a tag and a `belongs_to`
+// person Kept hasn't got are left out and reported in `not_set`, so the client learns of each.
+// Each draft is its own undoable `thing.capture`; one call's drafts are one batch in the Inbox.
+// ---------------------------------------------------------------------------------------------
+
+export const draftThing: Handler<'draft_thing'> = {
+  action: 'things.edit',
+  run: async (op, input) => {
+    const loc = locationOf(op);
+    const until = undoableUntil();
+    const batchId = newId();
+    const places: PlaceRef[] = [];
+    const placeIndex = new Map<string, number>();
+    const placed: ToolOutput<'draft_thing'>['placed'] = [];
+    const notSet: NotSet = [];
+    const thingIds: string[] = [];
+    let unplaced: string | null = null;
+    for (const [i, item] of input.items.entries()) {
+      let target: { placeId: string } | { containerId: string };
+      if (item.place_id) {
+        target = await targetIn(op.client, loc.id, item.place_id);
+        if ('placeId' in target) {
+          let at = placeIndex.get(target.placeId);
+          if (at === undefined) {
+            places.push(await placeRefOf(op.client, target.placeId));
+            at = places.length - 1;
+            placeIndex.set(target.placeId, at);
+          }
+          placed.push({ item: i, status: 'found', place: at });
+        } else {
+          placed.push({ item: i, status: 'found', place: null, container_id: target.containerId });
+        }
+      } else {
+        unplaced ??= await unplacedOf(op.client, loc.id);
+        target = { placeId: unplaced };
+        placed.push({ item: i, status: 'unplaced', place: null });
+      }
+      if (item.new_place) {
+        notSet.push({ item: i, field: 'new_place', untrusted: { value: item.new_place.name } });
+      }
+      const made = await insertDraft(
+        op,
+        {
+          locationId: loc.id,
+          ...target,
+          ...(await itemFields(op, loc.id, i, item, notSet, { draft: true })),
+        },
+        { batchId, until },
+      );
+      if (item.keep_at_least !== undefined) {
+        requireModule(loc, 'consumables');
+        await putStockRule(op, made.thingId, undefined, item.keep_at_least);
+      }
+      thingIds.push(made.thingId);
+    }
+    const ids = undoableEventIds(op.tx);
+    const things = [];
+    for (const id of thingIds) things.push(await thingRef(op, id));
+    return {
+      data: {
+        audit_event_id: ids[0] as string,
+        undo_until: until.toISOString(),
+        audit_event_ids: ids,
+        things,
+        inbox_url: op.link('/inbox'),
+        placed,
+        places,
+        ...(notSet.length > 0
+          ? {
+              not_set: notSet.filter(
+                (
+                  n,
+                ): n is NotSet[number] & {
+                  field: 'type' | 'tag' | 'new_place' | 'belongs_to';
+                } => n.field !== 'brand',
+              ),
+            }
+          : {}),
       },
     };
   },

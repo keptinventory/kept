@@ -1,6 +1,6 @@
 ---
 title: Đồ vật
-description: "Trang của một đồ vật và những gì bạn có thể làm với nó: sửa và gộp các trường, menu Hành động, Lưu trữ, Lịch sử và Hoạt động, Thùng rác, và các trường bí mật."
+description: "Trang của một đồ vật và những gì bạn có thể làm với nó: sửa và gộp các trường, ghi chú bằng Markdown, menu Hành động, Lưu trữ, Lịch sử và Hoạt động, Thùng rác, và các trường bí mật."
 ---
 
 Trang của một đồ vật có ảnh của nó, tên và **ID** của nó, đường dẫn đầy đủ của nó, và các phần cho những gì nó theo dõi: **Chi tiết**, **Giấy tờ và bảo hành**, **Giá trị**, **Đồng hồ đo**, **Lượt mượn**, **Yêu cầu bảo hành**, **Liên kết**, **Lịch trình** và **Lịch sử**. Các phần mà mô-đun của chúng bị tắt tại địa điểm sẽ không hiển thị.
@@ -12,7 +12,7 @@ Tên, **ID** và đường dẫn của nó nằm cạnh ảnh, hoặc phía trê
 - **Sửa** mở các trường ngay tại chỗ. Nếu người khác đã thay đổi cùng một trường kể từ khi bạn mở nó, Kept hiển thị cả hai giá trị và hỏi: **Giữ của tôi**, **Giữ của họ** hoặc **Sửa**. Các trường mà chỉ một trong các bạn thay đổi sẽ được gộp mà không cần hỏi.
 - Hai mũi tên cạnh liên kết quay lại vị trí của nó chuyển sang đồ vật trước và tiếp theo trong cùng vị trí hoặc hộp, từ A đến Z, theo thứ tự danh sách của nó; "2 trên 12" ở giữa cho biết bạn đang ở đâu. Trên bàn phím, `[` và `]` làm điều tương tự. Khi sửa, **Lưu và tiếp theo** lưu và mở các trường của đồ vật tiếp theo, để đi qua từng món trong một loạt.
 - **Thương hiệu**: chọn một trong các thương hiệu của tài khoản, hoặc gõ tên mới và chọn **Thêm "…"**. Bất kỳ ai sửa đồ vật đều có thể thêm một thương hiệu; chủ sở hữu và quản trị viên đổi tên và gộp chúng dưới **Cài đặt → Tài khoản → Thương hiệu**. Trên trang của thương hiệu, chủ sở hữu và quản trị viên thêm logo bằng **Thêm logo**; logo hiện ở mọi nơi thương hiệu xuất hiện.
-- **Loại**: các loại tích hợp sẵn của Kept và của tài khoản; thay đổi nó trong **Sửa**, hoặc nhấn vào loại ở đầu trang (**Không có loại** cho đến khi nó có một loại). Một đồ vật không có loại chỉ cần lấy một loại. Từ loại này sang loại khác, Kept liệt kê các giá trị sẽ được lưu trữ trước khi bạn lưu: chúng vẫn ở dưới **Các trường đã lưu trữ** và quay lại nếu bạn chuyển đổi ngược lại. Chủ sở hữu và quản trị viên thay đổi một loại tích hợp sẵn dưới **Cài đặt → Tài khoản → Các loại** với **Tùy chỉnh**, tạo ra bản sao của tài khoản; từ lúc đó bản sao là loại mà mọi danh sách cung cấp, nên một loại đã tùy chỉnh chỉ hiển thị một lần. Bản sao giữ tên của loại tích hợp sẵn, theo ngôn ngữ của mỗi người, cho đến khi có người đổi tên nó.
+- **Loại**: các loại tích hợp sẵn của Kept và của tài khoản; thay đổi nó trong **Sửa**, hoặc nhấn vào loại ở đầu trang (**Không có loại** cho đến khi nó có một loại). Một đồ vật không có loại chỉ cần lấy một loại. Từ loại này sang loại khác, Kept liệt kê các giá trị sẽ được lưu trữ trước khi bạn lưu: chúng vẫn ở dưới **Các trường đã lưu trữ** và quay lại nếu bạn chuyển đổi ngược lại. Mỗi giá trị hiện dưới tên trường của nó, hoặc dưới khóa của nó khi các trường có tên khác nhau dùng chung khóa đó. Chủ sở hữu và quản trị viên thay đổi một loại tích hợp sẵn dưới **Cài đặt → Tài khoản → Các loại** với **Tùy chỉnh**, tạo ra bản sao của tài khoản; từ lúc đó bản sao là loại mà mọi danh sách cung cấp, nên một loại đã tùy chỉnh chỉ hiển thị một lần. Bản sao giữ tên của loại tích hợp sẵn, theo ngôn ngữ của mỗi người, cho đến khi có người đổi tên nó.
 - **Nhãn**: trên máy tính, thẻ **Nhãn** bên cạnh chi tiết hiển thị nhãn như khi in (mã QR, ID ngắn, tên), với **In** và **Tải xuống** (một PNG). Trên điện thoại, hàng **Nhãn** trong Chi tiết mở nó. Xem [ID ngắn và nhãn](/vi/users/short-ids/).
 - **Mua hàng**: khi và nơi nó được mua, tên trên hóa đơn, giá của một món, tổng và thuế của hóa đơn, và ghi chú. Thành viên trở lên thay đổi bất kỳ thứ gì với **Sửa** bên cạnh nó, cũng trong khi chính đồ vật đang được sửa, hoặc **Thêm giao dịch mua** khi chưa có (ở nơi mô-đun Tiền bật). Giá cần mô-đun Tiền và ai đó có thể xem chúng. Một giao dịch mua có thể chứa nhiều đồ vật, như một hóa đơn làm: ngày và cửa hàng của nó giống nhau cho tất cả, và trang ghi chú nói vậy. **Xóa** xóa một giao dịch mua chỉ của đồ vật này, hóa đơn và tất cả, hoặc lấy đồ vật ra khỏi hóa đơn chung. Một giao dịch mua được giữ ở một địa điểm khác (đồ vật đã di chuyển) được thay đổi ở đó.
 - **Hóa đơn của giao dịch mua** nằm dưới nó theo tên: một hóa đơn giữ tên tệp của nó ("Hóa đơn B.TECH 4471"), và **Sửa** thêm, đổi tên, thay thế và xóa chúng. Chúng thuộc về giao dịch mua, nên mọi đồ vật được mua trên hóa đơn đó đều hiển thị chúng. Một hóa đơn được thêm dưới **Giấy tờ** thuộc về đồ vật này đơn lẻ và chỉ hiển thị ở đó; khi cùng một tệp nằm ở cả hai nơi, hóa đơn của giao dịch mua ghi **Cũng trong Giấy tờ**, nên nó không phải là hóa đơn thứ hai.
@@ -30,12 +30,22 @@ Tên, **ID** và đường dẫn của nó nằm cạnh ảnh, hoặc phía trê
 
 Người xem thấy cùng trang nhưng không có hành động trừ **Sao chép liên kết**.
 
+## Ghi chú
+
+Ghi chú của đồ vật hiện phía trên **Chi tiết**, có định dạng: ghi chú nhận Markdown, nên tiêu đề (`#`), danh sách gạch đầu dòng và đánh số, bảng, liên kết, chữ đậm, chữ nghiêng, mã và trích dẫn hiện đúng như vậy. Mỗi lần xuống dòng hiện như khi gõ, nên ghi chú viết bằng văn bản thường vẫn như trước. Trong **Sửa**, trường **Ghi chú** có **Viết** và **Xem trước**: **Xem trước** cho thấy ghi chú như trang sẽ hiện.
+
+- Chỉ địa chỉ web (`https://`, `http://`) và địa chỉ email (`mailto:`) mới thành liên kết, và liên kết web mở trong thẻ mới. Mọi liên kết khác hiện thành văn bản đúng như khi gõ. Khi chữ của một liên kết không cho biết nó dẫn tới đâu, trang web (hoặc địa chỉ email) của nó hiện ngay sau.
+- HTML hiện thành văn bản, không bao giờ thành mã định dạng.
+- Ảnh trong ghi chú không bao giờ được tải, nên không trang nào khác biết bạn đã mở trang: thay vào đó là mô tả của ảnh, dưới dạng liên kết mở ảnh khi bạn chọn.
+- Ở nơi ghi chú hiện ngắn gọn, trên thẻ của bản nháp trong Hộp thư đến hoặc một dòng của danh sách được chia sẻ, ghi chú hiện chữ mà không có định dạng. Một hộp được chia sẻ hiện ghi chú có định dạng.
+- Kept giữ ghi chú đúng như khi gõ: bản xuất, API và [ứng dụng đã kết nối](/vi/users/mcp-clients/) nhận cùng một văn bản, và ứng dụng đã kết nối cũng có thể viết Markdown. Ghi chú từ Homebox giữ nguyên Markdown ([Nhập và xuất](/vi/users/import-export/)).
+
 ## Kích thước
 
 **Chi tiết → Kích thước** chứa kích thước bên ngoài theo cách nó đang đặt, rộng × sâu × cao, và
 với món chứa đồ thì cả bên trong, theo đơn vị của bạn (**Cài đặt → Tôi → Hiển thị → Đơn vị**).
 Thành viên trở lên dùng **Thêm kích thước** hoặc **Thay đổi**; cả ba cạnh hoặc không cạnh nào, và
-**Hoàn tác** đặt lại.
+**Hoàn tác** đặt lại. Khi loại của đồ vật có trường riêng tên **Kích thước** và không có trường nào tên **Số đo**, dòng này có tên **Số đo** để phân biệt hai dòng.
 
 - **Khi chuyển nó** tới chỗ có kích thước bên trong, cửa sổ cho biết nó có vừa không, xoay một
   phần tư nếu cần, hoặc quá lớn bao nhiêu ở mỗi cạnh ("Rộng quá 4 cm"). Nó không bao giờ chặn việc

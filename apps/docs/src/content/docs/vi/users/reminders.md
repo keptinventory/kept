@@ -1,6 +1,6 @@
 ---
 title: Lời nhắc và thông báo
-description: "Những gì Kept nhắc nhở bạn, cách hoạt động của trung tâm thông báo, thiết lập kênh cho ntfy, Telegram và Apprise, và cài đặt theo từng địa điểm."
+description: "Những gì Kept nhắc nhở bạn, cách hoạt động của trung tâm thông báo, thiết lập kênh cho ntfy, Telegram, Apprise, Discord và Slack, và cài đặt theo từng địa điểm."
 ---
 
 Kept nhắc bạn về các lịch trình đến hạn, bảo hành sắp hết, hạn chót đăng ký, tài liệu và đồ vật sắp hết hạn, khoản vay quá hạn, đồng hồ không được đọc gần đây, tồn kho thấp, thành viên tham gia và rời đi, và giới hạn chi tiêu AI. Trang chủ **Cần bạn** hiển thị những gì đến hạn hoặc quá hạn; chuông mở trung tâm thông báo, nơi **Hoàn thành**, **Hoãn**, **Gia hạn** và **Đánh dấu đã trả** thực hiện thay thế.
@@ -32,15 +32,18 @@ Thông báo đẩy trên điện thoại được bao gồm trong [Kept trên đ
 - **Tồn kho**: tồn kho thấp.
 - **Mọi người**: thành viên tham gia và rời đi.
 - **AI**: giới hạn chi tiêu và bản tóm tắt hàng tháng.
+- **Quản trị**: cảnh báo quản trị, chỉ dành cho quản trị viên máy chủ.
 
 Các cột là kênh của bạn:
 
 - **Trong Kept**: trung tâm thông báo và Cần bạn của Trang chủ.
 - **Email**: đến địa chỉ email của tài khoản của bạn.
 - **Thông báo đẩy**: đến điện thoại của bạn (nơi push được thiết lập).
-- **Webhook / ntfy / Telegram / Apprise**: khi bạn đã thêm một, một cột xuất hiện cho mỗi loại.
+- **Webhook / ntfy / Telegram / Apprise / Discord / Slack**: khi bạn đã thêm một, một cột xuất hiện cho mỗi loại.
 
 Thông báo thành viên và AI chỉ đi đến Kept và email. Tắt **Trong Kept** cho một loại sẽ tắt nó ở mọi nơi: không có gì khác được gửi cho nó. Trên điện thoại, mỗi loại hiển thị các kênh của nó dưới dạng công tắc bên dưới.
+
+**Cảnh báo quản trị** chỉ dành cho quản trị viên máy chủ: các sự cố của máy chủ này, chẳng hạn một lần sao lưu thất bại. Chúng đến qua email và thông báo đẩy cho tới khi bạn đổi, và đến ntfy, Telegram, Apprise, Discord hoặc Slack khi bạn bật các kênh đó; không bao giờ đến webhook. Không có công tắc **Trong Kept** cho chúng: chúng luôn được liệt kê trong **Quản trị → Cảnh báo**. Nếu không kênh nào đang bật có thể đến được bạn (mọi công tắc đều tắt, hoặc email và đẩy chưa được thiết lập), hàng đó sẽ báo.
 
 ## Cài đặt theo từng địa điểm
 
@@ -64,6 +67,17 @@ Tạo một bot với @BotFather, gửi cho nó một tin nhắn, sau đó thêm
 ### Apprise
 
 Khi máy chủ của bạn có Apprise, dán một hoặc nhiều URL Apprise, như `discord://…`, để tiếp cận Discord, Slack, Matrix, Signal và nhiều hơn nữa. Kept giữ tất cả các thứ này được mã hóa và không bao giờ hiển thị chúng lại. **Kiểm tra** gửi một ngay bây giờ.
+
+### Discord và Slack
+
+Tạo một incoming webhook cho kênh trong Discord hoặc Slack, rồi dán URL của nó: URL của Discord
+bắt đầu bằng `https://discord.com/api/webhooks/`, của Slack bằng `https://hooks.slack.com/services/`. Kept đăng cùng lời
+lẽ với email nhắc nhở, kèm một liên kết quay lại Kept. Mọi người trong kênh đó đều đọc được, kể cả
+tên đồ vật, nơi chốn và địa điểm, nên hãy chọn một kênh riêng tư. Tên và ghi chú không thể nhắc
+đến ai hay giấu một liên kết sau những chữ khác; một địa chỉ web viết trong tên vẫn hiện ra như
+một địa chỉ, giống trong email. Ai có URL đều có thể đăng vào kênh, nên Kept giữ nó được mã hóa và
+không bao giờ hiển thị lại. **Kiểm tra** gửi một ngay bây giờ. Nếu dịch vụ báo webhook không còn
+tồn tại, hãy gỡ nó và thêm một cái mới.
 
 ## Lời nhắc cho mượn
 

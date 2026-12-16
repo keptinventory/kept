@@ -311,10 +311,15 @@ export type LiveTurn = {
   steps: number;
 };
 
+/** A running turn's reason is the loop's own hand-back marker (loop.ts claim, #688), never
+ * shown, nor is a marker left on a turn in any other status. */
+const shownReason = (t: Pick<TurnRow, 'status' | 'status_reason'>) =>
+  t.status === 'running' || /^handback_\d+$/.test(t.status_reason ?? '') ? null : t.status_reason;
+
 export const liveTurnOf = (t: TurnRow): LiveTurn => ({
   id: t.id,
   status: t.status,
-  statusReason: t.status_reason,
+  statusReason: shownReason(t),
   pausedUntil: isoOrNull(t.paused_until),
   steps: t.steps,
 });
@@ -330,7 +335,7 @@ export async function turnView(client: pg.ClientBase, id: string, now: Date): Pr
   const messages = (await messagesOf(client, t.thread_id, t.id)).map(stripCited);
   return {
     status: t.status,
-    statusReason: t.status_reason,
+    statusReason: shownReason(t),
     pausedUntil: isoOrNull(t.paused_until),
     steps: t.steps,
     messages,

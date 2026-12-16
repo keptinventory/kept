@@ -29,4 +29,14 @@ describe('vocabulary', () => {
       expect(VOCABULARY.en).toContain(term);
     expect(SERVER_INSTRUCTIONS.en).toContain('time zone');
   });
+
+  it('says plainly when to add drafts for a person to check (#501)', () => {
+    for (const l of VOCABULARY_LOCALES) {
+      expect(SERVER_INSTRUCTIONS[l]).toContain('draft_thing');
+      expect(SERVER_INSTRUCTIONS[l]).toContain('add_thing');
+      expect(VOCABULARY[l]).toContain('draft_thing');
+    }
+    expect(SERVER_INSTRUCTIONS.en).toMatch(/until a person accepts or discards it/);
+    expect(VOCABULARY.en).toContain('Draft');
+  });
 });

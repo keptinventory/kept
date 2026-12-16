@@ -87,3 +87,31 @@ describe('Draft and finishing a capture in the Inbox (#508)', () => {
     );
   });
 });
+
+/** A thing's notes in Markdown (#613): the section's heading in each language. */
+const NOTES_HEADING: Record<Lang, string> = {
+  en: '## Notes',
+  ar: '## الملاحظات',
+  de: '## Notizen',
+  es: '## Notas',
+  fr: '## Notes',
+  it: '## Note',
+  uk: '## Нотатки',
+  vi: '## Ghi chú',
+  zh: '## 备注',
+};
+
+describe('notes in Markdown (#613)', () => {
+  it.each(LANGS)('Things quotes the notes field as the app shows it, in %s', (lang) => {
+    const text = section(page(lang, 'users/things.md'), NOTES_HEADING[lang]);
+    for (const word of ['Details', 'Edit', 'Notes', 'Write', 'Preview'])
+      expect(text, word).toContain(`**${appWord(lang, word)}**`);
+    expect(text).toContain('Markdown');
+  });
+
+  it.each(LANGS)('All features links to the section, in %s', (lang) => {
+    const anchor = NOTES_HEADING[lang].slice(3).toLowerCase().replace(/ /g, '-');
+    const prefix = lang === 'en' ? '' : `/${lang}`;
+    expect(page(lang, 'users/features.md')).toContain(`(${prefix}/users/things/#${anchor})`);
+  });
+});

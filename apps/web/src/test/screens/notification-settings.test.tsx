@@ -10,6 +10,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HOUSEHOLD_IDS } from '@/api/household/mock/state';
+import { householdPaths } from '@/api/household/paths';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { PUSH_ID_KEY } from '@/pwa/push';
 import { findHeading, renderApp } from '../app';
@@ -229,6 +230,125 @@ describe('channels', () => {
     ).toBeInTheDocument();
   });
 
+  it('adds a Discord channel: only its webhook URL, never shown again; Test and Remove (#611)', async () => {
+    const url = `https://discord.com/api/webhooks/123456789012345678/${'s3cr3t'.repeat(10)}`;
+    const { user, mock } = await renderApp(PATH);
+    await channels();
+    await user.click(await screen.findByRole('button', { name: 'Add Discord' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Add Discord' }));
+    const field = sheet.getByRole('textbox', { name: 'Webhook URL' });
+    await user.type(field, 'https://evil.example.org/api/webhooks/1/x');
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    expect(await sheet.findByText(/isn't valid/)).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, url);
+    await user.type(sheet.getByRole('textbox', { name: 'Label' }), 'Family server');
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mock.lastCall('POST', '/api/v1/me/channels')?.body).toEqual({
+      kind: 'discord',
+      url,
+      label: 'Family server',
+    });
+    expect(screen.getByText('discord.com')).toBeInTheDocument();
+    expect(screen.queryByText(/s3cr3t/)).toBeNull();
+    expect(
+      screen.getByRole('switch', { name: 'Schedules due by Discord in all locations' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Send a test to Family server' }));
+    expect(await screen.findByText('Test sent')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Remove Family server' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    await waitFor(() =>
+      expect(mock.state.household.channels.filter((c) => c.kind === 'discord')).toHaveLength(0),
+    );
+    expect(screen.queryByText('discord.com')).toBeNull();
+  });
+
+  it('shows a Discord webhook its service said is gone as failing, with Test to bring it back (#611)', async () => {
+    await renderApp(PATH, {
+      setup: (mock) => {
+        mock.state.household.channels.push({
+          id: '0192f0c3-7c55-7000-8000-0000000d15c0',
+          kind: 'discord',
+          label: 'Family server',
+          displayHost: 'discord.com',
+          verifiedAt: '2026-10-20T09:00:00.000Z',
+          failingSince: '2026-10-20T09:00:00.000Z',
+        });
+      },
+    });
+    await channels();
+    expect(await screen.findByText(/Failing since/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send a test to Family server' })).toBeEnabled();
+  });
+
+  it('says why a test didn’t arrive: a webhook its service deleted, or a service asking Kept to slow down (#730)', async () => {
+    const { user, mock } = await renderApp(PATH, {
+      setup: (m) => {
+        m.state.household.channels.push({
+          id: '0192f0c3-7c55-7000-8000-0000000d1730',
+          kind: 'discord',
+          label: 'Family server',
+          displayHost: 'discord.com',
+          verifiedAt: '2026-10-20T09:00:00.000Z',
+          failingSince: null,
+        });
+      },
+    });
+    await channels();
+    const test = await screen.findByRole('button', { name: 'Send a test to Family server' });
+    for (const [error, words] of [
+      ['webhook_gone', 'That webhook no longer exists. Remove it here and add a new one.'],
+      ['rate_limited', 'It asked Kept to slow down. Try again in a minute.'],
+    ] as const) {
+      mock.on('POST', householdPaths.channelTest(':id'), () => ({ ok: false, error }));
+      await user.click(test);
+      expect(await screen.findByText(words)).toBeInTheDocument();
+      expect(screen.getAllByText("The test didn't arrive").length).toBeGreaterThan(0);
+    }
+  });
+
+  it('at the most channels of a kind, says so in the reader’s digits (#730)', async () => {
+    await renderApp(PATH, {
+      locale: 'ar',
+      setup: (m) => {
+        for (const id of ['ch-ntfy-1', 'ch-ntfy-2', 'ch-ntfy-3'])
+          m.state.household.channels.push({
+            id,
+            kind: 'ntfy',
+            label: null,
+            displayHost: 'ntfy.example.org',
+            verifiedAt: null,
+            failingSince: null,
+          });
+      },
+    });
+    expect(
+      await screen.findByText('لديك ٣، وهو الحد الأقصى في Kept.', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/لديك 3/)).toBeNull();
+  });
+
+  it('adds a Slack channel with its incoming webhook URL (#611)', async () => {
+    const { user, mock } = await renderApp(PATH);
+    await channels();
+    await user.click(await screen.findByRole('button', { name: 'Add Slack' }));
+    const sheet = within(await screen.findByRole('dialog', { name: 'Add Slack' }));
+    await user.type(
+      sheet.getByRole('textbox', { name: 'Webhook URL' }),
+      // Built from parts: a whole Slack webhook URL in the source trips secret scanning.
+      ['https://hooks.slack.com/services', 'T0001', 'B0002', 'abcDEF123'].join('/'),
+    );
+    await user.click(sheet.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(mock.state.household.channels.filter((c) => c.kind === 'slack')).toHaveLength(1);
+    expect(screen.getByText('hooks.slack.com')).toBeInTheDocument();
+    expect(screen.queryByText(/abcDEF123/)).toBeNull();
+  });
+
   it('offers no Apprise when the server has none', async () => {
     await renderApp(PATH, {
       setup: (mock) => {
@@ -386,6 +506,121 @@ describe('what reaches you', () => {
     );
   });
 
+  it('an instance admin chooses where admin alerts go: email and push on, warned once nothing reaches them (#612)', async () => {
+    const { user, mock } = await renderApp(PATH);
+    await channels();
+    const email = await screen.findByRole('switch', {
+      name: 'Admin alerts by Email in all locations',
+    });
+    const push = screen.getByRole('switch', { name: 'Admin alerts by Push in all locations' });
+    expect(email).toBeChecked();
+    expect(push).toBeChecked();
+    // Always listed in Admin → Alerts: no In Kept switch to silence them.
+    expect(
+      screen.queryByRole('switch', { name: 'Admin alerts by In Kept in all locations' }),
+    ).toBeNull();
+    expect(
+      screen.getByText('Problems with this server. Always listed in Admin → Alerts too.'),
+    ).toBeInTheDocument();
+
+    await user.click(email);
+    await waitFor(() => expect(email).not.toBeChecked());
+    expect(screen.queryByText(/Nothing here reaches you now/)).toBeNull();
+    await user.click(push);
+    await waitFor(() =>
+      expect(
+        screen.getByText('Nothing here reaches you now. Admin alerts show only in Admin → Alerts.'),
+      ).toBeInTheDocument(),
+    );
+    expect(mock.state.household.preferences).toEqual([
+      { locationId: null, kind: 'admin_alert', channel: 'email', enabled: false },
+      { locationId: null, kind: 'admin_alert', channel: 'webpush', enabled: false },
+    ]);
+  });
+
+  it('admin alerts on a channel you added: off until you turn it on; mail off on the server warns (#612)', async () => {
+    const { user, mock } = await renderApp(PATH, {
+      setup: (m) => {
+        m.state.household.settings.smtpConfigured = false;
+        m.state.household.channels = m.state.household.channels.filter((c) => c.kind !== 'webpush');
+        m.state.household.channels.push({
+          id: 'ch-ntfy-admin',
+          kind: 'ntfy',
+          label: null,
+          displayHost: 'ntfy.example.org',
+          verifiedAt: null,
+          failingSince: null,
+        });
+      },
+    });
+    await channels();
+    const ntfy = await screen.findByRole('switch', {
+      name: 'Admin alerts by ntfy in all locations',
+    });
+    expect(ntfy).not.toBeChecked();
+    // Email is on, but this server sends no mail, and there's no device for push.
+    expect(
+      screen.getByText('Nothing here reaches you now. Admin alerts show only in Admin → Alerts.'),
+    ).toBeInTheDocument();
+    await user.click(ntfy);
+    await waitFor(() => expect(ntfy).toBeChecked());
+    expect(screen.queryByText(/Nothing here reaches you now/)).toBeNull();
+    expect(mock.state.household.preferences).toEqual([
+      { locationId: null, kind: 'admin_alert', channel: 'ntfy', enabled: true },
+    ]);
+  });
+
+  it('a channel marked failing doesn’t count as reaching you for admin alerts (#612)', async () => {
+    await renderApp(PATH, {
+      setup: (m) => {
+        m.state.household.settings.smtpConfigured = false;
+        m.state.household.channels = m.state.household.channels.filter((c) => c.kind !== 'webpush');
+        m.state.household.channels.push({
+          id: 'ch-ntfy-failing',
+          kind: 'ntfy',
+          label: null,
+          displayHost: 'ntfy.example.org',
+          verifiedAt: null,
+          failingSince: '2026-12-01T08:00:00.000Z',
+        });
+        m.state.household.preferences.push({
+          locationId: null,
+          kind: 'admin_alert',
+          channel: 'ntfy',
+          enabled: true,
+        });
+      },
+    });
+    await channels();
+    const ntfy = await screen.findByRole('switch', {
+      name: 'Admin alerts by ntfy in all locations',
+    });
+    expect(ntfy).toBeChecked();
+    expect(
+      screen.getByText('Nothing here reaches you now. Admin alerts show only in Admin → Alerts.'),
+    ).toBeInTheDocument();
+  });
+
+  it('in one location, the Admin alerts row says they are about the server, with no switches there (#730)', async () => {
+    const { user } = await renderApp(PATH);
+    await channels();
+    await screen.findByRole('switch', { name: 'Admin alerts by Email in all locations' });
+    await pick(user, 'Home');
+    await screen.findByRole('switch', { name: 'Schedules due by Email in Home' });
+    expect(screen.getByText('About this server: set it under All locations.')).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /^Admin alerts by .* in Home/ })).toBeNull();
+  });
+
+  it('no Admin alerts row for someone who isn’t an instance admin', async () => {
+    const state = ownerScenario();
+    state.me.user.instanceAdmin = false;
+    await renderApp(PATH, { state });
+    await channels();
+    await screen.findByRole('switch', { name: 'Schedules due by Email in all locations' });
+    expect(screen.queryByText('Admin alerts')).toBeNull();
+    expect(screen.queryByRole('switch', { name: /^Admin alerts by/ })).toBeNull();
+  });
+
   it('on a desktop, one table grouped by kind; on a phone, labelled switches under each kind', async () => {
     media(['(min-width: 768px)']);
     const { unmount } = await renderApp(PATH);
@@ -405,6 +640,30 @@ describe('what reaches you', () => {
     await screen.findByRole('switch', { name: 'Low stock by Push in all locations' });
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByRole('region', { name: 'Due dates' })).toBeInTheDocument();
+  });
+
+  it('counts two channels of one kind in the reader’s digits in the column header', async () => {
+    media(['(min-width: 768px)']);
+    await renderApp(PATH, {
+      locale: 'ar',
+      setup: (m) => {
+        for (const id of ['ch-ntfy-home', 'ch-ntfy-work'])
+          m.state.household.channels.push({
+            id,
+            kind: 'ntfy',
+            label: null,
+            displayHost: 'ntfy.example.org',
+            verifiedAt: null,
+            failingSince: null,
+          });
+      },
+    });
+    const table = await screen.findByRole('table', {}, { timeout: 3000 });
+    const headers = within(table)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+    expect(headers).toContain('ntfy (٢)');
+    expect(headers).not.toContain('ntfy (2)');
   });
 });
 

@@ -16,13 +16,15 @@
  * - Confirmed: what was done in Kept's fixed words ("Moved 2× HDMI cable to Garage › Box 3"), with
  *   Undo in step 3's toast, undoing every event the writes recorded, newest first (D150, D213).
  * - Offline, Confirm is disabled with "Needs a connection".
+ * - A ticked layout row that would take compartments out (#436): Confirm is disabled, the red line
+ *   under the row as its reason; no tool puts anything in the Trash.
  */
 import { type Condition, formatBox, formatRoomSide } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { Checkbox, Input, Label, TextField } from 'react-aria-components';
 import { assistantApi, assistantKeys } from '@/api/assistant/queries';
 import type { ConfirmItem, ConfirmResult, Proposal } from '@/api/assistant/types';
@@ -164,7 +166,7 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
       case 'status':
         return t`Status`;
       case 'vendor':
-        return t`Done by`;
+        return verb === 'fuel' ? t`Station` : t`Done by`;
       case 'total':
         return t`Total`;
       case 'lines':
@@ -175,6 +177,8 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`Cost`;
       case 'full':
         return t`Full tank`;
+      case 'missedBefore':
+        return t`Missed a fill-up before this one`;
       case 'value':
         return t`Reading`;
       case 'until':
@@ -223,6 +227,8 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`Move`;
       case 'turn':
         return t`Turn`;
+      case 'layout':
+        return t({ message: 'Layout', context: 'compartment' });
       case 'size':
         return t`Size on the map`;
       case 'places':
@@ -339,6 +345,8 @@ function ValueView({ v }: { v: Val }) {
           {v.renumber ? t`Renumber` : t`Keep the codes`}
         </span>
       );
+    case 'layout':
+      return <LayoutView v={v} />;
     case 'roomSize':
       return <RoomSizeView w={v.w} d={v.d} />;
     case 'realSize':
@@ -388,6 +396,8 @@ function ValueView({ v }: { v: Val }) {
       );
     case 'date':
       return <span>{f.day(v.v)}</span>;
+    case 'at':
+      return <span className="tabular-nums">{f.dateTime(v.v)}</span>;
     case 'money':
       return (
         <span className="font-mono text-[13px] tabular-nums">{money(v.amount, v.currency)}</span>
@@ -841,6 +851,8 @@ export function ConfirmCard({
   const editsValid = Object.entries(edits).every(
     ([, e]) => !e || (e.name.trim() !== '' && toNumber(e.quantity) >= 1),
   );
+  const takingOut = rows.some((r) => ticked.has(r.key) && takesCompartmentsOut(r));
+  const takesOutId = useId();
 
   const invalidate = () =>
     Promise.all([
@@ -1087,9 +1099,10 @@ export function ConfirmCard({
           <div className="grid grid-cols-2 gap-2">
             <Button
               variant="primary"
-              isDisabled={!online || count === 0 || !editsValid || cancel.isPending}
+              isDisabled={!online || count === 0 || !editsValid || takingOut || cancel.isPending}
               isPending={confirm.isPending}
               onPress={() => confirm.mutate()}
+              {...(takingOut ? { 'aria-describedby': takesOutId } : {})}
             >
               <Plural value={count} one="Confirm #" other="Confirm #" />
             </Button>
@@ -1105,6 +1118,10 @@ export function ConfirmCard({
           {!online ? (
             <p className="m-0 text-small text-ink-2">
               <Trans>Needs a connection</Trans>
+            </p>
+          ) : takingOut ? (
+            <p id={takesOutId} className="m-0 text-danger text-small">
+              <TakesOut />
             </p>
           ) : null}
         </footer>
@@ -1177,5 +1194,65 @@ function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: 
         </dl>
       )}
     </div>
+  );
+}
+
+/** Why a layout row can't be confirmed: it takes compartments out, which no tool does. Under the
+ * row and, while that row is ticked, as the reason Confirm is unavailable. */
+function TakesOut() {
+  return (
+    <Trans>
+      This takes compartments out, which is done on the furniture’s page, so Kept will refuse it
+      here.
+    </Trans>
+  );
+}
+
+/** A ticked row whose layout would take compartments out (#436). */
+const takesCompartmentsOut = (row: CardRow) =>
+  row.fields.some((f) => f.after.t === 'layout' && f.after.fewer === true);
+
+/** update_place's layout (#436): the size in the kind's own words ("3 shelves", "2 across, 3 up"),
+ * where new ones go, a change that would take compartments out marked as one (it is refused: that
+ * is done on the furniture's page), then Renumber or Keep the codes. */
+export function LayoutView({ v }: { v: Extract<Val, { t: 'layout' }> }) {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const parts: string[] = [];
+  const rows = v.rows;
+  if (v.kind === 'levels' && rows !== undefined) {
+    parts.push(plural(rows, { one: '# shelf', other: '# shelves' }));
+  } else if (v.kind === 'drawers' && rows !== undefined) {
+    parts.push(plural(rows, { one: '# drawer', other: '# drawers' }));
+  } else if (v.columns !== undefined || rows !== undefined) {
+    const across = fmt.num(v.columns ?? 0);
+    const up = fmt.num(rows ?? 0);
+    if (v.columns !== undefined && rows !== undefined) parts.push(t`${across} across, ${up} up`);
+    else if (rows !== undefined) parts.push(t`${up} up`);
+    else parts.push(t`${across} across`);
+  } else if (v.kind) {
+    parts.push(v.kind === 'grid' ? t`Cubes` : v.kind === 'levels' ? t`Shelves` : t`Drawers`);
+  }
+  if (v.addAt) {
+    const { axis, at } = v.addAt;
+    if (axis === 'rows')
+      parts.push(at === 'end' ? t`new ones at the bottom` : t`new ones at the top`);
+    else if (axis === 'cols')
+      parts.push(at === 'end' ? t`new ones at the right` : t`new ones at the left`);
+    else
+      parts.push(
+        at === 'end' ? t`new ones at the bottom and right` : t`new ones at the top and left`,
+      );
+  }
+  if (v.renumber !== undefined) parts.push(v.renumber ? t`Renumber` : t`Keep the codes`);
+  return (
+    <span className="grid gap-1">
+      <span>{parts.join(fmt.sep)}</span>
+      {v.fewer ? (
+        <span className="text-danger">
+          <TakesOut />
+        </span>
+      ) : null}
+    </span>
   );
 }

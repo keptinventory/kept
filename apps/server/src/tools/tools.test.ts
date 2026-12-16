@@ -1324,6 +1324,139 @@ describe('log_fuel', () => {
     );
   });
 
+  /** A fill as stored: its time, station, missed flag and its reading's time. */
+  const fillOf = async (id: string) =>
+    (
+      await own<{
+        taken_at: Date;
+        vendor_id: string | null;
+        missed_before: boolean;
+        note: string | null;
+        reading_at: Date | null;
+      }>(
+        db,
+        `SELECT f.taken_at, f.vendor_id, f.missed_before, f.note, r.taken_at AS reading_at
+           FROM public.fuel_entries f LEFT JOIN public.meter_readings r ON r.id = f.meter_reading_id
+          WHERE f.id = $1`,
+        [id],
+      )
+    )[0];
+  const stationsNamed = (name: string) =>
+    own<{ id: string; kind: string }>(
+      db,
+      `SELECT id, kind FROM public.vendors
+        WHERE owner_account_id = $1 AND kept.normalize(name) = kept.normalize($2)`,
+      [home.accountId, name],
+    );
+  const newCar = async (name: string) =>
+    (await data(louis, 'add_thing', { location_id: home.id, items: [{ name, type: 'Car' }] }))
+      .things[0].id as string;
+
+  it('names the station as the fill form does: the account’s vendor by that name, else a new station (#745)', async () => {
+    const car = await newCar('Station car');
+    const first = await data(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 30,
+      unit: 'L',
+      vendor: 'Wataniya Heliopolis',
+    });
+    const made = await stationsNamed('Wataniya Heliopolis');
+    expect(made).toEqual([{ id: expect.any(String), kind: 'station' }]);
+    expect((await fillOf(first.fill_id))?.vendor_id).toBe(made[0]?.id);
+    // The same name again, spelled otherwise: the same vendor, no second one.
+    const again = await data(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 20,
+      unit: 'L',
+      vendor: '  wataniya heliopolis ',
+    });
+    expect(await stationsNamed('Wataniya Heliopolis')).toEqual(made);
+    expect((await fillOf(again.fill_id))?.vendor_id).toBe(made[0]?.id);
+    // A vendor Kept already has as a shop: reused, and it stays a shop.
+    const [shop] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.vendors (owner_account_id, name, kind)
+       VALUES ($1, 'Corner Kiosk Fuel', 'store') RETURNING id`,
+      [home.accountId],
+    );
+    const kiosk = await data(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 5,
+      unit: 'L',
+      vendor: 'Corner Kiosk Fuel',
+    });
+    expect(await stationsNamed('Corner Kiosk Fuel')).toEqual([{ id: shop?.id, kind: 'store' }]);
+    expect((await fillOf(kiosk.fill_id))?.vendor_id).toBe(shop?.id);
+  });
+
+  it('takes the time of the fill as log_reading takes taken_at, its reading too, and a missed fill (#746)', async () => {
+    const car = await newCar('Late receipt car');
+    const out = await data(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 41,
+      unit: 'L',
+      reading: 1200,
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+      note: '  Receipt from the glovebox ',
+    });
+    const row = await fillOf(out.fill_id);
+    expect(row?.note).toBe('Receipt from the glovebox');
+    expect(row?.taken_at.toISOString()).toBe('2026-12-10T06:15:00.000Z');
+    expect(row?.reading_at?.toISOString()).toBe('2026-12-10T06:15:00.000Z');
+    expect(row?.missed_before).toBe(true);
+    // A time ahead of now is taken as now, as log_reading takes it (D112): never refused.
+    const before = Date.now();
+    const ahead = await data(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 10,
+      unit: 'L',
+      taken_at: '2099-01-01T00:00:00Z',
+    });
+    const at = (await fillOf(ahead.fill_id))?.taken_at.getTime() ?? 0;
+    expect(at).toBeGreaterThanOrEqual(before - 1000);
+    expect(at).toBeLessThanOrEqual(Date.now());
+    const reading = await data(louis, 'log_reading', {
+      location_id: home.id,
+      thing_id: car,
+      value: 1300,
+      taken_at: '2099-01-01T00:00:00Z',
+    });
+    expect(Date.parse(reading.reading.taken_at)).toBeLessThanOrEqual(Date.now());
+    // As log_reading's: an instant with its offset, never a bare day.
+    const bare = await tool(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 10,
+      unit: 'L',
+      taken_at: '2026-12-10',
+    });
+    expect(bare).toMatchObject({ error: 'validation' });
+  });
+
+  it('leaves the station, the time and the missed fill as before when they are left out', async () => {
+    const car = await newCar('Plain fill car');
+    const before = Date.now();
+    const out = await data(louis, 'log_fuel', {
+      location_id: home.id,
+      thing_id: car,
+      amount: 12,
+      unit: 'L',
+      vendor: '   ',
+    });
+    const row = await fillOf(out.fill_id);
+    expect(row?.vendor_id).toBeNull();
+    expect(row?.missed_before).toBe(false);
+    expect(row?.note).toBeNull();
+    expect(row?.taken_at.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(row?.taken_at.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
   it('is refused to a viewer, and not offered where Fuel is off', async () => {
     const d = await data(louis, 'add_thing', {
       location_id: home.id,
@@ -1336,6 +1469,17 @@ describe('log_fuel', () => {
       unit: 'L',
     });
     expect(env).toMatchObject({ error: 'forbidden' });
+    const named = await tool(talia, 'log_fuel', {
+      location_id: home.id,
+      thing_id: d.things[0].id,
+      amount: 5,
+      unit: 'L',
+      vendor: 'Viewer Station',
+      taken_at: '2026-12-01T10:00:00Z',
+      missed_before: true,
+    });
+    expect(named).toMatchObject({ error: 'forbidden' });
+    expect(await stationsNamed('Viewer Station')).toEqual([]);
     const all = await toolsFor(ctx(louis));
     expect(all.find((l) => l.location.id === garage.id)?.tools).not.toContain('log_fuel');
     expect(all.find((l) => l.location.id === home.id)?.tools).toContain('log_fuel');

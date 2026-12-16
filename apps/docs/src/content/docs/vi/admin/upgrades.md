@@ -17,6 +17,14 @@ docker compose up -d
 Build riêng từ checkout: `git pull`, `docker build -t kept:local .`, sau đó
 `docker compose up -d` với `KEPT_IMAGE=kept:local`.
 
+Câu trả lời của trợ lý, một ảnh đang được đọc hoặc một lô từ đồng nghĩa đang chờ AI khi Kept dừng
+sẽ được trả lại, không bị bỏ: bản mới nhận lại ngay khi chạy, và câu trả lời tiếp tục từ bước cuối
+của nó. Chỉ một sự cố (container bị giết, máy chủ mất điện) mới để công việc đó chờ đến khi tác vụ
+của nó hết hạn, tối đa khoảng 15 phút với một câu trả lời. Dịch vụ `kept` trong `compose.yaml` cho
+Kept 40 giây để dừng (`stop_grace_period`), không phải 10 giây như Docker thường dùng: công việc
+khác, như một bản sao lưu, có thể cần đến 30 giây để xong. Nếu bạn dùng file compose của riêng mình,
+hãy thêm cùng dòng đó.
+
 Một bản phát hành cũng có thể thay đổi `compose.yaml`; ghi chú phát hành sẽ nói rõ. Tải file của bản phát hành đè lên file của bạn
 (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`, hoặc
 `compose.full.yaml` nếu bạn chạy file đó); `.env` giữ nguyên.
@@ -142,6 +150,11 @@ Kept ghi lại migration của từng bản phát hành trong cơ sở dữ li�
 Từ 1.14.4 về 1.14.3: bản đồ của 1.14.3 có tối thiểu 1 m. Phòng dưới 1 m một cạnh giữ kích thước của nó
 cho đến khi ai đó bấm **Xong** trong **Sắp xếp**, lúc đó nó lưu ở 1 m (hoặc từ chối, nếu điều đó làm nó
 chồng lên phòng kế tiếp). Để giữ những kích thước đó, đừng sắp xếp bản đồ cho đến khi bạn quay lại 1.14.4.
+
+Từ 1.14.15 về 1.14.14: 1.14.14 biết sáu loại kênh, không có Discord và Slack. Trang
+**Cài đặt → Tôi → Thông báo** của nó không hiển thị được kênh Discord hay Slack, nên ai có một kênh
+như vậy sẽ không tải được trang, và các kênh đó không gửi gì. Trước khi quay về, hãy nhờ từng người
+gỡ các kênh Discord và Slack của họ ở đó; họ có thể thêm lại trên 1.14.15.
 
 ## Nâng cấp Postgres major
 

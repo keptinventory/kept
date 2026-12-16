@@ -26,19 +26,24 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   to what's inside a box (move it out, or trash it too) and about anything lent out, then one
   **Undo** brings them all back.
 - **Order:** places and things read A to Z with numbers in order (Box 2 before Box 10), the same
-  in the app, offline, in exports and for AI apps. Floors keep the order they were made in: the
-  first is the ground floor on the map. On a place, **Display → Things: sort by** orders its
-  things; its places stay A to Z.
+  in the app, offline, in exports and for AI apps. Floors come first, in their own order. On a
+  place, **Display → Things: sort by** orders its things; its places stay A to Z.
 - **Your own order:** on a place, **Manage → Order of the places here → Custom order** puts the
-  places inside it in the order you choose, with **Move up** and **Move down** on each (keyboard
-  too). **A to Z** comes back any time, and switching to **Custom order** again brings your order
-  back. The tree, the map, exports and AI apps follow it. A location's top level stays A to Z.
+  places inside it in the order you choose: drag one by its handle, or use the up and down arrows
+  beside it (keyboard and screen readers too). **A to Z** comes back any time, and
+  switching to **Custom order** again brings your order back. The tree, the map, exports and AI
+  apps follow it.
+- **Order of the floors:** on a location's page, **Order of the floors** sets the order of the
+  floors at its top the same way: drag one, or use the up and down arrows beside it. The map stacks
+  them in that order, the first is the ground floor. The other places at the top of a location
+  stay A to Z. It shows once there are two floors, for anyone who can edit there.
 - **Turn places into boxes…** on a place's **Manage** lists the places inside it: tick some, or
   **Select all**, and they become boxes in one step, each keeping its ID, label and contents. A
   place with places inside can't be ticked: a box holds things only. The toast's **Undo** turns
   them all back into places, as they were; it stays in the history for 7 days.
 - **The assistant and AI apps** can do the same: rename a place, change its kind, move it, set
-  its fields and the order of the places in it, and turn places into boxes (`update_place` and
+  its fields, the order of the places in it or of the floors at the top, and turn places into
+  boxes (`update_place` and
   `turn_into_boxes`, [MCP clients](/users/mcp-clients/)). The assistant shows a card to confirm
   first; Undo works as in the app.
 - **The place tree** (beside the page on a computer, **All places** on a phone) shows boxes under
@@ -46,6 +51,13 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   beside a place folds what's under it; **Fold all** and **Open all** do every place at once.
   Kept remembers your folds for your account, on every device. The places above the page you're
   on stay open, even after **Fold all**.
+- **Drag things onto it:** drag a thing from a list (a location's, a place's or a box's) onto a
+  place or a box in the tree, or onto a place in the list, and it moves there. With **Select** on,
+  drag one of the ticked things to move them all. A place that can't take them doesn't light up:
+  where they already are, a box onto itself, or a location you can only view. One thing dropped on
+  a rack opens its position, to give it a unit; until then the rack lists it as not placed. The
+  toast's **Undo** puts them back. Without dragging (the keyboard, a screen reader, a phone or a
+  tablet): **Select**, tick, then **Move**.
 - **Where it goes:** beside the page from 1280 px wide, inside it (**All places**) on a narrower
   window. **Settings → Me → Display → Place tree → Always beside** keeps it beside the page on a
   narrower window too: from 768 px with the sidebar collapsed, from 1024 px with it open. A phone
@@ -115,7 +127,7 @@ furniture too, measured in rack units ([Racks](#racks)).
   against the codes already there; if one doesn't fit, nothing is made and Kept names the code.
   Scanning or searching a code finds its compartment.
 - **Undo:** the toast's **Undo** puts the furniture and its compartments in the Trash and frees
-  their codes, as long as nothing was put in them or changed since.
+  their codes, as long as nothing was put in them or changed since. **Restore** from the Trash takes the codes back, unless something else has one by then.
 - **Labels:** on the new furniture, **Label everything here** prints a label for it and for every
   compartment, in counting order.
 - **Its page** shows the compartments as it stands, numbered as their labels are. Tap one to open
@@ -125,7 +137,7 @@ furniture too, measured in rack units ([Racks](#racks)).
   **Restore**. If something is in it or in any compartment, Kept asks only about that: **Move them
   to** the room it stands in (or **Choose another place**), or **Trash them too**. A box moves as
   it is, with what is inside it. A place you added to the furniture yourself counts as something in
-  it. The toast's **Undo** puts each one back in its own compartment.
+  it. The toast's **Undo** puts each one back in its own compartment. Its codes and its compartments' codes are free to use again at once; **Restore** or **Undo** takes each back unless something else has it by then.
 
 ### Turning furniture
 
@@ -159,8 +171,42 @@ A cube insert or a removed shelf makes two or more compartments one.
   the code pattern, shared with the locations you choose. Owners and admins make them; anyone who
   can add places uses them.
 - **A template's picture, link and size:** a template can have a picture (a product photo or a drawing), a product link and its outer size in centimetres. Furniture made from it shows the picture, marked **From the template**, until it has a photo of its own. **Copy** on a template opens the form filled in with its values and picture, named "… (copy)"; a new template can **Start from** a built-in one or one of yours.
-- **AI apps** can do the same: `create_place` takes a `template`, and `update_place` a `turn`
-  ([MCP clients](/users/mcp-clients/#the-tools)). Merging and splitting stay in the app. `list_place_templates` lists the built-in templates and yours, `create_place_template` makes one or copies one with `from`, and `update_place_template` changes one; `create_place` also takes a template by its name.
+- **AI apps** can do the same: `create_place` takes a `template`, and `update_place` a `turn` or
+  a `layout` ([MCP clients](/users/mcp-clients/#the-tools)); there a layout change only adds, and takes no compartment out. Merging and splitting stay in the app. `list_place_templates` lists the built-in templates and yours, `create_place_template` makes one or copies one with `from`, and `update_place_template` changes one; `create_place` also takes a template by its name.
+
+### Changing the layout
+
+**Change layout…** on the furniture's page, when a cube shelf gets another row, a bookcase loses a
+shelf, or cubes become drawers.
+
+- **Its compartments are**: **Cubes**, **Shelves** or **Drawers**. Shelves and drawers are one
+  column, so going from cubes to drawers keeps one column of them.
+- **Size:** cubes **Across** and **Up**, or how many shelves or drawers, as it stands now.
+- **New rows go** **At the bottom** or **At the top**, and **New columns go** **At the right** or
+  **At the left**; for shelves and drawers it reads **New ones go**. When it gets smaller, the same
+  choice is **Rows taken out** and **Columns taken out**, or **Taken out** for shelves and drawers:
+  they come off that end.
+- **Its compartments** is asked every time, as for turning. **Renumber** counts them again from the
+  top left, each with the number, name and code of where it now stands; a code whose place is gone
+  is freed. **Keep the codes** keeps every number, name and code, and numbers the new compartments
+  after them and after those you put in the Trash on their own. **Renumber** doesn't count what is
+  in the Trash, so restoring one later can repeat a name.
+- The sheet shows the grid after the change, the new compartments marked **New**, and what is
+  **Taken out**, with what each holds. A cut through a merged compartment is refused: split it
+  first.
+- **What is in them goes to** is asked only when a compartment taken out holds something: the
+  furniture itself, or a compartment that stays. Nothing is put in the Trash but the empty
+  compartments, and their codes are free to use again at once.
+- **Undo** puts it back as it was, compartments, codes and what was in them included, as long as
+  nothing in it changed since.
+- **Restore** from the Trash brings a compartment taken out back as a plain place inside the
+  furniture, not into its grid; **Undo** puts it back in the grid.
+- **A compartment you put in the Trash on its own** keeps its place in the grid: a layout change or
+  a turn moves it with its row and column, and **Restore** or **Undo** puts it back there. If its
+  row or column was taken out, or its place is taken, it comes back as a plain place inside the
+  furniture.
+- **A compartment you move to another place** leaves the grid and is a plain place there. **Undo**
+  puts it back where it was, if that is still free.
 
 ### Racks
 

@@ -9,6 +9,8 @@
  * Both outlines fold each place with something under it (#358, fold.ts): the person's folds are
  * kept on the server, and the path to the page they are on stays open. The move picker uses
  * treeEntries as it is and never folds.
+ *
+ * Both outlines take things dragged from a list onto a place or a box (#545, thing-drag.tsx).
  */
 import { comparePlaceSiblings } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -24,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { childrenOf } from './api';
 import { foldableIds, isFoldedAll, keptOpen, nestEntries, type TreeItem } from './fold';
 import { placeIcon, usePlaceName } from './labels';
+import { DROP_TARGET, type DropTarget, useThingDrop } from './thing-drag';
 import { useTreeScroll } from './tree-scroll';
 import { usePlaceFolds } from './use-place-folds';
 
@@ -159,17 +162,31 @@ function FoldAll({ folding, className }: { folding: Folding; className?: string 
   );
 }
 
+type Drop = ReturnType<typeof useThingDrop>;
+
+/** A row's drop target (#545): a place or a box, never "+N boxes". */
+const targetOf = (entry: TreeEntry, locationId: string): DropTarget | null =>
+  entry.kind === 'place'
+    ? { kind: 'place', place: entry.place, locationId }
+    : entry.kind === 'box'
+      ? { kind: 'box', box: entry.box, locationId }
+      : null;
+
 /** The rows, nested as the places are: a place's fold button opens and closes its own list. */
 function Rows({
   items,
   currentId,
   folding,
   look,
+  locationId,
+  drop,
 }: {
   items: TreeItem[];
   currentId: string | undefined;
   folding: Folding;
   look: Look;
+  locationId: string;
+  drop: Drop;
 }) {
   const { t } = useLingui();
   const nameOf = usePlaceName();
@@ -180,9 +197,14 @@ function Rows({
     const open = !folds || folding.isOpen(entry.place.id);
     const groupId = `${uid}-${id}`;
     const name = entry.kind === 'place' ? nameOf(entry.place) : '';
+    const target = targetOf(entry, locationId);
     return (
       <li key={id}>
-        <div className={look.row} style={rowIndent(entry.depth)}>
+        <div
+          {...(target ? drop.props(target) : {})}
+          className={cn(look.row, DROP_TARGET)}
+          style={rowIndent(entry.depth)}
+        >
           {folds ? (
             <button
               type="button"
@@ -208,7 +230,14 @@ function Rows({
         {folds ? (
           <ul id={groupId} hidden={!open} className="m-0 grid list-none p-0">
             {open ? (
-              <Rows items={children} currentId={currentId} folding={folding} look={look} />
+              <Rows
+                items={children}
+                currentId={currentId}
+                folding={folding}
+                look={look}
+                locationId={locationId}
+                drop={drop}
+              />
             ) : null}
           </ul>
         ) : null}
@@ -231,6 +260,7 @@ export function PlaceTree({
 }) {
   const rows = useMemo(() => treeEntries(places, boxes), [places, boxes]);
   const folding = useFolding(places, boxes, currentId, locationId, rows);
+  const drop = useThingDrop(locationId);
   if (rows.length <= 1) return null;
   return (
     <details className="group rounded-[10px] border border-line bg-surface">
@@ -248,9 +278,12 @@ export function PlaceTree({
             currentId={currentId}
             folding={folding}
             look={LOOKS.outline}
+            locationId={locationId}
+            drop={drop}
           />
         </ul>
       </div>
+      {drop.sheet}
     </details>
   );
 }
@@ -277,6 +310,7 @@ export function PlacesPanel({
   const { t } = useLingui();
   const rows = useMemo(() => treeEntries(places, boxes), [places, boxes]);
   const folding = useFolding(places, boxes, currentId, location.id, rows);
+  const drop = useThingDrop(location.id);
   const name = location.name;
   const nav = useRef<HTMLElement>(null);
   const { tall, toTop } = useTreeScroll(nav, location.id, currentId);
@@ -305,8 +339,11 @@ export function PlacesPanel({
           currentId={currentId}
           folding={folding}
           look={LOOKS.panel}
+          locationId={location.id}
+          drop={drop}
         />
       </ul>
+      {drop.sheet}
       {/* #574: one control after the last row, only when the tree is taller than its column. Its
           room is there either way: the panel learns it is tall only after it is drawn, and a
           scroll restored before then would stop short by the button's height. */}

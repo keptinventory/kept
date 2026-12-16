@@ -5,6 +5,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { SIGNUP_OPEN_KEY } from '../accounts/sign-up.js';
 import { SSRF_ALLOW_PRIVATE_KEY } from '../ai/runtime.js';
+import { anyAdminReached } from '../alerts/alerts.js';
 import { audited } from '../audit/audited.js';
 import { signInStatus } from '../auth/auth.js';
 import { googleStatus } from '../auth/google.js';
@@ -27,6 +28,7 @@ import {
   forgetFormerHostnames,
 } from '../labels/former-hosts.js';
 import type { AdminAction, Mailer } from '../mail/mailer.js';
+import type { PushSource } from '../notify/vapid.js';
 import { connectorsStatus } from '../oauth/plugin.js';
 import { readScanStatus } from '../reminders/status.js';
 import { BARCODE_CONTACT_KEY, BARCODE_LOOKUP_KEY, barcodeSettingsFrom } from '../scan/barcode.js';
@@ -63,6 +65,10 @@ export type AdminDeps = {
   version: string;
   /** Whether mail goes out (KEPT_SMTP_URL); the status page says so when it doesn't. */
   mailConfigured: boolean;
+  /** The instance's push setup, for whether an admin's device can hear alerts (#612). */
+  push?: PushSource | null;
+  /** KEPT_APPRISE_URL is set: Apprise channels can carry alerts (#612). */
+  appriseConfigured?: boolean;
   /** Whether a backup target is set; the status page says loudly when it isn't. */
   backupConfigured?: boolean;
   /** Failed-job administration (jobs/failed.ts); null where no pg-boss runs (bare tests). */
@@ -673,7 +679,13 @@ export async function adminRoutes(app: KeptApp, deps: AdminDeps): Promise<void> 
         schema: {
           querystring: paginationQuery.extend({ state: z.enum(['open', 'all']).default('open') }),
           response: {
-            200: z.object({ alerts: z.array(AdminAlert), nextCursor: z.string().nullable() }),
+            200: z.object({
+              alerts: z.array(AdminAlert),
+              nextCursor: z.string().nullable(),
+              /** No instance admin would hear an alert raised now (#612): all off, or nothing
+               * they chose gets through. */
+              nobodyTold: z.boolean(),
+            }),
           },
         },
       },
@@ -716,6 +728,11 @@ export async function adminRoutes(app: KeptApp, deps: AdminDeps): Promise<void> 
             rows.length > limit && last
               ? encodeCursor([last.last_at.toISOString(), last.id])
               : null,
+          nobodyTold: !(await anyAdminReached(pools, {
+            mailConfigured: deps.mailConfigured,
+            pushAvailable: (deps.push ? await deps.push() : null)?.available === true,
+            appriseConfigured: deps.appriseConfigured ?? false,
+          })),
         };
       },
     );

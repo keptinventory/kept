@@ -223,10 +223,45 @@ export type InboxItem = {
    * colour) so the reviewer sees what was accepted ("Bosch, GDR 18V, Power tool").
    */
   thing?: ThingRow &
-    Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> & {
+    Pick<ThingView, 'brand' | 'model' | 'colour' | 'serial'> &
+    /** #730: the rest of what Accept takes, each null or empty when not set. Absent from a
+     * server before 1.14.16. */
+    Partial<
+      Pick<
+        ThingView,
+        | 'barcode'
+        | 'condition'
+        | 'aliases'
+        | 'belongsTo'
+        | 'manualUrl'
+        | 'expiresOn'
+        | 'acquiredFrom'
+        | 'size'
+      >
+    > & {
+      /** What its notes say (a connection's draft carries them, #501). Absent from an older
+       * server. */
+      notes?: string | null;
+      /** #730: a consumable's minimum (its stock rule), or null. */
+      keepAtLeast?: number | null;
+      /** #730: how many of its type's own fields have a value; they show on its page. */
+      customSet?: number;
       photos: InboxPhoto[];
       fieldStatus: Record<string, { state: FieldState; confidence?: number }>;
     };
+  /**
+   * #501: a draft a connected app or a personal token made, by the connection's name (people's
+   * words, shown as text; null when it can't be named).
+   */
+  source?: { kind: 'connection'; name: string | null };
+  /** #501: the purchase a connection's draft came with; the price of one, money gated. */
+  purchase?: {
+    purchasedOn: string | null;
+    shop: string | null;
+    price?: string;
+    currency?: string;
+    moneyHidden?: true;
+  };
   suggestions?: Suggestion[];
   /** "Naming…", "AI paused until 14:00", "Waiting for Groq". */
   extraction?: {
@@ -240,6 +275,8 @@ export type InboxItem = {
   };
   receipt?: {
     purchaseId: string;
+    /** The purchase's: discarding the receipt of a confirmed one keeps it, photos and all (#728). */
+    reviewState: 'draft' | 'confirmed';
     pages: InboxPhoto[];
     vendorSeen?: string;
     purchasedOn?: string;
@@ -447,7 +484,11 @@ export type InboxReadingBody = {
  */
 export type InboxActionResult = { item?: InboxItem; undo?: UndoRef };
 /** POST /api/v1/inbox/:id/restore (a sync drop): the re-applied op's outcome. */
-export type InboxRestoreResult = { outcome: 'applied' | 'needs_review' | 'dropped' };
+export type InboxRestoreResult = {
+  outcome: 'applied' | 'needs_review' | 'dropped';
+  /** The restored place's codes its trash freed that something else holds now (#436). */
+  codesNotTakenBack?: string[];
+};
 
 // ----- labels ----------------------------------------------------------------------------------
 

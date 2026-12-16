@@ -17,13 +17,20 @@ import {
 } from '@kept/shared';
 import type pg from 'pg';
 import { FOREVER } from '../ai/breaker.js';
-import { type CallResult, callModel, requestTokens } from '../ai/call.js';
+import { type CallResult, callModel, isInterrupted, requestTokens } from '../ai/call.js';
 import type { KeptMessage, ToolCallOut } from '../ai/convert.js';
 import { allowanceLevel } from '../ai/extract.js';
 import type { AiDeps } from '../ai/routes.js';
 import type { Pools } from '../db/pools.js';
 import { type Scope, withScope } from '../db/scope.js';
 import type { JobMeta } from '../jobs/boss.js';
+import {
+  attemptOf,
+  type HandBackData,
+  mayHandBack,
+  nextHandBack,
+  retriesLeft,
+} from '../jobs/hand-back.js';
 import { JOB_POLICIES } from '../jobs/policies.js';
 import { runTool, toolsFor } from '../tools/context.js';
 import type { ToolDeps } from '../tools/types.js';
@@ -58,6 +65,12 @@ import { noAnswer, viewerRefusal } from './words.js';
 //   A viewer whose model still reaches for a write gets Kept's fixed sentence, no card;
 // - an answer's links to things no tool showed this turn are reduced to text (D179), and the
 //   answer cites the locations of its links and the turn's.
+//
+// When Kept stops (#688, `stopping`), the step's model call is aborted and settled, and the turn
+// is handed back before any next call: `queued` again (`interrupted`), its stored steps kept, and
+// its job sent again in the same transaction, so the next process takes it at once. That is this
+// run's last write. At most MAX_HAND_BACKS times (jobs/hand-back.ts); then a stop is a retryable
+// failure like any other. A crash hands nothing back: the turn waits out the job's expiry (claim).
 
 export type LoopDeps = {
   pools: Pick<Pools, 'app'>;
@@ -70,9 +83,12 @@ export type LoopDeps = {
   now?: () => Date;
   /** Wall-clock milliseconds, for the turn's 180 s (tests shorten it). */
   clock?: () => number;
+  /** Aborted when Kept begins a graceful stop (#688): the turn is handed back (handBack). */
+  stopping?: AbortSignal;
 };
 
-export type TurnJobData = { turnId: string; locale: string };
+/** `handBacks` and `spent`: what earlier hand-backs of this turn carried (jobs/hand-back.ts). */
+export type TurnJobData = { turnId: string; locale: string } & HandBackData;
 
 export type TurnOutcome =
   | { status: 'skipped'; why: 'missing' | 'not_runnable' }
@@ -85,6 +101,17 @@ export class RetryTurn extends Error {
     this.name = 'RetryTurn';
   }
 }
+
+/**
+ * A running turn's `status_reason` while a hand-back's job runs it: `handback_<n>`, its job's
+ * hand-back count (#688). A pg-boss retry takes a running turn over at once only when its own job
+ * is at least that far along: the retry of a job that handed the turn back (after pg-boss's stop
+ * timeout failed it) never takes the turn from the job that hand-back sent.
+ */
+const handBackMarker = (job: JobMeta | undefined) =>
+  (job?.handBacks ?? 0) > 0 ? `handback_${job?.handBacks}` : null;
+const markedHandBacks = (reason: string | null) =>
+  Number(/^handback_(\d+)$/.exec(reason ?? '')?.[1] ?? 0);
 
 /** How long a `running` turn is left alone: the job's expiry (JOB_POLICIES['assistant-turn']). */
 const STALE_RUNNING_MS = JOB_POLICIES['assistant-turn'].expireInSeconds * 1000;
@@ -113,20 +140,46 @@ async function claim(
     );
     const t = rows[0];
     if (!t) return { status: 'skipped', why: 'missing' };
+    const retried =
+      (job?.retryCount ?? 0) > 0 && markedHandBacks(t.status_reason) <= (job?.handBacks ?? 0);
     const stale =
       t.status === 'running' &&
-      ((job?.retryCount ?? 0) > 0 || now.getTime() - t.updated_at.getTime() > STALE_RUNNING_MS);
+      (retried || now.getTime() - t.updated_at.getTime() > STALE_RUNNING_MS);
     if (t.status !== 'queued' && t.status !== 'waiting_provider' && !stale) {
       return { status: 'skipped', why: 'not_runnable' };
     }
     await client.query(
       `UPDATE public.assistant_turns
-          SET status = 'running', status_reason = NULL, paused_until = NULL
+          SET status = 'running', status_reason = $2, paused_until = NULL
         WHERE id = $1`,
-      [turnId],
+      [turnId, handBackMarker(job)],
     );
     return { turn: { ...t, status: 'running' }, context: t.context, userId: scope.userId };
   });
+}
+
+/**
+ * Kept is stopping (#688): the turn goes back to `queued` and its job is sent again for now, in one
+ * transaction, unless it was cancelled meanwhile; the job carries the hand-back count and the
+ * attempts spent. The caller returns at once: nothing of this run is written after it. Without a
+ * sender (a test), pg-boss's retry brings it back instead.
+ */
+async function handBack(
+  deps: LoopDeps,
+  scope: Scope,
+  data: TurnJobData,
+  job: JobMeta | undefined,
+  now: Date,
+): Promise<TurnOutcome> {
+  const send = deps.sendLater;
+  if (!send) {
+    await finish(deps, scope, data.turnId, 'queued', { reason: 'interrupted' });
+    throw new RetryTurn('interrupted');
+  }
+  const again: TurnJobData = { turnId: data.turnId, locale: data.locale, ...nextHandBack(job) };
+  return finish(deps, scope, data.turnId, 'queued', { reason: 'interrupted' }, (client) =>
+    send(client, again, now),
+  );
 }
 
 /** Ends the turn unless it was cancelled meanwhile. */
@@ -243,7 +296,7 @@ export async function runTurn(
   } catch (err) {
     if (err instanceof RetryTurn) throw err;
     deps.log.error({ err, turnId: data.turnId }, 'assistant turn failed');
-    if (job && job.retryCount < job.retryLimit) {
+    if (retriesLeft(job)) {
       await finish(deps, scope, data.turnId, 'queued', { reason: 'internal' });
       throw err;
     }
@@ -264,7 +317,9 @@ async function steps(
   const { turn, context } = claimed;
   const { locale } = data;
   const requestId = (job?.id ?? `turn:${turn.id}`).slice(0, 64);
-  const attempt = Math.min(20, (job?.retryCount ?? 0) + 1);
+  const attempt = attemptOf(job);
+  // Past MAX_HAND_BACKS a stop is an ordinary retryable failure (the cut call's `interrupted`).
+  const handsBack = mayHandBack(job);
   let touched = [...turn.location_ids];
   // What this turn's messages cite beyond `touched` (runCalls, RunCalls.reached).
   let reached: string[] = [];
@@ -284,6 +339,8 @@ async function steps(
   };
 
   while (step < TURN_LIMITS.maxSteps) {
+    // A stop before this step's call: the steps stored so far stay, and no call is made.
+    if (deps.stopping?.aborted && handsBack) return handBack(deps, scope, data, job, now());
     if (clock() - started > TURN_LIMITS.turnTimeoutMs) {
       return answerWith(
         deps,
@@ -410,7 +467,11 @@ async function steps(
       requestId,
       attempt,
       jobId: job?.id ?? turn.id,
+      ...(deps.stopping ? { signal: deps.stopping } : {}),
     });
+    // Cut short by the stop: the call is settled, this step is not stored, and the next process
+    // makes it again.
+    if (isInterrupted(result) && handsBack) return handBack(deps, scope, data, job, now());
     step += 1;
 
     // The model's outcome.
@@ -441,7 +502,7 @@ async function steps(
         invalidOnce = true;
         calls = result.toolCalls;
         reasoning = result.reasoning ?? null;
-      } else if (result.retryable && job && job.retryCount < job.retryLimit) {
+      } else if (result.retryable && retriesLeft(job)) {
         await finish(deps, scope, turn.id, 'queued', { reason: result.errorCode });
         throw new RetryTurn(result.errorCode);
       } else {

@@ -85,7 +85,13 @@ export type UndoArgs = {
   audit: (
     event: Omit<AuditEventInput, 'actor' | 'requestId' | 'undoOf' | 'locationId'>,
   ) => Promise<AuditResult>;
+  /** What the handler adds to the answer, filled in as it goes (most add nothing). */
+  outcome: UndoOutcome;
 };
+
+/** What a handler may add to the answer: the codes a trash's undo couldn't take back, because
+ * something else holds them now (places/undo.ts, #436). */
+export type UndoOutcome = { codesNotTakenBack?: string[] };
 
 export type UndoHandler = (args: UndoArgs) => Promise<void>;
 
@@ -99,7 +105,7 @@ export type AccountUndoableEvent = Omit<UndoableEvent, 'locationId' | 'ownerAcco
   ownerAccountId: string;
 };
 
-export type AccountUndoArgs = Omit<UndoArgs, 'event' | 'role' | 'audit'> & {
+export type AccountUndoArgs = Omit<UndoArgs, 'event' | 'role' | 'audit' | 'outcome'> & {
   event: AccountUndoableEvent;
   /** Writes the undo's account-level audit row: actor, request id, account and `undo_of` are
    * filled in. Call it once. */
@@ -254,7 +260,11 @@ type EventRow = {
 };
 
 const Params = z.object({ eventId: z.uuid() });
-const UndoResult = z.object({ undoOf: z.uuid(), eventId: z.uuid() });
+const UndoResult = z.object({
+  undoOf: z.uuid(),
+  eventId: z.uuid(),
+  codesNotTakenBack: z.array(z.string()).optional(),
+});
 /** How many events one "undo them together" may name: a bulk edit of 200 rows writes up to two
  * each (the edit and the move). */
 export const UNDO_TOGETHER_MAX = 400;
@@ -291,7 +301,7 @@ export async function undoEvent(
   eventId: string,
   requestId: string,
   deps: UndoDeps,
-): Promise<{ undoOf: string; eventId: string }> {
+): Promise<{ undoOf: string; eventId: string } & UndoOutcome> {
   // One undo of an event at a time: a second waits here, then sees the first's undo row.
   await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`kept.undo:${eventId}`]);
   const { rows } = await client.query<EventRow>(
@@ -340,6 +350,7 @@ export async function undoEvent(
     undoableUntil: e.undoable_until,
   };
   let written: AuditResult | null = null;
+  const outcome: UndoOutcome = {};
   // The database knows this transaction undoes `event` (0056): a row the handler re-inserts keeps
   // who made it (kept.undo_keep_creator), and a file the event held links again even when the
   // person undoing can't see it (kept.undo_holds_file). Transaction-local; cleared after.
@@ -352,6 +363,7 @@ export async function undoEvent(
     role,
     requestId,
     deps,
+    outcome,
     audit: async (input) => {
       if (written) throw new Error('undo: args.audit() called twice');
       written = await audited(tx, {
@@ -370,7 +382,12 @@ export async function undoEvent(
   await client.query(`SELECT set_config('app.undo', '', true)`);
   const done = written as AuditResult | null;
   if (!done) throw new Error(`undo handler for ${e.action} wrote no audit row`);
-  return { undoOf: e.id, eventId: done.id };
+  const notBack = outcome.codesNotTakenBack ?? [];
+  return {
+    undoOf: e.id,
+    eventId: done.id,
+    ...(notBack.length > 0 ? { codesNotTakenBack: notBack } : {}),
+  };
 }
 
 /**

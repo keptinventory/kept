@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comparePlaceSiblings, naturalCompare, siblingOrder } from './order.js';
+import { comparePlaceSiblings, isTopFloor, moveTo, naturalCompare, siblingOrder } from './order.js';
 
 type P = {
   id: string;
@@ -112,5 +112,40 @@ describe('a parent in Custom order', () => {
 
   it('reads no order as A to Z', () => {
     expect([...kids].sort(siblingOrder(undefined)).map((r) => r.id)).toEqual(ids(kids, 'name'));
+  });
+});
+
+// #694 (1.14.16): the floors at the top of a location have an order of their own, and a drag puts
+// a place where another one was.
+describe('the floors at the top of a location', () => {
+  it('are the top-level places of the floor kind, never the Unplaced area', () => {
+    expect(isTopFloor({ kindKey: 'floor', parentId: null })).toBe(true);
+    expect(isTopFloor({ kindKey: 'floor', parentId: 'house' })).toBe(false);
+    expect(isTopFloor({ kindKey: 'room', parentId: null })).toBe(false);
+    expect(isTopFloor({ kindKey: 'floor', parentId: null, isUnplaced: true })).toBe(false);
+  });
+
+  it('go by their position, the rest of the top level A to Z after them', () => {
+    const top = [
+      p('Kitchen', { id: 'k' }),
+      p('Ground floor', { id: 'g', kindKey: 'floor', sort: 1, createdAt: '2026-01-01' }),
+      p('Attic', { id: 'a' }),
+      p('Basement', { id: 'b', kindKey: 'floor', sort: 0, createdAt: '2026-03-01' }),
+    ];
+    expect([...top].sort(siblingOrder(undefined)).map((r) => r.id)).toEqual(['b', 'g', 'a', 'k']);
+  });
+});
+
+describe('moveTo', () => {
+  const ids = ['a', 'b', 'c', 'd'];
+  it('puts a place where the other one was, later or earlier', () => {
+    expect(moveTo(ids, 'a', 'c')).toEqual(['b', 'c', 'a', 'd']);
+    expect(moveTo(ids, 'd', 'b')).toEqual(['a', 'd', 'b', 'c']);
+    expect(moveTo(ids, 'a', 'd')).toEqual(['b', 'c', 'd', 'a']);
+  });
+
+  it('leaves the order as it is onto itself or onto one not there', () => {
+    expect(moveTo(ids, 'b', 'b')).toEqual(ids);
+    expect(moveTo(ids, 'b', 'z')).toEqual(ids);
   });
 });

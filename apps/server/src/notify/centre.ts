@@ -162,10 +162,12 @@ const LIVE_STATE = `CASE WHEN o.state <> 'open' THEN o.state
   WHEN o.source_type = 'stock' THEN coalesce(
     (SELECT CASE WHEN t.quantity < r.min_quantity THEN 'open' ELSE 'done' END
        FROM public.stock_rules r JOIN public.things t ON t.id = r.thing_id
-      WHERE r.id = o.source_id AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'), 'cancelled')
+      WHERE r.id = o.source_id AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'
+        AND t.review_state <> 'draft'), 'cancelled')
   WHEN o.source_type = 'thing_expiry' THEN coalesce(
     (SELECT 'open' FROM public.things t
-      WHERE t.id = o.source_id AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'), 'cancelled')
+      WHERE t.id = o.source_id AND t.deleted_at IS NULL AND t.lifecycle = 'in_use'
+        AND t.review_state <> 'draft'), 'cancelled')
   ELSE o.state END`;
 
 /** A reminder's own words: the schedule's name, the warranty's provider or kind, the document's

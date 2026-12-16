@@ -55,6 +55,8 @@ Una pianificazione è un promemoria per ripetere qualcosa, per data o per lettur
 
 Nel preset Completo, la scheda **Carburante** registra ogni rifornimento. Il modulo chiede la **quantità** (nell'unità che usi: litri, galloni, o una carica in kWh per un VE) e il **costo**; il prezzo per unità viene calcolato da questi valori, non inserito. Include inoltre la data e l'ora, **Pieno completo** o **Parziale**, il contachilometri (opzionale, verificato rispetto alle letture prima e dopo di esso), una foto del contachilometri, la ricevuta del distributore, una nota e la stazione — una nuova stazione viene aggiunta ai tuoi fornitori quando salvi. **Ho saltato un rifornimento prima di questo** segnala un intervallo, così il consumo rimane corretto: il consumo viene misurato da un pieno completo all'altro, e riappare dopo due pieni completi con le letture del contachilometri.
 
+L'assistente e i clienti MCP possono registrare un rifornimento allo stesso modo (`log_fuel`), con la stazione, quando è avvenuto, un rifornimento saltato e una nota.
+
 ## Unità
 
 - **Contachilometri**: il contachilometri di un nuovo veicolo conta in **km**, o in **mi** quando la tua impostazione **Unità** (Impostazioni → Profilo → Aspetto) è **Imperiale**. Il contatore di un generatore conta ore.

@@ -94,17 +94,22 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   thing to add them; you choose the cover photo and the order), a cover photo for each room,
   piece of furniture and compartment, purchases, tags (each with a page, as a list or a grid of
   photos), custom fields, quantities, saved views, search, an archive for what you no longer use
-  and a trash you can restore from. Arrows on a thing's page step to the previous and next thing
-  in the same place, and its Details show only the fields that have a value (Size stays for anyone
-  who can add one). Furniture with
-  compartments you can turn, merge and split, from templates with a picture that you copy or
+  and a trash you can restore from (a trashed place's codes are free to use again at once).
+  Arrows on a thing's page step to the previous and next thing in the same place, and its Details
+  show only the fields that have a value (Size stays for anyone who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
+  lists, tables, links), with a preview while you write. Furniture with
+  compartments you can turn, merge, split and lay out again (a row more, a shelf fewer, cubes to
+  drawers), from templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
   drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.
   [Sizes](https://keptinventory.info/users/locations/#sizes-does-it-fit-here) on things and places, so
   Kept says "Fits" or "Too wide by 4 cm" before you move something. A place tree you
-  can widen, collapse or keep beside the page, which keeps its place as you go. An icon of its own
-  for each location. Hide your Personal location if you don't use it.
+  can widen, collapse or keep beside the page, which keeps its place as you go.
+  [Drag things onto it](https://keptinventory.info/users/locations/) to move them. An icon of its
+  own for each location. Your own order for the places in a place and
+  [the floors of a location](https://keptinventory.info/users/locations/): drag them, or use the
+  up and down arrows beside each. Hide your Personal location if you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan
   if you have one; its places and things as a graph
   ([the map](https://keptinventory.info/users/location-map/)). Its shapes include a shelving unit
@@ -112,9 +117,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   aquarium and a stick vacuum ([map shapes](https://keptinventory.info/users/map-shapes/)).
 - **Labels and scanning.** Print label sheets with a short ID and a QR code, or a smaller QR code
   holding the code only, on built-in stocks or your own sheet templates, with a printer's
-  calibration and a test page; scan one to open the box it is on, or, in Move, the shelf or box
-  it goes to. Scan sessions count a shelf,
-  pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
+  calibration and a test page,
+  [with or without the place](https://keptinventory.info/users/short-ids/#printing) under each
+  name; scan one to open the box it is on, or, in Move, the shelf or box it goes to. Scan sessions
+  count a shelf, pack a box or move a pile in one go; counts can be turned off where nobody counts. If the
   scanner doesn't start, Try again starts it afresh; Switch camera picks between a phone's back
   cameras; on a phone, sheets stay above the keyboard. On Android and computers, the installed
   app's icon has Scan and Scan session shortcuts (iPhone has none for web apps).
@@ -127,9 +133,12 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Moving house.** Numbered boxes, a label and a contents sheet for each, tracked in the van,
   unpacked by scanning ([moving](https://keptinventory.info/users/moving/)).
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
-  ntfy, Telegram and a calendar feed.
+  ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
+  channels.
 - **Vehicles and machines.** Readings, services, fuel and running costs,
-  [metric or imperial](https://keptinventory.info/users/vehicles/#units).
+  [metric or imperial](https://keptinventory.info/users/vehicles/#units). An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](https://keptinventory.info/users/mcp-clients/#the-tools)).
 - **The household.** Shared locations with roles and end dates, share links, stocktakes,
   condition reports, an insurance report and insights.
   [PDFs](https://keptinventory.info/users/reports/) in the reader's language.
@@ -143,7 +152,8 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **AI assistant and MCP server.** Ask in plain words; changes wait for your OK. Claude and other
   AI agents connect at `/mcp` and stay connected ([how](https://keptinventory.info/users/mcp-clients/)).
   A personal token also reads and adds warranties, vendors and tags, links things to each other,
-  adds and changes schedules, and changes a thing's lifecycle.
+  adds and changes schedules, and changes a thing's lifecycle. An app can add things as drafts
+  that wait in the Inbox for your OK, such as purchases read from email.
 - **Home Assistant.** Install Kept as a Home Assistant app; an integration brings what's due into
   dashboards and automations, and the app offers to set it up: no token to copy
   ([Home Assistant](https://keptinventory.info/users/home-assistant/)).
@@ -175,7 +185,7 @@ included; Kept and its database use about 200–400 MB
 
 ```sh
 mkdir kept && cd kept
-curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.14/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v1.14.15/compose.yaml
 docker compose run --rm init
 docker compose up -d
 ```

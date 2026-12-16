@@ -4,11 +4,14 @@
  * reject `n`), where naming is ("Naming…", "Waiting: AI paused until 1 Oct", "Waiting for Groq",
  * "Couldn't read this photo, Retry, Fill in by hand", "AI found nothing in this photo"), and the
  * AI line. Accept (`a`), Edit (`e`, inline, then Save), Move (`m`), Set type (`t`) and Discard
- * (`d`).
+ * (`d`). A draft a connection added (#501) also says which one, and the purchase and notes it
+ * came with; any draft lists the other fields Accept takes that are set (#730), and links to its
+ * page for its type's own.
  */
 import { AUTO_ACCEPT } from '@kept/shared';
-import { Trans, useLingui } from '@lingui/react/macro';
-import { useRef, useState } from 'react';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
+import { Link } from '@tanstack/react-router';
+import { type ReactNode, useRef, useState } from 'react';
 import { captureApi } from '@/api/capture/queries';
 import { type AiStatus, canAcceptSuggestion, type InboxItem } from '@/api/capture/types';
 import type { LocationSummary } from '@/api/types';
@@ -19,14 +22,19 @@ import { useHint } from '@/components/hints/use-hint';
 import { LabelTape } from '@/components/id-chip';
 import { useTypeName } from '@/components/places/labels';
 import { PathText } from '@/components/places/rows';
+import { useConditionLabels } from '@/components/things/labels';
 import { isChosen, TypePicker, WherePicker, type WhereValue } from '@/components/things/pickers';
 import { Sheet } from '@/components/things/sheet';
+import { useSizeText } from '@/components/things/size';
+import { Bidi, Printed, useFieldValue, useMoney } from '@/components/things/values';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
 import { DialogFooter } from '@/components/ui/dialog';
 import { TextField } from '@/components/ui/text-field';
-import { sep } from '@/lib/format';
+import { addressOf } from '@/lib/address';
+import { sep, useFormat } from '@/lib/format';
 import { useKeyHints } from '@/lib/key-hints';
+import { markdownText } from '@/lib/markdown/plain';
 import { cn } from '@/lib/utils';
 import { undoEventsOf, useInboxRun } from './actions';
 import { ClaimItem } from './claim-item';
@@ -105,6 +113,7 @@ export function ExtractionLine({
   blocked: Blocked;
 }) {
   const { t } = useLingui();
+  const fmt = useFormat();
   const provider = useProviderName()(ai?.providerKind ?? null);
   const clock = useClock();
   const pausedUntil = usePausedUntil();
@@ -154,9 +163,10 @@ export function ExtractionLine({
       if (why === 'provider_down' && wait)
         return line(t`${provider} isn't answering, retrying at ${clock(wait.until)}`);
       const seconds = wait ? Math.round((Date.parse(wait.until) - Date.now()) / 1000) : 0;
+      const secs = fmt.num(seconds);
       return line(
         seconds > 0
-          ? t`Waiting for ${provider}, about ${seconds} s`
+          ? t`Waiting for ${provider}, about ${secs} s`
           : t`Waiting for ${provider}, next in line`,
       );
     }
@@ -361,6 +371,7 @@ function DraftCard({
       }
     >
       <ExtractionLine item={item} ai={ai} blocked={blocked} onRetry={retry} onFillIn={startEdit} />
+      <DraftDetails item={item} thing={thing} />
       {suggestions.length ? (
         <div ref={suggestedRef} className="grid gap-2">
           {suggestions.map((s) => (
@@ -433,6 +444,167 @@ function DraftCard({
       />
     </ItemShell>
   );
+}
+
+/**
+ * #501: what a connection's draft came with, for the person checking it: which connection added
+ * it, the purchase (shop, date, price of one) and the notes. All of it is people's words or an
+ * app's, shown as text in its own direction, never as markup.
+ */
+function DraftDetails({
+  item,
+  thing,
+}: {
+  item: InboxItem;
+  thing: NonNullable<InboxItem['thing']>;
+}) {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const money = useMoney();
+  const p = item.purchase;
+  const bought: ReactNode[] = p
+    ? [
+        p.shop ? <Bidi key="shop">{p.shop}</Bidi> : null,
+        p.purchasedOn ? <span key="on">{fmt.date(p.purchasedOn)}</span> : null,
+        p.price && p.currency ? (
+          <span key="price" className="tabular-nums">
+            {money(p.price, p.currency)}
+          </span>
+        ) : null,
+      ].filter((x) => x !== null)
+    : [];
+  const by = item.source?.name ?? null;
+  // An element, not a string: Lingui reads tags in a message's string values (`<b>x</b>` would
+  // lose its tags), and an element's text is never parsed. The name is shown as it was written.
+  const who = by ? <bdi dir="auto">{by}</bdi> : null;
+  const fields = useAcceptFields(thing);
+  const more = thing.customSet ?? 0;
+  const moreCount = fmt.num(more);
+  if (!item.source && bought.length === 0 && !thing.notes && fields.length === 0 && more === 0)
+    return null;
+  return (
+    <div className="grid gap-1 text-small text-ink-2 [overflow-wrap:anywhere]">
+      {item.source ? (
+        <p className="m-0" data-testid="draft-source">
+          {who ? (
+            <Trans>Added by the connection {who}</Trans>
+          ) : (
+            <Trans>Added by a connection</Trans>
+          )}
+        </p>
+      ) : null}
+      {bought.length ? (
+        <p className="m-0">
+          <span className="text-ink-3">{t`Bought`}</span>{' '}
+          {bought.map((b, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed short list
+            <span key={i}>
+              {i > 0 ? sep() : null}
+              {b}
+            </span>
+          ))}
+        </p>
+      ) : null}
+      {/* The notes' words, without their Markdown (#613): the thing's page renders them. */}
+      {thing.notes?.trim() ? (
+        <p className="m-0 whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">
+          {markdownText(thing.notes, sep())}
+        </p>
+      ) : null}
+      {fields.length ? (
+        <ul aria-label={t`Details`} className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0">
+          {fields.map(([key, label, value]) => (
+            <li key={key} className="min-w-0">
+              <span className="text-ink-3">{label}</span> {value}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {more > 0 ? (
+        <p className="m-0">
+          <Link
+            to="/t/$id"
+            params={{ id: addressOf(thing) }}
+            className="text-info underline underline-offset-2"
+          >
+            <Plural
+              value={more}
+              one={`${moreCount} more field on its page`}
+              other={`${moreCount} more fields on its page`}
+            />
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * #730: the fields Accept takes that the card doesn't show elsewhere, each only when it is set,
+ * with the thing page's own labels and formats: quantity (when not 1), condition, barcode, other
+ * names, whose it is, the minimum to keep, where it came from, its size, expiry, manual and tags.
+ * People's words are shown as text in their own direction.
+ */
+function useAcceptFields(thing: NonNullable<InboxItem['thing']>): [string, string, ReactNode][] {
+  const { t } = useLingui();
+  const fmt = useFormat();
+  const conditions = useConditionLabels();
+  const sizeText = useSizeText();
+  const fieldValue = useFieldValue();
+  const out: [string, string, ReactNode][] = [];
+  const add = (key: string, label: string, value: ReactNode | null | undefined) => {
+    if (value !== null && value !== undefined && value !== '') out.push([key, label, value]);
+  };
+  const filled = (v: string | null | undefined) => (v?.trim() ? v : null);
+  add('quantity', t`Quantity`, thing.quantity !== 1 ? fmt.num(thing.quantity) : null);
+  add('condition', t`Condition`, thing.condition ? conditions[thing.condition] : null);
+  add('barcode', t`Barcode`, filled(thing.barcode) ? <Printed>{thing.barcode}</Printed> : null);
+  const aliases = Object.values(thing.aliases ?? {})
+    .flat()
+    .filter((a) => !!a.trim());
+  add('aliases', t`Also called`, aliases.length ? <Bidi>{aliases.join(sep())}</Bidi> : null);
+  add(
+    'belongsTo',
+    t`Belongs to`,
+    thing.belongsTo ? <bdi>{thing.belongsTo.displayName}</bdi> : null,
+  );
+  add(
+    'keepAtLeast',
+    t`Keep at least`,
+    typeof thing.keepAtLeast === 'number' ? fmt.num(thing.keepAtLeast) : null,
+  );
+  add(
+    'acquiredFrom',
+    t`Came from`,
+    filled(thing.acquiredFrom) ? <Bidi>{thing.acquiredFrom}</Bidi> : null,
+  );
+  const size = thing.size ?? null;
+  const insideBox = size?.inside ? sizeText.box(size.inside) : '';
+  add(
+    'size',
+    t`Size`,
+    size?.outside || size?.inside ? (
+      <span className="tabular-nums">
+        {size.outside ? sizeText.box(size.outside) : null}
+        {size.outside && size.inside ? sep() : null}
+        {size.inside ? t`Inside ${insideBox}` : null}
+      </span>
+    ) : null,
+  );
+  add('expires', t`Expires`, thing.expiresOn ? fmt.day(thing.expiresOn) : null);
+  add(
+    'manual',
+    t`Manual`,
+    filled(thing.manualUrl)
+      ? fieldValue({ kind: 'url', unit: null, key: 'manual' }, thing.manualUrl)
+      : null,
+  );
+  add(
+    'tags',
+    t`Tags`,
+    thing.tags.length ? <Bidi>{thing.tags.map((g) => g.name).join(sep())}</Bidi> : null,
+  );
+  return out;
 }
 
 /** Move drafts (`set_place`, one undoable bulk event, D150). */

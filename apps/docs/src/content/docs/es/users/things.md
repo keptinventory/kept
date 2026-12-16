@@ -1,6 +1,6 @@
 ---
 title: Objetos
-description: "La página de un objeto y lo que puedes hacer con él: editar y fusionar campos, el menú Acciones, Archivar, Historial y Actividad, Papelera y campos secretos."
+description: "La página de un objeto y lo que puedes hacer con él: editar y fusionar campos, notas en Markdown, el menú Acciones, Archivar, Historial y Actividad, Papelera y campos secretos."
 ---
 
 La página de un objeto tiene sus fotos, su nombre y **ID**, su ruta completa y secciones para lo que registra: **Detalles**, **Documentos y garantías**, **Valor**, **Medidores**, **Préstamos**, **Reclamos**, **Enlaces**, **Horarios** e **Historial**. Las secciones cuyo módulo esté desactivado en la ubicación no se muestran.
@@ -12,7 +12,7 @@ Su nombre, su **ID** y su ruta están junto a la foto, o encima de ella en un te
 - **Editar** abre los campos en su lugar. Si otra persona cambió el mismo campo desde que lo abriste, Kept muestra ambos valores y pregunta: **Mantener el mío**, **Mantener el suyo** o **Editar**. Los campos que solo uno de vosotros cambió se fusionan sin preguntar.
 - Dos flechas junto al enlace de vuelta a su lugar pasan al objeto anterior y al siguiente del mismo lugar o caja, de la A a la Z, en el orden de su lista; «2 de 12» entre ellas dice dónde estás. Con el teclado, `[` y `]` hacen lo mismo. Al editar, **Guardar y pasar al siguiente** guarda y abre los campos del siguiente objeto, para revisar un lote uno tras otro.
 - **Marca**: elige una de las marcas de la cuenta, o escribe un nombre nuevo y elige **Añadir “…”**. Cualquiera que edite objetos puede añadir una; los propietarios y administradores las renombran y fusionan en **Configuración → Cuenta → Marcas**. En la página de la marca, los propietarios y administradores le ponen un logo con **Agregar un logo**; aparece dondequiera que aparece la marca.
-- **Tipo**: los tipos integrados de Kept y los propios de la cuenta; cámbialo en **Editar**, o toca el tipo en la parte superior de la página (**Sin tipo** hasta que tenga uno). Un objeto sin tipo simplemente toma uno. De un tipo a otro, Kept enumera los valores que se archivarán antes de guardar: permanecen en **Campos archivados** y vuelven si vuelves a cambiar. Los propietarios y administradores cambian un integrado en **Configuración → Cuenta → Tipos** con **Personalizar**, que crea la copia de la cuenta; a partir de entonces la copia es la que ofrecen todas las listas, así que un tipo personalizado aparece una sola vez. La copia conserva el nombre del integrado, en el idioma de cada persona, hasta que alguien la renombra.
+- **Tipo**: los tipos integrados de Kept y los propios de la cuenta; cámbialo en **Editar**, o toca el tipo en la parte superior de la página (**Sin tipo** hasta que tenga uno). Un objeto sin tipo simplemente toma uno. De un tipo a otro, Kept enumera los valores que se archivarán antes de guardar: permanecen en **Campos archivados** y vuelven si vuelves a cambiar. Cada uno aparece con el nombre de su campo, o con su clave cuando campos de nombres distintos comparten esa clave. Los propietarios y administradores cambian un integrado en **Configuración → Cuenta → Tipos** con **Personalizar**, que crea la copia de la cuenta; a partir de entonces la copia es la que ofrecen todas las listas, así que un tipo personalizado aparece una sola vez. La copia conserva el nombre del integrado, en el idioma de cada persona, hasta que alguien la renombra.
 - **Etiqueta**: en un ordenador, la tarjeta **Etiqueta** junto a los detalles muestra la etiqueta tal como se imprime (código QR, ID corto, nombre), con **Imprimir** y **Descargar** (un PNG). En un teléfono, la fila **Etiqueta** en Detalles la abre. Consulta [IDs cortos y etiquetas](/es/users/short-ids/).
 - **Compra**: cuándo y dónde se compró, cómo la nombra el recibo, el precio de una unidad, el total y el impuesto del recibo, y notas. Los miembros y superiores cambian cualquiera de estos con **Editar** junto a ella, también mientras se edita el propio objeto, o **Añadir la compra** cuando no hay ninguna (donde el módulo Money esté activo). Los precios requieren el módulo Money y alguien que pueda verlos. Una compra puede tener varios objetos, como un recibo: su fecha y tienda son iguales para todos, y la hoja lo dice. **Eliminar** borra una compra que sea solo de este objeto, recibos incluidos, o quita el objeto de un recibo que comparte. Una compra mantenida en otra ubicación (el objeto se movió) se cambia allí.
 - **Los recibos de la compra** se sitúan bajo ella por nombre: un recibo conserva el nombre de su archivo ("B.TECH invoice 4471"), y **Editar** añade, renombra, sustituye y elimina. Pertenecen a la compra, así que todos los objetos comprados en ella los muestran. Un recibo añadido en **Documentación** pertenece solo a este objeto y se muestra solo allí; cuando el mismo archivo está en ambos, el de la compra dice "También en Documentación", así que no es un segundo recibo.
@@ -31,12 +31,34 @@ Su nombre, su **ID** y su ruta están junto a la foto, o encima de ella en un te
 
 Los espectadores ven la misma página sin acciones excepto **Copiar enlace**.
 
+## Notas
+
+Las notas de un objeto aparecen sobre **Detalles**, con formato: admiten Markdown, así que los
+títulos (`#`), las listas con viñetas y numeradas, las tablas, los enlaces, la negrita, la cursiva,
+el código y las citas se ven como tales. Cada salto de línea se ve como se escribió, así que las
+notas escritas como texto sin formato se ven como antes. En **Editar**, el campo **Notas** tiene
+**Escribir** y **Vista previa**: **Vista previa** muestra la nota como la mostrará la página.
+
+- Solo las direcciones web (`https://`, `http://`) y de correo (`mailto:`) se convierten en
+  enlaces, y un enlace web se abre en una pestaña nueva. Cualquier otro enlace se ve como el texto
+  que se escribió. Cuando el texto de un enlace no dice adónde lleva, su sitio (o dirección de correo) aparece detrás.
+- El HTML se ve como texto, nunca como marcado.
+- Una imagen en una nota nunca se carga, así que ningún otro sitio sabe que abriste la página: en
+  su lugar se ve su descripción, como un enlace que abre la imagen cuando tú quieras.
+- Donde una nota se ve en corto, en la tarjeta de un borrador en la bandeja de entrada o en una
+  fila de una lista compartida, se ven sus palabras sin formato. Una caja compartida muestra sus
+  notas con formato.
+- Kept guarda la nota tal como se escribió: una exportación, la API y una
+  [app conectada](/es/users/mcp-clients/) reciben el mismo texto, y una app conectada también puede
+  escribir Markdown. Las notas de Homebox conservan su Markdown
+  ([Importar y exportar](/es/users/import-export/)).
+
 ## Tamaño
 
 **Detalles → Tamaño** guarda sus medidas por fuera tal como está colocado, ancho × fondo × alto, y
 para algo que guarda cosas también por dentro, en tus unidades (**Configuración → Yo → Visualización →
 Unidades**). Los miembros y superiores usan **Añadir medidas** o **Cambiar**; las tres o ninguna, y
-**Deshacer** las restaura.
+**Deshacer** las restaura. Cuando el tipo del objeto tiene un campo propio llamado **Tamaño** y ninguno llamado **Dimensiones**, esta fila se llama **Dimensiones**, para que no se confundan.
 
 - **Al moverlo** a un sitio con interior, la ventana dice si cabe, girado un cuarto si hace falta,
   o cuánto sobra por cada lado ("Sobran 4 cm de ancho"). Nunca impide el movimiento. Consulta

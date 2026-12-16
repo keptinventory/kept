@@ -377,9 +377,12 @@ export async function insertThing(
     // With no price, the purchase has no amount and no currency (purchases_money_chk), as one
     // made on POST /purchases with only a date and a shop.
     const price = p.price ?? null;
+    // A draft's purchase is a draft too (#501): Insights leave it out until the draft is
+    // accepted (inbox/service.ts confirmDraftPurchase), and a discarded draft never counts.
     const { rows } = await client.query<{ total: string | null }>(
-      `INSERT INTO public.purchases (id, location_id, vendor_id, purchased_on, currency, total)
-       VALUES ($1, $2, $3, $4, $5, round($6::numeric * $7::numeric, 4))
+      `INSERT INTO public.purchases (id, location_id, vendor_id, purchased_on, currency, total,
+                                     review_state)
+       VALUES ($1, $2, $3, $4, $5, round($6::numeric * $7::numeric, 4), $8)
        RETURNING total::text AS total`,
       [
         purchaseId,
@@ -389,6 +392,7 @@ export async function insertThing(
         price === null ? null : (p.currency ?? null),
         price,
         lineQuantity,
+        extras.draft ? 'draft' : 'confirmed',
       ],
     );
     await client.query(
@@ -409,6 +413,7 @@ export async function insertThing(
           purchased_on: p.purchasedOn,
           currency: price === null ? null : (p.currency ?? null),
           total: canonicalAmount(rows[0]?.total),
+          ...(extras.draft ? { review_state: 'draft' } : {}),
         },
         rootThingId: id,
         requestId: ctx.requestId,

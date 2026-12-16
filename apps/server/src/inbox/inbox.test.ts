@@ -611,6 +611,144 @@ describe('receipts', () => {
     expect(item?.receipt?.lines[0]?.unitPrice).toBeUndefined();
   });
 
+  it('discards a receipt: its draft purchase goes, with the lines, pages and currency question', async () => {
+    const r = await receipt(home, [{ description: 'Milk' }, { description: 'Bread' }]);
+    const q = await inboxItem(db, home, ibrahim, {
+      kind: 'currency',
+      purchaseId: r.purchaseId,
+      extractionId: r.extractionId,
+      payload: { seen: '$', options: ['USD', 'CAD'], extractionId: r.extractionId },
+    });
+    ok(await act(t, ibrahim, r.itemId, 'discard', {}));
+    expect(
+      await own(db, 'SELECT 1 FROM public.purchases WHERE id = $1', [r.purchaseId]),
+    ).toHaveLength(0);
+    expect(
+      await own(db, 'SELECT 1 FROM public.purchase_lines WHERE purchase_id = $1', [r.purchaseId]),
+    ).toHaveLength(0);
+    expect(await itemRow(db, r.itemId)).toBeUndefined();
+    expect(await itemRow(db, q)).toBeUndefined();
+    expect(await eventsOf(db, home.id, r.itemId)).toMatchObject([
+      { action: 'inbox.resolve', diff: { resolution: { after: 'discarded' } } },
+    ]);
+    expect((await eventsOf(db, home.id, r.purchaseId)).map((e) => e.action)).toContain(
+      'purchase.delete',
+    );
+    expect((await page(ibrahim, `locationId=${home.id}`)).items.some((i) => i.id === q)).toBe(
+      false,
+    );
+  });
+
+  it("discards a receipt's pages too, each audited `attachment.delete`", async () => {
+    const r = await receipt(home, [{ description: 'Milk' }]);
+    const pages = await own<{ id: string }>(
+      db,
+      'SELECT id FROM public.attachments WHERE purchase_id = $1',
+      [r.purchaseId],
+    );
+    expect(pages).toHaveLength(1);
+    const pageId = pages[0]?.id as string;
+    ok(await act(t, ibrahim, r.itemId, 'discard', {}));
+    expect(await own(db, 'SELECT 1 FROM public.attachments WHERE id = $1', [pageId])).toHaveLength(
+      0,
+    );
+    expect((await eventsOf(db, home.id, pageId)).map((e) => e.action)).toContain(
+      'attachment.delete',
+    );
+  });
+
+  it('keeps a confirmed purchase when its receipt item is discarded: only the item goes', async () => {
+    const r = await receipt(home, [{ description: 'Paint' }]);
+    await own(
+      db,
+      `UPDATE public.purchases SET review_state = 'confirmed', purchased_on = '2026-10-03'
+        WHERE id = $1`,
+      [r.purchaseId],
+    );
+    ok(await act(t, ibrahim, r.itemId, 'discard', {}));
+    expect(
+      await own(db, 'SELECT 1 FROM public.purchases WHERE id = $1', [r.purchaseId]),
+    ).toHaveLength(1);
+    expect(
+      await own(db, 'SELECT 1 FROM public.purchase_lines WHERE purchase_id = $1', [r.purchaseId]),
+    ).toHaveLength(1);
+    expect(
+      await own(db, 'SELECT 1 FROM public.attachments WHERE purchase_id = $1', [r.purchaseId]),
+    ).toHaveLength(1);
+    expect(await itemRow(db, r.itemId)).toMatchObject({ resolution: 'discarded' });
+    expect((await eventsOf(db, home.id, r.purchaseId)).map((e) => e.action)).not.toContain(
+      'purchase.delete',
+    );
+  });
+
+  // #728: answering it later would patch the confirmed purchase from a read that was thrown away.
+  it("closes a confirmed purchase's open currency question with its discarded receipt", async () => {
+    const r = await receipt(home, [{ description: 'Paint' }]);
+    const q = await inboxItem(db, home, ibrahim, {
+      kind: 'currency',
+      purchaseId: r.purchaseId,
+      extractionId: r.extractionId,
+      payload: { seen: '$', options: ['USD', 'CAD'], extractionId: r.extractionId },
+    });
+    await own(
+      db,
+      `UPDATE public.purchases SET review_state = 'confirmed', purchased_on = '2026-10-03'
+        WHERE id = $1`,
+      [r.purchaseId],
+    );
+    ok(await act(t, ibrahim, r.itemId, 'discard', {}));
+    expect(await itemRow(db, q)).toMatchObject({ resolution: 'discarded' });
+    expect(await eventsOf(db, home.id, q)).toMatchObject([
+      { action: 'inbox.resolve', diff: { resolution: { after: 'discarded' } } },
+    ]);
+    expect(
+      (await page(ibrahim, `locationId=${home.id}&kind=currency`)).items.some((i) => i.id === q),
+    ).toBe(false);
+    const [p] = await own<{ currency: string | null }>(
+      db,
+      'SELECT currency::text AS currency FROM public.purchases WHERE id = $1',
+      [r.purchaseId],
+    );
+    expect(p?.currency).toBeNull();
+  });
+
+  // #728: the discard dialog says what stays, so the item says whether the purchase is confirmed.
+  it("gives a receipt and its currency question the purchase's review state", async () => {
+    const r = await receipt(home, [{ description: 'Paint' }]);
+    const q = await inboxItem(db, home, ibrahim, {
+      kind: 'currency',
+      purchaseId: r.purchaseId,
+      extractionId: r.extractionId,
+      payload: { seen: '$', options: ['USD', 'CAD'] },
+    });
+    const listed = async () => (await page(ibrahim, `locationId=${home.id}`)).items;
+    const before = await listed();
+    expect(before.find((i) => i.id === r.itemId)?.receipt?.reviewState).toBe('draft');
+    expect(before.find((i) => i.id === q)?.receipt?.reviewState).toBe('draft');
+    await own(
+      db,
+      `UPDATE public.purchases SET review_state = 'confirmed', purchased_on = '2026-10-03'
+        WHERE id = $1`,
+      [r.purchaseId],
+    );
+    const after = await listed();
+    expect(after.find((i) => i.id === r.itemId)?.receipt?.reviewState).toBe('confirmed');
+    expect(after.find((i) => i.id === q)?.receipt?.reviewState).toBe('confirmed');
+  });
+
+  it('refuses a member discarding a receipt whose pages someone else added (403): it stays open', async () => {
+    const r = await receipt(home, [{ description: 'Nails' }]);
+    const res = await act(t, louis, r.itemId, 'discard', {});
+    expect(res.statusCode).toBe(403);
+    expect(await itemRow(db, r.itemId)).toMatchObject({ resolution: null });
+    expect(
+      await own(db, 'SELECT 1 FROM public.purchases WHERE id = $1', [r.purchaseId]),
+    ).toHaveLength(1);
+    expect(
+      await own(db, 'SELECT 1 FROM public.attachments WHERE purchase_id = $1', [r.purchaseId]),
+    ).toHaveLength(1);
+  });
+
   // catalogue: POST /api/v1/inbox/:id/currency
   it('answers the currency question: the purchase gets it, and the amounts that waited', async () => {
     const r = await receipt(home, [{ description: 'Paint' }]);
@@ -869,6 +1007,30 @@ describe('POST /api/v1/inbox/:id/restore', () => {
     expect(p?.deleted_at).toBeNull();
     expect((await eventsOf(db, home.id, jar.id)).map((e) => e.action)).toContain('thing.move');
     expect((await itemRow(db, item))?.resolution).toBe('restored');
+  });
+
+  it('says which of the place’s codes it could not take back (#436)', async () => {
+    const shelf = await place(db, home, 'Low shelf');
+    ok(
+      await call(t, `/api/v1/places/${shelf}/codes`, { as: ibrahim, body: { code: 'LS-1' } }),
+      201,
+    );
+    const jar = await createThing(t, ibrahim, home, { name: 'Honey jar' });
+    ok(await call(t, `/api/v1/places/${shelf}/trash`, { as: ibrahim, body: {} }));
+    ok(
+      await call(t, `/api/v1/things/${jar.id}/codes`, { as: ibrahim, body: { code: 'LS-1' } }),
+      201,
+    );
+    const item = await inboxItem(db, home, ibrahim, {
+      kind: 'sync_drop',
+      payload: {
+        op: { op: 'move', payload: { thingIds: [jar.id], to: { placeId: shelf } } },
+        reason: 'target_trashed',
+        entity: { type: 'place', id: shelf, name: 'Low shelf' },
+      },
+    });
+    const res = ok(await act(t, ibrahim, item, 'restore', {}));
+    expect(res).toEqual({ outcome: 'applied', codesNotTakenBack: ['LS-1'] });
   });
 });
 
