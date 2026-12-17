@@ -48,6 +48,8 @@ Un lieu peut envoyer chaque étiquette à un service qui vous appartient, au lie
 
 **Le code QR contient**, sous le support d’étiquettes pour les supports avec code QR : **Le lien** (par défaut), que l’appareil photo de n’importe quel téléphone ouvre, ou **Le code seul** : l’identifiant court seul, un code QR bien plus petit, plus facile à imprimer et à scanner sur de petites étiquettes. Seul le scanner de Kept lit une étiquette avec le code seul ; l’appareil photo d’un téléphone n’affiche que le texte. Les étiquettes des deux sortes continuent de fonctionner, et le choix est retenu sur ce navigateur, comme le support.
 
+**Imprimer l’emplacement**, coché par défaut : l’emplacement sous le nom de chaque étiquette, par exemple « Garage › Étagère 2 ». Décochez-le pour les objets qui changent de place, pour qu’aucune étiquette n’affiche un ancien emplacement : le nom prend la place libérée, et scanner l’étiquette montre où se trouve l’objet maintenant. Le choix est retenu sur ce navigateur, comme le support, et la vue d’impression a la même case : vous pouvez le changer en réimprimant un lot ou en l’ouvrant dans un autre navigateur. Les étiquettes déjà imprimées ne changent pas. Un [webhook d’étiquettes](/fr/users/label-webhook/) envoie toujours l’emplacement, quoi qu’indique **Imprimer l’emplacement** ; c’est le modèle du destinataire qui décide de l’imprimer ou non.
+
 ### Vos propres planches
 
 Une planche absente de la liste reçoit son propre modèle : Paramètres → Compte → **Étiquettes** →
@@ -154,6 +156,16 @@ le texte et ouvre l’objet, comme il le ferait à partir d’un QR code, et un 
 - **Seulement l’impression de Kept.** Il lit l’identifiant court tel que Kept l’imprime, avec son propre caractère. Un code saisi à la main dans une étiqueteuse, avec le caractère de l’étiqueteuse, peut ne pas se lire : saisissez-le plutôt.
 
 Seul **Scanner** lit les codes imprimés. Les sessions de scan, la vérification des boîtes et la caméra Capture ne lisent que les QR codes et les codes-barres.
+
+## Écrire un tag NFC
+
+Sur iPhone ou iPad, dans Réglages → Moi → Cet appareil → Tags NFC, activez **Afficher « Écrire un tag NFC » sur les étiquettes**. Désactivé par défaut, ce réglage reste sur cet appareil.
+
+Utilisez l’adresse publique de Kept, pas l’URL Ingress de Home Assistant.
+
+Créez un raccourci nommé `Prepare Kept NFC Tag`. Tout site web peut le lancer. Si l’entrée du raccourci ne commence pas par `https://kept.example/l/`, arrêtez le raccourci. Sinon, dans Toolbox Pro, réglez Scan NFC (TBP) sur Write, URI, avec l’entrée du raccourci comme valeur.
+
+Sur iPhone, choisissez **Écrire un tag NFC** dans les options d’étiquette de tout objet ou lieu doté d’un code. Pour un lieu sans code, ajoutez d’abord un code d’étiquette. Approchez le tag et relisez-le pour vérifier la destination.
 
 ## Liens connexes
 

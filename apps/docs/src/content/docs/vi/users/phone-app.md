@@ -71,6 +71,10 @@ Face ID hoặc vân tay ở đây chỉ mở khóa Kept trên thiết bị này;
 
 **Giữ sẵn dùng ngoại tuyến**, trên cùng trang, thêm giá và tài liệu của một địa điểm vào bản sao của điện thoại, được mã hóa phía sau khóa. Nó cần khóa ứng dụng bật, hiển thị kích thước tải trước, và cảnh báo rằng bất cứ ai mở khóa Kept trên điện thoại đều thấy chúng. Một thiết bị giữ tối đa 250 MB cách này, với tệp lên tới 25 MB mỗi tệp.
 
+## Thẻ NFC
+
+Trên iPhone hoặc iPad, vào Cài đặt → Tôi → Thiết bị này → Thẻ NFC và bật **Hiện “Ghi thẻ NFC” trên nhãn**. Mặc định tắt và chỉ lưu trên thiết bị này.
+
 ## Thông báo
 
 Trong **Cài đặt → Tôi → Thông báo**, dưới **Thiết bị này**, **Bật** bật đẩy: nhắc nhở hiện lên ngay cả khi Kept đã đóng. **Kiểm tra** gửi một cái để thử.

@@ -47,9 +47,7 @@ function DevicePage() {
       <Section title={<Trans>App lock</Trans>}>
         <AppLockSettings keptCount={kept.length} />
       </Section>
-      <Section title={<Trans>NFC tags</Trans>}>
-        <NfcShortcutSetting />
-      </Section>
+      <NfcShortcutSetting />
       {lock?.supported ? (
         <Section title={<Trans>Keep available offline</Trans>}>
           {locations.data ? (

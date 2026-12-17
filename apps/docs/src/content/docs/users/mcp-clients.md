@@ -141,7 +141,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `search_things` | read | | Which things match these words: names, aliases, types, brands and notes, with filters. |
 | `where_is` | read | | Where is a thing: the best matches with their full place path. |
 | `get_thing` | read | | What do we know about this thing (by id or short ID), who has it, and a kit's parts. |
-| `list_contents` | read | | What is in this place or container, 1 to 3 levels deep. |
+| `list_contents` | read | | What is in this place or container, 1 to 3 levels deep. For furniture with compartments, the first page also has its size: `kind`, `columns` and `rows`. |
 | `thing_history` | read | | What happened to this thing, newest first: who did what and when. |
 | `find_documents` | read | | Where is the receipt, manual or warranty for something. |
 | `upcoming` | read | Reminders | What is due, overdue or expiring soon: schedules, warranties, loans and low stock. |
@@ -152,7 +152,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `mark_seen` | change | | I just saw this thing where Kept says it is. |
 | `change_lifecycle` | change | | Change a thing's lifecycle, as **Change lifecycle** and **Archive** do: sold, given away, lost, thrown away, archived or another end, with when, who it went to, what it sold for and a note, or back in use with `in_use`. Each call sends the whole end, so a detail it leaves out is cleared. Kept keeps the thing and its history, and it can be undone for 7 days. |
 | `create_place` | change | | Add a place under another place, or at the top of the location. With `template`, add furniture and a place for each of its compartments in one step, as [Furniture with compartments](/users/locations/#furniture-with-compartments) does; one Undo takes it all back. A rack template takes `units` and `numbering` ([Racks](/users/locations/#racks)). A room takes its real size, `width_cm` and `length_cm` (50 cm to 100 m), and goes on the [map](/users/location-map/) with it. `template` also takes one of your templates by name ([`list_place_templates`](#the-tools)); if two share the name, Kept lists them and asks which. |
-| `update_place` | change | | Change a place as its page does: rename it, change its kind, move it into another place or to the top, set its fields, and the order of the places in it (A to Z or Custom order, then Move up or Move down). `turn` (`right` or `left`, where its top went) turns [furniture with compartments](/users/locations/#turning-furniture) onto its side or back, with `renumber` true or false. Undo for 7 days, except a move up or down: the opposite move undoes it. |
+| `update_place` | change | | Change a place as its page does: rename it, change its kind, move it into another place or to the top, set its fields, and the order of the places in it (A to Z or Custom order, then `move` (`up` or `down`), the arrows in the app). `move` (`up` or `down`) also steps a floor at the top of a location, in the location's **Order of the floors**. `turn` (`right` or `left`, where its top went) turns [furniture with compartments](/users/locations/#turning-furniture) onto its side or back, with `renumber` true or false. `layout` [changes its layout](/users/locations/#changing-the-layout) as it is now: `kind` (`grid`, `levels` or `drawers`), `rows`, `columns`, `add_at` (`end` or `start`) and `compartment_name`, with `renumber`. It only adds compartments or changes their kind: a change that would take compartments out is refused, naming them, because that puts them in the Trash, which is done on the furniture's page. One kind of change per call. Undo for 7 days, except a move up or down: the opposite move undoes it. |
 | `turn_into_boxes` | change | | Turn up to 50 places into boxes, as **Turn places into boxes** does. Each keeps its ID, label and what's in it; one with places inside stays a place, and so does one at the top of the location (turn that one in Kept). One Undo turns them all back. |
 | `list_place_templates` | read | | Which furniture templates there are: the built-in ones and your own usable here, each with its layout, kinds, name and code patterns, product link, outer size and whether it has a picture. |
 | `create_place_template` | change | | Add a furniture template with the fields of **Settings → Account → Templates → Furniture**, or copy one with `from` (a built-in or yours, by id or name), giving only what differs; a copy keeps the picture. Owners and admins of every location it is shared with. The answer's `attach_link` opens it in Kept to add its picture. Undo in Kept for 7 days. |
@@ -172,7 +172,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 | `open_claim` | change | Receipts and warranties | Open a warranty claim for a thing. |
 | `update_claim` | change | Receipts and warranties | Change a claim's status or reference. |
 | `log_service` | change | | Record a service: date, who did it, total, lines (each may use stock from a consumable), the schedules it completes, and notes. |
-| `log_fuel` | change | Fuel | Record a fill-up: amount, unit, cost, whether full, and the odometer. |
+| `log_fuel` | change | Fuel | Record a fill-up: amount, unit, cost, whether full, the odometer, the station (`vendor`), when it happened (`taken_at`, now unless set), whether a fill before it was missed (`missed_before`) and a note (`note`). A new station is added to your vendors, as in the app. |
 | `adjust_stock` | change | Things you run out of | Add to or take from a consumable's stock. |
 | `list_tags` | read | | Which tags there are, with how many things have each. |
 | `tag_things` | change | | Add tags to things, or take them off; a new name makes the tag. |
@@ -186,7 +186,7 @@ higher. The part of Kept a tool needs is the name under **What to track**.
 
 **A thing's fields.** `add_thing` and `update_thing` take every field you can set on a thing in the
 app, each in its own field rather than in the notes: name, how many, type (by name, in English or
-Arabic, or by id), brand (made if new), model, serial number, barcode, colour, condition, notes,
+Arabic, or by id), brand (made if new), model, serial number, barcode, colour, condition, notes (Markdown works, up to 5,000 characters),
 other names, tags (a new name makes the tag, for members and up), whose it is (a person, made if new), the manual's link,
 expiry and how many days before to remind, a consumable's minimum, where it came from (a gift,
 work) and the type's own fields by key. `add_thing` also takes where it goes and the purchase
@@ -212,7 +212,7 @@ gear; `search_things` finds the gear at a unit's address, such as `RACK1-U12`. `
 `width`, `numbering`, `mount`) with no compartment fields, and `from` copies a rack template,
 built in or yours.
 
-**Drafts.** `draft_thing` takes the fields `add_thing` takes, except a new place. Each thing waits in the [Inbox](/users/everyday-use/#drafts-from-a-connected-app) as a draft, with the connection's name, its purchase and its notes, until you **Accept** or **Discard** it; until then its purchase isn't counted in **Insights**. It makes no place, no tag and no person: a thing goes in the place given by id, or Unplaced, and a tag or a `belongs_to` person Kept doesn't have is left out and listed in `not_set`. The answer's `inbox_url` links to the Inbox. A personal token with **Read and change** does the same over REST with `POST /api/v1/inbox/drafts`. A new place asked for is left out and listed in `not_set` too, and a connection can have at most 500 drafts waiting in a location.
+**Drafts.** `draft_thing` takes the fields `add_thing` takes, except a new place. Each thing waits in the [Inbox](/users/everyday-use/#drafts-from-a-connected-app) as a draft, with the connection's name, its purchase and its notes, until you **Accept** or **Discard** it; until then its purchase isn't counted in **Insights**. A warranty, loan or schedule a connection adds to a draft isn't listed as due and sends no reminder until the draft is accepted. It makes no place, no tag and no person: a thing goes in the place given by id, or Unplaced, and a tag or a `belongs_to` person Kept doesn't have is left out and listed in `not_set`. The answer's `inbox_url` links to the Inbox. A personal token with **Read and change** does the same over REST with `POST /api/v1/inbox/drafts`. A new place asked for is left out and listed in `not_set` too, and a connection can have at most 500 drafts waiting in a location.
 
 The moving tools, `change_lifecycle`, `draft_thing`, `create_place_template`, `update_place_template`, `link_things`, `unlink_things`, `create_schedule` and `update_schedule` are for connected apps only; the assistant in Kept doesn't use them.
 

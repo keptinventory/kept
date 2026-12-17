@@ -134,7 +134,7 @@ Hộp: xem Vật chứa.
 
 **Đồ vật**: bất cứ thứ gì bạn theo dõi: một cái khoan, một chiếc xe, một hộp cáp.
 
-**Thùng rác**: nơi đồ vật đã bỏ đợi 30 ngày. Thành viên trở lên khôi phục; quản trị xóa vĩnh viễn.
+**Thùng rác**: nơi đồ vật đã bỏ đợi 30 ngày. Thành viên trở lên khôi phục; quản trị xóa vĩnh viễn. Mã của một vị trí đã bỏ được dùng lại ngay; **Khôi phục** lấy lại từng mã, trừ khi thứ khác đã dùng mã đó.
 
 ## U
 

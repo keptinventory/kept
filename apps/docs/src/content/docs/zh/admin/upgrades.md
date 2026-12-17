@@ -16,6 +16,8 @@ docker compose up -d
 
 如果是从源码检出自行构建：先 `git pull`，再 `docker build -t kept:local .`，然后在 `KEPT_IMAGE=kept:local` 下执行 `docker compose up -d`。
 
+Kept 停止时，正在等待 AI 的助手回复、正在读取的照片或别名批次会被交回，而不是丢弃：新版本一运行就会接手，回复会从上一步继续。只有崩溃（容器被强制终止、主机断电）才会让这些工作搁置到其任务过期，回复最长约 15 分钟。`compose.yaml` 中的 `kept` 服务给 Kept 40 秒来停止（`stop_grace_period`），而不是 Docker 通常的 10 秒：其他工作（例如备份）可能需要最多 30 秒才能完成。如果你使用自己的 compose 文件，请加上同样的一行。
+
 新版本也可能修改 `compose.yaml`，版本说明中会写明。下载该版本的文件覆盖你的文件（`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`，如果你用的是 `compose.full.yaml`，就下载那个）；`.env` 保持不变。
 
 ### 需要新 compose.yaml 的设置
@@ -88,6 +90,8 @@ Kept 会在数据库中记录每个版本的迁移，并在启动时检查：
 - 领先**超过一个**版本，或者领先的迁移不属于任何已记录的版本：Kept 拒绝启动（`downgrade_refused`），并给出两个版本号。这时应改为[恢复](/zh/admin/restore/)升级前的快照。`KEPT_ALLOW_DOWNGRADE=1` 会强制启动，此强制操作会被审计。
 
 从 1.14.4 回退到 1.14.3：1.14.3 的平面地图最小尺寸为 1 m。边长不足 1 m 的房间会保持原尺寸，直到有人在 **调整布局** 中点 **完成**，这时会按 1 m 保存（或者，如果这样会与相邻房间重叠，就会拒绝保存）。要保留这些尺寸，请在回到 1.14.4 之前不要调整地图布局。
+
+从 1.14.15 回退到 1.14.14：1.14.14 只认识六种渠道，没有 Discord 和 Slack。它的 **设置 → 我 → 通知** 无法显示 Discord 或 Slack 渠道，所以有这类渠道的人打不开这个页面，这些渠道也不会发送任何内容。回退之前，请每个人先在那里删除自己的 Discord 和 Slack 渠道；回到 1.14.15 后可以重新添加。
 
 ## Postgres 主版本升级
 

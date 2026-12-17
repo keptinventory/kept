@@ -57,7 +57,7 @@ Un POST por impresión, en JSON. Un objeto y un contenedor tienen la misma forma
 | `url` | La página del objeto o del lugar en Kept |
 | `own_codes` | Tus propios códigos en él, en orden alfabético; vacío si no hay |
 | `name` | Su nombre |
-| `path` | Dónde está: primero el nombre de la ubicación, luego los lugares y contenedores por encima |
+| `path` | Dónde está: primero el nombre de la ubicación, luego los lugares y contenedores por encima. Se envía siempre, diga lo que diga **Imprimir el lugar**; tu plantilla decide si se imprime |
 | `location` | `id` y `name` de la ubicación |
 | `copies` | Cuántas imprimir, de 1 a 99 |
 | `params` | Los parámetros que definiste, tal cual; `{}` si no hay |

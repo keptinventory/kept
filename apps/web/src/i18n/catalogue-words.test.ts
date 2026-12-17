@@ -1,7 +1,7 @@
 /**
  * Words a catalogue got wrong once, read from the catalogues themselves: the layout switch's
- * "Table" is no piece of furniture, Spanish says one word for a passkey, and Chinese tells the
- * Complete preset from a finished schedule.
+ * "Table" is no piece of furniture, Spanish says one word for a passkey, German one word for a
+ * thing, and Chinese tells the Complete preset from a finished schedule.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -67,6 +67,14 @@ describe('the catalogues', () => {
     }
     // An S3 access key is something else, and keeps its word.
     expect(entries('es').get('Secret access key')).toBe('Clave de acceso secreta');
+  });
+
+  it('call a thing a Gegenstand in German, never a Ding or a Sache', () => {
+    const de = contextual('de');
+    for (const [id, text] of de) expect(text, id).not.toMatch(/\b(Ding(e|en|es|s)?|Sachen?)\b/);
+    expect(de.get('Thing')).toBe('Gegenstand');
+    expect(de.get('Find a thing in {0}')).toBe('Einen Gegenstand in {0} finden');
+    expect(de.get('Small thing')).toBe('Kleiner Gegenstand');
   });
 
   it('call Kept and its sections by name in Spanish', () => {

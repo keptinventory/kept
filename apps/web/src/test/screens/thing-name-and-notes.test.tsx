@@ -5,7 +5,7 @@
  * once the copy beside the photo scrolls away. The notes come before Details, and an empty note
  * leaves nothing behind (#671).
  */
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { ownerScenario } from '@/api/mock/fixtures';
@@ -129,6 +129,63 @@ describe('notes above Details (#671)', () => {
     await findHeading('Samsung TV, 55″');
     await screen.findByRole('heading', { name: 'Details', level: 2 });
     expect(screen.queryByRole('heading', { name: 'Notes' })).toBeNull();
+  });
+});
+
+describe('notes in Markdown (#613)', () => {
+  const NOTE = [
+    '# Charging',
+    '',
+    'Use the **original** charger, see [the manual](https://example.com/tv.pdf).',
+    '',
+    '- Remote in the drawer',
+    '- Wall bracket screws in Box 3',
+    '',
+    '| Port | Use |',
+    '|---|---|',
+    '| HDMI 1 | Console |',
+    '',
+    '[Not a link](javascript:alert(1)) <img src=x onerror=alert(1)>',
+  ].join('\n');
+
+  it('renders headings, lists, tables and links, and keeps HTML and other links as text', async () => {
+    await renderApp(`/t/${T.tv}`, { state: withNotes(T.tv, NOTE) });
+    await findHeading('Samsung TV, 55″');
+    const notes = (await screen.findByRole('heading', { name: 'Notes', level: 2 })).closest(
+      'section',
+    );
+    if (!(notes instanceof HTMLElement)) throw new Error('no Notes section');
+    expect(within(notes).getByRole('heading', { name: 'Charging', level: 3 })).toBeInTheDocument();
+    expect(within(notes).getByText('original').tagName).toBe('STRONG');
+    expect(within(notes).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(notes).getByRole('cell', { name: 'Console' })).toBeInTheDocument();
+    const manual = within(notes).getByRole('link', { name: 'the manual' });
+    expect(manual).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+    expect(within(notes).getAllByRole('link')).toHaveLength(1);
+    expect(notes.textContent).toContain(
+      '[Not a link](javascript:alert(1)) <img src=x onerror=alert(1)>',
+    );
+    expect(notes.querySelector('img')).toBeNull();
+    expectLogicalOnly(notes);
+  });
+
+  it('the edit form writes the raw text and previews it', async () => {
+    const { user, mock } = await renderApp(`/t/${T.tv}`, { state: withNotes(T.tv, null) });
+    await findHeading('Samsung TV, 55″');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const form = await screen.findByRole('form', { name: 'Edit Samsung TV, 55″' });
+    await user.type(
+      within(form).getByRole('textbox', { name: 'Notes' }),
+      '## Remote{Enter}- AAA batteries',
+    );
+    await user.click(within(form).getByRole('tab', { name: 'Preview' }));
+    expect(within(form).getByRole('heading', { name: 'Remote', level: 4 })).toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(
+        mock.calls.filter((c) => c.method === 'PATCH' && c.path.endsWith(T.tv)).at(-1)?.body,
+      ).toMatchObject({ notes: '## Remote\n- AAA batteries' }),
+    );
   });
 });
 

@@ -1,8 +1,17 @@
 import { Trans } from '@lingui/react/macro';
 import { useSyncExternalStore } from 'react';
+import { Section } from '@/components/page';
 import { buttonClass } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { publicOrigin } from '@/lib/base-path';
+
+const name = 'Prepare Kept NFC Tag';
+
+function supportsShortcuts() {
+  if (typeof navigator === 'undefined') return false;
+  const { userAgent, platform, maxTouchPoints } = navigator;
+  return /iPhone|iPad/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+}
 
 const settingKey = 'kept.labels.nfc-shortcut';
 const listeners = new Set<() => void>();
@@ -36,31 +45,33 @@ function setNfcShortcut(value: boolean) {
 }
 
 export function NfcShortcutSetting() {
+  const selected = useNfcShortcut();
+  if (!supportsShortcuts()) return null;
+  const prefix = `${publicOrigin()}/l/`;
   return (
-    <div>
-      <Switch isSelected={useNfcShortcut()} onChange={setNfcShortcut}>
-        <Trans>Show Write NFC tag</Trans>
+    <Section title={<Trans>NFC tags</Trans>}>
+      <Switch isSelected={selected} onChange={setNfcShortcut}>
+        <Trans>Show Write NFC tag on labels</Trans>
       </Switch>
       <p className="m-0 text-small text-ink-2">
-        <Trans>Requires the Prepare Kept NFC Tag shortcut on your iPhone.</Trans>
+        <Trans>
+          Create a shortcut named <bdi>{name}</bdi>. Any website can call it. If Shortcut Input does
+          not start with <bdi>{prefix}</bdi>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan
+          NFC (TBP) to Write, URI, with Shortcut Input as the value.
+        </Trans>
       </p>
-    </div>
+    </Section>
   );
 }
 
-export function WriteNfcTag({
-  path,
-}: {
-  path: `/l/${string}` | `/p/${string}` | `/loc/${string}`;
-}) {
-  if (!useNfcShortcut()) return null;
-  const name = encodeURIComponent('Prepare Kept NFC Tag');
+export function WriteNfcTag({ path }: { path: `/l/${string}` }) {
+  if (!useNfcShortcut() || !supportsShortcuts() || !/^\/l\/[a-z0-9]{6}$/i.test(path)) return null;
   const text = encodeURIComponent(`${publicOrigin()}${path}`);
   // A direct user-activated link hands off to Shortcuts from the installed web app.
   return (
     <a
       className={`${buttonClass('secondary', 'small')} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info`}
-      href={`shortcuts://run-shortcut?name=${name}&input=text&text=${text}`}
+      href={`shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${text}`}
     >
       <Trans>Write NFC tag</Trans>
     </a>

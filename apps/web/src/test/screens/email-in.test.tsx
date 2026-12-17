@@ -216,7 +216,7 @@ describe('Location settings → Email-in', () => {
     const { user, mock } = await renderApp(PATH, { state, locale: 'ar' });
     const port = await screen.findByRole('textbox', { name: 'المنفذ' });
     expect(port).toHaveValue('٩٩٣');
-    await user.click(screen.getByRole('radio', { name: 'STARTTLS (143)' }));
+    await user.click(screen.getByRole('radio', { name: 'STARTTLS (١٤٣)' }));
     expect(screen.getByRole('textbox', { name: 'المنفذ' })).toHaveValue('١٤٣');
     await user.click(screen.getByRole('radio', { name: /^TLS/ }));
     await user.click(screen.getByRole('button', { name: 'حفظ' }));

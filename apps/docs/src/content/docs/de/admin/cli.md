@@ -58,7 +58,7 @@ docker compose exec kept kept admin token create \
 ```
 
 - `--user` ist die Person, für die das Token handelt: ihre E-Mail-Adresse oder der Benutzername eines verwalteten Kontos. Es darf tun, was sie darf, und nichts weiter.
-- `--scope read` kann nur lesen; `--scope write` kann auch Dinge ändern.
+- `--scope read` kann nur lesen; `--scope write` kann auch Gegenstände ändern.
 - Ohne `--location` erreicht es jeden Ort, zu dem die Person gehört, außer denen, auf die es nicht zugreifen kann: einen Ort, der Zwei-Faktor-Authentifizierung verlangt (ein hier erstelltes Token hat keinen zweiten Faktor; erstelle diesen in Einstellungen → Verbindungen über HTTPS) und für ein Schreib-Token die Orte, bei denen sie nur Betrachterin ist. Jeder ausgelassene Ort wird namentlich genannt. `--location` (eine ID oder ein Name, wiederholbar) wählt sie stattdessen aus.
 - Ein Schreib-Token über Orte hinweg mit unterschiedlichen Mitgliedern bleibt mit einer Warnung stehen, wie in der App; `--confirm-cross-location` erzwingt es trotzdem.
 - `--expires <days>` lässt es nach dieser Anzahl Tagen ablaufen; ohne diese Option funktioniert es bis zum Widerruf.

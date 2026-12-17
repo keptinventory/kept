@@ -6,6 +6,8 @@ import { scopedRead, scopedWrite } from '../http/write.js';
 import { PlaceViewSchema, placeView } from '../places/view.js';
 import { writeCtx } from '../registries/routes.js';
 import {
+  ChangeLayoutBody,
+  changeFurnitureLayout,
   MergeCompartmentsBody,
   mergeFurnitureCompartments,
   SplitCompartmentBody,
@@ -73,6 +75,9 @@ import {
 // POST   /api/v1/places/:id/turn {direction: 'right' | 'left', renumber}     → `place.turn`
 // POST   /api/v1/places/:id/merge-compartments {compartmentIds}             → `place.merge_compartments`
 // POST   /api/v1/places/:id/split-compartment {compartmentId}               → `place.split`
+// POST   /api/v1/places/:id/change-layout {from: {columns, rows}, kind, rows, cols, renumber,
+//        compartmentName?, compartmentKind?, contentsTo?}                    → `place.change_layout`
+//        (#436: each row and column after is the one it was, or null for a new one)
 
 const Id = z.object({ id: z.uuid() });
 const AccountParams = z.object({ accountId: z.uuid() });
@@ -324,6 +329,22 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
       scopedWrite(pools, req, reply, async (tx, client, scope) => {
         const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
         const place = await splitFurnitureCompartment(c, req.params.id.toLowerCase(), req.body);
+        return {
+          status: 200,
+          body: { place: await placeView(tx, client, scope, deps.files, place) },
+        };
+      }),
+  );
+
+  app.post(
+    '/api/v1/places/:id/change-layout',
+    { schema: { params: Id, body: ChangeLayoutBody, response: { 200: Furnished } } },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => {
+        const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
+        const place = await changeFurnitureLayout(c, req.params.id.toLowerCase(), req.body, {
+          allowRemoval: true,
+        });
         return {
           status: 200,
           body: { place: await placeView(tx, client, scope, deps.files, place) },

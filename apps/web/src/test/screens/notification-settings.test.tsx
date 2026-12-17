@@ -10,6 +10,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import type userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HOUSEHOLD_IDS } from '@/api/household/mock/state';
+import { householdPaths } from '@/api/household/paths';
 import { IDS, ownerScenario } from '@/api/mock/fixtures';
 import { PUSH_ID_KEY } from '@/pwa/push';
 import { findHeading, renderApp } from '../app';
@@ -284,6 +285,53 @@ describe('channels', () => {
     expect(screen.getByRole('button', { name: 'Send a test to Family server' })).toBeEnabled();
   });
 
+  it('says why a test didn’t arrive: a webhook its service deleted, or a service asking Kept to slow down (#730)', async () => {
+    const { user, mock } = await renderApp(PATH, {
+      setup: (m) => {
+        m.state.household.channels.push({
+          id: '0192f0c3-7c55-7000-8000-0000000d1730',
+          kind: 'discord',
+          label: 'Family server',
+          displayHost: 'discord.com',
+          verifiedAt: '2026-10-20T09:00:00.000Z',
+          failingSince: null,
+        });
+      },
+    });
+    await channels();
+    const test = await screen.findByRole('button', { name: 'Send a test to Family server' });
+    for (const [error, words] of [
+      ['webhook_gone', 'That webhook no longer exists. Remove it here and add a new one.'],
+      ['rate_limited', 'It asked Kept to slow down. Try again in a minute.'],
+    ] as const) {
+      mock.on('POST', householdPaths.channelTest(':id'), () => ({ ok: false, error }));
+      await user.click(test);
+      expect(await screen.findByText(words)).toBeInTheDocument();
+      expect(screen.getAllByText("The test didn't arrive").length).toBeGreaterThan(0);
+    }
+  });
+
+  it('at the most channels of a kind, says so in the reader’s digits (#730)', async () => {
+    await renderApp(PATH, {
+      locale: 'ar',
+      setup: (m) => {
+        for (const id of ['ch-ntfy-1', 'ch-ntfy-2', 'ch-ntfy-3'])
+          m.state.household.channels.push({
+            id,
+            kind: 'ntfy',
+            label: null,
+            displayHost: 'ntfy.example.org',
+            verifiedAt: null,
+            failingSince: null,
+          });
+      },
+    });
+    expect(
+      await screen.findByText('لديك ٣، وهو الحد الأقصى في Kept.', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/لديك 3/)).toBeNull();
+  });
+
   it('adds a Slack channel with its incoming webhook URL (#611)', async () => {
     const { user, mock } = await renderApp(PATH);
     await channels();
@@ -553,6 +601,16 @@ describe('what reaches you', () => {
     ).toBeInTheDocument();
   });
 
+  it('in one location, the Admin alerts row says they are about the server, with no switches there (#730)', async () => {
+    const { user } = await renderApp(PATH);
+    await channels();
+    await screen.findByRole('switch', { name: 'Admin alerts by Email in all locations' });
+    await pick(user, 'Home');
+    await screen.findByRole('switch', { name: 'Schedules due by Email in Home' });
+    expect(screen.getByText('About this server: set it under All locations.')).toBeInTheDocument();
+    expect(screen.queryByRole('switch', { name: /^Admin alerts by .* in Home/ })).toBeNull();
+  });
+
   it('no Admin alerts row for someone who isn’t an instance admin', async () => {
     const state = ownerScenario();
     state.me.user.instanceAdmin = false;
@@ -582,6 +640,30 @@ describe('what reaches you', () => {
     await screen.findByRole('switch', { name: 'Low stock by Push in all locations' });
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.getByRole('region', { name: 'Due dates' })).toBeInTheDocument();
+  });
+
+  it('counts two channels of one kind in the reader’s digits in the column header', async () => {
+    media(['(min-width: 768px)']);
+    await renderApp(PATH, {
+      locale: 'ar',
+      setup: (m) => {
+        for (const id of ['ch-ntfy-home', 'ch-ntfy-work'])
+          m.state.household.channels.push({
+            id,
+            kind: 'ntfy',
+            label: null,
+            displayHost: 'ntfy.example.org',
+            verifiedAt: null,
+            failingSince: null,
+          });
+      },
+    });
+    const table = await screen.findByRole('table', {}, { timeout: 3000 });
+    const headers = within(table)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+    expect(headers).toContain('ntfy (٢)');
+    expect(headers).not.toContain('ntfy (2)');
   });
 });
 

@@ -33,6 +33,8 @@ Un luogo può inviare ogni etichetta a un servizio tuo invece di usare la finest
 
 **Il codice QR contiene**, sotto il supporto per etichette per i supporti con codice QR: **Il link** (predefinito), che la fotocamera di qualsiasi telefono apre, oppure **Solo il codice**: il solo ID breve, un codice QR molto più piccolo, più facile da stampare e da scansionare sulle etichette piccole. Solo lo scanner di Kept legge un'etichetta con il solo codice; la fotocamera di un telefono mostra soltanto il testo. Le etichette di entrambi i tipi continuano a funzionare, e la scelta viene ricordata su questo browser, come il supporto.
 
+**Stampa il posto**, attivo per impostazione predefinita: il posto sotto il nome di ogni etichetta, per esempio «Garage › Ripiano 2». Toglilo per gli oggetti che si spostano, così nessuna etichetta mostra un posto vecchio: il nome prende lo spazio, e scansionando l'etichetta vedi dove si trova l'oggetto adesso. La scelta viene ricordata su questo browser, come il supporto, e la vista di stampa ha la stessa casella: puoi cambiarla quando ristampi un lotto o lo apri su un altro browser. Le etichette già stampate non cambiano. Un [webhook delle etichette](/it/users/label-webhook/) invia sempre il posto, qualunque cosa dica **Stampa il posto**; è il modello di chi lo riceve a decidere se stamparlo.
+
 ### I tuoi fogli
 
 Un foglio che non è nell'elenco riceve un modello suo: Impostazioni → Account → **Etichette** →
@@ -124,6 +126,16 @@ Un'etichetta senza codice QR (nastro stretto) si legge tramite l'ID breve stampa
 - **Solo stampe Kept.** Legge l'ID breve così come lo stampa Kept, con il suo carattere. Un codice digitato a mano su un'etichetta da un'etichetatrice, nel carattere dell'etichetatrice, potrebbe non essere letto: digitandolo invece.
 
 Solo **Scansione** legge i codici stampati. Le sessioni di scansione, il controllo della scatola e la fotocamera di cattura leggono solo codici QR e codici a barre.
+
+## Scrivi tag NFC
+
+Su iPhone o iPad, in Impostazioni → Io → Questo dispositivo → Tag NFC, attiva **Mostra «Scrivi tag NFC» sulle etichette**. Disattivato per impostazione predefinita, viene salvato solo su questo dispositivo.
+
+Usa l’indirizzo pubblico di Kept, non l’URL Ingress di Home Assistant.
+
+Crea un comando rapido chiamato `Prepare Kept NFC Tag`. Qualsiasi sito può avviarlo. Se l’input non inizia con `https://kept.example/l/`, interrompi il comando rapido. Altrimenti, in Toolbox Pro, imposta Scan NFC (TBP) su Write, URI e usa l’input del comando rapido come valore.
+
+Su iPhone scegli **Scrivi tag NFC** nelle opzioni dell’etichetta di un oggetto o luogo con codice. Per un luogo senza codice aggiungi prima un codice etichetta. Avvicina il tag e rileggilo per verificare la destinazione.
 
 ## Correlati
 

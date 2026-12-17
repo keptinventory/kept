@@ -84,7 +84,7 @@ objets comme brouillons avec `draft_thing` au lieu de les ajouter tout de suite.
 la Réception comme une capture, avec une ligne indiquant quelle connexion l'a ajouté, et la
 boutique, la date, le prix et les notes qu'elle a lus. Vérifiez-les, puis **Accepter** pour ajouter
 l'objet avec son achat, ou **Rejeter**. Tant que vous n'avez pas accepté, son achat n'est pas
-compté dans **Statistiques**. Ce qu'une application a écrit s'affiche comme du texte, exactement
+compté dans **Statistiques**. La carte liste aussi les autres champs qu'elle a remplis, comme la quantité, la taille, l'expiration ou les tags, et renvoie à la page de l'objet pour les champs propres à son type. Une garantie, un prêt ou une échéance ajoutés à un brouillon n'apparaissent pas comme dus et n'envoient aucun rappel tant que vous ne l'avez pas accepté. Ce qu'une application a écrit s'affiche comme du texte, exactement
 comme elle l'a écrit.
 
 ## ID courts et étiquettes

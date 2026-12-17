@@ -67,7 +67,8 @@ import { type InboxItem, ITEM_COLUMNS, type ItemRow, itemsOf, LIVE_SUBJECT } fro
 //   both back; it goes with the draft when the trash is purged.
 // - discard (receipt): the item resolves `discarded` and its draft purchase is deleted as
 //   DELETE /purchases/:id would (lines, pages and extraction with it; no undo). A purchase that
-//   is already confirmed (a page added to it, or read again) is kept: only the item goes.
+//   is already confirmed (a page added to it, or read again) is kept: the item goes, with the
+//   purchase's open currency question (#728).
 // - currency: the draft purchase's currency, then the amounts AI read that waited for it.
 // - merge (duplicate): `into` is the survivor, either side of the pair; the other is merged into
 //   it by kept.merge_things() (D36), audited `thing.merge` with both as subjects.
@@ -499,8 +500,21 @@ async function discardReceipt(ctx: Ctx, item: OpenItem): Promise<ActionResult> {
   if (!rows[0]) throw notFound();
   // Resolve first: the purchase's delete cascades to this item, and the audit says how it left.
   await resolveItem(ctx, item, 'discarded');
-  // A confirmed purchase got this item from a page added to it or a second read: it stays.
-  if (rows[0].review_state === 'draft') await deletePurchase(purchaseCtx(ctx), item.purchase_id);
+  if (rows[0].review_state === 'draft') {
+    await deletePurchase(purchaseCtx(ctx), item.purchase_id);
+    return {};
+  }
+  // A confirmed purchase got this item from a page added to it or a second read: it stays. A
+  // currency question from that read goes with the item, as accepting a receipt answers it
+  // (receipt.ts): answering it later would patch the purchase from a read that was thrown away.
+  const { rows: open } = await ctx.client.query<{ id: string }>(
+    `SELECT id FROM public.inbox_items
+      WHERE purchase_id = $1 AND kind = 'currency' AND resolved_at IS NULL FOR UPDATE`,
+    [item.purchase_id],
+  );
+  for (const c of open) {
+    await resolveItem(ctx, { ...item, id: c.id, kind: 'currency' }, 'discarded');
+  }
   return {};
 }
 
@@ -853,11 +867,13 @@ export async function restore(
   ctx: Ctx,
   id: string,
   expected: number,
-): Promise<{ outcome: ReplayOutcome }> {
+): Promise<{ outcome: ReplayOutcome; codesNotTakenBack?: string[] }> {
   const item = await openItem(ctx.client, id, expected);
   requireKind(item, 'sync_drop');
   const entity = (item.payload.entity ?? {}) as { type?: unknown; id?: unknown };
   const tctx = { ...ctx };
+  // A place's codes the trash freed that something else holds now (#436), for the answer.
+  let notBack: string[] = [];
   if (typeof entity.id === 'string' && (entity.type === 'thing' || entity.type === 'place')) {
     const table = entity.type === 'thing' ? 'things' : 'places';
     const { rows } = await ctx.client.query<{ deleted: boolean }>(
@@ -865,8 +881,11 @@ export async function restore(
       [entity.id],
     );
     if (rows[0]?.deleted) {
-      if (entity.type === 'thing') await restoreThing(tctx, entity.id);
-      else await restorePlace(tctx, entity.id);
+      const back =
+        entity.type === 'thing'
+          ? await restoreThing(tctx, entity.id)
+          : await restorePlace(tctx, entity.id);
+      notBack = back.codesNotTakenBack ?? [];
     }
   }
   const op = (item.payload.op ?? {}) as { op?: unknown; payload?: unknown };
@@ -896,5 +915,5 @@ export async function restore(
   } else {
     await resolveItem(ctx, item, 'restored');
   }
-  return { outcome };
+  return { outcome, ...(notBack.length > 0 ? { codesNotTakenBack: notBack } : {}) };
 }

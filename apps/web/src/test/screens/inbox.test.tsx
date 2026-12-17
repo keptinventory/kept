@@ -205,6 +205,61 @@ describe('the inbox', () => {
     );
   });
 
+  it('discarding the receipt of a draft purchase says its photos go too', async () => {
+    const { user } = await renderApp('/inbox?f.kind=receipt');
+    const receipt = await card('Ace Hardware receipt');
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    expect(
+      within(asked).getByText(
+        "Its photos and what was read from them go too. This can't be undone.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(asked).queryByText(
+        "The purchase stays as it is, with its photos. This can't be undone.",
+      ),
+    ).toBeNull();
+  });
+
+  // #728: the server keeps a confirmed purchase, so the dialog says the photos stay.
+  it('discarding the receipt of a confirmed purchase says the purchase stays, with its photos', async () => {
+    const state = ownerScenario();
+    const ace = state.capture.inbox.find((i) => i.id === I.aceReceipt)?.receipt;
+    if (!ace) throw new Error('no Ace Hardware receipt in the fixtures');
+    ace.reviewState = 'confirmed';
+    const { user, mock } = await renderApp('/inbox?f.kind=receipt', { state });
+    const receipt = await card('Ace Hardware receipt');
+    await user.click(within(receipt).getByRole('button', { name: 'Discard' }));
+    const asked = await screen.findByRole('alertdialog', { name: 'Discard this receipt?' });
+    expect(
+      within(asked).getByText(
+        "The purchase stays as it is, with its photos. This can't be undone.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(asked).queryByText(/Its photos and what was read from them go too/)).toBeNull();
+    await user.click(within(asked).getByRole('button', { name: 'Discard' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', capturePaths.inboxDiscard(I.aceReceipt))).toBeDefined(),
+    );
+  });
+
+  it('restoring a trashed place for a dropped change says which codes stayed elsewhere (#436)', async () => {
+    const { user, mock } = await renderApp('/inbox?f.kind=sync_drop&f.mine=all');
+    mock.on('POST', capturePaths.inboxRestore(':id'), () => ({
+      outcome: 'applied',
+      codesNotTakenBack: ['HC-1'],
+    }));
+    const drop = await card("A change couldn't apply");
+    await user.click(within(drop).getByRole('button', { name: 'Restore Hallway closet' }));
+    expect(await screen.findByText('Restored, and the change applied')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'The code \u2068HC-1\u2069 is on something else now, so it stays there.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('a receipt shown before its read fills the shop and the date when the read arrives', async () => {
     // The inbox polls while a photo is read, so the review can appear before the extraction has
     // filled the purchase (CI, 2026-10-09: Shop and Date stayed empty and Accept stayed off).

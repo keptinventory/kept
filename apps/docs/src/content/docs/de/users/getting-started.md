@@ -13,7 +13,7 @@ Der kurze Weg, ein Schritt pro Zeile. Jeder Schritt verlinkt auf die Seite mit d
    [Das Recovery-Kit](/de/admin/recovery-kit/)
 4. **Dein erstes Zuhause erstellen.** Ein Name, seine Art, seine Räume und eine Voreinstellung dafür, was es erfasst.
    [Dein erstes Zuhause erstellen](/de/users/first-run/#3-erstelle-dein-erstes-zuhause)
-5. **Gegenstand hinzufügen.** **Erfassen** auf dem Telefon oder **Hier hinzufügen** in einem Raum oder einer Box am Computer.
+5. **Gegenstand hinzufügen.** **Erfassen** auf dem Telefon oder **Hier hinzufügen** in einem Raum oder einer Kiste am Computer.
    [Deinen ersten Gegenstand hinzufügen](/de/users/first-run/#4-füge-deinen-ersten-gegenstand-hinzu)
 6. **Jemanden einladen.** Ein Link oder ein QR-Code mit einer Rolle (Admin, Mitglied oder Betrachter); niemand braucht eine E-Mail-Adresse.
    [Leute einladen](/de/users/first-run/#5-leute-einladen)

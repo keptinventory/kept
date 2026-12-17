@@ -118,6 +118,10 @@ phone's copy, encrypted behind the lock. It needs the app lock on, shows the dow
 and warns that whoever unlocks Kept on the phone sees them. A device keeps at most 250 MB this way,
 with files up to 25 MB each.
 
+## NFC tags
+
+On iPhone or iPad, go to Settings → Me → This device → NFC tags and enable **Show Write NFC tag on labels**. Off by default, saved on this device only.
+
 ## Notifications
 
 In **Settings → Me → Notifications**, under **This device**, **Enable** turns on push: reminders

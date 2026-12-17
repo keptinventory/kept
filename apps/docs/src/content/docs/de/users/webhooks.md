@@ -71,7 +71,7 @@ Ein Webhook wird auf **Aus** gestellt, wenn ein Eigentümer oder Admin ihn aussc
 
 ## Dein eigener Webhook für Erinnerungen
 
-Unabhängig von den Webhooks eines Standorts kannst du unter **Einstellungen → Profil → Benachrichtigungen** einen Webhook als einen deiner eigenen Kanäle hinzufügen, neben E-Mail, Push, ntfy, Telegram und Apprise ([Erinnerungen](/de/users/reminders/)). Er erhält einen POST pro Erinnerung (`reminder.due`) mit IDs, der Art der Erinnerung, dem Quelltyp und dem Fälligkeitsdatum, dem Gegenstand, Ort oder Standort, um den es geht, und einem Link zurück zu Kept: keine Namen oder Werte. Er wird auf die gleiche Weise signiert, mit einem Geheimnis, das einmalig angezeigt wird.
+Unabhängig von den Webhooks eines Standorts kannst du unter **Einstellungen → Profil → Benachrichtigungen** einen Webhook als einen deiner eigenen Kanäle hinzufügen, neben E-Mail, Push, ntfy, Telegram, Apprise, Discord und Slack ([Erinnerungen](/de/users/reminders/)). Er erhält einen POST pro Erinnerung (`reminder.due`) mit IDs, der Art der Erinnerung, dem Quelltyp und dem Fälligkeitsdatum, dem Gegenstand, Ort oder Standort, um den es geht, und einem Link zurück zu Kept: keine Namen oder Werte. Er wird auf die gleiche Weise signiert, mit einem Geheimnis, das einmalig angezeigt wird.
 
 Ein fehlgeschlagener Versand wird bis zu 10-mal über etwa 24 Stunden wiederholt; kommt keiner durch, wird der Kanal als **Fehlgeschlagen seit** markiert und Kept schickt dir einmalig eine E-Mail. **Testen** sendet sofort einen. Du kannst bis zu fünf haben.
 

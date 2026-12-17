@@ -1,5 +1,6 @@
 import {
   type CAPTURE_MODES,
+  CONDITIONS,
   canonicalAmount,
   EXTRACTION_STATUSES,
   INBOX_KINDS,
@@ -14,11 +15,19 @@ import { type PageRequest, pageOf } from '../http/conventions.js';
 import { forbidden, invalid } from '../http/errors.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 import { namedOrShown } from '../locations/hidden.js';
+import { SizeSchema, sizeForView } from '../places/sizes.js';
 import { RoomViewSchema, roomViews } from '../room/view.js';
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
-import { type PathStep, rowsOf, type ThingRow, ThingRowSchema } from '../things/view.js';
+import { type ResolvedFieldView, resolvedFields } from '../things/fields.js';
+import {
+  type PathStep,
+  rowsOf,
+  shownCustomKeys,
+  type ThingRow,
+  ThingRowSchema,
+} from '../things/view.js';
 
 // The review inbox on the wire (D18, D19, D36, D175, D191). The web
 // contract is apps/web/src/api/capture/types.ts "inbox": InboxItem, InboxPage, InboxParams.
@@ -48,6 +57,8 @@ import { type PathStep, rowsOf, type ThingRow, ThingRowSchema } from '../things/
 //   price, as on the purchase view) and a money suggestion.
 // - A currency question carries its receipt's summary too (`receipt`: the shop as read, the total
 //   and the pages, under the same gate), so it reads as "ACE HARDWARE receipt, Total $ 312.5".
+// - `receipt.reviewState` is the purchase's: discarding the receipt of a confirmed purchase keeps
+//   it with its photos, and the web's discard dialog says so (#728).
 
 export const Flag = z.enum(['1', '0', 'true', 'false']).transform((v) => v === '1' || v === 'true');
 
@@ -113,6 +124,20 @@ export const InboxItemSchema = z.object({
     serial: z.string().nullable(),
     /** What the notes say, as written (a connection's draft carries them, #501). */
     notes: z.string().nullable(),
+    // #730: the rest of what Accept takes, so the person sees it before accepting. Null (or
+    // empty) when not set. Its type's own fields are counted only (`customSet`): their values
+    // are gated by field (money, secrets) on the thing's page, which the card links to.
+    barcode: z.string().nullable(),
+    condition: z.enum(CONDITIONS).nullable(),
+    aliases: z.record(z.string(), z.array(z.string())),
+    belongsTo: z.object({ id: z.uuid(), displayName: z.string() }).nullable(),
+    manualUrl: z.string().nullable(),
+    expiresOn: z.string().nullable(),
+    /** A consumable's minimum (its stock rule). */
+    keepAtLeast: z.number().nullable(),
+    acquiredFrom: z.string().nullable(),
+    size: SizeSchema.nullable(),
+    customSet: z.number().int(),
     photos: z.array(Photo),
     fieldStatus: z.record(z.string(), FieldStatus),
   }).optional(),
@@ -148,6 +173,8 @@ export const InboxItemSchema = z.object({
   receipt: z
     .object({
       purchaseId: z.uuid(),
+      /** The purchase's own: a confirmed one stays when its receipt item is discarded (#728). */
+      reviewState: z.enum(['draft', 'confirmed']),
       pages: z.array(Photo),
       vendorSeen: z.string().optional(),
       purchasedOn: z.string().optional(),
@@ -451,6 +478,18 @@ type ThingExtra = {
   serial: string | null;
   notes: string | null;
   field_status: Record<string, { state?: string; confidence?: number }> | null;
+  barcode: string | null;
+  condition: (typeof CONDITIONS)[number] | null;
+  aliases: Record<string, string[]> | null;
+  person_id: string | null;
+  person_name: string | null;
+  manual_url: string | null;
+  expires_on: string | null;
+  keep_at_least: number | null;
+  acquired_from: string | null;
+  size: unknown;
+  type_id: string | null;
+  custom: Record<string, unknown> | null;
 };
 
 type ExtractionRow = CallRow & {
@@ -470,6 +509,7 @@ type PurchaseRow = {
   tax: string | null;
   vendor_id: string | null;
   vendor_name: string | null;
+  review_state: 'draft' | 'confirmed';
 };
 
 type LineRow = {
@@ -542,16 +582,36 @@ export async function itemsOf(
     rows.set(r.id, r);
   }
   const extras = new Map<string, ThingExtra>();
+  const customSet = new Map<string, number>();
   const photos = new Map<string, { fileId: string; thumbUrl: string | null }[]>();
   if (thingIds.length > 0) {
     const { rows: ex } = await client.query<ThingExtra>(
       `SELECT t.id, t.brand_id, b.name AS brand_name, t.model, t.colour, t.serial, t.notes,
-              t.field_status
+              t.field_status, t.barcode, t.condition, t.aliases,
+              t.belongs_to_person_id AS person_id, p.display_name AS person_name, t.manual_url,
+              t.expires_on::text AS expires_on, r.min_quantity::float8 AS keep_at_least,
+              t.acquired_from, t.size, t.type_id, t.custom
          FROM public.things t LEFT JOIN public.brands b ON b.id = t.brand_id
+         LEFT JOIN public.people p ON p.id = t.belongs_to_person_id
+         LEFT JOIN public.stock_rules r ON r.thing_id = t.id
         WHERE t.id = ANY ($1::uuid[])`,
       [thingIds],
     );
     for (const r of ex) extras.set(r.id, r);
+    // A type's own fields are counted as the thing page shows them: by the caller's gate
+    // (money only where it shows), live and not secret, with a value (#730).
+    const where = new Map(items.flatMap((i) => (i.thing_id ? [[i.thing_id, i.location_id]] : [])));
+    const typeFields = new Map<string, ResolvedFieldView[]>();
+    for (const r of ex) {
+      const gate = gates.get(where.get(r.id) ?? '');
+      if (!gate || !r.type_id || !r.custom) continue;
+      let fields = typeFields.get(r.type_id);
+      if (!fields) {
+        fields = await resolvedFields(client, r.type_id);
+        typeFields.set(r.type_id, fields);
+      }
+      customSet.set(r.id, shownCustomKeys(gate, fields, r.custom).length);
+    }
     const { rows: ph } = await client.query<{ thing_id: string; file_id: string }>(
       `SELECT a.thing_id, a.file_id FROM public.attachments a
         WHERE a.thing_id = ANY ($1::uuid[]) AND a.role = 'photo' AND a.file_id IS NOT NULL
@@ -598,7 +658,8 @@ export async function itemsOf(
   if (purchaseIds.length > 0) {
     const { rows: ps } = await client.query<PurchaseRow>(
       `SELECT p.id, p.purchased_on::text AS purchased_on, p.currency::text AS currency,
-              p.total::text AS total, p.tax::text AS tax, p.vendor_id, v.name AS vendor_name
+              p.total::text AS total, p.tax::text AS tax, p.vendor_id, v.name AS vendor_name,
+              p.review_state
          FROM public.purchases p LEFT JOIN public.vendors v ON v.id = p.vendor_id
         WHERE p.id = ANY ($1::uuid[])`,
       [purchaseIds],
@@ -794,6 +855,19 @@ export async function itemsOf(
         colour: extra.colour,
         serial: extra.serial,
         notes: extra.notes,
+        barcode: extra.barcode,
+        condition: extra.condition,
+        aliases: extra.aliases ?? {},
+        belongsTo:
+          extra.person_id && extra.person_name
+            ? { id: extra.person_id, displayName: extra.person_name }
+            : null,
+        manualUrl: extra.manual_url,
+        expiresOn: extra.expires_on,
+        keepAtLeast: extra.keep_at_least,
+        acquiredFrom: extra.acquired_from,
+        size: sizeForView(extra.size),
+        customSet: customSet.get(row.id) ?? 0,
         photos: photos.get(row.id) ?? [],
         fieldStatus,
       };
@@ -855,6 +929,7 @@ export async function itemsOf(
       const ls = lines.get(i.purchase_id) ?? [];
       out.receipt = {
         purchaseId: i.purchase_id,
+        reviewState: p?.review_state ?? 'draft',
         pages: money ? (pages.get(i.purchase_id) ?? []) : [],
         ...(vendorSeen ? { vendorSeen } : {}),
         ...(p?.purchased_on ? { purchasedOn: p.purchased_on } : {}),

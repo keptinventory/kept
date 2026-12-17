@@ -28,6 +28,8 @@ Una ubicación puede enviar cada etiqueta a un servicio propio en lugar de usar 
 
 **El código QR contiene**, debajo del stock de etiquetas en los que llevan código QR: **El enlace** (el predeterminado), que abre la cámara de cualquier teléfono, o **Solo el código**: el ID corto solo, un código QR mucho más pequeño que se imprime y se escanea mejor en etiquetas pequeñas. Solo el escáner de Kept lee una etiqueta con solo el código; la cámara de un teléfono muestra solo el texto. Las etiquetas de ambos tipos siguen funcionando, y la elección se recuerda en este navegador, como el stock.
 
+**Imprimir el lugar**, activado por defecto: el lugar bajo el nombre de cada etiqueta, como «Garaje › Estante 2». Desmárcalo para objetos que cambian de sitio, así ninguna etiqueta muestra un lugar antiguo: el nombre gana el espacio, y al escanear la etiqueta ves dónde está el objeto ahora. La elección se recuerda en este navegador, como el stock, y la vista de impresión tiene la misma casilla, así que puedes cambiarla al reimprimir un lote o al abrirlo en otro navegador. Las etiquetas ya impresas no cambian. Un [webhook de etiquetas](/es/users/label-webhook/) siempre envía el lugar, diga lo que diga **Imprimir el lugar**; la plantilla del receptor decide si se imprime.
+
 ### Tus propias hojas
 
 Una hoja que no está en la lista recibe su propia plantilla: Configuración → Cuenta →
@@ -120,6 +122,16 @@ Una etiqueta sin código QR (cinta estrecha) se escanea por su ID corto impreso.
 - **Solo la impresión de Kept.** Lee el ID corto tal como lo imprime Kept, en su propio tipo de letra. Un código escrito a mano en una etiquetadora, con la fuente de la etiquetadora, puede no leerse: escríbelo en su lugar.
 
 Solo **Escanear** lee códigos impresos. Las sesiones de escaneo, la revisión de caja y la cámara de Capture leen solo códigos QR y códigos de barras.
+
+## Escribir etiqueta NFC
+
+En el iPhone o iPad, ve a Ajustes → Yo → Este dispositivo → Etiquetas NFC y activa **Mostrar «Escribir etiqueta NFC» en las etiquetas**. Está desactivado de forma predeterminada y solo se guarda en este dispositivo.
+
+Usa la dirección pública de Kept, no la URL de ingreso de Home Assistant.
+
+Crea un atajo llamado `Prepare Kept NFC Tag`. Cualquier sitio web puede ejecutarlo. Si la entrada del atajo no empieza por `https://kept.example/l/`, detén el atajo. En caso contrario, configura Scan NFC (TBP) en Toolbox Pro con Write, URI y la entrada del atajo como valor.
+
+En el iPhone, elige **Escribir etiqueta NFC** en las opciones de etiqueta de cualquier objeto o lugar con código. Si el lugar no tiene código, añade primero un código de etiqueta. Acerca la etiqueta y vuelve a leerla para verificar el destino.
 
 ## Relacionado
 

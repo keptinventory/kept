@@ -319,6 +319,30 @@ describe('TOOL_DEFS', () => {
     }
   });
 
+  it('tells a client that a thing’s notes take Markdown, in every tool that sets them (#613)', () => {
+    for (const name of ['add_thing', 'update_thing', 'draft_thing'] as const) {
+      const json = JSON.stringify(z.toJSONSchema(TOOL_DEFS[name].input, { io: 'input' }));
+      expect(json, name).toMatch(/"notes":\{[^}]*Markdown works/);
+    }
+  });
+
+  it('takes notes as long as the app does: 5000 characters, in every tool that sets them', () => {
+    const loc = '01926f00-0000-7000-8000-000000000001';
+    const long = 'n'.repeat(5000);
+    const items = (notes: string) => ({ location_id: loc, items: [{ name: 'Drill', notes }] });
+    for (const name of ['add_thing', 'draft_thing'] as const) {
+      expect(TOOL_DEFS[name].input.safeParse(items(long)).success, name).toBe(true);
+      expect(TOOL_DEFS[name].input.safeParse(items(`${long}n`)).success, name).toBe(false);
+    }
+    const update = (fields: Record<string, unknown>) =>
+      TOOL_DEFS.update_thing.input.safeParse({ location_id: loc, thing_id: 'K7D2QX', fields });
+    expect(update({ notes: long }).success).toBe(true);
+    expect(update({ notes: `${long}n` }).success).toBe(false);
+    // The thing page's other notes: where it came from, and its purchase's.
+    expect(update({ provenance_notes: long }).success).toBe(true);
+    expect(update({ purchase: { notes: long } }).success).toBe(true);
+  });
+
   it('keeps user-written names under untrusted in outputs', () => {
     const json = JSON.stringify(z.toJSONSchema(TOOL_DEFS.where_is.output));
     expect(json).toContain('"untrusted"');
@@ -360,6 +384,44 @@ describe('TOOL_DEFS', () => {
     ).toBe(false);
   });
 
+  it('log_fuel takes the fill form’s station, time and missed fill, each optional (#745, #746)', () => {
+    const input = TOOL_DEFS.log_fuel.input;
+    const base = { thing_id: 'K7D2QX', amount: 40, unit: 'L' };
+    const parse = (v: object) => input.safeParse({ ...base, ...v });
+    expect(parse({}).success).toBe(true);
+    const all = parse({
+      vendor: 'Wataniya Heliopolis',
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+    });
+    expect(all.success && all.data).toMatchObject({
+      vendor: 'Wataniya Heliopolis',
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+    });
+    expect(parse({ taken_at: '2026-12-10T06:15:00Z' }).success).toBe(true);
+    // As log_reading's taken_at: an instant with its offset, never a bare day or local time.
+    expect(parse({ taken_at: '2026-12-10' }).success).toBe(false);
+    expect(parse({ taken_at: '2026-12-10T08:15:00' }).success).toBe(false);
+    // As log_service's vendor: up to 120 characters.
+    expect(parse({ vendor: 'x'.repeat(120) }).success).toBe(true);
+    expect(parse({ vendor: 'x'.repeat(121) }).success).toBe(false);
+    expect(parse({ missed_before: 'yes' }).success).toBe(false);
+    // Trimmed before the limit, as the route's Station is.
+    const padded = parse({ vendor: `  ${'x'.repeat(120)} ` });
+    expect(padded.success && padded.data.vendor).toBe('x'.repeat(120));
+  });
+
+  it('log_fuel takes the fill form’s note: 500 characters, trimmed, as the route does', () => {
+    const input = TOOL_DEFS.log_fuel.input;
+    const parse = (note: string) =>
+      input.safeParse({ thing_id: 'K7D2QX', amount: 40, unit: 'L', note });
+    const ok = parse('  Receipt from the glovebox ');
+    expect(ok.success && ok.data.note).toBe('Receipt from the glovebox');
+    expect(parse('n'.repeat(500)).success).toBe(true);
+    expect(parse('n'.repeat(501)).success).toBe(false);
+  });
+
   it('update_place: the place form’s fields, a step up or down, never nothing', () => {
     const input = TOOL_DEFS.update_place.input;
     const ok = (v: object) => input.safeParse({ place_id: 'H4M9TR', ...v }).success;
@@ -377,6 +439,42 @@ describe('TOOL_DEFS', () => {
     expect(ok({ fields: { name: 'x'.repeat(121) } })).toBe(false);
     // A step is not idempotent: asked twice, it moves twice.
     expect(TOOL_DEFS.update_place.annotations.idempotentHint).toBe(false);
+  });
+
+  it('update_place: `layout` adds rows or columns or switches the kind, with `renumber` asked', () => {
+    const input = TOOL_DEFS.update_place.input;
+    const ok = (v: object) => input.safeParse({ place_id: 'H4M9TR', ...v }).success;
+    expect(ok({ layout: { rows: 5 }, renumber: false })).toBe(true);
+    expect(ok({ layout: { kind: 'drawers', rows: 4 }, renumber: true })).toBe(true);
+    expect(ok({ layout: { columns: 3, add_at: 'start' }, renumber: false })).toBe(true);
+    expect(
+      ok({ layout: { compartment_name: 'Drawer {n}', kind: 'drawers' }, renumber: false }),
+    ).toBe(true);
+    // Renumbering is asked every time, as for a turn.
+    expect(ok({ layout: { rows: 5 } })).toBe(false);
+    expect(ok({ turn: 'right' })).toBe(false);
+    expect(ok({ renumber: true, fields: { name: 'Shelf' } })).toBe(false);
+    // A kind or a count to change; its ranges are the service's (the assistant's size budget),
+    // which refuses rows 0 or 41 and any change that takes compartments out
+    // (apps/server/src/tools/places.test.ts).
+    expect(ok({ layout: {}, renumber: false })).toBe(false);
+    expect(ok({ layout: { compartment_name: 'Box {n}' }, renumber: false })).toBe(false);
+    expect(ok({ layout: { add_at: 'middle', rows: 2 }, renumber: false })).toBe(false);
+    // Nothing that names compartments to take out, or where their contents go.
+    const layout = TOOL_DEFS.update_place.input.shape.layout.unwrap();
+    expect(Object.keys(layout.shape)).toEqual([
+      'kind',
+      'rows',
+      'columns',
+      'add_at',
+      'compartment_name',
+    ]);
+  });
+
+  it('list_contents: a piece of furniture answers its size, in a few words', () => {
+    const f = TOOL_DEFS.list_contents.output.shape.furniture;
+    expect(f.safeParse(undefined).success).toBe(true);
+    expect(f.safeParse({ kind: 'grid', columns: 2, rows: 2 }).success).toBe(true);
   });
 
   it('turn_into_boxes: 1 to 50 places, each answered: a box, or why it stays a place', () => {

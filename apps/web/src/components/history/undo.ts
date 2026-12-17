@@ -21,6 +21,7 @@
  * The server decides; the client only hides Undo where it would certainly be refused: someone
  * else's change unless you're an owner or admin there (the route's 403), or an expired window.
  */
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -31,6 +32,8 @@ import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { HistoryEvent, UndoResult } from '@/api/inventory/types';
 import { useAllLocations, useMe } from '@/api/queries';
 import { type ToastContentData, toast } from '@/components/ui/toast';
+import { isolate } from '@/lib/bidi';
+import { sep } from '@/lib/format';
 import { useFieldLabel } from './labels';
 
 /**
@@ -65,10 +68,12 @@ export const UNDOABLE_ACTIONS: ReadonlySet<string> = new Set([
   'place.codes',
   // #507: a location's Homebox codes removed, as one event (codes/homebox.ts).
   'location.homebox_codes',
-  // #238 (1.14.4): furniture turned, compartments merged or split (templates/furniture.ts).
+  // #238 (1.14.4): furniture turned, compartments merged or split (templates/furniture.ts); #436:
+  // its layout changed.
   'place.turn',
   'place.merge_compartments',
   'place.split',
+  'place.change_layout',
   // Step 4 (D150; the plan's "undoable" rows), as registered so far: an expiring document
   // changed, deleted or renewed (paperwork/undo.ts); an exchange rate set or deleted and a
   // valuation changed or deleted (money/undo.ts); an incident changed, deleted, or its things
@@ -119,11 +124,14 @@ export const undoApi = {
    * A write's events together, all or none (D250: the spreadsheet's save and bulk actions), at
    * most UNDO_TOGETHER_MAX a request: a longer list goes newest first, a request at a time.
    */
-  together: async (eventIds: readonly string[]) => {
+  together: async (eventIds: readonly string[]): Promise<string[]> => {
+    const notBack: string[] = [];
     for (let end = eventIds.length; end > 0; end -= UNDO_TOGETHER_MAX) {
       const ids = eventIds.slice(Math.max(0, end - UNDO_TOGETHER_MAX), end);
-      await api.post<{ undone: UndoResult[] }>(p.undoTogether, { eventIds: ids });
+      const r = await api.post<{ undone: UndoResult[] }>(p.undoTogether, { eventIds: ids });
+      for (const u of r?.undone ?? []) notBack.push(...(u.codesNotTakenBack ?? []));
     }
+    return notBack;
   },
 };
 
@@ -141,6 +149,33 @@ export function isUndoable(e: HistoryEvent, who: Who, now = Date.now()): boolean
   const role = who.roleIn(e.location_id);
   if (!role || role === 'viewer') return false;
   return e.actor.id === who.meId || role === 'owner' || role === 'admin';
+}
+
+/** How many codes the sentence names before "and N more". */
+const CODES_NAMED = 3;
+
+/**
+ * The codes a trashed place gave up that something else holds now, so Restore or Undo left them
+ * there (#436): a sentence for the toast, or undefined when every code came back.
+ */
+export function codesNotTakenBackText(codes: readonly string[] | undefined): string | undefined {
+  if (!codes?.length) return undefined;
+  // The first few by name, then how many more: a big piece of furniture frees dozens.
+  const shown = codes.slice(0, CODES_NAMED).map(isolate).join(sep());
+  const more = codes.length - CODES_NAMED;
+  const list =
+    more > 0 ? plural(more, { one: `${shown} and # more`, other: `${shown} and # more` }) : shown;
+  return plural(codes.length, {
+    one: `The code ${list} is on something else now, so it stays there.`,
+    other: `The codes ${list} are on something else now, so they stay there.`,
+  });
+}
+
+/** The codes an undo or a restore's answer says it couldn't take back. */
+function notTakenBackOf(result: unknown): string[] | undefined {
+  if (Array.isArray(result)) return result.filter((c): c is string => typeof c === 'string');
+  const codes = (result as { codesNotTakenBack?: unknown } | null | undefined)?.codesNotTakenBack;
+  return Array.isArray(codes) ? codes.filter((c): c is string => typeof c === 'string') : undefined;
 }
 
 /** After an undo, anything may show the old state again: refetch what's on screen. */
@@ -206,9 +241,10 @@ function useReportUndo() {
   const refusal = useUndoRefusal();
   const navigate = useNavigate();
   return useCallback(
-    (err: unknown | null, thingId?: string) => {
+    (err: unknown | null, thingId?: string, result?: unknown) => {
       if (!err) {
-        toast({ title: t`Undone`, tone: 'ok' });
+        const description = codesNotTakenBackText(notTakenBackOf(result));
+        toast({ title: t`Undone`, tone: 'ok', ...(description ? { description } : {}) });
         return;
       }
       const r = refusal(err);
@@ -246,9 +282,9 @@ export function useUndo() {
       }
       const thingId = e.entity.type === 'thing' && e.entity.id ? e.entity.id : undefined;
       try {
-        await undoApi.undo(e.id);
+        const result = await undoApi.undo(e.id);
         await refreshAll(qc);
-        report(null);
+        report(null, undefined, result);
       } catch (err) {
         report(err, thingId);
       }
@@ -260,18 +296,21 @@ export function useUndo() {
 
 /**
  * Undoes a write's events, newest first (a bulk move has one per thing). Every one is tried; the
- * first refusal is what the caller reports.
+ * first refusal is what the caller reports. Answers the codes the undos couldn't take back.
  */
-export async function undoEvents(eventIds: readonly string[]): Promise<void> {
+export async function undoEvents(eventIds: readonly string[]): Promise<string[]> {
   let refused: unknown = null;
+  const notBack: string[] = [];
   for (const id of [...eventIds].reverse()) {
     try {
-      await undoApi.undo(id);
+      const r = await undoApi.undo(id);
+      notBack.push(...(r?.codesNotTakenBack ?? []));
     } catch (err) {
       refused ??= err;
     }
   }
   if (refused) throw refused;
+  return notBack;
 }
 
 export type OfferUndoOptions = {
@@ -329,8 +368,8 @@ export function useOfferUndo() {
                     }
                     void run()
                       .then(
-                        () => {
-                          report(null);
+                        (result) => {
+                          report(null, undefined, result);
                           opts.onUndone?.();
                         },
                         (err: unknown) => report(err, opts.thingId),

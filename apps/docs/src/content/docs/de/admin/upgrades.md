@@ -17,6 +17,15 @@ docker compose up -d
 Dein eigener Build aus einem Checkout: `git pull`, `docker build -t kept:local .`, dann
 `docker compose up -d` mit `KEPT_IMAGE=kept:local`.
 
+Eine Antwort des Assistenten, ein Foto, das gerade gelesen wird, oder ein Stapel Aliase, der auf die
+KI wartet, wenn Kept stoppt, wird zurückgegeben, nicht verworfen: Die neue Version übernimmt es,
+sobald sie läuft, und die Antwort macht bei ihrem letzten Schritt weiter. Nur ein Absturz (der
+Container wird beendet, der Host verliert Strom) lässt diese Arbeit liegen, bis ihr Job abläuft, bei
+einer Antwort bis zu etwa 15 Minuten. Der `kept`-Dienst in `compose.yaml` gibt Kept 40 Sekunden zum
+Stoppen (`stop_grace_period`), nicht die üblichen 10 von Docker: Andere Arbeit, etwa ein Backup,
+braucht bis zu 30 Sekunden, um fertig zu werden. Wenn du eine eigene Compose-Datei pflegst, füge
+dieselbe Zeile hinzu.
+
 Eine Version kann auch `compose.yaml` ändern; die Release-Notes sagen dir das. Lade die Datei der
 Version über deine (`curl -fsSLO https://raw.githubusercontent.com/keptinventory/kept/v<version>/compose.yaml`,
 oder `compose.full.yaml`, falls du diese nutzt); `.env` bleibt wie sie ist.
@@ -157,6 +166,12 @@ Von 1.14.4 zurück auf 1.14.3: Die Karte von 1.14.3 hat ein 1 m Minimum. Ein Rau
 Kantenlänge behält seine Größe, bis jemand in **Anordnen** auf **Erledigt** tippt, was ihn auf
 1 m speichert (oder ablehnt, falls er dann mit dem nächsten Raum überlappt). Um diese Größen zu
 behalten, ordne die Karte nicht an, bis du wieder auf 1.14.4 bist.
+
+Von 1.14.15 zurück auf 1.14.14: 1.14.14 kennt sechs Kanalarten, ohne Discord und Slack. Seine
+**Einstellungen → Profil → Benachrichtigungen** können keinen Discord- oder Slack-Kanal anzeigen,
+also lädt die Seite für alle nicht, die einen haben, und diese Kanäle senden nichts. Lass vor dem
+Zurückgehen alle ihre Discord- und Slack-Kanäle dort entfernen; auf 1.14.15 können sie sie wieder
+hinzufügen.
 
 ## Postgres-Major-Upgrades
 

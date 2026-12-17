@@ -10,7 +10,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 ## Inventaire
 
 - **[Lieux, pièces et boîtes](/fr/users/locations/)** : maisons, garages, unités de stockage ; des emplacements
-  dans des emplacements. Déplacez une boîte et son contenu suit. Un arbre d'emplacements que vous pouvez déplier, replier ou garder à côté de la page dans une fenêtre plus étroite (jamais sur un téléphone), et qui garde sa place d'une page à l'autre.
+  dans des emplacements. Déplacez une boîte et son contenu suit. Un arbre d'emplacements que vous pouvez déplier, replier ou garder à côté de la page dans une fenêtre plus étroite (jamais sur un téléphone), et qui garde sa place d'une page à l'autre. Faites-y glisser des objets sur un emplacement ou une boîte pour les déplacer, plusieurs à la fois avec Sélectionner. Les codes d'un emplacement mis à la corbeille sont libres tout de suite.
 - **[Masquer Personnel](/fr/users/locations/#masquer-personnel)** : retirez votre lieu Personnel du
   menu, de l'accueil, des listes et de la recherche, et réaffichez-le à tout moment.
 - **[La position d’un lieu](/fr/users/locations/#sa-position)** : depuis le téléphone ou
@@ -18,7 +18,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[L’icône d’un lieu](/fr/users/locations/#son-icône)** : une pour chaque lieu, parmi les
   icônes des types, dans le menu, sur l’accueil et dans chaque liste. Sans icône, celle du type.
 - **[Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)** : une étagère cube ou
-  une commode, chaque compartiment est un emplacement à part. Tournez-le sur le côté, fusionnez ou scindez
+  une commode, chaque compartiment est un emplacement à part. Tournez-le sur le côté, changez sa disposition, fusionnez ou scindez
   des compartiments ; leurs étiquettes restent fonctionnelles. Vos modèles ont une image, un lien produit et des dimensions extérieures ; copiez-en un, ou laissez une application IA le créer.
 - **[Baies](/fr/users/locations/#baies)** : une baie serveur en unités de rack (U), avec ce qui
   occupe chaque unité, sur sa page et sur la carte. Deux équipements dans une unité, ou au-delà du
@@ -30,6 +30,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
   corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
   valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
+- **[Notes en Markdown](/fr/users/things/#notes)** : titres, listes, tableaux et liens dans les notes
+  d'un objet, avec **Aperçu** pendant la saisie ; le Markdown de Homebox arrive tel quel.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**
   lit l'étagère ou la boîte de destination ; le × de chaque champ lance une nouvelle recherche.
 - **[Précédent et suivant](/fr/users/things/)** : sur la page d'un objet, parcourez les objets du
@@ -40,6 +42,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
   reçu, et ses reçus, modifiés depuis la page de l'objet.
+- **[Votre propre ordre](/fr/users/locations/)** : placez les emplacements d'un emplacement, et les étages d'un lieu, dans l'ordre que vous choisissez : faites-les glisser, ou utilisez les flèches haut et bas à côté de chacun. La carte empile les étages dans cet ordre.
 - **[Photos de couverture des emplacements](/fr/users/locations/)** : une pièce, un meuble ou un
   compartiment affiche sa propre photo dans la grille, dans la recherche et sur la carte.
 - **[Photos de pièce](/fr/users/room-photos/)** : photographiez une pièce, un placard ou une étagère ; Kept y recense
@@ -61,7 +64,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Identifiants courts et étiquettes](/fr/users/short-ids/)** : un identifiant court et un QR code sur
   chaque boîte ; scannez-en un pour l'ouvrir. Rouleaux pour étiqueteuse ou feuilles de bureau. Le code
   QR contient le lien ou **Le code seul**, un code QR plus petit pour les petites étiquettes, que lit le
-  scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. Module : Étiquettes et QR codes.
+  scanner de Kept. Vos propres modèles de planche, et l'étalonnage d'une imprimante avec une page de test. **Imprimer l’emplacement** se décoche pour les objets qui changent de place. Module : Étiquettes et QR codes.
 - **[Imprimer vers un webhook](/fr/users/label-webhook/)** : **Imprimer** envoie les données d'une étiquette à une adresse que vous configurez, par exemple un script qui pilote votre imprimante, au lieu d'ouvrir la boîte de dialogue d'impression du navigateur. Une étiquette par impression. Module : Étiquettes et QR codes.
 - **[Sessions de scan](/fr/users/scanning-sessions/)** : comptez une étagère, emballez une boîte,
   déplacez un tas, un scan après l'autre.
@@ -85,7 +88,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts
   d'utilisation. Compteurs kilométriques en km ou mi, avec Changer d’unité pour changer le nom ou
-  convertir les relevés. Module : Véhicules, Carburant.
+  convertir les relevés. Une application d’IA enregistre aussi un plein : la station, quand il a eu lieu, un plein oublié et une note ([`log_fuel`](/fr/users/mcp-clients/#les-outils)). Module : Véhicules, Carburant.
 - **Mots de passe et codes** : des champs secrets, masqués jusqu'à ce qu'une personne autorisée en
   révèle un, et journalisés. Module : Mots de passe et codes.
 - **[Rapports d'état](/fr/users/condition-reports/)** : entrée et sortie, pièce par pièce, avec photos.
@@ -120,6 +123,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
 - **[Choisir la caméra arrière](/fr/users/short-ids/#scanner)** : sur un téléphone avec plusieurs
   caméras arrière, **Changer de caméra** dans Scanner passe à la suivante, et le téléphone retient
   votre choix.
+
+- Inscrivez des liens permanents sur des tags NFC avec un raccourci iPhone.
 
 ## IA, en option
 

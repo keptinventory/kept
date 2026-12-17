@@ -70,7 +70,7 @@ describe('the tools as the model sees them', () => {
     }
   });
 
-  it('every tool together stays under 21,300 characters (a step offers fewer, select.ts)', () => {
+  it('every tool together stays under 21,800 characters (a step offers fewer, select.ts)', () => {
     // Groq's free tier allows 8,000 tokens a minute for openai/gpt-oss-120b, the output
     // allowance included.
     // 15,400 since 1.14.4: update_thing's `purchase` (#348, #215), its schema kept to plain
@@ -87,10 +87,17 @@ describe('the tools as the model sees them', () => {
     // page's Change rack and Set up as a rack) and a rack layout in the template tools, their
     // ranges left to the service: 16,932, so 17,000; every tool together 20,922, so 21,000. Then
     // move_thing's `rack_units` and `rack_at` (#547: into a rack at a unit, update_thing's two
-    // fields): 17,259, so 17,300; every tool together 21,249, so 21,300. A step still sends only
-    // what fits the provider's limit (select.ts).
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_300);
-    expect(sizeOf()).toBeLessThan(21_300);
+    // fields): 17,259, so 17,300; every tool together 21,249, so 21,300. Then "Markdown works" on
+    // add_thing's and update_thing's notes (#613: the app renders them): 17,306, so 17,400; every
+    // tool together under 21,400. Then update_place's `layout` (#436, the furniture page's Change
+    // layout, adding only: no tool takes compartments out), its counts left to the service:
+    // 17,664, so 17,700; every tool together 21,654, so 21,700. Then log_fuel's `vendor`,
+    // `taken_at` and `missed_before` (#745, #746: the fill form's station, time and missed fill),
+    // with no descriptions: 17,776, so 17,800; every tool together 21,766, so 21,800. Then its
+    // `note` (the fill form's): 17,801, so 17,900; every tool together 21,791, still under 21,800.
+    // A step still sends only what fits the provider's limit (select.ts).
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_900);
+    expect(sizeOf()).toBeLessThan(21_800);
   });
 
   it('still validate with the full contract', () => {

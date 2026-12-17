@@ -550,6 +550,27 @@ async function loanLineOf(client: pg.ClientBase, thingId: string): Promise<Thing
   };
 }
 
+/**
+ * The keys of `custom` the thing page shows (#730): what the caller's gate lets it see
+ * (customForView, money-aware as viewOf is), of a live field that isn't secret or archived, with a
+ * value (not null, blank or an empty list). The Inbox counts these on a draft's card.
+ */
+export function shownCustomKeys(
+  gate: Gate,
+  fields: readonly ResolvedFieldView[],
+  custom: Readonly<Record<string, unknown>> | null | undefined,
+): string[] {
+  const live = new Set(fields.filter((f) => !f.secret && !f.archivedAt).map((f) => f.key));
+  const shown = customForView(gate, moneyAwareDefs(fields, custom, false), custom);
+  return Object.entries(shown)
+    .filter(([key, v]) => {
+      if (!live.has(key) || v === null || v === undefined) return false;
+      if (typeof v === 'string') return v.trim() !== '';
+      return !Array.isArray(v) || v.length > 0;
+    })
+    .map(([key]) => key);
+}
+
 /** The field definitions `customForView()` gates `values` by: each key's field, classed money
  * when its value is money-shaped (audit-image.ts's `moneyShaped()`: arrays too). A key no field
  * defines gets a stand-in (text, or money when money-shaped) only with `standIns` (archived

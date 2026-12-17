@@ -26,18 +26,22 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   con lo que hay dentro de una caja (sacarlo, o ponerlo también en la papelera) y sobre cualquier cosa prestada, luego un
   **Deshacer** los trae a todos de vuelta.
 - **Orden:** los lugares y objetos se leen **De la A a la Z** con los números en orden (Caja 2 antes que Caja 10), igual
-  en la app, sin conexión, en las exportaciones y para las apps de IA. Los pisos conservan el orden en que se crearon: el
-  primero es la planta baja en el mapa. En un lugar, **Visualización → Objetos: ordenar por** ordena sus
+  en la app, sin conexión, en las exportaciones y para las apps de IA. Los pisos van primero, en su propio
+  orden. En un lugar, **Visualización → Objetos: ordenar por** ordena sus
   objetos; sus lugares se quedan **De la A a la Z**.
 - **Tu propio orden:** en un lugar, **Gestionar → Orden de los lugares aquí → Orden personalizado** pone los
-  lugares de dentro en el orden que elijas, con **Subir** y **Bajar** en cada uno (también con el teclado). **De la A a la Z**
-  vuelve en cualquier momento, y cambiar a **Orden personalizado** otra vez trae tu orden de vuelta. El árbol, el mapa, las exportaciones y las apps de IA lo siguen. El nivel superior de una ubicación se queda **De la A a la Z**.
+  lugares de dentro en el orden que elijas: arrastra uno por su asa, o usa las flechas arriba y abajo que tiene al lado (también con el teclado y lectores de pantalla). **De la A a la Z**
+  vuelve en cualquier momento, y cambiar a **Orden personalizado** otra vez trae tu orden de vuelta. El árbol, el mapa, las exportaciones y las apps de IA lo siguen.
+- **Orden de los pisos:** en la página de una ubicación, **Orden de los pisos** fija el orden de los
+  pisos de su nivel superior de la misma forma: arrastra uno, o usa las flechas arriba y abajo que tiene al lado. El mapa los
+  apila en ese orden, el primero es la planta baja. Los demás lugares del nivel superior de una
+  ubicación se quedan **De la A a la Z**. Aparece cuando hay dos pisos, para quien puede editar ahí.
 - **Convierte lugares en cajas…** en el **Gestionar** de un lugar lista los lugares de dentro: marca algunos, o
   **Seleccionar todo**, y se convierten en cajas en un paso, cada uno conservando su ID, etiqueta y contenido. Un
   lugar con lugares dentro no se puede marcar: una caja solo contiene objetos. El **Deshacer** del aviso los convierte
   de nuevo en lugares, como estaban; se queda en el historial durante 7 días.
 - **El asistente y las apps de IA** pueden hacer lo mismo: renombrar un lugar, cambiar su tipo, moverlo,
-  establecer sus campos y el orden de los lugares en él, y convertir lugares en cajas (`update_place` y
+  establecer sus campos, el orden de los lugares en él o de los pisos del nivel superior, y convertir lugares en cajas (`update_place` y
   `turn_into_boxes`, [clientes MCP](/es/users/mcp-clients/)). El asistente muestra una tarjeta para confirmar
   primero; Deshacer funciona como en la app.
 - **El árbol de lugares** (al lado de la página en una computadora, **Todos los lugares** en un teléfono) muestra las cajas bajo
@@ -45,6 +49,7 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   junto a un lugar pliega lo que está debajo; **Contraer todo** y **Abrir todo** hacen cada lugar a la vez.
   Kept recuerda tus pliegues para tu cuenta, en cada dispositivo. Los lugares por encima de la página en la que
   estás se quedan abiertos, incluso después de **Contraer todo**.
+- **Arrastra objetos sobre él:** arrastra un objeto de una lista (la de una ubicación, un lugar o una caja) sobre un lugar o una caja del árbol, o sobre un lugar de la lista, y se mueve allí. Con **Seleccionar** activo, arrastra uno de los objetos marcados para moverlos todos. Un lugar que no puede recibirlos no se ilumina: donde ya están, una caja sobre sí misma o una ubicación que solo puedes ver. Un solo objeto soltado sobre un bastidor abre su posición para darle una unidad; hasta entonces el bastidor lo muestra sin colocar. **Deshacer** en el aviso los devuelve. Sin arrastrar (teclado, lector de pantalla, teléfono o tableta): **Seleccionar**, marca y luego **Mover**.
 - **Dónde va:** al lado de la página desde 1280 px de ancho, dentro de ella (**Todos los lugares**)
   en una ventana más estrecha. **Configuración → Yo → Visualización → Árbol de lugares → Siempre al
   lado** lo mantiene al lado de la página también en una ventana más estrecha: desde 768 px con la
@@ -105,7 +110,7 @@ de rack ([Bastidores](#bastidores)).
   contra los códigos que ya están; si uno no encaja, no se crea nada y Kept nombra el código.
   Escanear o buscar un código encuentra su compartimento.
 - **Deshacer:** el **Deshacer** del aviso pone el mueble y sus compartimentos en la papelera y libera
-  sus códigos, siempre que no se haya agregado nada en ellos ni se haya cambiado nada desde entonces.
+  sus códigos, siempre que no se haya agregado nada en ellos ni se haya cambiado nada desde entonces. **Restaurar** desde la papelera recupera los códigos, salvo que otra cosa tenga ya alguno.
 - **Etiquetas:** en el mueble nuevo, **Etiqueta todo aquí** imprime una etiqueta para él y para cada
   compartimento, en orden de conteo.
 - **Su página** muestra los compartimentos como se coloca, numerados como están sus etiquetas. Toca uno para abrirlo.
@@ -114,7 +119,7 @@ de rack ([Bastidores](#bastidores)).
   **Restaurar**. Si hay algo en él o en algún compartimento, Kept pregunta solo por eso:
   **Moverlos a** la habitación donde está (o **Elige otro lugar**), o **Tíralos también**. Una caja
   se mueve tal cual, con lo que tiene dentro. Un lugar que agregaste tú al mueble cuenta como algo
-  que hay en él. El **Deshacer** del aviso devuelve cada cosa a su compartimento.
+  que hay en él. El **Deshacer** del aviso devuelve cada cosa a su compartimento. Sus códigos y los de sus compartimentos quedan libres de inmediato; **Restaurar** o **Deshacer** recupera cada uno salvo que otra cosa lo tenga ya.
 
 ### Girar el mueble
 
@@ -125,7 +130,7 @@ de rack ([Bastidores](#bastidores)).
 - Cada vez se pregunta sobre sus compartimentos, porque las etiquetas ya están puestas:
   - **Renumerar:** cada compartimento obtiene el número, nombre y código del lugar donde ahora está, contado
     de nuevo desde la esquina superior izquierda. Un código antiguo aún funciona: abre el compartimento que ahora está en el lugar que nombró. Vuelve a imprimir las etiquetas para los nuevos nombres.
-  - **Mantén los códigos:** solo cambia cómo se coloca. Cada compartimento conserva su número, nombre y
+  - **Mantener los códigos:** solo cambia cómo se coloca. Cada compartimento conserva su número, nombre y
     códigos.
 - La hoja muestra la nueva cuadrícula antes de girarlo. Un nombre o un código que escribiste tú se queda con
   su compartimento en cualquier caso.
@@ -147,8 +152,23 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
   el patrón de código, compartidos con las ubicaciones que elijas. Los dueños y administradores las crean; cualquiera que
   pueda agregar lugares las usa.
 - **Imagen, enlace y medidas de una plantilla:** una plantilla puede tener una imagen (una foto del producto o un dibujo), un enlace del producto y sus medidas exteriores en centímetros. Los muebles hechos con ella muestran la imagen, marcada **De la plantilla**, hasta que tengan una foto propia. **Copiar** en una plantilla abre el formulario con sus valores y su imagen, con el nombre «… (copia)»; una plantilla nueva puede **Empezar a partir de** una incluida o una tuya.
-- **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn`
-  ([clientes MCP](/es/users/mcp-clients/#las-herramientas)). Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
+- **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn` o un `layout`
+  ([clientes MCP](/es/users/mcp-clients/#las-herramientas)); ahí un cambio de distribución solo añade y no quita ningún compartimento. Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
+
+### Cambiar la distribución
+
+**Cambiar distribución…** en la página del mueble, cuando una estantería de cubos gana una fila, una librería pierde un estante o los cubos pasan a ser gavetas.
+
+- **Sus compartimentos son**: **Cubos**, **Estantes** o **Gavetas**. Los estantes y las gavetas son una columna, así que pasar de cubos a gavetas deja una columna.
+- **Tamaño:** cubos de **Ancho** y **Alto**, o cuántos estantes o gavetas, tal como está ahora.
+- **Las filas nuevas van** **Abajo** o **Arriba**, y **Las columnas nuevas van** **A la derecha** o **A la izquierda**; en estantes y gavetas dice **Los nuevos van**. Al hacerlo más pequeño, la misma elección es **Filas quitadas** y **Columnas quitadas**, o **Quitados** en estantes y gavetas: salen por ese extremo.
+- **Sus compartimentos** se pregunta cada vez, como al girar. **Renumerar** los cuenta de nuevo desde arriba a la izquierda, cada uno con el número, el nombre y el código de donde queda ahora; se libera el código cuyo lugar desaparece. **Mantener los códigos** conserva cada número, nombre y código, y numera los compartimentos nuevos después de ellos y de los que mandaste solos a la papelera. **Renumerar** no cuenta lo que está en la papelera, así que al restaurar uno más tarde puede repetirse un nombre.
+- La hoja muestra la cuadrícula tras el cambio, los compartimentos nuevos marcados como **Nuevo** y la lista **Quitados**, con lo que contiene cada uno. Se rechaza un corte que atraviese un compartimento fusionado: divídelo primero.
+- **Lo que contienen va a** solo se pregunta cuando un compartimento quitado contiene algo: el propio mueble o un compartimento que se queda. Solo van a la papelera los compartimentos vacíos, y sus códigos quedan libres al instante.
+- **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya cambiado en él desde entonces.
+- **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula.
+- **Un compartimento que mandas solo a la papelera** conserva su lugar en la cuadrícula: un cambio de distribución o un giro lo mueve con su fila y su columna, y **Restaurar** o **Deshacer** lo devuelve ahí. Si se quitó su fila o su columna, o su lugar está ocupado, vuelve como un lugar normal dentro del mueble.
+- **Un compartimento que mueves a otro lugar** sale de la cuadrícula y allí es un lugar normal. **Deshacer** lo devuelve a su sitio si sigue libre.
 
 ### Bastidores
 

@@ -76,8 +76,6 @@ Kept 向 ntfy 服务器的 JSON 端点和 Telegram 的 Bot API（`api.telegram.o
 
 从 1.14.15 起，用户还可以添加 **Discord** 和 **Slack** 渠道，因此任何用户都能让服务器向 `discord.com` 和 `hooks.slack.com` 发送 POST 请求，就像 Telegram 的 `api.telegram.org` 一样。如果出站流量受白名单限制，请放行这两个主机。
 
-从 1.14.15 起，用户还可以添加 **Discord** 和 **Slack** 渠道，因此任何用户都能让服务器向 `discord.com` 和 `hooks.slack.com` 发送 POST 请求，就像 Telegram 的 `api.telegram.org` 一样。如果出站流量受白名单限制，请放行这两个主机。
-
 ## Apprise
 
 [Apprise](https://github.com/caronc/apprise) 可以连接 Discord、Slack、Matrix、Signal、Pushover 以及

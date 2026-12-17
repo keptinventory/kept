@@ -6,6 +6,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { captureApi } from '@/api/capture/queries';
 import type { InboxRestoreResult } from '@/api/capture/types';
+import { codesNotTakenBackText } from '@/components/history/undo';
 import { Pill } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { useInboxRun } from './actions';
@@ -30,6 +31,8 @@ export function SyncDropItem({ item, current, blocked }: ItemProps) {
           : r.outcome === 'needs_review'
             ? t`Restored; the change waits in the inbox`
             : t`Restored, but the change still couldn't apply`,
+      // A place's codes its trash freed that something else holds now (#436).
+      description: (r: InboxRestoreResult) => codesNotTakenBackText(r.codesNotTakenBack),
     });
   useItemKeys(item.id, { accept: restore, drop: dismiss });
   if (!drop) return null;

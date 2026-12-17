@@ -111,6 +111,21 @@ describe('the location page', () => {
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringMatching(/^Kitchen/)]);
   });
 
+  it('the search box keeps the keyboard when Select and Export leave its row and come back', async () => {
+    const { user, router } = await renderApp(`/loc/${IDS.home}`);
+    await list('Contents of Home');
+    const box = screen.getByRole('searchbox', { name: 'Search Home' });
+    expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument();
+    await user.type(box, 'kitch');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'kitch' }));
+    await list('Contents of Home');
+    expect(screen.queryByRole('button', { name: 'Select' })).toBeNull();
+    expect(box).toHaveFocus();
+    await user.clear(box);
+    await screen.findByRole('button', { name: 'Select' });
+    expect(box).toHaveFocus();
+  });
+
   it('the Display button sorts Z to A and newest first, in the strip row', async () => {
     const { user, router } = await renderApp(`/loc/${IDS.home}`);
     await list('Contents of Home');
@@ -830,9 +845,38 @@ describe('the place page', () => {
       }),
     );
     await user.click(await screen.findByRole('button', { name: 'Undo' }));
-    await waitFor(() =>
-      expect(mock.lastCall('POST', inventoryPaths.placeRestore(P.office))).toBeTruthy(),
-    );
+    // Undo is the trash's own audit event, as on the server, not a restore from the Trash.
+    expect(await screen.findByText('Undone')).toBeInTheDocument();
+    expect(
+      mock.calls.some((c) => c.method === 'POST' && /\/audit\/[^/]+\/undo$/.test(c.path)),
+    ).toBe(true);
+    expect(mock.lastCall('POST', inventoryPaths.placeRestore(P.office))).toBeUndefined();
+    expect(mock.state.inventory.places.find((x) => x.id === P.office)?.deletedAt).toBeNull();
+  });
+
+  it("Undo of a trash says which codes it couldn't take back (#436)", async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`);
+    await findHeading('Office');
+    // The server's answer to the trash's Undo: 65 codes something else holds now.
+    const codes = Array.from({ length: 65 }, (_, i) => `OF-${String(i + 1).padStart(2, '0')}`);
+    mock.on('POST', inventoryPaths.undo(':id'), ({ params }) => ({
+      undoOf: params.id,
+      eventId: params.id,
+      codesNotTakenBack: codes,
+    }));
+    await user.click(screen.getByRole('button', { name: /^Move to trash/ }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Move Office to the trash?' });
+    await user.click(within(dialog).getByRole('radio', { name: /Trash them too/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Move to trash' }));
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Undone')).toBeInTheDocument();
+    // The first three, then how many more.
+    expect(
+      await screen.findByText(
+        'The codes \u2068OF-01\u2069, \u2068OF-02\u2069, \u2068OF-03\u2069 and 62 more are on something else now, so they stay there.',
+      ),
+    ).toBeInTheDocument();
+    expect(mock.lastCall('POST', inventoryPaths.placeRestore(P.office))).toBeUndefined();
   });
 
   it('asks for a choice when the server says contents arrived (409)', async () => {

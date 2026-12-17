@@ -39,10 +39,10 @@ es sei denn, er wurde dazu eingeladen.
 
 ## Geteilte Links
 
-Geteilte Links zeigen jemandem ohne Konto, was in einer Box, einem Ort oder einer Suche enthalten ist, schreibgeschützt.
+Geteilte Links zeigen jemandem ohne Konto, was in einer Kiste, einem Ort oder einer Suche enthalten ist, schreibgeschützt.
 Eigentümer und Admins erstellen einen so:
 
-- Bei einer Box **Aktionen → Einen Link nur zum Ansehen teilen**.
+- Bei einer Kiste **Aktionen → Einen Link nur zum Ansehen teilen**.
 - Der Abschnitt **Verwalten** des Ortes.
 - **Diese Liste teilen** bei Suche: Eine Suche, gefiltert auf einen Standort, ohne Status- oder Preisfilter.
 
@@ -57,7 +57,7 @@ die du verkauft oder verloren hast, werden nicht angezeigt.
 
 ### Es bleibt aktuell
 
-Die Seite zeigt die Box, den Ort oder die Suche so, wie sie beim Öffnen ist. Der Link einer Suche berücksichtigt ihre Suchwörter sowie ihre Ort-, Typ- und Tag-Filter.
+Die Seite zeigt die Kiste, den Ort oder die Suche so, wie sie beim Öffnen ist. Der Link einer Suche berücksichtigt ihre Suchwörter sowie ihre Ort-, Typ- und Tag-Filter.
 
 ### Links verwalten
 

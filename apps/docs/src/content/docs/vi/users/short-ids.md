@@ -33,6 +33,8 @@ Một địa điểm có thể gửi từng nhãn đến một dịch vụ riên
 
 **Mã QR chứa**, bên dưới loại nhãn, với các loại nhãn có mã QR: **Liên kết** (mặc định), mà camera của bất kỳ điện thoại nào cũng mở được, hoặc **Chỉ mã**: chỉ riêng ID ngắn, một mã QR nhỏ hơn nhiều, dễ in và dễ quét hơn trên nhãn nhỏ. Chỉ máy quét của Kept đọc được nhãn chỉ có mã; camera điện thoại chỉ hiện chữ. Nhãn của cả hai kiểu vẫn hoạt động, và lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn.
 
+**In vị trí**, bật theo mặc định: vị trí dưới tên trên mỗi nhãn, như "Ga-ra › Kệ 2". Bỏ chọn cho đồ vật hay di chuyển, để không nhãn nào hiện vị trí cũ: tên được dùng chỗ trống đó, và quét nhãn sẽ thấy đồ vật đang ở đâu. Lựa chọn được ghi nhớ trên trình duyệt này, như loại nhãn, và trang in cũng có ô chọn này, nên bạn có thể đổi khi in lại một đợt hoặc mở nó trên trình duyệt khác. Nhãn đã in không thay đổi. [Webhook nhãn](/vi/users/label-webhook/) luôn gửi vị trí, dù **In vị trí** đang bật hay tắt; mẫu của bên nhận quyết định có in nó hay không.
+
 ### Tờ nhãn của riêng bạn
 
 Một tờ không có trong danh sách sẽ có mẫu riêng: Cài đặt → Tài khoản → **Nhãn** → **Mẫu tờ nhãn
@@ -120,6 +122,16 @@ Nhãn không có mã QR (dây hẹp) quét bằng ID ngắn in của nó. Chỉ 
 - **Chỉ in của Kept.** Nó đọc ID ngắn như Kept in, trong font riêng của Kept. Mã gõ vào máy dán nhãn bằng tay, trong font của máy dán, có thể không đọc được: hãy gõ nó thay vào đó.
 
 Chỉ **Quét** đọc mã in. Các phiên quét, kiểm tra hộp và camera Capture đọc mã QR và mã vạch thôi.
+
+## Ghi thẻ NFC
+
+Trên iPhone hoặc iPad, vào Cài đặt → Tôi → Thiết bị này → Thẻ NFC và bật **Hiện “Ghi thẻ NFC” trên nhãn**. Mặc định tắt và chỉ lưu trên thiết bị này.
+
+Dùng địa chỉ công khai của Kept, không dùng URL Ingress của Home Assistant.
+
+Tạo phím tắt tên `Prepare Kept NFC Tag`. Trang web nào cũng có thể gọi phím tắt này. Nếu đầu vào không bắt đầu bằng `https://kept.example/l/`, hãy dừng phím tắt. Nếu đúng, trong Toolbox Pro, đặt Scan NFC (TBP) thành Write, URI và dùng đầu vào của phím tắt làm giá trị.
+
+Trên iPhone, chọn **Ghi thẻ NFC** trong tùy chọn nhãn của đồ vật hoặc nơi có mã. Nếu nơi chưa có mã, hãy thêm mã nhãn trước. Đưa thẻ lại gần rồi quét lại để kiểm tra đích đến.
 
 ## Liên quan
 

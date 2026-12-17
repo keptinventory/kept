@@ -374,7 +374,9 @@ msgstr "{0, plural, one {# photo} other {# photos}}"
 msgid "{0, plural, one {# piece of furniture to add as a place} other {# pieces of furniture to add as places}}"
 msgstr "{0, plural, one {# piece of furniture to add as a place} other {# pieces of furniture to add as places}}"
 
+#. placeholder {0}: c.places ?? 0
 #. placeholder {0}: counts.places
+#: src/components/places/compartments.tsx
 #: src/components/places/trash-contents-dialog.tsx
 msgid "{0, plural, one {# place} other {# places}}"
 msgstr "{0, plural, one {# place} other {# places}}"
@@ -439,7 +441,7 @@ msgstr "{0, plural, one {# thing uses it} other {# things use it}}"
 
 #. placeholder {0}: box.contents
 #. placeholder {0}: c.found
-#. placeholder {0}: count.found
+#. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
@@ -447,6 +449,8 @@ msgstr "{0, plural, one {# thing uses it} other {# things use it}}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/compartments.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -647,7 +651,9 @@ msgstr "{0, plural, one {Moved # thing to {1}} other {Moved # things to {2}}}"
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
@@ -773,6 +779,11 @@ msgstr "{0, plural, one {Show everyone's (#)} other {Show everyone's (#)}}"
 #: src/components/import/inspect-step.tsx
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {tag in it} other {tags in it}}"
+
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
 
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
@@ -976,11 +987,6 @@ msgstr "{0} mm"
 #: src/components/registries/registry-page.tsx
 msgid "{0} months"
 msgstr "{0} months"
-
-#. placeholder {0}: fmt.num(empty)
-#: src/components/things/overview.tsx
-msgid "{0} more fields for this type are empty. Edit to fill them in."
-msgstr "{0} more fields for this type are empty. Edit to fill them in."
 
 #. placeholder {0}: isolate(nameOf(moved))
 #. placeholder {1}: fmt.num(at + 1)
@@ -1196,6 +1202,14 @@ msgstr "{a} of {b} found"
 #: src/components/templates/place-template-list.tsx
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} cubes"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} across"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} across, {up} up"
 
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
@@ -1616,6 +1630,10 @@ msgstr "{done} of {total} done"
 msgid "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 
+#: src/components/things/overview.tsx
+msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+msgstr "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
 msgstr "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
@@ -1738,6 +1756,10 @@ msgstr "{label}: all of {summary}"
 msgid "{label}: not {summary}"
 msgstr "{label}: not {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}: write or preview"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
@@ -1845,6 +1867,14 @@ msgstr "{months, plural, one {Counted every month} other {Counted every # months
 #: src/components/schedules/labels.tsx
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
+
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
 
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
@@ -2129,6 +2159,10 @@ msgstr "{name}, with {person}"
 msgid "{name}: {0}"
 msgstr "{name}: {0}"
 
+#: src/components/places/compartments.tsx
+msgid "{name}: {what}"
+msgstr "{name}: {what}"
+
 #: src/components/boxcheck/count-stepper.tsx
 msgid "{name}: how many you found, out of {total}"
 msgstr "{name}: how many you found, out of {total}"
@@ -2269,9 +2303,17 @@ msgstr "{role} invite"
 msgid "{role} until {until}"
 msgstr "{role} until {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# drawer} other {# drawers}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# shelf} other {# shelves}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2434,6 +2476,10 @@ msgstr "{unreadText} unread"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} up"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -3162,6 +3208,7 @@ msgstr "A folder inside the bucket, ending in a slash."
 msgid "A former member"
 msgstr "A former member"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "A grid is 1 to {side} across and up, at most {most} cubes; shelves and drawers 1 to {count}."
 msgstr "A grid is 1 to {side} across and up, at most {most} cubes; shelves and drawers 1 to {count}."
@@ -3698,8 +3745,8 @@ msgid "A to Z"
 msgstr "A to Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "A to Z, numbers in order. Floors keep the order they were made in."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "A to Z, numbers in order. Floors come first, in their own order."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
@@ -3910,6 +3957,7 @@ msgstr "Account-wide"
 msgid "Acquired from"
 msgstr "Acquired from"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Across"
 msgstr "Across"
@@ -4925,6 +4973,7 @@ msgstr "Already unpacked."
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "Also called"
@@ -5184,6 +5233,7 @@ msgid "Applies to every location, ones you add later too. Pick a location to cha
 msgstr "Applies to every location, ones you add later too. Pick a location to change it there only."
 
 #: src/components/filters/panel.tsx
+#: src/components/places/compartments.tsx
 msgid "Apply"
 msgstr "Apply"
 
@@ -5520,6 +5570,22 @@ msgstr "At most 500 characters."
 msgid "At most 80 characters."
 msgstr "At most 80 characters."
 
+#: src/components/places/compartments.tsx
+msgid "At the bottom"
+msgstr "At the bottom"
+
+#: src/components/places/compartments.tsx
+msgid "At the left"
+msgstr "At the left"
+
+#: src/components/places/compartments.tsx
+msgid "At the right"
+msgstr "At the right"
+
+#: src/components/places/compartments.tsx
+msgid "At the top"
+msgstr "At the top"
+
 #. placeholder {0}: p.cost.map((c) => approx(c.amount, c.currency)).join(' + ')
 #. placeholder {1}: p.calls
 #: src/components/ai/what-uses-ai.tsx
@@ -5755,6 +5821,7 @@ msgstr "Balcony, hallway, storage"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5809,6 +5876,7 @@ msgstr "Before upgrade"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -5835,14 +5903,11 @@ msgstr "Beside the rails (0U)"
 msgid "Best match first"
 msgstr "Best match first"
 
-#. placeholder {0}: fmt.num(MAX_PORT)
-#. placeholder {0}: fmt.num(thing.quantity - 1)
-#. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/things/split-sheet.tsx
-msgid "Between 1 and {0}."
-msgstr "Between 1 and {0}."
+msgid "Between {min} and {max}."
+msgstr "Between {min} and {max}."
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
@@ -6381,6 +6446,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "Came back from {person}, {condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "Came from"
@@ -6741,6 +6807,10 @@ msgstr "Change in stock"
 msgid "Change kind"
 msgstr "Change kind"
 
+#: src/components/places/compartments.tsx
+msgid "Change layout…"
+msgstr "Change layout…"
+
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Change lifecycle"
 msgstr "Change lifecycle"
@@ -6785,6 +6855,10 @@ msgstr "Change the due date"
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "Change the kind of {0}"
 msgstr "Change the kind of {0}"
+
+#: src/components/places/compartments.tsx
+msgid "Change the layout of {unit}"
+msgstr "Change the layout of {unit}"
 
 #: src/components/ai/caps.tsx
 msgid "Change the limit"
@@ -6944,6 +7018,14 @@ msgstr "Changed the hand-over"
 #: src/components/history/labels.ts
 msgid "Changed the kind of {name}: {from} → {to}"
 msgstr "Changed the kind of {name}: {from} → {to}"
+
+#: src/components/history/labels.ts
+msgid "Changed the layout of {name}"
+msgstr "Changed the layout of {name}"
+
+#: src/components/places/compartments.tsx
+msgid "Changed the layout of {unit}"
+msgstr "Changed the layout of {unit}"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"
@@ -7694,6 +7776,10 @@ msgstr "Column {n}"
 msgid "Columns"
 msgstr "Columns"
 
+#: src/components/places/compartments.tsx
+msgid "Columns taken out"
+msgstr "Columns taken out"
+
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Comes in, with a note"
@@ -7731,6 +7817,10 @@ msgstr "Compartment names"
 #: src/map/card.tsx
 msgid "Compartments"
 msgstr "Compartments"
+
+#: src/components/places/compartments.tsx
+msgid "Compartments after the change"
+msgstr "Compartments after the change"
 
 #: src/components/places/compartments.tsx
 msgid "Compartments after turning"
@@ -7787,6 +7877,7 @@ msgstr "Concrete"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -8972,6 +9063,10 @@ msgstr "Create a link"
 msgid "Create a new thing from this line"
 msgstr "Create a new thing from this line"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
 msgid "Create account"
@@ -9050,6 +9145,8 @@ msgstr "Cube shelf {across} × {up}"
 msgid "Cube storage"
 msgstr "Cube storage"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Cubes"
 msgstr "Cubes"
@@ -9549,6 +9646,7 @@ msgstr "Destroyed"
 msgid "Detailed models"
 msgstr "Detailed models"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -10074,6 +10172,14 @@ msgstr "Drafts only"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Drafts without a name, or with values to confirm, are left for you to review."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
 msgstr "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
@@ -10106,6 +10212,8 @@ msgstr "Drawer"
 msgid "Drawer {n}"
 msgstr "Drawer {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Drawers"
@@ -10274,9 +10382,17 @@ msgstr "Each export is kept here for seven days after it's ready."
 msgid "Each gets the number and code of where it now stands, top left first. An old code opens the compartment now in its place; printed labels stay with theirs."
 msgstr "Each gets the number and code of where it now stands, top left first. An old code opens the compartment now in its place; printed labels stay with theirs."
 
+#: src/components/places/compartments.tsx
+msgid "Each gets the number and code of where it now stands, top left first. Printed labels stay with theirs; a code whose place is gone is freed."
+msgstr "Each gets the number and code of where it now stands, top left first. Printed labels stay with theirs; a code whose place is gone is freed."
+
 #: src/components/hints/hint-copy.ts
 msgid "Each home, garage or office you keep. Open one to see what's in it."
 msgstr "Each home, garage or office you keep. Open one to see what's in it."
+
+#: src/components/places/compartments.tsx
+msgid "Each keeps its number, name and codes; new ones are numbered after them."
+msgstr "Each keeps its number, name and codes; new ones are numbered after them."
 
 #: src/components/lending/lend-sheet.tsx
 msgid "Each keeps its own record. Something already lent or in repair stays here."
@@ -10540,6 +10656,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Emailed to you: the whole location, with photos, as it is that day. Stop it in Settings → Me → Notifications."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "empty"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "empty"
 
@@ -11202,6 +11323,7 @@ msgstr "Expired, ask again"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -11838,6 +11960,11 @@ msgstr "Floor plans"
 #: src/components/hints/hint-copy.ts
 msgid "Floors"
 msgstr "Floors"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Floors of {0}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
@@ -13209,6 +13336,10 @@ msgstr "If this phone is lost"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "Image: <0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -13613,6 +13744,7 @@ msgid "Inside {0}"
 msgstr "Inside {0}"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "Inside {insideBox}"
@@ -14227,6 +14359,10 @@ msgstr "Items with quantity 0"
 msgid "Its compartments"
 msgstr "Its compartments"
 
+#: src/components/places/compartments.tsx
+msgid "Its compartments are"
+msgstr "Its compartments are"
+
 #: src/components/things/purchase-sheet.tsx
 msgid "Its date, shop, price and receipts go. The thing stays."
 msgstr "Its date, shop, price and receipts go. The thing stays."
@@ -14410,6 +14546,7 @@ msgstr "Keep as cover"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "Keep at least"
 
@@ -15544,6 +15681,11 @@ msgstr "Latitude"
 msgid "Layout"
 msgstr "Layout"
 
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
+msgid "Layout"
+msgstr "Layout"
+
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
 msgid "Lease"
@@ -15578,6 +15720,10 @@ msgstr "Leave it empty to clear it."
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Leave it empty: each compartment takes its inside from the outside."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Leave it off for things that move around. Scanning the label shows where a thing is now."
 
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
@@ -16829,6 +16975,7 @@ msgstr "Managed and disabled accounts can't be admins."
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -16967,6 +17114,10 @@ msgstr "Mark these stolen"
 #: src/components/hints/hint-copy.ts
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "Mark what's running low, lent out or due, on the map."
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "Markdown works here: headings, lists, tables, links, bold and italic."
 
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
@@ -17322,6 +17473,7 @@ msgstr "Minimum to keep changed"
 msgid "Missed a fill-up before it"
 msgstr "Missed a fill-up before it"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/fuel/fuel-tab.tsx
 msgid "Missed a fill-up before this one"
 msgstr "Missed a fill-up before this one"
@@ -17596,10 +17748,6 @@ msgstr "Move photo {n} earlier"
 msgid "Move photo {n} later"
 msgstr "Move photo {n} later"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Move places up or down. Back to A to Z keeps this order for next time."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Move started"
@@ -17713,7 +17861,7 @@ msgstr "Moved {room} right."
 msgid "Moved {room} up."
 msgstr "Moved {room} up."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "Moved {what} to {to}"
 
@@ -18124,6 +18272,11 @@ msgstr "Never"
 msgid "New"
 msgstr "New"
 
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "New"
+msgstr "New"
+
 #: src/components/things/secrets.tsx
 msgid "New {label}"
 msgstr "New {label}"
@@ -18149,6 +18302,10 @@ msgstr "New claim"
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "New code"
 msgstr "New code"
+
+#: src/components/places/compartments.tsx
+msgid "New columns go"
+msgstr "New columns go"
 
 #: src/components/condition/reports-screen.tsx
 msgid "New condition report"
@@ -18184,6 +18341,34 @@ msgstr "New location"
 msgid "New one-time code"
 msgstr "New one-time code"
 
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom"
+msgstr "new ones at the bottom"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "new ones at the bottom and right"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "new ones at the left"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "new ones at the right"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "new ones at the top"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "new ones at the top and left"
+
+#: src/components/places/compartments.tsx
+msgid "New ones go"
+msgstr "New ones go"
+
 #: src/routes/auth/reset.tsx
 #: src/routes/signin/code.tsx
 msgid "New password"
@@ -18212,6 +18397,10 @@ msgstr "New printer"
 #: src/components/condition/reports-screen.tsx
 msgid "New report"
 msgstr "New report"
+
+#: src/components/places/compartments.tsx
+msgid "New rows go"
+msgstr "New rows go"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/schedules/schedule-sheet.tsx
@@ -18345,7 +18534,7 @@ msgstr "Next: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Next: <0>{title}</0>"
 
-#: src/routes/_app/settings.device.tsx
+#: src/components/labels/write-nfc-tag.tsx
 msgid "NFC tags"
 msgstr "NFC tags"
 
@@ -18567,6 +18756,10 @@ msgstr "No fills yet"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "No fills yet. Log one to start the consumption and the cost per km."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "No floors here yet"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -19572,6 +19765,10 @@ msgstr "Nothing is paused that you can resume."
 msgid "Nothing is pushed or emailed in these hours; it waits until they end."
 msgstr "Nothing is pushed or emailed in these hours; it waits until they end."
 
+#: src/components/places/compartments.tsx
+msgid "Nothing is put in the trash but the empty compartments."
+msgstr "Nothing is put in the trash but the empty compartments."
+
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Nothing is recorded in this box. Add what you find in it."
 msgstr "Nothing is recorded in this box. Add what you find in it."
@@ -19657,6 +19854,10 @@ msgstr "Nothing scheduled yet. Add the usual ones from the Schedules tab."
 msgid "Nothing sent yet"
 msgstr "Nothing sent yet"
 
+#: src/components/places/compartments.tsx
+msgid "Nothing to change yet: choose another size or kind."
+msgstr "Nothing to change yet: choose another size or kind."
+
 #: src/components/device/keep-offline.tsx
 msgid "Nothing to download"
 msgstr "Nothing to download"
@@ -19673,6 +19874,10 @@ msgstr "Nothing to keep from that share"
 #: src/components/consumables/stock-list.tsx
 msgid "Nothing to keep stocked yet"
 msgstr "Nothing to keep stocked yet"
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "Nothing to preview yet."
 
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
@@ -20872,6 +21077,15 @@ msgstr "Orange"
 #: src/components/places/sub-places.tsx
 msgid "Order"
 msgstr "Order"
+
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Order of the floors"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Order of the floors in {0}"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
@@ -22094,6 +22308,7 @@ msgid "Preset for {name}"
 msgstr "Preset for {name}"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "Preview"
 
@@ -22278,6 +22493,10 @@ msgstr "Print page sizes"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Print pending labels ({n})"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Print the place"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -22636,6 +22855,10 @@ msgid "Put something in {where}"
 msgstr "Put something in {where}"
 
 #: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Put the floors of {name} in a new order"
+
+#: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
 msgstr "Put the photos of {name} in a new order"
 
@@ -22686,6 +22909,7 @@ msgstr "quantity"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -23913,10 +24137,6 @@ msgstr "Require two-factor for {name}?"
 msgid "Required"
 msgstr "Required"
 
-#: src/components/labels/write-nfc-tag.tsx
-msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
-msgstr "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
-
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "Rescale"
@@ -24353,6 +24573,10 @@ msgstr "Row number, column or reason"
 #: src/components/labels/sheet-editor.tsx
 msgid "Rows"
 msgstr "Rows"
+
+#: src/components/places/compartments.tsx
+msgid "Rows taken out"
+msgstr "Rows taken out"
 
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
@@ -26091,6 +26315,8 @@ msgstr "Shelf"
 msgid "Shelf {n}"
 msgstr "Shelf {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 #: src/lib/labels.ts
@@ -26246,8 +26472,8 @@ msgid "Show the whole house"
 msgstr "Show the whole house"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Show Write NFC tag"
-msgstr "Show Write NFC tag"
+msgid "Show Write NFC tag on labels"
+msgstr "Show Write NFC tag on labels"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -26470,6 +26696,7 @@ msgstr "Sink counter"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -26849,6 +27076,10 @@ msgstr "Split {0} off"
 msgid "Split {name}"
 msgstr "Split {name}"
 
+#: src/components/places/compartments.tsx
+msgid "Split {name} first, or keep all its rows and columns."
+msgstr "Split {name} first, or keep all its rows and columns."
+
 #: src/components/history/labels.ts
 msgid "Split a compartment of {name}"
 msgstr "Split a compartment of {name}"
@@ -26995,8 +27226,8 @@ msgid "Starts at"
 msgstr "Starts at"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "STARTTLS (143)"
-msgstr "STARTTLS (143)"
+msgid "STARTTLS ({starttlsPort})"
+msgstr "STARTTLS ({starttlsPort})"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/condition/reports-screen.tsx
@@ -27014,6 +27245,7 @@ msgstr "STARTTLS (143)"
 msgid "State"
 msgstr "State"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/fuel/fuel-tab.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "Station"
@@ -27342,6 +27574,7 @@ msgstr "tags"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -27525,6 +27758,10 @@ msgstr "Taken off the receipt"
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Taken on"
 msgstr "Taken on"
+
+#: src/components/places/compartments.tsx
+msgid "Taken out"
+msgstr "Taken out"
 
 #: src/components/history/labels.ts
 msgid "Taken out of a move"
@@ -28621,6 +28858,10 @@ msgstr "The PINs don’t match. Type the new PIN again."
 msgid "The place column separates places with"
 msgstr "The place column separates places with"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "The place is left out. Change this when you print."
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "The place it's in. Tap to go back there."
@@ -28704,6 +28945,10 @@ msgstr "the provider's rate limit was reached"
 #: src/components/import/labels.ts
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "The purchase is incomplete; kept in the notes."
+
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "The purchase stays as it is, with its photos. This can't be undone."
 
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
@@ -29754,6 +29999,10 @@ msgstr "This sign-in timed out. Start again from the sign-in page."
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "This step ticks itself the first time you open Kept from its icon."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "This thing is…"
@@ -29845,8 +30094,8 @@ msgid "Title"
 msgstr "Title"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "TLS (993)"
-msgstr "TLS (993)"
+msgid "TLS ({tlsPort})"
+msgstr "TLS ({tlsPort})"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/timeline.tsx
@@ -30928,7 +31177,9 @@ msgstr "Until setup is finished, anyone who can open this address could try to c
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx
@@ -30962,6 +31213,10 @@ msgstr "Untitled"
 #: src/routes/_app/trash.tsx
 msgid "Untitled draft"
 msgstr "Untitled draft"
+
+#: src/components/places/compartments.tsx
+msgid "Up"
+msgstr "Up"
 
 #: src/components/filters/panel.tsx
 msgid "Up to"
@@ -31532,11 +31787,8 @@ msgstr "Wait for an answer"
 msgid "Waiting"
 msgstr "Waiting"
 
-#: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider}, about {seconds} s"
-msgstr "Waiting for {provider}, about {seconds} s"
-
 #: src/components/ai/status-line.tsx
+#: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, about {secs} s"
 msgstr "Waiting for {provider}, about {secs} s"
 
@@ -31935,6 +32187,10 @@ msgstr "What happens to {0}"
 #: src/components/places/trash-contents-dialog.tsx
 msgid "What happens to what's inside"
 msgstr "What happens to what's inside"
+
+#: src/components/places/compartments.tsx
+msgid "What is in them goes to"
+msgstr "What is in them goes to"
 
 #: src/components/lending/borrow-sheet.tsx
 msgid "What is it called?"
@@ -32558,6 +32814,10 @@ msgstr "Works offline. The claim stays pending until it syncs; if another phone 
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "Write"
+
 #: src/components/labels/write-nfc-tag.tsx
 msgid "Write NFC tag"
 msgstr "Write NFC tag"
@@ -32675,8 +32935,8 @@ msgid "You don't have permission to do that."
 msgstr "You don't have permission to do that."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
+msgid "You have {most}, the most Kept allows."
+msgstr "You have {most}, the most Kept allows."
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."

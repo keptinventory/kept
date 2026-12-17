@@ -206,8 +206,62 @@ describe('update_place', () => {
     ]);
     // At the end there is no step to take: refused, nothing written.
     expect(await refusal(louis, 'update_place', { place_id: c, move: 'down' })).toBe('conflict');
-    // The top of a location is always A to Z.
+    // The rest of the top of a location is always A to Z.
     expect(await refusal(louis, 'update_place', { place_id: pantry, move: 'up' })).toBe('conflict');
+  });
+
+  // #694: a floor at the top of a location moves as on the location's Order of the floors.
+  it('moves a floor at the top of a location up or down, audited on the location', async () => {
+    const floor = async (name: string) =>
+      (
+        await own<{ id: string }>(
+          db,
+          `INSERT INTO public.places (location_id, name, kind_key, sort)
+           VALUES ($1, $2, 'floor', (SELECT coalesce(max(sort) + 1, 0) FROM public.places
+                                      WHERE location_id = $1 AND parent_id IS NULL
+                                        AND kind_key = 'floor'))
+           RETURNING id`,
+          [home.id, name],
+        )
+      )[0]?.id as string;
+    const upstairs = await floor('Upstairs');
+    const downstairs = await floor('Downstairs');
+    const c = ctx(louis);
+    const up = await data(c, 'update_place', { place_id: downstairs, move: 'up' });
+    const order = up.order as string[];
+    expect(order.indexOf(downstairs)).toBe(order.indexOf(upstairs) - 1);
+    const [event] = await events(c.requestId);
+    expect(event).toMatchObject({ action: 'location.floor_order', entity_id: home.id });
+    expect(event?.undoable_until).toBeNull();
+    expect(up).toMatchObject({ audit_event_id: event?.id, undo_until: null });
+    // A viewer can't.
+    expect(await refusal(talia, 'update_place', { place_id: upstairs, move: 'up' })).toBe(
+      'forbidden',
+    );
+  });
+
+  // #734: as the app's place form, a place at the top changed to a floor goes after the floors.
+  it('a place at the top changed to a floor goes after the floors there', async () => {
+    await own(
+      db,
+      `INSERT INTO public.places (location_id, name, kind_key, sort)
+       VALUES ($1, 'Cellar', 'floor', (SELECT coalesce(max(sort) + 1, 0) FROM public.places
+                                        WHERE location_id = $1 AND parent_id IS NULL
+                                          AND kind_key = 'floor'))`,
+      [home.id],
+    );
+    // Made by hand, so it holds `sort` 0.
+    const den = await place(db, home, 'Den');
+    await data(louis, 'update_place', { place_id: den, fields: { kind: 'floor' } });
+    const [top] = await own<{ max: number }>(
+      db,
+      `SELECT max(sort)::int AS max FROM public.places
+        WHERE location_id = $1 AND parent_id IS NULL AND kind_key = 'floor' AND id <> $2
+          AND deleted_at IS NULL`,
+      [home.id, den],
+    );
+    expect(top?.max).not.toBeNull();
+    expect((await row(den))?.sort).toBe((top?.max as number) + 1);
   });
 
   it('refuses a field its kind doesn’t have, and a kind there is none of', async () => {
@@ -336,6 +390,125 @@ describe('update_place', () => {
     ).toBe('validation');
     expect(await events(both.requestId)).toHaveLength(0);
     expect((await row(made.place.id))?.name).toBe('Narrow cubes');
+  });
+
+  it('changes furniture’s layout as the app’s Change layout: one undoable place.change_layout', async () => {
+    const study = await place(db, home, 'Box room');
+    const made = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: louis,
+        body: { parentId: study, template: { builtin: 'cube_2x2' }, name: 'Square cubes' },
+      }),
+      201,
+    ) as unknown as { place: { id: string }; compartments: { id: string; n: number }[] };
+    const [a, b] = [...made.compartments].sort((x, y) => x.n - y.n).map((x) => x.id);
+    // list_contents shows the grid on its first page only, in a few words.
+    const listed = await tool(louis, 'list_contents', { place_id: made.place.id, limit: 2 });
+    if (isToolError(listed)) throw new Error(listed.hint);
+    expect(listed.data.furniture).toEqual({ kind: 'grid', columns: 2, rows: 2 });
+    const next = await data(louis, 'list_contents', {
+      place_id: made.place.id,
+      cursor: listed.next_cursor,
+    });
+    expect(next.furniture).toBeUndefined();
+    // Any other place answers none.
+    expect((await data(louis, 'list_contents', { place_id: study })).furniture).toBeUndefined();
+
+    // A row more at the bottom, the codes kept: one event, two new compartments.
+    const c = ctx(louis);
+    const d = await data(c, 'update_place', {
+      place_id: made.place.id,
+      layout: { rows: 3 },
+      renumber: false,
+    });
+    const written = await events(c.requestId);
+    expect(written.map((x) => x.action)).toEqual(['place.change_layout']);
+    expect(written[0]?.id).toBe(d.audit_event_id);
+    const live = async () =>
+      (
+        await own<{ n: string }>(
+          db,
+          'SELECT count(*) AS n FROM public.places WHERE parent_id = $1 AND deleted_at IS NULL',
+          [made.place.id],
+        )
+      )[0]?.n;
+    expect(await live()).toBe('6');
+    ok(await call(t, `/api/v1/audit/${d.audit_event_id}/undo`, { as: louis, body: {} }));
+    expect(await live()).toBe('4');
+
+    // No tool puts anything in the Trash: a change that takes compartments out is refused,
+    // naming them, and nothing is written.
+    const fewer = ctx(louis);
+    const refused = await tool(fewer, 'update_place', {
+      place_id: made.place.id,
+      layout: { rows: 1 },
+      renumber: false,
+    });
+    expect(isToolError(refused) && refused.error).toBe('validation');
+    expect(isToolError(refused) && refused.hint).toBe(
+      'Taking compartments out puts them in the Trash, so it is done on the furniture’s page in the app. This would take out Cube 3 and Cube 4.',
+    );
+    expect(await events(fewer.requestId)).toHaveLength(0);
+    expect(await live()).toBe('4');
+    // Drawers are one column: from two columns, that takes the second out.
+    const drawers = await tool(louis, 'update_place', {
+      place_id: made.place.id,
+      layout: { kind: 'drawers' },
+      renumber: true,
+    });
+    expect(isToolError(drawers) && drawers.hint).toContain(
+      'This would take out Cube 2 and Cube 4.',
+    );
+    expect((await row(b as string))?.name).toBe('Cube 2');
+
+    // A kind switch that loses no column works: a bookcase's shelves become drawers.
+    const shelves = ok(
+      await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+        as: louis,
+        body: { parentId: study, template: { builtin: 'bookcase' }, name: 'Tall bookcase' },
+      }),
+      201,
+    ) as unknown as { place: { id: string }; compartments: { id: string; n: number }[] };
+    const first = [...shelves.compartments].sort((x, y) => x.n - y.n)[0]?.id as string;
+    await data(louis, 'update_place', {
+      place_id: shelves.place.id,
+      layout: { kind: 'drawers', rows: 7 },
+      renumber: true,
+    });
+    expect((await row(first))?.kind_key).toBe('drawer');
+    expect((await row(first))?.name).toBe('Drawer 1');
+    expect((await row(a as string))?.name).toBe('Cube 1');
+
+    // The tool leaves its ranges to the handler: a count of 0 or past the limit is refused, in
+    // the tool's own words.
+    for (const layout of [{ rows: 0 }, { rows: 41 }, { columns: 13 }]) {
+      const out = await tool(louis, 'update_place', {
+        place_id: made.place.id,
+        layout,
+        renumber: false,
+      });
+      expect(isToolError(out) && out.hint).toBe('Check layout: rows 1 to 40, columns 1 to 12.');
+    }
+    const mixed = ctx(louis);
+    expect(
+      await refusal(mixed, 'update_place', {
+        place_id: made.place.id,
+        fields: { name: 'Chest' },
+        layout: { rows: 4 },
+        renumber: false,
+      }),
+    ).toBe('validation');
+    expect(await events(mixed.requestId)).toHaveLength(0);
+    expect(
+      await refusal(louis, 'update_place', { place_id: made.place.id, layout: { rows: 4 } }),
+    ).toBe('validation');
+    expect(
+      await refusal(talia, 'update_place', {
+        place_id: made.place.id,
+        layout: { rows: 4 },
+        renumber: false,
+      }),
+    ).toBe('forbidden');
   });
 });
 

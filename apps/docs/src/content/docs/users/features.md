@@ -12,7 +12,7 @@ a location turns them on in **Location settings → What to track**
 - **[Locations, rooms and boxes](/users/locations/)**: homes, garages, storage units; places
   inside places. Move a box and what's in it moves too. A place tree you can widen or collapse,
   keep beside the page on a narrower window (never on a phone), and that keeps its place from page
-  to page.
+  to page. Drag things onto a place or a box in it to move them, several at once with Select. A trashed place's codes are free to use again at once.
 - **[Hide Personal](/users/locations/#hide-personal)**: take your Personal location out of the
   menu, Home, lists and search, and show it again any time.
 - **[A location's position](/users/locations/#its-position)**: set it from the phone or
@@ -20,8 +20,8 @@ a location turns them on in **Location settings → What to track**
 - **[A location's icon](/users/locations/#its-icon)**: one for each location, from the icons types
   use, in the menu, on Home and in every list. Without one, the kind's icon.
 - **[Furniture with compartments](/users/locations/#furniture-with-compartments)**: a cube shelf or
-  a chest of drawers, each compartment its own place. Turn it on its side, merge or split
-  compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
+  a chest of drawers, each compartment its own place. Turn it on its side, change its layout, merge
+  or split compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
 - **[Racks](/users/locations/#racks)**: a server rack in rack units (U), with what sits in which
   unit, on its page and the map. Two pieces in one unit, or past the top, are refused. Move gear by dragging it or with the keyboard, put something on free units, and scan or search a unit's address, `RACK1-U12`. Over MCP, `move_thing` puts gear in at a unit.
 - **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments
@@ -30,6 +30,8 @@ a location turns them on in **Location settings → What to track**
 - **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
   trash you restore from. **Details** shows only the fields that have a value;
   anyone who can edit still sees **Size**, to add one.
+- **[Notes in Markdown](/users/things/#notes)**: headings, lists, tables and links in a thing's
+  notes, with **Preview** while you write; Homebox's Markdown comes in as it was.
 - **[Move by scanning](/users/everyday-use/#moving-things)**: in **Move**, **Scan a label** reads the
   shelf or box it goes to; the × in each field starts a new search.
 - **[Previous and next](/users/things/)**: on a thing's page, step through the things of the same
@@ -41,6 +43,9 @@ a location turns them on in **Location settings → What to track**
   go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
   total and tax, and its receipts, edited from the thing's page.
+- **[Your own order](/users/locations/)**: put the places inside a place, and the floors of a
+  location, in the order you choose: drag them, or use the up and down arrows beside each. The
+  map stacks the floors in that order.
 - **[Cover photos for places](/users/locations/)**: a room, a piece of furniture or a compartment
   shows its own photo in the grid, in search and on the map.
 - **[Room photos](/users/room-photos/)**: photograph a room, a cupboard or a shelf; Kept lists
@@ -61,7 +66,8 @@ a location turns them on in **Location settings → What to track**
 - **[Short IDs and labels](/users/short-ids/)**: a short ID and a QR code on every box; scan one to
   open it. Label-maker rolls or office sheets. The QR code holds the link or **The code only**, a
   smaller QR code for small labels that Kept's scanner reads. Your own sheet templates, and a
-  printer's calibration with a test page. Module: Labels and QR codes.
+  printer's calibration with a test page. **Print the place** can be turned off for things that
+  move around. Module: Labels and QR codes.
 - **[Print to a webhook](/users/label-webhook/)**: **Print** sends a label's data to an address you set up, such as a script that drives your printer, instead of opening the browser's print dialog. One label per print. Module: Labels and QR codes.
 - **[Scan sessions](/users/scanning-sessions/)**: count a shelf, pack a box, move a pile, one scan
   after another.
@@ -84,8 +90,9 @@ a location turns them on in **Location settings → What to track**
 - **Things you run out of**: a minimum per thing; told when it runs low. Module: Things you run out
   of.
 - **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel and running costs.
-  Odometers in km or mi, with Change unit to relabel or convert the readings. Module: Vehicles,
-  Fuel.
+  Odometers in km or mi, with Change unit to relabel or convert the readings. An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](/users/mcp-clients/#the-tools)). Module: Vehicles, Fuel.
 - **Passwords and codes**: secret fields, hidden until someone allowed reveals one, and logged.
   Module: Passwords and codes.
 - **[Condition reports](/users/condition-reports/)**: move-in and move-out, room by room, with
@@ -120,6 +127,8 @@ a location turns them on in **Location settings → What to track**
   stay above the phone's keyboard.
 - **[Choose the back camera](/users/short-ids/#scanning)**: on a phone with more than one back
   camera, **Switch camera** on Scan moves to the next one, and the phone remembers your choice.
+
+- Write permanent label links to NFC tags with an iPhone shortcut.
 
 ## AI, optional
 

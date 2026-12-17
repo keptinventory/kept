@@ -538,6 +538,7 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     shortCode: place.shortCode,
     code: c.codes[0] ?? null,
     things: inv.things.filter((t) => t.placeId === c.id && !t.deletedAt).length,
+    places: inv.places.filter((x) => x.parentId === c.id && !x.deletedAt).length,
   }));
   const { compartmentName, codePattern, orientation, templateId: _t, ...size } = p.layout;
   return {
@@ -548,17 +549,23 @@ export function furnitureOf(inv: InventoryState, p: StoredPlace): PlaceView['fur
     compartmentName,
     codePattern,
     compartments: compartments.sort((a, b) => a.n - b.n),
+    trashed: compartmentsOf(inv, p.id, grid, true).map(({ c }) => ({
+      id: c.id,
+      n: Math.max(c.n, ...c.parts.map((x) => x.n)),
+    })),
   };
 }
 
-/** Furniture's live compartments, with the rules' view of each. */
+/** Furniture's live compartments (or, `trashed`, those in the trash on their own, whose cells are
+ * holes), with the rules' view of each. */
 export function compartmentsOf(
   inv: InventoryState,
   furnitureId: string,
   grid: { columns: number; rows: number },
+  trashed = false,
 ) {
   return inv.places
-    .filter((k) => k.parentId === furnitureId && !k.deletedAt && k.cell)
+    .filter((k) => k.parentId === furnitureId && !!k.deletedAt === trashed && k.cell)
     .map((place) => ({
       place,
       c: compartmentOf(

@@ -44,6 +44,8 @@ const EXTRACT_EXPIRY = 2 * MODEL_CALL + 30;
  * `maxToolCallsPerStep`) may each embed a query for search by meaning. */
 const TURN_EXPIRY =
   TURN_LIMITS.turnTimeoutMs / 1000 + MODEL_CALL + TURN_LIMITS.maxToolCallsPerStep * EMBED_CALL + 20;
+/** A thing's embedding: one request, then the store. */
+const EMBED_THING_EXPIRY = EMBED_CALL + 30;
 
 export const JOB_POLICIES = {
   'repair-orphans': MAINTENANCE,
@@ -140,9 +142,16 @@ export const JOB_POLICIES = {
     retryBackoff: false,
     expireInSeconds: TURN_EXPIRY,
   },
-  // A thing's embedding: one provider request, like an extraction's.
-  'embed-thing': { retryLimit: 3, retryDelay: 30, retryBackoff: true, expireInSeconds: 90 },
-  // Hourly and on demand: the backlog of things without a current vector, in batches.
+  // A thing's embedding: one provider request, its pacing included (EMBED_THING_EXPIRY).
+  'embed-thing': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: EMBED_THING_EXPIRY,
+  },
+  // Hourly and on demand: the backlog of things without a current vector, in batches. The run
+  // starts no batch after its 30-minute budget (embeddings/backfill.ts), so the last batch's
+  // request, pacing included, ends well inside the hour.
   'embed-backfill': { retryLimit: 3, retryDelay: 60, retryBackoff: true, expireInSeconds: 3600 },
   // A write's fan-out to the location's webhooks: rows and jobs only, no HTTP.
   'webhook-fanout': { retryLimit: 2, retryDelay: 10, retryBackoff: true, expireInSeconds: 60 },

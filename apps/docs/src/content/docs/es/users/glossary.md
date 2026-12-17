@@ -133,7 +133,7 @@ Caja: véase Contenedor.
 
 **Objeto**: cualquier cosa de la que llevas el seguimiento: un taladro, un coche, una caja de cables.
 
-**Papelera**: donde esperan los objetos tirados durante 30 días. Los miembros y superiores los restauran; los administradores los borran para siempre.
+**Papelera**: donde esperan los objetos tirados durante 30 días. Los miembros y superiores los restauran; los administradores los borran para siempre. Los códigos de un lugar tirado quedan libres de inmediato; **Restaurar** recupera cada uno salvo que otra cosa lo tenga ya.
 
 ## U
 

@@ -50,9 +50,7 @@ function LabelBody() {
         </Trans>
       </p>
       <CopyButton text={thing.shortCode} label={t`Copy the code`} size="small" />
-      {thing.isContainer && can('labels.use') ? (
-        <WriteNfcTag path={`/l/${thing.shortCode}`} />
-      ) : null}
+      {can('labels.use') ? <WriteNfcTag path={`/l/${thing.shortCode}`} /> : null}
     </div>
   );
 }

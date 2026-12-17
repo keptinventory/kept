@@ -384,6 +384,44 @@ const HOUSEHOLD_SHARED = [
   '/node_modules/reduce-function-call/',
   '/node_modules/math-expression-evaluator/',
   '/node_modules/reduce-css-calc/',
+  // An on-demand entry that an on-demand chunk also imports statically gets a chunk without a
+  // facade, which ON_DEMAND_ENTRIES and HOUSEHOLD_SECTIONS can't name, so it was precached: a
+  // rack (furniture and the map import its caption) and "Keep at least" (Consumables' list).
+  '/src/components/places/rack.tsx',
+  '/src/components/consumables/stock.household.tsx',
+  '/packages/shared/src/consumables.ts',
+  // What only server-reading screens import, each in a chunk of its own that no precached chunk
+  // loads (1.14.16, 70 KiB out of the precache): AI's spending caps (AI settings, a location's
+  // Track); the assistant's threads list with its search field; a share link's page (the public
+  // page and Settings' preview); a vehicle's and the fuel log's words; the import's file parser
+  // (the import, a vehicle's fuel import); Admin's Home Assistant backups; the authenticator's
+  // setup; the export's, condition reports' and counts' own helpers.
+  '/src/components/ai/caps.tsx',
+  '/src/api/assistant/paths.ts',
+  '/packages/shared/src/assistant.ts',
+  '/react-aria-components/dist/private/SearchField.mjs',
+  '/react-aria/dist/private/searchfield/',
+  '/react-aria/dist/private/intl/searchfield/',
+  '/react-stately/dist/private/searchfield/',
+  '/src/components/sharelinks/shared-view.tsx',
+  '/src/components/vehicles/words.tsx',
+  '/src/components/vehicles/consumption.ts',
+  '/src/components/fuel/labels.tsx',
+  '/packages/shared/src/fuel.ts',
+  '/packages/shared/src/decimal.ts',
+  '/src/components/import/parse.ts',
+  '/src/components/import/memory-list.ts',
+  '/packages/shared/src/homebox.ts',
+  '/packages/shared/src/csv-import.ts',
+  '/src/components/ops/ops-words.ts',
+  '/src/components/ops/kit-download.tsx',
+  '/src/components/ops/home-assistant-backups.tsx',
+  '/src/components/confirm-address-first.tsx',
+  '/src/components/export/labels.ts',
+  '/src/components/condition/labels.ts',
+  '/packages/shared/src/condition.ts',
+  '/src/api/counts/',
+  '/src/components/private-address-link.tsx',
 ];
 const chunkFileName = (chunk: { facadeModuleId: string | null; moduleIds: string[] }) => {
   if (chunk.facadeModuleId?.endsWith('/messages.po')) return 'assets/locales/[name]-[hash].js';

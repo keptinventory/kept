@@ -3,7 +3,7 @@ title: Erinnerungen und Benachrichtigungen
 description: Was Kept Ihnen erinnert, wie das Benachrichtigungszentrum funktioniert, Kanal-Einrichtung für ntfy, Telegram, Apprise, Discord und Slack sowie standortbezogene Einstellungen
 ---
 Kept erinnert dich an fällige Zeitpläne, auslaufende Garantien, Anmeldefristen, Dokumente
-und Dinge, die ablaufen, überfällige Ausleihen, Zähler, die seit längerem nicht abgelesen wurden, Wenig Vorrat, Mitglieder, die beitreten und verlassen, und KI-Ausgabenbegrenzungen. **Braucht dich** auf der Startseite zeigt, was fällig oder überfällig ist; die Glocke öffnet das Benachrichtigungszentrum, wo **Erledigen**, **Verschieben**, **Verlängern** oder **Als zurückgegeben markieren** Anwendung finden.
+und Gegenstände, die ablaufen, überfällige Ausleihen, Zähler, die seit längerem nicht abgelesen wurden, Wenig Vorrat, Mitglieder, die beitreten und verlassen, und KI-Ausgabenbegrenzungen. **Braucht dich** auf der Startseite zeigt, was fällig oder überfällig ist; die Glocke öffnet das Benachrichtigungszentrum, wo **Erledigen**, **Verschieben**, **Verlängern** oder **Als zurückgegeben markieren** Anwendung finden.
 
 Diese Seite behandelt, was dich erreicht, wie du Kanäle einrichtest und standortbezogene Einstellungen. Für Push-Benachrichtigungen auf einem Telefon siehe [Kept auf deinem Telefon](/de/users/phone-app/#benachrichtigungen).
 
@@ -28,7 +28,7 @@ Push auf einem Telefon wird in [Kept auf deinem Telefon](/de/users/phone-app/#be
 
 **Was dich erreicht** ist eine Tabelle. Zeilen sind die Arten, gruppiert:
 
-- **Fälligkeiten**: Zeitpläne, Garantien, Anmeldefristen, Dokumente, Dinge, die ablaufen, Zähler, die seit längerem nicht abgeglesen wurden.
+- **Fälligkeiten**: Zeitpläne, Garantien, Anmeldefristen, Dokumente, Gegenstände, die ablaufen, Zähler, die seit längerem nicht abgeglesen wurden.
 - **Verleihen**: überfällige Ausleihen.
 - **Vorrat**: geringer Vorrat.
 - **Personen**: Mitglieder, die beitreten und verlassen.
@@ -77,7 +77,7 @@ Wenn dein Server Apprise hat, füge eine oder mehrere Apprise-URLs hinzu, wie `d
 Lege in Discord oder Slack einen eingehenden Webhook für den Kanal an und füge seine URL ein:
 Die von Discord beginnt mit `https://discord.com/api/webhooks/`, die von Slack mit `https://hooks.slack.com/services/`.
 Kept postet dieselben Worte wie die Erinnerungs-E-Mail, mit einem Link zurück zu Kept. Alle in
-diesem Kanal lesen sie, samt Namen von Dingen, Orten und Standorten, also wähle einen privaten
+diesem Kanal lesen sie, samt Namen von Gegenständen, Orten und Standorten, also wähle einen privaten
 Kanal. Namen und Notizen können niemanden erwähnen und keinen Link hinter anderen Worten
 verstecken; eine Webadresse, die in einem Namen steht, erscheint trotzdem als solche, wie in der
 E-Mail. Wer die URL hat, kann in den Kanal posten, deshalb speichert Kept sie verschlüsselt und
@@ -86,7 +86,7 @@ mehr gibt, entferne ihn und füge einen neuen hinzu.
 
 ## Leih-Erinnerungen
 
-**Verleihen** ein Ding (oder einen Teil einer Menge) an ein Mitglied oder einen Kontakt, mit einem Fälligkeitsdatum und Zustandsfotos. Kept Nachrichten niemals den Borrower; **Erinnerung kopieren** gibt dir den Text, um ihn selbst zu senden.
+**Verleihen** einen Gegenstand (oder einen Teil einer Menge) an ein Mitglied oder einen Kontakt, mit einem Fälligkeitsdatum und Zustandsfotos. Kept Nachrichten niemals den Borrower; **Erinnerung kopieren** gibt dir den Text, um ihn selbst zu senden.
 Ein Kasten geht mit allem darin, jeweils etwas pro Zeile. Siehe
 [Kits und Übergaben](/de/users/kits/).
 

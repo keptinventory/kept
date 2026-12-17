@@ -670,6 +670,9 @@ export type FurnitureView = {
   compartmentName: string | null;
   codePattern: string | null;
   compartments: FurnitureCompartment[];
+  /** #436: its compartments in the trash on their own, by number (Keep the codes numbers new
+   * ones after them); missing from a server before it. */
+  trashed?: { id: string; n: number }[];
 };
 
 export type FurnitureCompartment = {
@@ -686,10 +689,25 @@ export type FurnitureCompartment = {
   /** Its first own code. */
   code: string | null;
   things: number;
+  /** #436: its places (missing from a server before it). */
+  places?: number;
 };
 
 /** POST /places/:id/turn: as you face it, its top went to the right or the left. */
 export type TurnBody = { direction: 'right' | 'left'; renumber: boolean };
+
+/** POST /places/:id/change-layout (#436): each row and column after, as it stands, is the one it
+ * was (1-based) or null for a new one; `from` is the grid as the page showed it. */
+export type ChangeLayoutBody = {
+  from: { columns: number; rows: number };
+  kind: PlaceTemplateLayout['kind'];
+  rows: (number | null)[];
+  cols: (number | null)[];
+  renumber: boolean;
+  compartmentName?: string;
+  compartmentKind?: string;
+  contentsTo?: string;
+};
 
 export type CreatePlaceBody = {
   id?: string;
@@ -745,7 +763,12 @@ export type ContentsChoiceDetails = {
 };
 
 /** POST /api/v1/places/:id/restore and /things/:id/restore. `hint` when a child went to Unplaced. */
-export type RestoreResult = { restored: string[]; hint?: string };
+export type RestoreResult = {
+  restored: string[];
+  hint?: string;
+  /** Codes the trash freed that something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 /** POST /api/v1/places/:id/convert-to-container → the same id as a thing. */
 export type ConvertToContainerBody = { typeId?: string };
@@ -760,8 +783,14 @@ export type ConvertChildResult =
   | { placeId: string; status: 'refused'; reason: 'has_places' | 'not_here' };
 export type ConvertChildrenResult = { results: ConvertChildResult[] };
 
-/** POST /api/v1/places/:id/reorder: one of its places a step up or down (Custom order only). */
-export type ReorderBody = { placeId: string; direction: 'up' | 'down' };
+/**
+ * POST /api/v1/places/:id/reorder: one of its places a step up or down, or dragged onto another
+ * one's position (`to`), Custom order only. POST /api/v1/locations/:id/floors/reorder takes the
+ * same for the floors at the top of a location (#694).
+ */
+export type ReorderBody =
+  | { placeId: string; direction: 'up' | 'down' }
+  | { placeId: string; to: string };
 export type ReorderResult = { order: string[] };
 
 /** POST /api/v1/places/:id/label (`labels` module; printing is step 3). */
@@ -1638,7 +1667,12 @@ export type ActorsResponse = { items: { id: string; displayName: string }[] };
  * (api/capture/types.ts UndoRefusedDetails): `changed_since` (with `field`, `conflicts` and
  * `changedBy`), `already_undone`, `expired` or `not_undoable`.
  */
-export type UndoResult = { undoOf: string; eventId: string };
+export type UndoResult = {
+  undoOf: string;
+  eventId: string;
+  /** An undone place trash: codes something else holds now, so they stayed there (#436). */
+  codesNotTakenBack?: string[];
+};
 
 // ----- home and hints --------------------------------------------------------------------------
 

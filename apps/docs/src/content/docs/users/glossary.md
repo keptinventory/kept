@@ -191,7 +191,8 @@ label stock. [Short IDs and labels](/users/short-ids/)
 **Thing**: anything you keep track of: a drill, a car, a box of cables.
 
 **Trash**: where trashed things wait for 30 days. Members and above restore them; admins delete
-them for good.
+them for good. A trashed place's codes are free to use again at once; **Restore** takes each
+back unless something else has it by then.
 
 ## U
 

@@ -315,7 +315,7 @@ msgstr "{0, plural, one {# Name ist zu lang für dieses Etikett} other {# Namen 
 #. placeholder {0}: room.drafts.made
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {# new thing to review below} other {# new things to review below}}"
-msgstr "{0, plural, one {# neues Ding zum Prüfen unten} other {# neue Dinge zum Prüfen unten}}"
+msgstr "{0, plural, one {# neuer Gegenstand zum Prüfen unten} other {# neue Gegenstände zum Prüfen unten}}"
 
 #. placeholder {0}: cmp.newThings.length
 #: src/components/counts/count-page.tsx
@@ -374,7 +374,9 @@ msgstr "{0, plural, one {# Foto} other {# Fotos}}"
 msgid "{0, plural, one {# piece of furniture to add as a place} other {# pieces of furniture to add as places}}"
 msgstr "{0, plural, one {# Möbelstück als Ort hinzuzufügen} other {# Möbelstücke als Orte hinzuzufügen}}"
 
+#. placeholder {0}: c.places ?? 0
 #. placeholder {0}: counts.places
+#: src/components/places/compartments.tsx
 #: src/components/places/trash-contents-dialog.tsx
 msgid "{0, plural, one {# place} other {# places}}"
 msgstr "{0, plural, one {# Ort} other {# Orte}}"
@@ -439,7 +441,7 @@ msgstr "{0, plural, one {# Gegenstand nutzt ihn} other {# Gegenstände nutzen ih
 
 #. placeholder {0}: box.contents
 #. placeholder {0}: c.found
-#. placeholder {0}: count.found
+#. placeholder {0}: c.things
 #: src/components/device/keep-offline.tsx
 #: src/components/import/enrich-offer.tsx
 #: src/components/incidents/incident-sheet.tsx
@@ -447,6 +449,8 @@ msgstr "{0, plural, one {# Gegenstand nutzt ihn} other {# Gegenstände nutzen ih
 #: src/components/insights/insights-screen.tsx
 #: src/components/lending/person-loans.tsx
 #: src/components/moving/move-screen.tsx
+#: src/components/places/compartments.tsx
+#: src/components/places/contents-list.tsx
 #: src/components/places/trash-contents-dialog.tsx
 #: src/components/registries/impact-preview.tsx
 #: src/components/registries/type-tree.tsx
@@ -510,7 +514,7 @@ msgstr "{0, plural, one {Betrifft auch # Standort, den du nicht sehen kannst.} o
 #. placeholder {0}: plan.zero.length
 #: src/components/import/repair.tsx
 msgid "{0, plural, one {Archive the # thing that had quantity 0 in Homebox} other {Archive the # things that had quantity 0 in Homebox}}"
-msgstr "{0, plural, one {Das Ding archivieren, das in Homebox die Menge 0 hatte} other {Die # Dinge archivieren, die in Homebox die Menge 0 hatten}}"
+msgstr "{0, plural, one {Den Gegenstand archivieren, der in Homebox die Menge 0 hatte} other {Die # Gegenstände archivieren, die in Homebox die Menge 0 hatten}}"
 
 #. placeholder {0}: c.attachments
 #: src/components/import/inspect-step.tsx
@@ -520,7 +524,7 @@ msgstr "{0, plural, one {Anhang darin} other {Anhänge darin}}"
 #. placeholder {0}: line.inside
 #: src/components/boxcheck/checklist.tsx
 msgid "{0, plural, one {Box inside, # thing, not opened} other {Box inside, # things, not opened}}"
-msgstr "{0, plural, one {Kiste darin, # Ding, nicht geöffnet} other {Kiste darin, # Dinge, nicht geöffnet}}"
+msgstr "{0, plural, one {Kiste darin, # Gegenstand, nicht geöffnet} other {Kiste darin, # Gegenstände, nicht geöffnet}}"
 
 #. placeholder {0}: carried.length
 #: src/components/scan/scan-screen.tsx
@@ -574,12 +578,12 @@ msgstr "{0, plural, one {Eintrag im Verlauf} other {Einträge im Verlauf}}"
 #. placeholder {0}: l.inside
 #: src/components/moving/box-screen.tsx
 msgid "{0, plural, one {Holds # thing} other {Holds # things}}"
-msgstr "{0, plural, one {Enthält # Ding} other {Enthält # Dinge}}"
+msgstr "{0, plural, one {Enthält # Gegenstand} other {Enthält # Gegenstände}}"
 
 #. placeholder {0}: lines.length
 #: src/components/moving/box-screen.tsx
 msgid "{0, plural, one {Inside: # thing} other {Inside: # things}}"
-msgstr "{0, plural, one {Darin: # Ding} other {Darin: # Dinge}}"
+msgstr "{0, plural, one {Darin: # Gegenstand} other {Darin: # Gegenstände}}"
 
 #. placeholder {0}: c.entities
 #: src/components/import/inspect-step.tsx
@@ -624,7 +628,7 @@ msgstr "{0, plural, one {# als gesehen markieren} other {# als gesehen markieren
 #. placeholder {0}: ticked.size
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {Marked # thing seen} other {Marked # things seen}}"
-msgstr "{0, plural, one {# Ding als gesehen markiert} other {# Dinge als gesehen markiert}}"
+msgstr "{0, plural, one {# Gegenstand als gesehen markiert} other {# Gegenstände als gesehen markiert}}"
 
 #. placeholder {0}: ids.length
 #. placeholder {0}: thingIds.length
@@ -643,11 +647,13 @@ msgstr "{0, plural, one {# Gegenstand verschieben nach…} other {# Gegenstände
 #. placeholder {2}: to.name
 #: src/components/tray/tray.tsx
 msgid "{0, plural, one {Moved # thing to {1}} other {Moved # things to {2}}}"
-msgstr "{0, plural, one {# Ding nach {1} verschoben} other {# Dinge nach {2} verschoben}}"
+msgstr "{0, plural, one {# Gegenstand nach {1} verschoben} other {# Gegenstände nach {2} verschoben}}"
 
 #. placeholder {0}: carried.length
 #. placeholder {0}: thingIds.length
+#. placeholder {0}: things.length
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/scan/scan-screen.tsx
 msgid "{0, plural, one {Moved # thing to {where}} other {Moved # things to {where}}}"
 msgstr "{0, plural, one {# Gegenstand nach {where} verschoben} other {# Gegenstände nach {where} verschoben}}"
@@ -670,7 +676,7 @@ msgstr "{0, plural, one {bei # Artikel} other {bei # Artikeln}}"
 #. placeholder {0}: counts.rows
 #: src/components/sheet/staging.tsx
 msgid "{0, plural, one {on # thing} other {on # things}}"
-msgstr "{0, plural, one {an # Ding} other {an # Dingen}}"
+msgstr "{0, plural, one {an # Gegenstand} other {an # Gegenständen}}"
 
 #. placeholder {0}: summary.legacyCodes
 #: src/components/import/report-step.tsx
@@ -705,7 +711,7 @@ msgstr "{0, plural, one {Kauf wird erfasst} other {Käufe werden erfasst}}"
 #. placeholder {0}: plan.sold.length
 #: src/components/import/repair.tsx
 msgid "{0, plural, one {Put the # thing marked sold on a date alone back in use} other {Put the # things marked sold on a date alone back in use}}"
-msgstr "{0, plural, one {Das Ding, das nur wegen eines Datums als verkauft gilt, wieder in Gebrauch nehmen} other {Die # Dinge, die nur wegen eines Datums als verkauft gelten, wieder in Gebrauch nehmen}}"
+msgstr "{0, plural, one {Den Gegenstand, der nur wegen eines Datums als verkauft gilt, wieder in Gebrauch nehmen} other {Die # Gegenstände, die nur wegen eines Datums als verkauft gelten, wieder in Gebrauch nehmen}}"
 
 #. placeholder {0}: alert.count
 #: src/routes/_app/admin.alerts.tsx
@@ -751,7 +757,7 @@ msgstr "{0, plural, one {geheimer Wert nicht im Export} other {geheime Werte nic
 #: src/components/sheet/sheet-view.tsx
 #: src/components/things/bulk-trash.tsx
 msgid "{0, plural, one {Sent # thing to the Trash} other {Sent # things to the Trash}}"
-msgstr "{0, plural, one {# Ding in den Papierkorb gelegt} other {# Dinge in den Papierkorb gelegt}}"
+msgstr "{0, plural, one {# Gegenstand in den Papierkorb gelegt} other {# Gegenstände in den Papierkorb gelegt}}"
 
 #. placeholder {0}: s.services
 #: src/components/import/entity-report.tsx
@@ -773,6 +779,11 @@ msgstr "{0, plural, one {Alle anzeigen (#)} other {Alle anzeigen (#)}}"
 #: src/components/import/inspect-step.tsx
 msgid "{0, plural, one {tag in it} other {tags in it}}"
 msgstr "{0, plural, one {Tag darin} other {Tags darin}}"
+
+#. placeholder {0}: codes.length
+#: src/components/history/undo.ts
+msgid "{0, plural, one {The code {list} is on something else now, so it stays there.} other {The codes {list} are on something else now, so they stay there.}}"
+msgstr "{0, plural, one {Der Code {list} ist jetzt an etwas anderem und bleibt dort.} other {Die Codes {list} sind jetzt an etwas anderem und bleiben dort.}}"
 
 #. placeholder {0}: u.consumption.fills
 #: src/components/fuel/fuel-summary.tsx
@@ -804,7 +815,7 @@ msgstr "{0, plural, one {Gegenstand darin} other {Gegenstände darin}}"
 #: src/components/import/entity-report.tsx
 #: src/components/import/report-step.tsx
 msgid "{0, plural, one {thing to add} other {things to add}}"
-msgstr "{0, plural, one {Ding wird hinzugefügt} other {Dinge werden hinzugefügt}}"
+msgstr "{0, plural, one {Gegenstand wird hinzugefügt} other {Gegenstände werden hinzugefügt}}"
 
 #. placeholder {0}: s.types
 #: src/components/import/entity-report.tsx
@@ -880,7 +891,7 @@ msgstr "{0} hat die Art gewechselt"
 #. placeholder {1}: fmt.num(r.toNotes)
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0} converted, {1} moved to the things' notes."
-msgstr "{0} umgewandelt, {1} in die Notizen der Dinge verschoben."
+msgstr "{0} umgewandelt, {1} in die Notizen der Gegenstände verschoben."
 
 #. placeholder {0}: fmt.num(failed)
 #: src/components/inbox/bulk-bar.tsx
@@ -976,11 +987,6 @@ msgstr "{0} mm"
 #: src/components/registries/registry-page.tsx
 msgid "{0} months"
 msgstr "{0} Monate"
-
-#. placeholder {0}: fmt.num(empty)
-#: src/components/things/overview.tsx
-msgid "{0} more fields for this type are empty. Edit to fill them in."
-msgstr "{0} weitere Felder dieses Typs sind leer. Zum Ausfüllen bearbeiten."
 
 #. placeholder {0}: isolate(nameOf(moved))
 #. placeholder {1}: fmt.num(at + 1)
@@ -1197,6 +1203,14 @@ msgstr "{a} von {b} gefunden"
 msgid "{across} × {up} cubes"
 msgstr "{across} × {up} Fächer"
 
+#: src/assistant/confirm-card.tsx
+msgid "{across} across"
+msgstr "{across} breit"
+
+#: src/assistant/confirm-card.tsx
+msgid "{across} across, {up} up"
+msgstr "{across} breit, {up} hoch"
+
 #: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 msgid "{across} across, {up} up, counted from the top left, row by row"
@@ -1408,13 +1422,13 @@ msgstr "{count, plural, one {# Regalboden} other {# Regalböden}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {# thing taken out first} other {# things taken out first}}"
-msgstr "{count, plural, one {# Sache vorher herausgenommen} other {# Sachen vorher herausgenommen}}"
+msgstr "{count, plural, one {# Gegenstand vorher herausgenommen} other {# Gegenstände vorher herausgenommen}}"
 
 #: src/components/history/labels.ts
 #: src/components/tags/tag-page.tsx
 #: src/graph/words.ts
 msgid "{count, plural, one {# thing} other {# things}}"
-msgstr "{count, plural, one {# Sache} other {# Sachen}}"
+msgstr "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
 
 #: src/components/import/track-step.tsx
 msgid "{count, plural, one {# warranty} other {# warranties}}"
@@ -1455,27 +1469,27 @@ msgstr "{count, plural, one {Etiketten für # Ort erstellt} other {Etiketten fü
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Made labels for # thing} other {Made labels for # things}}"
-msgstr "{count, plural, one {Etiketten für # Sache erstellt} other {Etiketten für # Sachen erstellt}}"
+msgstr "{count, plural, one {Etiketten für # Gegenstand erstellt} other {Etiketten für # Gegenstände erstellt}}"
 
 #: src/components/sheet/bulk.tsx
 msgid "{count, plural, one {Move # thing} other {Move # things}}"
-msgstr "{count, plural, one {# Ding verschieben} other {# Dinge verschieben}}"
+msgstr "{count, plural, one {# Gegenstand verschieben} other {# Gegenstände verschieben}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Moved # thing to {name}} other {Moved # things to {name}}}"
-msgstr "{count, plural, one {# Sache nach {name} verschoben} other {# Sachen nach {name} verschoben}}"
+msgstr "{count, plural, one {# Gegenstand nach {name} verschoben} other {# Gegenstände nach {name} verschoben}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Packed # thing into {name}} other {Packed # things into {name}}}"
-msgstr "{count, plural, one {# Sache in {name} gepackt} other {# Sachen in {name} gepackt}}"
+msgstr "{count, plural, one {# Gegenstand in {name} gepackt} other {# Gegenstände in {name} gepackt}}"
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {Packed # thing into boxes} other {Packed # things into boxes}}"
-msgstr "{count, plural, one {# Sache in Kisten gepackt} other {# Sachen in Kisten gepackt}}"
+msgstr "{count, plural, one {# Gegenstand in Kisten gepackt} other {# Gegenstände in Kisten gepackt}}"
 
 #: src/components/import/track-step.tsx
 msgid "{count, plural, one {Prices on # thing} other {Prices on # things}}"
-msgstr "{count, plural, one {Preise bei # Ding} other {Preise bei # Dingen}}"
+msgstr "{count, plural, one {Preise bei # Gegenstand} other {Preise bei # Gegenständen}}"
 
 #: src/components/labels/batch-builder.tsx
 msgid "{count, plural, one {Print # label} other {Print # labels}}"
@@ -1483,15 +1497,15 @@ msgstr "{count, plural, one {# Etikett drucken} other {# Etiketten drucken}}"
 
 #: src/components/things/bulk-trash.tsx
 msgid "{count, plural, one {Send # thing to the Trash?} other {Send # things to the Trash?}}"
-msgstr "{count, plural, one {# Ding in den Papierkorb legen?} other {# Dinge in den Papierkorb legen?}}"
+msgstr "{count, plural, one {# Gegenstand in den Papierkorb legen?} other {# Gegenstände in den Papierkorb legen?}}"
 
 #: src/components/sheet/bulk.tsx
 msgid "{count, plural, one {Set a field on # thing} other {Set a field on # things}}"
-msgstr "{count, plural, one {Ein Feld für # Ding setzen} other {Ein Feld für # Dinge setzen}}"
+msgstr "{count, plural, one {Ein Feld für # Gegenstand setzen} other {Ein Feld für # Gegenstände setzen}}"
 
 #: src/components/sheet/bulk.tsx
 msgid "{count, plural, one {Tags of # thing} other {Tags of # things}}"
-msgstr "{count, plural, one {Schlagwörter von # Ding} other {Schlagwörter von # Dingen}}"
+msgstr "{count, plural, one {Schlagwörter von # Gegenstand} other {Schlagwörter von # Gegenständen}}"
 
 #: src/components/money/value-section.tsx
 msgid "{count, plural, one {the only valuation} other {latest of # valuations}}"
@@ -1503,7 +1517,7 @@ msgstr "{count, plural, one {# Ort in eine Kiste umwandeln} other {# Orte in Kis
 
 #: src/components/history/labels.ts
 msgid "{count, plural, one {With # thing inside} other {With # things inside}}"
-msgstr "{count, plural, one {Mit # Sache darin} other {Mit # Sachen darin}}"
+msgstr "{count, plural, one {Mit # Gegenstand darin} other {Mit # Gegenständen darin}}"
 
 #: src/assistant/confirm-card.tsx
 msgid "{count} ×"
@@ -1615,6 +1629,10 @@ msgstr "{done} von {total} erledigt"
 #: src/components/documents/subject-paperwork.tsx
 msgid "{earlier, plural, one {# earlier term} other {# earlier terms}}"
 msgstr "{earlier, plural, one {# frühere Laufzeit} other {# frühere Laufzeiten}}"
+
+#: src/components/things/overview.tsx
+msgid "{empty, plural, one {{count} more field for this type is empty. Edit to fill it in.} other {{count} more fields for this type are empty. Edit to fill them in.}}"
+msgstr "{empty, plural, one {{count} weiteres Feld dieses Typs ist leer. Zum Ausfüllen bearbeiten.} other {{count} weitere Felder dieses Typs sind leer. Zum Ausfüllen bearbeiten.}}"
 
 #: src/components/hints/tour-keep.tsx
 msgid "{failures, plural, one {# added item couldn't be removed. Check your connection and try Discard again, or Keep it.} other {# added items couldn't be removed. Check your connection and try Discard again, or Keep them.}}"
@@ -1738,6 +1756,10 @@ msgstr "{label}: alle von {summary}"
 msgid "{label}: not {summary}"
 msgstr "{label}: nicht {summary}"
 
+#: src/components/markdown/markdown-field.tsx
+msgid "{label}: write or preview"
+msgstr "{label}: Schreiben oder Vorschau"
+
 #: src/components/import/archive-run.tsx
 msgid "{labels, plural, one {# old Homebox label opens its thing here now.} other {# old Homebox labels open their things here now.}}"
 msgstr "{labels, plural, one {# altes Homebox-Etikett öffnet seinen Gegenstand jetzt hier.} other {# alte Homebox-Etiketten öffnen ihre Gegenstände jetzt hier.}}"
@@ -1846,13 +1868,21 @@ msgstr "{months, plural, one {Jeden Monat gezählt} other {Alle # Monate gezähl
 msgid "{months, plural, one {Every {every} or # month} other {Every {every} or # months}}"
 msgstr "{months, plural, one {Alle {every} oder jeden Monat} other {Alle {every} oder alle # Monate}}"
 
+#: src/components/inbox/item-card.tsx
+msgid "{more, plural, one {{moreCount} more field on its page} other {{moreCount} more fields on its page}}"
+msgstr "{more, plural, one {{moreCount} weiteres Feld auf seiner Seite} other {{moreCount} weitere Felder auf seiner Seite}}"
+
+#: src/components/history/undo.ts
+msgid "{more, plural, one {{shown} and # more} other {{shown} and # more}}"
+msgstr "{more, plural, one {{shown} und # weiterer} other {{shown} und # weitere}}"
+
 #: src/components/registries/icon-picker.tsx
 msgid "{more, plural, one {# more icon matches. Type more to narrow.} other {# more icons match. Type more to narrow.}}"
 msgstr "{more, plural, one {# weiteres Symbol passt. Tippe mehr, um einzugrenzen.} other {# weitere Symbole passen. Tippe mehr, um einzugrenzen.}}"
 
 #: src/graph/graph-view.tsx
 msgid "{more, plural, one {# more thing is counted in its place but not drawn.} other {# more things are counted in their places but not drawn.}}"
-msgstr "{more, plural, one {# weitere Sache ist an ihrem Ort gezählt, aber nicht gezeichnet.} other {# weitere Sachen sind an ihren Orten gezählt, aber nicht gezeichnet.}}"
+msgstr "{more, plural, one {# weiterer Gegenstand ist an seinem Ort gezählt, aber nicht gezeichnet.} other {# weitere Gegenstände sind an ihren Orten gezählt, aber nicht gezeichnet.}}"
 
 #: src/components/labels/batch-summary.ts
 msgid "{more, plural, one {# more} other {# more}}"
@@ -1906,7 +1936,7 @@ msgstr "{n, plural, one {# ausgewählt} other {# ausgewählt}}"
 
 #: src/map/card.tsx
 msgid "{n, plural, one {# thing inside} other {# things inside}}"
-msgstr "{n, plural, one {# Ding darin} other {# Dinge darin}}"
+msgstr "{n, plural, one {# Gegenstand darin} other {# Gegenstände darin}}"
 
 #: src/components/counts.tsx
 #: src/components/places/tree.tsx
@@ -1952,7 +1982,7 @@ msgstr "{n, plural, one {# Foto wird benannt} other {# Fotos werden benannt}}"
 
 #: src/components/things/selection-bar.tsx
 msgid "{n, plural, one {Picked up # thing} other {Picked up # things}}"
-msgstr "{n, plural, one {# Ding mitgenommen} other {# Dinge mitgenommen}}"
+msgstr "{n, plural, one {# Gegenstand mitgenommen} other {# Gegenstände mitgenommen}}"
 
 #: src/map/put-on.tsx
 msgid "{n, plural, one {Put # on it} other {Put # on it}}"
@@ -1960,7 +1990,7 @@ msgstr "{n, plural, one {# daraufstellen} other {# daraufstellen}}"
 
 #: src/components/scan/scan-screen.tsx
 msgid "{n, plural, one {Put the thing you're carrying here?} other {Put the # things you're carrying here?}}"
-msgstr "{n, plural, one {Das Ding, das du dabeihast, hier ablegen?} other {Die # Dinge, die du dabeihast, hier ablegen?}}"
+msgstr "{n, plural, one {Den Gegenstand, den du dabeihast, hier ablegen?} other {Die # Gegenstände, die du dabeihast, hier ablegen?}}"
 
 #: src/components/capture/room-tray.tsx
 msgid "{n, plural, one {Send # photo} other {Send # photos}}"
@@ -2129,6 +2159,10 @@ msgstr "{name}, bei {person}"
 msgid "{name}: {0}"
 msgstr "{name}: {0}"
 
+#: src/components/places/compartments.tsx
+msgid "{name}: {what}"
+msgstr "{name}: {what}"
+
 #: src/components/boxcheck/count-stepper.tsx
 msgid "{name}: how many you found, out of {total}"
 msgstr "{name}: wie viele du gefunden hast, von {total}"
@@ -2148,7 +2182,7 @@ msgstr "{nudgeDays, plural, one {Kept erinnert dich nach # Tag.} other {Kept eri
 
 #: src/components/inbox/room-review.tsx
 msgid "{objects, plural, one {Photo {photo}: # thing} other {Photo {photo}: # things}}"
-msgstr "{objects, plural, one {Foto {photo}: # Ding} other {Foto {photo}: # Dinge}}"
+msgstr "{objects, plural, one {Foto {photo}: # Gegenstand} other {Foto {photo}: # Gegenstände}}"
 
 #: src/components/labels/batch-builder.tsx
 msgid "{other, plural, one {# can't be labelled here: it is in the trash or in another location.} other {# can't be labelled here: they are in the trash or in another location.}}"
@@ -2180,7 +2214,7 @@ msgstr "zu {pct} % voll"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "{pct}% of things here have labels."
-msgstr "{pct} % der Dinge hier haben ein Etikett."
+msgstr "{pct} % der Gegenstände hier haben ein Etikett."
 
 #: src/components/labels/batch-builder.tsx
 msgid "{pending, plural, one {# is waiting to sync: its ID is still pending.} other {# are waiting to sync: their IDs are still pending.}}"
@@ -2188,7 +2222,7 @@ msgstr "{pending, plural, one {# wartet auf die Synchronisierung: Seine ID steht
 
 #: src/components/labels/batch-builder.tsx
 msgid "{pending, plural, one {# thing was left out: its ID is still pending.} other {# things were left out: their IDs are still pending.}}"
-msgstr "{pending, plural, one {# Ding wurde ausgelassen: seine ID steht noch aus.} other {# Dinge wurden ausgelassen: ihre IDs stehen noch aus.}}"
+msgstr "{pending, plural, one {# Gegenstand wurde ausgelassen: seine ID steht noch aus.} other {# Gegenstände wurden ausgelassen: ihre IDs stehen noch aus.}}"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "{person} signs in with the username below and this one-time code, then chooses their own password. You never see it. The code works once, for 30 minutes."
@@ -2269,9 +2303,17 @@ msgstr "Einladung als {role}"
 msgid "{role} until {until}"
 msgstr "{role} bis {until}"
 
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# drawer} other {# drawers}}"
+msgstr "{rows, plural, one {# Schublade} other {# Schubladen}}"
+
 #: src/components/import/mapping-step.tsx
 msgid "{rows, plural, one {# row. Say what each column is; the guesses come from the headers.} other {# rows. Say what each column is; the guesses come from the headers.}}"
 msgstr "{rows, plural, one {# Zeile. Sag, was jede Spalte ist; die Vorschläge kommen aus den Überschriften.} other {# Zeilen. Sag, was jede Spalte ist; die Vorschläge kommen aus den Überschriften.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{rows, plural, one {# shelf} other {# shelves}}"
+msgstr "{rows, plural, one {# Fachboden} other {# Fachböden}}"
 
 #: src/components/connections/oauth-apps.tsx
 msgid "{scope}, <0>{where}</0>, allowed {granted}, not used yet"
@@ -2348,7 +2390,7 @@ msgstr "{things, plural, one {# Gegenstand} other {# Gegenstände}}"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "{things, plural, one {Import # thing} other {Import # things}}"
-msgstr "{things, plural, one {# Ding importieren} other {# Dinge importieren}}"
+msgstr "{things, plural, one {# Gegenstand importieren} other {# Gegenstände importieren}}"
 
 #. placeholder {0}: row.subject.name
 #: src/components/paperwork/rows.tsx
@@ -2421,7 +2463,7 @@ msgstr "{unpriced, plural, one {# Kauf hat keinen Betrag und fehlt in den Summen
 
 #: src/routes/_app/labels.tsx
 msgid "{unprinted, plural, one {# thing has no printed label} other {# things have no printed label}}"
-msgstr "{unprinted, plural, one {# Ding ohne gedrucktes Etikett} other {# Dinge ohne gedrucktes Etikett}}"
+msgstr "{unprinted, plural, one {# Gegenstand ohne gedrucktes Etikett} other {# Gegenstände ohne gedrucktes Etikett}}"
 
 #: src/components/notification-bell.tsx
 msgid "{unread, plural, one {# unread notification} other {# unread notifications}}"
@@ -2434,6 +2476,10 @@ msgstr "{unreadText} ungelesen"
 #: src/components/sign-out.tsx
 msgid "{unsynced, plural, one {# capture hasn't synced. Signing out deletes it.} other {# captures haven't synced. Signing out deletes them.}}"
 msgstr "{unsynced, plural, one {# Erfassung ist nicht synchronisiert. Abmelden löscht sie.} other {# Erfassungen sind nicht synchronisiert. Abmelden löscht sie.}}"
+
+#: src/assistant/confirm-card.tsx
+msgid "{up} up"
+msgstr "{up} hoch"
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
@@ -2743,7 +2789,7 @@ msgstr "<0>{0}</0>, wo es war"
 #. placeholder {0}: names(plan.containerTypes.map((y) => typeName(y.name)))
 #: src/components/import/repair.tsx
 msgid "<0>{0}</0>: its things stop opening on an empty Contents tab. One that holds things stays a box."
-msgstr "<0>{0}</0>: seine Dinge öffnen nicht mehr mit einem leeren Inhalt-Tab. Eines, das Dinge enthält, bleibt eine Kiste."
+msgstr "<0>{0}</0>: seine Gegenstände öffnen nicht mehr mit einem leeren Inhalt-Tab. Einer, der Gegenstände enthält, bleibt eine Kiste."
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "<0>{entity}</0> was trashed by <1>{by}</1>."
@@ -2899,7 +2945,7 @@ msgstr "<0>{who}</0> hat deine E-Mail-Adresse nicht bestätigt, daher kann Kept 
 
 #: src/components/scan/legacy-picker.tsx
 msgid "<0>Asset {legacy}</0> is on more than one thing you brought from Homebox. Pick the one in your hands."
-msgstr "<0>Asset {legacy}</0> steht auf mehr als einem Ding aus Homebox. Wähle das, das du in der Hand hast."
+msgstr "<0>Asset {legacy}</0> steht auf mehr als einem Gegenstand aus Homebox. Wähle den, den du in der Hand hast."
 
 #. placeholder {0}: tokens(a.tokensTypical)
 #: src/components/ai/what-uses-ai.tsx
@@ -2988,7 +3034,7 @@ msgstr "Ein größerer Sprung, als möglich ist"
 
 #: src/components/lending/borrow-sheet.tsx
 msgid "A borrowed thing"
-msgstr "Ein geliehenes Ding"
+msgstr "Ein geliehener Gegenstand"
 
 #: src/components/capture/place-chip.tsx
 #: src/components/capture/recognised.tsx
@@ -3162,6 +3208,7 @@ msgstr "Ein Ordner im Bucket, der mit einem Schrägstrich endet."
 msgid "A former member"
 msgstr "Ein ehemaliges Mitglied"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "A grid is 1 to {side} across and up, at most {most} cubes; shelves and drawers 1 to {count}."
 msgstr "Ein Raster hat 1 bis {side} in Breite und Höhe, höchstens {most} Fächer; Regalböden und Schubladen 1 bis {count}."
@@ -3539,11 +3586,11 @@ msgstr "Ein Bericht fasst höchstens {max} Gegenstände. Wähle Orte, Typen oder
 
 #: src/routes/_app/reports.$kind.tsx
 msgid "A report of your things with their prices, values and receipts, and a pack of the originals to send with a claim."
-msgstr "Ein Bericht über Ihre Dinge mit Preisen, Werten und Belegen, und ein Paket der Originale für eine Schadensmeldung."
+msgstr "Ein Bericht über Ihre Gegenstände mit Preisen, Werten und Belegen, und ein Paket der Originale für eine Schadensmeldung."
 
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
-msgstr "Ein Raum lässt sich nicht verschieben; scanne Sachen oder Kisten"
+msgstr "Ein Raum lässt sich nicht verschieben; scanne Gegenstände oder Kisten"
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -3635,7 +3682,7 @@ msgstr "Ein kleinerer QR-Code. Scanne ihn mit dem Scanner von Kept."
 
 #: src/components/import/labels.ts
 msgid "A sold date with no buyer or price isn't a sale: it stays in use, with the date in its notes."
-msgstr "Ein Verkaufsdatum ohne Käufer und Preis ist kein Verkauf: Das Ding bleibt in Gebrauch, das Datum steht in seinen Notizen."
+msgstr "Ein Verkaufsdatum ohne Käufer und Preis ist kein Verkauf: Der Gegenstand bleibt in Gebrauch, das Datum steht in seinen Notizen."
 
 #: src/components/import/source-step.tsx
 msgid "A spreadsheet (CSV)"
@@ -3663,32 +3710,32 @@ msgstr "Ein Gegenstand kann nicht in sich selbst liegen."
 
 #: src/components/webhooks/words.tsx
 msgid "A thing comes back from Trash"
-msgstr "Ein Ding kommt aus dem Papierkorb zurück"
+msgstr "Ein Gegenstand kommt aus dem Papierkorb zurück"
 
 #: src/components/webhooks/words.tsx
 msgid "A thing goes to Trash"
-msgstr "Ein Ding kommt in den Papierkorb"
+msgstr "Ein Gegenstand kommt in den Papierkorb"
 
 #: src/components/webhooks/words.tsx
 msgid "A thing is added"
-msgstr "Ein Ding wird hinzugefügt"
+msgstr "Ein Gegenstand wird hinzugefügt"
 
 #: src/components/webhooks/words.tsx
 msgid "A thing is changed"
-msgstr "Ein Ding wird geändert"
+msgstr "Ein Gegenstand wird geändert"
 
 #: src/components/webhooks/words.tsx
 msgid "A thing is moved"
-msgstr "Ein Ding wird verschoben"
+msgstr "Ein Gegenstand wird verschoben"
 
 #: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 msgid "A thing needs a name."
-msgstr "Ein Ding braucht einen Namen."
+msgstr "Ein Gegenstand braucht einen Namen."
 
 #: src/components/webhooks/words.tsx
 msgid "A thing's state changes, such as lost or sold"
-msgstr "Der Zustand eines Dings ändert sich, etwa verloren oder verkauft"
+msgstr "Der Zustand eines Gegenstands ändert sich, etwa verloren oder verkauft"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
@@ -3698,12 +3745,12 @@ msgid "A to Z"
 msgstr "A bis Z"
 
 #: src/components/places/sub-places.tsx
-msgid "A to Z, numbers in order. Floors keep the order they were made in."
-msgstr "A bis Z, Zahlen der Reihe nach. Etagen behalten die Reihenfolge, in der sie angelegt wurden."
+msgid "A to Z, numbers in order. Floors come first, in their own order."
+msgstr "A bis Z, Zahlen der Reihe nach. Etagen kommen zuerst, in ihrer eigenen Reihenfolge."
 
 #: src/components/connections/tokens.tsx
 msgid "A token lets an app such as Claude Desktop, or a Shortcut on your phone, find and add your things. Make one for each app, limited to the locations it needs."
-msgstr "Ein Token lässt eine App wie Claude Desktop oder einen Kurzbefehl auf deinem Telefon deine Dinge finden und hinzufügen. Erstelle eins pro App, beschränkt auf die Orte, die sie braucht."
+msgstr "Ein Token lässt eine App wie Claude Desktop oder einen Kurzbefehl auf deinem Telefon deine Gegenstände finden und hinzufügen. Erstelle eins pro App, beschränkt auf die Orte, die sie braucht."
 
 #: src/components/connections/token-create.tsx
 msgid "A token starts with one location. Add another only if the app needs both."
@@ -3711,7 +3758,7 @@ msgstr "Ein Token beginnt mit einem Ort. Füge einen weiteren nur hinzu, wenn di
 
 #: src/components/connections/token-create.tsx
 msgid "A token that can change things in <0>{picks}</0> lets an app move things between them, so people in one could see what came from the other. Make one token per location unless you mean that."
-msgstr "Ein Token, das Dinge in <0>{picks}</0> ändern darf, lässt eine App Dinge zwischen ihnen verschieben, sodass Leute an einem Ort sehen könnten, was vom anderen kam. Erstelle ein Token pro Ort, außer du willst genau das."
+msgstr "Ein Token, das Gegenstände in <0>{picks}</0> ändern darf, lässt eine App Gegenstände zwischen ihnen verschieben, sodass Leute an einem Ort sehen könnten, was vom anderen kam. Erstelle ein Token pro Ort, außer du willst genau das."
 
 #: src/components/history/labels.ts
 msgid "a type"
@@ -3759,7 +3806,7 @@ msgstr "ein Händler"
 
 #: src/components/warranties/warranties-section.tsx
 msgid "A warranty covers one thing: split this one first to add one."
-msgstr "Eine Garantie deckt ein einzelnes Ding: Teile dieses zuerst, um eine hinzuzufügen."
+msgstr "Eine Garantie deckt einen einzelnen Gegenstand: Teile diesen zuerst, um eine hinzuzufügen."
 
 #: src/components/warranties/warranty-sheet.tsx
 msgid "A warranty needs a start date."
@@ -3910,6 +3957,7 @@ msgstr "Kontoweit"
 msgid "Acquired from"
 msgstr "Erworben von"
 
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Across"
 msgstr "Breit"
@@ -4188,7 +4236,7 @@ msgstr "Hinzufügen als"
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Add as a new thing"
-msgstr "Als neues Ding hinzufügen"
+msgstr "Als neuen Gegenstand hinzufügen"
 
 #: src/components/inbox/room-review.tsx
 msgid "Add as a place"
@@ -4254,7 +4302,7 @@ msgstr "Füge einen unter Anmeldung und Sicherheit hinzu"
 
 #: src/components/webhooks/list.tsx
 msgid "Add one to tell a home server, Home Assistant or a script when a thing is added, moved or changed in this location."
-msgstr "Füge einen hinzu, um einem Heimserver, Home Assistant oder einem Skript zu melden, wenn an diesem Ort ein Ding hinzugefügt, verschoben oder geändert wird."
+msgstr "Füge einen hinzu, um einem Heimserver, Home Assistant oder einem Skript zu melden, wenn an diesem Ort ein Gegenstand hinzugefügt, verschoben oder geändert wird."
 
 #: src/components/money/exchange-rates.tsx
 msgid "Add one when you want totals in several currencies turned into one, like USD to EGP."
@@ -4350,7 +4398,7 @@ msgstr "Füge die Räume und Plätze hinzu, an denen du Gegenstände aufbewahrst
 
 #: src/components/inbox/room-review.tsx
 msgid "Add them as places in <0>{name}</0>, so things can go in them."
-msgstr "Füge sie als Orte in <0>{name}</0> hinzu, damit Dinge hineinkommen können."
+msgstr "Füge sie als Orte in <0>{name}</0> hinzu, damit Gegenstände hineinkommen können."
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Add them to"
@@ -4438,7 +4486,7 @@ msgstr "3 Gegenstände hinzugefügt"
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Added a new thing"
-msgstr "Neues Ding hinzugefügt"
+msgstr "Neuer Gegenstand hinzugefügt"
 
 #: src/components/history/labels.ts
 msgid "Added a notification channel"
@@ -4808,7 +4856,7 @@ msgstr "Alle {0}"
 
 #: src/components/import/progress-step.tsx
 msgid "All {rows} rows are done. Rows that were skipped in the check were left out; cells kept as text are in each thing's notes."
-msgstr "Alle {rows} Zeilen sind fertig. Beim Prüfen übersprungene Zeilen wurden ausgelassen; als Text behaltene Zellen stehen in den Notizen jedes Dings."
+msgstr "Alle {rows} Zeilen sind fertig. Beim Prüfen übersprungene Zeilen wurden ausgelassen; als Text behaltene Zellen stehen in den Notizen jedes Gegenstands."
 
 #: src/components/home/recent-activity.tsx
 msgid "All activity"
@@ -4925,6 +4973,7 @@ msgstr "Bereits ausgepackt."
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Also called"
 msgstr "Auch genannt"
@@ -4943,7 +4992,7 @@ msgstr "Außerdem seit <0>{from}</0>:"
 
 #: src/components/templates/template-sheet.tsx
 msgid "Also the new thing's name, until you type one."
-msgstr "Auch der Name des neuen Dings, bis du einen eingibst."
+msgstr "Auch der Name des neuen Gegenstands, bis du einen eingibst."
 
 #: src/components/reports/insurance-report.tsx
 msgid "Also total in (optional)"
@@ -5184,6 +5233,7 @@ msgid "Applies to every location, ones you add later too. Pick a location to cha
 msgstr "Gilt für jeden Ort, auch für später hinzugefügte. Wähle einen Ort, um es nur dort zu ändern."
 
 #: src/components/filters/panel.tsx
+#: src/components/places/compartments.tsx
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -5520,6 +5570,22 @@ msgstr "Höchstens 500 Zeichen."
 msgid "At most 80 characters."
 msgstr "Höchstens 80 Zeichen."
 
+#: src/components/places/compartments.tsx
+msgid "At the bottom"
+msgstr "Unten"
+
+#: src/components/places/compartments.tsx
+msgid "At the left"
+msgstr "Links"
+
+#: src/components/places/compartments.tsx
+msgid "At the right"
+msgstr "Rechts"
+
+#: src/components/places/compartments.tsx
+msgid "At the top"
+msgstr "Oben"
+
 #. placeholder {0}: p.cost.map((c) => approx(c.amount, c.currency)).join(' + ')
 #. placeholder {1}: p.calls
 #: src/components/ai/what-uses-ai.tsx
@@ -5551,7 +5617,7 @@ msgstr "An einen vorhandenen Ort hängen"
 
 #: src/components/scan/claim-sheet.tsx
 msgid "Attach to an existing thing"
-msgstr "An ein vorhandenes Ding hängen"
+msgstr "An einen vorhandenen Gegenstand hängen"
 
 #: src/components/history/labels.ts
 msgid "Attached a file to {name}"
@@ -5755,6 +5821,7 @@ msgstr "Balkon, Flur, Abstellraum"
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/scan/barcode-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -5809,6 +5876,7 @@ msgstr "Vor dem Upgrade"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 msgid "Belongs to"
@@ -5835,14 +5903,11 @@ msgstr "Neben den Schienen (0 HE)"
 msgid "Best match first"
 msgstr "Beste Treffer zuerst"
 
-#. placeholder {0}: fmt.num(MAX_PORT)
-#. placeholder {0}: fmt.num(thing.quantity - 1)
-#. placeholder {0}: fmt.num(thing.quantity)
 #: src/components/lending/lend-sheet.tsx
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/things/split-sheet.tsx
-msgid "Between 1 and {0}."
-msgstr "Zwischen 1 und {0}."
+msgid "Between {min} and {max}."
+msgstr "Zwischen {min} und {max}."
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
@@ -5941,7 +6006,7 @@ msgstr "Ausgeliehen bekommen"
 
 #: src/components/places/add-here-sheet.tsx
 msgid "Borrowed thing"
-msgstr "Geliehenes Ding"
+msgstr "Geliehener Gegenstand"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Bot token"
@@ -6381,6 +6446,7 @@ msgid "Came back from {person}, {condition}"
 msgstr "Von {person} zurück, {condition}"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Came from"
 msgstr "Herkunft"
@@ -6741,6 +6807,10 @@ msgstr "Bestandsänderung"
 msgid "Change kind"
 msgstr "Art ändern"
 
+#: src/components/places/compartments.tsx
+msgid "Change layout…"
+msgstr "Aufteilung ändern…"
+
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Change lifecycle"
 msgstr "Status ändern"
@@ -6785,6 +6855,10 @@ msgstr "Rückgabedatum ändern"
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "Change the kind of {0}"
 msgstr "Art von {0} ändern"
+
+#: src/components/places/compartments.tsx
+msgid "Change the layout of {unit}"
+msgstr "Aufteilung von {unit} ändern"
 
 #: src/components/ai/caps.tsx
 msgid "Change the limit"
@@ -6944,6 +7018,14 @@ msgstr "Übergabe geändert"
 #: src/components/history/labels.ts
 msgid "Changed the kind of {name}: {from} → {to}"
 msgstr "Art von {name} geändert: {from} → {to}"
+
+#: src/components/history/labels.ts
+msgid "Changed the layout of {name}"
+msgstr "Aufteilung von {name} geändert"
+
+#: src/components/places/compartments.tsx
+msgid "Changed the layout of {unit}"
+msgstr "Aufteilung von {unit} geändert"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"
@@ -7298,7 +7380,7 @@ msgstr "Fotos auswählen"
 
 #: src/components/places/sub-places.tsx
 msgid "Choose places inside <0>{name}</0> to turn into boxes. A box is a thing: it moves with everything in it. Each keeps its ID, its label and what's in it, and one Undo turns them all back."
-msgstr "Wähle Orte in <0>{name}</0>, die zu Kisten werden sollen. Eine Kiste ist ein Ding: Sie wird mit allem darin bewegt. Jede behält ihre ID, ihr Etikett und ihren Inhalt, und ein einziges Rückgängig macht alle wieder zu Orten."
+msgstr "Wähle Orte in <0>{name}</0>, die zu Kisten werden sollen. Eine Kiste ist ein Gegenstand: Sie wird mit allem darin bewegt. Jede behält ihre ID, ihr Etikett und ihren Inhalt, und ein einziges Rückgängig macht alle wieder zu Orten."
 
 #: src/routes/_app/p.$id.tsx
 msgid "Choose places inside it; one Undo turns them all back"
@@ -7359,7 +7441,7 @@ msgstr "Wähle das Geschäft."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose the thing each linked line is."
-msgstr "Wähle für jede verknüpfte Zeile das Ding."
+msgstr "Wähle für jede verknüpfte Zeile den Gegenstand."
 
 #: src/components/tags/tag-page.tsx
 #: src/components/things/selection-bar.tsx
@@ -7413,7 +7495,7 @@ msgstr "Wähle zuerst, wohin importiert wird."
 
 #: src/components/import/mapping-step.tsx
 msgid "Choose which column is the name: every thing needs one."
-msgstr "Wähl die Spalte für den Namen: jedes Ding braucht einen."
+msgstr "Wähl die Spalte für den Namen: jeder Gegenstand braucht einen."
 
 #: src/components/history/labels.ts
 msgid "Chose where an import goes"
@@ -7694,6 +7776,10 @@ msgstr "Spalte {n}"
 msgid "Columns"
 msgstr "Spalten"
 
+#: src/components/places/compartments.tsx
+msgid "Columns taken out"
+msgstr "Entfernte Spalten"
+
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
 msgstr "Kommt an, mit einer Notiz"
@@ -7731,6 +7817,10 @@ msgstr "Namen der Fächer"
 #: src/map/card.tsx
 msgid "Compartments"
 msgstr "Fächer"
+
+#: src/components/places/compartments.tsx
+msgid "Compartments after the change"
+msgstr "Fächer nach der Änderung"
 
 #: src/components/places/compartments.tsx
 msgid "Compartments after turning"
@@ -7787,6 +7877,7 @@ msgstr "Beton"
 #: src/components/condition/report-screen.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sharelinks/shared-view.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
@@ -8970,7 +9061,11 @@ msgstr "Link erstellen"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Create a new thing from this line"
-msgstr "Aus dieser Zeile ein neues Ding anlegen"
+msgstr "Aus dieser Zeile einen neuen Gegenstand anlegen"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Erstelle einen Kurzbefehl namens <0>{name}</0>. Jede Website kann ihn starten. Beginnt die Kurzbefehleingabe nicht mit <1>{prefix}</1>, stoppe den Kurzbefehl. Andernfalls wähle in Toolbox Pro für Scan NFC (TBP) die Optionen Write und URI und als Wert die Kurzbefehleingabe."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -9050,6 +9145,8 @@ msgstr "Fachregal {across} × {up}"
 msgid "Cube storage"
 msgstr "Würfelregal"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Cubes"
 msgstr "Fächer"
@@ -9549,6 +9646,7 @@ msgstr "Zerstört"
 msgid "Detailed models"
 msgstr "Detaillierte Modelle"
 
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-fields.tsx
 #: src/components/things/overview.tsx
 #: src/components/things/thing-screen.tsx
@@ -10074,9 +10172,17 @@ msgstr "Nur Entwürfe"
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
 msgstr "Entwürfe ohne Namen oder mit zu bestätigenden Werten bleiben zur Prüfung."
 
+#: src/components/places/sub-places.tsx
+msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
+msgstr "Zieh eine Etage oder verschieb sie nach oben oder unten. Die erste ist auf der Karte das Erdgeschoss; die anderen Orte hier bleiben A bis Z."
+
+#: src/components/places/sub-places.tsx
+msgid "Drag a place, or move it up or down. Back to A to Z keeps this order for next time."
+msgstr "Zieh einen Ort oder verschieb ihn nach oben oder unten. Zurück zu A bis Z behält diese Reihenfolge für das nächste Mal."
+
 #: src/map/map-view.tsx
 msgid "Drag anything to move it. Drop small things on a counter, desk, shelf or box; wall things go on the nearest wall. To move a room, hold its floor, then drag. Drag its amber corner to resize it."
-msgstr "Ziehen Sie etwas, um es zu verschieben. Kleine Dinge lassen sich auf eine Arbeitsfläche, einen Schreibtisch, ein Regal oder eine Kiste legen; Dinge für die Wand kommen an die nächste Wand. Um einen Raum zu verschieben, halten Sie seinen Boden gedrückt und ziehen Sie dann. Ziehen Sie seine bernsteinfarbene Ecke, um ihn zu vergrößern oder zu verkleinern."
+msgstr "Ziehen Sie etwas, um es zu verschieben. Kleine Gegenstände lassen sich auf eine Arbeitsfläche, einen Schreibtisch, ein Regal oder eine Kiste legen; Gegenstände für die Wand kommen an die nächste Wand. Um einen Raum zu verschieben, halten Sie seinen Boden gedrückt und ziehen Sie dann. Ziehen Sie seine bernsteinfarbene Ecke, um ihn zu vergrößern oder zu verkleinern."
 
 #: src/components/places/rack.tsx
 msgid "Drag gear onto free units, or press Move, then the up and down arrows and Enter."
@@ -10106,6 +10212,8 @@ msgstr "Schublade"
 msgid "Drawer {n}"
 msgstr "Schublade {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 msgid "Drawers"
@@ -10274,9 +10382,17 @@ msgstr "Jeder Export bleibt hier sieben Tage, nachdem er fertig ist."
 msgid "Each gets the number and code of where it now stands, top left first. An old code opens the compartment now in its place; printed labels stay with theirs."
 msgstr "Jedes Fach bekommt die Nummer und den Code der Stelle, an der es jetzt steht, oben links zuerst. Ein alter Code öffnet das Fach, das jetzt an seiner Stelle ist; gedruckte Etiketten bleiben bei ihrem Fach."
 
+#: src/components/places/compartments.tsx
+msgid "Each gets the number and code of where it now stands, top left first. Printed labels stay with theirs; a code whose place is gone is freed."
+msgstr "Jedes bekommt Nummer und Code der Stelle, an der es jetzt steht, oben links zuerst. Gedruckte Etiketten bleiben bei ihrem; ein Code, dessen Stelle wegfällt, wird frei."
+
 #: src/components/hints/hint-copy.ts
 msgid "Each home, garage or office you keep. Open one to see what's in it."
 msgstr "Jedes Zuhause, jede Garage, jedes Büro. Öffne eines, um zu sehen, was darin ist."
+
+#: src/components/places/compartments.tsx
+msgid "Each keeps its number, name and codes; new ones are numbered after them."
+msgstr "Jedes behält Nummer, Name und Codes; neue werden danach nummeriert."
 
 #: src/components/lending/lend-sheet.tsx
 msgid "Each keeps its own record. Something already lent or in repair stays here."
@@ -10304,7 +10420,7 @@ msgstr "KI jedes Ortes"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI provider indexes its things and each search, and that location pays. A location whose provider has no embeddings model searches by words only."
-msgstr "Der KI-Anbieter jedes Ortes indexiert dessen Dinge und jede Suche, und dieser Ort zahlt. Ein Ort, dessen Anbieter kein Embedding-Modell hat, sucht nur nach Wörtern."
+msgstr "Der KI-Anbieter jedes Ortes indexiert dessen Gegenstände und jede Suche, und dieser Ort zahlt. Ein Ort, dessen Anbieter kein Embedding-Modell hat, sucht nur nach Wörtern."
 
 #: src/components/webhooks/edit.tsx
 msgid "Each message carries ids and the names of the fields that changed, never names, places or values. Your server fetches what it needs with its own token."
@@ -10540,6 +10656,11 @@ msgid "Emailed to you: the whole location, with photos, as it is that day. Stop 
 msgstr "Per E-Mail an dich: der ganze Standort mit Fotos, so wie er an dem Tag ist. Beenden unter Einstellungen → Profil → Benachrichtigungen."
 
 #: src/components/history/timeline.tsx
+msgid "empty"
+msgstr "leer"
+
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
 msgid "empty"
 msgstr "leer"
 
@@ -11202,6 +11323,7 @@ msgstr "Abgelaufen, frag noch einmal"
 #: src/assistant/confirm-card.tsx
 #: src/components/connections/token-create.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 #: src/components/things/overview.tsx
 #: src/map/card.tsx
@@ -11622,11 +11744,11 @@ msgstr "Gegenstand suchen"
 #. placeholder {0}: r.name
 #: src/map/card.tsx
 msgid "Find a thing in {0}"
-msgstr "Ein Ding in {0} finden"
+msgstr "Einen Gegenstand in {0} finden"
 
 #: src/map/whats-in.tsx
 msgid "Find a thing or a short ID"
-msgstr "Ding oder Kurz-ID finden"
+msgstr "Gegenstand oder Kurz-ID finden"
 
 #: src/map/put-on.tsx
 msgid "Find a thing to add"
@@ -11634,7 +11756,7 @@ msgstr "Etwas zum Hinzufügen suchen"
 
 #: src/map/card.tsx
 msgid "Find a thing to put on the map"
-msgstr "Ein Ding für die Karte finden"
+msgstr "Einen Gegenstand für die Karte finden"
 
 #: src/components/filters/registry.tsx
 msgid "Find a type"
@@ -11671,19 +11793,19 @@ msgstr "In {0} suchen"
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Find several things in a photo"
-msgstr "Mehrere Dinge auf einem Foto finden"
+msgstr "Mehrere Gegenstände auf einem Foto finden"
 
 #: src/components/connections/words.tsx
 msgid "Find things and add, move or change them. Never delete or see secret fields."
-msgstr "Dinge finden und hinzufügen, verschieben oder ändern. Nie löschen oder geheime Felder sehen."
+msgstr "Gegenstände finden und hinzufügen, verschieben oder ändern. Nie löschen oder geheime Felder sehen."
 
 #: src/components/connections/words.tsx
 msgid "Find things and read what's recorded. No changes, no secret fields."
-msgstr "Dinge finden und lesen, was erfasst ist. Keine Änderungen, keine geheimen Felder."
+msgstr "Gegenstände finden und lesen, was erfasst ist. Keine Änderungen, keine geheimen Felder."
 
 #: src/components/home/quick-log.tsx
 msgid "Finding things with a meter"
-msgstr "Dinge mit Zähler werden gesucht"
+msgstr "Gegenstände mit Zähler werden gesucht"
 
 #: src/components/capture/reading-target.tsx
 msgid "Finding things with a meter…"
@@ -11726,7 +11848,7 @@ msgstr "Einrichtung abschließen"
 
 #: src/components/hints/hint-copy.ts
 msgid "Finish shows what was found and what's missing. Missing things stay as they are unless you choose."
-msgstr "Abschließen zeigt, was gefunden wurde und was fehlt. Fehlende Sachen bleiben, wie sie sind, außer du entscheidest es."
+msgstr "Abschließen zeigt, was gefunden wurde und was fehlt. Fehlende Gegenstände bleiben, wie sie sind, außer du entscheidest es."
 
 #: src/components/condition/report-screen.tsx
 msgid "Finish this report?"
@@ -11839,9 +11961,14 @@ msgstr "Grundrisse"
 msgid "Floors"
 msgstr "Etagen"
 
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Floors of {0}"
+msgstr "Etagen von {0}"
+
 #: src/components/hints/hint-copy.ts
 msgid "Floors, rooms, boxes and things as a graph. Pick one for its card, pick it again to go in."
-msgstr "Etagen, Räume, Kisten und Dinge als Graph. Wähle eines für seine Karte, wähle es noch einmal, um hineinzugehen."
+msgstr "Etagen, Räume, Kisten und Gegenstände als Graph. Wähle eines für seine Karte, wähle es noch einmal, um hineinzugehen."
 
 #: src/components/services/labels.ts
 msgid "Fluid"
@@ -12340,7 +12467,7 @@ msgstr "Möbel, die schon damit angelegt wurden, bleiben, wie sie sind."
 
 #: src/components/inbox/room-review.tsx
 msgid "Furniture that holds things"
-msgstr "Möbel, in denen Dinge liegen"
+msgstr "Möbel, in denen Gegenstände liegen"
 
 #: src/components/places/add-here-sheet.tsx
 msgid "Furniture with compartments…"
@@ -13209,6 +13336,10 @@ msgstr "Falls dieses Telefon verloren geht"
 msgid "If you lose your phone, each of these signs you in once. Keep them somewhere other than this phone: a password manager or a printed page."
 msgstr "Wenn du dein Handy verlierst, meldet dich jeder dieser Codes einmal an. Bewahre sie nicht auf diesem Handy auf, sondern z. B. in einem Passwortmanager oder auf einem Ausdruck."
 
+#: src/components/markdown/markdown.tsx
+msgid "Image: <0>{words}</0>"
+msgstr "Bild: <0>{words}</0>"
+
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/usage-charts.tsx
 #: src/components/ai/usage-totals.tsx
@@ -13305,7 +13436,7 @@ msgstr "Wird importiert"
 
 #: src/components/import/stepper.tsx
 msgid "Importing adds things to a location, so it's for its owners and admins. Ask one of them, or import into a location of your own."
-msgstr "Ein Import fügt einem Standort Dinge hinzu, daher ist er für Eigentümer und Admins. Frag eine dieser Personen oder importier in einen eigenen Standort."
+msgstr "Ein Import fügt einem Standort Gegenstände hinzu, daher ist er für Eigentümer und Admins. Frag eine dieser Personen oder importier in einen eigenen Standort."
 
 #: src/components/import/stepper.tsx
 msgid "Importing into {locationName}"
@@ -13521,7 +13652,7 @@ msgstr "Vorfall erfasst"
 
 #: src/components/history/labels.ts
 msgid "Incident's things changed"
-msgstr "Dinge des Vorfalls geändert"
+msgstr "Gegenstände des Vorfalls geändert"
 
 #: src/components/incidents/incidents-screen.tsx
 #: src/components/incidents/lazy.tsx
@@ -13572,7 +13703,7 @@ msgstr "{label} erhöhen"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Indexed {indexed} of {total} things"
-msgstr "{indexed} von {total} Dingen indexiert"
+msgstr "{indexed} von {total} Gegenständen indexiert"
 
 #: src/components/tags/palette.ts
 msgid "Indigo"
@@ -13613,6 +13744,7 @@ msgid "Inside {0}"
 msgstr "In {0}"
 
 #: src/components/history/timeline.tsx
+#: src/components/inbox/item-card.tsx
 #: src/components/things/overview.tsx
 msgid "Inside {insideBox}"
 msgstr "Innen {insideBox}"
@@ -13953,7 +14085,7 @@ msgstr "Das ist schon synchronisiert. Wähl den Raum noch einmal."
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
 msgid "It has already synced. Undo it from the thing's history."
-msgstr "Das ist schon synchronisiert. Mach es im Verlauf des Dings rückgängig."
+msgstr "Das ist schon synchronisiert. Mach es im Verlauf des Gegenstands rückgängig."
 
 #: src/components/things/action-menu.tsx
 msgid "It has meters"
@@ -14100,7 +14232,7 @@ msgstr "er brach vor dem Ende ab"
 
 #: src/components/import/stepper.tsx
 msgid "It stops after the rows it's working on. Things it already imported stay; import the file again later and those rows are skipped."
-msgstr "Er hält nach den Zeilen an, an denen er gerade arbeitet. Schon importierte Dinge bleiben; importierst du die Datei später erneut, werden diese Zeilen übersprungen."
+msgstr "Er hält nach den Zeilen an, an denen er gerade arbeitet. Schon importierte Gegenstände bleiben; importierst du die Datei später erneut, werden diese Zeilen übersprungen."
 
 #: src/components/import/archive-run.tsx
 msgid "It stops after what it's working on. What it already imported stays; import the same export again later and that is skipped."
@@ -14227,6 +14359,10 @@ msgstr "Artikel mit Menge 0"
 msgid "Its compartments"
 msgstr "Seine Fächer"
 
+#: src/components/places/compartments.tsx
+msgid "Its compartments are"
+msgstr "Seine Fächer sind"
+
 #: src/components/things/purchase-sheet.tsx
 msgid "Its date, shop, price and receipts go. The thing stays."
 msgstr "Datum, Geschäft, Preis und Belege werden entfernt. Der Gegenstand bleibt."
@@ -14313,7 +14449,7 @@ msgstr "Seine Bereiche"
 
 #: src/components/import/labels.ts
 msgid "Its tags aren't kept: in Kept only things have tags."
-msgstr "Seine Schlagwörter werden nicht übernommen: In Kept haben nur Dinge Schlagwörter."
+msgstr "Seine Schlagwörter werden nicht übernommen: In Kept haben nur Gegenstände Schlagwörter."
 
 #: src/components/registries/type-editor.tsx
 msgid "Its things move to the type you choose and take its fields; values the other type doesn't have are archived, not lost. Then <0>{name}</0> is gone."
@@ -14337,7 +14473,7 @@ msgstr "Typ, Schlagwörter und Händler werden in die Listen des anderen Standor
 
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "Its values show to everyone who can see the thing, and history keeps them from now on."
-msgstr "Seine Werte sieht jeder, der das Ding sehen kann, und der Verlauf behält sie ab jetzt."
+msgstr "Seine Werte sieht jeder, der den Gegenstand sehen kann, und der Verlauf behält sie ab jetzt."
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Join"
@@ -14410,6 +14546,7 @@ msgstr "Als Titelbild behalten"
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 msgid "Keep at least"
 msgstr "Mindestens behalten"
 
@@ -14746,7 +14883,7 @@ msgstr "Kept schickt dir einen Anmeldelink per E-Mail. Öffne ihn in diesem Brow
 
 #: src/routes/_app/admin.status.tsx
 msgid "Kept encrypts secret fields, AI keys and the backup password with KEPT_SECRET_KEY. If this server and its key are lost together, a backup still restores your things, but not those. Download the recovery kit (or print it with <0>kept admin recovery-kit</0>) and keep it away from this server. Kept asks for this before the first secret, AI key or backup."
-msgstr "Kept verschlüsselt geheime Felder, KI-Schlüssel und das Sicherungspasswort mit KEPT_SECRET_KEY. Gehen dieser Server und sein Schlüssel zusammen verloren, stellt eine Sicherung deine Dinge wieder her, aber nicht diese. Lade das Wiederherstellungskit herunter (oder drucke es mit <0>kept admin recovery-kit</0>) und bewahre es fern von diesem Server auf. Kept fragt danach vor dem ersten Geheimnis, KI-Schlüssel oder der ersten Sicherung."
+msgstr "Kept verschlüsselt geheime Felder, KI-Schlüssel und das Sicherungspasswort mit KEPT_SECRET_KEY. Gehen dieser Server und sein Schlüssel zusammen verloren, stellt eine Sicherung deine Gegenstände wieder her, aber nicht diese. Lade das Wiederherstellungskit herunter (oder drucke es mit <0>kept admin recovery-kit</0>) und bewahre es fern von diesem Server auf. Kept fragt danach vor dem ersten Geheimnis, KI-Schlüssel oder der ersten Sicherung."
 
 #. placeholder {0}: n(call.tokens.estimate)
 #: src/components/ai/call-detail.tsx
@@ -15233,7 +15370,7 @@ msgstr "Etikett dieses Orts"
 
 #: src/map/card.tsx
 msgid "Label of this thing"
-msgstr "Etikett dieses Dings"
+msgstr "Etikett dieses Gegenstands"
 
 #: src/components/ai/labels.ts
 msgid "Label or nameplate"
@@ -15250,7 +15387,7 @@ msgstr "Etikettvorschau"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Label printer, one label per thing"
-msgstr "Etikettendrucker, ein Etikett pro Ding"
+msgstr "Etikettendrucker, ein Etikett pro Gegenstand"
 
 #: src/components/history/labels.ts
 msgid "Label sent to the webhook"
@@ -15544,6 +15681,11 @@ msgstr "Breitengrad"
 msgid "Layout"
 msgstr "Layout"
 
+#: src/assistant/confirm-card.tsx
+msgctxt "compartment"
+msgid "Layout"
+msgstr "Aufteilung"
+
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
 msgid "Lease"
@@ -15578,6 +15720,10 @@ msgstr "Leer lassen, um es zu leeren."
 #: src/components/places/place-size.tsx
 msgid "Leave it empty: each compartment takes its inside from the outside."
 msgstr "Leer lassen: Jedes Fach bekommt seine Innenmaße aus den Außenmaßen."
+
+#: src/components/labels/stock-picker.tsx
+msgid "Leave it off for things that move around. Scanning the label shows where a thing is now."
+msgstr "Lass es aus bei Gegenständen, die oft den Platz wechseln. Ein Scan des Etiketts zeigt, wo ein Gegenstand gerade ist."
 
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
@@ -15917,7 +16063,7 @@ msgstr "Link gesendet"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Link to an existing thing"
-msgstr "Mit vorhandenem Ding verknüpfen"
+msgstr "Mit vorhandenem Gegenstand verknüpfen"
 
 #: src/components/paperless/picker.tsx
 #: src/components/sign-in-methods.tsx
@@ -16829,6 +16975,7 @@ msgstr "Verwaltete und deaktivierte Konten können keine Admins sein."
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/things/edit-form.tsx
 #: src/components/things/labels.ts
 #: src/components/things/overview.tsx
@@ -16967,6 +17114,10 @@ msgstr "Als gestohlen markieren"
 #: src/components/hints/hint-copy.ts
 msgid "Mark what's running low, lent out or due, on the map."
 msgstr "Markiere auf der Karte, was knapp wird, verliehen oder fällig ist."
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Markdown works here: headings, lists, tables, links, bold and italic."
+msgstr "Markdown funktioniert hier: Überschriften, Listen, Tabellen, Links, fett und kursiv."
 
 #: src/components/history/labels.ts
 msgid "Marked {name} as {status}"
@@ -17108,7 +17259,7 @@ msgstr "Mitglieder können {name} wieder nur mit ihrem Passwort öffnen."
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Members can then link a thing or a place to its receipts, manuals and warranty cards in Paperless, without uploading them twice. Kept stores the document's number and title, not the file, unless someone copies it into Kept."
-msgstr "Mitglieder können dann ein Ding oder einen Ort mit seinen Belegen, Anleitungen und Garantiekarten in Paperless verknüpfen, ohne sie doppelt hochzuladen. Kept speichert Nummer und Titel des Dokuments, nicht die Datei, außer jemand kopiert es in Kept."
+msgstr "Mitglieder können dann einen Gegenstand oder einen Ort mit seinen Belegen, Anleitungen und Garantiekarten in Paperless verknüpfen, ohne sie doppelt hochzuladen. Kept speichert Nummer und Titel des Dokuments, nicht die Datei, außer jemand kopiert es in Kept."
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Members joining and leaving"
@@ -17124,7 +17275,7 @@ msgstr "Mitglieder dieser Standorte können damit Möbel anlegen."
 
 #: src/components/templates/template-sheet.tsx
 msgid "Members of these locations can start new things from it."
-msgstr "Mitglieder dieser Standorte können neue Dinge damit beginnen."
+msgstr "Mitglieder dieser Standorte können neue Gegenstände damit beginnen."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Members who haven't set up two-factor or a passkey can't open {name} until they do."
@@ -17218,7 +17369,7 @@ msgstr "zusammengeführt aus <0>{name}</0>"
 
 #: src/components/history/timeline.tsx
 msgid "merged from a thing with no name"
-msgstr "zusammengeführt aus einem Ding ohne Namen"
+msgstr "zusammengeführt aus einem Gegenstand ohne Namen"
 
 #: src/components/places/compartments.tsx
 msgid "Merged into {merged}"
@@ -17322,6 +17473,7 @@ msgstr "Mindestbestand geändert"
 msgid "Missed a fill-up before it"
 msgstr "Davor eine Tankfüllung vergessen"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/fuel/fuel-tab.tsx
 msgid "Missed a fill-up before this one"
 msgstr "Davor eine Tankfüllung vergessen"
@@ -17596,10 +17748,6 @@ msgstr "Foto {n} nach vorn"
 msgid "Move photo {n} later"
 msgstr "Foto {n} nach hinten"
 
-#: src/components/places/sub-places.tsx
-msgid "Move places up or down. Back to A to Z keeps this order for next time."
-msgstr "Orte nach oben oder unten verschieben. Zurück zu A bis Z behält diese Reihenfolge für das nächste Mal."
-
 #: src/components/history/labels.ts
 msgid "Move started"
 msgstr "Umzug begonnen"
@@ -17713,7 +17861,7 @@ msgstr "{room} nach rechts verschoben."
 msgid "Moved {room} up."
 msgstr "{room} nach oben verschoben."
 
-#: src/components/places/contents-list.tsx
+#: src/components/places/thing-drag.tsx
 msgid "Moved {what} to {to}"
 msgstr "{what} in {to} verschoben"
 
@@ -18124,6 +18272,11 @@ msgstr "Nie"
 msgid "New"
 msgstr "Neu"
 
+#: src/components/places/compartments.tsx
+msgctxt "compartment"
+msgid "New"
+msgstr "Neu"
+
 #: src/components/things/secrets.tsx
 msgid "New {label}"
 msgstr "Neu: {label}"
@@ -18149,6 +18302,10 @@ msgstr "Neuer Anspruch"
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "New code"
 msgstr "Neuer Code"
+
+#: src/components/places/compartments.tsx
+msgid "New columns go"
+msgstr "Neue Spalten kommen"
 
 #: src/components/condition/reports-screen.tsx
 msgid "New condition report"
@@ -18184,6 +18341,34 @@ msgstr "Neuer Standort"
 msgid "New one-time code"
 msgstr "Neuer Einmalcode"
 
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom"
+msgstr "neue unten"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the bottom and right"
+msgstr "neue unten und rechts"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the left"
+msgstr "neue links"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the right"
+msgstr "neue rechts"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top"
+msgstr "neue oben"
+
+#: src/assistant/confirm-card.tsx
+msgid "new ones at the top and left"
+msgstr "neue oben und links"
+
+#: src/components/places/compartments.tsx
+msgid "New ones go"
+msgstr "Neue kommen"
+
 #: src/routes/auth/reset.tsx
 #: src/routes/signin/code.tsx
 msgid "New password"
@@ -18212,6 +18397,10 @@ msgstr "Neuer Drucker"
 #: src/components/condition/reports-screen.tsx
 msgid "New report"
 msgstr "Neues Protokoll"
+
+#: src/components/places/compartments.tsx
+msgid "New rows go"
+msgstr "Neue Reihen kommen"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/schedules/schedule-sheet.tsx
@@ -18243,7 +18432,7 @@ msgstr "Neue Laufzeit endet am"
 
 #: src/components/templates/template-sheet.tsx
 msgid "New things can start from this one's details. Prices and secret fields stay behind."
-msgstr "Neue Dinge können mit den Angaben von diesem beginnen. Preise und geheime Felder bleiben draußen."
+msgstr "Neue Gegenstände können mit den Angaben von diesem beginnen. Preise und geheime Felder bleiben draußen."
 
 #: src/assistant/panel.tsx
 #: src/assistant/sheet.tsx
@@ -18345,7 +18534,7 @@ msgstr "Als Nächstes: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Als Nächstes: <0>{title}</0>"
 
-#: src/routes/_app/settings.device.tsx
+#: src/components/labels/write-nfc-tag.tsx
 msgid "NFC tags"
 msgstr "NFC-Tags"
 
@@ -18567,6 +18756,10 @@ msgstr "Noch keine Tankfüllungen"
 #: src/components/fuel/fuel-summary.tsx
 msgid "No fills yet. Log one to start the consumption and the cost per km."
 msgstr "Noch keine Tankfüllungen. Erfasse eine, damit Verbrauch und Kosten pro km beginnen."
+
+#: src/components/places/sub-places.tsx
+msgid "No floors here yet"
+msgstr "Noch keine Etagen hier"
 
 #: src/components/vehicles/costs-tab.tsx
 msgid "No full months yet."
@@ -18870,7 +19063,7 @@ msgstr "Noch keine Wartungen"
 
 #: src/map/shapes.tsx
 msgid "No shape matches “{query}”. Try Small thing or Small device, and give it a name that says what it is."
-msgstr "Keine Form passt zu „{query}“. Versuch es mit Kleines Ding oder Kleines Gerät und gib ihm einen Namen, der sagt, was es ist."
+msgstr "Keine Form passt zu „{query}“. Versuch es mit Kleiner Gegenstand oder Kleines Gerät und gib ihm einen Namen, der sagt, was es ist."
 
 #: src/components/sharelinks/list.tsx
 msgid "No share links here"
@@ -18955,7 +19148,7 @@ msgstr "Kein Typ hat diesen Namen; in den Notizen behalten."
 
 #: src/components/import/homebox-choices.tsx
 msgid "No type keeps things as they are, without a type's fields. A new type is made with the name you give it."
-msgstr "„Kein Typ“ lässt die Dinge, wie sie sind, ohne die Felder eines Typs. Ein neuer Typ wird mit dem Namen angelegt, den du ihm gibst."
+msgstr "„Kein Typ“ lässt die Gegenstände, wie sie sind, ohne die Felder eines Typs. Ein neuer Typ wird mit dem Namen angelegt, den du ihm gibst."
 
 #: src/components/registries/type-tree.tsx
 msgid "No type matches."
@@ -19554,7 +19747,7 @@ msgstr "Nichts in den Orten, zu denen du gehörst, trägt dieses Etikett."
 
 #: src/components/tray/tray.tsx
 msgid "Nothing in the tray. Pick things up from their menu, or scan them."
-msgstr "Du hast nichts dabei. Nimm Dinge über ihr Menü mit oder scanne sie."
+msgstr "Du hast nichts dabei. Nimm Gegenstände über ihr Menü mit oder scanne sie."
 
 #: src/map/map-view.tsx
 msgid "Nothing is added. The plan is deleted."
@@ -19571,6 +19764,10 @@ msgstr "Nichts, was Sie fortsetzen können, ist pausiert."
 #: src/components/notifications/settings/notification-settings.tsx
 msgid "Nothing is pushed or emailed in these hours; it waits until they end."
 msgstr "In diesen Stunden wird nichts gepusht oder gemailt; es wartet, bis sie vorbei sind."
+
+#: src/components/places/compartments.tsx
+msgid "Nothing is put in the trash but the empty compartments."
+msgstr "Nur die leeren Fächer kommen in den Papierkorb."
 
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "Nothing is recorded in this box. Add what you find in it."
@@ -19657,6 +19854,10 @@ msgstr "Noch nichts geplant. Füge die üblichen im Tab Termine hinzu."
 msgid "Nothing sent yet"
 msgstr "Noch nichts gesendet"
 
+#: src/components/places/compartments.tsx
+msgid "Nothing to change yet: choose another size or kind."
+msgstr "Noch nichts zu ändern: Wähle eine andere Größe oder Art."
+
 #: src/components/device/keep-offline.tsx
 msgid "Nothing to download"
 msgstr "Nichts herunterzuladen"
@@ -19673,6 +19874,10 @@ msgstr "Aus dieser Freigabe gibt es nichts zu behalten"
 #: src/components/consumables/stock-list.tsx
 msgid "Nothing to keep stocked yet"
 msgstr "Noch nichts, das vorrätig bleiben soll"
+
+#: src/components/markdown/markdown-field.tsx
+msgid "Nothing to preview yet."
+msgstr "Noch nichts für die Vorschau."
 
 #: src/components/labels/batch-builder.tsx
 msgid "Nothing to print"
@@ -19884,7 +20089,7 @@ msgstr "Aus. Kept fragt nie; schau selbst auf der Release-Seite nach."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Off. One photo, one thing."
-msgstr "Aus. Ein Foto, ein Ding."
+msgstr "Aus. Ein Foto, ein Gegenstand."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Off. Only the owner changes this."
@@ -20003,7 +20208,7 @@ msgstr "Auf einem NAS oder in einem App-Store suchst du auf dessen Log-Seite nac
 
 #: src/components/consumables/stock-list.tsx
 msgid "On a thing you run out of, such as batteries or filters, set \"Keep at least\", and it shows here, low first."
-msgstr "Leg bei einem Ding, das zur Neige geht, etwa Batterien oder Filter, „Mindestens behalten“ fest, dann erscheint es hier, Knappes zuerst."
+msgstr "Leg bei einem Gegenstand, der zur Neige geht, etwa Batterien oder Filter, „Mindestens behalten“ fest, dann erscheint er hier, Knappes zuerst."
 
 #: src/routes/_app/help.tsx
 msgid "On Home until every step is done."
@@ -20133,7 +20338,7 @@ msgstr "An. Ein OpenAI-kompatibler KI-Anbieter darf im eigenen Netz dieses Serve
 
 #: src/routes/_app/admin.settings.tsx
 msgid "On. Each thing AI finds in a photo becomes its own draft, with its own picture cut from the photo."
-msgstr "An. Jedes Ding, das die KI auf einem Foto findet, wird ein eigener Entwurf, mit einem eigenen Bild aus dem Foto ausgeschnitten."
+msgstr "An. Jeder Gegenstand, den die KI auf einem Foto findet, wird ein eigener Entwurf, mit einem eigenen Bild aus dem Foto ausgeschnitten."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "On. Once a day the server asks GitHub for Kept's newest release, sending nothing but the request. Admin → Status says when one is out."
@@ -20561,7 +20766,7 @@ msgstr "Öffne Kept in Safari, um sie herunterzuladen."
 
 #: src/components/home/quick-log.tsx
 msgid "Open Kept once while online, so this phone has your things and their meters."
-msgstr "Öffne Kept einmal mit Verbindung, damit dieses Telefon deine Dinge und ihre Zähler hat."
+msgstr "Öffne Kept einmal mit Verbindung, damit dieses Telefon deine Gegenstände und ihre Zähler hat."
 
 #: src/components/capture/share-arrival.tsx
 msgid "Open Kept once, then share again"
@@ -20598,7 +20803,7 @@ msgstr "Karton öffnen"
 
 #: src/components/moving/box-screen.tsx
 msgid "Open the box to add things here, or pack with the scanner."
-msgstr "Öffnen Sie den Karton, um Dinge hinzuzufügen, oder packen Sie mit dem Scanner."
+msgstr "Öffnen Sie den Karton, um Gegenstände hinzuzufügen, oder packen Sie mit dem Scanner."
 
 #: src/components/home/install-sheet.tsx
 msgid "Open the browser's menu (the three dots)."
@@ -20848,7 +21053,7 @@ msgstr "oder"
 
 #: src/components/places/rack.tsx
 msgid "Or add a new thing"
-msgstr "Oder ein neues Ding hinzufügen"
+msgstr "Oder einen neuen Gegenstand hinzufügen"
 
 #: src/components/home/checklist.tsx
 msgid "Or reach Kept through Tailscale and turn on HTTPS for your tailnet; the address ends in <0>.ts.net</0>."
@@ -20872,6 +21077,15 @@ msgstr "Orange"
 #: src/components/places/sub-places.tsx
 msgid "Order"
 msgstr "Reihenfolge"
+
+#: src/routes/_app/loc.$id.tsx
+msgid "Order of the floors"
+msgstr "Reihenfolge der Etagen"
+
+#. placeholder {0}: isolate(name)
+#: src/components/places/sub-places.tsx
+msgid "Order of the floors in {0}"
+msgstr "Reihenfolge der Etagen in {0}"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Order of the places here"
@@ -21791,7 +22005,7 @@ msgstr "Wähle den Tag."
 
 #: src/components/scan/scan-screen.tsx
 msgid "Pick things up first, then scan where they go."
-msgstr "Nimm zuerst Dinge mit, dann scanne, wo sie hinkommen."
+msgstr "Nimm zuerst Gegenstände mit, dann scanne, wo sie hinkommen."
 
 #: src/components/things/action-menu.tsx
 #: src/components/things/selection-bar.tsx
@@ -22027,7 +22241,7 @@ msgstr "Richte die Kamera auf das Etikett des Orts oder der Kiste, wo sie hinkom
 
 #: src/components/hints/hint-copy.ts
 msgid "Point the camera at a label to open what it's on. A blank one can go on a thing or place you have."
-msgstr "Richte die Kamera auf ein Etikett, um zu öffnen, worauf es klebt. Ein leeres kann an ein Ding oder einen Ort, den du schon hast."
+msgstr "Richte die Kamera auf ein Etikett, um zu öffnen, worauf es klebt. Ein leeres kann an einen Gegenstand oder einen Ort, den du schon hast."
 
 #: src/components/history/labels.ts
 #: src/components/incidents/incident-screen.tsx
@@ -22094,6 +22308,7 @@ msgid "Preset for {name}"
 msgstr "Vorlage für {name}"
 
 #: src/components/labels/sheet-editor.tsx
+#: src/components/markdown/markdown-field.tsx
 msgid "Preview"
 msgstr "Vorschau"
 
@@ -22278,6 +22493,10 @@ msgstr "Seitengrößen beim Drucken"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Ausstehende Etiketten drucken ({n})"
+
+#: src/components/labels/stock-picker.tsx
+msgid "Print the place"
+msgstr "Ort drucken"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Print the test page on plain paper, hold it against a label sheet in front of a light, and see how far the crosshairs sit from the middle of the labels. If they print 1 mm too far right, move the print −1 mm across."
@@ -22636,6 +22855,10 @@ msgid "Put something in {where}"
 msgstr "Etwas in {where} einbauen"
 
 #: src/components/history/labels.ts
+msgid "Put the floors of {name} in a new order"
+msgstr "Etagen in {name} neu angeordnet"
+
+#: src/components/history/labels.ts
 msgid "Put the photos of {name} in a new order"
 msgstr "Fotos von {name} neu angeordnet"
 
@@ -22686,6 +22909,7 @@ msgstr "Menge"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 #: src/components/sheet/labels.ts
 #: src/components/templates/template-sheet.tsx
@@ -23913,10 +24137,6 @@ msgstr "Zwei-Faktor für {name} verlangen?"
 msgid "Required"
 msgstr "Pflichtfeld"
 
-#: src/components/labels/write-nfc-tag.tsx
-msgid "Requires the Prepare Kept NFC Tag shortcut on your iPhone."
-msgstr "Erfordert den Kurzbefehl „Prepare Kept NFC Tag“ auf deinem iPhone."
-
 #: src/map/floor-plan/panel.tsx
 msgid "Rescale"
 msgstr "Neu skalieren"
@@ -24354,6 +24574,10 @@ msgstr "Zeilennummer, Spalte oder Grund"
 msgid "Rows"
 msgstr "Zeilen"
 
+#: src/components/places/compartments.tsx
+msgid "Rows taken out"
+msgstr "Entfernte Reihen"
+
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
 msgstr "Zeilen ohne Ort kommen nach"
@@ -24582,7 +24806,7 @@ msgstr "Zählerstand speichern"
 
 #: src/components/templates/template-list.tsx
 msgid "Save the details you type again and again, and share them with your locations. Start one here, or use Save as template on a thing."
-msgstr "Speicher die Angaben, die du immer wieder eintippst, und teile sie mit deinen Standorten. Leg hier eine an oder nutz „Als Vorlage speichern“ bei einem Ding."
+msgstr "Speicher die Angaben, die du immer wieder eintippst, und teile sie mit deinen Standorten. Leg hier eine an oder nutz „Als Vorlage speichern“ bei einem Gegenstand."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Save the webhook again"
@@ -24868,7 +25092,7 @@ msgstr "Zum Auspacken scannen"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Scan where things go next"
-msgstr "Scanne, wohin die Sachen jetzt kommen"
+msgstr "Scanne, wohin die Gegenstände jetzt kommen"
 
 #: src/routes/_app/settings.location.$id.invite.tsx
 msgid "Scan with their phone"
@@ -25056,15 +25280,15 @@ msgstr "Exporte durchsuchen"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Search finds things by their words only."
-msgstr "Die Suche findet Dinge nur über ihre Wörter."
+msgstr "Die Suche findet Gegenstände nur über ihre Wörter."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Search finds things by their words only. Nothing more is sent for indexing."
-msgstr "Die Suche findet Dinge nur über ihre Wörter. Nichts wird mehr zum Indexieren gesendet."
+msgstr "Die Suche findet Gegenstände nur über ihre Wörter. Nichts wird mehr zum Indexieren gesendet."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Search finds things by their words until then. Indexing carries on after."
-msgstr "Bis dahin findet die Suche Dinge über ihre Wörter. Danach geht das Indexieren weiter."
+msgstr "Bis dahin findet die Suche Gegenstände über ihre Wörter. Danach geht das Indexieren weiter."
 
 #: src/components/search/palette.tsx
 msgid "Search for “{q}”"
@@ -25312,7 +25536,7 @@ msgstr "Geheimnis kopiert"
 
 #: src/components/import/labels.ts
 msgid "Secret fields aren't imported; add it on the thing."
-msgstr "Geheime Felder werden nicht importiert; füg es beim Ding hinzu."
+msgstr "Geheime Felder werden nicht importiert; füg es beim Gegenstand hinzu."
 
 #: src/routes/_app/admin.backups.tsx
 msgid "secret key saved"
@@ -25453,7 +25677,7 @@ msgstr "Markiere den Text und kopiere ihn von Hand."
 
 #: src/components/hints/hint-copy.ts
 msgid "Select things in a list to move them, print their labels or move them to the Trash."
-msgstr "Wähle Dinge in einer Liste aus, um sie zu verschieben, ihre Etiketten zu drucken oder sie in den Papierkorb zu legen."
+msgstr "Wähle Gegenstände in einer Liste aus, um sie zu verschieben, ihre Etiketten zu drucken oder sie in den Papierkorb zu legen."
 
 #: src/graph/card.tsx
 msgid "Selected"
@@ -25794,7 +26018,7 @@ msgstr "Setzen Sie diese dort, wo Kepts übrige Einstellungen liegen (die .env-D
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Set this on the thing's page. Here it can only be left out."
-msgstr "Das stellen Sie auf der Seite des Dings ein. Hier lässt es sich nur weglassen."
+msgstr "Das stellen Sie auf der Seite des Gegenstands ein. Hier lässt es sich nur weglassen."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Set to 1"
@@ -25898,7 +26122,7 @@ msgstr "Mehrfachauswahl"
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Several things in one photo"
-msgstr "Mehrere Dinge auf einem Foto"
+msgstr "Mehrere Gegenstände auf einem Foto"
 
 #: src/components/ops/backup-target-form.tsx
 msgid "SFTP"
@@ -26091,6 +26315,8 @@ msgstr "Regalboden"
 msgid "Shelf {n}"
 msgstr "Regalboden {n}"
 
+#: src/assistant/confirm-card.tsx
+#: src/components/places/compartments.tsx
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
 #: src/lib/labels.ts
@@ -26246,8 +26472,8 @@ msgid "Show the whole house"
 msgstr "Das ganze Haus zeigen"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Show Write NFC tag"
-msgstr "„NFC-Tag beschreiben“ anzeigen"
+msgid "Show Write NFC tag on labels"
+msgstr "„NFC-Tag beschreiben“ bei Etiketten anzeigen"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -26470,6 +26696,7 @@ msgstr "Spülenschrank"
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/display.tsx
 #: src/components/history/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 #: src/map/floor-plan/panel.tsx
@@ -26576,7 +26803,7 @@ msgstr "Kleines Gerät"
 
 #: src/map/labels.ts
 msgid "Small thing"
-msgstr "Kleines Ding"
+msgstr "Kleiner Gegenstand"
 
 #: src/map/labels.ts
 msgid "Smart speaker"
@@ -26694,7 +26921,7 @@ msgstr "Einige Angaben sind ungültig. Prüfe die Felder und versuche es erneut.
 
 #: src/components/things/bulk-trash.tsx
 msgid "Some of them hold things"
-msgstr "Einige enthalten Dinge"
+msgstr "Einige enthalten Gegenstände"
 
 #: src/components/places/sub-places.tsx
 msgid "Some places weren't turned into boxes"
@@ -26849,6 +27076,10 @@ msgstr "{0} abtrennen"
 msgid "Split {name}"
 msgstr "{name} aufgeteilt"
 
+#: src/components/places/compartments.tsx
+msgid "Split {name} first, or keep all its rows and columns."
+msgstr "Teile {name} zuerst auf oder behalte alle seine Reihen und Spalten."
+
 #: src/components/history/labels.ts
 msgid "Split a compartment of {name}"
 msgstr "Ein Fach von {name} aufgeteilt"
@@ -26995,8 +27226,8 @@ msgid "Starts at"
 msgstr "Beginnt bei"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "STARTTLS (143)"
-msgstr "STARTTLS (143)"
+msgid "STARTTLS ({starttlsPort})"
+msgstr "STARTTLS ({starttlsPort})"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/condition/reports-screen.tsx
@@ -27014,6 +27245,7 @@ msgstr "STARTTLS (143)"
 msgid "State"
 msgstr "Zustand"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/fuel/fuel-tab.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "Station"
@@ -27342,6 +27574,7 @@ msgstr "Schlagwörter"
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
+#: src/components/inbox/item-card.tsx
 #: src/components/places/offline-pages.tsx
 #: src/components/registries/labels.ts
 #: src/components/reports/print-sheet.tsx
@@ -27526,6 +27759,10 @@ msgstr "Vom Beleg genommen"
 msgid "Taken on"
 msgstr "Abgelesen am"
 
+#: src/components/places/compartments.tsx
+msgid "Taken out"
+msgstr "Entfernt"
+
 #: src/components/history/labels.ts
 msgid "Taken out of a move"
 msgstr "Aus einem Umzug genommen"
@@ -27608,7 +27845,7 @@ msgstr "Petrol"
 
 #: src/routes/_app/settings.connections.tsx
 msgid "Tell your own server when things change here."
-msgstr "Sag deinem eigenen Server, wenn sich hier Dinge ändern."
+msgstr "Sag deinem eigenen Server, wenn sich hier Gegenstände ändern."
 
 #: src/components/places/furniture.tsx
 msgid "Template"
@@ -27831,7 +28068,7 @@ msgstr "Dieses Etikett ist kein Ort und keine Kiste in deinem Kept."
 
 #: src/components/boxcheck/box-check-screen.tsx
 msgid "That label isn't on a thing in your Kept."
-msgstr "Dieses Etikett ist auf keinem Ding in deinem Kept."
+msgstr "Dieses Etikett ist auf keinem Gegenstand in deinem Kept."
 
 #: src/components/registries/registry-edit-sheet.tsx
 msgid "That name is already in this list. Merge the two instead."
@@ -28434,7 +28671,7 @@ msgstr "Die Karte wird wieder wie vorher. Hinzugefügte Räume und Stockwerke bl
 #. placeholder {0}: f.num(view.things.length)
 #: src/map/whats-in.tsx
 msgid "The map lists the first {0} things; search the location for the rest."
-msgstr "Die Karte zeigt die ersten {0} Dinge; suchen Sie den Rest im Standort."
+msgstr "Die Karte zeigt die ersten {0} Gegenstände; suchen Sie den Rest im Standort."
 
 #: src/components/ai/paused-banner.tsx
 msgid "The monthly cap is reached"
@@ -28621,6 +28858,10 @@ msgstr "Die PINs stimmen nicht überein. Gib die neue PIN noch einmal ein."
 msgid "The place column separates places with"
 msgstr "Die Ort-Spalte trennt Orte mit"
 
+#: src/components/things/label-preview.tsx
+msgid "The place is left out. Change this when you print."
+msgstr "Der Ort wird weggelassen. Ändern lässt sich das beim Drucken."
+
 #: src/components/hints/hint-copy.ts
 msgid "The place it's in. Tap to go back there."
 msgstr "Der Ort, an dem er ist. Tippe, um dorthin zurückzugehen."
@@ -28705,6 +28946,10 @@ msgstr "die Ratenbegrenzung des Anbieters wurde erreicht"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "Der Kauf ist unvollständig; in den Notizen behalten."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "Der Kauf bleibt, wie er ist, mit seinen Fotos. Das lässt sich nicht rückgängig machen."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "Der QR-Code enthält"
@@ -28785,7 +29030,7 @@ msgstr "Dem Link zum Zurücksetzen fehlt sein Code. Öffne ihn direkt aus der E-
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
 msgid "The room inside it, for the things it holds."
-msgstr "Der Platz darin, für die Dinge, die hineinkommen."
+msgstr "Der Platz darin, für die Gegenstände, die hineinkommen."
 
 #: src/components/import/labels.ts
 msgid "The row has no type, so it has no fields; kept in the notes."
@@ -29101,7 +29346,7 @@ msgstr "Sie brauchen eine Entscheidung: erneut versuchen oder verwerfen."
 
 #: src/components/sharelinks/words.tsx
 msgid "They see names, photos, types, where things are, quantities, condition and notes. Never prices, serial numbers, secrets, people, loans or documents."
-msgstr "Sie sehen Namen, Fotos, Typen, wo Dinge sind, Mengen, Zustand und Notizen. Nie Preise, Seriennummern, Geheimnisse, Personen, Ausleihen oder Dokumente."
+msgstr "Sie sehen Namen, Fotos, Typen, wo Gegenstände sind, Mengen, Zustand und Notizen. Nie Preise, Seriennummern, Geheimnisse, Personen, Ausleihen oder Dokumente."
 
 #: src/components/things/bulk-trash.tsx
 msgid "They stay in the Trash for 30 days. Undo brings them all back."
@@ -29136,7 +29381,7 @@ msgstr "Gegenstand, Beleg, Etikett oder Zählerstand. Wechsle jederzeit; die Kam
 
 #: src/components/hints/hint-copy.ts
 msgid "Thing, receipt, label, reading or room. Pick one before the photo."
-msgstr "Ding, Beleg, Etikett, Zählerstand oder Raum. Vor dem Foto wählen."
+msgstr "Gegenstand, Beleg, Etikett, Zählerstand oder Raum. Vor dem Foto wählen."
 
 #: src/components/filters/registry.tsx
 #: src/components/labels/batch-builder.tsx
@@ -29162,7 +29407,7 @@ msgstr "Betroffene Gegenstände"
 
 #: src/components/templates/template-list.tsx
 msgid "Things already started from it keep their details."
-msgstr "Dinge, die schon damit begonnen wurden, behalten ihre Angaben."
+msgstr "Gegenstände, die schon damit begonnen wurden, behalten ihre Angaben."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things by {name}"
@@ -29170,7 +29415,7 @@ msgstr "Gegenstände von {name}"
 
 #: src/components/labels/pending-prompt.tsx
 msgid "Things captured on this phone got their IDs when it synced. Print their labels now."
-msgstr "Die auf diesem Handy erfassten Dinge haben beim Synchronisieren ihre IDs bekommen. Drucke jetzt ihre Etiketten."
+msgstr "Die auf diesem Handy erfassten Gegenstände haben beim Synchronisieren ihre IDs bekommen. Drucke jetzt ihre Etiketten."
 
 #: src/routes/_app/p.$id.tsx
 msgid "Things captured with no place yet"
@@ -29193,7 +29438,7 @@ msgstr "Gegenstände in {name}"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Things in the same location, by brand and model or by name."
-msgstr "Dinge am selben Ort, nach Marke und Modell oder Name."
+msgstr "Gegenstände am selben Ort, nach Marke und Modell oder Name."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"
@@ -29205,11 +29450,11 @@ msgstr "Gegenstände im Papierkorb"
 
 #: src/assistant/answer.tsx
 msgid "Things in this answer"
-msgstr "Dinge in dieser Antwort"
+msgstr "Gegenstände in dieser Antwort"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Things indexed for search"
-msgstr "Für die Suche indexierte Dinge"
+msgstr "Für die Suche indexierte Gegenstände"
 
 #: src/components/history/labels.ts
 msgid "Things moved"
@@ -29230,7 +29475,7 @@ msgstr "Gegenstände erscheinen hier, sobald du auf ihrer Seite festlegst, wem s
 #. placeholder {0}: tag.name
 #: src/components/tags/tag-page.tsx
 msgid "Things tagged {0}"
-msgstr "Dinge mit dem Schlagwort {0}"
+msgstr "Gegenstände mit dem Schlagwort {0}"
 
 #: src/components/notifications/settings/kinds.tsx
 #: src/routes/_app/expiring.tsx
@@ -29239,11 +29484,11 @@ msgstr "Gegenstände, die ablaufen"
 
 #: src/map/put-on.tsx
 msgid "Things to add on it"
-msgstr "Dinge zum Daraufstellen"
+msgstr "Gegenstände zum Daraufstellen"
 
 #: src/components/scan/legacy-picker.tsx
 msgid "Things with this label"
-msgstr "Dinge mit diesem Etikett"
+msgstr "Gegenstände mit diesem Etikett"
 
 #: src/lib/labels.ts
 msgid "Things you run out of"
@@ -29576,7 +29821,7 @@ msgstr "Dieser Link funktioniert bis {until}."
 
 #: src/components/filters/list-export.household.tsx
 msgid "This list holds things from more than one account. Filter it to one location to print it."
-msgstr "Diese Liste enthält Dinge aus mehr als einem Konto. Filtere sie auf einen Ort, um sie zu drucken."
+msgstr "Diese Liste enthält Gegenstände aus mehr als einem Konto. Filtere sie auf einen Ort, um sie zu drucken."
 
 #: src/components/import/homebox-choices.tsx
 msgid "This location counts in <0>{locationCurrency}</0>; prices in another currency are kept as they are."
@@ -29754,6 +29999,10 @@ msgstr "Diese Anmeldung ist abgelaufen. Beginne erneut auf der Anmeldeseite."
 msgid "This step ticks itself the first time you open Kept from its icon."
 msgstr "Dieser Schritt hakt sich von selbst ab, sobald du Kept zum ersten Mal über das Symbol öffnest."
 
+#: src/assistant/confirm-card.tsx
+msgid "This takes compartments out, which is done on the furniture’s page, so Kept will refuse it here."
+msgstr "Das entfernt Fächer, was auf der Seite des Möbels geschieht, daher lehnt Kept es hier ab."
+
 #: src/components/things/links.tsx
 msgid "This thing is…"
 msgstr "Dieser Gegenstand ist…"
@@ -29805,7 +30054,7 @@ msgstr "Abgehakt"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Ticked, they come in as boxes: things that hold things, carried with what's inside. The rest come in as places. You can change either later."
-msgstr "Angehakt kommen sie als Kisten an: Dinge, die Dinge enthalten, getragen mit ihrem Inhalt. Die übrigen kommen als Orte an. Beides lässt sich später ändern."
+msgstr "Angehakt kommen sie als Kisten an: Gegenstände, die Gegenstände enthalten, getragen mit ihrem Inhalt. Die übrigen kommen als Orte an. Beides lässt sich später ändern."
 
 #: src/map/labels.ts
 msgid "Tiles"
@@ -29845,8 +30094,8 @@ msgid "Title"
 msgstr "Titel"
 
 #: src/components/mailin/mailbox-settings.tsx
-msgid "TLS (993)"
-msgstr "TLS (993)"
+msgid "TLS ({tlsPort})"
+msgstr "TLS ({tlsPort})"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/timeline.tsx
@@ -29944,7 +30193,7 @@ msgstr "Tokens und verbundene Apps"
 
 #: src/routes/_app/settings.connections.tsx
 msgid "Tokens and connected apps let AI apps like Claude, and your own scripts, find and add your things. Each is limited to the locations you choose, and every change it makes is listed below with undo."
-msgstr "Tokens und verbundene Apps lassen KI-Apps wie Claude und deine eigenen Skripte deine Dinge finden und hinzufügen. Jedes ist auf die Orte beschränkt, die du wählst, und jede Änderung steht unten, mit Rückgängig."
+msgstr "Tokens und verbundene Apps lassen KI-Apps wie Claude und deine eigenen Skripte deine Gegenstände finden und hinzufügen. Jedes ist auf die Orte beschränkt, die du wählst, und jede Änderung steht unten, mit Rückgängig."
 
 #: src/components/ai/prices.tsx
 msgid "Tokens are counted; the cost shows once an instance admin sets a price."
@@ -30239,7 +30488,7 @@ msgstr "Schalte es unter „Was erfasst wird“ ein, um von Verbrauchtem einen M
 
 #: src/routes/_app/lending.tsx
 msgid "Turn it on where you lend or borrow things: who has what, and when it's due back. Nothing else changes."
-msgstr "Schalte es dort ein, wo du Dinge verleihst oder leihst: wer was hat und wann es zurückkommt. Sonst ändert sich nichts."
+msgstr "Schalte es dort ein, wo du Gegenstände verleihst oder leihst: wer was hat und wann es zurückkommt. Sonst ändert sich nichts."
 
 #: src/components/places/compartments.tsx
 msgid "Turn it…"
@@ -30823,7 +31072,7 @@ msgstr "Unbenannte Datei"
 #: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 msgid "Unnamed thing"
-msgstr "Ding ohne Namen"
+msgstr "Gegenstand ohne Namen"
 
 #: src/components/moving/box-screen.tsx
 msgid "Unpack"
@@ -30928,7 +31177,9 @@ msgstr "Solange die Einrichtung nicht abgeschlossen ist, könnte jeder, der dies
 msgid "Until you enter a code from the new app, your current app keeps working. Close this and nothing changes."
 msgstr "Bis du einen Code aus der neuen App eingibst, funktioniert deine bisherige App weiter. Schließ das hier, und nichts ändert sich."
 
+#: src/components/places/contents-list.tsx
 #: src/components/places/move-picker.tsx
+#: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx
 #: src/components/search/documents.tsx
 #: src/components/sharelinks/shared-view.tsx
@@ -30962,6 +31213,10 @@ msgstr "Ohne Titel"
 #: src/routes/_app/trash.tsx
 msgid "Untitled draft"
 msgstr "Entwurf ohne Titel"
+
+#: src/components/places/compartments.tsx
+msgid "Up"
+msgstr "Hoch"
 
 #: src/components/filters/panel.tsx
 msgid "Up to"
@@ -31342,7 +31597,7 @@ msgstr "Wert nach Ort"
 
 #: src/components/home/insights-teaser.tsx
 msgid "Value of what you own"
-msgstr "Wert deiner Sachen"
+msgstr "Wert deiner Gegenstände"
 
 #: src/components/history/labels.ts
 #: src/components/money/value-section.tsx
@@ -31532,11 +31787,8 @@ msgstr "Wartezeit auf eine Antwort"
 msgid "Waiting"
 msgstr "Wartet"
 
-#: src/components/inbox/item-card.tsx
-msgid "Waiting for {provider}, about {seconds} s"
-msgstr "Warten auf {provider}, etwa {seconds} s"
-
 #: src/components/ai/status-line.tsx
+#: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, about {secs} s"
 msgstr "Warten auf {provider}, etwa {secs} s"
 
@@ -31936,6 +32188,10 @@ msgstr "Was mit {0} passiert"
 msgid "What happens to what's inside"
 msgstr "Was mit dem Inhalt passiert"
 
+#: src/components/places/compartments.tsx
+msgid "What is in them goes to"
+msgstr "Was darin ist, kommt in"
+
 #: src/components/lending/borrow-sheet.tsx
 msgid "What is it called?"
 msgstr "Wie heißt es?"
@@ -32148,7 +32404,7 @@ msgstr "Wie heißt dieser Standort?"
 
 #: src/components/import/track-step.tsx
 msgid "What's unticked stays in the things' notes as text. Notes can't become records later: to keep it as records, tick it now."
-msgstr "Was nicht angehakt ist, bleibt als Text in den Notizen der Dinge. Notizen können später keine Einträge werden: Um es als Einträge zu behalten, hake es jetzt an."
+msgstr "Was nicht angehakt ist, bleibt als Text in den Notizen der Gegenstände. Notizen können später keine Einträge werden: Um es als Einträge zu behalten, hake es jetzt an."
 
 #: src/components/claims/claim-sheet.tsx
 msgid "What's wrong"
@@ -32195,7 +32451,7 @@ msgstr "Als du gefragt hast"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "When you photograph a room, Kept cuts a picture for each thing it finds. Once you close the room in the inbox, the full photos are deleted, unless this is on: then they stay on the room's page."
-msgstr "Wenn du einen Raum fotografierst, schneidet Kept für jedes gefundene Ding ein Bild aus. Sobald du den Raum im Eingang schließt, werden die ganzen Fotos gelöscht, außer dies ist an: dann bleiben sie auf der Seite des Raums."
+msgstr "Wenn du einen Raum fotografierst, schneidet Kept für jeden gefundenen Gegenstand ein Bild aus. Sobald du den Raum im Eingang schließt, werden die ganzen Fotos gelöscht, außer dies ist an: dann bleiben sie auf der Seite des Raums."
 
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "When you save"
@@ -32278,7 +32534,7 @@ msgstr "Wo die Kisten sind"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Where things go"
-msgstr "Wohin die Sachen kommen"
+msgstr "Wohin die Gegenstände kommen"
 
 #: src/components/places/move-picker.tsx
 #: src/components/tray/tray.tsx
@@ -32558,6 +32814,10 @@ msgstr "Funktioniert offline. Die Vergabe bleibt bis zur Synchronisierung ausste
 msgid "Works only until setup is finished. It replaces the old code and lifts the lockout on wrong codes. It needs the database owner's login: Compose's migrate service has it, and under Helm the pod that runs backups."
 msgstr "Funktioniert nur, bis die Einrichtung abgeschlossen ist. Ersetzt den alten Code und hebt die Sperre nach falschen Codes auf. Braucht den Login des Datenbank-Eigentümers: Den hat der migrate-Dienst von Compose, unter Helm der Pod, der die Backups ausführt."
 
+#: src/components/markdown/markdown-field.tsx
+msgid "Write"
+msgstr "Schreiben"
+
 #: src/components/labels/write-nfc-tag.tsx
 msgid "Write NFC tag"
 msgstr "NFC-Tag beschreiben"
@@ -32675,8 +32935,8 @@ msgid "You don't have permission to do that."
 msgstr "Dazu hast du keine Berechtigung."
 
 #: src/components/notifications/settings/channels.tsx
-msgid "You have {MAX_RELAY_CHANNELS}, the most Kept allows."
-msgstr "Du hast {MAX_RELAY_CHANNELS}, mehr erlaubt Kept nicht."
+msgid "You have {most}, the most Kept allows."
+msgstr "Du hast {most}, mehr erlaubt Kept nicht."
 
 #: src/components/filters/views.tsx
 msgid "You have 100 saved views, the most there can be. Delete one to save this."

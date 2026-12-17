@@ -66,6 +66,43 @@ describe('log_service rows', () => {
   });
 });
 
+describe('log_fuel rows', () => {
+  const fuel = (args: Record<string, unknown>) =>
+    rowsOf({
+      ...proposal(
+        { thing_id: CAR, amount: 40, unit: 'L', ...args },
+        { [CAR]: { kind: 'thing', name: 'Corolla', path: [] } },
+      ),
+      tool: 'log_fuel',
+    })[0];
+
+  it('shows the station, the time of the fill and a missed fill (#745, #746)', () => {
+    const row = fuel({
+      vendor: 'Wataniya Heliopolis',
+      taken_at: '2026-12-10T08:15:00+02:00',
+      missed_before: true,
+    });
+    expect(row?.verb).toBe('fuel');
+    const field = (k: string) => row?.fields.find((f) => f.key === k)?.after;
+    expect(field('vendor')).toEqual({ t: 'text', v: 'Wataniya Heliopolis' });
+    expect(field('when')).toEqual({ t: 'at', v: '2026-12-10T08:15:00+02:00' });
+    expect(field('missedBefore')).toEqual({ t: 'yes', v: true });
+  });
+
+  it('shows the fill’s note, as the form takes it', () => {
+    const row = fuel({ note: 'Receipt from the glovebox' });
+    expect(row?.fields.find((f) => f.key === 'notes')?.after).toEqual({
+      t: 'text',
+      v: 'Receipt from the glovebox',
+    });
+  });
+
+  it('shows none of them when the fill leaves them out', () => {
+    const keys = fuel({})?.fields.map((f) => f.key);
+    expect(keys).toEqual(['amount']);
+  });
+});
+
 describe('add_thing rows', () => {
   const SHELF = '0192f0c3-7c55-7000-8000-000000000004';
   const TYPE = '0192f0c3-7c55-7000-8000-000000000005';
@@ -311,6 +348,65 @@ describe('update_place rows (#313)', () => {
       { key: 'rackWidth', before: { t: 'rackWidth', v: 19 }, after: { t: 'rackWidth', v: 10 } },
       { key: 'mount', before: { t: 'mount', v: 'floor' }, after: { t: 'mount', v: 'wall' } },
     ]);
+  });
+
+  it('shows a layout change against the size it has, with where new ones go (#436)', () => {
+    const drawers = { kind: 'drawers', columns: 1, rows: 3 };
+    const [row] = change(
+      { layout: { rows: 4, add_at: 'start' }, renumber: true },
+      { layout: drawers },
+    );
+    expect(row?.fields).toEqual([
+      {
+        key: 'layout',
+        before: { t: 'layout', ...drawers },
+        after: {
+          t: 'layout',
+          kind: 'drawers',
+          columns: 1,
+          rows: 4,
+          addAt: { axis: 'rows', at: 'start' },
+          renumber: true,
+        },
+      },
+    ]);
+    // A column more on a grid goes at the right unless the model said otherwise.
+    const [wider] = change(
+      { layout: { columns: 3 }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 3 } },
+    );
+    expect(wider?.fields[0]?.after).toEqual({
+      t: 'layout',
+      kind: 'grid',
+      columns: 3,
+      rows: 3,
+      addAt: { axis: 'cols', at: 'end' },
+      renumber: false,
+    });
+    // Rows and columns both more: both ends are named.
+    const [bigger] = change(
+      { layout: { columns: 3, rows: 4, add_at: 'start' }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 3 } },
+    );
+    expect(bigger?.fields[0]?.after).toMatchObject({ addAt: { axis: 'both', at: 'start' } });
+  });
+
+  it('marks a layout that would take compartments out, never as harmless (#436)', () => {
+    const [shelves] = change(
+      { layout: { kind: 'levels' }, renumber: false },
+      { layout: { kind: 'grid', columns: 2, rows: 2 } },
+    );
+    expect(shelves?.fields[0]?.after).toEqual({
+      t: 'layout',
+      kind: 'levels',
+      columns: 1,
+      rows: 2,
+      fewer: true,
+      renumber: false,
+    });
+    // A kind Kept doesn't know and a count that isn't one are left out.
+    const [odd] = change({ layout: { kind: 'racks', columns: 'two' } }, {});
+    expect(odd?.fields).toEqual([{ key: 'layout', after: { t: 'layout', renumber: false } }]);
   });
 
   it('shows a place set up as a rack with nothing before (#484)', () => {
