@@ -9063,6 +9063,10 @@ msgstr "Tạo liên kết"
 msgid "Create a new thing from this line"
 msgstr "Tạo một đồ vật mới từ dòng này"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Tạo phím tắt tên <0>{name}</0>. Trang web nào cũng có thể gọi phím tắt này. Nếu đầu vào không bắt đầu bằng <1>{prefix}</1>, hãy dừng phím tắt. Nếu đúng, trong Toolbox Pro, đặt Scan NFC (TBP) thành Write, URI và dùng đầu vào của phím tắt làm giá trị."
+
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
 msgid "Create account"
@@ -18530,6 +18534,10 @@ msgstr "Tiếp theo: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Tiếp theo: <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "Thẻ NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Hàng đêm"
@@ -26463,6 +26471,10 @@ msgstr "Hiện toàn bộ tầng"
 msgid "Show the whole house"
 msgstr "Hiện toàn bộ ngôi nhà"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Hiện “Ghi thẻ NFC” trên nhãn"
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Hiện trong menu, ở Trang chủ và ở mọi nơi địa điểm này được liệt kê. Nếu không chọn, biểu tượng của loại sẽ hiện."
@@ -32805,6 +32817,10 @@ msgstr "Chỉ có hiệu lực cho tới khi hoàn tất thiết lập. Nó thay
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Viết"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Ghi thẻ NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

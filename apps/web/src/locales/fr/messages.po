@@ -9063,6 +9063,10 @@ msgstr "Créer un lien"
 msgid "Create a new thing from this line"
 msgstr "Créer un nouvel objet à partir de cette ligne"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Créez un raccourci nommé <0>{name}</0>. Tout site web peut le lancer. Si l’entrée du raccourci ne commence pas par <1>{prefix}</1>, arrêtez le raccourci. Sinon, dans Toolbox Pro, réglez Scan NFC (TBP) sur Write, URI, avec l’entrée du raccourci comme valeur."
+
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
 msgid "Create account"
@@ -18530,6 +18534,10 @@ msgstr "Ensuite : {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Ensuite : <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "Tags NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Nocturne"
@@ -26463,6 +26471,10 @@ msgstr "Afficher tout l’étage"
 msgid "Show the whole house"
 msgstr "Afficher toute la maison"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Afficher « Écrire un tag NFC » sur les étiquettes"
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Affichée dans le menu, sur l’accueil et partout où ce lieu est listé. Sans icône, celle du type s’affiche."
@@ -32805,6 +32817,10 @@ msgstr "Ne fonctionne que tant que la configuration n’est pas terminée. Rempl
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Écrire"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Écrire un tag NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

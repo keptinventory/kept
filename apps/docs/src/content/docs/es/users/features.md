@@ -119,6 +119,8 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   cámara trasera, **Cambiar de cámara** en Escanear pasa a la siguiente, y el teléfono recuerda tu
   elección.
 
+- Graba enlaces permanentes en etiquetas NFC con un atajo de iPhone.
+
 ## IA, opcional
 
 - **[Proveedores de IA](/es/users/ai-providers/):** tu propio proveedor o ninguno: OpenAI, Anthropic,

@@ -124,6 +124,8 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   caméras arrière, **Changer de caméra** dans Scanner passe à la suivante, et le téléphone retient
   votre choix.
 
+- Inscrivez des liens permanents sur des tags NFC avec un raccourci iPhone.
+
 ## IA, en option
 
 - **[Fournisseurs d'IA](/fr/users/ai-providers/)** : votre propre fournisseur ou aucun : OpenAI, Anthropic,

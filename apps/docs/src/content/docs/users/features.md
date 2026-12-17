@@ -128,6 +128,8 @@ a location turns them on in **Location settings → What to track**
 - **[Choose the back camera](/users/short-ids/#scanning)**: on a phone with more than one back
   camera, **Switch camera** on Scan moves to the next one, and the phone remembers your choice.
 
+- Write permanent label links to NFC tags with an iPhone shortcut.
+
 ## AI, optional
 
 - **[AI providers](/users/ai-providers/)**: your own provider or none: OpenAI, Anthropic, Google,

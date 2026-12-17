@@ -75,6 +75,10 @@ Face ID o impronta qui sblocca Kept solo su questo dispositivo; non ti fa mai ac
 
 **Tieni disponibile offline**, nella stessa pagina, aggiunge i prezzi e i documenti di un luogo alla copia del telefono, cifrati dietro il blocco. Richiede il blocco dell’app attivo, mostra prima la dimensione del download e avvisa che chiunque sblocchi Kept sul telefono li vede. Un dispositivo tiene al massimo 250 MB così, con file fino a 25 MB ciascuno.
 
+## Tag NFC
+
+Su iPhone o iPad, in Impostazioni → Io → Questo dispositivo → Tag NFC, attiva **Mostra «Scrivi tag NFC» sulle etichette**. Disattivato per impostazione predefinita, viene salvato solo su questo dispositivo.
+
 ## Notifiche
 
 In **Impostazioni → Profilo → Notifiche**, sotto **Questo dispositivo**, **Attiva** attiva le notifiche push: i promemoria compaiono anche quando Kept è chiuso. **Prova** ne invia una per verificare.

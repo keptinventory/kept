@@ -9063,6 +9063,10 @@ msgstr "创建链接"
 msgid "Create a new thing from this line"
 msgstr "从此行创建新物品"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "创建名为 <0>{name}</0> 的快捷指令。任何网站都能调用它。如果快捷指令输入不以 <1>{prefix}</1> 开头，请停止快捷指令。否则，在 Toolbox Pro 的 Scan NFC (TBP) 中选择 Write 和 URI，将快捷指令输入作为写入值。"
+
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
 msgid "Create account"
@@ -18530,6 +18534,10 @@ msgstr "下一节：{chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "下一步：<0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "NFC 标签"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "每晚"
@@ -26463,6 +26471,10 @@ msgstr "显示整个楼层"
 msgid "Show the whole house"
 msgstr "显示全屋"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "在标签上显示“写入 NFC 标签”"
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "显示在菜单、首页以及列出此空间的所有位置。未选择时显示类型的图标。"
@@ -32805,6 +32817,10 @@ msgstr "仅在完成初始设置前有效。它会替换旧验证码并解除输
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "编写"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "写入 NFC 标签"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

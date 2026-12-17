@@ -9063,6 +9063,10 @@ msgstr "Створити посилання"
 msgid "Create a new thing from this line"
 msgstr "Створити нову річ із цього рядка"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Створіть швидку команду <0>{name}</0>. Її може запустити будь-який сайт. Якщо вхідні дані не починаються з <1>{prefix}</1>, зупиніть команду. Інакше в Toolbox Pro для Scan NFC (TBP) виберіть Write, URI і вхідні дані команди як значення."
+
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
 msgid "Create account"
@@ -18530,6 +18534,10 @@ msgstr "Далі: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Далі: <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "Мітки NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Щоночі"
@@ -26463,6 +26471,10 @@ msgstr "Показати весь поверх"
 msgid "Show the whole house"
 msgstr "Показати весь будинок"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Показувати «Записати мітку NFC» на етикетках"
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Показується в меню, на «Головній» і всюди, де є ця локація. Без неї показується іконка різновиду."
@@ -32805,6 +32817,10 @@ msgstr "Працює лише до завершення налаштування
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Написати"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Записати мітку NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

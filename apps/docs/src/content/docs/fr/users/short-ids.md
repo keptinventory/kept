@@ -157,6 +157,16 @@ le texte et ouvre l’objet, comme il le ferait à partir d’un QR code, et un 
 
 Seul **Scanner** lit les codes imprimés. Les sessions de scan, la vérification des boîtes et la caméra Capture ne lisent que les QR codes et les codes-barres.
 
+## Écrire un tag NFC
+
+Sur iPhone ou iPad, dans Réglages → Moi → Cet appareil → Tags NFC, activez **Afficher « Écrire un tag NFC » sur les étiquettes**. Désactivé par défaut, ce réglage reste sur cet appareil.
+
+Utilisez l’adresse publique de Kept, pas l’URL Ingress de Home Assistant.
+
+Créez un raccourci nommé `Prepare Kept NFC Tag`. Tout site web peut le lancer. Si l’entrée du raccourci ne commence pas par `https://kept.example/l/`, arrêtez le raccourci. Sinon, dans Toolbox Pro, réglez Scan NFC (TBP) sur Write, URI, avec l’entrée du raccourci comme valeur.
+
+Sur iPhone, choisissez **Écrire un tag NFC** dans les options d’étiquette de tout objet ou lieu doté d’un code. Pour un lieu sans code, ajoutez d’abord un code d’étiquette. Approchez le tag et relisez-le pour vérifier la destination.
+
 ## Liens connexes
 
 - [Sessions de scan](/fr/users/scanning-sessions/) pour scanner une boîte entière d’un coup.

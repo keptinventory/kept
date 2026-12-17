@@ -9063,6 +9063,10 @@ msgstr "Create a link"
 msgid "Create a new thing from this line"
 msgstr "Create a new thing from this line"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
 msgid "Create account"
@@ -18530,6 +18534,10 @@ msgstr "Next: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Next: <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "NFC tags"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Nightly"
@@ -26463,6 +26471,10 @@ msgstr "Show the whole floor"
 msgid "Show the whole house"
 msgstr "Show the whole house"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Show Write NFC tag on labels"
+
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
 msgstr "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32805,6 +32817,10 @@ msgstr "Works only until setup is finished. It replaces the old code and lifts t
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Write"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Write NFC tag"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

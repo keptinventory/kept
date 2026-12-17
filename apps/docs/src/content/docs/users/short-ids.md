@@ -179,6 +179,20 @@ code it read.
 Only **Scan** reads printed codes. Scanning sessions, the box check and the Capture camera read
 QR codes and barcodes only.
 
+## Write NFC tag
+
+On iPhone or iPad, go to Settings → Me → This device → NFC tags and enable **Show Write NFC tag on labels**. Off by default, saved on this device only.
+
+Use your public Kept address, never a Home Assistant ingress URL.
+
+Create a shortcut named `Prepare Kept NFC Tag` in Shortcuts. Any website can run it by name.
+
+1. Get the text of Shortcut Input. Use **If** to check that it starts with `https://kept.example/l/`. Replace the example with the exact prefix shown in Kept, including the final slash.
+2. Inside **If**, add **Scan NFC (TBP)** from Toolbox Pro. Select **Write** and **URI**, with **Shortcut Input** as the value.
+3. Under **Otherwise**, add **Stop This Shortcut**. Test with a different address and confirm the writer never opens.
+
+For any thing or place with a code, choose **Write NFC tag** in its label controls on your iPhone. For a place without a code, choose **Add a label code** first. Hold the tag near the phone, then tap it to verify the correct record opens.
+
 ## Related
 
 - [Scanning sessions](/users/scanning-sessions/) for scanning a whole box at once.

@@ -44,6 +44,7 @@ import {
 import { IdChip } from '@/components/id-chip';
 import { PrintToWebhookDialog } from '@/components/label-webhook/print-dialog';
 import { useWebhookRoute } from '@/components/label-webhook/use-webhook-route';
+import { WriteNfcTag } from '@/components/labels/write-nfc-tag';
 import {
   EmptyState,
   ErrorState,
@@ -633,6 +634,9 @@ function LabelRow({ place, location }: { place: PlaceView; location: LocationDet
           }
           onPress={() => route.decide(() => setPrinting(true), toBuilder)}
         />
+        {accessOf(location).can('labels.use') ? (
+          <WriteNfcTag path={`/l/${place.shortCode}`} />
+        ) : null}
         {viaWebhook ? (
           <PrintToWebhookDialog
             locationId={location.id}
