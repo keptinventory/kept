@@ -11,7 +11,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router';
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderUI } from '@/test/render';
 import { ConfirmCard, LayoutView } from './confirm-card';
 
@@ -70,6 +70,8 @@ describe('a layout row', async () => {
   });
 });
 
+afterEach(() => vi.restoreAllMocks());
+
 describe('a card with a layout that takes compartments out', () => {
   const LOC = '0192f0c3-7c55-7000-8000-000000000001';
   const SHELF = '0192f0c3-7c55-7000-8000-000000000006';
@@ -112,8 +114,120 @@ describe('a card with a layout that takes compartments out', () => {
     expect(confirm).toHaveAccessibleDescription(reason);
   });
 
+  // Offline adds "Needs a connection" beside the lock's reason; it never replaces it, and Confirm's
+  // description never points at something that isn't there.
+  it('keeps the reason and a valid description while offline', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await renderUI(withQueries(card(2)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(screen.getByText('Needs a connection')).toBeVisible();
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+    const id = confirm.getAttribute('aria-describedby') ?? '';
+    expect(id).not.toBe('');
+    expect(document.getElementById(id)).not.toBeNull();
+  });
+
   it('leaves Confirm alone when it only adds', async () => {
     await renderUI(withQueries(card(5)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(confirm).toBeEnabled();
+    expect(screen.queryByText(reason)).toBeNull();
+  });
+});
+
+describe('a card that adds compartments (#436)', () => {
+  const LOC = '0192f0c3-7c55-7000-8000-000000000001';
+  const WALL = '0192f0c3-7c55-7000-8000-000000000008';
+  const card = (fields: Record<string, unknown>, hasLayout: boolean): Proposal => ({
+    id: 'p3',
+    batchId: 'b3',
+    turnId: 't3',
+    locationId: LOC,
+    tool: 'update_place',
+    args: { place_id: WALL, ...fields },
+    argsHash: '0',
+    before: { name: 'Garage wall', has_layout: hasLayout },
+    refs: {
+      [LOC]: { kind: 'location', name: 'Home', path: [] },
+      [WALL]: { kind: 'place', name: 'Garage wall', path: ['Home', 'Garage'] },
+    },
+    status: 'open',
+    expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+  });
+  const withQueries = (p: Proposal) => {
+    const root = createRootRoute({
+      component: () => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ConfirmCard proposals={[p]} />
+        </QueryClientProvider>
+      ),
+    });
+    return (
+      <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />
+    );
+  };
+  const reason = 'This place already has compartments.';
+
+  it('the card shows the add-compartments row and the template as sent', async () => {
+    await renderUI(
+      withQueries(
+        card({ template: 'bookcase', count: 4, orientation: 'side', code_pattern: 'G{n}' }, false),
+      ),
+    );
+    expect(await screen.findByText('Add compartments')).toBeVisible();
+    expect(screen.getByText(/bookcase/)).toBeVisible();
+    expect(screen.getByText(/4 compartments/)).toBeVisible();
+    expect(screen.getByText(/On its side/)).toBeVisible();
+    expect(screen.getByText(/G\{n\}/)).toBeVisible();
+  });
+
+  it('shows only what was given', async () => {
+    await renderUI(withQueries(card({ template: 'chest' }, false)));
+    expect(await screen.findByText(/chest/)).toBeVisible();
+    expect(screen.queryByText(/\d compartment/)).toBeNull();
+    expect(screen.queryByText(/On its side|Upright/)).toBeNull();
+  });
+
+  it('Confirm is disabled when the place already has compartments', async () => {
+    await renderUI(withQueries(card({ template: 'bookcase' }, true)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+    // The sentence is said twice, as on the layout card: under the row and under Confirm.
+    const said = screen.getAllByText(reason);
+    expect(said).toHaveLength(2);
+    for (const el of said) expect(el).toBeVisible();
+    const id = confirm.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(id)).toHaveTextContent(reason);
+    expect(screen.getByRole('listitem')).toHaveTextContent(reason);
+  });
+
+  it('keeps the reason and a valid description while offline', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await renderUI(withQueries(card({ template: 'bookcase' }, true)));
+    const confirm = await screen.findByRole('button', { name: /^Confirm/ });
+    expect(screen.getByText('Needs a connection')).toBeVisible();
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAccessibleDescription(reason);
+    const id = confirm.getAttribute('aria-describedby') ?? '';
+    expect(id).not.toBe('');
+    expect(document.getElementById(id)).not.toBeNull();
+  });
+
+  it('says "No codes" for a null code pattern', async () => {
+    await renderUI(withQueries(card({ template: 'bookcase', code_pattern: null }, false)));
+    expect(await screen.findByText(/No codes/)).toBeVisible();
+    expect(screen.queryByText(/Codes /)).toBeNull();
+  });
+
+  it('still shows a row when the template has no readable name', async () => {
+    await renderUI(withQueries(card({ template: '  ' }, false)));
+    expect(await screen.findByText('No template')).toBeVisible();
+  });
+
+  it('leaves Confirm alone on a place without compartments', async () => {
+    await renderUI(withQueries(card({ template: 'bookcase' }, false)));
     const confirm = await screen.findByRole('button', { name: /^Confirm/ });
     expect(confirm).toBeEnabled();
     expect(screen.queryByText(reason)).toBeNull();

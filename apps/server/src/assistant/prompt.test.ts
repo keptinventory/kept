@@ -95,9 +95,13 @@ describe('the tools as the model sees them', () => {
     // `taken_at` and `missed_before` (#745, #746: the fill form's station, time and missed fill),
     // with no descriptions: 17,776, so 17,800; every tool together 21,766, so 21,800. Then its
     // `note` (the fill form's): 17,801, so 17,900; every tool together 21,791, still under 21,800.
+    // Then update_place's `template` (#436, the place page's Add compartments, with no
+    // descriptions): 18,036, so 18,100; every tool together 22,026, so 22,100. Written flat as
+    // create_place's is (`template` a string, `orientation`, `count` with its range and
+    // `code_pattern` beside it), it is 17,976, still under both.
     // A step still sends only what fits the provider's limit (select.ts).
-    expect(sizeOf({ oneLocation: true })).toBeLessThan(17_900);
-    expect(sizeOf()).toBeLessThan(21_800);
+    expect(sizeOf({ oneLocation: true })).toBeLessThan(18_100);
+    expect(sizeOf()).toBeLessThan(22_100);
   });
 
   it('still validate with the full contract', () => {
