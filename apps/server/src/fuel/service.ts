@@ -66,6 +66,7 @@ export type FuelRow = {
   vendor?: { id: string; name: string };
   reading?: { id: string; value: string; state: 'accepted' | 'needs_review' };
   receipt?: { attachmentId: string; fileId: string; thumbUrl: string | null };
+  note?: string;
   loggedBy: { displayName: string };
   rowVersion: number;
 };
@@ -173,6 +174,7 @@ export async function fuelRowsOf(
             },
           }
         : {}),
+      ...(r.note ? { note: r.note } : {}),
       loggedBy: { displayName: r.logged_by_name ?? '' },
       rowVersion: r.row_version,
     });
@@ -441,9 +443,11 @@ export async function logFuel(
 // Update
 // ---------------------------------------------------------------------------------------------
 
-/** PATCH's body: the POST's fields but `id`; `cost` and `note` may also be cleared (null). */
-export type UpdateFuelInput = Partial<Omit<CreateFuelInput, 'id' | 'cost' | 'note'>> & {
+/** PATCH's body: the POST's fields but `id`; `cost`, `vendor` and `note` may also be cleared
+ * (null). */
+export type UpdateFuelInput = Partial<Omit<CreateFuelInput, 'id' | 'cost' | 'vendor' | 'note'>> & {
   cost?: string | null | undefined;
+  vendor?: StationInput | null | undefined;
   note?: string | null | undefined;
 };
 

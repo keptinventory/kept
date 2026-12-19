@@ -8733,6 +8733,7 @@ msgid "Couldn't save {label}"
 msgstr "Không thể lưu {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10491,6 +10492,7 @@ msgid "Earlier this week"
 msgstr "Đầu tuần này"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10554,6 +10556,10 @@ msgstr "Sửa mẫu vị trí"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "Sửa mẫu"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "Sửa lần đổ"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12390,6 +12396,7 @@ msgstr "Nhiên liệu"
 msgid "Fuel & charging"
 msgstr "Nhiên liệu & sạc điện"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "Đã thay đổi lần đổ nhiên liệu"
