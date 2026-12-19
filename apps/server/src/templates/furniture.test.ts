@@ -953,6 +953,54 @@ describe('changing the layout', () => {
     expect((back as unknown as { layout: { kind: string } }).layout.kind).toBe('grid');
   });
 
+  it('Undo of a move leaves a place with compartments of its own out of the grid, so a later Change layout still works', async () => {
+    // The maintainer's reproduction (#759): the place that took compartments while it was out of
+    // the furniture comes back to a cell of the grid it is no compartment of any more.
+    const s = await shelf('cube_1x4');
+    const drawer = s.cells[1]?.id as string;
+    const away = await room('Moved to');
+    const place = ok(await call(t, `/api/v1/places/${drawer}`, { as: ibrahim }));
+    const moved = await call(t, `/api/v1/places/${drawer}`, {
+      as: ibrahim,
+      method: 'PATCH',
+      body: { parentId: away },
+      headers: { 'if-match': String(place.rowVersion) },
+    });
+    ok(moved);
+    ok(
+      await call(t, `/api/v1/places/${drawer}/add-compartments`, {
+        as: ibrahim,
+        body: { template: { builtin: 'cube_2x2' } },
+      }),
+    );
+    ok(await undo(ibrahim, auditIds(moved)[0] as string));
+    const cut = await relayout(ibrahim, s.id, {
+      from: { columns: 1, rows: 4 },
+      kind: 'grid',
+      rows: [1, 3, 4],
+      cols: [1],
+      renumber: false,
+    });
+    ok(cut);
+    // The next Change layout must not find the compartments short of the grid (409).
+    const again = await relayout(ibrahim, s.id, {
+      from: { columns: 1, rows: 3 },
+      kind: 'grid',
+      rows: [1, 2, 3, null],
+      cols: [1],
+      renumber: false,
+    });
+    expect(again.statusCode, again.body).toBe(200);
+    // The place came back as a plain place inside the furniture: live, no cell, its own layout kept.
+    expect(await kindOf(drawer)).toMatchObject({ live: true, cell: null });
+    const [own2] = await own<{ layout: unknown }>(
+      db,
+      'SELECT layout FROM public.places WHERE id = $1',
+      [drawer],
+    );
+    expect(own2?.layout).not.toBeNull();
+  });
+
   it('refuses what it can’t do, and who can’t', async () => {
     const s = await shelf('cube_2x2');
     const body = {
