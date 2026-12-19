@@ -2,8 +2,8 @@
  * A vehicle's Fuel tab (D28, D170): the summary
  * card with Log fuel, the consumption and price trends (a lazy chunk), and the fills and charges
  * as a list (the `fuel` surface: date, unit, station, full or partial; sorted by date, amount or
- * cost), each with its odometer, station, receipt and cost, and Remove with Undo for the one who
- * logged it or an admin.
+ * cost), each with its odometer, station, receipt and cost, and Edit (#740) and Remove, with Undo,
+ * for the one who logged it or an admin.
  *
  * Controls follow the role rules: Log fuel for members and above (`logs.add`), none for a viewer, who
  * still reads the litres and the consumption; money only where the response has it. With Fuel &
@@ -161,46 +161,50 @@ function FillsList({ accountId, label }: { accountId: string; label: string }) {
     ...(list.dir ? { dir: list.dir } : {}),
   };
   const query = useFuel(thing.id, params);
+  const [editing, setEditing] = useState<FuelRow | null>(null);
   return (
-    <ListSurface<FuelRow>
-      label={label}
-      search={false}
-      surface="fuel"
-      filters={filters}
-      groups={[
-        { value: 'none', label: t`None` },
-        { value: 'month', label: t`Month`, short: t`by month` },
-        { value: 'unit', label: t`Unit`, short: t`by unit` },
-      ]}
-      groupOf={(f, by) => {
-        if (by === 'unit') return { key: f.unit, label: unitNames[f.unit] };
-        if (by !== 'month') return null;
-        const key = f.takenAt.slice(0, 7);
-        return { key, label: monthName.format(new Date(f.takenAt)) };
-      }}
-      sorts={[
-        { value: 'takenAt', label: t`Date`, kind: 'date' },
-        { value: 'amount', label: t`Amount` },
-        ...(money ? [{ value: 'cost', label: t`Cost` }] : []),
-      ]}
-      query={query}
-      getKey={(f) => f.id}
-      renderRow={(f) => <FillRow fill={f} />}
-      empty={
-        <EmptyState icon={<FuelIcon />} title={<Trans>No fills yet</Trans>}>
-          <Trans>
-            Log fuel after a fill-up or a charge to see consumption and the cost per km.
-          </Trans>
-        </EmptyState>
-      }
-    />
+    <>
+      <ListSurface<FuelRow>
+        label={label}
+        search={false}
+        surface="fuel"
+        filters={filters}
+        groups={[
+          { value: 'none', label: t`None` },
+          { value: 'month', label: t`Month`, short: t`by month` },
+          { value: 'unit', label: t`Unit`, short: t`by unit` },
+        ]}
+        groupOf={(f, by) => {
+          if (by === 'unit') return { key: f.unit, label: unitNames[f.unit] };
+          if (by !== 'month') return null;
+          const key = f.takenAt.slice(0, 7);
+          return { key, label: monthName.format(new Date(f.takenAt)) };
+        }}
+        sorts={[
+          { value: 'takenAt', label: t`Date`, kind: 'date' },
+          { value: 'amount', label: t`Amount` },
+          ...(money ? [{ value: 'cost', label: t`Cost` }] : []),
+        ]}
+        query={query}
+        getKey={(f) => f.id}
+        renderRow={(f) => <FillRow fill={f} onEdit={() => setEditing(f)} />}
+        empty={
+          <EmptyState icon={<FuelIcon />} title={<Trans>No fills yet</Trans>}>
+            <Trans>
+              Log fuel after a fill-up or a charge to see consumption and the cost per km.
+            </Trans>
+          </EmptyState>
+        }
+      />
+      <LogFuelSheet open={editing !== null} fill={editing} onClose={() => setEditing(null)} />
+    </>
   );
 }
 
-function FillRow({ fill }: { fill: FuelRow }) {
+function FillRow({ fill, onEdit }: { fill: FuelRow; onEdit: () => void }) {
   const { t } = useLingui();
   const f = useFormat();
-  const { thing, location, role, me } = useThingCtx();
+  const { thing, location, me } = useThingCtx();
   const amount = useFuelAmount();
   const short = useFuelUnitShort();
   const money = useMoney();
@@ -211,9 +215,9 @@ function FillRow({ fill }: { fill: FuelRow }) {
   const qc = useQueryClient();
   const online = useOnline();
   const odo = odometerOf(thing.meters);
-  const admin = role === 'owner' || role === 'admin';
+  const access = accessOf(location);
   const mine = fill.loggedBy.displayName === me;
-  const canRemove = accessOf(location).can('logs.add') && (admin || mine);
+  const mayChange = mine ? access.can('logs.edit-own') : access.can('logs.edit-delete-others');
   const what = amount(fill.amount, fill.unit);
   const day = f.day(fill.takenAt);
 
@@ -302,11 +306,12 @@ function FillRow({ fill }: { fill: FuelRow }) {
               className="size-10 shrink-0 rounded-lg object-cover"
             />
           ) : null}
-          {canRemove ? (
+          {mayChange ? (
             <OverflowActions
               title={what}
               isDisabled={!online}
               actions={[
+                { id: 'edit', label: t`Edit`, onAction: onEdit },
                 { id: 'remove', label: t`Remove`, danger: true, onAction: () => void remove() },
               ]}
             />
