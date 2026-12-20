@@ -14906,8 +14906,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept no pudo iniciar sesión en el buzón."
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept no pide nuevas versiones. Actívalo en Admin → Registro."
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept no pide nuevas versiones. Actívalo en Admin → Configuración."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -26147,6 +26147,7 @@ msgstr "Configurarlo cierra tu sesión en todos los dispositivos."
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26656,7 +26657,6 @@ msgid "Sign-in with OIDC"
 msgstr "Iniciar sesión con OIDC"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "Registro"
 

@@ -113,7 +113,7 @@ once after each upgrade, for the latest release of the repository its image was 
 version, no instance identifier). Nothing is downloaded or installed. `KEPT_UPDATE_CHECK=true`
 turns it on and locks it; `false` locks it off.
 
-The switch is in Admin → Sign-up, under "New versions". Admin → Status says "Kept X is available"
+The switch is in Admin → Settings, under "New versions". Admin → Status says "Kept X is available"
 when a newer release exists, and its **Check now** asks at once. After an upgrade the notice goes at once, and Kept
 asks again within the hour.
 

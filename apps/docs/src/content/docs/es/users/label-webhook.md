@@ -201,7 +201,7 @@ Un token no puede leer ni cambiar los ajustes del webhook: eso se hace en la app
 
 ## Direcciones en tu propia red
 
-Kept se niega a enviar a direcciones privadas (como `192.168.x.x`). Para un receptor en tu propia red, un administrador de instancia las permite en **Administrador → Registro** (**Permitir direcciones privadas**). El mismo interruptor permite que un proveedor de IA, una importación de Homebox, un inicio de sesión de OIDC y cualquier otro webhook alcancen esa red, así que actívalo sabiendo quién puede agregarlos. Consulta el [modelo de seguridad](/es/admin/security-model/#solicitudes-salientes-ssrf).
+Kept se niega a enviar a direcciones privadas (como `192.168.x.x`). Para un receptor en tu propia red, un administrador de instancia las permite en **Administrador → Configuración → Permitir direcciones privadas**. El mismo interruptor permite que un proveedor de IA, una importación de Homebox, un inicio de sesión de OIDC y cualquier otro webhook alcancen esa red, así que actívalo sabiendo quién puede agregarlos. Consulta el [modelo de seguridad](/es/admin/security-model/#solicitudes-salientes-ssrf).
 
 ## Si algo falla
 

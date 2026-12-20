@@ -107,7 +107,7 @@ configuration:
     description: >-
       true na stałe otwiera rejestrację, false na stałe ją zamyka (tylko zaproszenia); ustawienie
       administratora jest wtedy zablokowane. Nieustawione: decyduje administrator w Kept
-      (Administracja → Rejestracja).
+      (Administracja → Ustawienia).
   max_file_mb:
     name: Limit przesyłania (MB)
     description: >-
