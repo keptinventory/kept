@@ -145,6 +145,15 @@ export const BOX_WORDS: readonly string[] = Object.freeze([
   '储物盒',
   '收纳筐',
   '收纳篮',
+  // Polish (singular only: a plural is as often what a shelf is for, "Półka na pudełka")
+  'pudełko',
+  'pudło',
+  'karton',
+  'pojemnik',
+  'skrzynka',
+  'skrzynia',
+  'kosz',
+  'koszyk',
 ]);
 const BOX_WORD_SET = new Set(BOX_WORDS);
 const ZH_BOX_SUFFIXES = [
@@ -163,10 +172,12 @@ const ZH_BOX_SUFFIXES = [
   '号箱',
 ] as const;
 
-/** A box word followed by one of these isn't a box: "caja registradora" is a till (#474). */
+/** A box word followed by one of these isn't a box: "caja registradora" is a till (#474), and
+ * "skrzynka pocztowa" a letterbox. */
 const NOT_A_BOX_AFTER: Readonly<Record<string, readonly string[]>> = Object.freeze({
   caja: ['registradora'],
   cajas: ['registradoras'],
+  skrzynka: ['pocztowa'],
 });
 
 /** Whether a location's name reads as a box ("Box 01", "Kiste 3", "صندوق ٢"), by its words. */
