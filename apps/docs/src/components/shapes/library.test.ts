@@ -54,4 +54,15 @@ describe('the shape library (#171)', () => {
     const withZh = all.filter((s) => s.words.some((w) => w.lang === 'zh'));
     expect(withZh.length).toBeGreaterThan(all.length / 2);
   });
+
+  it('lists the Polish name as the Polish word, between Italian and Ukrainian', () => {
+    const dishwasher = all.find((s) => s.key === 'dishwasher');
+    expect(dishwasher?.words.find((w) => w.lang === 'pl')).toEqual({
+      lang: 'pl',
+      label: 'Polish',
+      words: ['Zmywarka'],
+    });
+    const langs = dishwasher?.words.map((w) => w.lang) ?? [];
+    expect(langs).toEqual([...langs].sort());
+  });
 });

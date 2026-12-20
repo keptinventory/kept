@@ -14,7 +14,6 @@
  * choice is remembered, as the app remembers it.
  */
 import {
-  type BuiltinNameLocale,
   baseModel,
   builtinTypeName,
   canBeCarried,
@@ -270,9 +269,7 @@ export function mount(root: HTMLElement, { lang, installHref, pack }: MountOptio
     if (!x) return '';
     // [label, value as HTML]
     const rows: [string, string][] = [];
-    // A language the shared type names don't cover yet gets the English name, as the app shows it.
-    const typeName = x.type ? builtinTypeName(x.type, lang as BuiltinNameLocale) : undefined;
-    rows.push([w.facts.type, esc(typeName ?? w.noType)]);
+    rows.push([w.facts.type, esc(x.type ? (builtinTypeName(x.type, lang) ?? w.noType) : w.noType)]);
     if (x.quantity !== undefined && x.quantity !== 1)
       rows.push([w.facts.quantity, esc(f.num(x.quantity))]);
     if (x.brand) rows.push([w.facts.brand, esc(x.brand)]);

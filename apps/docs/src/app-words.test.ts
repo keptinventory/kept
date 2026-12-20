@@ -119,7 +119,7 @@ describe('notes in Markdown (#613)', () => {
 });
 
 describe('Adding compartments to an existing place (#436)', () => {
-  it.each(['en', 'de'] as const)(
+  it.each(['en', 'de', 'pl'] as const)(
     'the page quotes the menu entry as the app shows it, in %s',
     (lang) => {
       const text = page(lang, 'users/locations.md');
@@ -130,6 +130,7 @@ describe('Adding compartments to an existing place (#436)', () => {
   it.each([
     ['en', '### Adding compartments to a place'],
     ['de', '### Fächer zu einem Ort hinzufügen'],
+    ['pl', '### Dodawanie przegródek do miejsca'],
   ] as const)(
     'the section quotes the dialog and the Undo labels as the app shows them, in %s',
     (lang, heading) => {
@@ -153,6 +154,7 @@ describe('Adding compartments to an existing place (#436)', () => {
   it.each([
     ['en', '### Adding compartments to a place', 'adding-compartments-to-a-place'],
     ['de', '### Fächer zu einem Ort hinzufügen', 'fächer-zu-einem-ort-hinzufügen'],
+    ['pl', '### Dodawanie przegródek do miejsca', 'dodawanie-przegródek-do-miejsca'],
   ] as const)('the section exists and the glossary links to it, in %s', (lang, heading, anchor) => {
     expect(page(lang, 'users/locations.md')).toContain(`\n${heading}\n`);
     expect(page(lang, 'users/glossary.md')).toContain(`#${anchor}`);
