@@ -10,7 +10,7 @@ import {
 } from '../audit/undo.js';
 import { conflict } from '../http/errors.js';
 import { placementOf } from '../meters/service.js';
-import { undoReadingReview } from '../meters/undo.js';
+import { undoReadingEdit } from '../meters/undo.js';
 import { gateFor } from '../serialize/gates.js';
 import { moneyOff } from '../things/validate.js';
 import {
@@ -158,15 +158,12 @@ async function undoUpdate(args: UndoArgs): Promise<void> {
   );
   if (after.reading_created === true) {
     await dropReading(client, after.meter_reading_id);
-  } else if (back.meter_reading_id && ('reading_value' in diff || 'taken_at' in diff)) {
+  } else if (back.meter_reading_id) {
     // Its own reading, as it was: the edit placed it, and the undo puts it back.
-    await client.query(
-      `UPDATE public.meter_readings
-          SET value = coalesce($2::numeric, value), taken_at = $3
-        WHERE id = $1`,
-      [back.meter_reading_id, back.reading_value, back.taken_at],
-    );
-    await undoReadingReview(client, event.id, back.meter_reading_id);
+    await undoReadingEdit(args, back.meter_reading_id, {
+      value: back.reading_value,
+      takenAt: back.taken_at,
+    });
   }
   if (receipts) {
     await client.query(

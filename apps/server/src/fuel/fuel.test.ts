@@ -423,6 +423,78 @@ describe('changing a fill', () => {
     });
   });
 
+  it('undoing an odometer edit leaves a reading that no longer fits waiting for review', async () => {
+    const car = await newCar('Overtaken car');
+    await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '52541' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { reading: { value: '152541' } },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    // Fits only while the typo waits: lower than what the undo puts back.
+    await fill(alfred, car, { takenAt: daysAgo(2), amount: '20', reading: { value: '52300' } });
+    const edit = (await eventsOf(db, garage.id, id)).filter((e) => e.action === 'fuel.update');
+    ok(await undo(alfred, edit.at(-1)?.id as string));
+    const rows = await own<{ value: string; state: string; review_reason: string | null }>(
+      db,
+      `SELECT trim_scale(value)::text AS value, state, review_reason
+         FROM public.meter_readings WHERE id = $1`,
+      [readingId],
+    );
+    expect(rows).toEqual([
+      { value: '52541', state: 'needs_review', review_reason: 'higher_than_next' },
+    ]);
+    // The reading's own history says so too.
+    const last = (await eventsOf(db, garage.id, readingId)).at(-1);
+    expect(last?.action).toBe('reading.update');
+    expect(last?.diff).toMatchObject({
+      value: { after: '52541' },
+      review_reason: { after: 'higher_than_next' },
+    });
+  });
+
+  it('undoes an edit that sent the same odometer value again: a kept jump stays kept', async () => {
+    const car = await newCar('Kept jump car');
+    await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '152541' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    ok(await call(t, `/api/v1/readings/${readingId}/accept`, { as: alfred, method: 'POST' }));
+    const state = async () =>
+      (
+        await own<{ state: string }>(db, 'SELECT state FROM public.meter_readings WHERE id = $1', [
+          readingId,
+        ])
+      )[0]?.state;
+    expect(await state()).toBe('accepted');
+    ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { amount: '31', reading: { value: '152541' } },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    expect(await state()).toBe('needs_review');
+    const edit = (await eventsOf(db, garage.id, id)).filter((e) => e.action === 'fuel.update');
+    ok(await undo(alfred, edit.at(-1)?.id as string));
+    expect(await state()).toBe('accepted');
+  });
+
   it('undoing an odometer edit puts back whether the reading waits for review, both ways', async () => {
     const car = await newCar('Typo car');
     await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });

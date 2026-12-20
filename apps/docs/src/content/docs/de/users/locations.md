@@ -163,7 +163,7 @@ ohne dass du den Ort neu anlegst.
   zurückgelassen hat (verschiebe sie zuerst hinaus). Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
 - **Möbel, die als Raum angelegt sind:** Ein Ort, den du ganz oben in einem Standort oder auf einer Etage hinzufügst,
   ist ein **Raum**, wenn du keine andere Art wählst. **Fächer hinzufügen…** ist dort ausgegraut: Ändere zuerst
-  seine Art unter **Umbenennen**.
+  seine Art unter **Umbenennen**, zu **Schrank** oder **Platz**.
 - **KI-Apps** schaffen das mit `update_place` und einem `template` ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ### Möbel drehen
@@ -212,7 +212,7 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
 - Das Blatt zeigt das Raster nach der Änderung, neue Fächer mit **Neu** markiert, und die Liste **Entfernt**, mit dem, was jedes enthält. Ein Schnitt durch ein zusammengeführtes Fach wird abgelehnt: teile es zuerst auf.
 - **Was darin ist, kommt in** wird nur gefragt, wenn ein entferntes Fach etwas enthält: das Möbel selbst oder ein Fach, das bleibt. Nur die leeren Fächer kommen in den Papierkorb, und ihre Codes sind sofort wieder frei.
 - **Rückgängig** stellt es wieder her, wie es war, mit Fächern, Codes und Inhalt, solange sich darin seitdem nichts geändert hat.
-- **Wiederherstellen** aus dem Papierkorb holt ein entferntes Fach als einfachen Ort im Möbel zurück, nicht in sein Raster; **Rückgängig** setzt es wieder ins Raster.
+- **Wiederherstellen** aus dem Papierkorb holt ein entferntes Fach als einfachen Ort im Möbel zurück, nicht in sein Raster; **Rückgängig** setzt es wieder ins Raster, außer es hat inzwischen eigene Fächer bekommen: Dann kommt es auch so als einfacher Ort zurück.
 - **Ein Fach, das du allein in den Papierkorb legst**, behält seine Stelle im Raster: Eine Änderung der Aufteilung oder ein Drehen verschiebt es mit seiner Reihe und Spalte, und **Wiederherstellen** oder **Rückgängig** setzt es dorthin zurück. Wurde seine Reihe oder Spalte entfernt oder ist seine Stelle belegt, kommt es als einfacher Ort im Möbel zurück.
 - **Ein Fach, das du an einen anderen Ort verschiebst**, verlässt das Raster und ist dort ein einfacher Ort. **Rückgängig** setzt es an seine Stelle zurück, wenn sie noch frei ist.
 

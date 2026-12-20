@@ -150,7 +150,7 @@ tarde, sin volver a crearlo.
   una versión anterior dejó ahí al moverlos o fusionarlos (sácalos primero). Si se pide directamente,
   por la API o una app de IA, Kept rechaza cada caso con su propia frase.
 - **Un mueble guardado como sala:** un lugar añadido en la cima de una ubicación o en un piso es una
-  **Sala** si no elegiste otro tipo. Ahí **Añadir compartimentos…** sale atenuado: cambia primero su tipo en **Renombrar**.
+  **Sala** si no elegiste otro tipo. Ahí **Añadir compartimentos…** sale atenuado: cambia primero su tipo en **Renombrar** a **Armario** o **Punto**.
 - **Las apps de IA** pueden hacerlo con `update_place` y una `template` ([clientes MCP](/es/users/mcp-clients/#las-herramientas)).
 
 ### Girar el mueble
@@ -198,7 +198,7 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
 - La hoja muestra la cuadrícula tras el cambio, los compartimentos nuevos marcados como **Nuevo** y la lista **Quitados**, con lo que contiene cada uno. Se rechaza un corte que atraviese un compartimento fusionado: divídelo primero.
 - **Lo que contienen va a** solo se pregunta cuando un compartimento quitado contiene algo: el propio mueble o un compartimento que se queda. Solo van a la papelera los compartimentos vacíos, y sus códigos quedan libres al instante.
 - **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya cambiado en él desde entonces.
-- **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula.
+- **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula, salvo que desde entonces tenga compartimentos propios: entonces también vuelve como un lugar normal.
 - **Un compartimento que mandas solo a la papelera** conserva su lugar en la cuadrícula: un cambio de distribución o un giro lo mueve con su fila y su columna, y **Restaurar** o **Deshacer** lo devuelve ahí. Si se quitó su fila o su columna, o su lugar está ocupado, vuelve como un lugar normal dentro del mueble.
 - **Un compartimento que mueves a otro lugar** sale de la cuadrícula y allí es un lugar normal. **Deshacer** lo devuelve a su sitio si sigue libre.
 

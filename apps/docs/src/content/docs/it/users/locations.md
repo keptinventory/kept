@@ -56,7 +56,7 @@ Uno scaffale, un armadio o un baule creato come posto semplice può avere dei va
 - In **Ordine personalizzato** i vani nuovi vanno dopo i posti che ci sono già. Dalla A alla Z, si ordinano insieme a loro.
 - **Annulla** toglie di nuovo i vani, purché da allora non ci sia stato messo o cambiato nulla: nessun oggetto o posto in un vano, nessun cambio di nome, nessun codice, nessun nuovo ordine tra loro. Viene rifiutato se il mobile è stato ruotato, se i vani sono stati uniti o divisi o se la disposizione è cambiata, e dopo **Etichetta tutto qui**, perché dà ai vani degli ID brevi. Rinominare o spostare il posto stesso non lo impedisce. Dopo torna un posto semplice e offre di nuovo **Aggiungi vani…**; **Ripristina** dal Cestino li riporta come posti normali al suo interno, con i loro codici, a meno che nel frattempo uno non sia su qualcos'altro.
 - **Dove non viene offerto:** l'app non mostra **Aggiungi vani…** su un mobile che ha già dei vani (cambiane invece la disposizione), un armadio rack, un vano, l'area **Senza posto**, un piano o un posto che contiene ancora vani di un altro mobile, lasciati lì da una versione precedente quando sono stati spostati o uniti (spostali fuori prima). Se lo si chiede direttamente, tramite l'API o un'app AI, Kept rifiuta ogni caso con una frase propria.
-- **Un mobile salvato come stanza:** un posto aggiunto in cima a un luogo o su un piano è una **Stanza** se non hai scelto un altro tipo. Lì **Aggiungi vani…** è in grigio: cambia prima il suo tipo in **Rinomina**.
+- **Un mobile salvato come stanza:** un posto aggiunto in cima a un luogo o su un piano è una **Stanza** se non hai scelto un altro tipo. Lì **Aggiungi vani…** è in grigio: cambia prima il suo tipo in **Rinomina**, scegliendo **Armadio** o **Punto**.
 - Le app AI possono farlo con `update_place` e un `template` ([client MCP](/it/users/mcp-clients/#gli-strumenti)).
 
 ### Ruotare il mobile
@@ -92,7 +92,7 @@ Un inserto a cubi o un ripiano rimosso rende un unico vano da due o più vani.
 - Il foglio mostra la griglia dopo la modifica, i vani nuovi segnati **Nuovo**, e l'elenco **Tolti**, con ciò che contiene ciascuno. Un taglio attraverso un vano unito viene rifiutato: dividilo prima.
 - **Quello che contengono va in** viene chiesto solo quando un vano tolto contiene qualcosa: il mobile stesso o un vano che resta. Nel cestino finiscono solo i vani vuoti, e i loro codici sono subito liberi.
 - **Annulla** lo rimette com'era, vani, codici e contenuto compresi, purché nulla sia cambiato da allora.
-- **Ripristina** dal cestino riporta un vano tolto come un posto normale dentro il mobile, non nella sua griglia; **Annulla** lo rimette nella griglia.
+- **Ripristina** dal cestino riporta un vano tolto come un posto normale dentro il mobile, non nella sua griglia; **Annulla** lo rimette nella griglia, a meno che nel frattempo non abbia avuto dei vani propri: allora torna anche così come un posto normale.
 - **Un vano messo da solo nel cestino** tiene il suo posto nella griglia: un cambio di disposizione o una rotazione lo sposta con la sua fila e la sua colonna, e **Ripristina** o **Annulla** lo rimette lì. Se la sua fila o colonna è stata tolta, o il suo posto è occupato, torna come un posto normale dentro il mobile.
 - **Un vano che sposti in un altro posto** esce dalla griglia e lì è un posto normale. **Annulla** lo rimette dov'era, se è ancora libero.
 

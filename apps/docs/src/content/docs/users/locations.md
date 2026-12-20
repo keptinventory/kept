@@ -168,7 +168,7 @@ making it again.
   through the API or an AI app, Kept refuses each with a sentence of its own.
 - **Furniture that was saved as a room:** a place added at the top of a location or on a floor is
   a **Room** unless you chose another kind. **Add compartments…** is greyed out there: change its
-  kind first, under **Rename**.
+  kind first, under **Rename**, to **Closet** or **Spot**.
 - **AI apps** can do it with `update_place` and a `template` ([MCP clients](/users/mcp-clients/#the-tools)).
 
 ### Turning furniture
@@ -232,7 +232,8 @@ shelf, or cubes become drawers.
 - **Undo** puts it back as it was, compartments, codes and what was in them included, as long as
   nothing in it changed since.
 - **Restore** from the Trash brings a compartment taken out back as a plain place inside the
-  furniture, not into its grid; **Undo** puts it back in the grid.
+  furniture, not into its grid; **Undo** puts it back in the grid, unless
+  it has been given compartments of its own since: then it comes back as a plain place too.
 - **A compartment you put in the Trash on its own** keeps its place in the grid: a layout change or
   a turn moves it with its row and column, and **Restore** or **Undo** puts it back there. If its
   row or column was taken out, or its place is taken, it comes back as a plain place inside the

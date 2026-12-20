@@ -8,7 +8,7 @@ import {
   undoConflict,
 } from '../audit/undo.js';
 import { conflict } from '../http/errors.js';
-import { undoReadingReview } from '../meters/undo.js';
+import { undoReadingEdit } from '../meters/undo.js';
 import { gateFor } from '../serialize/gates.js';
 import { moveStock, type StockCtx } from '../services/stock.js';
 import { moneyOff } from '../things/validate.js';
@@ -436,12 +436,11 @@ async function undoServiceUpdate(args: UndoArgs): Promise<void> {
     ],
   );
   if (after.reading_created === true) await dropReading(client, after.meter_reading_id);
-  else if ('reading_value' in diff && back.meter_reading_id && back.reading_value !== null) {
-    await client.query('UPDATE public.meter_readings SET value = $2 WHERE id = $1', [
-      back.meter_reading_id,
-      back.reading_value,
-    ]);
-    await undoReadingReview(client, event.id, back.meter_reading_id);
+  else if (back.meter_reading_id) {
+    await undoReadingEdit(args, back.meter_reading_id, {
+      value: back.reading_value,
+      takenAt: null,
+    });
   }
   if ('lines' in diff || 'completes' in diff) {
     await restoreChildren(client, event.locationId, id, back);

@@ -1,8 +1,10 @@
-import type pg from 'pg';
+import { isDeepStrictEqual } from 'node:util';
+import { actorOf } from '../audit/actor.js';
+import { audited } from '../audit/audited.js';
 import { notUndoable, registerUndo, type UndoArgs } from '../audit/undo.js';
 import { conflict } from '../http/errors.js';
 import { decimalOut } from './check.js';
-import { placementOf } from './service.js';
+import { placementOf, readingImage, readingRow } from './service.js';
 
 // Undo for readings (step 5, T8; D112, D150; plan Q14):
 // - reading.create: undo/registry.ts (step 6's, which a tool's reading shares): the reading goes,
@@ -27,17 +29,24 @@ type Before = {
 };
 
 /**
- * Undo of a fill's or a service's edit: its reading waits for review again, or no longer does, as
- * before the edit placed it (D112). The edit's own `reading.update` row, written in the same
- * request, says what that was; without a change of state there is nothing to put back.
+ * Undo of a fill's or a service's edit: its own reading gets its value and time back, and waits
+ * for review again, or no longer does, as before the edit placed it (D112). The edit's own
+ * `reading.update` row, written in the same request, says what that was. A reading logged since
+ * can make the old value run backwards: then it waits for review, and the undo still goes through.
+ * Writes the reading's own audit row when anything about it changed.
  */
-export async function undoReadingReview(
-  client: pg.ClientBase,
-  editId: string,
+export async function undoReadingEdit(
+  args: UndoArgs,
   readingId: string,
+  back: { value: string | null; takenAt: string | Date | null },
 ): Promise<void> {
+  const { client, event } = args;
+  const before = await readingRow(client, readingId);
+  await client.query('SELECT 1 FROM public.meters WHERE id = $1 FOR UPDATE', [before.meter_id]);
+  const value = back.value ?? before.value;
+  const takenAt = back.takenAt === null ? before.taken_at : new Date(back.takenAt);
   const { rows } = await client.query<{
-    state: Before['state'] | null;
+    state: 'accepted' | 'needs_review' | null;
     review_reason: string | null;
   }>(
     `SELECT r.diff #>> '{state,before}' AS state, r.diff #>> '{review_reason,before}' AS review_reason
@@ -46,14 +55,36 @@ export async function undoReadingReview(
       WHERE e.id = $1 AND r.action = 'reading.update' AND r.entity_type = 'meter_reading'
         AND r.entity_id = $2
       ORDER BY r.id DESC LIMIT 1`,
-    [editId, readingId],
+    [event.id, readingId],
   );
-  const was = rows[0];
-  if (!was?.state) return;
+  const was = rows[0]?.state ? rows[0] : before;
+  let state = was.state;
+  let reason = was.review_reason;
+  const placed = await placementOf(client, before.meter_id, value, takenAt, readingId);
+  const fits = placed?.placement.reason;
+  if (state === 'accepted' && (fits === 'lower_than_previous' || fits === 'higher_than_next')) {
+    state = 'needs_review';
+    reason = fits;
+  }
   await client.query(
-    'UPDATE public.meter_readings SET state = $2, review_reason = $3 WHERE id = $1',
-    [readingId, was.state, was.review_reason],
+    `UPDATE public.meter_readings
+        SET value = $2, taken_at = $3, state = $4, review_reason = $5
+      WHERE id = $1`,
+    [readingId, value, takenAt, state, reason],
   );
+  const image = readingImage(before);
+  const now = readingImage(await readingRow(client, readingId));
+  if (isDeepStrictEqual(image, now)) return;
+  await audited(args.tx, {
+    locationId: event.locationId,
+    actor: actorOf(args.scope),
+    action: 'reading.update',
+    entity: { type: 'meter_reading', id: readingId },
+    before: image,
+    after: now,
+    rootThingId: event.rootThingId,
+    requestId: args.requestId,
+  });
 }
 
 async function undoReadingDelete(args: UndoArgs): Promise<void> {
