@@ -232,6 +232,39 @@ const WORDS: Record<MailLocale, Words> = {
       footnote: 'Gli altri canali non sono interessati.',
     },
   },
+  pl: {
+    where: 'Gdzie',
+    open: 'Otwórz w Kept',
+    openKept: 'Otwórz Kept',
+    digestSubject: (count, day) => `Kept: ${count} na ${day}`,
+    digestIntro: (day) => `Co ma termin lub wygasa – stan na ${day}:`,
+    reminderFootnote: (url) =>
+      `Otrzymujesz tę wiadomość, bo masz włączony ten rodzaj przypomnień. Możesz to zmienić w sekcji Ustawienia → Ja → Powiadomienia: ${url}`,
+    digestFootnote: (url) =>
+      `To podsumowanie przychodzi raz dziennie, o wybranej przez Ciebie godzinie. Możesz to zmienić w sekcji Ustawienia → Ja → Powiadomienia: ${url}`,
+    // After „w roli” (the genitive), as the Polish invitation says it.
+    role: { admin: 'administratora', member: 'członka', viewer: 'przeglądającego' },
+    ended: {
+      subject: (member, location) => `${member} nie ma już dostępu do lokalizacji „${location}”`,
+      body: (member, location, role, day) =>
+        `Dostęp użytkownika ${member} do lokalizacji „${location}” w roli ${role} wygasł ${day}, zgodnie z ustaloną datą zakończenia.`,
+      footnote:
+        'Otrzymujesz tę wiadomość jako właściciel lokalizacji. Aby przywrócić dostęp, zaproś tę osobę ponownie w ustawieniach lokalizacji.',
+    },
+    test: {
+      subject: 'Kept: powiadomienie testowe',
+      body: 'To jest powiadomienie testowe wysłane z sekcji Ustawienia → Ja → Powiadomienia. Przypomnienia, które chcesz dostawać e-mailem, będą przychodzić na ten adres.',
+      footnote: 'Poza tym nic się nie zmieniło.',
+    },
+    failing: {
+      subject: 'Kept: Twój webhook nie odpowiada',
+      body: (name) =>
+        `Przez mniej więcej dobę nie udało się dostarczyć przypomnienia do Twojego webhooka „${name}”. Webhook ani razu nie odpowiedział, więc przypomnienia do niego nie docierają.`,
+      next: 'Sprawdź, czy adres jest poprawny i czy usługa pod tym adresem działa, a potem wyślij powiadomienie testowe z sekcji Ustawienia → Ja → Powiadomienia.',
+      action: 'Otwórz ustawienia powiadomień',
+      footnote: 'Nie dotyczy to Twoich pozostałych kanałów.',
+    },
+  },
   uk: {
     where: 'Де',
     open: 'Відкрити в Kept',
@@ -398,6 +431,16 @@ const SUMMARY: Record<MailLocale, SummaryWords> = {
     footnote:
       'Ricevi questo messaggio una volta al mese per l’IA pagata dal tuo account o dalla tua chiave. Disattivalo in Impostazioni → Profilo → Notifiche.',
   },
+  pl: {
+    // The month comes in the nominative („wrzesień 2026”), which „za” takes as it is.
+    subject: (month) => `Kept: użycie AI za ${month}`,
+    line: (month, calls, tokens, cost) =>
+      `Użycie AI za ${month} – wywołania: ${calls}, tokeny: ${tokens}${cost ? `, koszt ≈ ${cost}` : ''}.`,
+    unknown: (n) => `Wywołania bez ceny: ${n}. Koszt ich nie uwzględnia.`,
+    action: 'Zobacz użycie AI',
+    footnote:
+      'Otrzymujesz tę wiadomość raz w miesiącu. Dotyczy użycia AI, za które płaci Twoje konto lub Twój własny klucz. Możesz ją wyłączyć w sekcji Ustawienia → Ja → Powiadomienia.',
+  },
   uk: {
     subject: (month) => `Kept: ШІ, ${month}`,
     line: (month, calls, tokens, cost) =>
@@ -526,6 +569,7 @@ export const NOTIFY_MESSAGES: Record<MailLocale, NotifyTable> = {
   es: table('es'),
   fr: table('fr'),
   it: table('it'),
+  pl: table('pl'),
   uk: table('uk'),
   vi: table('vi'),
   zh: table('zh'),

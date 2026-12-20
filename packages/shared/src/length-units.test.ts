@@ -108,6 +108,8 @@ describe('readSpan', () => {
       'es',
       'fr',
       'it',
+      'pl',
+      'pl-PL',
       'uk',
       'vi',
       'zh',

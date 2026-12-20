@@ -109,7 +109,7 @@ configuration:
     description: >-
       true verrouille l'inscription ouverte, false la verrouille fermée (sur invitation seulement)
       ; le réglage de l'administrateur s'affiche alors comme verrouillé. Non défini : un
-      administrateur décide dans Kept (Admin → Inscription).
+      administrateur décide dans Kept (Administration → Paramètres).
   max_file_mb:
     name: Limite d'envoi (MB)
     description: >-

@@ -55,6 +55,8 @@ Ein Zeitplan ist eine Erinnerung, etwas erneut zu tun, entweder nach Datum oder 
 
 Bei der Voreinstellung Vollständig registriert der **Tanken**-Tab jede Tankfüllung. Das Formular fragt nach der **Menge** (in deiner Einheit: Liter, Gallonen oder einer Ladung in kWh für ein Elektrofahrzeug) und dem **Kosten**; der Preis pro Einheit wird daraus berechnet, nicht eingegeben. Es beinhaltet auch das Datum und die Uhrzeit, **Voller Tank** oder **Teilweise**, den Kilometerstand (optional, überprüft anhand der Ablesungen davor und danach), ein Foto des Kilometerstands, den Tankquittenzettel, eine Notiz und die Tankstelle – eine neue Tankstelle wird zu deinen Lieferanten hinzugefügt, wenn du speicherst. **Ich habe davor eine Tankfüllung vergessen** kennzeichnet eine Lücke, sodass der Verbrauch richtig bleibt: der Verbrauch wird von einer vollen Tankfüllung zur nächsten gemessen und zeigt sich erneut nach zwei vollen Tankfüllungen mit Kilometerstand-Ablesungen.
 
+Der Assistent und MCP-Clients können eine Tankfüllung auf die gleiche Weise protokollieren (`log_fuel`), mit Tankstelle, Zeitpunkt, einer vergessenen Tankfüllung und einer Notiz.
+
 ## Einheiten
 
 - **Kilometerzähler**: der Kilometerzähler eines neuen Fahrzeugs zählt in **km**, oder in **mi**, wenn deine Einstellung **Einheiten** (Einstellungen → Profil → Anzeige) auf **Imperial** steht. Der Zähler eines Generators zählt Stunden.

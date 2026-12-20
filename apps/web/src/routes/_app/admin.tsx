@@ -41,7 +41,7 @@ function AdminLayout() {
               { key: 'backups', label: <Trans>Backups</Trans>, link: { to: '/admin/backups' } },
               { key: 'jobs', label: <Trans>Failed jobs</Trans>, link: { to: '/admin/jobs' } },
               { key: 'alerts', label: <Trans>Alerts</Trans>, link: { to: '/admin/alerts' } },
-              { key: 'settings', label: <Trans>Sign-up</Trans>, link: { to: '/admin/settings' } },
+              { key: 'settings', label: <Trans>Settings</Trans>, link: { to: '/admin/settings' } },
               {
                 key: 'currencies',
                 label: <Trans>Currencies</Trans>,

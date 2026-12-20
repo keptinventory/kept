@@ -197,6 +197,11 @@ msgstr "{0, plural, one {# scelto} other {# scelti}}"
 msgid "{0, plural, one {# claim} other {# claims}}"
 msgstr "{0, plural, one {# richiesta} other {# richieste}}"
 
+#. placeholder {0}: v.count
+#: src/assistant/confirm-card.tsx
+msgid "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# compartment} other {# compartments}}"
+
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0, plural, one {# converts} other {# convert}}"
@@ -826,6 +831,11 @@ msgstr "{0, plural, one {tipo da aggiungere} other {tipi da aggiungere}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {garanzia da aggiungere} other {garanzie da aggiungere}}"
+
+#. placeholder {0}: cells.length
+#: src/components/places/furniture.tsx
+msgid "{0, plural, one {With # place inside} other {With # places inside}}"
+msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4242,6 +4252,18 @@ msgstr "Aggiungi come nuovo oggetto"
 msgid "Add as a place"
 msgstr "Aggiungi come posto"
 
+#: src/assistant/confirm-card.tsx
+msgid "Add compartments"
+msgstr "Add compartments"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments to <0>{current}</0>"
+msgstr "Add compartments to <0>{current}</0>"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments…"
+msgstr "Add compartments…"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
 msgstr "Aggiungi Discord"
@@ -4520,6 +4542,14 @@ msgstr "Aggiunto da una connessione"
 #: src/components/inbox/item-card.tsx
 msgid "Added by the connection {who}"
 msgstr "Aggiunto dalla connessione {who}"
+
+#: src/components/history/labels.ts
+msgid "Added compartments to {name}"
+msgstr "Added compartments to {name}"
+
+#: src/components/places/furniture.tsx
+msgid "Added compartments to {placeName}"
+msgstr "Added compartments to {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7718,6 +7748,10 @@ msgstr "Codice <0>{code}</0>. Controlla che Home Assistant mostri lo stesso."
 msgid "Code on the label"
 msgstr "Codice sull’etichetta"
 
+#: src/assistant/confirm-card.tsx
+msgid "Codes {pattern}"
+msgstr "Codes {pattern}"
+
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
 msgstr "Codici che non rispettano la regola"
@@ -8733,6 +8767,7 @@ msgid "Couldn't save {label}"
 msgstr "Impossibile salvare {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10491,6 +10526,7 @@ msgid "Earlier this week"
 msgstr "Prima in questa settimana"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10554,6 +10590,10 @@ msgstr "Modifica il modello di mobile"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "Modifica il modello"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "Modifica il rifornimento"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12390,6 +12430,7 @@ msgstr "Carburante"
 msgid "Fuel & charging"
 msgstr "Carburante e ricarica"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "Carburante modificato"
@@ -12682,6 +12723,14 @@ msgstr "Dai un nome al nuovo luogo."
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
 msgstr "Dai un nome al nuovo tipo (al massimo {max} caratteri)."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these codes start with it."
+msgstr "Give the place its own code first: these codes start with it."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these names start with it."
+msgstr "Give the place its own code first: these names start with it."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -14858,8 +14907,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept non è riuscito ad accedere alla casella."
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept non cerca nuove versioni. Attivalo in Admin → Registrazione."
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept non cerca nuove versioni. Attivalo in Admin → Impostazioni."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -18628,6 +18677,10 @@ msgstr "Nessuna richiesta"
 msgid "No closer key was set, so it fell back to this one."
 msgstr "Non c'era una chiave più vicina, quindi è stata usata questa."
 
+#: src/assistant/confirm-card.tsx
+msgid "No codes"
+msgstr "No codes"
+
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
 msgstr "Nessun colore"
@@ -19092,6 +19145,10 @@ msgstr "Ancora nessun tag."
 #: src/routes/_app/admin.backups.tsx
 msgid "No target"
 msgstr "Nessuna destinazione"
+
+#: src/assistant/confirm-card.tsx
+msgid "No template"
+msgstr "No template"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -20234,6 +20291,7 @@ msgstr "Sopra ora: {onNow}"
 msgid "on it: {x}"
 msgstr "sopra: {x}"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "On its side"
 msgstr "Sdraiato"
@@ -26090,6 +26148,7 @@ msgstr "Impostandola, uscirai da tutti i dispositivi."
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26319,6 +26378,10 @@ msgstr "Scaffali"
 msgctxt "how many shelves"
 msgid "Shelves"
 msgstr "Ripiani"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Shelves, drawers or cubes, keeping what's in it"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -26595,7 +26658,6 @@ msgid "Sign-in with OIDC"
 msgstr "Accesso con OIDC"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "Registrazione"
 
@@ -29900,6 +29962,10 @@ msgstr "Questo telefono potrebbe aver finito lo spazio."
 msgid "This photo had more; take a closer one."
 msgstr "Questa foto ne conteneva altri; scattane una più ravvicinata."
 
+#: src/assistant/confirm-card.tsx
+msgid "This place already has compartments."
+msgstr "This place already has compartments."
+
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
 msgstr "Questo fornitore non ha un modello di embedding: la ricerca resta per parole chiave."
@@ -31318,6 +31384,7 @@ msgstr "Caricamento…"
 msgid "Uploading{0}{percent}%"
 msgstr "Caricamento{0}{percent}%"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "Upright"
 msgstr "In piedi"

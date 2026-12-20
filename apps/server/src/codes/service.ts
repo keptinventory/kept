@@ -184,7 +184,7 @@ export async function readSettings(
   const row = await settingsRow(client, locationId);
   const prefix = row?.prefix ?? '';
   const pad = row?.pad ?? 4;
-  const { rows } = await client.query<{ last_number: number }>(
+  const { rows } = await client.query<{ last_number: string }>(
     'SELECT last_number FROM public.own_code_counters WHERE location_id = $1 AND prefix = $2',
     [locationId, prefix],
   );
@@ -194,7 +194,7 @@ export async function readSettings(
       enabled: row?.numbering ?? false,
       prefix,
       pad,
-      next: numbered(prefix, pad, (rows[0]?.last_number ?? 0) + 1),
+      next: numbered(prefix, pad, Number(rows[0]?.last_number ?? 0) + 1),
     },
     rule: ruleOf(row),
     rowVersion: row?.row_version ?? 0,
@@ -250,11 +250,11 @@ export async function writeSettings(
   }
   if (body.numbering.enabled && rule) {
     // The numbering's codes must pass the rule, or every new thing would carry a code it breaks.
-    const { rows } = await c.client.query<{ last_number: number }>(
+    const { rows } = await c.client.query<{ last_number: string }>(
       'SELECT last_number FROM public.own_code_counters WHERE location_id = $1 AND prefix = $2',
       [locationId, prefix],
     );
-    const next = numbered(prefix, body.numbering.pad, (rows[0]?.last_number ?? 0) + 1);
+    const next = numbered(prefix, body.numbering.pad, Number(rows[0]?.last_number ?? 0) + 1);
     if (checkCodes(rule, [next])[0] !== 'ok') {
       throw new AppError(
         'validation',

@@ -197,6 +197,11 @@ msgstr "{0, plural, one {已选 # 项} other {已选 # 项}}"
 msgid "{0, plural, one {# claim} other {# claims}}"
 msgstr "{0, plural, one {# 条理赔} other {# 条理赔}}"
 
+#. placeholder {0}: v.count
+#: src/assistant/confirm-card.tsx
+msgid "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# compartment} other {# compartments}}"
+
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0, plural, one {# converts} other {# convert}}"
@@ -826,6 +831,11 @@ msgstr "{0, plural, one {种类型待添加} other {种类型待添加}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {条待添加保修} other {条待添加保修}}"
+
+#. placeholder {0}: cells.length
+#: src/components/places/furniture.tsx
+msgid "{0, plural, one {With # place inside} other {With # places inside}}"
+msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4242,6 +4252,18 @@ msgstr "添加为新物品"
 msgid "Add as a place"
 msgstr "添加为位置"
 
+#: src/assistant/confirm-card.tsx
+msgid "Add compartments"
+msgstr "Add compartments"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments to <0>{current}</0>"
+msgstr "Add compartments to <0>{current}</0>"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments…"
+msgstr "Add compartments…"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
 msgstr "添加 Discord"
@@ -4520,6 +4542,14 @@ msgstr "由外部连接添加"
 #: src/components/inbox/item-card.tsx
 msgid "Added by the connection {who}"
 msgstr "由外部连接 {who} 添加"
+
+#: src/components/history/labels.ts
+msgid "Added compartments to {name}"
+msgstr "Added compartments to {name}"
+
+#: src/components/places/furniture.tsx
+msgid "Added compartments to {placeName}"
+msgstr "Added compartments to {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7718,6 +7748,10 @@ msgstr "验证码 <0>{code}</0>。请确认 Home Assistant 上显示的是同一
 msgid "Code on the label"
 msgstr "标签上的编码"
 
+#: src/assistant/confirm-card.tsx
+msgid "Codes {pattern}"
+msgstr "Codes {pattern}"
+
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
 msgstr "不符合规则的编号"
@@ -8733,6 +8767,7 @@ msgid "Couldn't save {label}"
 msgstr "无法保存 {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10491,6 +10526,7 @@ msgid "Earlier this week"
 msgstr "本周早些时候"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10554,6 +10590,10 @@ msgstr "编辑位置模板"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "编辑模板"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "编辑加注记录"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12390,6 +12430,7 @@ msgstr "燃油"
 msgid "Fuel & charging"
 msgstr "加油与充电"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "燃料信息已更改"
@@ -12682,6 +12723,14 @@ msgstr "请给新空间起个名字。"
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
 msgstr "为新类型命名（最多 {max} 个字符）。"
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these codes start with it."
+msgstr "Give the place its own code first: these codes start with it."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these names start with it."
+msgstr "Give the place its own code first: these names start with it."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -14858,8 +14907,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept 无法登录该邮箱。"
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept 不会检查新版本。可在「管理 → 注册」中开启。"
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept 不会检查新版本。可在「管理 → 设置」中开启。"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -18628,6 +18677,10 @@ msgstr "暂无理赔记录"
 msgid "No closer key was set, so it fell back to this one."
 msgstr "未设置更近层级的密钥，因此已回退使用此密钥。"
 
+#: src/assistant/confirm-card.tsx
+msgid "No codes"
+msgstr "No codes"
+
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
 msgstr "无颜色"
@@ -19092,6 +19145,10 @@ msgstr "暂无分类标签。"
 #: src/routes/_app/admin.backups.tsx
 msgid "No target"
 msgstr "无目标"
+
+#: src/assistant/confirm-card.tsx
+msgid "No template"
+msgstr "No template"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -20234,6 +20291,7 @@ msgstr "当前占用：{onNow}"
 msgid "on it: {x}"
 msgstr "上面有：{x}"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "On its side"
 msgstr "侧面平放"
@@ -26090,6 +26148,7 @@ msgstr "设置后将退出所有设备的登录状态。"
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26319,6 +26378,10 @@ msgstr "货架"
 msgctxt "how many shelves"
 msgid "Shelves"
 msgstr "层数"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Shelves, drawers or cubes, keeping what's in it"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -26595,7 +26658,6 @@ msgid "Sign-in with OIDC"
 msgstr "使用 OIDC 登录"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "注册"
 
@@ -29900,6 +29962,10 @@ msgstr "此手机存储空间可能不足。"
 msgid "This photo had more; take a closer one."
 msgstr "这张照片中还有更多物品，请靠近再拍一张。"
 
+#: src/assistant/confirm-card.tsx
+msgid "This place already has compartments."
+msgstr "This place already has compartments."
+
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
 msgstr "该服务商没有向量嵌入模型：搜索仅支持关键词匹配。"
@@ -31318,6 +31384,7 @@ msgstr "正在上传…"
 msgid "Uploading{0}{percent}%"
 msgstr "正在上传{0}{percent}%"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "Upright"
 msgstr "立放"

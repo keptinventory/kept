@@ -55,6 +55,8 @@ Une échéance est un rappel pour refaire quelque chose, par date ou par relevé
 
 Sur le préréglage Complet, l'onglet **Carburant** enregistre chaque plein. Le formulaire demande la **quantité** (dans votre unité : litres, gallons, ou une charge en kWh pour un véhicule électrique) et le **coût** ; le prix par unité se calcule à partir de ceux-ci, il n'est pas saisi. Il comporte aussi la date et l'heure, **Plein complet** ou **Partiel**, le compteur kilométrique (facultatif, vérifié par rapport aux relevés avant et après), une photo du compteur kilométrique, le ticket de pompe, une note et la station — une nouvelle station est ajoutée à vos fournisseurs lors de l'enregistrement. **J'ai oublié un plein avant celui-ci** marque un trou, pour que la consommation reste juste : la consommation se mesure d'un plein complet au suivant, et réapparaît après deux pleins complets avec relevés du compteur kilométrique.
 
+L'assistant et les clients MCP peuvent enregistrer un plein de la même manière (`log_fuel`), avec la station, quand il a eu lieu, un plein oublié et une note.
+
 ## Unités
 
 - **Compteur kilométrique** : le compteur d'un nouveau véhicule compte en **km**, ou en **mi** quand votre réglage **Unités** (Paramètres → Moi → Affichage) est **Impérial**. Celui d'un groupe électrogène compte en heures.

@@ -395,7 +395,7 @@ export function useUpdateWords() {
     if (!u.enabled) {
       return {
         title: t`Off`,
-        detail: t`Kept doesn't ask for new versions. Turn it on in Admin → Sign-up.`,
+        detail: t`Kept doesn't ask for new versions. Turn it on in Admin → Settings.`,
         ok: null,
       };
     }

@@ -78,7 +78,7 @@ import { sep, useFormat } from '@/lib/format';
 import { useOnline } from '@/lib/online';
 import { useMeterUnit, useTypedNumber } from '@/lib/units';
 import { cn } from '@/lib/utils';
-import { amountOf, MoneyFields, useReadingRefusal } from './fields';
+import { amountOf, MoneyFields, sameNumber, useReadingRefusal } from './fields';
 import {
   DollarQuestion,
   InvoiceReadStatus,
@@ -181,8 +181,6 @@ const lineOf = (l: SuggestedLine): Line => ({
 const amountIn = (m: GatedMoney | null): string => (m && 'amount' in m ? m.amount : '');
 /** What a line holds, to tell whether the person changed the lines. */
 const linesKey = (ls: readonly Line[]) => JSON.stringify(ls.map(({ key: _, ...rest }) => rest));
-/** Two typed numbers that mean the same: "51392" and "51392.0", or both empty. */
-const sameNumber = (a: string, b: string) => (a && b ? Number(a) === Number(b) : a === b);
 
 /** The line a schedule matches (`matchSchedules`), or null. */
 function matchingLine(

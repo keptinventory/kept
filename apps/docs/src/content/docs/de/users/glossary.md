@@ -34,8 +34,10 @@ einem Vorfall, durch einen Download-Link mit dem Versicherer geteilt. [Berichte]
 
 **Fach**: ein Platz in einem Möbelstück, das aus einer Ortsvorlage gemacht ist: ein Würfel, ein Regalbrett oder eine
 Schublade, mit eigenem Namen, Etikett und, wenn du magst, eigenem Code. Fächer nebeneinander können zu einem
-zusammengelegt und wieder geteilt werden.
-[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)
+zusammengelegt und wieder geteilt werden. Sie entstehen mit dem Möbel oder werden später einem Ort ohne Fächer
+hinzugefügt.
+[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern),
+[Fächer zu einem Ort hinzufügen](/de/users/locations/#fächer-zu-einem-ort-hinzufügen)
 
 **Zustandsprotokoll**: eine Aufzeichnung darüber, wie eine Mietwohnung beim Einzug und beim Auszug war, für einen Streit
 um die Kaution. [Zustandsprotokolle](/de/users/condition-reports/)
@@ -150,7 +152,8 @@ Behälter, kein Ort.
 
 **Ortsvorlage**: Möbel und ihre Fächer als ein Rezept: das Layout (Würfel waagerecht und senkrecht, Regalbretter oder
 Schubladen), die Arten, die Namen und ein Code-Muster. Kept hat Würfelregale, ein Bücherregal, eine Kommode und ein
-Regalsystem; ein Konto fügt unter **Einstellungen → Konto → Vorlagen → Möbel** eigene hinzu.
+Regalsystem; ein Konto fügt unter **Einstellungen → Konto → Vorlagen → Möbel** eigene hinzu. Sie macht ein neues
+Möbel oder fügt einem vorhandenen Ort Fächer hinzu.
 [Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)
 
 **Voreinstellung**: die Menge der Module, mit der ein Standort startet: Basis, Haushalt oder Vollständig.

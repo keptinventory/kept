@@ -91,7 +91,7 @@ configuration:
   signup_open:
     name: 开放注册
     description: >-
-      设为 true 将锁定为开放注册，设为 false 将锁定为关闭注册（仅限邀请）；此时管理后台中的对应设置会显示为已锁定。留空则由管理员在 Kept 内决定（管理 → 注册设置）。
+      设为 true 将锁定为开放注册，设为 false 将锁定为关闭注册（仅限邀请）；此时管理后台中的对应设置会显示为已锁定。留空则由管理员在 Kept 内决定（管理员 → 设置）。
   max_file_mb:
     name: 上传大小上限 (MB)
     description: >-
