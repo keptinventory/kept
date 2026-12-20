@@ -197,6 +197,11 @@ msgstr "{0, plural, one {# gewählt} other {# gewählt}}"
 msgid "{0, plural, one {# claim} other {# claims}}"
 msgstr "{0, plural, one {# Anspruch} other {# Ansprüche}}"
 
+#. placeholder {0}: v.count
+#: src/assistant/confirm-card.tsx
+msgid "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# Fach} other {# Fächer}}"
+
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0, plural, one {# converts} other {# convert}}"
@@ -826,6 +831,11 @@ msgstr "{0, plural, one {Typ kommt hinzu} other {Typen kommen hinzu}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {Garantie kommt hinzu} other {Garantien kommen hinzu}}"
+
+#. placeholder {0}: cells.length
+#: src/components/places/furniture.tsx
+msgid "{0, plural, one {With # place inside} other {With # places inside}}"
+msgstr "{0, plural, one {Mit # Platz darin} other {Mit # Plätzen darin}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4242,6 +4252,18 @@ msgstr "Als neuen Gegenstand hinzufügen"
 msgid "Add as a place"
 msgstr "Als Ort hinzufügen"
 
+#: src/assistant/confirm-card.tsx
+msgid "Add compartments"
+msgstr "Fächer hinzufügen"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments to <0>{current}</0>"
+msgstr "Fächer zu <0>{current}</0> hinzufügen"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments…"
+msgstr "Fächer hinzufügen…"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
 msgstr "Discord hinzufügen"
@@ -4520,6 +4542,14 @@ msgstr "Hinzugefügt von einer Verbindung"
 #: src/components/inbox/item-card.tsx
 msgid "Added by the connection {who}"
 msgstr "Hinzugefügt von der Verbindung {who}"
+
+#: src/components/history/labels.ts
+msgid "Added compartments to {name}"
+msgstr "Fächer zu {name} hinzugefügt"
+
+#: src/components/places/furniture.tsx
+msgid "Added compartments to {placeName}"
+msgstr "Fächer zu {placeName} hinzugefügt"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7717,6 +7747,10 @@ msgstr "Code <0>{code}</0>. Prüfe, dass Home Assistant denselben zeigt."
 #: src/components/scan/manual-code.tsx
 msgid "Code on the label"
 msgstr "Code auf dem Etikett"
+
+#: src/assistant/confirm-card.tsx
+msgid "Codes {pattern}"
+msgstr "Codes {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -12682,6 +12716,14 @@ msgstr "Gib dem neuen Standort einen Namen."
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
 msgstr "Gib dem neuen Typ einen Namen (höchstens {max} Zeichen)."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these codes start with it."
+msgstr "Gib dem Ort zuerst einen eigenen Code: Diese Codes beginnen damit."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these names start with it."
+msgstr "Gib dem Ort zuerst einen eigenen Code: Diese Namen beginnen damit."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -18628,6 +18670,10 @@ msgstr "Keine Ansprüche"
 msgid "No closer key was set, so it fell back to this one."
 msgstr "Es war kein näherer Schlüssel gesetzt, daher wurde dieser verwendet."
 
+#: src/assistant/confirm-card.tsx
+msgid "No codes"
+msgstr "Keine Codes"
+
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
 msgstr "Keine Farbe"
@@ -19092,6 +19138,10 @@ msgstr "Noch keine Schlagwörter."
 #: src/routes/_app/admin.backups.tsx
 msgid "No target"
 msgstr "Kein Ziel"
+
+#: src/assistant/confirm-card.tsx
+msgid "No template"
+msgstr "Keine Vorlage"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -20234,6 +20284,7 @@ msgstr "Jetzt darauf: {onNow}"
 msgid "on it: {x}"
 msgstr "darauf: {x}"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "On its side"
 msgstr "Liegend"
@@ -26320,6 +26371,10 @@ msgctxt "how many shelves"
 msgid "Shelves"
 msgstr "Regalböden"
 
+#: src/routes/_app/p.$id.tsx
+msgid "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Regalböden, Schubladen oder Würfelfächer – der Inhalt bleibt erhalten"
+
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
 msgid "Shelving unit"
@@ -29900,6 +29955,10 @@ msgstr "Auf diesem Telefon ist vielleicht kein Platz mehr."
 msgid "This photo had more; take a closer one."
 msgstr "Auf diesem Foto war mehr; nimm ein näheres auf."
 
+#: src/assistant/confirm-card.tsx
+msgid "This place already has compartments."
+msgstr "Dieser Ort hat bereits Fächer."
+
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
 msgstr "Dieser Anbieter hat kein Embedding-Modell: Die Suche bleibt bei Stichwörtern."
@@ -31318,6 +31377,7 @@ msgstr "Wird hochgeladen…"
 msgid "Uploading{0}{percent}%"
 msgstr "Hochladen{0}{percent} %"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "Upright"
 msgstr "Aufrecht"

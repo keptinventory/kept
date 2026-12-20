@@ -28,7 +28,11 @@ import {
 import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { customForView, type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
-import { FurnitureViewSchema, furnitureViewOf } from '../templates/furniture-view.js';
+import {
+  addCompartmentsOffer,
+  FurnitureViewSchema,
+  furnitureViewOf,
+} from '../templates/furniture-view.js';
 import { drawnAsRack } from '../templates/rack-setup.js';
 import { RackViewSchema, rackViewOf } from '../templates/rack-view.js';
 import {
@@ -186,6 +190,9 @@ export const PlaceViewSchema = z.object({
   furniture: FurnitureViewSchema.nullable(),
   /** A rack (#373): its units and the gear in it, or null. */
   rack: RackViewSchema.nullable(),
+  /** #436: the place can take compartments (its first own code is `{parent}`); null: the server
+   * would refuse (the Unplaced area, a floor, a rack, furniture, a compartment). */
+  addCompartments: z.object({ parentCode: z.string().nullable() }).nullable(),
   /** Its real size as given (#484): furniture's outside, any place's inside; null: none. */
   size: SizeSchema.nullable(),
   /** Its inside: its own, or, for a compartment, its furniture's (#484); null: not known. */
@@ -662,6 +669,14 @@ async function placeholderOf(
     : null;
 }
 
+async function addCompartmentsOf(
+  client: pg.ClientBase,
+  place: PlaceRow,
+): Promise<PlaceView['addCompartments']> {
+  const offer = await addCompartmentsOffer(client, place);
+  return offer.ok ? { parentCode: offer.parentCode } : null;
+}
+
 /** GET /api/v1/places/:id: the whole view, gated for the caller (money in custom, secrets). */
 export async function placeView(
   tx: Tx,
@@ -701,6 +716,7 @@ export async function placeView(
     coverId: rows[0]?.cover_id ?? null,
     furniture: await furnitureViewOf(client, place.id),
     rack: await rackViewOf(client, place.id),
+    addCompartments: await addCompartmentsOf(client, place),
     size: sizeForView(place.size),
     inside: await insideOfPlace(client, place.id),
     drawnAsRack: await drawnAsRack(client, place.id),

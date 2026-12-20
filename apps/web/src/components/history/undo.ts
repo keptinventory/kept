@@ -69,11 +69,12 @@ export const UNDOABLE_ACTIONS: ReadonlySet<string> = new Set([
   // #507: a location's Homebox codes removed, as one event (codes/homebox.ts).
   'location.homebox_codes',
   // #238 (1.14.4): furniture turned, compartments merged or split (templates/furniture.ts); #436:
-  // its layout changed.
+  // its layout changed, compartments added.
   'place.turn',
   'place.merge_compartments',
   'place.split',
   'place.change_layout',
+  'place.add_compartments',
   // Step 4 (D150; the plan's "undoable" rows), as registered so far: an expiring document
   // changed, deleted or renewed (paperwork/undo.ts); an exchange rate set or deleted and a
   // valuation changed or deleted (money/undo.ts); an incident changed, deleted, or its things

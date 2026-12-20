@@ -5,13 +5,20 @@
  * undoable event. Short IDs aren't moved here; the demo's labels don't need them to.
  */
 import {
+  BUILTIN_PLACE_TEMPLATE_KEYS,
+  BUILTIN_RACK_TEMPLATE_KEYS,
+  builtinPlaceTemplate,
   type Compartment,
   canTurn,
+  cellsOf,
   codesHeld,
+  DEFAULT_COMPARTMENT_NAMES,
   fillPattern,
   gridOf,
+  layoutProblem,
   mergeCompartments,
   mergeProblem,
+  type PlaceLayout,
   positionCode,
   relayoutCompartments,
   relayoutProblem,
@@ -20,13 +27,16 @@ import {
   storedCellOf,
   type TrashedMove,
   turnCompartments,
+  usesParent,
+  withCount,
 } from '@kept/shared';
 import type { MockState } from '../../mock/fixtures';
 import { err, forbidden, type MockRoute, notFound, reply, route } from '../../mock/kit';
 import { inventoryPaths as p } from '../paths';
-import type { ChangeLayoutBody, TurnBody } from '../types';
+import type { AddCompartmentsBody, ChangeLayoutBody, TurnBody } from '../types';
 import {
   accessOf,
+  addCompartmentsOffer,
   compartmentsOf,
   livePlace,
   newId,
@@ -34,6 +44,29 @@ import {
   recordEvent,
   type StoredPlace,
 } from './db';
+import { mockPlaceTemplates } from './place-templates';
+
+const GENERIC = {
+  validation: 'The request is not valid.',
+  conflict: 'That conflicts with the current state.',
+} as const;
+
+/** The server's refusal: its generic message, the sentence in `hint`, `failed` beside them. */
+const refuse = (
+  status: 400 | 409,
+  code: keyof typeof GENERIC,
+  hint?: string,
+  extra?: Record<string, unknown>,
+) => err(status, code, GENERIC[code], hint, extra);
+
+/** Every built-in a body may name: furniture's and racks' (the server's schema enum). */
+const BUILTIN_KEYS = new Set<string>([
+  ...BUILTIN_PLACE_TEMPLATE_KEYS,
+  ...BUILTIN_RACK_TEMPLATE_KEYS,
+]);
+
+/** What only a place's own settings or a rack may carry: Add compartments refuses them (400). */
+const NOT_ITS_OWN = ['id', 'parentId', 'name', 'code', 'units', 'numbering'] as const;
 
 export function furnitureRoutes(state: MockState): MockRoute[] {
   const inv = () => state.inventory;
@@ -107,6 +140,165 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
   };
 
   return [
+    // #436: a plain place made into furniture, with the same compartments, names and codes
+    // from-template makes, after the last live child; one undoable event.
+    route('POST', p.placeAddCompartments(':id'), ({ params, body }) => {
+      // The server's order: the body's schema (400, before anything is looked up: a built-in key
+      // is one of BOTH lists, rack keys included), who may and whether the place can take them
+      // (404, 403, 409), the template (400 no such built-in, 404 not the caller's), then the plan
+      // and the codes. The sentence of a refusal is the error's `hint`, as the server sends it.
+      // The location's code format rule (400 `reason: 'rule'`) is deliberately not modelled
+      // here: a test that needs it answers this route with `mock.on`.
+      const b = (body ?? {}) as AddCompartmentsBody;
+      const t = b.template as { builtin?: unknown; id?: unknown } | undefined;
+      const templateOk =
+        !!t &&
+        typeof t === 'object' &&
+        (typeof t.id === 'string' ||
+          (typeof t.builtin === 'string' && BUILTIN_KEYS.has(t.builtin)));
+      const named = NOT_ITS_OWN.some((k) => k in (b as object));
+      if (!templateOk || named)
+        return refuse(
+          400,
+          'validation',
+          // Zod puts `unrecognized_keys` (path: the body) after the shape's own issues.
+          `Check ${[...(templateOk ? [] : ['body.template']), ...(named ? ['body'] : [])].join(', ')}.`,
+        );
+      const place = livePlace(inv(), params.id ?? '');
+      if (!place || !access().visible(place.locationId)) return notFound();
+      if (!access().canWrite(place.locationId)) return forbidden();
+      const offer = addCompartmentsOffer(inv(), place);
+      if (!offer.ok) return refuse(409, 'conflict', offer.problem);
+      // `builtinPlaceTemplate` knows furniture only: a rack's key is "no such built-in" here.
+      if ('builtin' in b.template && !builtinPlaceTemplate(b.template.builtin))
+        return refuse(
+          400,
+          'validation',
+          'Check body.template: there is no such built-in template.',
+        );
+      const own =
+        'id' in b.template
+          ? mockPlaceTemplates(inv())
+              .filter((x) => x.locations.some((l) => l.id === place.locationId))
+              .find((x) => x.id === (b.template as { id: string }).id)
+          : undefined;
+      const rackKey = 'builtin' in b.template ? b.template.builtin : null;
+      if (own && own.layout.kind === 'rack')
+        return refuse(
+          400,
+          'validation',
+          'Check body.template: racks have units, not compartments.',
+        );
+      const source = own ?? (rackKey ? builtinPlaceTemplate(rackKey) : null);
+      if (!source) return notFound();
+      const base = source.layout as PlaceLayout;
+      if (b.count !== undefined && base.kind === 'grid') return refuse(400, 'validation');
+      const layout = withCount(base, b.count);
+      if (layoutProblem(layout) || (b.orientation === 'side' && !canTurn(layout)))
+        return refuse(400, 'validation');
+      const pattern =
+        b.compartmentName ?? own?.compartmentName ?? DEFAULT_COMPARTMENT_NAMES[layout.kind];
+      const codePattern = b.codePattern !== undefined ? b.codePattern : (own?.codePattern ?? null);
+      const orientation = b.orientation ?? 'upright';
+      const cells = cellsOf(layout, orientation);
+      const parents = { parent: offer.parentCode, parentName: place.name };
+      const codeAt = (cell: (typeof cells)[number]) =>
+        codePattern ? fillPattern(codePattern, { ...cell, ...parents }).toUpperCase() : null;
+      // The plan's refusals (templates/compartment-plan.ts), before anything is written.
+      if (
+        (codePattern && usesParent(codePattern) && !offer.parentCode) ||
+        (usesParent(pattern) && !offer.parentCode)
+      )
+        return refuse(
+          400,
+          'validation',
+          codePattern && usesParent(codePattern) && !offer.parentCode
+            ? 'Give the furniture its own code: the compartments’ codes start with it.'
+            : 'Give the furniture its own code: the compartments’ names use it.',
+        );
+      const names = cells.map((cell) => fillPattern(pattern, { ...cell, ...parents }).trim());
+      if (names.some((n) => n.length === 0 || n.length > 120))
+        return refuse(
+          400,
+          'validation',
+          'Check body.compartmentName: each name is 1 to 120 characters.',
+        );
+      const codes = cells.flatMap((cell) => codeAt(cell) ?? []);
+      const twice = codes.find((c, i) => codes.indexOf(c) !== i);
+      if (twice)
+        return refuse(
+          400,
+          'validation',
+          `${twice} would be on two places here. Change the code pattern.`,
+          { failed: { code: twice, reason: 'duplicate' } },
+        );
+      // Taken by something else in the location: an own code on a live place, or any code the
+      // codes mock holds (the server reads legacy_codes).
+      const held = new Set([
+        ...inv()
+          .places.filter((x) => x.locationId === place.locationId && !x.deletedAt)
+          .flatMap((x) => x.ownCodes ?? []),
+        ...state.capture.legacyCodes
+          .filter((c) => c.locationId === place.locationId)
+          .map((c) => c.code),
+      ]);
+      const taken = codes.find((c) => held.has(c));
+      if (taken)
+        return refuse(409, 'conflict', `${taken} is already on something else here.`, {
+          failed: { code: taken, reason: 'taken' },
+        });
+      // A child in the trash that still has a cell (an old row) loses it, as on the server.
+      for (const x of inv().places) {
+        if (x.parentId === place.id && x.deletedAt && x.cell) delete x.cell;
+      }
+      // After the last live child in Custom order; A to Z counts from 0 and is left as it is.
+      const live = inv().places.filter((x) => x.parentId === place.id && !x.deletedAt);
+      const basis =
+        place.childOrder === 'custom' ? live.reduce((m, x) => Math.max(m, x.sort + 1), 0) : 0;
+      const kids: StoredPlace[] = cells.map((cell, i) => {
+        const code = codeAt(cell);
+        return {
+          id: newId(),
+          locationId: place.locationId,
+          parentId: place.id,
+          name: names[i] as string,
+          kindKey: source.compartmentKindKey ?? 'shelf',
+          icon: null,
+          isUnplaced: false,
+          shortCode: null,
+          fields: [],
+          custom: {},
+          secrets: [],
+          rowVersion: 1,
+          sort: basis + cell.n - 1,
+          cell: { row: cell.row, col: cell.col, n: cell.n },
+          deletedAt: null,
+          trashBatchId: null,
+          deletedBy: null,
+          ...(code ? { ownCodes: [code] } : {}),
+        };
+      });
+      place.layout = {
+        ...layout,
+        orientation,
+        compartmentName: pattern,
+        codePattern: codePattern ?? null,
+        ...(own ? { templateId: own.id } : {}),
+      };
+      inv().places.push(...kids);
+      const ids = new Set(kids.map((k) => k.id));
+      const undo = () => {
+        place.layout = undefined;
+        for (const k of inv().places)
+          if (ids.has(k.id)) {
+            k.deletedAt = new Date().toISOString();
+            k.cell = undefined;
+            k.ownCodes = [];
+          }
+      };
+      return done(place, 'place.add_compartments', undo);
+    }),
+
     route('POST', p.placeTurn(':id'), ({ params, body }) => {
       const got = furnitureOf(params.id ?? '');
       if ('no' in got) return got.no;

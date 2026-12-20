@@ -98,6 +98,7 @@ const ENGLISH: Record<SummaryKey, Sentence> = {
   'place.split': (p) => `Split a compartment of ${p.name}`,
   // #436: rows, columns, levels or drawers added or taken out, or another kind.
   'place.change_layout': (p) => `Changed the layout of ${p.name}`,
+  'place.add_compartments': (p) => `Added compartments to ${p.name}`,
   // D236: a service line took the consumable off the shelf, or gave it back.
   'thing.stock_use': (p) => `Used ${p.name} in a service of ${p.service}`,
   'thing.stock_return': (p) => `Put ${p.name} back from a service of ${p.service}`,
