@@ -270,6 +270,67 @@ describe('choosing the tools a step offers', () => {
     ['Añade un taller de 4 m por 3 m', 'create_place'],
     ['Añade un taller, 4 metros por 3', 'create_place'],
     ['Taller de 3,5 por 2,5', 'create_place'],
+    // Polish, inflected as it is asked.
+    ['Pożyczyłem wiertarkę Tomkowi', 'lend_thing'],
+    ['Pożyczyłam drabinę sąsiadce', 'lend_thing'],
+    ['Komu dałem aparat?', 'lend_thing'],
+    ['Kto ma drabinę?', 'lend_thing'],
+    ['U kogo jest aparat?', 'lend_thing'],
+    ['Kto wziął aparat?', 'lend_thing'],
+    ['Przekazaliśmy aparat Ani', 'lend_thing'],
+    ['Tomek oddał drabinę', 'return_thing'],
+    ['Wiertarka wróciła', 'return_thing'],
+    ['Co trzeba zrobić w tym tygodniu?', 'upcoming'],
+    ['Jaki przegląd jest po terminie?', 'upcoming'],
+    ['Przypomnij mi o filtrze', 'upcoming'],
+    ['Jaki jest najbliższy termin?', 'upcoming'],
+    ['Zadanie wykonane', 'complete_schedule'],
+    ['Odłóż przegląd pieca na maj', 'snooze_schedule'],
+    ['Gdzie jest paragon za telewizor?', 'find_documents'],
+    ['Znajdź fakturę', 'find_documents'],
+    ['Gdzie jest instrukcja do czajnika?', 'find_documents'],
+    ['Pokaż dokumenty telewizora', 'find_documents'],
+    ['Telewizor ma dwa lata gwarancji', 'add_warranty'],
+    ['Czy czajnik jest jeszcze na gwarancji?', 'add_warranty'],
+    ['Złóż reklamację czajnika', 'open_claim'],
+    ['Czajnik się zepsuł', 'open_claim'],
+    ['Telewizor nie działa, trzeba go naprawić', 'open_claim'],
+    ['Zatankowałem samochód: 40 litrów', 'log_fuel'],
+    ['Wlałem benzynę do auta', 'log_fuel'],
+    ['Przebieg 52 300 km', 'log_reading'],
+    ['Odczyt licznika prądu', 'log_reading'],
+    ['Samochód przeszedł przegląd', 'log_service'],
+    ['Wymieniłem opony na zimowe', 'log_service'],
+    ['Wymiana oleju w aucie', 'log_service'],
+    ['Skończyły się baterie AA', 'adjust_stock'],
+    ['Ile zostało mydła?', 'adjust_stock'],
+    ['Uzupełnij zapas mydła', 'adjust_stock'],
+    ['Zużyliśmy wszystkie filtry', 'adjust_stock'],
+    ['Co się stało z czajnikiem?', 'thing_history'],
+    ['Kto przeniósł kamerkę?', 'thing_history'],
+    ['Historia telewizora', 'thing_history'],
+    ['Kiedy kupiłem czajnik?', 'thing_history'],
+    ['Dodaj półkę w gabinecie', 'create_place'],
+    ['Co stoi na regale w garażu?', 'create_place'],
+    ['Dodaj regal do piwnicy', 'create_place'],
+    ['Utwórz pokój', 'create_place'],
+    ['Co jest w sypialni?', 'create_place'],
+    ['Co jest w łazience?', 'create_place'],
+    ['Szafa w przedpokoju', 'create_place'],
+    ['Zmień nazwę gabinetu na biuro', 'update_place'],
+    ['Zmień kolejność półek', 'update_place'],
+    ['Połóż Kallax na boku', 'update_place'],
+    ['Zamień skrzynki na pudełka', 'turn_into_boxes'],
+    ['Dodaj zdjęcie paragonu', 'attach_link'],
+    ['Dodaj tag kemping do namiotu', 'tag_things'],
+    ['Otaguj namiot jako kemping', 'tag_things'],
+    ['Jakie mamy tagi?', 'list_tags'],
+    // A Polish room with its size.
+    ['Dodaj warsztat 4 na 3', 'create_place'],
+    ['Dodaj warsztat 4 m na 3 m', 'create_place'],
+    ['Dodaj warsztat, 4 metry na 3', 'create_place'],
+    ['Warsztat 3,5 na 2,5', 'create_place'],
+    ['Warsztat 4x3', 'create_place'],
   ] as const)('“%s” offers %s', (question, tool) => {
     expect(offered(question)).toContain(tool);
     // The core is always there.
@@ -345,6 +406,30 @@ describe('choosing the tools a step offers', () => {
     ['Hace tiempo compré un taladro', 'lend_thing'],
     ['¿Averiguaste dónde está?', 'open_claim'],
     ['¿Dónde está el rompecabezas?', 'open_claim'],
+    ['Gdzie jest skaner?', 'create_place'],
+    ['Gdzie jest roślina pokojowa?', 'create_place'],
+    ['Gdzie jest szafran?', 'create_place'],
+    ['Gdzie jest miarka na 5 metrów?', 'create_place'],
+    ['Jaki rozmiar ma telewizor?', 'create_place'],
+    ['Gdzie jest odkurzacz pionowy?', 'update_place'],
+    ['Wszystko w porządku?', 'update_place'],
+    ['Gdzie są ręczniki papierowe?', 'find_documents'],
+    ['Gdzie jest pilarka benzynowa?', 'log_fuel'],
+    ['Gdzie jest samochodzik?', 'log_fuel'],
+    ['Gdzie jest serwis obiadowy?', 'log_service'],
+    ['Gdzie jest olej rzepakowy?', 'log_service'],
+    ['Gdzie jest koło zapasowe?', 'adjust_stock'],
+    ['Gdzie jest przekaźnik?', 'lend_thing'],
+    ['Gdzie jest zwrotnica?', 'return_thing'],
+    ['Kiedyś kupiłem wiertarkę', 'thing_history'],
+    ['Czy to naprawdę wiertarka?', 'open_claim'],
+    ['Gdzie jest torba reklamowa?', 'open_claim'],
+    // Polish keywords must leave other languages' words alone.
+    ['¿Dónde está la ropa de invierno?', 'log_fuel'],
+    ['Where is the rope?', 'log_fuel'],
+    ['¿Dónde están los mil tornillos?', 'log_fuel'],
+    ['Where is the spare motor for the pump?', 'log_fuel'],
+    ['Where is the polka dot dress?', 'create_place'],
   ] as const)('“%s” is an ordinary question: no %s', (question, tool) => {
     expect(offered(question)).not.toContain(tool);
   });
@@ -383,6 +468,15 @@ describe('choosing the tools a step offers', () => {
     expect(offered('Cuando compre la tetera?')).toContain('thing_history');
     expect(offered('Que hay en el bano?')).toContain('create_place');
     expect(offered('Abre una reclamación'.normalize('NFD'))).toContain('open_claim');
+  });
+
+  it('folds Polish accents on both sides, and finds ł typed as l', () => {
+    expect(offered('Pozyczylem wiertarke Tomkowi')).toContain('lend_thing');
+    expect(offered('Ile zostalo mydla?')).toContain('adjust_stock');
+    expect(offered('Czajnik sie zepsul')).toContain('open_claim');
+    expect(offered('Odloz przeglad pieca')).toContain('snooze_schedule');
+    expect(offered('Co jest na polce w lazience?')).toContain('create_place');
+    expect(offered('Gwarancja na czajnik'.normalize('NFD'))).toContain('add_warranty');
   });
 
   it('matches Simplified Chinese questions without word spaces', () => {

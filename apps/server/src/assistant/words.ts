@@ -4,13 +4,24 @@
 // isolated with FSI…PDI so it reads correctly inside a right-to-left sentence (lib/bidi.ts's rule
 // on the web).
 
-export type WordsLocale = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'uk' | 'vi' | 'zh';
+export type WordsLocale = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
 
 const FSI = '⁨';
 const PDI = '⁩';
 const iso = (s: string) => `${FSI}${s}${PDI}`;
 
-const LOCALES: readonly WordsLocale[] = ['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh'];
+const LOCALES: readonly WordsLocale[] = [
+  'ar',
+  'de',
+  'en',
+  'es',
+  'fr',
+  'it',
+  'pl',
+  'uk',
+  'vi',
+  'zh',
+];
 
 export function wordsLocale(locale: string): WordsLocale {
   const base = locale.slice(0, 2).toLowerCase();
@@ -26,6 +37,8 @@ const VIEWER: Record<WordsLocale, (location: string) => string> = {
   fr: (l) =>
     `Les lecteurs ne peuvent rien modifier ici. Demandez à un administrateur de ${iso(l)}.`,
   it: (l) => `Chi visualizza non può fare modifiche qui. Chiedi a un amministratore di ${iso(l)}.`,
+  pl: (l) =>
+    `Przeglądający nie mogą tu wprowadzać zmian. Poproś o to administratora lokalizacji „${iso(l)}”.`,
   uk: (l) =>
     `Спостерігачі не можуть вносити тут зміни. Запитайте адміністратора локації «${iso(l)}».`,
   vi: (l) => `Người xem không thể thay đổi ở đây. Hãy nhờ một quản trị viên của ${iso(l)}.`,
@@ -39,6 +52,7 @@ const NO_CHANGES: Record<WordsLocale, string> = {
   es: 'No puedes hacer cambios aquí.',
   fr: 'Vous ne pouvez rien modifier ici.',
   it: 'Non puoi fare modifiche qui.',
+  pl: 'Nie możesz tu wprowadzać zmian.',
   uk: 'Ви не можете вносити тут зміни.',
   vi: 'Bạn không thể thay đổi ở đây.',
   zh: '你无法在此进行更改。',
@@ -51,6 +65,7 @@ const NO_ANSWER: Record<WordsLocale, string> = {
   es: 'No pude terminar esa respuesta. Pregunta otra vez, quizá de forma más concreta.',
   fr: "Je n'ai pas pu terminer cette réponse. Reposez la question, peut-être plus précisément.",
   it: 'Non sono riuscito a completare la risposta. Chiedi di nuovo, magari in modo più preciso.',
+  pl: 'Nie udało mi się dokończyć tej odpowiedzi. Zapytaj jeszcze raz, najlepiej konkretniej.',
   uk: 'Мені не вдалося сформувати повну відповідь. Запитайте ще раз, можливо, конкретніше.',
   vi: 'Tôi không thể hoàn thành câu trả lời đó. Hãy hỏi lại, có thể cụ thể hơn.',
   zh: '我未能完成该回答。请换个更具体的问题再试一次。',

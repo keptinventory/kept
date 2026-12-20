@@ -77,6 +77,7 @@ describe('LanguageSelect', () => {
       'Español',
       'Français',
       'Italiano',
+      'Polski',
       'Українська',
       'Tiếng Việt',
       '简体中文',
@@ -112,6 +113,8 @@ describe('LanguageSelect', () => {
     ['arabic', 'العربية'],
     ['中文', '简体中文'],
     ['chinese', '简体中文'],
+    ['polski', 'Polski'],
+    ['polish', 'Polski'],
   ])('finds "%s" and shows only %s', async (query, name) => {
     const { user } = await renderUI(<Picker />);
     const box = screen.getByRole('combobox');

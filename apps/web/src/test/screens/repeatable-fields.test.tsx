@@ -130,6 +130,7 @@ const COMMA_DECIMAL: { language: string; locale: Locale; region?: Region; edit: 
   { language: 'es', locale: 'es', edit: 'Editar' },
   { language: 'fr', locale: 'fr', edit: 'Modifier' },
   { language: 'it', locale: 'it', edit: 'Modifica' },
+  { language: 'pl', locale: 'pl', edit: 'Edytuj' },
   { language: 'uk', locale: 'uk', edit: 'Редагувати' },
   { language: 'vi', locale: 'vi', edit: 'Sửa' },
   // English for Germany writes its numbers the German way (#500).

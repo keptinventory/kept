@@ -17,6 +17,7 @@ describe('a tape’s title', () => {
   it.each([
     ['es', ['Cinta de 12 mm', 'Cinta de 12 in']],
     ['uk', ['Стрічка 12 мм', 'Стрічка 12 дюйма']],
+    ['pl', ['Taśma 12 mm', 'Taśma 12″']],
     ['de', ['Schriftband 12 mm', 'Schriftband 12 in']],
     ['en', ['12 mm tape', '12 in tape']],
   ] as const)('reads naturally in %s', async (locale, expected) => {

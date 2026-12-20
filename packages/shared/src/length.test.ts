@@ -101,6 +101,8 @@ const LOCALES = [
   'es',
   'zh',
   'zh-CN',
+  'pl',
+  'pl-PL',
   'ar-u-nu-arab',
   'ar-u-nu-latn',
 ];
