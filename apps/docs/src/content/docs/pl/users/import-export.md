@@ -36,7 +36,7 @@ potwierdzone, a nie do Odebranych. Szkice z eksportu Kept zostają szkicami (ni�
    **Pobierz przykładowy plik CSV** daje mały plik na start.
 2. **Dopasuj kolumny.** Dla każdej kolumny wybierz pole, do którego trafia, w tym **Pole typu…** dla
    własnych pól Twoich typów. Jedna kolumna musi być nazwą: każdy przedmiot jej potrzebuje.
-3. **Kilka wyborów:**
+3. **Kilka decyzji:**
    - Kolumna miejsca, taka jak `Garage > Shelf A`, tworzy pomieszczenia i miejsca: wybierz separator i
      to, czy zaznaczyć **Utwórz miejsca wymienione w pliku, których jeszcze nie ma**.
    - Gdzie trafiają wiersze bez miejsca (domyślnie do Bez miejsca).

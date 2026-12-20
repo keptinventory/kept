@@ -124,8 +124,8 @@ nazywa się **Wymiary**, żeby się nie myliły.
 - **Gdy stoi w szafie rack**, sekcja **W szafie rack** mówi, kiedy sprzęt jest dla niej za szeroki lub za głęboki.
 - **Na mapie** jest narysowany w swoim rozmiarze.
 
-## Zobacz też
+## Powiązane
 
-- [Codzienne użycie](/pl/users/everyday-use/) – szerszy obraz.
-- [Liczenie i inwentaryzacja](/pl/users/counts/) – sprawdzanie pomieszczenia z listą.
+- [Codzienne użytkowanie](/pl/users/everyday-use/) – szerszy obraz.
+- [Inwentaryzacje i spisy z natury](/pl/users/counts/) – sprawdzanie pomieszczenia z listą.
 - [Import i eksport](/pl/users/import-export/) – wprowadzanie wielu przedmiotów naraz.

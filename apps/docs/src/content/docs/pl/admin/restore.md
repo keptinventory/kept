@@ -42,7 +42,7 @@ na działającą bazę.
      kept admin restore <snapshot>
    ```
 
-   Kept wyjmuje z migawki bazę danych i pliki, sprawdza zrzut z jego manifestem, sprawdza, czy
+   Kept wyjmuje z migawki bazę danych i pliki, porównuje zrzut z jego manifestem, sprawdza, czy
    `pg_restore` pasuje do głównej wersji serwera i czy rozszerzenia istnieją, przywraca w jednej
    transakcji, a potem porównuje **liczbę wierszy i skrót danych każdej tabeli** z manifestem:
    każda tabela, której dane się różnią, nawet przy tej samej liczbie wierszy, oznacza nieudane
@@ -58,7 +58,7 @@ na działającą bazę.
    docker compose up -d
    ```
 
-   Zachowaj `kept_before_restore`, dopóki nie masz pewności, potem ją usuń.
+   Zachowaj `kept_before_restore`, dopóki nie będziesz mieć pewności, potem ją usuń.
 
 Zmiana nazwy bazy danych wymaga superużytkownika, a żadne z danych logowania Kept nim nie jest:
 dlatego Kept wypisuje te polecenia, zamiast je uruchamiać.

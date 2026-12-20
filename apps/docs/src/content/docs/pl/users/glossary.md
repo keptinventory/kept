@@ -19,8 +19,8 @@ Anthropic, Google, OpenRouter albo serwer zgodny z OpenAI, np. Ollama. Klucz prz
 
 ## B
 
-**Kopia zapasowa**: conocny snapshot restic bazy danych, plików i czytelnej kopii, zaszyfrowany
-wybranym przez Ciebie hasłem i wysyłany na inny dysk, do zasobnika S3 albo na serwer SFTP.
+**Kopia zapasowa**: conocna migawka restic bazy danych, plików i kopii do przeglądania, zaszyfrowana
+wybranym przez Ciebie hasłem i wysyłana na inny dysk, do zasobnika S3 albo na serwer SFTP.
 [Kopie zapasowe](/pl/admin/backups/)
 
 **Pudełko**: zobacz Pojemnik.

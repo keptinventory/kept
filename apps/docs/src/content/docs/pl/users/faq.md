@@ -8,12 +8,12 @@ description: Krótkie odpowiedzi na pytania, które ludzie zadają przed instala
 Nie. Nie ma żadnej telemetrii, nawet dobrowolnego licznika instalacji. Sprawdzanie aktualizacji jest
 wyłączone, dopóki nie włączy go administrator, a wtedy wysyła tylko zapytanie o najnowsze wydanie.
 Wyszukiwanie kodów kreskowych i AI też są wyłączone, dopóki ktoś ich nie połączy. Zobacz
-[obserwowalność](/pl/admin/observability/) i [aktualizacje](/pl/admin/upgrades/).
+[monitorowanie](/pl/admin/observability/) i [aktualizacje](/pl/admin/upgrades/).
 
 ## Gdzie są przechowywane moje dane?
 
 Na Twoim serwerze: baza danych w Postgresie, a pliki (zdjęcia, paragony, dokumenty) na wolumenie
-danych Kept albo w wybranym przez Ciebie buckecie S3. Twój telefon trzyma kopię do pracy offline,
+danych Kept albo w wybranym przez Ciebie zasobniku S3. Twój telefon trzyma kopię do pracy offline,
 bez wartości tajnych. Zobacz [przechowywanie plików](/pl/admin/storage/) i
 [aplikację na telefon](/pl/users/phone-app/).
 
@@ -102,14 +102,14 @@ arkusz. Zobacz [przejście ze starszego Homebox](/pl/users/import-export/#przej�
 
 ## Jak zrobić kopię zapasową?
 
-Serwer co noc robi zaszyfrowaną migawkę restic bazy danych, plików i czytelnej kopii każdej
-lokalizacji – na inny dysk, do bucketu S3 albo na serwer SFTP. Zestaw odzyskiwania trzymaj gdzie
+Serwer co noc robi zaszyfrowaną migawkę restic bazy danych, plików i kopii do przeglądania każdej
+lokalizacji – na inny dysk, do zasobnika S3 albo na serwer SFTP. Zestaw odzyskiwania trzymaj gdzie
 indziej. Aby zabrać jedną lokalizację, wyeksportuj ją. Zobacz [kopie zapasowe](/pl/admin/backups/),
 [zestaw odzyskiwania](/pl/admin/recovery-kit/) i [import i eksport](/pl/users/import-export/#eksportowanie).
 
 ## Co, jeśli serwer przepadnie razem z domem?
 
-Czytelna kopia z kopii zapasowej otwiera się w dowolnej przeglądarce za pomocą restic, hasła kopii
+Kopia do przeglądania z kopii zapasowej otwiera się w dowolnej przeglądarce za pomocą restic, hasła kopii
 zapasowej i laptopa, bez Kept. Aby przywrócić sam Kept na nowej maszynie, potrzebujesz też zestawu
 odzyskiwania. Zobacz [odczyt inwentarza samym restic](/pl/admin/read-with-restic/) i
 [przywracanie](/pl/admin/restore/).

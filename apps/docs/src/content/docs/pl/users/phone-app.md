@@ -64,7 +64,7 @@ zastosować zmiany. Przeniesiono do kosza: wiertarka (autor zmiany: Alfred)”, 
 **Przywróć**, żeby spróbować jeszcze raz. Inne zmiany, które wymagają decyzji, trafiają do sekcji
 **Odebrane** („2 zmiany wymagają sprawdzenia”).
 
-**Gdy oboje edytujecie ten sam przedmiot online**, Kept scala pola zmienione tylko przez jedną
+**Gdy dwie osoby edytują ten sam przedmiot online**, Kept scala pola zmienione tylko przez jedną
 osobę i pyta o resztę: **Zachowaj moją wersję**, **Zachowaj drugą wersję** czy **Edytuj**.
 
 **Wylogowanie z niewysłanymi przedmiotami** najpierw Cię ostrzega: wylogowanie usuwa przedmioty

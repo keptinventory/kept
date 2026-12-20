@@ -6,7 +6,7 @@ sidebar:
 ---
 
 Kept działa w sieci domowej pod zwykłym adresem `http://`, np. `http://192.0.2.20:8080`
-lub `http://kept.home.arpa:8080`. Działają tam Twoje własne dane: dodawanie, wyszukiwanie i przenoszenie
+lub `http://kept.home.arpa:8080`. Wszystko, co dotyczy Twoich danych, tam działa: dodawanie, wyszukiwanie i przenoszenie
 przedmiotów, zdjęcia i pliki, etykiety, raporty, importy oraz eksporty bez tajnych wartości.
 
 Kilka rzeczy wymaga HTTPS. Niektóre dlatego, że Kept nie wyda klucza ani nie pokaże sekretu przez

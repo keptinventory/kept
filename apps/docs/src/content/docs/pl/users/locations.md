@@ -219,11 +219,11 @@ Wkładka do regału albo wyjęta półka zamienia dwie lub więcej przegródek w
 ### Zmiana rozkładu
 
 **Zmień rozkład…** na stronie mebla, gdy regał z przegródkami dostaje kolejny rząd, regał na książki
-traci półkę albo przegródki zamieniają się w szuflady.
+traci półkę albo kostki zamieniają się w szuflady.
 
 - **Rodzaj przegródek**: **Kostki**, **Półki** lub **Szuflady**. Półki i szuflady to jedna kolumna,
-  więc przejście z przegródek na szuflady zostawia jedną ich kolumnę.
-- **Rozmiar:** przegródki **W poziomie** i **W pionie** albo liczba półek lub szuflad, tak jak mebel
+  więc przejście z kostek na szuflady zostawia jedną ich kolumnę.
+- **Rozmiar:** kostki **W poziomie** i **W pionie** albo liczba półek lub szuflad, tak jak mebel
   teraz stoi.
 - **Nowe rzędy**: **Na dole** lub **Na górze**, a **Nowe kolumny**: **Po prawej** lub **Po lewej**;
   przy półkach i szufladach ta opcja nazywa się **Nowe**. Gdy mebel się zmniejsza, ten sam wybór to
@@ -375,7 +375,7 @@ niej jesteś ([Kept na telefonie](/pl/users/phone-app/#aparat-galeria-i-skanowan
   położenia, a jeśli pasują dwie – bliższą. 150 m obejmuje dom z ogrodem plus zwykły błąd telefonu
   w budynku, a nadal odróżnia dwie ulice.
 - **Kto je widzi:** właściciele i administratorzy, na tej stronie; oraz telefony osób, które dodają
-  tam przedmioty, na potrzeby podpowiedzi. Przeglądający i linki udostępniania nigdy go nie
+  tam przedmioty, na potrzeby podpowiedzi. Przeglądający i linki do udostępniania nigdy go nie
   dostają. Historia mówi, że położenie się zmieniło, kto je zmienił i kiedy, nigdy gdzie. Eksport
   lokalizacji je zawiera, a import tego eksportu je przywraca.
 
@@ -411,7 +411,7 @@ Nie możesz jej ukryć, dopóki to Twoja jedyna lokalizacja. Jeśli później st
 lokalizacją (odejdziesz, ktoś Cię usunie, inna lokalizacja zostanie usunięta), sama znowu się
 pokaże i ukryje się ponownie, gdy będziesz mieć inną.
 
-## Zobacz też
+## Powiązane
 
 - [Codzienne użytkowanie](/pl/users/everyday-use/), aby zobaczyć szerszy obraz.
 - [Tagi](/pl/users/tags/) – czym przedmiot jest, oprócz tego, gdzie jest.

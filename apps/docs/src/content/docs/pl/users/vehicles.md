@@ -140,8 +140,8 @@ rejestracyjny i datę ważności.
 **Raport historii** tworzy PDF za wybrany okres: historię przebiegu ze zdjęciami dowodowymi, serwisy
 z fakturami, paliwo i dokumenty, a koszty tylko tam, gdzie widzisz kwoty.
 
-## Zobacz też
+## Powiązane
 
-- [Codzienne użycie](/pl/users/everyday-use/) – szerszy obraz.
-- [Liczenie i inwentaryzacja](/pl/users/counts/) – materiały śledzone w zapasie.
+- [Codzienne użytkowanie](/pl/users/everyday-use/) – szerszy obraz.
+- [Inwentaryzacje i spisy z natury](/pl/users/counts/) – materiały śledzone w zapasie.
 - [Dostawcy AI](/pl/users/ai-providers/) – odczytywanie faktur i dowodów.

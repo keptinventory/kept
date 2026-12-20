@@ -79,8 +79,8 @@ strony innej witryny.
 
 ## Połącz jako konektor (OAuth)
 
-Aplikacje, które to obsługują, mogą się połączyć bez kopiowania tokenu. Działa to samo, gdy
-`KEPT_PUBLIC_URL` to `https`. **Administracja → Status → Połączenia z innych aplikacji** pokazuje
+Aplikacje, które to obsługują, mogą się połączyć bez kopiowania tokenu. Ta opcja włącza się
+automatycznie, gdy `KEPT_PUBLIC_URL` to `https`. **Administracja → Status → Połączenia z innych aplikacji** pokazuje
 punkt końcowy MCP i stan **Dostępne** albo **Wymaga publicznego adresu https**.
 
 1. W aplikacji dodaj `https://kept.example.org/mcp` jako konektor.
@@ -105,7 +105,7 @@ administrator wyloguje Cię wszędzie albo wyłączy Twoje konto. Wylogowanie je
 nie wylogowuje aplikacji.
 
 Jeden wyjątek: prośba o usunięcie konta wylogowuje Twoje inne urządzenia, ale zachowuje logowanie
-aplikacji. Aplikacja przestaje działać, dopóki konto czeka, a jeśli je zatrzymasz, zadziała znowu bez
+aplikacji. Aplikacja nie działa, dopóki konto czeka na usunięcie, a jeśli je zatrzymasz, zadziała znowu bez
 logowania.
 
 Co blokuje konektor:

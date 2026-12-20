@@ -1251,8 +1251,8 @@ export const itemRows: Record<string, Record<OtherLang, Row>> = {
       'Un unico ZIP per l’assicuratore: il report, le ricevute, le foto, i numeri di serie.',
     ],
     pl: [
-      'Pakiet roszczenia',
-      'Pakiet do zgłoszenia szkody',
+      'Pakiet dla ubezpieczyciela',
+      'Pakiet dla ubezpieczyciela',
       'Jeden plik ZIP dla ubezpieczyciela: raport, paragony, zdjęcia, numery seryjne.',
     ],
     uk: [

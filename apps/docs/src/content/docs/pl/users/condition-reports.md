@@ -51,7 +51,7 @@ oznaczony jako niezakończony.
 Eksport lokalizacji z Kept zawiera jej protokoły i ich zdjęcia. Po imporcie zakończony protokół
 nadal jest zakończony i zablokowany. Zobacz [import i eksport](/pl/users/import-export/).
 
-## Zobacz też
+## Powiązane
 
 - [Codzienne użytkowanie](/pl/users/everyday-use/) – szerszy obraz.
 - [Import i eksport](/pl/users/import-export/) – wyniesienie lokalizacji z Kept.

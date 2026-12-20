@@ -24,7 +24,7 @@ Chart uruchamia ten sam obraz co Compose, z tymi samymi [zmiennymi środowiskowy
   dostawcy) role i rozszerzenia Kept tworzy Job; bez niego uruchom samodzielnie
   [SQL dla zarządzanego Postgresa](/pl/install/managed-postgres/#sql).
 - **Migracje** działają w Jobie typu hook z loginem właściciela, więc nowa wersja nigdy nie zaczyna
-  obsługiwać ruchu przed zastosowaniem swoich migracji. Gdy skonfigurowano cel kopii zapasowych, ten
+  obsługiwać ruchu przed zastosowaniem swoich migracji. Gdy skonfigurowano miejsce docelowe kopii zapasowych, ten
   Job najpierw robi [migawkę przed aktualizacją](/pl/admin/upgrades/). Z dołączonym Postgresem Job
   pierwszej instalacji uruchamia się po instalacji, więc nie dodawaj `--wait` do tego pierwszego
   `helm install`.

@@ -60,16 +60,16 @@ dlatego sama baza danych musi pozostać prywatna dla serwera.
   szyfrowane razem; strona pokazuje adres, nigdy token, a przeglądarka nigdy nie łączy się z nim
   z Paperless. Miniatury i pobrane pliki przechodzą przez Kept, po własnym sprawdzeniu dostępu przez Kept.
 - **Sekret webhooka etykiet jest tylko do zapisu:** adres webhooka etykiet danej lokalizacji, nazwa
-  nagłówka, parametry i sekret są szyfrowane razem, a wydruk trafia na zaszyfrowaną kopię, nigdy na
-  jawny adres, który pokazuje strona (wiersz zmieniony poza Kept jest odrzucany, dopóki właściciel
-  lub administrator nie zapisze go ponownie). Strona pokazuje adres, nigdy sekret. Tylko właściciel
-  lub administrator może go odczytać albo zmienić; token nigdy.
+  nagłówka, parametry i sekret są szyfrowane razem, a wydruk jest wysyłany pod adres z zaszyfrowanej
+  kopii, nigdy pod jawny adres, który pokazuje strona (wiersz zmieniony poza Kept jest odrzucany, dopóki właściciel
+  lub administrator nie zapisze go ponownie). Strona pokazuje adres, nigdy sekret. Te ustawienia
+  może odczytać albo zmienić tylko właściciel lub administrator; token nigdy.
 
 ## Logowanie
 
 Kept używa Better Auth z własnym loginem i schematem. Czym konto może się logować:
 
-- **E-mail i hasło.** Reset hasła wylogowuje konto wszędzie, a właściciel dostaje e-mail, gdy
+- **E-mail i hasło.** Reset hasła wylogowuje konto wszędzie, a właściciel konta dostaje e-mail, gdy
   zmienią się dane logowania.
 - **Klucze dostępu**, rejestrowane dla nazwy hosta z `KEPT_PUBLIC_URL`. Każdy musi weryfikować
   użytkownika (Face ID, odcisk palca, PIN) i być wykrywalny.

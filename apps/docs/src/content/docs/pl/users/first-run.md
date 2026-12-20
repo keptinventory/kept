@@ -39,7 +39,7 @@ kroki:
 
 | Krok | O co prosi |
 |---|---|
-| **Przełącz Kept na HTTPS** | Widzi go administrator serwera, dopóki Kept działa po zwykłym HTTP. Telefony blokują przez HTTP aparat, instalację Kept, powiadomienia push i lokalizację. Zobacz [HTTPS](/pl/install/https/). |
+| **Przełącz Kept na HTTPS** | Widzi go administrator serwera, dopóki Kept działa po zwykłym HTTP. Telefony blokują przez HTTP aparat, instalację Kept, powiadomienia push i położenie. Zobacz [HTTPS](/pl/install/https/). |
 | **Utwórz swój pierwszy dom** | Lokalizacja, opisana niżej. |
 | **Dodaj 3 przedmioty** | Kilka takich, które szkoda byłoby zgubić. |
 | **Wydrukuj swoją pierwszą etykietę** | Gdy w lokalizacji włączone są Etykiety. |
@@ -54,7 +54,7 @@ Znika sama, gdy wszystkie kroki są zrobione. Więcej o ekranie Start w
 ## 3. Utwórz swój pierwszy dom
 
 Każdy ma od początku lokalizację **Osobiste**: należy tylko do Ciebie (bez członków, zaproszeń i
-linków udostępniania) i to do niej trafia to, co dodasz bez lokalizacji. Zmień jej nazwę w
+linków do udostępniania) i to do niej trafia to, co dodasz bez lokalizacji. Zmień jej nazwę w
 **Ustawienia lokalizacji → Ogólne**, a Kept pokaże nową nazwę wszędzie. Gdy masz już inną
 lokalizację, możesz ją [ukryć](/pl/users/locations/#ukrywanie-lokalizacji-osobiste) w
 **Ustawienia → Ja → Twoje lokalizacje**. Wspólne przedmioty powinny mieć własną lokalizację.
@@ -107,7 +107,7 @@ zamknięta, zaproszenie to jedyny sposób na utworzenie konta.
 | Rola | Co może robić w tej lokalizacji |
 |---|---|
 | **Właściciel** | Wszystko, łącznie z zasadami uwierzytelniania dwuskładnikowego, przekazaniem i usunięciem. Właściciel jest jeden. |
-| **Administrator** | Zaprasza i usuwa członków i przeglądających, zmienia ustawienia i moduły, importuje i eksportuje, tworzy linki udostępniania i pakiety dla ubezpieczyciela, usuwa na stałe. Tylko właściciel nadaje i odbiera rolę administratora. |
+| **Administrator** | Zaprasza i usuwa członków i przeglądających, zmienia ustawienia i moduły, importuje i eksportuje, tworzy linki do udostępniania i pakiety dla ubezpieczyciela, usuwa na stałe. Tylko właściciel nadaje i odbiera rolę administratora. |
 | **Członek** | Dodaje, edytuje, przenosi, pożycza i wyrzuca do kosza przedmioty; zapisuje odczyty i serwisy; drukuje etykiety; korzysta z dodawania z AI. Widzi kwoty. |
 | **Przeglądający** | Tylko ogląda i wyszukuje. Kwoty są ukryte, chyba że lokalizacja pozwala przeglądającym je widzieć; asystent odpowiada, ale niczego nie zmienia. |
 

@@ -7,8 +7,8 @@ Kept dociera do ludzi poza aplikacją przez **e-mail**, **web push** do przeglą
 aplikacji, **ntfy**, **Telegram**, **Discord**, **Slack** i **Apprise** oraz przez **kanał kalendarza**,
 który subskrybuje ich aplikacja kalendarza. Wszystko trafia też do centrum powiadomień w aplikacji,
 które nie wymaga żadnej konfiguracji. Ludzie wybierają, co do nich dociera, w
-**Ustawienia → Powiadomienia** (Przypomnienia i alerty → **Otwórz**). Ta strona opisuje stronę
-serwera. Każda zmienna jest wymieniona w [opisie konfiguracji](/reference/configuration/).
+**Ustawienia → Powiadomienia** (Przypomnienia i alerty → **Otwórz**). Tutaj opisujemy to, co
+ustawia się na serwerze. Każda zmienna jest wymieniona w [opisie konfiguracji](/reference/configuration/).
 
 ## Poczta
 

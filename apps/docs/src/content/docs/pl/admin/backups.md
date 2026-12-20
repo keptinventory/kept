@@ -79,7 +79,7 @@ Kopia zapasowa zrzuca każdą tabelę, więc działa jako właściciel bazy dany
 uruchamia zadania w tle Kept, potrzebuje `KEPT_OWNER_DATABASE_URL`.
 
 - **Docker Compose:** od wersji 1.14.9 `compose.yaml` daje usłudze `kept` dane logowania
-  właściciela, a hasło odczytuje tylko do odczytu z wolumenu `kept-owner`. Przy starszym
+  właściciela, a hasło bierze z wolumenu `kept-owner`, zamontowanego tylko do odczytu. Przy starszym
   `compose.yaml` pobierz ten z tej wersji ([aktualizacje](/pl/admin/upgrades/)); plik
   `compose.override.yaml`, który dodawał te dane logowania, nadal działa i można go usunąć.
   Instalacja sprzed 1.13.0, która trzyma `KEPT_DB_OWNER_PASSWORD` w `.env`, ma to hasło zamiast

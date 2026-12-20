@@ -133,7 +133,7 @@ pierwszą tajną wartością, kluczem AI czy ustawieniem kopii zapasowych. Zobac
 
 ## 5. Co dalej
 
-- [Włącz HTTPS dla Kept](/pl/install/https/): aparat, instalacja aplikacji, powiadomienia push i
+- [Przełącz Kept na HTTPS](/pl/install/https/): aparat, instalacja aplikacji, powiadomienia push i
   położenie działają tylko przez HTTPS.
 - [Skonfiguruj kopie zapasowe](/pl/admin/backups/).
 - Poczta: ustaw `KEPT_SMTP_URL` (`smtp://` lub `smtps://`, z danymi logowania) i `KEPT_SMTP_FROM`, aby
@@ -157,8 +157,8 @@ portu usługi `db` (bez `ports:`): Kept łączy się z nią przez sieć Compose.
 
 Kontenery Kept działają jako użytkownik bez uprawnień roota (uid 10001), z głównym systemem plików tylko
 do odczytu, bez żadnych uprawnień (capabilities) Linuksa i z `no-new-privileges`. Usługi `migrate` i
-`kept` mają login właściciela bazy danych, a jego hasło czytają tylko do odczytu z wolumenu `kept-owner`,
-nigdy z `kept-config`: `kept` wykonuje nocną kopię zapasową ([login właściciela](/pl/admin/backups/#dane-logowania-właściciela)).
+`kept` mają login właściciela bazy danych, a jego hasło biorą z wolumenu `kept-owner`, zamontowanego tylko
+do odczytu, nigdy z `kept-config`: `kept` wykonuje nocną kopię zapasową ([login właściciela](/pl/admin/backups/#dane-logowania-właściciela)).
 Instalacja sprzed 1.13.0 z `KEPT_DB_OWNER_PASSWORD` w `.env` ma zamiast tego to hasło w środowisku
 kontenera `kept` (pokazuje je `docker inspect`). `init` to jedyny
 wyjątek od zasady braku roota: działa jako root, bez sieci i tylko z uprawnieniami potrzebnymi, by

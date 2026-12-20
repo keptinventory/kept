@@ -41,7 +41,7 @@ i nie uruchomisz `docker compose up -d`.
 ### Kopie zapasowe konfigurowane w Administracja → Kopie zapasowe (1.14.9)
 
 Od 1.14.9 `compose.yaml` daje usłudze `kept` login właściciela bazy danych, którego potrzebuje nocna
-kopia zapasowa, więc bucket albo miejsce docelowe SFTP konfiguruje się w Administracja → Kopie
+kopia zapasowa, więc zasobnik albo miejsce docelowe SFTP konfiguruje się w Administracja → Kopie
 zapasowe bez żadnych innych zmian. Pobierz `compose.yaml` z 1.14.9 (albo `compose.full.yaml`), żeby
 to dostać ([powyżej](#ustawienia-które-wymagają-nowego-composeyaml)); do tego czasu Administracja →
 Kopie zapasowe mówi „Kopie zapasowe nie mogą jeszcze działać”. `compose.override.yaml`, który dodawał
@@ -93,8 +93,8 @@ zawiera ([login właściciela](/pl/admin/backups/#dane-logowania-właściciela))
 
 Jednorazowa usługa `migrate` najpierw uruchamia `kept migrate`: migracje są stosowane **raz, pod
 blokadą bazy danych**, zanim nowa wersja obsłuży jakiekolwiek żądanie. Migracje Kept tylko dodają
-(kolumna lub tabela jest usuwana albo zmienia nazwę tylko w ciągu dwóch wydań), więc poprzednia wersja
-nadal działa na nowym schemacie i dzięki temu da się wrócić.
+(usunięcie albo zmiana nazwy kolumny lub tabeli jest zawsze rozłożone na dwa wydania), więc poprzednia
+wersja nadal działa na nowym schemacie i dzięki temu da się wrócić.
 
 Przed nową wersją główną (`1.x` do `2.0`) przeczytaj informacje o wydaniu.
 
@@ -149,10 +149,10 @@ potem `docker compose up -d`. Nie ma migracji w dół; poprzednia wersja działa
 
 Kept zapisuje w bazie danych migracje każdego wydania i sprawdza przy starcie:
 
-- baza danych jest **jedno wydanie przed** obrazem: Kept startuje, a Administracja → Status mówi, że
-  wycofano go z wersji X;
-- **więcej niż jedno** wydanie przed obrazem albo przed nim o migracje, których nie zrobiło żadne
-  zapisane wydanie: Kept odmawia startu (`downgrade_refused`) i podaje obie wersje. To moment, żeby
+- baza danych jest **o jedno wydanie nowsza** niż obraz: Kept startuje, a Administracja → Status
+  mówi, że wycofano go z wersji X;
+- jest nowsza **o więcej niż jedno** wydanie albo zawiera migracje, których nie zrobiło żadne zapisane
+  wydanie: Kept odmawia startu (`downgrade_refused`) i podaje obie wersje. To moment, żeby
   zamiast tego [przywrócić](/pl/admin/restore/) migawkę sprzed aktualizacji. `KEPT_ALLOW_DOWNGRADE=1`
   wymusza start, a wymuszenie trafia do dziennika audytu.
 

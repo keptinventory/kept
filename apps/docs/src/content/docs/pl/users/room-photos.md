@@ -89,14 +89,14 @@ zostaną odczytane, gdy AI znów zacznie działać. Każde wywołanie widać w *
 ## Prywatność
 
 - Dostawca dostaje to samo co przy każdym dodawaniu: kopię każdego zdjęcia bez danych o
-  lokalizacji i aparacie oraz stałe instrukcje.
+  położeniu i aparacie oraz stałe instrukcje.
 - **Pełne zdjęcia pomieszczenia są usuwane, gdy zamkniesz kartę pomieszczenia** („Gotowe” lub
   „Usuń”), oprócz jednego, które zachowasz jako zdjęcie główne. Każdy szkic zachowuje tylko
   swoje wycięte zdjęcie.
 - **Dopóki karta pomieszczenia jest otwarta, jej zdjęcia widzą tylko osoby, które ją
   przeglądają**: właściciele, administratorzy i członkowie lokalizacji. Przeglądający nie widzą ich
   na stronie pomieszczenia ani pudełka, w wyszukiwaniu ani w telefonie; nie widzi ich też token API
-  tylko do odczytu, połączenie MCP tylko do odczytu ani link udostępniania. Dopóki zdjęcie
+  tylko do odczytu, połączenie MCP tylko do odczytu ani link do udostępniania. Dopóki zdjęcie
   pomieszczenia czeka na przejrzenie, nigdy nie jest zdjęciem głównym pudełka.
 - Żeby zamiast tego zachować pełne zdjęcia, właściciel lub administrator włącza **Zachowuj zdjęcia
   pomieszczeń po przejrzeniu** w **Ustawienia lokalizacji → Ogólne**. Po kliknięciu **Gotowe**

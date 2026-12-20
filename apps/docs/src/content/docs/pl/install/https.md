@@ -11,7 +11,7 @@ rzeczy przestaje działać:
 - **aparat** (Kept pokazuje wtedy wybór pliku),
 - **instalacja Kept** na ekranie początkowym i praca offline z tej ikony,
 - **powiadomienia push**,
-- **lokalizacja**.
+- **położenie**.
 
 `localhost` uchodzi za bezpieczny, adres w sieci lokalnej po HTTP – nie. Gdy `KEPT_PUBLIC_URL`
 zaczyna się od `https:`, Kept oznacza też swoje ciasteczka jako `Secure` i wysyła HSTS;
@@ -19,10 +19,10 @@ zaczyna się od `https:`, Kept oznacza też swoje ciasteczka jako `Secure` i wys
 ([HSTS](/pl/install/reverse-proxy/#hsts)).
 
 Niektórych rzeczy Kept w ogóle nie zrobi, dopóki `KEPT_PUBLIC_URL` zaczyna się od `http:`, nawet na
-`localhost`, bo ujawniają albo zmieniają sekret: pokazania wartości sekretu, eksportu z wartościami
-sekretów, odczytania sekretów eksportu przy imporcie, utworzenia tokenu dostępu w przeglądarce,
+`localhost`, bo ujawniają albo zmieniają coś tajnego: pokazania tajnej wartości, eksportu z tajnymi
+wartościami, odczytania tajnych wartości z eksportu przy imporcie, utworzenia tokenu dostępu w przeglądarce,
 połączenia aplikacji przez OAuth, pobrania zestawu odzyskiwania ani zmiany czy testu ustawień kopii
-zapasowych. Eksport bez wartości sekretów działa, import bez nich też. Sesje przez HTTP są też
+zapasowych. Eksport bez tajnych wartości działa, import bez nich też. Sesje przez HTTP są też
 krótsze. Dopóki Kept działa przez HTTP, lista „Pierwsze kroki” na ekranie Start stawia „Przełącz
 Kept na HTTPS” na pierwszym miejscu, aż administrator wybierze „Zostaję w sieci domowej”. Wszystko,
 co działa przez zwykłe HTTP, w jednej tabeli: [Kept w sieci domowej](/pl/install/home-network/).

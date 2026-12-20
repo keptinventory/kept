@@ -140,7 +140,7 @@ przed nim często ma własny, mniejszy limit treści żądania i zawodzi pierwsz
 **Naprawa:** podnieś limit proxy do co najmniej `KEPT_MAX_FILE_MB`
 ([przepuść przesyłane pliki](/pl/install/reverse-proxy/#przepuść-przesyłane-pliki)).
 
-## Aparat, instalacja, push albo lokalizacja nie działają na telefonach
+## Aparat, instalacja, push albo położenie nie działają na telefonach
 
 **Przyczyna:** telefony pozwalają na nie tylko na bezpiecznym źródle; adres w sieci LAN przez zwykłe
 HTTP nim nie jest. Przez HTTP Kept odmawia też pokazywania tajnych wartości, eksportów, tokenów
@@ -186,7 +186,7 @@ Przy ostrzeżeniu kończy się kodem 1 i podaje jego nazwę:
 | `backup_suspicious_size` | dużo mniejsza niż ostatnia udana; jeśli spadek jest prawdziwy, `kept admin backup --accept-size` |
 | `files_unreadable` | restic nie mógł odczytać części plików; sprawdź uprawnienia wolumenu danych |
 | `blob_checksum_mismatch` | zapisany plik nie zgadza się już ze swoim SHA-256; sprawdź dysk |
-| `readable_incomplete` | czytelna kopia jednej z lokalizacji się nie udała; log podaje którą |
+| `readable_incomplete` | kopia do przeglądania jednej z lokalizacji się nie udała; log podaje którą |
 
 Po awarii nieaktualna blokada restic może blokować każde uruchomienie: `kept admin backup unlock`
 ją usuwa (odmawia, gdy trwa tworzenie kopii zapasowej).

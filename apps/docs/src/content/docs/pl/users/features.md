@@ -88,15 +88,15 @@ modułu.
 - **[Sesje skanowania](/pl/users/scanning-sessions/)**: policz półkę, spakuj pudełko, przenieś
   stos rzeczy, skan po skanie.
 - **[Skróty do skanera](/pl/users/phone-app/)**: przytrzymaj ikonę zainstalowanej aplikacji, żeby
-  wybrać **Skanuj** albo **Sesja skanowania** i od razu trafić do skanera.
+  wybrać **Scan** albo **Scan session** i od razu trafić do skanera.
 - **[Inwentaryzacje i spisy z natury](/pl/users/counts/)**: policz miejsce, zobacz, czego
   brakuje, porównaj z poprzednim liczeniem. Lokalizacja, która nie liczy, może je wyłączyć.
 
 ## Domownicy
 
 - **[Pożyczanie](/pl/users/lending/)**: kto ma co i kiedy ma oddać, z przypomnieniami i
-  uprzejmą wiadomością do skopiowania. Pożyczający nie potrzebują konta. Każdy przedmiot pokazuje,
-  kto go miał, po kolei, w jakim stanie wrócił i kto go odebrał. Moduł: Pożyczanie.
+  uprzejmą wiadomością do skopiowania. Osoby, które pożyczają od Ciebie, nie potrzebują
+  konta. Każdy przedmiot pokazuje, kto go miał, po kolei, w jakim stanie wrócił i kto go odebrał. Moduł: Pożyczanie.
 - **[Zestawy i przekazania](/pl/users/kits/)**: pożycz pudełko ze wszystkim, co w nim jest; każdy
   przedmiot wraca na własnym wpisie. Zestaw pamięta, co do niego należy.
 - **[Przeprowadzka](/pl/users/moving/)**: numerowane pudełka, etykieta i lista zawartości dla
@@ -137,8 +137,8 @@ modułu.
   wybierz region niezależnie od języka dla dat, liczb i kwot (angielski z `10.11.2026` i
   `1.234,50` dla Niemiec), zapisany na Twoim koncie, żeby e-maile, przypomnienia i pliki PDF się do
   niego stosowały; albo wybierz format daty. Kwoty i inne liczby są odczytywane tak, jak zapisuje je
-  Twój region. [Pliki PDF](/pl/users/reports/), pakiety dla ubezpieczyciela i czytelna kopia
-  powstają w Twoim języku. Dokumentacja dla użytkowników, administratorów i instalacji jest w każdym
+  Twój region. [Pliki PDF](/pl/users/reports/), pakiety dla ubezpieczyciela i kopia do
+  przeglądania powstają w Twoim języku. Dokumentacja dla użytkowników, administratorów i instalacji jest w każdym
   z nich.
 
 ## Na telefonie
@@ -160,7 +160,7 @@ modułu.
   ustawiasz osobno dla każdego dostawcy, z myślą o wolnym modelu lokalnym.
 - **Asystent**: pytaj zwykłymi słowami; zmiany czekają na Twoją zgodę.
 - **[Claude i inne aplikacje AI](/pl/users/mcp-clients/)**: serwer MCP pod `/mcp`; połączona
-  aplikacja pozostaje połączona, dopóki jej nie odłączysz.
+  aplikacja pozostaje połączona, dopóki nie unieważnisz jej dostępu.
   [Token osobisty](/pl/users/mcp-clients/#utwórz-token-osobisty) pozwala też odczytywać i dodawać
   gwarancje, sprzedawców i tagi, łączyć przedmioty ze sobą, dodawać i zmieniać harmonogramy oraz
   zmieniać etap życia przedmiotu, tak jak robi to narzędzie `change_lifecycle`. Połączona aplikacja

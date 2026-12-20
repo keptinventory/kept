@@ -193,7 +193,7 @@ kodu QR, a komunikat powie, jaki kod odczytał.
 Wydrukowane kody odczytuje tylko **Skanuj**. Sesje skanowania, sprawdzanie pudełek i aparat w
 Dodawaniu odczytują tylko kody QR i kody kreskowe.
 
-## Zobacz też
+## Powiązane
 
 - [Sesje skanowania](/pl/users/scanning-sessions/) – skanowanie całego pudełka naraz.
 - [Tagi](/pl/users/tags/) – czym jeszcze jest przedmiot.
