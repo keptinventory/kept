@@ -135,7 +135,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
   ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
   channels.
-- **Vehicles and machines.** Readings, services, fuel and running costs,
+- **Vehicles and machines.** Readings, services, fuel (a logged fill can be edited) and running costs,
   [metric or imperial](https://keptinventory.info/users/vehicles/#units). An AI app logs a
   fill-up too: the station, when it happened, a missed fill and a note
   ([`log_fuel`](https://keptinventory.info/users/mcp-clients/#the-tools)).

@@ -8767,6 +8767,7 @@ msgid "Couldn't save {label}"
 msgstr "Impossible d’enregistrer {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10525,6 +10526,7 @@ msgid "Earlier this week"
 msgstr "Plus tôt cette semaine"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10588,6 +10590,10 @@ msgstr "Modifier le modèle de meuble"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "Modifier le modèle"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "Modifier le plein"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12424,6 +12430,7 @@ msgstr "Carburant"
 msgid "Fuel & charging"
 msgstr "Carburant et recharge"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "Carburant modifié"
