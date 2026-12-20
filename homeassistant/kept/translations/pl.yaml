@@ -1,0 +1,116 @@
+configuration:
+  public_url:
+    name: Adres Kept
+    description: >-
+      Adres, którego używają telefony, wydrukowane etykiety i linki w e-mailach, np.
+      http://homeassistant.local:8080 lub https://kept.example.org. Puste: nazwa hosta Home
+      Assistant i port tej aplikacji. Bez ścieżki.
+  log_level:
+    name: Szczegółowość logów
+    description: Ile informacji Kept zapisuje w logach aplikacji.
+  smtp_url:
+    name: Poczta wychodząca
+    description: >-
+      Adres URL smtp:// lub smtps:// z danymi konta, np. smtps://user:password@mail.example.org.
+      Puste: Kept nie wysyła e-maili.
+  smtp_from:
+    name: Nadawca e-maili
+    description: Nadawca (nagłówek From) e-maili od Kept, np. Kept <kept@example.org>.
+  ssl:
+    name: https na porcie Kept
+    description: >-
+      Port Kept działa przez https z certyfikatem Home Assistant z katalogu /ssl. Tokeny, klucze
+      dostępu, aparat i instalacja aplikacji wymagają https. Po odnowieniu certyfikatu uruchom
+      aplikację ponownie.
+  certfile:
+    name: Plik certyfikatu
+    description: Nazwa pliku certyfikatu w /ssl.
+  keyfile:
+    name: Plik klucza prywatnego
+    description: Nazwa pliku klucza prywatnego w /ssl.
+  hsts:
+    name: HSTS
+    description: >-
+      Przy włączonym https Kept każe przeglądarkom przez rok używać https dla tej nazwy hosta na
+      każdym porcie, także dla samego Home Assistant. off: gdy Home Assistant lub inna aplikacja
+      pod tą nazwą hosta działa przez zwykłe http; przeglądarki zapomną o tym przy następnej
+      wizycie w Kept przez https.
+  http_sign_in_days:
+    name: Czas logowania przez http
+    description: >-
+      Ile dni trwa zalogowanie przez zwykłe http, od 1 do 30; każde użycie je przedłuża. 7 pasuje
+      do sieci domowej. Puste: 12 godzin, bez przedłużania. Bez znaczenia przy włączonym https.
+      Przez zwykłe http plik cookie logowania może skopiować każdy, kto widzi ruch w sieci; przy
+      tej opcji skopiowany działa, dopóki jest używany, aż to urządzenie się wyloguje albo
+      wylogujesz pozostałe urządzenia.
+  extra_addresses:
+    name: Dodatkowe adresy
+    description: >-
+      Inne adresy, pod którymi odpowiada ten Kept, rozdzielone przecinkami, dokładnie tak, jak
+      pokazuje je przeglądarka: http://192.0.2.20:8080. Bez symboli wieloznacznych i z tym samym
+      http lub https co adres Kept. Na każdym z nich logujesz się osobno. Linki, e-maile, klucze
+      dostępu i aplikacje AI zostają przy adresie Kept. Podaj tylko adresy, które prowadzą do
+      tego Kept.
+  oidc_issuer:
+    name: Wystawca OIDC
+    description: >-
+      Logowanie przez własnego dostawcę tożsamości: adres URL wystawcy dokładnie taki, jak podaje
+      jego dokument discovery. Gdy ustawisz go razem z identyfikatorem klienta, logowanie przez
+      OIDC jest włączone. Adres przekierowania do zarejestrowania: adres Kept, a po nim
+      /api/v1/auth/callback/oidc.
+  oidc_client_id:
+    name: Identyfikator klienta OIDC
+    description: Identyfikator klienta od dostawcy tożsamości.
+  oidc_client_secret:
+    name: Tajny klucz klienta OIDC
+    description: Tajny klucz klienta, dla klienta poufnego. Puste dla klienta publicznego.
+  oidc_name:
+    name: Nazwa przycisku OIDC
+    description: >-
+      Nazwa dostawcy na przycisku „Zaloguj się przez …”, najwyżej 60 znaków. Puste: OIDC.
+  oidc_autoprovision_domains:
+    name: Rejestracja OIDC według domeny e-mail
+    description: >-
+      Domeny e-mail rozdzielone przecinkami (dokładne, bez subdomen): osoby z adresem w tych
+      domenach dostają konto przy pierwszym logowaniu. Puste: tylko na zaproszenie.
+  oidc_autoprovision_groups:
+    name: Rejestracja OIDC według grupy
+    description: >-
+      Grupy rozdzielone przecinkami (dokładne nazwy), których członkowie dostają konto przy
+      pierwszym logowaniu. Puste: tylko na zaproszenie.
+  oidc_groups_claim:
+    name: Oświadczenie OIDC z grupami
+    description: >-
+      Oświadczenie (claim) tokenu ID, które zawiera grupy. Puste: groups.
+  oidc_scopes:
+    name: Zakresy OIDC
+    description: >-
+      Żądane zakresy, rozdzielone spacjami. Puste: openid email profile.
+  google_client_id:
+    name: Identyfikator klienta Google
+    description: >-
+      Logowanie przez Google, z klientem OAuth z Google Cloud. Gdy ustawisz go razem z tajnym
+      kluczem, logowanie przez Google jest włączone, tylko dla istniejących kont i zaproszonych
+      osób. Google wymaga adresu Kept na https z publiczną nazwą domeny (nie http, .local ani
+      adres IP): ustaw adres Kept, na przykład nazwę DuckDNS z https na porcie Kept. Adres
+      przekierowania do zarejestrowania: adres Kept, a po nim /api/v1/auth/callback/google.
+  google_client_secret:
+    name: Tajny klucz klienta Google
+    description: Tajny klucz klienta OAuth.
+  apprise_url:
+    name: Serwer Apprise
+    description: >-
+      Serwer Apprise API, przez który idą kanały powiadomień Apprise, np. http://apprise:8000.
+      Puste: nie da się dodać kanałów Apprise.
+  signup_open:
+    name: Rejestracja
+    description: >-
+      true na stałe otwiera rejestrację, false na stałe ją zamyka (tylko zaproszenia); ustawienie
+      administratora jest wtedy zablokowane. Nieustawione: decyduje administrator w Kept
+      (Administracja → Rejestracja).
+  max_file_mb:
+    name: Limit przesyłania (MB)
+    description: >-
+      Największy rozmiar jednego przesyłanego pliku, od 1 do 2048. Puste: 25.
+network:
+  8080/tcp: Własny adres Kept dla telefonów, etykiet i linków w e-mailach

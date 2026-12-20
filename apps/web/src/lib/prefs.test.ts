@@ -50,17 +50,19 @@ afterEach(() => {
 
 describe('languages', () => {
   it('has the languages, and knows a tag by its language', () => {
-    expect(LOCALES).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'uk', 'vi', 'zh']);
+    expect(LOCALES).toEqual(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']);
     expect(isLocale('it')).toBe(true);
     expect(isLocale('vi')).toBe(true);
     expect(isLocale('uk')).toBe(true);
     expect(isLocale('es')).toBe(true);
     expect(isLocale('zh')).toBe(true);
+    expect(isLocale('pl')).toBe(true);
     expect(isLocale('pt')).toBe(false);
     expect(localeOfTag('ar-EG')).toBe('ar');
     expect(localeOfTag('fr_CA')).toBe('fr');
     expect(localeOfTag('DE-at')).toBe('de');
     expect(localeOfTag('es-ES')).toBe('es');
+    expect(localeOfTag('pl-PL')).toBe('pl'); // logical-css-ignore: a locale tag, not a padding class
     expect(localeOfTag('zh-CN')).toBe('zh');
     expect(localeOfTag('zh-Hans-CN')).toBe('zh');
     expect(localeOfTag('zh')).toBe('zh');
@@ -296,6 +298,11 @@ describe('the pre-paint script (index.html)', () => {
   it('knows Ukrainian, left to right, whether stored or the browser’s', () => {
     expect(prePaint({ 'kept.locale': 'uk' })).toMatchObject({ lang: 'uk', dir: 'ltr' });
     expect(prePaint({}, 'uk-UA')).toMatchObject({ lang: 'uk', dir: 'ltr' });
+  });
+
+  it('knows Polish, left to right, whether stored or the browser’s', () => {
+    expect(prePaint({ 'kept.locale': 'pl' })).toMatchObject({ lang: 'pl', dir: 'ltr' });
+    expect(prePaint({}, 'pl-PL')).toMatchObject({ lang: 'pl', dir: 'ltr' }); // logical-css-ignore: a locale tag
   });
 
   it('knows Spanish, left to right, whether stored or the browser’s', () => {
