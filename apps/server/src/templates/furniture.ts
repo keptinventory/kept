@@ -7,6 +7,7 @@ import {
   DEFAULT_COMPARTMENT_NAMES,
   fillPattern,
   gridOf,
+  isRackLayout,
   type LayoutChange,
   mergeCompartments,
   mergeProblem,
@@ -14,6 +15,7 @@ import {
   type Patterns,
   PLACE_LAYOUT_KINDS,
   PLACE_LAYOUT_LIMITS,
+  type PlaceLayout,
   parseCell,
   positionCode,
   type RelayoutProblem,
@@ -52,8 +54,27 @@ import {
   type PlaceRelocation,
   type Relocation,
 } from '../things/relocate.js';
-import { layoutOf, ownCodes, type Stored } from './furniture-view.js';
-import { checkAllCodes, NamePattern } from './place-templates.js';
+import { planCompartments } from './compartment-plan.js';
+import {
+  type AddCompartmentsOffer,
+  addCompartmentsOffer,
+  layoutOf,
+  ownCodes,
+  type Stored,
+} from './furniture-view.js';
+import {
+  checkAllCodes,
+  checkKinds,
+  FromTemplateBody,
+  NamePattern,
+  sourceOf,
+} from './place-templates.js';
+
+export {
+  ADD_COMPARTMENTS_PROBLEMS,
+  type AddCompartmentsOffer,
+  addCompartmentsOffer,
+} from './furniture-view.js';
 
 // Furniture's compartments after it is made (#238, 1.14.4): turning the unit, merging and
 // splitting compartments. The rules are packages/shared compartments.ts; this module reads the
@@ -64,6 +85,7 @@ import { checkAllCodes, NamePattern } from './place-templates.js';
 // POST /api/v1/places/:id/merge-compartments {compartmentIds}                → `place.merge_compartments`
 // POST /api/v1/places/:id/split-compartment {compartmentId}                  → `place.split`
 // POST /api/v1/places/:id/change-layout {from, kind, rows, cols, renumber, …}  → `place.change_layout`
+// POST /api/v1/places/:id/add-compartments {template, orientation?, count?, …} → `place.add_compartments`
 //
 // Each needs `things.edit` where the furniture is, under the place tree's lock. What it changes is
 // held as an image of the furniture (`Image`): its layout, each compartment involved (name, sort,
@@ -97,6 +119,11 @@ import { checkAllCodes, NamePattern } from './place-templates.js';
 //   when they go (it comes back as a plain place); the image records it as a place in the trash
 //   (`live: false`), so the undo puts its cell back. Restore and Undo of its trash check the cell
 //   against the grid as it is then (places/compartment-cells.ts).
+// - Adding compartments (#436) makes a plain place furniture: its layout is set and its
+//   compartments are made (planCompartments, the plan from-template shares), each with its own
+//   code. The place keeps its kind, name, codes and contents, and so does everything inside it
+//   already: places there stay where they are, as plain children. The image before has no
+//   compartments and the layout as it was; the image after is what the write made, read back.
 // Short IDs move through kept.move_compartment_short_ids() (0167): kept_app can't write a short
 // ID's place itself.
 
@@ -140,6 +167,18 @@ export const ChangeLayoutBody = z.strictObject({
   contentsTo: z.uuid().optional(),
 });
 export type ChangeLayoutBody = z.infer<typeof ChangeLayoutBody>;
+
+/** What a plain place takes to become furniture: from-template's, without what is the place's own
+ * (id, parent, name, code) and what only racks take. A strict object, as it is. */
+export const AddCompartmentsBody = FromTemplateBody.omit({
+  id: true,
+  parentId: true,
+  name: true,
+  code: true,
+  units: true,
+  numbering: true,
+});
+export type AddCompartmentsBody = z.infer<typeof AddCompartmentsBody>;
 
 type Furniture = {
   place: PlaceRow;
@@ -368,9 +407,11 @@ type Moved = { things: Relocation[]; places: PlaceRelocation[] };
 async function applyImage(w: Writer, now: Image, target: Image): Promise<Moved> {
   const { client } = w;
   if (!same(now.layout, target.layout)) {
+    // A layout without a key is no layout (#436): the place Add compartments made furniture goes
+    // back to a plain place, whose `layout` is NULL, not `{}` (imageNow reads NULL as `{}`).
     await client.query('UPDATE public.places SET layout = $2 WHERE id = $1', [
       w.furnitureId,
-      JSON.stringify(target.layout),
+      Object.keys(target.layout).length === 0 ? null : JSON.stringify(target.layout),
     ]);
   }
   // Places that are live in the target: made, brought back, or changed.
@@ -532,7 +573,12 @@ function changedFields(now: Image, left: Image): string[] {
 // The three changes
 // ---------------------------------------------------------------------------------------------
 
-type Action = 'place.turn' | 'place.merge_compartments' | 'place.split' | 'place.change_layout';
+type Action =
+  | 'place.add_compartments'
+  | 'place.turn'
+  | 'place.merge_compartments'
+  | 'place.split'
+  | 'place.change_layout';
 
 async function begin(c: Ctx, id: string) {
   const seen = await requirePlace(c.client, id);
@@ -578,7 +624,7 @@ function moveHoles(now: Image, target: Image, moves: readonly TrashedMove[]) {
 
 async function record(
   c: Ctx,
-  f: Furniture,
+  place: PlaceRow,
   action: Action,
   before: Image,
   after: Image,
@@ -586,12 +632,12 @@ async function record(
   moved: Moved,
 ) {
   const actor = actorOf(c.scope);
-  await auditMoved(c.tx, { locationId: f.place.locationId, actor, requestId: c.requestId }, moved);
+  await auditMoved(c.tx, { locationId: place.locationId, actor, requestId: c.requestId }, moved);
   await audited(c.tx, {
-    locationId: f.place.locationId,
+    locationId: place.locationId,
     actor,
     action,
-    entity: { type: 'place', id: f.place.id },
+    entity: { type: 'place', id: place.id },
     before: { furniture: before },
     after: { furniture: after, ...what },
     ...(moved.things.length > 0 ? { subjects: moved.things.map((m) => m.id) } : {}),
@@ -636,7 +682,7 @@ export async function turnFurniture(c: Ctx, id: string, body: TurnBody): Promise
   const moved = await applyImage(writer(c, f, 'cube'), now, target);
   await record(
     c,
-    f,
+    f.place,
     'place.turn',
     now,
     target,
@@ -697,7 +743,7 @@ export async function mergeFurnitureCompartments(
   const moved = await applyImage(writer(c, f, 'cube'), now, target);
   await record(
     c,
-    f,
+    f.place,
     'place.merge_compartments',
     now,
     target,
@@ -784,7 +830,7 @@ export async function splitFurnitureCompartment(
   }
   const kind = f.kinds.get(one.id) ?? 'cube';
   const moved = await applyImage(writer(c, f, kind), now, target);
-  await record(c, f, 'place.split', now, target, { split: one.id, made: [...made] }, moved);
+  await record(c, f.place, 'place.split', now, target, { split: one.id, made: [...made] }, moved);
   // Compartments renamed or moved: the things in them search and read by the new path.
   await enqueueReindex(c.jobs, c.client, f.place.locationId);
   return requirePlace(c.client, f.place.id);
@@ -955,7 +1001,7 @@ export async function changeFurnitureLayout(
   const moved = await applyImage(writer(c, f, kind, batch), now, target);
   await record(
     c,
-    f,
+    f.place,
     'place.change_layout',
     now,
     target,
@@ -973,6 +1019,158 @@ export async function changeFurnitureLayout(
   // Compartments made, renamed or taken out: the things in them search and read by the new path.
   await enqueueReindex(c.jobs, c.client, f.place.locationId);
   return requirePlace(c.client, f.place.id);
+}
+
+/**
+ * The first steps of a change to a place that is not furniture yet: who may (a member and up,
+ * `things.edit`, as `begin`). It takes no lock: a body that is invalid is refused before the
+ * place tree's lock is taken, as from-template does.
+ */
+async function beginPlain(c: Ctx, id: string): Promise<PlaceRow> {
+  const seen = await requirePlace(c.client, id);
+  const me = await requireMembership(c.client, seen.locationId);
+  requireCan(me.role, 'things.edit');
+  return seen;
+}
+
+/**
+ * POST /api/v1/places/:id/add-compartments → the place, now with compartments (#436).
+ *
+ * A plain place becomes furniture: `body.template` gives the layout, the compartments' kind and
+ * default patterns; the place keeps its name, kind, codes and `child_order`, and what is in it. A
+ * compartment's `{parent}` is the place's first own code. Compartments go after the last live
+ * child in Custom order (so they sort after what is there), from 0 in A to Z. Nothing else is
+ * adopted: places that were inside stay plain children.
+ *
+ * Checked before anything is written: who may; whether the place can take them (409 with the
+ * offer's sentence); the template; the body (planCompartments); the compartments' kind; their
+ * codes (400 rule or duplicate, 409 taken: nothing written).
+ *
+ * Unlike from-template, a code taken meanwhile by a writer outside the tree's lock is not caught
+ * with a savepoint (applyImage doesn't, as for Turn and Change layout): the unique violation on
+ * `legacy_codes`' primary key answers 404 (http/errors.ts maps a primary key to not found), and
+ * nothing is written, as the transaction rolls back.
+ */
+export async function addCompartments(
+  c: Ctx,
+  id: string,
+  body: AddCompartmentsBody,
+): Promise<PlaceRow> {
+  const seen = await beginPlain(c, id);
+  const { locationId } = seen;
+  const refuse = (offer: AddCompartmentsOffer) => {
+    if (!offer.ok) throw conflict(offer.problem);
+    return offer.parentCode;
+  };
+  const parentCode = refuse(await addCompartmentsOffer(c.client, seen));
+  const found = await sourceOf(c.client, locationId, body.template);
+  if (isRackLayout(found.layout)) {
+    throw invalid('Check body.template: racks have units, not compartments.');
+  }
+  // Furniture always names its compartments' kind (compartmentsRule).
+  const source = {
+    ...found,
+    layout: found.layout as PlaceLayout,
+    compartmentKindKey: found.compartmentKindKey as string,
+  };
+  const planFor = (parent: string | null, parentName: string) =>
+    planCompartments({
+      layout: source.layout,
+      count: body.count,
+      orientation: body.orientation,
+      compartmentName: body.compartmentName,
+      codePattern: body.codePattern,
+      parent,
+      parentName,
+      defaults: { compartmentName: source.compartmentName, codePattern: source.codePattern },
+    });
+  const early = planFor(parentCode, seen.name);
+  const { rows: loc } = await c.client.query<{ owner_account_id: string }>(
+    'SELECT owner_account_id FROM public.locations WHERE id = $1',
+    [locationId],
+  );
+  const accountId = loc[0]?.owner_account_id;
+  if (!accountId) throw notFound();
+  await checkKinds(c.client, accountId, [source.compartmentKindKey]);
+
+  // Everything above is refused without the lock; under it the place is judged again, and
+  // planned again if its first code or its name changed meanwhile (`{parent}` and
+  // `{parent_name}` are read under the lock, and so is the 120-character check on the names).
+  await lockTree(c.client, locationId);
+  const place = await requirePlace(c.client, id, { lock: true });
+  const parentNow = refuse(await addCompartmentsOffer(c.client, place));
+  const plan =
+    parentNow === parentCode && place.name === seen.name ? early : planFor(parentNow, place.name);
+
+  const codes = plan.cells.flatMap((x) => (x.code ? [x.code] : []));
+  await checkAllCodes(c.client, locationId, codes);
+
+  // A child in the trash that still has a cell is one an older Move or merge left behind (#756
+  // clears it now): read as a hole, it would sit in the new grid and count in its numbers. Its
+  // cell is cleared; Undo doesn't put it back, as a Restore would give it none anyway. The
+  // clearing is not part of the event's image or audit diff: the row is in the Trash and belongs
+  // to other furniture.
+  await c.client.query(
+    `UPDATE public.places SET cell = NULL
+      WHERE parent_id = $1 AND deleted_at IS NOT NULL AND cell IS NOT NULL`,
+    [id],
+  );
+
+  // After the last live child in Custom order; A to Z counts from 0 and is left as it is.
+  let basis = 0;
+  if (place.childOrder === 'custom') {
+    const { rows } = await c.client.query<{ basis: number | string }>(
+      `SELECT coalesce(max(sort) + 1, 0) AS basis FROM public.places
+        WHERE parent_id = $1 AND deleted_at IS NULL`,
+      [id],
+    );
+    basis = Number(rows[0]?.basis ?? 0);
+  }
+
+  const ids = plan.cells.map((x) => x.id);
+  const before = await imageNow(c.client, id, [], [], [], { kinds: true });
+  const target: Image = structuredClone(before);
+  target.layout = {
+    ...plan.layout,
+    orientation: plan.orientation,
+    compartmentName: plan.namePattern,
+    codePattern: plan.codePattern,
+    ...(source.templateId ? { templateId: source.templateId } : {}),
+  };
+  target.kinds = {};
+  for (const x of plan.cells) {
+    target.places[x.id] = {
+      name: x.name,
+      sort: basis + x.n - 1,
+      cell: { row: x.row, col: x.col },
+      live: true,
+    };
+    target.kinds[x.id] = source.compartmentKindKey;
+    if (x.code) target.codes[x.code] = x.id;
+  }
+  const moved = await applyImage(
+    {
+      client: c.client,
+      locationId,
+      furnitureId: id,
+      userId: c.scope.userId,
+      kindOf: () => source.compartmentKindKey,
+    },
+    before,
+    target,
+  );
+  const after = await imageNow(c.client, id, ids, [], [], { kinds: true });
+  await record(
+    c,
+    place,
+    'place.add_compartments',
+    before,
+    after,
+    { template: source.ref, compartments: ids, compartment_codes: codes },
+    moved,
+  );
+  await enqueueReindex(c.jobs, c.client, locationId);
+  return requirePlace(c.client, id);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -995,7 +1193,18 @@ const isImage = (v: unknown): v is Image =>
  * written back, with the reverse audited under the same action. The places it made go to the
  * trash; the ones it took out come back with their codes and contents.
  */
-export async function undoFurniture(args: UndoArgs): Promise<void> {
+export async function undoFurniture(
+  args: UndoArgs,
+  opts: {
+    /** The compartments the undo puts in the trash give up their codes, which the undo's own
+     * event records (`removed_batch`, `freed_codes`) so a Restore takes them back. */
+    recordFreedCodes?: boolean;
+    /** A check that runs before the image is compared, so its refusal names its own field. */
+    first?: (client: pg.ClientBase) => Promise<void>;
+    /** Further checks that run once the image has been compared, before anything is written. */
+    check?: (client: pg.ClientBase) => Promise<void>;
+  } = {},
+): Promise<void> {
   const { client, event } = args;
   const id = event.entityId;
   const change = event.diff.furniture;
@@ -1010,6 +1219,7 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
     throw conflict("Can't undo: that furniture no longer exists.");
   }
   if (place.deletedAt) throw undoConflict(['deleted_at']);
+  await opts.first?.(client);
   // A compartment in the trash both before and after is one whose hole the change moved: its
   // cell goes back, unless it is gone for good since (nothing to put back).
   const holes = Object.keys(after.places).filter(
@@ -1062,11 +1272,25 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
     );
     if ((holds[0]?.n ?? 0) > 0) throw undoConflict(['contents']);
   }
+  await opts.check?.(client);
   const { rows: kinds } = await client.query<{ id: string; kind_key: string }>(
     'SELECT id, kind_key FROM public.places WHERE id = ANY ($1::uuid[])',
     [ids],
   );
   const kindOf = new Map(kinds.map((k) => [k.id, k.kind_key]));
+  // The codes of the compartments going to the trash, read before applyImage deletes them.
+  // The same set applyImage deletes (`gone`: a code the target doesn't hold). `code in
+  // before.codes` is not redundant for undoFurniture in general: a place that is in the trash in
+  // `before` keeps a code `before` holds. For Add compartments `before` has no places, so it
+  // never applies there.
+  const batch = opts.recordFreedCodes ? newId() : undefined;
+  const freed: FreedCodes = {};
+  if (batch) {
+    for (const [code, place] of Object.entries(now.codes)) {
+      if (before.places[place]?.live || !now.places[place]?.live || code in before.codes) continue;
+      freed[place] = [...(freed[place] ?? []), code].sort();
+    }
+  }
   const moved = await applyImage(
     {
       client,
@@ -1074,6 +1298,7 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
       furnitureId: id,
       userId: args.scope.userId,
       kindOf: (x) => kindOf.get(x) ?? 'cube',
+      ...(batch ? { batch } : {}),
     },
     now,
     before,
@@ -1087,8 +1312,75 @@ export async function undoFurniture(args: UndoArgs): Promise<void> {
     action: event.action,
     entity: { type: 'place', id },
     before: { furniture: now },
-    after: { furniture: before },
+    after: {
+      furniture: before,
+      ...(batch ? { removed_batch: batch } : {}),
+      ...(Object.keys(freed).length > 0 ? { freed_codes: freed } : {}),
+    },
     ...(moved.things.length > 0 ? { subjects: moved.things.map((m) => m.id) } : {}),
   });
   await enqueueReindex(args.deps.jobs, client, event.locationId);
+}
+
+/**
+ * Undo of Add compartments (#436): the compartments go to the trash, as one batch with their
+ * cell cleared and their codes freed, and the layout goes back to none (NULL). Refused (409
+ * `changed_since`) once anything about them changed: a thing or a place in one, a rename, a code,
+ * a label, a new order, or the furniture turned, merged, split or given another layout
+ * (undoFurniture's comparison, and the events for a change that was put back). The place, its
+ * codes and what is in it stay, and renaming or moving the place doesn't count. A later event on
+ * a compartment (an icon, a photo) is a change the image doesn't hold, so it refuses too, as
+ * undoFurnitureCreate does.
+ */
+export async function undoAddCompartments(args: UndoArgs): Promise<void> {
+  const made = args.event.diff.compartments?.after;
+  if (!Array.isArray(made)) throw notUndoable();
+  const ids = made.filter((x): x is string => typeof x === 'string');
+  await undoFurniture(args, {
+    recordFreedCodes: true,
+    first: async (client) => {
+      // The furniture turned, merged, split or given another layout since, even if it was put back
+      // so the image looks as it did: the comparison can't see that, the events can.
+      const { rows: reshaped } = await client.query<{ n: number }>(
+        `SELECT count(*)::int AS n FROM public.audit_events e
+          WHERE e.location_id = $1 AND e.entity_type = 'place' AND e.entity_id = $2
+            AND e.action IN ('place.turn', 'place.merge_compartments', 'place.split',
+                             'place.change_layout')
+            AND e.at > $3`,
+        [args.event.locationId, args.event.entityId, args.event.at],
+      );
+      if ((reshaped[0]?.n ?? 0) > 0) {
+        throw undoConflict(
+          ['layout'],
+          await lastChangedBy(
+            client,
+            args.event.locationId,
+            { type: 'place', id: args.event.entityId as string },
+            args.event.at,
+          ),
+        );
+      }
+    },
+    check: async (client) => {
+      const { rows: later } = await client.query<{ entity_id: string }>(
+        `SELECT e.entity_id FROM public.audit_events e
+          WHERE e.location_id = $1 AND e.entity_type = 'place'
+            AND e.entity_id = ANY ($2::uuid[]) AND e.at > $3
+          ORDER BY e.at DESC LIMIT 1`,
+        [args.event.locationId, ids, args.event.at],
+      );
+      const changed = later[0]?.entity_id;
+      if (changed) {
+        throw undoConflict(
+          ['compartments'],
+          await lastChangedBy(
+            client,
+            args.event.locationId,
+            { type: 'place', id: changed },
+            args.event.at,
+          ),
+        );
+      }
+    },
+  });
 }

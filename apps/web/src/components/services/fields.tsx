@@ -47,6 +47,9 @@ export function amountOf(s: string): string | null {
   }
 }
 
+/** Two canonical numbers that mean the same: "51392" and "51392.0", or both empty. */
+export const sameNumber = (a: string, b: string) => (a && b ? Number(a) === Number(b) : a === b);
+
 /** The total and its currency, side by side from `md`. */
 export function MoneyFields({
   label,

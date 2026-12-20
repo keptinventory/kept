@@ -16,7 +16,8 @@ import { layoutOf } from '../templates/furniture-view.js';
 // changed the grid meanwhile, can leave it outside the grid or under another compartment, and
 // then every Turn, Merge, Split and Change layout would refuse the furniture. Such a compartment
 // comes back without its cell: a plain place inside the furniture, as one a layout change took
-// out comes back.
+// out comes back. So does a place that has a grid of its own by now (compartments added to it
+// while it was out): it isn't a compartment of the furniture any more.
 //
 // A cell is a position in its own furniture's grid, so a compartment moved to another place leaves
 // it behind (takeCells): kept, it would lie on one of the other furniture's compartments and refuse
@@ -66,8 +67,9 @@ export async function freeStrandedCells(
     cell: unknown;
     parent_id: string;
     layout: unknown;
+    own_layout: boolean;
   }>(
-    `SELECT p.id, p.name, p.cell, p.parent_id, f.layout
+    `SELECT p.id, p.name, p.cell, p.parent_id, f.layout, p.layout IS NOT NULL AS own_layout
        FROM public.places p JOIN public.places f ON f.id = p.parent_id
       WHERE p.id = ANY ($1::uuid[]) AND p.deleted_at IS NULL AND p.cell IS NOT NULL
         AND f.deleted_at IS NULL
@@ -97,6 +99,12 @@ export async function freeStrandedCells(
       return cell ? [compartmentOf({ id: o.id, name: o.name, cell }, grid, [], [])] : [];
     });
     for (const r of mine) {
+      // A place with a grid of its own (compartments added to it while it was out) is no
+      // compartment here: it comes back as a plain place inside, whatever its cell was.
+      if (r.own_layout) {
+        cleared.push(r.id);
+        continue;
+      }
       const cell = parseCell(r.cell);
       const c = cell ? compartmentOf({ id: r.id, name: r.name, cell }, grid, [], []) : null;
       if (c && coverageProblem([...placed, c], grid) === null) placed.push(c);

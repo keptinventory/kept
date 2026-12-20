@@ -386,8 +386,9 @@ const trashEvent = (alias: string, column: string, from: string) => `(
                   AND ${alias}.deleted_at + interval '1 second'
      AND ((e.action IN ('thing.trash', 'place.trash')
            AND e.diff->'trash_batch_id'->>'after' = ${alias}.trash_batch_id::text)
-       -- #436: compartments a layout change took out, by the batch it recorded.
-       OR (e.action = 'place.change_layout'
+       -- #436: compartments a layout change (or the undo of Add compartments) took out, by the
+       -- batch it recorded.
+       OR (e.action IN ('place.change_layout', 'place.add_compartments')
            AND e.diff->'removed_batch'->>'after' = ${alias}.trash_batch_id::text))
    ORDER BY e.at DESC LIMIT 1)`;
 

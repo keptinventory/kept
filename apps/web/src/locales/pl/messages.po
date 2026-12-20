@@ -197,6 +197,11 @@ msgstr "{0, plural, one {wybrano: #} few {wybrano: #} many {wybrano: #} other {w
 msgid "{0, plural, one {# claim} other {# claims}}"
 msgstr "{0, plural, one {# reklamacja} few {# reklamacje} many {# reklamacji} other {# reklamacji}}"
 
+#. placeholder {0}: v.count
+#: src/assistant/confirm-card.tsx
+msgid "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# przegródka} few {# przegródki} many {# przegródek} other {# przegródki}}"
+
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0, plural, one {# converts} other {# convert}}"
@@ -826,6 +831,11 @@ msgstr "{0, plural, one {typ do dodania} few {typy do dodania} many {typów do d
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {gwarancja do dodania} few {gwarancje do dodania} many {gwarancji do dodania} other {gwarancji do dodania}}"
+
+#. placeholder {0}: cells.length
+#: src/components/places/furniture.tsx
+msgid "{0, plural, one {With # place inside} other {With # places inside}}"
+msgstr "{0, plural, one {Z # miejscem w środku} few {Z # miejscami w środku} many {Z # miejscami w środku} other {Z # miejsca w środku}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4242,6 +4252,18 @@ msgstr "Dodaj jako nowy przedmiot"
 msgid "Add as a place"
 msgstr "Dodaj jako miejsce"
 
+#: src/assistant/confirm-card.tsx
+msgid "Add compartments"
+msgstr "Dodaj przegródki"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments to <0>{current}</0>"
+msgstr "Dodaj przegródki do: <0>{current}</0>"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments…"
+msgstr "Dodaj przegródki…"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
 msgstr "Dodaj Discord"
@@ -4520,6 +4542,14 @@ msgstr "Dodane przez połączenie"
 #: src/components/inbox/item-card.tsx
 msgid "Added by the connection {who}"
 msgstr "Dodane przez połączenie {who}"
+
+#: src/components/history/labels.ts
+msgid "Added compartments to {name}"
+msgstr "Dodano przegródki do: {name}"
+
+#: src/components/places/furniture.tsx
+msgid "Added compartments to {placeName}"
+msgstr "Dodano przegródki do: {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7718,6 +7748,10 @@ msgstr "Kod <0>{code}</0>. Sprawdź, czy Home Assistant pokazuje ten sam."
 msgid "Code on the label"
 msgstr "Kod na etykiecie"
 
+#: src/assistant/confirm-card.tsx
+msgid "Codes {pattern}"
+msgstr "Kody: {pattern}"
+
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
 msgstr "Kody niezgodne z regułą"
@@ -8733,6 +8767,7 @@ msgid "Couldn't save {label}"
 msgstr "Nie udało się zapisać: {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10491,6 +10526,7 @@ msgid "Earlier this week"
 msgstr "Wcześniej w tym tygodniu"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10554,6 +10590,10 @@ msgstr "Edytuj szablon miejsca"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "Edytuj szablon"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "Edytuj tankowanie"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12390,6 +12430,7 @@ msgstr "Paliwo"
 msgid "Fuel & charging"
 msgstr "Paliwo i ładowanie"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "Zmieniono tankowanie"
@@ -12682,6 +12723,14 @@ msgstr "Nadaj nowej lokalizacji nazwę."
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
 msgstr "Nadaj nowemu typowi nazwę (maks. liczba znaków: {max})."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these codes start with it."
+msgstr "Najpierw nadaj miejscu własny kod: te kody zaczynają się od niego."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these names start with it."
+msgstr "Najpierw nadaj miejscu własny kod: te nazwy zaczynają się od niego."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -18628,6 +18677,10 @@ msgstr "Brak reklamacji"
 msgid "No closer key was set, so it fell back to this one."
 msgstr "Nie ustawiono bliższego klucza, więc użyto tego."
 
+#: src/assistant/confirm-card.tsx
+msgid "No codes"
+msgstr "Bez kodów"
+
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
 msgstr "Bez koloru"
@@ -19092,6 +19145,10 @@ msgstr "Nie ma jeszcze tagów."
 #: src/routes/_app/admin.backups.tsx
 msgid "No target"
 msgstr "Brak miejsca docelowego"
+
+#: src/assistant/confirm-card.tsx
+msgid "No template"
+msgstr "Bez szablonu"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -20234,6 +20291,7 @@ msgstr "Teraz na wierzchu: {onNow}"
 msgid "on it: {x}"
 msgstr "na wierzchu: {x}"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "On its side"
 msgstr "Na boku"
@@ -26320,6 +26378,10 @@ msgctxt "how many shelves"
 msgid "Shelves"
 msgstr "Półki"
 
+#: src/routes/_app/p.$id.tsx
+msgid "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Półki, szuflady lub kostki; zawartość zostaje na miejscu"
+
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
 msgid "Shelving unit"
@@ -29900,6 +29962,10 @@ msgstr "Na tym telefonie może brakować miejsca."
 msgid "This photo had more; take a closer one."
 msgstr "Na tym zdjęciu było więcej; zrób zdjęcie z bliska."
 
+#: src/assistant/confirm-card.tsx
+msgid "This place already has compartments."
+msgstr "To miejsce ma już przegródki."
+
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
 msgstr "Ten dostawca nie ma modelu embeddingów: wyszukiwanie pozostaje ograniczone do słów kluczowych."
@@ -31318,6 +31384,7 @@ msgstr "Przesyłanie…"
 msgid "Uploading{0}{percent}%"
 msgstr "Przesyłanie{0}{percent}%"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "Upright"
 msgstr "Pionowo"

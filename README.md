@@ -99,7 +99,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   show only the fields that have a value (Size stays for anyone who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
   lists, tables, links), with a preview while you write. Furniture with
   compartments you can turn, merge, split and lay out again (a row more, a shelf fewer, cubes to
-  drawers), from templates with a picture that you copy or
+  drawers), and add compartments to a place you already have. Templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
   drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.
@@ -135,7 +135,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
   ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
   channels.
-- **Vehicles and machines.** Readings, services, fuel and running costs,
+- **Vehicles and machines.** Readings, services, fuel (a logged fill can be edited) and running costs,
   [metric or imperial](https://keptinventory.info/users/vehicles/#units). An AI app logs a
   fill-up too: the station, when it happened, a missed fill and a note
   ([`log_fuel`](https://keptinventory.info/users/mcp-clients/#the-tools)).
