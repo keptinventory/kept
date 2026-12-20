@@ -89,7 +89,7 @@ a location turns them on in **Location settings → What to track**
   low stock, in the app, by mail, push, ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts reach each instance admin on the channels they choose. Module: Reminders.
 - **Things you run out of**: a minimum per thing; told when it runs low. Module: Things you run out
   of.
-- **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel and running costs.
+- **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel (a logged fill can be edited) and running costs.
   Odometers in km or mi, with Change unit to relabel or convert the readings. An AI app logs a
   fill-up too: the station, when it happened, a missed fill and a note
   ([`log_fuel`](/users/mcp-clients/#the-tools)). Module: Vehicles, Fuel.
