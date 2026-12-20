@@ -119,7 +119,7 @@ obraz, nie wysyłając nic poza samym żądaniem (bez wersji, bez identyfikatora
 pobierane ani instalowane. `KEPT_UPDATE_CHECK=true` włącza to i blokuje ustawienie; `false` blokuje
 je jako wyłączone.
 
-Przełącznik jest w Administracja → Rejestracja, w sekcji „Nowe wersje”. Administracja → Status mówi
+Przełącznik jest w Administracja → Ustawienia, w sekcji „Nowe wersje”. Administracja → Status mówi
 „Dostępna jest wersja Kept X”, gdy istnieje nowsze wydanie, a jej przycisk **Sprawdź teraz** pyta od
 razu. Po aktualizacji komunikat znika od razu, a Kept pyta ponownie w ciągu godziny.
 

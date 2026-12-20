@@ -255,7 +255,7 @@ administrator.
 ## Adresy w Twojej sieci
 
 Kept odmawia wysyłania na adresy prywatne (np. `192.168.x.x`). Dla odbiornika w Twojej sieci
-administrator serwera zezwala na nie w sekcji **Administracja → Rejestracja**
+administrator serwera zezwala na nie w sekcji **Administracja → Ustawienia**
 (**Zezwól na adresy prywatne**). Ten sam przełącznik pozwala dostawcy AI, importowi z Homebox,
 logowaniu OIDC i każdemu innemu webhookowi docierać do tej sieci, więc włączaj go, wiedząc, kto może
 je dodawać. Zobacz [model bezpieczeństwa](/pl/admin/security-model/#żądania-wychodzące-ssrf).
