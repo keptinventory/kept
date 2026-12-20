@@ -201,7 +201,7 @@ Un jeton ne peut ni lire ni modifier les réglages du webhook : cela se fait dan
 
 ## Adresses sur votre propre réseau
 
-Kept refuse d’envoyer vers des adresses privées (comme `192.168.x.x`). Pour un récepteur sur votre propre réseau, un administrateur d’instance les autorise dans **Administration → Inscription** (**Autoriser les adresses privées**). Le même interrupteur permet à un fournisseur d’IA, à une importation Homebox, à une connexion OIDC et à tout autre webhook d’atteindre ce réseau : activez-le en sachant qui peut les ajouter. Voir le [modèle de sécurité](/fr/admin/security-model/#requêtes-sortantes-ssrf).
+Kept refuse d’envoyer vers des adresses privées (comme `192.168.x.x`). Pour un récepteur sur votre propre réseau, un administrateur d’instance les autorise dans **Administration → Paramètres → Autoriser les adresses privées**. Le même interrupteur permet à un fournisseur d’IA, à une importation Homebox, à une connexion OIDC et à tout autre webhook d’atteindre ce réseau : activez-le en sachant qui peut les ajouter. Voir le [modèle de sécurité](/fr/admin/security-model/#requêtes-sortantes-ssrf).
 
 ## En cas de problème
 

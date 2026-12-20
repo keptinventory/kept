@@ -104,7 +104,7 @@ contrassegnato come **In errore dal** e Kept ti invia un'email una volta. **Prov
 
 Kept rifiuta di inviare a indirizzi privati (come `192.168.x.x`), quindi un webhook non può essere diretto a un
 router o a un altro servizio sulla rete del server. Un amministratore dell'istanza può consentirli in
-**Amministrazione → Registrazione** (**Consenti gli indirizzi privati**), per un ricevitore che ospiti tu, come Home
+**Amministrazione → Impostazioni → Consenti gli indirizzi privati**, per un ricevitore che ospiti tu, come Home
 Assistant. Lo stesso interruttore permette a un provider di IA, a un'importazione da Homebox e a un accesso OIDC di raggiungere quella
 rete, quindi attivalo sapendo chi può aggiungerli. Vedi il
 [modello di sicurezza](/it/admin/security-model/#richieste-in-uscita-ssrf).
