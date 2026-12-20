@@ -53,6 +53,17 @@ export type Val =
       fewer?: boolean;
       renumber?: boolean;
     }
+  /** update_place (#436): compartments added from a template, as the model sent it (a key, an id
+   * or a name) and only what it gave; `has` marks a place that has compartments already (Kept
+   * will refuse it, so the card holds Confirm back). */
+  | {
+      t: 'addCompartments';
+      from: string;
+      count?: number;
+      orientation?: 'upright' | 'side';
+      codePattern?: string | null;
+      has?: boolean;
+    }
   /** create_place (#372): the room's width and length on the map, in whole centimetres. */
   | { t: 'roomSize'; w: number; d: number }
   /** update_thing (#373): where gear is mounted in its rack (its lowest unit as the rack numbers
@@ -142,6 +153,7 @@ export type FieldKey =
   | 'step'
   | 'turn'
   | 'layout'
+  | 'addCompartments'
   | 'size'
   | 'places'
   | 'rack'
@@ -538,6 +550,25 @@ export function rowsOf(p: Proposal): CardRow[] {
           },
           before ? { t: 'layout', ...size(before.kind, before.columns, before.rows) } : undefined,
         );
+      }
+      // #436: Add compartments, the template as the model sent it with the fields beside it; the
+      // card only knows whether the place has compartments already (the other refusals come from
+      // the server on Confirm).
+      if (typeof a.template === 'string') {
+        // A name that isn't readable text still gets its row (the card says "No template").
+        const from = str(a.template) ?? '';
+        const count = num(a.count);
+        const orientation =
+          a.orientation === 'upright' || a.orientation === 'side' ? a.orientation : undefined;
+        const pattern = a.code_pattern;
+        push('addCompartments', {
+          t: 'addCompartments',
+          from,
+          ...(count !== undefined ? { count } : {}),
+          ...(orientation ? { orientation } : {}),
+          ...(typeof pattern === 'string' || pattern === null ? { codePattern: pattern } : {}),
+          ...(b.has_layout === true ? { has: true } : {}),
+        });
       }
       return [{ ...base, verb: 'change', target: target(a.place_id), fields }];
     }

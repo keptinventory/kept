@@ -6,6 +6,8 @@ import { scopedRead, scopedWrite } from '../http/write.js';
 import { PlaceViewSchema, placeView } from '../places/view.js';
 import { writeCtx } from '../registries/routes.js';
 import {
+  AddCompartmentsBody,
+  addCompartments,
   ChangeLayoutBody,
   changeFurnitureLayout,
   MergeCompartmentsBody,
@@ -78,6 +80,9 @@ import {
 // POST   /api/v1/places/:id/change-layout {from: {columns, rows}, kind, rows, cols, renumber,
 //        compartmentName?, compartmentKind?, contentsTo?}                    → `place.change_layout`
 //        (#436: each row and column after is the one it was, or null for a new one)
+// POST   /api/v1/places/:id/add-compartments {template, orientation?, count?, compartmentName?,
+//        codePattern?}                                                      → `place.add_compartments`
+//        (#436: a plain place becomes furniture; 409 when it can't take compartments)
 
 const Id = z.object({ id: z.uuid() });
 const AccountParams = z.object({ accountId: z.uuid() });
@@ -345,6 +350,20 @@ export async function templateRoutes(app: KeptApp, deps: InventoryDeps): Promise
         const place = await changeFurnitureLayout(c, req.params.id.toLowerCase(), req.body, {
           allowRemoval: true,
         });
+        return {
+          status: 200,
+          body: { place: await placeView(tx, client, scope, deps.files, place) },
+        };
+      }),
+  );
+
+  app.post(
+    '/api/v1/places/:id/add-compartments',
+    { schema: { params: Id, body: AddCompartmentsBody, response: { 200: Furnished } } },
+    (req, reply) =>
+      scopedWrite(pools, req, reply, async (tx, client, scope) => {
+        const c = { tx, client, scope, jobs: deps.jobs, requestId: req.id };
+        const place = await addCompartments(c, req.params.id.toLowerCase(), req.body);
         return {
           status: 200,
           body: { place: await placeView(tx, client, scope, deps.files, place) },

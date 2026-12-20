@@ -197,6 +197,11 @@ msgstr "{0, plural, one {# chosen} other {# chosen}}"
 msgid "{0, plural, one {# claim} other {# claims}}"
 msgstr "{0, plural, one {# claim} other {# claims}}"
 
+#. placeholder {0}: v.count
+#: src/assistant/confirm-card.tsx
+msgid "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# compartment} other {# compartments}}"
+
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0, plural, one {# converts} other {# convert}}"
@@ -826,6 +831,11 @@ msgstr "{0, plural, one {type to add} other {types to add}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {warranty to add} other {warranties to add}}"
+
+#. placeholder {0}: cells.length
+#: src/components/places/furniture.tsx
+msgid "{0, plural, one {With # place inside} other {With # places inside}}"
+msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4242,6 +4252,18 @@ msgstr "Add as a new thing"
 msgid "Add as a place"
 msgstr "Add as a place"
 
+#: src/assistant/confirm-card.tsx
+msgid "Add compartments"
+msgstr "Add compartments"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments to <0>{current}</0>"
+msgstr "Add compartments to <0>{current}</0>"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments…"
+msgstr "Add compartments…"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
 msgstr "Add Discord"
@@ -4520,6 +4542,14 @@ msgstr "Added by a connection"
 #: src/components/inbox/item-card.tsx
 msgid "Added by the connection {who}"
 msgstr "Added by the connection {who}"
+
+#: src/components/history/labels.ts
+msgid "Added compartments to {name}"
+msgstr "Added compartments to {name}"
+
+#: src/components/places/furniture.tsx
+msgid "Added compartments to {placeName}"
+msgstr "Added compartments to {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7718,6 +7748,10 @@ msgstr "Code <0>{code}</0>. Check that Home Assistant shows the same."
 msgid "Code on the label"
 msgstr "Code on the label"
 
+#: src/assistant/confirm-card.tsx
+msgid "Codes {pattern}"
+msgstr "Codes {pattern}"
+
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
 msgstr "Codes that don't match the rule"
@@ -8733,6 +8767,7 @@ msgid "Couldn't save {label}"
 msgstr "Couldn't save {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10491,6 +10526,7 @@ msgid "Earlier this week"
 msgstr "Earlier this week"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10554,6 +10590,10 @@ msgstr "Edit place template"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "Edit template"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "Edit the fill"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12390,6 +12430,7 @@ msgstr "Fuel"
 msgid "Fuel & charging"
 msgstr "Fuel & charging"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "Fuel changed"
@@ -12682,6 +12723,14 @@ msgstr "Give the new location a name."
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
 msgstr "Give the new type a name (at most {max} characters)."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these codes start with it."
+msgstr "Give the place its own code first: these codes start with it."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these names start with it."
+msgstr "Give the place its own code first: these names start with it."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -18628,6 +18677,10 @@ msgstr "No claims"
 msgid "No closer key was set, so it fell back to this one."
 msgstr "No closer key was set, so it fell back to this one."
 
+#: src/assistant/confirm-card.tsx
+msgid "No codes"
+msgstr "No codes"
+
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
 msgstr "No colour"
@@ -19092,6 +19145,10 @@ msgstr "No tags yet."
 #: src/routes/_app/admin.backups.tsx
 msgid "No target"
 msgstr "No target"
+
+#: src/assistant/confirm-card.tsx
+msgid "No template"
+msgstr "No template"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -20234,6 +20291,7 @@ msgstr "On it now: {onNow}"
 msgid "on it: {x}"
 msgstr "on it: {x}"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "On its side"
 msgstr "On its side"
@@ -26320,6 +26378,10 @@ msgctxt "how many shelves"
 msgid "Shelves"
 msgstr "Shelves"
 
+#: src/routes/_app/p.$id.tsx
+msgid "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Shelves, drawers or cubes, keeping what's in it"
+
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
 msgid "Shelving unit"
@@ -28934,6 +28996,10 @@ msgstr "the provider's rate limit was reached"
 msgid "The purchase is incomplete; kept in the notes."
 msgstr "The purchase is incomplete; kept in the notes."
 
+#: src/components/inbox/receipt-review.tsx
+msgid "The purchase stays as it is, with its photos. This can't be undone."
+msgstr "The purchase stays as it is, with its photos. This can't be undone."
+
 #: src/components/labels/stock-picker.tsx
 msgid "The QR code holds"
 msgstr "The QR code holds"
@@ -29895,6 +29961,10 @@ msgstr "This phone may be out of space."
 #: src/components/inbox/room-review.tsx
 msgid "This photo had more; take a closer one."
 msgstr "This photo had more; take a closer one."
+
+#: src/assistant/confirm-card.tsx
+msgid "This place already has compartments."
+msgstr "This place already has compartments."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
@@ -31314,6 +31384,7 @@ msgstr "Uploading…"
 msgid "Uploading{0}{percent}%"
 msgstr "Uploading{0}{percent}%"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "Upright"
 msgstr "Upright"

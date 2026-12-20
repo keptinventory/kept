@@ -9,6 +9,7 @@ import {
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
+import type { PlaceRow } from '../places/view.js';
 
 // What a furniture place's page shows of its compartments (#238; PlaceView.furniture), the
 // stored layout read back, and which places are its compartments (a trash takes them, #445). Apart from furniture.ts, which writes them, so places/view.ts can use
@@ -110,6 +111,9 @@ export const FurnitureViewSchema = z.object({
       places: z.number().int(),
     }),
   ),
+  /** Its compartments in the trash on their own (#436): their numbers, which Keep the codes
+   * numbers new ones after. */
+  trashed: z.array(z.object({ id: z.uuid(), n: z.number().int() })),
 });
 export type FurnitureView = z.infer<typeof FurnitureViewSchema>;
 
@@ -169,6 +173,18 @@ export async function furnitureViewOf(
       places: r.places,
     });
   }
+  const { rows: gone } = await client.query<{ id: string; name: string; cell: unknown }>(
+    `SELECT id, name, cell FROM public.places
+      WHERE parent_id = $1 AND deleted_at IS NOT NULL AND cell IS NOT NULL
+      ORDER BY sort, id`,
+    [placeId],
+  );
+  const trashed = gone.flatMap((r) => {
+    const cell = parseCell(r.cell);
+    if (!cell) return [];
+    const c = compartmentOf({ id: r.id, name: r.name, cell }, grid, [], []);
+    return [{ id: r.id, n: Math.max(c.n, ...c.parts.map((p) => p.n)) }];
+  });
   const { compartmentName, codePattern, orientation, ...size } = layout;
   return {
     layout: { ...size, orientation },
@@ -178,5 +194,61 @@ export async function furnitureViewOf(
     compartmentName,
     codePattern,
     compartments: compartments.sort((a, b) => a.n - b.n),
+    trashed,
   };
+}
+
+export type AddCompartmentsOffer =
+  | { ok: true; parentCode: string | null }
+  | { ok: false; problem: string };
+
+/** Why a place can't take compartments, in the sentences the route answers with (409). */
+export const ADD_COMPARTMENTS_PROBLEMS = {
+  unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
+  floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
+  rack: 'This place is a rack: it has units, not compartments.',
+  furniture: 'This place already has compartments: change its layout instead.',
+  compartment:
+    'A compartment can’t have compartments of its own: add them to the furniture or to a place inside it.',
+  holdsCompartments:
+    'This place holds compartments of another piece of furniture: move them out first.',
+} as const;
+
+/**
+ * Whether a place can be made into furniture (#436): a plain place can; the Unplaced area, a floor,
+ * a rack, furniture, a compartment and a place that still holds another furniture's compartments
+ * (one moved or merged in before #756, when a Move or merge kept the cell) can't. `parentCode` is
+ * its first own code (`{parent}`).
+ * Judged on the stored layout as it is, not `layoutOf`: that reads a rack as no layout.
+ */
+export async function addCompartmentsOffer(
+  client: pg.ClientBase,
+  place: Pick<PlaceRow, 'id' | 'isUnplaced' | 'kindKey' | 'layout'>,
+): Promise<AddCompartmentsOffer> {
+  const no = (problem: string): AddCompartmentsOffer => ({ ok: false, problem });
+  if (place.isUnplaced) return no(ADD_COMPARTMENTS_PROBLEMS.unplaced);
+  if (place.kindKey === 'floor') return no(ADD_COMPARTMENTS_PROBLEMS.floor);
+  const layout = place.layout as { kind?: unknown } | null;
+  if (layout !== null && layout !== undefined) {
+    return no(
+      layout.kind === 'rack' ? ADD_COMPARTMENTS_PROBLEMS.rack : ADD_COMPARTMENTS_PROBLEMS.furniture,
+    );
+  }
+  const { rows } = await client.query<{ is_compartment: boolean }>(
+    `SELECT (me.cell IS NOT NULL AND parent.layout IS NOT NULL) AS is_compartment
+       FROM public.places me
+       LEFT JOIN public.places parent ON parent.id = me.parent_id
+      WHERE me.id = $1`,
+    [place.id],
+  );
+  if (rows[0]?.is_compartment) return no(ADD_COMPARTMENTS_PROBLEMS.compartment);
+  // A compartment moved or merged in before #756, when a Move or merge kept the cell, still has
+  // it (a move clears it now, old rows are not cleaned up): it would overlap the new grid.
+  const { rows: held } = await client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public.places
+      WHERE parent_id = $1 AND deleted_at IS NULL AND cell IS NOT NULL`,
+    [place.id],
+  );
+  if ((held[0]?.n ?? 0) > 0) return no(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments);
+  return { ok: true, parentCode: (await ownCodes(client, [place.id])).get(place.id)?.[0] ?? null };
 }

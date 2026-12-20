@@ -409,6 +409,46 @@ describe('update_place rows (#313)', () => {
     expect(odd?.fields).toEqual([{ key: 'layout', after: { t: 'layout', renumber: false } }]);
   });
 
+  it('shows the add-compartments row with the template as sent, and only what was given (#436)', () => {
+    const [bare] = change({ template: 'bookcase' }, { has_layout: false });
+    expect(bare?.verb).toBe('change');
+    expect(bare?.fields).toEqual([
+      { key: 'addCompartments', after: { t: 'addCompartments', from: 'bookcase' } },
+    ]);
+    const [full] = change(
+      { template: 'My shelf', count: 4, orientation: 'side', code_pattern: '{parent}-{n}' },
+      { has_layout: false },
+    );
+    expect(full?.fields).toEqual([
+      {
+        key: 'addCompartments',
+        after: {
+          t: 'addCompartments',
+          from: 'My shelf',
+          count: 4,
+          orientation: 'side',
+          codePattern: '{parent}-{n}',
+        },
+      },
+    ]);
+  });
+
+  it('keeps a null code pattern as null, and a blank template name as a row (#436)', () => {
+    const [none] = change({ template: 'chest', code_pattern: null }, { has_layout: false });
+    expect(none?.fields[0]?.after).toEqual({
+      t: 'addCompartments',
+      from: 'chest',
+      codePattern: null,
+    });
+    const [blank] = change({ template: '  ' }, { has_layout: false });
+    expect(blank?.fields[0]?.after).toEqual({ t: 'addCompartments', from: '' });
+  });
+
+  it('marks the row when the place already has compartments (#436)', () => {
+    const [row] = change({ template: 'chest' }, { has_layout: true });
+    expect(row?.fields[0]?.after).toEqual({ t: 'addCompartments', from: 'chest', has: true });
+  });
+
   it('shows a place set up as a rack with nothing before (#484)', () => {
     const [row] = change({ fields: { rack: { units: 6 } } }, { rack: null });
     expect(row?.fields).toEqual([{ key: 'rackUnits', after: { t: 'text', v: '6U' } }]);

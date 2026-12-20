@@ -29,7 +29,12 @@
  *   (a merged one only whole: all its rows or all its columns); a merged one grows over a row or
  *   column added inside it; every other new cell is a new compartment; a hole stays a hole. Then
  *   Keep the codes (the others keep their number, name and codes; new ones are numbered after
- *   them) or Renumber (Turn's rule; a position code whose position is gone is freed).
+ *   them, and after those in the trash) or Renumber (Turn's rule; a position code whose position
+ *   is gone is freed).
+ * - **A compartment in the trash on its own** keeps its cell, so a Restore puts it back: the cell
+ *   is a hole meanwhile. Turning moves the hole and the cell with the unit, and a layout change
+ *   moves them with their row and column; when its row or column goes, it has no cell any more
+ *   and comes back as a plain place, as a compartment the change took out does.
  */
 import { newId } from './ids.js';
 import {
@@ -53,6 +58,27 @@ export type TurnDirection = (typeof TURN_DIRECTIONS)[number];
 
 /** A short ID a compartment holds, and whether it is its own primary one. */
 export type ShortIdHold = { code: string; primary: boolean };
+
+/** Whether a compartment in the trash still sits in a hole: on the grid, every cell of it
+ * covered by no live compartment. Only then does it move with the unit. */
+function inHole(t: Compartment, live: readonly Compartment[], grid: Grid): boolean {
+  if (coverageProblem([t], grid)) return false;
+  const covered = new Set(live.flatMap((c) => cellsCovered(c).map(key)));
+  return cellsCovered(t).every((cell) => !covered.has(key(cell)));
+}
+
+/** Where a compartment in the trash goes with a change: its cell after, or null when its row or
+ * column went (it comes back as a plain place). One whose hole stays is among them when the
+ * columns change: a cell stored without a number is counted from the columns, so it is told its
+ * number now. */
+export type TrashedMove = { id: string; to: Compartment | null };
+
+const samePlace = (a: Compartment, b: Compartment) =>
+  a.row === b.row &&
+  a.col === b.col &&
+  a.rows === b.rows &&
+  a.cols === b.cols &&
+  a.parts.every((p, i) => p.row === b.parts[i]?.row && p.col === b.parts[i]?.col);
 
 /** A cell a merged compartment took in: where it sits, the place it was (now in the trash),
  * its number and name then, and the own codes and short IDs it brought. */
@@ -86,6 +112,8 @@ export type Compartment = PlaceCell & {
 };
 
 export type Grid = { columns: number; rows: number };
+
+const key = (c: PlaceCell) => `${c.row},${c.col}`;
 
 const whole = (v: unknown, min = 1): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= 10_000;
@@ -179,8 +207,6 @@ export function cellsCovered(c: Pick<Compartment, 'row' | 'col' | 'rows' | 'cols
     for (let k = c.col; k < c.col + c.cols; k++) out.push({ row: r, col: k });
   return out;
 }
-
-const key = (c: PlaceCell) => `${c.row},${c.col}`;
 
 /** Why the compartments don't cover the grid exactly once each (overlap or outside it), or
  * null. Turning and merging need a whole grid. */
@@ -291,11 +317,27 @@ export type Turned = {
   orientation: PlaceOrientation;
   grid: Grid;
   compartments: Compartment[];
+  /** The compartments in the trash whose hole turned with the unit, where each now is (also one
+   * that stays where it was, for its number). */
+  trashed: TrashedMove[];
 };
+
+/** A compartment turned with the unit: a merged one is its top left cell, so the part a turn
+ * brings there takes the cell its own top left went to instead. */
+function turnedOne(c: Compartment, grid: Grid, dir: TurnDirection): Compartment {
+  const r = turnRect(c, grid, dir);
+  const own = turnCell(c, grid, dir);
+  const parts = c.parts.map((p) => {
+    const cell = turnCell(p, grid, dir);
+    return { ...p, ...(cell.row === r.row && cell.col === r.col ? own : cell) };
+  });
+  return { ...c, row: r.row, col: r.col, rows: r.rows, cols: r.cols, parts };
+}
 
 /**
  * The compartments after a quarter turn (see the header): each moved with the unit, and with
- * `renumber`, numbered, named and coded by where it now stands.
+ * `renumber`, numbered, named and coded by where it now stands. The holes of `trashed` (the
+ * compartments in the trash on their own) turn too; their number, name and codes stay.
  */
 export function turnCompartments(
   list: readonly Compartment[],
@@ -303,26 +345,23 @@ export function turnCompartments(
   dir: TurnDirection,
   renumber: boolean,
   patterns: Patterns,
+  trashed: readonly Compartment[] = [],
 ): Turned {
   const grid = gridOf(layout);
   const next: Grid = { columns: grid.rows, rows: grid.columns };
-  const moved = list.map((c) => {
-    const r = turnRect(c, grid, dir);
-    // A merged compartment is its top left cell: the part a turn brings there takes the cell its
-    // own top left went to instead.
-    const own = turnCell(c, grid, dir);
-    const parts = c.parts.map((p) => {
-      const cell = turnCell(p, grid, dir);
-      return { ...p, ...(cell.row === r.row && cell.col === r.col ? own : cell) };
-    });
-    return { ...c, row: r.row, col: r.col, rows: r.rows, cols: r.cols, parts };
-  });
+  const moved = list.map((c) => turnedOne(c, grid, dir));
+  const holes = trashed
+    .filter((t) => inHole(t, list, grid))
+    .map((t) => ({ t, to: turnedOne(t, grid, dir) }))
+    .filter(({ t, to }) => next.columns !== grid.columns || !samePlace(to, t))
+    .map(({ t, to }) => ({ id: t.id, to }));
   const orientation = turnedOrientation(layout.orientation);
-  if (!renumber) return { orientation, grid: next, compartments: moved };
+  if (!renumber) return { orientation, grid: next, compartments: moved, trashed: holes };
   return {
     orientation,
     grid: next,
     compartments: renumberSlots(list, moved, next, patterns, { lost: 'route' }),
+    trashed: holes,
   };
 }
 
@@ -656,6 +695,9 @@ export type Relaid = {
   made: Compartment[];
   /** The compartments taken out, as they were. */
   removed: Compartment[];
+  /** The compartments in the trash whose hole moved, or whose row or column went (`to` null), and
+   * those whose hole stays while the columns or the kind change. */
+  trashed: TrashedMove[];
   /** The kind of each compartment after, kept and new, by id (a kept one whose kind isn't known
    * and doesn't change is left out). */
   kinds: Record<string, string>;
@@ -680,7 +722,9 @@ function commonKind(list: readonly Compartment[], kinds: Readonly<Record<string,
 
 /**
  * The compartments after a layout change that passes relayoutProblem() (see the header), with
- * `renumber` or keeping the codes. A merged compartment cut through is taken out.
+ * `renumber` or keeping the codes. A merged compartment cut through is taken out. `trashed`: the
+ * compartments in the trash on their own; their holes move with their rows and columns, and Keep
+ * the codes numbers new ones after theirs too.
  */
 export function relayoutCompartments(
   list: readonly Compartment[],
@@ -688,6 +732,7 @@ export function relayoutCompartments(
   change: LayoutChange,
   renumber: boolean,
   patterns: Patterns,
+  trashed: readonly Compartment[] = [],
 ): Relaid {
   const next: Grid = { columns: change.cols.length, rows: change.rows.length };
   const rowAt = placesOf(change.rows);
@@ -701,12 +746,7 @@ export function relayoutCompartments(
   const kept: Compartment[] = [];
   const removed: Compartment[] = [];
   const taken = new Set<string>();
-  for (const f of fates(list, change)) {
-    const c = f.c;
-    if (goes(f) || cut(f)) {
-      removed.push(c);
-      continue;
-    }
+  const moveTo = (c: Compartment): Compartment => {
     const row = rowAt.get(c.row) as number;
     const col = colAt.get(c.col) as number;
     const rows = (rowAt.get(c.row + c.rows - 1) as number) - row + 1;
@@ -716,12 +756,31 @@ export function relayoutCompartments(
       row: rowAt.get(p.row) ?? p.row,
       col: colAt.get(p.col) ?? p.col,
     }));
-    const moved = { ...c, row, col, rows, cols, parts };
+    return { ...c, row, col, rows, cols, parts };
+  };
+  for (const f of fates(list, change)) {
+    const c = f.c;
+    if (goes(f) || cut(f)) {
+      removed.push(c);
+      continue;
+    }
+    const moved = moveTo(c);
     kept.push(moved);
     for (const cell of cellsCovered(moved)) taken.add(key(cell));
   }
   // A cell nobody covered stays empty where its row and column both stay.
   const was = gridOf(layout);
+  // A compartment in the trash moves with its hole, or loses its cell with its row or column.
+  const holes: TrashedMove[] = [];
+  for (const f of fates(
+    trashed.filter((t) => inHole(t, list, was)),
+    change,
+  )) {
+    const to = goes(f) || cut(f) ? null : moveTo(f.c);
+    const stays = to && samePlace(to, f.c) && next.columns === was.columns;
+    if (stays && change.kind === layout.kind) continue;
+    holes.push({ id: f.c.id, to });
+  }
   const covered = new Set(list.flatMap((c) => cellsCovered(c).map(key)));
   for (let r = 1; r <= was.rows; r++)
     for (let k = 1; k <= was.columns; k++) {
@@ -735,7 +794,12 @@ export function relayoutCompartments(
   for (let row = 1; row <= next.rows; row++)
     for (let col = 1; col <= next.columns; col++)
       if (!taken.has(key({ row, col }))) fresh.push({ row, col });
-  const highest = Math.max(0, ...list.flatMap((c) => [c.n, ...c.parts.map((p) => p.n)]));
+  // Keep the codes: after every number the furniture has given, in the trash too, so a new one
+  // never takes the number (and the code) of one a Restore brings back.
+  const highest = Math.max(
+    0,
+    ...[...list, ...trashed].flatMap((c) => [c.n, ...c.parts.map((p) => p.n)]),
+  );
   const parents = { parent: patterns.parent, parentName: patterns.parentName ?? null };
   const pattern = namePattern ?? DEFAULT_COMPARTMENT_NAMES[change.kind];
   const made: Compartment[] = fresh.map((cell, i) => {
@@ -801,6 +865,9 @@ export function relayoutCompartments(
     if (k) kinds[c.id] = k;
   }
   for (const c of after.made) kinds[c.id] = newKind;
+  if (switched) {
+    for (const h of holes) if (h.to) kinds[h.id] = change.compartmentKind ?? fallback;
+  }
 
   return {
     layout: layoutAfter(layout, change),
@@ -809,6 +876,7 @@ export function relayoutCompartments(
     kept: after.kept,
     made: after.made,
     removed,
+    trashed: holes,
     kinds,
   };
 }

@@ -27,7 +27,7 @@ import {
   type OwnCodeSettings,
   type OwnCodeSettingsBody,
 } from '../codes';
-import { accessOf, recordEvent } from './db';
+import { accessOf, placeOwnCodes, recordEvent } from './db';
 
 type Options = {
   numbering: boolean;
@@ -117,6 +117,8 @@ export function codesRoutes(state: MockState): MockRoute[] {
       .legacyCodes.filter((c) => c.source === 'own' && c.target.kind === kind && c.target.id === id)
       .map((c) => c.code)
       .sort();
+
+  placeOwnCodes.set(inv(), (id) => ownOf('place', id));
 
   const takenIn = (locationId: string, code: string) =>
     cap().legacyCodes.find((c) => c.locationId === locationId && c.code === code);

@@ -21,7 +21,8 @@ a location turns them on in **Location settings → What to track**
   use, in the menu, on Home and in every list. Without one, the kind's icon.
 - **[Furniture with compartments](/users/locations/#furniture-with-compartments)**: a cube shelf or
   a chest of drawers, each compartment its own place. Turn it on its side, change its layout, merge
-  or split compartments; their labels keep working. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
+  or split compartments; their labels keep working. You can also add compartments to a place you
+  already have. Your own templates have a picture, a product link and an outer size; copy one, or let an AI app make it.
 - **[Racks](/users/locations/#racks)**: a server rack in rack units (U), with what sits in which
   unit, on its page and the map. Two pieces in one unit, or past the top, are refused. Move gear by dragging it or with the keyboard, put something on free units, and scan or search a unit's address, `RACK1-U12`. Over MCP, `move_thing` puts gear in at a unit.
 - **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments
@@ -89,9 +90,10 @@ a location turns them on in **Location settings → What to track**
   low stock, in the app, by mail, push, ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts reach each instance admin on the channels they choose. Module: Reminders.
 - **Things you run out of**: a minimum per thing; told when it runs low. Module: Things you run out
   of.
-- **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel and running costs.
-  Odometers in km or mi, with Change unit to relabel or convert the readings. Module: Vehicles,
-  Fuel.
+- **[Vehicles and machines](/users/vehicles/)**: readings, services, fuel (a logged fill can be edited) and running costs.
+  Odometers in km or mi, with Change unit to relabel or convert the readings. An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](/users/mcp-clients/#the-tools)). Module: Vehicles, Fuel.
 - **Passwords and codes**: secret fields, hidden until someone allowed reveals one, and logged.
   Module: Passwords and codes.
 - **[Condition reports](/users/condition-reports/)**: move-in and move-out, room by room, with
@@ -110,12 +112,12 @@ a location turns them on in **Location settings → What to track**
   network over plain http, [sign-ins as long as the admin sets](/install/home-network/#staying-on-your-network);
   one Kept on [more than one address](/install/home-network/#more-than-one-address), such as a LAN
   name and a Tailscale name.
-- **Languages**: Arabic (right to left), English, French, German, Italian, Simplified Chinese,
+- **Languages**: Arabic (right to left), English, French, German, Italian, Polish, Simplified Chinese,
   Spanish, Ukrainian and Vietnamese; type to find yours in the picker, and pick a region apart from
   the language for dates, numbers and money (English with `10.11.2026` and `1.234,50` for Germany), kept on your
   account so emails, reminders and PDFs follow it; or choose a date format. Amounts and other numbers are read as
   your region writes them. [PDFs](/users/reports/), claim packs and the readable copy
-  come out in your language. The user, admin and install docs are in each of them.
+  come out in your language. The user, admin and install docs are in each of them but Polish, for now.
 
 ## On your phone
 

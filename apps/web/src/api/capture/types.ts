@@ -275,6 +275,8 @@ export type InboxItem = {
   };
   receipt?: {
     purchaseId: string;
+    /** The purchase's: discarding the receipt of a confirmed one keeps it, photos and all (#728). */
+    reviewState: 'draft' | 'confirmed';
     pages: InboxPhoto[];
     vendorSeen?: string;
     purchasedOn?: string;

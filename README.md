@@ -99,7 +99,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   show only the fields that have a value (Size stays for anyone who can add one). [Notes in Markdown](https://keptinventory.info/users/things/#notes) (headings,
   lists, tables, links), with a preview while you write. Furniture with
   compartments you can turn, merge, split and lay out again (a row more, a shelf fewer, cubes to
-  drawers), from templates with a picture that you copy or
+  drawers), and add compartments to a place you already have. Templates with a picture that you copy or
   make over MCP;
   [server racks](https://keptinventory.info/users/locations/#racks) in rack units, with gear you
   drag from unit to unit or place at a unit over MCP, and unit addresses like `RACK1-U12`.
@@ -135,8 +135,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
 - **Reminders.** Warranties, services, documents, loans and low stock: in the app, by mail, push,
   ntfy, Telegram, Discord, Slack and a calendar feed. Admin alerts go to each instance admin's own
   channels.
-- **Vehicles and machines.** Readings, services, fuel and running costs,
-  [metric or imperial](https://keptinventory.info/users/vehicles/#units).
+- **Vehicles and machines.** Readings, services, fuel (a logged fill can be edited) and running costs,
+  [metric or imperial](https://keptinventory.info/users/vehicles/#units). An AI app logs a
+  fill-up too: the station, when it happened, a missed fill and a note
+  ([`log_fuel`](https://keptinventory.info/users/mcp-clients/#the-tools)).
 - **The household.** Shared locations with roles and end dates, share links, stocktakes,
   condition reports, an insurance report and insights.
   [PDFs](https://keptinventory.info/users/reports/) in the reader's language.
@@ -166,10 +168,10 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   codes it kept removed in one go) and CSV, full exports.
 - **Your own network or HTTPS.** Works over plain http at home, with sign-ins as long as you set
   and more than one address; an export with secret values needs HTTPS.
-- **Languages:** Arabic (right to left), English, French, German, Italian, Simplified Chinese,
-  Spanish, Ukrainian and Vietnamese; type to find yours, and a region for dates, numbers and money
-  apart from the language, which mail, reminders and PDFs follow too. The user, admin and install
-  docs are in each of them.
+- **Languages:** Arabic (right to left), English, French, German, Italian, Polish, Simplified
+  Chinese, Spanish, Ukrainian and Vietnamese; type to find yours, and a region for dates, numbers
+  and money apart from the language, which mail, reminders and PDFs follow too. The user, admin and
+  install docs are in each of them but Polish, for now.
 
 <p align="center">
   <img src="docs/assets/claude-mcp.webp" alt="Claude Code connected to Kept over MCP: asked to add a TV with its serial number, it puts it in Home › Living room" width="720">

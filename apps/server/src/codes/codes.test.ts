@@ -352,6 +352,13 @@ describe('numbering and the format rule', () => {
       201,
     );
     expect(copy.ownCodes).toEqual(['GAR-0022']);
+    // The settings show the number the next thing gets, and that one meets the format rule.
+    expect(ok(await settings(ibrahim, garage))).toMatchObject({ numbering: { next: 'GAR-0023' } });
+    const ruled = await setSettings(ibrahim, garage, {
+      numbering: { enabled: true, prefix: 'GAR-', pad: 4 },
+      rule: { pattern: 'GAR-00[0-9]{2}', message: 'GAR-00 and two digits.', example: 'GAR-0001' },
+    });
+    expect(ok(ruled)).toMatchObject({ numbering: { next: 'GAR-0023' } });
     // "Next number" on an existing place takes the one after.
     const bench = await place(db, garage, 'Bench');
     expect(ok(await add(ibrahim, 'places', bench, { next: true }), 201)).toEqual({

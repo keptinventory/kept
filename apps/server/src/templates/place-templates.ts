@@ -3,21 +3,14 @@ import {
   BUILTIN_RACK_TEMPLATE_KEYS,
   builtinPlaceTemplate,
   builtinRackTemplate,
-  type CompartmentCell,
-  canTurn,
-  cellsOf,
-  DEFAULT_COMPARTMENT_NAMES,
   FURNITURE_KIND,
-  fillPattern,
   isRackLayout,
-  layoutProblem,
   newId,
   OUTER_SIZE_MAX_CM,
   outerSizeProblem,
   PATTERN_MAX,
   PLACE_ORIENTATIONS,
   type PlaceLayout,
-  type PlaceOrientation,
   PRODUCT_URL_MAX,
   patternProblem,
   productUrlProblem,
@@ -28,8 +21,6 @@ import {
   rackUnitsProblem,
   type TemplateLayout,
   templateLayoutProblem,
-  usesParent,
-  withCount,
 } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -70,6 +61,7 @@ import {
   type WriteCtx,
 } from '../registries/account.js';
 import type { FileStorage } from '../storage/blob-store.js';
+import { planCompartments } from './compartment-plan.js';
 import { checkLocations, EDITABLE, locationsOf } from './service.js';
 import {
   pictureFileOf,
@@ -449,7 +441,7 @@ async function imageOf(client: pg.ClientBase, id: string): Promise<Record<string
 }
 
 /** 400 unless both kinds are offered in the account. */
-async function checkKinds(
+export async function checkKinds(
   client: pg.ClientBase,
   accountId: string,
   keys: readonly (string | undefined)[],
@@ -718,7 +710,7 @@ export const CompartmentSchema = z.object({
 });
 export type CompartmentOut = z.infer<typeof CompartmentSchema>;
 
-type Source = {
+export type Source = {
   ref: string;
   /** One of the account's templates (#432: the furniture names it, for its picture). */
   templateId: string | null;
@@ -729,7 +721,7 @@ type Source = {
   codePattern: string | null;
 };
 
-async function sourceOf(
+export async function sourceOf(
   client: pg.ClientBase,
   locationId: string,
   template: FromTemplateBody['template'],
@@ -865,27 +857,17 @@ export async function createFromTemplate(
     compartmentKindKey: found.compartmentKindKey as string,
   };
 
-  if (body.count !== undefined && source.layout.kind === 'grid') {
-    throw invalid('Check body.count: only levels and drawers take a count.');
-  }
-  const layout = withCount(source.layout, body.count);
-  const problem = layoutProblem(layout);
-  if (problem) throw invalid(`Check body.count: ${problem}`);
-  const orientation: PlaceOrientation = body.orientation ?? 'upright';
-  if (orientation === 'side' && !canTurn(layout)) {
-    throw invalid('Check body.orientation: only a grid that isn’t square can lie on its side.');
-  }
-  const namePattern =
-    body.compartmentName ?? source.compartmentName ?? DEFAULT_COMPARTMENT_NAMES[layout.kind];
-  const codePattern = body.codePattern !== undefined ? body.codePattern : source.codePattern;
   const parentCode = body.code === undefined ? null : codeOf(body.code);
-  if (codePattern && usesParent(codePattern) && !parentCode) {
-    throw invalid('Give the furniture its own code: the compartments’ codes start with it.');
-  }
-  if (usesParent(namePattern) && !parentCode) {
-    throw invalid('Give the furniture its own code: the compartments’ names use it.');
-  }
-  const parents = { parent: parentCode, parentName: body.name };
+  const { layout, orientation, namePattern, codePattern, cells } = planCompartments({
+    layout: source.layout,
+    count: body.count,
+    orientation: body.orientation,
+    compartmentName: body.compartmentName,
+    codePattern: body.codePattern,
+    parent: parentCode,
+    parentName: body.name,
+    defaults: { compartmentName: source.compartmentName, codePattern: source.codePattern },
+  });
   await checkKinds(c.client, accountId, [source.kindKey, source.compartmentKindKey]);
 
   const id = body.id ? assertClientId(body.id) : newId();
@@ -896,19 +878,6 @@ export async function createFromTemplate(
     if (parent.isUnplaced) throw conflict(UNDER_UNPLACED);
   }
 
-  const cells: (CompartmentCell & { id: string; name: string; code: string | null })[] = cellsOf(
-    layout,
-    orientation,
-  ).map((cell) => {
-    const name = fillPattern(namePattern, { ...cell, ...parents }).trim();
-    if (name.length === 0 || name.length > 120) {
-      throw invalid('Check body.compartmentName: each name is 1 to 120 characters.');
-    }
-    const code = codePattern
-      ? codeOf(fillPattern(codePattern, { ...cell, ...parents }), 'derived code')
-      : null;
-    return { ...cell, id: newId(), name, code };
-  });
   const codes = [
     ...(parentCode ? [parentCode] : []),
     ...cells.flatMap((x) => (x.code ? [x.code] : [])),

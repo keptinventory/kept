@@ -14,7 +14,7 @@ import { AppError, conflict, notFound } from '../http/errors.js';
 import { lockLayout, type NewRoomRect } from '../map/service.js';
 import { freedFields, freeOwnCodes } from '../places/freed-codes.js';
 import { gateFor } from '../serialize/gates.js';
-import { undoFurniture } from '../templates/furniture.js';
+import { undoAddCompartments, undoFurniture } from '../templates/furniture.js';
 import { undoFurnitureCreate } from '../templates/place-templates.js';
 import { undoFields } from '../things/undo.js';
 
@@ -32,8 +32,8 @@ import { undoFields } from '../things/undo.js';
 //   window and never reaches these, except furniture made from a place template (#238), whose
 //   one Undo takes its compartments with it, and a room made with its size (#372), whose one
 //   Undo takes its rectangle off the map with it;
-// - place.turn, place.merge_compartments, place.split, place.change_layout (#436): furniture's
-//   compartments (#238, templates/furniture.ts).
+// - place.turn, place.merge_compartments, place.split, place.change_layout, place.add_compartments
+//   (#436): furniture's compartments (#238, templates/furniture.ts).
 // Secret-class diffs are never undoable (audited() writes them without a window, and the route
 // refuses them), and registry events (account-level) never reach the route. There is no redo.
 
@@ -372,5 +372,6 @@ export function registerStep3Undo(): void {
   registerUndo('place.split', undoFurniture);
   // #436: its layout changed.
   registerUndo('place.change_layout', undoFurniture);
+  registerUndo('place.add_compartments', undoAddCompartments);
   registerUndo('reading.create', undoReadingCreate);
 }

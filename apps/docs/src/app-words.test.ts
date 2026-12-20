@@ -117,3 +117,44 @@ describe('notes in Markdown (#613)', () => {
     expect(page(lang, 'users/features.md')).toContain(`(${prefix}/users/things/#${anchor})`);
   });
 });
+
+describe('Adding compartments to an existing place (#436)', () => {
+  it.each(['en', 'de'] as const)(
+    'the page quotes the menu entry as the app shows it, in %s',
+    (lang) => {
+      const text = page(lang, 'users/locations.md');
+      expect(text).toContain(`**${appWord(lang, 'Add compartments…')}**`);
+    },
+  );
+
+  it.each([
+    ['en', '### Adding compartments to a place'],
+    ['de', '### Fächer zu einem Ort hinzufügen'],
+  ] as const)(
+    'the section quotes the dialog and the Undo labels as the app shows them, in %s',
+    (lang, heading) => {
+      const text = section(page(lang, 'users/locations.md'), heading)
+        .split('\n### ')[0]
+        .replace(/\s+/g, ' ');
+      for (const word of [
+        'Add compartments…',
+        'Manage',
+        'Compartment names',
+        'Compartment codes (optional)',
+        'Undo',
+        'Restore',
+        'Label everything here',
+      ]) {
+        expect(text, word).toContain(`**${appWord(lang, word)}**`);
+      }
+    },
+  );
+
+  it.each([
+    ['en', '### Adding compartments to a place', 'adding-compartments-to-a-place'],
+    ['de', '### Fächer zu einem Ort hinzufügen', 'fächer-zu-einem-ort-hinzufügen'],
+  ] as const)('the section exists and the glossary links to it, in %s', (lang, heading, anchor) => {
+    expect(page(lang, 'users/locations.md')).toContain(`\n${heading}\n`);
+    expect(page(lang, 'users/glossary.md')).toContain(`#${anchor}`);
+  });
+});
