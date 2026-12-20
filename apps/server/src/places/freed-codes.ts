@@ -17,6 +17,7 @@ import type pg from 'pg';
 // A layout change (#436, templates/furniture.ts) takes compartments out the same way: its
 // `place.change_layout` event records the batch they went to the trash in (`removed_batch`) and
 // their codes (`freed_codes`), so a Restore from the Trash takes them back as it does a trash's.
+// So does the undo of Add compartments (`place.add_compartments`).
 //
 // Things are not affected: a trashed thing keeps its codes, and has a delete for good.
 
@@ -68,7 +69,8 @@ export function freedCodesOf(value: unknown): FreedCodes {
 
 /**
  * The `freed_codes` of the event that stamped `batch` in `locationId` ({} without one): a trash
- * (`trash_batch_id`), or a layout change that took compartments out (`removed_batch`, #436).
+ * (`trash_batch_id`), or a layout change or the undo of Add compartments that took compartments
+ * out (`removed_batch`, #436).
  * Written in the same transaction as the places' `deleted_at`, so at the same instant (as
  * trash/service.ts finds who trashed a batch).
  */
@@ -85,7 +87,7 @@ export async function freedByBatch(
         AND e.at BETWEEN $3::timestamptz - interval '1 second'
                      AND $3::timestamptz + interval '1 second'
         AND ((e.action = 'place.trash' AND e.diff->'trash_batch_id'->>'after' = $2::text)
-          OR (e.action = 'place.change_layout'
+          OR (e.action IN ('place.change_layout', 'place.add_compartments')
               AND e.diff->'removed_batch'->>'after' = $2::text))
       ORDER BY e.at DESC LIMIT 1`,
     [locationId, batch, deletedAt],

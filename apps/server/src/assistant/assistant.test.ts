@@ -1067,6 +1067,80 @@ describe('writes are proposals the person confirms', () => {
     expect(p.before).toMatchObject({ layout: { kind: 'drawers', columns: 1, rows: 3 } });
   });
 
+  // #436: Add compartments' card knows only whether the place has furniture already; the other
+  // refusals (unplaced, floor, compartment) come from the server at confirmation.
+  it('an update_place card with a template holds has_layout from the place', async () => {
+    const plain = await place(db, home, 'Garage wall');
+    const built = await place(db, home, 'Garage chest');
+    await own(db, 'UPDATE public.places SET layout = $2 WHERE id = $1', [
+      built,
+      JSON.stringify({ kind: 'drawers', count: 3, compartmentName: 'Drawer {n}' }),
+    ]);
+    const without = await proposePlace(
+      { place_id: plain, template: 'bookcase' },
+      'Add a bookcase’s shelves to the garage wall',
+    );
+    expect(without.before).toMatchObject({ callId: 'pl1', has_layout: false });
+    const withOne = await proposePlace(
+      { place_id: built, template: 'bookcase' },
+      'Add a bookcase’s shelves to the garage chest',
+    );
+    expect(withOne.before).toMatchObject({ callId: 'pl1', has_layout: true });
+  });
+
+  it('an update_place card with a template on a rack does not say it has compartments', async () => {
+    const rack = await place(db, home, 'Garage rack');
+    await own(db, 'UPDATE public.places SET layout = $2 WHERE id = $1', [
+      rack,
+      JSON.stringify({ kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'wall' }),
+    ]);
+    const p = await proposePlace(
+      { place_id: rack, template: 'bookcase' },
+      'Add a bookcase’s shelves to the garage rack',
+    );
+    expect(p.before).toMatchObject({ callId: 'pl1', has_layout: false });
+  });
+
+  it('an update_place card without a template holds no has_layout', async () => {
+    const plain = await place(db, home, 'Garage bench');
+    const p = await proposePlace(
+      { place_id: plain, fields: { name: 'Workbench' } },
+      'Rename the garage bench',
+    );
+    expect(p.before).not.toHaveProperty('has_layout');
+  });
+
+  it('confirming runs the tool as the person and appends the result', async () => {
+    const wall = await place(db, home, 'Garage wall');
+    await own(
+      db,
+      `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
+       VALUES ($1, 'own', '', $2, $3)`,
+      [home.id, 'GW', wall],
+    );
+    const p = await proposePlace(
+      { place_id: wall, template: 'bookcase', count: 3 },
+      'Add three shelves to the garage wall',
+    );
+    const r = await confirmOne(p, 'req-compartments');
+    expect(r.results[0]).toMatchObject({
+      status: 'confirmed',
+      audit: { eventId: expect.any(String) },
+    });
+    const [event] = await own<{ action: string; actor_id: string }>(
+      db,
+      'SELECT action, actor_id FROM public.audit_events WHERE id = $1',
+      [r.results[0]?.audit?.eventId],
+    );
+    expect(event).toMatchObject({ action: 'place.add_compartments', actor_id: louis.userId });
+    const kids = await own<{ n: string }>(
+      db,
+      'SELECT count(*)::text AS n FROM public.places WHERE parent_id = $1',
+      [wall],
+    );
+    expect(kids).toEqual([{ n: '3' }]);
+  });
+
   it('an update_place card setting a place up as a rack holds nothing before', async () => {
     const plain = await place(db, home, 'Cellar cabinet');
     const setUp = await proposePlace(
