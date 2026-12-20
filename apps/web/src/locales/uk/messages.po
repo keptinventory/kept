@@ -200,7 +200,7 @@ msgstr "{0, plural, one {# претензія} few {# претензії} many {
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
 msgid "{0, plural, one {# compartment} other {# compartments}}"
-msgstr "{0, plural, one {# compartment} few {# compartments} many {# compartments} other {# compartments}}"
+msgstr "{0, plural, one {# відділення} few {# відділення} many {# відділень} other {# відділення}}"
 
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -831,11 +831,6 @@ msgstr "{0, plural, one {тип для додавання} few {типи для 
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {гарантія для додавання} few {гарантії для додавання} many {гарантій для додавання} other {гарантії для додавання}}"
-
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {With # place inside} few {With # places inside} many {With # places inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4254,15 +4249,15 @@ msgstr "Додати як місце"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
-msgstr "Add compartments"
+msgstr "Додати відділення"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments to <0>{current}</0>"
-msgstr "Add compartments to <0>{current}</0>"
+msgstr "Додати відділення до <0>{current}</0>"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Add compartments…"
+msgstr "Додати відділення…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -4545,11 +4540,11 @@ msgstr "Додано через з’єднання {who}"
 
 #: src/components/history/labels.ts
 msgid "Added compartments to {name}"
-msgstr "Added compartments to {name}"
+msgstr "Додано відділення до {name}"
 
 #: src/components/places/furniture.tsx
 msgid "Added compartments to {placeName}"
-msgstr "Added compartments to {placeName}"
+msgstr "Додано відділення до {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7750,7 +7745,7 @@ msgstr "Код на етикетці"
 
 #: src/assistant/confirm-card.tsx
 msgid "Codes {pattern}"
-msgstr "Codes {pattern}"
+msgstr "Коди {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -12726,11 +12721,11 @@ msgstr "Дайте новому типу назву (щонайбільше {max
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
-msgstr "Give the place its own code first: these codes start with it."
+msgstr "Спершу дайте місцю власний код: ці коди починаються з нього."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these names start with it."
-msgstr "Give the place its own code first: these names start with it."
+msgstr "Спершу дайте місцю власний код: ці назви починаються з нього."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -13372,6 +13367,10 @@ msgstr "Якщо щось викрали, спалили, затопили аб�
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "Якщо цей диск вийде з ладу, резервні копії зникнуть разом із ним. Спрямуйте резервне копіювання на інший диск."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "Якщо це меблі, спершу змініть різновид"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
@@ -18679,7 +18678,7 @@ msgstr "Ближчий ключ не встановлено, тож викори
 
 #: src/assistant/confirm-card.tsx
 msgid "No codes"
-msgstr "No codes"
+msgstr "Без кодів"
 
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
@@ -19148,7 +19147,7 @@ msgstr "Немає цілі"
 
 #: src/assistant/confirm-card.tsx
 msgid "No template"
-msgstr "No template"
+msgstr "Без шаблону"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -26381,7 +26380,7 @@ msgstr "Полиці"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Полиці, шухляди або куби, а вміст лишається на місці"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -29964,7 +29963,7 @@ msgstr "На цьому фото було більше; зробіть ближ�
 
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
-msgstr "This place already has compartments."
+msgstr "Це місце вже має відділення."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

@@ -23,7 +23,7 @@ Boîte : voir Conteneur.
 
 **Dossier de sinistre** : un ZIP du rapport pour l'assurance contenant chaque reçu, facture, photo et numéro de série pour un sinistre, partagé avec l'assureur par un lien de téléchargement. [Rapports](/fr/users/reports/)
 
-**Compartiment** : un emplacement dans un meuble, créé à partir d'un modèle d'emplacement : un cube, une étagère ou un tiroir, avec son propre nom, sa propre étiquette et, si vous le souhaitez, son propre code. Les compartiments côte à côte peuvent être fusionnés en un seul, et séparés à nouveau. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
+**Compartiment** : un emplacement dans un meuble, créé à partir d'un modèle d'emplacement : un cube, une étagère ou un tiroir, avec son propre nom, sa propre étiquette et, si vous le souhaitez, son propre code. Les compartiments côte à côte peuvent être fusionnés en un seul, et séparés à nouveau. Ils sont créés avec le meuble, ou ajoutés plus tard à un emplacement qui n'en a pas. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments), [Ajouter des compartiments à un emplacement](/fr/users/locations/#ajouter-des-compartiments-à-un-emplacement)
 
 **État des lieux** : un état de la façon dont un logement loué était à votre entrée et à votre sortie, pour un litige de dépôt de garantie. [États des lieux](/fr/users/condition-reports/)
 
@@ -103,7 +103,7 @@ Boîte : voir Conteneur.
 
 **Emplacement** : une pièce ou un endroit à l'intérieur d'un lieu : un étage, une pièce, une étagère, un tiroir. Une boîte est un contenant, pas un emplacement.
 
-**Modèle d'emplacement** : les meubles et leurs compartiments en une seule recette : la disposition (cubes en largeur et en hauteur, étagères ou tiroirs), les types, les noms et un motif de code. Kept propose des étagères à cubes, une bibliothèque, une commode et une unité de rangement ; un compte ajoute les siens sous **Paramètres → Compte → Modèles → Meubles**. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
+**Modèle d'emplacement** : les meubles et leurs compartiments en une seule recette : la disposition (cubes en largeur et en hauteur, étagères ou tiroirs), les types, les noms et un motif de code. Kept propose des étagères à cubes, une bibliothèque, une commode et une unité de rangement ; un compte ajoute les siens sous **Paramètres → Compte → Modèles → Meubles**. Il crée un nouveau meuble, ou ajoute des compartiments à un emplacement existant. [Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)
 
 **Préréglage** : l'ensemble des modules avec lesquels un lieu commence : Essentiel, Foyer ou Complet. [Modules et préréglages](/fr/users/modules/)
 

@@ -490,6 +490,15 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
                 subtitle={<Trans>Shelves, drawers or cubes, keeping what's in it</Trans>}
                 onPress={() => setOpen('compartments')}
               />
+            ) : place.kindKey === 'room' && !place.furniture && !place.rack ? (
+              // Room is the kind a new place starts with, so a cupboard is often one: say why
+              // it can't be done instead of hiding it.
+              <ActionRow
+                icon={<GridIcon />}
+                title={<Trans>Add compartments…</Trans>}
+                subtitle={<Trans>If this is furniture, change its kind first</Trans>}
+                muted
+              />
             ) : null}
             {place.counts.places > 1 ? (
               <ActionRow

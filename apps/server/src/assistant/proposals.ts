@@ -303,7 +303,7 @@ function placeBeforeOf(
   }
   // #436: Add compartments' card knows only whether the place has furniture already (a rack is
   // not furniture here: the server refuses it at confirmation, with the rack sentence, like
-  // Unplaced, floors and compartments; no lookup here).
+  // Unplaced, floors, rooms and compartments; no lookup here).
   if (args.template !== undefined)
     out.has_layout = place.layout != null && !parseRack(place.layout);
   return out;

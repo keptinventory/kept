@@ -200,7 +200,7 @@ msgstr "{0, plural, one {# richiesta} other {# richieste}}"
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
 msgid "{0, plural, one {# compartment} other {# compartments}}"
-msgstr "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# vano} other {# vani}}"
 
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -831,11 +831,6 @@ msgstr "{0, plural, one {tipo da aggiungere} other {tipi da aggiungere}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {garanzia da aggiungere} other {garanzie da aggiungere}}"
-
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4254,15 +4249,15 @@ msgstr "Aggiungi come posto"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
-msgstr "Add compartments"
+msgstr "Aggiungi vani"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments to <0>{current}</0>"
-msgstr "Add compartments to <0>{current}</0>"
+msgstr "Aggiungi vani a <0>{current}</0>"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Add compartments…"
+msgstr "Aggiungi vani…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -4545,11 +4540,11 @@ msgstr "Aggiunto dalla connessione {who}"
 
 #: src/components/history/labels.ts
 msgid "Added compartments to {name}"
-msgstr "Added compartments to {name}"
+msgstr "Vani aggiunti a {name}"
 
 #: src/components/places/furniture.tsx
 msgid "Added compartments to {placeName}"
-msgstr "Added compartments to {placeName}"
+msgstr "Vani aggiunti a {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7750,7 +7745,7 @@ msgstr "Codice sull’etichetta"
 
 #: src/assistant/confirm-card.tsx
 msgid "Codes {pattern}"
-msgstr "Codes {pattern}"
+msgstr "Codici {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -12726,11 +12721,11 @@ msgstr "Dai un nome al nuovo tipo (al massimo {max} caratteri)."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
-msgstr "Give the place its own code first: these codes start with it."
+msgstr "Dai prima al posto un suo codice: questi codici iniziano con quello."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these names start with it."
-msgstr "Give the place its own code first: these names start with it."
+msgstr "Dai prima al posto un suo codice: questi nomi iniziano con quello."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -13372,6 +13367,10 @@ msgstr "Se qualcosa è rubato, bruciato, allagato o perso, registralo qui, oppur
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "Se quel disco si guasta, i backup se ne vanno con lui. Indirizza il backup su un altro disco."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "Se è un mobile, cambia prima il suo tipo"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
@@ -18679,7 +18678,7 @@ msgstr "Non c'era una chiave più vicina, quindi è stata usata questa."
 
 #: src/assistant/confirm-card.tsx
 msgid "No codes"
-msgstr "No codes"
+msgstr "Nessun codice"
 
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
@@ -19148,7 +19147,7 @@ msgstr "Nessuna destinazione"
 
 #: src/assistant/confirm-card.tsx
 msgid "No template"
-msgstr "No template"
+msgstr "Nessun modello"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -26381,7 +26380,7 @@ msgstr "Ripiani"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Ripiani, cassetti o cubi, senza toccare ciò che contiene"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -29964,7 +29963,7 @@ msgstr "Questa foto ne conteneva altri; scattane una più ravvicinata."
 
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
-msgstr "This place already has compartments."
+msgstr "Questo posto ha già dei vani."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

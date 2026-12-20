@@ -832,11 +832,6 @@ msgstr "{0, plural, one {typ do dodania} few {typy do dodania} many {typów do d
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {gwarancja do dodania} few {gwarancje do dodania} many {gwarancji do dodania} other {gwarancji do dodania}}"
 
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {Z # miejscem w środku} few {Z # miejscami w środku} many {Z # miejscami w środku} other {Z # miejsca w środku}}"
-
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"
@@ -13372,6 +13367,10 @@ msgstr "Jeśli coś zostało skradzione, spłonęło, zostało zalane lub zgubio
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "Jeśli ten dysk ulegnie awarii, kopie zapasowe przepadną razem z nim. Wskaż inny dysk na kopie zapasowe."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "Jeśli to mebel, najpierw zmień jego rodzaj"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"

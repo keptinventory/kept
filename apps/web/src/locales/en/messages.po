@@ -832,11 +832,6 @@ msgstr "{0, plural, one {type to add} other {types to add}}"
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {warranty to add} other {warranties to add}}"
 
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
-
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"
@@ -13372,6 +13367,10 @@ msgstr "If something is stolen, burnt, flooded or lost, record it here, or selec
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "If that disk fails, the backups go with it. Point the backup at another disk."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "If this is furniture, change its kind first"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"

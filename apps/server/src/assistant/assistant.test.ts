@@ -1112,6 +1112,8 @@ describe('writes are proposals the person confirms', () => {
 
   it('confirming runs the tool as the person and appends the result', async () => {
     const wall = await place(db, home, 'Garage wall');
+    // Not a Room, which can't take compartments.
+    await own(db, "UPDATE public.places SET kind_key = 'zone' WHERE id = $1", [wall]);
     await own(
       db,
       `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)

@@ -200,7 +200,7 @@ msgstr "{0, plural, zero {لا مطالبات} one {مطالبة واحدة} two
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
 msgid "{0, plural, one {# compartment} other {# compartments}}"
-msgstr "{0, plural, zero {# compartments} one {# compartment} two {# compartments} few {# compartments} many {# compartments} other {# compartments}}"
+msgstr "{0, plural, zero {بلا خانات} one {خانة واحدة} two {خانتان} few {# خانات} many {# خانة} other {# خانة}}"
 
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -831,11 +831,6 @@ msgstr "{0, plural, zero {نوع يُضاف} one {نوع يُضاف} two {نوع
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, zero {ضمان يُضاف} one {ضمان يُضاف} two {ضمانان يُضافان} few {ضمانات تُضاف} many {ضمانًا يُضاف} other {ضمان يُضاف}}"
-
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, zero {With # places inside} one {With # place inside} two {With # places inside} few {With # places inside} many {With # places inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4254,15 +4249,15 @@ msgstr "أضفه مكانًا"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
-msgstr "Add compartments"
+msgstr "إضافة خانات"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments to <0>{current}</0>"
-msgstr "Add compartments to <0>{current}</0>"
+msgstr "إضافة خانات إلى <0>{current}</0>"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Add compartments…"
+msgstr "إضافة خانات…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -4545,11 +4540,11 @@ msgstr "أضافه الاتصال {who}"
 
 #: src/components/history/labels.ts
 msgid "Added compartments to {name}"
-msgstr "Added compartments to {name}"
+msgstr "أُضيفت خانات إلى «{name}»"
 
 #: src/components/places/furniture.tsx
 msgid "Added compartments to {placeName}"
-msgstr "Added compartments to {placeName}"
+msgstr "أُضيفت خانات إلى «{placeName}»"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7750,7 +7745,7 @@ msgstr "الرمز على الملصق"
 
 #: src/assistant/confirm-card.tsx
 msgid "Codes {pattern}"
-msgstr "Codes {pattern}"
+msgstr "الرموز {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -12726,11 +12721,11 @@ msgstr "أعطِ النوع الجديد اسمًا (بحد أقصى {max} حر�
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
-msgstr "Give the place its own code first: these codes start with it."
+msgstr "أعطِ المكان رمزه أولًا: هذه الرموز تبدأ به."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these names start with it."
-msgstr "Give the place its own code first: these names start with it."
+msgstr "أعطِ المكان رمزه أولًا: هذه الأسماء تبدأ به."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -13372,6 +13367,10 @@ msgstr "إن سُرق شيء أو احترق أو غرق أو فُقد، فسج�
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "إذا تعطّل هذا القرص ضاعت النسخ الاحتياطية معه. وجّه النسخ الاحتياطي إلى قرص آخر."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "إن كان هذا أثاثًا، فغيّر نوعه أولًا"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
@@ -18679,7 +18678,7 @@ msgstr "لم يُضبط مفتاح أقرب، فاستُخدم هذا."
 
 #: src/assistant/confirm-card.tsx
 msgid "No codes"
-msgstr "No codes"
+msgstr "بلا رموز"
 
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
@@ -19148,7 +19147,7 @@ msgstr "لا وجهة"
 
 #: src/assistant/confirm-card.tsx
 msgid "No template"
-msgstr "No template"
+msgstr "بلا قالب"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -26381,7 +26380,7 @@ msgstr "عدد الرفوف"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Shelves, drawers or cubes, keeping what's in it"
+msgstr "رفوف أو أدراج أو مكعبات، ويبقى ما فيه كما هو"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -29964,7 +29963,7 @@ msgstr "في هذه الصورة المزيد؛ التقط صورة أقرب."
 
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
-msgstr "This place already has compartments."
+msgstr "في هذا المكان خانات بالفعل."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

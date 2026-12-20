@@ -55,6 +55,11 @@ Một lịch trình là nhắc nhở để làm lại một việc, theo ngày h
 
 Trên cài đặt sẵn Đầy đủ, thẻ **Nhiên liệu** ghi nhận mỗi lần đổ. Biểu mẫu hỏi **số lượng** (theo đơn vị của bạn: lít, gallon, hoặc sạc tính bằng kWh cho xe điện) và **chi phí**; giá trên đơn vị được tính từ hai giá trị đó, không nhập tay. Nó cũng có ngày và giờ, **Đầy bình** hoặc **Đổ một phần**, đồng hồ công-tơ-mét (tùy chọn, đối chiếu với các chỉ số trước và sau nó), ảnh chụp đồng hồ công-tơ-mét, biên lai trạm, một ghi chú, và trạm — một trạm mới sẽ được thêm vào nhà cung cấp của bạn khi bạn lưu. **Tôi đã bỏ sót một lần đổ trước lần này** đánh dấu một khoảng trống, để tiêu thụ vẫn đúng: tiêu thụ được đo từ một lần đầy bình đến lần đầy bình tiếp theo, và hiển thị lại sau hai lần đầy bình có chỉ số đồng hồ công-tơ-mét.
 
+Mỗi lần đổ trong danh sách có **Sửa** và **Xóa** (trong **Thêm** trên điện thoại), dành cho người đã ghi nó cùng chủ sở hữu và quản trị viên của địa điểm:
+
+- **Sửa** mở lại đúng biểu mẫu đó, đã điền sẵn. Khi lưu, chỉ những gì bạn đổi mới thay đổi, và có **Hoàn tác**. Chỉ số đồng hồ công-tơ-mét có thể sửa, không thể để trống; ảnh của nó giữ nguyên.
+- **Xóa** hỏi lại trước, rồi cho **Hoàn tác**. Chỉ số đồng hồ công-tơ-mét của lần đổ đó cũng mất theo.
+
 Trợ lý và các máy khách MCP có thể ghi nhận một lần đổ theo cách tương tự (`log_fuel`), với trạm, thời điểm, một lần đổ bị bỏ sót và một ghi chú.
 
 ## Đơn vị
