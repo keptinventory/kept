@@ -101,7 +101,7 @@ configuration:
     name: Sign-up
     description: >-
       true locks sign-up open, false locks it closed (invites only); the admin setting then shows
-      as locked. Unset: an admin decides in Kept (Admin → Sign-up).
+      as locked. Unset: an admin decides in Kept (Admin → Settings).
   max_file_mb:
     name: Upload limit (MB)
     description: >-

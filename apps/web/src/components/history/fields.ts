@@ -54,6 +54,8 @@ const HIDDEN = new Set([
   'filters',
   'scope',
   'layout',
+  // #436: where a compartment moved out of its furniture sat in the grid, for Undo.
+  'cell',
   // #372: a room made with its size: its rectangle on the map.
   'map',
   'mode',

@@ -113,7 +113,7 @@ après chaque mise à jour, pour obtenir la dernière version du dépôt à part
 version, pas d'identifiant d'instance). Rien n'est téléchargé ni installé. `KEPT_UPDATE_CHECK=true`
 l'active et le verrouille ; `false` le verrouille en désactivé.
 
-Le commutateur se trouve dans Admin → Sign-up, sous "New versions". Admin → Status indique "Kept X is available"
+Le commutateur se trouve dans Administration → Paramètres, sous "Nouvelles versions". Administration → Statut indique "Kept X is available"
 lorsqu'une version plus récente existe, et son **Vérifier maintenant** interroge immédiatement. Après une mise à jour, l'avis disparaît
 aussitôt, et Kept interroge de nouveau dans l'heure.
 

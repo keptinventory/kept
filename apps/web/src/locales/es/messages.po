@@ -197,6 +197,11 @@ msgstr "{0, plural, one {# elegido} other {# elegidos}}"
 msgid "{0, plural, one {# claim} other {# claims}}"
 msgstr "{0, plural, one {# reclamación} other {# reclamaciones}}"
 
+#. placeholder {0}: v.count
+#: src/assistant/confirm-card.tsx
+msgid "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# compartment} other {# compartments}}"
+
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
 msgid "{0, plural, one {# converts} other {# convert}}"
@@ -826,6 +831,11 @@ msgstr "{0, plural, one {tipo por añadir} other {tipos por añadir}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {garantía por añadir} other {garantías por añadir}}"
+
+#. placeholder {0}: cells.length
+#: src/components/places/furniture.tsx
+msgid "{0, plural, one {With # place inside} other {With # places inside}}"
+msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4242,6 +4252,18 @@ msgstr "Añadir como un objeto nuevo"
 msgid "Add as a place"
 msgstr "Añadir como lugar"
 
+#: src/assistant/confirm-card.tsx
+msgid "Add compartments"
+msgstr "Add compartments"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments to <0>{current}</0>"
+msgstr "Add compartments to <0>{current}</0>"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Add compartments…"
+msgstr "Add compartments…"
+
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
 msgstr "Agregar Discord"
@@ -4520,6 +4542,14 @@ msgstr "Añadido por una conexión"
 #: src/components/inbox/item-card.tsx
 msgid "Added by the connection {who}"
 msgstr "Añadido por la conexión {who}"
+
+#: src/components/history/labels.ts
+msgid "Added compartments to {name}"
+msgstr "Added compartments to {name}"
+
+#: src/components/places/furniture.tsx
+msgid "Added compartments to {placeName}"
+msgstr "Added compartments to {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7021,11 +7051,11 @@ msgstr "Cambió el tipo de {name}: {from} → {to}"
 
 #: src/components/history/labels.ts
 msgid "Changed the layout of {name}"
-msgstr "Cambió la distribución de {name}"
+msgstr "Distribución de {name} cambiada"
 
 #: src/components/places/compartments.tsx
 msgid "Changed the layout of {unit}"
-msgstr "Cambió la distribución de {unit}"
+msgstr "Distribución de {unit} cambiada"
 
 #: src/components/history/labels.ts
 msgid "Changed the mailbox"
@@ -7717,6 +7747,10 @@ msgstr "Código <0>{code}</0>. Comprueba que Home Assistant muestre el mismo."
 #: src/components/scan/manual-code.tsx
 msgid "Code on the label"
 msgstr "Código en la etiqueta"
+
+#: src/assistant/confirm-card.tsx
+msgid "Codes {pattern}"
+msgstr "Codes {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -8733,6 +8767,7 @@ msgid "Couldn't save {label}"
 msgstr "No se pudo guardar {label}"
 
 #: src/components/counts/count-regularly.tsx
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/hide-personal.tsx
 #: src/components/kits/kit-section.tsx
 #: src/components/registries/brand-logo.household.tsx
@@ -10491,6 +10526,7 @@ msgid "Earlier this week"
 msgstr "A principios de esta semana"
 
 #: src/assistant/confirm-card.tsx
+#: src/components/fuel/fuel-tab.tsx
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 #: src/components/incidents/incident-screen.tsx
@@ -10554,6 +10590,10 @@ msgstr "Edita plantilla de lugar"
 #: src/components/templates/template-sheet.tsx
 msgid "Edit template"
 msgstr "Editar plantilla"
+
+#: src/components/fuel/log-fuel-sheet.tsx
+msgid "Edit the fill"
+msgstr "Editar el llenado"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
@@ -12390,6 +12430,7 @@ msgstr "Combustible"
 msgid "Fuel & charging"
 msgstr "Combustible y carga"
 
+#: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/history/labels.ts
 msgid "Fuel changed"
 msgstr "Combustible cambiado"
@@ -12682,6 +12723,14 @@ msgstr "Dale un nombre a la nueva ubicación"
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
 msgstr "Dale un nombre al nuevo tipo (como máximo {max} caracteres)."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these codes start with it."
+msgstr "Give the place its own code first: these codes start with it."
+
+#: src/components/places/furniture.tsx
+msgid "Give the place its own code first: these names start with it."
+msgstr "Give the place its own code first: these names start with it."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -14622,7 +14671,7 @@ msgstr "Mantén el código como"
 #: src/assistant/confirm-card.tsx
 #: src/components/places/compartments.tsx
 msgid "Keep the codes"
-msgstr "Mantén los códigos"
+msgstr "Mantener los códigos"
 
 #: src/components/registries/field-sheet.tsx
 msgid "Keep the label to 80 characters."
@@ -14858,8 +14907,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept no pudo iniciar sesión en el buzón."
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept no pide nuevas versiones. Actívalo en Admin → Registro."
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept no pide nuevas versiones. Actívalo en Admin → Configuración."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -18628,6 +18677,10 @@ msgstr "No hay reclamaciones"
 msgid "No closer key was set, so it fell back to this one."
 msgstr "No se estableció ninguna clave más cercana, así que se usó esta."
 
+#: src/assistant/confirm-card.tsx
+msgid "No codes"
+msgstr "No codes"
+
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
 msgstr "Sin color"
@@ -19092,6 +19145,10 @@ msgstr "No etiquetas todavía"
 #: src/routes/_app/admin.backups.tsx
 msgid "No target"
 msgstr "Sin objetivo"
+
+#: src/assistant/confirm-card.tsx
+msgid "No template"
+msgstr "No template"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -20234,6 +20291,7 @@ msgstr "En él ahora: {onNow}"
 msgid "on it: {x}"
 msgstr "en él: {x}"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "On its side"
 msgstr "De lado"
@@ -26090,6 +26148,7 @@ msgstr "Configurarlo cierra tu sesión en todos los dispositivos."
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26319,6 +26378,10 @@ msgstr "Estantes"
 msgctxt "how many shelves"
 msgid "Shelves"
 msgstr "Estantes"
+
+#: src/routes/_app/p.$id.tsx
+msgid "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Shelves, drawers or cubes, keeping what's in it"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -26595,7 +26658,6 @@ msgid "Sign-in with OIDC"
 msgstr "Iniciar sesión con OIDC"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "Registro"
 
@@ -29900,6 +29962,10 @@ msgstr "Este teléfono puede estar sin espacio."
 msgid "This photo had more; take a closer one."
 msgstr "Esta foto tenía más; toma una más cercana."
 
+#: src/assistant/confirm-card.tsx
+msgid "This place already has compartments."
+msgstr "This place already has compartments."
+
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
 msgstr "Este proveedor no tiene un modelo de incrustaciones: la búsqueda se mantiene solo por palabras clave."
@@ -31318,6 +31384,7 @@ msgstr "Subiendo…"
 msgid "Uploading{0}{percent}%"
 msgstr "Subiendo{0}{percent}%"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
 msgid "Upright"
 msgstr "De pie"

@@ -105,7 +105,7 @@ configuration:
     description: >-
       true tiene la registrazione aperta, false la tiene chiusa (solo inviti); l'impostazione
       dell'amministratore risulta poi bloccata. Non impostato: un amministratore decide in Kept
-      (Amministratore → Registrazione).
+      (Admin → Impostazioni).
   max_file_mb:
     name: Limite caricamento (MB)
     description: >-

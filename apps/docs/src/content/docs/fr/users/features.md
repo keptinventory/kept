@@ -88,7 +88,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   Consommables.
 - **[Véhicules et machines](/fr/users/vehicles/)** : relevés, entretiens, carburant et coûts
   d'utilisation. Compteurs kilométriques en km ou mi, avec Changer d’unité pour changer le nom ou
-  convertir les relevés. Module : Véhicules, Carburant.
+  convertir les relevés. Une application d’IA enregistre aussi un plein : la station, quand il a eu lieu, un plein oublié et une note ([`log_fuel`](/fr/users/mcp-clients/#les-outils)). Module : Véhicules, Carburant.
 - **Mots de passe et codes** : des champs secrets, masqués jusqu'à ce qu'une personne autorisée en
   révèle un, et journalisés. Module : Mots de passe et codes.
 - **[Rapports d'état](/fr/users/condition-reports/)** : entrée et sortie, pièce par pièce, avec photos.
@@ -106,12 +106,12 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   réseau domestique en http simple, [connexions tant que l'administrateur le détermine](/fr/install/home-network/#rester-sur-votre-réseau) ;
   un seul Kept sur [plusieurs adresses](/fr/install/home-network/#plusieurs-adresses), comme un nom de
   réseau local et un nom Tailscale.
-- **Langues** : allemand, anglais, arabe (de droite à gauche), chinois simplifié, espagnol, français, italien,
+- **Langues** : allemand, anglais, arabe (de droite à gauche), chinois simplifié, espagnol, français, italien, polonais,
   ukrainien et vietnamien ; tapez pour trouver le vôtre dans le sélecteur, et choisissez une région
   indépendante de la langue pour les dates, les nombres et les montants (l’anglais avec
   `10.11.2026` et `1.234,50` pour l’Allemagne), enregistrée sur votre compte pour que les e-mails,
   les rappels et les PDF la suivent ; ou choisissez un format de date. Les montants et les autres nombres sont lus
-  comme votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues.
+  comme votre région les écrit. Les [PDF](/fr/users/reports/), les dossiers de sinistre et la copie lisible sortent dans votre langue. La documentation pour les utilisateurs, l'administration et l'installation existe aussi dans toutes ces langues, sauf le polonais pour l'instant.
 
 ## Sur votre téléphone
 

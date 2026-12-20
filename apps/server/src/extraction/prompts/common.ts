@@ -49,6 +49,7 @@ const LANGUAGE_NAMES: Readonly<Record<string, string>> = Object.freeze({
   es: 'Spanish',
   fr: 'French',
   it: 'Italian',
+  pl: 'Polish',
   uk: 'Ukrainian',
   vi: 'Vietnamese',
   zh: 'Simplified Chinese',

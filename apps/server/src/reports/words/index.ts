@@ -5,6 +5,7 @@ import { EN } from './en.js';
 import { ES } from './es.js';
 import { FR } from './fr.js';
 import { IT } from './it.js';
+import { PL } from './pl.js';
 import type { PdfWords } from './types.js';
 import { UK } from './uk.js';
 import { VI } from './vi.js';
@@ -21,6 +22,7 @@ export const PDF_WORDS: Readonly<Record<ReportLocale, PdfWords>> = {
   es: ES,
   fr: FR,
   it: IT,
+  pl: PL,
   uk: UK,
   vi: VI,
   zh: ZH,

@@ -18,7 +18,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Das Symbol eines Standorts](/de/users/locations/#sein-symbol)**: eines je Standort, aus den
   Symbolen der Typen, im Menü, auf der Startseite und in jeder Liste. Ohne eigenes das der Art.
 - **[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)**: ein Würfelregal oder
-  eine Kommode, jedes Fach ist ein eigener Ort. Drehe es auf die Seite, ändere seine Aufteilung, führe Fächer zusammen oder teile sie;
+  eine Kommode, jedes Fach ist ein eigener Ort. Drehe es auf die Seite, ändere seine Aufteilung, führe Fächer zusammen oder teile sie, oder gib einem vorhandenen Ort Fächer;
   ihre Etiketten funktionieren weiter. Eigene Vorlagen haben ein Bild, einen Produktlink und Außenmaße; kopiere eine, oder lass eine KI-App sie anlegen.
 - **[Serverschränke](/de/users/locations/#serverschränke)**: ein Serverschrank in Höheneinheiten
   (HE), mit dem, was in welcher Einheit sitzt, auf seiner Seite und der Karte. Zwei Geräte in einer
@@ -82,7 +82,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   niedriger Bestand, in der App, per Mail, Push, ntfy, Telegram, Discord, Slack und einem Kalender-Feed. Admin-Warnungen erreichen jeden Instanz-Admin über die Kanäle, die er wählt. Modul: Erinnerungen.
 - **Was zur Neige geht**: ein Minimum pro Gegenstand; du wirst benachrichtigt, wenn es knapp wird. Modul: Was zur Neige geht.
 - **[Fahrzeuge und Maschinen](/de/users/vehicles/)**: Zählerstände, Services, Kraftstoff und Betriebskosten.
-  Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Modul: Fahrzeuge, Kraftstoff.
+  Kilometerzähler in km oder mi, mit Einheit ändern zum Umbenennen oder zum Umrechnen der Zählerstände. Eine KI-App protokolliert auch eine Tankfüllung: Tankstelle, Zeitpunkt, eine vergessene Tankfüllung und eine Notiz ([`log_fuel`](/de/users/mcp-clients/#die-werkzeuge)). Modul: Fahrzeuge, Kraftstoff.
 - **Passwörter und Codes**: geheime Felder, verborgen bis jemand Berechtigtes eines aufdeckt, und protokolliert.
   Modul: Passwörter und Codes.
 - **[Zustandsberichte](/de/users/condition-reports/)**: Einzug und Auszug, Raum für Raum, mit Fotos.
@@ -99,11 +99,11 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   über einfaches http, [Anmeldungen, solange der Admin sie festlegt](/de/install/home-network/#bleiben-in-deinem-heimnetz);
   ein Kept auf [mehr als einer Adresse](/de/install/home-network/#mehr-als-eine-adresse), wie einem LAN-Namen und
   einem Tailscale-Namen.
-- **Sprachen**: Arabisch (rechts nach links), Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Spanisch,
+- **Sprachen**: Arabisch (rechts nach links), Chinesisch (vereinfacht), Deutsch, Englisch, Französisch, Italienisch, Polnisch, Spanisch,
   Ukrainisch und Vietnamesisch; tippe, um deine in der Auswahlliste zu finden, und wähle unabhängig von der
   Sprache eine Region für Daten, Zahlen und Beträge (Englisch mit `10.11.2026` und `1.234,50` für
   Deutschland), im Konto gespeichert, sodass E-Mails, Erinnerungen und PDFs ihr folgen; oder wähle
-  ein Datumsformat. Beträge und andere Zahlen werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen.
+  ein Datumsformat. Beträge und andere Zahlen werden so gelesen, wie deine Region sie schreibt. [PDFs](/de/users/reports/), Schadenspakete und die lesbare Kopie erscheinen in deiner Sprache. Auch die Dokumentation für Nutzung, Verwaltung und Installation gibt es in jeder dieser Sprachen, vorerst außer Polnisch.
 
 ## Auf deinem Telefon
 

@@ -388,6 +388,41 @@ describe('changing a fill', () => {
     });
   });
 
+  it("reads a fill's note back, and clears its station, cost and note, undoable (#740)", async () => {
+    const car = await newCar('Cleared fields car');
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(3),
+      amount: '30',
+      cost: '600',
+      vendor: { name: 'Corniche Station' },
+      note: 'Full tank',
+    });
+    expect(out.entry).toMatchObject({ note: 'Full tank' });
+    const id = out.entry.id;
+    const only = async () =>
+      (ok(await list(alfred, car)) as unknown as { items: Json[] }).items[0] as Json;
+    expect(await only()).toMatchObject({ note: 'Full tank' });
+
+    const cleared = ok(
+      await call(t, `/api/v1/fuel/${id}`, {
+        as: alfred,
+        method: 'PATCH',
+        body: { vendor: null, cost: null, note: null },
+        headers: { 'if-match': '1' },
+      }),
+    );
+    for (const k of ['vendor', 'cost', 'currency', 'note']) expect(cleared).not.toHaveProperty(k);
+
+    const update = (await eventsOf(db, garage.id, id)).find((e) => e.action === 'fuel.update');
+    expect(update?.diff).toMatchObject({ vendor_id: { after: null }, note: { after: null } });
+    ok(await undo(alfred, update?.id as string));
+    expect(await only()).toMatchObject({
+      vendor: { name: 'Corniche Station' },
+      cost: '600',
+      note: 'Full tank',
+    });
+  });
+
   it('undoes replacing a receipt: the old one comes back with its name, the new one goes (#425)', async () => {
     const car = await newCar('Receipt swap car');
     const out = await fill(louis, car, {

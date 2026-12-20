@@ -33,6 +33,12 @@ describe('summaries (#140)', () => {
     }
   });
 
+  it('says compartments were added to a place (#436)', () => {
+    const s = summarise(ev('place.add_compartments'), { name: 'Cupboard' });
+    expect(s.summaryKey).toBe('place.add_compartments');
+    expect(s.summary).toBe('Added compartments to Cupboard');
+  });
+
   it('has English for every key and every line', () => {
     for (const key of SUMMARY_KEYS) {
       expect(englishOf(key, { name: 'Desk lamp', count: '2', action: 'x.y' }), key).toBeTruthy();

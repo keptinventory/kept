@@ -83,7 +83,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   scorte basse, nell'app, per mail, push, ntfy, Telegram, Discord, Slack e un feed calendario. Gli avvisi di amministrazione raggiungono ogni amministratore dell'istanza sui canali che sceglie. Modulo: Promemoria.
 - **Oggetti che si esauriscono**: una quantità minima per oggetto; ti avvisa quando finisce. Modulo: Oggetti che si esauriscono.
 - **[Veicoli e macchine](/it/users/vehicles/)**: letture, manutenzioni, carburante e costi di gestione.
-  Contachilometri in km o mi, con Cambia unità per cambiare il nome o convertire le letture. Modulo: Veicoli, Carburante.
+  Contachilometri in km o mi, con Cambia unità per cambiare il nome o convertire le letture. Anche un'app di IA registra un rifornimento: la stazione, quando è avvenuto, un rifornimento saltato e una nota ([`log_fuel`](/it/users/mcp-clients/#gli-strumenti)). Modulo: Veicoli, Carburante.
 - **Password e codici**: campi segreti, nascosti finché qualcuno autorizzato non ne rivela uno, e registrati.
   Modulo: Password e codici.
 - **[Rapporti sullo stato](/it/users/condition-reports/)**: ingresso e uscita, stanza per stanza, con
@@ -102,11 +102,11 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   domestica via http semplice, [accessi come li imposta l'admin](/it/install/home-network/#restare-sulla-tua-rete);
   un solo Kept su [più di un indirizzo](/it/install/home-network/#più-di-un-indirizzo), per esempio un nome
   LAN e un nome Tailscale.
-- **Lingue**: Arabo (da destra a sinistra), cinese semplificato, francese, inglese, italiano, spagnolo, tedesco,
+- **Lingue**: Arabo (da destra a sinistra), cinese semplificato, francese, inglese, italiano, polacco, spagnolo, tedesco,
   ucraino e vietnamita; scrivi per trovare la tua nel selettore, e scegli una regione a parte
   dalla lingua per date, numeri e importi (l'inglese con `10.11.2026` e `1.234,50` per la Germania),
   salvata nel tuo account così che email, promemoria e PDF la seguano; oppure scegli un formato di
-  data. Gli importi e gli altri numeri si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue.
+  data. Gli importi e gli altri numeri si leggono come li scrive la tua regione. I [PDF](/it/users/reports/), i pacchetti per il risarcimento e la copia leggibile escono nella tua lingua. Anche la documentazione per utenti, amministrazione e installazione è in tutte queste lingue, tranne il polacco per ora.
 
 ## Sul telefono
 

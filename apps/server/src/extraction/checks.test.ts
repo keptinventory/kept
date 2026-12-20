@@ -164,6 +164,8 @@ describe("an alias in its language's script", () => {
     ['TV', 'ar', false], // an acronym alone isn't Arabic
     ['perceuse sans fil', 'fr', true],
     ['Bohrschrauber', 'de', true],
+    ['wkrętarka akumulatorowa', 'pl', true], // ą, ę, ł, ż are Latin letters too
+    ['дриль', 'pl', false],
     ['máy khoan', 'vi', true], // Vietnamese is Latin letters, marks and all
     ['дриль', 'vi', false],
     ['taladro', 'es', true],
@@ -292,6 +294,24 @@ describe('placeholders and VIN formats seen in real runs', () => {
     ]);
   });
 
+  it('drops the placeholders a model writes in Polish, as it drops "N/A"', () => {
+    for (const text of [
+      'Brak',
+      'brak danych',
+      'Nie dotyczy',
+      'nie podano',
+      'b/d',
+      'N/D',
+      'Nieznany',
+      'nieznana',
+      'Nieczytelne',
+    ]) {
+      expect(checkLabel({ brand: c(text) }, ctx).dropped, text).toEqual([
+        { path: 'brand', reason: 'placeholder' },
+      ]);
+    }
+  });
+
   it('drops warranty terms that are not about a warranty (seen in an evaluation on Groq)', () => {
     const terms = (text: string) =>
       checkReceipt({ warranty_terms_printed: c(text), lines: [] }, ctx);
@@ -312,6 +332,9 @@ describe('placeholders and VIN formats seen in real runs', () => {
       'Không bảo hành',
       '无保修',
       '不含保修。',
+      'Brak gwarancji',
+      'BEZ GWARANCJI.',
+      'Nie ma gwarancji',
     ]) {
       expect(terms(text).dropped, text).toEqual([
         { path: 'warranty_terms_printed', reason: 'not_terms' },
@@ -332,6 +355,10 @@ describe('placeholders and VIN formats seen in real runs', () => {
       'Bảo hành 2 năm',
       '整机保修 2 年',
       '全国联保一年',
+      'Gwarancja producenta 24 miesiące',
+      'GWARANCJA 12 MIES.',
+      'Rękojmia 2 lata'.normalize('NFD'),
+      'Okres gwarancji: 2 lata',
     ]) {
       expect(terms(text).fields.warrantyTermsPrinted?.value, text).toBe(text);
     }
