@@ -14907,8 +14907,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept nie może zalogować się do skrzynki pocztowej."
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept nie sprawdza dostępności nowych wersji. Włącz to w sekcji Administracja → Rejestracja."
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept nie sprawdza dostępności nowych wersji. Włącz to w sekcji Administracja → Ustawienia."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -26148,6 +26148,7 @@ msgstr "Po jego ustawieniu Kept wyloguje Cię na wszystkich urządzeniach."
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26657,7 +26658,6 @@ msgid "Sign-in with OIDC"
 msgstr "Logowanie przez OIDC"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "Rejestracja"
 

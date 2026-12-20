@@ -63,7 +63,7 @@ phone app then don't open.
 | OIDC button name, sign-up by email domain or group, groups claim, scopes | `OIDC`, invite only, `groups`, `openid email profile` | As Kept's `KEPT_OIDC_*` settings. Domains and groups are comma-separated. |
 | Google client id, Google client secret | empty: off | Sign-in with Google, both set. Existing accounts and invited people only. Needs Kept's address on https with a public domain name. |
 | Apprise server | empty: no Apprise channels | The Apprise API server Apprise notification channels go through, like `http://apprise:8000`. |
-| Sign-up | unset: an admin decides (Admin → Sign-up) | `true` or `false` locks sign-up open or closed. |
+| Sign-up | unset: an admin decides (Admin → Settings) | `true` or `false` locks sign-up open or closed. |
 | Upload limit (MB) | `25` | The largest file one upload may be, 1 to 2048. |
 
 An option Kept would refuse (an OIDC issuer without its client id, Google with only one of its
