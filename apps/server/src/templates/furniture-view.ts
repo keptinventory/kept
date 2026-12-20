@@ -206,6 +206,7 @@ export type AddCompartmentsOffer =
 export const ADD_COMPARTMENTS_PROBLEMS = {
   unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
   floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
+  room: 'A room can’t take compartments: if this is furniture, change its kind first.',
   rack: 'This place is a rack: it has units, not compartments.',
   furniture: 'This place already has compartments: change its layout instead.',
   compartment:
@@ -216,9 +217,9 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
 
 /**
  * Whether a place can be made into furniture (#436): a plain place can; the Unplaced area, a floor,
- * a rack, furniture, a compartment and a place that still holds another furniture's compartments
- * (one moved or merged in before #756, when a Move or merge kept the cell) can't. `parentCode` is
- * its first own code (`{parent}`).
+ * a place of the kind Room, a rack, furniture, a compartment and a place that still holds another
+ * furniture's compartments (one moved or merged in before #756, when a Move or merge kept the
+ * cell) can't. `parentCode` is its first own code (`{parent}`).
  * Judged on the stored layout as it is, not `layoutOf`: that reads a rack as no layout.
  */
 export async function addCompartmentsOffer(
@@ -228,6 +229,8 @@ export async function addCompartmentsOffer(
   const no = (problem: string): AddCompartmentsOffer => ({ ok: false, problem });
   if (place.isUnplaced) return no(ADD_COMPARTMENTS_PROBLEMS.unplaced);
   if (place.kindKey === 'floor') return no(ADD_COMPARTMENTS_PROBLEMS.floor);
+  // By its kind only: the map draws every top-level place as a room, a cupboard included.
+  if (place.kindKey === 'room') return no(ADD_COMPARTMENTS_PROBLEMS.room);
   const layout = place.layout as { kind?: unknown } | null;
   if (layout !== null && layout !== undefined) {
     return no(

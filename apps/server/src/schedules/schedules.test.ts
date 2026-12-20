@@ -733,6 +733,41 @@ describe('service records (core)', () => {
     expect(none).toHaveLength(0);
   });
 
+  it('undoing an odometer edit puts back whether the reading waits for review', async () => {
+    const car = await newCar('Service typo');
+    await reading(car.meterId, '52000', 5);
+    const made = ok(
+      await post(louis, '/api/v1/service-records', {
+        subject: { thingId: car.thing.id },
+        servicedOn: today,
+        reading: { meterId: car.meterId, value: '52541' },
+      }),
+      201,
+    );
+    const id = made.id as string;
+    ok(
+      await call(t, `/api/v1/service-records/${id}`, {
+        as: louis,
+        method: 'PATCH',
+        body: { reading: { meterId: car.meterId, value: '152541' } },
+        headers: { 'if-match': String(made.rowVersion) },
+      }),
+    );
+    const stored = async () =>
+      own(
+        db,
+        `SELECT trim_scale(r.value)::text AS value, r.state, r.review_reason
+           FROM public.meter_readings r JOIN public.service_records s ON s.meter_reading_id = r.id
+          WHERE s.id = $1`,
+        [id],
+      );
+    expect(await stored()).toMatchObject([{ value: '152541', state: 'needs_review' }]);
+    const events = await eventsOf(db, home.id, id);
+    const edit = events.filter((e) => e.action === 'service_record.update').at(-1);
+    ok(await undo(louis, edit?.id as string));
+    expect(await stored()).toEqual([{ value: '52541', state: 'accepted', review_reason: null }]);
+  });
+
   it('refuses the future, and `completes` where Schedules are off (409 module_off)', async () => {
     const car = await newCar('Future');
     const later = await post(louis, '/api/v1/service-records', {

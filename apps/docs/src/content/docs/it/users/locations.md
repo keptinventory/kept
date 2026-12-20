@@ -46,6 +46,19 @@ Uno scaffale a cubi, una libreria o una cassettiera è un posto, e ogni cubo, ri
 - **La sua pagina** mostra i vani come sta, numerati come le loro etichette. Tocca uno per aprirlo. **Stampa le loro etichette** li stampa tutti di nuovo, in ordine di conteggio, con i nomi che hanno ora.
 - **Sposta nel cestino:** i suoi vani vanno nel Cestino con esso e tornano con esso con **Ripristina**. Se c'è qualcosa nel mobile o in un vano, Kept chiede solo di quello: **Spostali in** la stanza in cui si trova (oppure **Scegli un altro posto**), oppure **Cestina anche quelli**. Una scatola si sposta così com'è, con ciò che contiene. Un posto che hai aggiunto tu al mobile conta come qualcosa al suo interno. L'**Annulla** della notifica rimette ogni cosa nel suo vano. I suoi codici e quelli dei suoi vani sono subito liberi; **Ripristina** o **Annulla** riprende ciascuno, a meno che nel frattempo non sia su qualcos'altro.
 
+### Aggiungere vani a un posto
+
+Uno scaffale, un armadio o un baule creato come posto semplice può avere dei vani in seguito, senza crearlo di nuovo.
+
+- **Aggiungi vani…** è sotto **Gestisci**, nella pagina di un posto che non ne ha. Compilalo come **Mobile con vani…**: un modello, come sta, il numero di ripiani o cassetti, i nomi e i codici dei vani. Non si chiedono un nome né un posto che lo contiene: è questo posto.
+- Il posto mantiene il suo nome, il suo tipo, i suoi codici, la sua etichetta, la sua foto e ciò che contiene, e non si sposta nulla. I suoi vani vengono creati al suo interno.
+- `{parent}` in un nome o in un modello di codice è il primo codice proprio del posto. Un posto senza codice non può usare `{parent}` in **Nomi dei vani** né in **Codici dei vani (facoltativo)**: Kept lo dice e non crea nulla. Usa un modello senza, e lascia vuoti i codici se non ne vuoi.
+- In **Ordine personalizzato** i vani nuovi vanno dopo i posti che ci sono già. Dalla A alla Z, si ordinano insieme a loro.
+- **Annulla** toglie di nuovo i vani, purché da allora non ci sia stato messo o cambiato nulla: nessun oggetto o posto in un vano, nessun cambio di nome, nessun codice, nessun nuovo ordine tra loro. Viene rifiutato se il mobile è stato ruotato, se i vani sono stati uniti o divisi o se la disposizione è cambiata, e dopo **Etichetta tutto qui**, perché dà ai vani degli ID brevi. Rinominare o spostare il posto stesso non lo impedisce. Dopo torna un posto semplice e offre di nuovo **Aggiungi vani…**; **Ripristina** dal Cestino li riporta come posti normali al suo interno, con i loro codici, a meno che nel frattempo uno non sia su qualcos'altro.
+- **Dove non viene offerto:** l'app non mostra **Aggiungi vani…** su un mobile che ha già dei vani (cambiane invece la disposizione), un armadio rack, un vano, l'area **Senza posto**, un piano o un posto che contiene ancora vani di un altro mobile, lasciati lì da una versione precedente quando sono stati spostati o uniti (spostali fuori prima). Se lo si chiede direttamente, tramite l'API o un'app AI, Kept rifiuta ogni caso con una frase propria.
+- **Un mobile salvato come stanza:** un posto aggiunto in cima a un luogo o su un piano è una **Stanza** se non hai scelto un altro tipo. Lì **Aggiungi vani…** è in grigio: cambia prima il suo tipo in **Rinomina**.
+- Le app AI possono farlo con `update_place` e un `template` ([client MCP](/it/users/mcp-clients/#gli-strumenti)).
+
 ### Ruotare il mobile
 
 **Ruotalo…** nella pagina del mobile, per uno scaffale a cubi non quadrato.
@@ -66,7 +79,7 @@ Un inserto a cubi o un ripiano rimosso rende un unico vano da due o più vani.
 - **Annulla** inverte entrambe le operazioni.
 - **I tuoi modelli:** **Impostazioni → Account → Modelli → Mobili** ha i modelli di posto dell'account: cubi in orizzontale e in verticale (in piedi), ripiani o cassetti, i tipi, i nomi e il modello di codice, condivisi con i luoghi che scegli. Proprietari e amministratori li creano; chiunque possa aggiungere posti li usa.
 - **Immagine, link e misure di un modello:** un modello può avere un'immagine (una foto del prodotto o un disegno), un link al prodotto e le sue misure esterne in centimetri. I mobili creati dal modello mostrano l'immagine, segnata **Dal modello**, finché non hanno una foto propria. **Copia** su un modello apre il modulo con i suoi valori e la sua immagine, con il nome «… (copia)»; un modello nuovo può **Partire da** uno integrato o da uno dei tuoi.
-- Le app AI possono fare lo stesso: `create_place` prende un `template`, e `update_place` un `turn` o un `layout` ([client MCP](/it/users/mcp-clients/#gli-strumenti)); lì una modifica della disposizione aggiunge soltanto e non toglie nessun vano. Unire e dividere restano nell'app. `list_place_templates` elenca i modelli integrati e i tuoi, `create_place_template` ne crea uno o ne copia uno con `from`, e `update_place_template` ne cambia uno; `create_place` accetta anche un modello per nome.
+- Le app AI possono fare lo stesso: `create_place` prende un `template`, e `update_place` un `template`, un `turn` o un `layout` ([client MCP](/it/users/mcp-clients/#gli-strumenti)); lì una modifica della disposizione aggiunge soltanto e non toglie nessun vano. Unire e dividere restano nell'app. `list_place_templates` elenca i modelli integrati e i tuoi, `create_place_template` ne crea uno o ne copia uno con `from`, e `update_place_template` ne cambia uno; `create_place` accetta anche un modello per nome.
 
 ### Cambiare la disposizione
 

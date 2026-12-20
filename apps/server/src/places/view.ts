@@ -191,7 +191,7 @@ export const PlaceViewSchema = z.object({
   /** A rack (#373): its units and the gear in it, or null. */
   rack: RackViewSchema.nullable(),
   /** #436: the place can take compartments (its first own code is `{parent}`); null: the server
-   * would refuse (the Unplaced area, a floor, a rack, furniture, a compartment). */
+   * would refuse (the Unplaced area, a floor, a room, a rack, furniture, a compartment). */
   addCompartments: z.object({ parentCode: z.string().nullable() }).nullable(),
   /** Its real size as given (#484): furniture's outside, any place's inside; null: none. */
   size: SizeSchema.nullable(),

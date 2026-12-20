@@ -55,6 +55,11 @@ Un horario es un recordatorio para volver a hacer algo, por fecha o por lectura.
 
 En la preconfiguración Completo, la pestaña **Combustible** registra cada llenado. El formulario pide la **cantidad** (en tu unidad: litros, galones o una carga en kWh para un EV) y el **costo**; el precio por unidad se calcula a partir de esos, no se introduce. También tiene fecha y hora, **Tanque lleno** o **Parcial**, el **Odómetro** (opcional, se comprueba con las lecturas anteriores y posteriores), una foto del odómetro, el recibo de la bomba, una nota y la estación — se agrega una estación nueva a tus proveedores cuando guardas. **Me salté un llenado antes de este** marca un hueco, para que el consumo siga correcto: el consumo se mide de un llenado completo al siguiente, y vuelve a mostrarse después de dos llenados completos con lecturas de odómetro.
 
+Cada llenado de la lista tiene **Editar** y **Eliminar** (en **Más** en un teléfono), para quien lo registró y para el propietario y los administradores de la ubicación:
+
+- **Editar** abre el mismo formulario, ya rellenado. Al guardar solo cambia lo que cambiaste, y se ofrece **Deshacer**. El odómetro se puede corregir, pero no vaciar; su foto queda como estaba.
+- **Eliminar** pregunta primero y luego ofrece **Deshacer**. La lectura del odómetro de ese llenado se va con él.
+
 El asistente y los clientes MCP pueden registrar un llenado de la misma manera (`log_fuel`), con la estación, cuándo fue, un llenado saltado y una nota.
 
 ## Unidades

@@ -423,6 +423,52 @@ describe('changing a fill', () => {
     });
   });
 
+  it('undoing an odometer edit puts back whether the reading waits for review, both ways', async () => {
+    const car = await newCar('Typo car');
+    await fill(alfred, car, { takenAt: daysAgo(10), amount: '40', reading: { value: '52000' } });
+    const out = await fill(alfred, car, {
+      takenAt: daysAgo(5),
+      amount: '30',
+      reading: { value: '52541' },
+    });
+    const id = out.entry.id;
+    const readingId = out.reading?.id as string;
+    const edit = async (value: string, version: number) => {
+      ok(
+        await call(t, `/api/v1/fuel/${id}`, {
+          as: alfred,
+          method: 'PATCH',
+          body: { reading: { value } },
+          headers: { 'if-match': String(version) },
+        }),
+      );
+      const events = await eventsOf(db, garage.id, id);
+      return events.filter((e) => e.action === 'fuel.update').at(-1)?.id as string;
+    };
+    const stored = async () =>
+      (
+        await own<{ value: string; state: string; review_reason: string | null }>(
+          db,
+          `SELECT trim_scale(value)::text AS value, state, review_reason
+             FROM public.meter_readings WHERE id = $1`,
+          [readingId],
+        )
+      )[0];
+    const typo = await edit('152541', 1);
+    expect(await stored()).toMatchObject({ value: '152541', state: 'needs_review' });
+    ok(await undo(alfred, typo));
+    expect(await stored()).toEqual({ value: '52541', state: 'accepted', review_reason: null });
+
+    // The other way: a jump corrected, and the correction undone, waits for review again.
+    await edit('152541', 3);
+    const fixed = await edit('52600', 4);
+    expect(await stored()).toMatchObject({ value: '52600', state: 'accepted' });
+    ok(await undo(alfred, fixed));
+    const back = await stored();
+    expect(back).toMatchObject({ value: '152541', state: 'needs_review' });
+    expect(back?.review_reason).not.toBeNull();
+  });
+
   it('undoes replacing a receipt: the old one comes back with its name, the new one goes (#425)', async () => {
     const car = await newCar('Receipt swap car');
     const out = await fill(louis, car, {

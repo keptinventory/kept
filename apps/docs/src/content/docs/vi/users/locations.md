@@ -46,6 +46,19 @@ Một kệ ô vuông, một tủ sách hoặc một bộ ngăn kéo là một v�
 - **Trang của nó** hiện các ngăn như cách nó đứng, đánh số như nhãn của chúng. Chạm một cái để mở. **In nhãn của chúng** in tất cả lại, theo thứ tự đếm, với tên chúng có bây giờ.
 - **Di chuyển vào thùng rác:** các ngăn của nó đi cùng nó vào Thùng rác và quay lại cùng nó khi **Khôi phục**. Nếu có thứ gì trong nó hoặc trong bất kỳ ngăn nào, Kept chỉ hỏi về những thứ đó: **Di chuyển chúng đến** phòng nơi nó đứng (hoặc **Chọn một vị trí khác**), hoặc **Vứt chúng vào thùng rác luôn**. Một hộp được chuyển nguyên trạng, cùng với những gì bên trong. Một vị trí bạn tự thêm vào đồ nội thất được tính là thứ ở trong nó. **Hoàn tác** của toast đưa từng thứ về lại ngăn của nó. Mã của nó và mã của các ngăn được dùng lại ngay; **Khôi phục** hoặc **Hoàn tác** lấy lại từng mã, trừ khi thứ khác đã dùng mã đó.
 
+### Thêm ngăn vào một vị trí
+
+Một kệ, một tủ hoặc một cái rương bạn đã tạo như vị trí thường có thể có ngăn sau này, không cần tạo lại.
+
+- **Thêm ngăn…** nằm trong **Quản lý** trên trang của một vị trí chưa có ngăn. Điền như **Đồ nội thất có ngăn…**: một mẫu, cách đặt, số kệ hoặc ngăn kéo, tên và mã của các ngăn. Không hỏi tên hay vị trí chứa nó: chính là vị trí này.
+- Vị trí giữ nguyên tên, loại, mã, nhãn, ảnh và những gì bên trong, và không có gì bị di chuyển. Các ngăn được tạo bên trong nó.
+- `{parent}` trong tên hoặc mẫu mã là mã riêng đầu tiên của vị trí. Vị trí không có mã thì không dùng được `{parent}` trong **Tên ngăn** hoặc **Mã ngăn (không bắt buộc)**: Kept báo điều đó và không tạo gì. Hãy dùng mẫu không có nó, và để trống mã nếu bạn không cần.
+- Trong **Thứ tự tùy chỉnh**, các ngăn mới đứng sau những vị trí đã có trong nó. Khi xếp từ A đến Z, chúng được xếp chung.
+- **Hoàn tác** lấy các ngăn ra, miễn là từ đó không có gì được đặt vào hay thay đổi: không có đồ vật hay vị trí nào trong ngăn, không đổi tên, không thêm mã, không đổi thứ tự giữa chúng. Thao tác này bị từ chối khi đồ nội thất đã được xoay, gộp, tách hoặc đổi bố cục, và sau khi dùng **Dán nhãn cho mọi thứ ở đây**, vì việc đó cấp ID ngắn cho các ngăn. Đổi tên hoặc di chuyển chính vị trí đó thì không cản trở. Sau đó nó lại là vị trí thường và lại có **Thêm ngăn…**; **Khôi phục** từ Thùng rác đưa các ngăn trở lại như vị trí thường bên trong nó, kèm mã của chúng, trừ khi thứ khác đã dùng một mã trong số đó.
+- **Những nơi không có:** ứng dụng không hiện **Thêm ngăn…** trên đồ nội thất đã có ngăn (hãy đổi bố cục của nó), tủ rack, một ngăn, khu vực **Chưa có vị trí**, một tầng, hoặc một vị trí còn chứa ngăn của đồ nội thất khác mà phiên bản cũ để lại khi di chuyển hoặc gộp (hãy chuyển chúng ra trước). Khi được yêu cầu trực tiếp, qua API hoặc ứng dụng AI, Kept từ chối từng trường hợp bằng một câu riêng.
+- **Đồ nội thất đã lưu thành phòng:** vị trí được thêm ở cấp trên cùng của địa điểm hoặc trên một tầng là **Phòng**, trừ khi bạn chọn loại khác. Ở đó **Thêm ngăn…** bị làm mờ: hãy đổi loại của nó trước trong **Đổi tên**.
+- **Ứng dụng AI** làm được việc này bằng `update_place` và một `template` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)).
+
 ### Xoay đồ nội thất
 
 **Xoay…** trên trang của đồ nội thất, cho kệ ô vuông không vuông.
@@ -66,7 +79,7 @@ Một khay ô vuông hoặc một kệ gỡ ra làm hai hoặc nhiều ngăn th�
 - **Hoàn tác** đảo ngược cả hai.
 - **Mẫu của riêng bạn:** **Cài đặt → Tài khoản → Mẫu → Nội thất** có mẫu vị trí của tài khoản: ô vuông ngang và dọc (thẳng đứng), kệ hoặc ngăn kéo, các loại, tên và mẫu mã, chia sẻ với địa điểm bạn chọn. Chủ sở hữu và quản trị viên tạo chúng; bất kỳ ai có thể thêm vị trí dùng chúng.
 - **Ảnh, liên kết và kích thước của mẫu:** một mẫu có thể có ảnh (ảnh sản phẩm hoặc bản vẽ), liên kết sản phẩm và kích thước ngoài tính bằng cm. Đồ nội thất tạo từ mẫu hiển thị ảnh đó, đánh dấu **Từ mẫu**, cho đến khi có ảnh riêng. **Sao chép** một mẫu mở biểu mẫu đã điền sẵn giá trị và ảnh của nó, tên là "… (bản sao)"; một mẫu mới có thể **Bắt đầu từ** một mẫu có sẵn hoặc một mẫu của bạn.
-- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `turn` hoặc một `layout` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)); ở đó, đổi bố cục chỉ thêm và không bỏ bớt ngăn nào. Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
+- **Ứng dụng AI** có thể làm tương tự: `create_place` lấy một `template`, và `update_place` một `template`, một `turn` hoặc một `layout` ([MCP clients](/vi/users/mcp-clients/#các-công-cụ)); ở đó, đổi bố cục chỉ thêm và không bỏ bớt ngăn nào. Gộp và tách ở trong ứng dụng. `list_place_templates` liệt kê các mẫu có sẵn và của bạn, `create_place_template` tạo một mẫu hoặc sao chép bằng `from`, và `update_place_template` thay đổi một mẫu; `create_place` cũng nhận mẫu theo tên.
 
 ### Đổi bố cục
 

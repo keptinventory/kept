@@ -8,6 +8,7 @@ import {
   undoConflict,
 } from '../audit/undo.js';
 import { conflict } from '../http/errors.js';
+import { undoReadingReview } from '../meters/undo.js';
 import { gateFor } from '../serialize/gates.js';
 import { moveStock, type StockCtx } from '../services/stock.js';
 import { moneyOff } from '../things/validate.js';
@@ -440,6 +441,7 @@ async function undoServiceUpdate(args: UndoArgs): Promise<void> {
       back.meter_reading_id,
       back.reading_value,
     ]);
+    await undoReadingReview(client, event.id, back.meter_reading_id);
   }
   if ('lines' in diff || 'completes' in diff) {
     await restoreChildren(client, event.locationId, id, back);

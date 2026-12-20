@@ -36,12 +36,16 @@ const auditIds = (res: LightMyRequestResponse) =>
     .filter(Boolean);
 
 let serial = 0;
-async function newPlace(name: string, parentId: string | null = null): Promise<string> {
+async function newPlace(
+  name: string,
+  parentId: string | null = null,
+  kindKey = parentId ? 'zone' : 'room',
+): Promise<string> {
   serial += 1;
   return ok(
     await call(t, `/api/v1/locations/${home.id}/places`, {
       as: ibrahim,
-      body: { name: `${name} ${serial}`, kindKey: parentId ? 'zone' : 'room', parentId },
+      body: { name: `${name} ${serial}`, kindKey, parentId },
     }),
     201,
   ).id as string;
@@ -406,7 +410,7 @@ describe('compartments a layout change took out', () => {
 
 describe('compartments the Undo of Add compartments trashed', () => {
   it('Restore gives back a code unless something else has it by then, and brings back a plain place', async () => {
-    const cupboard = await newPlace('Cupboard');
+    const cupboard = await newPlace('Cupboard', null, 'closet');
     ok(await giveCode('place', cupboard, 'UCB'), 201);
     const added = await call(t, `/api/v1/places/${cupboard}/add-compartments`, {
       as: ibrahim,
@@ -461,7 +465,7 @@ describe('compartments the Undo of Add compartments trashed', () => {
 
 describe('a plain place that was given compartments, then trashed', () => {
   it('takes its compartments and every code with it, and Restore brings them back as they were', async () => {
-    const cupboard = await newPlace('Trash cupboard');
+    const cupboard = await newPlace('Trash cupboard', null, 'closet');
     ok(await giveCode('place', cupboard, 'TCB'), 201);
     ok(
       await call(t, `/api/v1/places/${cupboard}/add-compartments`, {

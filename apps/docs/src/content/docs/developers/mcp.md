@@ -114,7 +114,7 @@ counts become the route's row and column maps through `changeMap()` in
 `place.change_layout`). `template` (a key, id or name, with `orientation`, `count` and `code_pattern` beside it, as `create_place` takes them; one kind of change per call) calls
 `addCompartments()` in the same file, the operation behind `POST /places/:id/add-compartments`: the
 template is found as `create_place` finds it, a place that can't take compartments (furniture, a
-rack, a compartment, a floor, the Unplaced area, a place still holding another furniture's
+rack, a compartment, a floor, a place of the kind Room, the Unplaced area, a place still holding another furniture's
 compartments) is a 409, and it is one undoable `place.add_compartments`. No tool puts anything in the Trash: only the app's route passes
 `{ allowRemoval: true }`, and a token-scoped call never removes, flag or not. Without it a change
 that would take compartments out is refused before anything is written, naming them, and the hints

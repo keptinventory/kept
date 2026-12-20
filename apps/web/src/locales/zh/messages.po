@@ -200,7 +200,7 @@ msgstr "{0, plural, one {# 条理赔} other {# 条理赔}}"
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
 msgid "{0, plural, one {# compartment} other {# compartments}}"
-msgstr "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# 个隔层} other {# 个隔层}}"
 
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -831,11 +831,6 @@ msgstr "{0, plural, one {种类型待添加} other {种类型待添加}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {条待添加保修} other {条待添加保修}}"
-
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4254,15 +4249,15 @@ msgstr "添加为位置"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
-msgstr "Add compartments"
+msgstr "添加隔层"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments to <0>{current}</0>"
-msgstr "Add compartments to <0>{current}</0>"
+msgstr "为 <0>{current}</0> 添加隔层"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Add compartments…"
+msgstr "添加隔层…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -4545,11 +4540,11 @@ msgstr "由外部连接 {who} 添加"
 
 #: src/components/history/labels.ts
 msgid "Added compartments to {name}"
-msgstr "Added compartments to {name}"
+msgstr "已为 {name} 添加隔层"
 
 #: src/components/places/furniture.tsx
 msgid "Added compartments to {placeName}"
-msgstr "Added compartments to {placeName}"
+msgstr "已为 {placeName} 添加隔层"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7750,7 +7745,7 @@ msgstr "标签上的编码"
 
 #: src/assistant/confirm-card.tsx
 msgid "Codes {pattern}"
-msgstr "Codes {pattern}"
+msgstr "编码 {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -12726,11 +12721,11 @@ msgstr "为新类型命名（最多 {max} 个字符）。"
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
-msgstr "Give the place its own code first: these codes start with it."
+msgstr "请先为该位置设置编码：这些编码将以其作为前缀。"
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these names start with it."
-msgstr "Give the place its own code first: these names start with it."
+msgstr "请先为该位置设置编码：这些名称将以其作为前缀。"
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -13372,6 +13367,10 @@ msgstr "如果发生被盗、火灾、水浸或遗失，可在此记录，或在
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "如果该磁盘损坏，备份也会一并丢失。请将备份路径指向另一块磁盘。"
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "如果这是家具，请先更改它的类型"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
@@ -18679,7 +18678,7 @@ msgstr "未设置更近层级的密钥，因此已回退使用此密钥。"
 
 #: src/assistant/confirm-card.tsx
 msgid "No codes"
-msgstr "No codes"
+msgstr "无编码"
 
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
@@ -19148,7 +19147,7 @@ msgstr "无目标"
 
 #: src/assistant/confirm-card.tsx
 msgid "No template"
-msgstr "No template"
+msgstr "无模板"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -26380,7 +26379,7 @@ msgstr "层数"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Shelves, drawers or cubes, keeping what's in it"
+msgstr "层架、抽屉或格子，里面的东西保持不变"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -29964,7 +29963,7 @@ msgstr "这张照片中还有更多物品，请靠近再拍一张。"
 
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
-msgstr "This place already has compartments."
+msgstr "这个位置已有隔层。"
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

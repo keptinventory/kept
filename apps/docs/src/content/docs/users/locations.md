@@ -166,6 +166,9 @@ making it again.
   floor, or a place that still holds compartments of another piece of furniture that an older
   version left there when they were moved or merged in (move them out first). Asked directly,
   through the API or an AI app, Kept refuses each with a sentence of its own.
+- **Furniture that was saved as a room:** a place added at the top of a location or on a floor is
+  a **Room** unless you chose another kind. **Add compartments…** is greyed out there: change its
+  kind first, under **Rename**.
 - **AI apps** can do it with `update_place` and a `template` ([MCP clients](/users/mcp-clients/#the-tools)).
 
 ### Turning furniture

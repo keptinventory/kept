@@ -200,7 +200,7 @@ msgstr "{0, plural, one {# yêu cầu bồi thường} other {# yêu cầu bồi
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
 msgid "{0, plural, one {# compartment} other {# compartments}}"
-msgstr "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# ngăn} other {# ngăn}}"
 
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -831,11 +831,6 @@ msgstr "{0, plural, one {loại cần thêm} other {loại cần thêm}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {bảo hành cần thêm} other {bảo hành cần thêm}}"
-
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4254,15 +4249,15 @@ msgstr "Thêm làm vị trí"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
-msgstr "Add compartments"
+msgstr "Thêm ngăn"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments to <0>{current}</0>"
-msgstr "Add compartments to <0>{current}</0>"
+msgstr "Thêm ngăn vào <0>{current}</0>"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Add compartments…"
+msgstr "Thêm ngăn…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -4545,11 +4540,11 @@ msgstr "Được thêm bởi kết nối {who}"
 
 #: src/components/history/labels.ts
 msgid "Added compartments to {name}"
-msgstr "Added compartments to {name}"
+msgstr "Đã thêm ngăn vào {name}"
 
 #: src/components/places/furniture.tsx
 msgid "Added compartments to {placeName}"
-msgstr "Added compartments to {placeName}"
+msgstr "Đã thêm ngăn vào {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -7750,7 +7745,7 @@ msgstr "Mã trên nhãn"
 
 #: src/assistant/confirm-card.tsx
 msgid "Codes {pattern}"
-msgstr "Codes {pattern}"
+msgstr "Mã {pattern}"
 
 #: src/components/codes/code-settings.tsx
 msgid "Codes that don't match the rule"
@@ -12726,11 +12721,11 @@ msgstr "Đặt tên cho loại mới (tối đa {max} ký tự)."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
-msgstr "Give the place its own code first: these codes start with it."
+msgstr "Hãy đặt mã riêng cho vị trí trước: các mã này bắt đầu bằng mã đó."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these names start with it."
-msgstr "Give the place its own code first: these names start with it."
+msgstr "Hãy đặt mã riêng cho vị trí trước: các tên này bắt đầu bằng mã đó."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -13372,6 +13367,10 @@ msgstr "Nếu có thứ gì bị trộm, cháy, ngập nước hoặc mất, hã
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "Nếu ổ đĩa đó hỏng, các bản sao lưu cũng mất theo. Hãy trỏ sao lưu sang một ổ đĩa khác."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "Nếu đây là đồ nội thất, hãy đổi loại của nó trước"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
@@ -18679,7 +18678,7 @@ msgstr "Không có khóa nào gần hơn được đặt, nên nó chuyển sang
 
 #: src/assistant/confirm-card.tsx
 msgid "No codes"
-msgstr "No codes"
+msgstr "Không có mã"
 
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
@@ -19148,7 +19147,7 @@ msgstr "Không có đích"
 
 #: src/assistant/confirm-card.tsx
 msgid "No template"
-msgstr "No template"
+msgstr "Không có mẫu"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -26380,7 +26379,7 @@ msgstr "Số tầng kệ"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Kệ, ngăn kéo hoặc ô vuông, giữ nguyên những gì bên trong"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -29964,7 +29963,7 @@ msgstr "Ảnh này còn nhiều hơn; hãy chụp một ảnh gần hơn."
 
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
-msgstr "This place already has compartments."
+msgstr "Vị trí này đã có ngăn."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

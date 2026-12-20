@@ -161,6 +161,9 @@ ohne dass du den Ort neu anlegst.
   (ändere stattdessen ihre Aufteilung), bei einem Serverschrank, einem Fach, dem Bereich **Ohne Ort**, einer Etage und
   einem Ort, der noch Fächer von anderen Möbeln enthält, die eine ältere Version beim Verschieben oder Zusammenführen dort
   zurückgelassen hat (verschiebe sie zuerst hinaus). Direkt gefragt, über die API oder eine KI-App, lehnt Kept jeden Fall mit einem eigenen Satz ab.
+- **Möbel, die als Raum angelegt sind:** Ein Ort, den du ganz oben in einem Standort oder auf einer Etage hinzufügst,
+  ist ein **Raum**, wenn du keine andere Art wählst. **Fächer hinzufügen…** ist dort ausgegraut: Ändere zuerst
+  seine Art unter **Umbenennen**.
 - **KI-Apps** schaffen das mit `update_place` und einem `template` ([MCP-Clients](/de/users/mcp-clients/#die-werkzeuge)).
 
 ### Möbel drehen

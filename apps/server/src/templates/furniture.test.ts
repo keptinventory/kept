@@ -1001,6 +1001,63 @@ describe('changing the layout', () => {
     expect(own2?.layout).not.toBeNull();
   });
 
+  /** The compartment, in the trash, restored, given compartments of its own and trashed again. */
+  async function regrown(id: string): Promise<void> {
+    ok(await call(t, `/api/v1/places/${id}/restore`, { as: ibrahim, body: {} }));
+    ok(
+      await call(t, `/api/v1/places/${id}/add-compartments`, {
+        as: ibrahim,
+        body: { template: { builtin: 'cube_2x2' } },
+      }),
+    );
+    ok(await call(t, `/api/v1/places/${id}/trash`, { as: ibrahim, body: {} }));
+  }
+
+  it('Undo brings back a compartment that took compartments of its own as a plain place', async () => {
+    const s = await shelf('cube_1x4');
+    const second = s.cells[1]?.id as string;
+    const cut = await relayout(ibrahim, s.id, {
+      from: { columns: 1, rows: 4 },
+      kind: 'grid',
+      rows: [1, 3, 4],
+      cols: [1],
+      renumber: false,
+    });
+    ok(cut);
+    await regrown(second);
+    const undone = await undo(ibrahim, auditIds(cut)[0] as string);
+    ok(undone);
+    expect(await kindOf(second)).toMatchObject({ live: true, cell: null });
+    // The undo's own event says what it left.
+    const [event] = await own<{
+      diff: { furniture: { after: { places: Record<string, unknown> } } };
+    }>(db, `SELECT diff FROM public.audit_events WHERE undo_of = $1`, [auditIds(cut)[0]]);
+    expect(event?.diff.furniture.after.places[second]).toMatchObject({ live: true, cell: null });
+    expect(
+      (
+        await relayout(ibrahim, s.id, {
+          from: { columns: 1, rows: 4 },
+          kind: 'grid',
+          rows: [1, 2, 3, 4, null],
+          cols: [1],
+          renumber: false,
+        })
+      ).statusCode,
+    ).toBe(200);
+  });
+
+  it('Split makes a new compartment where the old one took compartments of its own', async () => {
+    const s = await shelf('cube_1x4');
+    const [first, second] = s.cells.map((c) => c.id) as [string, string];
+    ok(await merge(ibrahim, s.id, [first, second]));
+    await regrown(second);
+    ok(await split(ibrahim, s.id, first));
+    expect(await kindOf(second)).toMatchObject({ live: false });
+    const now = await furnitureOf(s.id);
+    expect(now.compartments).toHaveLength(4);
+    expect(now.compartments.map((c) => c.id)).not.toContain(second);
+  });
+
   it('refuses what it can’t do, and who can’t', async () => {
     const s = await shelf('cube_2x2');
     const body = {
@@ -1143,6 +1200,7 @@ describe('adding compartments: which places can take them', () => {
     'The Unplaced area can’t take compartments: it is where things wait for a place.';
   const FLOOR =
     'A floor can’t take compartments: add a room or a piece of furniture to it instead.';
+  const ROOM = 'A room can’t take compartments: if this is furniture, change its kind first.';
   const RACK = 'This place is a rack: it has units, not compartments.';
   const FURNITURE = 'This place already has compartments: change its layout instead.';
   const COMPARTMENT =
@@ -1159,7 +1217,7 @@ describe('adding compartments: which places can take them', () => {
   const offerOf = async (id: string, as: Person = ibrahim) =>
     (ok(await call(t, `/api/v1/places/${id}`, { as })) as unknown as Offer).addCompartments;
 
-  const plain = async (name: string, kindKey = 'room') =>
+  const plain = async (name: string, kindKey = 'closet') =>
     ok(
       await call(t, `/api/v1/locations/${home.id}/places`, {
         as: ibrahim,
@@ -1177,14 +1235,14 @@ describe('adding compartments: which places can take them', () => {
     );
 
   it('offers a plain place, with its first own code as {parent}', async () => {
-    const coded = await plain('Coded room');
+    const coded = await plain('Coded closet');
     await give(coded, 'ZB-2');
     await give(coded, 'ZA-1');
     expect(await offerOf(coded)).toEqual({ parentCode: 'ZA-1' });
-    expect(await offerOf(await plain('Bare room'))).toEqual({ parentCode: null });
+    expect(await offerOf(await plain('Bare closet'))).toEqual({ parentCode: null });
   });
 
-  it('does not offer furniture, a rack, a compartment, a floor or Unplaced', async () => {
+  it('does not offer furniture, a rack, a compartment, a floor, a room or Unplaced', async () => {
     const furniture = await shelf();
     const rack = ok(
       await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
@@ -1194,14 +1252,17 @@ describe('adding compartments: which places can take them', () => {
       201,
     ).place as unknown as { id: string };
     const floor = await plain('Upper floor', 'floor');
+    const study = await plain('Study', 'room');
     const compartment = furniture.cells[0]?.id as string;
     expect(await offerOf(furniture.id)).toBeNull();
     expect(await offerOf(rack.id)).toBeNull();
     expect(await offerOf(compartment)).toBeNull();
     expect(await offerOf(floor)).toBeNull();
+    expect(await offerOf(study)).toBeNull();
     expect(await offerOf(home.unplacedId)).toBeNull();
     expect(await offerFor(home.unplacedId)).toEqual({ ok: false, problem: UNPLACED });
     expect(await offerFor(floor)).toEqual({ ok: false, problem: FLOOR });
+    expect(await offerFor(study)).toEqual({ ok: false, problem: ROOM });
     expect(await offerFor(rack.id)).toEqual({ ok: false, problem: RACK });
     expect(await offerFor(furniture.id)).toEqual({ ok: false, problem: FURNITURE });
     expect(await offerFor(compartment)).toEqual({ ok: false, problem: COMPARTMENT });
@@ -1213,7 +1274,7 @@ describe('adding compartments: which places can take them', () => {
     const restored = ok(
       await call(t, `/api/v1/locations/${home.id}/places`, {
         as: ibrahim,
-        body: { name: 'Restored compartment', kindKey: 'room', parentId: await room('Plain room') },
+        body: { name: 'Restored compartment', kindKey: 'zone', parentId: await room('Plain room') },
       }),
       201,
     ).id as string;
@@ -1228,7 +1289,7 @@ describe('adding compartments: which places can take them', () => {
 
   it('does not offer a place that holds a compartment of another piece of furniture', async () => {
     const furniture = await shelf();
-    const host = await plain('Host room');
+    const host = await plain('Host closet');
     // An old row (moved in before #756, when a Move kept the cell) keeps its cell, which would
     // overlap the new grid; the SQL stands in for that Move.
     await own(db, 'UPDATE public.places SET parent_id = $1 WHERE id = $2', [
@@ -1238,7 +1299,7 @@ describe('adding compartments: which places can take them', () => {
     expect(await offerOf(host)).toBeNull();
     expect(await offerFor(host)).toEqual({ ok: false, problem: HOLDS });
     // One in the trash doesn't count: it isn't there.
-    const other = await plain('Other host room');
+    const other = await plain('Other host closet');
     await own(db, 'UPDATE public.places SET parent_id = $1, deleted_at = now() WHERE id = $2', [
       other,
       furniture.cells[1]?.id,
@@ -1246,8 +1307,22 @@ describe('adding compartments: which places can take them', () => {
     expect(await offerOf(other)).toEqual({ parentCode: null });
   });
 
+  it('goes by the kind, not by where it stands: a room made another kind is offered it', async () => {
+    const id = await plain('Cupboard by the door', 'room');
+    const top = await own<{ parent_id: string | null }>(
+      db,
+      'SELECT parent_id FROM public.places WHERE id = $1',
+      [id],
+    );
+    expect(top[0]?.parent_id).toBeNull();
+    expect(await offerOf(id)).toBeNull();
+    await own(db, "UPDATE public.places SET kind_key = 'closet' WHERE id = $1", [id]);
+    // Still at the top of its location, where the map draws it as a room.
+    expect(await offerOf(id)).toEqual({ parentCode: null });
+  });
+
   it('a viewer sees the same offer', async () => {
-    const id = await plain('Viewed room');
+    const id = await plain('Viewed closet');
     expect(await offerOf(id, talia)).toEqual({ parentCode: null });
     expect(await offerOf((await shelf()).id, talia)).toBeNull();
   });
@@ -1266,7 +1341,7 @@ describe('adding compartments to a plain place (#436)', () => {
     call(t, `/api/v1/places/${id}/add-compartments`, { as, body });
   const CUBES = { template: { builtin: 'cube_2x4' } };
 
-  const plain = async (name: string, kindKey = 'room', loc: Loc = home, parentId?: string) =>
+  const plain = async (name: string, kindKey = 'closet', loc: Loc = home, parentId?: string) =>
     ok(
       await call(t, `/api/v1/locations/${loc.id}/places`, {
         as: ibrahim,
@@ -1417,7 +1492,7 @@ describe('adding compartments to a plain place (#436)', () => {
     expect(await codesOf(id)).toEqual(['WC1']);
   });
 
-  it('refuses with the offer’s sentence: 409 for furniture, a rack, a compartment, a floor and Unplaced', async () => {
+  it('refuses with the offer’s sentence: 409 for furniture, a rack, a compartment, a floor, a room and Unplaced', async () => {
     const furniture = await shelf();
     const rack = ok(
       await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
@@ -1431,11 +1506,13 @@ describe('adding compartments to a plain place (#436)', () => {
       201,
     ).place as unknown as { id: string };
     const floor = await plain('Top floor', 'floor');
+    const den = await plain('Den', 'room');
     const cases: [string, string, string][] = [
       ['furniture', furniture.id, ADD_COMPARTMENTS_PROBLEMS.furniture],
       ['rack', rack.id, ADD_COMPARTMENTS_PROBLEMS.rack],
       ['compartment', furniture.cells[0]?.id as string, ADD_COMPARTMENTS_PROBLEMS.compartment],
       ['floor', floor, ADD_COMPARTMENTS_PROBLEMS.floor],
+      ['room', den, ADD_COMPARTMENTS_PROBLEMS.room],
       ['unplaced', home.unplacedId, ADD_COMPARTMENTS_PROBLEMS.unplaced],
     ];
     for (const [what, id, sentence] of cases) {
@@ -1748,7 +1825,7 @@ describe('adding compartments to a plain place (#436)', () => {
   });
 
   it('refuses a code the location’s format rule refuses', async () => {
-    const id = await plain('Ruled cupboard', 'room', garage);
+    const id = await plain('Ruled cupboard', 'closet', garage);
     await give(id, 'GA1', garage);
     await setRule(garage, {
       pattern: 'GA\\d(-F01\\d{2})?',

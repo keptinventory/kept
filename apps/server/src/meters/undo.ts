@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import { notUndoable, registerUndo, type UndoArgs } from '../audit/undo.js';
 import { conflict } from '../http/errors.js';
 import { decimalOut } from './check.js';
@@ -24,6 +25,36 @@ type Before = {
   /** `name` (#183) is absent in events from before 1.14.4. */
   proofs?: { id: string; file_id: string; sort: number; name?: string | null }[];
 };
+
+/**
+ * Undo of a fill's or a service's edit: its reading waits for review again, or no longer does, as
+ * before the edit placed it (D112). The edit's own `reading.update` row, written in the same
+ * request, says what that was; without a change of state there is nothing to put back.
+ */
+export async function undoReadingReview(
+  client: pg.ClientBase,
+  editId: string,
+  readingId: string,
+): Promise<void> {
+  const { rows } = await client.query<{
+    state: Before['state'] | null;
+    review_reason: string | null;
+  }>(
+    `SELECT r.diff #>> '{state,before}' AS state, r.diff #>> '{review_reason,before}' AS review_reason
+       FROM public.audit_events e
+       JOIN public.audit_events r ON r.location_id = e.location_id AND r.request_id = e.request_id
+      WHERE e.id = $1 AND r.action = 'reading.update' AND r.entity_type = 'meter_reading'
+        AND r.entity_id = $2
+      ORDER BY r.id DESC LIMIT 1`,
+    [editId, readingId],
+  );
+  const was = rows[0];
+  if (!was?.state) return;
+  await client.query(
+    'UPDATE public.meter_readings SET state = $2, review_reason = $3 WHERE id = $1',
+    [readingId, was.state, was.review_reason],
+  );
+}
 
 async function undoReadingDelete(args: UndoArgs): Promise<void> {
   const { event, client } = args;

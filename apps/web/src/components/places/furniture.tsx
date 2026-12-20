@@ -330,10 +330,11 @@ export function FurnitureForm({ locationId, parentId, existing, onDone }: Furnit
     onSuccess: async ({ auditEvents }) => {
       await Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: mapKeys.all })]);
       const placeName = furnitureName;
+      const inside = cells.length;
       offerUndo(
         {
           title: t`Added compartments to ${placeName}`,
-          description: plural(cells.length, {
+          description: plural(inside, {
             one: 'With # place inside',
             other: 'With # places inside',
           }),

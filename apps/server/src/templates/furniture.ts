@@ -406,6 +406,22 @@ type Moved = { things: Relocation[]; places: PlaceRelocation[] };
  */
 async function applyImage(w: Writer, now: Image, target: Image): Promise<Moved> {
   const { client } = w;
+  // A place back from the trash that has compartments of its own by now is no compartment here: it
+  // comes back as a plain place inside, as a Restore brings it back (freeStrandedCells, #436). The
+  // target says so too, for the event the caller records.
+  const returning = Object.entries(target.places)
+    .filter(([id, p]) => p.live && p.cell && now.places[id]?.live === false)
+    .map(([id]) => id);
+  if (returning.length > 0) {
+    const { rows } = await client.query<{ id: string }>(
+      'SELECT id FROM public.places WHERE id = ANY ($1::uuid[]) AND layout IS NOT NULL',
+      [returning],
+    );
+    for (const { id } of rows) {
+      const p = target.places[id];
+      if (p) target.places[id] = { ...p, cell: null };
+    }
+  }
   if (!same(now.layout, target.layout)) {
     // A layout without a key is no layout (#436): the place Add compartments made furniture goes
     // back to a plain place, whose `layout` is NULL, not `{}` (imageNow reads NULL as `{}`).
@@ -769,11 +785,13 @@ export async function splitFurnitureCompartment(
   const grid = gridOf(f.layout);
   const { survivor, pieces } = splitCompartment(one, grid);
   const patterns = patternsOf(f);
-  // A recorded part comes back as the same place while it is still in the trash here.
+  // A recorded part comes back as the same place while it is still in the trash here, unless it
+  // took compartments of its own since: then its cell gets a new compartment.
   const wanted = pieces.flatMap((p) => (p.part ? [p.part.placeId] : []));
   const { rows: trashed } = await c.client.query<{ id: string }>(
     `SELECT id FROM public.places
-      WHERE id = ANY ($1::uuid[]) AND parent_id = $2 AND deleted_at IS NOT NULL FOR UPDATE`,
+      WHERE id = ANY ($1::uuid[]) AND parent_id = $2 AND deleted_at IS NOT NULL
+        AND layout IS NULL FOR UPDATE`,
     [wanted, f.place.id],
   );
   const back = new Set(trashed.map((r) => r.id));
