@@ -44,7 +44,7 @@ nią szkice, które powstały:
 
 - **Nowe przedmioty**: każdy to szkic w tym pomieszczeniu, z własnym zdjęciem, nazwą, marką,
   modelem, kolorem i typem uzupełnionymi tam, gdzie zdjęcie je pokazało. Akceptuj, edytuj albo
-  odrzucaj je jak każdy szkic albo kliknij **Zaakceptuj nazwy** dla całej partii. Szkic, który
+  usuwaj je jak każdy szkic albo kliknij **Zaakceptuj nazwy** dla całej partii. Szkic, który
   wygląda jak przedmiot, który już masz, jest oznaczony jako prawdopodobny duplikat.
 - **Meble do przechowywania** (półki, regały, szafki, szafy, komody): przycisk **Dodaj jako
   miejsce** zamienia każdy z nich w miejsce w tym pomieszczeniu, żeby dało się w nim coś trzymać.
@@ -59,7 +59,7 @@ nią szkice, które powstały:
 Ludzie, zwierzęta i samo pomieszczenie (ściany, podłogi, okna, drzwi, elementy wyposażenia) nigdy
 nie są wypisywane, a z żadnego zdjęcia nie jest wycinana osoba.
 
-**Gotowe** zamyka kartę. **Odrzuć** porzuca zdjęcia. Gdy żadnego zdjęcia nie udało się odczytać,
+**Gotowe** zamyka kartę. **Usuń** usuwa zdjęcia. Gdy żadnego zdjęcia nie udało się odczytać,
 **Spróbuj ponownie** odczytuje je jeszcze raz. Przed kliknięciem **Gotowe** możesz wybrać
 **Zachowaj jako główne** przy jednym zdjęciu: zostanie ono przy pomieszczeniu (albo pudełku) jako
 zdjęcie główne, nawet tam, gdzie pełne zdjęcia są usuwane. Gdy lokalizacja usuwa zdjęcia
@@ -91,7 +91,7 @@ zostaną odczytane, gdy AI znów zacznie działać. Każde wywołanie widać w *
 - Dostawca dostaje to samo co przy każdym dodawaniu: kopię każdego zdjęcia bez danych o
   lokalizacji i aparacie oraz stałe instrukcje.
 - **Pełne zdjęcia pomieszczenia są usuwane, gdy zamkniesz kartę pomieszczenia** („Gotowe” lub
-  „Odrzuć”), oprócz jednego, które zachowasz jako zdjęcie główne. Każdy szkic zachowuje tylko
+  „Usuń”), oprócz jednego, które zachowasz jako zdjęcie główne. Każdy szkic zachowuje tylko
   swoje wycięte zdjęcie.
 - **Dopóki karta pomieszczenia jest otwarta, jej zdjęcia widzą tylko osoby, które ją
   przeglądają**: właściciele, administratorzy i członkowie lokalizacji. Przeglądający nie widzą ich

@@ -150,6 +150,37 @@ serwerowa też jest meblem, mierzonym w jednostkach rack ([Szafy rack](#szafy-ra
   do kosza**. Pudełko przenosi się w całości, z zawartością. Miejsce dodane do mebla ręcznie
   liczy się jako coś w nim. **Cofnij** w komunikacie odkłada każdy przedmiot do jego przegródki. Kodów mebla i przegródek można od razu użyć ponownie; **Przywróć** lub **Cofnij** odzyskuje każdy z nich, chyba że coś innego już go ma.
 
+### Dodawanie przegródek do miejsca
+
+Półka, szafka lub komoda dodana jako zwykłe miejsce może dostać przegródki później, bez tworzenia
+jej od nowa.
+
+- **Dodaj przegródki…** jest w menu **Zarządzaj** na stronie miejsca, które nie ma przegródek.
+  Wypełnij formularz tak jak przy **Mebel z przegródkami…**: szablon, jak mebel stoi, liczba półek
+  lub szuflad, nazwy i kody przegródek. Nie ma pytania o nazwę ani o miejsce nadrzędne: chodzi o to
+  miejsce.
+- Miejsce zachowuje nazwę, rodzaj, kody, etykietę, zdjęcie i zawartość, i nic się nie przenosi.
+  Przegródki powstają w nim.
+- `{parent}` w nazwie lub wzorcu kodów to pierwszy własny kod miejsca. Miejsce bez kodu nie może
+  użyć `{parent}` w polach **Nazwy przegródek** ani **Kody przegródek (opcjonalnie)**: Kept o tym
+  mówi i niczego nie tworzy. Użyj wzorca bez `{parent}`, a jeśli nie chcesz kodów, zostaw je puste.
+- Przy **Własna kolejność** nowe przegródki trafiają za miejsca, które już w nim są. Przy **Od A do
+  Z** są sortowane razem z nimi.
+- **Cofnij** usuwa przegródki z powrotem, o ile od tego czasu nic do nich nie włożono ani nic w nich
+  nie zmieniono: żadnego przedmiotu ani miejsca w środku, nowej nazwy, kodu ani innej kolejności.
+  Cofnięcie jest odrzucane, gdy mebel obrócono, jego przegródki scalono lub podzielono albo
+  zmieniono jego rozkład, a także po **Wydrukuj etykiety dla wszystkiego tutaj**, bo to nadaje przegródkom krótkie
+  identyfikatory. Zmiana nazwy lub przeniesienie samego miejsca w tym nie przeszkadza. Potem miejsce
+  jest znowu zwykłym miejscem i ponownie proponuje **Dodaj przegródki…**; **Przywróć** w koszu
+  przywraca przegródki jako zwykłe miejsca w nim, z ich kodami, chyba że coś innego już któryś ma.
+- **Gdzie tej opcji nie ma:** aplikacja nie pokazuje **Dodaj przegródki…** przy meblu, który ma już
+  przegródki (zmień zamiast tego jego rozkład), szafie rack, przegródce, Bez miejsca, piętrze ani
+  miejscu, w którym nadal są przegródki innego mebla, zostawione tam przez starszą wersję przy
+  przenoszeniu lub scalaniu (najpierw je stamtąd przenieś). Na bezpośrednie żądanie, przez API lub
+  aplikację AI, Kept odrzuca każdy z tych przypadków z osobnym wyjaśnieniem.
+- **Aplikacje AI** robią to przez `update_place` z `template`
+  ([klienci MCP](/pl/users/mcp-clients/#narzędzia)).
+
 ### Obracanie mebli
 
 **Obróć…** na stronie mebla, dla regału z przegródkami, który nie jest kwadratowy.
@@ -182,24 +213,28 @@ Wkładka do regału albo wyjęta półka zamienia dwie lub więcej przegródek w
   wzorzec kodów, udostępnione wybranym lokalizacjom. Tworzą je właściciele i administratorzy;
   używać ich może każdy, kto może dodawać miejsca.
 - **Obrazek, link i wymiary szablonu:** szablon może mieć obrazek (zdjęcie produktu lub rysunek), link do produktu i wymiary zewnętrzne w centymetrach. Meble z niego utworzone pokazują ten obrazek z oznaczeniem **Z szablonu**, dopóki nie dostaną własnego zdjęcia. **Kopiuj** przy szablonie otwiera formularz wypełniony jego wartościami i obrazkiem, z nazwą „… (kopia)”; przy nowym szablonie **Zacznij od** pozwala wyjść od wbudowanego szablonu lub jednego z Twoich.
-- **Aplikacje AI** potrafią to samo: `create_place` przyjmuje `template`, a `update_place` – `turn`
-  lub `layout` ([klienci MCP](/pl/users/mcp-clients/#narzędzia)); tam zmiana rozkładu tylko dodaje i nie usuwa żadnej przegródki. Scalanie i dzielenie są dostępne tylko w aplikacji. `list_place_templates` wymienia szablony wbudowane i Twoje, `create_place_template` tworzy szablon albo kopiuje go przez `from`, a `update_place_template` go zmienia; `create_place` przyjmuje też szablon po nazwie.
+- **Aplikacje AI** potrafią to samo: `create_place` przyjmuje `template`, a `update_place` –
+  `template`, `turn` lub `layout` ([klienci MCP](/pl/users/mcp-clients/#narzędzia)); tam zmiana rozkładu tylko dodaje i nie usuwa żadnej przegródki. Scalanie i dzielenie są dostępne tylko w aplikacji. `list_place_templates` wymienia szablony wbudowane i Twoje, `create_place_template` tworzy szablon albo kopiuje go przez `from`, a `update_place_template` go zmienia; `create_place` przyjmuje też szablon po nazwie.
 
 ### Zmiana rozkładu
 
 **Zmień rozkład…** na stronie mebla, gdy regał z przegródkami dostaje kolejny rząd, regał na książki
 traci półkę albo przegródki zamieniają się w szuflady.
 
-- **Rodzaj przegródek**: **Siatka**, **Półki** lub **Szuflady**. Półki i szuflady to jedna kolumna,
+- **Rodzaj przegródek**: **Kostki**, **Półki** lub **Szuflady**. Półki i szuflady to jedna kolumna,
   więc przejście z przegródek na szuflady zostawia jedną ich kolumnę.
 - **Rozmiar:** przegródki **W poziomie** i **W pionie** albo liczba półek lub szuflad, tak jak mebel
   teraz stoi.
-- **Nowe rzędy**: **Na dole** lub **Na górze**, a nowe kolumny **Po prawej** lub **Po lewej**. Gdy
-  mebel się zmniejsza, rzędy i kolumny znikają z tej samej strony.
+- **Nowe rzędy**: **Na dole** lub **Na górze**, a **Nowe kolumny**: **Po prawej** lub **Po lewej**;
+  przy półkach i szufladach ta opcja nazywa się **Nowe**. Gdy mebel się zmniejsza, ten sam wybór to
+  **Usunięte rzędy** i **Usunięte kolumny** albo **Usunięte** przy półkach i szufladach: znikają z
+  wybranej strony.
 - Pytanie **Przegródki mebla** pada za każdym razem, jak przy obracaniu. **Zmień numerację** liczy
   przegródki znowu od lewego górnego rogu, każdą z numerem, nazwą i kodem miejsca, w którym teraz
   stoi; kod, którego miejsce zniknęło, zostaje zwolniony. **Zachowaj kody** zachowuje każdy numer,
-  nazwę i kod, a nowe przegródki numeruje po nich.
+  nazwę i kod, a nowe przegródki numeruje po nich i po tych, które trafiły do kosza osobno.
+  **Zmień numerację** nie liczy tego, co jest w koszu, więc przywrócenie takiej przegródki później
+  może powtórzyć nazwę.
 - Arkusz pokazuje siatkę po zmianie, nowe przegródki oznaczone jako **Nowa** oraz to, co zostanie
   **Usunięte**, z zawartością każdej przegródki. Cięcie przez scaloną przegródkę jest odrzucane:
   najpierw ją podziel.
@@ -210,6 +245,12 @@ traci półkę albo przegródki zamieniają się w szuflady.
   nic się w meblu od tego czasu nie zmieniło.
 - **Przywróć** w koszu przywraca usuniętą przegródkę jako zwykłe miejsce w meblu, a nie do jego
   siatki; **Cofnij** wstawia ją z powrotem do siatki.
+- **Przegródka przeniesiona do kosza osobno** zachowuje swoje miejsce w siatce: zmiana rozkładu albo
+  obrót przesuwa ją razem z jej rzędem i kolumną, a **Przywróć** lub **Cofnij** wstawia ją tam z
+  powrotem. Jeśli jej rząd lub kolumna zniknęły albo jej miejsce jest zajęte, wraca jako zwykłe
+  miejsce w meblu.
+- **Przegródka przeniesiona do innego miejsca** opuszcza siatkę i jest tam zwykłym miejscem.
+  **Cofnij** wstawia ją tam, gdzie była, jeśli to miejsce jest nadal wolne.
 
 ### Szafy rack
 
@@ -360,14 +401,14 @@ pokazać. To Twoje własne ustawienie: nikt inny nie widzi zmiany.
 - **Eksportuj moje dane** obejmuje pierwszą inną lokalizację, której jesteś właścicielem, a
   Osobiste zostaje w **Eksportuj lokalizację**. Jeśli nie masz innej własnej lokalizacji, obejmuje
   Osobiste.
-- **Twój osobisty klucz AI** płaci też za lokalizację, której jesteś właścicielem i której używasz
-  sam, gdy konto tej lokalizacji nie ma własnego klucza. Nigdy nie płaci za lokalizację
+- **Twój osobisty klucz AI** płaci też za lokalizację, której jesteś właścicielem i z której korzystasz
+  tylko Ty, gdy konto tej lokalizacji nie ma własnego klucza. Nigdy nie płaci za lokalizację
   udostępnioną.
 - **Asystent** pomija Osobiste, chyba że otworzysz go z Osobiste. **Połączenia** (tokeny osobiste i
   połączone aplikacje) zachowują przyznane im lokalizacje, ukryte czy nie.
 
 Nie możesz jej ukryć, dopóki to Twoja jedyna lokalizacja. Jeśli później stanie się Twoją jedyną
-lokalizacją (odejdziesz, zostaniesz usunięty, inna lokalizacja zostanie usunięta), sama znowu się
+lokalizacją (odejdziesz, ktoś Cię usunie, inna lokalizacja zostanie usunięta), sama znowu się
 pokaże i ukryje się ponownie, gdy będziesz mieć inną.
 
 ## Zobacz też

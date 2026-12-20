@@ -25,9 +25,9 @@ modułu.
   rodzaju lokalizacji.
 - **[Meble z przegródkami](/pl/users/locations/#meble-z-przegródkami)**: regał z
   przegródkami albo komoda, a każda przegródka to osobne miejsce. Obróć mebel na bok, zmień jego
-  rozkład, scal albo podziel przegródki; ich etykiety dalej działają. Twoje własne szablony mają
-  obrazek, link do produktu i wymiary zewnętrzne; skopiuj któryś albo pozwól, żeby zrobiła go
-  aplikacja AI.
+  rozkład, scal albo podziel przegródki; ich etykiety dalej działają. Przegródki możesz też dodać do
+  miejsca, które już masz. Twoje własne szablony mają obrazek, link do produktu i wymiary
+  zewnętrzne; skopiuj któryś albo pozwól, żeby zrobiła go aplikacja AI.
 - **[Szafy rack](/pl/users/locations/#szafy-rack)**: szafa serwerowa w jednostkach rack (U), z tym, co
   stoi w której jednostce, na jej stronie i na mapie. Dwa urządzenia w jednej jednostce albo coś
   powyżej szczytu szafy zostaną odrzucone. Przesuwaj sprzęt, przeciągając go albo klawiaturą,
@@ -50,7 +50,7 @@ modułu.
   edytować je jeden po drugim.
 - **[Zdjęcia, paragony, instrukcje i gwarancje](/pl/users/photos-paperwork/)**: przy każdym
   przedmiocie, z biblioteką dokumentów; pliki mają nazwę, którą wybierzesz; samodzielnie wybierasz zdjęcie
-  okładki i kolejność. Moduł: Paragony i gwarancje, Dokumenty.
+  główne i kolejność. Moduł: Paragony i gwarancje, Dokumenty.
 - **[Upuść, żeby dodać](/pl/users/photos-paperwork/)**: przeciągnij zdjęcia i pliki na stronę
   przedmiotu; zdjęcia trafiają do jego zdjęć, inne pliki do Dokumentów.
 - **[Zakupy](/pl/users/things/)**: kiedy i gdzie przedmiot został kupiony, cena, suma i podatek z
@@ -58,7 +58,7 @@ modułu.
 - **[Twoja kolejność](/pl/users/locations/)**: ułóż miejsca wewnątrz miejsca i piętra lokalizacji
   w wybranej kolejności: przeciągnij je albo użyj strzałek w górę i w dół obok każdego z nich. Mapa
   układa piętra w tej kolejności.
-- **[Zdjęcia okładki miejsc](/pl/users/locations/)**: pomieszczenie, mebel albo przegródka
+- **[Zdjęcia główne miejsc](/pl/users/locations/)**: pomieszczenie, mebel albo przegródka
   pokazuje własne zdjęcie w siatce, w wyszukiwaniu i na mapie.
 - **[Zdjęcia pomieszczeń](/pl/users/room-photos/)**: sfotografuj pomieszczenie, szafkę albo półkę;
   Kept wypisze, co w nich jest, jako szkice do potwierdzenia. Wymaga dostawcy AI.
@@ -80,8 +80,8 @@ modułu.
 - **[Krótkie identyfikatory i etykiety](/pl/users/short-ids/)**: krótki identyfikator i kod QR na
   każdym pudełku; zeskanuj go, żeby je otworzyć. Rolki do etykieciarki albo arkusze biurowe. Kod
   QR zawiera link albo opcję **Tylko kod**, czyli mniejszy kod QR na małe etykiety, który czyta
-  skaner Kept. Własne szablony arkuszy i kalibracja drukarki ze stroną testową. **Drukuj miejsce**
-  można wyłączyć dla przedmiotów, które często zmieniają miejsce. Moduł: Etykiety i kody QR.
+  skaner Kept. Własne szablony arkuszy i kalibracja drukarki ze stroną testową. **Drukuj
+  miejsce na etykiecie** można wyłączyć dla przedmiotów, które często zmieniają miejsce. Moduł: Etykiety i kody QR.
 - **[Drukowanie przez webhook](/pl/users/label-webhook/)**: **Drukuj** wysyła dane etykiety na
   skonfigurowany przez Ciebie adres, np. do skryptu, który obsługuje Twoją drukarkę, zamiast
   otwierać okno drukowania przeglądarki. Jedna etykieta na wydruk. Moduł: Etykiety i kody QR.
@@ -108,9 +108,11 @@ modułu.
   które wybierze. Moduł: Przypomnienia.
 - **Zapasy**: minimum dla każdego przedmiotu; dostajesz wiadomość, gdy zapas
   spada. Moduł: Zapasy.
-- **[Pojazdy i maszyny](/pl/users/vehicles/)**: odczyty, serwisy, paliwo i koszty eksploatacji.
+- **[Pojazdy i maszyny](/pl/users/vehicles/)**: odczyty, serwisy, paliwo (zapisane tankowanie
+  można edytować) i koszty eksploatacji.
   Liczniki przebiegu w km albo mi, z opcją Zmień jednostkę, żeby zmienić opis odczytów albo je
-  przeliczyć. Moduł: Pojazdy, Paliwo.
+  przeliczyć. Aplikacja AI też zapisze tankowanie: stację, kiedy to było, pominięte tankowanie i
+  notatkę ([`log_fuel`](/pl/users/mcp-clients/#narzędzia)). Moduł: Pojazdy, Paliwo.
 - **Hasła i kody**: pola tajne, ukryte, dopóki nie odsłoni ich ktoś uprawniony, a każde
   odsłonięcie jest zapisywane. Moduł: Hasła i kody.
 - **[Protokoły stanu](/pl/users/condition-reports/)**: wprowadzenie się i wyprowadzka,
@@ -131,7 +133,7 @@ modułu.
   jeden Kept pod [więcej niż jednym adresem](/pl/install/home-network/#więcej-niż-jeden-adres), np.
   nazwą w sieci LAN i nazwą w Tailscale.
 - **Języki**: angielski, arabski (od prawej do lewej), chiński uproszczony, francuski, hiszpański,
-  niemiecki, ukraiński, wietnamski i włoski; zacznij pisać, żeby znaleźć swój w wyborze języka, i
+  niemiecki, polski, ukraiński, wietnamski i włoski; zacznij pisać, żeby znaleźć swój w wyborze języka, i
   wybierz region niezależnie od języka dla dat, liczb i kwot (angielski z `10.11.2026` i
   `1.234,50` dla Niemiec), zapisany na Twoim koncie, żeby e-maile, przypomnienia i pliki PDF się do
   niego stosowały; albo wybierz format daty. Kwoty i inne liczby są odczytywane tak, jak zapisuje je

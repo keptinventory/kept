@@ -34,10 +34,10 @@ dodać do zakładek albo zapisać jako widok.
 | Przeniesione tutaj | Znalezione gdzie indziej i przeniesione tutaj |
 | Oznaczone jako „nie ma tu” | Wybrane w podsumowaniu |
 | Pożyczone komuś, W naprawie, W koszu | Nigdy nie brakuje: są gdzie indziej z powodu, który Kept zna |
-| Bez inwentaryzacji: Tylna półka | W obszarze, którego nikt nie policzył (patrz niżej) |
+| Niepoliczone: Tylna półka | W obszarze, którego nikt nie policzył (patrz niżej) |
 
-Przedmiot przeniesiony do kosza po inwentaryzacji nadal jest widoczny, z oznaczeniem **Data
-przeniesienia do kosza**.
+Przedmiot przeniesiony do kosza po inwentaryzacji nadal jest widoczny, z oznaczeniem **W
+koszu**.
 
 **Eksportuj CSV** zapisuje inwentaryzację jako arkusz: przedmiot, krótki identyfikator, gdzie
 miał być, wynik, ile znaleziono z ilu i gdzie jest teraz.
@@ -56,7 +56,7 @@ tak je zachowuje.
 Inwentaryzacja miejsca, w którym są inne miejsca (albo całej lokalizacji), ma **obszary**: samo
 miejsce i każde miejsce w środku. Obszar, w którym niczego nie odczytano, trafia do grupy **Niepoliczone**:
 jego przedmioty są wypisane pod „Niepoliczone: Tylna półka”, a nie pod „Brakuje”. Jeśli
-po sprawdzeniu tych przedmiotów naprawdę tam nie ma, stuknij **Sprawdzone**: trafią do „Brakuje”.
+po sprawdzeniu okaże się, że tych przedmiotów naprawdę tam nie ma, stuknij **Sprawdzone**: trafią do „Brakuje”.
 
 ## Liczenie w sztukach
 

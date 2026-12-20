@@ -36,8 +36,10 @@ przez link do pobrania. [Raporty](/pl/users/reports/)
 
 **Przegródka**: miejsce wewnątrz mebla utworzonego z szablonu miejsca: przegródka regału, półka
 albo szuflada, z własną nazwą, etykietą i, jeśli chcesz, własnym kodem. Sąsiednie przegródki można
-scalić w jedną i znowu podzielić.
-[Meble z przegródkami](/pl/users/locations/#meble-z-przegródkami)
+scalić w jedną i znowu podzielić. Powstają razem z meblem albo są dodawane później do miejsca, które
+ich nie ma.
+[Meble z przegródkami](/pl/users/locations/#meble-z-przegródkami),
+[Dodawanie przegródek do miejsca](/pl/users/locations/#dodawanie-przegródek-do-miejsca)
 
 **Protokół stanu**: zapis tego, w jakim stanie był wynajmowany dom w dniu wprowadzenia się i w dniu
 wyprowadzki, na wypadek sporu o kaucję. [Protokoły stanu](/pl/users/condition-reports/)
@@ -55,7 +57,7 @@ brakowało. Nazywana też spisem z natury.
 
 ## D
 
-**Szkic**: przedmiot, który Dodawanie zapisało bez nazwy i który nie został jeszcze zaakceptowany. Czeka w Odebranych, aż zostanie zaakceptowany albo odrzucony. [Dodawanie i Odebrane](/pl/users/everyday-use/#dodawanie-i-odebrane)
+**Szkic**: przedmiot, który Dodawanie zapisało bez nazwy i który nie został jeszcze zaakceptowany. Czeka w Odebranych, aż zostanie zaakceptowany albo usunięty. [Dodawanie i Odebrane](/pl/users/everyday-use/#dodawanie-i-odebrane)
 
 ## F
 
@@ -158,7 +160,8 @@ szuflada. Pudełko to pojemnik, nie miejsce.
 **Szablon miejsca**: mebel i jego przegródki jako jeden przepis: układ (przegródki w poziomie i w
 pionie, półki albo szuflady), rodzaje, nazwy i wzór kodów. Kept ma regały z przegródkami, regał na
 książki, komodę i regał; konto dodaje własne w sekcji
-**Ustawienia → Konto → Szablony → Meble**.
+**Ustawienia → Konto → Szablony → Meble**. Tworzy nowy mebel albo dodaje przegródki do miejsca,
+które już istnieje.
 [Meble z przegródkami](/pl/users/locations/#meble-z-przegródkami)
 
 **Wariant**: zestaw modułów, z którym startuje lokalizacja: Podstawowy, Domowy albo Pełny.

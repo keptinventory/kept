@@ -4,7 +4,7 @@ description: Powiąż przedmiot lub miejsce z jego paragonami, instrukcjami i ka
 ---
 
 Jeśli trzymasz dokumenty w [Paperless-ngx](https://docs.paperless-ngx.com/), Kept może powiązać
-przedmiot z jego dokumentami tam, zamiast żebyś wgrywał je drugi raz. Wiertarka pokazuje swój
+przedmiot z jego dokumentami tam, bez wgrywania ich drugi raz. Wiertarka pokazuje swój
 paragon i instrukcję; kuchnia pokazuje fakturę za lodówkę.
 
 Opcjonalnie: tylko jeśli już używasz Paperless-ngx. Bez niego Kept działa tak samo.

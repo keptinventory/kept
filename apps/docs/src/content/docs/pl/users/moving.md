@@ -107,7 +107,7 @@ pudełka oraz to, których wciąż brakuje.
 | Rozpoczynać przeprowadzkę, dodawać pudełka, pakować, oznaczać i rozpakowywać | | Tak | Tak |
 | Usuwać przeprowadzkę (jej pudełka zostają jako pudełka) | | Tak | Tak |
 
-Rozpakowanie do innej lokalizacji wymaga, żebyś mógł też dodawać tam przedmioty. Każda zmiana jest
+Rozpakowanie do innej lokalizacji wymaga uprawnień do dodawania tam przedmiotów. Każda zmiana jest
 w historii pudełka i w aktywności lokalizacji.
 
 Eksport Kept zawiera też przeprowadzki: numer każdego pudełka, jego stan i pomieszczenie docelowe,

@@ -86,8 +86,8 @@ wtedy, gdy ta osoba się zgodzi.
   przycisku **Galeria** w sekcji **Dodawanie**.
 - **Skróty**: przytrzymaj ikonę zainstalowanej aplikacji na Androidzie (albo kliknij ją prawym
   przyciskiem na komputerze), a zobaczysz **Scan** i **Scan session**, które od razu otwierają
-  skaner. Na Androidzie skrót można przeciągnąć na ekran główny jako osobną ikonę. Gdy jesteś
-  wylogowany, najpierw się logujesz, a potem trafiasz do skanera. Ich nazwy zostają po angielsku,
+  skaner. Na Androidzie skrót można przeciągnąć na ekran główny jako osobną ikonę. Po
+  wylogowaniu najpierw się logujesz, a potem trafiasz do skanera. Ich nazwy zostają po angielsku,
   niezależnie od Twojego języka. iPhone nie oferuje skrótów dla aplikacji internetowych.
 - **Skanuj** czyta etykiety Kept i kody kreskowe produktów, także offline, z kopii na telefonie,
   oraz kody Data Matrix, Code 39, Code 93, ITF, Codabar, PDF417 i Aztec; numer seryjny albo numer

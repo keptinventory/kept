@@ -58,14 +58,14 @@ kod QR, który łatwiej się drukuje i skanuje na małych etykietach. Etykietę 
 tylko skaner Kept; aparat telefonu pokaże sam tekst. Etykiety obu rodzajów nadal działają, a wybór
 jest zapamiętywany w tej przeglądarce, tak jak nośnik.
 
-**Drukuj miejsce**, domyślnie włączone: miejsce pod nazwą na każdej etykiecie, np. „Garaż › Półka
+**Drukuj miejsce na etykiecie**, domyślnie włączone: miejsce pod nazwą na każdej etykiecie, np. „Garaż › Półka
 2”. Odznacz je dla przedmiotów, które się przemieszczają, żeby żadna etykieta nie pokazywała
 starego miejsca: nazwa dostaje wtedy więcej miejsca, a zeskanowanie etykiety pokaże, gdzie
 przedmiot jest teraz. Wybór jest zapamiętywany w tej przeglądarce, tak jak nośnik, a widok wydruku
 ma to samo pole wyboru, więc możesz go zmienić, gdy drukujesz serię ponownie albo otwierasz ją w
 innej przeglądarce. Już wydrukowane etykiety się nie zmieniają. [Webhook
 etykiet](/pl/users/label-webhook/) zawsze wysyła miejsce, niezależnie od ustawienia
-**Drukuj miejsce**; to szablon odbiorcy decyduje, czy je wydrukować.
+**Drukuj miejsce na etykiecie**; to szablon odbiorcy decyduje, czy je wydrukować.
 
 ### Własne arkusze
 

@@ -81,7 +81,7 @@ Jeden POST na wydruk, w formacie JSON. Przedmiot i pojemnik mają ten sam kszta�
 | `url` | Strona przedmiotu albo miejsca w Kept |
 | `own_codes` | Twoje własne kody na nim, alfabetycznie; puste, jeśli ich nie ma |
 | `name` | Jego nazwa |
-| `path` | Gdzie jest: najpierw nazwa lokalizacji, potem miejsca i pojemniki nad nim. Wysyłane zawsze, niezależnie od ustawienia **Drukuj miejsce**; to Twój szablon decyduje, czy to wydrukować |
+| `path` | Gdzie jest: najpierw nazwa lokalizacji, potem miejsca i pojemniki nad nim. Wysyłane zawsze, niezależnie od ustawienia **Drukuj miejsce na etykiecie**; to Twój szablon decyduje, czy to wydrukować |
 | `location` | `id` i `name` lokalizacji |
 | `copies` | Ile kopii wydrukować, od 1 do 99 |
 | `params` | Ustawione przez Ciebie parametry, bez zmian; `{}`, jeśli ich nie ma |

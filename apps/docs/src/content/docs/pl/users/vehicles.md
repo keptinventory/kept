@@ -36,7 +36,7 @@ notatkami.
   harmonogramy, które wykonał, liczą się od poprzedniego serwisu.
 - Kto może: osoba, która go zapisała, oraz właściciel i administratorzy lokalizacji. Przeglądający
   może go otworzyć, ale nie zmienić.
-- Faktura, która jest jeszcze odczytywana, to **szkic**: **Dokończ zapisywanie** albo **Odrzuć
+- Faktura, która jest jeszcze odczytywana, to **szkic**: **Dokończ zapisywanie** albo **Usuń
   szkic**.
 
 ## Z zapasu
@@ -83,6 +83,17 @@ paragon z dystrybutora, notatka i stacja – nowa stacja trafia do Twoich sprzed
 **Pominięto poprzednie tankowanie** oznacza lukę, żeby zużycie się zgadzało: zużycie liczy się od
 jednego tankowania do pełna do następnego i pokazuje się znowu po dwóch tankowaniach do pełna z
 odczytami przebiegu.
+
+Każde tankowanie na liście ma **Edytuj** i **Usuń** (na telefonie w menu **Więcej**), dla osoby,
+która je zapisała, oraz dla właściciela i administratorów lokalizacji:
+
+- **Edytuj** otwiera ten sam formularz, wypełniony. Zapisanie zmienia tylko zmienione pola i
+  proponuje **Cofnij**. Przebieg można poprawić, ale nie wyczyścić; jego zdjęcie zostaje bez zmian.
+- **Usuń** najpierw pyta, potem proponuje **Cofnij**. Odczyt przebiegu z tego tankowania znika razem
+  z nim.
+
+Asystent i klienty MCP mogą zapisać tankowanie w ten sam sposób (`log_fuel`): ze stacją, czasem,
+pominiętym tankowaniem i notatką.
 
 ## Jednostki
 

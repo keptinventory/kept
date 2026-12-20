@@ -68,9 +68,9 @@ kończysz je w Odebranych.
 3. **Sprawdź jego pola.** Szkic bez nazwy widać jako **Przedmiot bez nazwy**: kliknij **Edytuj**,
    wpisz nazwę, a potem **Zapisz**. Wartości, które AI odczytało, ale nie wpisało, czekają jako
    sugestie: przy każdej wybierz **Potwierdź** albo **Odrzuć**. **Przenieś** i **Ustaw typ**
-   poprawiają miejsce i typ; na telefonie te opcje oraz **Odrzuć** są w menu **Więcej**.
-4. **Zaakceptuj** albo **Odrzuć**. **Zaakceptuj** kończy dodawanie, gdy przedmiot ma nazwę, a każda
-   sugestia jest potwierdzona albo odrzucona; **Zapisz** po **Edytuj** też je kończy. **Odrzuć**
+   poprawiają miejsce i typ; na telefonie te opcje oraz **Usuń** są w menu **Więcej**.
+4. **Zaakceptuj** albo **Usuń**. **Zaakceptuj** kończy dodawanie, gdy przedmiot ma nazwę, a każda
+   sugestia jest potwierdzona albo odrzucona; **Zapisz** po **Edytuj** też je kończy. **Usuń**
    przenosi przedmiot razem ze zdjęciami do kosza, skąd można go przywrócić przez 30 dni.
 
 Żeby skończyć kilka naraz, zaznacz je, a potem wybierz **Zaakceptuj nazwy**. Szkice bez nazwy albo z
@@ -82,7 +82,7 @@ wartościami do potwierdzenia zostają do Twojego przejrzenia.
 może dodawać przedmioty jako szkice przez `draft_thing`, zamiast dodawać je od razu. Każdy taki
 szkic czeka w Odebranych jak przedmiot z Dodawania, z linijką o tym, które połączenie go dodało, oraz
 ze sklepem, datą, ceną i notatkami, które aplikacja odczytała. Sprawdź je, a potem wybierz
-**Zaakceptuj**, żeby dodać przedmiot razem z zakupem, albo **Odrzuć**. Dopóki go nie zaakceptujesz,
+**Zaakceptuj**, żeby dodać przedmiot razem z zakupem, albo **Usuń**. Dopóki go nie zaakceptujesz,
 jego zakup nie jest liczony na ekranie **Statystyki**. Karta wymienia też inne ustawione pola, np.
 ilość, rozmiar, datę ważności czy tagi, i prowadzi do strony przedmiotu, gdzie są pola właściwe dla
 jego typu. Gwarancja, pożyczenie albo harmonogram dodane do szkicu nie pojawiają się jako należne i

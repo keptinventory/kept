@@ -51,8 +51,9 @@ i instrukcje w pomieszczeniu nazywasz tak samo.
 - **Tryby dodawania** (Przedmiot, Paragon, Etykieta, Odczyt): gdy AI jest podłączone, paragon
   uzupełnia zakup, etykieta uzupełnia markę, model i numer seryjny, a proponowane wartości czekają
   w sekcji **Odebrane** na Twoją akceptację. Ceny, daty i numery seryjne nigdy nie są akceptowane za
-  Ciebie. Paragon w Odebranych można zamiast tego odrzucić: jeśli jego zakup nie został jeszcze
-  potwierdzony, jego zdjęcia i to, co z nich odczytano, zostaną usunięte, i nie da się tego cofnąć.
+  Ciebie. Paragon w Odebranych można zamiast tego usunąć: jego zdjęcia i to, co z nich
+  odczytano, zostaną usunięte, i nie da się tego cofnąć. Zakup, który został już potwierdzony,
+  zostaje bez zmian, razem ze swoimi zdjęciami.
 - **Poczta przychodząca** (Ustawienia lokalizacji → Poczta przychodząca, właściciele i
   administratorzy): Kept co 10 minut sprawdza przez IMAP jeden folder skrzynki, którą już masz.
   Zdjęcia i pliki PDF z każdej wiadomości, albo jej treść, gdy ich nie ma, stają się szkicem

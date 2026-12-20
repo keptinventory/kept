@@ -41,7 +41,7 @@ kroki:
 |---|---|
 | **Przełącz Kept na HTTPS** | Widzi go administrator serwera, dopóki Kept działa po zwykłym HTTP. Telefony blokują przez HTTP aparat, instalację Kept, powiadomienia push i lokalizację. Zobacz [HTTPS](/pl/install/https/). |
 | **Utwórz swój pierwszy dom** | Lokalizacja, opisana niżej. |
-| **Dodaj 3 przedmioty** | Kilka takich, których szkoda byłoby zgubić. |
+| **Dodaj 3 przedmioty** | Kilka takich, które szkoda byłoby zgubić. |
 | **Wydrukuj swoją pierwszą etykietę** | Gdy w lokalizacji włączone są Etykiety. |
 | **Zaproś kogoś** | Link albo kod QR; nikt nie potrzebuje e-maila. |
 | **Podłącz dostawcę AI** | Nie widzą go zaproszeni członkowie ani lokalizacje z wariantem Podstawowy. |
@@ -130,7 +130,7 @@ najwyżej 20 takich kont.
 **Ustawienia → Ja → Wyświetlanie** zawiera ustawienia wyświetlania na tym urządzeniu, stosowane,
 zanim strona się narysuje:
 
-- **Język**: العربية, Deutsch, English, Español, Français, Italiano, Українська, Tiếng Việt lub 简体中文.
+- **Język**: العربية, Deutsch, English, Español, Français, Italiano, Polski, Українська, Tiếng Việt lub 简体中文.
   Otwórz listę albo zacznij pisać, żeby znaleźć język: po jego własnej nazwie, nazwie po angielsku
   albo w języku, którego używasz, a drobne literówki nie przeszkadzają (`german`, `deutsch` i
   `francais` – wszystkie działają). Arabski układa całą aplikację od prawej do lewej. Strony
@@ -216,7 +216,7 @@ w którejś z Twoich lokalizacji, a przeglądający nie dostaje kroków, które 
   połowie następnym razem zaczyna się od pierwszego kroku.
 - Rozdział, który potrzebuje czegoś do pokazania i niczego nie znajduje, tworzy jeden wyraźnie
   nazwany przykład, np. „Przykład: Wiertarka akumulatorowa”. Na koniec samouczka decydujesz, czy go
-  zachować, czy odrzucić; samouczek nigdy nie rusza tego, co już masz.
+  zachować, czy usunąć; samouczek nigdy nie rusza tego, co już masz.
 - Samouczek nigdy nie uruchamia się sam.
 
 Przy pierwszym użyciu Dodawania, Skanowania, wartości proponowanych w Odebranych albo Etykiet
