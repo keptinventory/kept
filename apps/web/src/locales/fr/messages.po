@@ -14908,7 +14908,7 @@ msgstr "Kept n’a pas pu se connecter à la boîte aux lettres."
 
 #: src/components/ops/status-tiles.tsx
 msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
-msgstr "Kept ne cherche pas de nouvelles versions. Activez-le dans Admin → Paramètres."
+msgstr "Kept ne cherche pas de nouvelles versions. Activez-le dans Administration → Paramètres."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."

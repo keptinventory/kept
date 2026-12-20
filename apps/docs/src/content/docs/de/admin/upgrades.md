@@ -124,7 +124,7 @@ sendet nichts als die Anfrage (keine Versionsnummer, kein Instanz-Bezeichner). N
 heruntergeladen oder installiert. `KEPT_UPDATE_CHECK=true` schaltet es ein und sperrt es ein;
 `false` sperrt es aus.
 
-Der Schalter liegt in Admin → Einstellungen, unter "New versions". Admin → Status sagt "Kept X is
+Der Schalter liegt in Admin → Einstellungen, unter "Neue Versionen". Admin → Status sagt "Kept X is
 available", wenn eine neuere Version existiert, und **Jetzt prüfen** fragt sofort nach. Nach einem Upgrade verschwindet der Hinweis sofort, und
 Kept fragt innerhalb einer Stunde erneut.
 

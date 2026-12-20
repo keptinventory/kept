@@ -114,7 +114,7 @@ y una vez después de cada actualización, por la última versión del repositor
 sin identificador de instancia). Nada se descarga o instala. `KEPT_UPDATE_CHECK=true`
 lo activa y lo bloquea; `false` lo desactiva y lo bloquea.
 
-El interruptor está en Admin → Configuración, bajo "Nuevas versiones". Admin → Estado dice "Kept X está disponible"
+El interruptor está en Administrador → Configuración, bajo "Nuevas versiones". Administrador → Estado dice "Kept X está disponible"
 cuando existe una versión más reciente, y su **Comprobar ahora** pregunta de inmediato. Tras una actualización el aviso desaparece de
 inmediato, y Kept vuelve a preguntar en menos de una hora.
 

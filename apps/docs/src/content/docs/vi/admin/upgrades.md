@@ -111,7 +111,7 @@ lần nâng cấp, về bản phát hành mới nhất của repository mà imag
 có phiên bản, không có định danh instance). Không có gì được tải hoặc cài đặt. `KEPT_UPDATE_CHECK=true`
 bật và khóa nó; `false` khóa tắt nó.
 
-Công tắc nằm trong Admin → Cài đặt, dưới mục "Phiên bản mới". Admin → Trạng thái nói "Kept X có sẵn"
+Công tắc nằm trong Quản trị → Cài đặt, dưới mục "Phiên bản mới". Quản trị → Trạng thái nói "Kept X có sẵn"
 khi có bản phát hành mới hơn, và **Kiểm tra ngay** của nó hỏi ngay lập tức. Sau khi nâng cấp, thông báo biến mất ngay, và Kept
 hỏi lại trong vòng một giờ.
 
