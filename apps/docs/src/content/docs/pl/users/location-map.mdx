@@ -1,0 +1,471 @@
+---
+title: Mapa lokalizacji
+description: Zobacz lokalizację jako trójwymiarową mapę jej pięter i pomieszczeń, sprawdź, gdzie co jest, i samodzielnie rozmieść pomieszczenia, półki i pudełka.
+---
+
+import Clip from '../../../../components/Clip.astro';
+import clipMp4 from '../../../../assets/clips/map-add-tv.mp4?url';
+import clipPoster from '../../../../assets/clips/map-add-tv-poster.webp?url';
+import clipWebm from '../../../../assets/clips/map-add-tv.webm?url';
+
+Strona lokalizacji ma pięć układów: **Lista**, **Siatka**, [**Graf**](/pl/users/graph/), **Tabela** i
+**Mapa**. Mapa rysuje lokalizację w 3D: każde piętro, jego pomieszczenia oraz stojące w nich półki,
+szafki i pudełka. Stuknij cokolwiek, aby zobaczyć, co to jest, gdzie jest i co jest w środku.
+Domyślnym układem pozostaje Lista; Kept zapamiętuje Twój wybór dla każdej lokalizacji na każdym
+urządzeniu. W układzie Mapa mapa jest na pierwszym planie i wypełnia ekran; przyciski lokalizacji
+(Drukuj inwentarz, Drukuj etykiety i pozostałe), **Dodaj tutaj** i **Bez miejsca** są pod nią.
+
+Strona piętra lub pomieszczenia też ma układ **Mapa**: tę samą mapę, otwartą na tym miejscu. Piętro
+otwiera się na tym piętrze, pomieszczenie – w swoim wnętrzu, z kartą, a półka lub szafka jest
+zaznaczona w swoim pomieszczeniu. Miejsce, którego mapa nie rysuje, otwiera się w swoim
+pomieszczeniu z krótką informacją. Kept zapamiętuje wybór dla każdego miejsca.
+
+Jeśli chcesz zobaczyć mapę przed instalacją, [wypróbuj ją](/pl/try/map/) z przykładowym domem w
+przeglądarce.
+
+![Dom na mapie: pomieszczenia z podłogami i ścianami, zaznaczona szafka RTV z kartą pokazującą W środku (5) i Szczegóły, u góry przełącznik Lista, Siatka, Mapa](../../../../assets/screens/map-desktop-light.webp)
+
+![Ten sam dom na mapie w ciemnym motywie](../../../../assets/screens/map-desktop-dark.webp)
+
+Mapa potrzebuje połączenia: nie wchodzi w skład kopii offline na telefonie. Wczytuje się dopiero
+wtedy, gdy ją otworzysz, więc reszta Kept działa tak samo szybko jak wcześniej.
+
+## Co jest na mapie
+
+| Na mapie | Skąd się bierze |
+|---|---|
+| **Piętra** | Miejsca rodzaju **Piętro** na najwyższym poziomie lokalizacji. Bez nich lokalizacja ma jeden poziom. Piętra układają się w swojej kolejności, pierwsze na dole: zmienisz ją w **Kolejność pięter** na stronie lokalizacji. |
+| **Pomieszczenia** | Każde miejsce bezpośrednio na piętrze (albo na najwyższym poziomie, gdy pięter nie ma), niezależnie od rodzaju. |
+| **Półki, szafki, strefy** | Miejsca bezpośrednio w pomieszczeniu. |
+| **Pudełka i inne pojemniki** | Pojemniki bezpośrednio w pomieszczeniu. |
+| **Wszystko inne** | Przedmiot, który samodzielnie umieścisz na mapie, np. telewizor albo samochód. |
+
+Nazwy nigdy na siebie nie nachodzą i nie są ucinane: gdy dwie by się zetknęły, zostaje nazwa
+pomieszczenia, a to, co jest na półce lub w pudełku, pokazuje się po wystarczającym przybliżeniu.
+Zaznaczony przedmiot zawsze zachowuje swoją nazwę.
+
+Wszystko inne jest liczone: półka podaje, ile przedmiotów na niej leży, a jej karta je wymienia.
+Nikt nie musi niczego wcześniej układać. Pomieszczenia, których nikt nie rozmieścił, stoją obok
+siebie w kolejności z listy miejsc, a to, co w nich stoi – w rzędach; **Zmień układ** przenosi je
+tam, gdzie naprawdę są. Pomieszczenie o nazwie „Garden”, „Balcony” lub „Terrace” jest rysowane
+jako ogród, balkon lub taras.
+
+Pinezki pokazują, co wymaga uwagi: **Niski zapas** (Zapasy), **Pożyczone komuś** (Pożyczanie) i
+**Wkrótce termin** (harmonogramy, gwarancje i dokumenty). Pinezka stoi na półce lub pudełku, w
+którym jest przedmiot. Przełączniki u góry włączają i wyłączają każdy rodzaj.
+
+## Poruszanie się
+
+| | Myszą | Na telefonie |
+|---|---|---|
+| Przesuwanie | Przeciągnij | Przeciągnij jednym palcem |
+| Powiększanie | Przewiń albo **+** i **−** | Zsuń lub rozsuń palce albo **+** i **−** |
+| Obracanie | Przyciski obrotu | Obróć dwoma palcami albo przyciskiem obrotu |
+| Wejście do pomieszczenia | Kliknij je dwukrotnie albo **Wejdź** na jego karcie | Stuknij je dwukrotnie albo **Wejdź** |
+| Powrót | Nazwa lokalizacji lub piętro u góry albo przycisk z domkiem | Tak samo |
+
+Przyciski pięter działają jak w windzie: **R**, **1**, **G** i tak dalej, każdy nazwany od swojego
+piętra, a **Wszystkie** układa wszystkie piętra jedno na drugim. Na telefonie stoją w jednym rzędzie
+na dole razem z przyciskami powiększania i obrotu, a gdy karta jest otwarta, usuwają się na bok.
+**Rzut** patrzy prosto z góry, z nazwami i tym, co jest na każdej półce. Schody na mapie prowadzą
+na piętro wyżej lub niżej.
+
+Pomieszczenie otwiera się od frontu swoich ekranów (monitora, telewizora, laptopa), więc widzisz je
+z przodu, a nie od tyłu. Obróć je inaczej, a następnym razem na tym urządzeniu otworzy się tak samo.
+Ściana, która stałaby między Tobą a pomieszczeniem, obniża się do niskiego krawężnika, dopóki
+patrzysz z tej strony, i wraca, gdy się odwrócisz; to, co na niej wisi, znika i wraca razem z nią.
+**Rzut** zachowuje wszystkie ściany.
+
+![Rzut: ten sam dom widziany z góry, każde pomieszczenie z nazwą](../../../../assets/screens/map-plan-light.webp)
+
+![Mapa na telefonie: przełącznik Lista, Siatka, Mapa, przyciski 3D i Rzut oraz karta zaznaczonego przedmiotu na dole](../../../../assets/screens/map-phone-light.webp)
+
+## Karta
+
+Stuknięcie czegoś otwiera krótką kartę: nazwę, położenie, krótki identyfikator (jako bursztynową
+taśmę, gdy przedmiot ma wydrukowaną etykietę) i to, co ma termin.
+**Szczegóły** dodają zdjęcie, etykietę (ten sam kod QR co na wydrukowanej etykiecie), dane oraz
+**Otwórz przedmiot** lub **Otwórz miejsce**. **W środku** wymienia zawartość; stuknij element, aby
+go zobaczyć. Myszą wystarczy najechać, aby bez klikania zobaczyć nazwę, a przy przedmiocie z
+etykietą także krótki identyfikator.
+
+Położenie czyta się od pomieszczenia w głąb: „Open space › Biurko 3” dla laptopa, który należy do
+Biurka 3 i na nim stoi. W niskim oknie lub na telefonie szczegóły przewijają się wewnątrz karty, a
+**Wejdź** zostaje przy jej dolnej krawędzi.
+
+**Meble z przegródkami** ([regał z przegródkami, regał na książki, komoda](/pl/users/locations/#meble-z-przegródkami))
+pokazują swoje przegródki: zaznaczony mebel ma je obrysowane na froncie, a jego karta pokazuje je
+jako siatkę numerów. Stuknij przegródkę na mapie lub na karcie, aby otworzyć jej własną kartę:
+zawartość, etykietę i **Otwórz miejsce**.
+
+**Szafy rack** ([mierzone w jednostkach rack](/pl/users/locations/#szafy-rack)) pokazują swój sprzęt:
+gdy szafa jest zaznaczona, każde urządzenie jest obrysowane na jej froncie na swoich jednostkach.
+Stuknij urządzenie na mapie lub na liście w karcie, aby otworzyć jego kartę. Karta wymienia
+zawartość szafy od góry do dołu, z wolnymi jednostkami między urządzeniami, a sprzęt z tyłu – na
+końcu.
+
+## Co jest w lokalizacji
+
+Pod mapą lista **Zawartość:** (z nazwą lokalizacji) wymienia każde pomieszczenie z tym, co w nim
+stoi i leży. Szukaj po nazwie lub krótkim identyfikatorze, wybierz piętro albo przełącz na **Wymaga
+uwagi**, aby zobaczyć wszystko, czego brakuje, co jest pożyczone lub ma termin. Stuknięcie pokazuje
+element na mapie. Wyszukiwanie, piętro i widok są zapisane w adresie, więc możesz je udostępnić
+albo dodać do zakładek.
+
+Dla czytników ekranu i klawiatury obok mapy jest lista **Miejsca na tym piętrze** z pomieszczeniami
+piętra i tym, co w nich stoi.
+
+## Zmiana układu
+
+Właściciele, administratorzy i członkowie mogą zmieniać układ lokalizacji; przeglądający widzą ją
+taką, jaką ułożono. **Zmień układ** uruchamia:
+
+- **Przenieś**: przeciągnij cokolwiek. Małe przedmioty (laptop, lampa, pudełko) mogą stać na
+  blacie, biurku, półce lub pudełku i przesuwają się razem z nimi; kamera internetowa przypina się
+  do górnej krawędzi monitora. Przeciągnij przedmiot do innego pomieszczenia, a przeniesie się tam
+  także w Kept. Małe przedmioty przesuwają się co centymetr, inne co 5 cm, a meble co 10 cm; na
+  biurku lub półce wyrównują się do ich krawędzi. Na komputerze przytrzymaj **Alt** (**Option** na
+  Macu), aby przeciągać swobodnie.
+- **Przesuwanie pomieszczenia** razem z całą zawartością: meblami, półkami, pudełkami i tym, co na
+  nich stoi. Myszą zaznacz pomieszczenie, a potem je przeciągnij. Na telefonie przytrzymaj chwilę
+  jego podłogę, a potem przeciągnij; szybkie przesunięcie palcem nadal przesuwa widok. Gdy
+  pomieszczenie jest zaznaczone, każdy klawisz strzałki przesuwa je o metr w kierunku, w którym
+  obrócony jest widok, a **Shift** ze strzałką – o 10 cm; czytnik ekranu podaje, dokąd się
+  przesunęło („Przesunięto w lewo: Sypialnia.”). Przeciągnij **bursztynowy narożnik**
+  pomieszczenia, aby zmienić jego rozmiar. Pomieszczenia przesuwają się, zmieniają rozmiar i są
+  rysowane co 10 cm, mają co najmniej 50 cm z każdej strony i zostają na swoim piętrze; takie,
+  które nachodziłoby na inne, przesuwa się wzdłuż niego („Pomieszczenia nie mogą na siebie
+  nachodzić.”).
+- **Narysuj pomieszczenie** na pustym obszarze. Od razu staje się nowym miejscem na tym piętrze.
+- **Z rzutu piętra** odczytuje pomieszczenia z rzutu (zobacz niżej).
+- **Dodaj piętro** dodaje miejsce rodzaju Piętro z jednym pomieszczeniem.
+- Zaznacz pomieszczenie, aby ustawić jego **Rodzaj** (pomieszczenie, balkon, taras, ogród),
+  podłogę (drewno, płytki, beton, deski tarasowe, trawa) oraz **Szerokość** i **Długość** albo
+  użyć **Umieść na mapie** dla przedmiotu z tego pomieszczenia. Zobacz
+  [Rzeczywiste wymiary pomieszczenia](#rzeczywiste-wymiary-pomieszczenia).
+- Zaznacz przedmiot, aby go obrócić (**Obróć**), zmienić jego **kształt** (zobacz niżej),
+  postawić go na biurku, półce lub monitorze (**Umieść na…**), postawić coś na nim (**Umieść coś
+  tutaj**), ustawić, jak wysoko wisi na ścianie (**Wysokość**), albo zdjąć go z mapy (**Usuń z
+  mapy**; tylko to, co umieszczono tam ręcznie).
+
+**Gotowe** zapisuje cały układ naraz, a komunikat, który się pojawia, proponuje **Cofnij**.
+**Anuluj** przywraca mapę; jeśli coś się zmieniło, najpierw pyta (**Odrzucić te zmiany?**).
+Dodane pomieszczenia i piętra i tak zostają w Kept. Jeśli ktoś inny zmieniał układ tej samej
+lokalizacji w tym samym czasie, Kept to mówi i pokazuje jego wersję, zamiast ją nadpisać. Na
+telefonie karta zaznaczonego pomieszczenia lub przedmiotu jest pod narzędziami układu, więc
+**Gotowe** i **Anuluj** są pod ręką, gdy jest otwarta.
+
+![Zmiana układu: Przenieś, Narysuj pomieszczenie, Dodaj piętro i Anuluj nad mapą, bursztynowy narożnik każdego pomieszczenia do zmiany rozmiaru i Gotowe na górnym pasku](../../../../assets/screens/map-arrange-light.webp)
+
+Układ jest częścią eksportu Kept, więc po przeniesieniu na inny serwer mapa zostaje. Import z
+Homebox zaczyna od układu automatycznego.
+
+### Rzeczywiste wymiary pomieszczenia
+
+Pomieszczenie może mieć swoje prawdziwe wymiary, z dokładnością do centymetra: wąski balkon
+0,80 × 3,58 m, korytarz 1,15 × 6,40 m.
+
+- **Przy dodawaniu:** **Dodaj tutaj → Pomieszczenie lub miejsce**, na najwyższym poziomie
+  lokalizacji lub na piętrze, ma **Wymiary na mapie**: **Szerokość** i **Długość** w metrach.
+  Zostaw oba pola puste, a mapa sama dobierze rozmiar pomieszczenia. Z wymiarami pomieszczenie
+  trafia na mapę w tym rozmiarze, na prawo od pomieszczeń już rozmieszczonych na jego piętrze, a
+  **Cofnij** w komunikacie wycofuje jednocześnie pomieszczenie i jego miejsce na mapie.
+- **Przy zmianie układu:** zaznacz pomieszczenie i wpisz jego **Szerokość** i **Długość** albo
+  zmieniaj je co centymetr przyciskami **−**, **+** lub strzałkami. Narożnik pomieszczenia zostaje
+  na miejscu, a to, co w nim stoi, zostaje w środku.
+- **Szerokość** biegnie w rzucie od lewej do prawej, **Długość** – z góry na dół. W każdym języku
+  działa i kropka, i przecinek dziesiętny: 0.80 lub 0,80.
+- Pomieszczenie ma **co najmniej 50 cm** i najwyżej 100 m z każdej strony. Wymiar, którego nie
+  może przyjąć, albo taki, przy którym wjechałoby na inne pomieszczenie, zostaje w polu z
+  wyjaśnieniem; pomieszczenie zachowuje swoje wymiary.
+- W jednostkach imperialnych (**Jednostki** w Ustawienia → Ja → Wyświetlanie) **Szerokość** i
+  **Długość** są w stopach i calach: wpisz `12'6"`, `12 ft 6 in` albo metry z jednostką (`3.8 m`),
+  a **−**, **+** i strzałki zmieniają wymiar o cal. Pomieszczenie i tak jest zapisywane z
+  dokładnością do centymetra, więc po powrocie widać ten sam wymiar w metrach. Karta i rzut też
+  pokazują stopy i cale.
+- Karta pomieszczenia podaje jego wymiary (**0,8 × 3,58 m**), a rzut wypisuje je pod nazwą
+  pomieszczenia.
+- **Aplikacje AI i asystent** dodają pomieszczenie z wymiarami w ten sam sposób: `create_place`
+  przyjmuje `width_cm` i `length_cm` ([Aplikacje AI](/pl/users/mcp-clients/)).
+
+Przeciąganie bursztynowego narożnika nadal działa co 10 cm; wpisany wymiar zostaje taki, jaki jest,
+dopóki nie przeciągniesz narożnika dalej.
+
+### Rzeczywiste wymiary przedmiotu
+
+Przedmiot z wymiarami ([Przedmioty](/pl/users/things/#rozmiar)) jest rysowany w tym rozmiarze:
+rysowany kształt rozciąga się do jego szerokości, głębokości i wysokości, a szczegółowy model jest
+równomiernie skalowany do największego rozmiaru, który się w nich mieści, więc sofa nigdy nie
+wygląda na rozciągniętą. Zajmuje na podłodze własne miejsce i obraca się razem z nim.
+
+## Umieszczanie przedmiotów na mapie
+
+Półki, szafki, strefy i pudełka stojące bezpośrednio w pomieszczeniu są już na mapie. Wszystko
+inne, np. telewizor, biurko czy samochód, pojawia się na mapie, gdy je tam umieścisz. Mogą to robić
+właściciele, administratorzy i członkowie.
+
+### W istniejącym pomieszczeniu
+
+1. Otwórz lokalizację i wybierz **Mapa**.
+2. Zaznacz pomieszczenie: stuknij jego podłogę albo stuknij je na liście **Zawartość:** pod mapą.
+   Aby pracować z bliska, użyj **Wejdź** na jego karcie.
+3. Stuknij **Zmień układ**. Karta pomieszczenia ma teraz **Umieść na mapie** z listą przedmiotów,
+   które leżą luzem w pomieszczeniu i jeszcze nie są na mapie. Nie ma na niej tego, co jest w
+   pudełku, w szafce lub na półce, które są na mapie: to idzie tam, gdzie jego pudełko.
+4. Wpisz część nazwy lub krótki identyfikator w polu **Znajdź przedmiot w:** (z nazwą
+   pomieszczenia), a potem stuknij przedmiot. Pojawi się na środku pomieszczenia, zaznaczony.
+5. Jego karta mówi, jaki kształt dostał i dlaczego: **Kształt: Telewizor (na podstawie typu)** lub
+   **(na podstawie nazwy)**. Gdy Kept nie jest pewien, karta mówi **(przypuszczenie)** i pokazuje
+   **Wybierz kształt**.
+6. **Zmień** (lub **Wybierz kształt**) otwiera kształty. Najpierw są **Sugerowane**, potem wszystkie
+   kształty w swoich grupach (meble, przechowywanie, na ścianie, elektronika, kuchnia i pralnia,
+   narzędzia, rośliny i ogród, pojazdy, schody i strefy), każdy z obrazkiem. **Znajdź kształt**
+   przeszukuje nazwy i ich inne określenia w każdym z języków Kept: „fridge”, „Kühlschrank” i
+   „ثلاجة” znajdują lodówkę. Podczas pisania widać tylko pasujące kształty, a te, których nazwa lub
+   słowo zaczyna się od wpisanego tekstu, są pierwsze: na przykład w angielskiej wersji „ca”
+   znajduje Car, Camera i Webcam przed Tool cart. Słowa w Twoim języku i po angielsku pasują od
+   początku; słowo w innym języku pasuje, gdy wpiszesz je w całości. Wyczyść wyszukiwanie, aby
+   znowu zobaczyć Sugerowane i grupy. Na telefonie kształty zostają nad klawiaturą i się przewijają.
+   Stuknij kształt, aby go użyć. Wszystkie kształty z wymiarami i słowami są w
+   [bibliotece kształtów](/pl/users/map-shapes/); **Brakuje kształtu? Zgłoś go** pod kształtami
+   otwiera formularz GitHub, w którym możesz poprosić o nowy.
+   Cztery kształty biorą wymiary od Ciebie: **Regał z przegródkami** ma na karcie **Przegródki w
+   poziomie** i **Przegródki w pionie** (na początek 2 × 2; **Połóż na boku** kładzie 1 × 4 jako
+   4 × 1), a **Wysoki regał na książki** ma **Szerokość**, **Głębokość** i **Wysokość** w
+   centymetrach (w calach w jednostkach imperialnych) oraz **Poziomy** (na początek 80 × 28 × 202 cm
+   i 6 poziomów). Mapa rysuje każdą przegródkę i każdy poziom. **Regał** ma te same trzy wymiary i
+   **Półki**, co najmniej dwie (na początek 90 × 50 × 180 cm i 4 półki): cztery słupki, dolna półka
+   nad podłogą, a górna na równi ze słupkami. **Wyspa kuchenna** ma tylko trzy wymiary (na początek
+   180 × 90 × 90 cm): szafki pod blatem, który z tyłu wystaje na hokery, gdy jest dość głęboki, a
+   małe przedmioty stoją na blacie na dowolnej wysokości.
+7. Przeciągnij przedmiot tam, gdzie stoi. Małe przedmioty mogą stać na biurku, blacie, półce lub
+   pudełku. **Obróć** obraca go o ćwierć obrotu.
+8. Stuknij **Gotowe**. Komunikat proponuje **Cofnij**. **Anuluj** przed Gotowe odrzuca całą sesję,
+   po pytaniu.
+
+<Clip
+  webm={clipWebm}
+  mp4={clipMp4}
+  poster={clipPoster}
+  width={960}
+  height={698}
+  label="Umieszczanie telewizora na mapie w przykładowym gospodarstwie domowym: Zmień układ, salon, Umieść na mapie, Samsung TV, jego karta z napisem Kształt: Telewizor (na podstawie typu), wybór kształtu z sekcją Sugerowane na początku i wyszukiwaniem TV, potem przeciągnięcie w stronę ściany i Gotowe."
+  caption="Umieszczanie telewizora na mapie w przykładowym gospodarstwie domowym Try Kept. Karta mówi, że kształt wynika z typu; wybór kształtu zaczyna się od sekcji Sugerowane, a wyszukiwanie TV go znajduje."
+/>
+
+### Małe przedmioty na biurku, półce lub monitorze
+
+Kamera internetowa przy powiększeniu całego pomieszczenia ma kilka pikseli szerokości, więc nie
+musisz jej przeciągać. W trybie **Zmień układ**:
+
+1. Zaznacz mały przedmiot, np. kamerę internetową, i stuknij **Umieść na…**. Pojawi się lista tego,
+   co w tym samym pomieszczeniu może go utrzymać, każde z obrazkiem kształtu: „Biurko”, „Monitor”,
+   „Półka 2”.
+2. Stuknij jedną pozycję. Przedmiot wskakuje na nią, na środek albo obok tego, co już tam jest.
+3. Żeby zrobić to w drugą stronę, zaznacz biurko lub monitor i stuknij **Umieść coś tutaj**. Wybierz
+   jeden lub kilka małych przedmiotów z pomieszczenia, które jeszcze na niczym nie stoją, a potem
+   **Umieść wybrane (3)**. Staną obok siebie, a nie jeden na drugim.
+   Są tam też luźne małe przedmioty z pomieszczenia, których jeszcze nie ma na mapie, pod
+   **Jeszcze nie na mapie**, z kształtem, jaki każdy by dostał: wybranie jednego umieszcza go za
+   jednym razem na mapie i na biurku.
+4. **Zdejmij** w **Umieść na…** odstawia przedmiot na podłogę pomieszczenia obok tego, na czym stał.
+
+![Umieść na… dla kamery internetowej: biurko i monitor w pomieszczeniu, każde z obrazkiem](../../../../assets/screens/map-put-on-phone-light.webp)
+
+Co może utrzymać co:
+
+- **Na wierzchu**: biurko, stół, blat, półka, szafka RTV lub pudełko utrzymują małe przedmioty.
+- **Na górnej krawędzi**: monitor, telewizor lub ekran laptopa utrzymują kamerę internetową,
+  inteligentny głośnik lub lampkę: małe przedmioty do 12 cm głębokości i 20 cm wysokości, nie
+  szersze niż ekran.
+- **Na ramieniu**: **Ramię do monitora** stoi na biurku i trzyma jeden monitor, a **Podwójne ramię
+  do monitorów** – dwa, obok siebie i uniesione nad biurko. **Umieść coś tutaj** na ramieniu
+  wymienia monitory z pomieszczenia i mówi, kiedy ramię jest pełne. Kamera internetowa na monitorze
+  na ramieniu nadal działa. Ramię mocuje się przy tylnej krawędzi biurka, po stronie z dala od
+  krzesła: na środku albo w tylnym narożniku, gdy środek jest zajęty. Jego monitory wiszą nad
+  biurkiem przed nim, a przeciągnięcie przesuwa ramię wzdłuż tylnej krawędzi.
+
+- **Na haczykach**: **Ściana z narzędziami** (tablica perforowana) lub **Wieszaki** utrzymują
+  narzędzia, torby i inne małe przedmioty, które wiszą w rzędzie przed nimi (zobacz niżej).
+
+Przesunięcie tego, na czym coś stoi, przesuwa też to, co na nim jest: przesuń biurko, a jego ramię,
+monitory i kamera pojadą z nim. Obróć biurko, a obrócą się razem z nim. Dotyczy to tylko mapy:
+postawienie kamery na monitorze zmienia jej położenie na mapie, a nie jej miejsce w Kept. **Gotowe**
+zapisuje to razem z resztą sesji, a **Cofnij** to wycofuje. Przeglądający to widzą, ale nie mogą
+tego zmienić.
+
+### Wieszanie przedmiotów na ścianie
+
+Telewizor na uchwycie, półka, zegar: w trybie **Zmień układ** przeciągnij taki przedmiot blisko
+ściany, a obróci się płasko do niej, przodem do pomieszczenia.
+
+1. Nadaj przedmiotowi kształt ścienny: **Telewizor na ścianie**, **Półka ścienna**, **Szafka
+   wisząca**, **Obraz lub lustro**, **Zegar ścienny**, **Wieszaki** lub **Ściana z narzędziami**,
+   w grupie **Na ścianie** wśród kształtów. Przedmiot o nazwie „Wall TV”, „Floating shelf”,
+   „Mirror” lub „Pegboard” dostaje taki kształt sam.
+2. Trafia na najbliższą ścianę. Przeciągnij go wzdłuż ściany albo na inną ścianę; przesuwa się
+   skokowo, jak wszystko inne, a z Alt (Option) przeciągasz go swobodnie.
+3. Jego karta ma **Wysokość**: jak wysoko nad podłogą jest jego środek. Każdy kształt zaczyna w
+   rozsądnym miejscu: telewizor na wysokości oczu (1,2 m), półka lub obraz na 1,5 m, zegar na
+   1,8 m. **−** i **+** przesuwają go o 5 cm (o cal w jednostkach imperialnych), tak samo
+   strzałki; możesz też wpisać wysokość. Zostaje między podłogą a 3 m.
+4. Przedmioty na ścianie się nie obracają: zawsze są zwrócone do pomieszczenia.
+
+![Zmiana układu: telewizor na ścianie salonu nad szafką RTV, jego karta z Kształt: Telewizor na ścianie i Wysokość 1,2 m](../../../../assets/screens/map-wall-light.webp)
+
+Półka ścienna, jak każda półka, utrzymuje na wierzchu małe przedmioty: małą roślinę, głośnik, ramkę
+ze zdjęciem. Ściana z narzędziami lub wieszaki utrzymują narzędzia i torby, zawieszone przed nimi.
+Użyj **Umieść na…** na małym przedmiocie albo **Umieść coś tutaj** na półce, ścianie z narzędziami
+lub wieszakach, jak wyżej; przeciągnięcie na nie małego przedmiotu też działa.
+
+Przedmioty stojące pod półką ścienną lub telewizorem zostają, gdzie są: telewizor wisi nad szafką
+RTV i oba są narysowane. W widoku **Rzut** przedmioty na ścianie są cienkim paskiem wzdłuż swojej
+ściany, więc nie zasłaniają tego, co stoi niżej; to, co jest na półce ściennej lub wieszakach, ma
+nazwę na etykiecie po przybliżeniu.
+
+Ściany pomieszczenia stoją tam, gdzie coś na nich wisi, i są dość wysokie, by to pomieścić. Obróć
+widok tak, aby ściana stała między Tobą a pomieszczeniem, a obniży się do krawężnika razem z tym, co
+na niej wisi; obróć z powrotem, a wszystko wróci. Pomieszczenie otwiera się od strony telewizora,
+na ścianie czy nie.
+
+Dotyczy to tylko mapy: powieszenie przedmiotu zmienia jego położenie na mapie, a nie jego miejsce w
+Kept. **Gotowe** zapisuje to razem z resztą sesji, a **Cofnij** to wycofuje. Wysokość trafia do
+eksportu Kept razem z resztą układu. Przeglądający widzą, gdzie co wisi, ale nie mogą tego zmienić.
+
+### Jak Kept dobiera kształt
+
+- **Najpierw typ.** Przedmiot typu telewizor, samochód, rower, motocykl lub pudełko od razu dostaje
+  taki kształt. Typ, który tylko zawęża wybór (elektronika, sprzęt AGD, narzędzie), stawia
+  prawdopodobne kształty na początku sekcji **Sugerowane** i zostawia wybór Tobie. Własny
+  typ liczy się po nazwie: typ o nazwie „Television” działa jak typ telewizor.
+- **Potem nazwa**, słowo po słowie, w każdym z języków Kept, wraz z popularnymi określeniami
+  („couch”, „telly”, „Kühlschrank”, „تلفزيون”). Nazwa, która wskazuje jeden kształt
+  („Samsung TV”), dostaje go sama; taka, która pasuje do dwóch („Screen”: telewizor lub monitor),
+  daje przypuszczenie.
+- **Codzienna elektronika ma własne kształty**, w prawdziwych rozmiarach: kamera internetowa,
+  aparat, głośnik komputerowy, głośnik przenośny, kolumna głośnikowa, głośnik imprezowy,
+  inteligentny głośnik, soundbar, słuchawki, zestaw słuchawkowy, słuchawki douszne, klawiatura,
+  mysz, komputer stacjonarny, laptop, monitor, ramię do monitora, podwójne ramię do monitorów,
+  router, drukarka, konsola do gier, kontroler do gier, telefon, tablet, listwa zasilająca i dysk
+  zewnętrzny. Przedmiot o nazwie „HD webcam” sam dostaje kamerę internetową, „AirPods Pro” –
+  słuchawki douszne, „JBL Flip 6” – głośnik przenośny, a „Ergotron LX” – ramię do monitora. Samo
+  „Speaker” może mieć dowolny rozmiar, więc Kept proponuje wszystkie głośniki i daje Ci wybrać.
+- **Sprzęt do homelabu też**: szafy serwerowe na ścianę (6U, 12U) i na podłogę (24U, 42U), które
+  mieszczą sprzęt w środku jak szafka, oraz mini PC, NAS, Raspberry Pi lub SBC, przełącznik
+  sieciowy, panel krosowy i UPS. „Intel NUC” dostaje mini PC, „Synology DS923+” – NAS, „8-port
+  switch” – przełącznik sieciowy, a „12U wall rack” – wiszącą szafę 12U. Samo „Server rack” może
+  mieć dowolny rozmiar, więc Kept proponuje wszystkie szafy i daje Ci wybrać; samo „Rack” zostaje
+  półką.
+- **Akcesoria to przypuszczenie.** „Phone case”, „TV remote” czy „Laptop stand” mówią, do czego
+  przedmiot służy, a nie czym jest, więc Kept proponuje kształty i daje Ci wybrać.
+- **Nic nie pasuje?** Przedmiotom bez własnego kształtu, np. termostatowi, hubowi czy ładowarce,
+  proponowane jest **Małe urządzenie**, wielkości gadżetu. Wszystko inne zaczyna jako **Mały
+  przedmiot**.
+- **Meble z przegródkami** bez własnego kształtu są rysowane z siatki tak, jak stoją: regał z
+  przegródkami z jego przegródek, regał na książki z jego półek, komoda.
+- **Szafa rack** bez własnego kształtu jest rysowana jako najbliższa szafa powyżej liczby jej
+  jednostek: 6U lub 12U na ścianie, 24U lub 42U na podłodze.
+- **Twój wybór zostaje.** Kept nigdy nie zmienia kształtu, który ktoś wybrał, a przedmioty już
+  stojące na mapie zachowują swoje.
+
+### W lokalizacji bez pomieszczeń
+
+Biuro albo magazynek często zaczynają od tego, że wszystko jest w **Bez miejsca**, a pomieszczeń
+nie ma. Mapa takiej lokalizacji pokazuje **Na mapie nie ma jeszcze pomieszczeń** z przyciskami
+**Zacznij od rzutu piętra** (następna sekcja) i **Zmień układ**. Aby samemu narysować pomieszczenia:
+
+1. Otwórz lokalizację, wybierz **Mapa** i stuknij **Zmień układ**.
+2. Wybierz **Narysuj pomieszczenie** i przeciągnij po pustym obszarze. Pomieszczenie od razu staje
+   się nowym miejscem w Kept o nazwie Pomieszczenie 1; zmień nazwę przez **Otwórz miejsce** na jego
+   karcie.
+3. Stuknij **Gotowe**.
+4. Nadaj przedmiotom miejsce w tym pomieszczeniu. Na stronie lokalizacji **Rozmieść je** przechodzi
+   przez Bez miejsca po jednym przedmiocie z wyborem miejsca; możesz też otworzyć przedmiot i użyć
+   **Akcje → Przenieś**.
+5. Wróć na mapę i umieść je na niej jak wyżej: **Zmień układ**, pomieszczenie, **Umieść na mapie**.
+
+### Zacznij od rzutu piętra
+
+Rzut piętra już pokazuje pomieszczenia domu, ich nazwy i wymiary: arkusz od pośrednika, PDF od
+dewelopera, zrzut ekranu z ogłoszenia, zdjęcie szkicu. Kept może go odczytać i przygotować
+pomieszczenia do sprawdzenia. Nic nie zostanie dodane, dopóki tego nie potwierdzisz.
+
+Mogą to zrobić właściciele, administratorzy i członkowie tam, gdzie włączone jest Dodawanie z AI i
+skonfigurowany jest dostawca, który odczytuje zdjęcia ([Dostawcy AI](/pl/users/ai-providers/)).
+W przeciwnym razie mapa wyjaśnia dlaczego, tymi samymi słowami co tryb Pomieszczenie w Dodawaniu, i
+proponuje tylko **Zmień układ**.
+
+1. Na pustej mapie stuknij **Zacznij od rzutu piętra**; na każdej mapie – **Zmień układ → Z rzutu
+   piętra**.
+2. **Wybierz plik** (obraz JPEG, PNG, WebP, HEIC lub GIF albo PDF) lub **Zrób zdjęcie** papierowego
+   rzutu. **Obróć** go o ćwierć obrotu za każdym razem, jeśli leży bokiem. Z pliku PDF odczytywana
+   jest tylko pierwsza strona.
+3. Arkusz podaje, mniej więcej ile tokenów może zająć odczyt i który dostawca go wykona. Stuknij
+   **Odczytaj rzut**.
+4. Mapa pokazuje **Odczytywanie rzutu…**. Możesz wyjść: rzut czeka na mapie, a każdy członek
+   zobaczy **Rzut piętra jest gotowy do sprawdzenia.**, gdy odczyt się skończy. Stuknij **Sprawdź**.
+
+**Co jest wysyłane, a co zostaje.** Kept wysyła do Twojego dostawcy jedną kopię rzutu, zakodowaną
+na nowo bez danych o położeniu i aparacie (z pliku PDF – pierwszą stronę narysowaną jako obraz,
+z tekstem tej strony), i nic z samego Kept: żadnych nazw lokalizacji, pomieszczeń ani pięter.
+Przesłany plik zostaje przy rzucie, dopóki go sprawdzasz, widoczny dla członków i wyższych ról, i
+jest usuwany, gdy dodasz pomieszczenia lub usuniesz rzut, chyba że zaznaczysz **Zachowaj rzut w
+lokalizacji** (z nazwą lokalizacji): wtedy zostaje jako jeden z dokumentów lokalizacji. Rzut,
+którego nikt nie dokończy, jest usuwany po 30 dniach.
+
+**Sprawdzanie.** Mapa przełącza się na **Rzut** i pokazuje pomieszczenia z rzutu jako **przerywane
+fioletowe** obrysy: przerywana linia znaczy, że pomieszczenie nie jest jeszcze dodane, fiolet – że
+odczytało je AI. Przy włączonym **Pokaż rzut** pod obrysami leży sam rzut, więc widzisz, czy każdy
+obrys trafia w pomieszczenie, które nazywa. Pomieszczenia już stojące na mapie nie ruszają się
+podczas sprawdzania. Panel **Pomieszczenia z rzutu** wymienia każde pomieszczenie z:
+
+- przełącznikiem, który je dodaje lub pomija;
+- polem **Nazwa** w brzmieniu z rzutu (pomieszczenie bez podpisu nazywa się Pomieszczenie 1,
+  Pomieszczenie 2 i tak dalej), które możesz zmienić;
+- polami **Rozmiar**, z dokładnością do 10 cm (w jednostkach imperialnych w stopach i calach, z
+  dokładnością do cala), i **Rodzaj** (pomieszczenie, balkon, taras, ogród);
+- najwyżej jedną uwagą, na przykład **Na rzucie: 4,00 x 8,40 m.** (stuknij ją, aby użyć wymiaru z
+  rzutu), **To nie prostokąt: narysowano jego największą część.**, **Poniżej 50 cm: za małe na
+  mapę.**, **Już na mapie.** albo **Użyje istniejącego pomieszczenia „Kuchnia”**, gdy pomieszczenie
+  o tej nazwie było w Kept, ale jeszcze nie na mapie (**Utwórz nowe pomieszczenie** tworzy zamiast
+  tego nowe).
+
+Każde piętro z rzutu ma wybór **Piętro**: jedno z Twoich albo nowe piętro, tworzone przy dodawaniu
+pomieszczeń. Przeciągnij przerywane pomieszczenie, aby je przesunąć, albo jego bursztynowy
+narożnik, aby zmienić rozmiar; strzałki przesuwają zaznaczone pomieszczenie o metr, a **Shift** ze
+strzałką – o 10 cm. **Obróć pomieszczenia** obraca wszystkie o ćwierć obrotu, gdy rzut jest
+narysowany bokiem.
+
+**Skala.** Wiersz pod nagłówkiem panelu mówi, skąd wzięły się wymiary: z wymiarów wydrukowanych na
+rzucie (i ile z nich się zgadza), z podziałki, z drzwi (przyjętych jako 80 cm szerokości) albo
+znikąd, gdy **to tylko szacunek**. Jeśli wymiary wyglądają źle, stuknij **Ustaw wymiary
+pomieszczenia**, wpisz prawdziwą szerokość i głębokość jednego pomieszczenia i użyj **Przeskaluj**:
+każde pomieszczenie zostanie na tej podstawie narysowane od nowa.
+
+**Dodanie pomieszczeń.** **Dodaj 5 pomieszczeń** (liczba włączonych pomieszczeń) tworzy
+pomieszczenia i ewentualne nowe piętra jako zwykłe miejsca i umieszcza je na mapie obok tego, co już
+tam było. Komunikat proponuje **Cofnij**, które zdejmuje je wszystkie z mapy i przenosi utworzone
+pomieszczenia do kosza, o ile nic do nich nie włożono i żadnego od tego czasu nie przemianowano ani
+nie przeniesiono. Historia pokazuje jeden wiersz: **Dodano 5 pomieszczeń z rzutu piętra**.
+**Usuń** usuwa rzut; nic nie zostaje dodane.
+
+To, jak dobrze model odczyta rzut, zależy od rzutu i od modelu: przed dodaniem porównaj każde
+pomieszczenie z rzutem. Ściany, drzwi i okna nie są rysowane, a pomieszczenie, które nie jest
+prostokątem, staje się swoim największym prostokątem.
+
+### Co oznacza tu „Bez miejsca”
+
+**Bez miejsca** zbiera przedmioty, które nie mają jeszcze miejsca. Nie są w żadnym pomieszczeniu,
+więc nie ma ich na mapie i **Umieść na mapie** ich nie wymienia. Najpierw nadaj przedmiotowi miejsce
+w pomieszczeniu; wtedy pojawi się na liście tego pomieszczenia.
+
+## Szczegółowe modele
+
+Meble, rośliny i zewnętrzne jednostki klimatyzacji są rysowane z darmowych modeli z
+[Poly Haven](https://polyhaven.com) (CC0), pomniejszonych na telefony: najwyżej ok. 150 KB każdy,
+ok. 1,5 MB wszystkie razem, a wczytuje się tylko to, czego potrzebuje widoczne piętro. Wszystko
+inne rysuje sam Kept. Wyłącz **Szczegółowe modele** pod mapą, a nic nie będzie pobierane; Kept
+zapamięta to na tym urządzeniu.
+
+Jeśli przeglądarka nie potrafi rysować 3D (stary telefon albo wyłączona grafika), mapa to mówi, a
+lista pod nią nadal ma wszystko.

@@ -15,6 +15,7 @@ export const siteSub: Words<string> = {
   es: 'Docs',
   fr: 'Docs',
   it: 'Guida',
+  pl: 'Dokumentacja',
   uk: 'Довідник',
   vi: 'Tài liệu',
   zh: '文档',
@@ -62,6 +63,12 @@ export const hero: Words<HeroWords> = {
     facts: ['AGPL-3.0', 'Docker o Kubernetes', 'App per il telefono, anche offline'],
     mapAlt:
       'La mappa 3D di Kept per una casa: le stanze in vista isometrica, ognuna con il suo nome, con mobili e scatole, accanto all’albero dei posti del luogo',
+  },
+  pl: {
+    eyebrow: 'Nowość: mapa 3D',
+    facts: ['AGPL-3.0', 'Docker lub Kubernetes', 'Aplikacja na telefon, także offline'],
+    mapAlt:
+      'Mapa 3D domu w Kept: pomieszczenia w widoku izometrycznym, każde podpisane, z meblami i pudełkami, obok drzewa miejsc lokalizacji',
   },
   uk: {
     eyebrow: 'Новинка: 3D-карта',
@@ -134,6 +141,13 @@ export const gallery: Words<GalleryWords> = {
     pause: 'Metti in pausa la presentazione',
     play: 'Avvia la presentazione',
   },
+  pl: {
+    previous: 'Poprzedni ekran',
+    next: 'Następny ekran',
+    of: 'z',
+    pause: 'Wstrzymaj pokaz slajdów',
+    play: 'Odtwórz pokaz slajdów',
+  },
   uk: {
     previous: 'Попередній екран',
     next: 'Наступний екран',
@@ -188,6 +202,10 @@ export const integrations: Words<IntegrationsWords> = {
   it: {
     setUp: 'Come configurarlo',
     all: (count) => `Tutte le ${count} integrazioni, e come configurare ciascuna`,
+  },
+  pl: {
+    setUp: 'Jak skonfigurować',
+    all: (count) => `Wszystkie integracje (${count}) i jak skonfigurować każdą z nich`,
   },
   uk: {
     setUp: 'Як налаштувати',
@@ -256,6 +274,13 @@ export const tryKept: Words<TryKeptWords> = {
       'La Home di Kept su computer: Per iniziare, le schede Tocca a te, i luoghi con l’anteprima della mappa, le scorciatoie e le statistiche',
     phone:
       'La Home di Kept su telefono: le schede Tocca a te e le scorciatoie, sopra la barra delle schede',
+  },
+  pl: {
+    note: 'Cała aplikacja z przykładowym domem, w Twojej przeglądarce. Nic nie jest zapisywane ani wysyłane.',
+    open: 'Otwórz Kept',
+    desktop:
+      'Ekran Start w Kept na komputerze: Pierwsze kroki, kafelki Wymaga uwagi, lokalizacje z podglądem mapy, skróty i Statystyki',
+    phone: 'Ekran Start w Kept na telefonie: kafelki Wymaga uwagi i skróty, nad paskiem kart',
   },
   uk: {
     note: 'Увесь застосунок із прикладом домогосподарства, у вашому браузері. Нічого не зберігається й не надсилається.',
@@ -362,6 +387,18 @@ export const tryMap: Words<TryMapWords> = {
     credit: [
       'Mobili, piante, attrezzi e le unità del climatizzatore sono modelli gratuiti di ',
       ' (CC0), ridotti per i telefoni. Disattiva «Modelli dettagliati» per non scaricarne nessuno.',
+    ],
+  },
+  pl: {
+    note: 'Przykładowy dom w Twojej przeglądarce. Nic, co zmienisz, nie jest zapisywane ani nigdzie wysyłane.',
+    reset: 'Resetuj',
+    install: 'Zainstaluj Kept',
+    loading: 'Wczytywanie mapy…',
+    failed: 'Nie udało się wczytać mapy. Odśwież stronę, aby spróbować ponownie.',
+    noscript: 'Mapa wymaga JavaScriptu.',
+    credit: [
+      'Meble, rośliny, narzędzia i jednostki klimatyzacji to darmowe modele z ',
+      ' (CC0), zmniejszone dla telefonów. Wyłącz „Szczegółowe modele”, aby nie pobierać żadnego.',
     ],
   },
   uk: {
@@ -487,6 +524,18 @@ export const install: Words<InstallWords> = {
     },
     need: 'Cosa ti serve',
     see: 'Dovresti vedere',
+  },
+  pl: {
+    picker: 'Jak uruchamiasz Kept',
+    groups: { terminal: 'W terminalu', oneClick: 'Jednym kliknięciem' },
+    paths: {
+      compose: { name: 'Docker Compose', hint: 'Jedna maszyna' },
+      kubernetes: { name: 'Kubernetes', hint: 'Z Helmem' },
+      source: { name: 'Z kodu źródłowego', hint: 'Twój własny obraz' },
+      'home-assistant': { name: 'Home Assistant', hint: 'Jako aplikacja' },
+    },
+    need: 'Czego potrzebujesz',
+    see: 'Co zobaczysz',
   },
   uk: {
     picker: 'Як ви запускаєте Kept',

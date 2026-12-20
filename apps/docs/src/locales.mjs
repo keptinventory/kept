@@ -10,6 +10,7 @@ export const locales = {
   es: { label: 'Español', lang: 'es' },
   fr: { label: 'Français', lang: 'fr' },
   it: { label: 'Italiano', lang: 'it' },
+  pl: { label: 'Polski', lang: 'pl' },
   uk: { label: 'Українська', lang: 'uk' },
   vi: { label: 'Tiếng Việt', lang: 'vi' },
   zh: { label: '简体中文', lang: 'zh-CN' },
