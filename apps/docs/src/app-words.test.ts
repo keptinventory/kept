@@ -118,45 +118,45 @@ describe('notes in Markdown (#613)', () => {
   });
 });
 
+/** Adding compartments to a place (#436): the section's heading in each language. */
+const ADD_COMPARTMENTS_HEADING: Record<Lang, string> = {
+  en: '### Adding compartments to a place',
+  ar: '### إضافة خانات إلى مكان',
+  de: '### Fächer zu einem Ort hinzufügen',
+  es: '### Añadir compartimentos a un lugar',
+  fr: '### Ajouter des compartiments à un emplacement',
+  it: '### Aggiungere vani a un posto',
+  pl: '### Dodawanie przegródek do miejsca',
+  uk: '### Додавання відділень до місця',
+  vi: '### Thêm ngăn vào một vị trí',
+  zh: '### 为位置添加隔层',
+};
+
 describe('Adding compartments to an existing place (#436)', () => {
-  it.each(['en', 'de', 'pl'] as const)(
-    'the page quotes the menu entry as the app shows it, in %s',
-    (lang) => {
-      const text = page(lang, 'users/locations.md');
-      expect(text).toContain(`**${appWord(lang, 'Add compartments…')}**`);
-    },
-  );
+  it.each(LANGS)('the section quotes the app’s labels as the app shows them, in %s', (lang) => {
+    const text = section(page(lang, 'users/locations.md'), ADD_COMPARTMENTS_HEADING[lang])
+      .split('\n### ')[0]
+      ?.replace(/\s+/g, ' ');
+    for (const word of [
+      'Add compartments…',
+      'Manage',
+      'Compartment names',
+      'Compartment codes (optional)',
+      'Undo',
+      'Restore',
+      'Label everything here',
+      // A place of the kind Room can't take them: its kind is changed under Rename.
+      'Room',
+      'Rename',
+    ]) {
+      expect(text, word).toContain(`**${appWord(lang, word)}**`);
+    }
+  });
 
-  it.each([
-    ['en', '### Adding compartments to a place'],
-    ['de', '### Fächer zu einem Ort hinzufügen'],
-    ['pl', '### Dodawanie przegródek do miejsca'],
-  ] as const)(
-    'the section quotes the dialog and the Undo labels as the app shows them, in %s',
-    (lang, heading) => {
-      const text = section(page(lang, 'users/locations.md'), heading)
-        .split('\n### ')[0]
-        .replace(/\s+/g, ' ');
-      for (const word of [
-        'Add compartments…',
-        'Manage',
-        'Compartment names',
-        'Compartment codes (optional)',
-        'Undo',
-        'Restore',
-        'Label everything here',
-      ]) {
-        expect(text, word).toContain(`**${appWord(lang, word)}**`);
-      }
-    },
-  );
-
-  it.each([
-    ['en', '### Adding compartments to a place', 'adding-compartments-to-a-place'],
-    ['de', '### Fächer zu einem Ort hinzufügen', 'fächer-zu-einem-ort-hinzufügen'],
-    ['pl', '### Dodawanie przegródek do miejsca', 'dodawanie-przegródek-do-miejsca'],
-  ] as const)('the section exists and the glossary links to it, in %s', (lang, heading, anchor) => {
-    expect(page(lang, 'users/locations.md')).toContain(`\n${heading}\n`);
-    expect(page(lang, 'users/glossary.md')).toContain(`#${anchor}`);
+  it.each(LANGS)('the glossary and the MCP page link to the section, in %s', (lang) => {
+    const anchor = ADD_COMPARTMENTS_HEADING[lang].slice(4).toLowerCase().replaceAll(' ', '-');
+    const link = `(${lang === 'en' ? '' : `/${lang}`}/users/locations/#${anchor})`;
+    expect(page(lang, 'users/glossary.md')).toContain(link);
+    expect(page(lang, 'users/mcp-clients.md')).toContain(link);
   });
 });

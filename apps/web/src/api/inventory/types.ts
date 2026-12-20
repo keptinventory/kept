@@ -600,7 +600,7 @@ export type PlaceView = {
   furniture?: FurnitureView | null;
   /** #436: the place can be made into furniture with compartments ("Add compartments…"), and
    * its first own code, which a compartment's `{parent}` reads; null when it can't be (the
-   * Unplaced area, a floor, a rack, furniture, a compartment). Missing from a server
+   * Unplaced area, a floor, a room, a rack, furniture, a compartment). Missing from a server
    * that predates it: the same as null. */
   addCompartments?: { parentCode: string | null } | null;
   /** A rack (#373): its units and the gear in it; null (or missing, from a server before

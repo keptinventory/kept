@@ -447,11 +447,18 @@ describe('Furniture made from a template with a picture (#432)', () => {
   });
 });
 
+/** The office and the bedroom as closets: a place of the kind Room can't take compartments. */
+function notRooms<S extends ReturnType<typeof ownerScenario>>(state: S): S {
+  for (const x of state.inventory.places)
+    if (x.id === P.office || x.id === P.bedroom) x.kindKey = 'closet';
+  return state;
+}
+
 describe('Add compartments to a plain place (#436), against the mock', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const setup = () => {
-    const state = ownerScenario();
+    const state = notRooms(ownerScenario());
     const mock = createMockApi(state);
     vi.stubGlobal('fetch', mock.fetch);
     return { state, mock };
@@ -473,6 +480,7 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
   const SENTENCES = {
     unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
     floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
+    room: 'A room can’t take compartments: if this is furniture, change its kind first.',
     rack: 'This place is a rack: it has units, not compartments.',
     furniture: 'This place already has compartments: change its layout instead.',
     compartment:
@@ -490,12 +498,14 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     expect(await offer(P.office)).toEqual({ parentCode: null });
     (at(P.office) as NonNullable<ReturnType<typeof at>>).ownCodes = ['OF02', 'OF01'];
     expect(await offer(P.office)).toEqual({ parentCode: 'OF01' });
-    // Not offered: the Unplaced area, a floor, a rack.
+    // Not offered: the Unplaced area, a room, a floor, a rack.
     expect(await offer(P.homeUnplaced)).toBeNull();
+    expect(await offer(P.livingRoom)).toBeNull();
     const floor = at(P.livingRoom) as NonNullable<ReturnType<typeof at>>;
     floor.kindKey = 'floor';
     expect(await offer(P.livingRoom)).toBeNull();
     const rack = at(P.kitchen) as NonNullable<ReturnType<typeof at>>;
+    rack.kindKey = 'furniture';
     rack.rackLayout = RACK;
     expect(await offer(P.kitchen)).toBeNull();
     // Furniture, and a compartment of it.
@@ -505,7 +515,7 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
     expect(await offer(kid?.id as string)).toBeNull();
   });
 
-  it('refuses each of the five places with the server’s sentence, writing nothing', async () => {
+  it('refuses each of the six places with the server’s sentence, writing nothing', async () => {
     const { state } = setup();
     const places = state.inventory.places;
     const before = places.length;
@@ -515,11 +525,12 @@ describe('Add compartments to a plain place (#436), against the mock', () => {
 
     expect(await status(P.homeUnplaced)).toBe(409);
     expect(await message(P.homeUnplaced)).toBe(SENTENCES.unplaced);
+    expect(await message(P.livingRoom)).toBe(SENTENCES.room);
     const floor = places.find((x) => x.id === P.livingRoom);
     if (floor) floor.kindKey = 'floor';
     expect(await message(P.livingRoom)).toBe(SENTENCES.floor);
     const rack = places.find((x) => x.id === P.kitchen);
-    if (rack) rack.rackLayout = RACK;
+    if (rack) Object.assign(rack, { kindKey: 'furniture', rackLayout: RACK });
     expect(await message(P.kitchen)).toBe(SENTENCES.rack);
     await add(P.bedroom, { template: { builtin: 'cube_2x4' } });
     expect(await message(P.bedroom)).toBe(SENTENCES.furniture);
@@ -724,7 +735,7 @@ describe('Add compartments… on a place’s page (#436)', () => {
   const ENTRY = /^Add compartments…/;
   const RACK = { kind: 'rack', units: 12, width: 19, numbering: 'bottom', mount: 'floor' } as const;
   const planned = (code: string[] | null = null) => {
-    const state = ownerScenario();
+    const state = notRooms(ownerScenario());
     const office = state.inventory.places.find((x) => x.id === P.office);
     if (office && code) office.ownCodes = code;
     return state;
@@ -759,16 +770,17 @@ describe('Add compartments… on a place’s page (#436)', () => {
       if (floor) floor.kindKey = 'floor';
       return P.livingRoom;
     },
+    room: async () => P.livingRoom,
     rack: async (state: ReturnType<typeof planned>) => {
       const rack = state.inventory.places.find((x) => x.id === P.kitchen);
-      if (rack) rack.rackLayout = RACK;
+      if (rack) Object.assign(rack, { kindKey: 'furniture', rackLayout: RACK });
       return P.kitchen;
     },
   };
   it.each(Object.keys(refusedKinds) as (keyof typeof refusedKinds)[])(
     'does not show Add compartments… on a %s',
     async (kind) => {
-      const state = ownerScenario();
+      const state = notRooms(ownerScenario());
       vi.stubGlobal('fetch', createMockApi(state).fetch);
       const id = await refusedKinds[kind](state);
       await renderApp(`/p/${id}`, { state });
@@ -777,6 +789,20 @@ describe('Add compartments… on a place’s page (#436)', () => {
       expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
     },
   );
+
+  it('says on a room to change its kind first, as a greyed-out row that is no button', async () => {
+    const { user } = await renderApp(`/p/${P.livingRoom}`, { state: ownerScenario() });
+    expect(await screen.findByText('If this is furniture, change its kind first')).toBeVisible();
+    expect(screen.getByText('Add compartments…')).toHaveClass('text-ink-3');
+    expect(screen.queryByRole('button', { name: ENTRY })).toBeNull();
+    // Doing so, under Rename, turns it into the entry.
+    await user.click(await rename());
+    const dialog = await screen.findByRole('dialog', { name: 'Rename Living room' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Closet' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('button', { name: ENTRY })).toBeVisible();
+    expect(screen.queryByText('If this is furniture, change its kind first')).toBeNull();
+  });
 
   it('the Unplaced area has no Manage section at all, so no entry (guarded by isUnplaced)', async () => {
     await renderApp(`/p/${P.homeUnplaced}`, { state: ownerScenario() });
@@ -850,6 +876,7 @@ describe('Add compartments… on a place’s page (#436)', () => {
       codePattern: '{parent}-F{col:02}{row:02}',
     });
     expect(await within(region()).findByText('Added compartments to Office')).toBeVisible();
+    expect(within(region()).getByText('With 8 places inside')).toBeVisible();
     // The dialog closes; the page now offers no second round.
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(screen.queryByRole('button', { name: ENTRY })).toBeNull());

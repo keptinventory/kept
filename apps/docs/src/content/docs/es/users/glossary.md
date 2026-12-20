@@ -23,7 +23,7 @@ Caja: véase Contenedor.
 
 **Paquete de reclamación**: un ZIP del reporte de seguro con todos los recibos, facturas, fotos y números de serie de un incidente, compartido con el asegurador mediante un enlace de descarga. [Reportes](/es/users/reports/)
 
-**Compartimento**: un lugar dentro del mobiliario creado a partir de una plantilla de lugar: un cubo, un estante o un cajón, con su propio nombre, etiqueta y, si quieres, su propio código. Los compartimentos uno junto a otro se pueden fusionar en uno y volver a dividir. [Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)
+**Compartimento**: un lugar dentro del mobiliario creado a partir de una plantilla de lugar: un cubo, un estante o un cajón, con su propio nombre, etiqueta y, si quieres, su propio código. Los compartimentos uno junto a otro se pueden fusionar en uno y volver a dividir. Se crean con el mueble o se añaden más tarde a un lugar que no tiene ninguno. [Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos), [Añadir compartimentos a un lugar](/es/users/locations/#añadir-compartimentos-a-un-lugar)
 
 **Informe de condición**: un registro de cómo estaba una casa alquilada cuando te mudaste y cuando te fuiste, para una disputa de fianza. [Informes de condición](/es/users/condition-reports/)
 
@@ -103,7 +103,7 @@ Caja: véase Contenedor.
 
 **Lugar**: una habitación o un sitio dentro de una ubicación: una planta, una habitación, un estante, un cajón. Una caja es un contenedor, no un lugar.
 
-**Plantilla de lugar**: los muebles y sus compartimentos como una receta: el diseño (cubos en ancho y alto, estantes o cajones), los tipos, los nombres y un patrón de código. Kept tiene estantes de cubos, una librería, una cómoda y una estantería; una cuenta añade la suya en **Ajustes → Cuenta → Plantillas → Muebles**. [Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)
+**Plantilla de lugar**: los muebles y sus compartimentos como una receta: el diseño (cubos en ancho y alto, estantes o cajones), los tipos, los nombres y un patrón de código. Kept tiene estantes de cubos, una librería, una cómoda y una estantería; una cuenta añade la suya en **Ajustes → Cuenta → Plantillas → Muebles**. Crea un mueble nuevo o añade compartimentos a un lugar que ya existe. [Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)
 
 **Preajuste**: el conjunto de módulos con los que empieza una ubicación: Esenciales, Hogar o Completo. [Módulos y preajustes](/es/users/modules/)
 

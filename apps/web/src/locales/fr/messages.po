@@ -200,7 +200,7 @@ msgstr "{0, plural, one {# réclamation} other {# réclamations}}"
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
 msgid "{0, plural, one {# compartment} other {# compartments}}"
-msgstr "{0, plural, one {# compartment} other {# compartments}}"
+msgstr "{0, plural, one {# compartiment} other {# compartiments}}"
 
 #. placeholder {0}: l.convertible
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -831,11 +831,6 @@ msgstr "{0, plural, one {type à ajouter} other {types à ajouter}}"
 #: src/components/import/entity-report.tsx
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {garantie à ajouter} other {garanties à ajouter}}"
-
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {With # place inside} other {With # places inside}}"
 
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
@@ -4254,15 +4249,15 @@ msgstr "Ajouter comme emplacement"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
-msgstr "Add compartments"
+msgstr "Ajouter des compartiments"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments to <0>{current}</0>"
-msgstr "Add compartments to <0>{current}</0>"
+msgstr "Ajouter des compartiments à <0>{current}</0>"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Add compartments…"
-msgstr "Add compartments…"
+msgstr "Ajouter des compartiments…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Discord"
@@ -4545,11 +4540,11 @@ msgstr "Ajouté par la connexion {who}"
 
 #: src/components/history/labels.ts
 msgid "Added compartments to {name}"
-msgstr "Added compartments to {name}"
+msgstr "Compartiments ajoutés à {name}"
 
 #: src/components/places/furniture.tsx
 msgid "Added compartments to {placeName}"
-msgstr "Added compartments to {placeName}"
+msgstr "Compartiments ajoutés à {placeName}"
 
 #: src/components/history/labels.ts
 msgid "Added to a move as a box"
@@ -12726,11 +12721,11 @@ msgstr "Donnez un nom au nouveau type ({max} caractères au plus)."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
-msgstr "Give the place its own code first: these codes start with it."
+msgstr "Donnez d'abord son propre code à l'emplacement : ces codes commencent par lui."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these names start with it."
-msgstr "Give the place its own code first: these names start with it."
+msgstr "Donnez d'abord son propre code à l'emplacement : ces noms commencent par lui."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Give the type a name, like Board game."
@@ -13372,6 +13367,10 @@ msgstr "Si quelque chose est volé, brûlé, inondé ou perdu, enregistrez-le ic
 #: src/routes/_app/admin.backups.tsx
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "Si ce disque tombe en panne, les sauvegardes disparaissent avec lui. Dirigez la sauvegarde vers un autre disque."
+
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "Si c'est un meuble, changez d'abord son type"
 
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
@@ -14907,8 +14906,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept n’a pas pu se connecter à la boîte aux lettres."
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept ne cherche pas de nouvelles versions. Activez-le dans Admin → Inscription."
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept ne cherche pas de nouvelles versions. Activez-le dans Administration → Paramètres."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -18679,7 +18678,7 @@ msgstr "Aucune clé plus proche n'était définie : celle-ci a pris le relais."
 
 #: src/assistant/confirm-card.tsx
 msgid "No codes"
-msgstr "No codes"
+msgstr "Aucun code"
 
 #: src/components/tags/colour-choice.tsx
 msgid "No colour"
@@ -19148,7 +19147,7 @@ msgstr "Aucune destination"
 
 #: src/assistant/confirm-card.tsx
 msgid "No template"
-msgstr "No template"
+msgstr "Aucun modèle"
 
 #: src/components/templates/quick-add.tsx
 msgid "No templates are shared with this location yet. Owners and admins make them in Settings → Account → Templates."
@@ -26148,6 +26147,7 @@ msgstr "Le définir vous déconnecte de tous vos appareils."
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26380,7 +26380,7 @@ msgstr "Tablettes"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Shelves, drawers or cubes, keeping what's in it"
-msgstr "Shelves, drawers or cubes, keeping what's in it"
+msgstr "Étagères, tiroirs ou cases, sans toucher à ce qu'il contient"
 
 #: src/components/places/furniture.tsx
 #: src/map/labels.ts
@@ -26657,7 +26657,6 @@ msgid "Sign-in with OIDC"
 msgstr "Connexion avec OIDC"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "Inscription"
 
@@ -29964,7 +29963,7 @@ msgstr "Cette photo en montrait davantage ; prenez-en une plus rapprochée."
 
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
-msgstr "This place already has compartments."
+msgstr "Cet emplacement a déjà des compartiments."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

@@ -104,7 +104,7 @@ Un envoi échoué est réessayé jusqu’à 10 fois sur environ 24 heures ; si a
 
 Kept refuse d’envoyer vers des adresses privées (comme `192.168.x.x`), si bien qu’un webhook ne peut pas viser un routeur ou un autre service
 sur le réseau du serveur. Un administrateur d’instance peut les autoriser dans
-**Administration → Inscription** (**Autoriser les adresses privées**), pour un récepteur que vous hébergez vous-même, comme Home
+**Administration → Paramètres → Autoriser les adresses privées**, pour un récepteur que vous hébergez vous-même, comme Home
 Assistant. Le même interrupteur permet à un fournisseur d’IA, à une importation Homebox et à une connexion OIDC d’atteindre ce réseau : activez-le
 en sachant qui peut les ajouter. Voir le
 [modèle de sécurité](/fr/admin/security-model/#requêtes-sortantes-ssrf).

@@ -270,7 +270,7 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       coverId: null,
       furniture: null,
       rack: null,
-      addCompartments: { parentCode: null },
+      addCompartments: null,
       size: null,
       inside: null,
       drawnAsRack: null,

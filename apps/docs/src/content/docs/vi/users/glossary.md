@@ -24,7 +24,7 @@ Hộp: xem Vật chứa.
 
 **Gói yêu cầu bồi thường**: một tệp ZIP chứa báo cáo bảo hiểm kèm mọi hóa đơn, hóa đơn mua, ảnh và số.serial cho một sự cố, chia sẻ cho người bảo hiểm bằng liên kết tải xuống. [Báo cáo](/vi/users/reports/)
 
-**Ngăn**: một vị trí bên trong nội thất được tạo từ mẫu vị trí: một ô vuông, một kệ hoặc một ngăn kéo, với tên, nhãn riêng và, nếu thích, mã riêng. Các ngăn cạnh nhau có thể gộp thành một, và tách lại. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
+**Ngăn**: một vị trí bên trong nội thất được tạo từ mẫu vị trí: một ô vuông, một kệ hoặc một ngăn kéo, với tên, nhãn riêng và, nếu thích, mã riêng. Các ngăn cạnh nhau có thể gộp thành một, và tách lại. Chúng được tạo cùng đồ nội thất, hoặc thêm sau vào một vị trí chưa có ngăn. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn), [Thêm ngăn vào một vị trí](/vi/users/locations/#thêm-ngăn-vào-một-vị-trí)
 
 **Báo cáo tình trạng**: bản ghi về tình trạng nhà thuê khi bạn chuyển vào và khi chuyển ra, để tranh chấp tiền đặt cọc. [Báo cáo tình trạng](/vi/users/condition-reports/)
 
@@ -104,7 +104,7 @@ Hộp: xem Vật chứa.
 
 **Vị trí**: một phòng hoặc chỗ bên trong địa điểm: một tầng, một phòng, một kệ, một ngăn kéo. Hộp là vật chứa, không phải vị trí.
 
-**Mẫu vị trí**: nội thất và các ngăn của nó như một công thức: bố cục (ô vuông ngang và dọc, kệ hoặc ngăn kéo), các loại, tên và mẫu mã. Kept có kệ ô vuông, tủ sách, bộ ngăn kéo và kệ đựng; tài khoản tự thêm của mình tại **Cài đặt → Tài khoản → Mẫu → Nội thất**. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
+**Mẫu vị trí**: nội thất và các ngăn của nó như một công thức: bố cục (ô vuông ngang và dọc, kệ hoặc ngăn kéo), các loại, tên và mẫu mã. Kept có kệ ô vuông, tủ sách, bộ ngăn kéo và kệ đựng; tài khoản tự thêm của mình tại **Cài đặt → Tài khoản → Mẫu → Nội thất**. Mẫu tạo đồ nội thất mới, hoặc thêm ngăn vào một vị trí đã có. [Nội thất có ngăn](/vi/users/locations/#đồ-nội-thất-có-ngăn)
 
 **Bộ cài đặt sẵn**: tập mô-đun địa điểm bắt đầu với: Thiết yếu, Hộ gia đình hoặc Đầy đủ. [Mô-đun và bộ cài đặt sẵn](/vi/users/modules/)
 

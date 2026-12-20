@@ -200,7 +200,7 @@ const readingOf = (r: ReadingRow): ReadingView => ({
 });
 
 /** The audit image of a reading (snake_case, as audited() stores it). */
-const readingImage = (r: ReadingRow) => ({
+export const readingImage = (r: ReadingRow) => ({
   meter_id: r.meter_id,
   value: r.value,
   taken_at: r.taken_at,
@@ -239,7 +239,7 @@ export async function writableMeter(
   return { ...(await lockMeter(client, id)), role };
 }
 
-async function readingRow(client: pg.ClientBase, id: string): Promise<ReadingRow> {
+export async function readingRow(client: pg.ClientBase, id: string): Promise<ReadingRow> {
   const { rows } = await client.query<ReadingRow>(`${READING_SELECT} WHERE r.id = $1`, [id]);
   const row = rows[0];
   if (!row) throw notFound();
@@ -322,11 +322,12 @@ export async function placementOf(
   meterId: string,
   value: string,
   takenAt: Date,
+  except: string | null = null,
 ): Promise<{ meter: MeterRow; placement: Placement } | null> {
   const { rows } = await client.query<MeterRow>(`${METER_SELECT} WHERE m.id = $1`, [meterId]);
   const meter = rows[0];
   if (!meter) return null;
-  return { meter, placement: await placement(client, meter, value, takenAt, null) };
+  return { meter, placement: await placement(client, meter, value, takenAt, except) };
 }
 
 /**

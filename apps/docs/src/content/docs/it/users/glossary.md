@@ -34,8 +34,10 @@ sinistro, condiviso con l’assicuratore tramite un link di download. [Report](/
 
 **Comparto**: un posto dentro un mobile fatto da un modello di posto: un cubo, un ripiano o un
 cassetto, con il proprio nome, etichetta e, se vuoi, il proprio codice. I comparti affiancati possono
-essere uniti in uno e divisi di nuovo.
-[Mobili con comparti](/it/users/locations/#mobili-con-vani)
+essere uniti in uno e divisi di nuovo. Si creano con il mobile, o si aggiungono più tardi a un posto
+che non ne ha.
+[Mobili con comparti](/it/users/locations/#mobili-con-vani),
+[Aggiungere vani a un posto](/it/users/locations/#aggiungere-vani-a-un-posto)
 
 **Verbale di stato**: una registrazione di come era una casa affittata quando sei entrato e quando te ne sei andato,
 per una disputa sul deposito cauzionale. [Verbali di stato](/it/users/condition-reports/)
@@ -150,7 +152,7 @@ contenitore, non un posto.
 **Modello di posto**: mobili e i loro comparti come una sola ricetta: il layout (cubi in larghezza e
 in altezza, ripiani o cassetti), le tipologie, i nomi e uno schema di codice. Kept ha scaffalature a cubi, una
 libreria, una cassettiera e un’unità di ripiani; un account aggiunge il proprio sotto **Impostazioni →
-Account → Modelli → Mobili**.
+Account → Modelli → Mobili**. Crea un mobile nuovo, o aggiunge vani a un posto che c’è già.
 [Mobili con comparti](/it/users/locations/#mobili-con-vani)
 
 **Preset**: l’insieme dei moduli con cui parte un luogo: Essenziali, Famiglia o Completo.

@@ -179,7 +179,7 @@ jej od nowa.
   przenoszeniu lub scalaniu (najpierw je stamtąd przenieś). Na bezpośrednie żądanie, przez API lub
   aplikację AI, Kept odrzuca każdy z tych przypadków z osobnym wyjaśnieniem.
 - **Mebel zapisany jako pomieszczenie:** miejsce dodane na najwyższym poziomie lokalizacji albo na
-  piętrze jest **Pomieszczeniem**, jeśli nie wybrano innego rodzaju. **Dodaj przegródki…** jest tam
+  piętrze ma rodzaj **Pomieszczenie**, jeśli nie wybrano innego. **Dodaj przegródki…** jest tam
   wyszarzone: najpierw w **Zmień nazwę** zmień rodzaj na **Szafa wnękowa** albo **Miejsce**.
 - **Aplikacje AI** robią to przez `update_place` z `template`
   ([klienci MCP](/pl/users/mcp-clients/#narzędzia)).

@@ -201,7 +201,7 @@ Token không thể đọc hay đổi cài đặt của webhook: việc đó do c
 
 ## Địa chỉ trên mạng của riêng bạn
 
-Kept từ chối gửi đến các địa chỉ riêng tư (như `192.168.x.x`). Với bộ nhận trên mạng của riêng bạn, quản trị viên thể hiện cho phép chúng trong **Quản trị → Đăng ký** (**Cho phép địa chỉ riêng tư**). Cùng công tắc đó cho phép một nhà cung cấp AI, một nhập Homebox, một đăng nhập OIDC và mọi webhook khác tiếp cận mạng đó, vì vậy hãy bật nó biết ai có thể thêm những thứ đó. Xem [mô hình bảo mật](/vi/admin/security-model/#yêu-cầu-đi-ra-ssrf).
+Kept từ chối gửi đến các địa chỉ riêng tư (như `192.168.x.x`). Với bộ nhận trên mạng của riêng bạn, quản trị viên thể hiện cho phép chúng trong **Quản trị → Cài đặt → Cho phép địa chỉ riêng tư**. Cùng công tắc đó cho phép một nhà cung cấp AI, một nhập Homebox, một đăng nhập OIDC và mọi webhook khác tiếp cận mạng đó, vì vậy hãy bật nó biết ai có thể thêm những thứ đó. Xem [mô hình bảo mật](/vi/admin/security-model/#yêu-cầu-đi-ra-ssrf).
 
 ## Nếu có gì đó không ổn
 

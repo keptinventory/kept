@@ -121,6 +121,38 @@ de rack ([Bastidores](#bastidores)).
   se mueve tal cual, con lo que tiene dentro. Un lugar que agregaste tú al mueble cuenta como algo
   que hay en él. El **Deshacer** del aviso devuelve cada cosa a su compartimento. Sus códigos y los de sus compartimentos quedan libres de inmediato; **Restaurar** o **Deshacer** recupera cada uno salvo que otra cosa lo tenga ya.
 
+### Añadir compartimentos a un lugar
+
+Un estante, un armario o un baúl que creaste como un lugar normal puede tener compartimentos más
+tarde, sin volver a crearlo.
+
+- **Añadir compartimentos…** está en **Gestionar**, en la página de un lugar que no tiene ninguno.
+  Rellénalo como **Mueble con compartimentos…**: una plantilla, cómo se coloca, el número de
+  estantes o gavetas, y los nombres y códigos de los compartimentos. No se pide nombre ni lugar
+  superior: es este lugar.
+- El lugar conserva su nombre, su tipo, sus códigos, su etiqueta, su foto y lo que contiene, y nada
+  se mueve. Sus compartimentos se crean dentro de él.
+- `{parent}` en un nombre o en un patrón de código es el primer código propio del lugar. Un lugar sin
+  código no puede usar `{parent}` en **Nombres de compartimento** ni en **Códigos de compartimento (opcional)**: Kept
+  lo dice y no crea nada. Usa un patrón sin él, y deja los códigos vacíos si no quieres ninguno.
+- En **Orden personalizado**, los compartimentos nuevos van después de los lugares que ya hay en él. De la
+  A a la Z, se ordenan con ellos.
+- **Deshacer** vuelve a quitar los compartimentos, siempre que desde entonces no se haya puesto nada en
+  ellos ni haya cambiado nada: ningún objeto ni lugar en uno, ningún cambio de nombre, ningún código,
+  ningún orden nuevo entre ellos. Se rechaza si el mueble se giró, se fusionó, se dividió o cambió de
+  distribución, y después de **Etiqueta todo aquí**, porque eso da ID cortos a los compartimentos.
+  Cambiar el nombre del propio lugar o moverlo no lo impide. Después vuelve a ser un lugar normal y
+  ofrece otra vez **Añadir compartimentos…**; **Restaurar** desde la papelera los devuelve como lugares
+  normales dentro de él, con sus códigos, salvo que otra cosa tenga ya alguno.
+- **Dónde no se ofrece:** la app no muestra **Añadir compartimentos…** en un mueble que ya tiene
+  compartimentos (cambia su distribución), un bastidor, un compartimento, la zona **Sin ubicar**, un
+  piso, ni un lugar que todavía contiene compartimentos de otro mueble que
+  una versión anterior dejó ahí al moverlos o fusionarlos (sácalos primero). Si se pide directamente,
+  por la API o una app de IA, Kept rechaza cada caso con su propia frase.
+- **Un mueble guardado como sala:** un lugar añadido en la cima de una ubicación o en un piso es una
+  **Sala** si no elegiste otro tipo. Ahí **Añadir compartimentos…** sale atenuado: cambia primero su tipo en **Renombrar** a **Armario** o **Punto**.
+- **Las apps de IA** pueden hacerlo con `update_place` y una `template` ([clientes MCP](/es/users/mcp-clients/#las-herramientas)).
+
 ### Girar el mueble
 
 **Gíralo…** en la página del mueble, para un estante de cubos que no es cuadrado.
@@ -152,7 +184,7 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
   el patrón de código, compartidos con las ubicaciones que elijas. Los dueños y administradores las crean; cualquiera que
   pueda agregar lugares las usa.
 - **Imagen, enlace y medidas de una plantilla:** una plantilla puede tener una imagen (una foto del producto o un dibujo), un enlace del producto y sus medidas exteriores en centímetros. Los muebles hechos con ella muestran la imagen, marcada **De la plantilla**, hasta que tengan una foto propia. **Copiar** en una plantilla abre el formulario con sus valores y su imagen, con el nombre «… (copia)»; una plantilla nueva puede **Empezar a partir de** una incluida o una tuya.
-- **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` un `turn` o un `layout`
+- **Las apps de IA** pueden hacer lo mismo: `create_place` toma una `template`, y `update_place` una `template`, un `turn` o un `layout`
   ([clientes MCP](/es/users/mcp-clients/#las-herramientas)); ahí un cambio de distribución solo añade y no quita ningún compartimento. Combinar y dividir se quedan en la app. `list_place_templates` lista las plantillas incluidas y las tuyas, `create_place_template` crea una o copia una con `from`, y `update_place_template` cambia una; `create_place` también acepta una plantilla por su nombre.
 
 ### Cambiar la distribución
@@ -166,7 +198,7 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
 - La hoja muestra la cuadrícula tras el cambio, los compartimentos nuevos marcados como **Nuevo** y la lista **Quitados**, con lo que contiene cada uno. Se rechaza un corte que atraviese un compartimento fusionado: divídelo primero.
 - **Lo que contienen va a** solo se pregunta cuando un compartimento quitado contiene algo: el propio mueble o un compartimento que se queda. Solo van a la papelera los compartimentos vacíos, y sus códigos quedan libres al instante.
 - **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya cambiado en él desde entonces.
-- **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula.
+- **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula, salvo que desde entonces tenga compartimentos propios: entonces también vuelve como un lugar normal.
 - **Un compartimento que mandas solo a la papelera** conserva su lugar en la cuadrícula: un cambio de distribución o un giro lo mueve con su fila y su columna, y **Restaurar** o **Deshacer** lo devuelve ahí. Si se quitó su fila o su columna, o su lugar está ocupado, vuelve como un lugar normal dentro del mueble.
 - **Un compartimento que mueves a otro lugar** sale de la cuadrícula y allí es un lugar normal. **Deshacer** lo devuelve a su sitio si sigue libre.
 

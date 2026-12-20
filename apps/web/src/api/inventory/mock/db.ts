@@ -441,6 +441,7 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
 export const ADD_COMPARTMENTS_PROBLEMS = {
   unplaced: 'The Unplaced area can’t take compartments: it is where things wait for a place.',
   floor: 'A floor can’t take compartments: add a room or a piece of furniture to it instead.',
+  room: 'A room can’t take compartments: if this is furniture, change its kind first.',
   rack: 'This place is a rack: it has units, not compartments.',
   furniture: 'This place already has compartments: change its layout instead.',
   compartment:
@@ -454,9 +455,9 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
 export const placeOwnCodes = new WeakMap<InventoryState, (placeId: string) => string[]>();
 
 /**
- * Whether a place can be made into furniture (#436), by the server's six rules in the server's
- * order (templates/furniture-view.ts addCompartmentsOffer): not the Unplaced area, not a floor,
- * not a rack or furniture (judged on the raw layout), not a compartment of furniture, not a place
+ * Whether a place can be made into furniture (#436), by the server's seven rules in the server's
+ * order (templates/furniture-view.ts addCompartmentsOffer): not the Unplaced area, not a floor or
+ * a room, not a rack or furniture (judged on the raw layout), not a compartment of furniture, not a place
  * holding another furniture's compartments. `parentCode` is its first own code, `{parent}`.
  */
 export function addCompartmentsOffer(
@@ -465,6 +466,7 @@ export function addCompartmentsOffer(
 ): { ok: true; parentCode: string | null } | { ok: false; problem: string } {
   if (p.isUnplaced) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.unplaced };
   if (p.kindKey === 'floor') return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.floor };
+  if (p.kindKey === 'room') return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.room };
   if (p.rackLayout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.rack };
   if (p.layout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.furniture };
   const parent = p.cell ? inv.places.find((x) => x.id === p.parentId) : undefined;

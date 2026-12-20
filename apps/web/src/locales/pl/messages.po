@@ -832,11 +832,6 @@ msgstr "{0, plural, one {typ do dodania} few {typy do dodania} many {typów do d
 msgid "{0, plural, one {warranty to add} other {warranties to add}}"
 msgstr "{0, plural, one {gwarancja do dodania} few {gwarancje do dodania} many {gwarancji do dodania} other {gwarancji do dodania}}"
 
-#. placeholder {0}: cells.length
-#: src/components/places/furniture.tsx
-msgid "{0, plural, one {With # place inside} other {With # places inside}}"
-msgstr "{0, plural, one {Z # miejscem w środku} few {Z # miejscami w środku} many {Z # miejscami w środku} other {Z # miejsca w środku}}"
-
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"
@@ -13373,6 +13368,10 @@ msgstr "Jeśli coś zostało skradzione, spłonęło, zostało zalane lub zgubio
 msgid "If that disk fails, the backups go with it. Point the backup at another disk."
 msgstr "Jeśli ten dysk ulegnie awarii, kopie zapasowe przepadną razem z nim. Wskaż inny dysk na kopie zapasowe."
 
+#: src/routes/_app/p.$id.tsx
+msgid "If this is furniture, change its kind first"
+msgstr "Jeśli to mebel, najpierw zmień jego rodzaj"
+
 #: src/components/device/keep-offline.tsx
 msgid "If this phone is lost"
 msgstr "Jeśli zgubisz ten telefon"
@@ -14907,8 +14906,8 @@ msgid "Kept couldn't sign in to the mailbox."
 msgstr "Kept nie może zalogować się do skrzynki pocztowej."
 
 #: src/components/ops/status-tiles.tsx
-msgid "Kept doesn't ask for new versions. Turn it on in Admin → Sign-up."
-msgstr "Kept nie sprawdza dostępności nowych wersji. Włącz to w sekcji Administracja → Rejestracja."
+msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
+msgstr "Kept nie sprawdza dostępności nowych wersji. Włącz to w sekcji Administracja → Ustawienia."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -26148,6 +26147,7 @@ msgstr "Po jego ustawieniu Kept wyloguje Cię na wszystkich urządzeniach."
 #: src/components/search/palette.tsx
 #: src/components/settings-tabs.tsx
 #: src/routes/_app/admin.backups.tsx
+#: src/routes/_app/admin.tsx
 #: src/routes/_app/loc.$id.tsx
 #: src/routes/_app/settings.index.tsx
 #: src/routes/_app/settings.locations.tsx
@@ -26657,7 +26657,6 @@ msgid "Sign-in with OIDC"
 msgstr "Logowanie przez OIDC"
 
 #: src/routes/_app/admin.settings.tsx
-#: src/routes/_app/admin.tsx
 msgid "Sign-up"
 msgstr "Rejestracja"
 

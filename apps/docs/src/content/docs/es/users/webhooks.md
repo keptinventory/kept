@@ -105,7 +105,7 @@ envía uno ahora. Puedes tener hasta cinco.
 
 Kept se niega a publicar en direcciones privadas (como `192.168.x.x`), por lo que un webhook no
 puede apuntar a un router o a otro servicio en la red del servidor. Un administrador de instancia
-puede permitirlo en **Administrador → Registro** (**Permitir direcciones privadas**), para un
+puede permitirlo en **Administrador → Configuración → Permitir direcciones privadas**, para un
 receptor que aloques tú mismo, como Home Assistant. El mismo interruptor permite que un proveedor
 de IA, una importación de Homebox y un inicio de sesión de OIDC alcancen esa red, así que actívalo
 sabiendo quién puede agregarlos. Consulta el

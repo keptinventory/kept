@@ -525,6 +525,12 @@ describe('update_place with a template (#436)', () => {
        VALUES ($1, 'own', '', $2, $3)`,
       [home.id, code, placeId],
     );
+  /** A plain place that can take compartments: `place()` makes a Room, which can't. */
+  const closet = async (loc: Loc, name: string) => {
+    const id = await place(db, loc, name);
+    await own(db, "UPDATE public.places SET kind_key = 'closet' WHERE id = $1", [id]);
+    return id;
+  };
   const live = async (id: string) =>
     Number(
       (
@@ -553,7 +559,7 @@ describe('update_place with a template (#436)', () => {
     ).id as string;
 
   it('adds the compartments from a template: one undoable place.add_compartments event', async () => {
-    const cupboard = await place(db, home, 'Plain cupboard');
+    const cupboard = await closet(home, 'Plain cupboard');
     await give(cupboard, 'PC1');
     const c = ctx(louis);
     const d = await data(c, 'update_place', {
@@ -572,14 +578,14 @@ describe('update_place with a template (#436)', () => {
   });
 
   it('takes a template by its name and refuses a name two templates share, listing their ids', async () => {
-    const shelf = await place(db, home, 'Named shelf');
+    const shelf = await closet(home, 'Named shelf');
     await give(shelf, 'NS1');
     const first = await ownTemplate('Wide cube shelf');
     await data(louis, 'update_place', { place_id: shelf, template: 'wide CUBE shelf' });
     expect(await live(shelf)).toBe(6);
     // A second template of the same name: the caller asks which, and passes an id.
     const second = await ownTemplate('Wide cube shelf');
-    const other = await place(db, home, 'Other shelf');
+    const other = await closet(home, 'Other shelf');
     await give(other, 'OS1');
     const out = await tool(louis, 'update_place', {
       place_id: other,
@@ -594,7 +600,7 @@ describe('update_place with a template (#436)', () => {
   });
 
   it('refuses template together with fields, a move, a turn or a layout, and writes nothing', async () => {
-    const plain = await place(db, home, 'Mixed plain');
+    const plain = await closet(home, 'Mixed plain');
     await give(plain, 'MP1');
     const cases: [string, Record<string, unknown>][] = [
       ['fields', { fields: { name: 'Renamed' } }],
@@ -618,7 +624,7 @@ describe('update_place with a template (#436)', () => {
   });
 
   it('refuses renumber with template: it stays with turn and layout', async () => {
-    const cabinet = await place(db, home, 'Renumber cabinet');
+    const cabinet = await closet(home, 'Renumber cabinet');
     await give(cabinet, 'RC1');
     for (const renumber of [true, false]) {
       expect(await refusal(louis, 'update_place', { place_id: cabinet, ...CUBES, renumber })).toBe(
@@ -650,8 +656,22 @@ describe('update_place with a template (#436)', () => {
     expect(await live(made.place.id)).toBe(4);
   });
 
+  it('refuses a room with the route’s 409 sentence, until its kind is changed', async () => {
+    const den = await place(db, home, 'Den with a cupboard');
+    const c = ctx(louis);
+    const out = await tool(c, 'update_place', { place_id: den, ...CUBES });
+    expect(isToolError(out) && out.error).toBe('conflict');
+    expect(isToolError(out) && out.hint).toContain(ADD_COMPARTMENTS_PROBLEMS.room);
+    expect(await events(c.requestId)).toHaveLength(0);
+    expect(await live(den)).toBe(0);
+    // What the sentence says to do works, over MCP too.
+    await data(louis, 'update_place', { place_id: den, fields: { kind: 'closet' } });
+    await data(louis, 'update_place', { place_id: den, ...CUBES });
+    expect(await live(den)).toBe(8);
+  });
+
   it('refuses a count or an orientation the template can’t take, naming that field only', async () => {
-    const shed = await place(db, home, 'Hint shed');
+    const shed = await closet(home, 'Hint shed');
     await give(shed, 'HS1');
     const hint = async (fields: Record<string, unknown>) => {
       const out = await tool(louis, 'update_place', { place_id: shed, ...fields });
@@ -687,7 +707,7 @@ describe('update_place with a template (#436)', () => {
 
   it('answers a template not shared with this location as not found, and a place of another location too', async () => {
     const elsewhere = await ownTemplate('Garage-only shelf', garage);
-    const cabinet = await place(db, home, 'Unshared cabinet');
+    const cabinet = await closet(home, 'Unshared cabinet');
     await give(cabinet, 'UC1');
     // By its id the template is not found; by its name nothing here has it (the tool's own words).
     for (const [from, error] of [
@@ -703,7 +723,7 @@ describe('update_place with a template (#436)', () => {
   });
 
   it('refuses a place of another location and a read-only connection', async () => {
-    const bench = await place(db, garage, 'Garage bench');
+    const bench = await closet(garage, 'Garage bench');
     await own(
       db,
       `INSERT INTO public.legacy_codes (location_id, source, source_collection, code, place_id)
@@ -732,7 +752,7 @@ describe('update_place with a template (#436)', () => {
   });
 
   it('refuses a viewer and a read-only connection, and a template of the wrong kind', async () => {
-    const hall = await place(db, home, 'Viewer hall');
+    const hall = await closet(home, 'Viewer hall');
     await give(hall, 'VH1');
     expect(await refusal(talia, 'update_place', { place_id: hall, ...CUBES })).toBe('forbidden');
     expect(
