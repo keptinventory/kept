@@ -3,7 +3,9 @@
  * until they sync (D112); when the sync engine records the code the server allocated, the thing
  * joins this phone's pending list (offline meta `printPending`). This lists their codes and
  * opens the batch builder for them, one location at a time (a batch belongs to one location).
- * A confirmed print ("Printed OK?") takes them off the list.
+ * A confirmed print ("Printed OK?") takes them off the list, and so does the sync that brings a
+ * printed label for them: a pre-printed blank claimed onto one, or a print from another phone
+ * (dexie-store.ts `applySnapshot`).
  */
 import type { SnapThing } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
