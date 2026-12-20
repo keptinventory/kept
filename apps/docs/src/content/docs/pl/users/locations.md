@@ -178,6 +178,9 @@ jej od nowa.
   miejscu, w którym nadal są przegródki innego mebla, zostawione tam przez starszą wersję przy
   przenoszeniu lub scalaniu (najpierw je stamtąd przenieś). Na bezpośrednie żądanie, przez API lub
   aplikację AI, Kept odrzuca każdy z tych przypadków z osobnym wyjaśnieniem.
+- **Mebel zapisany jako pomieszczenie:** miejsce dodane na najwyższym poziomie lokalizacji albo na
+  piętrze jest **Pomieszczeniem**, jeśli nie wybrano innego rodzaju. **Dodaj przegródki…** jest tam
+  wyszarzone: najpierw w **Zmień nazwę** zmień rodzaj na **Szafa wnękowa** albo **Miejsce**.
 - **Aplikacje AI** robią to przez `update_place` z `template`
   ([klienci MCP](/pl/users/mcp-clients/#narzędzia)).
 
@@ -244,7 +247,8 @@ traci półkę albo kostki zamieniają się w szuflady.
 - **Cofnij** przywraca wszystko tak, jak było, łącznie z przegródkami, kodami i zawartością, o ile
   nic się w meblu od tego czasu nie zmieniło.
 - **Przywróć** w koszu przywraca usuniętą przegródkę jako zwykłe miejsce w meblu, a nie do jego
-  siatki; **Cofnij** wstawia ją z powrotem do siatki.
+  siatki; **Cofnij** wstawia ją z powrotem do siatki, chyba że od tego czasu dostała własne
+  przegródki: wtedy też wraca jako zwykłe miejsce.
 - **Przegródka przeniesiona do kosza osobno** zachowuje swoje miejsce w siatce: zmiana rozkładu albo
   obrót przesuwa ją razem z jej rzędem i kolumną, a **Przywróć** lub **Cofnij** wstawia ją tam z
   powrotem. Jeśli jej rząd lub kolumna zniknęły albo jej miejsce jest zajęte, wraca jako zwykłe
