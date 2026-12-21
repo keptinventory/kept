@@ -15,7 +15,7 @@ Biểu đồ chạy cùng hình ảnh như Compose, với cùng các [biến mô
 - **Postgres:** Một StatefulSet đi kèm trên cùng hình ảnh pgvector được ghim như Compose, để bắt đầu nhanh, hoặc PostgreSQL 18 của bạn. Với bí mật của superuser cơ sở dữ liệu (hoặc admin của nhà cung cấp), một Job tạo các vai trò và tiện ích mở rộng của Kept; không có bí mật đó, hãy chạy [SQL Postgres được quản lý](/vi/install/managed-postgres/#sql) bạn-même.
 - **Di chuyển** chạy trong một Job hook với đăng nhập của chủ sở hữu, vì vậy phiên bản mới không bao giờ phục vụ trước khi các di chuyển của nó được áp dụng. Với mục tiêu sao lưu được cấu hình, Job đó trước tiên lấy [ảnh chụp nhanh trước khi nâng cấp](/vi/admin/upgrades/). Với Postgres đi kèm, Job cài đặt đầu tiên chạy sau khi cài đặt, vì vậy đừng truyền `--wait` cho `helm install` đầu tiên đó.
 - **Tệp lưu trữ cục bộ** nằm trên một thể tích ReadWriteOnce, vì vậy Deployment sử dụng chiến lược `Recreate`: một nâng cấp dừng pod cũ trước khi pod mới bắt đầu. Cập nhật lăn chỉ đến với lưu trữ tệp S3 và các khóa trong một bí mật.
-- **Sao lưu chạy trong worker**, không bao giờ trong CronJob: cùng công việc hàng đêm như trong Compose, được cấu hình trong Admin → Sao lưu hoặc bị khóa bởi các giá trị của biểu đồ.
+- **Sao lưu chạy trong worker**, không bao giờ trong CronJob: cùng công việc hàng đêm như trong Compose, được cấu hình trong Quản trị → Sao lưu hoặc bị khóa bởi các giá trị của biểu đồ.
 - **Tách Deployment web và worker** là một tùy chọn; worker là một bản sao đơn lẻ.
 - **Thể tích được giữ** khi `helm uninstall`; hãy xóa các claim bạn-même để xóa dữ liệu.
 - `helm test` hỏi Kept đang chạy về `/readyz` và `/version`.

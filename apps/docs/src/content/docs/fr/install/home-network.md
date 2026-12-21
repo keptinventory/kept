@@ -45,7 +45,7 @@ celle-ci est `http:`, les refus propres à Kept ci-dessus s'appliquent aussi sur
 ## Rester sur votre réseau
 
 Celui qui exécute Kept peut changer deux objets sur le serveur : la durée d'une session en HTTP simple,
-et les adresses auxquelles Kept répond. Aucune ne peut être changée depuis l'app, et Admin → Status montre
+et les adresses auxquelles Kept répond. Aucune ne peut être changée depuis l'app, et Administration → Statut montre
 ce qui est en vigueur.
 
 ### Sessions plus longues en HTTP simple
@@ -81,7 +81,7 @@ revient à ne pas le définir.
 
 Activé, une session déjà créée prend la durée la plus longue la prochaine fois qu'elle est utilisée. Désactivé, elle
 expire selon son propre rythme, jusqu'à la durée qu'elle avait ; pour les terminer plus tôt, utilisez **Déconnecter partout**
-dans Admin → Utilisateurs.
+dans Administration → Utilisateurs.
 
 ### Plusieurs adresses
 

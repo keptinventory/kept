@@ -131,7 +131,7 @@ Stampa le chiavi e tienile da qualche altra parte oltre a questo server, come un
 docker compose exec kept kept admin recovery-kit
 ```
 
-Admin → Status ti chiede di confermare il kit di ripristino, e Kept lo richiede prima del primo valore
+Admin → Stato ti chiede di confermare il kit di ripristino, e Kept lo richiede prima del primo valore
 segreto, chiave AI o impostazione di backup. Vedi [il kit di ripristino](/it/admin/recovery-kit/).
 
 ## 5. Prossimi passi
@@ -141,7 +141,7 @@ segreto, chiave AI o impostazione di backup. Vedi [il kit di ripristino](/it/adm
 - [Configura i backup](/it/admin/backups/).
 - Mail: imposta `KEPT_SMTP_URL` (`smtp://` o `smtps://`, con credenziali) e `KEPT_SMTP_FROM` per i
   reset della password, gli inviti e i promemoria via email. Senza di essi, i promemoria arrivano alle
-  persone solo nell'app, e Admin → Status dice che la mail non è configurata.
+  persone solo nell'app, e Admin → Stato dice che la mail non è configurata.
 
 ## Cosa crea Compose
 

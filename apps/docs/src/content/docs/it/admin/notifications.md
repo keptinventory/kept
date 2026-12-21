@@ -24,7 +24,7 @@ passano attraverso l'URL.
 ### Quando `KEPT_SMTP_URL` non è impostato
 
 La posta è solo registrata come dovuta: un avviso per email, `mail not sent: no mail transport is
-configured`, che indica il tipo di email e mai l'indirizzo, il link o il token. **Amministrazione → Stato**
+configured`, che indica il tipo di email e mai l'indirizzo, il link o il token. **Admin → Stato**
 mostra **Posta: non configurata** e il messaggio **La posta non è configurata**. Senza posta non ci sono
 link di accesso, recupero password, inviti via email, avvisi inviati per email o report inviati per email. I
 link di invito e le password funzionano senza, e i promemoria arrivano comunque alle persone via push e nell'app.
@@ -102,7 +102,7 @@ ripristino o uno [spostamento](/it/admin/move-server/).
 Le persone aggiungono questi da sole in Impostazioni → Profilo → Notifiche; non c'è nulla da configurare sul
 server. Kept pubblica sull'endpoint JSON di un server ntfy e sulla Bot API di Telegram
 (`api.telegram.org`), entrambi insieme e attraverso la stessa protezione dei webhook: un server ntfy su un
-indirizzo privato funziona solo quando **Consenti gli indirizzi privati** è attivo (Amministrazione → Impostazioni), e
+indirizzo privato funziona solo quando **Consenti gli indirizzi privati** è attivo (Admin → Impostazioni), e
 i redirect sono rifiutati. Le loro impostazioni (un topic e un token ntfy, un token bot Telegram) sono
 cifrate come il segreto di un webhook e coperte dalla [rotazione delle chiavi](/it/admin/recovery-kit/). Un invio
 fallito viene riprovato con il promemoria e segna il canale "In errore da"; il prossimo invio che passa
@@ -134,7 +134,7 @@ KEPT_APPRISE_URL: http://apprise:8000
   rifiutati.
 - Gli URL generici di Apprise `json://`, `xml://` e `form://` (e le loro forme `s`) possono puntare a qualsiasi
   host, comprese le macchine della tua rete, quindi Kept li rifiuta a meno che **Consenti gli indirizzi privati**
-  sia attivo (Amministrazione → Impostazioni).
+  sia attivo (Admin → Impostazioni).
 - Un invio fallito (Apprise risponde 424 quando un servizio rifiuta) viene riprovato con il promemoria e segna
   il canale "In errore da". Gli avvisi amministrativi vanno ad Apprise quando un amministratore dell'istanza lo attiva.
 

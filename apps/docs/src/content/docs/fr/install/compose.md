@@ -129,7 +129,7 @@ Affichez les clés et gardez-les ailleurs que sur ce serveur, par exemple dans u
 docker compose exec kept kept admin recovery-kit
 ```
 
-Admin → Status vous demande d'acquitter le kit de récupération, et Kept l'exige avant la première valeur
+Administration → Statut vous demande d'acquitter le kit de récupération, et Kept l'exige avant la première valeur
 secrète, clé d'IA ou réglage de sauvegarde. Voir [le kit de récupération](/fr/admin/recovery-kit/).
 
 ## 5. Suite
@@ -139,7 +139,7 @@ secrète, clé d'IA ou réglage de sauvegarde. Voir [le kit de récupération](/
 - [Configurer les sauvegardes](/fr/admin/backups/).
 - Mail : définissez `KEPT_SMTP_URL` (`smtp://` ou `smtps://`, avec identifiants) et `KEPT_SMTP_FROM`
   pour les réinitialisations de mot de passe, les invitations et les rappels par e-mail. Sans eux, les
-  rappels n'atteignent les personnes que dans l'application, et Admin → Status indique que le mail n'est
+  rappels n'atteignent les personnes que dans l'application, et Administration → Statut indique que le mail n'est
   pas configuré.
 
 ## Ce que Compose crée

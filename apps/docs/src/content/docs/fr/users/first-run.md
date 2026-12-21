@@ -217,6 +217,6 @@ GitHub.
 
 :::tip[Gardez les clés]
 Avant la première clé d’IA, valeur secrète ou sauvegarde, Kept attend que l’administrateur de l’instance ait enregistré le
-[trousseau de récupération](/fr/admin/recovery-kit/) (Administration → État le demande). Sans le trousseau, une sauvegarde ne peut pas
+[trousseau de récupération](/fr/admin/recovery-kit/) (Administration → Statut le demande). Sans le trousseau, une sauvegarde ne peut pas
 ramener les clés d’IA ni les mots de passe enregistrés sur un nouveau serveur.
 :::

@@ -201,7 +201,7 @@ Un token non può leggere né modificare le impostazioni del webhook: lo fa, nel
 
 ## Indirizzi sulla tua rete
 
-Kept rifiuta di inviare a indirizzi privati (come `192.168.x.x`). Per un ricevitore sulla tua rete, un amministratore dell'istanza li consente in **Amministrazione → Impostazioni → Consenti gli indirizzi privati**. Lo stesso interruttore permette a un provider di IA, a un'importazione da Homebox, a un accesso OIDC e a ogni altro webhook di raggiungere quella rete, quindi attivalo sapendo chi può aggiungerli. Vedi il [modello di sicurezza](/it/admin/security-model/#richieste-in-uscita-ssrf).
+Kept rifiuta di inviare a indirizzi privati (come `192.168.x.x`). Per un ricevitore sulla tua rete, un amministratore dell'istanza li consente in **Admin → Impostazioni → Consenti gli indirizzi privati**. Lo stesso interruttore permette a un provider di IA, a un'importazione da Homebox, a un accesso OIDC e a ogni altro webhook di raggiungere quella rete, quindi attivalo sapendo chi può aggiungerli. Vedi il [modello di sicurezza](/it/admin/security-model/#richieste-in-uscita-ssrf).
 
 ## Se qualcosa non va
 
