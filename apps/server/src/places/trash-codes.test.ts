@@ -460,6 +460,45 @@ describe('compartments the Undo of a layout change or a split took out', () => {
     expect(await codesOn(added)).toEqual(['LWB-3']);
   });
 
+  it('a change that only took a row out: its Undo trashes nothing, so records no batch', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: {
+        template: { builtin: 'chest' },
+        name: 'Highboy',
+        count: 3,
+        code: 'HGB',
+        codePattern: '{parent}-{n}',
+      },
+    });
+    const out = ok(res, 201) as unknown as {
+      place: { id: string };
+      compartments: { id: string; n: number }[];
+    };
+    const third = [...out.compartments].sort((a, b) => a.n - b.n)[2]?.id as string;
+    const changed = await call(t, `/api/v1/places/${out.place.id}/change-layout`, {
+      as: ibrahim,
+      body: {
+        from: { columns: 1, rows: 3 },
+        kind: 'drawers',
+        rows: [1, 2],
+        cols: [1],
+        renumber: false,
+      },
+    });
+    ok(changed);
+    expect(await codesOn(third)).toEqual([]);
+
+    const changeId = auditIds(changed)[0] as string;
+    ok(await undo(changeId));
+    // The Undo brings the drawer back with its code and takes nothing out.
+    expect(await codesOn(third)).toEqual(['HGB-3']);
+    const event = await lastEvent(out.place.id, 'place.change_layout');
+    expect(event?.undo_of).toBe(changeId);
+    expect(event?.diff.removed_batch).toBeUndefined();
+    expect(event?.diff.freed_codes).toBeUndefined();
+  });
+
   it('a new piece the split made: Restore from the Trash takes back its code', async () => {
     const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
       as: ibrahim,

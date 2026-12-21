@@ -178,7 +178,9 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
   y etiquetas impresas abren el compartimento combinado, y lo que había en ellos se mueve a él.
 - Para dividir un compartimento combinado, tócalo y **Dividir**. Cada celda regresa con su código y su
   etiqueta; los objetos se quedan en el de la esquina superior izquierda.
-- **Deshacer** revierte cualquiera de las dos acciones.
+- **Deshacer** revierte cualquiera de las dos acciones. Los compartimentos que **Deshacer** quita
+  van a la papelera, y **Restaurar** desde la papelera los devuelve, con sus códigos, salvo que otra
+  cosa tenga ya alguno.
 - **Tus propias plantillas:** **Configuración → Cuenta → Plantillas → Muebles** tiene las plantillas de lugar propias
   de la cuenta: cubos a lo ancho y hacia arriba (de pie), estantes o cajones, los tipos, los nombres y
   el patrón de código, compartidos con las ubicaciones que elijas. Los dueños y administradores las crean; cualquiera que
@@ -197,7 +199,10 @@ Un inserto de cubo o un estante retirado une dos o más compartimentos en uno.
 - **Sus compartimentos** se pregunta cada vez, como al girar. **Renumerar** los cuenta de nuevo desde arriba a la izquierda, cada uno con el número, el nombre y el código de donde queda ahora; se libera el código cuyo lugar desaparece. **Mantener los códigos** conserva cada número, nombre y código, y numera los compartimentos nuevos después de ellos y de los que mandaste solos a la papelera. **Renumerar** no cuenta lo que está en la papelera, así que al restaurar uno más tarde puede repetirse un nombre.
 - La hoja muestra la cuadrícula tras el cambio, los compartimentos nuevos marcados como **Nuevo** y la lista **Quitados**, con lo que contiene cada uno. Se rechaza un corte que atraviese un compartimento fusionado: divídelo primero.
 - **Lo que contienen va a** solo se pregunta cuando un compartimento quitado contiene algo: el propio mueble o un compartimento que se queda. Solo van a la papelera los compartimentos vacíos, y sus códigos quedan libres al instante.
-- **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya cambiado en él desde entonces.
+- **Deshacer** lo deja como estaba, con compartimentos, códigos y contenido, siempre que nada haya
+  cambiado en él desde entonces. Los compartimentos que **Deshacer** quita van a la papelera, y
+  **Restaurar** desde la papelera los devuelve, con sus códigos, salvo que otra cosa tenga ya
+  alguno.
 - **Restaurar** desde la papelera devuelve un compartimento quitado como un lugar normal dentro del mueble, no a su cuadrícula; **Deshacer** lo devuelve a la cuadrícula, salvo que desde entonces tenga compartimentos propios: entonces también vuelve como un lugar normal.
 - **Un compartimento que mandas solo a la papelera** conserva su lugar en la cuadrícula: un cambio de distribución o un giro lo mueve con su fila y su columna, y **Restaurar** o **Deshacer** lo devuelve ahí. Si se quitó su fila o su columna, o su lugar está ocupado, vuelve como un lugar normal dentro del mueble.
 - **Un compartimento que mueves a otro lugar** sale de la cuadrícula y allí es un lugar normal. **Deshacer** lo devuelve a su sitio si sigue libre.

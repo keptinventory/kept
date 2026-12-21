@@ -3109,7 +3109,7 @@ msgstr "يُرفض الرمز الذي لا يطابقها عند إضافته �
 
 #: src/components/places/furniture.tsx
 msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
-msgstr "لا تكون للخانة خانات خاصة بها: أضفها إلى قطعة الأثاث أو إلى مكان داخلها."
+msgstr "لا يمكن أن تكون للخانة خانات خاصة بها: أضفها إلى قطعة الأثاث أو إلى مكان داخلها."
 
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
@@ -3207,7 +3207,7 @@ msgstr "أحد الأرقام خارج الحدود المسموح بها."
 
 #: src/components/places/furniture.tsx
 msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
-msgstr "لا تأخذ الأرضية خانات: أضف إليها غرفة أو قطعة أثاث بدلًا من ذلك."
+msgstr "لا يمكن إضافة خانات إلى الأرضية: أضف إليها غرفة أو قطعة أثاث بدلًا من ذلك."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3611,7 +3611,7 @@ msgstr "لا يمكن نقل غرفة؛ امسح أشياء أو صناديق"
 
 #: src/components/places/furniture.tsx
 msgid "A room can't take compartments: if this is furniture, change its kind first."
-msgstr "لا تأخذ الغرفة خانات: إن كانت هذه قطعة أثاث، فغيّر نوعها أولًا."
+msgstr "لا يمكن إضافة خانات إلى الغرفة: إن كانت هذه قطعة أثاث، فغيّر نوعها أولًا."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -29267,7 +29267,7 @@ msgstr "حقول النوع"
 
 #: src/components/places/furniture.tsx
 msgid "The Unplaced area can't take compartments: it is where things wait for a place."
-msgstr "منطقة «بلا مكان» لا تأخذ خانات: فيها تنتظر الأشياء مكانًا لها."
+msgstr "لا يمكن إضافة خانات إلى منطقة «بلا مكان»: فيها تنتظر الأشياء مكانًا لها."
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
