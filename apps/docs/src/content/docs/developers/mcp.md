@@ -100,8 +100,8 @@ and the REST twin refuse until some are reviewed. The REST twin is
 (Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
 `child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
 rack page's Change rack, or Set up as a rack on a place with no layout, refused with
-`rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is Move up /
-Move down in its parent's Custom order, or, for a floor at the top of a location, in the location's
+`rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is the up and
+down arrows in its parent's Custom order, or, for a floor at the top of a location, in the location's
 Order of the floors (any other place at the top is refused: that level is A to Z). It calls
 `updatePlace()`, `reorderChild()` and `reorderFloors()` in `apps/server/src/places/service.ts`, so
 the role check, If-Match (the assistant's card sends the place's version), the custom-field

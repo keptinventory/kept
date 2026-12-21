@@ -113,7 +113,7 @@ aggiornamento, l'ultima release del repository da cui è stata compilata la sua 
 versione, nessun identificatore dell'istanza). Non viene scaricato o installato nulla. `KEPT_UPDATE_CHECK=true`
 lo attiva e lo blocca; `false` lo blocca disattivato.
 
-Lo switch è in Admin → Impostazioni, sotto "Nuove versioni". Admin → Stato dice "Kept X is available"
+Lo switch è in Admin → Impostazioni, sotto "Nuove versioni". Admin → Stato dice "Kept X è disponibile"
 quando esiste un rilascio più recente, e il suo **Controlla ora** chiede subito. Dopo un aggiornamento l'avviso sparisce subito, e Kept
 chiede di nuovo entro un'ora.
 

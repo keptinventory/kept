@@ -38,7 +38,7 @@ Bắt đầu trên Trang chủ yêu cầu một quản trị viên phiên đặt
 
 ## Giữ trong mạng của bạn
 
-Ai chạy Kept có thể thay đổi hai Đồ vật trên máy chủ: thời gian một lần đăng nhập kéo dài qua HTTP đơn giản, và những địa chỉ Kept trả lời. Hai điều này đều không thể được thay đổi từ ứng dụng, và Quản trị → Trạng thái hiển thị cái đang có hiệu lực.
+Ai chạy Kept có thể thay đổi hai điều trên máy chủ: thời gian một lần đăng nhập kéo dài qua HTTP đơn giản, và những địa chỉ Kept trả lời. Hai điều này đều không thể được thay đổi từ ứng dụng, và Quản trị → Trạng thái hiển thị cái đang có hiệu lực.
 
 ### Các lần đăng nhập dài hơn qua HTTP đơn giản
 
