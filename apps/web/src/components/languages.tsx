@@ -16,6 +16,7 @@ import FR from 'country-flag-icons/react/3x2/FR';
 import GB from 'country-flag-icons/react/3x2/GB';
 import IT from 'country-flag-icons/react/3x2/IT';
 import PL from 'country-flag-icons/react/3x2/PL';
+import RU from 'country-flag-icons/react/3x2/RU';
 import UA from 'country-flag-icons/react/3x2/UA';
 import VN from 'country-flag-icons/react/3x2/VN';
 import { useMemo, useState } from 'react';
@@ -38,6 +39,7 @@ export const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = {
   fr: 'Français',
   it: 'Italiano',
   pl: 'Polski',
+  ru: 'Русский',
   uk: 'Українська',
   vi: 'Tiếng Việt',
   zh: '简体中文',
@@ -51,6 +53,7 @@ const FLAGS: Readonly<Record<Locale, Flag>> = {
   fr: FR,
   it: IT,
   pl: PL,
+  ru: RU,
   uk: UA,
   vi: VN,
   zh: CN,

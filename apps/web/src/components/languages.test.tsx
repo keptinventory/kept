@@ -78,6 +78,7 @@ describe('LanguageSelect', () => {
       'Français',
       'Italiano',
       'Polski',
+      'Русский',
       'Українська',
       'Tiếng Việt',
       '简体中文',

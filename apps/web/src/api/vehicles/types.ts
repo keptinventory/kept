@@ -467,7 +467,7 @@ export type VehicleHistoryReportBody = {
   from?: string;
   to?: string;
   include?: { costs?: boolean; proofPhotos?: boolean; fuel?: boolean; documents?: boolean };
-  locale?: 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
+  locale?: 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'ru' | 'uk' | 'vi' | 'zh';
   digits?: 'western' | 'eastern';
 };
 export type VehicleHistoryReportCreated = ReportCreated;

@@ -142,7 +142,7 @@ describe('paths to the instance admin tabs', () => {
  * Arabic "، ", Chinese "，"), or two elements, says it. No message and no translation writes it.
  */
 describe('middle dots in messages', () => {
-  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])(
+  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh'])(
     'are none in %s',
     (locale) => {
       const dotted = [...entries(locale)].filter(

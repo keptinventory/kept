@@ -4,13 +4,26 @@
  */
 import { BUILTIN_TYPES, builtinType } from './builtin-types.js';
 
-export type BuiltinNameLocale = 'ar' | 'de' | 'en' | 'es' | 'fr' | 'it' | 'pl' | 'uk' | 'vi' | 'zh';
+export type BuiltinNameLocale =
+  | 'ar'
+  | 'de'
+  | 'en'
+  | 'es'
+  | 'fr'
+  | 'it'
+  | 'pl'
+  | 'ru'
+  | 'uk'
+  | 'vi'
+  | 'zh';
 type More = {
   readonly de: string;
   readonly es: string;
   readonly fr: string;
   readonly it: string;
   readonly pl: string;
+  /** Optional until the Russian names land; English meanwhile. */
+  readonly ru?: string;
   readonly uk: string;
   readonly vi: string;
   readonly zh: string;

@@ -40,6 +40,7 @@ describe('Settings → Me → Display', () => {
       'Français',
       'Italiano',
       'Polski',
+      'Русский',
       'Українська',
       'Tiếng Việt',
       '简体中文',
