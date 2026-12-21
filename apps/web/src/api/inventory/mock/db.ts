@@ -6,6 +6,7 @@
  */
 import {
   asItStands,
+  type CompartmentsProblem,
   canTurn,
   compartmentInside,
   compartmentOf,
@@ -463,16 +464,20 @@ export const placeOwnCodes = new WeakMap<InventoryState, (placeId: string) => st
 export function addCompartmentsOffer(
   inv: InventoryState,
   p: StoredPlace,
-): { ok: true; parentCode: string | null } | { ok: false; problem: string } {
-  if (p.isUnplaced) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.unplaced };
-  if (p.kindKey === 'floor') return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.floor };
-  if (p.kindKey === 'room') return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.room };
-  if (p.rackLayout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.rack };
-  if (p.layout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.furniture };
+):
+  | { ok: true; parentCode: string | null }
+  | { ok: false; problem: string; key: CompartmentsProblem } {
+  const no = (k: keyof typeof ADD_COMPARTMENTS_PROBLEMS, key: CompartmentsProblem) =>
+    ({ ok: false, problem: ADD_COMPARTMENTS_PROBLEMS[k], key }) as const;
+  if (p.isUnplaced) return no('unplaced', 'unplaced');
+  if (p.kindKey === 'floor') return no('floor', 'floor');
+  if (p.kindKey === 'room') return no('room', 'room');
+  if (p.rackLayout) return no('rack', 'rack');
+  if (p.layout) return no('furniture', 'furniture');
   const parent = p.cell ? inv.places.find((x) => x.id === p.parentId) : undefined;
-  if (parent?.layout) return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.compartment };
+  if (parent?.layout) return no('compartment', 'compartment');
   if (inv.places.some((x) => x.parentId === p.id && !x.deletedAt && x.cell)) {
-    return { ok: false, problem: ADD_COMPARTMENTS_PROBLEMS.holdsCompartments };
+    return no('holdsCompartments', 'holds_compartments');
   }
   const codes = [...(placeOwnCodes.get(inv)?.(p.id) ?? []), ...(p.ownCodes ?? [])].sort();
   return { ok: true, parentCode: codes[0] ?? null };

@@ -16,6 +16,7 @@ import {
   BUILTIN_RACK_TEMPLATES,
   type BuiltinPlaceTemplate,
   type BuiltinRackTemplate,
+  type CompartmentsProblem,
   canTurn,
   cellsOf,
   fillPattern,
@@ -150,6 +151,48 @@ export function useFailedCodeText() {
   };
 }
 
+/**
+ * #759: why compartments were refused, in the person's language, by the error body's `problem`
+ * (the server's `hint` is English, and some of it names the API's fields). Null for a refusal
+ * without one: the caller says it its own way.
+ */
+export function useCompartmentsProblemText() {
+  const { t } = useLingui();
+  return (error: unknown, existing: boolean): string | null => {
+    const problem = isApiError(error) ? error.details.problem : undefined;
+    switch (problem as CompartmentsProblem | undefined) {
+      case 'unplaced':
+        return t`The Unplaced area can't take compartments: it is where things wait for a place.`;
+      case 'floor':
+        return t`A floor can't take compartments: add a room or a piece of furniture to it instead.`;
+      case 'room':
+        return t`A room can't take compartments: if this is furniture, change its kind first.`;
+      case 'rack':
+        return t`This place is a rack: it has units, not compartments.`;
+      case 'furniture':
+        return t`This place already has compartments: change its layout instead.`;
+      case 'compartment':
+        return t`A compartment can't have compartments of its own: add them to the furniture or to a place inside it.`;
+      case 'holds_compartments':
+        return t`This place holds compartments of another piece of furniture: move them out first.`;
+      case 'codes_need_parent_code':
+        return existing
+          ? t`Give the place its own code first: these codes start with it.`
+          : t`Give the furniture its own code first: these codes start with it.`;
+      case 'names_need_parent_code':
+        return existing
+          ? t`Give the place its own code first: these names start with it.`
+          : t`Give the furniture its own code first: these names start with it.`;
+      case 'compartment_name_length':
+        return t`Each compartment's name is 1 to 120 characters. Make the names shorter.`;
+      case 'rack_template':
+        return t`A rack has units, not compartments. Choose another template.`;
+      default:
+        return null;
+    }
+  };
+}
+
 /** Placeholders, put into sentences as values so the catalogues never parse them. */
 const N = '{n}';
 const ROW = '{row}';
@@ -178,6 +221,7 @@ export function FurnitureForm({ locationId, parentId, existing, onDone }: Furnit
   const rackCaption = useRackCaption();
   const defaultName = useDefaultCompartmentName();
   const failedText = useFailedCodeText();
+  const problemText = useCompartmentsProblemText();
   const invalidate = useInvalidateBrowse();
   const offerUndo = useOfferUndo();
   const own = useQuery({
@@ -573,10 +617,8 @@ export function FurnitureForm({ locationId, parentId, existing, onDone }: Furnit
       )}
       {send.error ? (
         <Notice tone="danger">
-          {/* #436: the server explains why a place can't take compartments, in a sentence. */}
-          {existing && isApiError(send.error) && send.error.hint && !send.error.details.failed
-            ? send.error.hint
-            : failedText(send.error)}
+          {/* #436, #759: why compartments were refused, in the person's language. */}
+          {problemText(send.error, !!existing) ?? failedText(send.error)}
         </Notice>
       ) : null}
       <DialogFooter>

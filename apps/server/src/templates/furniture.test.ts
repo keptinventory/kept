@@ -1260,12 +1260,24 @@ describe('adding compartments: which places can take them', () => {
     expect(await offerOf(floor)).toBeNull();
     expect(await offerOf(study)).toBeNull();
     expect(await offerOf(home.unplacedId)).toBeNull();
-    expect(await offerFor(home.unplacedId)).toEqual({ ok: false, problem: UNPLACED });
-    expect(await offerFor(floor)).toEqual({ ok: false, problem: FLOOR });
-    expect(await offerFor(study)).toEqual({ ok: false, problem: ROOM });
-    expect(await offerFor(rack.id)).toEqual({ ok: false, problem: RACK });
-    expect(await offerFor(furniture.id)).toEqual({ ok: false, problem: FURNITURE });
-    expect(await offerFor(compartment)).toEqual({ ok: false, problem: COMPARTMENT });
+    expect(await offerFor(home.unplacedId)).toEqual({
+      ok: false,
+      problem: UNPLACED,
+      key: 'unplaced',
+    });
+    expect(await offerFor(floor)).toEqual({ ok: false, problem: FLOOR, key: 'floor' });
+    expect(await offerFor(study)).toEqual({ ok: false, problem: ROOM, key: 'room' });
+    expect(await offerFor(rack.id)).toEqual({ ok: false, problem: RACK, key: 'rack' });
+    expect(await offerFor(furniture.id)).toEqual({
+      ok: false,
+      problem: FURNITURE,
+      key: 'furniture',
+    });
+    expect(await offerFor(compartment)).toEqual({
+      ok: false,
+      problem: COMPARTMENT,
+      key: 'compartment',
+    });
     expect(ADD_COMPARTMENTS_PROBLEMS.rack).toBe(RACK);
   });
 
@@ -1297,7 +1309,7 @@ describe('adding compartments: which places can take them', () => {
       furniture.cells[0]?.id,
     ]);
     expect(await offerOf(host)).toBeNull();
-    expect(await offerFor(host)).toEqual({ ok: false, problem: HOLDS });
+    expect(await offerFor(host)).toEqual({ ok: false, problem: HOLDS, key: 'holds_compartments' });
     // One in the trash doesn't count: it isn't there.
     const other = await plain('Other host closet');
     await own(db, 'UPDATE public.places SET parent_id = $1, deleted_at = now() WHERE id = $2', [
@@ -1520,6 +1532,8 @@ describe('adding compartments to a plain place (#436)', () => {
       const res = await add(ibrahim, id, CUBES);
       expect(res.statusCode, what).toBe(409);
       expect((res.json() as { hint: string }).hint, what).toBe(sentence);
+      // #759: the same, as a key the web puts in the person's language.
+      expect((res.json() as { problem: string }).problem, what).toBe(what);
       expect(await stateOf(home, id), what).toEqual(was);
     }
   });
@@ -1535,6 +1549,7 @@ describe('adding compartments to a plain place (#436)', () => {
     const res = await add(ibrahim, host, CUBES);
     expect(res.statusCode).toBe(409);
     expect((res.json() as { hint: string }).hint).toBe(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments);
+    expect((res.json() as { problem: string }).problem).toBe('holds_compartments');
     expect(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments).toBe(
       'This place holds compartments of another piece of furniture: move them out first.',
     );
