@@ -163,6 +163,7 @@ async function undoUpdate(args: UndoArgs): Promise<void> {
     await undoReadingEdit(args, back.meter_reading_id, {
       value: back.reading_value,
       takenAt: back.taken_at,
+      moved: 'reading_value' in diff || 'taken_at' in diff,
     });
   }
   if (receipts) {

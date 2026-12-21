@@ -440,6 +440,7 @@ async function undoServiceUpdate(args: UndoArgs): Promise<void> {
     await undoReadingEdit(args, back.meter_reading_id, {
       value: back.reading_value,
       takenAt: null,
+      moved: 'reading_value' in diff,
     });
   }
   if ('lines' in diff || 'completes' in diff) {

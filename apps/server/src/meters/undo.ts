@@ -33,12 +33,14 @@ type Before = {
  * for review again, or no longer does, as before the edit placed it (D112). The edit's own
  * `reading.update` row, written in the same request, says what that was. A reading logged since
  * can make the old value run backwards: then it waits for review, and the undo still goes through.
+ * An edit that changed neither the value, the time nor whether it waits (`moved` false, no state in
+ * that row) leaves the reading alone: one kept since stays kept.
  * Writes the reading's own audit row when anything about it changed.
  */
 export async function undoReadingEdit(
   args: UndoArgs,
   readingId: string,
-  back: { value: string | null; takenAt: string | Date | null },
+  back: { value: string | null; takenAt: string | Date | null; moved: boolean },
 ): Promise<void> {
   const { client, event } = args;
   const before = await readingRow(client, readingId);
@@ -57,6 +59,7 @@ export async function undoReadingEdit(
       ORDER BY r.id DESC LIMIT 1`,
     [event.id, readingId],
   );
+  if (!back.moved && !rows[0]?.state) return;
   const was = rows[0]?.state ? rows[0] : before;
   let state = was.state;
   let reason = was.review_reason;
