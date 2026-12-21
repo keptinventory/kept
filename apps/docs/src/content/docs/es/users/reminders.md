@@ -56,7 +56,7 @@ Los avisos de membresía y de IA solo van a Kept y al correo. Desactivar **En Ke
 en todas partes: no se envía nada más para ese tipo. En un teléfono, cada tipo muestra sus canales como interruptores
 debajo.
 
-Las **Alertas de administración** son solo para los administradores de la instancia: problemas de este servidor, como una copia de seguridad fallida. Llegan por correo y push hasta que lo cambies, y a ntfy, Telegram, Apprise, Discord o Slack cuando los actives; nunca a un webhook. No tienen interruptor **En Kept**: siempre aparecen en **Admin → Alertas**. Si nada de lo activado puede llegarte (todos los interruptores apagados, o el correo y el push sin configurar), la fila lo indica.
+Las **Alertas de administración** son solo para los administradores de la instancia: problemas de este servidor, como una copia de seguridad fallida. Llegan por correo y push hasta que lo cambies, y a ntfy, Telegram, Apprise, Discord o Slack cuando los actives; nunca a un webhook. No tienen interruptor **En Kept**: siempre aparecen en **Administrador → Alertas**. Si nada de lo activado puede llegarte (todos los interruptores apagados, o el correo y el push sin configurar), la fila lo indica.
 
 ## Configuración por ubicación
 

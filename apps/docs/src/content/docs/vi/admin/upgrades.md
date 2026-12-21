@@ -111,7 +111,7 @@ lần nâng cấp, về bản phát hành mới nhất của repository mà imag
 có phiên bản, không có định danh instance). Không có gì được tải hoặc cài đặt. `KEPT_UPDATE_CHECK=true`
 bật và khóa nó; `false` khóa tắt nó.
 
-Công tắc nằm trong Quản trị → Cài đặt, dưới mục "Phiên bản mới". Quản trị → Trạng thái nói "Kept X có sẵn"
+Công tắc nằm trong Quản trị → Cài đặt, dưới mục "Phiên bản mới". Quản trị → Trạng thái nói "Đã có Kept X"
 khi có bản phát hành mới hơn, và **Kiểm tra ngay** của nó hỏi ngay lập tức. Sau khi nâng cấp, thông báo biến mất ngay, và Kept
 hỏi lại trong vòng một giờ.
 
@@ -122,7 +122,7 @@ Khi `kept migrate` tìm thấy migration chưa áp dụng trên cơ sở dữ li
 bản chụp nhanh thất bại, không có migration nào được thực hiện** và lệnh dừng lại kèm lý do. 3 bản chụp nhanh
 pre-upgrade gần nhất được giữ lại.
 
-- Không có mục tiêu sao lưu: Kept vẫn migrate, ghi log rõ ràng, và Admin → Trạng thái nói nó đã "nâng cấp
+- Không có mục tiêu sao lưu: Kept vẫn migrate, ghi log rõ ràng, và Quản trị → Trạng thái nói nó đã "nâng cấp
   không có sao lưu" cho đến lần sao lưu tốt tiếp theo.
 - `KEPT_UPGRADE_SNAPSHOT=off` (hoặc `kept migrate --skip-snapshot`) bỏ qua nó cố ý.
 - [Ứng dụng Home Assistant](/vi/install/home-assistant/) không bao giờ chụp: sao lưu của Home Assistant
@@ -140,7 +140,7 @@ File Compose cấp cho nó cả ba thứ; mục tiêu thư mục cũng cần mou
 
 Kept ghi lại migration của từng bản phát hành trong cơ sở dữ liệu, và kiểm tra khi khởi động:
 
-- cơ sở dữ liệu **mới hơn một bản phát hành** so với image: Kept khởi động, và Admin → Trạng thái nói nó đã
+- cơ sở dữ liệu **mới hơn một bản phát hành** so với image: Kept khởi động, và Quản trị → Trạng thái nói nó đã
   được khôi phục từ X;
 - **nhiều hơn một** bản phát hành, hoặc mới hơn bởi migration không do bản phát hành nào ghi nhận: Kept từ chối
   khởi động (`downgrade_refused`) và nêu cả hai phiên bản. Đó là lúc để

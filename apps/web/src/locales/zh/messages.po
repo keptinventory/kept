@@ -4967,7 +4967,7 @@ msgstr "允许内网地址"
 
 #: src/components/private-address-link.tsx
 msgid "Allow private addresses in Admin → Settings"
-msgstr "在「管理 → 设置」中允许私有内网地址"
+msgstr "在「管理员 → 设置」中允许私有内网地址"
 
 #: src/components/scan/claim-sheet.tsx
 msgid "Already claimed"
@@ -5199,7 +5199,7 @@ msgstr "任何手机相机都能打开。"
 
 #: src/components/home/checklist.tsx
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
-msgstr "任何支持 SMTP 的服务商均可使用，例如邮箱服务商的应用专用密码或专门的发信服务。配置启用后，「管理 → 状态」会显示“正在发送”。"
+msgstr "任何支持 SMTP 的服务商均可使用，例如邮箱服务商的应用专用密码或专门的发信服务。配置启用后，「管理员 → 状态」会显示“正在发送”。"
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
@@ -13166,7 +13166,7 @@ msgstr "Homebox v0.26.1 或更高版本（推荐 v0.27.0）：Collection → Too
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's currency, <0>{fromConnection}</0>, isn't turned on in Kept. An instance admin can turn it on in Admin → Currencies."
-msgstr "Homebox 使用的货币 <0>{fromConnection}</0> 尚未在 Kept 中启用。实例管理员可在“管理 → 货币”中开启。"
+msgstr "Homebox 使用的货币 <0>{fromConnection}</0> 尚未在 Kept 中启用。实例管理员可在“管理员 → 货币”中开启。"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's export has no currency. Choosing one relabels the amounts; it doesn't convert them."
@@ -14907,7 +14907,7 @@ msgstr "Kept 无法登录该邮箱。"
 
 #: src/components/ops/status-tiles.tsx
 msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
-msgstr "Kept 不会检查新版本。可在「管理 → 设置」中开启。"
+msgstr "Kept 不会检查新版本。可在「管理员 → 设置」中开启。"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -19745,7 +19745,7 @@ msgstr "没有匹配的结果。"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
-msgstr "目前这里没有任何方式能通知到你。管理告警只会显示在「管理 → 告警」中。"
+msgstr "目前这里没有任何方式能通知到你。管理告警只会显示在「管理员 → 告警」中。"
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -20391,7 +20391,7 @@ msgstr "已开启。AI 在照片中识别出的每件物品都会单独生成草
 
 #: src/routes/_app/admin.settings.tsx
 msgid "On. Once a day the server asks GitHub for Kept's newest release, sending nothing but the request. Admin → Status says when one is out."
-msgstr "已开启。服务器每天会向 GitHub 查询一次 Kept 最新版本，仅发送查询请求本身。可在「管理 → 状态」查看是否有新版本。"
+msgstr "已开启。服务器每天会向 GitHub 查询一次 Kept 最新版本，仅发送查询请求本身。可在「管理员 → 状态」查看是否有新版本。"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "On. Only the owner changes this."
@@ -22660,7 +22660,7 @@ msgstr "仅你可见。若 {days} 天内无新提问将自动删除。"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Problems with this server. Always listed in Admin → Alerts too."
-msgstr "此服务器的问题。也始终列在「管理 → 告警」中。"
+msgstr "此服务器的问题。也始终列在「管理员 → 告警」中。"
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"
@@ -25990,7 +25990,7 @@ msgstr "要设置每月限额吗？"
 
 #: src/components/ai/prices.tsx
 msgid "Set a price in Admin → AI"
-msgstr "请在“管理 → AI”中设置价格"
+msgstr "请在“管理员 → AI”中设置价格"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Set a room’s size"
@@ -28012,15 +28012,15 @@ msgstr "该地址位于私有网络中，此服务器不允许访问。"
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/paperless/words.ts
 msgid "That address is on a private network. An instance admin can allow it in Admin → Settings."
-msgstr "该地址位于私有网络中。实例管理员可在“管理 → 设置”中允许访问私有地址。"
+msgstr "该地址位于私有网络中。实例管理员可在“管理员 → 设置”中允许访问私有地址。"
 
 #: src/components/import/inspect-step.tsx
 msgid "That address is on a private network. An instance admin can allow private addresses in Admin → Settings."
-msgstr "该地址位于内网。实例管理员可在「管理 → 设置」中允许访问内网地址。"
+msgstr "该地址位于内网。实例管理员可在「管理员 → 设置」中允许访问内网地址。"
 
 #: src/components/ai/paste-key.tsx
 msgid "That address is on a private network. On a self-hosted server, an instance admin can allow private addresses in Admin → Settings."
-msgstr "该地址位于私有网络中。在自托管服务器上，实例管理员可在“管理 → 设置”中允许访问私有地址。"
+msgstr "该地址位于私有网络中。在自托管服务器上，实例管理员可在“管理员 → 设置”中允许访问私有地址。"
 
 #: src/routes/signin/two-factor.tsx
 msgid "That backup code didn't work. Each one works only once."
@@ -32937,7 +32937,7 @@ msgstr "你已申请删除账号及名下个人空间和所有内容。在此期
 
 #: src/routes/setup.tsx
 msgid "You can change these any time in Settings → Admin."
-msgstr "你随时可以在「设置 → 管理」中更改这些设置。"
+msgstr "你随时可以在「设置 → 管理员」中更改这些设置。"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx

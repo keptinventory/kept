@@ -25990,7 +25990,7 @@ msgstr "Monatslimit setzen?"
 
 #: src/components/ai/prices.tsx
 msgid "Set a price in Admin → AI"
-msgstr "Preis unter Administration → KI festlegen"
+msgstr "Preis unter Admin → KI festlegen"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Set a room’s size"

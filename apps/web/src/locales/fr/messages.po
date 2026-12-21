@@ -13166,7 +13166,7 @@ msgstr "Homebox v0.26.1 ou plus récent (v0.27.0 recommandée) : Collection → 
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's currency, <0>{fromConnection}</0>, isn't turned on in Kept. An instance admin can turn it on in Admin → Currencies."
-msgstr "La devise de Homebox, <0>{fromConnection}</0>, n'est pas activée dans Kept. Un admin de l'instance peut l'activer dans Admin → Devises."
+msgstr "La devise de Homebox, <0>{fromConnection}</0>, n'est pas activée dans Kept. Un admin de l'instance peut l'activer dans Administration → Devises."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's export has no currency. Choosing one relabels the amounts; it doesn't convert them."
@@ -20391,7 +20391,7 @@ msgstr "Activé. Chaque objet que l’IA trouve sur une photo devient son propre
 
 #: src/routes/_app/admin.settings.tsx
 msgid "On. Once a day the server asks GitHub for Kept's newest release, sending nothing but the request. Admin → Status says when one is out."
-msgstr "Activé. Une fois par jour, le serveur demande à GitHub la dernière version de Kept, sans rien envoyer d'autre que la requête. Admin → Statut indique quand une version sort."
+msgstr "Activé. Une fois par jour, le serveur demande à GitHub la dernière version de Kept, sans rien envoyer d'autre que la requête. Administration → Statut indique quand une version sort."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "On. Only the owner changes this."
@@ -28016,7 +28016,7 @@ msgstr "Cette adresse est sur un réseau privé. Un administrateur de l’instan
 
 #: src/components/import/inspect-step.tsx
 msgid "That address is on a private network. An instance admin can allow private addresses in Admin → Settings."
-msgstr "Cette adresse est sur un réseau privé. Un admin de l'instance peut autoriser les adresses privées dans Admin → Paramètres."
+msgstr "Cette adresse est sur un réseau privé. Un admin de l'instance peut autoriser les adresses privées dans Administration → Paramètres."
 
 #: src/components/ai/paste-key.tsx
 msgid "That address is on a private network. On a self-hosted server, an instance admin can allow private addresses in Admin → Settings."
@@ -32937,7 +32937,7 @@ msgstr "Vous l’avez demandé, avec votre propre lieu et tout ce qu’il contie
 
 #: src/routes/setup.tsx
 msgid "You can change these any time in Settings → Admin."
-msgstr "Vous pouvez les modifier à tout moment dans Paramètres → Admin."
+msgstr "Vous pouvez les modifier à tout moment dans Paramètres → Administration."
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx

@@ -113,7 +113,7 @@ après chaque mise à jour, pour obtenir la dernière version du dépôt à part
 version, pas d'identifiant d'instance). Rien n'est téléchargé ni installé. `KEPT_UPDATE_CHECK=true`
 l'active et le verrouille ; `false` le verrouille en désactivé.
 
-Le commutateur se trouve dans Administration → Paramètres, sous "Nouvelles versions". Administration → Statut indique "Kept X is available"
+Le commutateur se trouve dans Administration → Paramètres, sous "Nouvelles versions". Administration → Statut indique "Kept X est disponible"
 lorsqu'une version plus récente existe, et son **Vérifier maintenant** interroge immédiatement. Après une mise à jour, l'avis disparaît
 aussitôt, et Kept interroge de nouveau dans l'heure.
 
@@ -124,7 +124,7 @@ de sauvegarde est configurée, il prend d'abord un instantané restic de la seul
 l'instantané échoue, rien n'est migré** et la commande s'arrête avec la raison. Les 3 derniers
 instantanés pre-mise à niveau sont conservés.
 
-- Pas de cible de sauvegarde : Kept migre quand même, le consigne bruyamment, et Admin → Status indique qu'il a été "mis à niveau sans sauvegarde" jusqu'à la prochaine bonne sauvegarde.
+- Pas de cible de sauvegarde : Kept migre quand même, le consigne bruyamment, et Administration → Statut indique qu'il a été "mis à niveau sans sauvegarde" jusqu'à la prochaine bonne sauvegarde.
 - `KEPT_UPGRADE_SNAPSHOT=off` (ou `kept migrate --skip-snapshot`) le saute volontairement.
 - L'[application Home Assistant](/fr/install/home-assistant/) n'en prend jamais : la sauvegarde de Home Assistant
   avant la mise à jour est le moyen de revenir en arrière.
@@ -141,7 +141,7 @@ Pour revenir en arrière, exécutez à nouveau l'image de la version précédent
 
 Kept enregistre les migrations de chaque version dans la base de données et vérifie au démarrage :
 
-- la base de données est **une version en avance** sur l'image : Kept démarre et Admin → Status indique qu'il a été
+- la base de données est **une version en avance** sur l'image : Kept démarre et Administration → Statut indique qu'il a été
   ramené depuis X ;
 - **plus d'une** version en avance, ou en avance par des migrations qu'aucune version enregistrée n'a faites : Kept refuse de
   démarrer (`downgrade_refused`) et nomme les deux versions. C'est le moment de

@@ -128,7 +128,7 @@ Imprime las claves y guárdalas en algún lugar distinto de este servidor, como 
 docker compose exec kept kept admin recovery-kit
 ```
 
-Admin → Status te pide que confirmes el kit de recuperación, y Kept lo exige antes del primer
+Administrador → Estado te pide que confirmes el kit de recuperación, y Kept lo exige antes del primer
 valor secreto, clave de IA o configuración de copia de seguridad. Consulta [el kit de recuperación](/es/admin/recovery-kit/).
 
 ## 5. Qué sigue
@@ -138,7 +138,7 @@ valor secreto, clave de IA o configuración de copia de seguridad. Consulta [el 
 - [Configurar copias de seguridad](/es/admin/backups/).
 - Correo: configura `KEPT_SMTP_URL` (`smtp://` o `smtps://`, con credenciales) y `KEPT_SMTP_FROM` para
   restablecimientos de contraseña, invitaciones y recordatorios por correo. Sin ellas, los recordatorios llegan a las personas solo
-  en la app, y Admin → Status dice que el correo no está configurado.
+  en la app, y Administrador → Estado dice que el correo no está configurado.
 
 ## Qué crea Compose
 
