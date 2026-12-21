@@ -3107,6 +3107,10 @@ msgstr "Ein Schadenspaket enthält Preise und Dokumente, deshalb erstellen es nu
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Ein Code, der nicht passt, wird beim Hinzufügen oder Importieren abgelehnt. Eine geänderte Regel ändert nie deine vorhandenen Codes."
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "Ein Fach kann keine eigenen Fächer haben: Füge sie dem Möbelstück oder einem Ort darin hinzu."
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "Ein Computer: das Kamerasymbol in der Adressleiste, dann Erlauben."
@@ -3200,6 +3204,10 @@ msgstr "Ein Feld deiner eigenen Typen, etwa Leistung"
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "Ein Maß liegt außerhalb des erlaubten Bereichs."
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "Eine Etage kann keine Fächer haben: Füge ihr stattdessen einen Raum oder ein Möbelstück hinzu."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "Ein Kauf braucht einen Preis; in den Notizen behalten."
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "Ein Anführungszeichen in Zeile {quoteRow} wird nie geschlossen, daher werden die folgenden Zeilen evtl. falsch gelesen. Prüf die Datei, wenn die Werte seltsam aussehen."
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "Ein Serverschrank hat Höheneinheiten, keine Fächer. Wähle eine andere Vorlage."
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "Ein Bericht über Ihre Gegenstände mit Preisen, Werten und Belegen, und
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "Ein Raum lässt sich nicht verschieben; scanne Gegenstände oder Kisten"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "Ein Raum kann keine Fächer haben: Wenn das ein Möbelstück ist, ändere zuerst seine Art."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "Jedes erfasste Foto"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "Jedes erfasste Foto erscheint hier mit seinen Kosten."
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "Der Name jedes Fachs hat 1 bis 120 Zeichen. Kürze die Namen."
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "Die beiden Passphrasen sind verschieden."
 msgid "The type's fields"
 msgstr "Die Felder des Typs"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "Der Bereich „Ohne Ort“ kann keine Fächer haben: Dort warten Dinge auf einen Ort."
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "Auf diesem Telefon ist vielleicht kein Platz mehr."
 msgid "This photo had more; take a closer one."
 msgstr "Auf diesem Foto war mehr; nimm ein näheres auf."
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "Dieser Ort hat bereits Fächer: Ändere stattdessen seine Aufteilung."
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "Dieser Ort hat bereits Fächer."
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "Dieser Ort enthält Fächer eines anderen Möbelstücks: Verschiebe sie zuerst heraus."
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "Dieser Ort ist ein Serverschrank: Er hat Höheneinheiten, keine Fächer."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

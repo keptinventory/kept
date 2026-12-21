@@ -3107,6 +3107,10 @@ msgstr "Пакет для вимоги містить ціни й докумен
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Код, який не збігається, відхиляється під час додавання чи імпорту. Зміна правила ніколи не змінює наявні у вас коди."
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "Відділення не може мати власних відділень: додайте їх до меблів або до місця всередині них."
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "Комп’ютер: піктограма камери в адресному рядку, потім «Дозволити»."
@@ -3200,6 +3204,10 @@ msgstr "Поле ваших власних типів, як-от потужні�
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "Один із розмірів поза допустимими межами."
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "Поверх не може мати відділень: натомість додайте до нього кімнату або предмет меблів."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "Покупці потрібна ціна; збережено в нота
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "Лапка в рядку {quoteRow} не закривається, тож рядки після нього можуть читатися неправильно. Перевірте файл, якщо значення виглядають дивно."
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "Стійка має юніти, а не відділення. Виберіть інший шаблон."
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "Звіт про ваші речі з їхніми цінами, варт
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "Кімнату не можна перемістити; відскануйте речі або коробки"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "Кімната не може мати відділень: якщо це меблі, спершу змініть її різновид."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "Кожне додане фото"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "Кожне додане фото з’явиться тут зі своєю вартістю."
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "Назва кожного відділення має від 1 до 120 символів. Скоротіть назви."
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "Дві парольні фрази відрізняються."
 msgid "The type's fields"
 msgstr "Поля типу"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "Область «Без місця» не може мати відділень: там речі чекають на місце."
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "На цьому телефоні, можливо, закінчилося
 msgid "This photo had more; take a closer one."
 msgstr "На цьому фото було більше; зробіть ближче."
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "Це місце вже має відділення: натомість змініть його компонування."
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "Це місце вже має відділення."
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "У цьому місці є відділення інших меблів: спершу перенесіть їх звідти."
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "Це місце — стійка: у неї юніти, а не відділення."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

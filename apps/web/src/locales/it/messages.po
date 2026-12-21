@@ -3107,6 +3107,10 @@ msgstr "Un pacchetto per il risarcimento contiene prezzi e documenti, quindi lo 
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Un codice che non corrisponde viene rifiutato quando lo aggiungi o lo importi. Cambiare la regola non cambia mai i codici che hai già."
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "Un vano non può avere vani propri: aggiungili al mobile o a un posto al suo interno."
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "Un computer: l’icona della fotocamera nella barra degli indirizzi, poi Consenti."
@@ -3200,6 +3204,10 @@ msgstr "Un campo dei tuoi tipi, come Potenza"
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "Una misura è fuori intervallo."
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "Un piano non può avere vani: aggiungigli invece una stanza o un mobile."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "Un acquisto richiede un prezzo; tenuto nelle note."
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "Una virgoletta nella riga {quoteRow} non viene mai chiusa, quindi le righe successive potrebbero essere lette male. Controlla il file se i valori sembrano strani."
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "Un armadio rack ha unità, non vani. Scegli un altro modello."
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "Un report delle tue cose con prezzi, valori e scontrini, e un pacchetto 
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "Una stanza non si può spostare; scansiona oggetti o scatole"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "Una stanza non può avere vani: se è un mobile, cambiane prima il tipo."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "Ogni foto acquisita"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "Ogni foto acquisita apparirà qui con il suo costo."
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "Il nome di ogni vano ha da 1 a 120 caratteri. Accorcia i nomi."
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "Le due passphrase sono diverse."
 msgid "The type's fields"
 msgstr "I campi del tipo"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "L'area Senza posto non può avere vani: è dove le cose aspettano un posto."
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "Questo telefono potrebbe aver finito lo spazio."
 msgid "This photo had more; take a closer one."
 msgstr "Questa foto ne conteneva altri; scattane una più ravvicinata."
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "Questo posto ha già dei vani: cambiane invece la disposizione."
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "Questo posto ha già dei vani."
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "Questo posto contiene vani di un altro mobile: prima spostali fuori."
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "Questo posto è un armadio rack: ha unità, non vani."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
