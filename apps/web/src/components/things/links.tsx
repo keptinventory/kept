@@ -101,17 +101,25 @@ function AddLinkSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
   const placeName = usePlaceName();
   const errorText = useErrorText();
   const offerUndo = useOfferUndo();
-  const things = useThings({ locationId: thing.locationId, limit: 200 });
   const [kind, setKind] = useState<LinkKind>('accessory_of');
   const [other, setOther] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<{ id: string; label: string; description: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const options = (things.data?.pages.flatMap((p) => p.items) ?? [])
+  const trimmed = query.trim();
+  const search = trimmed && (!other || picked?.label !== trimmed) ? trimmed : undefined;
+  const things = useThings({ locationId: thing.locationId, limit: 200, ...(search ? { q: search } : {}) });
+  const fetched = (things.data?.pages.flatMap((p) => p.items) ?? [])
     .filter((x) => x.id !== thing.id && x.name)
     .map((x) => ({
       id: x.id,
       label: x.name ?? '',
       description: x.path.map((s) => placeName(s)).join(' › '),
     }));
+  const options =
+    picked && picked.id === other && !fetched.some((x) => x.id === picked.id)
+      ? [picked, ...fetched]
+      : fetched;
   const save = async () => {
     if (!other) return;
     setBusy(true);
@@ -148,7 +156,15 @@ function AddLinkSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
           label={t`…this one`}
           items={options}
           selectedKey={other}
-          onSelectionChange={(k) => setOther(k ? String(k) : null)}
+          inputValue={query}
+          onInputChange={setQuery}
+          onSelectionChange={(k) => {
+            const id = k ? String(k) : null;
+            setOther(id);
+            const match = id ? options.find((x) => x.id === id) ?? null : null;
+            setPicked(match);
+            setQuery(match?.label ?? '');
+          }}
           placeholder={t`Search things here`}
         />
         <DialogFooter>
