@@ -192,7 +192,9 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
   und gedruckten Etiketten öffnen das zusammengeführte Fach, und was darin war, zieht hinein.
 - Um ein zusammengeführtes Fach aufzuteilen, tippe es an und **Aufteilen**. Jede Zelle kommt mit ihrem Code und
   ihrem Etikett zurück; Gegenstände bleiben im oben linken.
-- **Rückgängig** kehrt beides um.
+- **Rückgängig** kehrt beides um. Fächer, die **Rückgängig** herausnimmt, kommen in den Papierkorb;
+  **Wiederherstellen** aus dem Papierkorb bringt sie zurück, mit ihren Codes, außer etwas anderes
+  hat einen inzwischen.
 - **Deine eigenen Vorlagen:** **Einstellungen → Konto → Vorlagen → Möbel** enthält die eigenen
   Ortsvorlagen des Kontos: Würfel quer und hoch (aufrecht), Regalböden oder Schubladen, die Arten, die Namen und
   das Codemuster, geteilt mit den Standorten, die du wählst. Besitzer und Admins machen sie; jeder, der Orte hinzufügen
@@ -211,7 +213,10 @@ Ein Würfeleinsatz oder ein entfernter Regalboden macht zwei oder mehr Fächer z
 - **Seine Fächer** wird jedes Mal gefragt, wie beim Drehen. **Neu nummerieren** zählt sie wieder von oben links, jedes mit Nummer, Name und Code der Stelle, an der es jetzt steht; ein Code, dessen Stelle wegfällt, wird frei. **Codes behalten** behält jede Nummer, jeden Namen und Code und nummeriert neue Fächer danach und nach denen, die du allein in den Papierkorb gelegt hast. **Neu nummerieren** zählt nicht mit, was im Papierkorb liegt; stellst du später ein Fach wieder her, kann es also einen Namen doppelt geben.
 - Das Blatt zeigt das Raster nach der Änderung, neue Fächer mit **Neu** markiert, und die Liste **Entfernt**, mit dem, was jedes enthält. Ein Schnitt durch ein zusammengeführtes Fach wird abgelehnt: teile es zuerst auf.
 - **Was darin ist, kommt in** wird nur gefragt, wenn ein entferntes Fach etwas enthält: das Möbel selbst oder ein Fach, das bleibt. Nur die leeren Fächer kommen in den Papierkorb, und ihre Codes sind sofort wieder frei.
-- **Rückgängig** stellt es wieder her, wie es war, mit Fächern, Codes und Inhalt, solange sich darin seitdem nichts geändert hat.
+- **Rückgängig** stellt es wieder her, wie es war, mit Fächern, Codes und Inhalt, solange sich darin
+  seitdem nichts geändert hat. Fächer, die **Rückgängig** herausnimmt, kommen in den Papierkorb;
+  **Wiederherstellen** aus dem Papierkorb bringt sie zurück, mit ihren Codes, außer etwas anderes
+  hat einen inzwischen.
 - **Wiederherstellen** aus dem Papierkorb holt ein entferntes Fach als einfachen Ort im Möbel zurück, nicht in sein Raster; **Rückgängig** setzt es wieder ins Raster, außer es hat inzwischen eigene Fächer bekommen: Dann kommt es auch so als einfacher Ort zurück.
 - **Ein Fach, das du allein in den Papierkorb legst**, behält seine Stelle im Raster: Eine Änderung der Aufteilung oder ein Drehen verschiebt es mit seiner Reihe und Spalte, und **Wiederherstellen** oder **Rückgängig** setzt es dorthin zurück. Wurde seine Reihe oder Spalte entfernt oder ist seine Stelle belegt, kommt es als einfacher Ort im Möbel zurück.
 - **Ein Fach, das du an einen anderen Ort verschiebst**, verlässt das Raster und ist dort ein einfacher Ort. **Rückgängig** setzt es an seine Stelle zurück, wenn sie noch frei ist.

@@ -741,6 +741,14 @@ describe('Add compartments… on a place’s page (#436)', () => {
     return state;
   };
   const rename = () => screen.findByRole('button', { name: /^Rename/ });
+  /** The sheet in German (locales/de/messages.po). */
+  const DE = {
+    entry: /^Fächer hinzufügen…/,
+    dialog: 'Fächer zu Office hinzufügen',
+    template: /Vorlage$/,
+    add: 'Hinzufügen',
+    room: 'Ein Raum kann keine Fächer haben: Wenn das ein Möbelstück ist, ändere zuerst seine Art.',
+  };
   async function openAdd(user: Awaited<ReturnType<typeof renderApp>>['user']) {
     await user.click(await screen.findByRole('button', { name: ENTRY }));
     const dialog = await screen.findByRole('dialog', { name: 'Add compartments to Office' });
@@ -920,15 +928,12 @@ describe('Add compartments… on a place’s page (#436)', () => {
     expect(screen.getByRole('dialog', { name: 'Add compartments to Office' })).toBeVisible();
   });
 
-  it('shows the server’s sentence when it refuses the place', async () => {
+  it('says why the server refuses the place, by its problem, not its hint (#759)', async () => {
     const { user, mock } = await renderApp(`/p/${P.office}`, { state: planned() });
     mock.on('POST', p.placeAddCompartments(P.office), () =>
-      err(
-        409,
-        'conflict',
-        'That conflicts with the current state.',
-        'This place already has compartments: change its layout instead.',
-      ),
+      err(409, 'conflict', 'That conflicts with the current state.', 'An English hint.', {
+        problem: 'furniture',
+      }),
     );
     const dialog = await openAdd(user);
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
@@ -937,6 +942,42 @@ describe('Add compartments… on a place’s page (#436)', () => {
         'This place already has compartments: change its layout instead.',
       ),
     ).toBeVisible();
+    expect(within(dialog).queryByText('An English hint.')).not.toBeInTheDocument();
+  });
+
+  it('never shows a hint worded for the API: a name too long says so in words (#759)', async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`, { state: planned() });
+    const HINT = 'Check body.compartmentName: each name is 1 to 120 characters.';
+    mock.on('POST', p.placeAddCompartments(P.office), () =>
+      err(400, 'validation', 'The request is not valid.', HINT, {
+        problem: 'compartment_name_length',
+      }),
+    );
+    const dialog = await openAdd(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(
+      await within(dialog).findByText(
+        "Each compartment's name is 1 to 120 characters. Make the names shorter.",
+      ),
+    ).toBeVisible();
+    expect(within(dialog).queryByText(HINT)).not.toBeInTheDocument();
+  });
+
+  it('says it in the person’s language, never the server’s English (#759)', async () => {
+    const { user, mock } = await renderApp(`/p/${P.office}`, {
+      state: planned(),
+      locale: 'de',
+    });
+    const HINT = 'A room can’t take compartments: if this is furniture, change its kind first.';
+    mock.on('POST', p.placeAddCompartments(P.office), () =>
+      err(409, 'conflict', 'That conflicts with the current state.', HINT, { problem: 'room' }),
+    );
+    await user.click(await screen.findByRole('button', { name: DE.entry }));
+    const dialog = await screen.findByRole('dialog', { name: DE.dialog });
+    await within(dialog).findByRole('button', { name: DE.template });
+    await user.click(within(dialog).getByRole('button', { name: DE.add }));
+    expect(await within(dialog).findByText(DE.room)).toBeVisible();
+    expect(within(dialog).queryByText(HINT)).not.toBeInTheDocument();
   });
 
   it('closes cleanly once the compartments are in: the page is usable and focus is not lost', async () => {

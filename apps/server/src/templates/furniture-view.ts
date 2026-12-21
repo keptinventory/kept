@@ -1,4 +1,5 @@
 import {
+  type CompartmentsProblem,
   canTurn,
   compartmentOf,
   type FurnitureLayout,
@@ -200,7 +201,19 @@ export async function furnitureViewOf(
 
 export type AddCompartmentsOffer =
   | { ok: true; parentCode: string | null }
-  | { ok: false; problem: string };
+  /** `problem`: the sentence (the 409's `hint`); `key`: the same, stable (its `problem`, #759). */
+  | { ok: false; problem: string; key: CompartmentsProblem };
+
+/** Each refusal's stable key, the error body's `problem` (#759). */
+const PROBLEM_KEYS = {
+  unplaced: 'unplaced',
+  floor: 'floor',
+  room: 'room',
+  rack: 'rack',
+  furniture: 'furniture',
+  compartment: 'compartment',
+  holdsCompartments: 'holds_compartments',
+} as const satisfies Record<keyof typeof ADD_COMPARTMENTS_PROBLEMS, CompartmentsProblem>;
 
 /** Why a place can't take compartments, in the sentences the route answers with (409). */
 export const ADD_COMPARTMENTS_PROBLEMS = {
@@ -226,16 +239,18 @@ export async function addCompartmentsOffer(
   client: pg.ClientBase,
   place: Pick<PlaceRow, 'id' | 'isUnplaced' | 'kindKey' | 'layout'>,
 ): Promise<AddCompartmentsOffer> {
-  const no = (problem: string): AddCompartmentsOffer => ({ ok: false, problem });
-  if (place.isUnplaced) return no(ADD_COMPARTMENTS_PROBLEMS.unplaced);
-  if (place.kindKey === 'floor') return no(ADD_COMPARTMENTS_PROBLEMS.floor);
+  const no = (problem: keyof typeof ADD_COMPARTMENTS_PROBLEMS): AddCompartmentsOffer => ({
+    ok: false,
+    problem: ADD_COMPARTMENTS_PROBLEMS[problem],
+    key: PROBLEM_KEYS[problem],
+  });
+  if (place.isUnplaced) return no('unplaced');
+  if (place.kindKey === 'floor') return no('floor');
   // By its kind only: the map draws every top-level place as a room, a cupboard included.
-  if (place.kindKey === 'room') return no(ADD_COMPARTMENTS_PROBLEMS.room);
+  if (place.kindKey === 'room') return no('room');
   const layout = place.layout as { kind?: unknown } | null;
   if (layout !== null && layout !== undefined) {
-    return no(
-      layout.kind === 'rack' ? ADD_COMPARTMENTS_PROBLEMS.rack : ADD_COMPARTMENTS_PROBLEMS.furniture,
-    );
+    return no(layout.kind === 'rack' ? 'rack' : 'furniture');
   }
   const { rows } = await client.query<{ is_compartment: boolean }>(
     `SELECT (me.cell IS NOT NULL AND parent.layout IS NOT NULL) AS is_compartment
@@ -244,7 +259,7 @@ export async function addCompartmentsOffer(
       WHERE me.id = $1`,
     [place.id],
   );
-  if (rows[0]?.is_compartment) return no(ADD_COMPARTMENTS_PROBLEMS.compartment);
+  if (rows[0]?.is_compartment) return no('compartment');
   // A compartment moved or merged in before #756, when a Move or merge kept the cell, still has
   // it (a move clears it now, old rows are not cleaned up): it would overlap the new grid.
   const { rows: held } = await client.query<{ n: number }>(
@@ -252,6 +267,6 @@ export async function addCompartmentsOffer(
       WHERE parent_id = $1 AND deleted_at IS NULL AND cell IS NOT NULL`,
     [place.id],
   );
-  if ((held[0]?.n ?? 0) > 0) return no(ADD_COMPARTMENTS_PROBLEMS.holdsCompartments);
+  if ((held[0]?.n ?? 0) > 0) return no('holdsCompartments');
   return { ok: true, parentCode: (await ownCodes(client, [place.id])).get(place.id)?.[0] ?? null };
 }

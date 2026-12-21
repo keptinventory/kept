@@ -210,7 +210,8 @@ Wkładka do regału albo wyjęta półka zamienia dwie lub więcej przegródek w
   wydrukowane etykiety otwierają scaloną przegródkę, a to, co w nich było, przenosi się do niej.
 - Aby podzielić scaloną przegródkę, stuknij ją i **Podziel**. Każda komórka wraca ze swoim kodem i
   etykietą; przedmioty zostają w lewej górnej.
-- **Cofnij** odwraca jedno i drugie.
+- **Cofnij** odwraca jedno i drugie. Przegródki, które **Cofnij** usuwa, trafiają do kosza, a
+  **Przywróć** w koszu przywraca je z ich kodami, chyba że coś innego już któryś ma.
 - **Twoje szablony:** **Ustawienia → Konto → Szablony → Meble** zawiera szablony miejsc konta:
   przegródki w poziomie i w pionie (przy ustawieniu pionowym), półki lub szuflady, rodzaje, nazwy i
   wzorzec kodów, udostępnione wybranym lokalizacjom. Tworzą je właściciele i administratorzy;
@@ -245,7 +246,8 @@ traci półkę albo kostki zamieniają się w szuflady.
   samego mebla albo do przegródki, która zostaje. Do kosza trafiają tylko puste przegródki, a ich
   kodów można od razu użyć ponownie.
 - **Cofnij** przywraca wszystko tak, jak było, łącznie z przegródkami, kodami i zawartością, o ile
-  nic się w meblu od tego czasu nie zmieniło.
+  nic się w meblu od tego czasu nie zmieniło. Przegródki, które **Cofnij** usuwa, trafiają do kosza,
+  a **Przywróć** w koszu przywraca je z ich kodami, chyba że coś innego już któryś ma.
 - **Przywróć** w koszu przywraca usuniętą przegródkę jako zwykłe miejsce w meblu, a nie do jego
   siatki; **Cofnij** wstawia ją z powrotem do siatki, chyba że od tego czasu dostała własne
   przegródki: wtedy też wraca jako zwykłe miejsce.

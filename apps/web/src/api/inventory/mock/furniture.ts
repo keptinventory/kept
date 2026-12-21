@@ -168,7 +168,7 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
       if (!place || !access().visible(place.locationId)) return notFound();
       if (!access().canWrite(place.locationId)) return forbidden();
       const offer = addCompartmentsOffer(inv(), place);
-      if (!offer.ok) return refuse(409, 'conflict', offer.problem);
+      if (!offer.ok) return refuse(409, 'conflict', offer.problem, { problem: offer.key });
       // `builtinPlaceTemplate` knows furniture only: a rack's key is "no such built-in" here.
       if ('builtin' in b.template && !builtinPlaceTemplate(b.template.builtin))
         return refuse(
@@ -188,6 +188,9 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
           400,
           'validation',
           'Check body.template: racks have units, not compartments.',
+          {
+            problem: 'rack_template',
+          },
         );
       const source = own ?? (rackKey ? builtinPlaceTemplate(rackKey) : null);
       if (!source) return notFound();
@@ -215,6 +218,12 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
           codePattern && usesParent(codePattern) && !offer.parentCode
             ? 'Give the furniture its own code: the compartments’ codes start with it.'
             : 'Give the furniture its own code: the compartments’ names use it.',
+          {
+            problem:
+              codePattern && usesParent(codePattern) && !offer.parentCode
+                ? 'codes_need_parent_code'
+                : 'names_need_parent_code',
+          },
         );
       const names = cells.map((cell) => fillPattern(pattern, { ...cell, ...parents }).trim());
       if (names.some((n) => n.length === 0 || n.length > 120))
@@ -222,6 +231,7 @@ export function furnitureRoutes(state: MockState): MockRoute[] {
           400,
           'validation',
           'Check body.compartmentName: each name is 1 to 120 characters.',
+          { problem: 'compartment_name_length' },
         );
       const codes = cells.flatMap((cell) => codeAt(cell) ?? []);
       const twice = codes.find((c, i) => codes.indexOf(c) !== i);

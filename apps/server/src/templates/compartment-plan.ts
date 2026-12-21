@@ -1,5 +1,6 @@
 import {
   type CompartmentCell,
+  type CompartmentsProblem,
   canTurn,
   cellsOf,
   DEFAULT_COMPARTMENT_NAMES,
@@ -12,7 +13,11 @@ import {
   withCount,
 } from '@kept/shared';
 import { codeOf } from '../codes/service.js';
-import { invalid } from '../http/errors.js';
+import { AppError, invalid } from '../http/errors.js';
+
+/** A 400 with its sentence and its stable key (`problem`, #759). */
+export const refusedPlan = (hint: string, problem: CompartmentsProblem) =>
+  new AppError('validation', 400, hint, { problem });
 
 /** One compartment as it will be written: its cell, a new id, its name and its code (if any). */
 export type PlannedCompartment = CompartmentCell & {
@@ -65,16 +70,25 @@ export function planCompartments(input: {
     input.codePattern !== undefined ? input.codePattern : input.defaults.codePattern;
   const { parent } = input;
   if (codePattern && usesParent(codePattern) && !parent) {
-    throw invalid('Give the furniture its own code: the compartments’ codes start with it.');
+    throw refusedPlan(
+      'Give the furniture its own code: the compartments’ codes start with it.',
+      'codes_need_parent_code',
+    );
   }
   if (usesParent(namePattern) && !parent) {
-    throw invalid('Give the furniture its own code: the compartments’ names use it.');
+    throw refusedPlan(
+      'Give the furniture its own code: the compartments’ names use it.',
+      'names_need_parent_code',
+    );
   }
   const parents = { parent, parentName: input.parentName };
   const cells: PlannedCompartment[] = cellsOf(layout, orientation).map((cell) => {
     const name = fillPattern(namePattern, { ...cell, ...parents }).trim();
     if (name.length === 0 || name.length > 120) {
-      throw invalid('Check body.compartmentName: each name is 1 to 120 characters.');
+      throw refusedPlan(
+        'Check body.compartmentName: each name is 1 to 120 characters.',
+        'compartment_name_length',
+      );
     }
     const code = codePattern
       ? codeOf(fillPattern(codePattern, { ...cell, ...parents }), 'derived code')

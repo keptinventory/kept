@@ -3107,6 +3107,10 @@ msgstr "Pakiet dla ubezpieczyciela zawiera ceny i dokumenty, więc tworzą go ty
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Kod, który nie pasuje, zostanie odrzucony przy dodawaniu lub imporcie. Zmiana reguły nigdy nie zmienia istniejących kodów."
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "Przegródka nie może mieć własnych przegródek: dodaj je do mebla lub do miejsca w nim."
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "Komputer: ikona kamery na pasku adresu, a potem „Zezwól”."
@@ -3200,6 +3204,10 @@ msgstr "Pole z Twoich typów, np. Moc"
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "Jeden z wymiarów jest poza zakresem."
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "Piętro nie może mieć przegródek: zamiast tego dodaj do niego pomieszczenie lub mebel."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "Zakup wymaga ceny; zachowano w notatkach."
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "Cudzysłów w wierszu {quoteRow} nie jest zamknięty, więc kolejne wiersze mogą zostać odczytane błędnie. Sprawdź plik, jeśli wartości wyglądają dziwnie."
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "Szafa rack ma jednostki, nie przegródki. Wybierz inny szablon."
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "Raport Twoich przedmiotów z cenami, wartościami i paragonami oraz paki
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "Pomieszczenia nie można przenieść; skanuj przedmioty lub pudełka"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "Pomieszczenie nie może mieć przegródek: jeśli to mebel, najpierw zmień jego rodzaj."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "Każde dodane zdjęcie"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "Tu pojawi się każde dodane zdjęcie wraz z jego kosztem."
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "Nazwa każdej przegródki ma od 1 do 120 znaków. Skróć nazwy."
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "Hasła się różnią."
 msgid "The type's fields"
 msgstr "Pola typu"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "Obszar „Bez miejsca” nie może mieć przegródek: tam rzeczy czekają na miejsce."
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "Na tym telefonie może brakować miejsca."
 msgid "This photo had more; take a closer one."
 msgstr "Na tym zdjęciu było więcej; zrób zdjęcie z bliska."
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "To miejsce ma już przegródki: zamiast tego zmień jego rozkład."
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "To miejsce ma już przegródki."
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "To miejsce zawiera przegródki innego mebla: najpierw je przenieś."
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "To miejsce jest szafą rack: ma jednostki, nie przegródki."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

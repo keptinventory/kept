@@ -129,5 +129,29 @@ describe('planCompartments', () => {
         hint: 'Check body.compartmentName: each name is 1 to 120 characters.',
       });
     });
+
+    it('names each of these refusals by a stable key, the body’s `problem` (#759)', () => {
+      const problemOf = (fn: () => unknown) => {
+        try {
+          fn();
+        } catch (e) {
+          return (e as { extra?: { problem?: string } }).extra?.problem;
+        }
+        return null;
+      };
+      expect(problemOf(() => planCompartments(input({ codePattern: '{parent}-F{n}' })))).toBe(
+        'codes_need_parent_code',
+      );
+      expect(
+        problemOf(() => planCompartments(input({ compartmentName: 'Cube {parent} {n}' }))),
+      ).toBe('names_need_parent_code');
+      expect(
+        problemOf(() =>
+          planCompartments(
+            input({ parentName: 'Y'.repeat(118), compartmentName: 'Cube {n} {parent_name}' }),
+          ),
+        ),
+      ).toBe('compartment_name_length');
+    });
   });
 });

@@ -356,6 +356,11 @@ async function undoReadingCreate(args: UndoArgs): Promise<void> {
   });
 }
 
+/** Undo of a split or a layout change: the compartments it made go to the trash as one batch,
+ * and their codes freed are recorded (`removed_batch`, `freed_codes`), so a Restore from the
+ * Trash takes them back (places/freed-codes.ts). */
+const freeingUndo = (args: UndoArgs) => undoFurniture(args, { recordFreedCodes: true });
+
 let registered = false;
 
 /** Registers the step-3 handlers no area's routes register (idempotent; undo/routes.ts). */
@@ -369,9 +374,10 @@ export function registerStep3Undo(): void {
   // #238 (1.14.4): furniture turned, its compartments merged or split.
   registerUndo('place.turn', undoFurniture);
   registerUndo('place.merge_compartments', undoFurniture);
-  registerUndo('place.split', undoFurniture);
+  // Their undo takes out what they made: the codes freed are recorded for a Restore.
+  registerUndo('place.split', freeingUndo);
   // #436: its layout changed.
-  registerUndo('place.change_layout', undoFurniture);
+  registerUndo('place.change_layout', freeingUndo);
   registerUndo('place.add_compartments', undoAddCompartments);
   registerUndo('reading.create', undoReadingCreate);
 }

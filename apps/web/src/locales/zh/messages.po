@@ -3107,6 +3107,10 @@ msgstr "理赔材料包包含价格与文档，因此仅所有者和管理员可
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "添加或导入编码时，不符合规则的编码会被拒绝。修改规则不会影响现有编码。"
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "隔层不能拥有自己的隔层：请将它们添加到家具或其中的某个位置。"
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "电脑端：点击地址栏中的相机图标，然后选择「允许」。"
@@ -3200,6 +3204,10 @@ msgstr "你自定义的类型的字段，例如“功率”"
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "有一个数值超出范围。"
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "楼层不能添加隔层：请改为在其中添加房间或家具。"
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "购买记录需要价格；已保留在备注中。"
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "第 {quoteRow} 行的引号未闭合，后续行可能解析有误。如果数值异常，请检查该文件。"
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "机架有 U 位，而不是隔层。请选择其他模板。"
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "包含物品价格、估值和收据的清单报告，以及随理赔一
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "房间无法移动；请扫描物品或收纳箱"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "房间不能添加隔层：如果这是家具，请先更改其类型。"
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "每张拍摄的照片"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "每张录入的照片及其识别费用都会显示在这里。"
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "每个隔层的名称为 1 到 120 个字符。请缩短名称。"
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "两次输入的密码短语不一致。"
 msgid "The type's fields"
 msgstr "该类型的字段"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "「未摆放」区域不能添加隔层：物品在这里等待安放位置。"
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "此手机存储空间可能不足。"
 msgid "This photo had more; take a closer one."
 msgstr "这张照片中还有更多物品，请靠近再拍一张。"
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "这个位置已有隔层：请改为更改其布局。"
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "这个位置已有隔层。"
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "这个位置包含另一件家具的隔层：请先将它们移出。"
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "这个位置是机架：它有 U 位，而不是隔层。"
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

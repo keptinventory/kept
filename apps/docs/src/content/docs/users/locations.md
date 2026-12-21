@@ -197,7 +197,8 @@ A cube insert or a removed shelf makes two or more compartments one.
   and printed labels open the merged compartment, and what was in them moves into it.
 - To split a merged compartment, tap it and **Split**. Each cell comes back with its code and its
   label; things stay in the top left one.
-- **Undo** reverses either.
+- **Undo** reverses either. Compartments an Undo takes out go to the Trash, and **Restore** from the
+  Trash gives them back, with their codes unless something else has one by then.
 - **Your own templates:** **Settings → Account → Templates → Furniture** has the account's own
   place templates: cubes across and up (upright), shelves or drawers, the kinds, the names and
   the code pattern, shared with the locations you choose. Owners and admins make them; anyone who
@@ -230,7 +231,8 @@ shelf, or cubes become drawers.
   furniture itself, or a compartment that stays. Nothing is put in the Trash but the empty
   compartments, and their codes are free to use again at once.
 - **Undo** puts it back as it was, compartments, codes and what was in them included, as long as
-  nothing in it changed since.
+  nothing in it changed since. Compartments an Undo takes out go to the Trash, and **Restore** from
+  the Trash gives them back, with their codes unless something else has one by then.
 - **Restore** from the Trash brings a compartment taken out back as a plain place inside the
   furniture, not into its grid; **Undo** puts it back in the grid, unless
   it has been given compartments of its own since: then it comes back as a plain place too.

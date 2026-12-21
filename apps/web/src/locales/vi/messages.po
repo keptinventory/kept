@@ -3107,6 +3107,10 @@ msgstr "Gói hồ sơ bồi thường mang theo giá và tài liệu, vì vậy 
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "Mã không khớp sẽ bị từ chối khi được thêm hoặc nhập. Thay đổi quy tắc không bao giờ làm thay đổi các mã bạn đã có."
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "Ngăn không thể có ngăn riêng: hãy thêm chúng vào món nội thất hoặc vào một vị trí bên trong."
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "Máy tính: biểu tượng máy ảnh trên thanh địa chỉ, rồi chọn Cho phép."
@@ -3200,6 +3204,10 @@ msgstr "Một trường trong các loại của riêng bạn, như Công suất"
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "Một số đo nằm ngoài phạm vi cho phép."
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "Tầng không thể có ngăn: hãy thêm một phòng hoặc một món nội thất vào đó."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "Lần mua cần có giá; được giữ trong ghi chú."
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "Dấu ngoặc kép ở hàng {quoteRow} không được đóng, nên các hàng sau nó có thể bị đọc sai. Hãy kiểm tra tệp nếu các giá trị trông lạ."
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "Tủ rack có các đơn vị, không có ngăn. Hãy chọn mẫu khác."
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "Báo cáo về đồ vật của bạn kèm giá, giá trị và biên l
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "Không thể di chuyển phòng; hãy quét đồ vật hoặc hộp"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "Phòng không thể có ngăn: nếu đây là nội thất, hãy đổi loại của nó trước."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "Mỗi ảnh đã chụp"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "Mỗi ảnh đã chụp sẽ hiện ở đây kèm chi phí của nó."
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "Tên của mỗi ngăn dài từ 1 đến 120 ký tự. Hãy rút ngắn tên."
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "Hai cụm mật khẩu khác nhau."
 msgid "The type's fields"
 msgstr "Các trường của loại"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "Khu vực Chưa có vị trí không thể có ngăn: đây là nơi đồ vật chờ được xếp chỗ."
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "Điện thoại này có thể đã hết dung lượng."
 msgid "This photo had more; take a closer one."
 msgstr "Ảnh này còn nhiều hơn; hãy chụp một ảnh gần hơn."
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "Vị trí này đã có ngăn: hãy đổi bố cục của nó."
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "Vị trí này đã có ngăn."
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "Vị trí này chứa ngăn của một món nội thất khác: hãy chuyển chúng ra trước."
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "Vị trí này là tủ rack: nó có các đơn vị, không có ngăn."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."

@@ -3107,6 +3107,10 @@ msgstr "ملف المطالبة يحمل الأسعار والمستندات، �
 msgid "A code that doesn't match is refused when it's added or imported. Changing the rule never changes the codes you have."
 msgstr "يُرفض الرمز الذي لا يطابقها عند إضافته أو استيراده. وتعديل القاعدة لا يغيّر الرموز الموجودة لديك."
 
+#: src/components/places/furniture.tsx
+msgid "A compartment can't have compartments of its own: add them to the furniture or to a place inside it."
+msgstr "لا يمكن أن تكون للخانة خانات خاصة بها: أضفها إلى قطعة الأثاث أو إلى مكان داخلها."
+
 #: src/components/capture/file-fallback.tsx
 msgid "A computer: the camera icon in the address bar, then Allow."
 msgstr "الحاسوب: أيقونة الكاميرا في شريط العنوان، ثم «السماح»."
@@ -3200,6 +3204,10 @@ msgstr "حقل من أنواعك الخاصة، مثل القدرة بالواط
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
 msgstr "أحد الأرقام خارج الحدود المسموح بها."
+
+#: src/components/places/furniture.tsx
+msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
+msgstr "لا يمكن إضافة خانات إلى الأرضية: أضف إليها غرفة أو قطعة أثاث بدلًا من ذلك."
 
 #: src/map/floor-plan/notices.tsx
 msgid "A floor plan is ready to check."
@@ -3545,6 +3553,10 @@ msgstr "الشراء يحتاج إلى سعر؛ حُفظ في الملاحظات
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
 msgstr "علامة اقتباس في الصف {quoteRow} لا تُغلق أبدًا، فقد تُقرأ الصفوف بعدها خطأً. راجع الملف إن بدت القيم غريبة."
 
+#: src/components/places/furniture.tsx
+msgid "A rack has units, not compartments. Choose another template."
+msgstr "خزانة السيرفر فيها وحدات، لا خانات. اختر قالبًا آخر."
+
 #. placeholder {0}: RACK_LIMITS.units
 #: src/components/places/rack.tsx
 #: src/components/templates/place-template-list.tsx
@@ -3596,6 +3608,10 @@ msgstr "تقرير بأغراضك وأسعارها وقيمها وإيصالات
 #: src/components/scan/session/session-screen.tsx
 msgid "A room can't be moved; scan things or boxes"
 msgstr "لا يمكن نقل غرفة؛ امسح أشياء أو صناديق"
+
+#: src/components/places/furniture.tsx
+msgid "A room can't take compartments: if this is furniture, change its kind first."
+msgstr "لا يمكن إضافة خانات إلى الغرفة: إن كانت هذه قطعة أثاث، فغيّر نوعها أولًا."
 
 #: src/components/condition/report-screen.tsx
 msgid "A room holds {MAX_ROOM_PHOTOS} photos. Remove one to add another."
@@ -10395,6 +10411,10 @@ msgstr "كل صورة ملتقطة"
 #: src/components/ai/call-list.tsx
 msgid "Each captured photo will appear here with what it cost."
 msgstr "ستظهر هنا كل صورة ملتقطة مع تكلفتها."
+
+#: src/components/places/furniture.tsx
+msgid "Each compartment's name is 1 to 120 characters. Make the names shorter."
+msgstr "اسم كل خانة من ١ إلى ١٢٠ حرفًا. اجعل الأسماء أقصر."
 
 #: src/routes/_app/settings.export.tsx
 msgid "Each download link is made when you click Download and lasts 5 minutes; Kept checks you're still an owner or admin every time. Exports are kept 7 days."
@@ -29245,6 +29265,10 @@ msgstr "عبارتا المرور مختلفتان."
 msgid "The type's fields"
 msgstr "حقول النوع"
 
+#: src/components/places/furniture.tsx
+msgid "The Unplaced area can't take compartments: it is where things wait for a place."
+msgstr "لا يمكن إضافة خانات إلى منطقة «بلا مكان»: فيها تنتظر الأشياء مكانًا لها."
+
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
@@ -29961,9 +29985,21 @@ msgstr "ربما امتلأت مساحة هذا الهاتف."
 msgid "This photo had more; take a closer one."
 msgstr "في هذه الصورة المزيد؛ التقط صورة أقرب."
 
+#: src/components/places/furniture.tsx
+msgid "This place already has compartments: change its layout instead."
+msgstr "في هذا المكان خانات بالفعل: غيّر ترتيب خاناته بدلًا من ذلك."
+
 #: src/assistant/confirm-card.tsx
 msgid "This place already has compartments."
 msgstr "في هذا المكان خانات بالفعل."
+
+#: src/components/places/furniture.tsx
+msgid "This place holds compartments of another piece of furniture: move them out first."
+msgstr "في هذا المكان خانات من قطعة أثاث أخرى: انقلها منه أولًا."
+
+#: src/components/places/furniture.tsx
+msgid "This place is a rack: it has units, not compartments."
+msgstr "هذا المكان خزانة سيرفر: فيها وحدات، لا خانات."
 
 #: src/components/ai/model-picker.tsx
 msgid "This provider has no embeddings model: search stays keyword only."
