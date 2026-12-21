@@ -2,7 +2,8 @@
  * Location settings → Email-in (1.4, D231): the location's mailbox, which Kept checks every 10
  * minutes for receipts. Each message's photos and PDFs, or its text when it has none, become a
  * draft receipt in the Inbox. Only mail that arrives after connecting is read. The password is
- * write-only: the form leaves it empty once saved, and an empty field keeps it.
+ * write-only: the form leaves it empty once saved, and an empty field keeps it while the server and
+ * the user name stay the same: a change there needs the password again (the server's rule).
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -207,12 +208,22 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
           range: t`Between ${min} and ${max}.`,
         }[typedPort.problem]
       : null;
+  const portNumber = typedPort && 'port' in typedPort ? typedPort.port : PORTS[security];
+  // The saved password stays with the server and user it was saved for (the server's rule): say so
+  // first.
+  const moved =
+    box !== null &&
+    (host.trim().toLowerCase() !== box.host ||
+      portNumber !== box.port ||
+      security !== box.security ||
+      username.trim() !== box.username);
+  const keepsPassword = box !== null && !moved;
   const save = useMutation({
     mutationFn: () =>
       mailinApi.saveMailbox(locationId, {
         host: host.trim(),
         security,
-        port: typedPort && 'port' in typedPort ? typedPort.port : PORTS[security],
+        port: portNumber,
         username: username.trim(),
         ...(password ? { password } : {}),
         folder: folder.trim(),
@@ -233,7 +244,7 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
     },
   });
   const ready =
-    host.trim() && username.trim() && folder.trim() && (box || password) && !portProblem;
+    host.trim() && username.trim() && folder.trim() && (keepsPassword || password) && !portProblem;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!portProblem) save.mutate();
@@ -292,14 +303,16 @@ function MailboxForm({ locationId, box }: { locationId: string; box: Mailbox | n
         <PasswordField
           label={t`Password`}
           description={
-            box
+            keepsPassword
               ? t`Saved. Leave it empty to keep it.`
-              : t`An app password, if your provider has them.`
+              : moved
+                ? t`You changed the server or the user name, so enter the password again. Kept never sends a saved password anywhere new.`
+                : t`An app password, if your provider has them.`
           }
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
-          isRequired={!box}
+          isRequired={!keepsPassword}
         />
         <TextField
           label={t`Folder`}

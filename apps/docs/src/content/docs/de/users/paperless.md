@@ -29,7 +29,7 @@ Ein Eigentümer oder Admin des Standorts:
    Token, eine Adresse, die nicht wie Paperless antwortet, oder eine zu alte Version.
 
 Nach der Verbindung zeigt die Seite die Version von Paperless und wie viele Dokumente verknüpft sind. **Verbindung
-testen** fragt Paperless erneut. Um das Token zu ändern, gib ein neues ein und **Speichern**; lass es leer, um das gespeicherte zu behalten.
+testen** fragt Paperless erneut. Um das Token zu ändern, gib ein neues ein und **Speichern**; lass es leer, um das gespeicherte zu behalten. Wenn du die Adresse änderst, gib das Token erneut ein: Kept sendet ein gespeichertes Token nie an eine neue Adresse.
 
 ## Dokumente verknüpfen
 

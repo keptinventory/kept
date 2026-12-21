@@ -33016,6 +33016,14 @@ msgstr "Bạn không thể chuyển đồ vật vào địa điểm đó."
 msgid "You changed <0>{name}</0>."
 msgstr "Bạn đã thay đổi <0>{name}</0>."
 
+#: src/components/paperless/connection-settings.tsx
+msgid "You changed the address, so enter the token again. Kept never sends a saved token anywhere new."
+msgstr "Bạn đã đổi địa chỉ, nên hãy nhập lại token. Kept không bao giờ gửi token đã lưu đến nơi mới."
+
+#: src/components/mailin/mailbox-settings.tsx
+msgid "You changed the server or the user name, so enter the password again. Kept never sends a saved password anywhere new."
+msgstr "Bạn đã đổi máy chủ hoặc tên người dùng, nên hãy nhập lại mật khẩu. Kept không bao giờ gửi mật khẩu đã lưu đến nơi mới."
+
 #: src/components/page.tsx
 msgid "You don't have permission to do that."
 msgstr "Bạn không có quyền làm việc đó."

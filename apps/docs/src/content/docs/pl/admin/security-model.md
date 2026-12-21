@@ -64,6 +64,9 @@ dlatego sama baza danych musi pozostać prywatna dla serwera.
   kopii, nigdy pod jawny adres, który pokazuje strona (wiersz zmieniony poza Kept jest odrzucany, dopóki właściciel
   lub administrator nie zapisze go ponownie). Strona pokazuje adres, nigdy sekret. Te ustawienia
   może odczytać albo zmienić tylko właściciel lub administrator; token nigdy.
+- **Zapisany sekret nigdy nie trafia pod nowy adres:** po zmianie serwera lub nazwy użytkownika
+  skrzynki pocztowej, adresu Paperless albo dostawcy AI lub jego adresu Kept ponownie prosi o sekret.
+  Webhook etykiet usuwa zapisany sekret, gdy zmienia się jego adres lub nazwa nagłówka.
 
 ## Logowanie
 

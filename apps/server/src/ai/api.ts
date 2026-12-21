@@ -432,7 +432,7 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
       const keys = needKeys();
       const scope = requireScope(req);
 
-      // 1. Who, what is there, and the key a new kind or listing needs, in a short read.
+      // 1. Who, what is there, and the saved key a listing needs, in a short read.
       const pre = await scopedRead(pools, req, async (_tx, client) => {
         const who = await whoAmI(client);
         const existing = await providerAt(client, who, target);
@@ -452,6 +452,11 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
         const raw = body.baseUrl ?? (sameKind ? existing?.base_url : null);
         if (!raw) throw invalid('An OpenAI-compatible provider needs a base URL.');
         baseUrl = await checkBaseUrl(raw, await allowPrivateAddresses(pools));
+      }
+      // SEC-1c: the saved key goes only to the provider and address it was saved for. Checked
+      // before the listing below, which sends it.
+      if (pre.storedKey && (!sameKind || baseUrl !== (existing?.base_url ?? null))) {
+        throw invalid('The provider or its address changed. Paste the API key again.');
       }
       const apiKey = body.apiKey ?? pre.storedKey;
       if (kind !== 'openai_compatible' && !apiKey) throw invalid('Paste the API key.');
@@ -518,7 +523,7 @@ export async function registerAiApi(app: KeptApp, deps: InventoryDeps): Promise<
           kind,
           baseUrl,
           models,
-          apiKey: body.apiKey ?? (sameKind ? null : pre.storedKey),
+          apiKey: body.apiKey ?? null,
           list,
           // A typed model joining the stored list is no new listing: the list keeps the time it
           // was last fetched, which the price prefill needs (prices.ts prefillRows).

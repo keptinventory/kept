@@ -30,7 +30,8 @@ Właściciel lub administrator lokalizacji:
 
 Po połączeniu strona pokazuje wersję Paperless i liczbę powiązanych dokumentów. **Testuj
 połączenie** ponownie pyta Paperless. Aby zmienić token, wpisz nowy i kliknij **Zapisz**; zostaw pole
-puste, żeby zachować zapisany.
+puste, żeby zachować zapisany. Jeśli zmienisz adres, wpisz token ponownie: Kept nigdy nie wysyła
+zapisanego tokenu pod nowy adres.
 
 ## Powiązywanie dokumentów
 

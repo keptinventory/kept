@@ -55,6 +55,7 @@ deve restare privato al server.
   insieme; la pagina mostra l'indirizzo, mai il token, e il browser non comunica mai con Paperless
   usando il token. Le miniature e i download passano attraverso Kept, dopo il controllo di accesso di Kept.
 - **Il segreto di un webhook delle etichette è di sola scrittura:** indirizzo, nome dell'intestazione, parametri e segreto del webhook delle etichette di un luogo sono sigillati insieme, e una stampa va alla copia sigillata, mai all'indirizzo in chiaro che la pagina mostra (una riga modificata fuori da Kept viene rifiutata finché un proprietario o un amministratore non la salva di nuovo). La pagina mostra l'indirizzo, mai il segreto. Solo un proprietario o un amministratore può leggerlo o cambiarlo; un token mai.
+- **Un segreto salvato non segue mai un nuovo indirizzo:** dopo una modifica al server o al nome utente di una casella, all'indirizzo di Paperless, o a un provider di IA o al suo indirizzo, Kept chiede di nuovo il segreto. Un webhook delle etichette elimina il proprio quando cambia il suo indirizzo o il nome dell'intestazione.
 
 ## Accesso
 

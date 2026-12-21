@@ -31,6 +31,7 @@ Was das für dich bedeutet: Anfragen laufen nie als Eigentümer. Der Prozess, de
 - **KI-Schlüssel sind nur schreibbar:** Nach dem Speichern zeigt Kept nur die letzten vier Zeichen an.
 - **Paperless-ngx-Token sind nur schreibbar:** Die Paperless-Adresse und das Token eines Standorts werden zusammen versiegelt; die Seite zeigt die Adresse, niemals das Token, und der Browser nutzt es nie, um mit Paperless zu sprechen. Miniaturansichten und Downloads laufen über Kept, nach Kepts eigener Zugriffsprüfung.
 - **Das Geheimnis eines Etiketten-Webhooks ist nur schreibbar:** Adresse, Header-Name, Parameter und Geheimnis des Etiketten-Webhooks eines Standorts werden zusammen versiegelt, und ein Druck geht an die versiegelte Kopie, nie an die einfache Adresse, die die Seite zeigt (eine außerhalb von Kept geänderte Zeile wird abgelehnt, bis ein Inhaber oder Admin sie erneut speichert). Die Seite zeigt die Adresse, niemals das Geheimnis. Nur ein Inhaber oder Admin kann es lesen oder ändern, ein Token nie.
+- **Ein gespeichertes Geheimnis wandert nie zu einer neuen Adresse mit:** Änderst du den Server oder Benutzernamen eines Postfachs, die Paperless-Adresse oder einen KI-Anbieter oder dessen Adresse, fragt Kept erneut nach dem Geheimnis. Ein Etiketten-Webhook verwirft sein gespeichertes, wenn sich seine Adresse oder sein Header-Name ändert.
 
 ## Anmelden
 
