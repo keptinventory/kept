@@ -41,7 +41,7 @@ import {
   undoableUntil,
   undoConflict,
 } from '../audit/undo.js';
-import { conflict, invalid, notFound } from '../http/errors.js';
+import { AppError, conflict, invalid, notFound } from '../http/errors.js';
 import { legacyCodeOf } from '../imports/csv.js';
 import { requireCan, requireMembership } from '../locations/access.js';
 import type { FreedCodes } from '../places/freed-codes.js';
@@ -54,7 +54,7 @@ import {
   type PlaceRelocation,
   type Relocation,
 } from '../things/relocate.js';
-import { planCompartments } from './compartment-plan.js';
+import { planCompartments, refusedPlan } from './compartment-plan.js';
 import {
   type AddCompartmentsOffer,
   addCompartmentsOffer,
@@ -1077,13 +1077,13 @@ export async function addCompartments(
   const seen = await beginPlain(c, id);
   const { locationId } = seen;
   const refuse = (offer: AddCompartmentsOffer) => {
-    if (!offer.ok) throw conflict(offer.problem);
+    if (!offer.ok) throw new AppError('conflict', 409, offer.problem, { problem: offer.key });
     return offer.parentCode;
   };
   const parentCode = refuse(await addCompartmentsOffer(c.client, seen));
   const found = await sourceOf(c.client, locationId, body.template);
   if (isRackLayout(found.layout)) {
-    throw invalid('Check body.template: racks have units, not compartments.');
+    throw refusedPlan('Check body.template: racks have units, not compartments.', 'rack_template');
   }
   // Furniture always names its compartments' kind (compartmentsRule).
   const source = {
@@ -1301,7 +1301,8 @@ export async function undoFurniture(
   // before.codes` is not redundant for undoFurniture in general: a place that is in the trash in
   // `before` keeps a code `before` holds. For Add compartments `before` has no places, so it
   // never applies there.
-  const batch = opts.recordFreedCodes ? newId() : undefined;
+  // Only when it takes something out: an undo that only brings compartments back records none.
+  const batch = opts.recordFreedCodes && away.length > 0 ? newId() : undefined;
   const freed: FreedCodes = {};
   if (batch) {
     for (const [code, place] of Object.entries(now.codes)) {

@@ -408,6 +408,121 @@ describe('compartments a layout change took out', () => {
   });
 });
 
+describe('compartments the Undo of a layout change or a split took out', () => {
+  const compartmentsOf = async (furniture: string) =>
+    own<{ id: string; row: number; col: number }>(
+      db,
+      `SELECT id, (cell->>'row')::int AS row, (cell->>'col')::int AS col FROM public.places
+        WHERE parent_id = $1 AND deleted_at IS NULL ORDER BY sort`,
+      [furniture],
+    );
+  const lastEvent = async (furniture: string, action: string) =>
+    (await eventsOf(db, home.id, furniture)).filter((e) => e.action === action).at(-1);
+
+  it('a new compartment the change made: Restore from the Trash takes back its code', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: {
+        template: { builtin: 'chest' },
+        name: 'Lowboy',
+        count: 2,
+        code: 'LWB',
+        codePattern: '{parent}-{n}',
+      },
+    });
+    const out = ok(res, 201) as unknown as {
+      place: { id: string };
+      compartments: { id: string }[];
+    };
+    const old = new Set(out.compartments.map((c) => c.id));
+    const changed = await call(t, `/api/v1/places/${out.place.id}/change-layout`, {
+      as: ibrahim,
+      body: {
+        from: { columns: 1, rows: 2 },
+        kind: 'drawers',
+        rows: [1, 2, null],
+        cols: [1],
+        renumber: false,
+      },
+    });
+    ok(changed);
+    const added = (await compartmentsOf(out.place.id)).find((c) => !old.has(c.id))?.id as string;
+    expect(await codesOn(added)).toEqual(['LWB-3']);
+
+    ok(await undo(auditIds(changed)[0] as string));
+    expect(await codesOn(added)).toEqual([]);
+    const event = await lastEvent(out.place.id, 'place.change_layout');
+    expect(event?.diff.removed_batch?.after).toEqual(expect.any(String));
+    expect(event?.diff.freed_codes?.after).toEqual({ [added]: ['LWB-3'] });
+
+    const back = ok(await restore(added));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(added)).toEqual(['LWB-3']);
+  });
+
+  it('a new piece the split made: Restore from the Trash takes back its code', async () => {
+    const res = await call(t, `/api/v1/locations/${home.id}/places/from-template`, {
+      as: ibrahim,
+      body: {
+        template: { builtin: 'cube_2x2' },
+        name: 'Cube unit',
+        code: 'CBU',
+        codePattern: '{parent}-F{col:02}{row:02}',
+      },
+    });
+    const out = ok(res, 201) as unknown as { place: { id: string } };
+    const unit = out.place.id;
+    const top = (await compartmentsOf(unit)).filter((c) => c.row === 1);
+    expect(top).toHaveLength(2);
+    ok(
+      await call(t, `/api/v1/places/${unit}/merge-compartments`, {
+        as: ibrahim,
+        body: { compartmentIds: top.map((c) => c.id) },
+      }),
+    );
+    // A column added inside the merged compartment: it grows over the new cell, which no part
+    // recorded.
+    ok(
+      await call(t, `/api/v1/places/${unit}/change-layout`, {
+        as: ibrahim,
+        body: {
+          from: { columns: 2, rows: 2 },
+          kind: 'grid',
+          rows: [1, 2],
+          cols: [1, null, 2],
+          renumber: true,
+        },
+      }),
+    );
+    // Every place it had: the split brings the merged part back, and makes a new piece.
+    const before = new Set([...top, ...(await compartmentsOf(unit))].map((c) => c.id));
+    const merged = (await compartmentsOf(unit)).find((c) => c.row === 1 && c.col === 1)?.id;
+    const split = await call(t, `/api/v1/places/${unit}/split-compartment`, {
+      as: ibrahim,
+      body: { compartmentId: merged },
+    });
+    ok(split);
+    const piece = (await compartmentsOf(unit)).find((c) => !before.has(c.id))?.id as string;
+    expect(await codesOn(piece)).toEqual(['CBU-F0201']);
+
+    ok(await undo(auditIds(split)[0] as string));
+    expect(await codesOn(piece)).toEqual([]);
+    const event = await lastEvent(unit, 'place.split');
+    expect(event?.diff.freed_codes?.after).toEqual({ [piece]: ['CBU-F0201'] });
+    // The Trash names who took it out, as for a place trashed on its own.
+    const listed = ok(
+      await call(t, '/api/v1/trash', { as: ibrahim, method: 'GET' }),
+    ) as unknown as { items: { id: string; deletedBy: { id: string } | null }[] };
+    expect(listed.items.find((i) => i.id === piece)?.deletedBy).toMatchObject({
+      id: ibrahim.userId,
+    });
+
+    const back = ok(await restore(piece));
+    expect(back.codesNotTakenBack).toBeUndefined();
+    expect(await codesOn(piece)).toEqual(['CBU-F0201']);
+  });
+});
+
 describe('compartments the Undo of Add compartments trashed', () => {
   it('Restore gives back a code unless something else has it by then, and brings back a plain place', async () => {
     const cupboard = await newPlace('Cupboard', null, 'closet');
