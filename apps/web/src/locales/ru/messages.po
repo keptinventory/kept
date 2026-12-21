@@ -2496,7 +2496,7 @@ msgstr "{v} {u} в час"
 
 #: src/components/fuel/labels.tsx
 msgid "{v} kWh/100 km"
-msgstr "{v} кВт·ч/100 км"
+msgstr "{v} кВт-ч/100 км"
 
 #: src/components/fuel/labels.tsx
 msgid "{v} L/100 km"
@@ -2504,7 +2504,7 @@ msgstr "{v} л/100 км"
 
 #: src/components/fuel/labels.tsx
 msgid "{v} mi/kWh"
-msgstr "{v} миль/кВт·ч"
+msgstr "{v} миль/кВт-ч"
 
 #: src/components/fuel/labels.tsx
 msgid "{v} mpg"
@@ -15329,7 +15329,7 @@ msgstr "Kubernetes"
 
 #: src/components/fuel/labels.tsx
 msgid "kWh"
-msgstr "кВт·ч"
+msgstr "кВт-ч"
 
 #: src/components/fuel/labels.tsx
 msgid "L"
