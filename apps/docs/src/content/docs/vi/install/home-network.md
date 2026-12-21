@@ -6,10 +6,10 @@ sidebar:
 ---
 
 Kept hoạt động trên mạng gia đình của bạn ở một địa chỉ `http://` đơn giản, như `http://192.0.2.20:8080`
-hoặc `http://kept.home.arpa:8080`. Dữ liệu của bạn hoạt động ở đó: thêm, tìm và di chuyển Đồ vật,
+hoặc `http://kept.home.arpa:8080`. Dữ liệu của bạn hoạt động ở đó: thêm, tìm và di chuyển đồ vật,
 ảnh và tệp, nhãn, báo cáo, nhập và xuất mà không có giá trị bí mật.
 
-Một vài Đồ vật cần HTTPS. Một số vì Kept từ chối đưa ra một khóa hoặc hiển thị một bí mật qua một kết nối mà bất kỳ ai trong mạng cũng có thể đọc; những cái khác vì trình duyệt chỉ cho phép chúng trên một địa chỉ bảo mật, mà Kept không thể thay đổi.
+Một vài tính năng cần HTTPS. Một số vì Kept từ chối đưa ra một khóa hoặc hiển thị một bí mật qua một kết nối mà bất kỳ ai trong mạng cũng có thể đọc; những cái khác vì trình duyệt chỉ cho phép chúng trên một địa chỉ bảo mật, mà Kept không thể thay đổi.
 
 ## Những gì hoạt động qua HTTP đơn giản
 
