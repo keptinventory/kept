@@ -4967,7 +4967,7 @@ msgstr "Permitir direcciones privadas"
 
 #: src/components/private-address-link.tsx
 msgid "Allow private addresses in Admin → Settings"
-msgstr "Permitir direcciones privadas en Admin → Configuración"
+msgstr "Permitir direcciones privadas en Administrador → Configuración"
 
 #: src/components/scan/claim-sheet.tsx
 msgid "Already claimed"
@@ -5199,7 +5199,7 @@ msgstr "Lo abre la cámara de cualquier teléfono."
 
 #: src/components/home/checklist.tsx
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
-msgstr "Funciona cualquier proveedor que ofrezca SMTP, como la contraseña de aplicación de tu proveedor de email o un servicio de envío. Admin → Estado muestra Enviando cuando está activo."
+msgstr "Funciona cualquier proveedor que ofrezca SMTP, como la contraseña de aplicación de tu proveedor de email o un servicio de envío. Administrador → Estado muestra Enviando cuando está activo."
 
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
@@ -13166,7 +13166,7 @@ msgstr "Homebox v0.26.1 o más reciente (se recomienda v0.27.0): Colección → 
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's currency, <0>{fromConnection}</0>, isn't turned on in Kept. An instance admin can turn it on in Admin → Currencies."
-msgstr "La moneda de Homebox, <0>{fromConnection}</0>, no está activada en Kept. Un administrador de instancia puede activarla en Admin → Monedas."
+msgstr "La moneda de Homebox, <0>{fromConnection}</0>, no está activada en Kept. Un administrador de instancia puede activarla en Administrador → Monedas."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's export has no currency. Choosing one relabels the amounts; it doesn't convert them."
@@ -14907,7 +14907,7 @@ msgstr "Kept no pudo iniciar sesión en el buzón."
 
 #: src/components/ops/status-tiles.tsx
 msgid "Kept doesn't ask for new versions. Turn it on in Admin → Settings."
-msgstr "Kept no pide nuevas versiones. Actívalo en Admin → Configuración."
+msgstr "Kept no pide nuevas versiones. Actívalo en Administrador → Configuración."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Kept downloads the model once ({size}) and runs it on this server: no key, no per-call cost. Everything is indexed again with it."
@@ -19745,7 +19745,7 @@ msgstr "Nada aquí coincide."
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Nothing here reaches you now. Admin alerts show only in Admin → Alerts."
-msgstr "Nada de esto te llega ahora. Las alertas de administración solo aparecen en Admin → Alertas."
+msgstr "Nada de esto te llega ahora. Las alertas de administración solo aparecen en Administrador → Alertas."
 
 #: src/components/places/contents-list.tsx
 #: src/components/registries/registry-list.tsx
@@ -20391,7 +20391,7 @@ msgstr "Activado. Cada objeto que la IA encuentre en una foto se convierte en su
 
 #: src/routes/_app/admin.settings.tsx
 msgid "On. Once a day the server asks GitHub for Kept's newest release, sending nothing but the request. Admin → Status says when one is out."
-msgstr "Encendido. Una vez al día el servidor le pide a GitHub la versión más reciente de Kept, enviando solo la petición. Admin → Estado indica cuándo está disponible."
+msgstr "Encendido. Una vez al día el servidor le pide a GitHub la versión más reciente de Kept, enviando solo la petición. Administrador → Estado indica cuándo está disponible."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "On. Only the owner changes this."
@@ -22660,7 +22660,7 @@ msgstr "Privado para ti. Se elimina después de {days} días sin una pregunta nu
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Problems with this server. Always listed in Admin → Alerts too."
-msgstr "Problemas con este servidor. Siempre aparecen también en Admin → Alertas."
+msgstr "Problemas con este servidor. Siempre aparecen también en Administrador → Alertas."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Product barcode"
@@ -25990,7 +25990,7 @@ msgstr "¿Establecer un límite mensual?"
 
 #: src/components/ai/prices.tsx
 msgid "Set a price in Admin → AI"
-msgstr "Establecer un precio en Admin → AI"
+msgstr "Establecer un precio en Administrador → IA"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Set a room’s size"
@@ -28012,15 +28012,15 @@ msgstr "Esa dirección está en una red privada, que este servidor no permite."
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/paperless/words.ts
 msgid "That address is on a private network. An instance admin can allow it in Admin → Settings."
-msgstr "Esa dirección está en una red privada. Un administrador de instancia puede permitirla en Admin → Configuración."
+msgstr "Esa dirección está en una red privada. Un administrador de instancia puede permitirla en Administrador → Configuración."
 
 #: src/components/import/inspect-step.tsx
 msgid "That address is on a private network. An instance admin can allow private addresses in Admin → Settings."
-msgstr "Esa dirección está en una red privada. Un administrador de instancia puede permitir direcciones privadas en Admin → Configuración."
+msgstr "Esa dirección está en una red privada. Un administrador de instancia puede permitir direcciones privadas en Administrador → Configuración."
 
 #: src/components/ai/paste-key.tsx
 msgid "That address is on a private network. On a self-hosted server, an instance admin can allow private addresses in Admin → Settings."
-msgstr "Esa dirección está en una red privada. En un servidor autoalojado, un administrador de instancia puede permitir direcciones privadas en Admin → Configuración."
+msgstr "Esa dirección está en una red privada. En un servidor autoalojado, un administrador de instancia puede permitir direcciones privadas en Administrador → Configuración."
 
 #: src/routes/signin/two-factor.tsx
 msgid "That backup code didn't work. Each one works only once."
@@ -32937,7 +32937,7 @@ msgstr "Lo pediste, con tu ubicación propia y todo lo que contiene. Hasta enton
 
 #: src/routes/setup.tsx
 msgid "You can change these any time in Settings → Admin."
-msgstr "Puedes cambiarlos en cualquier momento en Configuración → Admin."
+msgstr "Puedes cambiarlos en cualquier momento en Configuración → Administrador."
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx

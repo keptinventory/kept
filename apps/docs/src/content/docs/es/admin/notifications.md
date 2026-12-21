@@ -87,15 +87,15 @@ KEPT_APPRISE_URL: http://apprise:8000
 
 ## Alertas de administración
 
-Las alertas de administración (una copia de seguridad fallida, trabajos en segundo plano que fallan y similares) aparecen en **Admin → Alertas** y llegan a cada admin de la instancia como máximo una vez al día por alerta, por los canales que ese admin eligió para **Alertas de administración** en Configuración → Yo → Notificaciones. No hay nada que configurar en el servidor.
+Las alertas de administración (una copia de seguridad fallida, trabajos en segundo plano que fallan y similares) aparecen en **Administrador → Alertas** y llegan a cada admin de la instancia como máximo una vez al día por alerta, por los canales que ese admin eligió para **Alertas de administración** en Configuración → Yo → Notificaciones. No hay nada que configurar en el servidor.
 
 - **Correo y push** hasta que el admin lo cambie, como antes. El correo se puede desactivar.
 - **ntfy, Telegram, Apprise, Discord y Slack** cuando el admin los activa. Los webhooks nunca llevan alertas de administración.
 - El mensaje no dice más que el correo: su asunto, su primera línea y su enlace por push, ntfy, Telegram y Apprise; su texto sin la nota al pie en Discord y Slack.
-- El nombre de una cuenta, su gasto en IA y el texto de error en bruto nunca van a un push ni a una sala de chat que otros puedan leer: esos mensajes los omiten, y el correo y Admin → Alertas los conservan.
-- Cuando ningún administrador de la instancia se enteraría de una alerta (todos los canales apagados, o ninguno llega), Admin → Alertas lo dice.
+- El nombre de una cuenta, su gasto en IA y el texto de error en bruto nunca van a un push ni a una sala de chat que otros puedan leer: esos mensajes los omiten, y el correo y Administrador → Alertas los conservan.
+- Cuando ningún administrador de la instancia se enteraría de una alerta (todos los canales apagados, o ninguno llega), Administrador → Alertas lo dice.
 - Un canal que falla se marca "Failing since". Si nadie recibió la alerta, la siguiente comprobación lo intenta de nuevo.
-- Un admin que desactiva todos los canales no recibe nada, y su configuración lo indica. La alerta sigue apareciendo en Admin → Alertas.
+- Un admin que desactiva todos los canales no recibe nada, y su configuración lo indica. La alerta sigue apareciendo en Administrador → Alertas.
 - Solo las reciben los admins de la instancia; quien deja de serlo deja de recibirlas.
 
 ## El feed del calendario

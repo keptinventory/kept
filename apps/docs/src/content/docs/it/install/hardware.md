@@ -63,7 +63,7 @@ come le righe da 1 GB; aspettati che sia più lento. Nessun rilascio è testato 
 - **AI locale con Ollama.** Un modello sulla stessa macchina condivide la sua memoria con Kept e ne richiede molti di più
   di Kept; vedi [Ollama](/it/admin/ollama/).
 - **Disco.** Il database è piccolo; i file sono ciò che cresce. Lascia spazio per i backup su un altro disco, e
-  Admin → Status avvisa, e gli amministratori vengono avvisati, quando un disco supera l'85 % di utilizzo.
+  Admin → Stato avvisa, e gli amministratori vengono avvisati, quando un disco supera l'85 % di utilizzo.
 
 ## Postgres
 

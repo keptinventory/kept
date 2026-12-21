@@ -38,7 +38,7 @@ Bắt đầu trên Trang chủ yêu cầu một quản trị viên phiên đặt
 
 ## Giữ trong mạng của bạn
 
-Ai chạy Kept có thể thay đổi hai Đồ vật trên máy chủ: thời gian một lần đăng nhập kéo dài qua HTTP đơn giản, và những địa chỉ Kept trả lời. Hai điều này đều không thể được thay đổi từ ứng dụng, và Admin → Trạng thái hiển thị cái đang có hiệu lực.
+Ai chạy Kept có thể thay đổi hai Đồ vật trên máy chủ: thời gian một lần đăng nhập kéo dài qua HTTP đơn giản, và những địa chỉ Kept trả lời. Hai điều này đều không thể được thay đổi từ ứng dụng, và Quản trị → Trạng thái hiển thị cái đang có hiệu lực.
 
 ### Các lần đăng nhập dài hơn qua HTTP đơn giản
 
@@ -66,7 +66,7 @@ trước.
 
 Bất kỳ giá trị nào khác (0, 31, `7d`) đều dừng Kept khi khởi động với một thông điệp nói nó cần gì. Việc để nó trống giống như việc để nó bỏ qua.
 
-Khi bật, một lần đăng nhập đã thực hiện sẽ có độ dài lâu hơn vào lần sau nó được dùng. Khi tắt, một lần hết hạn theo thời gian của nó, tối đa đến độ dài nó từng có; để kết thúc sớm hơn, hãy sử dụng **Đăng xuất khỏi mọi nơi** trong Admin → Người dùng.
+Khi bật, một lần đăng nhập đã thực hiện sẽ có độ dài lâu hơn vào lần sau nó được dùng. Khi tắt, một lần hết hạn theo thời gian của nó, tối đa đến độ dài nó từng có; để kết thúc sớm hơn, hãy sử dụng **Đăng xuất khỏi mọi nơi** trong Quản trị → Người dùng.
 
 ### Hơn một địa chỉ
 

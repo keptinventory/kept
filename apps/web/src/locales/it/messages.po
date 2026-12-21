@@ -25990,7 +25990,7 @@ msgstr "Impostare un limite mensile?"
 
 #: src/components/ai/prices.tsx
 msgid "Set a price in Admin → AI"
-msgstr "Imposta un prezzo in Amministrazione → IA"
+msgstr "Imposta un prezzo in Admin → IA"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Set a room’s size"
@@ -32937,7 +32937,7 @@ msgstr "L’hai chiesto tu, insieme al tuo luogo e a tutto ciò che contiene. Fi
 
 #: src/routes/setup.tsx
 msgid "You can change these any time in Settings → Admin."
-msgstr "Puoi modificarle in qualsiasi momento in Impostazioni → Amministrazione."
+msgstr "Puoi modificarle in qualsiasi momento in Impostazioni → Admin."
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx

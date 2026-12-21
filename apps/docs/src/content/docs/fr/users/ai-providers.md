@@ -79,7 +79,7 @@ La recherche par mots-clés fonctionne toujours, y compris les mots de recherche
 - `local` : un petit modèle dans Kept, sans clé et sans coût par appel. Kept refuse ce réglage sauf si le moteur d’exécution du modèle local est installé.
 - `off` : recherche par mots-clés seulement.
 
-Quand une clé a un modèle d’assistant mais pas de modèle de recherche, et que rien plus haut n’en fournit, **Paramètres → IA** affiche **La recherche ne trouve que par nom**, avec l’étape : **Choisir un modèle de recherche**, ou pour Groq et Anthropic **Choisir un autre fournisseur**. Administration → État → Embeddings de recherche compte les lieux qui cherchent par nom seulement, sans les nommer.
+Quand une clé a un modèle d’assistant mais pas de modèle de recherche, et que rien plus haut n’en fournit, **Paramètres → IA** affiche **La recherche ne trouve que par nom**, avec l’étape : **Choisir un modèle de recherche**, ou pour Groq et Anthropic **Choisir un autre fournisseur**. Administration → Statut → Embeddings de recherche compte les lieux qui cherchent par nom seulement, sans les nommer.
 
 Kept demande à OpenAI et Google des vecteurs de 768 nombres. Les autres modèles répondent avec leur propre longueur, qui doit être de 2,000 ou moins : un modèle avec des vecteurs plus longs ne peut pas servir à la recherche. Une requête qui revient avec des vecteurs d’une longueur autre que demandée, ou de deux longueurs, est refusée et rien n’est stocké.
 

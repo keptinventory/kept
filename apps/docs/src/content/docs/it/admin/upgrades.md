@@ -124,7 +124,7 @@ Quando `kept migrate` trova migrazioni in sospeso su un database che ha già dat
 snapshot fallisce, non viene migrato nulla** e il comando si ferma con il motivo. Gli ultimi 3
 snapshot pre-aggiornamento vengono conservati.
 
-- Nessun target di backup: Kept migra comunque, lo registra ad alta voce, e Admin → Status dice che è stato "aggiornato senza backup" fino al prossimo backup buono.
+- Nessun target di backup: Kept migra comunque, lo registra ad alta voce, e Admin → Stato dice che è stato "aggiornato senza backup" fino al prossimo backup buono.
 - `KEPT_UPGRADE_SNAPSHOT=off` (o `kept migrate --skip-snapshot`) lo salta apposta.
 - L'[app Home Assistant](/it/install/home-assistant/) non ne fa mai uno: il backup di Home Assistant
   prima dell'aggiornamento è il modo per tornare indietro.
@@ -141,7 +141,7 @@ Per fare rollback, avvia di nuovo l'immagine del rilascio precedente: `KEPT_IMAG
 
 Kept registra le migrazioni di ogni rilascio nel database e controlla all'avvio:
 
-- il database è **un rilascio avanti** rispetto all'immagine: Kept si avvia, e Admin → Status dice che è stato
+- il database è **un rilascio avanti** rispetto all'immagine: Kept si avvia, e Admin → Stato dice che è stato
   fatto rollback da X;
 - **più di un** rilascio avanti, o avanti per migrazioni che nessun rilascio registrato ha fatto: Kept si rifiuta di
   avviarsi (`downgrade_refused`) e nomina entrambe le versioni. È il momento di
