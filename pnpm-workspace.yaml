@@ -8,8 +8,8 @@ packages:
 # astro's vite brings: when vite moves, rolldown moves to the version the new vite locks.
 # scripts/check-one-vitest.mjs (in `pnpm lint`) fails when they drift.
 catalog:
-  vite: 8.3.4
-  rolldown: 1.2.14
+  vite: 8.4.1
+  rolldown: 1.3.4
 allowBuilds:
   # The IBM Plex packages' postinstall is IBM's telemetry (ibmtelemetry); the report's fonts
   # (apps/server, D201) need only their WOFF files, so it never runs.
@@ -51,3 +51,9 @@ overrides:
   # GHSA-ghv9-86vm-4v8m (Dependabot #84), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f, all
   # Windows-only, patched in 7.1.1: dev-only, via @modelcontextprotocol/client.
   'cross-spawn@>=7.0.0 <7.1.1': 7.1.1
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (Dependabot #86 to #88):
+  # css-what up to 8.0.0, patched in 8.1.0, via svgo 4.1.0 (astro, the docs build), which asks
+  # for ^7.0.0 in its latest release. 8.x is ESM-only (svgo is ESM; css-select's CommonJS build
+  # loads it through Node 24's require of ESM) and keeps parse, isTraversal, SelectorType and
+  # AttributeAction, all that svgo and css-select call.
+  'css-what@<8.1.0': 8.1.0
