@@ -1411,9 +1411,11 @@ describe('adding compartments to a plain place (#436)', () => {
     );
   /** What a refusal must leave alone: the location's places and codes, and the place's layout. */
   const stateOf = async (loc: Loc, id: string) => ({
-    places: await own(db, 'SELECT id, parent_id, sort FROM public.places WHERE location_id = $1', [
-      loc.id,
-    ]),
+    places: await own(
+      db,
+      'SELECT id, parent_id, sort FROM public.places WHERE location_id = $1 ORDER BY id',
+      [loc.id],
+    ),
     codes: await own(
       db,
       'SELECT code, place_id FROM public.legacy_codes WHERE location_id = $1 ORDER BY code',
