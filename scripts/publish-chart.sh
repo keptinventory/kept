@@ -7,7 +7,8 @@
 #
 # The chart comes from the commit tag vX.Y.Z names, pinned to the digest the registry holds for
 # X.Y.Z, whose signature and commit are checked first; then release/chart.sh, as in a release: push,
-# with retries, and sign. A chart that is already there is kept, and signed if it wasn't.
+# with retries, and sign. A chart that is already there is kept if it is the same as this one, and
+# signed if it wasn't; if it differs, the run stops.
 #
 # The registry login (docker and helm), KEPT_COSIGN_KEY, COSIGN_PASSWORD, KEPT_RELEASE_TLOG,
 # KEPT_RELEASE_REGISTRY, KEPT_RELEASE_CHART_REPO and KEPT_RELEASE_RETRY_DELAY are as in

@@ -307,20 +307,32 @@ describe("the chart stage (release/chart.sh: the chart's version is the release'
   const digest = `sha256:${'a'.repeat(64)}`;
   const publishedDigest = `sha256:${'b'.repeat(64)}`;
   // A stand-in helm: logs its arguments, answers `show` from $FAKE_PUBLISHED (exit 0 = the chart
-  // version is already published) with $FAKE_SHOW_ERROR as its complaint, writes the archive
-  // `package` names, renders the pinned image and prints a push digest. The first $FAKE_PUSH_FAILS
-  // pushes fail as GHCR's did on 1.14.16; with $FAKE_PUSH_LANDS the chart went in all the same.
+  // version is already published) with $FAKE_SHOW_ERROR as its complaint (the first
+  // $FAKE_SHOW_MISSES say "not found" all the same), packs the chart, renders the pinned image and
+  // prints a push digest. `pull` gives back what `package` made, with one more template if
+  // $FAKE_EXTRA is set. The first $FAKE_PUSH_FAILS pushes fail as GHCR's did on 1.14.16; with
+  // $FAKE_PUSH_LANDS the chart went in all the same.
   const fakeHelm = `#!/usr/bin/env bash
 echo "$*" >>"$FAKE_LOG"
 case $1 in
   show)
-    [[ -n \${FAKE_PUBLISHED:-} || -e $FAKE_LOG.landed ]] && exit 0
+    if (($(grep -c '^show ' "$FAKE_LOG") > \${FAKE_SHOW_MISSES:-0})); then
+      [[ -n \${FAKE_PUBLISHED:-} || -e $FAKE_LOG.landed ]] && exit 0
+    fi
     echo "Error: \${FAKE_SHOW_ERROR:-not found}" >&2
     exit 1 ;;
-  pull) echo "Digest: ${publishedDigest}" ;;
+  pull)
+    while (($#)); do [[ $1 != --destination ]] || d=$2; shift; done
+    t=$(mktemp -d)
+    tar -xzf "$work/kept-1.3.0.tgz" -C "$t"
+    [[ -z \${FAKE_EXTRA:-} ]] || echo 'kind: Job' >"$t/kept/templates/extra.yaml"
+    tar -czf "$d/kept-1.3.0.tgz" -C "$t" kept
+    rm -rf "$t"
+    echo "Digest: ${publishedDigest}" ;;
   package)
+    from=$(dirname "$2")
     while (($#)); do case $1 in --version) v=$2 ;; --destination) d=$2 ;; esac; shift; done
-    : >"$d/kept-$v.tgz" ;;
+    tar -czf "$d/kept-$v.tgz" -C "$from" kept ;;
   template) echo "        image: $FAKE_IMAGE" ;;
   push)
     if (($(grep -c '^push ' "$FAKE_LOG") <= \${FAKE_PUSH_FAILS:-0})); then
@@ -434,25 +446,34 @@ echo "chart_ref=$chart_ref chart_digest=$chart_digest"`,
     expect(r.out).toContain(`sign ghcr.io/someone/charts/kept@${publishedDigest}`);
   });
 
-  it('resuming, keeps a published chart that installs this image, and makes sure it is signed', () => {
+  it('resuming, keeps a published chart that is the same as ours, and makes sure it is signed', () => {
     const r = runChart(withVars(dir, { resume: '1', FAKE_PUBLISHED: '1', unsigned: '' }));
-    expect(r.status).toBe(0);
+    expect(r.status, r.out).toBe(0);
     expect(pushes()).toBe(0);
     expect(r.out).toContain(`sign ghcr.io/someone/charts/kept@${publishedDigest}`);
   });
 
-  it('resuming, refuses a published chart that installs another image', () => {
+  it('never signs a published chart that is not ours, even with the right image in it', () => {
+    const extra = { FAKE_EXTRA: '1', unsigned: '' };
+    for (const how of [
+      { resume: '1', FAKE_PUBLISHED: '1' },
+      { FAKE_PUSH_FAILS: '1', FAKE_PUSH_LANDS: '1' },
+    ]) {
+      const r = runChart(withVars(dir, { ...extra, ...how }));
+      expect(r.status).not.toBe(0);
+      expect(r.out).toContain('is not the one this commit makes');
+      expect(r.out).toContain('extra.yaml');
+      expect(r.out).not.toContain('sign ghcr.io');
+      rmSync(path.join(dir, 'helm.log'));
+    }
+  });
+
+  it('resuming, does not push over a published chart the registry denies having at first', () => {
     const r = runChart(
-      withVars(dir, {
-        resume: '1',
-        FAKE_PUBLISHED: '1',
-        FAKE_IMAGE: 'ghcr.io/someone/kept:1.2.0',
-        unsigned: '',
-      }),
+      withVars(dir, { resume: '1', FAKE_PUBLISHED: '1', FAKE_SHOW_MISSES: '2', unsigned: '' }),
     );
-    expect(r.status).not.toBe(0);
-    expect(r.out).toContain('does not render ghcr.io/someone/kept:1.3.0@');
-    expect(r.out).not.toContain('sign ');
+    expect(r.status, r.out).toBe(0);
+    expect(pushes()).toBe(0);
   });
 
   it("resuming, stops when the registry can't say whether the chart is there", () => {
@@ -481,6 +502,9 @@ case "$*" in
   *'imagetools create --dry-run'*) printf '%s\\n' "$FAKE_INDEX" ;;
   *'inspect --raw ghcr.io/keptinventory/kept:1.3.0') printf '%s' "\${FAKE_PUBLISHED_INDEX:-$FAKE_INDEX}" ;;
   *'inspect --raw'*) printf '%s' "$FAKE_INDEX" ;;
+  *'--format {{json .Image}}'*)
+    label="{\\"config\\":{\\"Labels\\":{\\"org.opencontainers.image.revision\\":\\"\${FAKE_REVISION:-$(git rev-parse v1.3.0)}\\"}}}"
+    echo "{\\"linux/amd64\\":$label,\\"linux/arm64\\":$label}" ;;
   *'--format {{json .Manifest}}'*) printf '{"digest":"%s"}' "$FAKE_INDEX_DIGEST" ;;
   'create '*) echo container ;;
   'cp '*) echo notices >"\${*: -1}" ;;
@@ -499,11 +523,16 @@ esac
   const cosign = `#!/usr/bin/env bash
 echo "cosign $*" >>"$FAKE_LOG"
 [[ $1 != version ]] || echo '{ "gitVersion": "v3.1.3" }'
-[[ $1 != verify || $* != *charts/kept* || -e $FAKE_LOG.chart ]] || exit 1
+if [[ $1 == verify && $* == *charts/kept* ]]; then
+  [[ -e $FAKE_LOG.chart ]] || exit 1
+  echo x >>"$FAKE_LOG.verified"
+  (($(grep -c x "$FAKE_LOG.verified") > \${FAKE_VERIFY_MISSES:-0})) || exit 1
+fi
+[[ $1 != verify || -z \${FAKE_UNSIGNED:-} ]] || exit 1
 [[ $1 != sign || $* != *charts/kept* ]] || : >"$FAKE_LOG.chart"
 `;
   let dir;
-  const run = (extra = {}) => {
+  const run = (extra = {}, script = ['release.sh', '1.3.0', '--ci', '--publish']) => {
     const git = (...args) =>
       execFileSync('git', ['-c', 'user.name=F', '-c', 'user.email=f@kept.invalid', ...args], {
         cwd: dir,
@@ -513,7 +542,7 @@ echo "cosign $*" >>"$FAKE_LOG"
     git('commit', '-q', '-m', 'feat: the release');
     git('tag', 'v1.3.0');
     git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-    const r = spawnSync('bash', ['scripts/release.sh', '1.3.0', '--ci', '--publish'], {
+    const r = spawnSync('bash', [`scripts/${script[0]}`, ...script.slice(1)], {
       cwd: dir,
       encoding: 'utf8',
       env: {
@@ -530,6 +559,7 @@ echo "cosign $*" >>"$FAKE_LOG"
         KEPT_RELEASE_REGISTRY: '',
         KEPT_RELEASE_SOURCE: 'https://github.com/keptinventory/kept',
         KEPT_RELEASE_MIN_FREE_GB: '0',
+        KEPT_RELEASE_RETRY_DELAY: '0',
         ...Object.fromEntries(
           ['AMD64', 'ARM64'].flatMap((a) => [
             [`KEPT_RELEASE_${a}_INDEX`, `sha256:${'3'.repeat(64)}`],
@@ -545,7 +575,13 @@ echo "cosign $*" >>"$FAKE_LOG"
 
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), 'kept-resume-'));
-    for (const f of ['release.sh', 'tools.sh', 'check-attribution.sh', 'release']) {
+    for (const f of [
+      'release.sh',
+      'publish-chart.sh',
+      'tools.sh',
+      'check-attribution.sh',
+      'release',
+    ]) {
       cpSync(path.join(scripts, f), path.join(dir, 'scripts', f), { recursive: true });
     }
     cpSync(path.join(path.dirname(scripts), 'charts/kept'), path.join(dir, 'charts/kept'), {
@@ -583,5 +619,32 @@ echo "cosign $*" >>"$FAKE_LOG"
     expect(r.out).toContain("not as this run's");
     expect(log()).not.toMatch(/^helm push /m);
     expect(log()).not.toMatch(/^cosign sign /m);
+  });
+
+  const publishChart = (extra) => run(extra, ['publish-chart.sh', '1.3.0']);
+  const chart = `ghcr.io/keptinventory/charts/kept@sha256:${'c'.repeat(64)}`;
+
+  it("publish-chart.sh publishes and signs only the chart, from the release's tag", () => {
+    const r = publishChart({ FAKE_VERIFY_MISSES: '2' });
+    expect(r.status, r.out).toBe(0);
+    expect(log().match(/^helm push /gm)).toHaveLength(1);
+    expect(log().match(/^cosign sign .*$/gm)).toEqual([expect.stringContaining(chart)]);
+    // The signature the registry didn't show at first was asked for again.
+    expect(r.out).toContain(`signed and verified: ${chart}`);
+    expect(log()).not.toMatch(/^docker .*imagetools create/m);
+  });
+
+  it('publish-chart.sh refuses an image whose signature does not verify', () => {
+    const r = publishChart({ FAKE_UNSIGNED: '1' });
+    expect(r.status).not.toBe(0);
+    expect(r.out).toContain('cosign verify failed for ghcr.io/keptinventory/kept@');
+    expect(log()).not.toMatch(/^(helm push|cosign sign) /m);
+  });
+
+  it('publish-chart.sh refuses an image built from another commit', () => {
+    const r = publishChart({ FAKE_REVISION: 'f'.repeat(40) });
+    expect(r.status).not.toBe(0);
+    expect(r.out).toContain('was built from');
+    expect(log()).not.toMatch(/^(helm push|cosign sign) /m);
   });
 });

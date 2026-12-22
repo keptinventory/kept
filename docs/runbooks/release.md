@@ -293,7 +293,7 @@ appVersion X.Y.Z, set by `helm package --version --app-version` at package time
 published chart pins one image digest, so every release needs a new chart version anyway; a chart
 change ships with the next release. The release still refuses a chart version the registry already
 holds, before it builds anything and again before the push (a publish job run again keeps it instead,
-if it installs this release's image). Charts 0.1.0 and 0.2.0 (Kept 0.9.0 and
+if its files are the ones this commit makes). Charts 0.1.0 and 0.2.0 (Kept 0.9.0 and
 1.0.0) predate the rule; 1.0.0-rc.1 failed on exactly this, its chart version already taken.
 
 ## From the laptop (the fallback)
