@@ -30,17 +30,14 @@ export function personInput(v: PersonValue, options: Option[]): LoanPersonInput 
   return name ? { name } : null;
 }
 
-export function usePersonOptions(locationId: string, accountId: string, q?: string): Option[] {
+export function usePersonOptions(locationId: string, accountId: string): Option[] {
   const { t } = useLingui();
   const me = useMe();
   const members = useMembers(locationId);
-  const query = q?.trim();
-  const params = query ? { limit: 200, q: query } : { limit: 200 };
   const people = useQuery({
-    queryKey: ['registry', 'people', accountId, params],
-    queryFn: () => inventoryApi.registry('people', accountId, params),
+    queryKey: ['registry', 'people', accountId, { limit: 200 }],
+    queryFn: () => inventoryApi.registry('people', accountId, { limit: 200 }),
     enabled: !!accountId,
-    placeholderData: (prev) => prev,
   });
   const myId = me.data?.user.id;
   const memberIds = new Set<string>();

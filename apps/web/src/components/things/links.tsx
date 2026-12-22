@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { useThings } from '@/api/inventory/queries';
 import { thingApi } from '@/api/inventory/thing-api';
 import type { LinkKind } from '@/api/inventory/types';
+import { useDebounced } from '@/components/filters/values';
 import { useOfferUndo } from '@/components/history/undo';
 import { LinkIcon, XIcon } from '@/components/icons';
 import { EmptyState, List, Row, Section, useErrorText } from '@/components/page';
@@ -107,8 +108,13 @@ function AddLinkSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
   const [picked, setPicked] = useState<{ id: string; label: string; description: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const trimmed = query.trim();
-  const search = trimmed && (!other || picked?.label !== trimmed) ? trimmed : undefined;
-  const things = useThings({ locationId: thing.locationId, limit: 200, ...(search ? { q: search } : {}) });
+  const rawSearch = trimmed && (!other || picked?.label !== trimmed) ? trimmed : undefined;
+  const search = useDebounced(rawSearch, 200);
+  const things = useThings({
+    locationId: thing.locationId,
+    limit: 200,
+    ...(search ? { q: search } : {}),
+  });
   const fetched = (things.data?.pages.flatMap((p) => p.items) ?? [])
     .filter((x) => x.id !== thing.id && x.name)
     .map((x) => ({
@@ -128,6 +134,8 @@ function AddLinkSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
       offerUndo({ title: t`Linked` }, auditEvents);
       await refresh();
       setOther(null);
+      setQuery('');
+      setPicked(null);
       onClose();
     } catch (e) {
       toast({ title: t`Couldn't link them`, description: errorText(e), tone: 'danger' });

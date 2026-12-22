@@ -9,6 +9,7 @@
  * other account you can see.
  */
 import { useLingui } from '@lingui/react/macro';
+import { useDebounced } from '@/components/filters/values';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
@@ -175,7 +176,8 @@ export function RegistryPicker({
   const [picked, setPicked] = useState<BrandOption | null>(null);
   const typed = input.trim();
   const pickedLabel = picked?.id === value ? picked.label : '';
-  const search = typed && (!value || !sameName(typed, pickedLabel)) ? typed : undefined;
+  const rawSearch = typed && (!value || !sameName(typed, pickedLabel)) ? typed : undefined;
+  const search = useDebounced(rawSearch, 200);
   const q = useRegistry(kind, accountId, search);
   // A brand's logo version rides along, for the mark beside its name (#556).
   const fetched: BrandOption[] = (q.data?.items ?? []).map((x) => ({
@@ -183,20 +185,29 @@ export function RegistryPicker({
     label: x.name,
     ...('logoVersion' in x && x.logoVersion ? { logoVersion: x.logoVersion } : {}),
   }));
+  const seen = value ? fetched.find((i) => i.id === value) : undefined;
   const items: BrandOption[] =
     picked && picked.id === value && !fetched.some((i) => i.id === picked.id)
       ? [picked, ...fetched]
       : fetched;
-  const chosen = items.find((i) => i.id === value)?.label ?? pickedLabel;
-  // The chosen name fills the box once it is known, and again when the value changes.
+  const chosen = seen?.label ?? pickedLabel;
+  // Remember the current value's label once seen, and sync the box when value changes.
+  useEffect(() => {
+    if (seen && picked?.id !== seen.id) {
+      setPicked(seen);
+    }
+  }, [seen, picked?.id]);
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
   useEffect(() => {
     if (!value) {
       setPicked(null);
       setInput('');
-    } else if (chosen) {
+      setSyncedFor(null);
+    } else if (syncedFor !== value && chosen) {
       setInput(chosen);
+      setSyncedFor(value);
     }
-  }, [value, chosen]);
+  }, [value, chosen, syncedFor]);
   const canAdd =
     kind === 'brands' && !!addIn && typed !== '' && !items.some((i) => sameName(i.label, typed));
   const add = useMutation({
