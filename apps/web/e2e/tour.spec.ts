@@ -114,12 +114,27 @@ async function person(
   return { context, page: await context.newPage() };
 }
 
-/** No chapter done yet. A CI retry runs this serial file again on the same instance, which still
- * has what the first attempt finished: Continue the tour would then start further on. */
+/** The empty location the Things & places test makes. */
+const shedName = () => `0 Tour shed ${project()}`;
+
+/** No chapter done, and no location left by this file. A CI retry runs this serial file again on
+ * the same instance, which still has what the first attempt finished: Continue the tour would then
+ * start further on, and a shed whose test ran out of time would be the one the chapter opens. */
 test.beforeAll(async ({ browser }) => {
   const { context, page } = await person(browser);
   await page.goto('/help');
-  const left = await page.evaluate(async () => {
+  const left = await page.evaluate(async (shed) => {
+    const sheds = async () => {
+      const res = await fetch('/api/v1/locations', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`GET /locations: ${res.status}`);
+      const { locations } = (await res.json()) as { locations: { id: string; name: string }[] };
+      return locations.filter((l) => l.name === shed);
+    };
+    for (const { id } of await sheds())
+      await fetch(`/api/v1/locations/${id}`, {
+        method: 'DELETE',
+        headers: { accept: 'application/json' },
+      });
     const doneTours = async () => {
       const res = await fetch('/api/v1/me/hints', { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(`GET /me/hints: ${res.status}`);
@@ -134,8 +149,8 @@ test.beforeAll(async ({ browser }) => {
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ dismissed: false }),
       });
-    return (await doneTours()).map((h) => h.key);
-  });
+    return [...(await sheds()).map((l) => l.name), ...(await doneTours()).map((h) => h.key)];
+  }, shedName());
   expect(left).toEqual([]);
   await context.close();
 });
@@ -225,14 +240,9 @@ async function rowOnHelp(page: Page, id: string) {
   const row = tourRow(page, id);
   await expect(page.locator('[data-tour="help-tours"]')).toBeVisible();
   // Done (N), in whichever language: the panel's one button that opens and closes.
-  const closed = page.locator('[data-tour="help-tours"] button[aria-expanded="false"]');
-  // Looked at again until the row shows: on a slow runner the list can still be loading, or move
-  // under the tap, the first time.
-  await expect(async () => {
-    if (!(await row.isVisible()) && (await closed.count()) > 0)
-      await closed.click({ timeout: 2_000 });
-    await expect(row).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 20_000 });
+  const fold = page.locator('[data-tour="help-tours"] button[aria-expanded]');
+  if (!(await row.isVisible()) && (await fold.count()) > 0) await fold.click();
+  await expect(row).toBeVisible();
   return row;
 }
 
@@ -419,7 +429,7 @@ test('Things & places on an empty location makes one sample, and Discard trashes
   // An empty location of this run's own, through the app's own endpoint, removed at the end. Its
   // name sorts it first among the shared ones (the server lists them by name), so Help's chapter
   // opens it: the tour's location is the first shared one (tour-subjects.ts).
-  const name = `0 Tour shed ${project()}`;
+  const name = shedName();
   const made = await page.evaluate(async (n) => {
     const res = await fetch('/api/v1/locations', {
       method: 'POST',
