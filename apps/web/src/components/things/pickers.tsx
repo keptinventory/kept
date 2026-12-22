@@ -18,7 +18,7 @@ import { useAllLocations } from '@/api/queries';
 import type { LocationDetail, LocationSummary } from '@/api/types';
 import { CheckIcon, QrIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
-import { usePlaceTree, useThingsQuery } from '@/components/places/api';
+import { MAX_CONTAINER_PAGES, usePlaceTree, useThingsQuery } from '@/components/places/api';
 import { flattenTree } from '@/components/places/tree';
 import { type BrandOption, BrandOptionItem } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
@@ -240,9 +240,6 @@ export function CurrencyPicker({
 }
 
 export type WhereValue = { locationId: string; target: MoveTarget };
-
-/** Containers the picker reads at most: 10 pages of 200. */
-const MAX_CONTAINER_PAGES = 10;
 
 const keyOf = (t: MoveTarget) => ('placeId' in t ? `p:${t.placeId}` : `c:${t.containerId}`);
 const targetOf = (k: string): MoveTarget =>

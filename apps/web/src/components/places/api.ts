@@ -38,6 +38,7 @@ import type {
   ReorderBody,
   ReorderResult,
   ThingListParams,
+  ThingRow,
 } from '@/api/inventory/types';
 import { keys, useAllLocations } from '@/api/queries';
 import type { LocationKind, Role } from '@/api/types';
@@ -170,6 +171,51 @@ export function useAllPlaceTrees(also: readonly string[] = []): {
           ]
         : [];
     }),
+  };
+}
+
+/** Containers a picker reads at most in a location: 10 pages of 200. */
+export const MAX_CONTAINER_PAGES = 10;
+
+/**
+ * Every container of these locations, boxes inside other boxes included, by location id. The place
+ * tree's `boxes` stop at 50 a place and leave out nested ones, so a picker reads these instead. A
+ * location still loading, or whose read failed, is missing from the map.
+ */
+export function useAllContainers(
+  locationIds: readonly string[],
+  enabled: boolean,
+): { byLocation: ReadonlyMap<string, ThingRow[]>; isPending: boolean } {
+  const ids = enabled ? locationIds : [];
+  const results = useQueries({
+    queries: ids.map((locationId) => ({
+      queryKey: [...k.things.all, 'containers', locationId],
+      queryFn: async () => {
+        const rows: ThingRow[] = [];
+        let cursor: string | undefined;
+        for (let page = 0; page < MAX_CONTAINER_PAGES; page++) {
+          const got = await inventoryApi.things({
+            locationId,
+            container: 1,
+            limit: 200,
+            ...(cursor ? { cursor } : {}),
+          });
+          rows.push(...got.items);
+          cursor = nextCursor(got);
+          if (!cursor) break;
+        }
+        return rows;
+      },
+    })),
+  });
+  return {
+    isPending: results.some((r) => r.isPending),
+    byLocation: new Map(
+      ids.flatMap((id, i) => {
+        const rows = results[i]?.data;
+        return rows ? [[id, rows] as const] : [];
+      }),
+    ),
   };
 }
 
