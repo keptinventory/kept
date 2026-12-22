@@ -113,8 +113,8 @@ describe('the AppArmor profile', () => {
   );
 
   it.each([
-    ['photos', '@img/sharp-linux-%', (cpu) => `lib/sharp-linux-${cpu}.node`],
-    ['photos (libvips)', '@img/sharp-libvips-linux-%', () => 'lib/libvips-cpp.so.42'],
+    ['photos', '@img/sharp-linux-%', (cpu, version) => `lib/sharp-linux-${cpu}-${version}.node`],
+    ['photos (libvips)', '@img/sharp-libvips-linux-%', () => 'lib/libvips-cpp.so.8.18.7'],
     [
       'reports and other PDFs',
       '@myriaddreamin/typst-ts-node-compiler-linux-%-gnu',
@@ -126,7 +126,7 @@ describe('the AppArmor profile', () => {
       const pkg = name.replace('%', cpu);
       const version = new RegExp(`^ {2}'${pkg}@([^']+)':$`, 'm').exec(lock)?.[1];
       expect(version, `${pkg} is in the lockfile`).toBeTruthy();
-      const path = `/app/node_modules/.pnpm/${pkg.replace('/', '+')}@${version}/node_modules/${pkg}/${file(cpu)}`;
+      const path = `/app/node_modules/.pnpm/${pkg.replace('/', '+')}@${version}/node_modules/${pkg}/${file(cpu, version)}`;
       expect(
         mapped.some((rule) => rule.test(path)),
         path,
