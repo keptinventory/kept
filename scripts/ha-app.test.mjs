@@ -108,9 +108,12 @@ describe('the AppArmor profile', () => {
         .replace(/\{([^}]*)\}/g, (_, names) => `(?:${names.replaceAll(',', '|')})`)
         .replace(/\*\*|\*/g, (stars) => (stars === '**' ? '.*' : '[^/]*'))}$`,
     );
-  const mapped = [...profile.matchAll(/^ {2}"?(\/[^"\s]+)"? [rwlk]*m[rwlk]*,$/gm)].map((m) =>
-    matcher(m[1]),
-  );
+  /** The rules that let a file be mapped as code: `m`, or `ix`, which AppArmor reads as `m` too. */
+  const mappedBy = (text) =>
+    [...text.matchAll(/^\s*(?:(?:audit|allow|owner)\s+)*"?(\/[^"\s]*)"?\s+(\w+)\s*,/gm)]
+      .filter(([, , permissions]) => /m|ix/i.test(permissions))
+      .map(([, glob]) => matcher(glob));
+  const mapped = mappedBy(profile);
 
   it.each([
     ['photos', '@img/sharp-linux-%', (cpu, version) => `lib/sharp-linux-${cpu}-${version}.node`],
@@ -134,15 +137,32 @@ describe('the AppArmor profile', () => {
     }
   });
 
+  const others = [
+    '/app/apps/server/dist/main.js',
+    '/app/node_modules/.pnpm/zod@4.6.6/node_modules/zod/x.node',
+  ];
+
   it('lets nothing else in /app be mapped as code', () => {
-    for (const path of [
-      '/app/apps/server/dist/main.js',
-      '/app/node_modules/.pnpm/zod@4.6.6/node_modules/zod/x.node',
-    ])
+    for (const path of others)
       expect(
         mapped.some((rule) => rule.test(path)),
         path,
       ).toBe(false);
+  });
+
+  it.each([
+    '/app/** mr,',
+    '/app/** rix,',
+    'owner /app/** mr,',
+    '/app/** mr, # note',
+    '"/app/**" rm,',
+  ])('would see a rule that lets everything in /app be mapped: %s', (rule) => {
+    const rules = mappedBy(`${profile}\n  ${rule}\n`);
+    for (const path of others)
+      expect(
+        rules.some((r) => r.test(path)),
+        path,
+      ).toBe(true);
   });
 });
 
