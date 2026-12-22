@@ -3505,7 +3505,7 @@ msgstr "тип места"
 
 #: src/components/import/labels.ts
 msgid "A place name is longer than {max} characters; kept in the notes."
-msgstr "Название места длиннее {max} символов; сохранено в примечаниях."
+msgstr "Название места длиннее {max} символов; сохранено в заметках."
 
 #: src/components/documents/document-sheets.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -3543,11 +3543,11 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "A purchase needs a date; kept in the notes."
-msgstr "Для покупки нужна дата; сохранено в примечаниях."
+msgstr "Для покупки нужна дата; сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "A purchase needs a price; kept in the notes."
-msgstr "Для покупки нужна цена; сохранено в примечаниях."
+msgstr "Для покупки нужна цена; сохранено в заметках."
 
 #: src/components/import/mapping-step.tsx
 msgid "A quote in row {quoteRow} is never closed, so the rows after it may be read wrongly. Check the file if the values look odd."
@@ -3703,7 +3703,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "A sold date with no buyer or price isn't a sale: it stays in use, with the date in its notes."
-msgstr "Дата продажи без покупателя и цены — ещё не продажа: вещь остаётся в использовании, а дата попадает в примечания."
+msgstr "Дата продажи без покупателя и цены — ещё не продажа: вещь остаётся в использовании, а дата попадает в заметки."
 
 #: src/components/import/source-step.tsx
 msgid "A spreadsheet (CSV)"
@@ -3803,7 +3803,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "A type you run out of keeps 0; anything else comes in archived. The notes say \"Quantity in Homebox: 0\"."
-msgstr "У типа, который заканчивается, останется 0; всё остальное попадёт в архив. В примечаниях будет «Quantity in Homebox: 0»."
+msgstr "У типа, который заканчивается, останется 0; всё остальное попадёт в архив. В заметках будет «Quantity in Homebox: 0»."
 
 #: src/components/import/labels.ts
 msgid "A type's field: {key}"
@@ -4576,7 +4576,7 @@ msgstr "Для ключа доступа нужен вход за последн
 
 #: src/components/import/enrich-offer.tsx
 msgid "Adding search words"
-msgstr ""
+msgstr "Добавление слов для поиска"
 
 #: src/components/history/labels.ts
 #: src/components/notifications/settings/channels.tsx
@@ -4615,7 +4615,7 @@ msgstr "Изменить: {name}"
 
 #: src/components/import/stepper.tsx
 msgid "Adjust mapping"
-msgstr ""
+msgstr "Изменить сопоставление"
 
 #: src/assistant/confirm-card.tsx
 msgid "Adjust stock"
@@ -4897,7 +4897,7 @@ msgstr ""
 
 #: src/components/import/progress-step.tsx
 msgid "All {rows} rows are done. Rows that were skipped in the check were left out; cells kept as text are in each thing's notes."
-msgstr ""
+msgstr "Готово, обработано строк: {rows}. Строки, пропущенные при проверке, не импортированы; ячейки, сохранённые как текст, — в заметках каждой вещи."
 
 #: src/components/home/recent-activity.tsx
 msgid "All activity"
@@ -4991,7 +4991,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Already imported by an earlier import, so it's skipped."
-msgstr ""
+msgstr "Уже импортировано раньше, поэтому пропущено."
 
 #: src/components/inbox/duplicate-review.tsx
 #: src/components/inbox/room-review.tsx
@@ -5021,7 +5021,7 @@ msgstr "Другие названия"
 
 #: src/components/import/track-step.tsx
 msgid "Also for <0>{personal}</0>"
-msgstr ""
+msgstr "Также для локации <0>{personal}</0>"
 
 #: src/components/things/purchase-section.tsx
 msgid "Also in Paperwork"
@@ -5041,7 +5041,7 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "Also where a row goes when its place isn't made."
-msgstr ""
+msgstr "Сюда же попадёт строка, если её место не создаётся."
 
 #: src/components/display-prefs.tsx
 msgid "Always beside"
@@ -5109,7 +5109,7 @@ msgstr "Экспорт этой локации уже идёт."
 
 #: src/components/import/stepper.tsx
 msgid "An import takes at most {limit} rows. Split the file and import each part."
-msgstr ""
+msgstr "За один импорт — не больше {limit} строк. Разделите файл и импортируйте по частям."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "An invite link works once, for 7 days. Unused ones show here."
@@ -5123,7 +5123,7 @@ msgstr "Одометр: токенов {0}, {1}"
 
 #: src/components/import/labels.ts
 msgid "An old label's code (from another app)"
-msgstr ""
+msgstr "Код со старой этикетки (из другого приложения)"
 
 #: src/components/ops/backup-target-form.tsx
 msgid "An OpenSSH private key. It replaces the saved key when you save."
@@ -5164,7 +5164,7 @@ msgstr ""
 
 #: src/components/import/track-step.tsx
 msgid "And what the backup uses"
-msgstr ""
+msgstr "И то, что есть в резервной копии"
 
 #: src/components/home/install-sheet.tsx
 #: src/routes/_app/help.tsx
@@ -5255,7 +5255,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "API key"
-msgstr ""
+msgstr "API-ключ"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "API token"
@@ -5337,16 +5337,16 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Archived in Homebox, left out."
-msgstr ""
+msgstr "В архиве Homebox, пропущено."
 
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Archived items"
-msgstr ""
+msgstr "Предметы из архива"
 
 #: src/components/import/choices-step.tsx
 msgid "Archived items aren't imported, sold ones included."
-msgstr ""
+msgstr "Предметы из архива не импортируются, в том числе проданные."
 
 #: src/map/labels.ts
 msgid "Area"
@@ -5376,7 +5376,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "As boxes"
-msgstr ""
+msgstr "Как коробки"
 
 #: src/components/places/place-size.tsx
 #: src/components/things/overview.tsx
@@ -5397,11 +5397,11 @@ msgstr "На момент последней синхронизации: {asOf}"
 
 #: src/components/import/homebox-choices.tsx
 msgid "As places"
-msgstr ""
+msgstr "Как места"
 
 #: src/components/import/mapping-step.tsx
 msgid "As the type's field is written in Settings → Account → Types, like warranty_months."
-msgstr ""
+msgstr "Так, как поле типа записано в «Настройки → Аккаунт → Типы», например warranty_months."
 
 #: src/components/moving/box-screen.tsx
 msgid "As this phone last saw it."
@@ -5586,7 +5586,7 @@ msgstr ""
 #: src/components/sheet/labels.ts
 #: src/components/things/edit-form.tsx
 msgid "At most {max} characters."
-msgstr ""
+msgstr "Не больше {max} символов."
 
 #: src/components/label-webhook/connection-settings.tsx
 #: src/components/schedules/schedule-sheet.tsx
@@ -6379,7 +6379,7 @@ msgstr ""
 #: src/components/import/entity-report.tsx
 #: src/components/moving/moves-screen.tsx
 msgid "by status"
-msgstr ""
+msgstr "по статусу"
 
 #: src/components/consumables/stock-list.tsx
 msgid "by stock"
@@ -6692,12 +6692,12 @@ msgstr "Отмена"
 #: src/components/import/progress-step.tsx
 #: src/components/import/stepper.tsx
 msgid "Cancel the import"
-msgstr ""
+msgstr "Отменить импорт"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "Cancel the import?"
-msgstr ""
+msgstr "Отменить импорт?"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/export/labels.ts
@@ -6961,7 +6961,7 @@ msgstr "Изменить почту"
 #: src/components/places/contents-list.tsx
 #: src/components/sheet/labels.ts
 msgid "Changed"
-msgstr ""
+msgstr "Изменено"
 
 #. placeholder {0}: fmt.relative(w.updatedAt)
 #: src/components/label-webhook/connection-settings.tsx
@@ -7189,7 +7189,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "Check the address: it starts with http:// or https://."
-msgstr ""
+msgstr "Проверьте адрес: он начинается с http:// или https://."
 
 #: src/routes/_app/help.tsx
 #: src/routes/_app/settings.index.tsx
@@ -7215,11 +7215,11 @@ msgstr ""
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "Check the import"
-msgstr ""
+msgstr "Проверить импорт"
 
 #: src/components/import/stepper.tsx
 msgid "Check the import first, then import."
-msgstr ""
+msgstr "Сначала проверьте импорт, затем импортируйте."
 
 #: src/routes/_app/settings.index.tsx
 msgid "Check this device"
@@ -7290,11 +7290,11 @@ msgstr "Проверены ваши локации"
 #. placeholder {0}: f.sep
 #: src/components/import/archive-step.tsx
 msgid "Checking it on this device{0}{percent}%"
-msgstr ""
+msgstr "Проверка на этом устройстве{0}{percent}%"
 
 #: src/components/import/archive-step.tsx
 msgid "Checking the file"
-msgstr ""
+msgstr "Проверка файла"
 
 #: src/components/delete-account.tsx
 msgid "Checking your account…"
@@ -7326,11 +7326,11 @@ msgstr ""
 #: src/components/import/upload-step.tsx
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "Choose a CSV file"
-msgstr ""
+msgstr "Выбрать CSV-файл"
 
 #: src/components/import/upload-step.tsx
 msgid "Choose a CSV file, or drop one here. It's read on this device first; nothing is imported until you've checked it."
-msgstr ""
+msgstr "Выберите CSV-файл или перетащите его сюда. Сначала он читается на этом устройстве; ничего не импортируется, пока вы его не проверите."
 
 #: src/components/ui/date-picker.tsx
 msgid "Choose a date"
@@ -7375,7 +7375,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Choose all"
-msgstr ""
+msgstr "Выбрать все"
 
 #: src/components/registries/icon-choice.tsx
 msgid "Choose an icon"
@@ -7389,7 +7389,7 @@ msgstr ""
 #: src/components/import/archive-step.tsx
 #: src/map/floor-plan/notices.tsx
 msgid "Choose another file"
-msgstr ""
+msgstr "Выбрать другой файл"
 
 #: src/components/places/trash-contents-dialog.tsx
 msgid "Choose another place"
@@ -7409,7 +7409,7 @@ msgstr "Выберите, как к вам приходят напоминани
 
 #: src/components/import/homebox-choices.tsx
 msgid "Choose none"
-msgstr ""
+msgstr "Снять выбор"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose one of your shops"
@@ -7429,11 +7429,11 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Choose the .zip file"
-msgstr ""
+msgstr "Выбрать файл .zip"
 
 #: src/components/import/archive-step.tsx
 msgid "Choose the .zip file the export made."
-msgstr ""
+msgstr "Выберите файл .zip, созданный при экспорте."
 
 #: src/components/money/exchange-rates.tsx
 msgid "Choose the currency you convert from."
@@ -7457,11 +7457,11 @@ msgstr ""
 
 #: src/components/import/stepper.tsx
 msgid "Choose the file"
-msgstr ""
+msgstr "Выберите файл"
 
 #: src/components/import/archive-run.tsx
 msgid "Choose the file again"
-msgstr ""
+msgstr "Выбрать файл снова"
 
 #: src/routes/_app/settings.location.$id.invite.tsx
 #: src/routes/_app/settings.location.$id.members.tsx
@@ -7470,7 +7470,7 @@ msgstr ""
 
 #: src/components/import/upload-step.tsx
 msgid "Choose the location first."
-msgstr ""
+msgstr "Сначала выберите локацию."
 
 #: src/components/capture/room-tray.tsx
 msgid "Choose the room or the box these photos are of, above."
@@ -7532,11 +7532,11 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "Choose where to import it first."
-msgstr ""
+msgstr "Сначала выберите, куда импортировать."
 
 #: src/components/import/mapping-step.tsx
 msgid "Choose which column is the name: every thing needs one."
-msgstr ""
+msgstr "Укажите, в каком столбце название: оно нужно каждой вещи."
 
 #: src/components/history/labels.ts
 msgid "Chose where an import goes"
@@ -7544,7 +7544,7 @@ msgstr "Выбрано, куда идёт импорт"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Chosen"
-msgstr ""
+msgstr "Выбрано"
 
 #: src/components/scan/claim-sheet.tsx
 #: src/components/scan/session/summary.tsx
@@ -7808,18 +7808,18 @@ msgstr ""
 
 #: src/components/import/report-step.tsx
 msgid "Column"
-msgstr ""
+msgstr "Столбец"
 
 #: src/components/import/upload-step.tsx
 msgid "Column {n}"
-msgstr ""
+msgstr "Столбец {n}"
 
 #: src/components/import/mapping-step.tsx
 #: src/components/labels/sheet-editor.tsx
 #: src/components/sheet/bulk.tsx
 #: src/components/sheet/sheet-view.tsx
 msgid "Columns"
-msgstr ""
+msgstr "Столбцы"
 
 #: src/components/places/compartments.tsx
 msgid "Columns taken out"
@@ -7827,11 +7827,11 @@ msgstr ""
 
 #: src/components/import/entity-report.tsx
 msgid "Comes in, with a note"
-msgstr ""
+msgstr "Импортируется с примечанием"
 
 #: src/components/import/mapping-step.tsx
 msgid "Coming from an older Homebox"
-msgstr ""
+msgstr "Переход со старой версии Homebox"
 
 #: src/components/app-shell.tsx
 #: src/components/coming-later.tsx
@@ -8038,7 +8038,7 @@ msgstr "Чек подтверждён"
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/paperless/connection-settings.tsx
 msgid "Connect"
-msgstr ""
+msgstr "Подключить"
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "Connect a mailbox"
@@ -8079,7 +8079,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "Connect to Homebox (optional)"
-msgstr ""
+msgstr "Подключиться к Homebox (необязательно)"
 
 #: src/components/home/checklist.tsx
 msgid "Connected AI"
@@ -8555,7 +8555,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "Couldn't connect"
-msgstr ""
+msgstr "Не удалось подключиться"
 
 #: src/components/things/action-menu.tsx
 #: src/components/things/secrets.tsx
@@ -8996,7 +8996,7 @@ msgstr "Отсчёт от показания"
 
 #: src/components/import/labels.ts
 msgid "Counted one by one in Kept; Homebox's quantity is kept in the notes."
-msgstr ""
+msgstr "В Kept учитывается поштучно; количество из Homebox сохранено в заметках."
 
 #. placeholder {0}: targetName(fixed)
 #: src/components/scan/session/session-screen.tsx
@@ -9250,7 +9250,7 @@ msgstr "Свой период"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Custom fields"
-msgstr ""
+msgstr "Пользовательские поля"
 
 #: src/components/ai/model-picker.tsx
 msgid "Custom model id ({label})"
@@ -9333,7 +9333,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "date"
-msgstr ""
+msgstr "дата"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/call-filters.tsx
@@ -9363,7 +9363,7 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "Dates are written as"
-msgstr ""
+msgstr "Формат дат"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Dates in this location read in this zone."
@@ -9371,7 +9371,7 @@ msgstr ""
 
 #: src/components/import/csv-help.tsx
 msgid "Dates: written the same way all through the file, like 2026-10-29 or 29/10/2026."
-msgstr ""
+msgstr "Даты: в одном формате во всём файле, например 2026-10-29 или 29/10/2026."
 
 #: src/components/ai/call-list.tsx
 #: src/components/ai/usage-charts.tsx
@@ -10020,7 +10020,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Doesn't match this location's format rule ({rule}); kept in the notes."
-msgstr ""
+msgstr "Не подходит под правило формата этой локации ({rule}); сохранено в заметках."
 
 #: src/pwa/diagnostics.tsx
 msgid "Doesn't work"
@@ -10028,7 +10028,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Don't import"
-msgstr ""
+msgstr "Не импортировать"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/boxcheck/box-check-screen.tsx
@@ -10131,7 +10131,7 @@ msgstr "Скачайте локацию или все свои данные вм
 
 #: src/components/import/csv-help.tsx
 msgid "Download a sample CSV"
-msgstr ""
+msgstr "Скачать образец CSV"
 
 #: src/routes/_app/admin.status.tsx
 msgid "Download again"
@@ -10658,11 +10658,11 @@ msgstr ""
 #: src/routes/invite.tsx
 #: src/routes/setup.tsx
 msgid "Email"
-msgstr ""
+msgstr "Почта"
 
 #: src/components/import/inspect-step.tsx
 msgid "Email and password"
-msgstr ""
+msgstr "Почта и пароль"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Email and the notification centre still reach you."
@@ -10727,7 +10727,7 @@ msgstr ""
 
 #: src/components/import/mapping-step.tsx
 msgid "Empty in every row"
-msgstr ""
+msgstr "Пусто во всех строках"
 
 #: src/components/ai/prices.tsx
 msgid "Empty: the input rate."
@@ -10970,7 +10970,7 @@ msgstr "Введите число со счётчика, например 53000,
 
 #: src/components/import/kept-choices.tsx
 msgid "Enter the passphrase chosen when it was exported to import them too. Without it, everything else is imported."
-msgstr ""
+msgstr "Введите фразу-пароль, выбранную при экспорте, чтобы импортировать и их. Без неё импортируется всё остальное."
 
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Enter the reading it carries on from, like 51220."
@@ -11304,7 +11304,7 @@ msgstr ""
 
 #: src/components/import/entity-report.tsx
 msgid "Everything maps as it is: nothing needs a look."
-msgstr ""
+msgstr "Всё сопоставлено как есть: проверять нечего."
 
 #: src/components/ops/kit-download.tsx
 msgid "Everything needed to bring Kept back on a new server: the secret keys, the backup's location, its password and storage keys, and the restore steps."
@@ -11475,7 +11475,7 @@ msgstr "Экспортировано"
 #. placeholder {0}: f.day(collection.exportedAt)
 #: src/components/import/inspect-step.tsx
 msgid "exported {0}"
-msgstr ""
+msgstr "экспортировано {0}"
 
 #: src/components/history/labels.ts
 msgid "Exported a report as a CSV"
@@ -11615,7 +11615,7 @@ msgstr ""
 
 #: src/components/import/mapping-step.tsx
 msgid "Field key"
-msgstr ""
+msgstr "Ключ поля"
 
 #: src/components/history/labels.ts
 #: src/components/registries/place-kinds.tsx
@@ -12115,7 +12115,7 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "For rows whose currency column is empty."
-msgstr ""
+msgstr "Для строк, где столбец валюты пуст."
 
 #: src/routes/_app/p.$id.tsx
 msgid "For someone without an account; it expires"
@@ -12343,7 +12343,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "From the connection to Homebox. Choosing another relabels the amounts; it doesn't convert them."
-msgstr ""
+msgstr "Из подключения к Homebox. Если выбрать другую, у сумм сменится только обозначение валюты, без пересчёта."
 
 #: src/map/height.tsx
 msgid "From the floor to its middle"
@@ -12733,11 +12733,11 @@ msgstr ""
 
 #: src/components/import/target-step.tsx
 msgid "Give the new location a name."
-msgstr ""
+msgstr "Дайте новой локации название."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Give the new type a name (at most {max} characters)."
-msgstr ""
+msgstr "Дайте новому типу название (не больше {max} символов)."
 
 #: src/components/places/furniture.tsx
 msgid "Give the place its own code first: these codes start with it."
@@ -13158,7 +13158,7 @@ msgstr "Homebox"
 
 #: src/components/import/inspect-step.tsx
 msgid "Homebox address"
-msgstr ""
+msgstr "Адрес Homebox"
 
 #: src/components/codes/code-settings.tsx
 msgid "Homebox codes"
@@ -13166,7 +13166,7 @@ msgstr "Коды Homebox"
 
 #: src/components/import/inspect-step.tsx
 msgid "Homebox didn't accept that. Check the address and the sign-in details."
-msgstr ""
+msgstr "Homebox это не принял. Проверьте адрес и данные для входа."
 
 #: src/components/filters/registry.tsx
 msgid "Homebox export"
@@ -13174,27 +13174,27 @@ msgstr "Экспорт Homebox"
 
 #: src/components/import/labels.ts
 msgid "Homebox keeps numbers whole, so any decimals were already lost there."
-msgstr ""
+msgstr "Homebox хранит только целые числа, поэтому дробная часть потерялась ещё там."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox types"
-msgstr ""
+msgstr "Типы Homebox"
 
 #: src/components/import/source-step.tsx
 msgid "Homebox v0.26.1 or newer (v0.27.0 recommended): Collection → Tools → Backup & Restore → Create Backup → Download. Older than v0.26: import its spreadsheet export, or update a copy of Homebox first."
-msgstr ""
+msgstr "Homebox v0.26.1 или новее (рекомендуется v0.27.0): Collection → Tools → Backup & Restore → Create Backup → Download. Если версия старше v0.26, импортируйте экспорт в виде таблицы или сначала обновите копию Homebox."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's currency, <0>{fromConnection}</0>, isn't turned on in Kept. An instance admin can turn it on in Admin → Currencies."
-msgstr ""
+msgstr "Валюта Homebox, <0>{fromConnection}</0>, не включена в Kept. Администратор сервера может включить её в «Администрирование → Валюты»."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's export has no currency. Choosing one relabels the amounts; it doesn't convert them."
-msgstr ""
+msgstr "В экспорте Homebox валюта не указана. Ваш выбор задаёт обозначение валюты у сумм, без пересчёта."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Homebox's types are matched to Kept's by name, and its custom fields are added to their types. The check shows what that does before anything is imported."
-msgstr ""
+msgstr "Типы Homebox сопоставляются с типами Kept по названию, а пользовательские поля добавляются к своим типам. Проверка покажет, что получится, ещё до импорта."
 
 #: src/map/labels.ts
 msgid "Hooks"
@@ -13234,7 +13234,7 @@ msgstr ""
 
 #: src/components/import/csv-help.tsx
 msgid "How importing works"
-msgstr ""
+msgstr "Как работает импорт"
 
 #: src/components/places/furniture.tsx
 msgid "How it stands"
@@ -13377,7 +13377,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "If Homebox says \"Topic has been Shutdown\""
-msgstr ""
+msgstr "Если Homebox пишет «Topic has been Shutdown»"
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "If something is stolen, burnt, flooded or lost, record it here, or select the things in a location's list and choose Add to incident."
@@ -13433,20 +13433,20 @@ msgstr "Импорт и экспорт"
 
 #: src/components/import/mapping-step.tsx
 msgid "Import a Homebox export instead"
-msgstr ""
+msgstr "Импортировать экспорт Homebox"
 
 #: src/components/import/progress-step.tsx
 msgid "Import another file"
-msgstr ""
+msgstr "Импортировать другой файл"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx
 msgid "Import cancelled"
-msgstr ""
+msgstr "Импорт отменён"
 
 #: src/components/import/source-step.tsx
 msgid "Import from"
-msgstr ""
+msgstr "Откуда импортировать"
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "Import from LubeLogger"
@@ -13454,20 +13454,20 @@ msgstr ""
 
 #: src/components/import/upload-step.tsx
 msgid "Import into"
-msgstr ""
+msgstr "Куда импортировать"
 
 #: src/components/import/archive-step.tsx
 msgid "Import it as a spreadsheet"
-msgstr ""
+msgstr "Импортировать как таблицу"
 
 #: src/components/import/archive-run.tsx
 msgid "Import something else"
-msgstr ""
+msgstr "Импортировать что-то ещё"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/upload-step.tsx
 msgid "Imported"
-msgstr ""
+msgstr "Импортировано"
 
 #. placeholder {0}: result.created
 #: src/components/vehicles/lubelogger-import.tsx
@@ -13480,40 +13480,40 @@ msgstr "Кем импортировано"
 
 #: src/components/import/progress-step.tsx
 msgid "Imported into {locationName}"
-msgstr ""
+msgstr "Импортировано в локацию {locationName}"
 
 #: src/components/import/archive-run.tsx
 msgid "Imported into <0>{name}</0>"
-msgstr ""
+msgstr "Импортировано в локацию <0>{name}</0>"
 
 #: src/components/import/progress-step.tsx
 msgid "Imported rows"
-msgstr ""
+msgstr "Импортированные строки"
 
 #: src/components/import/entity-report.tsx
 msgid "Imported, with a note"
-msgstr ""
+msgstr "Импортировано с примечанием"
 
 #: src/components/import/upload-step.tsx
 msgid "Importing"
-msgstr ""
+msgstr "Импорт идёт"
 
 #: src/components/import/stepper.tsx
 msgid "Importing adds things to a location, so it's for its owners and admins. Ask one of them, or import into a location of your own."
-msgstr ""
+msgstr "Импорт добавляет вещи в локацию, поэтому он доступен её владельцам и администраторам. Попросите кого-то из них или импортируйте в собственную локацию."
 
 #: src/components/import/stepper.tsx
 msgid "Importing into {locationName}"
-msgstr ""
+msgstr "Импорт в локацию {locationName}"
 
 #: src/components/import/archive-run.tsx
 msgid "Importing into <0>{name}</0>"
-msgstr ""
+msgstr "Импорт в локацию <0>{name}</0>"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx
 msgid "Importing…"
-msgstr ""
+msgstr "Импорт…"
 
 #: src/components/labels/label-setup.tsx
 #: src/components/labels/printer-editor.tsx
@@ -13557,7 +13557,7 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "In any of Kept's languages. Off, the type is kept in the notes."
-msgstr ""
+msgstr "На любом из языков Kept. Если выключено, тип сохраняется в заметках."
 
 #: src/components/things/size.tsx
 msgid "In centimetres."
@@ -13569,7 +13569,7 @@ msgstr "В Chrome или Edge нажмите значок установки в 
 
 #: src/components/import/archive-step.tsx
 msgid "In Homebox, open Collection → Tools → Backup & Restore and choose Create Backup. When the backup is listed, Download it: that .zip is the file."
-msgstr ""
+msgstr "В Homebox откройте Collection → Tools → Backup & Restore и выберите Create Backup. Когда копия появится в списке, нажмите Download: этот файл .zip и нужен."
 
 #: src/components/things/size.tsx
 msgid "In inches."
@@ -14157,7 +14157,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "It has no manifest.json, so it isn't an export from Homebox v0.26.1 or newer. A Homebox older than v0.26 can't make one: update a copy of it to v0.27.0 and export again, or import its spreadsheet (CSV) export instead."
-msgstr ""
+msgstr "В нём нет manifest.json, значит, это не экспорт из Homebox v0.26.1 или новее. Homebox старше v0.26 такой создать не может: обновите его копию до v0.27.0 и экспортируйте снова или импортируйте экспорт в виде таблицы (CSV)."
 
 #: src/components/places/sub-places.tsx
 msgid "It has places inside"
@@ -14173,27 +14173,27 @@ msgstr ""
 
 #: src/components/import/progress-step.tsx
 msgid "It hasn't moved for a while. What it already imported stays."
-msgstr ""
+msgstr "Импорт давно не продвигается. Всё, что уже импортировано, останется."
 
 #: src/components/import/labels.ts
 msgid "It holds a link to somewhere outside the archive."
-msgstr ""
+msgstr "В нём есть ссылка куда-то за пределы архива."
 
 #: src/components/import/kept-choices.tsx
 msgid "It holds encrypted secrets"
-msgstr ""
+msgstr "В нём есть зашифрованные секреты"
 
 #: src/components/import/labels.ts
 msgid "It holds more than {n} files."
-msgstr ""
+msgstr "В нём больше {n} файлов."
 
 #: src/components/import/labels.ts
 msgid "It holds other items, so it came in as a box."
-msgstr ""
+msgstr "Внутри есть другие предметы, поэтому это стало коробкой."
 
 #: src/components/import/labels.ts
 msgid "It holds other items, so it comes in as a box."
-msgstr ""
+msgstr "Внутри есть другие предметы, поэтому это станет коробкой."
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "It inherits the capabilities and fields of the type it sits inside."
@@ -14227,7 +14227,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "It isn't an export Kept can read. Export it again and try once more."
-msgstr ""
+msgstr "Это не экспорт, который Kept может прочитать. Экспортируйте снова и повторите попытку."
 
 #: src/components/places/offline-pages.tsx
 msgid "It isn't in this phone's copy. It opens when you're back online."
@@ -14251,7 +14251,7 @@ msgstr "Когда вы завершите, вещь переместится в
 
 #: src/components/import/enrich-offer.tsx
 msgid "It runs in the background; the things gain their words over the next minutes."
-msgstr ""
+msgstr "Всё происходит в фоне; слова появятся у вещей в ближайшие минуты."
 
 #: src/components/things/action-menu.tsx
 msgid "It shows as \"not sure where\" until someone sees it."
@@ -14283,7 +14283,7 @@ msgstr ""
 
 #: src/components/import/progress-step.tsx
 msgid "It stopped after {rows} rows. What it imported before stopping stays in {locationName}."
-msgstr ""
+msgstr "Импорт остановился, обработано строк: {rows}. Всё, что импортировано до остановки, остаётся в локации {locationName}."
 
 #. placeholder {0}: l.createdBy.displayName
 #: src/components/sharelinks/list.tsx
@@ -14296,11 +14296,11 @@ msgstr "остановился, не дойдя до конца"
 
 #: src/components/import/stepper.tsx
 msgid "It stops after the rows it's working on. Things it already imported stay; import the file again later and those rows are skipped."
-msgstr ""
+msgstr "Импорт остановится после строк, которые обрабатываются сейчас. Уже импортированные вещи останутся; если потом импортировать файл снова, эти строки будут пропущены."
 
 #: src/components/import/archive-run.tsx
 msgid "It stops after what it's working on. What it already imported stays; import the same export again later and that is skipped."
-msgstr ""
+msgstr "Импорт остановится, закончив текущую часть. Всё, что уже импортировано, останется; если потом импортировать тот же экспорт снова, это будет пропущено."
 
 #: src/components/connections/oauth-apps.tsx
 msgid "It stops reaching your Kept at once. To use it again, connect it again from the app."
@@ -14320,7 +14320,7 @@ msgstr ""
 
 #: src/components/import/repair.tsx
 msgid "It was imported before Kept read Homebox the way it does now. Choose what to put right; one Undo takes it all back."
-msgstr ""
+msgstr "Этот импорт сделан, когда Kept ещё читал Homebox иначе. Выберите, что исправить; одно «Отменить» вернёт всё как было."
 
 #: src/components/reports/progress.tsx
 msgid "It was kept for {hours} hours and has been removed. Make it again."
@@ -14368,7 +14368,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "It's from a newer version than this Kept reads. Update Kept, then import it."
-msgstr ""
+msgstr "Он из более новой версии, чем умеет читать этот Kept. Обновите Kept и импортируйте снова."
 
 #: src/components/lending/thing-loans.tsx
 msgid "It's in repair: lend it once it's back."
@@ -14376,7 +14376,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "It's incomplete: the download or the copy stopped before the end."
-msgstr ""
+msgstr "Он неполный: скачивание или копирование прервалось до конца."
 
 #: src/components/reports/progress.tsx
 msgid "It's kept for {hours} hours."
@@ -14388,7 +14388,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "It's larger than {gb} GB."
-msgstr ""
+msgstr "Он больше {gb} ГБ."
 
 #: src/components/sheet/staging.tsx
 msgid "It's no longer here."
@@ -14405,7 +14405,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "It's protected with a ZIP password, which Kept can't open. Export it again without one."
-msgstr ""
+msgstr "Он защищён паролем ZIP, такие архивы Kept не открывает. Экспортируйте снова без пароля."
 
 #: src/components/readings/log-reading-sheet.tsx
 msgid "It's right"
@@ -14413,11 +14413,11 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Item"
-msgstr ""
+msgstr "Предмет"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Items with quantity 0"
-msgstr ""
+msgstr "Предметы с количеством 0"
 
 #: src/components/places/compartments.tsx
 msgid "Its compartments"
@@ -14433,7 +14433,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Its description isn't kept: places in Kept have no notes."
-msgstr ""
+msgstr "Описание не сохраняется: у мест в Kept нет заметок."
 
 #: src/components/export/export-sheet.tsx
 msgid "Its digits"
@@ -14513,7 +14513,7 @@ msgstr "Разделы вещи"
 
 #: src/components/import/labels.ts
 msgid "Its tags aren't kept: in Kept only things have tags."
-msgstr ""
+msgstr "Теги не сохраняются: в Kept теги есть только у вещей."
 
 #: src/components/registries/type-editor.tsx
 msgid "Its things move to the type you choose and take its fields; values the other type doesn't have are archived, not lost. Then <0>{name}</0> is gone."
@@ -14521,7 +14521,7 @@ msgstr ""
 
 #: src/components/import/target-step.tsx
 msgid "Its timezone and currency are this device's; change them later in Location settings."
-msgstr ""
+msgstr "Часовой пояс и валюта берутся с этого устройства; изменить их можно позже в настройках локации."
 
 #: src/components/places/rack.tsx
 msgid "Its top unit, as the rack numbers them."
@@ -14593,7 +14593,7 @@ msgstr "Хранить {0} офлайн?"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Keep 0 or archive"
-msgstr ""
+msgstr "Оставить 0 или в архив"
 
 #: src/components/delete-account.tsx
 msgid "Keep a copy first?"
@@ -14633,11 +14633,11 @@ msgstr "Продолжить добавление"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "Keep importing"
-msgstr ""
+msgstr "Продолжить импорт"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Keep in notes"
-msgstr ""
+msgstr "Сохранить в заметках"
 
 #: src/components/inbox/reading-review.tsx
 #: src/components/label-webhook/connection-settings.tsx
@@ -14755,7 +14755,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Keep uploading"
-msgstr ""
+msgstr "Продолжить загрузку"
 
 #: src/components/hints/tour-keep.tsx
 msgid "Keep what you added?"
@@ -14821,7 +14821,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Kept can't hold this record yet; its text is kept in the thing's notes."
-msgstr ""
+msgstr "Kept пока не умеет хранить такую запись; её текст сохранён в заметках вещи."
 
 #: src/components/page.tsx
 msgid "Kept can't reach its database right now. Try again in a minute."
@@ -14833,7 +14833,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "Kept can't read this archive"
-msgstr ""
+msgstr "Kept не может прочитать этот архив"
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "Kept can't read this file."
@@ -14977,7 +14977,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Kept has no icon like Homebox's; the type's own icon is used."
-msgstr ""
+msgstr "В Kept нет такого значка, как в Homebox; используется значок типа."
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Kept keeps these settings encrypted and never shows them again."
@@ -15077,7 +15077,7 @@ msgstr ""
 
 #: src/components/import/mapping-step.tsx
 msgid "Kept reads its asset IDs, so old Homebox labels still scan, and its archived and sold items, warranties and insured column. A spreadsheet can't carry photos, files, maintenance or items inside items: for those, update a copy of Homebox to v0.26.1 or newer (v0.27.0 recommended) and import its export ZIP."
-msgstr ""
+msgstr "Kept читает ID активов, поэтому старые этикетки Homebox продолжат сканироваться, а также архивные и проданные предметы, гарантии и столбец о страховке. В таблице не бывает фото, файлов, обслуживания и предметов внутри предметов: для них обновите копию Homebox до v0.26.1 или новее (рекомендуется v0.27.0) и импортируйте её ZIP-архив экспорта."
 
 #: src/components/ai/paste-key.tsx
 msgid "Kept reads the provider from the key. It sends the key to the server once and never shows it again."
@@ -15185,7 +15185,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Kept type for {name}"
-msgstr ""
+msgstr "Тип Kept для «{name}»"
 
 #: src/components/reports/claim-pack.tsx
 msgid "Kept until {keptUntil}."
@@ -15792,11 +15792,11 @@ msgstr ""
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out"
-msgstr ""
+msgstr "Пропустить"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Leave out Homebox's starter places and tags"
-msgstr ""
+msgstr "Не импортировать стартовые места и теги Homebox"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Leave the scale at 100 % unless the test page's 100 mm ruler measures otherwise: if it measures 99 mm, enter 101 %."
@@ -15832,7 +15832,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Left out: no item has a value for it."
-msgstr ""
+msgstr "Пропущено: ни у одного предмета нет значения."
 
 #: src/assistant/confirm-card.tsx
 #: src/components/hints/hint-copy.ts
@@ -16505,7 +16505,7 @@ msgstr "Локации"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Locations that look like boxes"
-msgstr ""
+msgstr "Локации, похожие на коробки"
 
 #: src/components/notifications/settings/calendar.tsx
 msgid "Locations that require two-factor are left out of the feed. Google Calendar fetches the link from Google's servers, so it works there only when Kept can be reached from the internet."
@@ -16609,15 +16609,15 @@ msgstr "Давно не видели"
 
 #: src/components/import/labels.ts
 msgid "Longer than {max} characters; kept in the notes."
-msgstr ""
+msgstr "Длиннее {max} символов; сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Longer than a brand name can be ({max} characters); kept in the notes."
-msgstr ""
+msgstr "Длиннее, чем может быть название бренда ({max} символов); сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Longer than a shop name can be ({max} characters); kept in the notes."
-msgstr ""
+msgstr "Длиннее, чем может быть название магазина ({max} символов); сохранено в заметках."
 
 #: src/components/warranties/warranties-section.tsx
 msgid "Longest cover"
@@ -16746,7 +16746,7 @@ msgstr ""
 
 #: src/components/import/mapping-step.tsx
 msgid "Lowercase letters, digits and _, starting with a letter."
-msgstr ""
+msgstr "Строчные латинские буквы, цифры и _, первой идёт буква."
 
 #: src/components/filters/registry.tsx
 msgid "LubeLogger CSV"
@@ -16824,7 +16824,7 @@ msgstr "Сделано из"
 
 #: src/components/import/target-step.tsx
 msgid "Made in your account, with its own Unplaced area."
-msgstr ""
+msgstr "Создаётся в вашем аккаунте, со своим разделом «Без места»."
 
 #: src/components/history/labels.ts
 msgid "Made new backup codes"
@@ -16982,7 +16982,7 @@ msgstr "Сделать PDF"
 
 #: src/components/import/choices-step.tsx
 msgid "Make the places the file names that don't exist yet"
-msgstr ""
+msgstr "Создать места из файла, которых ещё нет"
 
 #: src/components/registries/new-type-sheet.tsx
 msgid "Make the type"
@@ -17052,7 +17052,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Manual link"
-msgstr ""
+msgstr "Ссылка на инструкцию"
 
 #: src/components/inbox/labels.ts
 msgid "manufacture date"
@@ -17084,7 +17084,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Mapped"
-msgstr ""
+msgstr "Сопоставлено"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Margins"
@@ -17224,11 +17224,11 @@ msgstr "Совпадение"
 
 #: src/components/import/stepper.tsx
 msgid "Match the columns"
-msgstr ""
+msgstr "Сопоставьте столбцы"
 
 #: src/components/import/choices-step.tsx
 msgid "Match the type column to your types by name"
-msgstr ""
+msgstr "Сопоставлять столбец типа с вашими типами по названию"
 
 #: src/components/search/semantic-note.tsx
 msgid "matched by meaning"
@@ -17620,7 +17620,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Money is turned off in this location; kept in the notes."
-msgstr ""
+msgstr "Деньги в этой локации выключены; сохранено в заметках."
 
 #: src/map/labels.ts
 msgid "Monitor"
@@ -18091,7 +18091,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Name of the new type"
-msgstr ""
+msgstr "Название нового типа"
 
 #: src/components/sharelinks/share-sheet.tsx
 msgid "Name on the page"
@@ -18263,7 +18263,7 @@ msgstr "Нужен интернет: акт можно будет начать, 
 
 #: src/components/import/archive-step.tsx
 msgid "Needs a connection. Choose the file again when you're back online."
-msgstr ""
+msgstr "Нужен интернет. Выберите файл снова, когда будете онлайн."
 
 #: src/components/capture/capture-screen.tsx
 msgid "Needs a connection. The rest were taken back."
@@ -18282,7 +18282,7 @@ msgstr ""
 #: src/components/import/entity-report.tsx
 #: src/components/ops/ops-words.ts
 msgid "Needs a look"
-msgstr ""
+msgstr "Стоит проверить"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Needs a name"
@@ -18517,11 +18517,11 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "New type \"{typeName}\""
-msgstr ""
+msgstr "Новый тип «{typeName}»"
 
 #: src/components/import/homebox-choices.tsx
 msgid "New type…"
-msgstr ""
+msgstr "Новый тип…"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "New unit"
@@ -18706,11 +18706,11 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "No column is a currency, so every price is in this one."
-msgstr ""
+msgstr "Столбца с валютой нет, поэтому все цены — в этой."
 
 #: src/components/import/choices-step.tsx
 msgid "No column is a place, so every row goes here."
-msgstr ""
+msgstr "Столбца с местом нет, поэтому все строки попадут сюда."
 
 #: src/components/condition/reports-screen.tsx
 msgid "No condition reports"
@@ -18966,7 +18966,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "No name, so it's skipped."
-msgstr ""
+msgstr "Нет названия, поэтому пропущено."
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "no odometer reading"
@@ -19151,7 +19151,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "No such place, and new places aren't made; it goes to the default place."
-msgstr ""
+msgstr "Такого места нет, а новые места не создаются; попадёт в место по умолчанию."
 
 #: src/components/tags/chip.tsx
 msgid "No tag"
@@ -19208,15 +19208,15 @@ msgstr ""
 #: src/components/tags/tag-page.tsx
 #: src/components/things/names.ts
 msgid "No type"
-msgstr ""
+msgstr "Без типа"
 
 #: src/components/import/labels.ts
 msgid "No type has this name; kept in the notes."
-msgstr ""
+msgstr "Типа с таким названием нет; сохранено в заметках."
 
 #: src/components/import/homebox-choices.tsx
 msgid "No type keeps things as they are, without a type's fields. A new type is made with the name you give it."
-msgstr ""
+msgstr "«Без типа» оставляет вещи как есть, без полей типа. Новый тип создаётся с названием, которое вы ему дадите."
 
 #: src/components/registries/type-tree.tsx
 msgid "No type matches."
@@ -19257,7 +19257,7 @@ msgstr ""
 
 #: src/components/import/kept-choices.tsx
 msgid "Nobody is invited by the import: invite each person yourself, with their email."
-msgstr ""
+msgstr "Импорт никого не приглашает: пригласите каждого сами, по адресу почты."
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/advanced.tsx
@@ -19329,15 +19329,15 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Not a condition Kept knows; kept in the notes."
-msgstr ""
+msgstr "Такого состояния в Kept нет; сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Not a currency turned on in Kept; the price is kept in the notes."
-msgstr ""
+msgstr "Эта валюта не включена в Kept; цена сохранена в заметках."
 
 #: src/components/import/labels.ts
 msgid "Not a date written as {format}; kept in the notes."
-msgstr ""
+msgstr "Не дата в формате {format}; сохранено в заметках."
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Not a duplicate, keep both"
@@ -19345,7 +19345,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Not a field of this row's type; kept in the notes."
-msgstr ""
+msgstr "У типа этой строки нет такого поля; сохранено в заметках."
 
 #: src/components/scan/outcome-sheet.tsx
 #: src/components/things/move-scan.tsx
@@ -19358,11 +19358,11 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Not a price; kept in the notes."
-msgstr ""
+msgstr "Не цена; сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Not a quantity; kept in the notes."
-msgstr ""
+msgstr "Не количество; сохранено в заметках."
 
 #: src/map/floor-plan/panel.tsx
 msgid "Not a rectangle: drawn as its largest part."
@@ -19370,19 +19370,19 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Not a value this field can hold; kept in the notes."
-msgstr ""
+msgstr "Такое значение в это поле не записать; сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Not a web link (http or https); kept in the notes."
-msgstr ""
+msgstr "Не веб-ссылка (http или https); сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Not added as a tag (too long, or too many tags); kept in the notes."
-msgstr ""
+msgstr "Не добавлено как тег (слишком длинный или тегов слишком много); сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "Not added as another name (too long, or too many); kept in the notes."
-msgstr ""
+msgstr "Не добавлено как другое название (слишком длинное или их слишком много); сохранено в заметках."
 
 #: src/routes/_app/admin.status.tsx
 msgid "Not answering"
@@ -19403,7 +19403,7 @@ msgstr ""
 
 #: src/components/import/upload-step.tsx
 msgid "Not checked"
-msgstr ""
+msgstr "Не проверено"
 
 #: src/components/ops/status-tiles.tsx
 #: src/routes/_app/admin.status.tsx
@@ -19487,7 +19487,7 @@ msgstr "Нет на месте"
 
 #: src/components/import/labels.ts
 msgid "Not imported: a file type Kept doesn't keep."
-msgstr ""
+msgstr "Не импортировано: файлы такого типа Kept не хранит."
 
 #: src/components/documents/document-sheets.tsx
 #: src/components/fuel/log-fuel-sheet.tsx
@@ -19653,7 +19653,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Not something Kept reads from an export; ignored."
-msgstr ""
+msgstr "Kept не читает это из экспорта; пропущено."
 
 #: src/components/filters/registry.tsx
 #: src/components/history/labels.ts
@@ -19736,7 +19736,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Nothing has been imported yet. To import this file later, choose it again."
-msgstr ""
+msgstr "Пока ничего не импортировано. Чтобы импортировать этот файл позже, выберите его снова."
 
 #: src/routes/_app/activity.tsx
 msgid "Nothing has happened yet"
@@ -19933,7 +19933,7 @@ msgstr "Нечего загружать"
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "Nothing to import"
-msgstr ""
+msgstr "Нечего импортировать"
 
 #: src/components/capture/share-arrival.tsx
 msgid "Nothing to keep from that share"
@@ -19961,11 +19961,11 @@ msgstr "Ничего не изменено"
 
 #: src/components/import/archive-run.tsx
 msgid "Nothing was imported"
-msgstr ""
+msgstr "Ничего не импортировано"
 
 #: src/components/import/archive-run.tsx
 msgid "Nothing was imported, and no location was made."
-msgstr ""
+msgstr "Ничего не импортировано, и локация не создана."
 
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
@@ -20017,7 +20017,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Notifiers are never imported: their addresses can hold passwords."
-msgstr ""
+msgstr "Каналы уведомлений никогда не импортируются: в их адресах могут быть пароли."
 
 #: src/assistant/confirm-card.tsx
 msgid "Now"
@@ -20060,7 +20060,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "number"
-msgstr ""
+msgstr "число"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/registries/labels.ts
@@ -20480,7 +20480,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "One Homebox collection"
-msgstr ""
+msgstr "Одна коллекция Homebox"
 
 #: src/components/boxcheck/count-stepper.tsx
 #: src/components/consumables/stock.household.tsx
@@ -20493,19 +20493,19 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "One of Homebox's starter places or tags, empty and unused, left out."
-msgstr ""
+msgstr "Стартовое место или тег Homebox, пустые и без использования; пропущено."
 
 #: src/components/import/labels.ts
 msgid "One of its data files is too large to read."
-msgstr ""
+msgstr "Один из его файлов данных слишком большой, чтобы его прочитать."
 
 #: src/components/import/labels.ts
 msgid "One of its file names points outside the archive."
-msgstr ""
+msgstr "Имя одного из его файлов указывает за пределы архива."
 
 #: src/components/import/labels.ts
 msgid "One of its files unpacks to far more than its size, the way a booby-trapped archive does."
-msgstr ""
+msgstr "Один из его файлов при распаковке становится намного больше своего размера, как в архивах-ловушках."
 
 #: src/components/admin/oidc-status.tsx
 msgid "One of the provider's addresses isn't https."
@@ -20517,7 +20517,7 @@ msgstr ""
 
 #: src/components/import/source-step.tsx
 msgid "One thing per row, with a header row naming the columns."
-msgstr ""
+msgstr "Одна вещь в строке, первая строка — названия столбцов."
 
 #: src/assistant/confirm-card.tsx
 msgid "One up"
@@ -20529,7 +20529,7 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "One with a sale still ends sold."
-msgstr ""
+msgstr "Вещь с данными о продаже всё равно будет списана как проданная."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/signin/code.tsx
@@ -20564,7 +20564,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Only a consumable can have quantity 0; kept in the notes."
-msgstr ""
+msgstr "Количество 0 бывает только у расходников; сохранено в заметках."
 
 #: src/components/ai/data-use-note.tsx
 msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions and your location's languages. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
@@ -20608,11 +20608,11 @@ msgstr "Только я"
 
 #: src/components/import/stepper.tsx
 msgid "Only owners and admins can import"
-msgstr ""
+msgstr "Импортировать могут только владельцы и администраторы"
 
 #: src/components/import/upload-step.tsx
 msgid "Only owners and admins can import into a location."
-msgstr ""
+msgstr "Импортировать в локацию могут только владельцы и администраторы."
 
 #: src/components/export/labels.ts
 msgid "Only owners and admins export a location; only its owner includes secrets."
@@ -20621,7 +20621,7 @@ msgstr "Экспортировать локацию могут только вл
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "Only owners and admins of this location can import into it."
-msgstr ""
+msgstr "Импортировать в эту локацию могут только её владельцы и администраторы."
 
 #: src/components/sync-status.tsx
 msgid "Only part of your Kept is on this phone."
@@ -20638,7 +20638,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Only the empty ones: <0>{seededList}</0>."
-msgstr ""
+msgstr "Только пустые: <0>{seededList}</0>."
 
 #: src/map/floor-plan/start-sheet.tsx
 msgid "Only the first page is read."
@@ -20757,7 +20757,7 @@ msgstr ""
 
 #: src/components/import/progress-step.tsx
 msgid "Open {locationName}"
-msgstr ""
+msgstr "Открыть локацию {locationName}"
 
 #: src/components/capture/recognised.tsx
 #: src/components/inbox/claim-item.tsx
@@ -20896,11 +20896,11 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "Open the location"
-msgstr ""
+msgstr "Открыть локацию"
 
 #: src/components/import/archive-run.tsx
 msgid "Open the map"
-msgstr ""
+msgstr "Открыть план"
 
 #: src/map/map-view.tsx
 msgid "Open the map of <0>{name}</0>"
@@ -20917,7 +20917,7 @@ msgstr "Открыть предыдущий подсчёт ({0})"
 
 #: src/components/import/kept-choices.tsx
 msgid "Open the secrets"
-msgstr ""
+msgstr "Открыть секреты"
 
 #: src/components/ai/paste-key.tsx
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -21007,7 +21007,7 @@ msgstr ""
 
 #: src/components/import/kept-choices.tsx
 msgid "Opening them needs HTTPS. Over plain HTTP everything else is imported without them; to bring them over too, import this file at Kept’s HTTPS address."
-msgstr ""
+msgstr "Чтобы их открыть, нужен HTTPS. По обычному HTTP импортируется всё остальное, но без них; чтобы перенести и секреты, импортируйте этот файл по HTTPS-адресу Kept."
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "Opening this phone's copy of your Kept…"
@@ -21560,7 +21560,7 @@ msgstr "Неполная"
 
 #: src/components/import/labels.ts
 msgid "Partly as text"
-msgstr ""
+msgstr "Частично как текст"
 
 #: src/components/kits/kit-section.tsx
 #: src/components/things/thing-screen.tsx
@@ -21633,7 +21633,7 @@ msgstr "Фраза-пароль"
 #: src/routes/setup.tsx
 #: src/routes/signin/index.tsx
 msgid "Password"
-msgstr ""
+msgstr "Пароль"
 
 #: src/routes/auth/reset.tsx
 msgid "Password changed"
@@ -21746,7 +21746,7 @@ msgstr "Люди видят «Войти через <0>{name}</0>»"
 
 #: src/components/import/kept-choices.tsx
 msgid "People to invite"
-msgstr ""
+msgstr "Кого пригласить"
 
 #. placeholder {0}: unitOf(report.distance?.unit)
 #: src/components/vehicles/costs-tab.tsx
@@ -22163,7 +22163,7 @@ msgstr "Место"
 
 #: src/components/import/labels.ts
 msgid "Place (a path like Garage > Shelf A)"
-msgstr ""
+msgstr "Место (путь, например Гараж > Полка А)"
 
 #: src/components/places/rack.tsx
 #: src/components/things/overview.tsx
@@ -22197,7 +22197,7 @@ msgstr "Дерево мест"
 
 #: src/components/import/csv-help.tsx
 msgid "Place: from the top down, separated by >, like Garage > Shelf A. Another separator can be chosen."
-msgstr ""
+msgstr "Место: сверху вниз, через >, например Гараж > Полка А. Можно выбрать другой разделитель."
 
 #: src/components/places/rack.tsx
 msgid "Placed {name}"
@@ -22466,7 +22466,7 @@ msgstr ""
 #: src/components/import/choices-step.tsx
 #: src/components/import/homebox-choices.tsx
 msgid "Prices are in"
-msgstr ""
+msgstr "Валюта цен"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Prices hidden"
@@ -22475,11 +22475,11 @@ msgstr ""
 #. placeholder {0}: collection.currency
 #: src/components/import/inspect-step.tsx
 msgid "prices in <0>{0}</0>"
-msgstr ""
+msgstr "цены в <0>{0}</0>"
 
 #: src/components/import/csv-help.tsx
 msgid "Prices: a number, without the currency sign."
-msgstr ""
+msgstr "Цены: число без знака валюты."
 
 #: src/routes/gallery.tsx
 msgid "Primitives"
@@ -22758,7 +22758,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Purchase date"
-msgstr ""
+msgstr "Дата покупки"
 
 #: src/components/history/labels.ts
 msgid "Purchase deleted"
@@ -22995,27 +22995,27 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Quantity 0 in Homebox, kept: its type is one you run out of."
-msgstr ""
+msgstr "В Homebox количество 0, оставлено: вещи этого типа заканчиваются."
 
 #: src/components/import/labels.ts
 msgid "Quantity 0 in Homebox, left out."
-msgstr ""
+msgstr "В Homebox количество 0, пропущено."
 
 #: src/components/import/labels.ts
 msgid "Quantity 0 in Homebox; it came in archived."
-msgstr ""
+msgstr "В Homebox количество 0; импортировано в архив."
 
 #: src/components/import/labels.ts
 msgid "Quantity 0 in Homebox; it came in as 1."
-msgstr ""
+msgstr "В Homebox количество 0; импортировано с количеством 1."
 
 #: src/components/import/labels.ts
 msgid "Quantity 0 in Homebox; it comes in archived."
-msgstr ""
+msgstr "В Homebox количество 0; попадёт в архив."
 
 #: src/components/import/labels.ts
 msgid "Quantity 0 in Homebox; it comes in as 1."
-msgstr ""
+msgstr "В Homebox количество 0; импортируется с количеством 1."
 
 #: src/routes/_app/admin.jobs.tsx
 msgid "Queued again"
@@ -23160,7 +23160,7 @@ msgstr ""
 
 #: src/components/import/mapping-step.tsx
 msgid "Read by the Homebox preset"
-msgstr ""
+msgstr "Читается по шаблону Homebox"
 
 #: src/components/scan/outcome-sheet.tsx
 msgid "Read from the printed text, not a QR code. Check it against the label."
@@ -23290,7 +23290,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "Reading the archive…"
-msgstr ""
+msgstr "Чтение архива…"
 
 #: src/components/services/invoice-suggestions.tsx
 msgid "Reading the invoice…"
@@ -23365,7 +23365,7 @@ msgstr "Читает чеки и предлагает данные, а вы по
 
 #: src/components/import/inspect-step.tsx
 msgid "Reads the version, the collection's currency and its members. Used once, never stored."
-msgstr ""
+msgstr "Читает версию, валюту коллекции и её участников. Используется один раз и нигде не хранится."
 
 #: src/components/export/labels.ts
 msgid "Ready"
@@ -23479,7 +23479,7 @@ msgstr "Последние изменения через подключения"
 
 #: src/components/import/upload-step.tsx
 msgid "Recent imports here"
-msgstr ""
+msgstr "Недавние импорты сюда"
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "Recent mail"
@@ -24033,7 +24033,7 @@ msgstr ""
 #. placeholder {0}: y.name
 #: src/components/import/repair.tsx
 msgid "Rename <0>{0}</0> to <1>{to}</1>"
-msgstr ""
+msgstr "Переименовать: <0>{0}</0> → <1>{to}</1>"
 
 #: src/components/sign-in-security.household.tsx
 msgid "Rename passkey"
@@ -24103,11 +24103,11 @@ msgstr ""
 
 #: src/components/import/repair.tsx
 msgid "Repair"
-msgstr ""
+msgstr "Исправить"
 
 #: src/components/import/repair.tsx
 msgid "Repair this import"
-msgstr ""
+msgstr "Исправить этот импорт"
 
 #: src/components/history/labels.ts
 msgid "Repaired an import"
@@ -24115,7 +24115,7 @@ msgstr "Импорт исправлен"
 
 #: src/components/import/repair.tsx
 msgid "Repaired the import"
-msgstr ""
+msgstr "Импорт исправлен"
 
 #. placeholder {0}: fmt.num(r.resolved)
 #: src/components/insights/insights-screen.tsx
@@ -24267,7 +24267,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Restart Homebox and export again: v0.26 exports once each time it starts. v0.27.0 doesn't have this limit."
-msgstr ""
+msgstr "Перезапустите Homebox и экспортируйте снова: v0.26 делает экспорт один раз за запуск. В v0.27.0 такого ограничения нет."
 
 #. placeholder {0}: fmt.num(Number(typedValue))
 #. placeholder {1}: unitOf(meter.unit)
@@ -24356,11 +24356,11 @@ msgstr ""
 
 #: src/components/import/progress-step.tsx
 msgid "Resume to carry on from row {done}"
-msgstr ""
+msgstr "Нажмите «Возобновить», чтобы продолжить со строки {done}"
 
 #: src/components/import/archive-run.tsx
 msgid "Resume to carry on where it stopped"
-msgstr ""
+msgstr "Нажмите «Возобновить», чтобы продолжить с места остановки"
 
 #: src/components/history/labels.ts
 msgid "Resumed AI"
@@ -24624,24 +24624,24 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Row {row}, {column}, is longer than {limitCell} characters. Shorten it and try again."
-msgstr ""
+msgstr "Строка {row}, {column}: длиннее {limitCell} символов. Сократите и повторите попытку."
 
 #: src/components/import/report-step.tsx
 msgid "Row {rowNo}"
-msgstr ""
+msgstr "Строка {rowNo}"
 
 #: src/components/import/labels.ts
 msgid "Row ID (so a re-import skips it)"
-msgstr ""
+msgstr "ID строки (чтобы повторный импорт её пропустил)"
 
 #: src/components/import/report-step.tsx
 msgid "Row number, column or reason"
-msgstr ""
+msgstr "Номер строки, столбец или причина"
 
 #: src/components/import/report-step.tsx
 #: src/components/labels/sheet-editor.tsx
 msgid "Rows"
-msgstr ""
+msgstr "Строки"
 
 #: src/components/places/compartments.tsx
 msgid "Rows taken out"
@@ -24649,7 +24649,7 @@ msgstr ""
 
 #: src/components/import/choices-step.tsx
 msgid "Rows without a place go to"
-msgstr ""
+msgstr "Куда попадут строки без места"
 
 #: src/components/ops/backup-target-form.tsx
 #: src/components/ops/ops-words.ts
@@ -25250,7 +25250,7 @@ msgstr "Поиск: {label}"
 
 #: src/components/import/progress-step.tsx
 msgid "Search {locationName}"
-msgstr ""
+msgstr "Искать в локации {locationName}"
 
 #: src/components/places/contents-list.tsx
 #: src/components/sheet/sheet-view.tsx
@@ -25369,7 +25369,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Search Homebox types"
-msgstr ""
+msgstr "Поиск типов Homebox"
 
 #: src/components/registries/icon-picker.tsx
 msgid "Search icons"
@@ -25455,7 +25455,7 @@ msgstr ""
 
 #: src/components/import/report-step.tsx
 msgid "Search rows"
-msgstr ""
+msgstr "Поиск строк"
 
 #: src/components/ops/backup-runs.tsx
 msgid "Search runs"
@@ -25501,7 +25501,7 @@ msgstr ""
 
 #: src/components/import/entity-report.tsx
 msgid "Search the report"
-msgstr ""
+msgstr "Поиск по отчёту"
 
 #: src/routes/_app/trash.tsx
 msgid "Search the trash"
@@ -25605,7 +25605,7 @@ msgstr "Секрет скопирован"
 
 #: src/components/import/labels.ts
 msgid "Secret fields aren't imported; add it on the thing."
-msgstr ""
+msgstr "Секретные поля не импортируются; добавьте значение у самой вещи."
 
 #: src/routes/_app/admin.backups.tsx
 msgid "secret key saved"
@@ -25676,7 +25676,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "See what was imported"
-msgstr ""
+msgstr "Посмотреть, что импортировано"
 
 #: src/components/inbox/room-review.tsx
 msgid "Seen"
@@ -26091,7 +26091,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "Set to 1"
-msgstr ""
+msgstr "Поставить 1"
 
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/item-card.tsx
@@ -26585,7 +26585,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "Sign in with"
-msgstr ""
+msgstr "Способ входа"
 
 #: src/components/oidc-sign-in.tsx
 #: src/components/sign-in-methods.tsx
@@ -26804,7 +26804,7 @@ msgstr "Размеры на плане, размеры этикеток, рас�
 #: src/components/things/create-sheet.tsx
 #: src/routes/_app/locations.new.tsx
 msgid "Skip"
-msgstr ""
+msgstr "Пропустить"
 
 #: src/routes/gallery.tsx
 msgid "Skip for now"
@@ -26829,7 +26829,7 @@ msgstr ""
 #: src/components/import/entity-report.tsx
 #: src/components/import/labels.ts
 msgid "Skipped"
-msgstr ""
+msgstr "Пропущено"
 
 #: src/components/notifications/settings/scheduled-reports.tsx
 msgid "Skipped: that part of Kept is off in this location."
@@ -27022,7 +27022,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "Someone changed this import in the meantime. It has been reloaded; check it and try again."
-msgstr ""
+msgstr "Кто-то тем временем изменил этот импорт. Он загружен заново; проверьте его и повторите попытку."
 
 #: src/components/sheet/staging.tsx
 msgid "Someone changed this since you opened it."
@@ -27191,7 +27191,7 @@ msgstr ""
 
 #: src/components/import/stepper.tsx
 msgid "Start again"
-msgstr ""
+msgstr "Начать заново"
 
 #: src/components/labels/start-cell.tsx
 msgid "Start at label"
@@ -27240,7 +27240,7 @@ msgstr "Включить камеру"
 
 #: src/components/import/track-step.tsx
 msgid "Start with what you need; turn anything else on later in Location settings → What to track. Turning something off never deletes anything."
-msgstr ""
+msgstr "Начните с того, что нужно; остальное можно включить позже в «Настройки локации → Что отслеживать». Выключение никогда ничего не удаляет."
 
 #: src/components/moving/moves-screen.tsx
 msgid "Started"
@@ -27386,7 +27386,7 @@ msgstr "Ещё не закрыто"
 
 #: src/components/import/choices-step.tsx
 msgid "Still yours, put away, as in Homebox's archive. One with a sale ends sold instead."
-msgstr ""
+msgstr "По-прежнему ваши, но убраны, как в архиве Homebox. Вещь с данными о продаже будет списана как проданная."
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Stock"
@@ -27403,7 +27403,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Stop and leave"
-msgstr ""
+msgstr "Остановить и выйти"
 
 #: src/routes/_app/admin.admins.tsx
 msgid "Stop being an instance admin?"
@@ -27453,7 +27453,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Stop the upload?"
-msgstr ""
+msgstr "Остановить загрузку?"
 
 #: src/components/scan/session/camera.tsx
 msgid "Stop the walk"
@@ -27662,7 +27662,7 @@ msgstr "Теги"
 
 #: src/components/import/csv-help.tsx
 msgid "Tags and other names: separated by commas."
-msgstr ""
+msgstr "Теги и другие названия: через запятую."
 
 #: src/components/registries/registry-list.tsx
 msgid "Tags are labels you filter and search by, like \"winter\" or \"kids\"."
@@ -27998,7 +27998,7 @@ msgstr "Проверки"
 
 #: src/components/import/homebox-choices.tsx
 msgid "text"
-msgstr ""
+msgstr "текст"
 
 #: src/components/registries/labels.ts
 msgid "Text"
@@ -28036,7 +28036,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "That address is on a private network. An instance admin can allow private addresses in Admin → Settings."
-msgstr ""
+msgstr "Этот адрес в частной сети. Администратор сервера может разрешить частные адреса в «Администрирование → Настройки»."
 
 #: src/components/ai/paste-key.tsx
 msgid "That address is on a private network. On a self-hosted server, an instance admin can allow private addresses in Admin → Settings."
@@ -28161,7 +28161,7 @@ msgstr ""
 
 #: src/components/import/kept-choices.tsx
 msgid "That passphrase doesn't open this export's secrets."
-msgstr ""
+msgstr "Эта фраза-пароль не открывает секреты этого экспорта."
 
 #: src/components/change-email.tsx
 #: src/components/ops/reauth-sheet.tsx
@@ -28388,11 +28388,11 @@ msgstr "Самый дешёвый надёжный результат в тес�
 
 #: src/components/import/stepper.tsx
 msgid "The check reads every row the way the import will, and changes nothing. It shows what would be added, what would be kept as text, and what would be skipped."
-msgstr ""
+msgstr "Проверка читает каждую строку так же, как импорт, и ничего не меняет. Она показывает, что будет добавлено, что сохранится как текст, а что будет пропущено."
 
 #: src/components/import/archive-run.tsx
 msgid "The check reads the whole export the way the import will, and changes nothing. It shows what would be added, which printed labels keep their codes, and what can't come across."
-msgstr ""
+msgstr "Проверка читает весь экспорт так же, как импорт, и ничего не меняет. Она показывает, что будет добавлено, какие напечатанные этикетки сохранят свои коды и что перенести нельзя."
 
 #: src/routes/_app/help.tsx
 msgid "The checklist is back on Home"
@@ -28416,7 +28416,7 @@ msgstr ""
 
 #: src/components/import/csv-help.tsx
 msgid "The columns Kept reads"
-msgstr ""
+msgstr "Столбцы, которые читает Kept"
 
 #. placeholder {0}: isolate(name)
 #: src/components/places/cover.tsx
@@ -28461,11 +28461,11 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "The date is in the future; kept in the notes."
-msgstr ""
+msgstr "Дата в будущем; сохранено в заметках."
 
 #: src/components/import/choices-step.tsx
 msgid "The dates in the file read more than one way (is 03/04 the 3rd of April or the 4th of March?). Check this one."
-msgstr ""
+msgstr "Даты в файле можно прочитать по-разному (03/04 — это 3 апреля или 4 марта?). Проверьте формат."
 
 #: src/components/ops/ops-words.ts
 msgid "The dump was much smaller than the last good one. Older snapshots were kept."
@@ -28514,19 +28514,19 @@ msgstr "Файл"
 
 #: src/components/import/archive-step.tsx
 msgid "The file changed while it was being sent. Choose it again."
-msgstr ""
+msgstr "Файл изменился во время отправки. Выберите его снова."
 
 #: src/components/import/archive-run.tsx
 msgid "The file didn't arrive whole, so nothing was imported. Choose it again."
-msgstr ""
+msgstr "Файл дошёл не полностью, поэтому ничего не импортировано. Выберите его снова."
 
 #: src/components/import/report-step.tsx
 msgid "The file has no rows."
-msgstr ""
+msgstr "В файле нет строк."
 
 #: src/components/import/labels.ts
 msgid "The file is larger than Kept takes, so it's left out."
-msgstr ""
+msgstr "Файл больше, чем принимает Kept, поэтому пропущен."
 
 #: src/components/things/original-file.ts
 msgid "The file is still on its way. Try again in a moment."
@@ -28534,7 +28534,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "The file isn't in the archive, so it's left out."
-msgstr ""
+msgstr "Файла нет в архиве, поэтому он пропущен."
 
 #: src/components/ai/paste-key.tsx
 msgid "The first AI key is a secret Kept must be able to recover. Save the recovery kit on the status page, then paste the key again."
@@ -28550,7 +28550,7 @@ msgstr ""
 
 #: src/components/import/csv-help.tsx
 msgid "The first row names the columns, in any of Kept's languages. Kept matches the names it knows, and you choose the rest in the next step. Only a name is needed."
-msgstr ""
+msgstr "Первая строка — названия столбцов, на любом из языков Kept. Знакомые названия Kept сопоставит сам, остальные вы выберете на следующем шаге. Обязательно только название вещи."
 
 #: src/components/capture/room-grid.tsx
 msgid "The first things in <0>{home}</0> go where you choose. You can change it any time from the place at the top."
@@ -28571,16 +28571,16 @@ msgstr ""
 #. placeholder {0}: collection.name
 #: src/components/import/inspect-step.tsx
 msgid "The Homebox collection <0>{0}</0>"
-msgstr ""
+msgstr "Коллекция Homebox <0>{0}</0>"
 
 #: src/components/import/archive-step.tsx
 msgid "The Homebox export"
-msgstr ""
+msgstr "Экспорт из Homebox"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx
 msgid "The import stopped"
-msgstr ""
+msgstr "Импорт остановился"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
@@ -28608,7 +28608,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "The Kept export"
-msgstr ""
+msgstr "Экспорт из Kept"
 
 #: src/components/registries/field-sheet.tsx
 msgid "The key and kind stay as they are. Changing a kind comes with a preview, later."
@@ -28691,7 +28691,7 @@ msgstr "локация"
 
 #: src/components/import/choices-step.tsx
 msgid "The location's currency ({locationCurrency})"
-msgstr ""
+msgstr "Валюта локации ({locationCurrency})"
 
 #: src/components/scan/barcode-sheet.tsx
 msgid "The lookup didn't answer. You can still add it."
@@ -28764,7 +28764,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "The name is longer than {max} characters, so it's skipped."
-msgstr ""
+msgstr "Название длиннее {max} символов, поэтому пропущено."
 
 #: src/components/sign-in-security.household.tsx
 msgid "The new app is set up. Codes from the old one no longer work."
@@ -28801,7 +28801,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "The notes are cut to {max} characters."
-msgstr ""
+msgstr "Заметки сокращены до {max} символов."
 
 #: src/components/codes/code-settings.tsx
 msgid "The number changed since you looked."
@@ -28870,7 +28870,7 @@ msgstr "Фраза-пароль ещё раз"
 
 #: src/components/import/kept-choices.tsx
 msgid "The passphrase opened them. They stay encrypted until the import writes them."
-msgstr ""
+msgstr "Фраза-пароль подошла. Секреты останутся зашифрованными, пока импорт их не запишет."
 
 #: src/routes/_app/admin.tsx
 msgid "The people who run this server manage users, sign-up and jobs here. Ask one of them if something needs changing."
@@ -28925,7 +28925,7 @@ msgstr "PIN-коды не совпадают. Введите новый PIN-ко
 
 #: src/components/import/choices-step.tsx
 msgid "The place column separates places with"
-msgstr ""
+msgstr "Разделитель мест в столбце"
 
 #: src/components/things/label-preview.tsx
 msgid "The place is left out. Change this when you print."
@@ -29013,7 +29013,7 @@ msgstr "достигнут лимит частоты запросов прова
 
 #: src/components/import/labels.ts
 msgid "The purchase is incomplete; kept in the notes."
-msgstr ""
+msgstr "Данные о покупке неполные; сохранено в заметках."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "The purchase stays as it is, with its photos. This can't be undone."
@@ -29103,11 +29103,11 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "The row has no type, so it has no fields; kept in the notes."
-msgstr ""
+msgstr "У строки нет типа, а значит, и полей; сохранено в заметках."
 
 #: src/components/import/labels.ts
 msgid "The same as row {row}, so it's skipped."
-msgstr ""
+msgstr "То же, что строка {row}, поэтому пропущено."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The saved secret is removed"
@@ -29135,7 +29135,7 @@ msgstr ""
 
 #: src/components/import/kept-choices.tsx
 msgid "The secrets will be imported"
-msgstr ""
+msgstr "Секреты будут импортированы"
 
 #: src/components/home/checklist.tsx
 msgid "the sender, for example <0>Kept <kept@example.org></0>"
@@ -29272,7 +29272,7 @@ msgstr ""
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
 msgid "The upload didn't finish"
-msgstr ""
+msgstr "Загрузка не завершилась"
 
 #: src/components/money/value-section.tsx
 msgid "The value falls back to the one before it. You can undo this for 7 days."
@@ -29379,7 +29379,7 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "These look like boxes"
-msgstr ""
+msgstr "Похожи на коробки"
 
 #: src/components/registries/type-editor.tsx
 msgid "These things change type:"
@@ -29395,11 +29395,11 @@ msgstr ""
 
 #: src/components/import/homebox-choices.tsx
 msgid "They aren't imported. What's inside one comes in, in its place."
-msgstr ""
+msgstr "Сами они не импортируются. Их содержимое попадёт туда, где они были."
 
 #: src/components/import/homebox-choices.tsx
 msgid "They come in as 1, and the notes say \"Quantity in Homebox: 0\"."
-msgstr ""
+msgstr "Они импортируются с количеством 1, а в заметках будет «Quantity in Homebox: 0»."
 
 #: src/components/labels/batch-builder.tsx
 msgid "They get their IDs when the phone that captured them syncs. Print them then, from \"Print pending labels\" on that phone."
@@ -29613,7 +29613,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "This archive is too large to import."
-msgstr ""
+msgstr "Этот архив слишком большой для импорта."
 
 #: src/components/capture/summary.tsx
 msgid "This batch"
@@ -29672,7 +29672,7 @@ msgstr "Этот код уже есть у чего-то другого здес
 
 #: src/components/import/labels.ts
 msgid "This code is already on something else, so it isn't added."
-msgstr ""
+msgstr "Этот код уже занят чем-то другим, поэтому не добавлен."
 
 #: src/components/scan/outcome-sheet.tsx
 msgid "This code isn't one of Kept's labels. It says:"
@@ -29685,7 +29685,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "This currency isn't turned on in Kept; the prices are kept in the notes."
-msgstr ""
+msgstr "Эта валюта не включена в Kept; цены сохранены в заметках."
 
 #: src/components/notifications/settings/channels.tsx
 #: src/routes/_app/settings.device.tsx
@@ -29742,15 +29742,15 @@ msgstr "Срок этого экспорта истёк. Экспортируй�
 #: src/components/import/archive-step.tsx
 #: src/components/import/upload-step.tsx
 msgid "This file can't be imported"
-msgstr ""
+msgstr "Этот файл нельзя импортировать"
 
 #: src/components/import/archive-step.tsx
 msgid "This file can't be read any more. Choose it again."
-msgstr ""
+msgstr "Этот файл больше не читается. Выберите его снова."
 
 #: src/components/import/labels.ts
 msgid "This file can't be read as CSV. Save it from your spreadsheet as CSV (UTF-8) and try again."
-msgstr ""
+msgstr "Этот файл не читается как CSV. Сохраните его из таблицы как CSV (UTF-8) и повторите попытку."
 
 #: src/components/things/original-file.ts
 msgid "This file can't be shared from the installed app"
@@ -29758,19 +29758,19 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "This file has {columns} columns; an import takes at most {limitColumns}."
-msgstr ""
+msgstr "Столбцов в файле: {columns}; импорт принимает не больше {limitColumns}."
 
 #: src/components/import/labels.ts
 msgid "This file has {rows} rows; an import takes at most {limitRows}. Split it into smaller files."
-msgstr ""
+msgstr "Строк в файле: {rows}; импорт принимает не больше {limitRows}. Разделите его на файлы поменьше."
 
 #: src/components/import/labels.ts
 msgid "This file has no rows under its header row."
-msgstr ""
+msgstr "В этом файле нет строк после строки с названиями столбцов."
 
 #: src/components/import/archive-step.tsx
 msgid "This file is {bytes}; an import takes at most {gb} GB."
-msgstr ""
+msgstr "Размер файла — {bytes}; импорт принимает не больше {gb} ГБ."
 
 #: src/components/import/labels.ts
 msgid "This file is {mb} MB; an import takes at most {limitMb} MB. Split it into smaller files."
