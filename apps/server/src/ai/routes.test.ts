@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { CSV_BOM, newId, RECOMMENDED, RECOMMENDED_PRICE, safeCsvCell } from '@kept/shared';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +35,8 @@ const keys = fixedSecretKeys(keyringOf({ version: 1, key: master.key, retired: n
 
 /** A marker in every key, searched for in every table afterwards: it must be nowhere. */
 const KEY_MARKER = 'KEYMARKER7f3a';
-const groqKey = (tail = 'Ab12') => `gsk_${KEY_MARKER}${randomBytes(6).toString('hex')}${tail}`;
+/** Digits only: random hex spells `bad` now and then, which the provider below refuses. */
+const groqKey = (tail = 'Ab12') => `gsk_${KEY_MARKER}${randomInt(1e11, 1e12)}${tail}`;
 
 /** The provider's list-models endpoint, as recorded shapes (models.ts's Groq and compatible
  * branches); a key containing `bad` is refused. Fixture values, not provider prices. */
