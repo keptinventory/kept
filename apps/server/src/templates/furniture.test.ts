@@ -1333,6 +1333,26 @@ describe('adding compartments: which places can take them', () => {
     expect(await offerOf(id)).toEqual({ parentCode: null });
   });
 
+  it('says the place already has compartments when someone added them since it was read', async () => {
+    const id = await plain('Closet two people have open');
+    await withScope(db.pools.app, { userId: ibrahim.userId, mfa: false }, async (_tx, client) => {
+      const read = await requirePlace(client, id);
+      expect(read.layout).toBeNull();
+      // Another request, committed between the read and the check.
+      ok(
+        await call(t, `/api/v1/places/${id}/add-compartments`, {
+          as: louis,
+          body: { template: { builtin: 'cube_2x4' } },
+        }),
+      );
+      expect(await addCompartmentsOffer(client, read)).toMatchObject({
+        ok: false,
+        problem: FURNITURE,
+        key: 'furniture',
+      });
+    });
+  });
+
   it('a viewer sees the same offer', async () => {
     const id = await plain('Viewed closet');
     expect(await offerOf(id, talia)).toEqual({ parentCode: null });
