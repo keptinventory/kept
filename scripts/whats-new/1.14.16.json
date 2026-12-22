@@ -1,0 +1,389 @@
+{
+  "media": [
+    {
+      "file": "compartments.mp4",
+      "path": "/p/01926f00-0000-7000-8000-0000000c0002",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Room or spot"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Name",
+            "in": {
+              "role": "dialog"
+            }
+          },
+          "text": "Hall closet"
+        },
+        {
+          "click": {
+            "option": "Closet"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": {
+            "role": "link",
+            "name": "/^Hall closet/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "button",
+            "name": "/^Add compartments…/"
+          }
+        },
+        {
+          "wait": 4500
+        },
+        {
+          "hover": {
+            "role": "button",
+            "name": "/^Add compartments…/"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "glide": [700, 420]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "/^Add compartments…/"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Add compartments to/"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "/Template$/"
+          }
+        },
+        {
+          "wait": 500
+        },
+        {
+          "click": {
+            "role": "option",
+            "name": "Shelving unit"
+          }
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Add",
+            "in": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "waitFor": {
+            "text": "/^Added compartments to/"
+          }
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "scroll": 0
+        },
+        {
+          "wait": 900
+        },
+        {
+          "glide": [700, 300]
+        }
+      ],
+      "crop": [240, 100, 1040, 650],
+      "hold": 1800
+    },
+    {
+      "file": "drag.mp4",
+      "path": "/loc/01926f00-0000-7000-8000-00000000b002",
+      "setup": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Room or spot"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Name",
+            "in": {
+              "role": "dialog"
+            }
+          },
+          "text": "Basement"
+        },
+        {
+          "click": {
+            "option": "Floor"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "dialog"
+            }
+          }
+        },
+        {
+          "waitFor": {
+            "text": "Added Basement"
+          }
+        },
+        {
+          "clickAll": {
+            "role": "button",
+            "name": "Close",
+            "in": {
+              "role": "region",
+              "name": "Notifications"
+            }
+          }
+        },
+        {
+          "click": {
+            "css": "a[href^=\"/p/01926f00-0000-7000-8000-0000000c0003\"]"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "button",
+            "name": "Select"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Select"
+          }
+        },
+        {
+          "scroll": 380
+        },
+        {
+          "wait": 400
+        },
+        {
+          "glide": [900, 700]
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "checkbox",
+            "name": "Select AA batteries"
+          }
+        },
+        {
+          "wait": 200
+        },
+        {
+          "click": {
+            "role": "checkbox",
+            "name": "Select Fire extinguisher"
+          }
+        },
+        {
+          "wait": 400
+        },
+        {
+          "drag": {
+            "text": "Fire extinguisher",
+            "in": {
+              "role": "main"
+            }
+          },
+          "to": {
+            "text": "Hallway closet"
+          }
+        },
+        {
+          "waitFor": {
+            "text": "Moved 2 things to Hallway closet"
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "clickAll": {
+            "role": "button",
+            "name": "Close",
+            "in": {
+              "role": "region",
+              "name": "Notifications"
+            }
+          }
+        },
+        {
+          "wait": 300
+        },
+        {
+          "click": {
+            "css": "main a[href=\"/loc/home-0000b002\"]"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "button",
+            "name": "Order of the floors"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Order of the floors"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "dialog",
+            "name": "/^Order of the floors in/"
+          }
+        },
+        {
+          "wait": 700
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "/^Move .?Basement.? up$/"
+          }
+        },
+        {
+          "wait": 900
+        },
+        {
+          "glide": [1000, 720]
+        }
+      ],
+      "crop": [160, 80, 1120, 700],
+      "hold": 1800
+    },
+    {
+      "file": "notes.webp",
+      "path": "/t/01926f00-0000-7000-8000-0000000d0005",
+      "setup": [
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "Bosch drill, 18 V"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Collapse places"
+          }
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Edit"
+          }
+        },
+        {
+          "waitFor": {
+            "role": "form",
+            "name": "Edit Bosch drill, 18 V"
+          }
+        },
+        {
+          "fill": {
+            "role": "textbox",
+            "name": "Notes"
+          },
+          "text": "## Battery care\n\n- Charge it fully before storing it for winter\n- Keep the battery indoors, **never** in a cold shed\n- The full guide: [example.com manual](https://example.com/drill-manual)\n\n| Part | Size |\n| --- | --- |\n| Battery | 18 V, 2.0 Ah |\n| Chuck | 13 mm |"
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Save",
+            "in": {
+              "role": "form",
+              "name": "Edit Bosch drill, 18 V"
+            }
+          }
+        },
+        {
+          "waitFor": {
+            "role": "heading",
+            "name": "Battery care"
+          }
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "steps": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Close"
+          }
+        },
+        {
+          "scroll": 300
+        },
+        {
+          "wait": 800
+        }
+      ],
+      "crop": [241, 0, 656, 410]
+    }
+  ]
+}
