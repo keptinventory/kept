@@ -584,6 +584,13 @@ export function aiRoutes(state: MockState): MockRoute[] {
       const offered = (id: string | null) =>
         id && listing.some((m) => m.id === id) ? id : undefined;
       const kindChanged = !!existing && existing.kind !== kind;
+      // The saved key stays with the provider and address it was saved for, as on the server.
+      if (
+        !b.apiKey &&
+        existing?.keyHint &&
+        (kindChanged || (b.baseUrl && b.baseUrl.replace(/\/+$/, '') !== existing.baseUrl))
+      )
+        return err(400, 'validation', 'Paste the API key again.');
       const provider: AiProvider = {
         id: existing?.id ?? newId(),
         scope: stored,

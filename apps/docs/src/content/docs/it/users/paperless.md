@@ -25,7 +25,7 @@ Un proprietario o amministratore del luogo:
    `https://paperless.example.com` (un percorso come `/paperless` va bene).
 3. **Token API**, poi **Connetti**. Kept effettua l'accesso prima e spiega perché se non riesce: un token rifiutato, un indirizzo che non risponde come Paperless, una versione troppo vecchia.
 
-Una volta connesso, la pagina mostra la versione di Paperless e quanti documenti sono collegati. **Verifica connessione** chiede di nuovo a Paperless. Per cambiare il token, digita uno nuovo e **Salva**; lascialo vuoto per mantenere quello salvato.
+Una volta connesso, la pagina mostra la versione di Paperless e quanti documenti sono collegati. **Verifica connessione** chiede di nuovo a Paperless. Per cambiare il token, digita uno nuovo e **Salva**; lascialo vuoto per mantenere quello salvato. Se cambi l'indirizzo, inserisci di nuovo il token: Kept non invia mai un token salvato a un nuovo indirizzo.
 
 ## Collegare documenti
 
