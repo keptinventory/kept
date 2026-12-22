@@ -114,6 +114,32 @@ async function person(
   return { context, page: await context.newPage() };
 }
 
+/** No chapter done yet. A CI retry runs this serial file again on the same instance, which still
+ * has what the first attempt finished: Continue the tour would then start further on. */
+test.beforeAll(async ({ browser }) => {
+  const { context, page } = await person(browser);
+  await page.goto('/help');
+  const left = await page.evaluate(async () => {
+    const doneTours = async () => {
+      const res = await fetch('/api/v1/me/hints', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`GET /me/hints: ${res.status}`);
+      const { hints } = (await res.json()) as {
+        hints: { key: string; dismissedAt: string | null }[];
+      };
+      return hints.filter((h) => h.key.startsWith('help.tours.') && h.dismissedAt);
+    };
+    for (const { key } of await doneTours())
+      await fetch(`/api/v1/me/hints/${key}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ dismissed: false }),
+      });
+    return (await doneTours()).map((h) => h.key);
+  });
+  expect(left).toEqual([]);
+  await context.close();
+});
+
 const popover = (page: Page) => page.locator('.driver-popover');
 
 /** The stop on screen: its title, its progress, and what it highlights. */
@@ -199,9 +225,14 @@ async function rowOnHelp(page: Page, id: string) {
   const row = tourRow(page, id);
   await expect(page.locator('[data-tour="help-tours"]')).toBeVisible();
   // Done (N), in whichever language: the panel's one button that opens and closes.
-  const fold = page.locator('[data-tour="help-tours"] button[aria-expanded]');
-  if (!(await row.isVisible()) && (await fold.count()) > 0) await fold.click();
-  await expect(row).toBeVisible();
+  const closed = page.locator('[data-tour="help-tours"] button[aria-expanded="false"]');
+  // Looked at again until the row shows: on a slow runner the list can still be loading, or move
+  // under the tap, the first time.
+  await expect(async () => {
+    if (!(await row.isVisible()) && (await closed.count()) > 0)
+      await closed.click({ timeout: 2_000 });
+    await expect(row).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
   return row;
 }
 
@@ -243,11 +274,7 @@ test('Basics walks every step, each pointing at its control, and then says Done'
   const { context, page } = await person(browser);
   const walk = BASICS(project());
   const chapters = await chaptersOn(page);
-  // A CI retry reruns this serial file against the same instance, which keeps the first
-  // attempt's progress: only a first attempt starts from a fresh "Take the tour".
-  if (test.info().retry === 0) {
-    await expect(page.getByRole('button', { name: 'Take the tour', exact: true })).toBeVisible();
-  }
+  await expect(page.getByRole('button', { name: 'Take the tour', exact: true })).toBeVisible();
   await fromHelp(page, 'basics');
   for (const [k, leg] of walk.entries()) {
     await expect(popover(page).locator('.driver-popover-title')).toHaveText(leg.title);
