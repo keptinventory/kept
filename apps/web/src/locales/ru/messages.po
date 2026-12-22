@@ -100,7 +100,7 @@ msgstr "(используется)"
 
 #: src/components/insights/insights-screen.tsx
 msgid "(no longer in use)"
-msgstr ""
+msgstr "(больше не используется)"
 
 #: src/components/ai/caps.tsx
 msgid "(the default)"
@@ -195,7 +195,7 @@ msgstr "{0, plural, one {Выбрано: #} few {Выбрано: #} many {Выб
 #. placeholder {0}: incident.claimCount
 #: src/components/incidents/incidents-screen.tsx
 msgid "{0, plural, one {# claim} other {# claims}}"
-msgstr ""
+msgstr "{0, plural, one {# обращение} few {# обращения} many {# обращений} other {# обращения}}"
 
 #. placeholder {0}: v.count
 #: src/assistant/confirm-card.tsx
@@ -280,7 +280,7 @@ msgstr ""
 #. placeholder {0}: sent.copies ?? 1
 #: src/components/label-webhook/print-dialog.tsx
 msgid "{0, plural, one {# label sent to the printer} other {# labels sent to the printer}}"
-msgstr ""
+msgstr "{0, plural, one {# этикетка отправлена на принтер} few {# этикетки отправлены на принтер} many {# этикеток отправлено на принтер} other {# этикетки отправлено на принтер}}"
 
 #. placeholder {0}: r.lines.length
 #: src/components/inbox/receipt-review.tsx
@@ -315,7 +315,7 @@ msgstr "{0, plural, one {Перемещено сюда: #} few {Перемеще
 #. placeholder {0}: labels.length
 #: src/components/labels/batch-builder.tsx
 msgid "{0, plural, one {# name is too long for this label} other {# names are too long for this label}}"
-msgstr ""
+msgstr "{0, plural, one {# название слишком длинное для этой этикетки} few {# названия слишком длинные для этой этикетки} many {# названий слишком длинные для этой этикетки} other {# названия слишком длинные для этой этикетки}}"
 
 #. placeholder {0}: room.drafts.made
 #: src/components/inbox/room-review.tsx
@@ -350,7 +350,7 @@ msgstr ""
 #. placeholder {0}: kit.summary.notInKit
 #: src/components/kits/kit-section.tsx
 msgid "{0, plural, one {# part not in the kit} other {# parts not in the kit}}"
-msgstr ""
+msgstr "{0, plural, one {# часть не в наборе} few {# части не в наборе} many {# частей не в наборе} other {# части не в наборе}}"
 
 #. placeholder {0}: c.split
 #: src/components/boxcheck/box-check-screen.tsx
@@ -394,7 +394,7 @@ msgstr "{0, plural, one {Из прайс-листа предложена # це�
 #. placeholder {0}: full.reduce((a, y) => a + y.purchases, 0)
 #: src/components/insights/insights-screen.tsx
 msgid "{0, plural, one {# purchase} other {# purchases}}"
-msgstr ""
+msgstr "{0, plural, one {# покупка} few {# покупки} many {# покупок} other {# покупки}}"
 
 #. placeholder {0}: p.readings
 #: src/components/vehicles/change-unit.tsx
@@ -509,7 +509,7 @@ msgstr "{0, plural, one {Добавлено # место} few {Добавлен�
 #. placeholder {0}: thingIds.length
 #: src/components/incidents/incident-sheet.tsx
 msgid "{0, plural, one {Added # thing to {name}} other {Added # things to {name}}}"
-msgstr ""
+msgstr "{0, plural, one {В «{name}» добавлена # вещь} few {В «{name}» добавлены # вещи} many {В «{name}» добавлено # вещей} other {В «{name}» добавлено # вещи}}"
 
 #. placeholder {0}: d.hiddenLocations
 #: src/components/registries/impact-preview.tsx
@@ -551,7 +551,7 @@ msgstr ""
 #. placeholder {0}: events.length
 #: src/components/incidents/incident-screen.tsx
 msgid "{0, plural, one {Ended # thing} other {Ended # things}}"
-msgstr ""
+msgstr "{0, plural, one {Списана # вещь} few {Списаны # вещи} many {Списано # вещей} other {Списано # вещи}}"
 
 #. placeholder {0}: n('history')
 #: src/components/import/kept-choices.tsx
@@ -798,12 +798,12 @@ msgstr "{0, plural, =1 {последняя полная заправка} one {�
 #. placeholder {0}: inUse.length
 #: src/components/incidents/incident-screen.tsx
 msgid "{0, plural, one {The thing still in use ends on the day of the incident. It leaves your counts and totals, and stays in the history.} other {The # things still in use end on the day of the incident. They leave your counts and totals, and stay in the history.}}"
-msgstr ""
+msgstr "{0, plural, =1 {Вещь, которой ещё пользуются, будет списана датой происшествия. Она исчезнет из подсчётов и итогов, но останется в истории.} one {# вещь, которой ещё пользуются, будет списана датой происшествия. Она исчезнет из подсчётов и итогов, но останется в истории.} few {# вещи, которыми ещё пользуются, будут списаны датой происшествия. Они исчезнут из подсчётов и итогов, но останутся в истории.} many {# вещей, которыми ещё пользуются, будут списаны датой происшествия. Они исчезнут из подсчётов и итогов, но останутся в истории.} other {# вещи, которыми ещё пользуются, будут списаны датой происшествия. Они исчезнут из подсчётов и итогов, но останутся в истории.}}"
 
 #. placeholder {0}: thingIds.length
 #: src/components/incidents/incident-sheet.tsx
 msgid "{0, plural, one {The thing you chose leaves your counts and totals, and stays in the history.} other {The # things you chose leave your counts and totals, and stay in the history.}}"
-msgstr ""
+msgstr "{0, plural, =1 {Выбранная вещь исчезнет из подсчётов и итогов, но останется в истории.} one {# выбранная вещь исчезнет из подсчётов и итогов, но останется в истории.} few {# выбранные вещи исчезнут из подсчётов и итогов, но останутся в истории.} many {# выбранных вещей исчезнут из подсчётов и итогов, но останутся в истории.} other {# выбранной вещи исчезнут из подсчётов и итогов, но останутся в истории.}}"
 
 #. placeholder {0}: ids.length
 #: src/components/hints/tour-keep.tsx
@@ -835,7 +835,7 @@ msgstr "{0, plural, one {новая гарантия} few {новые гаран
 #. placeholder {0}: s.name
 #: src/components/labels/label-setup.tsx
 msgid "{0} (copy)"
-msgstr ""
+msgstr "{0} (копия)"
 
 #. placeholder {0}: num(r.value)
 #: src/components/inbox/reading-review.tsx
@@ -986,7 +986,7 @@ msgstr ""
 #. placeholder {0}: fmt.num(down)
 #: src/components/labels/sheet.tsx
 msgid "{0} mm"
-msgstr ""
+msgstr "{0} мм"
 
 #. placeholder {0}: b.defaultWarrantyMonths
 #: src/components/registries/registry-page.tsx
@@ -1029,7 +1029,7 @@ msgstr "{0} из {1} токенов, использовано {2}%"
 #. placeholder {1}: fmt.num(p.things)
 #: src/components/insights/insights-screen.tsx
 msgid "{0} of {1} valued"
-msgstr ""
+msgstr "оценено {0} из {1}"
 
 #. placeholder {0}: money(used, cap.monthlyCap.currency)
 #. placeholder {1}: money(cap.monthlyCap.amount, cap.monthlyCap.currency)
@@ -1065,7 +1065,7 @@ msgstr "Отправлено: {0}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
 msgid "{0} so far"
-msgstr ""
+msgstr "{0} на сегодня"
 
 #. placeholder {0}: c.code
 #: src/routes/_app/admin.currencies.tsx
@@ -1193,11 +1193,11 @@ msgstr "{0}× {1}"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} in"
-msgstr ""
+msgstr "{a}″ × {b}″"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{a} × {b} mm"
-msgstr ""
+msgstr "{a} × {b} мм"
 
 #: src/components/counts/box-check-page.tsx
 #: src/components/counts/count-page.tsx
@@ -1311,7 +1311,7 @@ msgstr ""
 
 #: src/components/labels/stock-picker.tsx
 msgid "{cell} roll"
-msgstr ""
+msgstr "Рулон {cell}"
 
 #: src/components/sheet/staging.tsx
 msgid "{cells, plural, one {Saved # change} other {Saved # changes}}"
@@ -1347,19 +1347,19 @@ msgstr "{codes, plural, one {Удалить # код Homebox?} few {Удалит
 
 #: src/components/labels/label-setup.tsx
 msgid "{cols} × {rows} labels, each {cell}"
-msgstr ""
+msgstr "Этикеток: {cols} × {rows}, каждая {cell}"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{cols} × {rows}, each {cell}"
-msgstr ""
+msgstr "{cols} × {rows}, каждая {cell}"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{cols} × {rows}, each {cell}, any office printer"
-msgstr ""
+msgstr "{cols} × {rows}, каждая {cell}, любой офисный принтер"
 
 #: src/components/labels/stock-picker.tsx
 msgid "{cols} × {rows}, each {cell}, QR and code only"
-msgstr ""
+msgstr "{cols} × {rows}, каждая {cell}, только QR и код"
 
 #: src/components/import/mapping-step.tsx
 msgid "{column} goes to"
@@ -1498,7 +1498,7 @@ msgstr "{count, plural, one {Цены у # вещи} few {Цены у # веще
 
 #: src/components/labels/batch-builder.tsx
 msgid "{count, plural, one {Print # label} other {Print # labels}}"
-msgstr ""
+msgstr "{count, plural, one {Распечатать # этикетку} few {Распечатать # этикетки} many {Распечатать # этикеток} other {Распечатать # этикетки}}"
 
 #: src/components/things/bulk-trash.tsx
 msgid "{count, plural, one {Send # thing to the Trash?} other {Send # things to the Trash?}}"
@@ -1570,7 +1570,7 @@ msgstr "Неясно где: {count}"
 
 #: src/components/labels/batch-summary.ts
 msgid "{count}: {list}"
-msgstr ""
+msgstr "{count}: {list}"
 
 #: src/components/search/results.tsx
 msgid "{countText}+"
@@ -1713,7 +1713,7 @@ msgstr "{keptCount, plural, one {# локация, сохранённая офл
 
 #: src/components/incidents/labels.ts
 msgid "{kind} on {day}"
-msgstr ""
+msgstr "{kind}, {day}"
 
 #. placeholder {0}: file.rows.length
 #: src/components/vehicles/lubelogger-import.tsx
@@ -1891,7 +1891,7 @@ msgstr ""
 
 #: src/components/labels/batch-summary.ts
 msgid "{more, plural, one {# more} other {# more}}"
-msgstr ""
+msgstr "{more, plural, one {ещё #} few {ещё #} many {ещё #} other {ещё #}}"
 
 #: src/components/places/unplaced-sort.tsx
 msgid "{moved, plural, one {# thing has a place now.} other {# things have a place now.}}"
@@ -1899,7 +1899,7 @@ msgstr ""
 
 #: src/components/labels/batch-summary.ts
 msgid "{n, plural, one {# blank label} other {# blank labels}}"
-msgstr ""
+msgstr "{n, plural, one {# пустая этикетка} few {# пустые этикетки} many {# пустых этикеток} other {# пустой этикетки}}"
 
 #: src/components/capture/summary.tsx
 msgid "{n, plural, one {# captured into {where}} other {# captured into {where}}}"
@@ -1913,7 +1913,7 @@ msgstr "{n, plural, one {Добавлено: #} few {Добавлено: #} many
 #: src/components/labels/batch-summary.ts
 #: src/components/labels/stock-picker.tsx
 msgid "{n, plural, one {# label} other {# labels}}"
-msgstr ""
+msgstr "{n, plural, one {# этикетка} few {# этикетки} many {# этикеток} other {# этикетки}}"
 
 #: src/components/counts.tsx
 msgid "{n, plural, one {# person} other {# people}}"
@@ -1955,7 +1955,7 @@ msgstr "{n, plural, one {Около # фото} few {Около # фото} many
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "{n, plural, one {Add # thing to an incident} other {Add # things to an incident}}"
-msgstr ""
+msgstr "{n, plural, one {Добавить # вещь в происшествие} few {Добавить # вещи в происшествие} many {Добавить # вещей в происшествие} other {Добавить # вещи в происшествие}}"
 
 #: src/map/map-view.tsx
 msgid "{n, plural, one {Added # room from the plan} other {Added # rooms from the plan}}"
@@ -2191,7 +2191,7 @@ msgstr "{objects, plural, one {Фото {photo}: # вещь} few {Фото {phot
 
 #: src/components/labels/batch-builder.tsx
 msgid "{other, plural, one {# can't be labelled here: it is in the trash or in another location.} other {# can't be labelled here: they are in the trash or in another location.}}"
-msgstr ""
+msgstr "{other, plural, one {Без этикетки останется #: в корзине или в другой локации.} few {Без этикетки останутся #: в корзине или в другой локации.} many {Без этикетки останутся #: в корзине или в другой локации.} other {Без этикетки останутся #: в корзине или в другой локации.}}"
 
 #: src/components/places/move-picker.tsx
 msgid "{others, plural, one {{first} and # other will lose sight of {it}.} other {{first} and # others will lose sight of {it}.}}"
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: src/components/labels/stock-picker.tsx
 msgid "{paper} sheet, {count}"
-msgstr ""
+msgstr "Лист {paper}, {count}"
 
 #: src/components/places/furniture.tsx
 msgid "{PARENT} is its own code; {PADDED} pads to two digits."
@@ -2223,11 +2223,11 @@ msgstr ""
 
 #: src/components/labels/batch-builder.tsx
 msgid "{pending, plural, one {# is waiting to sync: its ID is still pending.} other {# are waiting to sync: their IDs are still pending.}}"
-msgstr ""
+msgstr "{pending, plural, one {# ждёт синхронизации: ID ещё не готов.} few {# ждут синхронизации: их ID ещё не готовы.} many {# ждут синхронизации: их ID ещё не готовы.} other {# ждут синхронизации: их ID ещё не готовы.}}"
 
 #: src/components/labels/batch-builder.tsx
 msgid "{pending, plural, one {# thing was left out: its ID is still pending.} other {# things were left out: their IDs are still pending.}}"
-msgstr ""
+msgstr "{pending, plural, one {# вещь пропущена: её ID ещё не готов.} few {# вещи пропущены: их ID ещё не готовы.} many {# вещей пропущено: их ID ещё не готовы.} other {# вещи пропущено: их ID ещё не готовы.}}"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "{person} signs in with the username below and this one-time code, then chooses their own password. You never see it. The code works once, for 30 minutes."
@@ -2464,7 +2464,7 @@ msgstr "{unplaced, plural, one {# вещи нужно место} few {# вещ�
 
 #: src/components/insights/insights-screen.tsx
 msgid "{unpriced, plural, one {# purchase has no amount and isn't in the totals.} other {# purchases have no amount and aren't in the totals.}}"
-msgstr ""
+msgstr "{unpriced, plural, one {У # покупки нет суммы, и она не входит в итоги.} few {У # покупок нет суммы, и они не входят в итоги.} many {У # покупок нет суммы, и они не входят в итоги.} other {У # покупки нет суммы, и они не входят в итоги.}}"
 
 #: src/routes/_app/labels.tsx
 msgid "{unprinted, plural, one {# thing has no printed label} other {# things have no printed label}}"
@@ -2488,7 +2488,7 @@ msgstr ""
 
 #: src/components/labels/start-cell.tsx
 msgid "{usedN} already used"
-msgstr ""
+msgstr "Уже использовано: {usedN}"
 
 #: src/components/fuel/labels.tsx
 msgid "{v} {u} an hour"
@@ -2679,12 +2679,12 @@ msgstr "{who}: достигнут месячный лимит токенов"
 #: src/components/labels/stock-picker.tsx
 #: src/components/labels/tape-title.test.ts
 msgid "{width} in tape"
-msgstr ""
+msgstr "Лента {width}″"
 
 #: src/components/labels/stock-picker.tsx
 #: src/components/labels/tape-title.test.ts
 msgid "{width} mm tape"
-msgstr ""
+msgstr "Лента {width} мм"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/templates/place-template-list.tsx
@@ -2810,7 +2810,7 @@ msgstr "<0>{model}</0> больше не предлагается провайд
 
 #: src/components/labels/label-setup.tsx
 msgid "<0>{name}</0> and its calibration go for everyone who prints with it."
-msgstr ""
+msgstr "<0>{name}</0> и калибровка исчезнут у всех, кто печатает на этом принтере."
 
 #: src/components/two-factor-hidden.tsx
 msgid "<0>{name}</0> asks for two-factor"
@@ -2818,7 +2818,7 @@ msgstr "<0>{name}</0>: нужна двухфакторная аутентифи�
 
 #: src/components/labels/label-setup.tsx
 msgid "<0>{name}</0> goes from the stock picker in every location of this account. Batches printed on it reprint on the default sheet."
-msgstr ""
+msgstr "<0>{name}</0> исчезнет из выбора листов во всех локациях этого аккаунта. Партии, напечатанные на нём, при повторной печати пойдут на лист по умолчанию."
 
 #: src/routes/_app/loc.$id.tsx
 msgid "<0>{name}</0> is hidden from your menu, Home, lists and search. This link still opens it."
@@ -3064,7 +3064,7 @@ msgstr "бренд"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "A built-in sheet's figures, to adjust to yours."
-msgstr ""
+msgstr "Размеры встроенного листа, которые можно подогнать под ваш."
 
 #: src/components/ai/labels.ts
 msgid "a cap or budget was reached"
@@ -3203,7 +3203,7 @@ msgstr "Поле ваших собственных типов, например 
 
 #: src/components/labels/sheet-editor.tsx
 msgid "A figure is out of range."
-msgstr ""
+msgstr "Значение вне допустимых пределов."
 
 #: src/components/places/furniture.tsx
 msgid "A floor can't take compartments: add a room or a piece of furniture to it instead."
@@ -3283,7 +3283,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "A kit remembers what should be in it: move a part out or lend it, and the kit still knows."
-msgstr ""
+msgstr "Набор помнит, что в нём должно быть: переложите часть в другое место или одолжите её — набор всё равно это знает."
 
 #: src/components/hints/hint-copy.ts
 msgid "A kit remembers what should be in it. Its parts say where each one is: in the kit, elsewhere, or with someone."
@@ -3383,7 +3383,7 @@ msgstr ""
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "A new incident"
-msgstr ""
+msgstr "Новое происшествие"
 
 #: src/components/reports/claim-pack.tsx
 msgid "A new link stops the old one working."
@@ -3519,7 +3519,7 @@ msgstr "Для цены нужна валюта."
 
 #: src/components/labels/label-setup.tsx
 msgid "A printer's correction, for when its labels land a little off. Choose it when printing; it moves every sheet printed with it."
-msgstr ""
+msgstr "Поправка для принтера, у которого этикетки немного смещаются. Выберите её при печати: она сдвигает каждый лист, напечатанный с ней."
 
 #: src/components/notifications/settings/calendar.tsx
 msgid "A private link your calendar app subscribes to: what's due and what runs out, as all-day events, from a month back to 13 months ahead. Titles and dates only, never money."
@@ -3671,7 +3671,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "A sheet holds at most 200 labels."
-msgstr ""
+msgstr "На листе помещается не больше 200 этикеток."
 
 #: src/routes/_app/labels.tsx
 msgid "A sheet that was deleted"
@@ -3699,7 +3699,7 @@ msgstr ""
 
 #: src/components/labels/stock-picker.tsx
 msgid "A smaller QR code. Scan it with Kept's scanner."
-msgstr ""
+msgstr "QR-код поменьше. Сканируйте его сканером Kept."
 
 #: src/components/import/labels.ts
 msgid "A sold date with no buyer or price isn't a sale: it stays in use, with the date in its notes."
@@ -3723,7 +3723,7 @@ msgstr "вещь"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "A thing"
-msgstr ""
+msgstr "Вещь"
 
 #: src/components/things/move-scan.tsx
 msgid "A thing can't go inside itself."
@@ -3875,7 +3875,7 @@ msgstr ""
 
 #: src/components/labels/label-setup.tsx
 msgid "A4"
-msgstr ""
+msgstr "A4"
 
 #: src/assistant/panel.tsx
 msgid "About"
@@ -3985,7 +3985,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Across, the margins, labels and gaps come to {sum}; the page is {size} wide."
-msgstr ""
+msgstr "По ширине поля, этикетки и промежутки дают {sum}; ширина страницы — {size}."
 
 #: src/components/hints/hint-copy.ts
 #: src/components/search/palette.tsx
@@ -4098,7 +4098,7 @@ msgstr ""
 #: src/components/incidents/incident-screen.tsx
 #: src/components/vehicles/documents-tab.tsx
 msgid "Add a document"
-msgstr ""
+msgstr "Добавить документ"
 
 #: src/components/registries/field-sheet.tsx
 #: src/components/registries/place-kinds.tsx
@@ -4133,11 +4133,11 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Add a parameter"
-msgstr ""
+msgstr "Добавить параметр"
 
 #: src/components/kits/kit-section.tsx
 msgid "Add a part"
-msgstr ""
+msgstr "Добавить часть"
 
 #: src/components/sign-in-security.household.tsx
 msgid "Add a passkey"
@@ -4327,7 +4327,7 @@ msgstr ""
 
 #: src/components/labels/label-setup.tsx
 msgid "Add one for a sheet the built-in stocks don't cover."
-msgstr ""
+msgstr "Добавьте шаблон для листа, которого нет среди встроенных."
 
 #: src/routes/invite.tsx
 msgid "Add one in Sign-in and security"
@@ -4435,7 +4435,7 @@ msgstr "<0>{name}</0>: добавьте их сюда как места, что�
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Add them to"
-msgstr ""
+msgstr "Куда добавить"
 
 #: src/components/things/selection-bar.tsx
 msgid "Add to incident"
@@ -4464,7 +4464,7 @@ msgstr "Сначала добавьте машину в Kept с показани
 
 #: src/components/labels/label-setup.tsx
 msgid "Add your printer, print the test page, then enter how far off it is."
-msgstr ""
+msgstr "Добавьте принтер, распечатайте тестовую страницу и введите, насколько она смещена."
 
 #: src/components/home/recent-activity.tsx
 #: src/components/inbox/room-review.tsx
@@ -5093,7 +5093,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "An empty A4 sheet"
-msgstr ""
+msgstr "Пустой лист A4"
 
 #: src/components/warranties/warranty-sheet.tsx
 msgid "An end date on or after the start."
@@ -5135,7 +5135,7 @@ msgstr ""
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "An owner or admin records a burglary, fire, flood or loss here."
-msgstr ""
+msgstr "Кражу со взломом, пожар, затопление или утрату записывает здесь владелец или администратор."
 
 #: src/components/consumables/stock-list.tsx
 #: src/routes/_app/vehicles.tsx
@@ -5211,7 +5211,7 @@ msgstr "Любой MCP-клиент"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Any phone camera opens it."
-msgstr ""
+msgstr "Откроет камера любого телефона."
 
 #: src/components/home/checklist.tsx
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
@@ -5592,7 +5592,7 @@ msgstr "Не больше {max} символов."
 #: src/components/schedules/schedule-sheet.tsx
 #: src/components/things/create-sheet.tsx
 msgid "At most 200 characters."
-msgstr ""
+msgstr "Не больше 200 символов."
 
 #: src/components/things/purchase-sheet.tsx
 msgid "At most 300 characters."
@@ -5604,7 +5604,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "At most 500 characters."
-msgstr ""
+msgstr "Не больше 500 символов."
 
 #: src/components/connections/token-create.tsx
 #: src/components/templates/template-sheet.tsx
@@ -5763,7 +5763,7 @@ msgstr "Назад к беседе"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Back to this location's incidents"
-msgstr ""
+msgstr "Назад к происшествиям этой локации"
 
 #: src/components/places/tree.tsx
 msgid "Back to top"
@@ -5952,7 +5952,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between a label and the one below."
-msgstr ""
+msgstr "Между этикеткой и той, что ниже."
 
 #: src/components/places/place-size.tsx
 msgid "Between the rails and front to back: gear is checked against them."
@@ -5960,7 +5960,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Between two labels side by side."
-msgstr ""
+msgstr "Между двумя соседними этикетками."
 
 #: src/components/vehicles/list.tsx
 msgid "Bicycle"
@@ -5986,7 +5986,7 @@ msgstr ""
 
 #: src/components/labels/batch-builder.tsx
 msgid "Blank labels"
-msgstr ""
+msgstr "Пустые этикетки"
 
 #: src/routes/_app/labels.tsx
 msgid "Blank sheet ({s})"
@@ -6059,7 +6059,7 @@ msgstr "Оба обхода по комнатам, сначала более р�
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Bottom margin"
-msgstr ""
+msgstr "Нижнее поле"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/device/kept-extras.tsx
@@ -6735,7 +6735,7 @@ msgstr "Добавление и входящие"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Capture a receipt"
-msgstr ""
+msgstr "Добавить чек"
 
 #: src/components/capture/summary.tsx
 msgid "Capture done"
@@ -6870,7 +6870,7 @@ msgstr "Изменить PIN-код"
 
 #: src/components/labels/label-setup.tsx
 msgid "Change printer"
-msgstr ""
+msgstr "Изменить принтер"
 
 #: src/components/places/rack.tsx
 msgid "Change rack"
@@ -6878,7 +6878,7 @@ msgstr ""
 
 #: src/components/labels/label-setup.tsx
 msgid "Change sheet template"
-msgstr ""
+msgstr "Изменить шаблон листа"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Change the connection"
@@ -6936,7 +6936,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Change the webhook"
-msgstr ""
+msgstr "Изменить вебхук"
 
 #: src/components/things/retype-sheet.tsx
 msgid "Change type"
@@ -6966,7 +6966,7 @@ msgstr "Изменено"
 #. placeholder {0}: fmt.relative(w.updatedAt)
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Changed {0}"
-msgstr ""
+msgstr "Изменено {0}"
 
 #: src/components/codes/own-codes.tsx
 msgid "Changed {code} to {to}"
@@ -7122,7 +7122,7 @@ msgstr "Здесь показываются изменения этой вещи
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Changing the URL or header removes the saved secret — enter it again to keep signing."
-msgstr ""
+msgstr "При смене URL или заголовка сохранённый секрет удаляется — введите его снова, чтобы запросы и дальше подписывались."
 
 #: src/components/hints/hint-copy.ts
 msgid "Chapter {c} of {n}"
@@ -7185,7 +7185,7 @@ msgstr ""
 
 #: src/components/labels/printed-ok.tsx
 msgid "Check that the labels sit inside their cells and that one scans. Yes records today as their print date."
-msgstr ""
+msgstr "Проверьте, что этикетки не выходят за свои ячейки и что одна из них сканируется. Ответ «Да» запишет сегодня как дату печати."
 
 #: src/components/import/inspect-step.tsx
 msgid "Check the address: it starts with http:// or https://."
@@ -7206,7 +7206,7 @@ msgstr "Проверьте код: от 1 до 100 символов."
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Check the figure that is off; Kept won't change one to make them fit."
-msgstr ""
+msgstr "Проверьте неверное значение; Kept не будет менять их, чтобы всё сошлось."
 
 #: src/components/sheet/staging.tsx
 msgid "Check the highlighted cells."
@@ -7227,7 +7227,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Check this kit"
-msgstr ""
+msgstr "Проверить набор"
 
 #: src/components/ops/backup-target-form.tsx
 msgid "Check this."
@@ -7342,7 +7342,7 @@ msgstr ""
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Choose a location."
-msgstr ""
+msgstr "Выберите локацию."
 
 #: src/routes/auth/reset.tsx
 msgid "Choose a new password"
@@ -7582,7 +7582,7 @@ msgstr "Обращение открыто"
 #: src/components/reports/claim-pack.tsx
 #: src/components/things/selection-bar.tsx
 msgid "Claim pack"
-msgstr ""
+msgstr "Пакет для страховой"
 
 #: src/components/claims/claims-section.tsx
 msgid "Claim progress"
@@ -7630,7 +7630,7 @@ msgstr "Обращения"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Claims under {name}"
-msgstr ""
+msgstr "Обращения: {name}"
 
 #. placeholder {0}: fmt.num(openClaims)
 #: src/components/things/thing-screen.tsx
@@ -7873,7 +7873,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Complete"
-msgstr ""
+msgstr "Всё на месте"
 
 #: src/lib/labels.ts
 msgctxt "preset"
@@ -8269,7 +8269,7 @@ msgstr ""
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "Copies"
-msgstr ""
+msgstr "Копии"
 
 #: src/components/admin/oidc-status.tsx
 #: src/components/connections/client-configs.tsx
@@ -8394,11 +8394,11 @@ msgstr ""
 
 #: src/components/labels/label-setup.tsx
 msgid "Corrected"
-msgstr ""
+msgstr "С поправкой"
 
 #: src/components/labels/label-setup.tsx
 msgid "Correction"
-msgstr ""
+msgstr "Поправка"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/call-detail.tsx
@@ -8420,7 +8420,7 @@ msgstr "Стоимость (необязательно)"
 #. placeholder {1}: money(c.covered, c.currency)
 #: src/components/insights/insights-screen.tsx
 msgid "cost {0}, covered {1}"
-msgstr ""
+msgstr "затраты {0}, покрыто {1}"
 
 #: src/components/services/log-service-sheet.tsx
 msgid "Cost each"
@@ -8502,7 +8502,7 @@ msgstr ""
 #: src/components/things/archive.ts
 #: src/components/things/lifecycle-sheet.tsx
 msgid "Couldn't change it"
-msgstr ""
+msgstr "Не удалось изменить"
 
 #: src/components/paperless/documents.tsx
 msgid "Couldn't change its kind"
@@ -8668,7 +8668,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Couldn't put it back"
-msgstr ""
+msgstr "Не удалось вернуть на место"
 
 #: src/components/ops/status-tiles.tsx
 msgid "Couldn't reach GitHub"
@@ -9048,7 +9048,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "Cover ended"
-msgstr ""
+msgstr "Гарантия истекла"
 
 #: src/components/places/cover.tsx
 msgid "Cover photo"
@@ -9074,7 +9074,7 @@ msgstr ""
 #. placeholder {1}: fmt.num(data.things)
 #: src/components/insights/insights-screen.tsx
 msgid "Covered now: {0} of {1} things"
-msgstr ""
+msgstr "Сейчас на гарантии вещей: {0} из {1}"
 
 #. placeholder {0}: end ?? ''
 #: src/components/warranties/warranties-section.tsx
@@ -9498,7 +9498,7 @@ msgstr ""
 #: src/components/templates/place-template-list.tsx
 #: src/components/templates/template-list.tsx
 msgid "Delete {name}?"
-msgstr ""
+msgstr "Удалить {name}?"
 
 #: src/components/export/delete-location-sheet.tsx
 msgid "Delete <0>{name}</0>"
@@ -9551,7 +9551,7 @@ msgstr ""
 
 #: src/components/labels/label-setup.tsx
 msgid "Delete this printer?"
-msgstr ""
+msgstr "Удалить этот принтер?"
 
 #: src/components/condition/report-screen.tsx
 msgid "Delete this report?"
@@ -9563,7 +9563,7 @@ msgstr ""
 
 #: src/components/labels/label-setup.tsx
 msgid "Delete this sheet template?"
-msgstr ""
+msgstr "Удалить этот шаблон листа?"
 
 #: src/routes/_app/assistant.$threadId.tsx
 msgid "Delete this thread"
@@ -10000,11 +10000,11 @@ msgstr "Документ продлён"
 #: src/components/warranties/warranty-sheet.tsx
 #: src/routes/_app/expiring.tsx
 msgid "Documents"
-msgstr ""
+msgstr "Документы"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Documents for {name}"
-msgstr ""
+msgstr "Документы: {name}"
 
 #: src/components/search/documents.tsx
 msgid "Documents need a connection"
@@ -10113,7 +10113,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Down, the margins, labels and gaps come to {sum}; the page is {size} high."
-msgstr ""
+msgstr "По высоте поля, этикетки и промежутки дают {sum}; высота страницы — {size}."
 
 #: src/components/export/export-first.tsx
 #: src/components/export/export-list.tsx
@@ -10398,7 +10398,7 @@ msgstr "Каждый вопрос помощнику"
 
 #: src/components/labels/batch-builder.tsx
 msgid "Each blank label gets its own code when you print."
-msgstr ""
+msgstr "Каждая пустая этикетка получит свой код при печати."
 
 #: src/components/moving/move-screen.tsx
 msgid "Each box gets a number. Print its label, pack it, and scan it at the other end."
@@ -10450,15 +10450,15 @@ msgstr "Каждое фото этикетки или таблички"
 
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID"
-msgstr ""
+msgstr "На каждой этикетке: QR-код и короткий ID"
 
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code and short ID. The codes are made when you print."
-msgstr ""
+msgstr "На каждой этикетке: QR-код и короткий ID. Коды создаются при печати."
 
 #: src/components/labels/start-cell.tsx
 msgid "Each label: QR code, name, where it is and short ID"
-msgstr ""
+msgstr "На каждой этикетке: QR-код, название, где лежит и короткий ID"
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Each location's AI"
@@ -10514,15 +10514,15 @@ msgstr "Состояние, примечание и фото каждой ком
 
 #: src/components/insights/insights-screen.tsx
 msgid "Each thing in use at its latest valuation. Things without one count, but add nothing."
-msgstr ""
+msgstr "Каждая используемая вещь по её последней оценке. Вещи без оценки считаются, но ничего не добавляют к сумме."
 
 #: src/components/insights/insights-screen.tsx
 msgid "Each vehicle per year"
-msgstr ""
+msgstr "Транспорт по годам"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Each vehicle per year, {currency}"
-msgstr ""
+msgstr "Транспорт по годам, {currency}"
 
 #: src/components/hints/hint-copy.ts
 msgid "Each vehicle with its last reading and what's due next."
@@ -10591,7 +10591,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Edit parts"
-msgstr ""
+msgstr "Изменить части"
 
 #: src/components/places/cover.tsx
 #: src/components/things/photos.tsx
@@ -10612,7 +10612,7 @@ msgstr ""
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Edit the incident"
-msgstr ""
+msgstr "Изменить происшествие"
 
 #: src/components/things/purchase-section.tsx
 msgid "Edit the purchase"
@@ -10648,7 +10648,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Elsewhere"
-msgstr ""
+msgstr "В другом месте"
 
 #: src/components/import/inspect-step.tsx
 #: src/components/notifications/settings/channels.tsx
@@ -10794,7 +10794,7 @@ msgstr "Завершено: ваша роль изменилась"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Ending soon"
-msgstr ""
+msgstr "Скоро истекает"
 
 #: src/components/ops/backup-target-form.tsx
 msgid "Endpoint"
@@ -10809,7 +10809,7 @@ msgstr "Окончание"
 #: src/components/insights/insights-screen.tsx
 #: src/components/warranties/warranties-section.tsx
 msgid "Ends {0}"
-msgstr ""
+msgstr "Истекает {0}"
 
 #: src/components/history/labels.ts
 msgid "Ends on"
@@ -10825,7 +10825,7 @@ msgstr ""
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Enter a figure."
-msgstr ""
+msgstr "Введите число."
 
 #: src/routes/_app/admin.settings.tsx
 msgid "Enter a host name only, like kept.home.example: no https:// and no port."
@@ -11165,7 +11165,7 @@ msgstr "Все остальные разделы: ваши модули, жур�
 
 #: src/components/labels/batch-builder.tsx
 msgid "Every place in here with no printed label, the ones never labelled too: each gets its ID now."
-msgstr ""
+msgstr "Все места внутри без напечатанной этикетки, включая те, у которых её никогда не было: каждое сразу получит свой ID."
 
 #: src/components/vehicles/change-unit.tsx
 msgid "Every reading, the replacement offset, the daily limit and the schedules on this odometer change to {toLabel}."
@@ -11201,7 +11201,7 @@ msgstr ""
 
 #: src/components/labels/batch-builder.tsx
 msgid "Every thing in here with no printed label."
-msgstr ""
+msgstr "Все вещи внутри без напечатанной этикетки."
 
 #: src/components/export/export-sheet.tsx
 msgid "Every thing, place, photo and document is always in it."
@@ -11252,7 +11252,7 @@ msgstr "Всё остальное"
 
 #: src/components/labels/batch-builder.tsx
 msgid "Everything here already has a printed label."
-msgstr ""
+msgstr "Здесь у всего уже есть напечатанные этикетки."
 
 #: src/map/card.tsx
 msgid "Everything here is on the map."
@@ -11300,7 +11300,7 @@ msgstr "Всё одолженное и взятое: у кого оно и ко�
 
 #: src/components/labels/batch-builder.tsx
 msgid "Everything listed has been printed since."
-msgstr ""
+msgstr "Всё из списка с тех пор уже распечатано."
 
 #: src/components/import/entity-report.tsx
 msgid "Everything maps as it is: nothing needs a look."
@@ -11578,12 +11578,12 @@ msgstr "Средне"
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
 msgid "Fees & insurance"
-msgstr ""
+msgstr "Сборы и страховка"
 
 #: src/components/label-webhook/print-dialog.tsx
 #: src/components/labels/batch-builder.tsx
 msgid "Fewer"
-msgstr ""
+msgstr "Меньше"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/sheet/bulk.tsx
@@ -11684,7 +11684,7 @@ msgstr "Заполнить вручную"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Fill in every figure to check that they add up to the page."
-msgstr ""
+msgstr "Заполните все размеры, чтобы проверить, что вместе они дают страницу."
 
 #: src/components/history/labels.ts
 msgid "Filled in {name} from a photo"
@@ -11706,7 +11706,7 @@ msgstr ""
 #. placeholder {1}: fmt.num(y?.services ?? 0)
 #: src/components/insights/insights-screen.tsx
 msgid "Fills: {0}, services: {1}"
-msgstr ""
+msgstr "Заправок: {0}, обслуживаний: {1}"
 
 #: src/components/filters/strip.tsx
 msgid "Filter"
@@ -12123,7 +12123,7 @@ msgstr ""
 
 #: src/components/incidents/incident-screen.tsx
 msgid "For the insurer"
-msgstr ""
+msgstr "Для страховой"
 
 #: src/routes/_app/p.$id.tsx
 msgid "For the shelf or door; a reprint has the same code"
@@ -12261,7 +12261,7 @@ msgstr ""
 
 #: src/components/labels/printer-editor.tsx
 msgid "From {low} to {high} %."
-msgstr ""
+msgstr "От {low} до {high} %."
 
 #: src/components/warranties/warranties-section.tsx
 msgid "from {started}"
@@ -12293,7 +12293,7 @@ msgstr "с <0>{from}</0>"
 
 #: src/components/labels/printer-editor.tsx
 msgid "From −{most} to {most}."
-msgstr ""
+msgstr "От −{most} до {most}."
 
 #: src/components/vehicles/words.tsx
 msgid "from a fill by {name}"
@@ -12729,7 +12729,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Give the name and its value, or remove the row."
-msgstr ""
+msgstr "Укажите имя и значение или уберите строку."
 
 #: src/components/import/target-step.tsx
 msgid "Give the new location a name."
@@ -12990,7 +12990,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Header name"
-msgstr ""
+msgstr "Имя заголовка"
 
 #: src/map/labels.ts
 msgid "Headphones"
@@ -13381,7 +13381,7 @@ msgstr "Если Homebox пишет «Topic has been Shutdown»"
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "If something is stolen, burnt, flooded or lost, record it here, or select the things in a location's list and choose Add to incident."
-msgstr ""
+msgstr "Если что-то украли, оно сгорело, затоплено или потеряно, запишите это здесь или выберите вещи в списке локации и нажмите «Добавить в происшествие»."
 
 #: src/components/ops/status-tiles.tsx
 #: src/routes/_app/admin.backups.tsx
@@ -13530,7 +13530,7 @@ msgstr ""
 #: src/components/kits/kit-section.tsx
 #: src/components/lending/handover-return.tsx
 msgid "in <0>{0}</0>"
-msgstr ""
+msgstr "место: <0>{0}</0>"
 
 #. placeholder {0}: words.name(focus)
 #: src/graph/graph-view.tsx
@@ -13637,7 +13637,7 @@ msgstr "В приложении добавьте MCP-сервер (он може
 
 #: src/components/kits/kit-section.tsx
 msgid "In the kit"
-msgstr ""
+msgstr "В наборе"
 
 #: src/routes/_print/labels.$batchId.tsx
 msgid "In the print dialog choose your label printer and this label size."
@@ -13700,7 +13700,7 @@ msgstr "Входящие"
 #: src/components/incidents/lazy.tsx
 #: src/components/search/documents.tsx
 msgid "Incident"
-msgstr ""
+msgstr "Происшествие"
 
 #: src/components/history/labels.ts
 msgid "Incident changed"
@@ -13723,7 +13723,7 @@ msgstr "Вещи происшествия изменены"
 #: src/components/incidents/route-error.tsx
 #: src/routes/_app/loc.$id.tsx
 msgid "Incidents"
-msgstr ""
+msgstr "Происшествия"
 
 #: src/components/vehicles/history-report-sheet.tsx
 msgid "Include"
@@ -13840,15 +13840,15 @@ msgstr "Аналитика"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Insights is off in your locations"
-msgstr ""
+msgstr "Аналитика в ваших локациях выключена"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Insights is part of Money. An owner or admin turns Money on in the location's settings, under What to track."
-msgstr ""
+msgstr "Аналитика — часть раздела «Деньги». Его включает владелец или администратор в настройках локации, в «Что отслеживать»."
 
 #: src/components/insights/insights-screen.tsx
 msgid "Insights shows the locations where Money is on. Pick another location."
-msgstr ""
+msgstr "Аналитика показывает локации, где включены «Деньги». Выберите другую локацию."
 
 #: src/components/documents/labels.ts
 #: src/components/vehicles/words.tsx
@@ -13918,7 +13918,7 @@ msgstr "Страховое покрытие"
 #: src/components/reports/insurance-report.tsx
 #: src/routes/_app/loc.$id.tsx
 msgid "Insurance report"
-msgstr ""
+msgstr "Отчёт для страховой"
 
 #: src/components/notifications/settings/scheduled-reports.tsx
 msgid "Insurance report of <0>{name}</0>"
@@ -13931,15 +13931,15 @@ msgstr "Номер дела у страховщика"
 #. placeholder {0}: r.value
 #: src/components/incidents/incidents-screen.tsx
 msgid "Insurer: <0>{0}</0>"
-msgstr ""
+msgstr "Страховщик: <0>{0}</0>"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Insurer's reference"
-msgstr ""
+msgstr "Номер дела у страховщика"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Insurer's reference (optional)"
-msgstr ""
+msgstr "Номер дела у страховщика (необязательно)"
 
 #: src/components/history/labels.ts
 #: src/components/money/value-section.tsx
@@ -14089,7 +14089,7 @@ msgstr ""
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "It can't be in the future."
-msgstr ""
+msgstr "Дата не может быть в будущем."
 
 #: src/routes/_app/trash.tsx
 msgid "It can't be restored afterwards. Its history stays, without it."
@@ -14455,7 +14455,7 @@ msgstr ""
 #: src/components/things/label-preview.tsx
 #: src/components/things/label-sheet.tsx
 msgid "Its ID is still being made. Try again in a moment."
-msgstr ""
+msgstr "ID ещё создаётся. Повторите через минуту."
 
 #: src/components/vehicles/services-tab.tsx
 msgid "Its invoice and what was read from it go too. This can't be undone."
@@ -14487,7 +14487,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Its parts stay where they are; only the list goes. You can undo this for 7 days."
-msgstr ""
+msgstr "Части остаются на своих местах; удаляется только список. Отменить это можно в течение 7 дней."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Its photos and what was read from them go too. This can't be undone."
@@ -14725,7 +14725,7 @@ msgstr ""
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Keep the notes under {NOTES_MAX} characters."
-msgstr ""
+msgstr "Заметки должны быть короче {NOTES_MAX} символов."
 
 #: src/components/registries/contact-card.tsx
 msgid "Keep the phone number to 40 characters."
@@ -14903,7 +14903,7 @@ msgstr ""
 
 #: src/components/label-webhook/words.ts
 msgid "Kept couldn't reach the receiver."
-msgstr ""
+msgstr "Kept не смог связаться с получателем."
 
 #: src/components/services/invoice-suggestions.tsx
 msgid "Kept couldn't read the invoice. Type the lines."
@@ -14915,11 +14915,11 @@ msgstr "Kept не смог прочитать эти фото. Повторит�
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Kept couldn't save the webhook"
-msgstr ""
+msgstr "Kept не смог сохранить вебхук"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Kept couldn't send the sample"
-msgstr ""
+msgstr "Kept не смог отправить образец"
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "Kept couldn't sign in to the mailbox."
@@ -15296,7 +15296,7 @@ msgstr ""
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "Kind or reference"
-msgstr ""
+msgstr "Вид или номер дела"
 
 #: src/components/condition/reports-screen.tsx
 msgid "Kind, location or notes"
@@ -15466,7 +15466,7 @@ msgstr ""
 #: src/components/location-settings.tsx
 #: src/routes/_app/settings.location.$id.label-webhook.tsx
 msgid "Label webhook"
-msgstr ""
+msgstr "Вебхук этикеток"
 
 #: src/components/history/labels.ts
 msgid "Label webhook changed"
@@ -15482,15 +15482,15 @@ msgstr "Вебхук этикеток отключён"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook removed"
-msgstr ""
+msgstr "Вебхук этикеток убран"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook saved"
-msgstr ""
+msgstr "Вебхук этикеток сохранён"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Label webhook set up"
-msgstr ""
+msgstr "Вебхук этикеток настроен"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Label width"
@@ -15979,11 +15979,11 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Letters, digits and _ . - only, up to 64 characters."
-msgstr ""
+msgstr "Только буквы, цифры и _ . -, до 64 символов."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Letters, digits and hyphens, starting with a letter. Not a name HTTP or Kept uses itself, such as Host, Cookie, Content-* or Kept-*."
-msgstr ""
+msgstr "Буквы, цифры и дефисы, первой идёт буква. Нельзя имена, которые использует HTTP или сам Kept: Host, Cookie, Content-* или Kept-*."
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Letters, digits, - and _. On ntfy.sh anyone who knows it can read it, so make it hard to guess."
@@ -16259,7 +16259,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "Loading insights"
-msgstr ""
+msgstr "Загрузка аналитики"
 
 #: src/components/lending/person-loans.tsx
 msgid "Loading loans"
@@ -16306,7 +16306,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Loading the kit"
-msgstr ""
+msgstr "Загрузка набора"
 
 #: src/components/things/label-preview.tsx
 msgid "Loading the label"
@@ -16788,7 +16788,7 @@ msgstr "Создан акт осмотра: {name}"
 
 #: src/components/kits/kit-section.tsx
 msgid "Made a kit"
-msgstr ""
+msgstr "Стало набором"
 
 #: src/components/history/labels.ts
 msgid "Made a moving report for {name}"
@@ -16873,7 +16873,7 @@ msgstr "Главное"
 #. placeholder {0}: thing.name ?? ''
 #: src/components/kits/kit-section.tsx
 msgid "Make {0} a kit"
-msgstr ""
+msgstr "Сделать набором: {0}"
 
 #. placeholder {0}: isolate(label)
 #: src/components/registries/convert-field-sheet.household.tsx
@@ -16990,7 +16990,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Make this a kit"
-msgstr ""
+msgstr "Сделать набором"
 
 #: src/components/connections/token-create.tsx
 msgid "Make token"
@@ -17165,15 +17165,15 @@ msgstr ""
 
 #: src/components/incidents/labels.ts
 msgid "Mark these destroyed"
-msgstr ""
+msgstr "Отметить уничтоженными"
 
 #: src/components/incidents/labels.ts
 msgid "Mark these lost"
-msgstr ""
+msgstr "Отметить потерянными"
 
 #: src/components/incidents/labels.ts
 msgid "Mark these stolen"
-msgstr ""
+msgstr "Отметить украденными"
 
 #: src/components/hints/hint-copy.ts
 msgid "Mark what's running low, lent out or due, on the map."
@@ -17616,7 +17616,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "Money is off here"
-msgstr ""
+msgstr "«Деньги» здесь выключены"
 
 #: src/components/import/labels.ts
 msgid "Money is turned off in this location; kept in the notes."
@@ -18255,7 +18255,7 @@ msgstr ""
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "Needs a connection: recording an incident waits until you're back online."
-msgstr ""
+msgstr "Нужен интернет: записать происшествие можно будет, когда вы снова будете онлайн."
 
 #: src/components/condition/reports-screen.tsx
 msgid "Needs a connection: starting a report waits until you're back online."
@@ -18382,7 +18382,7 @@ msgstr "Новый адрес почты"
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/incidents/incidents-screen.tsx
 msgid "New incident"
-msgstr ""
+msgstr "Новое происшествие"
 
 #: src/components/registries/convert-field-sheet.household.tsx
 #: src/components/registries/place-kinds.tsx
@@ -18615,7 +18615,7 @@ msgstr "Нет"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "No #fragment in the address."
-msgstr ""
+msgstr "В адресе не должно быть #фрагмента."
 
 #: src/routes/signin/index.tsx
 msgid "No account yet? Ask someone who uses this Kept to invite you. The invite link creates your account."
@@ -18648,7 +18648,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "No authentication"
-msgstr ""
+msgstr "Без аутентификации"
 
 #: src/components/ops/status-tiles.tsx
 #: src/routes/_app/admin.backups.tsx
@@ -18831,7 +18831,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "No full years yet."
-msgstr ""
+msgstr "Полных лет пока нет."
 
 #: src/components/ops/status-tiles.tsx
 #: src/routes/_app/admin.backups.tsx
@@ -18840,7 +18840,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "No header"
-msgstr ""
+msgstr "Без заголовка"
 
 #: src/components/history/timeline.tsx
 msgid "No history yet"
@@ -18856,7 +18856,7 @@ msgstr ""
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "No incidents"
-msgstr ""
+msgstr "Происшествий нет"
 
 #: src/components/oidc-sign-in.tsx
 msgid "No Kept account uses that sign-in yet"
@@ -18899,11 +18899,11 @@ msgstr "Без локации, {person}"
 
 #: src/components/kits/kit-section.tsx
 msgid "No longer a kit"
-msgstr ""
+msgstr "Больше не набор"
 
 #: src/components/kits/kit-section.tsx
 msgid "No longer a kit?"
-msgstr ""
+msgstr "Больше не набор?"
 
 #: src/components/notifications/notification-row.tsx
 msgid "No longer due"
@@ -19039,7 +19039,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "No purchases yet"
-msgstr ""
+msgstr "Покупок пока нет"
 
 #: src/components/vehicles/list.tsx
 msgid "No reading"
@@ -19118,7 +19118,7 @@ msgstr "Модель поиска не выбрана, поэтому поиск
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "No secret"
-msgstr ""
+msgstr "Без секрета"
 
 #: src/components/vehicles/recent-services.tsx
 #: src/components/vehicles/services-tab.tsx
@@ -19183,7 +19183,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "No things yet."
-msgstr ""
+msgstr "Вещей пока нет."
 
 #: src/assistant/threads-list.tsx
 msgid "No threads yet"
@@ -19236,7 +19236,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "No vehicles yet."
-msgstr ""
+msgstr "Транспорта пока нет."
 
 #: src/components/warranties/warranties-section.tsx
 msgid "No warranties yet"
@@ -19354,7 +19354,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Not a kit"
-msgstr ""
+msgstr "Не набор"
 
 #: src/components/import/labels.ts
 msgid "Not a price; kept in the notes."
@@ -19420,7 +19420,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "not compared with full years"
-msgstr ""
+msgstr "не сравнивается с полными годами"
 
 #: src/components/admin/oidc-status.tsx
 #: src/routes/_app/admin.backups.tsx
@@ -19799,7 +19799,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Nothing in it yet: add its parts below."
-msgstr ""
+msgstr "Пока пусто: добавьте части ниже."
 
 #: src/map/card.tsx
 msgid "Nothing in it yet."
@@ -19973,7 +19973,7 @@ msgstr ""
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Nothing yet. In the location's list, choose Select, pick the things, then Add to incident."
-msgstr ""
+msgstr "Пока ничего. В списке локации нажмите «Выбрать», отметьте вещи, затем нажмите «Добавить в происшествие»."
 
 #: src/components/home/recent-activity.tsx
 msgid "Nothing yet. What you add, move and check shows here."
@@ -21027,7 +21027,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional name and value pairs, sent in every request. For example a printer name or a label size."
-msgstr ""
+msgstr "Необязательные пары «имя и значение», которые отправляются в каждом запросе. Например, имя принтера или размер этикетки."
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "Optional, comma-separated. A filter against noise, not a security check: a From address can be forged."
@@ -21102,7 +21102,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. Sent in the header above, and used to sign every request. For Authorization, enter the whole value, for example Bearer abc123."
-msgstr ""
+msgstr "Необязательно. Отправляется в заголовке, указанном выше, и подписывает каждый запрос. Для Authorization введите значение целиком, например Bearer abc123."
 
 #: src/components/claims/claim-sheet.tsx
 msgid "Optional. Shown as \"Warranty saved you\" when the repair cost nothing."
@@ -21114,7 +21114,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Optional. The header the secret travels in, for example Authorization."
-msgstr ""
+msgstr "Необязательно. Заголовок, в котором передаётся секрет, например Authorization."
 
 #: src/routes/signin/index.tsx
 msgid "or"
@@ -21202,7 +21202,7 @@ msgstr "Запрошены другие названия для импорта"
 #. placeholder {0}: fmt.num(p.others ?? 0)
 #: src/components/insights/insights-screen.tsx
 msgid "Other places ({0})"
-msgstr ""
+msgstr "Другие места ({0})"
 
 #: src/components/ai/settings-page.tsx
 msgid "Other providers work as well: OpenAI, Anthropic, Google, OpenRouter, or your own OpenAI-compatible server. Paste their key, or choose one under Advanced."
@@ -21530,16 +21530,16 @@ msgstr "Документы: {0}"
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Parameter name {0}"
-msgstr ""
+msgstr "Имя параметра {0}"
 
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Parameter value {0}"
-msgstr ""
+msgstr "Значение параметра {0}"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Parameters"
-msgstr ""
+msgstr "Параметры"
 
 #: src/components/services/labels.ts
 msgid "Part"
@@ -21565,11 +21565,11 @@ msgstr "Частично как текст"
 #: src/components/kits/kit-section.tsx
 #: src/components/things/thing-screen.tsx
 msgid "Parts"
-msgstr ""
+msgstr "Части"
 
 #: src/components/kits/kit-section.tsx
 msgid "Parts changed"
-msgstr ""
+msgstr "Части изменены"
 
 #: src/components/lending/lend-sheet.tsx
 msgid "Parts kept elsewhere"
@@ -21582,7 +21582,7 @@ msgstr ""
 #. placeholder {0}: thing.name ?? ''
 #: src/components/kits/kit-section.tsx
 msgid "Parts of {0}"
-msgstr ""
+msgstr "Части: {0}"
 
 #: src/components/sign-in-security.household.tsx
 msgid "Passkey"
@@ -22041,7 +22041,7 @@ msgstr ""
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Pick the day it happened."
-msgstr ""
+msgstr "Выберите день, когда это случилось."
 
 #: src/components/documents/document-sheets.tsx
 msgid "Pick the day it runs out."
@@ -22319,12 +22319,12 @@ msgstr "Номер дела в полиции"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Police reference (optional)"
-msgstr ""
+msgstr "Номер дела в полиции (необязательно)"
 
 #. placeholder {0}: r.value
 #: src/components/incidents/incidents-screen.tsx
 msgid "Police: <0>{0}</0>"
-msgstr ""
+msgstr "Полиция: <0>{0}</0>"
 
 #: src/components/registries/field-list.tsx
 msgid "Policy"
@@ -22512,11 +22512,11 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print goes back to the browser's print dialog for everyone here. The saved secret is deleted."
-msgstr ""
+msgstr "Печать у всех здесь снова пойдёт через диалог печати браузера. Сохранённый секрет удаляется."
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "Print in browser instead"
-msgstr ""
+msgstr "Распечатать в браузере"
 
 #: src/components/reports/print-sheet.tsx
 msgid "Print inventory"
@@ -22537,7 +22537,7 @@ msgstr ""
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "Print label"
-msgstr ""
+msgstr "Распечатать этикетку"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/moving/move-screen.tsx
@@ -22577,7 +22577,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Print then sends the label's data (name, short code, place) to an address you run, such as a print bridge or n8n. Kept doesn't talk to the printer itself."
-msgstr ""
+msgstr "Тогда печать отправляет данные этикетки (название, короткий код, место) на ваш адрес, например в мост печати или n8n. С самим принтером Kept не общается."
 
 #: src/components/labels/pending-prompt.tsx
 msgid "Print these"
@@ -22593,7 +22593,7 @@ msgstr "Распечатать первую этикетку"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Printable characters, no space at the start or end, at most 512."
-msgstr ""
+msgstr "Печатные символы, без пробела в начале и в конце, не больше 512."
 
 #: src/components/ops/kit-download.tsx
 msgid "Printable page"
@@ -22801,19 +22801,19 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "purchases"
-msgstr ""
+msgstr "покупки"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Purchases"
-msgstr ""
+msgstr "Покупки"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Purchases per year"
-msgstr ""
+msgstr "Покупки по годам"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Purchases per year. Arrow keys move between years."
-msgstr ""
+msgstr "Покупки по годам. Стрелки переключают годы."
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Push"
@@ -22875,7 +22875,7 @@ msgstr "Положить всё в…"
 
 #: src/components/kits/kit-section.tsx
 msgid "Put back"
-msgstr ""
+msgstr "Вернуть на место"
 
 #. placeholder {0}: unitsLabel(rack, g.at.u, g.units ?? 1)
 #: src/components/places/rack.tsx
@@ -22885,7 +22885,7 @@ msgstr ""
 #. placeholder {0}: isolate(thing.name ?? '')
 #: src/components/kits/kit-section.tsx
 msgid "Put back in {0}"
-msgstr ""
+msgstr "Возвращено на место: {0}"
 
 #: src/components/places/rack.tsx
 msgid "Put down"
@@ -22893,7 +22893,7 @@ msgstr ""
 
 #: src/components/kits/kit-section.tsx
 msgid "Put it back anyway"
-msgstr ""
+msgstr "Всё равно вернуть"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Put it inside another place in {locationName}"
@@ -23446,7 +23446,7 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "Receipts you capture or add to things show up here, by the year you bought."
-msgstr ""
+msgstr "Чеки, которые вы добавляете сами или к вещам, появятся здесь по году покупки."
 
 #: src/routes/_app/paperwork.tsx
 msgid "Receipts, manuals and warranty cards added to things, and the lease or insurance added to a location or a room, all show here."
@@ -23507,7 +23507,7 @@ msgstr "Рекомендуем: Groq"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Record"
-msgstr ""
+msgstr "Записать"
 
 #: src/components/readings/log-reading-sheet.tsx
 msgid "Record and save the reading"
@@ -23519,12 +23519,12 @@ msgstr "Записать новый счётчик"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Recorded {name}"
-msgstr ""
+msgstr "Записано: {name}"
 
 #: src/components/incidents/incident-screen.tsx
 #: src/components/lending/thing-loans.tsx
 msgid "Recorded by"
-msgstr ""
+msgstr "Кто записал"
 
 #: src/components/inbox/reading-review.tsx
 msgid "Recorded the new meter"
@@ -23808,7 +23808,7 @@ msgstr "Убрать контекст страницы"
 #. placeholder {0}: i + 1
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Remove parameter {0}"
-msgstr ""
+msgstr "Убрать параметр {0}"
 
 #. placeholder {0}: fmt.num(i + 1)
 #: src/components/capture/room-tray.tsx
@@ -23822,7 +23822,7 @@ msgstr "Удалить координаты"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Remove secret"
-msgstr ""
+msgstr "Убрать секрет"
 
 #: src/routes/gallery.tsx
 msgid "Remove Selina from this home?"
@@ -23854,7 +23854,7 @@ msgstr "Удалить заправку {what} от {day}?"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Remove the label webhook?"
-msgstr ""
+msgstr "Убрать вебхук этикеток?"
 
 #. placeholder {0}: l.thing.name ?? ''
 #: src/components/things/links.tsx
@@ -23939,7 +23939,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Remove webhook"
-msgstr ""
+msgstr "Убрать вебхук"
 
 #: src/routes/gallery.tsx
 msgid "Removed"
@@ -24120,7 +24120,7 @@ msgstr "Импорт исправлен"
 #. placeholder {0}: fmt.num(r.resolved)
 #: src/components/insights/insights-screen.tsx
 msgid "Repairs resolved, {year}: {0}"
-msgstr ""
+msgstr "Завершено ремонтов, {year}: {0}"
 
 #: src/components/registries/field-list.tsx
 msgid "repeatable"
@@ -24181,7 +24181,7 @@ msgstr ""
 #: src/components/incidents/route-error.tsx
 #: src/routes/_app/reports.$kind.tsx
 msgid "Report"
-msgstr ""
+msgstr "Отчёт"
 
 #: src/components/ops/ops-words.ts
 #: src/components/ops/status-tiles.tsx
@@ -24190,7 +24190,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Requests are sent unsigned and without authentication."
-msgstr ""
+msgstr "Запросы отправляются без подписи и без аутентификации."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Require two-factor"
@@ -24683,12 +24683,12 @@ msgstr ""
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
 msgid "Running cost per month, {currency}"
-msgstr ""
+msgstr "Затраты на содержание по месяцам, {currency}"
 
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
 msgid "Running cost per month. Arrow keys move between months and categories."
-msgstr ""
+msgstr "Затраты на содержание по месяцам. Стрелки переключают месяцы и категории."
 
 #: src/routes/_app/admin.backups.tsx
 msgid "Runs"
@@ -24879,7 +24879,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Save the webhook again"
-msgstr ""
+msgstr "Сохраните вебхук снова"
 
 #: src/components/filters/views.tsx
 msgid "Save view"
@@ -24903,7 +24903,7 @@ msgstr "Сохранено"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Saved – leave empty to keep it."
-msgstr ""
+msgstr "Сохранён — оставьте поле пустым, чтобы не менять."
 
 #. placeholder {0}: name.trim()
 #: src/components/schedules/schedule-sheet.tsx
@@ -24959,7 +24959,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Saved settings need to be saved again"
-msgstr ""
+msgstr "Сохранённые настройки нужно сохранить снова"
 
 #: src/components/things/label-preview.tsx
 msgid "Saved the label image"
@@ -25381,7 +25381,7 @@ msgstr ""
 
 #: src/components/incidents/incidents-screen.tsx
 msgid "Search incidents"
-msgstr ""
+msgstr "Поиск происшествий"
 
 #: src/components/ai/labels.ts
 msgid "Search index"
@@ -25510,7 +25510,7 @@ msgstr ""
 #: src/components/kits/kit-section.tsx
 #: src/components/things/links.tsx
 msgid "Search things here"
-msgstr ""
+msgstr "Поиск вещей здесь"
 
 #: src/components/search/palette.tsx
 msgid "Search things, or jump to a place"
@@ -25585,7 +25585,7 @@ msgstr ""
 #: src/components/label-webhook/connection-settings.tsx
 msgctxt "webhook secret"
 msgid "Secret"
-msgstr ""
+msgstr "Секрет"
 
 #: src/components/ops/backup-target-form.tsx
 msgid "Secret access key"
@@ -25621,7 +25621,7 @@ msgstr "Секрет показан"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Secret saved"
-msgstr ""
+msgstr "Секрет сохранён"
 
 #: src/components/registries/field-list.tsx
 msgid "secret text"
@@ -25659,12 +25659,12 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "See all on Expiring"
-msgstr ""
+msgstr "Открыть «Истекающее»"
 
 #. placeholder {0}: fmt.num(data.more)
 #: src/components/insights/insights-screen.tsx
 msgid "See all vehicles ({0} more)"
-msgstr ""
+msgstr "Показать весь транспорт (ещё {0})"
 
 #: src/components/scan/session/summary.tsx
 msgid "See this count"
@@ -25856,7 +25856,7 @@ msgstr ""
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "Sending…"
-msgstr ""
+msgstr "Отправка…"
 
 #: src/components/things/edit-form.tsx
 msgid "Separate several with commas."
@@ -25921,7 +25921,7 @@ msgstr ""
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
 msgid "Service & parts"
-msgstr ""
+msgstr "Обслуживание и запчасти"
 
 #: src/components/registries/labels.ts
 msgid "Service centre"
@@ -26110,7 +26110,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Set up a webhook"
-msgstr ""
+msgstr "Настроить вебхук"
 
 #: src/components/sign-in-security.household.tsx
 msgid "Set up again"
@@ -26686,7 +26686,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Signature only"
-msgstr ""
+msgstr "Только подпись"
 
 #: src/routes/_app/settings.index.tsx
 msgid "Signed in {since}"
@@ -27103,11 +27103,11 @@ msgstr ""
 
 #: src/components/insights/insights-screen.tsx
 msgid "Spending on things"
-msgstr ""
+msgstr "Траты на вещи"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Spent"
-msgstr ""
+msgstr "Потрачено"
 
 #: src/components/home/insights-teaser.tsx
 msgid "Spent on things, {year} so far"
@@ -27115,11 +27115,11 @@ msgstr "Потрачено на вещи, {year} на сегодня"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Spent per year, {currency}"
-msgstr ""
+msgstr "Потрачено по годам, {currency}"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Spent per year. Arrow keys move between years."
-msgstr ""
+msgstr "Потрачено по годам. Стрелки переключают годы."
 
 #: src/components/inbox/keymap.ts
 #: src/components/places/compartments.tsx
@@ -27697,7 +27697,7 @@ msgstr ""
 #. placeholder {0}: thing.name ?? ''
 #: src/components/incidents/incident-screen.tsx
 msgid "Take {0} out of the incident"
-msgstr ""
+msgstr "Убрать {0} из происшествия"
 
 #: src/components/moving/box-screen.tsx
 msgid "Take {title} out of the move?"
@@ -27752,7 +27752,7 @@ msgstr ""
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Take out"
-msgstr ""
+msgstr "Убрать"
 
 #: src/components/tray/tray.tsx
 msgid "Take out of tray"
@@ -27986,7 +27986,7 @@ msgstr "Проверка: токенов {0}, модель <0>{1}</0>"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Test webhook"
-msgstr ""
+msgstr "Проверить вебхук"
 
 #: src/components/history/labels.ts
 msgid "Tested an AI provider"
@@ -28032,7 +28032,7 @@ msgstr ""
 #: src/components/mailin/mailbox-settings.tsx
 #: src/components/paperless/words.ts
 msgid "That address is on a private network. An instance admin can allow it in Admin → Settings."
-msgstr ""
+msgstr "Этот адрес в частной сети. Администратор сервера может разрешить его в «Администрирование → Настройки»."
 
 #: src/components/import/inspect-step.tsx
 msgid "That address is on a private network. An instance admin can allow private addresses in Admin → Settings."
@@ -28149,7 +28149,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "That name is used twice."
-msgstr ""
+msgstr "Это имя использовано дважды."
 
 #: src/routes/signin/two-factor.tsx
 msgid "That passkey couldn't confirm it's you. Use a code instead."
@@ -28625,7 +28625,7 @@ msgstr ""
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The label wasn't sent"
-msgstr ""
+msgstr "Этикетка не отправлена"
 
 #: src/components/mailin/mailbox-settings.tsx
 msgid "The last check failed"
@@ -28949,7 +28949,7 @@ msgstr "Цена за одну штуку, как записано в покуп
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "The printer didn't take the label"
-msgstr ""
+msgstr "Принтер не принял этикетку"
 
 #: src/components/labels/printer-editor.tsx
 msgid "The printer, as the household knows it."
@@ -29038,31 +29038,31 @@ msgstr ""
 #. placeholder {0}: result.status
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver answered {0}."
-msgstr ""
+msgstr "Получатель ответил {0}."
 
 #: src/components/label-webhook/words.ts
 msgid "The receiver answered {status} and refused the label."
-msgstr ""
+msgstr "Получатель ответил {status} и отклонил этикетку."
 
 #: src/components/label-webhook/words.ts
 msgid "The receiver answered with a redirect, which Kept doesn't follow. Use the address it leads to."
-msgstr ""
+msgstr "Получатель ответил перенаправлением, а Kept по ним не переходит. Укажите адрес, на который оно ведёт."
 
 #: src/components/label-webhook/words.ts
 msgid "The receiver didn't answer in time."
-msgstr ""
+msgstr "Получатель не ответил вовремя."
 
 #: src/components/label-webhook/words.ts
 msgid "The receiver didn't take the label."
-msgstr ""
+msgstr "Получатель не принял этикетку."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver didn't take the sample"
-msgstr ""
+msgstr "Получатель не принял образец"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The receiver took the sample"
-msgstr ""
+msgstr "Получатель принял образец"
 
 #: src/routes/_app/admin.status.tsx
 msgid "The recovery kit changed since you downloaded it"
@@ -29111,11 +29111,11 @@ msgstr "То же, что строка {row}, поэтому пропущено.
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The saved secret is removed"
-msgstr ""
+msgstr "Сохранённый секрет удалён"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The saved webhook can't be read, either because it no longer matches its sealed copy or because this server's secret key changed, so Print can't send. Fill it in again and save to repair it, or remove it. The saved secret and parameters are not kept: enter them again."
-msgstr ""
+msgstr "Сохранённый вебхук не читается: он больше не совпадает со своей запечатанной копией или сменился секретный ключ этого сервера, поэтому печать не может ничего отправить. Заполните его заново и сохраните, чтобы исправить, или уберите. Сохранённые секрет и параметры не остаются: введите их снова."
 
 #: src/components/scan/scanner-view.tsx
 msgid "The scanner didn't start."
@@ -29123,15 +29123,15 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret field was emptied: enter the secret again."
-msgstr ""
+msgstr "Поле секрета очищено: введите секрет снова."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret is removed when you save."
-msgstr ""
+msgstr "Секрет удалится, когда вы сохраните."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The secret is sent in clear text"
-msgstr ""
+msgstr "Секрет передаётся открытым текстом"
 
 #: src/components/import/kept-choices.tsx
 msgid "The secrets will be imported"
@@ -29207,7 +29207,7 @@ msgstr "Проверка не запустилась"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "The test sends a real sample label to the saved address. The receiver may really print a label."
-msgstr ""
+msgstr "Проверка отправляет на сохранённый адрес настоящий образец этикетки. Получатель может действительно её распечатать."
 
 #: src/components/lending/polite-reminder.ts
 msgid "the thing"
@@ -29223,7 +29223,7 @@ msgstr ""
 
 #: src/components/incidents/incident-screen.tsx
 msgid "The things stay as they are; only the incident and its references go. You can undo this for 7 days from the history."
-msgstr ""
+msgstr "Вещи остаются как есть; удаляются только происшествие и его номера дел. Отменить это можно в истории в течение 7 дней."
 
 #: src/components/paperless/documents.tsx
 msgid "The titles below are as Kept last saw them."
@@ -29507,7 +29507,7 @@ msgstr ""
 #: src/components/places/offline-pages.tsx
 #: src/components/sheet/sheet-view.tsx
 msgid "Things in {name}"
-msgstr ""
+msgstr "Вещи: {name}"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Things in the same location, by brand and model or by name."
@@ -29609,7 +29609,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "This address starts with http://, so anyone on the network path can read the secret and the label data. Use an https:// address if the receiver offers one."
-msgstr ""
+msgstr "Этот адрес начинается с http://, поэтому секрет и данные этикетки может прочитать любой на пути в сети. Используйте адрес https://, если он есть у получателя."
 
 #: src/components/import/archive-step.tsx
 msgid "This archive is too large to import."
@@ -30230,7 +30230,7 @@ msgstr ""
 
 #: src/components/label-webhook/print-dialog.tsx
 msgid "To the printer"
-msgstr ""
+msgstr "На принтер"
 
 #: src/components/places/compartments.tsx
 msgid "To the right"
@@ -30376,7 +30376,7 @@ msgstr "Убрано с плана: {name}"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "Took {what} out of {name}"
-msgstr ""
+msgstr "Убрано: {what} ({name})"
 
 #: src/components/tags/editors.tsx
 #: src/components/tags/tag-page.tsx
@@ -30453,7 +30453,7 @@ msgstr "Итого <0>{0} {1}</0>"
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
 msgid "Total, {period}"
-msgstr ""
+msgstr "Всего, {period}"
 
 #: src/components/money/exchange-rates.tsx
 msgid "Totals from that day use the rate before it, or show per currency."
@@ -30967,7 +30967,7 @@ msgstr "В разделе «Заголовки» добавьте эти два:
 
 #: src/components/insights/insights-screen.tsx
 msgid "Under warranty"
-msgstr ""
+msgstr "На гарантии"
 
 #: src/components/history/labels.ts
 msgid "Undid a capture"
@@ -31683,7 +31683,7 @@ msgstr "Стоимость"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Value by place"
-msgstr ""
+msgstr "Стоимость по местам"
 
 #: src/components/home/insights-teaser.tsx
 msgid "Value of what you own"
@@ -31698,7 +31698,7 @@ msgstr "Дата оценки"
 #. placeholder {1}: fmt.num(l.things)
 #: src/components/insights/insights-screen.tsx
 msgid "Valued: {0} of {1} things"
-msgstr ""
+msgstr "Оценено вещей: {0} из {1}"
 
 #: src/components/reports/insurance-report.tsx
 msgid "Values are the latest on or before this day."
@@ -31711,11 +31711,11 @@ msgstr "Значения: {column}"
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/list.tsx
 msgid "Vehicle"
-msgstr ""
+msgstr "Транспорт"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Vehicle costs"
-msgstr ""
+msgstr "Затраты на транспорт"
 
 #: src/components/inbox/labels.ts
 msgid "vehicle document"
@@ -31910,7 +31910,7 @@ msgstr "Ждём провайдера ИИ. <0>Подключите его в Н
 #. placeholder {0}: fmt.dateTime(room.pausedUntil)
 #: src/components/inbox/room-review.tsx
 msgid "Waiting for the AI budget until {0}."
-msgstr ""
+msgstr "Ждём бюджета ИИ до {0}."
 
 #: src/components/ai/extraction-status.tsx
 #: src/components/inbox/inbox-list.tsx
@@ -32045,11 +32045,11 @@ msgstr "Контакт по гарантии:"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Warranty coverage"
-msgstr ""
+msgstr "Гарантийное покрытие"
 
 #: src/components/inbox/labels.ts
 msgid "warranty end"
-msgstr ""
+msgstr "окончание гарантии"
 
 #: src/components/sheet/labels.ts
 msgid "Warranty ends"
@@ -32153,7 +32153,7 @@ msgstr "Вебхук добавлен"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Webhook address"
-msgstr ""
+msgstr "Адрес вебхука"
 
 #: src/components/history/labels.ts
 msgid "Webhook changed"
@@ -32226,7 +32226,7 @@ msgstr ""
 #. placeholder {0}: line.description
 #: src/components/inbox/receipt-review.tsx
 msgid "What {0} is"
-msgstr ""
+msgstr "Что такое {0}"
 
 #: src/components/lending/person-loans.tsx
 msgid "What {name} has from us"
@@ -32263,7 +32263,7 @@ msgstr ""
 #: src/components/incidents/incident-sheet.tsx
 #: src/components/lending/return-sheet.tsx
 msgid "What happened"
-msgstr ""
+msgstr "Что случилось"
 
 #: src/components/things/lifecycle-sheet.tsx
 msgid "What happened to it"
@@ -32297,7 +32297,7 @@ msgstr "Что отправляется провайдеру"
 
 #: src/components/incidents/incident-screen.tsx
 msgid "What it affected"
-msgstr ""
+msgstr "Что пострадало"
 
 #: src/components/import/archive-run.tsx
 msgid "What it already imported stays; nothing is made twice."
@@ -32314,7 +32314,7 @@ msgstr "Что он может"
 
 #: src/components/inbox/labels.ts
 msgid "What it changed no longer exists."
-msgstr ""
+msgstr "То, что оно меняло, больше не существует."
 
 #: src/components/import/archive-run.tsx
 msgid "What it imported before stopping stays in <0>{name}</0>."
@@ -32600,7 +32600,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "Where it was going was trashed in the meantime."
-msgstr ""
+msgstr "Место, куда это направлялось, тем временем попало в корзину."
 
 #: src/routes/_app/trash.tsx
 msgid "Where it was is still in the trash, so it's in the Unplaced area now."
@@ -32612,7 +32612,7 @@ msgstr ""
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Where Kept sends the label. For example https://labels.example.com/print."
-msgstr ""
+msgstr "Куда Kept отправляет этикетку. Например, https://labels.example.com/print."
 
 #: src/components/admin/embeddings-source.tsx
 msgid "Where meaning comes from"
@@ -32666,11 +32666,11 @@ msgstr ""
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Which one stays"
-msgstr ""
+msgstr "Какая останется"
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Which one stays?"
-msgstr ""
+msgstr "Какая останется?"
 
 #: src/components/capture/room-grid.tsx
 msgid "Which room are you in?"
@@ -32735,7 +32735,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Whose"
-msgstr ""
+msgstr "Чьи"
 
 #: src/components/ai/usage-page.tsx
 msgid "Whose usage"
@@ -32768,11 +32768,11 @@ msgstr ""
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Will be confirmed when you accept"
-msgstr ""
+msgstr "Будет подтверждено, когда вы примете"
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Will be left out when you accept"
-msgstr ""
+msgstr "Будет пропущено, когда вы примете"
 
 #. placeholder {0}: g.person
 #. placeholder {1}: n(g.things.length)
@@ -32811,13 +32811,13 @@ msgstr ""
 #: src/components/lending/person-loans.tsx
 #: src/components/lending/thing-loans.tsx
 msgid "with <0>{0}</0>"
-msgstr ""
+msgstr "(<0>{0}</0>)"
 
 #. placeholder {0}: kit.lent.person
 #. placeholder {1}: fmt.day(kit.lent.since)
 #: src/components/kits/kit-section.tsx
 msgid "With <0>{0}</0> since {1}"
-msgstr ""
+msgstr "Одолжено: <0>{0}</0>, с {1}"
 
 #: src/components/history/labels.ts
 msgid "With photos"
@@ -32833,7 +32833,7 @@ msgstr "с секретами"
 
 #: src/components/kits/kit-section.tsx
 msgid "With someone"
-msgstr ""
+msgstr "У кого-то"
 
 #: src/components/location-position.tsx
 msgid "With Suggest where I am on, Capture picks this location when you're here. Your phone's position is compared on the phone and never sent. Only owners and admins see this."
@@ -32845,7 +32845,7 @@ msgstr "с PDF-описью"
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Without a header name, the secret only signs the request (Kept-Signature). It is not sent as a header."
-msgstr ""
+msgstr "Без имени заголовка секрет только подписывает запрос (Kept-Signature). В заголовке он не отправляется."
 
 #: src/components/home/checklist.tsx
 msgid "Without it, Kept sends no sign-in links, password resets, email invites or reminders."
@@ -32919,7 +32919,7 @@ msgstr "Неверный PIN-код."
 
 #: src/components/insights/insights-screen.tsx
 msgid "Year"
-msgstr ""
+msgstr "Год"
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "Year first"
@@ -32951,7 +32951,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Yesterday"
-msgstr ""
+msgstr "Вчера"
 
 #: src/components/history/timeline.tsx
 #: src/components/ops/backup-runs.tsx
@@ -32965,7 +32965,7 @@ msgstr "Вы"
 #. placeholder {0}: nearby.name
 #: src/components/inbox/receipt-review.tsx
 msgid "You already have <0>{0}</0>."
-msgstr ""
+msgstr "У вас уже есть <0>{0}</0>."
 
 #: src/components/delete-account.tsx
 msgid "You asked for it, with your own location and everything in it. Until then nothing else in Kept opens. Keep the account to go back to it as it was."
@@ -32990,7 +32990,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "You can no longer change things there."
-msgstr ""
+msgstr "Вы больше не можете там ничего менять."
 
 #: src/components/things/trash.tsx
 msgid "You can restore it from Trash for 30 days."
@@ -33006,7 +33006,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "You can view your locations but not change them, so there is nothing here for you to review."
-msgstr ""
+msgstr "Вы можете просматривать свои локации, но не менять их, поэтому проверять здесь вам нечего."
 
 #: src/components/things/move-scan.tsx
 msgid "You can't move things into that location."
@@ -33066,7 +33066,7 @@ msgstr "Вы входите как <0>{current}</0>. Чтобы изменить
 
 #: src/components/inbox/labels.ts
 msgid "You were removed from that location."
-msgstr ""
+msgstr "Вас убрали из этой локации."
 
 #: src/components/sign-in-methods.tsx
 msgid "You won't be able to sign in with {name} until you link it again. Your password and passkeys still work."
