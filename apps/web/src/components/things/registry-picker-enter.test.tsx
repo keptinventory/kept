@@ -16,8 +16,23 @@ afterEach(() => {
 const ACCOUNT = 'acct-1';
 const brands = ['Brennan Audio', 'Bosch', 'Samsung'].map((name, i) => ({ id: `b${i}`, name }));
 
-async function renderBrand() {
-  const fetch = vi.fn(async () => new Response('{}', { status: 500 }));
+async function renderBrand(extra: { id: string; name: string }[] = []) {
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input), 'http://localhost');
+    if ((init?.method ?? 'GET') === 'POST') {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { name?: string };
+      return new Response(JSON.stringify({ item: { id: 'b-new', name: body.name ?? 'New' } }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+    const all = q ? [...brands, ...extra].filter((b) => b.name.toLowerCase().includes(q)) : brands;
+    return new Response(JSON.stringify({ items: all }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
   vi.stubGlobal('fetch', fetch);
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
@@ -83,5 +98,23 @@ describe('Enter in the Brand picker', () => {
     await user.keyboard('Marantz');
     await user.click(screen.getByRole('option', { name: 'Add “Marantz”' }));
     expect(posts(fetch)).toHaveLength(1);
+  });
+
+  it('picks a brand that only server search returns', async () => {
+    const { user, onChange, box } = await renderBrand([{ id: 'b201', name: 'Zebra Electronics' }]);
+    await user.click(box);
+    await user.keyboard('Zebra');
+    await user.click(await screen.findByRole('option', { name: 'Zebra Electronics' }));
+    expect(onChange).toHaveBeenLastCalledWith('b201');
+    expect(box).toHaveValue('Zebra Electronics');
+  });
+
+  it('keeps a newly added brand selected when the refetched list omits it', async () => {
+    const { user, onChange, box } = await renderBrand();
+    await user.click(box);
+    await user.keyboard('Zylophone Labs');
+    await user.click(screen.getByRole('option', { name: 'Add “Zylophone Labs”' }));
+    expect(onChange).toHaveBeenLastCalledWith('b-new');
+    expect(box).toHaveValue('Zylophone Labs');
   });
 });
