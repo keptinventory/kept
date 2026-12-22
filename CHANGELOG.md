@@ -3,6 +3,64 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.16 (2026-12-22)
+
+### Highlights
+
+- **Compartments for furniture you already have, and a new layout later.** A place you already have can take compartments from a template, and keeps its name, codes and contents (#436). Later, add or take out rows, columns, shelves or drawers, or turn shelves into drawers, with a preview first. Compartments that stay keep their codes and labels unless you renumber; what was in one that goes moves to the furniture or to a compartment you choose; one Undo puts it back (#744). A trashed place frees its codes, and its compartments', for something new at once; Restore and Undo take each back unless something else has it by then (#743).
+  <!-- whats-new ![places](compartments.mp4) -->
+- **Notes in Markdown.** A thing's notes show headings, lists, tables, links, bold and code, and the Notes field has Write and Preview. HTML stays text, a link says where it goes, and a picture in a note is never loaded (#613).
+  <!-- whats-new ![notes](notes.webp) -->
+- **Drag things onto a place, and floors in your order.** On a list, drag a thing onto a place or a box in the place tree to move it there; with Select on, every ticked thing goes. It is the same move as the picker, with Undo (#545). A location's floors keep the order you give them, by a drag or the up and down arrows, and the map stacks them that way (#694).
+  <!-- whats-new ![things](drag.mp4) -->
+- **Smaller things and fixes.** Kept speaks Polish, in the app, its e-mails and reports, and its docs (#726, #748). A fuel fill can be edited, not only removed (#740). With numbering on, own codes show the right next number (#761). The Admin tab with the instance settings is called Settings. "Print the place" can be turned off when printing, for a label with the name alone (#695). In AI apps, `log_fuel` takes the station, when the fill happened, a missed fill before it and a note, as the app's form does (#745, #746). Dates from another year show the year everywhere in the app. German calls a thing a Gegenstand everywhere (#698). A place that becomes a floor goes after the other floors (#734). Drafts from a connection keep their Inbox item through an export and import, stay off the agenda and Home's counts, and their card shows what Accept takes (#730). Every Home count leaves drafts out. A connected app can write notes as long as the app's, 5,000 characters. With a label webhook, a thing's label preview shows the place the webhook sends. Undoing a place's trash keeps the floors in order (#742). A list's search box keeps the keyboard while its results change, on a phone too (#729). Discarding the receipt of a purchase that is already confirmed says its photos stay, and closes the currency question from the same read (#728). Change the address of a saved Paperless, mailbox or AI connection, and Kept asks for its token, password or key again (#781). In the Home Assistant app, reports and other PDFs are made again, and a floor plan can be read from a PDF (#778). A drawer or shelf moved into other furniture no longer locks its layout; if a piece already says its compartments no longer fill its grid, move the one that doesn't belong out and back in (#756).
+
+### Features
+
+- **web:** a fuel fill can be edited (#760, closes #740) (055eead)
+- **places:** add compartments to an existing place (#759) (089d1f8)
+- **mcp:** log_fuel takes the station, the time of the fill and a missed fill (#747, closes #745, #746, reported by @Freak4365 and @DUC750) (9ebde66)
+- **places:** change a piece of furniture's layout (#744) (f0b0e50)
+- **web:** a thing's notes render Markdown, with a preview while editing (#737, closes #613) (b906970)
+- reorder floors, and drag to reorder places (#713, closes #694, reported by @itsjakobx) (b899346)
+- **web:** drag things onto a place in the tree (#701, closes #545, reported by @strausmann) (41e3d35)
+- **web:** print labels without the place (#710, closes #695, reported by @itsjakobx) (0036bcb)
+
+### Fixes
+
+- **security:** ask for a saved secret again when its destination changes (#781) (ad6cf04)
+- **ha:** PDFs work in the Home Assistant app (#779, closes #778, reported by @valentindotxyz) (602e644)
+- release review for 1.14.16 (undo keeps a kept reading, layout undo frees codes, translated compartment errors) (#775) (bc38529)
+- **i18n:** paths to Admin → Settings and the other admin tabs use the app's own words (#774) (7130e13)
+- follow-ups to adding compartments and editing a fill (#764) (63046b0)
+- **web:** the Admin tab with the instance settings is called Settings (#763) (bf16068)
+- **codes:** the next number is the counter plus one (#762, closes #761, reported by @gereon) (ae4dff2)
+- release review for 1.14.16 (a trashed compartment restores without landing on another, numbering after it, docs) (#756) (75dda89)
+- **inbox:** discarding the receipt of a confirmed purchase says the photos stay and closes its currency question (#755, closes #728) (56e429c)
+- **places:** a trashed place frees its codes; Restore takes them back (#743) (e6d5dd4)
+- **web:** a list's search box keeps the keyboard as its results change (#729) (8b02f10)
+- release review for 1.14.16 (a link names its real site, drafts out of every Home count, precache room) (#742) (8662eb4)
+- drafts from a connection survive an export, stay off the agenda and Home counts, and show what Accept takes (#738, closes #730) (069e521)
+- a place that becomes a floor at the top goes last, like a new floor (#736, closes #734) (35834a8)
+- **i18n:** German calls a thing a Gegenstand everywhere (#698) (95a3222)
+
+### Translations
+
+- add Polish (pl) translation (#726) (7af05e1)
+
+### Documentation
+
+- Kept's docs in Polish (#748) (ede70b6)
+- point to the private-addresses switch under Admin → Settings (#758) (40a97f4)
+- **de:** align the webhooks page with the app's German wording (#757) (455d42a)
+- the place and floor order uses arrows, not Move up and Move down buttons (#749) (d41fd6c)
+- release review fixes for 1.14.16 (German Kiste, connected apps, label webhook, drafts in counts) (#741) (dad60a2)
+- **release:** the 1.14.15 record (#733) (e6bcc00)
+
+### Contributors
+
+@cDurham, @Freak4365, @ibrahimroshdy, @JakubHAMx, @strausmann
+
 ## 1.14.15 (2026-12-12)
 
 ### Highlights
