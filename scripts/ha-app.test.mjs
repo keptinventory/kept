@@ -90,6 +90,62 @@ describe('the Dockerfile', () => {
   });
 });
 
+// homeassistant/kept/apparmor.txt (#778): a native module is mapped as code, which `/app/** r` alone
+// refuses, so each one Kept ships needs a rule with `m`. Both CPU types are checked here; the smoke
+// test (scripts/smoke-ha-image.sh) loads every module in the image with the profile enforced.
+describe('the AppArmor profile', () => {
+  const profile = readFileSync(
+    new URL('../homeassistant/kept/apparmor.txt', import.meta.url),
+    'utf8',
+  );
+  const lock = readFileSync(new URL('../pnpm-lock.yaml', import.meta.url), 'utf8');
+
+  /** An AppArmor path as a regular expression: `**` crosses folders, `*` doesn't, `{a,b}` is either. */
+  const matcher = (glob) =>
+    new RegExp(
+      `^${glob
+        .replace(/[.+^$()|[\]\\]/g, '\\$&')
+        .replace(/\{([^}]*)\}/g, (_, names) => `(?:${names.replaceAll(',', '|')})`)
+        .replace(/\*\*|\*/g, (stars) => (stars === '**' ? '.*' : '[^/]*'))}$`,
+    );
+  const mapped = [...profile.matchAll(/^ {2}"?(\/[^"\s]+)"? [rwlk]*m[rwlk]*,$/gm)].map((m) =>
+    matcher(m[1]),
+  );
+
+  it.each([
+    ['photos', '@img/sharp-linux-%', (cpu, version) => `lib/sharp-linux-${cpu}-${version}.node`],
+    ['photos (libvips)', '@img/sharp-libvips-linux-%', () => 'lib/libvips-cpp.so.8.18.7'],
+    [
+      'reports and other PDFs',
+      '@myriaddreamin/typst-ts-node-compiler-linux-%-gnu',
+      (cpu) => `typst-ts-node-compiler.linux-${cpu}-gnu.node`,
+    ],
+    ['pictures of PDFs', '@napi-rs/canvas-linux-%-gnu', (cpu) => `skia.linux-${cpu}-gnu.node`],
+  ])('lets Kept load the library for %s', (_, name, file) => {
+    for (const cpu of ['x64', 'arm64']) {
+      const pkg = name.replace('%', cpu);
+      const version = new RegExp(`^ {2}'${pkg}@([^']+)':$`, 'm').exec(lock)?.[1];
+      expect(version, `${pkg} is in the lockfile`).toBeTruthy();
+      const path = `/app/node_modules/.pnpm/${pkg.replace('/', '+')}@${version}/node_modules/${pkg}/${file(cpu, version)}`;
+      expect(
+        mapped.some((rule) => rule.test(path)),
+        path,
+      ).toBe(true);
+    }
+  });
+
+  it('lets nothing else in /app be mapped as code', () => {
+    for (const path of [
+      '/app/apps/server/dist/main.js',
+      '/app/node_modules/.pnpm/zod@4.6.6/node_modules/zod/x.node',
+    ])
+      expect(
+        mapped.some((rule) => rule.test(path)),
+        path,
+      ).toBe(false);
+  });
+});
+
 // docker/ha/kept-ha-start: what Postgres starts with (D272). Postgres's processes never inherit a
 // secret the app's options put in the environment, and it asks for no huge pages: an anonymous
 // MAP_HUGETLB attempt is what AppArmor logged as a mapping named "/" (homeassistant/kept/apparmor.txt).
