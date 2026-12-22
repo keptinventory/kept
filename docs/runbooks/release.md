@@ -150,7 +150,9 @@ and the docs site's `install/home-assistant.md`.
 
 The app's AppArmor profile (`homeassistant/kept/apparmor.txt`) is enforced (since 1.14.3, after a
 Home Assistant OS VM run with zero denials through setup, backups, an uninstall and restore, a
-reboot, updates and photo uploads). A change that adds a feature touching files, processes or
+reboot, updates and photo uploads). CI and the release smoke load every native module and make a PDF
+under it on both CPU types (`scripts/smoke-ha-image.sh`, #778); the start script, Postgres and the
+backup run under it on Home Assistant OS only. A change that adds a feature touching files, processes or
 capabilities is checked the same way before release: `journalctl _TRANSPORT="audit" -g
 'apparmor="DENIED"'` empty for the app's profile. A denial is a missing rule: add the narrowest one
 and run again.
