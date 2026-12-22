@@ -51,6 +51,11 @@ profile kept flags=(attach_disconnected,mediate_deleted) {
   # Quoted, so no "@" is read as the start of a variable (@{...}).
   "/app/node_modules/.pnpm/@img+sharp-linux-{arm64,x64}@*/node_modules/@img/sharp-linux-{arm64,x64}/lib/*.node" mr,
   "/app/node_modules/.pnpm/@img+sharp-libvips-linux-{arm64,x64}@*/node_modules/@img/sharp-libvips-linux-{arm64,x64}/lib/lib*.so*" mr,
+  # The other two native modules Kept ships (#778): Typst, which makes every PDF, and the canvas a
+  # PDF's first page is drawn on. The complain run made no PDF, so it never logged them; the image's
+  # smoke test (scripts/smoke-ha-image.sh) now loads every module with this profile enforced.
+  "/app/node_modules/.pnpm/@myriaddreamin+typst-ts-node-compiler-linux-{arm64,x64}-gnu@*/node_modules/@myriaddreamin/typst-ts-node-compiler-linux-{arm64,x64}-gnu/*.node" mr,
+  "/app/node_modules/.pnpm/@napi-rs+canvas-linux-{arm64,x64}-gnu@*/node_modules/@napi-rs/canvas-linux-{arm64,x64}-gnu/*.node" mr,
 
   # Read-only: the app, the system, Home Assistant's certificates.
   /app/** r,

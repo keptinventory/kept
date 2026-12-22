@@ -368,10 +368,15 @@ if (!/^kept-ha-smoke-\S+ \(enforce\)$/.test(confinement)) fail(`not confined: ${
 
 // Every native module the image ships, so a new one the profile has no rule for fails here too.
 const store = '/app/node_modules/.pnpm';
-const modules = fs
-  .readdirSync(store, { recursive: true })
-  .filter((p) => p.endsWith('.node'))
-  .map((p) => path.join(store, p));
+// pnpm links a package from several folders: each file counts once.
+const modules = [
+  ...new Set(
+    fs
+      .readdirSync(store, { recursive: true })
+      .filter((p) => p.endsWith('.node'))
+      .map((p) => fs.realpathSync(path.join(store, p))),
+  ),
+];
 if (modules.length < 3) fail(`only ${modules.length} native modules found: ${modules}`);
 const refused = [];
 for (const file of modules) {
