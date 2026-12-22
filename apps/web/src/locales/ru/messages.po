@@ -62,11 +62,11 @@ msgstr ""
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
-msgstr ""
+msgstr "«<0>{0}</0>» может означать разные валюты. Какая это была?"
 
 #: src/components/inbox/currency-item.tsx
 msgid "“$” alone can mean US or Canadian dollars. Which was it?"
-msgstr ""
+msgstr "«$» может означать доллары США или Канады. Какие это были?"
 
 #: src/components/ai/labels.ts
 msgid "\"Test connection\""
@@ -108,7 +108,7 @@ msgstr "(по умолчанию)"
 
 #: src/components/inbox/reading-review.tsx
 msgid "(this one)"
-msgstr ""
+msgstr "(это)"
 
 #. placeholder {0}: picked.size
 #: src/components/paperless/picker.tsx
@@ -135,7 +135,7 @@ msgstr "{0, plural, one {# вызов ИИ} few {# вызова ИИ} many {# в
 #. placeholder {0}: room.already.length
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {# already in Kept} other {# already in Kept}}"
-msgstr ""
+msgstr "{0, plural, one {# уже в Kept} few {# уже в Kept} many {# уже в Kept} other {# уже в Kept}}"
 
 #. placeholder {0}: packed.length
 #: src/components/moving/move-screen.tsx
@@ -285,7 +285,7 @@ msgstr ""
 #. placeholder {0}: r.lines.length
 #: src/components/inbox/receipt-review.tsx
 msgid "{0, plural, one {# line} other {# lines}}"
-msgstr ""
+msgstr "{0, plural, one {# строка} few {# строки} many {# строк} other {# строки}}"
 
 #. placeholder {0}: c.links
 #: src/components/paperless/connection-settings.tsx
@@ -320,7 +320,7 @@ msgstr ""
 #. placeholder {0}: room.drafts.made
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {# new thing to review below} other {# new things to review below}}"
-msgstr ""
+msgstr "{0, plural, one {# новая вещь на проверку ниже} few {# новые вещи на проверку ниже} many {# новых вещей на проверку ниже} other {# новой вещи на проверку ниже}}"
 
 #. placeholder {0}: cmp.newThings.length
 #: src/components/counts/count-page.tsx
@@ -365,7 +365,7 @@ msgstr "{0, plural, one {# фото получает название} few {# ф
 #. placeholder {0}: todo.length
 #: src/components/inbox/inbox-list.tsx
 msgid "{0, plural, one {# photo was captured before AI was connected, so it has no name yet.} other {# photos were captured before AI was connected, so they have no names yet.}}"
-msgstr ""
+msgstr "{0, plural, one {# фото добавлено до подключения ИИ, поэтому пока без названия.} few {# фото добавлены до подключения ИИ, поэтому пока без названий.} many {# фото добавлено до подключения ИИ, поэтому пока без названий.} other {# фото добавлено до подключения ИИ, поэтому пока без названий.}}"
 
 #. placeholder {0}: o.photos
 #. placeholder {0}: report.photoCount
@@ -377,7 +377,7 @@ msgstr "{0, plural, one {# фото} few {# фото} many {# фото} other {#
 #. placeholder {0}: room.places.length
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {# piece of furniture to add as a place} other {# pieces of furniture to add as places}}"
-msgstr ""
+msgstr "{0, plural, one {# предмет мебели можно добавить как место} few {# предмета мебели можно добавить как места} many {# предметов мебели можно добавить как места} other {# предмета мебели можно добавить как места}}"
 
 #. placeholder {0}: c.places ?? 0
 #. placeholder {0}: counts.places
@@ -494,7 +494,7 @@ msgstr "{0, plural, =1 {в месяц, за последний месяц} one {
 #. placeholder {0}: proposed.length
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {Add # place} other {Add all # places}}"
-msgstr ""
+msgstr "{0, plural, one {Добавить # место} few {Добавить все # места} many {Добавить все # мест} other {Добавить все # места}}"
 
 #. placeholder {0}: addCount(review)
 #: src/map/map-view.tsx
@@ -504,7 +504,7 @@ msgstr ""
 #. placeholder {0}: r.placeIds.length
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {Added # place} other {Added # places}}"
-msgstr ""
+msgstr "{0, plural, one {Добавлено # место} few {Добавлено # места} many {Добавлено # мест} other {Добавлено # места}}"
 
 #. placeholder {0}: thingIds.length
 #: src/components/incidents/incident-sheet.tsx
@@ -628,12 +628,12 @@ msgstr "{0, plural, one {Снова сделать обычным # тип} few 
 #. placeholder {0}: ticked.size
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {Mark # seen} other {Mark # seen}}"
-msgstr ""
+msgstr "{0, plural, one {Отметить # вещь увиденной} few {Отметить # вещи увиденными} many {Отметить # вещей увиденными} other {Отметить # вещи увиденными}}"
 
 #. placeholder {0}: ticked.size
 #: src/components/inbox/room-review.tsx
 msgid "{0, plural, one {Marked # thing seen} other {Marked # things seen}}"
-msgstr ""
+msgstr "{0, plural, one {# вещь отмечена увиденной} few {# вещи отмечены увиденными} many {# вещей отмечено увиденными} other {# вещи отмечено увиденными}}"
 
 #. placeholder {0}: ids.length
 #. placeholder {0}: thingIds.length
@@ -666,7 +666,7 @@ msgstr ""
 #. placeholder {0}: todo.length
 #: src/components/inbox/inbox-list.tsx
 msgid "{0, plural, one {Name # unnamed photo} other {Name # unnamed photos}}"
-msgstr ""
+msgstr "{0, plural, one {Назвать # фото без названия} few {Назвать # фото без названия} many {Назвать # фото без названия} other {Назвать # фото без названия}}"
 
 #. placeholder {0}: s.legacyCodes
 #: src/components/import/entity-report.tsx
@@ -778,7 +778,7 @@ msgstr ""
 #. placeholder {0}: counts.everyone
 #: src/components/inbox/inbox-list.tsx
 msgid "{0, plural, one {Show everyone's (#)} other {Show everyone's (#)}}"
-msgstr ""
+msgstr "{0, plural, one {Показать все (#)} few {Показать все (#)} many {Показать все (#)} other {Показать все (#)}}"
 
 #. placeholder {0}: c.tags
 #: src/components/import/inspect-step.tsx
@@ -840,21 +840,21 @@ msgstr ""
 #. placeholder {0}: num(r.value)
 #: src/components/inbox/reading-review.tsx
 msgid "{0} {unit} doesn't fit the readings around it"
-msgstr ""
+msgstr "{0} {unit} не сходится с соседними показаниями"
 
 #. placeholder {0}: num(r.value)
 #. placeholder {1}: num(after.value)
 #. placeholder {2}: fmt.day(after.takenAt)
 #: src/components/inbox/reading-review.tsx
 msgid "{0} {unit} is higher than {1} on {2}"
-msgstr ""
+msgstr "{0} {unit} больше, чем {1} ({2})"
 
 #. placeholder {0}: num(r.value)
 #. placeholder {1}: num(before.value)
 #. placeholder {2}: fmt.day(before.takenAt)
 #: src/components/inbox/reading-review.tsx
 msgid "{0} {unit} is lower than {1} on {2}"
-msgstr ""
+msgstr "{0} {unit} меньше, чем {1} ({2})"
 
 #. placeholder {0}: fmt.num(p.quantity)
 #: src/components/things/purchase-section.tsx
@@ -901,7 +901,7 @@ msgstr ""
 #. placeholder {0}: fmt.num(failed)
 #: src/components/inbox/bulk-bar.tsx
 msgid "{0} couldn't be changed"
-msgstr ""
+msgstr "Не удалось изменить: {0}"
 
 #. placeholder {0}: rule.message
 #: src/components/codes/own-codes.tsx
@@ -1530,7 +1530,7 @@ msgstr "{count} ×"
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "{count} drafts"
-msgstr ""
+msgstr "черновики ({count})"
 
 #: src/components/home/location-card.tsx
 msgid "{count} due"
@@ -1819,7 +1819,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "{links, plural, one {Accept the receipt and # link} other {Accept the receipt and # links}}"
-msgstr ""
+msgstr "{links, plural, one {Принять чек и # привязку} few {Принять чек и # привязки} many {Принять чек и # привязок} other {Принять чек и # привязки}}"
 
 #: src/components/notifications/settings/calendar.tsx
 msgid "{MAX_CALENDAR_FEEDS, plural, one {# link is the most. Revoke one to make another.} other {# links are the most. Revoke one to make another.}}"
@@ -1937,7 +1937,7 @@ msgstr "{n, plural, one {# показание ждёт проверки} few {# 
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "{n, plural, one {# selected} other {# selected}}"
-msgstr ""
+msgstr "{n, plural, one {Выбрано: #} few {Выбрано: #} many {Выбрано: #} other {Выбрано: #}}"
 
 #: src/map/card.tsx
 msgid "{n, plural, one {# thing inside} other {# things inside}}"
@@ -1983,7 +1983,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "{n, plural, one {Naming # photo} other {Naming # photos}}"
-msgstr ""
+msgstr "{n, plural, one {Подбираются названия: # фото} few {Подбираются названия: # фото} many {Подбираются названия: # фото} other {Подбираются названия: # фото}}"
 
 #: src/components/things/selection-bar.tsx
 msgid "{n, plural, one {Picked up # thing} other {Picked up # things}}"
@@ -2023,7 +2023,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "{n} lines to link"
-msgstr ""
+msgstr "Строк к привязке: {n}"
 
 #: src/components/import/homebox-choices.tsx
 msgid "{n} of {of} as boxes"
@@ -2187,7 +2187,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "{objects, plural, one {Photo {photo}: # thing} other {Photo {photo}: # things}}"
-msgstr ""
+msgstr "{objects, plural, one {Фото {photo}: # вещь} few {Фото {photo}: # вещи} many {Фото {photo}: # вещей} other {Фото {photo}: # вещи}}"
 
 #: src/components/labels/batch-builder.tsx
 msgid "{other, plural, one {# can't be labelled here: it is in the trash or in another location.} other {# can't be labelled here: they are in the trash or in another location.}}"
@@ -2257,7 +2257,7 @@ msgstr "{price} за {unit}"
 #. placeholder {0}: clock(wait.until)
 #: src/components/inbox/item-card.tsx
 msgid "{provider} isn't answering, retrying at {0}"
-msgstr ""
+msgstr "{provider} не отвечает, повтор в {0}"
 
 #: src/components/ai/status-line.tsx
 msgid "{provider} isn't answering, retrying at {at}"
@@ -2265,7 +2265,7 @@ msgstr "{provider} не отвечает, повтор в {at}"
 
 #: src/components/inbox/item-card.tsx
 msgid "{provider} rejected the key. Replace it in AI settings"
-msgstr ""
+msgstr "{provider}: ключ отклонён. Замените его в настройках ИИ"
 
 #: src/components/ai/status-line.tsx
 msgid "{provider} rejected the key. Replace key"
@@ -2346,7 +2346,7 @@ msgstr "{scope}, <0>{where}</0>, использовался {used}"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "{seen} receipt"
-msgstr ""
+msgstr "Чек: {seen}"
 
 #: src/map/put-on.tsx
 msgid "{shape}, on {on}"
@@ -2382,7 +2382,7 @@ msgstr ""
 
 #: src/components/inbox/reading-review.tsx
 msgid "{thingName}, {meterName}"
-msgstr ""
+msgstr "{thingName}, {meterName}"
 
 #: src/components/codes/code-settings.tsx
 msgid "{things, plural, one {# thing still has its Homebox asset ID.} other {# things still have their Homebox asset IDs.}}"
@@ -2512,11 +2512,11 @@ msgstr "{v} миль/гал"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "{v} receipt"
-msgstr ""
+msgstr "Чек: {v}"
 
 #: src/components/inbox/currency-item.tsx
 msgid "{vendor} receipt"
-msgstr ""
+msgstr "Чек: {vendor}"
 
 #: src/assistant/confirm-card.tsx
 #: src/map/card.tsx
@@ -2564,7 +2564,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "{when}, {count} captured, <0>{where}</0>"
-msgstr ""
+msgstr "{when}, добавлено: {count}, <0>{where}</0>"
 
 #: src/components/page.tsx
 msgid "{where} already has the code {code}, on {holder}. Change or remove it on one of them, then move again."
@@ -2778,7 +2778,7 @@ msgstr "<0>{0}</0>, {person}"
 #. placeholder {0}: item.createdBy.displayName
 #: src/components/inbox/shell.tsx
 msgid "<0>{0}</0>, {when}"
-msgstr ""
+msgstr "<0>{0}</0>, {when}"
 
 #. placeholder {0}: box.host
 #. placeholder {1}: box.folder
@@ -2798,7 +2798,7 @@ msgstr "<0>{0}</0>: такие вещи больше не будут откры�
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "<0>{entity}</0> was trashed by <1>{by}</1>."
-msgstr ""
+msgstr "<0>{entity}</0> теперь в корзине, кто удалил: <1>{by}</1>."
 
 #: src/components/export/export-sheet.tsx
 msgid "<0>{hiddenName}</0> is hidden, so it isn't in this file. To export it, choose it under Export a location."
@@ -2914,11 +2914,11 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "<0>{seen}</0> receipt"
-msgstr ""
+msgstr "Чек: <0>{seen}</0>"
 
 #: src/components/inbox/reading-review.tsx
 msgid "<0>{thingName}</0>, {meterName}"
-msgstr ""
+msgstr "<0>{thingName}</0>, {meterName}"
 
 #: src/routes/_app/locations.new.tsx
 msgid "<0>{timezone}, {currency}</0> from this device. Change these and single modules in Location settings."
@@ -2930,7 +2930,7 @@ msgstr "Стоимость: <0>{value}</0>"
 
 #: src/components/inbox/currency-item.tsx
 msgid "<0>{vendor}</0> receipt"
-msgstr ""
+msgstr "Чек: <0>{vendor}</0>"
 
 #. placeholder {0}: money(usedMoney, cap.monthlyCap.currency)
 #. placeholder {1}: money(cap.monthlyCap.amount, cap.monthlyCap.currency)
@@ -2977,7 +2977,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "1 line to link"
-msgstr ""
+msgstr "Строк к привязке: 1"
 
 #: src/components/ai/what-uses-ai.tsx
 msgid "1 or more calls (each tool it uses adds one)"
@@ -3077,7 +3077,7 @@ msgstr ""
 #: src/components/inbox/inbox-list.tsx
 #: src/components/inbox/sync-drop-item.tsx
 msgid "A change couldn't apply"
-msgstr ""
+msgstr "Изменение не применилось"
 
 #: src/components/sync-status.tsx
 msgid "A change couldn't apply: <0>{name}</0> was moved by <1>{by}</1>."
@@ -3093,7 +3093,7 @@ msgstr "Изменение не применено: <0>{name}</0> уже в ко
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "A change made offline couldn't apply"
-msgstr ""
+msgstr "Изменение, сделанное офлайн, не применилось"
 
 #: src/components/claims/claim-sheet.tsx
 msgid "A claim needs the day it was opened."
@@ -3403,7 +3403,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "A new shop instead"
-msgstr ""
+msgstr "Указать новый магазин"
 
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "A new station: it's added to your vendors when you save."
@@ -3435,15 +3435,15 @@ msgstr "Число, 0 или больше."
 
 #: src/components/inbox/reading-review.tsx
 msgid "A number, like 52340."
-msgstr ""
+msgstr "Число, например 52340."
 
 #: src/components/inbox/reading-review.tsx
 msgid "A number, like 53100."
-msgstr ""
+msgstr "Число, например 53100."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "A number, like 5800.00."
-msgstr ""
+msgstr "Число, например 5800,00."
 
 #: src/components/moving/contents-sheets.tsx
 msgid "A page per box: its number, the room it goes to, what's inside and its code. Tape it to the box; scanning the code opens the box in Kept."
@@ -3752,7 +3752,7 @@ msgstr ""
 #: src/components/inbox/item-card.tsx
 #: src/components/sheet/labels.ts
 msgid "A thing needs a name."
-msgstr ""
+msgstr "Вещи нужно название."
 
 #: src/components/webhooks/words.tsx
 msgid "A thing's state changes, such as lost or sold"
@@ -3905,25 +3905,25 @@ msgstr ""
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 msgid "Accept"
-msgstr ""
+msgstr "Принять"
 
 #. placeholder {0}: fmt.num(nameable.length)
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/inbox/inbox-list.tsx
 msgid "Accept {0} names"
-msgstr ""
+msgstr "Принять названия ({0})"
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Accept names"
-msgstr ""
+msgstr "Принять названия"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Accept the receipt"
-msgstr ""
+msgstr "Принять чек"
 
 #: src/components/inbox/keymap.ts
 msgid "Accept the selected names"
-msgstr ""
+msgstr "Принять выбранные названия"
 
 #: src/components/vehicles/readings-tab.tsx
 msgid "Accepted"
@@ -3931,15 +3931,15 @@ msgstr ""
 
 #: src/components/inbox/item-card.tsx
 msgid "Accepted {display}"
-msgstr ""
+msgstr "Принято: {display}"
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Accepted {n} names"
-msgstr ""
+msgstr "Принято названий: {n}"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Accepted the receipt"
-msgstr ""
+msgstr "Чек принят"
 
 #: src/routes/_app/settings.location.$id.invite.tsx
 #: src/routes/_app/settings.location.$id.members.tsx
@@ -4261,7 +4261,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Add as a place"
-msgstr ""
+msgstr "Добавить как место"
 
 #: src/assistant/confirm-card.tsx
 msgid "Add compartments"
@@ -4394,7 +4394,7 @@ msgstr ""
 #: src/components/inbox/bulk-bar.tsx
 #: src/components/tags/bulk-tags.tsx
 msgid "Add tags…"
-msgstr ""
+msgstr "Добавить теги…"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "Add Telegram"
@@ -4431,7 +4431,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Add them as places in <0>{name}</0>, so things can go in them."
-msgstr ""
+msgstr "<0>{name}</0>: добавьте их сюда как места, чтобы класть в них вещи."
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Add them to"
@@ -4568,7 +4568,7 @@ msgstr "Добавлено в переезд как коробка"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Added to your shops when you accept."
-msgstr ""
+msgstr "Добавится к вашим магазинам, когда вы примете чек."
 
 #: src/components/sign-in-security.household.tsx
 msgid "Adding a passkey needs a sign-in in the last ten minutes."
@@ -4726,11 +4726,11 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "AI capture is off"
-msgstr ""
+msgstr "Добавление с ИИ выключено"
 
 #: src/components/inbox/room-review.tsx
 msgid "AI capture is off here, so nothing was listed. The photos wait on <0>{name}</0>."
-msgstr ""
+msgstr "Добавление с ИИ здесь выключено, поэтому список не составлен. Фото ждут здесь: <0>{name}</0>."
 
 #. placeholder {0}: ai.location
 #. placeholder {0}: block.location
@@ -4795,7 +4795,7 @@ msgstr "ИИ здесь не работает"
 #. placeholder {0}: ai.manager.displayName
 #: src/components/inbox/item-card.tsx
 msgid "AI isn't working here, ask {0}"
-msgstr ""
+msgstr "ИИ здесь не работает. Поможет: {0}"
 
 #: src/components/ai/status-line.tsx
 msgid "AI isn't working here, ask {who}"
@@ -4803,7 +4803,7 @@ msgstr "ИИ здесь не работает. Поможет: {who}"
 
 #: src/components/inbox/item-card.tsx
 msgid "AI isn't working here, ask an admin"
-msgstr ""
+msgstr "ИИ здесь не работает, обратитесь к администратору"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "AI monthly summary"
@@ -4952,7 +4952,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "All reviewed"
-msgstr ""
+msgstr "Всё проверено"
 
 #: src/assistant/threads-list.tsx
 msgid "All threads"
@@ -4996,7 +4996,7 @@ msgstr "Уже импортировано раньше, поэтому проп�
 #: src/components/inbox/duplicate-review.tsx
 #: src/components/inbox/room-review.tsx
 msgid "Already in Kept"
-msgstr ""
+msgstr "Уже в Kept"
 
 #: src/map/floor-plan/panel.tsx
 msgid "Already on the map."
@@ -6161,7 +6161,7 @@ msgstr ""
 #: src/components/registries/labels.ts
 #: src/components/things/action-menu.tsx
 msgid "brand"
-msgstr ""
+msgstr "бренд"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
@@ -6184,7 +6184,7 @@ msgstr "Бренд добавлен"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "brand and model match"
-msgstr ""
+msgstr "бренд и модель совпадают"
 
 #: src/components/history/labels.ts
 msgid "Brand changed"
@@ -7383,7 +7383,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Choose an item to review it here."
-msgstr ""
+msgstr "Выберите запись, чтобы проверить её здесь."
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/archive-step.tsx
@@ -7413,7 +7413,7 @@ msgstr "Снять выбор"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose one of your shops"
-msgstr ""
+msgstr "Выбрать один из ваших магазинов"
 
 #: src/components/capture/file-fallback.tsx
 msgid "Choose photos"
@@ -7445,11 +7445,11 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose the currency."
-msgstr ""
+msgstr "Выберите валюту."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose the date on the receipt."
-msgstr ""
+msgstr "Выберите дату на чеке."
 
 #: src/components/things/purchase-sheet.tsx
 msgid "Choose the day it was bought."
@@ -7478,11 +7478,11 @@ msgstr "Выберите выше комнату или коробку, где �
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose the shop."
-msgstr ""
+msgstr "Выберите магазин."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Choose the thing each linked line is."
-msgstr ""
+msgstr "Выберите вещь для каждой привязанной строки."
 
 #: src/components/tags/tag-page.tsx
 #: src/components/things/selection-bar.tsx
@@ -7670,7 +7670,7 @@ msgstr "Очистить поиск"
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Clear selection"
-msgstr ""
+msgstr "Снять выбор"
 
 #: src/components/things/pickers.tsx
 msgid "Clear the location"
@@ -7732,7 +7732,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Close this room?"
-msgstr ""
+msgstr "Закрыть эту комнату?"
 
 #: src/components/claims/claim-sheet.tsx
 #: src/components/history/labels.ts
@@ -7789,7 +7789,7 @@ msgstr "Свернуть боковую панель"
 
 #: src/components/inbox/labels.ts
 msgid "colour"
-msgstr ""
+msgstr "цвет"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
@@ -7988,7 +7988,7 @@ msgstr "Настроено, но не работает"
 #: src/components/ui/confirm.tsx
 #: src/routes/auth/email-change.tsx
 msgid "Confirm"
-msgstr ""
+msgstr "Подтвердить"
 
 #: src/components/services/invoice-suggestions.tsx
 msgid "Confirm all"
@@ -8004,11 +8004,11 @@ msgstr "Подтвердите, что это вы. Вошли только с �
 
 #: src/components/inbox/item-card.tsx
 msgid "Confirm or reject each suggested value first (Y or N)."
-msgstr ""
+msgstr "Сначала подтвердите или отклоните каждое предложенное значение (Y или N)."
 
 #: src/components/inbox/item-card.tsx
 msgid "Confirm or reject each suggested value first."
-msgstr ""
+msgstr "Сначала подтвердите или отклоните каждое предложенное значение."
 
 #: src/routes/auth/email-change.tsx
 msgid "Confirm the email change"
@@ -8016,7 +8016,7 @@ msgstr ""
 
 #: src/components/inbox/keymap.ts
 msgid "Confirm the suggested value"
-msgstr ""
+msgstr "Подтвердить предложенное значение"
 
 #: src/components/confirm-address-first.tsx
 msgid "Confirm your email address first"
@@ -8684,12 +8684,12 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Couldn't read"
-msgstr ""
+msgstr "Не удалось прочитать"
 
 #. placeholder {0}: fmt.num(i + 1)
 #: src/components/inbox/room-review.tsx
 msgid "Couldn't read photo {0}"
-msgstr ""
+msgstr "Не удалось прочитать фото {0}"
 
 #: src/components/ops/status-tiles.tsx
 msgid "Couldn't read the answer"
@@ -8701,31 +8701,31 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Couldn't read the photo"
-msgstr ""
+msgstr "Не удалось прочитать фото"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (nothing in the answer could be used)"
-msgstr ""
+msgstr "Не удалось прочитать это фото (в ответе нет ничего пригодного)"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (provider error)"
-msgstr ""
+msgstr "Не удалось прочитать это фото (ошибка провайдера)"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (the answer made no sense)"
-msgstr ""
+msgstr "Не удалось прочитать это фото (ответ не имел смысла)"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (the answer was cut off)"
-msgstr ""
+msgstr "Не удалось прочитать это фото (ответ неполный)"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (the provider refused it)"
-msgstr ""
+msgstr "Не удалось прочитать это фото (провайдер отклонил запрос)"
 
 #: src/components/inbox/labels.ts
 msgid "Couldn't read this photo (the provider took too long)"
-msgstr ""
+msgstr "Не удалось прочитать это фото (провайдер отвечал слишком долго)"
 
 #. placeholder {0}: why('provider_error', latest.statusReason)
 #. placeholder {0}: why(call.outcome, call.errorCode)
@@ -8868,7 +8868,7 @@ msgstr "Не удалось остановить"
 #: src/components/inbox/sync-drop-item.tsx
 #: src/components/pull-to-refresh.tsx
 msgid "Couldn't sync"
-msgstr ""
+msgstr "Не синхронизировано"
 
 #: src/components/things/trash.tsx
 msgid "Couldn't trash it"
@@ -9107,7 +9107,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Create a new thing from this line"
-msgstr ""
+msgstr "Создать новую вещь из этой строки"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -9212,7 +9212,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "currency"
-msgstr ""
+msgstr "валюта"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/ai/caps.tsx
@@ -9355,7 +9355,7 @@ msgstr "Формат даты"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Date on the receipt"
-msgstr ""
+msgstr "Дата на чеке"
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "Dates are written"
@@ -9813,11 +9813,11 @@ msgstr "Отбросить"
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Discard {count} drafts?"
-msgstr ""
+msgstr "Отбросить черновики ({count})?"
 
 #: src/components/inbox/item-card.tsx
 msgid "Discard {display}?"
-msgstr ""
+msgstr "Отбросить {display}?"
 
 #: src/components/vehicles/services-tab.tsx
 msgid "Discard draft"
@@ -9833,11 +9833,11 @@ msgstr ""
 
 #: src/components/inbox/keymap.ts
 msgid "Discard or dismiss"
-msgstr ""
+msgstr "Отбросить или скрыть"
 
 #: src/components/inbox/room-review.tsx
 msgid "Discard these photos?"
-msgstr ""
+msgstr "Отбросить эти фото?"
 
 #: src/components/vehicles/services-tab.tsx
 msgid "Discard this draft?"
@@ -9869,11 +9869,11 @@ msgstr ""
 
 #: src/components/inbox/item-card.tsx
 msgid "Discarded {display}"
-msgstr ""
+msgstr "Отброшено: {display}"
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Discarded {x} drafts"
-msgstr ""
+msgstr "Отброшено черновиков: {x}"
 
 #: src/components/history/labels.ts
 msgid "Discarded a draft"
@@ -9889,7 +9889,7 @@ msgstr "План этажа отброшен"
 
 #: src/components/inbox/reading-review.tsx
 msgid "Discarded the reading"
-msgstr ""
+msgstr "Показание отброшено"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Discarded the receipt"
@@ -9930,7 +9930,7 @@ msgstr "Скрыть"
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Dismissed"
-msgstr ""
+msgstr "Скрыто"
 
 #: src/components/history/labels.ts
 msgid "Dismissed a tip"
@@ -10204,7 +10204,7 @@ msgstr ""
 #: src/components/inbox/labels.ts
 #: src/components/vehicles/services-tab.tsx
 msgid "Drafts"
-msgstr ""
+msgstr "Черновики"
 
 #: src/components/vehicles/services-tab.tsx
 msgid "Drafts only"
@@ -10212,7 +10212,7 @@ msgstr ""
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Drafts without a name, or with values to confirm, are left for you to review."
-msgstr ""
+msgstr "Черновики без названия или со значениями на подтверждение остаются вам на проверку."
 
 #: src/components/places/sub-places.tsx
 msgid "Drag a floor, or move it up or down. The first is the ground floor on the map; the other places here stay A to Z."
@@ -10377,7 +10377,7 @@ msgstr "Создана копия: {name}"
 
 #: src/components/inbox/labels.ts
 msgid "Duplicates"
-msgstr ""
+msgstr "Дубликаты"
 
 #: src/routes/gallery.tsx
 msgid "e.g. Cordless drill"
@@ -11237,12 +11237,12 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's"
-msgstr ""
+msgstr "Все"
 
 #. placeholder {0}: fmt.num(counts.everyone)
 #: src/components/inbox/inbox-list.tsx
 msgid "Everyone's, {0}"
-msgstr ""
+msgstr "Все, {0}"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -11383,7 +11383,7 @@ msgstr "Истекает"
 
 #: src/components/inbox/suggested-field.tsx
 msgid "expires {day}"
-msgstr ""
+msgstr "истекает {day}"
 
 #: src/components/agenda/agenda-row.tsx
 #: src/components/notifications/notification-row.tsx
@@ -11418,7 +11418,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "expiry date"
-msgstr ""
+msgstr "дата окончания"
 
 #: src/components/filters/list-export.household.tsx
 #: src/components/filters/list-export.tsx
@@ -11680,7 +11680,7 @@ msgstr ""
 
 #: src/components/inbox/item-card.tsx
 msgid "Fill in by hand"
-msgstr ""
+msgstr "Заполнить вручную"
 
 #: src/components/labels/sheet-editor.tsx
 msgid "Fill in every figure to check that they add up to the page."
@@ -11692,7 +11692,7 @@ msgstr "Заполнено по фото: {name}"
 
 #: src/components/inbox/item-card.tsx
 msgid "Filled in by AI and accepted: {acceptedList}."
-msgstr ""
+msgstr "Заполнено ИИ и принято: {acceptedList}."
 
 #: src/components/fuel/fuel-tab.tsx
 msgid "Fills and charges"
@@ -11971,11 +11971,11 @@ msgstr "Исправьте и перезапустите Kept. Всё остал
 
 #: src/components/inbox/reading-review.tsx
 msgid "Fix the reading"
-msgstr ""
+msgstr "Исправить показание"
 
 #: src/components/inbox/reading-review.tsx
 msgid "Fixed the reading"
-msgstr ""
+msgstr "Показание исправлено"
 
 #: src/components/whats-new-card.tsx
 msgid "Fixes and small improvements"
@@ -12519,7 +12519,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Furniture that holds things"
-msgstr ""
+msgstr "Мебель, в которой хранят вещи"
 
 #: src/components/places/add-here-sheet.tsx
 msgid "Furniture with compartments…"
@@ -14120,7 +14120,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "It depended on another change that couldn't apply."
-msgstr ""
+msgstr "Оно зависело от другого изменения, которое не применилось."
 
 #: src/components/moving/sheets.tsx
 msgid "It gets the next number. Put things in it from its page, or with the scanner."
@@ -14140,7 +14140,7 @@ msgstr ""
 
 #: src/components/inbox/item-card.tsx
 msgid "It goes to the trash with its photos. You can restore it for 30 days."
-msgstr ""
+msgstr "Черновик попадёт в корзину вместе с фото. Восстановить его можно в течение 30 дней."
 
 #: src/components/moving/box-screen.tsx
 msgid "It has already synced. Choose the room again."
@@ -14463,7 +14463,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Its label is in the photos"
-msgstr ""
+msgstr "Этикетка этой вещи есть на фото"
 
 #: src/components/services/service-sheet.tsx
 msgid "Its lines and invoice go too. Schedules it completed count from the service before. You can undo this."
@@ -14605,7 +14605,7 @@ msgstr "Сохранить как"
 
 #: src/components/inbox/room-review.tsx
 msgid "Keep as cover"
-msgstr ""
+msgstr "Оставить обложкой"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/consumables/stock.household.tsx
@@ -14642,7 +14642,7 @@ msgstr "Сохранить в заметках"
 #: src/components/inbox/reading-review.tsx
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Keep it"
-msgstr ""
+msgstr "Оставить"
 
 #: src/components/ops/kit-download.tsx
 msgid "Keep it off this server"
@@ -14677,7 +14677,7 @@ msgstr "Оставить на паузе"
 #. placeholder {0}: fmt.num(i + 1)
 #: src/components/inbox/room-review.tsx
 msgid "Keep photo {0} as the cover"
-msgstr ""
+msgstr "Оставить фото {0} обложкой"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Keep room photos after review"
@@ -14817,7 +14817,7 @@ msgstr ""
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Kept both"
-msgstr ""
+msgstr "Обе вещи оставлены"
 
 #: src/components/import/labels.ts
 msgid "Kept can't hold this record yet; its text is kept in the thing's notes."
@@ -14911,7 +14911,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Kept couldn't read these photos. Retry, or take them again."
-msgstr ""
+msgstr "Kept не смог прочитать эти фото. Повторите или снимите заново."
 
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Kept couldn't save the webhook"
@@ -15176,7 +15176,7 @@ msgstr "Kept принимает фото и PDF. Поделитесь ими и�
 #: src/components/inbox/reading-review.tsx
 #: src/components/things/meters-section.tsx
 msgid "Kept the reading"
-msgstr ""
+msgstr "Показание оставлено"
 
 #. placeholder {0}: first.name
 #: src/components/things/create-sheet.tsx
@@ -15232,11 +15232,11 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Keyboard shortcuts"
-msgstr ""
+msgstr "Сочетания клавиш"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Keys do nothing while you type in a field."
-msgstr ""
+msgstr "Клавиши не действуют, пока вы печатаете в поле."
 
 #: src/components/condition/report-screen.tsx
 msgid "Keys handed over, meter readings, who was there"
@@ -15361,7 +15361,7 @@ msgstr ""
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/inbox-list.tsx
 msgid "Label {0}"
-msgstr ""
+msgstr "Этикетка {0}"
 
 #: src/components/labels/start-cell.tsx
 msgid "Label {at}, row {rn}, column {cn2}"
@@ -15377,12 +15377,12 @@ msgstr ""
 
 #: src/components/inbox/claim-item.tsx
 msgid "Label <0/>"
-msgstr ""
+msgstr "Этикетка <0/>"
 
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/labels.ts
 msgid "Label already claimed"
-msgstr ""
+msgstr "Этикетка уже привязана"
 
 #: src/components/history/labels.ts
 msgid "Label assigned"
@@ -15398,7 +15398,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "Label claims"
-msgstr ""
+msgstr "Привязки этикеток"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Label everything here"
@@ -15715,7 +15715,7 @@ msgstr "Позже"
 
 #: src/components/inbox/reading-review.tsx
 msgid "Later readings count on from it, so this one fits."
-msgstr ""
+msgstr "Следующие показания отсчитываются от него, поэтому новое сойдётся."
 
 #: src/components/filters/display.tsx
 msgid "Latest first"
@@ -16021,7 +16021,7 @@ msgstr "Например, страховка дома или договор ар
 #: src/components/inbox/duplicate-review.tsx
 #: src/components/inbox/labels.ts
 msgid "Likely duplicate"
-msgstr ""
+msgstr "Возможный дубликат"
 
 #: src/components/ai/caps.tsx
 msgid "Limit a person"
@@ -16060,7 +16060,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Lines don't add up"
-msgstr ""
+msgstr "Строки не сходятся с итогом"
 
 #: src/components/sign-in-methods.tsx
 #: src/components/things/links.tsx
@@ -16078,7 +16078,7 @@ msgstr ""
 
 #: src/components/inbox/keymap.ts
 msgid "Link a receipt line"
-msgstr ""
+msgstr "Привязать строку чека"
 
 #: src/components/things/links.tsx
 msgid "Link a thing"
@@ -16127,7 +16127,7 @@ msgstr "Ссылка отправлена"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Link to an existing thing"
-msgstr ""
+msgstr "Привязать к вещи, которая уже есть"
 
 #: src/components/paperless/picker.tsx
 #: src/components/sign-in-methods.tsx
@@ -16205,7 +16205,7 @@ msgstr "Слушаю… Нажмите на микрофон ещё раз, чт
 
 #: src/components/inbox/room-review.tsx
 msgid "Listing what is in the photos…"
-msgstr ""
+msgstr "Составляем список того, что на фото…"
 
 #: src/components/fuel/labels.tsx
 #: src/components/vehicles/lubelogger-import.tsx
@@ -17056,7 +17056,7 @@ msgstr "Ссылка на инструкцию"
 
 #: src/components/inbox/labels.ts
 msgid "manufacture date"
-msgstr ""
+msgstr "дата изготовления"
 
 #: src/components/warranties/labels.ts
 msgid "Manufacturer warranty"
@@ -17355,7 +17355,7 @@ msgstr "Участие завершено"
 #: src/components/registries/merge-sheet.tsx
 #: src/components/registries/type-editor.tsx
 msgid "Merge"
-msgstr ""
+msgstr "Объединить"
 
 #: src/components/registries/type-editor.tsx
 msgid "Merge {name} into {into}?"
@@ -17369,7 +17369,7 @@ msgstr ""
 
 #: src/components/inbox/keymap.ts
 msgid "Merge a duplicate"
-msgstr ""
+msgstr "Объединить дубликат"
 
 #: src/components/places/merge-dialog.tsx
 #: src/components/registries/merge-sheet.tsx
@@ -17389,7 +17389,7 @@ msgstr ""
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Merge into {survivorName}"
-msgstr ""
+msgstr "Объединить с «{survivorName}»"
 
 #: src/routes/_app/p.$id.tsx
 msgid "Merge into another place"
@@ -17441,7 +17441,7 @@ msgstr ""
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Merged into {survivorName}"
-msgstr ""
+msgstr "Объединено с «{survivorName}»"
 
 #: src/components/codes/code-settings.tsx
 msgid "Message when a code doesn't match"
@@ -17459,7 +17459,7 @@ msgstr ""
 #: src/components/schedules/schedule-sheet.tsx
 #: src/components/services/log-service-sheet.tsx
 msgid "Meter"
-msgstr ""
+msgstr "Счётчик"
 
 #: src/components/history/labels.ts
 msgid "Meter added"
@@ -17514,12 +17514,12 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Mine"
-msgstr ""
+msgstr "Мои"
 
 #. placeholder {0}: fmt.num(counts.mine)
 #: src/components/inbox/inbox-list.tsx
 msgid "Mine, {0}"
-msgstr ""
+msgstr "Мои, {0}"
 
 #: src/map/labels.ts
 msgid "Mini PC"
@@ -17568,7 +17568,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "model"
-msgstr ""
+msgstr "модель"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
@@ -17674,7 +17674,7 @@ msgstr "Ещё"
 #: src/components/inbox/overflow-actions.tsx
 #: src/components/things/action-menu.tsx
 msgid "More actions"
-msgstr ""
+msgstr "Ещё действия"
 
 #: src/components/labels/printer-editor.tsx
 msgid "More moves it down."
@@ -17759,7 +17759,7 @@ msgstr ""
 
 #: src/components/inbox/item-card.tsx
 msgid "Move {names}"
-msgstr ""
+msgstr "Переместить {names}"
 
 #: src/components/labels/printer-editor.tsx
 msgid "Move across"
@@ -17907,7 +17907,7 @@ msgstr "Перемещено в другую локацию: {name}"
 
 #: src/components/inbox/item-card.tsx
 msgid "Moved {names}"
-msgstr ""
+msgstr "Перемещено: {names}"
 
 #: src/map/map-view.tsx
 msgid "Moved {room} down."
@@ -18012,7 +18012,7 @@ msgstr "Мои данные"
 
 #: src/components/inbox/labels.ts
 msgid "name"
-msgstr ""
+msgstr "название"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/capture/name-field.tsx
@@ -18071,7 +18071,7 @@ msgstr "Назвать {title}"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Name accepted by AI, ready"
-msgstr ""
+msgstr "Название принял ИИ, готово"
 
 #: src/components/paperwork/rename-sheet.tsx
 msgid "Name cleared"
@@ -18087,7 +18087,7 @@ msgstr "Дайте название, например «Осмотр здани�
 
 #: src/components/inbox/receipt-review.tsx
 msgid "name matches"
-msgstr ""
+msgstr "название совпадает"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Name of the new type"
@@ -18277,7 +18277,7 @@ msgstr "Нужен интернет. Попробуйте снова, когда
 #: src/components/inbox/currency-item.tsx
 #: src/components/inbox/labels.ts
 msgid "Needs a currency"
-msgstr ""
+msgstr "Нужна валюта"
 
 #: src/components/import/entity-report.tsx
 #: src/components/ops/ops-words.ts
@@ -18286,15 +18286,15 @@ msgstr "Стоит проверить"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Needs a name"
-msgstr ""
+msgstr "Нужно название"
 
 #: src/components/inbox/item-card.tsx
 msgid "Needs a name: press E, or Edit, to type one."
-msgstr ""
+msgstr "Нужно название: нажмите E или «Изменить», чтобы его ввести."
 
 #: src/components/inbox/item-card.tsx
 msgid "Needs a name: tap Edit to type one."
-msgstr ""
+msgstr "Нужно название: нажмите «Изменить», чтобы его ввести."
 
 #: src/components/admin/oidc-status.tsx
 msgid "Needs an https public URL"
@@ -19341,7 +19341,7 @@ msgstr "Не дата в формате {format}; сохранено в заме
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Not a duplicate, keep both"
-msgstr ""
+msgstr "Не дубликат, оставить обе"
 
 #: src/components/import/labels.ts
 msgid "Not a field of this row's type; kept in the notes."
@@ -19732,7 +19732,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Nothing found in these photos."
-msgstr ""
+msgstr "На этих фото ничего не нашлось."
 
 #: src/components/import/archive-step.tsx
 msgid "Nothing has been imported yet. To import this file later, choose it again."
@@ -19886,7 +19886,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Nothing of yours waits. What you capture lands here when it needs you: a value to confirm, a receipt to link, a duplicate."
-msgstr ""
+msgstr "Вас ничего не ждёт. То, что вы добавляете, появится здесь, когда понадобитесь вы: подтвердить значение, привязать чек, разобрать дубликат."
 
 #: src/components/home/quick-log.tsx
 msgid "Nothing on this phone has a meter yet"
@@ -19953,7 +19953,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Nothing waits for anyone. What AI can't settle lands here."
-msgstr ""
+msgstr "Никого ничего не ждёт. Здесь появляется то, что ИИ не смог решить сам."
 
 #: src/assistant/confirm-card.tsx
 msgid "Nothing was changed"
@@ -20073,7 +20073,7 @@ msgstr "Нумеровать новые вещи автоматически"
 
 #: src/components/inbox/labels.ts
 msgid "number plate"
-msgstr ""
+msgstr "госномер"
 
 #: src/components/moving/move-screen.tsx
 msgid "Number, name or room"
@@ -20180,7 +20180,7 @@ msgstr ""
 #: src/components/pull-to-refresh.tsx
 #: src/components/sync-status.tsx
 msgid "Offline"
-msgstr ""
+msgstr "Офлайн"
 
 #: src/pwa/diagnostics.tsx
 msgid "Offline support (service worker)"
@@ -20376,7 +20376,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "On this phone, waiting to sync"
-msgstr ""
+msgstr "На этом телефоне, ждёт синхронизации"
 
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
@@ -20772,7 +20772,7 @@ msgstr "Открывать {name} здесь первым"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Open {title}"
-msgstr ""
+msgstr "Открыть: {title}"
 
 #: src/components/paperwork/rows.tsx
 msgid "Open {what}"
@@ -21368,7 +21368,7 @@ msgstr ""
 #. placeholder {0}: i + 1
 #: src/components/inbox/receipt-review.tsx
 msgid "Page {0}"
-msgstr ""
+msgstr "Страница {0}"
 
 #: src/components/labels/label-setup.tsx
 msgid "Page {page}"
@@ -21392,7 +21392,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Pages"
-msgstr ""
+msgstr "Страницы"
 
 #: src/components/ai/call-detail.tsx
 #: src/components/ai/call-filters.tsx
@@ -21838,17 +21838,17 @@ msgstr ""
 #. placeholder {0}: fmt.num(i + 1)
 #: src/components/inbox/room-review.tsx
 msgid "Photo {0} was removed"
-msgstr ""
+msgstr "Фото {0} убрано"
 
 #. placeholder {0}: fmt.num(i + 1)
 #: src/components/inbox/room-review.tsx
 msgid "Photo {0}: not read"
-msgstr ""
+msgstr "Фото {0}: не прочитано"
 
 #. placeholder {0}: fmt.num(i + 1)
 #: src/components/inbox/room-review.tsx
 msgid "Photo {0}: reading…"
-msgstr ""
+msgstr "Фото {0}: чтение…"
 
 #: src/components/things/photo-edit.tsx
 msgid "Photo {n}"
@@ -21856,7 +21856,7 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Photo {n} stays on {where} as its cover; the other full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr ""
+msgstr "Фото {n} останется обложкой ({where}); остальные полные фото удалятся. Черновики и их снимки останутся во входящих."
 
 #: src/components/places/cover.tsx
 msgid "Photo {n}, the cover"
@@ -21929,7 +21929,7 @@ msgstr "Фото и чеки"
 
 #: src/components/inbox/room-review.tsx
 msgid "Photos discarded"
-msgstr ""
+msgstr "Фото отброшены"
 
 #: src/components/things/drop-files.tsx
 msgid "Photos go to its photos, other files to Paperwork."
@@ -21943,11 +21943,11 @@ msgstr ""
 #: src/components/inbox/inbox-list.tsx
 #: src/components/inbox/room-review.tsx
 msgid "Photos of {name}"
-msgstr ""
+msgstr "Фото: {name}"
 
 #: src/components/inbox/room-review.tsx
 msgid "Photos of <0>{name}</0>"
-msgstr ""
+msgstr "Фото: <0>{name}</0>"
 
 #: src/components/capture/room-tray.tsx
 msgid "Photos of this room"
@@ -22416,7 +22416,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "price"
-msgstr ""
+msgstr "цена"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
@@ -22470,7 +22470,7 @@ msgstr "Валюта цен"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Prices hidden"
-msgstr ""
+msgstr "Цены скрыты"
 
 #. placeholder {0}: collection.currency
 #: src/components/import/inspect-step.tsx
@@ -22754,7 +22754,7 @@ msgstr "Покупка изменена"
 
 #: src/components/inbox/labels.ts
 msgid "purchase date"
-msgstr ""
+msgstr "дата покупки"
 
 #: src/components/import/labels.ts
 msgid "Purchase date"
@@ -22974,7 +22974,7 @@ msgstr ""
 #: src/components/places/rows.tsx
 #: src/components/search/results.tsx
 msgid "quantity"
-msgstr ""
+msgstr "количество"
 
 #: src/components/history/labels.ts
 #: src/components/import/labels.ts
@@ -23215,7 +23215,7 @@ msgstr ""
 #: src/components/inbox/labels.ts
 #: src/components/inbox/reading-review.tsx
 msgid "reading"
-msgstr ""
+msgstr "показание"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/capture/mode-strip.tsx
@@ -23235,7 +23235,7 @@ msgstr ""
 #: src/components/inbox/reading-review.tsx
 #: src/components/readings/reading-field.tsx
 msgid "Reading ({unit})"
-msgstr ""
+msgstr "Показание ({unit})"
 
 #: src/components/capture/reading-target.tsx
 msgid "Reading ({unit}), optional"
@@ -23257,7 +23257,7 @@ msgstr "Показание отброшено"
 #: src/components/inbox/labels.ts
 #: src/components/inbox/reading-review.tsx
 msgid "Reading doesn't fit"
-msgstr ""
+msgstr "Показание не сходится"
 
 #: src/components/agenda/agenda-row.tsx
 #: src/components/notifications/notification-row.tsx
@@ -23286,7 +23286,7 @@ msgstr ""
 #. placeholder {1}: fmt.num(room.progress.total)
 #: src/components/inbox/room-review.tsx
 msgid "Reading photo {0} of {1}…"
-msgstr ""
+msgstr "Чтение фото {0} из {1}…"
 
 #: src/components/import/archive-run.tsx
 msgid "Reading the archive…"
@@ -23302,11 +23302,11 @@ msgstr "Чтение списка…"
 
 #: src/components/inbox/item-card.tsx
 msgid "Reading the photo again"
-msgstr ""
+msgstr "Фото читается снова"
 
 #: src/components/inbox/room-review.tsx
 msgid "Reading the photos again"
-msgstr ""
+msgstr "Фото читаются снова"
 
 #: src/map/floor-plan/notices.tsx
 msgid "Reading the plan…"
@@ -23328,11 +23328,11 @@ msgstr "Показание, необязательно"
 #: src/components/vehicles/readings-tab.tsx
 #: src/components/vehicles/vehicle-tabs.tsx
 msgid "Readings"
-msgstr ""
+msgstr "Показания"
 
 #: src/components/inbox/reading-review.tsx
 msgid "Readings around it"
-msgstr ""
+msgstr "Соседние показания"
 
 #: src/components/history/labels.ts
 msgid "Readings converted"
@@ -23438,7 +23438,7 @@ msgstr ""
 #: src/components/inbox/labels.ts
 #: src/components/things/purchase-sheet.tsx
 msgid "Receipts"
-msgstr ""
+msgstr "Чеки"
 
 #: src/lib/labels.ts
 msgid "Receipts and warranties"
@@ -23515,7 +23515,7 @@ msgstr ""
 
 #: src/components/inbox/reading-review.tsx
 msgid "Record the new meter"
-msgstr ""
+msgstr "Записать новый счётчик"
 
 #: src/components/incidents/incident-sheet.tsx
 msgid "Recorded {name}"
@@ -23528,7 +23528,7 @@ msgstr ""
 
 #: src/components/inbox/reading-review.tsx
 msgid "Recorded the new meter"
-msgstr ""
+msgstr "Новый счётчик записан"
 
 #: src/routes/_app/admin.status.tsx
 msgid "Recovery kit"
@@ -23602,11 +23602,11 @@ msgstr "Регистрация"
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Reject"
-msgstr ""
+msgstr "Отклонить"
 
 #: src/components/inbox/keymap.ts
 msgid "Reject the suggested value"
-msgstr ""
+msgstr "Отклонить предложенное значение"
 
 #: src/components/claims/labels.ts
 msgctxt "claim status"
@@ -24281,7 +24281,7 @@ msgstr ""
 #: src/routes/_app/settings.locations.tsx
 #: src/routes/_app/trash.tsx
 msgid "Restore"
-msgstr ""
+msgstr "Восстановить"
 
 #. placeholder {0}: fieldName(f)
 #: src/components/registries/field-list.tsx
@@ -24290,7 +24290,7 @@ msgstr ""
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Restore {entity}"
-msgstr ""
+msgstr "Восстановить {entity}"
 
 #: src/routes/_app/settings.locations.tsx
 #: src/routes/_app/trash.tsx
@@ -24313,15 +24313,15 @@ msgstr "Восстановлено из резервной копии"
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Restored, and the change applied"
-msgstr ""
+msgstr "Восстановлено, изменение применено"
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Restored, but the change still couldn't apply"
-msgstr ""
+msgstr "Восстановлено, но изменение всё равно не применилось"
 
 #: src/components/inbox/sync-drop-item.tsx
 msgid "Restored; the change waits in the inbox"
-msgstr ""
+msgstr "Восстановлено; изменение ждёт во входящих"
 
 #: src/components/ops/snapshots-list.tsx
 msgid "Restoring is a command, not a button: <0>{command}</0> (the backup runbook has the steps)."
@@ -24374,7 +24374,7 @@ msgstr "Неудачное задание повторено"
 #: src/components/inbox/room-review.tsx
 #: src/routes/_app/admin.jobs.tsx
 msgid "Retry"
-msgstr ""
+msgstr "Повторить"
 
 #: src/assistant/confirm-card.tsx
 msgid "Return"
@@ -24430,7 +24430,7 @@ msgstr "Проверить и сохранить"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Reviewing needs a connection. What's here is as it was when you went offline."
-msgstr ""
+msgstr "Для проверки нужен интернет. Здесь всё так, как было, когда вы ушли в офлайн."
 
 #: src/components/ops/status-tiles.tsx
 msgid "Revision <0>{revision}</0>"
@@ -24535,7 +24535,7 @@ msgstr "По комнатам"
 
 #: src/components/inbox/room-review.tsx
 msgid "Room closed"
-msgstr ""
+msgstr "Комната закрыта"
 
 #: src/components/moving/box-screen.tsx
 msgid "Room it goes to"
@@ -24721,23 +24721,23 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "Same brand and model"
-msgstr ""
+msgstr "Те же бренд и модель"
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Same brand and model in the same place. Merging keeps both histories."
-msgstr ""
+msgstr "Те же бренд и модель в том же месте. При объединении сохранятся обе истории."
 
 #: src/components/inbox/receipt-review.tsx
 msgid "same location"
-msgstr ""
+msgstr "та же локация"
 
 #: src/components/inbox/room-review.tsx
 msgid "Same name"
-msgstr ""
+msgstr "То же название"
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "Same serial number. Merging keeps both histories."
-msgstr ""
+msgstr "Тот же серийный номер. При объединении сохранятся обе истории."
 
 #: src/assistant/conversation.tsx
 msgid "Sample answers in this demo: no AI is asked."
@@ -24934,7 +24934,7 @@ msgstr "Сохранено: {saved}"
 
 #: src/components/inbox/item-card.tsx
 msgid "Saved {trimmed}"
-msgstr ""
+msgstr "Сохранено: {trimmed}"
 
 #: src/components/readings/log-reading-sheet.tsx
 #: src/components/things/meters-section.tsx
@@ -25405,7 +25405,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Search names, shops, places"
-msgstr ""
+msgstr "Поиск по названиям, магазинам, местам"
 
 #: src/components/filters/views.tsx
 msgid "Search or filter the list first; a view keeps what you chose."
@@ -25497,7 +25497,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Search the inbox"
-msgstr ""
+msgstr "Поиск во входящих"
 
 #: src/components/import/entity-report.tsx
 msgid "Search the report"
@@ -25543,7 +25543,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "search word ({language})"
-msgstr ""
+msgstr "слово для поиска ({language})"
 
 #: src/routes/_app/paperwork.tsx
 msgid "Search your paperwork"
@@ -25680,7 +25680,7 @@ msgstr "Посмотреть, что импортировано"
 
 #: src/components/inbox/room-review.tsx
 msgid "Seen"
-msgstr ""
+msgstr "Видели"
 
 #. placeholder {0}: fmt.relative(thing.lastSeenAt)
 #: src/components/things/header.tsx
@@ -25708,7 +25708,7 @@ msgstr ""
 #: src/components/places/contents-list.tsx
 #: src/components/tags/tag-page.tsx
 msgid "Select"
-msgstr ""
+msgstr "Выбрать"
 
 #. placeholder {0}: row.name ?? ''
 #. placeholder {0}: thing.name ?? ''
@@ -25721,7 +25721,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "Select {name}"
-msgstr ""
+msgstr "Выбрать: {name}"
 
 #: src/components/places/sub-places.tsx
 #: src/components/sheet/sheet-view.tsx
@@ -25730,7 +25730,7 @@ msgstr ""
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Select drafts from one location to set a type, place or tags."
-msgstr ""
+msgstr "Выберите черновики из одной локации, чтобы задать тип, место или теги."
 
 #: src/components/sheet/sheet-view.tsx
 msgid "Select none"
@@ -25754,7 +25754,7 @@ msgstr ""
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "Selected drafts"
-msgstr ""
+msgstr "Выбранные черновики"
 
 #: src/components/tags/tag-page.tsx
 #: src/components/things/selection-bar.tsx
@@ -25877,7 +25877,7 @@ msgstr ""
 #: src/components/inbox/labels.ts
 #: src/components/things/action-menu.tsx
 msgid "serial number"
-msgstr ""
+msgstr "серийный номер"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
@@ -26075,11 +26075,11 @@ msgstr "Лимит расходов на ИИ задан"
 
 #: src/components/inbox/currency-item.tsx
 msgid "Set the currency to {currency}"
-msgstr ""
+msgstr "Указать валюту: {currency}"
 
 #: src/components/inbox/item-card.tsx
 msgid "Set the type of {names}"
-msgstr ""
+msgstr "Выбор типа: {names}"
 
 #: src/components/home/checklist.tsx
 msgid "Set these where Kept's other settings live (the .env file with Docker Compose; with the Helm chart, the URL in the secret named by smtp.existingSecret and the sender in smtp.from), then restart Kept:"
@@ -26087,7 +26087,7 @@ msgstr "Задайте их там же, где остальные настро�
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Set this on the thing's page. Here it can only be left out."
-msgstr ""
+msgstr "Это задаётся на странице вещи. Здесь это можно только пропустить."
 
 #: src/components/import/homebox-choices.tsx
 msgid "Set to 1"
@@ -26097,7 +26097,7 @@ msgstr "Поставить 1"
 #: src/components/inbox/item-card.tsx
 #: src/components/inbox/keymap.ts
 msgid "Set type"
-msgstr ""
+msgstr "Задать тип"
 
 #: src/components/places/rack.tsx
 #: src/routes/_app/settings.location.$id.invite.tsx
@@ -26409,7 +26409,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "shop"
-msgstr ""
+msgstr "магазин"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/import/labels.ts
@@ -26422,7 +26422,7 @@ msgstr "Магазин"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Shop (new)"
-msgstr ""
+msgstr "Магазин (новый)"
 
 #: src/components/registries/labels.ts
 msgid "Shop or service"
@@ -26824,7 +26824,7 @@ msgstr "Пропустить следующий"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Skip this line"
-msgstr ""
+msgstr "Пропустить эту строку"
 
 #: src/components/import/entity-report.tsx
 #: src/components/import/labels.ts
@@ -27127,7 +27127,7 @@ msgstr ""
 #: src/components/things/overview.tsx
 #: src/components/things/split-sheet.tsx
 msgid "Split"
-msgstr ""
+msgstr "Разделить"
 
 #. placeholder {0}: isolate(one)
 #. placeholder {0}: thing.name ?? ''
@@ -27374,7 +27374,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "still a draft"
-msgstr ""
+msgstr "ещё черновик"
 
 #: src/components/claims/claim-sheet.tsx
 msgid "Still here"
@@ -27529,7 +27529,7 @@ msgstr ""
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Suggested {fieldName}"
-msgstr ""
+msgstr "Предложено: {fieldName}"
 
 #: src/components/services/invoice-suggestions.tsx
 msgid "Suggested line items from the invoice"
@@ -27541,11 +27541,11 @@ msgstr "Предложенные значения ждут вас"
 
 #: src/components/inbox/suggested-field.tsx
 msgid "Suggested, {fieldName}"
-msgstr ""
+msgstr "Предложено: {fieldName}"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Suggested, read from the receipt. Check it before you accept."
-msgstr ""
+msgstr "Предложено по чеку. Проверьте, прежде чем принять."
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Summary"
@@ -27637,7 +27637,7 @@ msgstr ""
 #: src/components/inbox/labels.ts
 #: src/components/things/action-menu.tsx
 msgid "tags"
-msgstr ""
+msgstr "теги"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
@@ -28429,7 +28429,7 @@ msgstr ""
 
 #: src/components/inbox/inbox-list.tsx
 msgid "The current item"
-msgstr ""
+msgstr "Текущая запись"
 
 #: src/components/webhooks/list.tsx
 msgid "The current secret stops working at once. Deliveries fail to verify until your server has the new one."
@@ -28562,7 +28562,7 @@ msgstr "Проверка этого кода по правилу формата 
 
 #: src/components/inbox/room-review.tsx
 msgid "The full photos are deleted. The drafts and their own pictures stay in the inbox."
-msgstr ""
+msgstr "Полные фото удаляются. Черновики и их снимки останутся во входящих."
 
 #: src/graph/graph-view.tsx
 msgid "The graph is drawn from Kept’s server. The list has everything offline."
@@ -28584,7 +28584,7 @@ msgstr "Импорт остановился"
 
 #: src/components/inbox/inbox-list.tsx
 msgid "The inbox is for members"
-msgstr ""
+msgstr "Входящие доступны участникам"
 
 #: src/components/notifications/settings/channels.tsx
 msgid "The incoming webhook URL Slack gives you, like https://hooks.slack.com/services/…."
@@ -28655,7 +28655,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "The lines don't add up to the total (more than 1% apart). Check them."
-msgstr ""
+msgstr "Строки не сходятся с итогом (расхождение больше 1%). Проверьте их."
 
 #: src/components/labels/stock-picker.tsx
 msgid "The link"
@@ -28833,7 +28833,7 @@ msgstr ""
 
 #: src/components/inbox/reading-review.tsx
 msgid "The old meter's last reading ({unit})"
-msgstr ""
+msgstr "Последнее показание старого счётчика ({unit})"
 
 #: src/components/webhooks/edit.tsx
 msgid "The old secret stopped working. Put this one on your server; every delivery from now on is signed with it."
@@ -28846,7 +28846,7 @@ msgstr "Старый срок остаётся в истории."
 #. placeholder {0}: th.name
 #: src/components/inbox/duplicate-review.tsx
 msgid "The one already in Kept, <0>{0}</0>"
-msgstr ""
+msgstr "Уже есть в Kept: <0>{0}</0>"
 
 #: src/components/claims/claim-sheet.tsx
 msgid "The one that covers longest."
@@ -28896,7 +28896,7 @@ msgstr "Запрос с фото не отправлен: возможно, ИИ
 #. placeholder {1}: num(converted)
 #: src/components/inbox/reading-review.tsx
 msgid "The photo shows {seenUnit}, and this odometer counts {unit}. {0} {seenUnit} is {1} {unit}."
-msgstr ""
+msgstr "На фото {seenUnit}, а этот одометр считает в {unit}. {0} {seenUnit} — это {1} {unit}."
 
 #: src/components/places/cover.tsx
 msgid "The photo was added, but it couldn't be made the cover."
@@ -28904,16 +28904,16 @@ msgstr ""
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos are deleted. Drafts already made stay in the inbox."
-msgstr ""
+msgstr "Фото удаляются. Уже созданные черновики останутся во входящих."
 
 #. placeholder {0}: room.target.name
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {0}. The drafts and their pictures stay in the inbox."
-msgstr ""
+msgstr "Фото остаются здесь: {0}. Черновики и их снимки останутся во входящих."
 
 #: src/components/inbox/room-review.tsx
 msgid "The photos stay on {where}, photo {n} as its cover. The drafts and their pictures stay in the inbox."
-msgstr ""
+msgstr "Фото остаются здесь: {where}, обложка — фото {n}. Черновики и их снимки останутся во входящих."
 
 #: src/components/device/app-lock-settings.tsx
 msgid "The PIN keeps out someone holding this phone. Forgot it? Sign out and sign in again."
@@ -29143,7 +29143,7 @@ msgstr "отправитель, например <0>Kept <kept@example.org></0>"
 
 #: src/components/inbox/labels.ts
 msgid "The server couldn't apply it."
-msgstr ""
+msgstr "Сервер не смог его применить."
 
 #: src/components/things/upload.tsx
 msgid "The server is busy making previews. Try again in a moment; nothing was lost."
@@ -29242,7 +29242,7 @@ msgstr "Сверху"
 
 #: src/components/inbox/receipt-review.tsx
 msgid "The total is a number, like 5800.00."
-msgstr ""
+msgstr "Итог — это число, например 5800,00."
 
 #: src/components/hints/hint-copy.ts
 #: src/routes/_app/help.tsx
@@ -29407,7 +29407,7 @@ msgstr ""
 
 #: src/components/inbox/bulk-bar.tsx
 msgid "They go to the trash with their photos. You can restore them for 30 days."
-msgstr ""
+msgstr "Они попадут в корзину вместе с фото. Восстановить их можно в течение 30 дней."
 
 #: src/components/services/log-service-sheet.tsx
 msgid "They have prices you can't see, so they stay as they are."
@@ -29511,7 +29511,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Things in the same location, by brand and model or by name."
-msgstr ""
+msgstr "Вещи в той же локации: по бренду и модели или по названию."
 
 #: src/components/things/stepper.tsx
 msgid "Things in the same place"
@@ -29728,11 +29728,11 @@ msgstr ""
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "This draft"
-msgstr ""
+msgstr "Этот черновик"
 
 #: src/components/inbox/duplicate-review.tsx
 msgid "This draft, <0>{name}</0>"
-msgstr ""
+msgstr "Этот черновик, <0>{name}</0>"
 
 #: src/components/export/export-list.tsx
 #: src/components/export/labels.ts
@@ -29774,11 +29774,11 @@ msgstr "Размер файла — {bytes}; импорт принимает н�
 
 #: src/components/import/labels.ts
 msgid "This file is {mb} MB; an import takes at most {limitMb} MB. Split it into smaller files."
-msgstr ""
+msgstr "Размер файла — {mb} МБ; импорт принимает не больше {limitMb} МБ. Разделите его на файлы поменьше."
 
 #: src/components/import/archive-step.tsx
 msgid "This file is empty."
-msgstr ""
+msgstr "Этот файл пустой."
 
 #: src/components/reports/claim-pack.tsx
 msgid "This includes prices and documents"
@@ -29807,7 +29807,7 @@ msgstr ""
 #: src/components/import/archive-step.tsx
 #: src/components/import/mapping-step.tsx
 msgid "This is Homebox's spreadsheet export"
-msgstr ""
+msgstr "Это экспорт Homebox в виде таблицы"
 
 #. placeholder {0}: isolate(w?.person ?? '')
 #: src/components/lending/on-loan.ts
@@ -29866,7 +29866,7 @@ msgstr ""
 
 #: src/components/inbox/claim-item.tsx
 msgid "This label was claimed on another phone for <0>{name}</0>. What you claimed it for keeps its pending ID; print it another label."
-msgstr ""
+msgstr "Эту этикетку привязали на другом телефоне: <0>{name}</0>. Вещь, к которой привязывали её вы, остаётся с временным ID; напечатайте ей другую этикетку."
 
 #: src/routes/s.$token.tsx
 msgid "This link has expired"
@@ -29898,7 +29898,7 @@ msgstr "В этом списке вещи из нескольких аккаун
 
 #: src/components/import/homebox-choices.tsx
 msgid "This location counts in <0>{locationCurrency}</0>; prices in another currency are kept as they are."
-msgstr ""
+msgstr "Эта локация считает в <0>{locationCurrency}</0>; цены в другой валюте остаются как есть."
 
 #: src/components/codes/own-codes.tsx
 msgid "This location doesn't number its codes."
@@ -29983,7 +29983,7 @@ msgstr "Возможно, на телефоне закончилось мест�
 
 #: src/components/inbox/room-review.tsx
 msgid "This photo had more; take a closer one."
-msgstr ""
+msgstr "На этом фото было больше вещей; снимите ближе."
 
 #: src/components/places/furniture.tsx
 msgid "This place already has compartments: change its layout instead."
@@ -30102,7 +30102,7 @@ msgstr "Эту беседу видите только вы"
 
 #: src/components/import/labels.ts
 msgid "This type is counted one by one; kept in the notes."
-msgstr ""
+msgstr "Вещи этого типа учитываются поштучно; сохранено в заметках."
 
 #: src/components/vehicles/lubelogger-import.tsx
 msgid "this vehicle has no odometer"
@@ -30143,7 +30143,7 @@ msgstr "Отмечено"
 
 #: src/components/import/homebox-choices.tsx
 msgid "Ticked, they come in as boxes: things that hold things, carried with what's inside. The rest come in as places. You can change either later."
-msgstr ""
+msgstr "Отмеченные станут коробками: в них лежат другие вещи, и переносят их вместе с содержимым. Остальные станут местами. И то и другое можно изменить позже."
 
 #: src/map/labels.ts
 msgid "Tiles"
@@ -30210,7 +30210,7 @@ msgstr "Чтобы вернуться, кто-то из локации {name} д
 
 #: src/components/inbox/inbox-list.tsx
 msgid "To confirm: {list}"
-msgstr ""
+msgstr "Подтвердить: {list}"
 
 #: src/components/fuel/log-fuel-sheet.tsx
 msgid "To full"
@@ -30351,7 +30351,7 @@ msgstr ""
 
 #: src/components/import/kept-choices.tsx
 msgid "Too many tries. Try again in an hour."
-msgstr ""
+msgstr "Слишком много попыток. Повторите через час."
 
 #. After another side: Too deep by 1 cm and too wide by 4 cm
 #: src/components/things/size.tsx
@@ -30448,7 +30448,7 @@ msgstr "Итого"
 #. placeholder {1}: r.total
 #: src/components/inbox/currency-item.tsx
 msgid "Total <0>{0} {1}</0>"
-msgstr ""
+msgstr "Итого <0>{0} {1}</0>"
 
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/costs-tab.tsx
@@ -30755,7 +30755,7 @@ msgstr ""
 
 #: src/components/import/track-step.tsx
 msgid "Turns on {name}"
-msgstr ""
+msgstr "Включает: {name}"
 
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "Turns on: {onList}."
@@ -30771,7 +30771,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Two of its files have the same name."
-msgstr ""
+msgstr "Два его файла называются одинаково."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 msgid "Two-factor"
@@ -30799,7 +30799,7 @@ msgstr "Двухфакторная аутентификация через пр�
 
 #: src/components/inbox/labels.ts
 msgid "type"
-msgstr ""
+msgstr "тип"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/filters/registry.tsx
@@ -30901,7 +30901,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Type the shop's name."
-msgstr ""
+msgstr "Введите название магазина."
 
 #: src/routes/gallery.tsx
 msgid "Type to search. Never a native select."
@@ -30925,7 +30925,7 @@ msgstr "Типы"
 
 #: src/components/import/labels.ts
 msgid "Types aren't matched by name; kept in the notes."
-msgstr ""
+msgstr "Типы не сопоставляются по названию; сохранено в заметках."
 
 #: src/components/registries/impact-preview.tsx
 msgid "Types below it, which inherit the change"
@@ -31161,7 +31161,7 @@ msgstr "Файл без названия"
 #: src/components/inbox/item-card.tsx
 #: src/components/services/log-service-sheet.tsx
 msgid "Unnamed thing"
-msgstr ""
+msgstr "Вещь без названия"
 
 #: src/components/moving/box-screen.tsx
 msgid "Unpack"
@@ -31333,7 +31333,7 @@ msgstr ""
 
 #: src/components/import/archive-step.tsx
 msgid "Up to 5 GB. Nothing is imported until you've seen what's in it and checked it."
-msgstr ""
+msgstr "До 5 ГБ. Ничего не импортируется, пока вы не увидите содержимое и не проверите его."
 
 #: src/components/ops/status-tiles.tsx
 msgid "Up to date"
@@ -31405,7 +31405,7 @@ msgstr "Загружен архив для импорта"
 #: src/components/import/archive-step.tsx
 #: src/components/things/upload.tsx
 msgid "Uploading"
-msgstr ""
+msgstr "Загрузка"
 
 #: src/components/fuel/log-fuel-sheet.tsx
 #: src/components/readings/log-reading-sheet.tsx
@@ -31417,7 +31417,7 @@ msgstr "Загрузка…"
 #. placeholder {0}: f.sep
 #: src/components/import/archive-step.tsx
 msgid "Uploading{0}{percent}%"
-msgstr ""
+msgstr "Загрузка{0}{percent}%"
 
 #: src/assistant/confirm-card.tsx
 #: src/components/places/furniture.tsx
@@ -31443,7 +31443,7 @@ msgstr "Галлоны США"
 #. placeholder {0}: num(converted)
 #: src/components/inbox/reading-review.tsx
 msgid "Use {0} {unit}"
-msgstr ""
+msgstr "Использовать {0} {unit}"
 
 #: src/components/places/furniture.tsx
 #: src/components/templates/place-template-list.tsx
@@ -31514,7 +31514,7 @@ msgstr ""
 
 #: src/components/inbox/receipt-review.tsx
 msgid "Use it"
-msgstr ""
+msgstr "Выбрать его"
 
 #: src/routes/signin/two-factor.tsx
 msgid "Use my authenticator app instead"
@@ -31567,7 +31567,7 @@ msgstr "Используется для ваших личных бесед, во
 
 #: src/components/import/inspect-step.tsx
 msgid "Used once to read Homebox, never stored."
-msgstr ""
+msgstr "Используется один раз, чтобы прочитать Homebox, и нигде не хранится."
 
 #: src/components/registries/labels.ts
 msgid "Used up and restocked, like batteries."
@@ -31706,7 +31706,7 @@ msgstr ""
 
 #: src/components/import/mapping-step.tsx
 msgid "Values in {column}"
-msgstr ""
+msgstr "Значения: {column}"
 
 #: src/components/insights/insights-screen.tsx
 #: src/components/vehicles/list.tsx
@@ -31719,7 +31719,7 @@ msgstr ""
 
 #: src/components/inbox/labels.ts
 msgid "vehicle document"
-msgstr ""
+msgstr "документ на транспорт"
 
 #: src/components/app-shell.tsx
 #: src/components/hints/hint-copy.ts
@@ -31785,7 +31785,7 @@ msgstr "Версия {0}"
 
 #: src/components/import/inspect-step.tsx
 msgid "version <0>{version}</0>"
-msgstr ""
+msgstr "версия <0>{version}</0>"
 
 #: src/components/whats-new-card.tsx
 msgid "Version <0>{version}</0>"
@@ -31801,7 +31801,7 @@ msgstr ""
 
 #: src/components/import/inspect-step.tsx
 msgid "version unknown"
-msgstr ""
+msgstr "версия неизвестна"
 
 #: src/components/paperless/connection-settings.tsx
 msgid "Version unknown"
@@ -31863,7 +31863,7 @@ msgstr "Подборки"
 
 #: src/components/inbox/labels.ts
 msgid "VIN"
-msgstr ""
+msgstr "VIN"
 
 #: src/components/tags/palette.ts
 msgid "Violet"
@@ -31884,7 +31884,7 @@ msgstr "Ждём {provider}, около {secs} с"
 
 #: src/components/inbox/item-card.tsx
 msgid "Waiting for {provider}, next in line"
-msgstr ""
+msgstr "Ждём {provider}, следующее в очереди"
 
 #: src/assistant/thread.tsx
 msgid "Waiting for <0>{provider}</0>"
@@ -32272,7 +32272,7 @@ msgstr ""
 #. placeholder {0}: field.name
 #: src/components/import/homebox-choices.tsx
 msgid "What happens to {0}"
-msgstr ""
+msgstr "Что сделать с полем {0}"
 
 #: src/components/places/trash-contents-dialog.tsx
 msgid "What happens to what's inside"
@@ -32301,7 +32301,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "What it already imported stays; nothing is made twice."
-msgstr ""
+msgstr "Всё, что уже импортировано, остаётся; ничего не создаётся дважды."
 
 #: src/components/hints/hint-copy.ts
 msgid "What it belongs to opens, with what's inside. A worn label, or no camera? Type the code instead."
@@ -32318,7 +32318,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "What it imported before stopping stays in <0>{name}</0>."
-msgstr ""
+msgstr "Всё, что импортировано до остановки, остаётся в локации <0>{name}</0>."
 
 #: src/components/paperwork/rename-sheet.tsx
 msgid "What it is, e.g. Insurance 2026. Leave it empty to show its kind."
@@ -32347,7 +32347,7 @@ msgstr "Сколько это стоило бы"
 
 #: src/components/import/archive-run.tsx
 msgid "What needed a look"
-msgstr ""
+msgstr "Что стоило проверить"
 
 #: src/components/notifications/settings/notification-settings.tsx
 msgid "What reaches you"
@@ -32371,12 +32371,12 @@ msgstr "Что должно быть в коробке"
 
 #: src/components/import/csv-help.tsx
 msgid "What the file can hold"
-msgstr ""
+msgstr "Что может быть в файле"
 
 #: src/components/import/archive-run.tsx
 #: src/components/import/stepper.tsx
 msgid "What the import will do"
-msgstr ""
+msgstr "Что сделает импорт"
 
 #: src/components/vehicles/change-unit.tsx
 msgid "What to change"
@@ -32472,7 +32472,7 @@ msgstr ""
 
 #: src/components/import/archive-run.tsx
 msgid "What's in it"
-msgstr ""
+msgstr "Что внутри"
 
 #: src/components/things/action-menu.tsx
 msgid "What's inside stays inside. Its link and label keep working."
@@ -32494,7 +32494,7 @@ msgstr ""
 
 #: src/components/import/track-step.tsx
 msgid "What's unticked stays in the things' notes as text. Notes can't become records later: to keep it as records, tick it now."
-msgstr ""
+msgstr "Всё, что не отмечено, останется текстом в заметках вещей. Сделать из заметок записи потом нельзя: если нужны записи, отметьте сейчас."
 
 #: src/components/claims/claim-sheet.tsx
 msgid "What's wrong"
@@ -32576,7 +32576,7 @@ msgstr "Откуда это"
 #: src/components/import/target-step.tsx
 #: src/components/lending/return-sheet.tsx
 msgid "Where it goes"
-msgstr ""
+msgstr "Куда попадёт"
 
 #: src/components/hints/hint-copy.ts
 #: src/components/scan/barcode-sheet.tsx
@@ -32861,7 +32861,7 @@ msgstr ""
 
 #: src/components/import/enrich-offer.tsx
 msgid "Words in each of the location's languages for every imported thing, so \"drill\" finds \"Bosch GSB 18V\"."
-msgstr ""
+msgstr "Слова на каждом из языков локации для всех импортированных вещей, чтобы по слову «дрель» находилась «Bosch GSB 18V»."
 
 #: src/assistant/confirm-card.tsx
 msgid "Work"
@@ -32877,7 +32877,7 @@ msgstr "Затраты на ИИ пересчитаны по новым цена
 
 #: src/components/import/choices-step.tsx
 msgid "Worked out from the dates in the file."
-msgstr ""
+msgstr "Определено по датам в файле."
 
 #: src/components/connections/tokens.tsx
 #: src/components/webhooks/list.tsx
@@ -32938,7 +32938,7 @@ msgstr "Да"
 
 #: src/components/import/homebox-choices.tsx
 msgid "yes or no"
-msgstr ""
+msgstr "да или нет"
 
 #: src/components/registries/labels.ts
 msgid "Yes or no"
@@ -32978,7 +32978,7 @@ msgstr ""
 #: src/components/import/archive-run.tsx
 #: src/components/import/progress-step.tsx
 msgid "You can leave this page; the import carries on, and Settings → Import shows how far it got."
-msgstr ""
+msgstr "Эту страницу можно закрыть: импорт продолжится, а в «Настройки → Импорт» видно, как он продвигается."
 
 #: src/map/floor-plan/notices.tsx
 msgid "You can leave; the plan waits on the map."
@@ -33286,7 +33286,7 @@ msgstr ""
 
 #: src/components/import/labels.ts
 msgid "Your own code (checked against your format rule)"
-msgstr ""
+msgstr "Ваш собственный код (проверяется по вашему правилу формата)"
 
 #: src/components/codes/code-settings.tsx
 msgid "Your own codes"
