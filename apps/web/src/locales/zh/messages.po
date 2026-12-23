@@ -6915,8 +6915,8 @@ msgid "Change the mailbox"
 msgstr "更换邮箱"
 
 #: src/routes/_app/p.$id.tsx
-msgid "Change the name or the kind of place"
-msgstr "更改名称或位置类型"
+msgid "Change the name, kind or icon"
+msgstr "更改名称、类型或图标"
 
 #: src/components/templates/place-template-list.tsx
 msgid "Change the picture"
@@ -31524,6 +31524,7 @@ msgstr "改用我的身份验证器应用"
 msgid "Use the arrow keys to move between points."
 msgstr "使用方向键在各数据点之间移动。"
 
+#: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"
 msgstr "使用类型的图标"

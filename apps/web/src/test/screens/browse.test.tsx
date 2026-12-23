@@ -22,6 +22,7 @@ import { PASS } from '@/api/mock/kit';
 import { createMockApi, MockReply } from '@/api/mock/server';
 import { AppProviders } from '@/app-providers';
 import { ContentsList, contentsSearch } from '@/components/places/contents-list';
+import { PlaceIcon } from '@/components/places/place-icon';
 import { activateLocale } from '@/i18n/i18n';
 import { setPlaceTreeBeside, setSidebarPref } from '@/lib/prefs';
 import { pageStore } from '@/pwa/page-store';
@@ -791,6 +792,65 @@ describe('the place page', () => {
       expect(call?.headers['if-match']).toBe('1');
     });
     expect(await findHeading('Main bedroom')).toBeInTheDocument();
+  });
+
+  it('gives furniture an icon of its own, and goes back to its kind', async () => {
+    const state = ownerScenario();
+    const bedroom = state.inventory.places.find((p) => p.id === P.bedroom);
+    if (!bedroom) throw new Error('no Bedroom in the fixtures');
+    bedroom.kindKey = 'furniture';
+    const { user, mock } = await renderApp(`/p/${P.bedroom}`, { state });
+    await findHeading('Bedroom');
+    const main = screen.getByRole('main');
+    expect(main.querySelector('[data-icon="lucide:library-big"]')).not.toBeNull();
+    const openRename = async () => {
+      await user.click(screen.getByRole('button', { name: /^Rename/ }));
+      return screen.findByRole('dialog', { name: 'Rename Bedroom' });
+    };
+
+    let dialog = await openRename();
+    // Furniture can't change kind here, but it can change icon.
+    expect(within(dialog).queryByRole('radio', { name: 'Closet' })).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: "Use the kind's icon" })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Change icon' }));
+    const icons = await screen.findByRole('listbox', { name: 'Icons' });
+    await user.click(within(icons).getByRole('option', { name: 'hanger' }));
+    // Picking one only chooses it; Save saves it.
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.bedroom))).toBeUndefined();
+    await user.click(await within(dialog).findByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      const call = mock.lastCall('PATCH', inventoryPaths.place(P.bedroom));
+      expect(call?.body).toEqual({ icon: 'tabler:hanger' });
+      expect(call?.headers['if-match']).toBe('1');
+    });
+    await waitFor(() => expect(main.querySelector('[data-icon="tabler:hanger"]')).not.toBeNull());
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    dialog = await openRename();
+    await user.click(within(dialog).getByRole('button', { name: "Use the kind's icon" }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.bedroom))?.body).toEqual({
+        icon: null,
+      }),
+    );
+    await waitFor(() =>
+      expect(main.querySelector('[data-icon="lucide:library-big"]')).not.toBeNull(),
+    );
+  });
+
+  it("keeps the kind's icon while a place's own loads, and for a name Lucide lacks", async () => {
+    const { container } = render(
+      <PlaceIcon
+        place={{ kindKey: 'closet', icon: 'lucide:no-such-icon-anywhere', isUnplaced: false }}
+      />,
+    );
+    const kindIcon = () => container.querySelector('[data-icon="tabler:hanger"]');
+    expect(kindIcon()).not.toBeNull();
+    // Once the Lucide map has loaded too.
+    await import('@/components/type-icon-dynamic');
+    await waitFor(() => expect(kindIcon()).not.toBeNull());
+    expect(container.querySelector('.lucide-box')).toBeNull();
   });
 
   it('moves a place into another, never into itself', async () => {

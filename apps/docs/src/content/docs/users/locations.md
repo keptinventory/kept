@@ -95,6 +95,11 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   photos** sets the order and the cover ([Photos](/users/photos-paperwork/)). Owners, admins and
   members can; viewers see it. [Room photos](/users/room-photos/) can keep one photo as the room's
   cover.
+- **An icon of its own:** a room, a spot, a piece of furniture or a compartment shows its kind's
+  icon until you choose another. On the place's page, **Rename → Change icon** opens the icon
+  picker: rooms and furniture first, and its search finds any other icon. **Use the kind's icon**
+  goes back. It shows in the place tree, in lists and in search. Owners, admins and members can
+  change it, and **Undo** puts the old one back.
 
 ![A location in Grid with Small tiles: the Places, 9 heading over the rooms, then the Things, 20+ heading over the things, six tiles a row, each with its name only](../../../assets/screens/grid-desktop-light.webp)
 

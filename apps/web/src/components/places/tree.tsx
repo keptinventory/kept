@@ -25,7 +25,8 @@ import { addressOf } from '@/lib/address';
 import { cn } from '@/lib/utils';
 import { childrenOf } from './api';
 import { foldableIds, isFoldedAll, keptOpen, nestEntries, type TreeItem } from './fold';
-import { placeIcon, usePlaceName } from './labels';
+import { usePlaceName } from './labels';
+import { PlaceIcon } from './place-icon';
 import { DROP_TARGET, type DropTarget, useThingDrop } from './thing-drag';
 import { useTreeScroll } from './tree-scroll';
 import { usePlaceFolds } from './use-place-folds';
@@ -414,7 +415,7 @@ function EntryLink({
       aria-current={place.id === currentId ? 'page' : undefined}
       className={className}
     >
-      <TypeIcon icon={placeIcon(place)} className="size-4 shrink-0 text-ink-3" />
+      <PlaceIcon place={place} className="size-4 shrink-0 text-ink-3" />
       <bdi className="[overflow-wrap:anywhere]">{nameOf(place)}</bdi>
     </Link>
   );

@@ -36,10 +36,10 @@ import { toast } from '@/components/ui/toast';
 import { isolate } from '@/lib/bidi';
 import { useFormat } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { TypeIcon } from '../type-icon';
 import { placeApi, useInvalidateBrowse, usePlaceTree } from './api';
-import { placeIcon, usePlaceName } from './labels';
+import { usePlaceName } from './labels';
 import { placeMatches } from './move-picker';
+import { PlaceIcon } from './place-icon';
 import { PlaceCounts, Tile } from './rows';
 import { Sheet } from './sheet';
 
@@ -63,7 +63,7 @@ function PlaceLabel({ place }: { place: PlaceNode }) {
   return (
     <span className="flex min-w-0 items-center gap-3">
       <Tile>
-        <TypeIcon icon={placeIcon(place)} />
+        <PlaceIcon place={place} />
       </Tile>
       <bdi className="min-w-0 font-semibold [overflow-wrap:anywhere]">{nameOf(place)}</bdi>
     </span>
