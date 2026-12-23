@@ -364,6 +364,40 @@ describe('reading and finishing a room', () => {
     expect(drafts).toEqual([{ kind: 'draft', extraction_id: null }]);
   });
 
+  it("asks with the household's own types, and drafts with the one picked (#785)", async () => {
+    const [stand] = await own<{ id: string }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon)
+       VALUES ($1, 'Christmas tree stand', 'lucide:tree-pine') RETURNING id`,
+      [home.accountId],
+    );
+    const mock = createMockModel(answers);
+    const asked: string[] = [];
+    overrides = {
+      modelFactory: () =>
+        new MockLanguageModelV4({
+          doGenerate: async (options) => {
+            for (const m of options.prompt) {
+              if (m.role !== 'user') continue;
+              for (const p of m.content) if (p.type === 'text') asked.push(p.text);
+            }
+            return mock.doGenerate(options);
+          },
+        }),
+    };
+    const { row } = await roomOf([
+      [obj('Tree stand', [0.1, 0.1, 0.2, 0.3], 'item', { type_hint: c('christmas tree stand') })],
+    ]);
+    expect(asked[0]).toMatch(/<types>\n(?:.+\n)*Christmas tree stand\n(?:.+\n)*<\/types>/);
+    const result = row?.result as RoomResult;
+    const [made] = await own<{ type_id: string | null }>(
+      db,
+      'SELECT type_id FROM public.things WHERE id = $1',
+      [result.drafts[0]?.thingId],
+    );
+    expect(made?.type_id).toBe(stand?.id);
+  });
+
   it('merges what the merge call groups, keeping the clearest picture', async () => {
     answers.kept_room_merge = { output: { groups: [[0, 1]] } };
     const { row } = await roomOf([

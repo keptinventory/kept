@@ -46,7 +46,7 @@ prints `skipped: no evaluation folder` and exits 0. The normal test run only run
 | `--provider` | `mock` | `groq`, `openai`, `anthropic`, `google`, `openrouter`, `compatible` (with `--base-url`) |
 | `--model` | | required for a real provider |
 | `--reasoning` | `low` | as the worker's provider setting |
-| `--prompt mode=v1,v2` | the version in use | repeatable; each case of that mode runs once per version. The many-things versions in `thing=` (`thing-many-v1`, `thing-many-v2`) also pick what the `multi` cases run, and a THING case run under one sends the many-things schema |
+| `--prompt mode=v1,v2` | the version in use | repeatable; each case of that mode runs once per version. The many-things versions in `thing=` (`thing-many-v1` to `thing-many-v3`) also pick what the `multi` cases run, and a THING case run under one sends the many-things schema |
 | `--cases id*n,…` | every case once | `*n` repeats a case (reliability: the same photo, n answers) |
 | `--max-calls` | 20 | requests sent, 429s included; the run stops before passing it |
 | `--max-cost` | 0.50 | USD; `none` for no cap |

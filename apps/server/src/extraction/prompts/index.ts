@@ -9,12 +9,19 @@ import {
   type ReceiptVersion,
   receiptPrompt,
 } from './receipt.js';
-import { PROMPT_VERSION as ROOM_VERSION, roomPrompt } from './room.js';
+import {
+  PROMPT_VERSION as ROOM_VERSION,
+  ROOM_VERSIONS,
+  type RoomVersion,
+  roomPrompt,
+} from './room.js';
 import {
   type ManyVersion,
   MANY_VERSION as THING_MANY_VERSION,
   MANY_VERSIONS as THING_MANY_VERSIONS,
   PROMPT_VERSION as THING_VERSION,
+  THING_VERSIONS,
+  type ThingVersion,
   thingManyPrompt,
   thingPrompt,
 } from './thing.js';
@@ -38,11 +45,11 @@ export const PROMPT_VERSIONS: Readonly<Record<ExtractionMode, string>> = Object.
  * always uses `PROMPT_VERSIONS`.
  */
 export const PROMPT_CHOICES: Readonly<Record<ExtractionMode, readonly string[]>> = Object.freeze({
-  thing: [THING_VERSION, ...THING_MANY_VERSIONS],
+  thing: [...THING_VERSIONS, ...THING_MANY_VERSIONS],
   receipt: RECEIPT_VERSIONS,
   label: [LABEL_VERSION],
   reading: [READING_VERSION],
-  room: [ROOM_VERSION],
+  room: ROOM_VERSIONS,
   plan: [PLAN_VERSION],
 });
 
@@ -57,7 +64,7 @@ export function promptFor(mode: ExtractionMode, ctx: PromptContext, version?: st
     case 'thing':
       return (THING_MANY_VERSIONS as readonly string[]).includes(v)
         ? thingManyPrompt(ctx, v as ManyVersion)
-        : thingPrompt(ctx);
+        : thingPrompt(ctx, v as ThingVersion);
     case 'receipt':
       return receiptPrompt(ctx, v as ReceiptVersion);
     case 'label':
@@ -65,7 +72,7 @@ export function promptFor(mode: ExtractionMode, ctx: PromptContext, version?: st
     case 'reading':
       return readingPrompt(ctx);
     case 'room':
-      return roomPrompt(ctx);
+      return roomPrompt(ctx, v as RoomVersion);
     case 'plan':
       return planPrompt(ctx);
   }
