@@ -38,6 +38,9 @@ The service worker is built with [Serwist](https://serwist.pages.dev/) by `@serw
 - **Cached on first use** (CacheFirst): lucide's icon chunks (`kept-icons`), the Lingui
   catalogue in use (`kept-locales`), and the on-demand screens under `assets/household/`
   (`kept-household`).
+- **Kept at install:** a new build's catalogue in the languages already in `kept-locales`. The new
+  worker may wait for days, and by the time it takes over the server may have a later release, which
+  no longer serves that build's files.
 - **Never cached:** `/api` and `/f` are NetworkOnly. Authenticated responses never go into the
   Cache API (D181), because it isn't per user and isn't wiped with the session.
 - **Updates wait** (D148): `skipWaiting` is off. The page sends `SKIP_WAITING` only when the person
@@ -45,7 +48,8 @@ The service worker is built with [Serwist](https://serwist.pages.dev/) by `@serw
 
 `apps/web/scripts/check-bundle.mjs` runs after every `vite build` and fails it when the precache
 is over **3,500 KiB without the wasm** (`PRECACHE_BUDGET`), the wasm is over `WASM_BUDGET`, or an
-icon chunk, a catalogue or anything authenticated slipped into the precache.
+icon chunk or anything authenticated slipped into the precache. The catalogues are in the manifest, so
+the worker knows their names, but `sw.ts` never precaches them.
 
 ## Screens that need a connection
 

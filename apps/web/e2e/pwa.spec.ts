@@ -167,7 +167,7 @@ test('the language in use is kept on the first visit, and the shell opens in it 
       // A bare poll inherits 10 s; a loaded machine can stall past it.
       { timeout: 30_000 },
     )
-    .toEqual([expect.stringMatching(/^\/assets\/locales\/messages-/)]);
+    .toEqual([expect.stringMatching(/^\/assets\/locales\/ar-/)]);
 
   await context.setOffline(true);
   try {
