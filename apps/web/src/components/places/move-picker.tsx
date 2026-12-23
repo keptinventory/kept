@@ -5,8 +5,8 @@
  *
  * Choosing a place in another location asks the server who would lose sight of the thing
  * (`POST /things/move/preview`) and says so before anything moves ("Alfred and 2 others will lose
- * sight of it"). Moving things can also go into a box: boxes sit under their place, as in the
- * tree (`withBoxes`); re-parenting and merging places offer places only.
+ * sight of it"). Moving things can also go into a box: boxes sit under their place, and a box
+ * inside another under that one (`withBoxes`); re-parenting and merging places offer places only.
  *
  * The options are a radio group, so arrow keys move through them (mirrored in Arabic) and a
  * screen reader hears "radio, 3 of 12".
@@ -18,7 +18,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import { Radio, RadioGroup } from 'react-aria-components';
 import { inventoryApi } from '@/api/inventory/queries';
-import type { BoxNode, MovePreview, MoveTarget, PlaceNode } from '@/api/inventory/types';
+import type { MovePreview, MoveTarget, PlaceNode, ThingRow } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { SearchIcon } from '@/components/icons';
@@ -32,6 +32,7 @@ import {
   pathNames,
   recentPlaceIds,
   rememberPlace,
+  useAllContainers,
   useAllPlaceTrees,
   useInvalidateBrowse,
 } from './api';
@@ -63,11 +64,54 @@ export function placeMatches(name: string, query: string): boolean {
   });
 }
 
+/** A box offered as a target: `inside` names the boxes around it, outermost first. */
+type BoxOption = {
+  id: string;
+  placeId: string;
+  name: string | null;
+  icon: string | null;
+  inside: string[];
+  /** How many boxes it is inside: its indent under the place. */
+  level: number;
+};
+
+/**
+ * A location's containers as options, each after the box it is in. Left out: a box in `except` and
+ * everything inside one (a box can't move into itself). A box whose parent isn't in `rows` (past
+ * the read's cap) sits right under its place.
+ */
+function boxOptions(rows: readonly ThingRow[], except: ReadonlySet<string> | null): BoxOption[] {
+  const ids = new Set(rows.map((r) => r.id));
+  const inside = new Map<string | null, ThingRow[]>();
+  for (const r of rows) {
+    if (except?.has(r.id) || r.path.some((s) => except?.has(s.id))) continue;
+    const parent = r.path.findLast((s) => s.kind === 'container')?.id;
+    const key = parent && ids.has(parent) ? parent : null;
+    inside.set(key, [...(inside.get(key) ?? []), r]);
+  }
+  const out: BoxOption[] = [];
+  const add = (r: ThingRow, level: number) => {
+    const placeId = r.path.findLast((s) => s.kind === 'place')?.id;
+    if (!placeId) return;
+    out.push({
+      id: r.id,
+      placeId,
+      name: r.name,
+      icon: r.type?.icon ?? null,
+      inside: r.path.filter((s) => s.kind === 'container').map((s) => s.name),
+      level,
+    });
+    for (const c of inside.get(r.id) ?? []) add(c, level + 1);
+  };
+  for (const r of inside.get(null) ?? []) add(r, 0);
+  return out;
+}
+
 type Option = {
   value: string;
   place: PlaceNode;
   /** A box under `place`, when this option is the box. */
-  box?: BoxNode;
+  box?: BoxOption;
   location: LocationTree['location'];
   depth: number;
   /** Shown under the name in search results and the recent group. */
@@ -122,10 +166,20 @@ export function PlacePicker({
       (a, b) =>
         Number(b.location.id === firstLocationId) - Number(a.location.id === firstLocationId),
     );
+  const containers = useAllContainers(
+    usable.map((tr) => tr.location.id),
+    !!withBoxes,
+  );
   const except = typeof withBoxes === 'object' ? withBoxes.except : null;
   const all: Option[] = usable.flatMap((tr) => {
     const byId = new Map(tr.places.map((pl) => [pl.id, pl]));
-    const boxes = withBoxes ? tr.boxes.filter((b) => !except?.has(b.id)) : [];
+    const rows = containers.byLocation.get(tr.location.id);
+    // The tree's own boxes stand in if the containers could not be read.
+    const boxes: BoxOption[] = !withBoxes
+      ? []
+      : rows
+        ? boxOptions(rows, except)
+        : tr.boxes.filter((b) => !except?.has(b.id)).map((b) => ({ ...b, inside: [], level: 0 }));
     return treeEntries(tr.places, boxes, {
       ...(exclude ? { exclude } : {}),
       includeUnplaced,
@@ -140,10 +194,10 @@ export function PlacePicker({
           place,
           ...(row.kind === 'box' ? { box: row.box } : {}),
           location: tr.location,
-          depth: row.depth,
+          depth: row.depth + (row.kind === 'box' ? row.box.level : 0),
           where: [
             locationName(tr.location),
-            ...(row.kind === 'box' ? names : names.slice(0, -1)),
+            ...(row.kind === 'box' ? [...names, ...row.box.inside] : names.slice(0, -1)),
           ].join(' › '),
         },
       ];
@@ -225,7 +279,7 @@ export function PlacePicker({
           className="min-h-11 w-full rounded-lg border border-line bg-surface ps-10 pe-3 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:border-info focus-visible:outline-2 focus-visible:outline-info"
         />
       </div>
-      {isPending ? (
+      {isPending || containers.isPending ? (
         <LoadingRows rows={3} label={t`Loading places`} />
       ) : (
         <RadioGroup

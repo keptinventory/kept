@@ -28,7 +28,14 @@ const use = (s = ownerScenario()) => {
   mock = createMockApi(s);
   vi.stubGlobal('fetch', mock.fetch);
 };
-beforeEach(() => use());
+beforeEach(() => {
+  // The fixtures' fills, the oil change's anchor and the papers are fixed dates, while the latest
+  // readings, "fresh", "stale" and every estimate are measured from today: on a fixed day, or a
+  // test starts failing on the day the two drift too far apart.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
+  use();
+});
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -64,11 +71,6 @@ describe('the vehicles mock', () => {
   });
 
   it('lists the vehicles in use: the Corolla fresh, the Elantra stale, the generator unknown', async () => {
-    // The fixtures' fills and the oil change's anchor are fixed dates, and "fresh", "stale" and the
-    // estimated next due are measured from today: on a fixed day, as the costs tests below are.
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
-    use();
     const page = await api.vehicles();
     const byId = new Map(page.items.map((r) => [r.thing.id, r]));
     expect([...byId.keys()].sort()).toEqual(
@@ -106,9 +108,6 @@ describe('the vehicles mock', () => {
   });
 
   it('costs: the board’s April to September, and October so far', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
-    use();
     const costs = await api.costs(COROLLA.thing, { from: '2026-04', to: '2026-10' });
     expect(costs.distance).toEqual({ value: '11346', unit: 'km', basis: 'readings' });
     expect(costs.months.map((m) => [m.month, m.soFar])).toEqual([
@@ -136,9 +135,6 @@ describe('the vehicles mock', () => {
   });
 
   it('the fuel summary: 7.3 L/100 km over the last 5 full fills, 1.75 EGP a km', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-10T09:00:00.000Z'));
-    use();
     const s = await api.fuelSummary(COROLLA.thing);
     expect(s.byUnit).toEqual([
       expect.objectContaining({

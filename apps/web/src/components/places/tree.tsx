@@ -58,23 +58,26 @@ export function flattenTree(
   return out;
 }
 
-export type TreeEntry =
+/** The least a box needs to sit in the tree; a caller's own box type keeps its other fields. */
+type PlacedBox = { id: string; placeId: string };
+
+export type TreeEntry<B extends PlacedBox = BoxNode> =
   | { kind: 'place'; place: PlaceNode; depth: number }
-  | { kind: 'box'; box: BoxNode; depth: number }
+  | { kind: 'box'; box: B; depth: number }
   | { kind: 'more'; place: PlaceNode; count: number; depth: number };
 
 /**
  * flattenTree's rows with each place's boxes after everything under it (in the order given, the
  * server's A to Z), and a "+N boxes" entry when the place has more than it was given.
  */
-export function treeEntries(
+export function treeEntries<B extends PlacedBox = BoxNode>(
   places: PlaceNode[],
-  boxes: readonly BoxNode[],
+  boxes: readonly B[],
   options: Parameters<typeof flattenTree>[1] = {},
-): TreeEntry[] {
-  const byPlace = new Map<string, BoxNode[]>();
+): TreeEntry<B>[] {
+  const byPlace = new Map<string, B[]>();
   for (const b of boxes) byPlace.set(b.placeId, [...(byPlace.get(b.placeId) ?? []), b]);
-  const out: TreeEntry[] = [];
+  const out: TreeEntry<B>[] = [];
   const open: TreeRow[] = [];
   const close = (row: TreeRow) => {
     const here = byPlace.get(row.place.id) ?? [];
