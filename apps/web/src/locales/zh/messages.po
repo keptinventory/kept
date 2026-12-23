@@ -13345,6 +13345,7 @@ msgstr "我已将它保存在其他地方"
 msgid "I've saved them"
 msgstr "我已保存"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/registries/icon-choice.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
@@ -31524,6 +31525,7 @@ msgstr "改用我的身份验证器应用"
 msgid "Use the arrow keys to move between points."
 msgstr "使用方向键在各数据点之间移动。"
 
+#: src/assistant/confirm-card.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"

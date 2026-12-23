@@ -44,7 +44,7 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   Ort mit Orten darin kann nicht abgehakt werden: eine Kiste enthält nur Gegenstände. Das
   **Rückgängig** des Toasts macht sie alle wieder zu Orten, wie sie waren; es bleibt 7 Tage in der
   Historie.
-- **Der Assistent und KI-Apps** können dasselbe: einen Ort umbenennen, seine Art ändern, ihn verschieben, seine
+- **Der Assistent und KI-Apps** können dasselbe: einen Ort umbenennen, seine Art oder sein Symbol ändern, ihn verschieben, seine
   Felder, die Reihenfolge der Orte darin oder der Etagen ganz oben setzen, und Orte in Kisten umwandeln (`update_place` und
   `turn_into_boxes`, [MCP-Clients](/de/users/mcp-clients/)). Der Assistent zeigt zuerst eine Karte zur Bestätigung; Rückgängig funktioniert wie in der App.
 - **Der Ortsbaum** (neben der Seite auf einem Computer, **Alle Orte** auf einem Telefon) zeigt Kisten unter
@@ -92,6 +92,12 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   Titelbild fest ([Fotos](/de/users/photos-paperwork/)). Besitzer, Administratoren und Mitglieder
   können das; Betrachter sehen es. [Raumfotos](/de/users/room-photos/) können ein Foto als
   Titelbild des Raums behalten.
+- **Ein eigenes Symbol:** ein Raum, ein Bereich, ein Möbelstück oder ein Fach zeigt das Symbol
+  seiner Art, bis du ein anderes wählst. Auf der Seite des Orts öffnet **Umbenennen → Symbol
+  ändern** die Symbolauswahl: zuerst Räume und Möbel, und ihre Suche findet jedes andere Symbol.
+  **Symbol der Art verwenden** kehrt zurück. Es erscheint im Ortsbaum, in Listen, in der Suche und
+  beim Wählen eines Orts zum Verschieben, und der Verlauf zeigt das alte und das neue. Besitzer,
+  Administratoren und Mitglieder können es ändern, und **Rückgängig** holt das alte zurück.
 
 ![Ein Standort im Raster mit kleinen Kacheln: die Überschrift Orte, 9 über den Räumen, dann Gegenstände, 20+ über den Gegenständen, sechs Kacheln pro Zeile, jede nur mit ihrem Namen](../../../../assets/screens/grid-desktop-light.webp)
 

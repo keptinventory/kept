@@ -36,7 +36,8 @@ import {
   useAllPlaceTrees,
   useInvalidateBrowse,
 } from './api';
-import { placeIcon, usePlaceName } from './labels';
+import { usePlaceName } from './labels';
+import { PlaceIcon } from './place-icon';
 import { Sheet } from './sheet';
 import { indentStyle, treeEntries } from './tree';
 
@@ -245,10 +246,11 @@ export function PlacePicker({
           >
             {isSelected ? <span className="size-2.5 rounded-full bg-ink" /> : null}
           </span>
-          <TypeIcon
-            icon={o.box ? (o.box.icon ?? 'lucide:package') : placeIcon(o.place)}
-            className="size-4 text-ink-3"
-          />
+          {o.box ? (
+            <TypeIcon icon={o.box.icon ?? 'lucide:package'} className="size-4 text-ink-3" />
+          ) : (
+            <PlaceIcon place={o.place} className="size-4 text-ink-3" />
+          )}
           <span className="grid min-w-0 flex-1">
             <bdi className="[overflow-wrap:anywhere]">{optionName(o)}</bdi>
             {flat && o.where ? (

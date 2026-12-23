@@ -50,6 +50,7 @@ import {
 } from '../things/tag-sql.js';
 import { typeKeySql } from '../types/graph.js';
 import { placeCoverAttachmentSql, placeCoverFileSql, placeTemplateIdSql } from './cover-sql.js';
+import { kindIconSql } from './kind-icon-sql.js';
 import { placeOrderSql, thingNameSql } from './order.js';
 import { insideOfPlace, PlaceInsideSchema, SizeSchema, sizeForView } from './sizes.js';
 
@@ -79,6 +80,8 @@ export const PlaceNodeSchema = z.object({
   name: z.string(),
   kindKey: z.string(),
   icon: z.string().nullable(),
+  /** Its kind's icon where the kind is the account's own (kind-icon-sql.ts); null: a built-in. */
+  kindIcon: z.string().nullable(),
   sort: z.number().int(),
   isUnplaced: z.boolean(),
   /** The primary short ID, for the place's `/p/<short-id>` address (D208); null until one exists. */
@@ -172,6 +175,8 @@ export const PlaceViewSchema = z.object({
   name: z.string(),
   kindKey: z.string(),
   icon: z.string().nullable(),
+  /** As a node's: its kind's icon where the kind is the account's own. */
+  kindIcon: z.string().nullable(),
   isUnplaced: z.boolean(),
   childOrder: z.enum(CHILD_ORDERS),
   path: z.array(PathStepSchema),
@@ -359,7 +364,7 @@ export async function unplacedOf(client: pg.ClientBase, locationId: string): Pro
 // ---------------------------------------------------------------------------------------------
 
 const NODE_COLUMNS = `p.id, p.parent_id, p.name, p.kind_key, p.icon, p.sort, p.is_unplaced,
-  p.child_order,
+  p.child_order, ${kindIconSql('p')} AS kind_icon,
   (SELECT sc.code FROM public.short_ids sc
     WHERE sc.place_id = p.id AND sc.is_primary AND sc.state = 'assigned' LIMIT 1) AS short_code,
   (SELECT count(*) FROM public.things t
@@ -379,6 +384,7 @@ type RawNode = {
   name: string;
   kind_key: string;
   icon: string | null;
+  kind_icon: string | null;
   sort: number;
   is_unplaced: boolean;
   short_code: string | null;
@@ -400,6 +406,7 @@ const nodeOf = (
   name: r.name,
   kindKey: r.kind_key,
   icon: r.icon,
+  kindIcon: r.kind_icon,
   sort: r.sort,
   isUnplaced: r.is_unplaced,
   shortCode: r.short_code,
@@ -497,7 +504,13 @@ export async function boxNodes(client: pg.ClientBase, locationId: string): Promi
 // Place kinds and their fields (D160)
 // ---------------------------------------------------------------------------------------------
 
-export type PlaceKind = { id: string; key: string; archivedAt: Date | null };
+export type PlaceKind = {
+  id: string;
+  key: string;
+  archivedAt: Date | null;
+  /** Its icon where it is the account's own; null for a built-in, which the app draws itself. */
+  ownIcon: string | null;
+};
 
 /**
  * The place kind a key names in a location: the location's owner account's own kind, else the
@@ -508,14 +521,23 @@ export async function placeKindOf(
   ownerAccountId: string | null,
   key: string,
 ): Promise<PlaceKind | null> {
-  const { rows } = await client.query<{ id: string; key: string; archived_at: Date | null }>(
-    `SELECT k.id, k.key, k.archived_at FROM public.place_kinds k
+  const { rows } = await client.query<{
+    id: string;
+    key: string;
+    archived_at: Date | null;
+    own_icon: string | null;
+  }>(
+    `SELECT k.id, k.key, k.archived_at,
+            CASE WHEN k.owner_account_id IS NOT NULL THEN k.icon END AS own_icon
+       FROM public.place_kinds k
       WHERE k.key = $2 AND (k.owner_account_id = $1 OR k.owner_account_id IS NULL)
       ORDER BY k.owner_account_id NULLS LAST LIMIT 1`,
     [ownerAccountId, key],
   );
   const row = rows[0];
-  return row ? { id: row.id, key: row.key, archivedAt: row.archived_at } : null;
+  return row
+    ? { id: row.id, key: row.key, archivedAt: row.archived_at, ownIcon: row.own_icon }
+    : null;
 }
 
 type RawField = {
@@ -704,6 +726,7 @@ export async function placeView(
     name: place.name,
     kindKey: place.kindKey,
     icon: place.icon,
+    kindIcon: kind?.ownIcon ?? null,
     isUnplaced: place.isUnplaced,
     childOrder: place.childOrder,
     path: await pathOfPlace(client, place.id),

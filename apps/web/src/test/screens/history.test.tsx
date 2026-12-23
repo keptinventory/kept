@@ -456,6 +456,7 @@ describe('activity', () => {
         derivative_state: 'ready',
       }),
       event(3, 'thing.label', { short_code: '3CB8WN' }),
+      event(4, 'place_kind.create', { icon: 'lucide:warehouse' }),
     );
     await renderApp('/activity', { state });
     const list = await feed();
@@ -467,6 +468,10 @@ describe('activity', () => {
     expect(file.textContent).not.toMatch(/Kind of file|evidence|Has gps|Derivative state|ready/);
     const label = within(list).getByRole('article', { name: 'Label assigned' });
     expect(label.textContent).toContain('3CB\u20118WN');
+    // An icon is shown, named for a screen reader, not spelled out as it is stored.
+    const kind = within(list).getByRole('article', { name: 'Place kind added' });
+    expect(within(kind).getByRole('img', { name: 'warehouse' })).toBeInTheDocument();
+    expect(kind.textContent).not.toMatch(/lucide:/);
   });
 
   it('reads a real size in the reader’s units (#484)', async () => {

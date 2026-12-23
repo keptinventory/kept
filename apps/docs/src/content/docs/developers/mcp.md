@@ -96,9 +96,10 @@ accepting it sends `thing.updated`, as a capture's does. Until it is accepted, i
 and the REST twin refuse until some are reviewed. The REST twin is
 `POST /api/v1/inbox/drafts` (`POST /things`' body, a write token); reviewing stays with the app.
 
-**A place's form.** `update_place` takes what the place page changes: its name and kind
-(Rename), the place it is inside (Move; `null` is the top of the location), its kind's fields, and
-`child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
+**A place's form.** `update_place` takes what the place page changes: its name, kind and icon
+(Rename; `icon` is `lucide:<name>`, and `null` its kind's icon; the server checks how it is written,
+not that the icon exists, and the app shows the kind's icon for one that doesn't), the place it is
+inside (Move; `null` is the top of the location), its kind's fields, and `child_order` (Order of the places here), and `rack` (`units`, `numbering`, `width`, `mount`: the
 rack page's Change rack, or Set up as a rack on a place with no layout, refused with
 `rack.reason: 'gear_above'` while gear would end above the top); `move: 'up' | 'down'` is the up and
 down arrows in its parent's Custom order, or, for a floor at the top of a location, in the location's

@@ -11,7 +11,7 @@ import type { Keyring, MasterKey } from '../crypto/envelope.js';
 import { fixedSecretKeys } from '../crypto/keyring.js';
 import type { MailboxConfig } from './config.js';
 import { type MailInDeps, runMailIn } from './poll.js';
-import { isRtl, readMail } from './read.js';
+import { isRtl, MAX_HTML_DEPTH, nestedTooDeep, readMail } from './read.js';
 import {
   imapSource,
   type MailErrorCode,
@@ -419,6 +419,27 @@ describe('the mail-in job', () => {
     ]);
   });
 
+  it('skips a mail whose HTML nests too deep, and reads the one after it', async () => {
+    ok(await connect(bruce));
+    await run();
+    const deep = MAX_HTML_DEPTH + 1;
+    box.add(
+      eml({
+        subject: 'Too deep',
+        html: `${'<b>'.repeat(deep)}Total 12.50 EUR, thanks for shopping with us.${'</b>'.repeat(deep)}`,
+      }),
+    );
+    box.add(
+      eml({ subject: 'Next', html: '<p>Total 9.00 EUR, thanks for shopping with us today.</p>' }),
+    );
+    await run();
+    const rows = await messages();
+    expect(rows.slice(-2).map((r) => [r.subject, r.outcome])).toEqual([
+      ['Too deep', 'no_receipt'],
+      ['Next', 'receipt'],
+    ]);
+  });
+
   it('turns off when its creator stops administering the location; saving turns it back on', async () => {
     ok(await connect(bruce));
     await run();
@@ -489,6 +510,50 @@ describe('reading a message', () => {
     ]);
     expect(isRtl('123 شارع')).toBe(true);
     expect(isRtl('Order #12 — شكراً')).toBe(false);
+  });
+
+  it('gives no body for HTML nested past the limit, and reads what is just under it', async () => {
+    const nested = (n: number) =>
+      `${'<div>'.repeat(n)}Total: 250 EGP for two items, thank you.${'</div>'.repeat(n)}`;
+    // Alone in the message, and in a mail whose HTML mailparser leaves to Kept (with a logo).
+    const withLogo = (html: string) =>
+      Buffer.from(
+        eml({ html }).toString().replace('multipart/mixed', 'multipart/related; type="text/html"'),
+      );
+    for (const mail of [eml, (m: { html: string }) => withLogo(m.html)]) {
+      expect((await readMail(mail({ html: nested(MAX_HTML_DEPTH + 1) }))).body).toBeNull();
+      expect((await readMail(mail({ html: nested(MAX_HTML_DEPTH - 50) }))).body).toEqual([
+        { text: 'Total: 250 EGP for two items, thank you.', rtl: false },
+      ]);
+    }
+  });
+
+  it('counts real nesting only: unclosed rows, cells, items and line breaks are fine', () => {
+    const many = MAX_HTML_DEPTH * 3;
+    expect(nestedTooDeep(`<table>${'<tr><td>a<br><img src="x">'.repeat(many)}</table>`)).toBe(
+      false,
+    );
+    expect(nestedTooDeep('<p>a'.repeat(many))).toBe(false);
+    expect(nestedTooDeep(`<ul>${'<li>a'.repeat(many)}</ul>`)).toBe(false);
+    expect(nestedTooDeep('<div>'.repeat(many))).toBe(true);
+  });
+
+  it('looks at nothing but who, when and what about from a sender left out', async () => {
+    const raw = eml({
+      from: 'someone@else.example',
+      subject: 'Hello',
+      html: '<p>Total: 250 EGP for two items, thank you.</p>',
+      attach: [{ name: 'r.pdf', type: 'application/pdf', bytes: Buffer.from('%PDF-1.4\n%fake\n') }],
+    });
+    expect(await readMail(raw, ['orders@shop.example'])).toEqual({
+      from: 'someone@else.example',
+      subject: 'Hello',
+      date: new Date('2026-10-13T10:00:00Z'),
+      files: [],
+      body: null,
+    });
+    expect((await readMail(raw, ['someone@else.example'])).files).toHaveLength(1);
+    expect((await readMail(raw)).files).toHaveLength(1);
   });
 });
 

@@ -48,7 +48,7 @@ jeszcze miejsca.
   identyfikatorem, etykietą i zawartością. Miejsca, w którym są inne miejsca, nie można zaznaczyć:
   pudełko mieści tylko przedmioty. **Cofnij** w komunikacie zamienia je wszystkie z powrotem w
   miejsca, takie jak były; zostaje w historii przez 7 dni.
-- **Asystent i aplikacje AI** potrafią to samo: zmienić nazwę miejsca, jego rodzaj, przenieść je,
+- **Asystent i aplikacje AI** potrafią to samo: zmienić nazwę miejsca, jego rodzaj lub ikonę, przenieść je,
   ustawić jego pola, kolejność miejsc w nim lub pięter na najwyższym poziomie i zamienić miejsca w
   pudełka (`update_place` i `turn_into_boxes`, [klienci MCP](/pl/users/mcp-clients/)). Asystent
   najpierw pokazuje kartę do potwierdzenia; Cofnij działa jak w aplikacji.
@@ -105,6 +105,12 @@ jeszcze miejsca.
   Mogą to robić właściciele, administratorzy i członkowie; przeglądający je widzą.
   [Zdjęcia pomieszczeń](/pl/users/room-photos/) mogą zachować jedno zdjęcie jako zdjęcie główne
   pomieszczenia.
+- **Własna ikona:** pomieszczenie, miejsce, mebel lub przegródka pokazuje ikonę swojego rodzaju,
+  dopóki nie wybierzesz innej. Na stronie miejsca **Zmień nazwę → Zmień ikonę** otwiera wybór ikon:
+  najpierw pomieszczenia i meble, a wyszukiwarka znajduje każdą inną ikonę. **Użyj ikony rodzaju**
+  wraca do niej. Widać ją w drzewie miejsc, na listach, w wyszukiwaniu i przy wyborze miejsca, do
+  którego coś przenosisz, a Historia pokazuje starą i nową. Mogą ją zmieniać właściciele,
+  administratorzy i członkowie, a **Cofnij** przywraca starą.
 
 ![Lokalizacja w układzie Siatka z małymi kafelkami: nagłówek Miejsca, 9 nad pomieszczeniami, potem nagłówek Przedmioty, 20+ nad przedmiotami, sześć kafelków w rzędzie, każdy tylko z nazwą](../../../../assets/screens/grid-desktop-light.webp)
 

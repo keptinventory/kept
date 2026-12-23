@@ -106,6 +106,8 @@ export type SearchResult = {
     name: string;
     kindKey: string;
     icon: string | null;
+    /** Its kind's icon where the kind is the account's own; null: a built-in. */
+    kindIcon: string | null;
     path: PathStep[];
     /** #484: found by a unit's address: the unit, as the rack numbers it. */
     unit?: number;
@@ -439,6 +441,7 @@ export async function search(
         name: pl.name,
         kindKey: pl.kind_key,
         icon: pl.icon,
+        kindIcon: pl.kind_icon,
         path: pathOf(pl.path),
         thumbUrl: thumb.thumbUrl,
         ...(thumb.fromTemplate ? { thumbFromTemplate: true as const } : {}),
