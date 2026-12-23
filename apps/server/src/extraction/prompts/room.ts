@@ -8,16 +8,29 @@
  * becomes a place in the room, other `furniture` and every `item` become things.
  */
 import { ROOM_LIMITS } from '@kept/shared';
-import { type BuiltPrompt, languageList, type PromptContext, systemPrompt } from './common.js';
+import {
+  type BuiltPrompt,
+  languageList,
+  type PromptContext,
+  systemPrompt,
+  typeRule,
+  withNames,
+} from './common.js';
 
-export const PROMPT_VERSION = 'room-v1';
+/** v2 (#785) picks each type from the household's list. */
+export const ROOM_VERSIONS = ['room-v1', 'room-v2'] as const;
+export type RoomVersion = (typeof ROOM_VERSIONS)[number];
+
+/** The version the worker sends. */
+export const PROMPT_VERSION: RoomVersion = 'room-v2';
 export const MERGE_VERSION = 'room-merge-v1';
 
-export function roomPrompt(ctx: PromptContext): BuiltPrompt {
+export function roomPrompt(ctx: PromptContext, version: RoomVersion = PROMPT_VERSION): BuiltPrompt {
   const langs = ctx.languages.length > 0 ? ctx.languages : ['en'];
   const first = langs[0] as string;
+  const types = version === 'room-v1' ? [] : (ctx.types ?? []);
   return {
-    version: PROMPT_VERSION,
+    version,
     system: systemPrompt('list every object in a photo of a room', [
       `objects: one entry per separate object a person would keep track of, at most ${ROOM_LIMITS.objects}, the largest and most prominent first. Set more to true when the photo shows more than that.`,
       'Never list people, pets, plants growing in the ground, or the room itself: walls, floors, ceilings, windows, doors, radiators, sockets, switches, built-in lights and other fixtures. Never describe what a screen or a document shows.',
@@ -27,12 +40,12 @@ export function roomPrompt(ctx: PromptContext): BuiltPrompt {
       `name: a short everyday name a person would search for, in ${languageList([first])}, such as "Desk lamp" or "Bookcase".`,
       'brand and model: only when printed on the object or unmistakable from its design.',
       'colour: the main colour in one or two plain words.',
-      'type_hint: a general kind in English, such as "lamp", "furniture", "book" or "kitchen appliance".',
+      typeRule(types, '"lamp", "furniture", "book" or "kitchen appliance"'),
       'quantity: only when several identical objects are clearly shown; the count.',
       'serial: leave it out.',
       `aliases: 2 to 4 search keywords per language, for each of ${languageList(langs)}, keyed by the language code.`,
     ]),
-    text: 'What objects are in this photo of a room?',
+    text: withNames('What objects are in this photo of a room?', { types }),
   };
 }
 

@@ -20567,8 +20567,8 @@ msgid "Only a consumable can have quantity 0; kept in the notes."
 msgstr "只有耗材的数量可以为 0；已保留在备注中。"
 
 #: src/components/ai/data-use-note.tsx
-msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions and your location's languages. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
-msgstr "仅发送移除位置和相机数据的照片副本，绝不发送原图。同时包含固定提示词和你的空间语言。使用 AI 助手时，还会包含你的提问及其在你的权限范围内检索到的库存，但绝不包含私密字段。"
+msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions, your location's languages, and the names of your types and tags. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
+msgstr "仅发送移除位置和相机数据的照片副本，绝不发送原图。同时包含固定提示词、你的空间语言，以及你的类型和分类标签的名称。使用 AI 助手时，还会包含你的提问及其在你的权限范围内检索到的库存，但绝不包含私密字段。"
 
 #: src/components/ai/call-detail.tsx
 msgid "Only a copy with the location and camera data removed. Kept never keeps it."

@@ -67,9 +67,10 @@ llamadas hace, los tokens que consume y el coste según la tabla de precios, a p
 
 - **Capturar** (modos Objeto, Recibo, Etiqueta, Lectura): una llamada por foto. Se rellenan nombres,
   marcas, modelos y tipos; precios, fechas, series y lecturas esperan en la bandeja de entrada como
-  valores sugeridos para que los aceptes. Cada borrador rellenado con IA lleva una línea como
-  "IA, Groq, 2,5 mil tokens", seguida de su coste y quién lo pagó; al tocarla se abre el detalle de
-  la llamada, con el id de modelo completo.
+  valores sugeridos para que los aceptes. El tipo es uno de los tuyos o uno integrado, nunca uno
+  nuevo; si ninguno encaja, queda vacío. Cada borrador rellenado con IA lleva una línea como "IA,
+  Groq, 2,5 mil tokens", seguida de su coste y quién lo pagó; al tocarla se abre el detalle de la
+  llamada, con el id de modelo completo.
   Cuando la IA no encuentra nada en una foto del modo Objeto, la página del objeto y su borrador en
   la bandeja de entrada dicen "La IA no encontró nada en esta foto". Cuando la respuesta nombra
   objetos pero ninguno se puede usar, la página del objeto dice "No se pudo leer esta foto, nada de
@@ -148,8 +149,8 @@ así no cabe falla con "too large": un modelo o plan con un límite mayor la res
 El resumen propio de Kept, mostrado junto a cada proveedor:
 
 > Solo una copia de la foto con los datos de ubicación y cámara eliminados, nunca el original. Las
-> instrucciones fijas y los idiomas de tu ubicación. Para el asistente, tu pregunta y el inventario
-> que consulta, según tu rol. Nunca campos secretos.
+> instrucciones fijas, los idiomas de tu ubicación y los nombres de tus tipos y etiquetas. Para el
+> asistente, tu pregunta y el inventario que consulta, según tu rol. Nunca campos secretos.
 
 Un plano de planta envía el mismo tipo de copia (la primera página de un PDF dibujada como imagen,
 con el texto de esa página) y ninguno de los nombres de tu ubicación, habitación o piso; el texto

@@ -31,6 +31,7 @@ import { aiRuntime } from '../ai/runtime.js';
 import { seal } from '../crypto/envelope.js';
 import { withScope } from '../db/scope.js';
 import { type JobMeta, runJob } from '../jobs/boss.js';
+import { matchType } from './apply.js';
 import { partsFor } from './image.js';
 import { type ExtractionJobDeps, extractionJobs, RetryExtraction, runExtraction } from './job.js';
 
@@ -294,7 +295,7 @@ describe('THING', () => {
       image_bytes: bytes,
       attachment_ids: [ex?.attachment_id],
       thing_id: thingId,
-      prompt_version: 'thing-v1',
+      prompt_version: 'thing-v2',
       sent: true,
       outcome: 'ok',
     });
@@ -341,14 +342,15 @@ describe('THING', () => {
   });
 });
 
+const setMulti = (on: boolean) =>
+  own(
+    db,
+    `INSERT INTO public.instance_settings (key, value) VALUES ('ai_multi_item', $1::jsonb)
+     ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+    [JSON.stringify(on)],
+  );
+
 describe('several things in one photo (1.4)', () => {
-  const setMulti = (on: boolean) =>
-    own(
-      db,
-      `INSERT INTO public.instance_settings (key, value) VALUES ('ai_multi_item', $1::jsonb)
-       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-      [JSON.stringify(on)],
-    );
   afterEach(() => setMulti(false));
 
   /** A photo big enough to cut boxes from. */
@@ -417,8 +419,8 @@ describe('several things in one photo (1.4)', () => {
       expect(photos[0]?.width).toBeLessThan(400);
     }
     const ex = await extraction(out.extraction.id);
-    expect(ex?.result).toMatchObject({ promptVersion: 'thing-many-v2', found: 4 });
-    expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-many-v2' });
+    expect(ex?.result).toMatchObject({ promptVersion: 'thing-many-v3', found: 4 });
+    expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-many-v3' });
     const split = (await auditOf(db, home.id)).filter(
       (e) => e.action === 'thing.capture' && (e.diff as Json | null)?.split_from !== undefined,
     );
@@ -469,7 +471,7 @@ describe('several things in one photo (1.4)', () => {
       batchId,
     ]);
     expect(things).toHaveLength(1);
-    expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-v1' });
+    expect((await calls(out.extraction.id))[0]).toMatchObject({ prompt_version: 'thing-v2' });
   });
 
   // #649 (D409): a model that boxed things in pixels lost every one, and the photo still said
@@ -864,6 +866,129 @@ describe('THING tags (#209)', () => {
     expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
     const [item] = await inbox(out.thing?.id as string);
     expect(item?.payload.suggestions ?? []).toEqual([]);
+  });
+});
+
+describe('the types a photo may be given (#785)', () => {
+  /** Answers every call with `answer`, and keeps what was asked. */
+  const listen = (answer: unknown) => {
+    const asked: string[] = [];
+    overrides = {
+      modelFactory: () =>
+        new MockLanguageModelV4({
+          doGenerate: async (options) => {
+            for (const m of options.prompt) {
+              if (m.role !== 'user') continue;
+              for (const p of m.content) if (p.type === 'text') asked.push(p.text);
+            }
+            return {
+              content: [{ type: 'text', text: JSON.stringify(answer) }],
+              finishReason: { unified: 'stop', raw: 'stop' },
+              usage: {
+                inputTokens: { total: 500, noCache: 500, cacheRead: 0, cacheWrite: 0 },
+                outputTokens: { total: 80, text: 80, reasoning: 0 },
+              },
+              warnings: [],
+            };
+          },
+        }),
+    };
+    return asked;
+  };
+  const typesIn = (text: string | undefined) =>
+    (/<types>\n([\s\S]*)\n<\/types>/.exec(text ?? '')?.[1] ?? '').split('\n');
+  let stand: string;
+
+  afterEach(() => setMulti(false));
+
+  beforeAll(async () => {
+    const other = await createLocation(t, db, bruce, 'household', 'Cave');
+    const [tool, cable] = [await builtinType(db, 'tool'), await builtinType(db, 'cable')];
+    const made = await own<{ id: string; name: string | null }>(
+      db,
+      `INSERT INTO public.types (owner_account_id, name, icon, copied_from_id, archived_at)
+       VALUES ($1, 'Christmas tree stand', 'lucide:tree-pine', NULL, NULL),
+              ($1, 'Old gear', 'lucide:box', NULL, now()),
+              ($1, 'Garden tool', 'lucide:shovel', $3, NULL),
+              ($1, NULL, 'lucide:cable', $4, NULL),
+              ($2, 'Grapple gun', 'lucide:box', NULL, NULL)
+       RETURNING id, name`,
+      [home.accountId, other.accountId, tool, cable],
+    );
+    stand = made.find((x) => x.name === 'Christmas tree stand')?.id as string;
+  });
+
+  it("asks with the household's own types and the built-ins, and sets the one picked", async () => {
+    const asked = listen({
+      objects: [
+        {
+          name: c('Tree stand', 0.95),
+          type_hint: c('Christmas tree stand', 0.99),
+          aliases: {},
+        },
+      ],
+    });
+    const fileId = await up(louis);
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+
+    const names = typesIn(asked[0]);
+    expect(names).toContain('Christmas tree stand');
+    expect(names).toContain('Power tool');
+    // Customised without a new name: the built-in's. Renamed: the new name only.
+    expect(names).toContain('Cable');
+    expect(names).toContain('Garden tool');
+    expect(names).not.toContain('Tool');
+    // Not an archived type, a field group, or another household's.
+    expect(names).not.toContain('Old gear');
+    expect(names).not.toContain('Device');
+    expect(names).not.toContain('Grapple gun');
+
+    const [row] = await own<{ type_id: string | null }>(
+      db,
+      'SELECT type_id FROM public.things WHERE id = $1',
+      [out.thing?.id],
+    );
+    expect(row?.type_id).toBe(stand);
+
+    // Whichever name is picked, it is one Kept finds.
+    await withScope(db.pools.app, { userId: louis.userId, mfa: false }, async (_tx, client) => {
+      for (const name of names)
+        expect(await matchType(client, home.accountId, name), name).not.toBeNull();
+    });
+  });
+
+  it('asks with them for several things in one photo too', async () => {
+    await setMulti(true);
+    const asked = listen({ objects: [{ name: c('Tree stand'), aliases: {} }] });
+    const fileId = await up(louis);
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    expect(asked[0]).toMatch(/^What separate objects/);
+    expect(typesIn(asked[0])).toContain('Christmas tree stand');
+  });
+
+  it('never sets a type nobody has, whatever the model says', async () => {
+    listen({
+      objects: [{ name: c('Hook launcher'), type_hint: c('Grapple gun', 0.99), aliases: {} }],
+    });
+    const fileId = await up(louis);
+    const out = await capture(louis, { files: [{ fileId, role: 'photo' }] });
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    const [row] = await own<{ name: string; type_id: string | null }>(
+      db,
+      'SELECT name, type_id FROM public.things WHERE id = $1',
+      [out.thing?.id],
+    );
+    expect(row).toEqual({ name: 'Hook launcher', type_id: null });
+  });
+
+  it('sends no types with a label', async () => {
+    const asked = listen({ brand: c('Samsung') });
+    const fileId = await up(louis);
+    const out = await capture(louis, { mode: 'label', files: [{ fileId, role: 'photo' }] });
+    expect((await run(louis, out.extraction.id)).status).toBe('succeeded');
+    expect(asked[0]).not.toContain('<types>');
   });
 });
 
