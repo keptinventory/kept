@@ -207,9 +207,12 @@ beforeAll(async () => {
   );
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   answers = {};
   overrides = {};
+  // Every room here is read on one account, whose default is 60,000 tokens a clock minute: on a
+  // fast run the later rooms would wait for the next one.
+  await own(db, `DELETE FROM public.ai_usage_windows WHERE window_kind = 'minute'`);
 });
 
 afterAll(async () => {
@@ -880,8 +883,7 @@ describe('the Room card', () => {
     await own(db, 'UPDATE public.locations SET keep_room_photos = true WHERE id = $1', [home.id]);
     try {
       const box = await seedThing('Cable box');
-      // Left unread, as where AI capture is off: the lock is what's under test, and one more read
-      // would take this file past the provider's tokens a minute (the later rooms wait for it).
+      // Left unread, as where AI capture is off: the lock is what's under test.
       const out = ok(
         await capture(louis, {
           target: { containerId: box },
