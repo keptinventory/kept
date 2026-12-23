@@ -45,6 +45,7 @@ describe('the catalogues', () => {
   it.each([
     ['es', 'Tabla', 'Enlace del manual'],
     ['pl', 'Tabela', 'Link do instrukcji'],
+    ['ru', 'Таблица', 'Ссылка на инструкцию'],
     ['uk', 'Таблиця', 'Посилання на інструкцію'],
     ['vi', 'Bảng', 'Liên kết sách hướng dẫn'],
     ['zh', '表格', '说明书链接'],
@@ -112,7 +113,7 @@ describe('paths to the instance admin tabs', () => {
   };
   const tabPath = new RegExp(`Admin → (${Object.keys(tabs).join('|')})\\b`, 'g');
 
-  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'])(
+  it.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh'])(
     'use the words %s shows for Admin and the tab',
     (locale) => {
       const words = contextual(locale);
