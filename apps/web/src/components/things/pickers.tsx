@@ -8,7 +8,7 @@
  * `ownerAccountId` when present, else your own account for a location you own, else the one
  * other account you can see.
  */
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
@@ -18,7 +18,13 @@ import { useAllLocations } from '@/api/queries';
 import type { LocationDetail, LocationSummary } from '@/api/types';
 import { CheckIcon, QrIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
-import { MAX_CONTAINER_PAGES, usePlaceTree, useThingsQuery } from '@/components/places/api';
+import {
+  MAX_CONTAINER_PAGES,
+  useBoxSearch,
+  usePlaceTree,
+  useThingsQuery,
+} from '@/components/places/api';
+import { placeIcon, usePlaceName } from '@/components/places/labels';
 import { flattenTree } from '@/components/places/tree';
 import { type BrandOption, BrandOptionItem } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
@@ -272,8 +278,11 @@ export function WherePicker({
   scanRef?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useLingui();
+  const errorText = useErrorText();
+  const nameOf = usePlaceName();
   const locationName = useLocationName();
   const locations = useAllLocations();
+  const [typed, setTyped] = useState('');
   const atOpen = useChosenAtOpen([value.locationId]);
   // A hidden Personal (#392) only for a thing already in it, even once another is chosen (#459).
   const writable = (locations.data ?? []).filter(
@@ -293,30 +302,39 @@ export function WherePicker({
     if (hasNextPage && !isFetchingNextPage && pages < MAX_CONTAINER_PAGES) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, pages]);
 
+  // Past what the picker reads, the server finds a box by what is typed.
+  const isCut = hasNextPage && pages >= MAX_CONTAINER_PAGES;
+  const found = useBoxSearch(isCut ? [value.locationId] : [], typed);
+
   const tree = places.data?.places ?? [];
   const byPlace = new Map(tree.map((p) => [p.id, p]));
   const pathOf = (id: string | null): string[] => {
     const out: string[] = [];
     let cur = id ? byPlace.get(id) : undefined;
     while (cur) {
-      out.unshift(cur.name);
+      out.unshift(nameOf(cur));
       cur = cur.parentId ? byPlace.get(cur.parentId) : undefined;
     }
     return out;
   };
   const placeOptions: IconOption[] = flattenTree(tree).map(({ place: p }) => ({
     id: `p:${p.id}`,
-    label: p.isUnplaced ? t`Unplaced` : p.name,
-    icon: p.icon ?? 'lucide:map-pin',
+    label: nameOf(p),
+    icon: placeIcon(p),
     ...(p.parentId ? { description: pathOf(p.parentId).join(' › ') } : {}),
   }));
-  const containerOptions: IconOption[] = (things.data?.pages.flatMap((pg) => pg.items) ?? [])
+  const listed = things.data?.pages.flatMap((pg) => pg.items) ?? [];
+  const listedIds = new Set(listed.map((th) => th.id));
+  const containerOptions: IconOption[] = [
+    ...listed,
+    ...found.rows.filter((th) => !listedIds.has(th.id)),
+  ]
     .filter((th) => th.id !== exclude && !th.path.some((s) => s.id === exclude) && th.isContainer)
     .map((th) => ({
       id: `c:${th.id}`,
       label: th.name ?? t`Untitled`,
       icon: th.type?.icon ?? 'lucide:package',
-      description: th.path.map((s) => (s.isUnplaced ? t`Unplaced` : s.name)).join(' › '),
+      description: th.path.map(nameOf).join(' › '),
     }));
 
   return (
@@ -349,6 +367,7 @@ export function WherePicker({
           onSelectionChange={(k) => {
             if (k) onChange({ locationId: value.locationId, target: targetOf(String(k)) });
           }}
+          onInputChange={setTyped}
           // The current place's name fills the box once its option arrives; typing before that
           // would be mixed into it.
           isDisabled={places.isPending || things.isPending}
@@ -376,6 +395,13 @@ export function WherePicker({
           </Button>
         ) : null}
       </div>
+      {found.error ? (
+        <p className="m-0 text-small font-medium text-danger">{errorText(found.error)}</p>
+      ) : isCut ? (
+        <p className="m-0 text-small text-ink-2">
+          <Trans>Not every box is listed. Search by name to find the others.</Trans>
+        </p>
+      ) : null}
     </div>
   );
 }
