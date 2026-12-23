@@ -70,7 +70,6 @@ import { FurnitureForm } from '@/components/places/furniture-lazy';
 import {
   PLACE_KIND_ICONS,
   PLACE_KINDS,
-  placeIcon,
   usePlaceKindLabels,
   usePlaceKindName,
   usePlaceName,
@@ -79,6 +78,7 @@ import { MergePlaceDialog } from '@/components/places/merge-dialog';
 import { type PickedPlace, PlacePicker } from '@/components/places/move-picker';
 import { OfflinePlacePage, useOfflinePage } from '@/components/places/offline-pages';
 import { PlaceFields } from '@/components/places/place-fields';
+import { PLACE_ICONS, PlaceIcon } from '@/components/places/place-icon';
 import { PlaceSize } from '@/components/places/place-size';
 import { RackSection, RackSetup } from '@/components/places/rack-lazy';
 import { PlaceCounts } from '@/components/places/rows';
@@ -87,6 +87,7 @@ import { BoxesSheet, OrderSheet } from '@/components/places/sub-places-lazy';
 import { TrashPlaceDialog } from '@/components/places/trash-contents-dialog';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { SortUnplaced } from '@/components/places/unplaced-sort';
+import { IconChoice } from '@/components/registries/icon-choice';
 import { accessOf } from '@/components/schedules/access';
 import { ShareLinkSheet } from '@/components/sharelinks/share-sheet';
 import { useOriginalFile } from '@/components/things/original-file';
@@ -259,7 +260,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-small text-ink-2">
-          <TypeIcon icon={placeIcon(place)} className="size-4 text-ink-3" />
+          <PlaceIcon place={place} className="size-4 text-ink-3" />
           {place.isUnplaced ? (
             <Trans>Things captured with no place yet</Trans>
           ) : (
@@ -449,7 +450,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
             <ActionRow
               icon={<PencilIcon />}
               title={<Trans>Rename</Trans>}
-              subtitle={<Trans>Change the name or the kind of place</Trans>}
+              subtitle={<Trans>Change the name, kind or icon</Trans>}
               onPress={() => setOpen('rename')}
             />
             <ActionRow
@@ -806,6 +807,8 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
   const [name, setName] = useState(place.name);
   const builtin = (PLACE_KINDS as readonly string[]).includes(place.kindKey);
   const [kind, setKind] = useState(place.kindKey);
+  // Its own icon, or null for its kind's.
+  const [icon, setIcon] = useState(place.icon);
   const [error, setError] = useState<string>();
   const save = useMutation({
     mutationFn: () =>
@@ -814,6 +817,7 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
         {
           ...(name.trim() !== place.name ? { name: name.trim() } : {}),
           ...(kind !== place.kindKey ? { kindKey: kind } : {}),
+          ...(icon !== place.icon ? { icon } : {}),
         },
         place.rowVersion,
       ),
@@ -828,7 +832,7 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
     const n = name.trim();
     if (!n) return setError(t`Give it a name, like Shelf A or Balcony.`);
     if (n.length > 120) return setError(t`Keep the name under 120 characters.`);
-    if (n === place.name && kind === place.kindKey) return onDone();
+    if (n === place.name && kind === place.kindKey && icon === place.icon) return onDone();
     save.mutate();
   };
   return (
@@ -862,6 +866,25 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
           }))}
         />
       ) : null}
+      <IconChoice
+        value={icon ?? ''}
+        preview={<PlaceIcon place={{ kindKey: kind, icon, isUnplaced: false }} />}
+        suggested={PLACE_ICONS}
+        isBusy={save.isPending}
+        onChange={setIcon}
+        actions={
+          icon ? (
+            <Button
+              variant="secondary"
+              size="small"
+              isDisabled={save.isPending}
+              onPress={() => setIcon(null)}
+            >
+              <Trans>Use the kind's icon</Trans>
+            </Button>
+          ) : null
+        }
+      />
       {save.error ? <Notice tone="danger">{errorText(save.error)}</Notice> : null}
       <DialogFooter>
         <Button variant="secondary" onPress={onDone}>
