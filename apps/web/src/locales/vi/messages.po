@@ -13345,6 +13345,7 @@ msgstr "Tôi đã lưu giữ nó ở nơi khác"
 msgid "I've saved them"
 msgstr "Tôi đã lưu chúng"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/registries/icon-choice.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
@@ -31524,6 +31525,7 @@ msgstr "Dùng ứng dụng xác thực của tôi thay thế"
 msgid "Use the arrow keys to move between points."
 msgstr "Dùng phím mũi tên để di chuyển giữa các điểm."
 
+#: src/assistant/confirm-card.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"

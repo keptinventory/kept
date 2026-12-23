@@ -214,6 +214,7 @@ describe('GET /api/v1/locations/:locationId/places (the tree)', () => {
         name: 'Study',
         kindKey: 'room',
         icon: null,
+        kindIcon: null,
         sort: 0,
         isUnplaced: false,
         shortCode: 'ST4DY2',
@@ -257,6 +258,7 @@ describe('POST /api/v1/locations/:locationId/places', () => {
       name: 'Garage',
       kindKey: 'room',
       icon: 'lucide:warehouse',
+      kindIcon: null,
       isUnplaced: false,
       childOrder: 'name',
       path: [{ id, name: 'Garage', kind: 'place', isUnplaced: false, shortCode: null }],
@@ -689,6 +691,22 @@ describe('place fields: custom values from the place kind', () => {
       secret: true,
       label: 'Alarm code',
     });
+  });
+
+  it('answers the icon of the account’s own kind, and none for a built-in one', async () => {
+    expect(await view(max, pantry)).toMatchObject({ icon: null, kindIcon: 'lucide:warehouse' });
+    // Someone the location is shared with sees it too: the kind is the location account's.
+    expect(await view(vic, pantry)).toMatchObject({ kindIcon: 'lucide:warehouse' });
+    const plain = await place(home, 'Plain room');
+    expect(await view(max, plain)).toMatchObject({ kindKey: 'room', kindIcon: null });
+    const { places } = await ok<{
+      places: { id: string; icon: string | null; kindIcon: string | null }[];
+    }>(api(vic, 'GET', `/api/v1/locations/${home.id}/places`));
+    expect(places.find((p) => p.id === pantry)).toMatchObject({
+      icon: null,
+      kindIcon: 'lucide:warehouse',
+    });
+    expect(places.find((p) => p.id === plain)).toMatchObject({ kindIcon: null });
   });
 
   // catalogue: PATCH /api/v1/places/:id

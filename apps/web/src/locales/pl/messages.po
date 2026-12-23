@@ -13345,6 +13345,7 @@ msgstr "Przechowuję go w innym miejscu"
 msgid "I've saved them"
 msgstr "Mam je zapisane"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/registries/icon-choice.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
@@ -31524,6 +31525,7 @@ msgstr "Użyj aplikacji uwierzytelniającej"
 msgid "Use the arrow keys to move between points."
 msgstr "Używaj strzałek, aby przechodzić między punktami."
 
+#: src/assistant/confirm-card.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"

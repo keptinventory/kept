@@ -22,7 +22,7 @@ modułu.
   ręcznie, żeby Dodawanie podsuwało lokalizację, w której jesteś.
 - **[Ikona lokalizacji](/pl/users/locations/#ikona-lokalizacji)**: osobna dla każdej lokalizacji, spośród
   ikon używanych przez typy, w menu, na ekranie Start i na każdej liście. Bez niej widać ikonę
-  rodzaju lokalizacji.
+  rodzaju lokalizacji. Każde miejsce też może mieć własną.
 - **[Meble z przegródkami](/pl/users/locations/#meble-z-przegródkami)**: regał z
   przegródkami albo komoda, a każda przegródka to osobne miejsce. Obróć mebel na bok, zmień jego
   rozkład, scal albo podziel przegródki; ich etykiety dalej działają. Przegródki możesz też dodać do

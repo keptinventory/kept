@@ -40,15 +40,12 @@ export function PlaceIcon({
   place,
   className,
 }: {
-  place: Pick<PlaceNode, 'icon' | 'kindKey' | 'isUnplaced'>;
+  place: Pick<PlaceNode, 'icon' | 'kindKey' | 'kindIcon' | 'isUnplaced'>;
   className?: string;
 }) {
   const cls = className ? { className } : {};
-  return (
-    <TypeIcon
-      icon={placeIcon(place)}
-      fallback={<TypeIcon icon={placeIcon({ ...place, icon: null })} {...cls} />}
-      {...cls}
-    />
-  );
+  const builtin = <TypeIcon icon={placeIcon({ ...place, icon: null, kindIcon: null })} {...cls} />;
+  // The kind may be the account's own, with an icon that loads too.
+  const kind = <TypeIcon icon={placeIcon({ ...place, icon: null })} fallback={builtin} {...cls} />;
+  return <TypeIcon icon={placeIcon(place)} fallback={kind} {...cls} />;
 }

@@ -22,7 +22,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Dialog, Modal, ModalOverlay } from 'react-aria-components';
-import type { ThingRow } from '@/api/inventory/types';
+import type { PlaceNode, ThingRow } from '@/api/inventory/types';
 import { useAllLocations, useLocations, useMe } from '@/api/queries';
 import { useOpenAssistant } from '@/assistant/open';
 import {
@@ -36,7 +36,8 @@ import {
 import { LabelTape } from '@/components/id-chip';
 import { KindIcon } from '@/components/kind-icon';
 import { useAllPlaceTrees } from '@/components/places/api';
-import { placeIcon, usePlaceName } from '@/components/places/labels';
+import { usePlaceName } from '@/components/places/labels';
+import { PlaceIcon } from '@/components/places/place-icon';
 import { TypeText } from '@/components/places/rows';
 import { StatusPill } from '@/components/status-pill';
 import { TypeIcon } from '@/components/type-icon';
@@ -55,7 +56,7 @@ const MAX_PLACES = 5;
 
 type Entry =
   | { id: string; kind: 'thing'; thing: ThingRow }
-  | { id: string; kind: 'place'; placeId: string; name: string; path: string; icon: string }
+  | { id: string; kind: 'place'; placeId: string; name: string; path: string; place: PlaceNode }
   | {
       id: string;
       kind: 'location';
@@ -145,7 +146,7 @@ export default function Palette({
                 placeId: pl.id,
                 name: pl.name,
                 path: [...up, ...chain].join(' › '),
-                icon: placeIcon(pl),
+                place: pl,
               };
             });
         })
@@ -439,7 +440,7 @@ export default function Palette({
                             `${e.name}, ${e.path}`,
                             <>
                               <Glyph>
-                                <TypeIcon icon={e.icon} />
+                                <PlaceIcon place={e.place} />
                               </Glyph>
                               <span className="grid min-w-0 flex-1 gap-0.5">
                                 <span className="font-medium [overflow-wrap:anywhere]">

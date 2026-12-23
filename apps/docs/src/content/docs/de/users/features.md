@@ -17,6 +17,7 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   eingetippt, damit Erfassen den Standort vorschlägt, an dem du bist.
 - **[Das Symbol eines Standorts](/de/users/locations/#sein-symbol)**: eines je Standort, aus den
   Symbolen der Typen, im Menü, auf der Startseite und in jeder Liste. Ohne eigenes das der Art.
+  Auch jeder Ort kann ein eigenes haben.
 - **[Möbel mit Fächern](/de/users/locations/#möbel-mit-fächern)**: ein Würfelregal oder
   eine Kommode, jedes Fach ist ein eigener Ort. Drehe es auf die Seite, ändere seine Aufteilung, führe Fächer zusammen oder teile sie, oder gib einem vorhandenen Ort Fächer;
   ihre Etiketten funktionieren weiter. Eigene Vorlagen haben ein Bild, einen Produktlink und Außenmaße; kopiere eine, oder lass eine KI-App sie anlegen.

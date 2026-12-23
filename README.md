@@ -107,7 +107,7 @@ Every feature, with its page: [all features](https://keptinventory.info/users/fe
   Kept says "Fits" or "Too wide by 4 cm" before you move something. A place tree you
   can widen, collapse or keep beside the page, which keeps its place as you go.
   [Drag things onto it](https://keptinventory.info/users/locations/) to move them. An icon of its
-  own for each location. Your own order for the places in a place and
+  own for each location and place. Your own order for the places in a place and
   [the floors of a location](https://keptinventory.info/users/locations/): drag them, or use the
   up and down arrows beside each. Hide your Personal location if you don't use it.
 - **3D map and graph.** Each location in 3D, rooms at their real size, started from a floor plan

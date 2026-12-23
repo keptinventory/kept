@@ -41,10 +41,9 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   **Select all**, and they become boxes in one step, each keeping its ID, label and contents. A
   place with places inside can't be ticked: a box holds things only. The toast's **Undo** turns
   them all back into places, as they were; it stays in the history for 7 days.
-- **The assistant and AI apps** can do the same: rename a place, change its kind, move it, set
-  its fields, the order of the places in it or of the floors at the top, and turn places into
-  boxes (`update_place` and
-  `turn_into_boxes`, [MCP clients](/users/mcp-clients/)). The assistant shows a card to confirm
+- **The assistant and AI apps** can do the same: rename a place, change its kind or its icon, move
+  it, set its fields, the order of the places in it or of the floors at the top, and turn places
+  into boxes (`update_place` and `turn_into_boxes`, [MCP clients](/users/mcp-clients/)). The assistant shows a card to confirm
   first; Undo works as in the app.
 - **The place tree** (beside the page on a computer, **All places** on a phone) shows boxes under
   their place with how many things are in each, up to 50 a place, then **+N boxes**. The arrow
@@ -98,8 +97,9 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
 - **An icon of its own:** a room, a spot, a piece of furniture or a compartment shows its kind's
   icon until you choose another. On the place's page, **Rename → Change icon** opens the icon
   picker: rooms and furniture first, and its search finds any other icon. **Use the kind's icon**
-  goes back. It shows in the place tree, in lists and in search. Owners, admins and members can
-  change it, and **Undo** puts the old one back.
+  goes back. It shows in the place tree, in lists, in search and where you choose a place to move
+  to, and History shows the old and the new one. Owners, admins and members can change it, and
+  **Undo** puts the old one back.
 
 ![A location in Grid with Small tiles: the Places, 9 heading over the rooms, then the Things, 20+ heading over the things, six tiles a row, each with its name only](../../../assets/screens/grid-desktop-light.webp)
 
