@@ -839,6 +839,37 @@ describe('the place page', () => {
     );
   });
 
+  it("shows an own kind's icon, and goes back to it, not to a pin", async () => {
+    const state = ownerScenario();
+    const bedroom = state.inventory.places.find((p) => p.id === P.bedroom);
+    const account = state.inventory.accountOf[bedroom?.locationId ?? ''] ?? '';
+    const kinds = state.inventory.placeKinds[account];
+    if (!bedroom || !kinds?.[0]) throw new Error('no Bedroom or no kinds in the fixtures');
+    kinds.push({
+      ...kinds[0],
+      id: '01926f00-0000-7000-8000-0000000fb999',
+      key: 'store_room',
+      builtinKey: null,
+      ownerAccountId: account,
+      name: 'Store room',
+      icon: 'lucide:warehouse',
+    });
+    bedroom.kindKey = 'store_room';
+    bedroom.icon = 'tabler:hanger';
+    const { user } = await renderApp(`/p/${P.bedroom}`, { state });
+    await findHeading('Bedroom');
+    await user.click(screen.getByRole('button', { name: /^Rename/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Rename Bedroom' });
+    await user.click(within(dialog).getByRole('button', { name: "Use the kind's icon" }));
+    expect(dialog.querySelector('[data-icon="lucide:warehouse"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-icon="lucide:map-pin"]')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    const main = screen.getByRole('main');
+    await waitFor(() =>
+      expect(main.querySelector('[data-icon="lucide:warehouse"]')).not.toBeNull(),
+    );
+  });
+
   it("keeps the kind's icon while a place's own loads, and for a name Lucide lacks", async () => {
     const { container } = render(
       <PlaceIcon

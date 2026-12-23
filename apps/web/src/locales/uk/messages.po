@@ -13347,6 +13347,7 @@ msgstr "Я зберіг це в іншому місці"
 msgid "I've saved them"
 msgstr "Я зберіг їх"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/registries/icon-choice.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
@@ -31526,6 +31527,7 @@ msgstr "Натомість скористатися моїм застосунк�
 msgid "Use the arrow keys to move between points."
 msgstr "Використовуйте клавіші зі стрілками, щоб переходити між точками."
 
+#: src/assistant/confirm-card.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"

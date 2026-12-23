@@ -25,6 +25,7 @@ import { AiHistoryRow } from '@/components/ai/ai-history-row';
 import { ActivityIcon, BoxIcon, LockIcon } from '@/components/icons';
 import { ListSurface } from '@/components/list-surface';
 import { Avatar, EmptyState, Pill, Section } from '@/components/page';
+import { IconValue } from '@/components/type-icon';
 import { Button } from '@/components/ui/button';
 import { addressOf } from '@/lib/address';
 import { sep, useBytes, useFormat } from '@/lib/format';
@@ -595,6 +596,8 @@ function Value({
   // A label's short ID reads as printed on the tape: "3CB-8WN", monospace, left to right.
   if (field === 'short_code' && typeof value === 'string')
     return <span className="ltr font-mono text-[13px]">{printedCode(value)}</span>;
+  // A place's, a location's, a type's or a place kind's icon: shown, not spelled out.
+  if (field === 'icon' && typeof value === 'string') return <IconValue icon={value} />;
   if (typeof value === 'string') {
     // Amounts, quantities and dates follow the reader's digits (D143); text stays as written.
     if ((money || field === 'quantity') && DECIMAL.test(value))

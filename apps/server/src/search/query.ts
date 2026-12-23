@@ -14,6 +14,7 @@ import { type Many, manyOf, matchOf, notOf } from '../http/list-filters.js';
 import { legacyCodeOf } from '../imports/csv.js';
 import { labelPrintedSql, shownCodeSql } from '../labels/printed-sql.js';
 import { placeCoverFileSql, placeTemplateIdSql } from '../places/cover-sql.js';
+import { kindIconSql } from '../places/kind-icon-sql.js';
 import { tagMatchSql, tagsSql } from '../things/tag-sql.js';
 import { typeKeySql } from '../types/graph.js';
 
@@ -477,6 +478,8 @@ export type PlaceHit = {
   name: string;
   kind_key: string;
   icon: string | null;
+  /** Its kind's icon where the kind is the account's own (places/kind-icon-sql.ts). */
+  kind_icon: string | null;
   path: ThingHit['path'];
   /** #435: its cover's file (places/cover-sql.ts). */
   cover_file_id: string | null;
@@ -505,6 +508,7 @@ export async function searchPlaces(
   const { rows } = await client.query<PlaceHit>(
     `WITH ${cte}
      SELECT pl.id, pl.location_id, pl.name, pl.kind_key, pl.icon,
+            ${kindIconSql('pl')} AS kind_icon,
             ${pathSql('pl.parent_id', 'NULL::uuid')} AS path,
             ${placeCoverFileSql('pl.id')} AS cover_file_id,
             ${placeTemplateIdSql('pl')} AS template_id

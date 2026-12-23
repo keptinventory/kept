@@ -17,6 +17,7 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   scritta a mano, perché Acquisisci suggerisca il luogo in cui sei.
 - **[L’icona di un luogo](/it/users/locations/#la-sua-icona)**: una per ogni luogo, tra le icone
   dei tipi, nel menu, nella Home e in ogni elenco. Senza, quella del tipo.
+  Anche ogni posto può avere la sua.
 - **[Mobili con scomparti](/it/users/locations/#mobili-con-vani)**: una scaffalatura a cubi o
   un cassettone, ogni scomparto è un posto a sé. Giralo di lato, cambiane la disposizione, unisci o dividi gli
   scomparti; le loro etichette continuano a funzionare. Puoi anche aggiungere vani a un posto che hai già. I tuoi modelli hanno un'immagine, un link al prodotto e le misure esterne; copiane uno o lascia che lo crei un'app AI.

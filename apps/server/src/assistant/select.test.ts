@@ -111,6 +111,17 @@ describe('choosing the tools a step offers', () => {
     ['ضع وسم التخييم على الخيمة', 'tag_things'],
     ['Quels tags avons-nous ?', 'list_tags'],
     ['Turn the Kallax on its side', 'update_place'],
+    // A place's own icon.
+    ['Give the den a sofa icon', 'update_place'],
+    ['غيّر أيقونة المرآب', 'update_place'],
+    ['Ändere das Symbol der Garage', 'update_place'],
+    ['Cambia el icono del garaje', 'update_place'],
+    ['Change l’icône du garage', 'update_place'],
+    ['Cambia l’icona del garage', 'update_place'],
+    ['Zmień ikonę garażu', 'update_place'],
+    ['Зміни іконку гаража', 'update_place'],
+    ['Đổi biểu tượng của gara', 'update_place'],
+    ['更换车库的图标', 'update_place'],
     // #484: a rack set up or changed.
     ['Make the hall rack 24 units, numbered from the top', 'update_place'],
     ['Nummeriere den Serverschrank von oben', 'update_place'],

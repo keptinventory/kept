@@ -9,6 +9,7 @@ import { undoableEventIds } from '../../audit/audited.js';
 import { conflict, invalid, pgErrorOf } from '../../http/errors.js';
 import {
   convertChildren,
+  ICON,
   reorderChild,
   reorderFloors,
   TOP_IS_A_TO_Z,
@@ -33,7 +34,7 @@ import type { Handler, Op } from '../types.js';
 import { templateRefOf } from './place-templates.js';
 import { writeResult } from './write.js';
 
-// The place tools (#313): update_place is the app's place form (Rename: name and kind; Move: the
+// The place tools (#313): update_place is the app's place form (Rename: name, kind and icon; Move: the
 // place it is inside; its fields; Order of the places here: A to Z or Custom, and Move up / Move
 // down; a floor at the top of a location, the location's Order of the floors, #694) and
 // turn_into_boxes is "Turn places into boxes". Each calls the route's own operation
@@ -159,6 +160,13 @@ export const updatePlaceTool: Handler<'update_place'> = {
     const body: UpdatePlaceBody = {};
     if (f.name !== undefined) body.name = f.name;
     if (f.kind !== undefined) body.kindKey = f.kind;
+    if (f.icon !== undefined) {
+      const icon = ICON.nullable().safeParse(f.icon);
+      if (!icon.success) {
+        throw invalid('Check icon: `lucide:` and an icon’s name, like lucide:bed-double, or null.');
+      }
+      body.icon = icon.data;
+    }
     if (f.child_order !== undefined) body.childOrder = f.child_order;
     if (f.custom !== undefined) body.custom = f.custom;
     // #484: its inside, and furniture's or a rack's outside, each over the one it has now.

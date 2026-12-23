@@ -265,6 +265,34 @@ describe('update_place', () => {
     expect((await row(den))?.sort).toBe((top?.max as number) + 1);
   });
 
+  it('gives a place an icon of its own, and null puts its kind’s back', async () => {
+    const icon = async (id: string) =>
+      (
+        await own<{ icon: string | null }>(db, 'SELECT icon FROM public.places WHERE id = $1', [id])
+      )[0]?.icon;
+    const den = await place(db, home, 'Den');
+    const c = ctx(louis);
+    const d = await data(c, 'update_place', { place_id: den, fields: { icon: 'lucide:sofa' } });
+    expect(d.changed_fields).toEqual(['icon']);
+    expect(await icon(den)).toBe('lucide:sofa');
+    expect((await events(c.requestId))[0]).toMatchObject({ action: 'place.update' });
+    // The app's Undo takes it off again.
+    ok(await call(t, `/api/v1/audit/${d.audit_event_id}/undo`, { as: louis, body: {} }));
+    expect(await icon(den)).toBeNull();
+    await data(ctx(louis), 'update_place', { place_id: den, fields: { icon: 'lucide:tv' } });
+    await data(ctx(louis), 'update_place', { place_id: den, fields: { icon: null } });
+    expect(await icon(den)).toBeNull();
+  });
+
+  it('refuses an icon that is no icon’s name, and writes nothing', async () => {
+    const nook = await place(db, home, 'Nook');
+    for (const icon of ['sofa', 'https://example.com/a.svg', 'lucide:Sofa Bed'])
+      expect(await refusal(louis, 'update_place', { place_id: nook, fields: { icon } })).toBe(
+        'validation',
+      );
+    expect((await row(nook))?.row_version).toBe(1);
+  });
+
   it('refuses a field its kind doesn’t have, and a kind there is none of', async () => {
     const attic = await place(db, home, 'Attic');
     expect(

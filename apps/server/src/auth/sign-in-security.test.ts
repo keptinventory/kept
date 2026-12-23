@@ -393,7 +393,7 @@ describe('adding a passkey', () => {
     const user = await newUser('no-uv');
     const refused = await addPasskey(user.cookie, { name: 'Key' }, { userVerified: false });
     expect(refused.statusCode).toBe(400);
-    expect(refused.json()).toMatchObject({ code: 'USER_VERIFICATION_REQUIRED' });
+    expect(refused.json()).toMatchObject({ code: 'FAILED_TO_VERIFY_REGISTRATION' });
     expect(await passkeyRows(user.userId)).toEqual([]);
   });
 

@@ -17,6 +17,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   saisie, pour que la capture propose le lieu où vous êtes.
 - **[L’icône d’un lieu](/fr/users/locations/#son-icône)** : une pour chaque lieu, parmi les
   icônes des types, dans le menu, sur l’accueil et dans chaque liste. Sans icône, celle du type.
+  Chaque emplacement peut aussi avoir la sienne.
 - **[Meubles avec compartiments](/fr/users/locations/#mobilier-à-compartiments)** : une étagère cube ou
   une commode, chaque compartiment est un emplacement à part. Tournez-le sur le côté, changez sa disposition, fusionnez ou scindez
   des compartiments ; leurs étiquettes restent fonctionnelles. Vous pouvez aussi ajouter des compartiments à un emplacement que vous avez déjà. Vos modèles ont une image, un lien produit et des dimensions extérieures ; copiez-en un, ou laissez une application IA le créer.

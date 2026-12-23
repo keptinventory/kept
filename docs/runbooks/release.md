@@ -247,14 +247,25 @@ pull request.
    ```
 
 **The release page** (`scripts/release/compose-notes.mjs`, run by `release.yml`'s "The GitHub
-release" step) is, in order: **Highlights** (from the section); **What's changed**, the
+release" step) is, in order: **Highlights** (from the section, each with its picture from the tag's
+`apps/web/public/whats-new/X.Y.Z/`; a clip shows its still); **What's changed**, the
 user-facing groups, then Documentation and Behind the scenes (features and fixes on an internal
 scope: `e2e`, `test`, `ci`, `release`, `build`, `deps-dev`) folded in `<details>`; **Upgrade**, the
 image on GHCR and Docker Hub, Compose, the chart, and whether the database changes (a migration
 `.sql` added or changed since the previous tag); **Contributors**, the section's @handles, from which
 GitHub draws the avatars; the **Full changelog** compare link; and the whole release record,
-folded. `docs/releases/X.Y.Z.md` stays the record alone. `discord.yml` posts the Highlights (or,
-without them, What's changed without the folded parts). Preview it before tagging:
+folded. `docs/releases/X.Y.Z.md` stays the record alone. `discord.yml` posts one
+card (`scripts/release/discord-post.mjs`): each highlight's title and first sentence with its
+picture or clip under it (or, without highlights, a short list of what changed), so **the first
+sentence of a highlight has to say it all**. Preview the words before tagging; it posts nothing:
+
+```sh
+echo '{"name":"Kept X.Y.Z","url":"https://github.com/keptinventory/kept/releases","isPrerelease":false}' >.tmp/release.json
+node scripts/release/discord-post.mjs --version X.Y.Z --changelog CHANGELOG.md --release .tmp/release.json \
+  --media apps/web/public/whats-new/X.Y.Z --role 0 --out .tmp/discord
+```
+
+Preview the page before tagging:
 
 ```sh
 node scripts/release/compose-notes.mjs --version X.Y.Z --from vPREVIOUS --section <(awk '/^## X.Y.Z /{on=1;print;next} on&&/^## /{exit} on' CHANGELOG.md) \

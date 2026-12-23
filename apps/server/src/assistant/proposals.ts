@@ -281,6 +281,7 @@ function placeBeforeOf(
   const asked = (args.fields ?? {}) as Record<string, unknown>;
   if ('name' in asked) out.name = place.name;
   if ('kind' in asked) out.kind = place.kindKey;
+  if ('icon' in asked) out.icon = place.icon;
   if ('parent_id' in asked || args.move !== undefined) out.parent_id = place.parentId;
   if ('child_order' in asked) out.child_order = place.childOrder;
   if ('custom' in asked) {

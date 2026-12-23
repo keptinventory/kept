@@ -317,6 +317,19 @@ describe('update_place rows (#313)', () => {
     ]);
   });
 
+  it('shows an icon as it was and as it will be, and going back to the kind’s', () => {
+    const [set] = change({ fields: { icon: 'lucide:sofa' } }, { icon: 'lucide:tv' });
+    expect(set?.fields).toEqual([
+      {
+        key: 'icon',
+        before: { t: 'icon', v: 'lucide:tv' },
+        after: { t: 'icon', v: 'lucide:sofa' },
+      },
+    ]);
+    const [back] = change({ fields: { icon: null } }, { icon: null });
+    expect(back?.fields).toEqual([{ key: 'icon', after: { t: 'icon', v: null } }]);
+  });
+
   it('the top of the location is the location itself; a step up or down is its own row', () => {
     const [top] = change({ fields: { parent_id: null } }, { parent_id: STUDY });
     expect(top?.fields).toEqual([

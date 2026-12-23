@@ -54,6 +54,7 @@ import {
   useTypeOptions,
   WherePicker,
 } from '@/components/things/pickers';
+import { IconValue } from '@/components/type-icon';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { toast } from '@/components/ui/toast';
@@ -159,6 +160,8 @@ function useFieldLabels(): (key: FieldKey, verb: Verb) => string {
         return t`Due back`;
       case 'kind':
         return t`Kind`;
+      case 'icon':
+        return t`Icon`;
       case 'endsOn':
         return t`Ends`;
       case 'term':
@@ -339,6 +342,8 @@ function ValueView({ v }: { v: Val }) {
       return <span>{conditions[v.v]}</span>;
     case 'placeKind':
       return <bdi>{kindName(v.v)}</bdi>;
+    case 'icon':
+      return v.v === null ? <span>{t`Use the kind's icon`}</span> : <IconValue icon={v.v} />;
     case 'childOrder':
       return <span>{v.v === 'custom' ? t`Custom order` : t`A to Z`}</span>;
     case 'step':

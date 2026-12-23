@@ -426,6 +426,8 @@ describe('TOOL_DEFS', () => {
     const input = TOOL_DEFS.update_place.input;
     const ok = (v: object) => input.safeParse({ place_id: 'H4M9TR', ...v }).success;
     expect(ok({ fields: { name: 'Shelf A', kind: 'closet' } })).toBe(true);
+    expect(ok({ fields: { icon: 'lucide:sofa' } })).toBe(true);
+    expect(ok({ fields: { icon: null } })).toBe(true);
     expect(ok({ fields: { parent_id: null } })).toBe(true);
     expect(ok({ fields: { parent_id: 'K7D2QX', child_order: 'custom' } })).toBe(true);
     expect(ok({ fields: { custom: { width_cm: 80, colour: null } } })).toBe(true);

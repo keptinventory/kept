@@ -17,6 +17,7 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
   escrita, para que Capturar sugiera la ubicación en la que estás.
 - **[El icono de una ubicación](/es/users/locations/#su-icono)**: uno para cada ubicación, de los
   iconos de los tipos, en el menú, en Inicio y en cada lista. Sin uno, el del tipo.
+  Cada lugar puede tener también el suyo.
 - **[Muebles con compartimentos](/es/users/locations/#muebles-con-compartimentos)**: una estantería cúbica o
   una cómoda, cada compartimento su propio lugar. Ponlo de lado, cambia su distribución, fusiona o divide
   compartimentos; sus etiquetas siguen funcionando. También puedes añadir compartimentos a un lugar que ya tienes. Tus plantillas tienen imagen, enlace del producto y medidas exteriores; copia una o deja que una app de IA la cree.
