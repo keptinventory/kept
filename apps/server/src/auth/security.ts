@@ -353,8 +353,8 @@ async function markMfaSatisfied(pool: pg.Pool, sessionId: string, method: string
   );
 }
 
-// The passkey plugin verifies with requireUserVerification: false and tells us the result only
-// through its afterVerification callback, before it creates the session. The callback and the
+// The passkey plugin tells us whether the passkey verified its user only through its
+// afterVerification callback, before it creates the session. The callback and the
 // after-hook share the per-request AuthContext object, so the flag travels on a WeakMap.
 const passkeyUserVerified = new WeakMap<object, boolean>();
 export function rememberPasskeyVerification(authContext: object, userVerified: boolean): void {
