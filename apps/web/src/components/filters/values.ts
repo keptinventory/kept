@@ -11,7 +11,7 @@ const STALE_MS = 60_000;
 const SERVER_DEBOUNCE_MS = 200;
 
 /** `value` after it has stopped changing for `ms`. */
-function useDebounced<T>(value: T, ms: number): T {
+export function useDebounced<T>(value: T, ms: number): T {
   const [out, setOut] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => setOut(value), ms);

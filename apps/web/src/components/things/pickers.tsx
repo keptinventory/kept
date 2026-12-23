@@ -9,6 +9,7 @@
  * other account you can see.
  */
 import { useLingui } from '@lingui/react/macro';
+import { useDebounced } from '@/components/filters/values';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, type Ref, useEffect, useState } from 'react';
 import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
@@ -132,11 +133,13 @@ export function TypePicker({
   );
 }
 
-function useRegistry(kind: 'brands' | 'vendors', accountId: string) {
+function useRegistry(kind: 'brands' | 'vendors', accountId: string, q?: string) {
+  const params = q ? { limit: 200, q } : { limit: 200 };
   return useQuery({
-    queryKey: ['registry', kind, accountId, { limit: 200 }],
-    queryFn: () => inventoryApi.registry(kind, accountId, { limit: 200 }),
+    queryKey: ['registry', kind, accountId, params],
+    queryFn: () => inventoryApi.registry(kind, accountId, params),
     enabled: !!accountId,
+    placeholderData: (prev) => prev,
   });
 }
 
@@ -169,23 +172,53 @@ export function RegistryPicker({
   const { t } = useLingui();
   const qc = useQueryClient();
   const errorText = useErrorText();
-  const q = useRegistry(kind, accountId);
+  const [input, setInput] = useState('');
+  const [picked, setPicked] = useState<BrandOption | null>(null);
+  const typed = input.trim();
+  const pickedLabel = picked?.id === value ? picked.label : '';
+  const rawSearch = typed && (!value || !sameName(typed, pickedLabel)) ? typed : undefined;
+  const search = useDebounced(rawSearch, 200);
+  const q = useRegistry(kind, accountId, search);
   // A brand's logo version rides along, for the mark beside its name (#556).
-  const items: BrandOption[] = (q.data?.items ?? []).map((x) => ({
+  const fetched: BrandOption[] = (q.data?.items ?? []).map((x) => ({
     id: x.id,
     label: x.name,
     ...('logoVersion' in x && x.logoVersion ? { logoVersion: x.logoVersion } : {}),
   }));
-  const chosen = items.find((i) => i.id === value)?.label ?? '';
-  const [input, setInput] = useState(chosen);
-  // The chosen name fills the box once it is known, and again when the value changes.
-  useEffect(() => setInput(chosen), [chosen]);
-  const typed = input.trim();
+  const seen = value ? fetched.find((i) => i.id === value) : undefined;
+  const items: BrandOption[] =
+    picked && picked.id === value && !fetched.some((i) => i.id === picked.id)
+      ? [picked, ...fetched]
+      : fetched;
+  const chosen = seen?.label ?? pickedLabel;
+  // Remember the current value's label once seen, and sync the box when value changes.
+  useEffect(() => {
+    if (seen && picked?.id !== seen.id) {
+      setPicked(seen);
+    }
+  }, [seen, picked?.id]);
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!value) {
+      setPicked(null);
+      setInput('');
+      setSyncedFor(null);
+    } else if (syncedFor !== value && chosen) {
+      setInput(chosen);
+      setSyncedFor(value);
+    }
+  }, [value, chosen, syncedFor]);
   const canAdd =
     kind === 'brands' && !!addIn && typed !== '' && !items.some((i) => sameName(i.label, typed));
   const add = useMutation({
     mutationFn: (name: string) => inventoryApi.brandByName(addIn as string, name),
     onSuccess: ({ item }) => {
+      const option: BrandOption = {
+        id: item.id,
+        label: item.name,
+        ...('logoVersion' in item && item.logoVersion ? { logoVersion: item.logoVersion } : {}),
+      };
+      setPicked(option);
       qc.setQueryData(['registry', kind, accountId, { limit: 200 }], (old: typeof q.data) =>
         old && !old.items.some((x) => x.id === item.id)
           ? { ...old, items: [...old.items, item] }
@@ -206,7 +239,11 @@ export function RegistryPicker({
       onInputChange={setInput}
       onSelectionChange={(k) => {
         if (k === ADD) add.mutate(typed);
-        else onChange(k ? String(k) : null);
+        else {
+          const id = k ? String(k) : null;
+          setPicked(id ? (items.find((i) => i.id === id) ?? null) : null);
+          onChange(id);
+        }
       }}
       isDisabled={add.isPending}
       placeholder={kind === 'brands' ? t`Search brands` : t`Search shops`}
