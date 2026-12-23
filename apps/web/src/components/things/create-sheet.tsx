@@ -106,7 +106,9 @@ export function CreateThingSheet({
   const [boughtOn, setBoughtOn] = useState<string | null>(null);
   const [vendorId, setVendorId] = useState<string | null>(null);
   const [price, setPrice] = useState('');
-  const [currency, setCurrency] = useState<string | null>(null);
+  // The location's currency until another is picked, so it follows a change of location.
+  const [pickedCurrency, setCurrency] = useState<string | null>(null);
+  const currency = pickedCurrency ?? location?.currency ?? null;
   const [tags, setTags] = useState<ThingTag[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);

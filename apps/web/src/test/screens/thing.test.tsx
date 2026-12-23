@@ -7,6 +7,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
+import type { ResolvedField } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
 import { findHeading, pathOf, renderApp } from '@/test/app';
@@ -239,8 +240,6 @@ describe('the action menu', () => {
       await user.type(within(dialog).getByRole('combobox', { name: 'Type' }), 'Cable');
       await user.click(await screen.findByRole('option', { name: /^Cable/ }));
       await user.type(within(dialog).getByLabelText('Price'), '100');
-      await user.type(within(dialog).getByRole('combobox', { name: 'Currency' }), 'EGP');
-      await user.click(await screen.findByRole('option', { name: /^EGP/ }));
       await user.click(within(dialog).getByRole('button', { name: 'Add' }));
       await waitFor(() =>
         expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
@@ -625,10 +624,6 @@ describe('create sheet', () => {
     await user.type(qty, '٢');
     await user.type(within(dialog).getByLabelText('Price'), '١٬٢٠٠٫٥');
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
-    expect(await within(dialog).findByText('A price needs a currency.')).toBeInTheDocument();
-    await user.type(within(dialog).getByRole('combobox', { name: 'Currency' }), 'EGP');
-    await user.click(await screen.findByRole('option', { name: /^EGP/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     await waitFor(() =>
       expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
         locationId: IDS.home,
@@ -640,6 +635,28 @@ describe('create sheet', () => {
       }),
     );
     expect(await screen.findByText('Added USB-C cable')).toBeInTheDocument();
+  });
+
+  it('starts with the location’s currency, and takes another (#800)', async () => {
+    const s = withHome((h) => Object.assign(h, { currency: 'USD' }));
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`, { state: s });
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    const currency = within(dialog).getByRole('combobox', { name: 'Currency' });
+    await waitFor(() => expect(currency).toHaveValue('USD'));
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    await user.type(within(dialog).getByLabelText('Price'), '100');
+    await user.clear(currency);
+    await user.type(currency, 'EGP');
+    await user.click(await screen.findByRole('option', { name: /^EGP/ }));
+    await waitFor(() => expect(currency).toHaveValue('EGP'));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
+        purchase: { currency: 'EGP', price: '100' },
+      }),
+    );
   });
 
   it('adds a brand typed in the Brand field (#349)', async () => {
@@ -706,6 +723,45 @@ describe('create sheet', () => {
     await user.type(within(dialog).getByRole('combobox', { name: 'Type' }), 'Phone');
     await user.click(await screen.findByRole('option', { name: /^Phone/ }));
     expect(within(dialog).queryByLabelText('Quantity')).toBeNull();
+  });
+});
+
+describe('a money field in Edit (#800)', () => {
+  it('starts with the location’s currency, and sends it with the amount', async () => {
+    const s = withHome((h) => Object.assign(h, { currency: 'USD' }));
+    const safe = s.inventory.things.find((x) => x.id === T.safe);
+    if (!safe) throw new Error('fixture');
+    safe.fields = [
+      ...safe.fields,
+      {
+        id: 'f-insured_value',
+        key: 'insured_value',
+        label: 'Insured value',
+        labelKey: null,
+        kind: 'money',
+        unit: null,
+        options: null,
+        repeatable: false,
+        required: false,
+        secret: false,
+        sort: 90,
+        archivedAt: null,
+        source: { typeId: INV_IDS.type.safe, via: 'own' },
+        rowVersion: 1,
+      } as ResolvedField,
+    ];
+    const { user, mock } = await renderApp(`/t/${T.safe}`, { state: s });
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const form = await screen.findByRole('form', { name: /^Edit / });
+    const currency = within(form).getByRole('combobox', { name: 'Currency' });
+    await waitFor(() => expect(currency).toHaveValue('USD'));
+    await user.type(within(form).getByRole('textbox', { name: 'Insured value' }), '250');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', p.thing(T.safe))?.body).toMatchObject({
+        custom: { insured_value: { amount: '250', currency: 'USD' } },
+      }),
+    );
   });
 });
 
