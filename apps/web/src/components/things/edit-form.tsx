@@ -335,6 +335,7 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
           key={f.id}
           field={f}
           label={fieldLabel(f)}
+          currency={location.currency}
           value={v.custom[f.key] ?? null}
           onChange={(x) => editor.change(`custom.${f.key}`, x)}
           id={`edit-custom.${f.key}`}
@@ -451,6 +452,7 @@ function FormValueText({
 function CustomInput({
   field,
   label,
+  currency,
   value,
   onChange,
   id,
@@ -459,6 +461,8 @@ function CustomInput({
 }: {
   field: ResolvedField;
   label: string;
+  /** What a money field with no amount yet starts with: the location's. */
+  currency: string;
   value: FormValue;
   onChange: (v: FormValue) => void;
   id: string;
@@ -495,9 +499,7 @@ function CustomInput({
     );
   if (field.kind === 'money') {
     const m = (
-      value && typeof value === 'object' && !Array.isArray(value)
-        ? value
-        : { amount: '', currency: '' }
+      value && typeof value === 'object' && !Array.isArray(value) ? value : { amount: '', currency }
     ) as Money;
     return (
       <fieldset className="m-0 grid gap-2 border-0 p-0 md:grid-cols-[1fr_10rem]">
