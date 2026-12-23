@@ -13347,6 +13347,7 @@ msgstr "Набор сохранён в другом месте"
 msgid "I've saved them"
 msgstr "Коды сохранены"
 
+#: src/assistant/confirm-card.tsx
 #: src/components/history/labels.ts
 #: src/components/registries/icon-choice.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
@@ -31526,6 +31527,7 @@ msgstr "Ввести код из приложения"
 msgid "Use the arrow keys to move between points."
 msgstr "Используйте клавиши со стрелками, чтобы переходить между точками."
 
+#: src/assistant/confirm-card.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"
