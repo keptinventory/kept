@@ -214,12 +214,12 @@ export function CreateThingSheet({
       ...(tags.length
         ? { tagIds: [...new Set([...(template?.extra.tagIds ?? []), ...tags.map((g) => g.id)])] }
         : {}),
-      ...(showMoney && amount && currency
+      // A date or a shop is kept without a price, as on the thing's purchase sheet.
+      ...(showMoney && (amount || boughtOn || vendorId)
         ? {
             purchase: {
               purchasedOn: boughtOn ?? todayIn(location?.timezone),
-              currency,
-              price: amount,
+              ...(amount && currency ? { currency, price: amount } : {}),
               ...(vendorId ? { vendorId } : {}),
             },
           }

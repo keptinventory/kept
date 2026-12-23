@@ -659,6 +659,54 @@ describe('create sheet', () => {
     );
   });
 
+  it('keeps a shop with no price, bought today', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Amazon');
+    await user.click(await screen.findByRole('option', { name: 'Amazon.eg' }));
+    await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
+    await user.tab();
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
+    // No price, so no currency either: the server takes both or neither.
+    expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase', {
+      purchasedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      vendorId: INV_IDS.vendor.amazon,
+    });
+  });
+
+  it('keeps the day it was bought with no price or shop', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const bought = within(dialog).getByRole('group', { name: 'Bought on' });
+    await user.click(within(bought).getAllByRole('spinbutton')[0] as HTMLElement);
+    // Month, day, year in English.
+    await user.keyboard('03052024');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
+    expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase', {
+      purchasedOn: '2024-03-05',
+    });
+  });
+
+  it('sends no purchase when none of it was filled in', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('name'));
+    expect(mock.lastCall('POST', p.things)?.body).not.toHaveProperty('purchase');
+  });
+
   it('adds a brand typed in the Brand field (#349)', async () => {
     const { user, mock } = await renderApp(`/t/${T.cableBox}`);
     await findHeading('Cable box');
