@@ -1111,7 +1111,7 @@ msgstr "Использовано токенов: {0}"
 #. placeholder {0}: fmt.num(g.unknownCostCalls)
 #: src/components/ai/usage-charts.tsx
 msgid "{0} unknown"
-msgstr "Неизвестно: {0}"
+msgstr "неизвестно: {0}"
 
 #. placeholder {0}: isolate(name)
 #. placeholder {1}: isolate(loan.person.name)
@@ -2290,7 +2290,7 @@ msgstr "{removed, plural, one {Удалён # код Homebox} few {Удален�
 #: src/components/ops/status-tiles.tsx
 #: src/routes/_app/admin.backups.tsx
 msgid "{repo} in the repository"
-msgstr "В репозитории {repo}"
+msgstr "{repo} в репозитории"
 
 #: src/components/registries/type-editor.tsx
 msgid "{repointed, plural, one {# thing changed type.} other {# things changed type.}}"
@@ -2955,7 +2955,7 @@ msgstr "<0>Актив {legacy}</0> есть у нескольких вещей, 
 #. placeholder {0}: tokens(a.tokensTypical)
 #: src/components/ai/what-uses-ai.tsx
 msgid "~{0} tokens"
-msgstr "Токенов: ~{0}"
+msgstr "~{0} токенов"
 
 #. placeholder {0}: n(call.images.tokensEach)
 #: src/components/ai/call-detail.tsx
@@ -2965,7 +2965,7 @@ msgstr "Токенов на каждое: ~{0}"
 #. placeholder {0}: tokens(a.tokensTypical)
 #: src/components/ai/what-uses-ai.tsx
 msgid "~{0} tokens, image included"
-msgstr "Токенов: ~{0}, с изображением"
+msgstr "~{0} токенов, с изображением"
 
 #: src/components/fuel/fuel-summary.tsx
 msgid "≈ {amount}"
@@ -4351,7 +4351,7 @@ msgstr "Добавить фото"
 
 #: src/routes/_app/help.tsx
 msgid "Add photos from your files with Gallery in Capture."
-msgstr "Добавляйте фото из файлов: «Галерея» в разделе «Добавление»."
+msgstr "Добавляйте фото из файлов: «Галерея» в разделе «Съёмка»."
 
 #: src/components/condition/report-screen.tsx
 msgid "Add room"
@@ -4697,7 +4697,7 @@ msgstr "ИИ и поиск по штрихкоду можно подключит
 
 #: src/lib/labels.ts
 msgid "AI assistant"
-msgstr "ИИ-ассистент"
+msgstr "ИИ-помощник"
 
 #: src/components/ai/call-detail.tsx
 msgid "AI call"
@@ -4718,11 +4718,11 @@ msgstr "Добавление с ИИ"
 
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid "AI capture and the assistant"
-msgstr "Добавление с ИИ и ассистент"
+msgstr "Добавление с ИИ и помощник"
 
 #: src/routes/_app/locations.new.tsx
 msgid "AI capture and the assistant come on in any preset once an AI provider is connected."
-msgstr "Добавление с ИИ и ассистент включатся в любом наборе, когда будет подключён провайдер ИИ."
+msgstr "Добавление с ИИ и помощник включатся в любом наборе, когда будет подключён провайдер ИИ."
 
 #: src/components/inbox/room-review.tsx
 msgid "AI capture is off"
@@ -6727,11 +6727,11 @@ msgstr "Свойства"
 #: src/components/inbox/inbox-list.tsx
 #: src/components/page.tsx
 msgid "Capture"
-msgstr "Добавление"
+msgstr "Съёмка"
 
 #: src/components/hints/hint-copy.ts
 msgid "Capture & Inbox"
-msgstr "Добавление и входящие"
+msgstr "Съёмка и входящие"
 
 #: src/components/insights/insights-screen.tsx
 msgid "Capture a receipt"
@@ -6751,7 +6751,7 @@ msgstr "Добавлять в: {name}"
 
 #: src/components/capture/mode-strip.tsx
 msgid "Capture mode"
-msgstr "Режим добавления"
+msgstr "Режим съёмки"
 
 #: src/components/history/labels.ts
 msgid "Captured {name} from a photo"
@@ -7050,7 +7050,7 @@ msgstr "Изменены коды: {name}"
 
 #: src/components/history/labels.ts
 msgid "Changed the floor of {name}: {from} → {to}"
-msgstr "Изменён этаж: {name}, {from} → {to}"
+msgstr "Изменён пол: {name}, {from} → {to}"
 
 #: src/components/history/labels.ts
 msgid "Changed the hand-over"
@@ -11406,7 +11406,7 @@ msgstr "Истекает"
 #: src/routes/_app/expiring.tsx
 #: src/routes/_app/paperwork.tsx
 msgid "Expiring"
-msgstr "Истекающее"
+msgstr "Истекает"
 
 #: src/components/documents/document-sheets.tsx
 msgid "Expiring document for {subjectName}"
@@ -11447,7 +11447,7 @@ msgstr "Экспортировать снова"
 #: src/components/counts/count-page.tsx
 #: src/components/reports/insurance-report.tsx
 msgid "Export CSV"
-msgstr "Экспортировать CSV"
+msgstr "Экспорт CSV"
 
 #: src/components/export/export-first.tsx
 msgid "Export first"
@@ -13050,7 +13050,7 @@ msgstr "Скрыть"
 
 #: src/components/hide-personal.tsx
 msgid "Hide <0>{personal}</0>"
-msgstr "Скрыть <0>{personal}</0>"
+msgstr "Скрыть локацию «<0>{personal}</0>»"
 
 #: src/components/home/checklist.tsx
 msgid "Hide Get started for good"
@@ -13682,7 +13682,7 @@ msgstr "Используется"
 
 #: src/components/capture/file-fallback.tsx
 msgid "In your own Kept, Capture opens the camera here. Photos you pick stay in this tab."
-msgstr "В вашем собственном Kept раздел «Добавление» открывает здесь камеру. Выбранные фото остаются в этой вкладке."
+msgstr "В вашем собственном Kept раздел «Съёмка» открывает здесь камеру. Выбранные фото остаются в этой вкладке."
 
 #: src/routes/_app/lending.tsx
 msgid "In: borrowed"
@@ -14014,11 +14014,11 @@ msgstr "Страница счёта {0}"
 
 #: src/routes/_app/help.tsx
 msgid "iPhone doesn't let web apps appear in the Share sheet. Save the photo first, then add it in Capture with Gallery."
-msgstr "На iPhone веб-приложения не появляются в меню «Поделиться». Сначала сохраните фото, затем добавьте его: «Галерея» в разделе «Добавление»."
+msgstr "На iPhone веб-приложения не появляются в меню «Поделиться». Сначала сохраните фото, затем добавьте его: «Галерея» в разделе «Съёмка»."
 
 #: src/components/home/install-sheet.tsx
 msgid "iPhone doesn't let web apps appear in the Share sheet. To add a receipt from another app, save it, then use Gallery in Capture."
-msgstr "На iPhone веб-приложения не появляются в меню «Поделиться». Чтобы добавить чек из другого приложения, сохраните его, а затем откройте «Галерею» в разделе «Добавление»."
+msgstr "На iPhone веб-приложения не появляются в меню «Поделиться». Чтобы добавить чек из другого приложения, сохраните его, а затем откройте «Галерею» в разделе «Съёмка»."
 
 #: src/pwa/diagnostics.tsx
 msgid "iPhone photos (HEIC)"
@@ -16585,7 +16585,7 @@ msgstr "Запишите первое, чтобы начать историю."
 #: src/components/connections/shortcut-recipe.tsx
 #: src/routes/_app/help.tsx
 msgid "Log your odometer from an iPhone Shortcut"
-msgstr "Записывайте одометр быстрой командой на iPhone"
+msgstr "Одометр быстрой командой на iPhone"
 
 #: src/components/history/labels.ts
 msgid "Logged a reading of {name} from a photo"
@@ -17400,7 +17400,7 @@ msgstr "Объединить с другим местом"
 #: src/components/registries/type-editor.tsx
 #: src/components/tags/tag-page.tsx
 msgid "Merge into…"
-msgstr "Объединить с…"
+msgstr "Слить с…"
 
 #: src/components/places/compartments.tsx
 msgid "Merge or split…"
@@ -20435,7 +20435,7 @@ msgstr "Раз в месяц: что ИИ сделал для вас и скол
 
 #: src/routes/_app/help.tsx
 msgid "Once Kept is installed it's in the Share sheet. Share photos or PDFs to it from any app, and they open in Capture."
-msgstr "После установки Kept появляется в меню «Поделиться». Отправляйте в него фото и PDF из любого приложения, и они откроются в «Добавлении»."
+msgstr "После установки Kept появляется в меню «Поделиться». Отправляйте в него фото и PDF из любого приложения, и они откроются в разделе «Съёмка»."
 
 #: src/components/sign-in-methods.tsx
 msgid "Once linked, that account signs you in here. Kept never links one because the email matches."
@@ -20709,7 +20709,7 @@ msgstr "Их видите только вы. Восстановите локац
 
 #: src/components/home/location-card.tsx
 msgid "Only you, nothing yet. Captures with no location land here"
-msgstr "Только вы, пока пусто. Сюда попадают добавления без локации"
+msgstr "Только вы, пока пусто. Сюда попадает всё, что добавлено без локации"
 
 #: src/components/search/palette.tsx
 msgid "open"
@@ -21294,7 +21294,7 @@ msgstr "По обычному HTTP, задано в <0/>. Продлеваетс
 #: src/components/vehicles/list.tsx
 #: src/routes/_app/lending.tsx
 msgid "Overdue"
-msgstr "Просрочено"
+msgstr "Просрочка"
 
 #: src/components/notifications/settings/kinds.tsx
 msgid "Overdue loans"
@@ -25085,7 +25085,7 @@ msgstr "Отсканируйте этикетку коробки"
 #: src/components/home/shortcuts.tsx
 #: src/components/things/pickers.tsx
 msgid "Scan a label"
-msgstr "Отсканировать этикетку"
+msgstr "Скан этикетки"
 
 #: src/components/scan/session/session-screen.tsx
 msgid "Scan a place or a box"
@@ -25659,7 +25659,7 @@ msgstr "Безопасность"
 
 #: src/components/insights/insights-screen.tsx
 msgid "See all on Expiring"
-msgstr "Открыть «Истекающее»"
+msgstr "Открыть «Истекает»"
 
 #. placeholder {0}: fmt.num(data.more)
 #: src/components/insights/insights-screen.tsx
@@ -33015,6 +33015,14 @@ msgstr "Вы не можете перемещать вещи в эту лока�
 #: src/components/filters/views.tsx
 msgid "You changed <0>{name}</0>."
 msgstr "Вы изменили <0>{name}</0>."
+
+#: src/components/paperless/connection-settings.tsx
+msgid "You changed the address, so enter the token again. Kept never sends a saved token anywhere new."
+msgstr "Вы изменили адрес, поэтому введите токен ещё раз. Kept никогда не отправляет сохранённый токен на новый адрес."
+
+#: src/components/mailin/mailbox-settings.tsx
+msgid "You changed the server or the user name, so enter the password again. Kept never sends a saved password anywhere new."
+msgstr "Вы изменили сервер или имя пользователя, поэтому введите пароль ещё раз. Kept никогда не отправляет сохранённый пароль на новый сервер."
 
 #: src/components/page.tsx
 msgid "You don't have permission to do that."
