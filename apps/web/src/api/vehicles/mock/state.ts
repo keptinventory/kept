@@ -3,7 +3,9 @@
  * vehicles area shares (the usage estimate, the ETA, a meter's series, the money gate, gates on a
  * vehicle). Kept in a WeakMap beside the MockState, so the shared fixtures file stays step 4's.
  *
- * What the fixtures hold, all from the sample cast:
+ * The Corolla's dates are written as they are on 10 October 2026 and move with today (`moved`),
+ * so the car looks the same on any day: last filled 9 days ago, its licence due in 23 days. What
+ * the fixtures hold on that day, all from the sample cast:
  * - Ibrahim's Toyota Corolla (CAR7TY, Garage): 22 fills from 1 Apr to 1 Oct 2026 Cairo time (a
  *   missed fill-up in May, a partial in August), two services (Alfred's oil change completing
  *   "Oil & filter" on 18 Jun, Bruce's front brake pads on 27 Aug), the "Oil & filter" schedule,
@@ -151,6 +153,16 @@ const cairo = (days = 0) => {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 };
+/** The day the Corolla's dates below are written for. */
+const WRITTEN_FOR = '2026-10-10';
+/** A time written for that day, as many days later as today is. A whole number of days, so the
+ * order and the gaps stay as written, beside the readings and papers counted back from today. */
+const moved = (iso: string) => {
+  const days = Math.round((Date.parse(cairo()) - Date.parse(WRITTEN_FOR)) / DAY_MS);
+  return new Date(Date.parse(iso) + days * DAY_MS).toISOString();
+};
+/** `moved`, for a date. */
+const movedDay = (day: string) => moved(`${day}T00:00:00.000Z`).slice(0, 10);
 const actor = (displayName: string): ActorRef => ({ displayName });
 
 /**
@@ -327,7 +339,8 @@ function fillCost(state: MockState, egp: string): { cost: string; currency: stri
 
 function seedFills(state: MockState, v: VehiclesState): void {
   const odo = readingList(state, COROLLA.meter);
-  COROLLA_FILLS.forEach(([takenAt, amount, isFull, missedBefore, value, cost], i) => {
+  COROLLA_FILLS.forEach(([writtenAt, amount, isFull, missedBefore, value, cost], i) => {
+    const takenAt = moved(writtenAt);
     const id = vid(1000 + i);
     const readingId = vid(1100 + i);
     // Alfred logs most; Ibrahim the first and the last.
@@ -421,7 +434,7 @@ function seedProofs(state: MockState, v: VehiclesState): void {
     thingId: COROLLA.thing,
     meterId: COROLLA.meter,
     readingId: null,
-    takenAt: '2026-05-02T09:00:00.000Z',
+    takenAt: moved('2026-05-02T09:00:00.000Z'),
     fileId: vid(63),
     attachmentId: vid(1402),
     by: actor('Alfred'),
@@ -467,7 +480,7 @@ function seedServices(state: MockState): void {
   const egp = (amount: string) => fixtureMoney(state, amount);
   service(
     V.serviceRecord.oilChange,
-    '2026-06-18',
+    movedDay('2026-06-18'),
     vid(1500),
     '46695',
     'Alfred',
@@ -494,7 +507,7 @@ function seedServices(state: MockState): void {
   );
   service(
     V.serviceRecord.brakePads,
-    '2026-08-27',
+    movedDay('2026-08-27'),
     vid(1501),
     '51392',
     'Bruce',
@@ -531,7 +544,7 @@ function seedServices(state: MockState): void {
       dueOn: null,
       leadDays: 14,
       leadUnits: '1000',
-      anchorOn: '2026-06-18',
+      anchorOn: movedDay('2026-06-18'),
       anchorValue: '46695',
       snoozedUntil: null,
       snoozedUntilValue: null,
@@ -577,11 +590,11 @@ function seedDocuments(state: MockState, v: VehiclesState): void {
     subject: { thingId: COROLLA.thing },
     kind: 'insurance',
     title: null,
-    expiresOn: '2027-05-14',
+    expiresOn: movedDay('2027-05-14'),
     leadDays: 30,
   });
   v.documentCosts.set(V.document.insurance, {
-    issuedOn: '2026-05-15',
+    issuedOn: movedDay('2026-05-15'),
     ...fillCost(state, '3500'),
   });
   doc({
