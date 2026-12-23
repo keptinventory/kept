@@ -122,7 +122,7 @@ Les fichiers stockés sont récupérés via un lien signé de cinq minutes sur u
 - **La vérification de mise à jour est désactivée par défaut.** Activée, elle interroge GitHub pour la dernière version une fois par jour,
   et une fois après une mise à jour, en n'envoyant que la requête
   ([mises à niveau](/fr/admin/upgrades/#savoir-quune-nouvelle-version-existe)).
-- **Ce qu'un fournisseur d'IA voit**, lorsqu'un lieu en utilise un : photos sous forme de copie ré-encodée avec EXIF et XMP supprimés (Kept refuse d'envoyer une image qui les conserve encore), le prompt fixe et les langues du lieu pour l'extraction, la question et les résultats des outils que le rôle de l'utilisateur autorise pour l'assistant, ainsi que les champs descriptifs pour la recherche sémantique. **Jamais de valeurs secrètes**,
+- **Ce qu'un fournisseur d'IA voit**, lorsqu'un lieu en utilise un : photos sous forme de copie ré-encodée avec EXIF et XMP supprimés (Kept refuse d'envoyer une image qui les conserve encore), le prompt fixe, les langues du lieu et les noms des types et tags du compte pour l'extraction, la question et les résultats des outils que le rôle de l'utilisateur autorise pour l'assistant, ainsi que les champs descriptifs pour la recherche sémantique. **Jamais de valeurs secrètes**,
   et jamais d'argent pour la recherche. L'enregistrement propre à Kept de chaque appel enregistre les jetons et le coût, jamais le prompt, l'image, la réponse ou la clé. Consultez [fournisseurs d'IA](/fr/users/ai-providers/).
 - **Liens de partage** (`/s/<token>`) sont la seule page que n'importe qui peut ouvrir sans se connecter. Le jeton
   comporte 32 octets aléatoires, affiché une seule fois et stocké sous forme de son SHA-256 ; il n'apparaît jamais dans un journal. La page

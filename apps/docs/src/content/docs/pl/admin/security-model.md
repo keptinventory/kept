@@ -197,9 +197,10 @@ jak formuła, są neutralizowane.
   raz dziennie i raz po aktualizacji, nie wysyłając nic poza samym żądaniem
   ([aktualizacje](/pl/admin/upgrades/#skąd-wiedzieć-że-jest-nowa-wersja)).
 - **Co widzi dostawca AI**, gdy lokalizacja go używa: zdjęcia jako ponownie zakodowaną kopię bez EXIF
-  i XMP (Kept odmawia wysłania obrazu, który nadal je ma), stały prompt i języki lokalizacji przy
-  rozpoznawaniu, pytanie i wyniki narzędzi, na które pozwala rola pytającego, w asystencie, oraz pola
-  opisowe przy wyszukiwaniu semantycznym. **Nigdy tajnych wartości** i nigdy kwot przy wyszukiwaniu.
+  i XMP (Kept odmawia wysłania obrazu, który nadal je ma), stały prompt, języki lokalizacji oraz
+  nazwy typów i tagów konta przy rozpoznawaniu, pytanie i wyniki narzędzi, na które pozwala rola
+  pytającego, w asystencie, oraz pola opisowe przy wyszukiwaniu semantycznym. **Nigdy tajnych
+  wartości** i nigdy kwot przy wyszukiwaniu.
   Własny zapis Kept o każdym wywołaniu przechowuje tokeny i koszt, nigdy prompt, obraz, odpowiedź ani
   klucz. Zobacz [Dostawcy AI](/pl/users/ai-providers/).
 - **Linki do udostępniania** (`/s/<token>`) to jedyna strona, którą każdy może otworzyć bez

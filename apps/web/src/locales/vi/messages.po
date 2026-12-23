@@ -20569,8 +20569,8 @@ msgid "Only a consumable can have quantity 0; kept in the notes."
 msgstr "Chỉ đồ dùng tiêu hao mới có số lượng 0; giữ trong ghi chú."
 
 #: src/components/ai/data-use-note.tsx
-msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions and your location's languages. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
-msgstr "Chỉ một bản sao của ảnh đã xóa dữ liệu vị trí và máy ảnh, không bao giờ là ảnh gốc. Các hướng dẫn cố định và ngôn ngữ của địa điểm của bạn. Đối với trợ lý, câu hỏi của bạn và kho đồ mà nó tra cứu, trong phạm vi vai trò của bạn. Không bao giờ là trường bí mật."
+msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions, your location's languages, and the names of your types and tags. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
+msgstr "Chỉ một bản sao của ảnh đã xóa dữ liệu vị trí và máy ảnh, không bao giờ là ảnh gốc. Các hướng dẫn cố định, ngôn ngữ của địa điểm của bạn, và tên các loại và thẻ của bạn. Đối với trợ lý, câu hỏi của bạn và kho đồ mà nó tra cứu, trong phạm vi vai trò của bạn. Không bao giờ là trường bí mật."
 
 #: src/components/ai/call-detail.tsx
 msgid "Only a copy with the location and camera data removed. Kept never keeps it."

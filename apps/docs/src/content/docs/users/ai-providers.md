@@ -63,7 +63,8 @@ some. Under **This month**, a bar per limit shows the spend so far.
 
 - **Capture** (Thing, Receipt, Label, Reading modes): one call per photo. Names, brands, models
   and types are filled in; prices, dates, serials and readings wait in the Inbox as suggested
-  values for you to accept. Each AI-filled draft carries a line such as "AI, Groq, 2.5K tokens",
+  values for you to accept. The type is one of yours or a built-in one, never a new one; when none
+  fits, it stays empty. Each AI-filled draft carries a line such as "AI, Groq, 2.5K tokens",
   followed by its cost and who paid; tapping it opens the call's detail, with the full model id.
   When AI finds nothing in a Thing photo, the thing's page and its Inbox draft say "AI found
   nothing in this photo".
@@ -135,8 +136,8 @@ still can't fit fails with "too large": a model or plan with a higher limit answ
 Kept's own summary, shown beside each provider:
 
 > Only a copy of the photo with location and camera data removed, never the original. The fixed
-> instructions and your location's languages. For the assistant, your question and the inventory
-> it looks up, within your role. Never secret fields.
+> instructions, your location's languages, and the names of your types and tags. For the assistant,
+> your question and the inventory it looks up, within your role. Never secret fields.
 
 A floor plan sends the same kind of copy (a PDF's first page drawn as a picture, with that page's
 text) and none of your location, room or floor names; the plan's own text is sent as data, and

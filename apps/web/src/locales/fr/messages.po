@@ -20569,8 +20569,8 @@ msgid "Only a consumable can have quantity 0; kept in the notes."
 msgstr "Seul un consommable peut avoir la quantité 0 ; gardé dans les notes."
 
 #: src/components/ai/data-use-note.tsx
-msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions and your location's languages. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
-msgstr "Seulement une copie de la photo sans les données de lieu ni d'appareil, jamais l'original. Les instructions fixes et les langues de votre lieu. Pour l'assistant, votre question et l'inventaire qu'il consulte, dans la limite de votre rôle. Jamais les champs secrets."
+msgid "Only a copy of the photo with location and camera data removed, never the original. The fixed instructions, your location's languages, and the names of your types and tags. For the assistant, your question and the inventory it looks up, within your role. Never secret fields."
+msgstr "Seulement une copie de la photo sans les données de lieu ni d'appareil, jamais l'original. Les instructions fixes, les langues de votre lieu et les noms de vos types et tags. Pour l'assistant, votre question et l'inventaire qu'il consulte, dans la limite de votre rôle. Jamais les champs secrets."
 
 #: src/components/ai/call-detail.tsx
 msgid "Only a copy with the location and camera data removed. Kept never keeps it."
