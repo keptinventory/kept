@@ -253,3 +253,17 @@ export function TypeIcon({
   const Icon = STATIC_ICONS[r.name] as IconComponent;
   return <Icon {...common} />;
 }
+
+/** "lucide:washing-machine" → "washing machine". */
+export const iconWords = (ref: string) => ref.replace(/^[a-z]+:/, '').replace(/-/g, ' ');
+
+/** An icon as a value (History, the assistant's card): the icon itself, named for a screen
+ * reader; its name shows while it loads, and for a name no icon has. */
+export function IconValue({ icon }: { icon: string }) {
+  const words = iconWords(icon);
+  return (
+    <span role="img" aria-label={words} className="inline-flex self-center">
+      <TypeIcon icon={icon} className="size-4" fallback={<bdi>{words}</bdi>} />
+    </span>
+  );
+}

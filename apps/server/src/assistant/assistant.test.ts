@@ -1037,6 +1037,16 @@ describe('writes are proposals the person confirms', () => {
   });
 
   // #484: a rack card shows the rack as it was; a place set up as one, nothing before.
+  it('an update_place card changing an icon holds the one it has', async () => {
+    const den = await place(db, home, 'Den');
+    await own(db, "UPDATE public.places SET icon = 'lucide:tv' WHERE id = $1", [den]);
+    const p = await proposePlace(
+      { place_id: den, fields: { icon: 'lucide:sofa' } },
+      'Give the den a sofa icon',
+    );
+    expect(p.before).toMatchObject({ icon: 'lucide:tv' });
+  });
+
   it('an update_place card on a rack holds the rack as it was', async () => {
     const rack = await place(db, home, 'Hall rack');
     await own(db, 'UPDATE public.places SET layout = $2 WHERE id = $1', [

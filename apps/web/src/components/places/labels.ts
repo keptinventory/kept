@@ -25,9 +25,11 @@ export const PLACE_KIND_ICONS: Record<string, string> = {
 };
 
 /** The icon a place shows: its own, its kind's, or the Unplaced area's dashed circle (D118). */
-export function placeIcon(place: Pick<PlaceNode, 'icon' | 'kindKey' | 'isUnplaced'>): string {
+export function placeIcon(
+  place: Pick<PlaceNode, 'icon' | 'kindKey' | 'kindIcon' | 'isUnplaced'>,
+): string {
   if (place.isUnplaced) return 'lucide:circle-dashed';
-  return place.icon ?? PLACE_KIND_ICONS[place.kindKey] ?? 'lucide:map-pin';
+  return place.icon ?? place.kindIcon ?? PLACE_KIND_ICONS[place.kindKey] ?? 'lucide:map-pin';
 }
 
 export function usePlaceKindLabels(): Record<BuiltinPlaceKind, string> {

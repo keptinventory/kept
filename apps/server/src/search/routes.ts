@@ -90,6 +90,8 @@ const SearchResponse = z.object({
       name: z.string(),
       kindKey: z.string(),
       icon: z.string().nullable(),
+      /** Its kind's icon where the kind is the account's own; null: a built-in. */
+      kindIcon: z.string().nullable(),
       path: z.array(PathStep),
       /** #484: found by a unit's address (`RACK1-U12`): the unit, as the rack numbers it. */
       unit: z.number().int().optional(),

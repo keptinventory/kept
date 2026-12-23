@@ -328,6 +328,12 @@ export function placePhotosOf(inv: InventoryState, placeId: string) {
 export const placeCoverOf = (inv: InventoryState, placeId: string) =>
   placePhotosOf(inv, placeId).find((a) => a.file?.thumbUrl) ?? null;
 
+/** Its kind's icon where the kind is the account's own (the server's places/kind-icon-sql.ts). */
+export const kindIconOf = (inv: InventoryState, p: StoredPlace): string | null =>
+  inv.placeKinds[inv.accountOf[p.locationId] ?? '']?.find(
+    (k) => k.key === p.kindKey && k.ownerAccountId !== null,
+  )?.icon ?? null;
+
 export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
   return {
     id: p.id,
@@ -335,6 +341,7 @@ export function placeNodeOf(inv: InventoryState, p: StoredPlace): PlaceNode {
     name: p.name,
     kindKey: p.kindKey,
     icon: p.icon,
+    kindIcon: kindIconOf(inv, p),
     sort: p.sort,
     isUnplaced: p.isUnplaced,
     shortCode: p.shortCode,
@@ -418,6 +425,7 @@ export function placeViewOf(inv: InventoryState, p: StoredPlace): PlaceView {
   const node = placeNodeOf(inv, p);
   return {
     ...own,
+    kindIcon: node.kindIcon ?? null,
     labelPrinted: p.labelPrinted === true,
     childOrder: p.childOrder ?? 'name',
     path: placePath(inv, p.id),

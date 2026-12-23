@@ -34,6 +34,8 @@ export type Val =
   | { t: 'condition'; v: Condition }
   /** update_place (#313): a place kind's key (a built-in one is named in the reader's words). */
   | { t: 'placeKind'; v: string }
+  /** update_place: its own icon (`lucide:bed-double`), or null: back to its kind's. */
+  | { t: 'icon'; v: string | null }
   /** update_place: how the places inside it are listed. */
   | { t: 'childOrder'; v: 'name' | 'custom' }
   /** update_place: one step up or down in its parent's Custom order. */
@@ -116,6 +118,7 @@ export type FieldKey =
   | 'person'
   | 'due'
   | 'kind'
+  | 'icon'
   | 'endsOn'
   | 'term'
   | 'provider'
@@ -470,6 +473,14 @@ export function rowsOf(p: Proposal): CardRow[] {
         v === 'name' || v === 'custom' ? { t: 'childOrder', v } : undefined;
       if ('name' in f) push('name', text(f.name), text(b.name));
       if ('kind' in f) push('kind', kind(f.kind), kind(b.kind));
+      if ('icon' in f) {
+        const own = str(b.icon);
+        push(
+          'icon',
+          { t: 'icon', v: str(f.icon) ?? null },
+          own ? { t: 'icon', v: own } : undefined,
+        );
+      }
       if ('parent_id' in f) push('under', inside(f.parent_id), inside(b.parent_id));
       if ('child_order' in f) push('order', order(f.child_order), order(b.child_order));
       for (const [k, v] of Object.entries(rec(f.custom)))

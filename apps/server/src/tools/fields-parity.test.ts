@@ -75,10 +75,11 @@ describe('add_thing and update_thing take every field the app’s forms set', ()
 });
 
 // #313: the same for a place. PATCH /places/:id's UpdatePlaceBody is what the place page sends
-// (Rename: name and kind; Move: the parent; its fields; Order of the places here).
+// (Rename: name, kind and icon; Move: the parent; its fields; Order of the places here).
 const PLACE_AS_TOOL: Record<string, string> = {
   name: 'name',
   kindKey: 'kind',
+  icon: 'icon',
   parentId: 'parent_id',
   childOrder: 'child_order',
   custom: 'custom',
@@ -90,8 +91,6 @@ PLACE_AS_TOOL.size = 'inside';
 PLACE_AS_TOOL.rack = 'rack';
 
 const PLACE_NOT_A_TOOL_FIELD: Record<string, string> = {
-  // No form in the app sets a place's icon: its kind gives it one.
-  icon: 'no form sets it',
   // Move up / Move down set the position (POST …/reorder): update_place's `move`.
   sort: 'update_place.move',
 };

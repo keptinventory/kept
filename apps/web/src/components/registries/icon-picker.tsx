@@ -12,7 +12,7 @@ import { iconNames } from 'lucide-react/dynamic';
 import { useId, useMemo, useState } from 'react';
 import { ListBox, ListBoxItem } from 'react-aria-components';
 import { SearchIcon } from '@/components/icons';
-import { LIBRARY_ICONS, STATIC_ICONS, TypeIcon } from '@/components/type-icon';
+import { iconWords, LIBRARY_ICONS, STATIC_ICONS, TypeIcon } from '@/components/type-icon';
 import { cn } from '@/lib/utils';
 
 const LIMIT = 60;
@@ -23,9 +23,6 @@ const ALL: readonly string[] = (() => {
   const seen = new Set(statics);
   return [...statics, ...iconNames.map((n) => `lucide:${n}`).filter((r) => !seen.has(r))];
 })();
-
-/** "lucide:washing-machine" → "washing machine". */
-export const iconWords = (ref: string) => ref.replace(/^[a-z]+:/, '').replace(/-/g, ' ');
 
 export default function IconPicker({
   value,

@@ -868,7 +868,16 @@ function RenameForm({ place, onDone }: { place: PlaceView; onDone: () => void })
       ) : null}
       <IconChoice
         value={icon ?? ''}
-        preview={<PlaceIcon place={{ kindKey: kind, icon, isUnplaced: false }} />}
+        preview={
+          <PlaceIcon
+            place={{
+              kindKey: kind,
+              icon,
+              kindIcon: kind === place.kindKey ? place.kindIcon : null,
+              isUnplaced: false,
+            }}
+          />
+        }
         suggested={PLACE_ICONS}
         isBusy={save.isPending}
         onChange={setIcon}

@@ -136,6 +136,52 @@ describe('a card with a layout that takes compartments out', () => {
   });
 });
 
+describe('a card that changes a place’s icon', () => {
+  const LOC = '0192f0c3-7c55-7000-8000-000000000001';
+  const DEN = '0192f0c3-7c55-7000-8000-000000000009';
+  const show = (icon: string | null) => {
+    const p: Proposal = {
+      id: 'p2',
+      batchId: 'b2',
+      turnId: 't2',
+      locationId: LOC,
+      tool: 'update_place',
+      args: { place_id: DEN, fields: { icon } },
+      argsHash: '0',
+      before: { name: 'Den', icon: 'lucide:tv' },
+      refs: {
+        [LOC]: { kind: 'location', name: 'Home', path: [] },
+        [DEN]: { kind: 'place', name: 'Den', path: ['Home'] },
+      },
+      status: 'open',
+      expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+    };
+    const root = createRootRoute({
+      component: () => (
+        <QueryClientProvider client={new QueryClient()}>
+          <ConfirmCard proposals={[p]} />
+        </QueryClientProvider>
+      ),
+    });
+    return renderUI(
+      <RouterProvider router={createRouter({ routeTree: root, history: createMemoryHistory() })} />,
+    );
+  };
+
+  it('shows the old and the new icon, never the stored name', async () => {
+    const { container } = await show('lucide:sofa');
+    expect(await screen.findByRole('img', { name: 'sofa' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'tv' })).toBeInTheDocument();
+    expect(screen.getByText('Icon')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/lucide:/);
+  });
+
+  it('says it goes back to the kind’s', async () => {
+    await show(null);
+    expect(await screen.findByText("Use the kind's icon")).toBeInTheDocument();
+  });
+});
+
 describe('a card that adds compartments (#436)', () => {
   const LOC = '0192f0c3-7c55-7000-8000-000000000001';
   const WALL = '0192f0c3-7c55-7000-8000-000000000008';

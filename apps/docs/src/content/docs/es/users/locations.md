@@ -40,7 +40,7 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
   **Seleccionar todo**, y se convierten en cajas en un paso, cada uno conservando su ID, etiqueta y contenido. Un
   lugar con lugares dentro no se puede marcar: una caja solo contiene objetos. El **Deshacer** del aviso los convierte
   de nuevo en lugares, como estaban; se queda en el historial durante 7 días.
-- **El asistente y las apps de IA** pueden hacer lo mismo: renombrar un lugar, cambiar su tipo, moverlo,
+- **El asistente y las apps de IA** pueden hacer lo mismo: renombrar un lugar, cambiar su tipo o su icono, moverlo,
   establecer sus campos, el orden de los lugares en él o de los pisos del nivel superior, y convertir lugares en cajas (`update_place` y
   `turn_into_boxes`, [clientes MCP](/es/users/mcp-clients/)). El asistente muestra una tarjeta para confirmar
   primero; Deshacer funciona como en la app.
@@ -80,6 +80,7 @@ lugares** ("sala o lugar" es la palabra de Kept para cualquier sitio), que conti
 - En una computadora o tableta, la barra lateral marca la ubicación en la que estás: en su página, y en sus
   salas, objetos, cajas y configuración.
 - **Una foto de portada:** una habitación, un rincón, un mueble o un compartimento tiene foto de portada, como un objeto. En la página del lugar, **Añadir una foto de portada** toma una con **Tomar una foto** o **Elegir una foto**, o elige una de las fotos del lugar; **Cambiar la portada** lo hace de nuevo. La portada se ve arriba en la página del lugar, en su fila y su ficha en Lista y Cuadrícula, en la búsqueda, en la tarjeta del mapa y al escanear su etiqueta; sin ella se ve el icono de su tipo. **Editar fotos** fija el orden y la portada ([Fotos](/es/users/photos-paperwork/)). Pueden hacerlo propietarios, administradores y miembros; los espectadores la ven. Las [fotos de habitaciones](/es/users/room-photos/) pueden conservar una foto como portada de la habitación.
+- **Un icono propio:** una habitación, un rincón, un mueble o un compartimento muestra el icono de su tipo hasta que elijas otro. En la página del lugar, **Renombrar → Cambiar icono** abre el selector de iconos: primero habitaciones y muebles, y su búsqueda encuentra cualquier otro icono. **Usar el icono del tipo** vuelve a él. Se ve en el árbol de lugares, en las listas, en la búsqueda y al elegir un lugar al que mover algo, y el historial muestra el anterior y el nuevo. Pueden cambiarlo propietarios, administradores y miembros, y **Deshacer** recupera el anterior.
 
 ![Una ubicación en Cuadrícula con fichas Pequeñas: el encabezado Lugares, 9 sobre las salas, luego el encabezado Objetos, 20+ sobre los objetos, seis fichas por fila, cada una solo con su nombre](../../../../assets/screens/grid-desktop-light.webp)
 
