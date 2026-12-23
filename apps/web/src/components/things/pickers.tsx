@@ -211,8 +211,15 @@ export function RegistryPicker({
       inputValue={input}
       onInputChange={setInput}
       onSelectionChange={(k) => {
-        if (k === ADD) add.mutate(typed);
-        else onChange(k ? String(k) : null);
+        if (k === ADD) {
+          add.mutate(typed);
+          return;
+        }
+        // The name goes in with the choice: a moment later, React Aria takes it for typing and
+        // opens the list again, over the fields below.
+        const picked = items.find((i) => i.id === k);
+        if (picked) setInput(picked.label);
+        onChange(k ? String(k) : null);
       }}
       isDisabled={add.isPending}
       placeholder={kind === 'brands' ? t`Search brands` : t`Search shops`}

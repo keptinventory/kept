@@ -669,7 +669,6 @@ describe('create sheet', () => {
     await user.type(shop, 'Amazon');
     await user.click(await screen.findByRole('option', { name: 'Amazon.eg' }));
     await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
-    await user.tab();
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
     // No price, so no currency either: the server takes both or neither.
