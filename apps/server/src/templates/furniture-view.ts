@@ -237,7 +237,7 @@ export const ADD_COMPARTMENTS_PROBLEMS = {
  */
 export async function addCompartmentsOffer(
   client: pg.ClientBase,
-  place: Pick<PlaceRow, 'id' | 'isUnplaced' | 'kindKey' | 'layout'>,
+  place: Pick<PlaceRow, 'id' | 'isUnplaced' | 'kindKey'>,
 ): Promise<AddCompartmentsOffer> {
   const no = (problem: keyof typeof ADD_COMPARTMENTS_PROBLEMS): AddCompartmentsOffer => ({
     ok: false,
@@ -248,25 +248,28 @@ export async function addCompartmentsOffer(
   if (place.kindKey === 'floor') return no('floor');
   // By its kind only: the map draws every top-level place as a room, a cupboard included.
   if (place.kindKey === 'room') return no('room');
-  const layout = place.layout as { kind?: unknown } | null;
-  if (layout !== null && layout !== undefined) {
-    return no(layout.kind === 'rack' ? 'rack' : 'furniture');
-  }
-  const { rows } = await client.query<{ is_compartment: boolean }>(
-    `SELECT (me.cell IS NOT NULL AND parent.layout IS NOT NULL) AS is_compartment
+  // The layout is read again with what the place holds, in one statement: `place` may be from before
+  // someone else added compartments, and those would pass for another furniture's.
+  // `held`: a compartment moved or merged in before #756, when a Move or merge kept the cell, still
+  // has it (a move clears it now, old rows are not cleaned up): it would overlap the new grid.
+  const { rows } = await client.query<{
+    layout: { kind?: unknown } | null;
+    is_compartment: boolean;
+    held: number;
+  }>(
+    `SELECT me.layout,
+            (me.cell IS NOT NULL AND parent.layout IS NOT NULL) AS is_compartment,
+            (SELECT count(*)::int FROM public.places child
+              WHERE child.parent_id = me.id AND child.deleted_at IS NULL
+                AND child.cell IS NOT NULL) AS held
        FROM public.places me
        LEFT JOIN public.places parent ON parent.id = me.parent_id
       WHERE me.id = $1`,
     [place.id],
   );
-  if (rows[0]?.is_compartment) return no('compartment');
-  // A compartment moved or merged in before #756, when a Move or merge kept the cell, still has
-  // it (a move clears it now, old rows are not cleaned up): it would overlap the new grid.
-  const { rows: held } = await client.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM public.places
-      WHERE parent_id = $1 AND deleted_at IS NULL AND cell IS NOT NULL`,
-    [place.id],
-  );
-  if ((held[0]?.n ?? 0) > 0) return no('holdsCompartments');
+  const now = rows[0];
+  if (now?.layout) return no(now.layout.kind === 'rack' ? 'rack' : 'furniture');
+  if (now?.is_compartment) return no('compartment');
+  if ((now?.held ?? 0) > 0) return no('holdsCompartments');
   return { ok: true, parentCode: (await ownCodes(client, [place.id])).get(place.id)?.[0] ?? null };
 }

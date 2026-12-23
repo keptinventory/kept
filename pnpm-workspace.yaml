@@ -57,3 +57,9 @@ overrides:
   # loads it through Node 24's require of ESM) and keeps parse, isTraversal, SelectorType and
   # AttributeAction, all that svgo and css-select call.
   'css-what@<8.1.0': 8.1.0
+  # GHSA (Dependabot #94): parse5 7.0.0 to 8.1.0, patched in 8.1.1, no 7.x fix. 8.0.x via jsdom
+  # (tests); 7.3.0 via hast-util-from-html (astro, the docs build), which calls parse and
+  # parseFragment, both unchanged in 8.
+  'parse5@>=7.0.0 <8.1.1': 8.1.1
+  # GHSA (Dependabot #91): semver 6.0.0 to 6.3.1, patched in 6.3.2: build-only, via @babel/core.
+  'semver@>=6.0.0 <6.3.2': 6.3.2

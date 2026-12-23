@@ -29,7 +29,8 @@ Un propietario o administrador de la ubicación:
 
 Una vez conectado, la página muestra la versión de Paperless y cuántos documentos están vinculados.
 **Probar conexión** vuelve a consultar a Paperless. Para cambiar el token, escribe uno nuevo y pulsa
-**Guardar**; déjalo vacío para conservar el guardado.
+**Guardar**; déjalo vacío para conservar el guardado. Si cambias la dirección, introduce el token de
+nuevo: Kept nunca envía un token guardado a una dirección nueva.
 
 ## Vincular documentos
 

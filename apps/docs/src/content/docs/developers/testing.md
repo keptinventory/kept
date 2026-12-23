@@ -175,6 +175,8 @@ These jobs are the required checks on `main`; a pull request merges only when al
 | `e2e-update` | The update-migration spec on its own |
 | `images-amd64` | The image built natively and smoked in full |
 | `images-arm64` | The same on an ARM runner. It builds on the nightly run and by hand only; on a pull request it is skipped |
+| `ha` | The Home Assistant app's image: built, smoked (its PDF code under the app's AppArmor profile too), then driven through a stand-in for Home Assistant's ingress |
+| `ha-arm64` | The same on an ARM runner, nightly and by hand only |
 | `helm` | The chart's lint, golden renders and kubeconform, at the pinned Helm and kubeconform |
 | `attribution` | On a pull request: no AI attribution in any commit or in the description |
 | `build` (`docs.yml`) | The docs site, with its link check |

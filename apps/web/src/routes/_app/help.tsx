@@ -163,7 +163,9 @@ function HelpPage() {
 function ToursSection() {
   const { t } = useLingui();
   const f = useFormat();
-  const hints = useHints(false);
+  // Asked for here too, not only watched: opened straight on Help with the locations already in,
+  // this draws before the app shell has asked, and every chapter would show as not done.
+  const hints = useHints();
   const locations = useLocations();
   const running = useRunningTour();
   const ref = useRef<HTMLButtonElement>(null);

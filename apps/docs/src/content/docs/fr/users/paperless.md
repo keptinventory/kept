@@ -24,7 +24,7 @@ Un propriétaire ou un administrateur du lieu :
 2. **Adresse de Paperless** : l'adresse à laquelle vous ouvrez Paperless, par exemple `https://paperless.example.com` (un chemin tel que `/paperless` convient).
 3. **Jeton d'API**, puis **Se connecter**. Kept se connecte d'abord et explique pourquoi dans le cas contraire : un jeton refusé, une adresse qui ne répond pas comme Paperless, une version trop ancienne.
 
-Une fois connecté, la page affiche la version de Paperless et le nombre de documents liés. **Tester la connexion** interroge à nouveau Paperless. Pour changer le jeton, saisissez-en un nouveau et **Enregistrer** ; laissez-le vide pour conserver celui qui est enregistré.
+Une fois connecté, la page affiche la version de Paperless et le nombre de documents liés. **Tester la connexion** interroge à nouveau Paperless. Pour changer le jeton, saisissez-en un nouveau et **Enregistrer** ; laissez-le vide pour conserver celui qui est enregistré. Si vous changez l'adresse, saisissez de nouveau le jeton : Kept n'envoie jamais un jeton enregistré à une nouvelle adresse.
 
 ## Lier des documents
 

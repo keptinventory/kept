@@ -398,6 +398,37 @@ describe('the connection', () => {
     expect(JSON.stringify(after.at(-1)?.diff)).not.toContain('token_changed');
   });
 
+  it('never sends the saved token to another address: it asks for it again (SEC-1c)', async () => {
+    ok(await connect(ibrahim));
+    const other = new FakePaperless();
+    await other.start();
+    try {
+      // Another admin moves the connection without the token. Nothing reaches the new address.
+      const moved = await connect(bruce, { url: other.url, token: undefined });
+      expect(moved.statusCode).toBe(400);
+      expect(moved.json()).toMatchObject({
+        code: 'validation',
+        hint: expect.stringMatching(/^token:/),
+      });
+      expect(other.requests).toEqual([]);
+      expect((ok(await paperless(ibrahim)) as Json).connection).toMatchObject({ url: fake.url });
+      expect((await audit(['paperless_connection'])).map((a) => a.action)).toEqual([
+        'paperless.connect',
+      ]);
+
+      // With a token the address changes, and only that token is sent there.
+      other.token = 'e'.repeat(40);
+      expect(ok(await connect(bruce, { url: other.url, token: other.token }))).toMatchObject({
+        url: other.url,
+      });
+      expect(new Set(other.requests.map((r) => r.headers.authorization))).toEqual(
+        new Set([`Token ${other.token}`]),
+      );
+    } finally {
+      await other.stop();
+    }
+  });
+
   it('refuses a connection that fails to sign in, saying why, and saves nothing', async () => {
     const res = await connect(bruce, { token: 'not-the-token' });
     expect(res.statusCode).toBe(400);

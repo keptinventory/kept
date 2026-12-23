@@ -1,0 +1,18 @@
+{
+  "compartments.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "compartments.webp",
+    "webm": "compartments.webm"
+  },
+  "drag.mp4": {
+    "width": 960,
+    "height": 600,
+    "poster": "drag.webp",
+    "webm": "drag.webm"
+  },
+  "notes.webp": {
+    "width": 960,
+    "height": 600
+  }
+}

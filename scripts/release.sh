@@ -27,7 +27,8 @@
 #      its own, README.md's quick start installing it, disk room, and
 #      a gate record for this exact commit (optional in a dry run; with --ci, the tag at HEAD and
 #      its commit on origin/main instead); a real run also refuses a version the registry already
-#      holds, as an image or as a chart, before it builds anything;
+#      holds, as an image or as a chart, before it builds anything. The publish job run again is the
+#      exception: it keeps what an earlier run published, if it is the same image, and does the rest;
 #   2. the CHANGELOG.md section (scripts/changelog.mjs; the committed one when CHANGELOG.md already
 #      has this version's section), checked for AI attribution (D173);
 #   3. build linux/amd64 + linux/arm64 from `git archive HEAD`, with an SBOM and minimal provenance
@@ -44,7 +45,8 @@
 #      keeps it (stage 1);
 #   7. package the chart as version X.Y.Z with appVersion X.Y.Z (the chart's version is always the
 #      release's; the committed Chart.yaml stays 0.0.0-dev) and the image pinned by digest,
-#      push it beside the image as an OCI artifact, sign its pushed digest (release/chart.sh);
+#      push it beside the image as an OCI artifact (tried again when the registry fails), sign its
+#      pushed digest (release/chart.sh);
 #      with KEPT_RELEASE_UNSIGNED=1, stages 5–7 sign and verify nothing (everything else runs);
 #   8. record docs/releases/X.Y.Z.md: digests, tags, the chart, the verify commands
 #      (release/notes.sh);
@@ -70,6 +72,8 @@
 #                            its cache; `docker buildx rm kept-release` drops it)
 #   KEPT_RELEASE_BOOT_TIMEOUT  the smoke's boot timeout in seconds (default 300: amd64 is emulated)
 #   KEPT_RELEASE_MIN_FREE_GB   disk room required (default 15)
+#   KEPT_RELEASE_RETRY_DELAY   seconds before the second try of a chart push or a signature check,
+#                            growing by as much each time (default 15)
 #   KEPT_RELEASE_SMOKE_SCRIPT  dry runs only: smoke with this script instead of the commit's own
 #   KEPT_RELEASE_CACHE_FROM, KEPT_RELEASE_CACHE_TO  buildx --cache-from / --cache-to values (the
 #                            workflow uses a registry cache per architecture in GHCR); unset on the
@@ -348,6 +352,7 @@ it_builder=(--builder "$builder")
 # The Home Assistant app's image (D272) sits beside the main one: ghcr.io/keptinventory/kept-ha.
 ha_registry=${registry}-ha
 ha_published=
+resume=
 
 source_url=${KEPT_RELEASE_SOURCE:-$(git remote get-url origin 2>/dev/null || true)}
 source_url=${source_url%.git}
@@ -359,7 +364,12 @@ source_url=${source_url%.git}
 # as "not published": the push then says which.
 if [[ -z $dry ]]; then
   if docker buildx imagetools inspect "$registry:$version" >/dev/null 2>&1; then
-    die "$registry:$version is already published: release a newer version"
+    # The publish job, run again after it stopped past the tags (the chart, 1.14.16): carry on, as
+    # long as the published image is the one its build jobs made (checked after the join).
+    [[ -n $publish ]] ||
+      die "$registry:$version is already published: release a newer version (or, if its release run stopped after that, re-run that run's failed jobs: docs/runbooks/release.md)"
+    resume=1
+    warn "$registry:$version is already published by an earlier run: kept as it is, the rest goes on"
   fi
   # The Home Assistant image is tagged first (stage 6). Published while the main image isn't: a
   # run that stopped between the two. Resume: keep that image as it is (a tag is never moved),
@@ -368,10 +378,12 @@ if [[ -z $dry ]]; then
     ha_published=1
     warn "$ha_registry:$version is already published by an earlier run: kept as it is, the rest goes on"
   fi
-  if [[ -n $helm ]] && "$helm" show chart "oci://$chart_repo/kept" --version "$version" >/dev/null 2>&1; then
+  if [[ -z $resume && -n $helm ]] && "$helm" show chart "oci://$chart_repo/kept" --version "$version" >/dev/null 2>&1; then
     die "chart $version is already published at $chart_repo/kept: release a newer version"
   fi
-  if [[ -n $helm ]]; then
+  if [[ -n $resume ]]; then
+    note "resuming: what is already published is checked and kept"
+  elif [[ -n $helm ]]; then
     note "neither $registry:$version nor chart $version is published yet"
   else
     note "$registry:$version is not published yet (the publish job checks the chart)"
@@ -434,6 +446,12 @@ fi
 if [[ -n $publish ]]; then
   release_export_src # the chart comes from the commit
   release_merge      # sets index_digest, amd64_digest, arm64_digest
+  if [[ -n $resume ]]; then
+    docker buildx imagetools inspect --raw "$registry:$version" >"$work/index-published.json"
+    published=$(manifest_digest "$work/index-published.json")
+    [[ $published == "$index_digest" ]] ||
+      die "$registry:$version is published as $published, not as this run's $index_digest: nothing changed"
+  fi
   if [[ -n $ha_published ]]; then release_ha_published; else release_merge_ha; fi
 else
   release_build # sets index_digest, amd64_digest, arm64_digest
@@ -448,10 +466,10 @@ if [[ -n $unsigned ]]; then
 else
   say "5. sign the index and every manifest under it, before any tag"
   [[ -n $ha_published ]] || release_sign_digest "$ha_registry@$ha_index_digest" --recursive
-  release_sign_digest "$registry@$index_digest" --recursive
+  release_ensure_signed "$registry@$index_digest" --recursive
 fi
-# The Home Assistant image first: if a later stage fails, a re-run finds it published and resumes
-# (stage 1), and the main image's tags, which a re-run would refuse, aren't made yet.
+# The Home Assistant image first, then the main image, then the chart: a re-run of the publish job
+# finds what an earlier one published, keeps it and does the rest (stage 1).
 [[ -n $ha_published ]] || release_tag_ha
 release_tags # sets image_tags
 release_chart   # sets chart_ref, chart_digest

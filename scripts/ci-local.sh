@@ -681,7 +681,7 @@ step_images() {
 
 # The Home Assistant app's image (D272, D273): built for this machine's platform (the runner's on
 # GitHub; arm64 natively on the laptop), smoked (scripts/smoke-ha-image.sh: first start, the setup
-# code, backup_pre/_post, a clean stop, a restore from the dump), then driven by Playwright through
+# code, backup_pre/_post, a clean stop, a restore from the dump, the AppArmor profile), then driven by Playwright through
 # the ingress mimic (scripts/ha-ingress-e2e.sh: a proxy at the Supervisor's address, a prefix,
 # its frame).
 step_ha() {
@@ -691,7 +691,8 @@ step_ha() {
   [[ -n ${CI:-} ]] || platform=(--platform linux/arm64)
   docker buildx build ${platform[@]+"${platform[@]}"} --target ha --build-arg "REVISION=$revision" \
     -t "$tag" --load .
-  bash scripts/smoke-ha-image.sh "$tag"
+  # GitHub's runners have AppArmor: there the app's profile must be tried, never skipped (#778).
+  KEPT_SMOKE_APPARMOR=${CI:+required} bash scripts/smoke-ha-image.sh "$tag"
   if [[ -n ${CI:-} && $(uname -s) == Linux ]]; then
     pnpm --filter @kept/web exec playwright install --with-deps chromium
   else

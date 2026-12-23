@@ -462,8 +462,8 @@ export type SaveInput = {
   kind: ProviderKind;
   baseUrl: string | null;
   models: Models;
-  /** The key to seal: the one pasted, or the provider's own carried to a new row (a new kind);
-   * null keeps the stored one. */
+  /** The key to seal: the one pasted. Null keeps the stored one, which is never carried to
+   * another kind or address (SEC-1c, api.ts). */
   apiKey: string | null;
   /** The fresh listing, or undefined to keep the cached one. */
   list: StoredModel[] | null | undefined;

@@ -31,6 +31,7 @@ Qué significa para ti: las solicitudes nunca se ejecutan como el propietario. E
 - **Las claves de IA son de solo escritura:** una vez guardadas, Kept muestra solo sus últimos cuatro caracteres.
 - **Los tokens de Paperless-ngx son de solo escritura:** la dirección y el token de Paperless de una ubicación se sellan juntos; la página muestra la dirección, nunca el token, y el navegador nunca se comunica con Paperless usando ese token. Las miniaturas y las descargas pasan por Kept, después de la comprobación de acceso propia de Kept.
 - **El secreto de un webhook de etiquetas es de solo escritura:** la dirección, el nombre del encabezado, los parámetros y el secreto del webhook de etiquetas de una ubicación se sellan juntos, y una impresión se envía a la copia sellada, nunca a la dirección en claro que muestra la página (una fila cambiada fuera de Kept se rechaza hasta que un propietario o administrador la guarde de nuevo). La página muestra la dirección, nunca el secreto. Solo un propietario o administrador puede leerlo o cambiarlo; un token, nunca.
+- **Un secreto guardado nunca pasa a una dirección nueva:** tras cambiar el servidor o el nombre de usuario de un buzón, la dirección de Paperless, o un proveedor de IA o su dirección, Kept vuelve a pedir el secreto. Un webhook de etiquetas descarta el suyo cuando cambia su dirección o el nombre del encabezado.
 
 ## Iniciar sesión
 

@@ -145,7 +145,14 @@ describe('Location settings → Email-in', () => {
     const again = screen.getByRole('textbox', { name: 'Port' });
     await user.clear(again);
     await user.type(again, '10,993');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    // Another port is another server to the saved password: it is typed again.
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(save).toBeDisabled();
+    expect(
+      screen.getByText(/You changed the server or the user name, so enter the password again/),
+    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Password/), 'secret-pass');
+    await user.click(save);
     await waitFor(() =>
       expect(mock.lastCall('PUT', mailinPaths.mailbox(IDS.home))?.body).toMatchObject({
         port: 10993,
