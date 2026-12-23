@@ -175,10 +175,11 @@ policy `nosniff` e `default-src 'none'; sandbox`, e come download a meno che il 
 - **Il controllo aggiornamenti è disattivato per default.** Se attivo, chiede a GitHub l'ultima release una volta al
   giorno, e una volta dopo un aggiornamento, inviando solo la richiesta ([aggiornamenti](/it/admin/upgrades/#sapere-se-cè-una-nuova-versione)).
 - **Cosa vede un provider IA**, quando un luogo ne usa uno: le foto come copia ricodificata con EXIF e XMP rimossi
-  (Kept rifiuta di inviare un'immagine che li ha ancora), il prompt fisso e le lingue del luogo per l'estrazione, la
-  domanda e i risultati degli strumenti che il ruolo di chi chiede consente all'assistente, e i campi descrittivi per la
-  ricerca semantica. **Mai valori segreti**, e mai denaro per la ricerca. Il registro di Kept di ogni chiamata memorizza
-  token e costo, mai il prompt, l'immagine, la risposta o la chiave. Vedi [Provider IA](/it/users/ai-providers/).
+  (Kept rifiuta di inviare un'immagine che li ha ancora), il prompt fisso, le lingue del luogo e i nomi dei tipi e dei
+  tag dell'account per l'estrazione, la domanda e i risultati degli strumenti che il ruolo di chi chiede consente
+  all'assistente, e i campi descrittivi per la ricerca semantica. **Mai valori segreti**, e mai denaro per la ricerca.
+  Il registro di Kept di ogni chiamata memorizza token e costo, mai il prompt, l'immagine, la risposta o la chiave. Vedi
+  [Provider IA](/it/users/ai-providers/).
 - **I link condivisi** (`/s/<token>`) sono l'unica pagina che chiunque può aprire senza accedere. Il token è di 32 byte
   casuali, mostrato una sola volta e memorizzato come suo SHA-256; non compare mai in una riga di log. La pagina viene
   letta tramite una sola funzione di database che prende l'hash del token e restituisce solo nomi, tipi, dove sono gli

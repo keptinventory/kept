@@ -188,6 +188,42 @@ const BUILTIN_BY_NAME: ReadonlyMap<string, string> = (() => {
   return out;
 })();
 
+/** At most this many of the account's own type names are sent with a photo, most used first. */
+const OWN_TYPES_SENT = 100;
+
+/** The built-in types' English names, as the model is given them. */
+export const BUILTIN_TYPE_NAMES: readonly string[] = Object.freeze(
+  BUILTIN_TYPES.filter((t) => !t.isFieldGroup).map((t) => t.names.en),
+);
+
+/**
+ * The type names a photo's answer may pick from (#785), so its hint is one matchType() finds: the
+ * account's own, then the built-ins. A built-in the account renamed goes by the new name only, as
+ * in the type picker; one customised without a new name keeps the built-in's.
+ */
+export async function typeNames(client: pg.ClientBase, locationId: string): Promise<string[]> {
+  const { rows } = await client.query<{ name: string; renames: string | null }>(
+    `SELECT t.name, b.builtin_key AS renames
+       FROM public.types t
+       JOIN public.locations l ON l.owner_account_id = t.owner_account_id
+       LEFT JOIN public.types b ON b.id = t.copied_from_id AND b.owner_account_id IS NULL
+      WHERE l.id = $1 AND t.name IS NOT NULL AND t.archived_at IS NULL AND NOT t.is_field_group
+      ORDER BY (SELECT count(*) FROM public.things x WHERE x.type_id = t.id) DESC,
+               lower(t.name), t.id`,
+    [locationId],
+  );
+  const renamed = new Set(rows.map((r) => r.renames));
+  const names = new Map<string, string>();
+  for (const name of [
+    ...rows.slice(0, OWN_TYPES_SENT).map((r) => r.name),
+    ...BUILTIN_TYPES.filter((t) => !t.isFieldGroup && !renamed.has(t.key)).map((t) => t.names.en),
+  ]) {
+    const key = normalize(name);
+    if (key && !names.has(key)) names.set(key, name);
+  }
+  return [...names.values()];
+}
+
 /**
  * The type a hint names, or null: the account's own types first, then the built-in library (the
  * account's customised copy of a built-in when it has one). Never creates a type.

@@ -82,7 +82,7 @@ import { finishRoom } from '../room/finish.js';
 import { checkRoom } from '../room/objects.js';
 import { derivativeKey, type FileStorage, originalKey } from '../storage/blob-store.js';
 import { LIMIT_INPUT_PIXELS, VARIANT_SIZES } from '../storage/derivatives.js';
-import { type ApplyResult, apply, type ExtractionRow } from './apply.js';
+import { type ApplyResult, apply, type ExtractionRow, typeNames } from './apply.js';
 import { atModelIndex, type CheckContext, type Checked, check, keptObjects } from './checks.js';
 import { openDuplicate } from './duplicates.js';
 import { MAX_RECEIPT_PAGES, partsFor, type SourceFile } from './image.js';
@@ -160,6 +160,8 @@ type Claimed = {
   thingId: string | null;
   /** THING (#209): the account's tags the model may pick from, most used first. */
   tags: string[];
+  /** THING, ROOM (#785): the type names the model may pick from. */
+  types: string[];
   /** PLAN (D266): the quarter turn the plan is read at. */
   planTurn: number;
 };
@@ -379,6 +381,9 @@ async function claim(
             [ex.location_id],
           )
         : { rows: [] };
+    // #785: and the types, so a hint is a name the household has.
+    const types =
+      ex.mode === 'thing' || ex.mode === 'room' ? await typeNames(client, ex.location_id) : [];
     const planTurn = ex.floor_plan_id ? await planTurnOf(client, ex.floor_plan_id) : 0;
     return {
       ex,
@@ -389,6 +394,7 @@ async function claim(
       thingId,
       planTurn,
       tags: tags.map((r) => r.name),
+      types,
       checkCtx: {
         timezone: loc[0]?.timezone ?? 'UTC',
         languages,
@@ -622,6 +628,7 @@ async function runOne(
       ...(parts.documentText !== undefined ? { documentText: parts.documentText } : {}),
       meter: claimed.meter,
       ...(mode === 'thing' && !many && claimed.tags.length > 0 ? { tags: claimed.tags } : {}),
+      ...(claimed.types.length > 0 ? { types: claimed.types } : {}),
     };
     image = parts.images[0];
     const prompt = invoice
