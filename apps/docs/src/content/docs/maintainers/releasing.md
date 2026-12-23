@@ -41,7 +41,9 @@ In this order, stopping at the first failure (D87, D186, D187):
 3. the index digest and every manifest under it **signed with cosign**, then verified;
 4. the **tags**, all pointing at that one signed digest, each verified;
 5. the **Helm chart** as an OCI artifact beside the image, its image pinned by the signed digest,
-   signed too;
+   signed too. The push is tried again when the registry fails it; a release whose images are out
+   but whose chart isn't gets it with **Run workflow** on `chart` (`chart.yml`,
+   `scripts/publish-chart.sh`) and its version;
 6. the **release record** `docs/releases/X.Y.Z.md`: digests, tags, the chart and the verify
    commands;
 7. the **GitHub release** `vX.Y.Z`, with `THIRD-PARTY-NOTICES.txt` and `X.Y.Z.md` attached,

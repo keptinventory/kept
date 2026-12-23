@@ -24,6 +24,13 @@
 #      writes it: Kept serves https from a copy only its user can read (/run/kept-tls), /ssl is left
 #      as it was, no log line holds the key; with the key file missing, the start stops and says
 #      which option and path.
+#   9. the app's AppArmor profile (homeassistant/kept/apparmor.txt), enforced (#778): Kept's user
+#      loads every native module in the image, makes a PDF as a report does, with Kept's fonts, and
+#      draws that PDF's first page as a floor plan's is. Node and its children only: the start
+#      script, Postgres and the backup run without the profile here. Needs a Docker with AppArmor
+#      and root to load the profile (GitHub's runners; not Docker Desktop): without them it is
+#      skipped, or fails with KEPT_SMOKE_APPARMOR=required (set on GitHub, by ci-local.sh and
+#      release/verify.sh).
 # BOOT_TIMEOUT (seconds, default 180) bounds each wait. Everything it creates is removed on exit.
 set -euo pipefail
 
@@ -36,6 +43,8 @@ app=$run_id
 vol=$run_id-data
 ssl_vol=$run_id-ssl
 tls_tmp=
+aa_profile=
+aa_tmp=
 
 cleanup() {
   local rc=$?
@@ -46,6 +55,10 @@ cleanup() {
   docker rm -f "$app" >/dev/null 2>&1 || true
   docker volume rm "$vol" "$ssl_vol" >/dev/null 2>&1 || true
   [[ -z $tls_tmp ]] || rm -rf "$tls_tmp"
+  if [[ -n $aa_tmp ]]; then
+    [[ -z $aa_profile ]] || sudo -n apparmor_parser -R "$aa_tmp/profile" >/dev/null 2>&1 || true
+    rm -rf "$aa_tmp"
+  fi
   if ((rc == 0)); then echo "smoke-ha: PASS ($image)"; else echo "smoke-ha: FAIL ($image)" >&2; fi
 }
 trap cleanup EXIT
@@ -335,3 +348,84 @@ docker rm "$app" >/dev/null
 [[ $exit_code != 0 ]] || fail "the app exited 0 with the key file missing"
 grep -F 'keyfile' <<<"$logs" | grep -qF '/ssl/missing.pem' || fail "no line naming keyfile and /ssl/missing.pem"
 echo "stopped (exit $exit_code): $(grep -F 'keyfile' <<<"$logs" | head -1)"
+
+step "the AppArmor profile, enforced: native modules, a PDF, a PDF's picture (#778)"
+under_apparmor() {
+  aa_tmp=$(mktemp -d)
+  # Its own name, so a real app on this host keeps its profile.
+  sed "s/^profile kept /profile $run_id /" "$(dirname "$0")/../homeassistant/kept/apparmor.txt" >"$aa_tmp/profile"
+  grep -q "^profile $run_id " "$aa_tmp/profile" || fail "apparmor.txt has no 'profile kept' line"
+  # Set first: an interrupt while it loads still unloads it (cleanup).
+  aa_profile=$run_id
+  sudo -n apparmor_parser -r -K "$aa_tmp/profile" || fail "apparmor.txt doesn't load"
+  cat >"$aa_tmp/check.cjs" <<'JS'
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const fail = (m) => {
+  console.log(m);
+  process.exit(1);
+};
+const confinement = fs.readFileSync('/proc/self/attr/current', 'utf8').trim();
+if (!/^kept-ha-smoke-\S+ \(enforce\)$/.test(confinement)) fail(`not confined: ${confinement}`);
+
+// Every native module the image ships, so a new one the profile has no rule for fails here too.
+const store = '/app/node_modules/.pnpm';
+// pnpm links a package from several folders: each file counts once.
+const modules = [
+  ...new Set(
+    fs
+      .readdirSync(store, { recursive: true })
+      .filter((p) => p.endsWith('.node'))
+      .map((p) => fs.realpathSync(path.join(store, p))),
+  ),
+];
+if (modules.length < 3) fail(`only ${modules.length} native modules found: ${modules}`);
+const refused = [];
+for (const file of modules) {
+  try {
+    process.dlopen({ exports: {} }, file);
+  } catch (e) {
+    refused.push(`${path.basename(file)}: ${e.message}`);
+  }
+}
+if (refused.length > 0) fail(`native modules that don't load: ${refused.join('; ')}`);
+
+// Kept's own children: the report renderer with Kept's fonts, then the PDF reader on what it made.
+const server = '/app/apps/server';
+const dist = `${server}/dist`;
+const dir = fs.mkdtempSync('/tmp/smoke-');
+const run = (...args) => {
+  try {
+    return execFileSync(process.execPath, args, { stdio: 'pipe', encoding: 'utf8' });
+  } catch (e) {
+    return fail(`${path.basename(args[0])}: ${String(e.stderr).slice(0, 600)}`);
+  }
+};
+fs.writeFileSync(`${dir}/data.json`, '{}');
+fs.writeFileSync(`${dir}/smoke.typ`, '#set text(font: "IBM Plex Sans", fallback: false)\nKept');
+run(`${dist}/reports/render/child.mjs`, dir, `${dir}/smoke.typ`, `${server}/assets/fonts`);
+const pdf = fs.readFileSync(`${dir}/out.pdf`, 'latin1');
+if (!pdf.startsWith('%PDF-')) fail('no PDF');
+if (!pdf.includes('IBMPlexSans')) fail("the PDF doesn't use Kept's fonts");
+const page = JSON.parse(
+  run(`${dist}/files/pdf-worker.mjs`, '--render', `${dir}/out.pdf`, `${dir}/out.png`, '400', '1000'),
+);
+if (page.text !== 'Kept') fail(`the PDF reads '${page.text}'`);
+if (fs.readFileSync(`${dir}/out.png`, 'latin1').slice(1, 4) !== 'PNG') fail('no picture');
+console.log(`${modules.length} native modules load, a PDF and its picture are made`);
+JS
+  local out
+  out=$(docker run --rm -i --user 10001 --security-opt "apparmor=$aa_profile" --entrypoint node \
+    "$image" - <"$aa_tmp/check.cjs") || fail "under the AppArmor profile: $out"
+  echo "$out"
+}
+# Docker's own word for it: a daemon in a VM or without root can lack what this host has.
+if [[ $(docker info -f '{{.SecurityOptions}}' 2>/dev/null) == *name=apparmor* ]] &&
+  command -v apparmor_parser >/dev/null && sudo -n true 2>/dev/null; then
+  under_apparmor
+elif [[ ${KEPT_SMOKE_APPARMOR:-} == required ]]; then
+  fail "AppArmor can't be used on this host, and it is required"
+else
+  echo "skipped: Docker has no AppArmor here, or there is no root to load a profile with"
+fi

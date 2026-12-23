@@ -31,6 +31,7 @@ Mọi yêu cầu chạy trong một giao dịch ghi tên người đã đăng nh
 - **Khóa AI chỉ được ghi:** sau khi lưu, Kept chỉ hiển thị bốn ký tự cuối của chúng.
 - **Mã thông báo Paperless-ngx chỉ được ghi:** địa chỉ và mã thông báo Paperless của một địa điểm được đóng kín cùng nhau; trang hiển thị địa chỉ, không bao giờ hiển thị mã thông báo, và trình duyệt không bao giờ nói chuyện với Paperless bằng nó. Hình thu nhỏ và các bản tải xuống đi qua Kept, sau khi Kept tự kiểm tra quyền truy cập của mình.
 - **Bí mật của webhook nhãn chỉ được ghi:** địa chỉ, tên tiêu đề, tham số và bí mật của webhook nhãn trong một địa điểm được đóng kín cùng nhau, và lệnh in được gửi tới bản sao niêm phong, không bao giờ tới địa chỉ thô mà trang hiển thị (dòng bị đổi bên ngoài Kept sẽ bị từ chối cho đến khi chủ sở hữu hoặc quản trị viên lưu lại). Trang hiển thị địa chỉ, không bao giờ hiển thị bí mật. Chỉ chủ sở hữu hoặc quản trị viên mới đọc hay đổi được; mã thông báo thì không bao giờ.
+- **Bí mật đã lưu không bao giờ đi theo địa chỉ mới:** sau khi đổi máy chủ hoặc tên người dùng của hộp thư, địa chỉ Paperless, hay nhà cung cấp AI hoặc địa chỉ của nó, Kept hỏi lại bí mật. Webhook nhãn bỏ bí mật đã lưu khi địa chỉ hoặc tên tiêu đề của nó thay đổi.
 
 ## Đăng nhập
 

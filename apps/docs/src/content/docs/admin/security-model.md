@@ -60,6 +60,9 @@ why the database itself must stay private to the server.
   plain address the page shows (a row changed outside Kept is refused until an owner or admin saves
   it again). The page shows the address, never the secret. Only an owner or admin can read or change
   it; a token never can.
+- **A saved secret never follows a new address:** after a change to a mailbox's server or user name,
+  the Paperless address, or an AI provider or its address, Kept asks for the secret again. A label
+  webhook drops its saved one when its address or header name changes.
 
 ## Signing in
 

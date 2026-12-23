@@ -36,6 +36,7 @@ avec une clé de données par ligne, chaque texte chiffré lié à sa table, sa 
 - **Les clés IA sont en écriture seule :** une fois enregistrées, Kept n'affiche que leurs quatre derniers caractères.
 - **Les jetons Paperless-ngx sont en écriture seule :** l'adresse Paperless et le jeton d'un lieu sont scellés ensemble ; la page affiche l'adresse, jamais le jeton, et le navigateur ne communique jamais avec Paperless en l'utilisant. Les miniatures et les téléchargements passent par Kept, après le contrôle d'accès propre à Kept.
 - **Le secret d'un webhook d'étiquettes est en écriture seule :** l'adresse, le nom d'en-tête, les paramètres et le secret du webhook d'étiquettes d'un lieu sont scellés ensemble, et une impression part vers la copie scellée, jamais vers l'adresse en clair que montre la page (une ligne modifiée en dehors de Kept est refusée tant qu'un propriétaire ou un administrateur ne l'a pas enregistrée de nouveau). La page affiche l'adresse, jamais le secret. Seul un propriétaire ou un administrateur peut le lire ou le modifier ; un jeton, jamais.
+- **Un secret enregistré ne suit jamais une nouvelle adresse :** après un changement du serveur ou du nom d'utilisateur d'une boîte aux lettres, de l'adresse de Paperless, ou d'un fournisseur d'IA ou de son adresse, Kept redemande le secret. Un webhook d'étiquettes supprime le sien quand son adresse ou le nom de son en-tête change.
 
 ## Connexion
 

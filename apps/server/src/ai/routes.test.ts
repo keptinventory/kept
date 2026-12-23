@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { CSV_BOM, newId, RECOMMENDED, RECOMMENDED_PRICE, safeCsvCell } from '@kept/shared';
 import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +35,8 @@ const keys = fixedSecretKeys(keyringOf({ version: 1, key: master.key, retired: n
 
 /** A marker in every key, searched for in every table afterwards: it must be nowhere. */
 const KEY_MARKER = 'KEYMARKER7f3a';
-const groqKey = (tail = 'Ab12') => `gsk_${KEY_MARKER}${randomBytes(6).toString('hex')}${tail}`;
+/** Digits only: random hex spells `bad` now and then, which the provider below refuses. */
+const groqKey = (tail = 'Ab12') => `gsk_${KEY_MARKER}${randomInt(1e11, 1e12)}${tail}`;
 
 /** The provider's list-models endpoint, as recorded shapes (models.ts's Groq and compatible
  * branches); a key containing `bad` is refused. Fixture values, not provider prices. */
@@ -510,6 +511,47 @@ describe('keys: PUT /api/v1/ai/providers/:scope', () => {
     }
   });
 
+  it('never sends the saved key to another address or provider: it asks for it again (SEC-1c)', async () => {
+    const first = ok(
+      await put(alfred, 'me', {
+        kind: 'openai_compatible',
+        baseUrl: 'https://one.example/v1',
+        apiKey: 'a-compatible-key',
+      }),
+    );
+    const version = first.rowVersion as number;
+    const asked = fetched.length;
+    for (const body of [
+      { baseUrl: 'https://two.example/v1' },
+      { kind: 'groq' },
+      { kind: 'openai_compatible', baseUrl: 'https://two.example/v1' },
+    ]) {
+      const moved = await put(alfred, 'me', body, version);
+      expect(moved.statusCode).toBe(400);
+      expect(moved.json()).toMatchObject({
+        code: 'validation',
+        hint: expect.stringMatching(/key/),
+      });
+    }
+    expect(fetched).toHaveLength(asked);
+
+    // The same address, however it is typed, keeps the key; another one takes the key with it.
+    const same = ok(
+      await put(alfred, 'me', { baseUrl: 'https://one.example/v1/', label: 'Mine' }, version),
+    );
+    expect(same).toMatchObject({ baseUrl: 'https://one.example/v1', keyHint: '-key' });
+    const moved = ok(
+      await put(
+        alfred,
+        'me',
+        { baseUrl: 'https://two.example/v1', apiKey: 'a-compatible-two2' },
+        same.rowVersion as number,
+      ),
+    );
+    expect(moved).toMatchObject({ baseUrl: 'https://two.example/v1', keyHint: 'two2' });
+    gone(await call(t, `/api/v1/ai/providers/${moved.id}`, { as: alfred, method: 'DELETE' }));
+  });
+
   // catalogue: DELETE /api/v1/ai/providers/:ref
   it('removes a key: disabled, the key and its hint gone, audited', async () => {
     const mine = ok(await put(talia, 'me', { apiKey: groqKey('Ta33') }));
@@ -922,7 +964,7 @@ describe('a model listing or a connection test is not an edit of the provider (#
           await put(
             bruce,
             'me',
-            { baseUrl: 'http://10.0.0.6:11434/v1' },
+            { baseUrl: 'http://10.0.0.6:11434/v1', apiKey: 'ollama-local-key' },
             bruces.rowVersion as number,
           ),
         ),

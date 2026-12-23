@@ -32,11 +32,14 @@ export async function renderApp(
     locale = 'en',
     digits = 'eastern',
     setup,
+    cache,
   }: {
     state?: MockState;
     locale?: Locale;
     digits?: Digits;
     setup?: (mock: MockApi) => void;
+    /** Answers already in before the first draw, as when they beat the app lock's own read. */
+    cache?: (queryClient: QueryClient) => Promise<void>;
   } = {},
 ) {
   const mock = createMockApi(state);
@@ -55,6 +58,7 @@ export async function renderApp(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY } },
   });
+  await cache?.(queryClient);
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({ initialEntries: [path] }),

@@ -33016,6 +33016,14 @@ msgstr "No puedes mover objetos a esa ubicación."
 msgid "You changed <0>{name}</0>."
 msgstr "Cambiaste <0>{name}</0>."
 
+#: src/components/paperless/connection-settings.tsx
+msgid "You changed the address, so enter the token again. Kept never sends a saved token anywhere new."
+msgstr "Has cambiado la dirección, así que introduce el token de nuevo. Kept nunca envía un token guardado a un sitio nuevo."
+
+#: src/components/mailin/mailbox-settings.tsx
+msgid "You changed the server or the user name, so enter the password again. Kept never sends a saved password anywhere new."
+msgstr "Has cambiado el servidor o el nombre de usuario, así que introduce la contraseña de nuevo. Kept nunca envía una contraseña guardada a un sitio nuevo."
+
 #: src/components/page.tsx
 msgid "You don't have permission to do that."
 msgstr "No tienes permiso para hacer eso."

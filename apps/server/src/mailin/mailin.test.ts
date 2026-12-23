@@ -234,11 +234,18 @@ describe('the mailbox settings', () => {
     expect(audit.map((a) => a.action)).toEqual(['mailbox.create']);
     expect(JSON.stringify(audit)).not.toContain('battery');
 
-    // A second save without the password keeps it; a new port starts the mailbox again.
-    ok(await connect(bruce, { password: undefined, security: 'starttls' }));
+    // A second save without the password keeps it: the folder and the senders are no new server.
+    ok(
+      await connect(bruce, {
+        password: undefined,
+        host: 'IMAP.home.example',
+        folder: 'Receipts',
+        allowedSenders: [],
+      }),
+    );
     expect(box.signIns.at(-1)).toMatchObject({
-      port: 143,
-      security: 'starttls',
+      host: 'imap.home.example',
+      folder: 'Receipts',
       password: 'correct horse battery staple',
     });
     const after = await own<{ action: string; diff: Record<string, unknown> }>(
@@ -246,6 +253,33 @@ describe('the mailbox settings', () => {
       `SELECT action, diff FROM public.audit_events WHERE entity_type = 'mailbox' ORDER BY at, id`,
     );
     expect(after.at(-1)?.action).toBe('mailbox.update');
+  });
+
+  it.each([
+    ['host', { host: 'imap.other.example' }],
+    ['port', { port: 10_993 }],
+    ['security', { security: 'starttls', port: 993 }],
+    ['user name', { username: 'someone@home.example' }],
+  ])('never signs in with the saved password at another %s (SEC-1c)', async (_what, over) => {
+    ok(await connect(ibrahim));
+    const before = box.signIns.length;
+    const moved = await connect(bruce, { ...over, password: undefined });
+    expect(moved.statusCode).toBe(400);
+    expect(moved.json()).toMatchObject({
+      code: 'validation',
+      hint: expect.stringMatching(/^password:/),
+    });
+    expect(box.signIns).toHaveLength(before);
+    expect((ok(await mailbox(ibrahim)) as Record<string, unknown>).mailbox).toMatchObject({
+      host: 'imap.home.example',
+      port: 993,
+      security: 'tls',
+      username: 'receipts@home.example',
+    });
+
+    // With a password it moves, and only that password is sent there.
+    ok(await connect(bruce, { ...over, password: 'another password' }));
+    expect(box.signIns.slice(before).map((s) => s.password)).toEqual(['another password']);
   });
 
   it('refuses a mailbox that fails to sign in, saying why, and saves nothing', async () => {

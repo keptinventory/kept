@@ -84,10 +84,15 @@ release_verify_ha() {
     [[ $got == "$version" ]] || die "linux/$arch Home Assistant image says io.hass.version '$got', expected '$version'"
     log=$work/smoke-ha-$arch.log
     note "smoke linux/$arch ($ref); log $log"
-    BOOT_TIMEOUT=${KEPT_RELEASE_BOOT_TIMEOUT:-300} bash "$smoke" "$ref" >"$log" 2>&1 || {
+    # On GitHub the AppArmor profile must be tried (#778); on a laptop its skip is said out loud.
+    KEPT_SMOKE_APPARMOR=${CI:+required} BOOT_TIMEOUT=${KEPT_RELEASE_BOOT_TIMEOUT:-300} \
+      bash "$smoke" "$ref" >"$log" 2>&1 || {
       tail -n 30 "$log" >&2
       die "the linux/$arch Home Assistant smoke failed"
     }
+    if grep -q '^skipped: Docker has no AppArmor' "$log"; then
+      warn "linux/$arch Home Assistant image: not tried under its AppArmor profile on this machine"
+    fi
     note "linux/$arch Home Assistant image: smoke PASS"
   done
 }

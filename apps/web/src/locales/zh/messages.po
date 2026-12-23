@@ -33016,6 +33016,14 @@ msgstr "你不能把物品移入那个空间。"
 msgid "You changed <0>{name}</0>."
 msgstr "你修改了 <0>{name}</0>。"
 
+#: src/components/paperless/connection-settings.tsx
+msgid "You changed the address, so enter the token again. Kept never sends a saved token anywhere new."
+msgstr "你更改了地址，请重新输入令牌。Kept 绝不会把已保存的令牌发送到新的地方。"
+
+#: src/components/mailin/mailbox-settings.tsx
+msgid "You changed the server or the user name, so enter the password again. Kept never sends a saved password anywhere new."
+msgstr "你更改了服务器或用户名，请重新输入密码。Kept 绝不会把已保存的密码发送到新的地方。"
+
 #: src/components/page.tsx
 msgid "You don't have permission to do that."
 msgstr "你没有权限执行此操作。"

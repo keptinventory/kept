@@ -10,8 +10,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inventoryPaths } from '@/api/inventory/paths';
+import { listLocations } from '@/api/locations';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { paths } from '@/api/paths';
+import { keys } from '@/api/queries';
 import { tourRequests } from '@/components/hints/tour-request';
 import { expectLogicalOnly } from '@/test/render';
 import { findHeading, pathOf, renderApp } from '../app';
@@ -130,6 +132,33 @@ describe('Help', () => {
     await new Promise((r) => setTimeout(r, 200));
     expect(tourRows()).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Basics' })).toBeNull();
+  });
+
+  it('never draws a done chapter as not done, with the locations in before it asks', async () => {
+    const state = ownerScenario();
+    const at = new Date().toISOString();
+    state.inventory.hints.push({ key: 'help.tours.basics', seenAt: at, dismissedAt: at });
+    // Everything the page draws on the way, not only what it settles on.
+    const drawn = new Set<string | null>();
+    const watch = new MutationObserver((changes) => {
+      for (const node of changes.flatMap((c) => [...c.addedNodes]))
+        if (node instanceof Element)
+          for (const row of node.querySelectorAll('[data-tour-row]'))
+            drawn.add(row.getAttribute('data-tour-row'));
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    try {
+      await renderApp('/help', {
+        state,
+        setup: (m) => m.hang('GET', inventoryPaths.hints),
+        cache: (qc) => qc.prefetchQuery({ queryKey: keys.locations, queryFn: listLocations }),
+      });
+      await findHeading('Help');
+      await new Promise((r) => setTimeout(r, 200));
+    } finally {
+      watch.disconnect();
+    }
+    expect([...drawn]).toEqual([]);
   });
 
   it('folds the chapters done away, and continues at the first one not done', async () => {
