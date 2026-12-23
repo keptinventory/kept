@@ -340,7 +340,7 @@ function FullPath({
   steps,
 }: {
   location: string;
-  steps: { id: string; name: string; isUnplaced?: boolean }[];
+  steps: { id: string; name: string | null; isUnplaced?: boolean }[];
 }) {
   const placeName = usePlaceName();
   const parts = [location, ...steps.map((s) => placeName(s))].filter(Boolean);

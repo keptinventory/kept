@@ -18,7 +18,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import { Radio, RadioGroup } from 'react-aria-components';
 import { inventoryApi } from '@/api/inventory/queries';
-import type { MovePreview, MoveTarget, PlaceNode, ThingRow } from '@/api/inventory/types';
+import type { MovePreview, MoveTarget, PathStep, PlaceNode, ThingRow } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import { useOfferUndo } from '@/components/history/undo';
 import { SearchIcon } from '@/components/icons';
@@ -34,6 +34,7 @@ import {
   rememberPlace,
   useAllContainers,
   useAllPlaceTrees,
+  useBoxSearch,
   useInvalidateBrowse,
 } from './api';
 import { usePlaceName } from './labels';
@@ -79,9 +80,13 @@ type BoxOption = {
 /**
  * A location's containers as options, each after the box it is in. Left out: a box in `except` and
  * everything inside one (a box can't move into itself). A box whose parent isn't in `rows` (past
- * the read's cap) sits right under its place.
+ * the read's cap) sits right under its place. `nameOf` names the boxes around it.
  */
-function boxOptions(rows: readonly ThingRow[], except: ReadonlySet<string> | null): BoxOption[] {
+function boxOptions(
+  rows: readonly ThingRow[],
+  except: ReadonlySet<string> | null,
+  nameOf: (step: PathStep) => string,
+): BoxOption[] {
   const ids = new Set(rows.map((r) => r.id));
   const inside = new Map<string | null, ThingRow[]>();
   for (const r of rows) {
@@ -99,7 +104,7 @@ function boxOptions(rows: readonly ThingRow[], except: ReadonlySet<string> | nul
       placeId,
       name: r.name,
       icon: r.type?.icon ?? null,
-      inside: r.path.filter((s) => s.kind === 'container').map((s) => s.name),
+      inside: r.path.filter((s) => s.kind === 'container').map(nameOf),
       level,
     });
     for (const c of inside.get(r.id) ?? []) add(c, level + 1);
@@ -143,6 +148,7 @@ export function PlacePicker({
   onChange: (picked: PickedPlace) => void;
 }) {
   const { t } = useLingui();
+  const errorText = useErrorText();
   const nameOf = usePlaceName();
   const locationName = useLocationName();
   const searchId = useId();
@@ -171,15 +177,23 @@ export function PlacePicker({
     usable.map((tr) => tr.location.id),
     !!withBoxes,
   );
+  // A location with more boxes than the picker reads: the server finds the others by name.
+  const found = useBoxSearch(containers.cut, q);
+  const rowsOf = (locationId: string): ThingRow[] | undefined => {
+    const rows = containers.byLocation.get(locationId);
+    if (!rows || !found.rows.length) return rows;
+    const ids = new Set(rows.map((r) => r.id));
+    return [...rows, ...found.rows.filter((r) => r.locationId === locationId && !ids.has(r.id))];
+  };
   const except = typeof withBoxes === 'object' ? withBoxes.except : null;
   const all: Option[] = usable.flatMap((tr) => {
     const byId = new Map(tr.places.map((pl) => [pl.id, pl]));
-    const rows = containers.byLocation.get(tr.location.id);
+    const rows = rowsOf(tr.location.id);
     // The tree's own boxes stand in if the containers could not be read.
     const boxes: BoxOption[] = !withBoxes
       ? []
       : rows
-        ? boxOptions(rows, except)
+        ? boxOptions(rows, except, nameOf)
         : tr.boxes.filter((b) => !except?.has(b.id)).map((b) => ({ ...b, inside: [], level: 0 }));
     return treeEntries(tr.places, boxes, {
       ...(exclude ? { exclude } : {}),
@@ -188,7 +202,7 @@ export function PlacePicker({
       if (row.kind === 'more') return [];
       const place = row.kind === 'box' ? byId.get(row.box.placeId) : row.place;
       if (!place) return [];
-      const names = pathNames(tr.places, place.id);
+      const names = pathNames(tr.places, place.id, nameOf);
       return [
         {
           value: row.kind === 'box' ? `box:${row.box.id}` : place.id,
@@ -296,7 +310,9 @@ export function PlacePicker({
           {q ? (
             matching.length ? (
               <Group title={<Trans>Matches</Trans>}>{matching.map((o) => radio(o, true))}</Group>
-            ) : (
+            ) : found.isPending ? (
+              <LoadingRows rows={1} label={t`Loading places`} />
+            ) : found.error ? null : (
               <p className="m-0 px-3.5 py-4 text-small text-ink-2">
                 <Trans>No place matches that.</Trans>
               </p>
@@ -313,6 +329,12 @@ export function PlacePicker({
           )}
         </RadioGroup>
       )}
+      {found.error ? <Notice tone="danger">{errorText(found.error)}</Notice> : null}
+      {containers.cut.length && !q.trim() ? (
+        <p className="m-0 text-small text-ink-2">
+          <Trans>Not every box is listed. Search by name to find the others.</Trans>
+        </p>
+      ) : null}
     </div>
   );
 }
