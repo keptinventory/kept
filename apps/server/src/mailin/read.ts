@@ -1,4 +1,5 @@
 import { convert } from 'html-to-text';
+import { Parser } from 'htmlparser2';
 import { simpleParser } from 'mailparser';
 
 // What an emailed receipt is made of (1.4, D231): its sender, subject and date, and either its
@@ -13,6 +14,9 @@ export const MAX_FILES = 10;
 export const MIN_IMAGE_BYTES = 4096;
 /** The most body text kept as a page. */
 export const MAX_TEXT = 20_000;
+/** HTML nested deeper than this is not turned into text: mailparser's own limit for the HTML it
+ * converts. The parser gets slower with every open element, and real mail stays far below it. */
+export const MAX_HTML_DEPTH = 1000;
 /** A body shorter than this ("Sent from my phone") is not a receipt. */
 export const MIN_TEXT = 40;
 
@@ -53,14 +57,49 @@ export function paragraphsOf(text: string): Paragraph[] {
     .map((p) => ({ text: p, rtl: isRtl(p) }));
 }
 
+/** Whether HTML nests elements deeper than MAX_HTML_DEPTH, as the parser html-to-text uses sees
+ * it. It stops at the limit, so it stays quick whatever the mail holds. */
+export function nestedTooDeep(html: string): boolean {
+  const tooDeep = new Error('nested too deep');
+  let depth = 0;
+  const parser = new Parser({
+    onopentag() {
+      depth += 1;
+      if (depth > MAX_HTML_DEPTH) throw tooDeep;
+    },
+    onclosetag() {
+      depth -= 1;
+    },
+  });
+  try {
+    parser.end(html);
+    return false;
+  } catch (e) {
+    if (e === tooDeep) return true;
+    throw e;
+  }
+}
+
+/** Whether the mailbox takes mail from this address: any, when it names none. */
+export const senderAllowed = (from: string | null, allowed: readonly string[]): boolean =>
+  allowed.length === 0 || (from !== null && allowed.includes(from));
+
 const clip = (s: string | undefined | null, n: number) => {
   const t = s?.replace(/\s+/g, ' ').trim();
   return t ? t.slice(0, n) : null;
 };
 
-export async function readMail(raw: Buffer): Promise<ReadMail> {
+/** Reads one message. From a sender `allowed` leaves out, only what the page's recent mail shows
+ * (who, subject, date): its files and body are never looked at. */
+export async function readMail(raw: Buffer, allowed: readonly string[] = []): Promise<ReadMail> {
   const mail = await simpleParser(raw, { skipImageLinks: true, skipTextToHtml: true });
   const from = mail.from?.value[0]?.address?.toLowerCase().slice(0, 254) ?? null;
+  const head = {
+    from,
+    subject: clip(mail.subject, 200),
+    date: mail.date && !Number.isNaN(mail.date.getTime()) ? mail.date : null,
+  };
+  if (!senderAllowed(from, allowed)) return { ...head, files: [], body: null };
   const files: MailFile[] = [];
   for (const a of mail.attachments) {
     if (files.length >= MAX_FILES) break;
@@ -76,11 +115,13 @@ export async function readMail(raw: Buffer): Promise<ReadMail> {
   let body: Paragraph[] | null = null;
   if (files.length === 0) {
     // mailparser makes text of HTML only when it is the root part or sits beside a text part; an
-    // HTML receipt inside multipart/related (with its logo) has none, so it is converted here.
+    // HTML receipt inside multipart/related (with its logo) has none, so it is converted here,
+    // with the limit mailparser puts on its own: HTML it refused comes here with no text too.
     let text = (mail.text ?? '').trim();
-    if (!text && typeof mail.html === 'string') {
+    if (!text && typeof mail.html === 'string' && !nestedTooDeep(mail.html)) {
       text = convert(mail.html, {
         wordwrap: false,
+        limits: { maxDepth: MAX_HTML_DEPTH },
         selectors: [
           { selector: 'img', format: 'skip' },
           { selector: 'a', options: { ignoreHref: true } },
@@ -89,11 +130,5 @@ export async function readMail(raw: Buffer): Promise<ReadMail> {
     }
     if (text.length >= MIN_TEXT) body = paragraphsOf(text);
   }
-  return {
-    from,
-    subject: clip(mail.subject, 200),
-    date: mail.date && !Number.isNaN(mail.date.getTime()) ? mail.date : null,
-    files,
-    body: body && body.length > 0 ? body : null,
-  };
+  return { ...head, files, body: body && body.length > 0 ? body : null };
 }
