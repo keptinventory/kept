@@ -56,7 +56,8 @@ In this order, stopping at the first failure (D87, D186, D187):
    key; from 1.14.3 the Home Assistant app's image goes to `docker.io/keptinventory/kept-ha` the same
    way. It needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets; a release already out is
    copied with **Run workflow** on `dockerhub` and its version.
-9. the **Discord announcement** (`discord.yml`): the Highlights (else What's changed, unfolded parts only) posted to
+9. the **Discord announcement** (`discord.yml`): one card with each highlight's title, first
+   sentence and picture or clip (without highlights, a short list of what changed), posted to
    #releases through the `DISCORD_RELEASES_WEBHOOK` secret, pinging Release pings for a final
    release; **Run workflow** on `discord` with a tag posts one again.
 
@@ -86,8 +87,9 @@ The short version of the runbook's "Each release":
    card is tapped. A line `![icon](file)` right under a
    bullet gives it a picture (`.webp`) or a short clip (`.mp4`); `icon` names the app's area
    (`places`, `labels`, `import`, `paperwork`, `vehicles`, `help`, `map`, …), shown when the
-   media can't be. The changelog keeps it as a comment, so GitHub, the release page and Discord
-   show no broken image. Before the changelog step, make the media from the demo build with a
+   media can't be. The changelog keeps it as a comment, so GitHub
+   shows no broken image there; the release page shows the picture (a clip's still) and the Discord
+   post the picture or the clip. Before the changelog step, make the media from the demo build with a
    recipe, `scripts/whats-new/X.Y.Z.json` (its format and an example:
    `scripts/whats-new/README.md`), then remove the previous release's folder and recipe, so the
    tree holds one release's media (a shallow clone gets the whole tree; history keeps the rest):

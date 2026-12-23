@@ -1,10 +1,19 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { composeBody } from './release/compose-notes.mjs';
+import { partsOf, post } from './release/discord-post.mjs';
 
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const composer = path.join(scripts, 'release', 'compose-notes.mjs');
@@ -74,16 +83,21 @@ const base = {
 describe('composeBody', () => {
   const body = composeBody(base);
 
-  it('leaves the highlights’ media names off the release page (What’s new reads them)', () => {
-    const withMedia = section.replace(
-      '(#239).\n',
-      '(#239).\n  <!-- whats-new ![settings](passkeys.mp4) -->\n',
-    );
+  it('shows each highlight’s picture, a clip’s still, from the release’s own tag', () => {
+    const folder =
+      'https://github.com/keptinventory/kept/raw/refs/tags/v1.4.0/apps/web/public/whats-new/1.4.0';
+    const withMedia = section
+      .replace('(#239).\n', '(#239).\n  <!-- whats-new ![settings](passkeys.mp4) -->\n')
+      .replace('is the sheet.\n', 'is the sheet.\n  <!-- whats-new ![labels](sheet.webp) -->\n');
     const page = composeBody({ ...base, section: withMedia });
-    expect(page).not.toMatch(/whats-new|passkeys\.mp4/);
     expect(page).toContain(
-      '- **Passkeys in Settings.** Add, rename and remove them (#239).\n- **Labels print what you see.**',
+      `(#239).\n\n  <img src="${folder}/passkeys.webp" alt="Passkeys in Settings" width="720">\n\n- **Labels`,
     );
+    expect(page).toContain(
+      `\n\n  <img src="${folder}/sheet.webp" alt="Labels print what you see" width="720">\n`,
+    );
+    expect(page).not.toMatch(/<!--|\.mp4/);
+    expect(body).not.toContain('<img');
   });
 
   it('lays the page out in order: highlights, changes, upgrade, contributors, link, record', () => {
@@ -228,89 +242,208 @@ describe('compose-notes.mjs over a fixture history', () => {
   });
 });
 
-// discord.yml's jq program, run as the workflow runs it, on release bodies.
-const hasJq = spawnSync('jq', ['--version']).status === 0;
-describe.skipIf(!hasJq)("discord.yml's payload", () => {
+describe('the Discord post', () => {
+  const release = {
+    name: 'Kept 1.4.0',
+    url: 'https://github.com/keptinventory/kept/releases/tag/v1.4.0',
+    isPrerelease: false,
+  };
+  const changelog = (body) =>
+    `# Changelog\n\n## 1.4.0 (2026-10-21)\n\n${body}\n## 1.3.0 (2026-10-20)\n\n### Highlights\n\n- **Older.** Not this one.\n`;
+  const highlights = changelog(`### Highlights
+
+- **Passkeys in Settings.** Add, rename and remove them (#239, thanks @talia). And more words here.
+  <!-- whats-new ![settings](passkeys.mp4) -->
+- **Labels print what you see.** The preview is the sheet.
+  <!-- whats-new ![labels](sheet.webp) -->
+- **Smaller things and fixes.** A fuel fill can be edited (#740). Dates show the year (#1, #2).
+
+### Features
+
+- **auth:** passkeys in Settings (#239) (c000004)
+`);
+  const build = (over = {}) =>
+    post({
+      version: '1.4.0',
+      changelog: highlights,
+      release,
+      role: '42',
+      usable: () => true,
+      ...over,
+    });
+  const card = (p) => p.message.components[1].components;
+  const words = (p) =>
+    card(p)
+      .filter((c) => c.type === 10)
+      .map((c) => c.content);
+
+  it('is a title and a sentence for each highlight, its media under it, and the link', () => {
+    const p = build();
+    expect(card(p)).toEqual([
+      { type: 10, content: `# [Kept 1.4.0](${release.url})` },
+      { type: 14 },
+      { type: 10, content: '## Passkeys in Settings\nAdd, rename and remove them.' },
+      {
+        type: 12,
+        items: [
+          { media: { url: 'attachment://passkeys.mp4' }, description: 'Passkeys in Settings' },
+        ],
+      },
+      { type: 14 },
+      { type: 10, content: '## Labels print what you see\nThe preview is the sheet.' },
+      {
+        type: 12,
+        items: [
+          { media: { url: 'attachment://sheet.webp' }, description: 'Labels print what you see' },
+        ],
+      },
+      { type: 14 },
+      {
+        type: 10,
+        content: '## Smaller things and fixes\n- A fuel fill can be edited\n- Dates show the year',
+      },
+      { type: 14 },
+      { type: 10, content: `[Full release notes](${release.url})` },
+    ]);
+    expect(p.files).toEqual(['passkeys.mp4', 'sheet.webp']);
+    expect(p.message.attachments).toEqual([
+      { id: 0, filename: 'passkeys.mp4' },
+      { id: 1, filename: 'sheet.webp' },
+    ]);
+    // Discord refuses a message of components that also has these.
+    expect(p.message).not.toHaveProperty('content');
+    expect(p.message).not.toHaveProperty('embeds');
+    expect(p.message.flags).toBe(32768);
+  });
+
+  it('pings the role for a final release and nobody for a prerelease', () => {
+    const final = build().message;
+    expect(final.components[0].content).toBe('<@&42> a new Kept release is out!');
+    expect(final.allowed_mentions).toEqual({ parse: [], roles: ['42'] });
+    const pre = build({ release: { ...release, isPrerelease: true } }).message;
+    expect(pre.components[0].content).not.toContain('<@');
+    expect(pre.allowed_mentions).toEqual({ parse: [], roles: [] });
+  });
+
+  it('leaves out a file it cannot send, and names none', () => {
+    const p = build({ usable: (f) => f === 'sheet.webp' });
+    expect(p.files).toEqual(['sheet.webp']);
+    expect(JSON.stringify(p.message)).not.toContain('passkeys.mp4');
+    const none = build({ usable: () => false }).message;
+    expect(none).not.toHaveProperty('attachments');
+    expect(JSON.stringify(none)).not.toContain('attachment://');
+  });
+
+  it('lists what changed when the release has no highlights, without the internal work', () => {
+    const p = build({
+      changelog: changelog(section.replace(/^## 1\.4[\s\S]*?(?=### F)/, '')),
+    });
+    expect(words(p).slice(1, -1)).toEqual([
+      '## Features\n- **auth:** passkeys in Settings\n- **mail:** a logo in every email',
+      '## Fixes\n- **labels:** the preview is the print',
+    ]);
+  });
+
+  it('stays inside what Discord takes, however long the release', () => {
+    const p = build({
+      changelog: changelog(
+        `### Highlights\n\n${Array.from({ length: 30 }, (_, i) => `- **Thing ${i}.** ${'words '.repeat(120)}end.\n  <!-- whats-new ![a](f${i}.webp) -->`).join('\n')}\n`,
+      ),
+    });
+    const all = p.message.components.flatMap((c) => [c, ...(c.components ?? [])]);
+    expect(all.length).toBeLessThanOrEqual(40);
+    expect(p.files.length).toBeLessThanOrEqual(10);
+    expect(all.reduce((n, c) => n + (c.content?.length ?? 0), 0)).toBeLessThanOrEqual(4000);
+    expect(words(p).at(-1)).toContain('Full release notes');
+  });
+
+  it('is only the link when the changelog has no such version', () => {
+    expect(words(build({ version: '9.9.9' }))).toHaveLength(2);
+  });
+
+  it('makes a post of every release in the changelog, at most one line a highlight', () => {
+    const real = readFileSync(path.join(scripts, '..', 'CHANGELOG.md'), 'utf8');
+    const versions = [...real.matchAll(/^## (\d+\.\d+\.\d+) /gm)].map((m) => m[1]);
+    expect(versions.length).toBeGreaterThan(10);
+    for (const version of versions) {
+      const text = partsOf(real, version)
+        .map((p) => p.words)
+        .join('\n');
+      expect(text, version).not.toMatch(/<!--|!\[|\(#\d|closes #/);
+    }
+  });
+});
+
+// discord.yml's last step, run as the workflow runs it, with a curl that answers what a test says.
+describe("discord.yml's posting step", () => {
   const workflow = readFileSync(path.join(scripts, '..', '.github/workflows/discord.yml'), 'utf8');
-  const program = /jq --arg role "\$ROLE" '\n([\s\S]*?)' release\.json/.exec(workflow)?.[1];
-  const payload = (body, isPrerelease = false) => {
+  const step = workflow
+    .slice(workflow.indexOf('- name: Post the release to Discord'))
+    .split('        run: |\n')[1]
+    ?.replace(/^ {10}/gm, '');
+  const run = (
+    statuses,
+    { files = ['a.mp4', 'b.webp'], webhook = 'https://hook.invalid/x' } = {},
+  ) => {
     const dir = mkdtempSync(path.join(tmpdir(), 'kept-discord-'));
     try {
-      writeFileSync(path.join(dir, 'program.jq'), program);
+      mkdirSync(path.join(dir, 'post'));
+      mkdirSync(path.join(dir, 'bin'));
+      writeFileSync(path.join(dir, 'post/files.txt'), files.map((f) => `tag/${f}\n`).join(''));
+      writeFileSync(path.join(dir, 'statuses'), statuses.map((s) => `${s}\n`).join(''));
       writeFileSync(
-        path.join(dir, 'release.json'),
-        JSON.stringify({
-          name: 'Kept 1.4.0',
-          url: 'https://github.com/keptinventory/kept/releases/tag/v1.4.0',
-          body,
-          isPrerelease,
-          publishedAt: '2026-10-21T20:00:00Z',
-        }),
+        path.join(dir, 'bin/curl'),
+        `#!/usr/bin/env bash
+printf '%s\\n' "$*" >>calls
+echo '{"message":"the reason"}' >answer.json
+head -n "$(wc -l <calls)" statuses | tail -n 1 | tr -d '\\n'
+`,
       );
-      const out = execFileSync(
-        'jq',
-        ['--arg', 'role', '42', '-f', path.join(dir, 'program.jq'), path.join(dir, 'release.json')],
-        { encoding: 'utf8' },
-      );
-      return JSON.parse(out);
+      chmodSync(path.join(dir, 'bin/curl'), 0o755);
+      const r = spawnSync('bash', ['-e', '-c', step], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: { PATH: `${dir}/bin:${process.env.PATH}`, WEBHOOK: webhook, TAG: 'v1.4.0' },
+      });
+      const calls = path.join(dir, 'calls');
+      return {
+        status: r.status,
+        out: r.stdout + r.stderr,
+        calls: existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n') : [],
+      };
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   };
 
-  it('is found in the workflow', () => {
-    expect(program).toBeTruthy();
+  it('sends the card with its files, numbered as the message names them', () => {
+    const r = run([200]);
+    expect(r).toMatchObject({ status: 0, out: 'posted v1.4.0\n' });
+    expect(r.calls).toHaveLength(1);
+    expect(r.calls[0]).toContain('payload_json=<post/post.json;type=application/json');
+    expect(r.calls[0]).toContain('-F files[0]=@tag/a.mp4 -F files[1]=@tag/b.webp');
+    expect(r.calls[0]).toContain('?wait=true&with_components=true');
   });
 
-  it('posts the highlights when the release has them, and nothing folded', () => {
-    const text = payload(composeBody(base)).embeds[0].description;
-    expect(text.startsWith('__**Highlights**__\n\n- **Passkeys in Settings.**')).toBe(true);
-    expect(text).toContain('- **Labels print what you see.**');
-    expect(text).not.toMatch(/Features|Upgrade|Contributors|details|sha256|Built /);
-    expect(
-      text.endsWith(
-        '[Full release notes](https://github.com/keptinventory/kept/releases/tag/v1.4.0)',
-      ),
-    ).toBe(true);
+  it('sends the words alone when Discord refuses the files', () => {
+    const r = run([413, 200]);
+    expect(r.status).toBe(0);
+    expect(r.calls).toHaveLength(2);
+    expect(r.calls[1]).toContain('post/text.json');
+    expect(r.calls[1]).not.toContain('files[');
+    expect(r.out).toContain('::warning::Discord answered 413');
   });
 
-  it('posts no picture or clip that names a highlight’s media', () => {
-    const withMedia = section.replace(
-      '(#239).\n',
-      '(#239).\n  <!-- whats-new ![settings](passkeys.mp4) -->\n',
-    );
-    const text = payload(composeBody({ ...base, section: withMedia })).embeds[0].description;
-    expect(text).not.toMatch(/whats-new|passkeys\.mp4|<!--/);
-    expect(text).toContain(
-      '- **Passkeys in Settings.** Add, rename and remove them (#239).\n- **Labels',
-    );
-    // Even a release body edited by hand with a bare image line.
-    expect(
-      payload('## Highlights\n\n- **A.** b\n  ![](a.webp)\n').embeds[0].description,
-    ).not.toMatch(/a\.webp|!\[/);
+  it('fails, and never posts twice, when it cannot know whether the post went out', () => {
+    const r = run([502, 200]);
+    expect(r.status).toBe(1);
+    expect(r.calls).toHaveLength(1);
+    expect(run([400, 400]).status).toBe(1);
+    expect(run([400], { files: [] })).toMatchObject({ status: 1, calls: [expect.any(String)] });
   });
 
-  it("posts what's changed without the folded parts when there are no highlights", () => {
-    const noHighlights = section.replace(/### Highlights\n\n[\s\S]*?(?=### Features)/, '');
-    const text = payload(composeBody({ ...base, section: noHighlights })).embeds[0].description;
-    expect(text.startsWith("__**What's changed**__\n\n**Features**\n\n- **auth:**")).toBe(true);
-    expect(text).toContain('**Fixes**');
-    expect(text).not.toMatch(/readme|e2e|details|Upgrade|Contributors|sha256|Built /);
-  });
-
-  it('still posts a release in the earlier layout: the part before the record', () => {
-    const old = `## 1.3.0 (2026-10-20)\n\n### Features\n\n- **web:** a lock (c1)\n\nBuilt 2026-10-20 from commit \`abc\`.\n\n## The image\n`;
-    const text = payload(old).embeds[0].description;
-    expect(text.startsWith('**Features**\n\n- **web:** a lock (c1)')).toBe(true);
-    expect(text).not.toContain('The image');
-  });
-
-  it('caps the length and pings the role only for a final release', () => {
-    const long = `## Highlights\n\n${'- **A long one.** words words words\n'.repeat(200)}`;
-    const p = payload(long);
-    expect(p.embeds[0].description.length).toBeLessThan(3800 + 120);
-    expect(p.embeds[0].description).toContain('…\n\n[Full release notes]');
-    expect(p.allowed_mentions.roles).toEqual(['42']);
-    expect(payload(long, true).allowed_mentions.roles).toEqual([]);
+  it('posts nothing without the webhook, and never prints it', () => {
+    expect(run([200], { webhook: '' })).toMatchObject({ status: 0, calls: [] });
+    expect(run([400, 400]).out).not.toContain('hook.invalid');
   });
 });

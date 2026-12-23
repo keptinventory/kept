@@ -113,7 +113,7 @@ const ICON_NAME = /^[a-z-]*$/;
  * A highlights file's text, checked: bullets only (continuation lines allowed), no headings, and
  * at most one media line per bullet, after it. The media lines become HTML comments,
  * `<!-- whats-new ![icon](file) -->`, under their bullet: invisible in the CHANGELOG on GitHub,
- * on the release page and in the Discord post, where a relative image would be a broken one.
+ * where a relative image would be a broken one. The release page and the Discord post show them.
  */
 export function parseHighlights(text) {
   const body = text.replace(/\r\n/g, '\n').trim();
