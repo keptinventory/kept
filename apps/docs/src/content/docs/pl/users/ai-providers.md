@@ -67,7 +67,8 @@ wydatki.
 
 - **Dodawanie** (tryby Przedmiot, Paragon, Etykieta, Odczyt): jedno wywołanie na zdjęcie. Nazwy,
   marki, modele i typy są uzupełniane; ceny, daty, numery seryjne i odczyty czekają w Odebranych
-  jako proponowane wartości do zaakceptowania. Każdy szkic uzupełniony przez AI ma wiersz w rodzaju
+  jako proponowane wartości do zaakceptowania. Typ to jeden z Twoich albo wbudowanych, nigdy nowy;
+  gdy żaden nie pasuje, pole zostaje puste. Każdy szkic uzupełniony przez AI ma wiersz w rodzaju
   „AI, Groq, tokeny: 2,5 tys.”, a po nim koszt i informację, kto zapłacił; stuknięcie otwiera
   szczegóły wywołania, z pełnym identyfikatorem modelu. Gdy AI nic nie znajdzie na zdjęciu w trybie
   Przedmiot, strona przedmiotu i jego szkic w Odebranych pokazują „AI: na tym zdjęciu nic nie
@@ -149,9 +150,9 @@ mieści, kończy się błędem „za duże”: odpowie na nie model lub plan z w
 
 Podsumowanie samego Kept, widoczne przy każdym dostawcy:
 
-> Tylko kopia zdjęcia bez danych o położeniu i aparacie, nigdy oryginał. Stałe instrukcje i języki
-> Twojej lokalizacji. W przypadku asystenta: Twoje pytanie i dane z inwentarza, które asystent
-> sprawdza, w zakresie Twojej roli. Nigdy żadnych pól tajnych.
+> Tylko kopia zdjęcia bez danych o położeniu i aparacie, nigdy oryginał. Stałe instrukcje, języki
+> Twojej lokalizacji oraz nazwy Twoich typów i tagów. W przypadku asystenta: Twoje pytanie i dane z
+> inwentarza, które asystent sprawdza, w zakresie Twojej roli. Nigdy żadnych pól tajnych.
 
 Rzut piętra wysyła taką samą kopię (pierwszą stronę pliku PDF narysowaną jako obraz, z tekstem tej
 strony) i żadnej nazwy Twojej lokalizacji, pomieszczenia ani piętra; tekst samego rzutu jest

@@ -58,6 +58,7 @@ import { loadMockAnswers, type MockAnswers, mockKey } from '../src/ai/mock.js';
 import type { Resolved } from '../src/ai/ports.js';
 import { modelFor, type Reasoning } from '../src/ai/providers.js';
 import { WIRE_IN_USE, WIRE_VARIANTS, type WireVariant } from '../src/ai/wire.js';
+import { BUILTIN_TYPE_NAMES } from '../src/extraction/apply.js';
 import { type CheckContext, check, keptObjects } from '../src/extraction/checks.js';
 import { EVIDENCE_MAX_PX, reencode, THING_MAX_PX } from '../src/extraction/image.js';
 import {
@@ -478,7 +479,13 @@ export async function runEval(opts: EvalOptions): Promise<EvalRun> {
       const before = ledger.rows.length;
       const prompt = promptFor(
         callMode,
-        { languages: c.languages, pages: 1, meter: c.meter ?? null },
+        {
+          languages: c.languages,
+          pages: 1,
+          meter: c.meter ?? null,
+          // As the worker sends them for an account with no types of its own (#785).
+          ...(callMode === 'thing' ? { types: BUILTIN_TYPE_NAMES } : {}),
+        },
         version,
       );
       result = await extract(rt, {

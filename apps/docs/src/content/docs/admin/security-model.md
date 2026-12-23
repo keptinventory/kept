@@ -185,11 +185,12 @@ Kept's own re-encoded JPEGs. Exported CSV cells that start like a formula are ne
 - **The update check is off by default.** On, it asks GitHub for the latest release once a day,
   and once after an upgrade, sending nothing but the request ([upgrades](/admin/upgrades/#knowing-theres-a-new-version)).
 - **What an AI provider sees**, when a location uses one: photos as a re-encoded copy with
-  EXIF and XMP removed (Kept refuses to send an image that still has them), the fixed prompt and
-  the location's languages for extraction, the question and the tool results the asker's role
-  allows for the assistant, and descriptive fields for semantic search. **Never secret values**,
-  and never money for search. Kept's own record of each call stores tokens and cost, never the
-  prompt, the image, the reply or the key. See [AI providers](/users/ai-providers/).
+  EXIF and XMP removed (Kept refuses to send an image that still has them), the fixed prompt, the
+  location's languages and the names of the account's types and tags for extraction, the question
+  and the tool results the asker's role allows for the assistant, and descriptive fields for
+  semantic search. **Never secret values**, and never money for search. Kept's own record of each
+  call stores tokens and cost, never the prompt, the image, the reply or the key. See
+  [AI providers](/users/ai-providers/).
 - **Share links** (`/s/<token>`) are the one page anyone can open without signing in. The token
   is 32 random bytes, shown once and stored as its SHA-256; it never reaches a log line. The page
   is read through one database function that takes the token's hash and returns only names,
