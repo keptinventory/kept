@@ -123,6 +123,7 @@ msgstr "{0, plural, =0 {بلا حقول} zero {بلا حقول} one {حقل وا
 #. placeholder {0}: l.views
 #. placeholder {0}: link.views
 #: src/components/sharelinks/list.tsx
+#: src/i18n/ru-plurals.test.ts
 #: src/i18n/uk-plurals.test.ts
 msgid "{0, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}"
 msgstr "{0, plural, =0 {لم يُفتح بعد} zero {لم يُفتح بعد} one {فُتح مرة واحدة} two {فُتح مرتين} few {فُتح # مرات} many {فُتح # مرة} other {فُتح # مرة}}"
@@ -561,6 +562,7 @@ msgstr "{0, plural, zero {حدث في السجل} one {حدث في السجل} t
 #. placeholder {0}: every.months
 #. placeholder {0}: s.everyMonths
 #: src/components/schedules/labels.tsx
+#: src/i18n/ru-plurals.test.ts
 #: src/i18n/uk-plurals.test.ts
 msgid "{0, plural, one {Every month} other {Every # months}}"
 msgstr "{0, plural, zero {كل شهر} one {كل شهر} two {كل شهرين} few {كل # أشهر} many {كل # شهرًا} other {كل # شهر}}"
