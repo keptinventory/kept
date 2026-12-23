@@ -19464,6 +19464,11 @@ msgstr "Ще не завантажено"
 msgid "Not encrypted"
 msgstr "Не зашифровано"
 
+#: src/components/places/move-picker.tsx
+#: src/components/things/pickers.tsx
+msgid "Not every box is listed. Search by name to find the others."
+msgstr "У списку не всі коробки. Шукайте за назвою, щоб знайти решту."
+
 #: src/components/notifications/settings/calendar.tsx
 msgid "Not fetched yet"
 msgstr "Ще не отримано"
@@ -31194,11 +31199,8 @@ msgstr "Відкріпити {name}"
 #: src/components/places/unplaced-sort.tsx
 #: src/components/scan/session/summary.tsx
 #: src/components/scan/where-picker.tsx
-#: src/components/schedules/schedule-sheet.tsx
 #: src/components/sharelinks/list.tsx
 #: src/components/sharelinks/shared-view.tsx
-#: src/components/sheet/sheet-view.tsx
-#: src/components/things/pickers.tsx
 #: src/routes/_app/locations.new.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/s.$token.tsx
@@ -31268,6 +31270,7 @@ msgid "Until you enter a code from the new app, your current app keeps working. 
 msgstr "Доки ви не введете код із нового застосунку, ваш поточний застосунок продовжує працювати. Закрийте це — і нічого не зміниться."
 
 #: src/components/places/contents-list.tsx
+#: src/components/places/labels.ts
 #: src/components/places/move-picker.tsx
 #: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx

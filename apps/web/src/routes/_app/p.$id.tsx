@@ -190,7 +190,7 @@ function PlaceBody({ place, location }: { place: PlaceView; location: LocationDe
   const back = parentStep
     ? { to: '/p/$id' as const, params: { id: addressOf(parentStep) } }
     : { to: '/loc/$id' as const, params: { id: locationAddress(location) } };
-  const backName = parentStep ? parentStep.name : locationName;
+  const backName = parentStep ? nameOf(parentStep) : locationName;
   const tree = usePlaceTree(location.id);
   const close = () => setOpen(null);
   const toParent = () => void navigate(back);

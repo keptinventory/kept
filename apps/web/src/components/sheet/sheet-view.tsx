@@ -56,6 +56,7 @@ import { useOfferUndo } from '@/components/history/undo';
 import { AlertIcon, ArrowUpDownIcon, CheckIcon, ChevronDownIcon } from '@/components/icons';
 import { ErrorState, LoadingRows, useErrorText } from '@/components/page';
 import { invalidateBrowse, usePlaceTree } from '@/components/places/api';
+import { usePlaceName } from '@/components/places/labels';
 import { accessOf } from '@/components/schedules/access';
 import { BULK_TRASH_MAX, TrashDialog, useBulkTrash } from '@/components/things/bulk-trash';
 import { useConditionLabels } from '@/components/things/labels';
@@ -106,6 +107,7 @@ type Dialog = 'move' | 'tags' | 'field' | 'trash' | 'columns' | null;
 
 export default function SheetView({ location }: { location: LocationDetail }) {
   const { t } = useLingui();
+  const nameOf = usePlaceName();
   const fmt = useFormat();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -193,10 +195,10 @@ export default function SheetView({ location }: { location: LocationDetail }) {
     (to: MoveTarget, row: SheetRow): string => {
       if ('containerId' in to) return byId.get(to.containerId)?.name ?? t`A box`;
       const pl = tree.data?.places.find((p) => p.id === to.placeId);
-      if (!pl) return row.path.map((s) => (s.isUnplaced ? t`Unplaced` : s.name)).join(' › ');
-      return pl.isUnplaced ? t`Unplaced` : pl.name;
+      if (!pl) return row.path.map(nameOf).join(' › ');
+      return nameOf(pl);
     },
-    [byId, tree.data, t],
+    [byId, tree.data, t, nameOf],
   );
 
   const staging = useStaging({
@@ -223,9 +225,7 @@ export default function SheetView({ location }: { location: LocationDetail }) {
       case 'quantity':
         return isStaged ? String(v ?? '') : fmt.num(row.quantity);
       case 'place':
-        return isStaged
-          ? placeName(v as MoveTarget, row)
-          : row.path.map((s) => (s.isUnplaced ? t`Unplaced` : s.name)).join(' › ');
+        return isStaged ? placeName(v as MoveTarget, row) : row.path.map(nameOf).join(' › ');
       case 'shortCode':
         return row.shortCode ?? '';
       case 'type': {

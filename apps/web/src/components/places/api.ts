@@ -42,6 +42,7 @@ import type {
 } from '@/api/inventory/types';
 import { keys, useAllLocations } from '@/api/queries';
 import type { LocationKind, Role } from '@/api/types';
+import { useDebounced } from '@/lib/use-debounced';
 
 export const placeApi = {
   /**
@@ -174,18 +175,20 @@ export function useAllPlaceTrees(also: readonly string[] = []): {
   };
 }
 
-/** Containers a picker reads at most in a location: 10 pages of 200. */
+/** Containers a picker reads at most in a location: 10 pages of 200. Any past them are found by
+ * name on the server (`useBoxSearch`). */
 export const MAX_CONTAINER_PAGES = 10;
 
 /**
  * Every container of these locations, boxes inside other boxes included, by location id. The place
  * tree's `boxes` stop at 50 a place and leave out nested ones, so a picker reads these instead. A
- * location still loading, or whose read failed, is missing from the map.
+ * location still loading, or whose read failed, is missing from the map. `cut` names the locations
+ * with more than MAX_CONTAINER_PAGES holds.
  */
 export function useAllContainers(
   locationIds: readonly string[],
   enabled: boolean,
-): { byLocation: ReadonlyMap<string, ThingRow[]>; isPending: boolean } {
+): { byLocation: ReadonlyMap<string, ThingRow[]>; cut: readonly string[]; isPending: boolean } {
   const ids = enabled ? locationIds : [];
   const results = useQueries({
     queries: ids.map((locationId) => ({
@@ -204,18 +207,44 @@ export function useAllContainers(
           cursor = nextCursor(got);
           if (!cursor) break;
         }
-        return rows;
+        return { rows, cut: !!cursor };
       },
     })),
   });
   return {
     isPending: results.some((r) => r.isPending),
+    cut: ids.filter((_, i) => results[i]?.data?.cut),
     byLocation: new Map(
       ids.flatMap((id, i) => {
-        const rows = results[i]?.data;
+        const rows = results[i]?.data?.rows;
         return rows ? [[id, rows] as const] : [];
       }),
     ),
+  };
+}
+
+const NO_ROWS: ThingRow[] = [];
+
+/**
+ * The boxes matching what is typed, asked of the server, for the locations a picker couldn't read
+ * whole (`cut`). Asks nothing when there are none, or nothing is typed.
+ */
+export function useBoxSearch(
+  cut: readonly string[],
+  text: string,
+): { rows: ThingRow[]; isPending: boolean; error: unknown } {
+  const typed = text.trim().slice(0, 200);
+  const q = useDebounced(typed, 200);
+  const found = useQuery({
+    queryKey: [...k.things.all, 'containers', 'search', [...cut], q],
+    queryFn: () => inventoryApi.things({ locationId: [...cut], container: 1, q, limit: 200 }),
+    enabled: cut.length > 0 && q !== '',
+  });
+  if (!cut.length || !typed) return { rows: NO_ROWS, isPending: false, error: null };
+  return {
+    rows: found.data?.items ?? NO_ROWS,
+    isPending: q !== typed || found.isPending,
+    error: found.error,
   };
 }
 
@@ -249,14 +278,19 @@ export function subtreeOf(places: PlaceNode[], id: string): Set<string> {
   return out;
 }
 
-/** The names from the root down to `id`, for a picker row ("Office › Desk drawer"). */
-export function pathNames(places: PlaceNode[], id: string): string[] {
+/** The names from the root down to `id`, for a picker row ("Office › Desk drawer"). `nameOf` is
+ * `usePlaceName`'s, so the Unplaced area is in the reader's language. */
+export function pathNames(
+  places: PlaceNode[],
+  id: string,
+  nameOf: (place: PlaceNode) => string,
+): string[] {
   const byId = new Map(places.map((pl) => [pl.id, pl]));
   const out: string[] = [];
   const seen = new Set<string>();
   for (let cur = byId.get(id); cur && !seen.has(cur.id); cur = byId.get(cur.parentId ?? '')) {
     seen.add(cur.id);
-    out.unshift(cur.name);
+    out.unshift(nameOf(cur));
   }
   return out;
 }
