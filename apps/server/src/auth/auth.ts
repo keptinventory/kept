@@ -496,22 +496,11 @@ export function createAuth(deps: AuthDeps) {
         origin: publicUrl.origin,
         // Kept's passkey sign-in names no account, so the credential must be discoverable; and
         // every passkey Kept adds verified its user (Face ID, a fingerprint, a PIN), so any of
-        // them can stand in for two-factor where a location asks for it.
+        // them can stand in for two-factor where a location asks for it. With 'required', Better
+        // Auth refuses a passkey without it, both when it is added and at sign-in (since 1.7.16).
         authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-        registration: {
-          // The browser was asked for user verification; the server checks it happened.
-          afterVerification: ({ verification }) => {
-            if (!verification.registrationInfo?.userVerified) {
-              throw new APIError('BAD_REQUEST', {
-                message: 'Add a passkey that unlocks with Face ID, a fingerprint or a PIN.',
-                code: 'USER_VERIFICATION_REQUIRED',
-              });
-            }
-          },
-        },
         authentication: {
-          // Better Auth verifies with requireUserVerification: false; record whether UV
-          // happened so a passkey with UV can count as two factors.
+          // What the session's two factors rest on is what this passkey did, not the setting.
           afterVerification: ({ ctx, verification }) => {
             rememberPasskeyVerification(ctx.context, verification.authenticationInfo.userVerified);
           },
