@@ -17,7 +17,8 @@ import { TypeIcon } from '@/components/type-icon';
 import { addressOf } from '@/lib/address';
 import { sep, useFormat } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { placeIcon, usePlaceName, useTypeName } from './labels';
+import { usePlaceName, useTypeName } from './labels';
+import { PlaceIcon } from './place-icon';
 import { TemplateMark } from './template-picture';
 
 export const rowLink =
@@ -61,7 +62,7 @@ export function PlaceRowView({ place, trailing }: { place: PlaceNode; trailing?:
           {place.thumbUrl ? (
             <img src={place.thumbUrl} alt="" className="size-full object-cover" />
           ) : (
-            <TypeIcon icon={placeIcon(place)} />
+            <PlaceIcon place={place} />
           )}
           {place.thumbUrl && place.thumbFromTemplate ? <TemplateMark /> : null}
         </Tile>
@@ -129,7 +130,7 @@ export function PlaceTile({ place, size = 'medium' }: { place: PlaceNode; size?:
         {place.thumbUrl ? (
           <img src={place.thumbUrl} alt="" className="size-full object-cover" />
         ) : (
-          <TypeIcon icon={placeIcon(place)} />
+          <PlaceIcon place={place} />
         )}
         {place.thumbUrl && place.thumbFromTemplate ? (
           <TemplateMark label={size === 'large'} />

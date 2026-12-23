@@ -40,7 +40,8 @@ import {
   TagIcon,
   TrashIcon,
 } from '@/components/icons';
-import { placeIcon, useTypeName } from '@/components/places/labels';
+import { useTypeName } from '@/components/places/labels';
+import { PlaceIcon } from '@/components/places/place-icon';
 import { BrandMark } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
 import { sep, useFormat } from '@/lib/format';
@@ -221,7 +222,7 @@ export function useFilterRegistry() {
                   value: pl.id,
                   label: pl.name,
                   description: [where, ...chain.slice(0, -1)].join(' › '),
-                  icon: <TypeIcon icon={placeIcon(pl)} />,
+                  icon: <PlaceIcon place={pl} />,
                 }));
             });
           },
