@@ -6917,8 +6917,8 @@ msgid "Change the mailbox"
 msgstr "Змінити поштову скриньку"
 
 #: src/routes/_app/p.$id.tsx
-msgid "Change the name or the kind of place"
-msgstr "Змінити назву або вид місця"
+msgid "Change the name, kind or icon"
+msgstr "Змінити назву, вид або іконку"
 
 #: src/components/templates/place-template-list.tsx
 msgid "Change the picture"
@@ -31526,6 +31526,7 @@ msgstr "Натомість скористатися моїм застосунк�
 msgid "Use the arrow keys to move between points."
 msgstr "Використовуйте клавіші зі стрілками, щоб переходити між точками."
 
+#: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"
 msgstr "Використати іконку різновиду"

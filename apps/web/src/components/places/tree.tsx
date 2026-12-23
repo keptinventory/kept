@@ -25,7 +25,8 @@ import { addressOf } from '@/lib/address';
 import { cn } from '@/lib/utils';
 import { childrenOf } from './api';
 import { foldableIds, isFoldedAll, keptOpen, nestEntries, type TreeItem } from './fold';
-import { placeIcon, usePlaceName } from './labels';
+import { usePlaceName } from './labels';
+import { PlaceIcon } from './place-icon';
 import { DROP_TARGET, type DropTarget, useThingDrop } from './thing-drag';
 import { useTreeScroll } from './tree-scroll';
 import { usePlaceFolds } from './use-place-folds';
@@ -57,23 +58,26 @@ export function flattenTree(
   return out;
 }
 
-export type TreeEntry =
+/** The least a box needs to sit in the tree; a caller's own box type keeps its other fields. */
+type PlacedBox = { id: string; placeId: string };
+
+export type TreeEntry<B extends PlacedBox = BoxNode> =
   | { kind: 'place'; place: PlaceNode; depth: number }
-  | { kind: 'box'; box: BoxNode; depth: number }
+  | { kind: 'box'; box: B; depth: number }
   | { kind: 'more'; place: PlaceNode; count: number; depth: number };
 
 /**
  * flattenTree's rows with each place's boxes after everything under it (in the order given, the
  * server's A to Z), and a "+N boxes" entry when the place has more than it was given.
  */
-export function treeEntries(
+export function treeEntries<B extends PlacedBox = BoxNode>(
   places: PlaceNode[],
-  boxes: readonly BoxNode[],
+  boxes: readonly B[],
   options: Parameters<typeof flattenTree>[1] = {},
-): TreeEntry[] {
-  const byPlace = new Map<string, BoxNode[]>();
+): TreeEntry<B>[] {
+  const byPlace = new Map<string, B[]>();
   for (const b of boxes) byPlace.set(b.placeId, [...(byPlace.get(b.placeId) ?? []), b]);
-  const out: TreeEntry[] = [];
+  const out: TreeEntry<B>[] = [];
   const open: TreeRow[] = [];
   const close = (row: TreeRow) => {
     const here = byPlace.get(row.place.id) ?? [];
@@ -414,7 +418,7 @@ function EntryLink({
       aria-current={place.id === currentId ? 'page' : undefined}
       className={className}
     >
-      <TypeIcon icon={placeIcon(place)} className="size-4 shrink-0 text-ink-3" />
+      <PlaceIcon place={place} className="size-4 shrink-0 text-ink-3" />
       <bdi className="[overflow-wrap:anywhere]">{nameOf(place)}</bdi>
     </Link>
   );

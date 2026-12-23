@@ -37,7 +37,8 @@ import { BuildingIcon, ChevronEndIcon, PersonIcon, SearchIcon } from '@/componen
 import { LabelTape } from '@/components/id-chip';
 import { ListSurface } from '@/components/list-surface';
 import { EmptyState, List, Section } from '@/components/page';
-import { placeIcon, usePlaceName } from '@/components/places/labels';
+import { usePlaceName } from '@/components/places/labels';
+import { PlaceIcon } from '@/components/places/place-icon';
 import { rowLink, Tile, TypeText } from '@/components/places/rows';
 import { TemplateMark } from '@/components/places/template-picture';
 import { StatusPill } from '@/components/status-pill';
@@ -460,7 +461,7 @@ function PlaceResultRow({
         {place.thumbUrl ? (
           <img src={place.thumbUrl} alt="" className="size-full object-cover" />
         ) : (
-          <TypeIcon icon={placeIcon({ ...place, isUnplaced: false })} />
+          <PlaceIcon place={{ ...place, isUnplaced: false }} />
         )}
         {place.thumbUrl && place.thumbFromTemplate ? <TemplateMark /> : null}
       </Tile>

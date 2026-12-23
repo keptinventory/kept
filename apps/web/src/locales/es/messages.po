@@ -6917,8 +6917,8 @@ msgid "Change the mailbox"
 msgstr "Cambiar el buzón"
 
 #: src/routes/_app/p.$id.tsx
-msgid "Change the name or the kind of place"
-msgstr "Cambia el nombre o el tipo de lugar"
+msgid "Change the name, kind or icon"
+msgstr "Cambia el nombre, el tipo o el icono"
 
 #: src/components/templates/place-template-list.tsx
 msgid "Change the picture"
@@ -31526,6 +31526,7 @@ msgstr "Usa mi aplicación de autenticación en su lugar"
 msgid "Use the arrow keys to move between points."
 msgstr "Usa las teclas de flecha para moverte entre puntos."
 
+#: src/routes/_app/p.$id.tsx
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Use the kind's icon"
 msgstr "Usar el icono del tipo"
