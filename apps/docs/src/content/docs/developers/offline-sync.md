@@ -40,7 +40,7 @@ The service worker is built with [Serwist](https://serwist.pages.dev/) by `@serw
   (`kept-household`).
 - **Kept at install:** a new build's catalogue in the languages already in `kept-locales`. The new
   worker may wait for days, and by the time it takes over the server may have a later release, which
-  no longer serves that build's files.
+  no longer serves that build's files. When it takes over, it deletes the earlier builds' catalogues.
 - **Never cached:** `/api` and `/f` are NetworkOnly. Authenticated responses never go into the
   Cache API (D181), because it isn't per user and isn't wiped with the session.
 - **Updates wait** (D148): `skipWaiting` is off. The page sends `SKIP_WAITING` only when the person
