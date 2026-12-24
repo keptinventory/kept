@@ -70,20 +70,26 @@ jobs:
           WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
         run: |
           [[ -n $WEBHOOK ]] || { echo "::warning::DISCORD_RELEASES_WEBHOOK is not set; nothing posted"; exit 0; }
-          # send <message> [curl's file arguments]: prints the HTTP status, keeps Discord's answer.
+          # send <message> [curl's file arguments]: sets $status to the HTTP status, keeps Discord's
+          # answer. Only a 429 is sent again: Discord took nothing then. curl's own --retry repeats
+          # a timeout or a 5xx too, and the post may be out already.
           send() {
-            local message=$1; shift
-            curl -sS --retry 3 -o answer.json -w '%{http_code}' \
-              -F "payload_json=<$message;type=application/json" "$@" "$WEBHOOK?wait=true&with_components=true"
+            local message=$1 try; shift
+            for try in 1 2 3 4; do
+              status=$(curl -sS -o answer.json -w '%{http_code}' \
+                -F "payload_json=<$message;type=application/json" "$@" "$WEBHOOK?wait=true&with_components=true") || return
+              [[ $status == 429 && $try -lt 4 ]] || return 0
+              sleep $((try * 5))
+            done
           }
           files=() n=0
           while IFS= read -r file; do files+=(-F "files[$n]=@$file"); n=$((n + 1)); done <post/files.txt
-          status=$(send post/post.json ${files[@]+"${files[@]}"})
+          send post/post.json ${files[@]+"${files[@]}"}
           # Refused (too large, a format it no longer takes), so nothing was posted: the words alone.
           # Any other failure may have been posted, and is not sent twice.
           if [[ $status == 4* && $n -gt 0 ]]; then
             echo "::warning::Discord answered $status to the post with its files: $(head -c 500 answer.json)"
-            status=$(send post/text.json)
+            send post/text.json
           fi
           [[ $status == 2* ]] || { echo "::error::Discord answered $status: $(head -c 500 answer.json)"; exit 1; }
           echo "posted $TAG"

@@ -146,6 +146,10 @@ function BoxInput({
       }}
       onKeyDownCapture={(e) => {
         freshFocus.current = false;
+        // Escape with nothing chosen: a box whose text its owner holds keeps it, and React Aria
+        // takes the text for new typing and opens the list again.
+        if (showsChoice && e.key === 'Escape' && state?.isOpen && state.selectedKey == null)
+          state.setInputValue('');
         // Before React Aria reads Enter: with nothing highlighted it would only close the list and
         // put the old text back. The whole list, opened by a click, has nothing typed to match.
         if (!showsChoice) return;

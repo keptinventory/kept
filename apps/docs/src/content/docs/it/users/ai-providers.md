@@ -67,7 +67,7 @@ Una richiesta all'assistente viene tenuta sotto il limite per minuto del fornito
 
 Il riassunto proprio di Kept, mostrato accanto a ogni fornitore:
 
-> Solo una copia della foto con i dati di posizione e della fotocamera rimossi, mai l'originale. Le istruzioni fisse, le lingue del tuo luogo e i nomi dei tuoi tipi e tag. Per l'assistente, la tua domanda e l'inventario che consulta, entro il tuo ruolo. Mai i campi segreti.
+> Solo una copia della foto senza dati di posizione e fotocamera, mai l'originale. Le istruzioni fisse, le lingue del tuo luogo e i nomi dei tuoi tipi e tag. Per l'assistente, la tua domanda e l'inventario che consulta, entro il tuo ruolo. Mai i campi segreti.
 
 Una pianta invia lo stesso tipo di copia (la prima pagina di un PDF disegnata come immagine, con il testo di quella pagina) e nessuno dei tuoi nomi di luogo, stanza o piano; il testo proprio della pianta viene inviato come dati, e nulla di ciò che Kept conserva dalla risposta è un nome, un indirizzo o un numero della pianta, a parte le etichette e le dimensioni delle sue stanze.
 

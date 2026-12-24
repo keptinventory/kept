@@ -41,7 +41,13 @@ import { amountText, readAmount } from '@/lib/amount';
 import { isolate } from '@/lib/bidi';
 import { useThingCtx } from './context';
 import { useRoleLabels } from './labels';
-import { CurrencyPicker, RegistryPicker, useLocationAccountId } from './pickers';
+import {
+  CurrencyPicker,
+  goToOpenName,
+  type OpenName,
+  RegistryPicker,
+  useLocationAccountId,
+} from './pickers';
 import { Sheet } from './sheet';
 import { nameOfFile, UploadButton, uploadAndAttach } from './upload';
 
@@ -123,6 +129,8 @@ function PurchaseForm({ onClose }: { onClose: () => void }) {
 
   const [boughtOn, setBoughtOn] = useState<string | null>(p?.purchasedOn ?? today);
   const [vendorId, setVendorId] = useState<string | null>(p?.vendor?.id ?? null);
+  // A shop typed and not picked, or being added: Save waits for it.
+  const [openShop, setOpenShop] = useState<OpenName>(null);
   const [line, setLine] = useState(p?.lineDescription ?? thing.name ?? '');
   const [price, setPrice] = useState(() => amountText(p?.unitPrice));
   const [currency, setCurrency] = useState<string | null>(p?.currency ?? location.currency);
@@ -152,6 +160,7 @@ function PurchaseForm({ onClose }: { onClose: () => void }) {
     setErrors(e);
     if (
       Object.keys(e).length ||
+      openShop ||
       !boughtOn ||
       amount === false ||
       totalIn === false ||
@@ -281,6 +290,7 @@ function PurchaseForm({ onClose }: { onClose: () => void }) {
       className="grid gap-3.5"
       onSubmit={(ev) => {
         ev.preventDefault();
+        if (openShop) goToOpenName(ev.currentTarget);
         void save();
       }}
     >
@@ -307,6 +317,7 @@ function PurchaseForm({ onClose }: { onClose: () => void }) {
         value={vendorId}
         onChange={setVendorId}
         addIn={thing.locationId}
+        onOpenName={setOpenShop}
       />
       <TextField
         label={t`On the receipt`}
@@ -375,7 +386,7 @@ function PurchaseForm({ onClose }: { onClose: () => void }) {
         <Button variant="secondary" onPress={onClose}>
           <Trans>Cancel</Trans>
         </Button>
-        <Button type="submit" isPending={busy}>
+        <Button type="submit" isPending={busy || openShop === 'adding'}>
           <Trans>Save</Trans>
         </Button>
       </DialogFooter>

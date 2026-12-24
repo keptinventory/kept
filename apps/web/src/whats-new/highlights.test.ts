@@ -490,6 +490,15 @@ describe('the releases before this one', () => {
     expect(isListed(spaced, '3.9.0')).toBe(true);
   });
 
+  it('reads a prerelease’s own section, and lists only finished releases', () => {
+    const pre =
+      '## 4.0.0-rc.1 (2026-12-10)\n\n### Highlights\n\n- **Early.** Try it.\n\n## 3.9.0\n\n### Highlights\n\n- **Bare.** Heading.\n';
+    expect(highlightsOf(pre, '4.0.0-rc.1')).toEqual(['**Early.** Try it.']);
+    expect(highlightsOf(pre, '4.0.0')).toEqual([]);
+    expect(highlightsOf(pre, '3.9.0')).toEqual(['**Bare.** Heading.']);
+    expect(changelogVersions(pre)).toEqual(['3.9.0']);
+  });
+
   it('for a version not in the changelog yet, are the releases older than it', () => {
     expect(earlierReleases(MANY, '2.0.1').map((r) => r.version)[0]).toBe('2.0.0');
     expect(earlierReleases(MANY, '1.7.5').map((r) => r.version)).toEqual([

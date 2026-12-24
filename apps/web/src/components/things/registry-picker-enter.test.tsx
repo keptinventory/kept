@@ -1,7 +1,8 @@
 /**
  * #549 review: Enter in a pick list takes what was typed when it names a row, else the first real
  * row, and never the "Add “…”" row by accident. A typo in Brand plus Enter adds no brand.
- * Picking a row closes the list. A shop that isn't listed can be added like a brand.
+ * Picking a row closes the list. A shop that isn't listed can be added like a brand, and one
+ * typed and not added stays in the box, which says it isn't saved.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { screen, waitFor, within } from '@testing-library/react';
@@ -131,9 +132,14 @@ describe('picking from the Brand list', () => {
 
 describe('a shop that is not in the list', () => {
   const amazon = { id: 'v0', name: 'Amazon.eg' };
+  const UNSAVED = /Corner shop.* isn't saved yet\. Choose it in the list, or clear the box\./;
 
   /** The Shop box over a server whose search finds `found`; every request it gets, in order. */
-  async function renderShop(found: { id: string; name: string }[] = []) {
+  async function renderShop(
+    found: { id: string; name: string }[] = [],
+    made = 201,
+    start: string | null = null,
+  ) {
     const asked: { method: string; path: string; body: unknown }[] = [];
     vi.stubGlobal(
       'fetch',
@@ -146,7 +152,7 @@ describe('a shop that is not in the list', () => {
             ? { item: { id: 'v-new', ...body }, possibleDuplicates: [] }
             : { items: found, next_cursor: null };
         return new Response(JSON.stringify(answer), {
-          status: method === 'POST' ? 201 : 200,
+          status: method === 'POST' ? made : 200,
           headers: { 'content-type': 'application/json' },
         });
       }),
@@ -156,8 +162,9 @@ describe('a shop that is not in the list', () => {
     });
     qc.setQueryData(['registry', 'vendors', ACCOUNT, { limit: 200 }], { items: [amazon] });
     const onChange = vi.fn();
+    const onOpenName = vi.fn();
     function Shop() {
-      const [value, setValue] = useState<string | null>(null);
+      const [value, setValue] = useState<string | null>(start);
       return (
         <>
           <RegistryPicker
@@ -166,6 +173,7 @@ describe('a shop that is not in the list', () => {
             addIn="loc-1"
             label="Shop"
             value={value}
+            onOpenName={onOpenName}
             onChange={(id) => {
               onChange(id);
               setValue(id);
@@ -180,7 +188,13 @@ describe('a shop that is not in the list', () => {
         <Shop />
       </QueryClientProvider>,
     );
-    return { ...r, asked, onChange, box: screen.getByRole('combobox', { name: 'Shop' }) };
+    return {
+      ...r,
+      asked,
+      onChange,
+      onOpenName,
+      box: screen.getByRole('combobox', { name: 'Shop' }),
+    };
   }
 
   it('is added by its name, as a store, and chosen', async () => {
@@ -220,14 +234,67 @@ describe('a shop that is not in the list', () => {
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Amazon.eg']);
   });
 
-  it('leaves the box empty when it was typed but never added: it is not saved', async () => {
-    const { user, asked, onChange, box } = await renderShop();
+  it('keeps a name typed and never added, and says it is not saved', async () => {
+    const { user, asked, onChange, onOpenName, box } = await renderShop();
     await user.click(box);
     await user.keyboard('Corner shop');
+    expect(onOpenName).toHaveBeenLastCalledWith('typed');
+    expect(screen.queryByText(UNSAVED)).toBeNull();
     await user.tab();
     expect(screen.getByRole('textbox', { name: 'Price' })).toHaveFocus();
-    expect(box).toHaveValue('');
+    expect(box).toHaveValue('Corner shop');
+    expect(screen.getByText(UNSAVED)).toBeInTheDocument();
+    expect(box).toBeInvalid();
+    expect(screen.queryByRole('listbox')).toBeNull();
     expect(onChange.mock.calls.filter(([id]) => id !== null)).toEqual([]);
     expect(asked.filter((a) => a.method === 'POST')).toEqual([]);
+    // Back in the box, it can still be added.
+    await user.click(box);
+    await user.keyboard('Corner shop');
+    expect(screen.queryByText(/isn't saved yet/)).toBeNull();
+    await user.click(screen.getByRole('option', { name: 'Add “Corner shop”' }));
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith('v-new'));
+    expect(onOpenName).toHaveBeenLastCalledWith(null);
+  });
+
+  it('is chosen when a listed one’s whole name was typed and the box left', async () => {
+    const { user, onChange, onOpenName, box } = await renderShop();
+    await user.click(box);
+    await user.keyboard('amazon.EG');
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith('v0');
+    expect(box).toHaveValue('Amazon.eg');
+    expect(onOpenName).toHaveBeenLastCalledWith(null);
+    expect(screen.queryByText(/isn't saved yet/)).toBeNull();
+  });
+
+  it('Escape empties a name that is no choice, and the list closes', async () => {
+    const { user, onChange, onOpenName, box } = await renderShop();
+    await user.click(box);
+    await user.keyboard('Corner shop');
+    await user.keyboard('{Escape}');
+    expect(box).toHaveValue('');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(onOpenName).toHaveBeenLastCalledWith(null);
+    expect(onChange.mock.calls.filter(([id]) => id !== null)).toEqual([]);
+  });
+
+  it('keeps the name when adding it fails', async () => {
+    const { user, onOpenName, box } = await renderShop([], 500);
+    await user.click(box);
+    await user.keyboard('Corner shop');
+    await user.click(screen.getByRole('option', { name: 'Add “Corner shop”' }));
+    expect(await screen.findByText(UNSAVED)).toBeInTheDocument();
+    expect(box).toHaveValue('Corner shop');
+    expect(onOpenName).toHaveBeenLastCalledWith('typed');
+  });
+
+  it('keeps a choice the list does not hold when the box is only passed through', async () => {
+    const { user, onChange, box } = await renderShop([], 201, 'v-900');
+    await user.click(box);
+    await user.keyboard('x');
+    await user.keyboard('{Backspace}');
+    await user.tab();
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

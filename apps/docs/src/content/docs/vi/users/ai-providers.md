@@ -66,7 +66,7 @@ Khi một giới hạn được đạt đến, AI tạm dừng cho phạm vi đ�
 
 Tóm tắt riêng của Kept, hiển thị bên cạnh mỗi nhà cung cấp AI:
 
-> Chỉ một bản sao của ảnh với dữ liệu vị trí và máy ảnh bị xóa, không bao giờ là bản gốc. Các hướng dẫn cố định, ngôn ngữ của địa điểm của bạn, và tên các loại và thẻ của bạn. Với trợ lý, câu hỏi của bạn và kho hàng nó tra cứu, trong vai trò của bạn. Không bao giờ các trường bí mật.
+> Chỉ một bản sao của ảnh đã xóa dữ liệu vị trí và máy ảnh, không bao giờ là ảnh gốc. Các hướng dẫn cố định, ngôn ngữ của địa điểm của bạn, và tên các loại và thẻ của bạn. Đối với trợ lý, câu hỏi của bạn và kho đồ mà nó tra cứu, trong phạm vi vai trò của bạn. Không bao giờ là trường bí mật.
 
 Một sơ đồ mặt bằng gửi cùng loại bản sao (trang đầu tiên của một PDF được vẽ thành một hình, với văn bản của trang đó) và không có tên địa điểm, phòng hoặc tầng của bạn; văn bản riêng của sơ đồ được gửi dưới dạng dữ liệu, và không gì Kept giữ lại từ câu trả lời là một tên, một địa chỉ hoặc một số từ sơ đồ ngoài các nhãn và kích thước của các phòng của nó.
 

@@ -3,7 +3,7 @@
  * variants, Arabic right to left, secrets, the create sheet, lifecycle, split, re-type, links and
  * meters. Conflicts are in conflict.test.tsx; uploads in upload.test.tsx.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
@@ -651,6 +651,10 @@ describe('create sheet', () => {
     await user.type(currency, 'EGP');
     await user.click(await screen.findByRole('option', { name: /^EGP/ }));
     await waitFor(() => expect(currency).toHaveValue('EGP'));
+    // Emptied and left, it is still the one picked, not the location's again.
+    await user.clear(currency);
+    await user.tab();
+    await waitFor(() => expect(currency).toHaveValue('EGP'));
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     await waitFor(() =>
       expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
@@ -694,6 +698,66 @@ describe('create sheet', () => {
     const made = mock.state.inventory?.vendors.find((v) => v.name === 'Corner shop');
     expect(made).toMatchObject({ kind: 'store' });
     expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase.vendorId', made?.id);
+  });
+
+  it('lets go of the shop when the thing goes to another account’s location', async () => {
+    const state = ownerScenario();
+    const garage = state.locations.find((l) => l.id === IDS.garage);
+    if (!garage) throw new Error('fixture');
+    Object.assign(garage, {
+      ownerAccountId: INV_IDS.account.bruce,
+      modules: [...new Set([...garage.modules, 'money'])],
+    });
+    state.inventory.accountOf[IDS.garage] = INV_IDS.account.bruce;
+    const { user, mock } = await renderApp(`/loc/${IDS.home}`, { state });
+    await findHeading('Home');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const palette = await screen.findByRole('dialog', { name: 'Search or jump to' });
+    await user.click(within(palette).getByRole('option', { name: /Add a thing/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Amazon');
+    await user.click(await screen.findByRole('option', { name: 'Amazon.eg' }));
+    await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
+    const location = within(dialog).getByRole('combobox', { name: 'Location' });
+    await user.clear(location);
+    await user.type(location, 'Garage');
+    await user.click(await screen.findByRole('option', { name: 'Garage' }));
+    await waitFor(() =>
+      expect(within(dialog).getByRole('combobox', { name: 'Shop' })).toHaveValue(''),
+    );
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const where = within(dialog).getByRole('combobox', { name: 'Where it is' });
+    await waitFor(() => expect(where).toBeEnabled());
+    await user.type(where, 'Shelves');
+    await user.click((await screen.findAllByRole('option', { name: /Shelves/ }))[0] as HTMLElement);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.things)?.body).toMatchObject({ locationId: IDS.garage }),
+    );
+    expect(mock.lastCall('POST', p.things)?.body).not.toHaveProperty('purchase');
+  });
+
+  it('waits for a shop that was typed and neither picked nor added', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Corner shop');
+    await user.click(within(dialog).getByLabelText('Price'));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(within(dialog).getByText(/Corner shop.* isn't saved yet/)).toBeInTheDocument();
+    // The box may be out of view on a phone: Add goes to it.
+    expect(shop).toHaveFocus();
+    expect(mock.lastCall('POST', p.things)).toBeUndefined();
+    // Cleared, there is nothing left to wait for.
+    await user.clear(shop);
+    await user.tab();
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('name'));
+    expect(mock.lastCall('POST', p.things)?.body).not.toHaveProperty('purchase');
   });
 
   it('keeps the day it was bought with no price or shop', async () => {

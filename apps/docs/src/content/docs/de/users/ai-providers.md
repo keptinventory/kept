@@ -67,7 +67,7 @@ Wenn ein Limit erreicht ist, pausiert KI nur für diesen Bereich, mit einem Bann
 
 Kepts eigene Zusammenfassung, neben jedem Anbieter angezeigt:
 
-> Nur eine Kopie des Fotos, bei der Standort- und Kameradaten entfernt wurden, nie das Original. Die festen Anweisungen, die Sprachen deines Standorts und die Namen deiner Typen und Schlagwörter. Für den Assistenten deine Frage und das Inventar, das er nachschlägt, innerhalb deiner Rolle. Nie geheime Felder.
+> Nur eine Kopie des Fotos ohne Orts- und Kameradaten, nie das Original. Die festen Anweisungen, die Sprachen Ihres Orts und die Namen Ihrer Typen und Schlagwörter. Für den Assistenten Ihre Frage und das Inventar, das er nachschlägt, im Rahmen Ihrer Rolle. Nie geheime Felder.
 
 Ein Grundriss sendet dieselbe Art von Kopie (die erste Seite eines PDF als Bild gezeichnet, mit dem Text dieser Seite) und keine deiner Standort-, Raum- oder Etagennamen; der eigene Text des Plans wird als Daten gesendet, und nichts, was Kept aus der Antwort behält, ist ein Name, eine Adresse oder eine Zahl aus dem Plan außer den Beschriftungen und Größen der Räume.
 

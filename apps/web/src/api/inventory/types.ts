@@ -558,8 +558,8 @@ export type PlaceFoldsChange = { fold: string[]; open: string[] };
  */
 export type PathStep = {
   id: string;
-  /** Null for a box with no name yet: show a step through `usePlaceName`. */
-  name: string | null;
+  /** '' for a box with no name yet: show a step through `usePlaceName`. */
+  name: string;
   kind: 'place' | 'container';
   isUnplaced: boolean;
   /** The step's primary short ID, so a breadcrumb links by code (D208). Null

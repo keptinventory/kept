@@ -100,8 +100,8 @@ jeszcze miejsca.
   przedmiot. Na stronie miejsca **Dodaj zdjęcie główne** dodaje je przez **Zrób zdjęcie** lub
   **Wybierz zdjęcie** albo wybiera jedno ze zdjęć tego miejsca; **Zmień zdjęcie główne** robi to
   ponownie. Zdjęcie główne widać u góry strony miejsca, w jego wierszu i kafelku w układach Lista i
-  Siatka, w wyszukiwaniu, na karcie na mapie i po zeskanowaniu etykiety; bez niego widać ikonę
-  rodzaju. **Edytuj zdjęcia** ustawia kolejność i zdjęcie główne ([Zdjęcia](/pl/users/photos-paperwork/)).
+  Siatka, w wyszukiwaniu, na karcie na mapie i po zeskanowaniu etykiety; bez niego widać jego
+  ikonę. **Edytuj zdjęcia** ustawia kolejność i zdjęcie główne ([Zdjęcia](/pl/users/photos-paperwork/)).
   Mogą to robić właściciele, administratorzy i członkowie; przeglądający je widzą.
   [Zdjęcia pomieszczeń](/pl/users/room-photos/) mogą zachować jedno zdjęcie jako zdjęcie główne
   pomieszczenia.

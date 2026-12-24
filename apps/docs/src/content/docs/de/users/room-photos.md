@@ -68,7 +68,7 @@ wo es tatsächlich steht. Das Platzieren von Objekten durch Kept unterbricht nie
 
 Jedes Foto entspricht einer KI-Abfrage, und eine Erfassung mit mehr als einem Foto fügt einen kurzen 
 Text-only-Aufruf hinzu, der das zusammenführt, was die Fotos gemeinsam haben. Bevor du sendest, 
-zeigt die Leiste eine obere Grenze an, beispielsweise „Etwa 3 Fotos, bis zu ~31.000 Tokens, Groq“: 
+zeigt die Leiste eine obere Grenze an, beispielsweise „Etwa 3 Fotos, bis zu ~38.000 Tokens, Groq“:
 das Foto, die Anweisungen und die längste Antwort, die Kept pro Foto zulässt; eine kürzere Antwort kostet weniger. 
 Ein Modell, das vor dem Antworten nachdenkt, berechnet sein Denken zusätzlich.
 
@@ -79,7 +79,7 @@ wenn die KI wieder verfügbar ist. Jeder Aufruf erscheint in der **KI-Nutzung** 
 ## Privatsphäre
 
 - Was der Anbieter erhält, ist genauso wie bei jeder Erfassung: eine Kopie jedes Fotos ohne Standort- 
-  und Kameradaten, sowie die festen Anweisungen.
+  und Kameradaten, die festen Anweisungen, die Sprachen deines Standorts und die Namen deiner Typen.
 - **Die vollständigen Raumfotos werden gelöscht, wenn du die Raumkarte schließt** (Erledigt oder Verwerfen), außer einem Foto, das du als Titelbild behältst. 
   Jeder Entwurf behält nur sein eigenes ausgeschnittenes Bild.
 - **Solange die Raumkarte geöffnet ist, sind ihre Fotos für die Personen privat, die sie überprüfen**: 

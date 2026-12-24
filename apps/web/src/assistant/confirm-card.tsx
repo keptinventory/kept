@@ -1185,6 +1185,7 @@ export function ConfirmCard({
 function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: Proposal[] }) {
   const refs = Object.assign({}, ...proposals.map((p) => p.refs ?? {})) as Proposal['refs'];
   const show = (v: unknown): Val => {
+    if (conflict.field === 'icon') return { t: 'icon', v: typeof v === 'string' ? v : null };
     if (typeof v === 'number') return { t: 'num', v };
     if (typeof v === 'string') {
       const r = refs[v];

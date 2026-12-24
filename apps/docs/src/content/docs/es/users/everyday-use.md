@@ -118,6 +118,7 @@ computadora, ⌘K o Ctrl+K abre el mismo buscar desde cualquier lugar.
 
 - **Mover** en un objeto selecciona el nuevo lugar o caja. Al moverlo a otra ubicación a la que
   perteneces, avisa quién perderá de vista eso.
+- **Mover** en un objeto, o en varios con **Seleccionar**, ofrece todas las cajas, también una caja dentro de otra. En una ubicación con más de 2.000 cajas dice **No aparecen todas las cajas. Busca por nombre para encontrar las demás.**
 - En **Mover**, la × de **Ubicación** o de **Sala, lugar o caja** vacía el campo y abre su lista, así que las siguientes letras que escribas buscan el nuevo; vaciar **Ubicación** vacía también el lugar. **Escanear una etiqueta** junto al lugar lee la etiqueta de un lugar o una caja y la pone ahí, y **Mover aquí** queda listo: escanea la caja, **Mover**, escanea el estante, **Mover aquí**. Una etiqueta de otra ubicación se rechaza hasta que eliges esa ubicación o vacías antes **Ubicación**.
 - **La bandeja**: **Recoger** varios objetos (desde su menú o al escanear), luego abre el destino
   y **Mover aquí**, o **Escanear destino**. La bandeja permanece contigo sin conexión.

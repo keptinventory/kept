@@ -150,7 +150,7 @@ El resumen propio de Kept, mostrado junto a cada proveedor:
 
 > Solo una copia de la foto con los datos de ubicación y cámara eliminados, nunca el original. Las
 > instrucciones fijas, los idiomas de tu ubicación y los nombres de tus tipos y etiquetas. Para el
-> asistente, tu pregunta y el inventario que consulta, según tu rol. Nunca campos secretos.
+> asistente, tu pregunta y el inventario que consulta, dentro de tu rol. Nunca campos secretos.
 
 Un plano de planta envía el mismo tipo de copia (la primera página de un PDF dibujada como imagen,
 con el texto de esa página) y ninguno de los nombres de tu ubicación, habitación o piso; el texto

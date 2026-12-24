@@ -49,6 +49,8 @@ import { useConditionLabels } from './labels';
 import { useFieldLabel, useTypeName } from './names';
 import {
   CurrencyPicker,
+  goToOpenName,
+  type OpenName,
   RegistryPicker,
   TypePicker,
   useLocationAccountId,
@@ -217,6 +219,8 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
   const accountId = useLocationAccountId(location);
   const type = useTypeDetail(thing.type?.id ?? null);
   const caps = type.data?.resolvedCapabilities ?? [];
+  // A brand typed and not picked, or being added: Save waits for it.
+  const [openBrand, setOpenBrand] = useState<OpenName>(null);
   const session = editor.session;
   if (!session) return null;
   const v = session.draft;
@@ -238,7 +242,8 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
       className="grid gap-3.5 rounded-[10px] border border-line bg-surface p-3.5"
       onSubmit={(e) => {
         e.preventDefault();
-        void editor.save();
+        if (openBrand) goToOpenName(e.currentTarget);
+        else void editor.save();
       }}
     >
       <TextField
@@ -271,6 +276,7 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
         value={v.brandId}
         onChange={(id) => editor.change('brandId', id)}
         addIn={thing.locationId}
+        onOpenName={setOpenBrand}
       />
       <div className="grid gap-3.5 md:grid-cols-2">
         <TextField
@@ -355,11 +361,18 @@ export function EditForm({ editor }: { editor: ThingEditor }) {
           <Trans>Cancel</Trans>
         </Button>
         {editor.saveAndNext ? (
-          <Button variant="secondary" onPress={editor.saveAndNext} isDisabled={editor.saving}>
+          <Button
+            variant="secondary"
+            onPress={(e) => {
+              if (openBrand) goToOpenName(e.target.closest('form'));
+              else editor.saveAndNext?.();
+            }}
+            isDisabled={editor.saving || openBrand === 'adding'}
+          >
             <Trans>Save and next</Trans>
           </Button>
         ) : null}
-        <Button type="submit" isPending={editor.saving}>
+        <Button type="submit" isPending={editor.saving || openBrand === 'adding'}>
           <Trans>Save</Trans>
         </Button>
       </div>

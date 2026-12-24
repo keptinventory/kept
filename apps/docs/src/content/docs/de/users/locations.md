@@ -88,7 +88,7 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
   oder **Foto auswählen** auf oder wählt eines der Fotos des Orts; **Titelbild ändern** macht es
   noch einmal. Das Titelbild erscheint oben auf der Seite des Orts, in seiner Zeile und Kachel in
   Liste und Raster, in der Suche, auf der Karte im Lageplan und wenn sein Etikett gescannt wird;
-  ohne Titelbild erscheint das Symbol seiner Art. **Fotos bearbeiten** legt Reihenfolge und
+  ohne Titelbild erscheint sein Symbol. **Fotos bearbeiten** legt Reihenfolge und
   Titelbild fest ([Fotos](/de/users/photos-paperwork/)). Besitzer, Administratoren und Mitglieder
   können das; Betrachter sehen es. [Raumfotos](/de/users/room-photos/) können ein Foto als
   Titelbild des Raums behalten.
