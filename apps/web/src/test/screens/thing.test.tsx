@@ -678,6 +678,24 @@ describe('create sheet', () => {
     });
   });
 
+  it('adds a shop that is not in the list, and keeps it with the thing', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Corner shop');
+    await user.click(await screen.findByRole('option', { name: 'Add “Corner shop”' }));
+    await waitFor(() => expect(shop).toBeEnabled());
+    expect(shop).toHaveValue('Corner shop');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
+    const made = mock.state.inventory?.vendors.find((v) => v.name === 'Corner shop');
+    expect(made).toMatchObject({ kind: 'store' });
+    expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase.vendorId', made?.id);
+  });
+
   it('keeps the day it was bought with no price or shop', async () => {
     const { user, mock } = await renderApp(`/t/${T.cableBox}`);
     await findHeading('Cable box');
