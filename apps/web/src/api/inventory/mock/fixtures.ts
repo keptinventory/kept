@@ -7,6 +7,8 @@
  * them; the web translates the key from @kept/shared's library (task 1). Icons are the static set
  * in components/type-icon.tsx.
  */
+import { addMonthsClamped } from '@kept/shared';
+import { cairo } from '../../mock/days';
 import type { LocationDetail } from '../../types';
 import type {
   BuiltinPlaceKind,
@@ -119,6 +121,12 @@ export const INV_IDS = {
 
 const I = INV_IDS;
 const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+
+/** The TV's maker covers it this long from the day it was bought. */
+export const TV_MAKER_MONTHS = 24;
+/** The day the TV was bought: its maker's warranty ends in three weeks, as the reminder sent nine
+ * days ago (30 days ahead) says. */
+export const tvBoughtOn = () => addMonthsClamped(cairo(22), -TV_MAKER_MONTHS);
 
 /** The Arabic household's location row, added to the step-1 location list (Ibrahim is a member). */
 export function familyLocation(): LocationDetail {
@@ -533,7 +541,7 @@ function things(all: TypeDetail[]): StoredThing[] {
         custom: { screen_size: 55 },
         purchase: {
           purchaseId: rid(60),
-          purchasedOn: '2025-01-18',
+          purchasedOn: tvBoughtOn(),
           vendor: { id: I.vendor.bTech, name: 'B.TECH' },
           currency: 'EGP',
           lineDescription: 'Samsung 55" QLED',
@@ -662,7 +670,8 @@ function things(all: TypeDetail[]): StoredThing[] {
       Y.fireExtinguisher,
       { placeId: P.kitchen },
       {
-        expiresOn: '2027-03-01',
+        // Months away on any day, so it never shows as expiring.
+        expiresOn: cairo(145),
         expiryLeadDays: 30,
       },
     ),

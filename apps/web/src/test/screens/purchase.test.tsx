@@ -34,7 +34,7 @@ function desktop() {
 }
 
 const T = INV_IDS.thing;
-/** The TV's purchase (fixtures: B.TECH, 18 Jan 2025, EGP 28,999). */
+/** The TV's purchase (fixtures: B.TECH, almost two years ago, EGP 28,999). */
 const TV_PURCHASE = p.purchase('01926f00-0000-7000-8000-0000000f0060');
 /** The editor's title: the thing's name isolated (lib/bidi.ts), so an Arabic name keeps its place. */
 const TV_SHEET = 'Purchase of \u2068Samsung TV, 55″\u2069';
