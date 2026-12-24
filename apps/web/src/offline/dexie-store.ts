@@ -188,6 +188,16 @@ export class DexieStore implements SyncStore {
             }
             await db.things.bulkPut(fixed);
           }
+          // "Print pending labels" keeps only what has no printed label: a blank claimed onto a thing
+          // is its label, and one printed from another phone is too. The whole list is read, not
+          // only what this page touched, so one left over from before goes as well.
+          const pending = (await db.meta.get('printPending'))?.value;
+          if (Array.isArray(pending) && pending.length > 0) {
+            const rows = await db.things.bulkGet(pending as string[]);
+            const left = pending.filter((_, i) => rows[i]?.labelPrinted !== true);
+            if (left.length < pending.length)
+              await db.meta.put({ key: 'printPending', value: left });
+          }
           await db.meta.bulkPut([
             { key: 'cursor', value: page.nextCursor },
             { key: 'asOf', value: page.asOf },
