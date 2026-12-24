@@ -138,6 +138,38 @@ describe('uploading on the thing page', () => {
     expect(screen.getByRole('button', { name: 'Add a photo' })).toBeInTheDocument();
   });
 
+  it('on a phone, Take a photo opens the camera and adds what it took (#724)', async () => {
+    mockDigest();
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === '(pointer: coarse)',
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const { user, mock } = await renderApp(`/t/${INV_IDS.thing.tv}`);
+    await findHeading('Samsung TV, 55″');
+    expect(screen.getByRole('button', { name: 'Take a photo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add the first photo' })).toBeInTheDocument();
+    const cameras = document.querySelectorAll<HTMLInputElement>('input[type="file"][capture]');
+    expect(cameras).toHaveLength(1);
+    expect(cameras[0]).toHaveAttribute('capture', 'environment');
+    await user.upload(cameras[0] as HTMLInputElement, jpeg());
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.attachments)?.body).toMatchObject({
+        role: 'photo',
+        subject: { thingId: INV_IDS.thing.tv },
+      }),
+    );
+    expect(await screen.findByRole('img', { name: 'Photo 1 of 1' })).toBeInTheDocument();
+  });
+
+  it('with a mouse there is only the picker: a computer has no camera to open there', async () => {
+    await renderApp(`/t/${INV_IDS.thing.tv}`);
+    await findHeading('Samsung TV, 55″');
+    expect(screen.getByRole('button', { name: 'Add the first photo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Take a photo' })).toBeNull();
+  });
+
   it('HEIC is kept and says "Preview unavailable", never an error', async () => {
     mockDigest();
     const { user } = await renderApp(`/t/${INV_IDS.thing.tv}`);

@@ -18,6 +18,8 @@ par son nom ; laissez le nom vide pour afficher à nouveau son type. Les membres
 ajoutés, les propriétaires et les administrateurs n'importe quel fichier. Les papiers d'une voiture, le bail d'un
 logement et les manuels d'une pièce se nomment de la même façon.
 
+- **Sur un téléphone ou une tablette :** **Prendre une photo**, sous la photo sur la page d'un
+  objet, ouvre l'appareil photo. **Ajouter une photo** choisit parmi celles déjà sur l'appareil.
 - **Déposer pour ajouter :** faites glisser des photos et des fichiers depuis votre ordinateur sur
   la page d'un objet. Pendant le glisser, la page indique où ils vont : les photos dans ses photos,
   comme **Ajouter une photo**, et tout autre fichier dans Documents comme Document qui garde son
