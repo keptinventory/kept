@@ -42,13 +42,13 @@ Khi phòng được vẽ trên [bản đồ địa điểm](/vi/users/location-m
 
 ## Chi phí là gì
 
-Mỗi ảnh là một lần đọc AI, và một lượt chụp nhiều hơn một ảnh thêm một cuộc gọi ngắn chỉ văn bản gộp những gì các ảnh có chung. Trước khi gửi, khay hiển thị một mức trên cùng, chẳng hạn "Khoảng 3 ảnh, tối đa ~31,000 tokens, Groq": ảnh, hướng dẫn và câu trả lời dài nhất Kept cho phép, cho mỗi ảnh; câu trả lời ngắn hơn tốn ít hơn. Một mô hình suy nghĩ trước khi trả lời tính thêm chi phí suy nghĩ của nó.
+Mỗi ảnh là một lần đọc AI, và một lượt chụp nhiều hơn một ảnh thêm một cuộc gọi ngắn chỉ văn bản gộp những gì các ảnh có chung. Trước khi gửi, khay hiển thị một mức trên cùng, chẳng hạn "Khoảng 3 ảnh, tối đa ~38,000 tokens, Groq": ảnh, hướng dẫn và câu trả lời dài nhất Kept cho phép, cho mỗi ảnh; câu trả lời ngắn hơn tốn ít hơn. Một mô hình suy nghĩ trước khi trả lời tính thêm chi phí suy nghĩ của nó.
 
 Việc đọc phòng được tính vào cùng các ngân sách và giới hạn như đọc ảnh khác. Khi một giới hạn đạt tới, thẻ nói "Đang chờ ngân sách AI", và các ảnh được đọc khi AI khôi phục. Mỗi cuộc gọi hiện trong **Mức sử dụng AI** dưới dạng **Ảnh phòng** hoặc **Đã gộp ảnh phòng**.
 
 ## Quyền riêng tư
 
-- Nhà cung cấp nhận được giống như mọi lượt chụp: một bản sao của mỗi ảnh đã loại dữ liệu vị trí và máy ảnh, cùng các hướng dẫn cố định.
+- Nhà cung cấp nhận được giống như mọi lượt chụp: một bản sao của mỗi ảnh đã loại dữ liệu vị trí và máy ảnh, các hướng dẫn cố định, ngôn ngữ của địa điểm và tên các loại của bạn.
 - **Các ảnh phòng đầy đủ bị xóa khi bạn đóng thẻ phòng** (Xong hoặc Hủy bỏ), trừ ảnh được giữ làm ảnh bìa. Mỗi nháp chỉ giữ ảnh cắt riêng của nó.
 - **Khi thẻ phòng mở, các ảnh của nó riêng tư đối với những người xem xét nó**: chủ sở hữu, quản trị viên và thành viên của địa điểm. Những người chỉ xem không thấy chúng trên trang của phòng hoặc hộp, trong tìm kiếm hoặc trên điện thoại của họ, và cũng không các mã thông báo chỉ đọc API, kết nối chỉ đọc MCP hoặc liên kết chia sẻ. Trong khi đang được xem xét, một ảnh phòng chưa từng là ảnh bìa của một hộp.
 - Để giữ các ảnh đầy đủ thay vào đó, một chủ sở hữu hoặc quản trị viên bật **Giữ ảnh phòng sau khi xem lại** trong **Cài đặt địa điểm → Chung**. Sau **Xong** chúng ở lại trên trang của phòng như ảnh thường, hiển thị cho mọi người thấy địa điểm.

@@ -4,7 +4,7 @@
  * Arabic, the content width, the sign-in pages' picker, and French, German and Italian screens.
  */
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signOut } from '@/api/auth';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, signedOutScenario } from '@/api/mock/fixtures';
@@ -20,6 +20,15 @@ function expectNoVisibleNativeSelect() {
   for (const select of document.querySelectorAll('select'))
     expect(select.closest('[aria-hidden="true"]'), 'a native <select> is visible').not.toBeNull();
 }
+
+// The day on which the sample TV was bought on 18 January 2025: its dates count from today.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-27T09:00:00.000Z'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('Settings → Me → Display', () => {
   it('picks the interface language from a searchable list of flags and own names', async () => {

@@ -59,6 +59,10 @@ msgstr "«{0}»"
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
 msgstr "«{clash}» è già un campo di questo tipo, di uno da cui eredita o di uno sotto di esso. Scegli un’altra chiave."
 
+#: src/components/things/pickers.tsx
+msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
+msgstr "«{typed}» non è ancora salvato. Sceglilo nell'elenco o svuota il campo."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -19466,6 +19470,11 @@ msgstr "Non ancora scaricato"
 msgid "Not encrypted"
 msgstr "Non cifrato"
 
+#: src/components/places/move-picker.tsx
+#: src/components/things/pickers.tsx
+msgid "Not every box is listed. Search by name to find the others."
+msgstr "Non sono elencate tutte le scatole. Cerca per nome per trovare le altre."
+
 #: src/components/notifications/settings/calendar.tsx
 msgid "Not fetched yet"
 msgstr "Non ancora recuperato"
@@ -31196,11 +31205,8 @@ msgstr "Sblocca {name}"
 #: src/components/places/unplaced-sort.tsx
 #: src/components/scan/session/summary.tsx
 #: src/components/scan/where-picker.tsx
-#: src/components/schedules/schedule-sheet.tsx
 #: src/components/sharelinks/list.tsx
 #: src/components/sharelinks/shared-view.tsx
-#: src/components/sheet/sheet-view.tsx
-#: src/components/things/pickers.tsx
 #: src/routes/_app/locations.new.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/s.$token.tsx
@@ -31270,6 +31276,7 @@ msgid "Until you enter a code from the new app, your current app keeps working. 
 msgstr "Finché non inserisci un codice della nuova app, l’app attuale continua a funzionare. Chiudi qui e non cambia nulla."
 
 #: src/components/places/contents-list.tsx
+#: src/components/places/labels.ts
 #: src/components/places/move-picker.tsx
 #: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx

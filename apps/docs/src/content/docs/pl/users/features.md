@@ -54,7 +54,8 @@ modułu.
 - **[Upuść, żeby dodać](/pl/users/photos-paperwork/)**: przeciągnij zdjęcia i pliki na stronę
   przedmiotu; zdjęcia trafiają do jego zdjęć, inne pliki do Dokumentów.
 - **[Zakupy](/pl/users/things/)**: kiedy i gdzie przedmiot został kupiony, cena, suma i podatek z
-  paragonu oraz jego paragony, edytowane ze strony przedmiotu.
+  paragonu oraz jego paragony, edytowane ze strony przedmiotu. Nowy sklep dodasz,
+  wpisując jego nazwę.
 - **[Twoja kolejność](/pl/users/locations/)**: ułóż miejsca wewnątrz miejsca i piętra lokalizacji
   w wybranej kolejności: przeciągnij je albo użyj strzałek w górę i w dół obok każdego z nich. Mapa
   układa piętra w tej kolejności.

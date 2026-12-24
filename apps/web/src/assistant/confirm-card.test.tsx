@@ -10,7 +10,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderUI } from '@/test/render';
 import { ConfirmCard, LayoutView } from './confirm-card';
@@ -173,6 +173,32 @@ describe('a card that changes a place’s icon', () => {
     expect(await screen.findByRole('img', { name: 'sofa' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'tv' })).toBeInTheDocument();
     expect(screen.getByText('Icon')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/lucide:/);
+  });
+
+  it('shows both as icons when it changed meanwhile', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        String(url).endsWith('/proposals/confirm')
+          ? Response.json({
+              results: [
+                {
+                  id: 'p2',
+                  status: 'conflict',
+                  conflict: { field: 'icon', before: 'lucide:tv', now: null, by: 'Bruce' },
+                },
+              ],
+            })
+          : new Response('{}', { status: 404 }),
+      ),
+    );
+    const { container, user } = await show('lucide:sofa');
+    await user.click(await screen.findByRole('button', { name: /^Confirm/ }));
+    const asked = (await screen.findByText('When you asked')).nextElementSibling as HTMLElement;
+    expect(within(asked).getByRole('img', { name: 'tv' })).toBeInTheDocument();
+    const now = screen.getByText('Now').nextElementSibling;
+    expect(now).toHaveTextContent("Use the kind's icon");
     expect(container.textContent).not.toMatch(/lucide:/);
   });
 

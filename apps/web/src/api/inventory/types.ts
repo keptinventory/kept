@@ -558,6 +558,7 @@ export type PlaceFoldsChange = { fold: string[]; open: string[] };
  */
 export type PathStep = {
   id: string;
+  /** '' for a box with no name yet: show a step through `usePlaceName`. */
   name: string;
   kind: 'place' | 'container';
   isUnplaced: boolean;

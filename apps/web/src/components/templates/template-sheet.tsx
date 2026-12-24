@@ -19,7 +19,12 @@ import { useErrorText } from '@/components/page';
 import { Sheet } from '@/components/places/sheet';
 import { numberText, parseNumber } from '@/components/things/form-model';
 import { useFieldLabel } from '@/components/things/names';
-import { RegistryPicker, TypePicker } from '@/components/things/pickers';
+import {
+  goToOpenName,
+  type OpenName,
+  RegistryPicker,
+  TypePicker,
+} from '@/components/things/pickers';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectItem } from '@/components/ui/select';
@@ -116,6 +121,8 @@ function TemplateForm({
   const [d, setD] = useState<Draft>(() => draftOf(template));
   const atOpen = useChosenAtOpen(d.locationIds);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // A brand typed and not picked: Save waits for it.
+  const [openBrand, setOpenBrand] = useState<OpenName>(null);
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
 
   // Shared only with locations of this account you administer (the policy).
@@ -189,7 +196,7 @@ function TemplateForm({
     for (const [key, n] of Object.entries(typedNumbers))
       if (Number.isNaN(n)) e[`custom.${key}`] = t`Enter a number.`;
     setErrors(e);
-    if (Object.keys(e).length === 0) save.mutate();
+    if (Object.keys(e).length === 0 && !openBrand) save.mutate();
   };
 
   const locationItems = shareable.map((l) => ({ id: l.id, name: locationName(l) }));
@@ -201,6 +208,7 @@ function TemplateForm({
       className="grid gap-3.5"
       onSubmit={(ev) => {
         ev.preventDefault();
+        if (openBrand) goToOpenName(ev.currentTarget);
         submit();
       }}
     >
@@ -225,6 +233,7 @@ function TemplateForm({
         label={t`Brand`}
         value={d.brandId}
         onChange={(brandId) => set({ brandId })}
+        onOpenName={setOpenBrand}
       />
       <div className="grid gap-3.5 md:grid-cols-2">
         <TextField

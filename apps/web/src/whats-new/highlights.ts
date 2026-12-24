@@ -86,12 +86,19 @@ export function headingVersion(line: string): string | null {
   return /^## (\d+\.\d+\.\d+)(?:\s+\(.*)?\s*$/.exec(line)?.[1] ?? null;
 }
 
+/** Where the version's heading is among the changelog's lines, a prerelease's (`## X.Y.Z-rc.1`)
+ * included; -1 without one. */
+export function headingIndex(lines: readonly string[], version: string): number {
+  const heading = `## ${version}`;
+  return lines.findIndex((l) => l.trimEnd() === heading || l.startsWith(`${heading} (`));
+}
+
 export type HighlightEntry = { text: string; icon: string | null; file: string | null };
 
 /** The version's highlights (as `highlightsOf`), each with the media named under it, if any. */
 export function highlightEntries(changelog: string, version: string): HighlightEntry[] {
   const lines = changelog.split(/\r?\n/);
-  const head = lines.findIndex((l) => headingVersion(l) === version);
+  const head = headingIndex(lines, version);
   if (head < 0) return [];
   const out: HighlightEntry[] = [];
   let inHighlights = false;

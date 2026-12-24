@@ -428,6 +428,8 @@ describe('TOOL_DEFS', () => {
     expect(ok({ fields: { name: 'Shelf A', kind: 'closet' } })).toBe(true);
     expect(ok({ fields: { icon: 'lucide:sofa' } })).toBe(true);
     expect(ok({ fields: { icon: null } })).toBe(true);
+    for (const icon of ['sofa', 'lucide:Sofa Bed', 'https://example.com/a.svg'])
+      expect(ok({ fields: { icon } })).toBe(false);
     expect(ok({ fields: { parent_id: null } })).toBe(true);
     expect(ok({ fields: { parent_id: 'K7D2QX', child_order: 'custom' } })).toBe(true);
     expect(ok({ fields: { custom: { width_cm: 80, colour: null } } })).toBe(true);

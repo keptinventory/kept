@@ -4,11 +4,13 @@
  * in ../paths.ts has a handler, the fixtures hold what the plan's T3 asks for, and the rules the
  * screens lean on (module off, a viewer's money, If-Match, undo, the agenda's counts) hold.
  */
+import { addDays, addMonthsClamped } from '@kept/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { undoApi } from '@/components/history/undo';
 import { type ApiError, isApiError } from '../../client';
-import { INV_IDS } from '../../inventory/mock/fixtures';
+import { INV_IDS, tvBoughtOn } from '../../inventory/mock/fixtures';
 import { inventoryApi } from '../../inventory/queries';
+import { cairo } from '../../mock/days';
 import { memberScenario, ownerScenario } from '../../mock/fixtures';
 import { createMockApi, type MockApi } from '../../mock/server';
 import { HOUSEHOLD_METHODS, householdPaths } from '../paths';
@@ -22,7 +24,10 @@ const use = (state = ownerScenario()) => {
   vi.stubGlobal('fetch', mock.fetch);
 };
 beforeEach(() => use());
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const fail = async (p: Promise<unknown>) => {
   const e = await p.catch((x: unknown) => x);
@@ -59,11 +64,12 @@ describe('the household mock', () => {
   it('the TV: two warranties, the longest first, and a claim in repair at the service centre', async () => {
     const w = await api.warranties(T.tv);
     expect(w.items.map((x) => x.provider)).toEqual(['B.TECH', 'Samsung']);
-    expect(w.items[0]?.effectiveEndsOn).toBe('2028-01-17');
+    const until = addDays(addMonthsClamped(tvBoughtOn(), 36), -1);
+    expect(w.items[0]?.effectiveEndsOn).toBe(until);
     expect(w.coverage).toEqual({
       longestId: H.warranty.tvStore,
-      boughtOn: '2025-01-18',
-      coveredUntil: '2028-01-17',
+      boughtOn: tvBoughtOn(),
+      coveredUntil: until,
     });
     const claims = await api.claims(T.tv);
     expect(claims.items[0]).toMatchObject({
@@ -76,6 +82,37 @@ describe('the household mock', () => {
     );
     const prefill = await api.claimPrefill(T.tv);
     expect(prefill.warrantyId).toBe(H.warranty.tvStore);
+  });
+
+  it.each([
+    '2026-12-24',
+    // The day after the TV's warranty and the extinguisher ran out while their dates were fixed.
+    '2027-01-18',
+    '2027-03-02',
+    // 22 days before 29 February, which the TV's purchase two years earlier can't fall on.
+    '2028-02-07',
+    '2030-07-15',
+  ])('the sample home looks the same on %s: nothing in it goes stale', async (day) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${day}T09:00:00.000Z`));
+    use();
+    const agenda = await api.agenda();
+    // The lent drill, the boiler, and the home insurance beside the TV.
+    expect(agenda.counts).toEqual({ overdue: 1, due: 1, expiring: 2 });
+    const of = (id: string) => agenda.items.find((i) => i.sourceId === id);
+    expect(of(T.extinguisher)).toMatchObject({ state: 'upcoming', dueOn: cairo(145) });
+    // The TV's warranty, its reminder and its purchase tell one story.
+    const maker = of(H.warranty.tvMaker);
+    expect(maker?.state).toBe('expiring');
+    const notices = await api.notifications();
+    const reminder = notices.items.find((n) => n.id === H.notification.tvWarranty)?.reminder;
+    expect(reminder?.dueOn).toBe(maker?.dueOn);
+    const tv = await inventoryApi.thing(T.tv);
+    const warranties = await api.warranties(T.tv);
+    expect(warranties.items.map((w) => w.startsOn)).toEqual([
+      tv.purchase?.purchasedOn,
+      tv.purchase?.purchasedOn,
+    ]);
   });
 
   it('a claim moves only along CLAIM_TRANSITIONS, and saves you the covered amount at no cost', async () => {

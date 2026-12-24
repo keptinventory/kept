@@ -46,7 +46,7 @@ import {
   ShieldCheckIcon,
 } from '@/components/icons';
 import { useErrorText } from '@/components/page';
-import { usePlaceKindName } from '@/components/places/labels';
+import { usePlaceKindName, usePlaceName } from '@/components/places/labels';
 import { useConditionLabels } from '@/components/things/labels';
 import {
   TypePicker,
@@ -495,7 +495,7 @@ const targetId = (w: MoveTarget) => ('placeId' in w ? w.placeId : w.containerId)
 
 /** A place or container of the location by its path, for a row whose where was edited. */
 function useWhereVal(locationId: string): (w: MoveTarget) => Val {
-  const { t } = useLingui();
+  const nameOf = usePlaceName();
   const places = usePlaces(locationId).data?.places ?? [];
   const things = useThings({ locationId, limit: 200 }).data?.pages.flatMap((p) => p.items) ?? [];
   const byId = new Map(places.map((p) => [p.id, p]));
@@ -505,7 +505,7 @@ function useWhereVal(locationId: string): (w: MoveTarget) => Val {
       return th
         ? {
             t: 'path',
-            v: [...th.path.map((s) => (s.isUnplaced ? t`Unplaced` : s.name)), th.name ?? ''],
+            v: [...th.path.map(nameOf), th.name ?? ''],
           }
         : { t: 'text', v: '' };
     }
@@ -1185,6 +1185,7 @@ export function ConfirmCard({
 function ConflictLine({ conflict, proposals }: { conflict: Conflict; proposals: Proposal[] }) {
   const refs = Object.assign({}, ...proposals.map((p) => p.refs ?? {})) as Proposal['refs'];
   const show = (v: unknown): Val => {
+    if (conflict.field === 'icon') return { t: 'icon', v: typeof v === 'string' ? v : null };
     if (typeof v === 'number') return { t: 'num', v };
     if (typeof v === 'string') {
       const r = refs[v];

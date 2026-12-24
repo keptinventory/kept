@@ -59,6 +59,10 @@ msgstr "« {0} »"
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
 msgstr "« {clash} » est déjà un champ de ce type, d’un type dont il hérite ou d’un type en dessous. Choisissez une autre clé."
 
+#: src/components/things/pickers.tsx
+msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
+msgstr "« {typed} » n'est pas encore enregistré. Choisissez-le dans la liste ou videz le champ."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -19466,6 +19470,11 @@ msgstr "Pas encore téléchargé"
 msgid "Not encrypted"
 msgstr "Non chiffré"
 
+#: src/components/places/move-picker.tsx
+#: src/components/things/pickers.tsx
+msgid "Not every box is listed. Search by name to find the others."
+msgstr "Toutes les boîtes ne sont pas affichées. Recherchez par nom pour trouver les autres."
+
 #: src/components/notifications/settings/calendar.tsx
 msgid "Not fetched yet"
 msgstr "Pas encore lu"
@@ -31196,11 +31205,8 @@ msgstr "Désépingler {name}"
 #: src/components/places/unplaced-sort.tsx
 #: src/components/scan/session/summary.tsx
 #: src/components/scan/where-picker.tsx
-#: src/components/schedules/schedule-sheet.tsx
 #: src/components/sharelinks/list.tsx
 #: src/components/sharelinks/shared-view.tsx
-#: src/components/sheet/sheet-view.tsx
-#: src/components/things/pickers.tsx
 #: src/routes/_app/locations.new.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/s.$token.tsx
@@ -31270,6 +31276,7 @@ msgid "Until you enter a code from the new app, your current app keeps working. 
 msgstr "Tant que vous n’avez pas saisi un code de la nouvelle application, l’application actuelle continue de fonctionner. Fermez ceci et rien ne change."
 
 #: src/components/places/contents-list.tsx
+#: src/components/places/labels.ts
 #: src/components/places/move-picker.tsx
 #: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx

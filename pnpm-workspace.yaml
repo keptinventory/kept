@@ -57,6 +57,14 @@ overrides:
   # loads it through Node 24's require of ESM) and keeps parse, isTraversal, SelectorType and
   # AttributeAction, all that svgo and css-select call.
   'css-what@<8.1.0': 8.1.0
+  # GHSA (Dependabot #98 to #103): domutils up to 4.0.2, patched in 4.1.0, no 3.x fix; 4.1.2 is
+  # the latest 4.1. Via htmlparser2 10.1.0 (html-to-text and mailparser, which read emails: only
+  # its parser is used, none of the affected functions), which passes domutils on unchanged, and
+  # css-select (svgo 4.1.0, the docs build). css-select 6 calls isTag, which domutils 4 no longer
+  # exports, so it moves to 7.0.0, the release made for domutils 4 and css-what 8, with the same
+  # three functions svgo calls. All ESM only, as css-what 8 above.
+  'domutils@<4.1.0': 4.1.2
+  'css-select@<7.0.0': 7.0.0
   # GHSA (Dependabot #94): parse5 7.0.0 to 8.1.0, patched in 8.1.1, no 7.x fix. 8.0.x via jsdom
   # (tests); 7.3.0 via hast-util-from-html (astro, the docs build), which calls parse and
   # parseFragment, both unchanged in 8.

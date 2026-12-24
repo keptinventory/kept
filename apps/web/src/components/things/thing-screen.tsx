@@ -24,6 +24,7 @@ import { ChevronStartIcon, LinkIcon, PencilIcon } from '@/components/icons';
 import { ErrorState, LinkButton, LoadingRows, Page, Pill } from '@/components/page';
 import { usePlaceTreeBeside } from '@/components/page-aside';
 import { usePlaceTree } from '@/components/places/api';
+import { usePlaceName } from '@/components/places/labels';
 import { PlacesPanel, PlaceTree } from '@/components/places/tree';
 import { ShareLinkSheet } from '@/components/sharelinks/share-sheet';
 import { SaveAsTemplateSheet } from '@/components/templates/template-sheet';
@@ -375,7 +376,8 @@ function Loaded({
       }
     : { to: '/loc/$id' as const, params: { id: locationAddress(location) } };
   const locationName = useLocationName();
-  const backName = parent ? parent.name : locationName(location);
+  const placeName = usePlaceName();
+  const backName = parent ? placeName(parent) : locationName(location);
   const tree = usePlaceTree(location.id);
   // 1.1: from 1280 px the location's places stay open beside the page, the nearest place marked;
   // narrower too, when the person chose Always beside (#505, usePlaceTreeBeside).
