@@ -1,6 +1,7 @@
 /**
  * #549 review: Enter in a pick list takes what was typed when it names a row, else the first real
  * row, and never the "Add “…”" row by accident. A typo in Brand plus Enter adds no brand.
+ * Picking a row closes the list.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
@@ -83,5 +84,47 @@ describe('Enter in the Brand picker', () => {
     await user.keyboard('Marantz');
     await user.click(screen.getByRole('option', { name: 'Add “Marantz”' }));
     expect(posts(fetch)).toHaveLength(1);
+  });
+});
+
+describe('picking from the Brand list', () => {
+  it('closes the list, and puts the whole name in the box', async () => {
+    const { user, onChange, box } = await renderBrand();
+    await user.click(box);
+    await user.keyboard('bo');
+    await user.click(screen.getByRole('option', { name: 'Bosch' }));
+    expect(onChange).toHaveBeenLastCalledWith('b1');
+    expect(box).toHaveValue('Bosch');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    // Another one, from the box that has a choice.
+    await user.clear(box);
+    await user.keyboard('sam');
+    await user.click(screen.getByRole('option', { name: 'Samsung' }));
+    expect(box).toHaveValue('Samsung');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('puts the name back when the one already chosen is picked again', async () => {
+    const { user, onChange, box } = await renderBrand();
+    await user.click(box);
+    await user.keyboard('bo');
+    await user.click(screen.getByRole('option', { name: 'Bosch' }));
+    await user.clear(box);
+    await user.keyboard('bo');
+    await user.click(screen.getByRole('option', { name: 'Bosch' }));
+    expect(onChange).toHaveBeenLastCalledWith('b1');
+    expect(box).toHaveValue('Bosch');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('emptying the box takes the choice away', async () => {
+    const { user, onChange, box } = await renderBrand();
+    await user.click(box);
+    await user.keyboard('bo');
+    await user.click(screen.getByRole('option', { name: 'Bosch' }));
+    await user.clear(box);
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(box).toHaveValue('');
   });
 });
