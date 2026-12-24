@@ -292,10 +292,22 @@ export function UploadButton({
   const takes = camera && !TRY && !!window.matchMedia?.('(pointer: coarse)').matches;
   const upload = (files: FileList | null) => void run(Array.from(files ?? []), target);
   const Icon = takes ? GalleryIcon : CameraIcon;
+  const pick = (
+    <FileTrigger
+      {...(accept ? { acceptedFileTypes: accept } : {})}
+      allowsMultiple
+      onSelect={upload}
+    >
+      <Button variant={variant} size="small" isPending={progress !== null}>
+        <Icon className="size-4" />
+        {label}
+      </Button>
+    </FileTrigger>
+  );
   return (
     <div className="grid gap-1.5">
-      <div className="flex flex-wrap gap-2">
-        {takes ? (
+      {takes ? (
+        <div className="flex flex-wrap gap-2">
           <FileTrigger
             acceptedFileTypes={['image/*']}
             defaultCamera="environment"
@@ -306,18 +318,11 @@ export function UploadButton({
               <Trans>Take a photo</Trans>
             </Button>
           </FileTrigger>
-        ) : null}
-        <FileTrigger
-          {...(accept ? { acceptedFileTypes: accept } : {})}
-          allowsMultiple
-          onSelect={upload}
-        >
-          <Button variant={variant} size="small" isPending={progress !== null}>
-            <Icon className="size-4" />
-            {label}
-          </Button>
-        </FileTrigger>
-      </div>
+          {pick}
+        </div>
+      ) : (
+        pick
+      )}
       {progress !== null ? <UploadProgress progress={progress} /> : null}
     </div>
   );
