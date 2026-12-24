@@ -121,7 +121,6 @@ describe('a thing’s purchase', () => {
     await user.type(shop, 'Amazon');
     await user.click(await screen.findByRole('option', { name: 'Amazon.eg' }));
     await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
-    await user.tab();
     await user.click(within(sheet).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(mock.lastCall('PATCH', TV_PURCHASE)).toBeDefined());
     const body = mock.lastCall('PATCH', TV_PURCHASE)?.body as UpdatePurchaseBody;
