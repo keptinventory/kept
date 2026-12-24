@@ -18,6 +18,8 @@ by its name; leave the name empty to show its kind again. Members name the files
 owners and admins any file. A car's papers, a home's lease and a room's manuals are named the
 same way.
 
+- **On a phone or a tablet:** **Take a photo**, under the photo on a thing's page, opens the
+  camera. **Add a photo** chooses from the photos already there.
 - **Drop to add:** drag photos and files from your computer onto a thing's page. While you drag,
   the page says where they go: photos to its photos, as **Add a photo** does, and every other
   file under Paperwork as a Document that keeps its own name, as **Add a file** does. The same

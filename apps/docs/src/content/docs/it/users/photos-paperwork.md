@@ -19,6 +19,8 @@ nome ai file che hanno aggiunto, i proprietari e gli amministratori a qualsiasi 
 di un'auto, il contratto d'affitto di una casa e i manuali di una stanza sono nominati allo stesso
 modo.
 
+- **Sul telefono o sul tablet:** **Scatta una foto**, sotto la foto nella pagina di un oggetto,
+  apre la fotocamera. **Aggiungi una foto** sceglie tra quelle già sul dispositivo.
 - **Rilascia per aggiungere:** trascina foto e file dal computer sulla pagina di un oggetto. Mentre
   trascini, la pagina dice dove vanno: le foto tra le sue foto, come **Aggiungi una foto**, e ogni
   altro file in Documenti come Documento con il suo nome, come **Aggiungi un file**. Valgono gli

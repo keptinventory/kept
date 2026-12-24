@@ -126,6 +126,7 @@ export function PhotoCarousel({ className }: { className?: string }) {
             subject={{ thingId: thing.id }}
             attachAs="photo"
             accept={['image/*']}
+            camera
             label={photos.length ? t`Add a photo` : t`Add the first photo`}
             onUploaded={() => void refresh()}
           />

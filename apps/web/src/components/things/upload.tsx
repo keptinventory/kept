@@ -26,11 +26,12 @@ import type {
   FileClass,
   FileView,
 } from '@/api/inventory/types';
-import { CameraIcon } from '@/components/icons';
+import { CameraIcon, GalleryIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
 import { Button, type ButtonVariant } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { sha256Hex } from '@/lib/sha256';
+import { TRY } from '@/try/flag';
 
 export function fileClassOf(mime: string): FileClass {
   if (mime.startsWith('image/')) return 'photo';
@@ -270,30 +271,53 @@ export function UploadProgress({ progress }: { progress: number }) {
   );
 }
 
-/** A button that picks files and uploads each one, with a progress bar while it runs. */
+/**
+ * A button that picks files and uploads each one, with a progress bar while it runs. With `camera`
+ * a second one opens the phone's camera (#724), on a touch screen only: a computer's browser
+ * ignores that, and it would be the same button twice.
+ */
 export function UploadButton({
   label,
   accept,
   variant = 'secondary',
+  camera = false,
   ...target
 }: UploadTarget & {
   label: string;
   accept?: string[];
   variant?: ButtonVariant;
+  camera?: boolean;
 }) {
   const { progress, run } = useUploader();
+  const takes = camera && !TRY && !!window.matchMedia?.('(pointer: coarse)').matches;
+  const upload = (files: FileList | null) => void run(Array.from(files ?? []), target);
+  const Icon = takes ? GalleryIcon : CameraIcon;
   return (
     <div className="grid gap-1.5">
-      <FileTrigger
-        {...(accept ? { acceptedFileTypes: accept } : {})}
-        allowsMultiple
-        onSelect={(files) => void run(Array.from(files ?? []), target)}
-      >
-        <Button variant={variant} size="small" isPending={progress !== null}>
-          <CameraIcon className="size-4" />
-          {label}
-        </Button>
-      </FileTrigger>
+      <div className="flex flex-wrap gap-2">
+        {takes ? (
+          <FileTrigger
+            acceptedFileTypes={['image/*']}
+            defaultCamera="environment"
+            onSelect={upload}
+          >
+            <Button variant={variant} size="small" isPending={progress !== null}>
+              <CameraIcon className="size-4" />
+              <Trans>Take a photo</Trans>
+            </Button>
+          </FileTrigger>
+        ) : null}
+        <FileTrigger
+          {...(accept ? { acceptedFileTypes: accept } : {})}
+          allowsMultiple
+          onSelect={upload}
+        >
+          <Button variant={variant} size="small" isPending={progress !== null}>
+            <Icon className="size-4" />
+            {label}
+          </Button>
+        </FileTrigger>
+      </div>
       {progress !== null ? <UploadProgress progress={progress} /> : null}
     </div>
   );

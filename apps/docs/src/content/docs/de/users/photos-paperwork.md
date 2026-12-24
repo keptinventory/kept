@@ -18,6 +18,8 @@ an seinem Namen; lass das Namensfeld leer, um seine Art erneut anzuzeigen. Mitgl
 hingefügt haben, Besitzer und Administratoren jede Datei. Die Papiere eines Autos, der Mietvertrag eines Hauses und
 die Handbücher eines Zimmers werden gleich benannt.
 
+- **Auf dem Handy oder Tablet:** **Foto aufnehmen** unter dem Foto auf der Seite eines Gegenstands
+  öffnet die Kamera. **Foto hinzufügen** wählt aus den Fotos, die schon auf dem Gerät sind.
 - **Ablegen zum Hinzufügen:** ziehe Fotos und Dateien von deinem Computer auf die Seite eines
   Gegenstands. Während du ziehst, zeigt die Seite, wohin sie kommen: Fotos zu seinen Fotos, wie
   bei **Foto hinzufügen**, und jede andere Datei in die Unterlagen als Dokument mit ihrem eigenen
