@@ -97,6 +97,8 @@ export function ClaimSheet({
           markJustPrinted([code, primary]);
           void qc.invalidateQueries({ queryKey: inventoryKeys.things.all });
           void qc.invalidateQueries({ queryKey: inventoryKeys.places.all });
+          // The phone's copy hears of it now: what has this label leaves "Print pending labels".
+          onQueued?.();
           toast({ title: t`Label claimed for ${label}`, tone: 'ok' });
           if (onClaimed) onClaimed({ label, queued: false });
           else onOpen({ kind: r.target.kind, id: r.target.id, locationId });
