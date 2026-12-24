@@ -209,7 +209,11 @@ export function RegistryPicker({
       items={canAdd ? [...items, { id: ADD, label: t`Add “${typed}”`, synthetic: true }] : items}
       selectedKey={value}
       inputValue={input}
-      onInputChange={setInput}
+      onInputChange={(text) => {
+        setInput(text);
+        // Emptying the box takes the choice away: React Aria leaves that to us here.
+        if (text === '' && value) onChange(null);
+      }}
       onSelectionChange={(k) => {
         if (k === ADD) {
           add.mutate(typed);

@@ -116,4 +116,15 @@ describe('picking from the Brand list', () => {
     expect(box).toHaveValue('Bosch');
     expect(screen.queryByRole('listbox')).toBeNull();
   });
+
+  it('emptying the box takes the choice away', async () => {
+    const { user, onChange, box } = await renderBrand();
+    await user.click(box);
+    await user.keyboard('bo');
+    await user.click(screen.getByRole('option', { name: 'Bosch' }));
+    await user.clear(box);
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    expect(box).toHaveValue('');
+  });
 });
