@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
+import { convert } from 'html-to-text';
+import { simpleParser } from 'mailparser';
 import sharp from 'sharp';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
 import { type TestFiles, testFiles } from '../../test/files.js';
@@ -11,7 +13,7 @@ import type { Keyring, MasterKey } from '../crypto/envelope.js';
 import { fixedSecretKeys } from '../crypto/keyring.js';
 import type { MailboxConfig } from './config.js';
 import { type MailInDeps, runMailIn } from './poll.js';
-import { isRtl, MAX_HTML_DEPTH, nestedTooDeep, readMail } from './read.js';
+import { isRtl, MAX_HTML, MAX_HTML_DEPTH, MAX_TEXT, nestedTooDeep, readMail } from './read.js';
 import {
   imapSource,
   type MailErrorCode,
@@ -19,6 +21,13 @@ import {
   type MailSource,
   MailSourceError,
 } from './source.js';
+
+// The real ones, watched: what is asked of them, and for which mail.
+vi.mock('html-to-text', { spy: true });
+vi.mock('mailparser', async (original) => {
+  const real = await original<typeof import('mailparser')>();
+  return { ...real, simpleParser: vi.fn(real.simpleParser) };
+});
 
 // Email-in (1.4) through the front door and the job: a location's admins connect a
 // mailbox (the password sealed, never answered, never audited); the `mail-in` job reads only mail
@@ -538,6 +547,59 @@ describe('reading a message', () => {
     expect(nestedTooDeep('<div>'.repeat(many))).toBe(true);
   });
 
+  it('sees the nesting of elements a page may leave unclosed', async () => {
+    // The mail library's own check leaves both of these out, and they do nest in each other.
+    const nested = `${'<li><p>'.repeat(MAX_HTML_DEPTH)}Total: 250 EGP for two items, thank you.`;
+    expect(nestedTooDeep(nested)).toBe(true);
+    vi.mocked(convert).mockClear();
+    expect((await readMail(eml({ html: nested }))).body).toBeNull();
+    expect(convert).not.toHaveBeenCalled();
+  });
+
+  it('reads a long HTML mail up to the limit, and hands on no more than that', async () => {
+    const line = '<p>Total: 250 EGP for two items, thank you.</p>';
+    vi.mocked(convert).mockClear();
+    const mail = await readMail(eml({ html: line.repeat((2 * MAX_HTML) / line.length) }));
+    expect(mail.body?.[0]).toEqual({
+      text: 'Total: 250 EGP for two items, thank you.',
+      rtl: false,
+    });
+    expect(vi.mocked(convert).mock.calls.map(([html]) => html.length)).toEqual([MAX_HTML]);
+  });
+
+  it('keeps the text of quotes and lists small, however deep they are', async () => {
+    const lines = 'Total: 250 EGP<br>'.repeat(500);
+    for (const open of ['<blockquote>', '<ul><li>', '<ol><li>']) {
+      vi.mocked(convert).mockClear();
+      const mail = await readMail(eml({ html: `${open.repeat(300)}${lines}` }));
+      expect(mail.body?.[0]?.text).toMatch(/^Total: 250 EGP\nTotal: 250 EGP/);
+      const made = vi.mocked(convert).mock.results[0]?.value as string;
+      expect(made.length).toBeLessThan(lines.length);
+      expect(made.length).toBeLessThan(MAX_TEXT);
+    }
+  });
+
+  it('keeps an HTML receipt beside a text part, and the better one of two alternatives', async () => {
+    const receipt = '<p>Total: 250 EGP for two items, thank you.</p>';
+    const total = { text: 'Total: 250 EGP for two items, thank you.', rtl: false };
+    const footer = 'You receive this because you are on the list of the shop.';
+    const alternative = (m: { text: string; html: string }) =>
+      Buffer.from(eml(m).toString().replace('multipart/mixed', 'multipart/alternative'));
+    // Two parts of one mail: both are kept.
+    expect((await readMail(eml({ text: footer, html: receipt }))).body).toEqual([
+      { text: footer, rtl: false },
+      total,
+    ]);
+    // The same said twice: the text, once.
+    expect((await readMail(alternative({ text: total.text, html: receipt }))).body).toEqual([
+      total,
+    ]);
+    // A text that says nothing: the HTML.
+    expect((await readMail(alternative({ text: 'See the HTML.', html: receipt }))).body).toEqual([
+      total,
+    ]);
+  });
+
   it('looks at nothing but who, when and what about from a sender left out', async () => {
     const raw = eml({
       from: 'someone@else.example',
@@ -554,6 +616,13 @@ describe('reading a message', () => {
     });
     expect((await readMail(raw, ['someone@else.example'])).files).toHaveLength(1);
     expect((await readMail(raw)).files).toHaveLength(1);
+    // Nor is its HTML turned into text on the way, by Kept or by the mail library.
+    const html = eml({ from: 'someone@else.example', html: '<p>Total: 250 EGP, thank you.</p>' });
+    vi.mocked(convert).mockClear();
+    vi.mocked(simpleParser).mockClear();
+    await readMail(html, ['orders@shop.example']);
+    expect(convert).not.toHaveBeenCalled();
+    expect(vi.mocked(simpleParser).mock.calls[0]?.[1]).toMatchObject({ skipHtmlToText: true });
   });
 });
 
