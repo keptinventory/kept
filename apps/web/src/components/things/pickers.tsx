@@ -152,10 +152,19 @@ const ADD = '__add__';
 const sameName = (a: string, b: string) =>
   a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'base' }) === 0;
 
+/** The account's shop of that name, or a new one. Looked for first: the picker lists only 200. */
+async function shopByName(accountId: string, name: string) {
+  const { items } = await inventoryApi.registry('vendors', accountId, { q: name, limit: 200 });
+  const item =
+    items.find((v) => sameName(v.name, name)) ??
+    (await inventoryApi.createRegistry('vendors', accountId, { name, kind: 'store' })).item;
+  return { item };
+}
+
 /**
- * A brand or shop of the account. With `addIn` (a location you edit things in), a brand that
- * isn't there yet can be typed: "Add “…”" finds or makes it (POST /locations/:id/brands, #349),
- * as capture and the assistant do, and picks it.
+ * A brand or shop of the account. With `addIn` (a location you edit things in), one that isn't
+ * there yet can be typed: "Add “…”" finds or makes it, as capture and the assistant do, and picks
+ * it (a brand by POST /locations/:id/brands, #349).
  */
 export function RegistryPicker({
   kind,
@@ -187,10 +196,12 @@ export function RegistryPicker({
   // The chosen name fills the box once it is known, and again when the value changes.
   useEffect(() => setInput(chosen), [chosen]);
   const typed = input.trim();
-  const canAdd =
-    kind === 'brands' && !!addIn && typed !== '' && !items.some((i) => sameName(i.label, typed));
+  const canAdd = !!addIn && typed !== '' && !items.some((i) => sameName(i.label, typed));
   const add = useMutation({
-    mutationFn: (name: string) => inventoryApi.brandByName(addIn as string, name),
+    mutationFn: (name: string): Promise<{ item: { id: string; name: string } }> =>
+      kind === 'brands'
+        ? inventoryApi.brandByName(addIn as string, name)
+        : shopByName(accountId, name),
     onSuccess: ({ item }) => {
       qc.setQueryData(['registry', kind, accountId, { limit: 200 }], (old: typeof q.data) =>
         old && !old.items.some((x) => x.id === item.id)
@@ -224,6 +235,10 @@ export function RegistryPicker({
         const picked = items.find((i) => i.id === k);
         if (picked) setInput(picked.label);
         onChange(k ? String(k) : null);
+      }}
+      onBlur={() => {
+        // A name typed but never added isn't saved: don't leave it there looking as if it were.
+        if (!value && !add.isPending) setInput('');
       }}
       isDisabled={add.isPending}
       placeholder={kind === 'brands' ? t`Search brands` : t`Search shops`}

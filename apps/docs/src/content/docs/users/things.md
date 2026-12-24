@@ -39,7 +39,8 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
 - **Purchase**: when and where it was bought, how the receipt names it, the price of one, the
   receipt's total and tax, and notes. Members and above change any of it with **Edit** beside it,
   also while the thing itself is being edited, or **Add the purchase** when there is none (where
-  the Money module is on). Prices need the Money module and someone who may see them. A purchase
+  the Money module is on). For a shop that isn't in the list, type its name and choose
+  **Add “…”**. Prices need the Money module and someone who may see them. A purchase
   can hold several things, as one receipt does: its date and shop are the same for all of them,
   and the sheet says so. **Remove** deletes a purchase that is this thing's alone, receipts and
   all, or takes the thing off a receipt it shares. A purchase kept in another location (the thing

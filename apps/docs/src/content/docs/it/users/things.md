@@ -41,7 +41,7 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
 - **Acquisto**: quando e dove è stato acquistato, come lo chiama la ricevuta, il prezzo di uno, il
   totale e l'imposta della ricevuta, e le note. I membri e quelli con ruolo superiore possono modificare qualsiasi aspetto con **Modifica** accanto ad esso,
   inoltre mentre l'oggetto stesso sta venendo modificato, o **Aggiungi l'acquisto** quando non esiste nessuno (dove il
-  modulo denaro è attivo). I prezzi necessitano del modulo denaro e di qualcuno che possa vederli. Un acquisto
+  modulo denaro è attivo). Se un negozio non è nell'elenco, digita il suo nome e scegli **Aggiungi “…”**. I prezzi necessitano del modulo denaro e di qualcuno che possa vederli. Un acquisto
   può contenere diversi oggetti, così come fa una ricevuta: la data e il negozio sono gli stessi per tutti,
   e il foglio lo afferma. **Rimuovi** elimina un acquisto che appartiene esclusivamente a questo oggetto, ricevute incluse,
   oppure toglie l'oggetto da una ricevuta condivisa. Un acquisto conservato in un altro luogo (l'oggetto

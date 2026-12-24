@@ -438,6 +438,7 @@ export function CreateThingSheet({
               label={t`Shop`}
               value={vendorId}
               onChange={setVendorId}
+              addIn={where.locationId}
             />
             <div className="grid gap-3 md:grid-cols-[1fr_10rem]">
               <TextField
