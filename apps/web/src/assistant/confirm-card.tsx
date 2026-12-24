@@ -26,13 +26,13 @@
 import { type Condition, formatBox, formatRoomSide } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
 import { Checkbox, Input, Label, TextField } from 'react-aria-components';
 import { assistantApi, assistantKeys } from '@/api/assistant/queries';
 import type { ConfirmItem, ConfirmResult, Proposal } from '@/api/assistant/types';
-import { usePlaces, useThings } from '@/api/inventory/queries';
+import { inventoryApi, inventoryKeys, usePlaces } from '@/api/inventory/queries';
 import type { MoveTarget } from '@/api/inventory/types';
 import { useLocation } from '@/api/queries';
 import { useMoney } from '@/components/ai/labels';
@@ -493,22 +493,25 @@ const startEdit = (row: CardRow, open: boolean): Edit => ({
 
 const targetId = (w: MoveTarget) => ('placeId' in w ? w.placeId : w.containerId);
 
-/** A place or container of the location by its path, for a row whose where was edited. */
-function useWhereVal(locationId: string): (w: MoveTarget) => Val {
+/**
+ * A place or container of the location by its path, for a row whose where was edited. The box is
+ * read by its id: the picker offers more of them than any one list holds.
+ */
+function useWhereVal(locationId: string, where: MoveTarget | undefined): (w: MoveTarget) => Val {
   const nameOf = usePlaceName();
   const places = usePlaces(locationId).data?.places ?? [];
-  const things = useThings({ locationId, limit: 200 }).data?.pages.flatMap((p) => p.items) ?? [];
+  const boxId = where && 'containerId' in where ? where.containerId : '';
+  const box = useQuery({
+    queryKey: inventoryKeys.things.detail(boxId),
+    queryFn: () => inventoryApi.thing(boxId),
+    enabled: !!boxId,
+  }).data;
   const byId = new Map(places.map((p) => [p.id, p]));
   return (w) => {
-    if ('containerId' in w) {
-      const th = things.find((x) => x.id === w.containerId);
-      return th
-        ? {
-            t: 'path',
-            v: [...th.path.map(nameOf), th.name ?? ''],
-          }
-        : { t: 'text', v: '' };
-    }
+    if ('containerId' in w)
+      return box?.id === w.containerId
+        ? { t: 'path', v: [...box.path, { name: box.name }].map(nameOf) }
+        : { t: 'text', v: '…' };
     const at = byId.get(w.placeId);
     if (at?.isUnplaced) return { t: 'unplaced' };
     const path: string[] = [];
@@ -675,7 +678,7 @@ function FieldList({ row, fields }: { row: CardRow; fields: readonly Field[] }) 
 
 /** An add row's fields with the person's edits in place of what was proposed. */
 function EditedFieldList({ row, edit }: { row: CardRow; edit: Edit }) {
-  const whereVal = useWhereVal(row.locationId);
+  const whereVal = useWhereVal(row.locationId, edit.where);
   const location = useLocation(row.locationId).data;
   const types = useTypeOptions(useLocationAccountId(location));
   const name = (id: string) => types.options.find((o) => o.id === id)?.label ?? '';

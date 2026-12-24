@@ -455,6 +455,50 @@ describe('the confirmation card', () => {
     ]);
   });
 
+  it('says which box a row goes in, however many other things the location has', async () => {
+    const state = ownerScenario();
+    const box = state.inventory.things.find((x) => x.id === INV_IDS.thing.box3);
+    if (!box) throw new Error('no Box 3 in the fixtures');
+    const id = (n: number) => `01926f00-0000-7000-8000-0000000d${String(n).padStart(4, '0')}`;
+    const inGarage = { locationId: INV_IDS.loc.garage, placeId: INV_IDS.place.shelves };
+    state.inventory.things.push(
+      ...Array.from({ length: 200 }, (_, i) => ({
+        ...box,
+        ...inGarage,
+        id: id(i),
+        shortCode: null,
+        name: `Bolt ${i + 1}`,
+        isContainer: false,
+      })),
+      { ...box, ...inGarage, id: id(900), shortCode: null, name: 'Winter tyres crate' },
+    );
+    const { user, mock } = await renderApp(GARAGE, { state });
+    const list = assistantMock(mock.state).proposals.find((p) => p.id === A.proposal.list);
+    if (!list) throw new Error('no list fixture');
+    list.args = { ...list.args, items: [{ name: 'Drill' }, { name: 'Torch' }] };
+    await assistantButton();
+    act(() => showThread(A.thread.list));
+    const card = await within(await sheet()).findByRole('group', {
+      name: 'Changes for you to confirm, drawn by Kept',
+    });
+    const all = within(card).getByRole('combobox', { name: 'Put all in…' });
+    // Typed again until the location's boxes have loaded.
+    await waitFor(
+      async () => {
+        await user.clear(all);
+        await user.type(all, 'Winter');
+        expect(screen.getByRole('option', { name: /Winter tyres crate/ })).toBeInTheDocument();
+      },
+      { timeout: 8000 },
+    );
+    await user.click(screen.getByRole('option', { name: /Winter tyres crate/ }));
+    // Both rows say it: the shelf, then the box.
+    await waitFor(() =>
+      expect(within(card).getAllByText('Winter tyres crate', { selector: 'bdi' })).toHaveLength(2),
+    );
+    expect(within(card).getAllByText('Shelves', { selector: 'bdi' })).toHaveLength(2);
+  }, 20_000);
+
   it('defaults a 30-row card to all ticked, narrows it, and locks at zero', async () => {
     const { user, mock } = await renderApp(GARAGE);
     const list = assistantMock(mock.state).proposals.find((p) => p.id === A.proposal.list);

@@ -13,6 +13,7 @@ import { readFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { LAN_INSTANCE } from './instances';
+import { sheetLeftHistory } from './sheets';
 
 const LAN = `http://${LAN_INSTANCE.publicHost}:${LAN_INSTANCE.port}`;
 const BY_IP = `http://127.0.0.1:${LAN_INSTANCE.port}`;
@@ -63,6 +64,22 @@ async function getJson(page: Page, path: string): Promise<unknown> {
     if (!res.ok) throw new Error(`${url}: ${res.status}`);
     return res.json();
   }, path);
+}
+
+/** Sets one of the person's hints: a test starts from one not dismissed, run again too. */
+async function setHint(page: Page, key: string, dismissed: boolean): Promise<void> {
+  await page.evaluate(
+    async ([k, d]) => {
+      const res = await fetch(`/api/v1/me/hints/${k}`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ dismissed: d }),
+      });
+      if (!res.ok) throw new Error(`set ${k}: ${res.status}`);
+    },
+    [key, dismissed] as const,
+  );
 }
 
 /** The seed's Home, by its id. */
@@ -195,15 +212,7 @@ for (const size of ['phone', 'desktop'] as const) {
       // The dismissal is the person's (the http_banner hint), and both sizes sign in as the same
       // person: start each run with the banner not dismissed.
       await page.goto('/');
-      await page.evaluate(async () => {
-        const res = await fetch('/api/v1/me/hints/http_banner', {
-          method: 'PUT',
-          credentials: 'include',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ dismissed: false }),
-        });
-        if (!res.ok) throw new Error(`reset http_banner: ${res.status}`);
-      });
+      await setHint(page, 'http_banner', false);
       await page.reload();
       await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
       const banner = page.getByRole('status').filter({ hasText: 'need HTTPS' });
@@ -225,9 +234,14 @@ for (const size of ['phone', 'desktop'] as const) {
       await other.close();
     });
 
-    test('a thing added with a photo has the photo; a PDF attached is listed', async ({ page }) => {
+    // Run again after a failure, the first run's webcam is still there, with its PDF.
+    const webcam = (retry: number) => `HD webcam (${size}${retry ? `, run ${retry + 1}` : ''})`;
+
+    test('a thing added with a photo has the photo; a PDF attached is listed', async ({
+      page,
+    }, info) => {
       await page.goto('/');
-      const name = `HD webcam (${size})`;
+      const name = webcam(info.retry);
       await page.goto(`/loc/${await homeId(page)}`);
       await page
         .getByRole('region', { name: 'Add here' })
@@ -267,13 +281,12 @@ for (const size of ['phone', 'desktop'] as const) {
       await expect(toast(page, /Couldn't upload/)).toHaveCount(0);
     });
 
-    test("Copy link copies the thing's address", async ({ page }) => {
+    test("Copy link copies the thing's address", async ({ page }, info) => {
       await page.goto('/');
-      const id = await thingId(page, `HD webcam (${size})`);
+      const name = webcam(info.retry);
+      const id = await thingId(page, name);
       await page.goto(`/t/${id}`);
-      await expect(
-        page.getByRole('heading', { name: `HD webcam (${size})`, level: 1 }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
       // Read what the page copies, and keep it off this machine's clipboard.
       await page.evaluate(() => {
         const w = window as unknown as { copied: string[] };
@@ -298,6 +311,10 @@ for (const size of ['phone', 'desktop'] as const) {
 
     test('Get started: "Staying on my home network" completes the HTTPS step', async ({ page }) => {
       await page.goto('/');
+      if (size === 'phone') {
+        await setHint(page, 'checklist.home_network', false);
+        await page.reload();
+      }
       const started = page.getByRole('region', { name: 'Get started' });
       await expect(started).toBeVisible();
       await started.getByRole('button', { name: /^Get started/ }).click();
@@ -345,10 +362,9 @@ for (const size of ['phone', 'desktop'] as const) {
       await sheet.getByRole('button', { name: 'Make token' }).click();
       await expect(sheet.getByText(/kept admin token create/)).toBeVisible();
       await expect(sheet.getByText(HTTPS_NEEDED, { exact: false })).toBeVisible();
-      // The sheet goes back in history as it closes; wait for that before going elsewhere.
       await page.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
-      await expect(page).toHaveURL(/\/settings\/connections/);
+      await sheetLeftHistory(page);
 
       // Backup settings: said up front, and Save stays off.
       await page.goto('/admin/backups');
@@ -370,6 +386,7 @@ for (const size of ['phone', 'desktop'] as const) {
       await expect(kit.getByText(HTTPS_NEEDED)).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(kit).toHaveCount(0);
+      await sheetLeftHistory(page);
 
       // Passkeys: the browser offers none on a plain-HTTP address, and the page says why.
       await page.goto('/settings');

@@ -27718,6 +27718,7 @@ msgstr "Togliere {title} dal trasloco?"
 #: src/components/capture/capture-screen.tsx
 #: src/components/capture/file-fallback.tsx
 #: src/components/places/cover.tsx
+#: src/components/things/upload.tsx
 #: src/map/floor-plan/start-sheet.tsx
 msgid "Take a photo"
 msgstr "Scatta una foto"

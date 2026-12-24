@@ -19,6 +19,8 @@ po nazwie; zostaw nazwę pustą, żeby znowu pokazywać rodzaj. Członkowie nada
 sami dodali, właściciele i administratorzy – każdemu plikowi. Dokumenty samochodu, umowę najmu domu
 i instrukcje w pomieszczeniu nazywasz tak samo.
 
+- **Na telefonie lub tablecie:** **Zrób zdjęcie**, pod zdjęciem na stronie przedmiotu, otwiera
+  aparat. **Dodaj zdjęcie** wybiera spośród zdjęć, które już są na urządzeniu.
 - **Upuść, aby dodać:** przeciągnij zdjęcia i pliki z komputera na stronę przedmiotu. Podczas
   przeciągania strona mówi, dokąd trafią: zdjęcia do zdjęć przedmiotu, tak jak przy **Dodaj
   zdjęcie**, a każdy inny plik do Dokumentów jako Dokument z zachowaną nazwą, tak jak przy **Dodaj
