@@ -279,8 +279,9 @@ describe('scan outcomes, online', () => {
   });
 
   it('a blank label is claimed as a new box here, and opens it', async () => {
+    const onQueued = vi.fn();
     const store = await serverHomeOnPhone();
-    const { user, onOpen } = await renderScan({ store });
+    const { user, onOpen } = await renderScan({ store, onQueued });
     await scan(BLANK_CODES[0]);
     expect(await screen.findByRole('heading', { name: 'Claim this label' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /New box here/ }));
@@ -296,6 +297,8 @@ describe('scan outcomes, online', () => {
       shortCode: BLANK_CODES[0],
       isContainer: true,
     });
+    // The phone syncs at once, so the label's thing leaves "Print pending labels".
+    expect(onQueued).toHaveBeenCalledTimes(1);
   });
 
   it('a claim another phone won first names the other box', async () => {

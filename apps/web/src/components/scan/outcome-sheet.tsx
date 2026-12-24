@@ -100,6 +100,7 @@ export type AnswerProps = {
   onOpen: (target: ScanTarget) => void;
   onAgain: () => void;
   onDone: () => void;
+  /** An op was queued, or a label claimed online: sync now. */
   onQueued?: () => void;
   /** A blank label scanned from a place's "Add a label" (#329): that place is offered first. */
   forPlace?: string | undefined;
