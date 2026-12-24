@@ -42,13 +42,13 @@ Lorsque la pièce est dessinée sur la [carte du lieu](/fr/users/location-map/),
 
 ## Quel est le coût
 
-Chaque photo correspond à une lecture IA, et une capture de plusieurs photos ajoute un appel texte court supplémentaire qui fusionne ce que les photos ont en commun. Avant d'envoyer, le plateau montre une borne supérieure, telle que *« Environ 3 photos, jusqu'à ~31 000 jetons, Groq »* : la photo, les instructions et la plus longue réponse autorisée par Kept, pour chaque photo ; une réponse plus courte coûte moins cher. Un modèle qui réfléchit avant de répondre facture sa réflexion en supplément.
+Chaque photo correspond à une lecture IA, et une capture de plusieurs photos ajoute un appel texte court supplémentaire qui fusionne ce que les photos ont en commun. Avant d'envoyer, le plateau montre une borne supérieure, telle que *« Environ 3 photos, jusqu'à ~38 000 jetons, Groq »* : la photo, les instructions et la plus longue réponse autorisée par Kept, pour chaque photo ; une réponse plus courte coûte moins cher. Un modèle qui réfléchit avant de répondre facture sa réflexion en supplément.
 
 La lecture des pièces compte dans les mêmes budgets et plafonds que les autres lectures de photos. Lorsque le plafond est atteint, la carte indique *« En attente du budget IA »*, et les photos sont lues lorsque l'IA reprend. Chaque appel apparaît dans **Utilisation de l’IA** sous **Photo de pièce** ou **Photos de pièce fusionnées**.
 
 ## Confidentialité
 
-- Ce que reçoit le fournisseur est identique à toute capture : une copie de chaque photo avec les données de localisation et d'appareil supprimées, ainsi que les instructions fixes.
+- Ce que reçoit le fournisseur est identique à toute capture : une copie de chaque photo avec les données de localisation et d'appareil supprimées, les instructions fixes, les langues de votre lieu et les noms de vos types.
 - **Les photos complètes de la pièce sont supprimées lorsque vous fermez la carte de la pièce** (Terminé ou Rejeter), sauf celle gardée en couverture. Chaque brouillon ne conserve que son propre découpage.
 - **Pendant que la carte de la pièce est ouverte, ses photos sont privées aux personnes qui l'examinent** : propriétaires, administrateurs et membres du lieu. Les spectateurs ne les voient pas sur la page de la pièce ou de la boîte, dans la recherche ou sur leur téléphone, et ni un jeton API en lecture seule, une connexion MCP en lecture seule ni un lien de partage ne peuvent y accéder. Tant qu'elle est en cours d'examen, une photo de pièce ne devient jamais la photo de couverture d'une boîte.
 - Pour conserver les photos complètes à la place, un propriétaire ou un administrateur active **Garder les photos de pièce après la revue** dans **Paramètres du lieu → Général**. Après **Terminé**, elles restent sur la page de la pièce comme des photos ordinaires, visibles par tous ceux qui voient le lieu.

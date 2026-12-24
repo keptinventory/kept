@@ -54,6 +54,45 @@ describe('DexieStore', () => {
     expect((await s.thing(DRILL))?.name).toBe('Bosch drill');
   });
 
+  it('a thing that gets a printed label by any of its codes leaves "Print pending labels"', async () => {
+    const s = makeDexieStore();
+    await s.applySnapshot(firstPage());
+    await s.setMeta('printPending', [DRILL, CABLE]);
+    // A pre-printed blank claimed onto the drill: its own code was never printed. Only the code's
+    // row is sent.
+    const claimed = (nextCursor: string) =>
+      firstPage({
+        nextCursor,
+        changes: {
+          places: [],
+          things: [],
+          codes: [
+            {
+              code: 'BLNK22',
+              locationId: LOC,
+              thingId: DRILL,
+              placeId: null,
+              state: 'assigned',
+              isPrimary: false,
+              printedAt: '2026-10-21T09:00:00.000Z',
+            },
+          ],
+          legacyCodes: [],
+        },
+      });
+    await s.applySnapshot(claimed('cursor-2'));
+    expect(await s.meta('printPending')).toEqual([CABLE]);
+    // One left over from before (an older build never took it off) goes at the next page.
+    await s.setMeta('printPending', [DRILL, CABLE]);
+    await s.applySnapshot(
+      firstPage({
+        nextCursor: 'cursor-3',
+        changes: { places: [], things: [], codes: [], legacyCodes: [] },
+      }),
+    );
+    expect(await s.meta('printPending')).toEqual([CABLE]);
+  });
+
   it('a v2 copy, whose terms v3 rebuilt in place, now starts over at v6', async () => {
     const idb = fakeIdb();
     const userId = newId();

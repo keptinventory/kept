@@ -77,7 +77,7 @@ nigdy nie przeszkadza komuś, kto w tym samym czasie układa mapę.
 
 Każde zdjęcie to jeden odczyt AI, a dodawanie z więcej niż jednym zdjęciem dokłada jedno krótkie
 wywołanie, tylko tekstowe, które łączy to, co zdjęcia mają wspólnego. Przed wysłaniem tacka pokazuje
-górną granicę, np. „Około 3 zdjęć, tokeny: do ~31 000, Groq”: zdjęcie, instrukcje i najdłuższa
+górną granicę, np. „Około 3 zdjęć, tokeny: do ~38 000, Groq”: zdjęcie, instrukcje i najdłuższa
 odpowiedź, na jaką Kept pozwala, dla każdego zdjęcia; krótsza odpowiedź kosztuje mniej. Model,
 który myśli przed odpowiedzią, nalicza jeszcze swoje myślenie.
 
@@ -89,7 +89,7 @@ zostaną odczytane, gdy AI znów zacznie działać. Każde wywołanie widać w *
 ## Prywatność
 
 - Dostawca dostaje to samo co przy każdym dodawaniu: kopię każdego zdjęcia bez danych o
-  położeniu i aparacie oraz stałe instrukcje.
+  położeniu i aparacie, stałe instrukcje, języki lokalizacji i nazwy twoich typów.
 - **Pełne zdjęcia pomieszczenia są usuwane, gdy zamkniesz kartę pomieszczenia** („Gotowe” lub
   „Usuń”), oprócz jednego, które zachowasz jako zdjęcie główne. Każdy szkic zachowuje tylko
   swoje wycięte zdjęcie.

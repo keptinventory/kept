@@ -11,7 +11,7 @@
 import { AmountError, can, effectiveModules, newId } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FileTrigger } from 'react-aria-components';
 import type { Template } from '@/api/capture/types';
 import { useTypes } from '@/api/inventory/queries';
@@ -41,7 +41,9 @@ import { numberText, parseNumber } from './form-model';
 import { todayIn } from './household';
 import {
   CurrencyPicker,
+  goToOpenName,
   isChosen,
+  type OpenName,
   RegistryPicker,
   TypePicker,
   useLocationAccountId,
@@ -106,7 +108,12 @@ export function CreateThingSheet({
   const [boughtOn, setBoughtOn] = useState<string | null>(null);
   const [vendorId, setVendorId] = useState<string | null>(null);
   const [price, setPrice] = useState('');
-  const [currency, setCurrency] = useState<string | null>(null);
+  // The location's currency until another is picked, so it follows a change of location.
+  const [pickedCurrency, setCurrency] = useState<string | null>(null);
+  const currency = pickedCurrency ?? location?.currency ?? null;
+  // A brand or shop typed and not picked, or being added: Add waits for it.
+  const [openBrand, setOpenBrand] = useState<OpenName>(null);
+  const [openShop, setOpenShop] = useState<OpenName>(null);
   const [tags, setTags] = useState<ThingTag[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -125,6 +132,20 @@ export function CreateThingSheet({
     name: string;
     extra: Pick<CreateThingBody, 'colour' | 'notes' | 'tagIds' | 'aliases' | 'custom'>;
   } | null>(null);
+  // Brands, shops, tags and an account's own types are one account's: a location of another one
+  // refuses them, so they go with the change.
+  const chosenFor = useRef(accountId);
+  useEffect(() => {
+    if (!accountId || accountId === chosenFor.current) return;
+    if (chosenFor.current) {
+      setBrandId(null);
+      setVendorId(null);
+      setTags([]);
+      setTemplate(null);
+      setPicked((p) => (p?.type && !p.type.builtinKey ? null : p));
+    }
+    chosenFor.current = accountId;
+  }, [accountId]);
   const types = useTypes(accountId);
   const type = picked ? picked.type : presetTypeOf(types.data?.types, presetType);
   const setType = (ty: TypeNode | undefined) => setPicked({ type: ty });
@@ -194,7 +215,7 @@ export function CreateThingSheet({
       if (!currency) e.currency = t`A price needs a currency.`;
     }
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length || openBrand || openShop) return;
 
     const id = newId();
     const body: CreateThingBody = {
@@ -212,12 +233,12 @@ export function CreateThingSheet({
       ...(tags.length
         ? { tagIds: [...new Set([...(template?.extra.tagIds ?? []), ...tags.map((g) => g.id)])] }
         : {}),
-      ...(showMoney && amount && currency
+      // A date or a shop is kept without a price, as on the thing's purchase sheet.
+      ...(showMoney && (amount || boughtOn || vendorId)
         ? {
             purchase: {
               purchasedOn: boughtOn ?? todayIn(location?.timezone),
-              currency,
-              price: amount,
+              ...(amount && currency ? { currency, price: amount } : {}),
               ...(vendorId ? { vendorId } : {}),
             },
           }
@@ -319,6 +340,7 @@ export function CreateThingSheet({
         className="grid gap-3.5"
         onSubmit={(ev) => {
           ev.preventDefault();
+          if (openBrand || openShop) goToOpenName(ev.currentTarget);
           void save();
         }}
       >
@@ -371,6 +393,7 @@ export function CreateThingSheet({
           value={brandId}
           onChange={setBrandId}
           addIn={where.locationId}
+          onOpenName={setOpenBrand}
         />
         <TagsField
           accountId={accountId}
@@ -436,6 +459,8 @@ export function CreateThingSheet({
               label={t`Shop`}
               value={vendorId}
               onChange={setVendorId}
+              addIn={where.locationId}
+              onOpenName={setOpenShop}
             />
             <div className="grid gap-3 md:grid-cols-[1fr_10rem]">
               <TextField
@@ -446,7 +471,12 @@ export function CreateThingSheet({
                 {...(errors.price ? { errorMessage: errors.price, isInvalid: true } : {})}
               />
               <div className="grid gap-1">
-                <CurrencyPicker label={t`Currency`} value={currency} onChange={setCurrency} />
+                {/* Emptied to type another: not a wish for the location's again, mid-word. */}
+                <CurrencyPicker
+                  label={t`Currency`}
+                  value={currency}
+                  onChange={(code) => code && setCurrency(code)}
+                />
                 {errors.currency ? (
                   <span role="alert" className="text-small font-medium text-danger">
                     {errors.currency}
@@ -460,7 +490,7 @@ export function CreateThingSheet({
           <Button variant="secondary" onPress={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button type="submit" isPending={busy}>
+          <Button type="submit" isPending={busy || openBrand === 'adding' || openShop === 'adding'}>
             <Trans>Add</Trans>
           </Button>
         </DialogFooter>

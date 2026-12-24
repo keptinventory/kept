@@ -325,6 +325,12 @@ describe('the Discord post', () => {
     expect(pre.allowed_mentions).toEqual({ parse: [], roles: [] });
   });
 
+  it('has a prerelease’s own words', () => {
+    const early = highlights.replace('## 1.4.0 ', '## 1.4.0-rc.1 ');
+    expect(partsOf(early, '1.4.0-rc.1')).toEqual(partsOf(highlights, '1.4.0'));
+    expect(partsOf(early, '1.4.0-rc.1')).not.toEqual([]);
+  });
+
   it('leaves out a file it cannot send, and names none', () => {
     const p = build({ usable: (f) => f === 'sheet.webp' });
     expect(p.files).toEqual(['sheet.webp']);
@@ -400,6 +406,7 @@ head -n "$(wc -l <calls)" statuses | tail -n 1 | tr -d '\\n'
 `,
       );
       chmodSync(path.join(dir, 'bin/curl'), 0o755);
+      writeFileSync(path.join(dir, 'bin/sleep'), '#!/bin/sh\n', { mode: 0o755 });
       const r = spawnSync('bash', ['-e', '-c', step], {
         cwd: dir,
         encoding: 'utf8',
@@ -440,6 +447,15 @@ head -n "$(wc -l <calls)" statuses | tail -n 1 | tr -d '\\n'
     expect(r.calls).toHaveLength(1);
     expect(run([400, 400]).status).toBe(1);
     expect(run([400], { files: [] })).toMatchObject({ status: 1, calls: [expect.any(String)] });
+    // curl would send a timeout or a 5xx again by itself.
+    expect(r.calls[0]).not.toContain('--retry');
+  });
+
+  it('sends the same post again when Discord says to slow down: it took nothing', () => {
+    const r = run([429, 429, 200]);
+    expect(r).toMatchObject({ status: 0, out: 'posted v1.4.0\n' });
+    expect(r.calls).toHaveLength(3);
+    expect(new Set(r.calls).size).toBe(1);
   });
 
   it('posts nothing without the webhook, and never prints it', () => {

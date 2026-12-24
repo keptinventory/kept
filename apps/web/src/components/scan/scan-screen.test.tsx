@@ -107,7 +107,7 @@ const code = (c: string, over: { thingId?: string; placeId?: string; blank?: boo
 });
 
 /** The phone's copy: Home with Shelf A, a drill, a box of cables, and a blank label. */
-async function phone(role: SnapLocation['role'] = 'owner') {
+async function phone(role: SnapLocation['role'] = 'owner', box: string | null = 'Cable box') {
   const store = new MemoryStore();
   const page: SnapshotPage = {
     asOf: '2026-09-27T11:02:00.000Z',
@@ -119,7 +119,7 @@ async function phone(role: SnapLocation['role'] = 'owner') {
       places: [place(UNPLACED, HOME, '', true), place(SHELF, HOME, 'Shelf A')],
       things: [
         thing(DRILL, 'Bosch drill', { shortCode: '7KQ4MZ' }),
-        thing(BOX, 'Cable box', { shortCode: 'B0X3QF', isContainer: true }),
+        { ...thing(BOX, '', { shortCode: 'B0X3QF', isContainer: true }), name: box },
         thing(CABLE, 'HDMI cable', {
           shortCode: '7KQ4MA',
           containerId: BOX,
@@ -279,8 +279,9 @@ describe('scan outcomes, online', () => {
   });
 
   it('a blank label is claimed as a new box here, and opens it', async () => {
+    const onQueued = vi.fn();
     const store = await serverHomeOnPhone();
-    const { user, onOpen } = await renderScan({ store });
+    const { user, onOpen } = await renderScan({ store, onQueued });
     await scan(BLANK_CODES[0]);
     expect(await screen.findByRole('heading', { name: 'Claim this label' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /New box here/ }));
@@ -296,6 +297,8 @@ describe('scan outcomes, online', () => {
       shortCode: BLANK_CODES[0],
       isContainer: true,
     });
+    // The phone syncs at once, so the label's thing leaves "Print pending labels".
+    expect(onQueued).toHaveBeenCalledTimes(1);
   });
 
   it('a claim another phone won first names the other box', async () => {
@@ -678,6 +681,15 @@ describe('the carrying tray', () => {
     expect(await screen.findByRole('heading', { name: 'Scan destination' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Carrying 1' })).toBeInTheDocument();
     expect(await store.tray()).toEqual([DRILL]);
+  });
+
+  it('calls the box a thing is in Untitled when it has no name, not Unplaced', async () => {
+    const store = await phone('owner', null);
+    await renderScan({ store, online: false, tray: true });
+    await scan('7KQ4MA');
+    const sheet = await screen.findByRole('region', { name: 'Scan result' });
+    expect(within(sheet).getByText('HDMI cable')).toBeInTheDocument();
+    expect(within(sheet).getByText('Shelf A › Untitled')).toBeInTheDocument();
   });
 
   it('scanning the destination moves everything in one queued op offline, then lands there', async () => {

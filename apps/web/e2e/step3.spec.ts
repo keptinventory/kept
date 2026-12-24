@@ -37,6 +37,7 @@ import {
 import { CAPTURE_INSTANCE, fakeCameraArgs, fixtureFile, fixtureVideo } from './camera';
 import { writeCodeVideo } from './code-video';
 import { stateDirOf, urlOf } from './instances';
+import { sheetLeftHistory } from './sheets';
 
 const BASE = urlOf(CAPTURE_INSTANCE);
 const PASSWORD = 'kept-seed-password';
@@ -651,6 +652,8 @@ test('a viewer: captures only where they write, and a scanned label opens read-o
   await expect(into.getByText('Personal', { exact: true })).toBeVisible();
   await expect(into.getByText('Living room', { exact: true })).toHaveCount(0);
   await into.getByRole('button', { name: 'Close' }).click();
+  await expect(into).toHaveCount(0);
+  await sheetLeftHistory(page);
 
   await page.goto('/scan');
   await page.getByRole('button', { name: 'Type the code' }).click();

@@ -90,7 +90,7 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
   thing does. On the place's page, **Add a cover photo** takes one with **Take a photo** or
   **Choose a photo**, or picks one of the place's own photos; **Change the cover** does it again.
   The cover shows at the top of the place's page, on its row and tile in List and Grid, in search,
-  on the map's card and when its label is scanned; without one, its kind's icon shows. **Edit
+  on the map's card and when its label is scanned; without one, its icon shows. **Edit
   photos** sets the order and the cover ([Photos](/users/photos-paperwork/)). Owners, admins and
   members can; viewers see it. [Room photos](/users/room-photos/) can keep one photo as the room's
   cover.

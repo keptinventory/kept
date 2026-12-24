@@ -198,7 +198,13 @@ export function thingPath(inv: InventoryState, t: StoredThing): PathStep[] {
     seen.add(cur.id);
     const box = inv.things.find((x) => x.id === cur?.containerId);
     if (!box) break;
-    containers.unshift({ id: box.id, name: box.name ?? '', kind: 'container', isUnplaced: false });
+    // '' for a box with no name yet, as the server's paths have it.
+    containers.unshift({
+      id: box.id,
+      name: box.name ?? '',
+      kind: 'container',
+      isUnplaced: false,
+    });
     cur = box;
   }
   return [...placePath(inv, cur?.placeId ?? null), ...containers];

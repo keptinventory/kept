@@ -59,6 +59,10 @@ msgstr "“{0}”"
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
 msgstr "「{clash}」已是此类型、其父类型或子类型的字段。请更换其他键名。"
 
+#: src/components/things/pickers.tsx
+msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
+msgstr "「{typed}」尚未保存。请在列表中选择，或清空此字段。"
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -19464,6 +19468,11 @@ msgstr "尚未下载"
 msgid "Not encrypted"
 msgstr "未加密"
 
+#: src/components/places/move-picker.tsx
+#: src/components/things/pickers.tsx
+msgid "Not every box is listed. Search by name to find the others."
+msgstr "此处未列出所有收纳箱。可按名称搜索其余的收纳箱。"
+
 #: src/components/notifications/settings/calendar.tsx
 msgid "Not fetched yet"
 msgstr "尚未获取"
@@ -27707,6 +27716,7 @@ msgstr "将 {title} 移出本次搬家？"
 #: src/components/capture/capture-screen.tsx
 #: src/components/capture/file-fallback.tsx
 #: src/components/places/cover.tsx
+#: src/components/things/upload.tsx
 #: src/map/floor-plan/start-sheet.tsx
 msgid "Take a photo"
 msgstr "拍照"
@@ -31194,11 +31204,8 @@ msgstr "取消置顶 {name}"
 #: src/components/places/unplaced-sort.tsx
 #: src/components/scan/session/summary.tsx
 #: src/components/scan/where-picker.tsx
-#: src/components/schedules/schedule-sheet.tsx
 #: src/components/sharelinks/list.tsx
 #: src/components/sharelinks/shared-view.tsx
-#: src/components/sheet/sheet-view.tsx
-#: src/components/things/pickers.tsx
 #: src/routes/_app/locations.new.tsx
 #: src/routes/_app/p.$id.tsx
 #: src/routes/s.$token.tsx
@@ -31268,6 +31275,7 @@ msgid "Until you enter a code from the new app, your current app keeps working. 
 msgstr "在输入新验证器应用的验证码之前，你当前的验证器仍可正常使用。关闭此窗口不会做出任何更改。"
 
 #: src/components/places/contents-list.tsx
+#: src/components/places/labels.ts
 #: src/components/places/move-picker.tsx
 #: src/components/places/thing-drag.tsx
 #: src/components/places/tree.tsx

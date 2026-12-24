@@ -423,6 +423,18 @@ echo "chart_ref=$chart_ref chart_digest=$chart_digest"`,
     expect(log).not.toMatch(/^package /m);
   });
 
+  it("publishing for the first time, never pushes over a chart the registry can't read", () => {
+    const publish = '1';
+    const odd = runChart(withVars(dir, { publish, FAKE_SHOW_ERROR: 'i/o timeout' }));
+    expect(odd.status).not.toBe(0);
+    expect(odd.out).toContain("can't tell whether chart 1.3.0 is published");
+    rmSync(path.join(dir, 'helm.log'));
+    const denied = runChart(withVars(dir, { publish, FAKE_PUBLISHED: '1', FAKE_SHOW_MISSES: '2' }));
+    expect(denied.status).not.toBe(0);
+    expect(denied.out).toContain('is already published');
+    expect(pushes()).toBe(0);
+  });
+
   it('pushes again when the registry fails the push', () => {
     const r = runChart(withVars(dir, { FAKE_PUSH_FAILS: '2', unsigned: '' }));
     expect(r.status).toBe(0);

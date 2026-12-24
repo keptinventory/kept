@@ -105,8 +105,10 @@ release_chart() {
     fs.writeFileSync(file, text);
   ' "$stage/kept/values.yaml" "$registry" "$index_digest"
 
+  # Strict for release.yml's publish job as for a run that carries on: a chart that can't be read
+  # must not be pushed over.
   local there=
-  if chart_exists ${resume:+strict}; then
+  if chart_exists "${resume:-}${publish:-}"; then
     [[ -n ${resume:-} ]] ||
       die "chart $chart_version is already published at $chart_repo/kept: release a newer version"
     there=1

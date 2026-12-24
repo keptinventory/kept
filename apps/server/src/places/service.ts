@@ -305,6 +305,9 @@ export async function updatePlace(
   if (body.parentId !== undefined && before.isUnplaced) {
     throw conflict('The Unplaced area stays at the top of its location.');
   }
+  if (before.isUnplaced && [body.name, body.kindKey, body.icon].some((v) => v !== undefined)) {
+    throw conflict('The Unplaced area keeps its name, kind and icon.');
+  }
   if (parentChanges && body.parentId) {
     const parent = await requireParent(c.client, before.locationId, body.parentId.toLowerCase());
     if (parent.isUnplaced) throw conflict(UNDER_UNPLACED);

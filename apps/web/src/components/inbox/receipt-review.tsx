@@ -21,7 +21,7 @@ import type {
 import { inventoryApi } from '@/api/inventory/queries';
 import { LabelTape } from '@/components/id-chip';
 import { Notice, Pill } from '@/components/page';
-import { CurrencyPicker, RegistryPicker } from '@/components/things/pickers';
+import { CurrencyPicker, type OpenName, RegistryPicker } from '@/components/things/pickers';
 import { useMoney } from '@/components/things/values';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/components/ui/confirm';
@@ -61,11 +61,14 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
   const known = (vendors.data?.items ?? []).find(
     (v) => !!seen && normalize(v.name) === normalize(seen),
   );
-  const [vendorId, setVendorId] = useState<string | null>(null);
+  /** Undefined until one is picked here (the recognised one shows); null once it is emptied. */
+  const [vendorId, setVendorId] = useState<string | null | undefined>(undefined);
+  const [openShop, setOpenShop] = useState<OpenName>(null);
   const [newVendor, setNewVendor] = useState(seen);
   const [vendorMode, setVendorMode] = useState<'existing' | 'new' | null>(null);
   const mode = vendorMode ?? (known ? 'existing' : 'new');
-  const chosenVendor = vendorId ?? (mode === 'existing' ? (known?.id ?? null) : null);
+  const chosenVendor =
+    vendorId !== undefined ? vendorId : mode === 'existing' ? (known?.id ?? null) : null;
   const [purchasedOn, setPurchasedOn] = useState<string | null>(r?.purchasedOn ?? null);
   const [currency, setCurrency] = useState<string | null>(r?.currency ?? null);
   const [total, setTotal] = useState(() => amountText(r?.total));
@@ -110,7 +113,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
   const links = Object.values(lines).filter((l) => l.action === 'link').length;
   const blockedReason: Blocked =
     blocked ??
-    (mode === 'existing' && !chosenVendor
+    (mode === 'existing' && (!chosenVendor || openShop)
       ? t`Choose the shop.`
       : mode === 'new' && !newVendor.trim()
         ? t`Type the shop's name.`
@@ -266,6 +269,7 @@ export function ReceiptReview({ item, location, current, blocked }: ItemProps) {
                 accountId={accountId}
                 value={chosenVendor}
                 onChange={setVendorId}
+                onOpenName={setOpenShop}
                 label={t`Shop`}
               />
               <button

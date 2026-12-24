@@ -643,6 +643,23 @@ describe('PATCH /api/v1/places/:id', () => {
     expect(elsewhere.statusCode).toBe(404);
   });
 
+  it('leaves the Unplaced area its name, kind and icon (409)', async () => {
+    const before = await own('SELECT name, kind_key, icon FROM public.places WHERE id = $1', [
+      home.unplacedId,
+    ]);
+    const { rowVersion } = await view(max, home.unplacedId);
+    for (const body of [{ name: 'Loose' }, { kindKey: 'room' }, { icon: 'lucide:sofa' }]) {
+      const res = await api(max, 'PATCH', `/api/v1/places/${home.unplacedId}`, {
+        ifMatch: rowVersion,
+        body,
+      });
+      expect(res.statusCode, JSON.stringify(body)).toBe(409);
+    }
+    expect(
+      await own('SELECT name, kind_key, icon FROM public.places WHERE id = $1', [home.unplacedId]),
+    ).toEqual(before);
+  });
+
   it('is 403 for a viewer and 404 for an outsider', async () => {
     const p = await place(home, 'Shed');
     const v = await view(max, p);

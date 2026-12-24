@@ -42,13 +42,13 @@ Cuando la sala se dibuja en el [mapa de ubicación](/es/users/location-map/), ca
 
 ## Cuánto cuesta
 
-Cada foto es una lectura de IA, y una captura de más de una foto agrega una llamada breve solo de texto que fusiona lo que las fotos tienen en común. Antes de enviar, la bandeja muestra un límite superior, como "Aproximadamente 3 fotos, hasta ~31,000 tokens, Groq": la foto, las instrucciones y la respuesta más larga que Kept permite, para cada foto; una respuesta más corta cuesta menos. Un modelo que piensa antes de responder factura su proceso de pensamiento adicionalmente.
+Cada foto es una lectura de IA, y una captura de más de una foto agrega una llamada breve solo de texto que fusiona lo que las fotos tienen en común. Antes de enviar, la bandeja muestra un límite superior, como "Aproximadamente 3 fotos, hasta ~38,000 tokens, Groq": la foto, las instrucciones y la respuesta más larga que Kept permite, para cada foto; una respuesta más corta cuesta menos. Un modelo que piensa antes de responder factura su proceso de pensamiento adicionalmente.
 
 La lectura de sala cuenta con los mismos presupuestos y límites que otras lecturas de fotos. Cuando se alcanza un límite, la tarjeta muestra "Esperando el presupuesto de IA", y las fotos se leen cuando la IA se reanuda. Cada llamada aparece en **Uso de IA** como **Foto de habitación** o **Fotos de habitación combinadas**.
 
 ## Privacidad
 
-- Lo que recibe el proveedor es lo mismo que para cualquier captura: una copia de cada foto con los datos de ubicación y de la cámara eliminados, y las instrucciones fijas.
+- Lo que recibe el proveedor es lo mismo que para cualquier captura: una copia de cada foto con los datos de ubicación y de la cámara eliminados, las instrucciones fijas, los idiomas de tu ubicación y los nombres de tus tipos.
 - **Las fotos completas de la sala se eliminan cuando cierras la tarjeta de la sala** (Listo o Descartar), salvo la que conserves como portada. Cada borrador mantiene solo su propia imagen recortada.
 - **Mientras la tarjeta de la sala está abierta, sus fotos son privadas para las personas que la revisan**: propietarios, administradores y miembros. Los espectadores no las ven en la página de la sala o de la caja, en búsquedas o en su teléfono, y tampoco lo hace un token de API de solo lectura, una conexión MCP de solo lectura o un enlace compartido. Mientras está bajo revisión, una foto de la sala nunca es la foto de portada de la caja.
 - Para mantener las fotos completas en su lugar, un propietario o administrador activa **Mantener fotos de la habitación después de la revisión** en **Configuración de ubicación → General**. Después de **Listo**, permanecen en la página de la sala como fotos ordinarias, visibles para todos los que ven la ubicación.

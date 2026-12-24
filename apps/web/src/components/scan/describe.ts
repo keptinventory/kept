@@ -40,7 +40,7 @@ export async function describeTarget(
         const places = await store.placesOf(t.locationId);
         const box = t.containerId ? await store.thing(t.containerId) : undefined;
         const path = box
-          ? [...placePath(places, box.placeId).map(snapStep), { name: box.name }]
+          ? [...placePath(places, box.placeId).map(snapStep), { name: box.name ?? '' }]
           : placePath(places, t.placeId).map(snapStep);
         return {
           kind: 'thing',

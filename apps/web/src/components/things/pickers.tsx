@@ -8,9 +8,9 @@
  * `ownerAccountId` when present, else your own account for a location you own, else the one
  * other account you can see.
  */
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, type Ref, useEffect, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
 import { inventoryApi, useAccounts, useCurrencies, useTypes } from '@/api/inventory/queries';
 import type { MoveTarget, TypeNode } from '@/api/inventory/types';
@@ -18,7 +18,13 @@ import { useAllLocations } from '@/api/queries';
 import type { LocationDetail, LocationSummary } from '@/api/types';
 import { CheckIcon, QrIcon } from '@/components/icons';
 import { useErrorText } from '@/components/page';
-import { MAX_CONTAINER_PAGES, usePlaceTree, useThingsQuery } from '@/components/places/api';
+import {
+  MAX_CONTAINER_PAGES,
+  useBoxSearch,
+  usePlaceTree,
+  useThingsQuery,
+} from '@/components/places/api';
+import { placeIcon, usePlaceName } from '@/components/places/labels';
 import { flattenTree } from '@/components/places/tree';
 import { type BrandOption, BrandOptionItem } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
@@ -140,16 +146,35 @@ function useRegistry(kind: 'brands' | 'vendors', accountId: string) {
   });
 }
 
+/**
+ * What a brand or shop box holds that is no choice yet, for its form to wait on: a name typed but
+ * neither picked nor added, or one being added.
+ */
+export type OpenName = 'typed' | 'adding' | null;
+
+/** A save refused for an `OpenName` goes to the box that says why: it may be out of view. */
+export const goToOpenName = (form: Element | null) =>
+  form?.querySelector<HTMLElement>('[role="combobox"][aria-invalid="true"]')?.focus();
+
 /** The "Add “…”" option's key: never an id. */
 const ADD = '__add__';
 
 const sameName = (a: string, b: string) =>
   a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'base' }) === 0;
 
+/** The account's shop of that name, or a new one. Looked for first: the picker lists only 200. */
+async function shopByName(accountId: string, name: string) {
+  const { items } = await inventoryApi.registry('vendors', accountId, { q: name, limit: 200 });
+  const item =
+    items.find((v) => sameName(v.name, name)) ??
+    (await inventoryApi.createRegistry('vendors', accountId, { name, kind: 'store' })).item;
+  return { item };
+}
+
 /**
- * A brand or shop of the account. With `addIn` (a location you edit things in), a brand that
- * isn't there yet can be typed: "Add “…”" finds or makes it (POST /locations/:id/brands, #349),
- * as capture and the assistant do, and picks it.
+ * A brand or shop of the account. With `addIn` (a location you edit things in), one that isn't
+ * there yet can be typed: "Add “…”" finds or makes it, as capture and the assistant do, and picks
+ * it (a brand by POST /locations/:id/brands, #349).
  */
 export function RegistryPicker({
   kind,
@@ -158,6 +183,7 @@ export function RegistryPicker({
   onChange,
   label,
   addIn,
+  onOpenName,
 }: {
   kind: 'brands' | 'vendors';
   accountId: string;
@@ -165,26 +191,40 @@ export function RegistryPicker({
   onChange: (id: string | null) => void;
   label: ReactNode;
   addIn?: string;
+  /** Told when `OpenName` changes: a form saves nothing while it isn't null. */
+  onOpenName?: (open: OpenName) => void;
 }) {
   const { t } = useLingui();
   const qc = useQueryClient();
   const errorText = useErrorText();
   const q = useRegistry(kind, accountId);
   // A brand's logo version rides along, for the mark beside its name (#556).
-  const items: BrandOption[] = (q.data?.items ?? []).map((x) => ({
+  const listed: BrandOption[] = (q.data?.items ?? []).map((x) => ({
     id: x.id,
     label: x.name,
     ...('logoVersion' in x && x.logoVersion ? { logoVersion: x.logoVersion } : {}),
   }));
+  // The one added here stays an option when the list, read again, stops before it (200).
+  const [added, setAdded] = useState<BrandOption | null>(null);
+  const items =
+    added && added.id === value && !listed.some((i) => i.id === added.id)
+      ? [...listed, added]
+      : listed;
   const chosen = items.find((i) => i.id === value)?.label ?? '';
   const [input, setInput] = useState(chosen);
   // The chosen name fills the box once it is known, and again when the value changes.
   useEffect(() => setInput(chosen), [chosen]);
   const typed = input.trim();
-  const canAdd =
-    kind === 'brands' && !!addIn && typed !== '' && !items.some((i) => sameName(i.label, typed));
+  // The box was left with a name that is no choice: it says so, and the name stays.
+  const [left, setLeft] = useState(false);
+  const leaving = useRef(false);
+  const adding = useRef(false);
+  const canAdd = !!addIn && typed !== '' && !items.some((i) => sameName(i.label, typed));
   const add = useMutation({
-    mutationFn: (name: string) => inventoryApi.brandByName(addIn as string, name),
+    mutationFn: (name: string): Promise<{ item: { id: string; name: string } }> =>
+      kind === 'brands'
+        ? inventoryApi.brandByName(addIn as string, name)
+        : shopByName(accountId, name),
     onSuccess: ({ item }) => {
       qc.setQueryData(['registry', kind, accountId, { limit: 200 }], (old: typeof q.data) =>
         old && !old.items.some((x) => x.id === item.id)
@@ -192,21 +232,74 @@ export function RegistryPicker({
           : old,
       );
       void qc.invalidateQueries({ queryKey: ['registry', kind] });
+      setAdded({ id: item.id, label: item.name });
       setInput(item.name);
       onChange(item.id);
     },
-    onError: (e) => toast({ title: errorText(e), tone: 'danger' }),
+    onError: (e) => {
+      setLeft(true);
+      toast({ title: errorText(e), tone: 'danger' });
+    },
+    onSettled: () => {
+      adding.current = false;
+    },
   });
+  const openName: OpenName = add.isPending
+    ? 'adding'
+    : typed !== '' && typed !== chosen.trim()
+      ? 'typed'
+      : null;
+  useEffect(() => {
+    onOpenName?.(openName);
+    // Gone from the form, it holds nothing up.
+    return () => onOpenName?.(null);
+  }, [onOpenName, openName]);
   return (
     <Combobox
       label={label}
+      {...(left && openName === 'typed'
+        ? {
+            errorMessage: t`“${typed}” isn't saved yet. Choose it in the list, or clear the box.`,
+            isInvalid: true,
+          }
+        : {})}
       items={canAdd ? [...items, { id: ADD, label: t`Add “${typed}”`, synthetic: true }] : items}
       selectedKey={value}
       inputValue={input}
-      onInputChange={setInput}
+      onInputChange={(text) => {
+        setInput(text);
+        setLeft(false);
+        // Emptying the box takes the choice away: React Aria leaves that to us here. Not a choice
+        // the box couldn't show (past the 200 listed): nobody saw it go.
+        if (text === '' && value && chosen) onChange(null);
+      }}
       onSelectionChange={(k) => {
-        if (k === ADD) add.mutate(typed);
-        else onChange(k ? String(k) : null);
+        // Leaving the box, React Aria says the choice again; onBlur has seen to what was typed.
+        if (leaving.current) return;
+        if (k === ADD) {
+          adding.current = true;
+          add.mutate(typed);
+          return;
+        }
+        // The name goes in with the choice: a moment later, React Aria takes it for typing and
+        // opens the list again, over the fields below.
+        const picked = items.find((i) => i.id === k);
+        if (picked) setInput(picked.label);
+        onChange(k ? String(k) : null);
+      }}
+      onFocus={() => {
+        leaving.current = false;
+      }}
+      onBlur={() => {
+        leaving.current = true;
+        // The box is also left when adding turns it off.
+        if (adding.current || openName !== 'typed') return;
+        // A whole name typed is that one chosen; any other is no choice, and must not look saved.
+        const named = items.find((i) => sameName(i.label, typed));
+        if (named) {
+          setInput(named.label);
+          onChange(String(named.id));
+        } else setLeft(true);
       }}
       isDisabled={add.isPending}
       placeholder={kind === 'brands' ? t`Search brands` : t`Search shops`}
@@ -272,8 +365,13 @@ export function WherePicker({
   scanRef?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useLingui();
+  const errorText = useErrorText();
+  const nameOf = usePlaceName();
   const locationName = useLocationName();
   const locations = useAllLocations();
+  const [typed, setTyped] = useState('');
+  /** The option chosen here: a box the server found leaves the list with the words that found it. */
+  const [picked, setPicked] = useState<IconOption | null>(null);
   const atOpen = useChosenAtOpen([value.locationId]);
   // A hidden Personal (#392) only for a thing already in it, even once another is chosen (#459).
   const writable = (locations.data ?? []).filter(
@@ -293,31 +391,47 @@ export function WherePicker({
     if (hasNextPage && !isFetchingNextPage && pages < MAX_CONTAINER_PAGES) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, pages]);
 
+  // Past what the picker reads, the server finds a box by what is typed.
+  const isCut = hasNextPage && pages >= MAX_CONTAINER_PAGES;
+  const found = useBoxSearch(isCut ? [value.locationId] : [], typed);
+
   const tree = places.data?.places ?? [];
   const byPlace = new Map(tree.map((p) => [p.id, p]));
   const pathOf = (id: string | null): string[] => {
     const out: string[] = [];
     let cur = id ? byPlace.get(id) : undefined;
     while (cur) {
-      out.unshift(cur.name);
+      out.unshift(nameOf(cur));
       cur = cur.parentId ? byPlace.get(cur.parentId) : undefined;
     }
     return out;
   };
   const placeOptions: IconOption[] = flattenTree(tree).map(({ place: p }) => ({
     id: `p:${p.id}`,
-    label: p.isUnplaced ? t`Unplaced` : p.name,
-    icon: p.icon ?? 'lucide:map-pin',
+    label: nameOf(p),
+    icon: placeIcon(p),
     ...(p.parentId ? { description: pathOf(p.parentId).join(' › ') } : {}),
   }));
-  const containerOptions: IconOption[] = (things.data?.pages.flatMap((pg) => pg.items) ?? [])
+  const listed = things.data?.pages.flatMap((pg) => pg.items) ?? [];
+  const listedIds = new Set(listed.map((th) => th.id));
+  const containerOptions: IconOption[] = [
+    ...listed,
+    ...found.rows.filter((th) => !listedIds.has(th.id)),
+  ]
     .filter((th) => th.id !== exclude && !th.path.some((s) => s.id === exclude) && th.isContainer)
     .map((th) => ({
       id: `c:${th.id}`,
       label: th.name ?? t`Untitled`,
       icon: th.type?.icon ?? 'lucide:package',
-      description: th.path.map((s) => (s.isUnplaced ? t`Unplaced` : s.name)).join(' › '),
+      description: th.path.map(nameOf).join(' › '),
     }));
+
+  const targetKey = 'placeId' in value.target && !value.target.placeId ? null : keyOf(value.target);
+  const listedOptions = [...placeOptions, ...containerOptions];
+  const options =
+    picked && picked.id === targetKey && !listedOptions.some((o) => o.id === targetKey)
+      ? [...listedOptions, picked]
+      : listedOptions;
 
   return (
     <div className="grid gap-3">
@@ -342,13 +456,14 @@ export function WherePicker({
         <Combobox<IconOption>
           className="min-w-0 flex-1"
           label={label ?? t`Room, spot or box`}
-          items={[...placeOptions, ...containerOptions]}
-          selectedKey={
-            'placeId' in value.target && !value.target.placeId ? null : keyOf(value.target)
-          }
+          items={options}
+          selectedKey={targetKey}
           onSelectionChange={(k) => {
-            if (k) onChange({ locationId: value.locationId, target: targetOf(String(k)) });
+            if (!k) return;
+            setPicked(options.find((o) => o.id === k) ?? null);
+            onChange({ locationId: value.locationId, target: targetOf(String(k)) });
           }}
+          onInputChange={setTyped}
           // The current place's name fills the box once its option arrives; typing before that
           // would be mixed into it.
           isDisabled={places.isPending || things.isPending}
@@ -376,6 +491,13 @@ export function WherePicker({
           </Button>
         ) : null}
       </div>
+      {found.error ? (
+        <p className="m-0 text-small font-medium text-danger">{errorText(found.error)}</p>
+      ) : isCut ? (
+        <p className="m-0 text-small text-ink-2">
+          <Trans>Not every box is listed. Search by name to find the others.</Trans>
+        </p>
+      ) : null}
     </div>
   );
 }

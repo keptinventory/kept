@@ -1193,7 +1193,16 @@ export const TOOL_DEFS = Object.freeze({
               .string()
               .max(40)
               .describe(`A place kind: ${BUILTIN_PLACE_KINDS.join(', ')} or the account’s own`),
-            icon: z.string().max(60).nullable().describe('`lucide:<name>`; null: its kind’s'),
+            // Checked here, so the assistant hears of a bad one before it shows a card; as a
+            // refinement, its pattern isn't sent to the model.
+            icon: z
+              .string()
+              .max(60)
+              .refine((v) => /^(lucide|tabler|kept):[a-z0-9-]+$/.test(v), {
+                error: '`lucide:` and an icon’s name, like lucide:bed-double, or null.',
+              })
+              .nullable()
+              .describe('`lucide:<name>`; null: its kind’s'),
             parent_id: idOrCode.nullable().describe('null: the top of the location'),
             child_order: z.enum(CHILD_ORDERS).describe('`name`: A to Z; `custom`: their own order'),
             custom: z

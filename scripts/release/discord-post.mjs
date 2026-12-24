@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
-  headingVersion,
+  headingIndex,
   highlightEntries,
   slideText,
 } from '../../apps/web/src/whats-new/highlights.ts';
@@ -63,7 +63,7 @@ const bullets = (items) => {
 /** The version's section of the changelog, its heading included; '' without one. */
 export function sectionOf(changelog, version) {
   const lines = changelog.split(/\r?\n/);
-  const from = lines.findIndex((l) => headingVersion(l) === version);
+  const from = headingIndex(lines, version);
   if (from < 0) return '';
   const to = lines.findIndex((l, i) => i > from && l.startsWith('## '));
   return lines.slice(from, to < 0 ? undefined : to).join('\n');

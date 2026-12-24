@@ -3,10 +3,11 @@
  * variants, Arabic right to left, secrets, the create sheet, lifecycle, split, re-type, links and
  * meters. Conflicts are in conflict.test.tsx; uploads in upload.test.tsx.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
+import type { ResolvedField } from '@/api/inventory/types';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { MockReply } from '@/api/mock/server';
 import { findHeading, pathOf, renderApp } from '@/test/app';
@@ -239,8 +240,6 @@ describe('the action menu', () => {
       await user.type(within(dialog).getByRole('combobox', { name: 'Type' }), 'Cable');
       await user.click(await screen.findByRole('option', { name: /^Cable/ }));
       await user.type(within(dialog).getByLabelText('Price'), '100');
-      await user.type(within(dialog).getByRole('combobox', { name: 'Currency' }), 'EGP');
-      await user.click(await screen.findByRole('option', { name: /^EGP/ }));
       await user.click(within(dialog).getByRole('button', { name: 'Add' }));
       await waitFor(() =>
         expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
@@ -625,10 +624,6 @@ describe('create sheet', () => {
     await user.type(qty, '٢');
     await user.type(within(dialog).getByLabelText('Price'), '١٬٢٠٠٫٥');
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
-    expect(await within(dialog).findByText('A price needs a currency.')).toBeInTheDocument();
-    await user.type(within(dialog).getByRole('combobox', { name: 'Currency' }), 'EGP');
-    await user.click(await screen.findByRole('option', { name: /^EGP/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
     await waitFor(() =>
       expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
         locationId: IDS.home,
@@ -640,6 +635,157 @@ describe('create sheet', () => {
       }),
     );
     expect(await screen.findByText('Added USB-C cable')).toBeInTheDocument();
+  });
+
+  it('starts with the location’s currency, and takes another (#800)', async () => {
+    const s = withHome((h) => Object.assign(h, { currency: 'USD' }));
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`, { state: s });
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    const currency = within(dialog).getByRole('combobox', { name: 'Currency' });
+    await waitFor(() => expect(currency).toHaveValue('USD'));
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    await user.type(within(dialog).getByLabelText('Price'), '100');
+    await user.clear(currency);
+    await user.type(currency, 'EGP');
+    await user.click(await screen.findByRole('option', { name: /^EGP/ }));
+    await waitFor(() => expect(currency).toHaveValue('EGP'));
+    // Emptied and left, it is still the one picked, not the location's again.
+    await user.clear(currency);
+    await user.tab();
+    await waitFor(() => expect(currency).toHaveValue('EGP'));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.things)?.body).toMatchObject({
+        purchase: { currency: 'EGP', price: '100' },
+      }),
+    );
+  });
+
+  it('keeps a shop with no price, bought today', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Amazon');
+    await user.click(await screen.findByRole('option', { name: 'Amazon.eg' }));
+    await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
+    // No price, so no currency either: the server takes both or neither.
+    expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase', {
+      purchasedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      vendorId: INV_IDS.vendor.amazon,
+    });
+  });
+
+  it('adds a shop that is not in the list, and keeps it with the thing', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Corner shop');
+    await user.click(await screen.findByRole('option', { name: 'Add “Corner shop”' }));
+    await waitFor(() => expect(shop).toBeEnabled());
+    expect(shop).toHaveValue('Corner shop');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
+    const made = mock.state.inventory?.vendors.find((v) => v.name === 'Corner shop');
+    expect(made).toMatchObject({ kind: 'store' });
+    expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase.vendorId', made?.id);
+  });
+
+  it('lets go of the shop when the thing goes to another account’s location', async () => {
+    const state = ownerScenario();
+    const garage = state.locations.find((l) => l.id === IDS.garage);
+    if (!garage) throw new Error('fixture');
+    Object.assign(garage, {
+      ownerAccountId: INV_IDS.account.bruce,
+      modules: [...new Set([...garage.modules, 'money'])],
+    });
+    state.inventory.accountOf[IDS.garage] = INV_IDS.account.bruce;
+    const { user, mock } = await renderApp(`/loc/${IDS.home}`, { state });
+    await findHeading('Home');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const palette = await screen.findByRole('dialog', { name: 'Search or jump to' });
+    await user.click(within(palette).getByRole('option', { name: /Add a thing/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Amazon');
+    await user.click(await screen.findByRole('option', { name: 'Amazon.eg' }));
+    await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
+    const location = within(dialog).getByRole('combobox', { name: 'Location' });
+    await user.clear(location);
+    await user.type(location, 'Garage');
+    await user.click(await screen.findByRole('option', { name: 'Garage' }));
+    await waitFor(() =>
+      expect(within(dialog).getByRole('combobox', { name: 'Shop' })).toHaveValue(''),
+    );
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const where = within(dialog).getByRole('combobox', { name: 'Where it is' });
+    await waitFor(() => expect(where).toBeEnabled());
+    await user.type(where, 'Shelves');
+    await user.click((await screen.findAllByRole('option', { name: /Shelves/ }))[0] as HTMLElement);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() =>
+      expect(mock.lastCall('POST', p.things)?.body).toMatchObject({ locationId: IDS.garage }),
+    );
+    expect(mock.lastCall('POST', p.things)?.body).not.toHaveProperty('purchase');
+  });
+
+  it('waits for a shop that was typed and neither picked nor added', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const shop = within(dialog).getByRole('combobox', { name: 'Shop' });
+    await user.type(shop, 'Corner shop');
+    await user.click(within(dialog).getByLabelText('Price'));
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(within(dialog).getByText(/Corner shop.* isn't saved yet/)).toBeInTheDocument();
+    // The box may be out of view on a phone: Add goes to it.
+    expect(shop).toHaveFocus();
+    expect(mock.lastCall('POST', p.things)).toBeUndefined();
+    // Cleared, there is nothing left to wait for.
+    await user.clear(shop);
+    await user.tab();
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('name'));
+    expect(mock.lastCall('POST', p.things)?.body).not.toHaveProperty('purchase');
+  });
+
+  it('keeps the day it was bought with no price or shop', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    const bought = within(dialog).getByRole('group', { name: 'Bought on' });
+    await user.click(within(bought).getAllByRole('spinbutton')[0] as HTMLElement);
+    // Month, day, year in English.
+    await user.keyboard('03052024');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase'));
+    expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('purchase', {
+      purchasedOn: '2024-03-05',
+    });
+  });
+
+  it('sends no purchase when none of it was filled in', async () => {
+    const { user, mock } = await renderApp(`/t/${T.cableBox}`);
+    await findHeading('Cable box');
+    await user.click(screen.getByRole('button', { name: 'Add a thing' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add a thing' });
+    await user.type(within(dialog).getByLabelText('Name'), 'USB-C cable');
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(mock.lastCall('POST', p.things)?.body).toHaveProperty('name'));
+    expect(mock.lastCall('POST', p.things)?.body).not.toHaveProperty('purchase');
   });
 
   it('adds a brand typed in the Brand field (#349)', async () => {
@@ -706,6 +852,45 @@ describe('create sheet', () => {
     await user.type(within(dialog).getByRole('combobox', { name: 'Type' }), 'Phone');
     await user.click(await screen.findByRole('option', { name: /^Phone/ }));
     expect(within(dialog).queryByLabelText('Quantity')).toBeNull();
+  });
+});
+
+describe('a money field in Edit (#800)', () => {
+  it('starts with the location’s currency, and sends it with the amount', async () => {
+    const s = withHome((h) => Object.assign(h, { currency: 'USD' }));
+    const safe = s.inventory.things.find((x) => x.id === T.safe);
+    if (!safe) throw new Error('fixture');
+    safe.fields = [
+      ...safe.fields,
+      {
+        id: 'f-insured_value',
+        key: 'insured_value',
+        label: 'Insured value',
+        labelKey: null,
+        kind: 'money',
+        unit: null,
+        options: null,
+        repeatable: false,
+        required: false,
+        secret: false,
+        sort: 90,
+        archivedAt: null,
+        source: { typeId: INV_IDS.type.safe, via: 'own' },
+        rowVersion: 1,
+      } as ResolvedField,
+    ];
+    const { user, mock } = await renderApp(`/t/${T.safe}`, { state: s });
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const form = await screen.findByRole('form', { name: /^Edit / });
+    const currency = within(form).getByRole('combobox', { name: 'Currency' });
+    await waitFor(() => expect(currency).toHaveValue('USD'));
+    await user.type(within(form).getByRole('textbox', { name: 'Insured value' }), '250');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', p.thing(T.safe))?.body).toMatchObject({
+        custom: { insured_value: { amount: '250', currency: 'USD' } },
+      }),
+    );
   });
 });
 

@@ -115,6 +115,9 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
 
 - **Verschieben** auf einem Gegenstand wählt den neuen Ort oder die neue Kiste. Das Verschieben in einen anderen Standort, dem
   du angehörst, warnt, wer die Sicht darauf verliert.
+- **Verschieben** für einen Gegenstand, oder für mehrere über **Auswählen**, bietet jede Kiste an,
+  auch eine Kiste in einer anderen. An einem Standort mit mehr als 2.000 Kisten steht dort **Nicht
+  alle Kisten sind aufgeführt. Suche nach dem Namen, um die anderen zu finden.**
 - In **Verschieben** leert das × in **Standort** oder **Raum, Platz oder Kiste** das Feld und öffnet
   seine Liste, sodass die nächsten Buchstaben nach dem neuen suchen; ein geleerter **Standort** leert
   auch **Raum, Platz oder Kiste**. **Etikett scannen** daneben liest das Etikett eines Ortes oder einer
