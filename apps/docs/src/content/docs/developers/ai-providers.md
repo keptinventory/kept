@@ -210,8 +210,8 @@ The tools are the MCP tool definitions (`TOOL_DEFS` from `@kept/mcp`), handled b
 run**: each becomes a proposal card the person confirms. See [MCP](/developers/mcp/).
 
 A step does not send every tool: `assistant/select.ts` picks the core (finding things, add, update,
-move, mark seen) plus each topic the thread's last three questions name by keyword in the five
-languages, plus any tool the thread called. With a provider's per-minute limit known, the loop
+move, mark seen) plus each topic the thread's last three questions name by keyword in each of the
+app's languages, plus any tool the thread called. With a provider's per-minute limit known, the loop
 tries that set, then the latest question's alone, then the core, before trimming the output
 allowance and old tool results (`assistant/fit.ts`). `assistant/select.test.ts` checks the first
 request with every module on stays under Groq's free 8,000 tokens a minute, and that every tool

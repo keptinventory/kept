@@ -44,7 +44,8 @@ a location turns them on in **Location settings → What to track**
 - **[Drop to add](/users/photos-paperwork/)**: drag photos and files onto a thing's page; photos
   go to its photos, other files to Paperwork.
 - **[Purchases](/users/things/)**: when and where a thing was bought, the price, the receipt's
-  total and tax, and its receipts, edited from the thing's page.
+  total and tax, and its receipts, edited from the thing's page. A shop you don't have yet is
+  added as you type it.
 - **[Your own order](/users/locations/)**: put the places inside a place, and the floors of a
   location, in the order you choose: drag them, or use the up and down arrows beside each. The
   map stacks the floors in that order.

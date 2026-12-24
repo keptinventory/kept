@@ -106,6 +106,9 @@ set for you or a whole location. On a computer, ⌘K or Ctrl+K opens the same se
 
 - **Move** on a thing picks the new place or box. Moving into another location you belong to warns
   who will lose sight of it.
+- **Move** on one thing, or on several with **Select**, offers every box, one inside another
+  included. In a location with more than 2,000 boxes it says **Not every box is listed. Search by
+  name to find the others.**
 - In **Move**, the × in **Location** or **Room, spot or box** empties it and opens its list, so
   the next letters you type search for the new one; clearing **Location** clears the place too.
   **Scan a label** beside the place reads a place's or a box's label into it, and **Move here** is

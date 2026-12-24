@@ -42,7 +42,7 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   bibliothèque de documents ; les fichiers gardent un nom que vous choisissez ; vous choisissez la photo de couverture et l'ordre. Module : Reçus et garanties, Documents.
 - **[Déposer pour ajouter](/fr/users/photos-paperwork/)** : faites glisser photos et fichiers sur la page d'un objet ; les photos vont dans ses photos, les autres fichiers dans Documents.
 - **[Achats](/fr/users/things/)** : quand et où un objet a été acheté, le prix, le total et la taxe du
-  reçu, et ses reçus, modifiés depuis la page de l'objet.
+  reçu, et ses reçus, modifiés depuis la page de l'objet. Une nouvelle boutique s'ajoute en la saisissant.
 - **[Votre propre ordre](/fr/users/locations/)** : placez les emplacements d'un emplacement, et les étages d'un lieu, dans l'ordre que vous choisissez : faites-les glisser, ou utilisez les flèches haut et bas à côté de chacun. La carte empile les étages dans cet ordre.
 - **[Photos de couverture des emplacements](/fr/users/locations/)** : une pièce, un meuble ou un
   compartiment affiche sa propre photo dans la grille, dans la recherche et sur la carte.

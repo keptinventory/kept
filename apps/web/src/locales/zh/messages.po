@@ -59,6 +59,10 @@ msgstr "“{0}”"
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
 msgstr "「{clash}」已是此类型、其父类型或子类型的字段。请更换其他键名。"
 
+#: src/components/things/pickers.tsx
+msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
+msgstr "「{typed}」尚未保存。请在列表中选择，或清空此字段。"
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"

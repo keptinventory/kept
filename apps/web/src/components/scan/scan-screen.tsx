@@ -365,7 +365,7 @@ export function ScanScreen({
                 });
                 if (moved.via === 'queue') onQueued?.();
                 const where = [
-                  ...d.path.map((s) => s.name ?? placeName({ name: '', isUnplaced: true })),
+                  ...d.path.map((s) => placeName({ name: s.name, isUnplaced: s.name === null })),
                   d.name ?? '',
                 ]
                   .filter(Boolean)
@@ -503,7 +503,9 @@ function TrayAnswer({
   };
   const name =
     d?.name ?? (d?.kind === 'place' ? placeName({ name: '', isUnplaced: true }) : t`Unnamed`);
-  const where = d?.path.map((s) => s.name ?? placeName({ name: '', isUnplaced: true })).join(' › ');
+  const where = d?.path
+    .map((s) => placeName({ name: s.name, isUnplaced: s.name === null }))
+    .join(' › ');
   const inTray = carried.includes(res.target.id);
   const canHold = d?.kind === 'place' || d?.isContainer === true;
   const n = carried.length;

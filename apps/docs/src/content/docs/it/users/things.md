@@ -22,7 +22,7 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
   tra le due dice dove sei. Da tastiera, `[` e `]` fanno lo stesso. Durante la modifica,
   **Salva e avanti** salva e apre i campi dell'oggetto successivo, per passare un gruppo uno dopo
   l'altro.
-- **Marca**: scegli una delle marche dell'account, oppure digita un nuovo nome e scegli **Aggiungi “…”**.
+- **Marca**: scegli una delle marche dell'account, oppure digita un nuovo nome e scegli **Aggiungi «…»**.
   Chiunque modifica gli oggetti può aggiungerne uno; proprietari e amministratori rinominano e uniscono queste marche sotto **Impostazioni → account**
   → **Marchi**.
   Nella pagina della marca, proprietari e amministratori aggiungono un logo con **Aggiungi un logo**;
@@ -41,7 +41,7 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
 - **Acquisto**: quando e dove è stato acquistato, come lo chiama la ricevuta, il prezzo di uno, il
   totale e l'imposta della ricevuta, e le note. I membri e quelli con ruolo superiore possono modificare qualsiasi aspetto con **Modifica** accanto ad esso,
   inoltre mentre l'oggetto stesso sta venendo modificato, o **Aggiungi l'acquisto** quando non esiste nessuno (dove il
-  modulo denaro è attivo). Se un negozio non è nell'elenco, digita il suo nome e scegli **Aggiungi “…”**. I prezzi necessitano del modulo denaro e di qualcuno che possa vederli. Un acquisto
+  modulo denaro è attivo). Se un negozio non è nell'elenco, digita il suo nome e scegli **Aggiungi «…»**. Il prezzo è facoltativo e la sua valuta parte da quella del luogo. Quando aggiungi un oggetto, un negozio o un prezzo senza data viene salvato come acquistato oggi. I prezzi necessitano del modulo denaro e di qualcuno che possa vederli. Un acquisto
   può contenere diversi oggetti, così come fa una ricevuta: la data e il negozio sono gli stessi per tutti,
   e il foglio lo afferma. **Rimuovi** elimina un acquisto che appartiene esclusivamente a questo oggetto, ricevute incluse,
   oppure toglie l'oggetto da una ricevuta condivisa. Un acquisto conservato in un altro luogo (l'oggetto

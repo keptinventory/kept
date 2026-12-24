@@ -55,13 +55,13 @@ export function usePlaceKindName() {
 
 /**
  * A place's display name, or a path step's: the Unplaced area is a system place, named in the
- * reader's language, and a box on a path may have no name yet.
+ * reader's language, and a box on a path may have no name yet (the server sends '').
  */
 export function usePlaceName() {
   const { t } = useLingui();
   return useCallback(
     (place: { name: string | null; isUnplaced?: boolean }) =>
-      place.isUnplaced ? t`Unplaced` : (place.name ?? t`Untitled`),
+      place.isUnplaced ? t`Unplaced` : place.name || t`Untitled`,
     [t],
   );
 }

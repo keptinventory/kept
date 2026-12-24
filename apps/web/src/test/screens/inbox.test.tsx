@@ -297,6 +297,27 @@ describe('the inbox', () => {
     expect(shop).toHaveValue('Corner shop');
   });
 
+  it('a recognised shop can be cleared, and Accept then asks for one', async () => {
+    const state = ownerScenario();
+    const ace = state.capture.inbox.find((i) => i.id === I.aceReceipt)?.receipt;
+    if (!ace) throw new Error('no Ace Hardware receipt in the fixtures');
+    ace.vendorSeen = 'Amazon.eg';
+    const { user } = await renderApp('/inbox?f.kind=receipt', { state });
+    const receipt = await card('Amazon.eg receipt');
+    const shop = await within(receipt).findByRole('combobox', { name: 'Shop' });
+    await waitFor(() => expect(shop).toHaveValue('Amazon.eg'));
+    expect(within(receipt).queryByText('Choose the shop.')).toBeNull();
+    await user.clear(shop);
+    await user.tab();
+    expect(shop).toHaveValue('');
+    expect(within(receipt).getByText('Choose the shop.')).toBeInTheDocument();
+    // A name that is no shop of theirs is not taken for the one read before.
+    await user.type(shop, 'Corner shop');
+    await user.tab();
+    expect(shop).toHaveValue('Corner shop');
+    expect(within(receipt).getByText('Choose the shop.')).toBeInTheDocument();
+  });
+
   it('accepts the names of a selection, and one Undo reverts them all', async () => {
     const { user, mock } = await renderApp('/inbox?f.kind=draft');
     await card('Extension cord, 5 m');

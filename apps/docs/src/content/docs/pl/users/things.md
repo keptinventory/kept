@@ -45,7 +45,9 @@ to jedyne miejsce, w którym podaje się rozmiar.
   podatek z paragonu oraz notatki. Członkowie i wyższe role zmieniają to wszystko przyciskiem
   **Edytuj** obok, także w trakcie edycji samego przedmiotu, albo przyciskiem **Dodaj zakup**, gdy
   zakupu nie ma (tam, gdzie włączony jest moduł „Pieniądze i wydatki”). Jeśli sklepu nie ma na
-  liście, wpisz jego nazwę i wybierz **Dodaj „…”**. Ceny wymagają modułu „Pieniądze i wydatki” i osoby,
+  liście, wpisz jego nazwę i wybierz **Dodaj „…”**. Cena jest opcjonalna, a jej waluta to
+  na początku waluta lokalizacji. Gdy dodajesz przedmiot, sklep albo cena bez daty zapisuje się jako
+  zakup z dzisiaj. Ceny wymagają modułu „Pieniądze i wydatki” i osoby,
   która może je widzieć. Jeden zakup może obejmować kilka przedmiotów, tak jak jeden paragon: data i
   sklep są wtedy wspólne dla wszystkich, i formularz to mówi. **Usuń** kasuje zakup, który należy
   tylko do tego przedmiotu, razem z paragonami, albo zdejmuje przedmiot ze wspólnego paragonu. Zakup

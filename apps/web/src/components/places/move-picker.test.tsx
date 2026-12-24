@@ -5,13 +5,13 @@
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoredThing } from '@/api/inventory/mock/db';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { IDS, type MockState, ownerScenario } from '@/api/mock/fixtures';
 import { createMockApi } from '@/api/mock/server';
-import { WherePicker } from '@/components/things/pickers';
+import { WherePicker, type WhereValue } from '@/components/things/pickers';
 import { renderUI } from '@/test/render';
 import { MoveThingsForm } from './move-picker';
 
@@ -187,6 +187,29 @@ describe('the single Move’s picker', () => {
       locationId: IDS.home,
       target: { containerId: newId(1) },
     });
+  });
+
+  it('shows a box found by name again when other words are typed and left', async () => {
+    function Where() {
+      const [value, setValue] = useState<WhereValue>({
+        locationId: IDS.home,
+        target: { placeId: '' },
+      });
+      return <WherePicker value={value} onChange={setValue} allowOtherLocations={false} />;
+    }
+    const { user } = await renderPicker(<Where />, pouch, neverEnds(newId(1)));
+    const box = screen.getByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.type(box, 'Pouch');
+    await user.click(await screen.findByRole('option', { name: /Pouch/ }));
+    expect(box).toHaveValue('Pouch');
+    // These words don't find it, and the list never held it.
+    await user.clear(box);
+    await user.type(box, 'Cable');
+    expect(await screen.findByRole('option', { name: /Cable box/ })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 400));
+    await user.tab();
+    expect(box).toHaveValue('Pouch');
   });
 
   it('names a box with no name on the way to another', async () => {

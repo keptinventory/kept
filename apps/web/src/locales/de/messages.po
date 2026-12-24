@@ -59,6 +59,10 @@ msgstr "„{0}“"
 msgid "“{clash}” is already a field of this type, one it inherits from, or one below it. Pick another key."
 msgstr "„{clash}“ ist bereits ein Feld dieses Typs, eines Typs, von dem er erbt, oder eines Typs darunter. Wähle einen anderen Schlüssel."
 
+#: src/components/things/pickers.tsx
+msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
+msgstr "„{typed}“ ist noch nicht gespeichert. Wähle es in der Liste aus oder leere das Feld."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"

@@ -65,7 +65,7 @@ Quand une limite est atteinte, l’IA se met en pause pour cette portée seuleme
 
 Le résumé propre à Kept, affiché à côté de chaque fournisseur :
 
-> Seulement une copie de la photo avec les données de lieu et d’appareil photo retirées, jamais l’original. Les consignes fixes, les langues de votre lieu et les noms de vos types et tags. Pour l’assistant, votre question et l’inventaire qu’il consulte, selon votre rôle. Jamais les champs secrets.
+> Seulement une copie de la photo sans les données de lieu ni d'appareil, jamais l'original. Les instructions fixes, les langues de votre lieu et les noms de vos types et tags. Pour l'assistant, votre question et l'inventaire qu'il consulte, dans la limite de votre rôle. Jamais les champs secrets.
 
 Un plan d’étage envoie le même type de copie (la première page d’un PDF dessinée comme image, avec le texte de cette page) et aucun de vos noms de lieu, de pièce ou d’étage ; le texte propre du plan est envoyé comme données, et rien que Kept conserve de la réponse n’est un nom, une adresse ou un numéro du plan autre que les étiquettes et tailles des pièces.
 
