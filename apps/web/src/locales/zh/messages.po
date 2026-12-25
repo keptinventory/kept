@@ -5176,6 +5176,10 @@ msgstr "任何手机相机都能打开。"
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "任何支持 SMTP 的服务商均可使用，例如邮箱服务商的应用专用密码或专门的发信服务。配置启用后，「管理 → 状态」会显示“正在发送”。"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "任何网站都能运行此快捷指令。如果快捷指令输入不以下列前缀开头，请停止快捷指令。"
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "任何能打开你手机上该快捷指令的人都可以在该空间中记录读数。如果手机丢失，请在“设置 → 连接”中撤销该令牌。"
@@ -8303,6 +8307,10 @@ msgstr "复制密钥"
 msgid "Copy link"
 msgstr "复制链接"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "复制前缀"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "复制报告"
@@ -9064,8 +9072,8 @@ msgid "Create a new thing from this line"
 msgstr "从此行创建新物品"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
-msgstr "创建名为 <0>{name}</0> 的快捷指令。任何网站都能调用它。如果快捷指令输入不以 <1>{prefix}</1> 开头，请停止快捷指令。否则，在 Toolbox Pro 的 Scan NFC (TBP) 中选择 Write 和 URI，将快捷指令输入作为写入值。"
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "创建名为 <0>{name}</0> 的快捷指令。"
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -21146,6 +21154,10 @@ msgstr "其他尺寸"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "其他人也正在此处盘点：完成盘点需要联网。"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "否则，在 Toolbox Pro 的 Scan NFC (TBP) 中选择 Write 和 URI，将快捷指令输入作为写入值。"
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"

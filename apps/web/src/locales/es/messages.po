@@ -5176,6 +5176,10 @@ msgstr "Lo abre la cámara de cualquier teléfono."
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "Funciona cualquier proveedor que ofrezca SMTP, como la contraseña de aplicación de tu proveedor de email o un servicio de envío. Admin → Estado muestra Enviando cuando está activo."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "Cualquier sitio web puede ejecutar este atajo. Si la entrada del atajo no empieza por el siguiente prefijo, detén el atajo."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "Cualquiera que pueda abrir el atajo en tu teléfono puede registrar lecturas en esa ubicación. Si se pierde el teléfono, revoca el token en Configuración → Conexiones."
@@ -8303,6 +8307,10 @@ msgstr "Copiar clave"
 msgid "Copy link"
 msgstr "Copiar enlace"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "Copiar prefijo"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "Copiar informe"
@@ -9064,8 +9072,8 @@ msgid "Create a new thing from this line"
 msgstr "Crear un nuevo objeto de esta línea"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
-msgstr "Crea un atajo llamado <0>{name}</0>. Cualquier sitio web puede ejecutarlo. Si la entrada del atajo no empieza por <1>{prefix}</1>, detén el atajo. En caso contrario, configura Scan NFC (TBP) en Toolbox Pro con Write, URI y la entrada del atajo como valor."
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "Crea un atajo llamado <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -21146,6 +21154,10 @@ msgstr "Otro tamaño"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "Otros también están contando aquí: finalizar necesita una conexión."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "En caso contrario, configura Scan NFC (TBP) en Toolbox Pro con Write, URI y la entrada del atajo como valor."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"

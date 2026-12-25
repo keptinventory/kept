@@ -635,7 +635,7 @@ function LabelRow({ place, location }: { place: PlaceView; location: LocationDet
           onPress={() => route.decide(() => setPrinting(true), toBuilder)}
         />
         {accessOf(location).can('labels.use') ? (
-          <WriteNfcTag path={`/l/${place.shortCode}`} />
+          <WriteNfcTag rowIcon={<QrIcon />} path={`/l/${place.shortCode}`} />
         ) : null}
         {viaWebhook ? (
           <PrintToWebhookDialog

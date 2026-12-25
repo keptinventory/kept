@@ -5176,6 +5176,10 @@ msgstr "تفتحه كاميرا أي هاتف."
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "أي مزوّد يقدّم SMTP يصلح، مثل كلمة مرور تطبيق من مزوّد بريدك أو خدمة إرسال. تعرض الإدارة ← الحالة «يُرسل» عند تشغيله."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "يمكن لأي موقع تشغيل هذا الاختصار. إذا لم يبدأ إدخال الاختصار بالبادئة التالية، فأوقف الاختصار."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "يمكن لأي شخص يستطيع فتح الاختصار على هاتفك تسجيل قراءات في ذلك الموقع. إن ضاع الهاتف، ألغِ الرمز في الإعدادات ← الربط."
@@ -8303,6 +8307,10 @@ msgstr "انسخ المفتاح"
 msgid "Copy link"
 msgstr "انسخ الرابط"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "انسخ البادئة"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "انسخ التقرير"
@@ -9064,8 +9072,8 @@ msgid "Create a new thing from this line"
 msgstr "إنشاء غرض جديد من هذا السطر"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
-msgstr "أنشئ اختصارًا باسم <0>{name}</0>. يمكن لأي موقع تشغيله. إذا لم يبدأ إدخال الاختصار بـ <1>{prefix}</1>، فأوقف الاختصار. وإلا فاضبط Scan NFC (TBP) في Toolbox Pro على Write وURI واستخدم إدخال الاختصار كقيمة."
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "أنشئ اختصارًا باسم <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -21146,6 +21154,10 @@ msgstr "مقاس آخر"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "آخرون يعدّون هنا أيضًا: الإنهاء يحتاج إلى اتصال."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "وإلا فاضبط Scan NFC (TBP) في Toolbox Pro على Write وURI واستخدم إدخال الاختصار كقيمة."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"

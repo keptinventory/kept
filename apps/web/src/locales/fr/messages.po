@@ -5176,6 +5176,10 @@ msgstr "L’appareil photo de n’importe quel téléphone l’ouvre."
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "Tout fournisseur qui propose SMTP convient, par exemple un mot de passe d'application de votre messagerie ou un service d'envoi. Administration → Statut indique « Envoi actif » une fois activé."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "Tout site web peut lancer ce raccourci. Si l’entrée du raccourci ne commence pas par le préfixe suivant, arrêtez le raccourci."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "Toute personne qui peut ouvrir le raccourci sur votre téléphone peut enregistrer des relevés dans ce lieu. Si le téléphone est perdu, révoquez le jeton dans Paramètres → Connexions."
@@ -8303,6 +8307,10 @@ msgstr "Copier la clé"
 msgid "Copy link"
 msgstr "Copier le lien"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "Copier le préfixe"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "Copier le rapport"
@@ -9064,8 +9072,8 @@ msgid "Create a new thing from this line"
 msgstr "Créer un nouvel objet à partir de cette ligne"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
-msgstr "Créez un raccourci nommé <0>{name}</0>. Tout site web peut le lancer. Si l’entrée du raccourci ne commence pas par <1>{prefix}</1>, arrêtez le raccourci. Sinon, dans Toolbox Pro, réglez Scan NFC (TBP) sur Write, URI, avec l’entrée du raccourci comme valeur."
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "Créez un raccourci nommé <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -21146,6 +21154,10 @@ msgstr "Autre format"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "D'autres comptent ici aussi : terminer demande une connexion."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Sinon, dans Toolbox Pro, réglez Scan NFC (TBP) sur Write, URI, avec l’entrée du raccourci comme valeur."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"

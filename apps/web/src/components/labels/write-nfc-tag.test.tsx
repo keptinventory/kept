@@ -69,14 +69,18 @@ describe('Write NFC tag', () => {
     expect(screen.getByText(`${location.origin}/l/`)).toBeInTheDocument();
   });
 
-  it.each(['/l/', '/l/../admin', '/l/98APHP?x', '/l/98APHP/extra'] as const)(
-    'rejects invalid label path %s',
-    async (path) => {
-      localStorage.setItem('kept.labels.nfc-shortcut', '1');
-      await renderUI(<WriteNfcTag path={path} />);
-      expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    },
-  );
+  it.each([
+    '/l/',
+    '/l/../admin',
+    '/l/ABCIOU',
+    '/l/98aphp',
+    '/l/98APHP?x',
+    '/l/98APHP/extra',
+  ] as const)('rejects invalid label path %s', async (path) => {
+    localStorage.setItem('kept.labels.nfc-shortcut', '1');
+    await renderUI(<WriteNfcTag path={path} />);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
 
   it('uses the public label prefix and URL under Home Assistant ingress', async () => {
     document.head.insertAdjacentHTML(
@@ -84,13 +88,16 @@ describe('Write NFC tag', () => {
       '<meta name="kept-ingress" content="1"><meta name="kept-public-url" content="https://kept.example">',
     );
     localStorage.setItem('kept.labels.nfc-shortcut', '1');
-    await renderUI(
+    const { user } = await renderUI(
       <>
         <NfcShortcutSetting />
         <WriteNfcTag path="/l/98APHP" />
       </>,
     );
     expect(screen.getByText('https://kept.example/l/')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    await user.click(screen.getByRole('button', { name: 'Copy prefix' }));
+    expect(await navigator.clipboard.readText()).toBe('https://kept.example/l/');
     const link = screen.getByRole('link', { name: 'Write NFC tag' });
     const href = new URL(link.getAttribute('href') ?? '');
     expect(href.protocol).toBe('shortcuts:');

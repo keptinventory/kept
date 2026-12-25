@@ -5176,6 +5176,10 @@ msgstr "Його відкриє камера будь-якого телефон�
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "Підійде будь-який провайдер із підтримкою SMTP, наприклад пароль застосунку вашого поштового провайдера або сервіс надсилання. Коли все запрацює, у розділі «Адміністратор → Стан» з’явиться «Надсилання»."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "Будь-який сайт може запустити цю команду. Якщо вхідні дані не починаються з наведеного нижче префікса, зупиніть команду."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "Будь-хто, хто може відкрити швидку команду на вашому телефоні, може записувати показники в цій локації. Якщо телефон загублено, відкличте токен у розділі «Налаштування → З’єднання»."
@@ -8303,6 +8307,10 @@ msgstr "Копіювати ключ"
 msgid "Copy link"
 msgstr "Копіювати посилання"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "Скопіювати префікс"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "Копіювати звіт"
@@ -9064,8 +9072,8 @@ msgid "Create a new thing from this line"
 msgstr "Створити нову річ із цього рядка"
 
 #: src/components/labels/write-nfc-tag.tsx
-msgid "Create a shortcut named <0>{name}</0>. Any website can call it. If Shortcut Input does not start with <1>{prefix}</1>, stop the shortcut. Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
-msgstr "Створіть швидку команду <0>{name}</0>. Її може запустити будь-який сайт. Якщо вхідні дані не починаються з <1>{prefix}</1>, зупиніть команду. Інакше в Toolbox Pro для Scan NFC (TBP) виберіть Write, URI і вхідні дані команди як значення."
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "Створіть швидку команду <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -21146,6 +21154,10 @@ msgstr "Інший розмір"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "Інші також підраховують тут: для завершення потрібне з’єднання."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Інакше в Toolbox Pro для Scan NFC (TBP) виберіть Write, URI і вхідні дані команди як значення."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"
