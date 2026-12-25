@@ -91,7 +91,6 @@ docker network create "$net" >/dev/null
 docker volume create "$vol_data" >/dev/null
 docker volume create "$vol_config" >/dev/null
 docker volume create "$vol_db" >/dev/null
-bash "$repo/scripts/pull-image.sh" "$PG_IMAGE" || fail "could not download Postgres"
 docker run -d --name "$db" --network "$net" --network-alias db \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD="$super_pw" -e POSTGRES_DB=kept -e TZ=UTC \
   -e KEPT_DB_OWNER_PASSWORD="$owner_pw" -e KEPT_DB_APP_PASSWORD="$app_pw" \
