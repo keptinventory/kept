@@ -286,6 +286,15 @@ describe('LanguagesMultiSelect with the keyboard', () => {
     await user.keyboard('german{Enter}');
     expect(onChange).toHaveBeenCalledExactlyOnceWith(['en', 'de']);
   });
+
+  it('keeps a language chosen just before Tab', async () => {
+    const onChange = vi.fn();
+    const { user } = await renderUI(<Several start={['en']} onChange={onChange} />);
+    await user.click(screen.getByRole('combobox'));
+    await user.click(screen.getByRole('option', { name: /Français/ }));
+    await user.tab();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(['en', 'fr']);
+  });
 });
 
 describe('LanguageSelect on a phone', () => {

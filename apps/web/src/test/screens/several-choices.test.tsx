@@ -92,6 +92,33 @@ describe('a Several choices field', () => {
     expect(patches(mock)[0]?.body).toEqual({ custom: { ports: ['USB-C', 'HDMI'] } });
   });
 
+  it('a choice made just before Tab is kept and saved', async () => {
+    const { user, mock, save } = await openEdit(withPorts(['USB-A']));
+    await user.click(await box());
+    await user.click(await screen.findByRole('option', { name: 'HDMI' }));
+    await user.tab();
+    expect(chosen()).toEqual(['USB-A', 'HDMI']);
+    await save();
+    await waitFor(() => expect(patches(mock)).toHaveLength(1));
+    expect(patches(mock)[0]?.body).toEqual({ custom: { ports: ['USB-A', 'HDMI'] } });
+  });
+
+  it('tells a screen reader in the box what is chosen', async () => {
+    await openEdit(withPorts(['USB-A', 'HDMI']));
+    expect(await box()).toHaveAccessibleDescription('USB-A HDMI');
+  });
+
+  it('an option the type lists twice is offered and saved once', async () => {
+    const { user, mock, save } = await openEdit(withPorts(undefined, ['HDMI', 'USB-C', 'HDMI']));
+    await user.click(await box());
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['HDMI', 'USB-C']);
+    await user.click(screen.getByRole('option', { name: 'HDMI' }));
+    await user.keyboard('{Escape}');
+    await save();
+    await waitFor(() => expect(patches(mock)).toHaveLength(1));
+    expect(patches(mock)[0]?.body).toEqual({ custom: { ports: ['HDMI'] } });
+  });
+
   it('takes the chosen ones off one at a time, and the focus stays in the field', async () => {
     const { user, mock, save } = await openEdit(withPorts(['USB-A', 'USB-C', 'HDMI']));
     await box();

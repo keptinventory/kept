@@ -582,8 +582,9 @@ function CustomInput({
  * The text stays exactly as typed while the field has focus, spaces and commas included. The draft
  * only ever holds the values as a list (`splitValues`), never the text: the list is written on
  * every change, so Save, Enter and Save and next all send what was typed last, whether or not the
- * field was left first (and `validate` checks each value). Leaving the field shows the values tidied. A list the draft gets
- * from elsewhere (a merge after a 412, Keep theirs) replaces the typed text.
+ * field was left first (and `validate` checks each value). Leaving the field shows the values
+ * tidied. A list the draft gets from elsewhere (a merge after a 412, Keep theirs) replaces the
+ * typed text.
  */
 function ListInput({
   field,

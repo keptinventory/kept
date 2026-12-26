@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectLogicalOnly, renderUI } from '@/test/render';
-import { Combobox } from './combobox';
+import { Combobox, type ComboboxOption } from './combobox';
 
 const currencies = [
   { id: 'EGP', label: 'Egyptian pound' },
@@ -51,5 +52,96 @@ describe('Combobox', () => {
     await user.keyboard('zzz');
     expect(screen.getByText('لا توجد نتائج')).toBeInTheDocument();
     expectLogicalOnly();
+  });
+});
+
+describe('Combobox with several choices', () => {
+  const ports = ['USB-A', 'USB-C', 'HDMI'].map((id) => ({ id, label: id }));
+
+  /** Chosen so far, as text beside the box; Enter with the list closed sends the form. */
+  async function open(start: string[] = []) {
+    const onSubmit = vi.fn();
+    function Form() {
+      const [value, setValue] = useState<string[]>(start);
+      return (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          <Combobox<ComboboxOption, 'multiple'>
+            label="Ports"
+            selectionMode="multiple"
+            items={ports}
+            value={value}
+            onChange={(keys) => setValue(keys.map(String))}
+          />
+          <output>{value.join(' ')}</output>
+          <button type="submit">Save</button>
+        </form>
+      );
+    }
+    const { user } = await renderUI(<Form />);
+    const box = screen.getByRole('combobox', { name: 'Ports' });
+    // An open list hides the rest of the page from screen readers.
+    const chosen = () => screen.getByRole('status', { hidden: true }).textContent;
+    return { user, box, onSubmit, chosen };
+  }
+
+  it('Tab leaves the box with its choices as they are', async () => {
+    const { user, box, chosen } = await open(['USB-A']);
+    await user.click(box);
+    await user.click(screen.getByRole('option', { name: 'HDMI' }));
+    expect(chosen()).toBe('USB-A HDMI');
+    await user.tab();
+    expect(chosen()).toBe('USB-A HDMI');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('Tab chooses nothing the pointer or the arrows only passed over', async () => {
+    const { user, box, chosen } = await open(['USB-A']);
+    await user.click(box);
+    await user.hover(screen.getByRole('option', { name: 'USB-C' }));
+    await user.tab();
+    expect(chosen()).toBe('USB-A');
+    await user.click(box);
+    await user.keyboard('{ArrowDown}{ArrowDown}{Tab}');
+    expect(chosen()).toBe('USB-A');
+  });
+
+  it('typing and Enter adds the first match not chosen yet, and never takes one off', async () => {
+    const { user, box, chosen } = await open(['USB-A']);
+    await user.click(box);
+    await user.keyboard('usb{Enter}');
+    expect(chosen()).toBe('USB-A USB-C');
+    // Ready for the next one.
+    expect(box).toHaveValue('');
+    await user.keyboard('usb-c{Enter}');
+    expect(chosen()).toBe('USB-A USB-C');
+    expect(box).toHaveValue('');
+  });
+
+  it('Enter once more closes the list, and then sends the form', async () => {
+    const { user, box, chosen, onSubmit } = await open();
+    await user.click(box);
+    await user.keyboard('hdmi{Enter}');
+    expect(chosen()).toBe('HDMI');
+    await user.keyboard('{Enter}');
+    expect(chosen()).toBe('HDMI');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.keyboard('{Enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('Enter with no match keeps what was typed', async () => {
+    const { user, box, chosen, onSubmit } = await open(['USB-A']);
+    await user.click(box);
+    await user.keyboard('USB-C, HDMI{Enter}');
+    expect(box).toHaveValue('USB-C, HDMI');
+    expect(screen.getByText('No matches')).toBeInTheDocument();
+    expect(chosen()).toBe('USB-A');
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
