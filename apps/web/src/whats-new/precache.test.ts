@@ -19,8 +19,8 @@ const web = fileURLToPath(new URL('../../', import.meta.url));
 const FONTS: string[] = OFFLINE_FONTS.map((font: string) => `${font}a.woff2`);
 
 /** A built dist/ whose service worker precaches `urls`, `fonts` (and index.html). */
-function dist(only: string[], fonts = FONTS) {
-  const urls = [...fonts, ...only];
+function dist(only: string[], fonts = FONTS, catalogues = ['assets/locales/en-a.js']) {
+  const urls = [...fonts, ...catalogues, ...only];
   const dir = mkdtempSync(path.join(tmpdir(), 'kept-precache-'));
   const html = '<!doctype html><script type="module" src="/assets/index-a.js"></script>';
   writeFileSync(path.join(dir, 'index.html'), html);
@@ -88,5 +88,34 @@ describe('the fonts a language needs offline and the precache', () => {
     expect(ignores.slice(0, ignores.indexOf(']'))).toContain(
       "'assets/ibm-plex-*-{cyrillic-ext,greek}-*.woff2'",
     );
+  });
+});
+
+describe('the catalogues and the precache', () => {
+  it('lists them for the service worker, without counting them', () => {
+    const dir = dist(['assets/index-a.js']);
+    try {
+      // index.html (its own md5 is checked), the fonts and the entry chunk.
+      expect(checkPrecache(dir).entries).toBe(FONTS.length + 2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails a build whose manifest lost them, or whose names don’t say the language', () => {
+    for (const [catalogues, problem] of [
+      [[], 'no catalogue in the manifest, so an update can lose the language in use'],
+      [
+        ['assets/locales/en-a.js', 'assets/locales/messages-a.js'],
+        'catalogue precached (not assets/locales/<language>-<hash>.js): assets/locales/messages-a.js',
+      ],
+    ] as const) {
+      const dir = dist(['assets/index-a.js'], FONTS, [...catalogues]);
+      try {
+        expect(checkPrecache(dir).problems).toEqual([problem]);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
   });
 });

@@ -6,6 +6,10 @@
  *
  * - **Precache:** the shell (index.html, JS, CSS), the fonts Kept renders, the icons and the
  *   scanner's wasm, so the app opens, captures and scans offline. Old precaches are cleaned up.
+ *   The manifest lists the catalogues too, for the next point; they are never precached.
+ * - **Kept at install:** this build's catalogue in each language kept so far, because the worker may
+ *   take over when the server no longer has this build's files (cataloguesToKeep, sw-routes.ts).
+ *   Earlier builds' go when it does.
  * - **Cached on first use** (CacheFirst): lucide's icon chunks and DynamicIcon map
  *   (`kept-icons`), the catalogue of the language in use (`kept-locales`), and the chunks that
  *   need a connection anyway: step 4's sections and screens, settings, admin, the import
@@ -42,6 +46,7 @@ import {
   type TakeShareReply,
 } from './pwa/share-target';
 import {
+  cataloguesToKeep,
   isAuthenticatedPath,
   isHouseholdChunk,
   isIconChunk,
@@ -101,8 +106,32 @@ self.addEventListener('message', (event) => {
 self.addEventListener('push', (event) => onPush(self, event));
 self.addEventListener('notificationclick', (event) => onNotificationClick(self, event));
 
+const CATALOGUES = 'kept-locales';
+const manifest = self.__SW_MANIFEST ?? [];
+const pathOf = (entry: PrecacheEntry | string) =>
+  new URL(typeof entry === 'string' ? entry : entry.url, self.location.href).pathname;
+const buildCatalogues = manifest.map(pathOf).filter(isLocaleChunk);
+
+/** Rejects when one can't be fetched, so the install fails and the browser tries it again later. */
+async function keepCatalogues(): Promise<void> {
+  const cache = await caches.open(CATALOGUES);
+  const kept = (await cache.keys()).map((request) => new URL(request.url).pathname);
+  await cache.addAll(
+    cataloguesToKeep(kept, buildCatalogues).filter((path) => !kept.includes(path)),
+  );
+}
+self.addEventListener('install', (event) => event.waitUntil(keepCatalogues()));
+
+/** Deletes the catalogues this build doesn't list: earlier builds'. */
+async function dropOldCatalogues(): Promise<void> {
+  const cache = await caches.open(CATALOGUES);
+  for (const request of await cache.keys())
+    if (!buildCatalogues.includes(new URL(request.url).pathname)) await cache.delete(request);
+}
+self.addEventListener('activate', (event) => event.waitUntil(dropOldCatalogues()));
+
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: manifest.filter((entry) => !isLocaleChunk(pathOf(entry))),
   precacheOptions: {
     cleanupOutdatedCaches: true,
     navigateFallback: '/index.html',
@@ -139,12 +168,8 @@ const serwist = new Serwist({
       }),
     },
     {
-      // The catalogue in use (and one or two after a language switch or an update).
       matcher: ({ url, sameOrigin }) => sameOrigin && isLocaleChunk(url.pathname),
-      handler: new CacheFirst({
-        cacheName: 'kept-locales',
-        plugins: [new ExpirationPlugin({ maxEntries: 3 })],
-      }),
+      handler: new CacheFirst({ cacheName: CATALOGUES }),
     },
   ],
 });

@@ -22,10 +22,35 @@ export function isIconChunk(pathname: string): boolean {
 
 /**
  * The Lingui catalogues (assets/locales/, one per language). A person uses one, so it is kept
- * when first loaded rather than precaching all five.
+ * when first loaded, and a new build's when its worker installs (cataloguesToKeep), rather than
+ * precaching all of them.
  */
 export function isLocaleChunk(pathname: string): boolean {
   return pathname.startsWith('/assets/locales/');
+}
+
+/**
+ * A catalogue's language, from its file name (`en-<hash>.js`, vite.config.ts); null for a
+ * `messages-<hash>.js`, the name until 1.14.16.
+ */
+function languageOfChunk(pathname: string): string | null {
+  return /^\/assets\/locales\/([a-z]{2})-/.exec(pathname)?.[1] ?? null;
+}
+
+/**
+ * The catalogues a worker keeps as it installs: its own build's, in the languages kept so far. The
+ * worker may wait for days (D148) and take over after the server has moved on to a later release,
+ * which no longer has this build's files; without them every label would show its message id.
+ *
+ * Nothing on the first visit: the page loads its language itself (register.ts). English when the
+ * kept files don't say their language, since a page that can't load its own falls back to English
+ * (i18n.ts).
+ */
+export function cataloguesToKeep(kept: readonly string[], build: readonly string[]): string[] {
+  if (kept.length === 0) return [];
+  const languages = new Set(kept.map(languageOfChunk).filter((l) => l !== null));
+  if (languages.size === 0) languages.add('en');
+  return build.filter((path) => languages.has(languageOfChunk(path) ?? ''));
 }
 
 /**
