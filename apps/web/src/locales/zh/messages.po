@@ -2711,6 +2711,7 @@ msgstr "+ 为此收据添加一页"
 msgid "+ photo to this thing"
 msgstr "+ 为此物品添加照片"
 
+#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "还有 {n} 项"
@@ -9926,6 +9927,7 @@ msgstr "磁盘"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19977,6 +19979,10 @@ msgstr "未导入任何内容"
 msgid "Nothing was imported, and no location was made."
 msgstr "未导入任何内容，也未创建任何空间。"
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "没有任何内容被标记为已打印。你仍可在“标签”中打印这些标签。"
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "暂无内容"
@@ -22572,6 +22578,10 @@ msgstr "打印页面尺寸"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "打印待处理标签（{n}）"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "已忽略打印提醒"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -30993,6 +31003,7 @@ msgstr "已撤销对 {name} 的更改"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

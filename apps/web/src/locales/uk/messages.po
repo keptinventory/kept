@@ -2711,6 +2711,7 @@ msgstr "+ сторінка до цього чека"
 msgid "+ photo to this thing"
 msgstr "+ фото до цієї речі"
 
+#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "ще +{n}"
@@ -9926,6 +9927,7 @@ msgstr "Диск"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19977,6 +19979,10 @@ msgstr "Нічого не імпортовано"
 msgid "Nothing was imported, and no location was made."
 msgstr "Нічого не імпортовано, і жодної локації не створено."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Нічого не позначено як надруковане. Ці етикетки й далі можна надрукувати в розділі «Етикетки»."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "Ще нічого"
@@ -22572,6 +22578,10 @@ msgstr "Розміри сторінок для друку"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Надрукувати етикетки в очікуванні ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Нагадування про друк закрито"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -30993,6 +31003,7 @@ msgstr "Скасовано зміну до {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

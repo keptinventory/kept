@@ -2711,6 +2711,7 @@ msgstr "+ trang vào biên lai này"
 msgid "+ photo to this thing"
 msgstr "+ ảnh vào đồ vật này"
 
+#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "+{n} nữa"
@@ -9926,6 +9927,7 @@ msgstr "Ổ đĩa"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19977,6 +19979,10 @@ msgstr "Không có gì được nhập"
 msgid "Nothing was imported, and no location was made."
 msgstr "Không có gì được nhập vào, và không có địa điểm nào được tạo."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Không có gì bị đánh dấu là đã in. Bạn vẫn có thể in các nhãn này từ mục Nhãn."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "Chưa có gì"
@@ -22572,6 +22578,10 @@ msgstr "Kích thước trang in"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "In nhãn đang chờ ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Đã đóng lời nhắc in"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -30993,6 +31003,7 @@ msgstr "Đã hoàn tác thay đổi đối với {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

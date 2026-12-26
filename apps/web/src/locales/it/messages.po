@@ -2711,6 +2711,7 @@ msgstr "+ pagina a questa ricevuta"
 msgid "+ photo to this thing"
 msgstr "+ foto a questo oggetto"
 
+#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "+{n} altri"
@@ -9926,6 +9927,7 @@ msgstr "Disco"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19977,6 +19979,10 @@ msgstr "Non è stato importato nulla"
 msgid "Nothing was imported, and no location was made."
 msgstr "Non è stato importato nulla e nessun luogo è stato creato."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Niente è stato segnato come stampato. Puoi ancora stampare queste etichette da Etichette."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "Ancora niente"
@@ -22572,6 +22578,10 @@ msgstr "Formati di pagina in stampa"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Stampa etichette in sospeso ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Promemoria di stampa ignorato"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -30993,6 +31003,7 @@ msgstr "Modifica annullata su {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

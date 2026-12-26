@@ -2711,6 +2711,7 @@ msgstr "+ صفحة لهذا الإيصال"
 msgid "+ photo to this thing"
 msgstr "+ صورة لهذا الشيء"
 
+#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "+{n} أخرى"
@@ -9926,6 +9927,7 @@ msgstr "القرص"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19977,6 +19979,10 @@ msgstr "لم يُستورد شيء"
 msgid "Nothing was imported, and no location was made."
 msgstr "لم يُستورد شيء، ولم يُنشأ أي موقع."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "لم يُسجَّل أي ملصق كمطبوع. لا يزال بإمكانك طبع هذه الملصقات من «الملصقات»."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "لا شيء بعد"
@@ -22572,6 +22578,10 @@ msgstr "مقاسات صفحات الطباعة"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "اطبع الملصقات المعلّقة ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "أُخفي تذكير الطباعة"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -30993,6 +31003,7 @@ msgstr "تم التراجع عن تغيير في «{name}»"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
