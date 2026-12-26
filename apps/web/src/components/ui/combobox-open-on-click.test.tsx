@@ -4,9 +4,9 @@
  * except the free-text fields that open on focus by choice (a vendor, station or person name).
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, screen, within } from '@testing-library/react';
-import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { type ReactElement, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VendorField, type VendorValue } from '@/components/services/vendor-field';
 import { renderUI } from '@/test/render';
 import { Combobox } from './combobox';
@@ -204,5 +204,107 @@ describe('a pick list opens on a click into the box (#549)', () => {
     fireEvent.scroll(window);
     expect(await screen.findByRole('listbox')).toBeInTheDocument();
     expect(optionNames()).toHaveLength(4);
+  });
+});
+
+/**
+ * A phone's keyboard has a key that only puts the keyboard away (iOS's ✓ or Done). It takes the
+ * focus from the box and gives it to nothing, and the list has to survive that: behind the
+ * keyboard is where most of it is.
+ */
+describe("a pick list on a phone when the keyboard's Done puts it away", () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+  });
+  const done = (box: HTMLElement) => act(() => box.blur());
+
+  async function searching(ui: ReactElement = <Condition />) {
+    const { user } = await renderUI(
+      <>
+        {ui}
+        <button type="button">Save</button>
+        <p>Beside it</p>
+      </>,
+    );
+    const box = screen.getByRole('combobox');
+    await user.click(box);
+    await user.keyboard('o');
+    return { user, box };
+  }
+
+  it('keeps the list and what was typed, and a tap chooses', async () => {
+    const { user, box } = await searching();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    done(box);
+    expect(box).not.toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByRole('option', { name: 'Poor' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Poor');
+  });
+
+  it('closes on a tap beside it, with the choice back in the box', async () => {
+    const { user, box } = await searching();
+    done(box);
+    await user.click(screen.getByText('Beside it'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+    // Not half left: the next tap opens the whole list again.
+    await user.click(box);
+    expect(optionNames()).toHaveLength(4);
+  });
+
+  it('closes when the focus goes to another control', async () => {
+    const { box } = await searching();
+    done(box);
+    act(() => screen.getByText('Save').focus());
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  it('goes on searching when the box is tapped again', async () => {
+    const { user, box } = await searching();
+    done(box);
+    await user.click(box);
+    await user.keyboard('{End}o');
+    expect(box).toHaveValue('oo');
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes on a tap beside it with the keyboard still up', async () => {
+    const { user, box } = await searching();
+    await user.click(screen.getByText('Beside it'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  it("tells the box's owner it was left once, when the list closes", async () => {
+    const onBlur = vi.fn();
+    const { user, box } = await searching(
+      <Combobox label="Condition" items={conditions} onBlur={onBlur} />,
+    );
+    done(box);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.click(screen.getByText('Beside it'));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes a free-text box, whose text is an answer already', async () => {
+    const { box } = await searching(
+      <Combobox label="Station" items={conditions} allowsCustomValue />,
+    );
+    done(box);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('o');
+  });
+
+  it('closes with a mouse, where nothing covers the list', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { box } = await searching();
+    done(box);
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 });

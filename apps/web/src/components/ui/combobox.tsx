@@ -12,9 +12,11 @@
  * With `onClear` (#575) a clear (×) shows while the box holds something: it calls `onClear` (the
  * owner empties its choice), empties the text, keeps the focus in the box and opens the whole list,
  * so the next keystrokes search for a new choice.
+ *
+ * On a phone, putting the keyboard away (iOS's ✓ or Done) leaves the list open: see useKeptOpen.
  */
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
+import { type FocusEvent, type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
 import {
   Button as ButtonPrimitive,
   ComboBox as ComboBoxPrimitive,
@@ -24,6 +26,7 @@ import {
   composeRenderProps,
   Group,
   Input,
+  InputContext,
   type InputProps,
   type Key,
   ListBox,
@@ -82,6 +85,82 @@ const KEYBOARD_SETTLES_MS = 700;
 /** A close this soon after a scroll was caused by it, not by a choice or Escape. */
 const CLOSED_BY_SCROLL_MS = 100;
 
+const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
+
+/**
+ * Keeps the list open when a phone's keyboard is put away. iOS's ✓ (Done) takes the focus from the
+ * box and gives it to nothing, and React Aria closes the list and drops what was typed on any loss
+ * of focus, so the rows that were behind the keyboard could never be reached. That one blur is kept
+ * from React Aria until the box is really left: a tap outside the box and its list, the focus going
+ * to another control, or the list closing (a choice). Only for a box that holds a choice; free text
+ * is an answer already.
+ *
+ * Returns React Aria's props for the input with that `onBlur`, and `resume`, for when the box has
+ * the focus again.
+ */
+function useKeptOpen(showsChoice: boolean) {
+  const state = useContext(ComboBoxStateContext);
+  const context = useContext(InputContext);
+  const isOpen = !!state?.isOpen;
+  /** The blur React Aria hasn't been told of. */
+  const kept = useRef<FocusEvent<HTMLInputElement> | null>(null);
+  const tappedOutside = useRef(false);
+  const input = useRef<HTMLInputElement | null>(null);
+  const contextBlur = context && 'onBlur' in context ? context.onBlur : undefined;
+  const leave = useRef(() => {});
+  useEffect(() => {
+    leave.current = () => {
+      const blur = kept.current;
+      kept.current = null;
+      if (blur) contextBlur?.(blur);
+    };
+  });
+  useEffect(() => {
+    if (!isOpen) {
+      leave.current();
+      return;
+    }
+    const isOutside = (target: EventTarget | null) =>
+      target instanceof Element &&
+      !input.current?.parentElement?.contains(target) &&
+      !target.closest('[data-slot="combobox-popover"]');
+    const onPointerDown = (e: PointerEvent) => {
+      tappedOutside.current = isOutside(e.target);
+      if (tappedOutside.current) leave.current();
+    };
+    const onFocusIn = (e: Event) => {
+      if (isOutside(e.target)) leave.current();
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      tappedOutside.current = false;
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, [isOpen]);
+  const onBlur = (e: FocusEvent<HTMLInputElement>) => {
+    const keyboardPutAway =
+      showsChoice &&
+      isOpen &&
+      !e.relatedTarget &&
+      !tappedOutside.current &&
+      // Still the active element: the whole window lost the focus, not the box.
+      document.activeElement !== e.currentTarget &&
+      isTouch();
+    // React empties `currentTarget` once the event is over, and React Aria looks at it.
+    if (keyboardPutAway)
+      kept.current = Object.create(e, { currentTarget: { value: e.currentTarget } });
+    else contextBlur?.(e);
+  };
+  const resume = (el: HTMLInputElement) => {
+    input.current = el;
+    kept.current = null;
+    tappedOutside.current = false;
+  };
+  return { inputContext: { ...context, onBlur }, resume };
+}
+
 /**
  * The Combobox's text box. A click into it opens the whole list, as a picker does (#549). React
  * Aria opens it only from the arrow, from ArrowDown or on typing, and `menuTrigger="focus"` would
@@ -105,6 +184,7 @@ function BoxInput({
   const scrolledAt = useRef(Number.NEGATIVE_INFINITY);
   const wasOpen = useRef(false);
   const isOpen = !!state?.isOpen;
+  const { inputContext, resume } = useKeptOpen(showsChoice);
   useEffect(() => {
     if (!isOpen) return;
     const note = () => {
@@ -131,54 +211,56 @@ function BoxInput({
       state?.open(null, 'manual');
   });
   return (
-    <Input
-      {...props}
-      onFocus={(e) => {
-        // React Aria also fires focus at the box each time the list's highlight moves or clears.
-        if (state?.isFocused) return;
-        if (showsChoice) e.currentTarget.select();
-        freshFocus.current = showsChoice;
-        if (window.matchMedia?.('(pointer: coarse)').matches)
-          focused.current = { input: e.currentTarget, at: performance.now() };
-      }}
-      onBlur={() => {
-        freshFocus.current = false;
-      }}
-      onKeyDownCapture={(e) => {
-        freshFocus.current = false;
-        // Escape with nothing chosen: a box whose text its owner holds keeps it, and React Aria
-        // takes the text for new typing and opens the list again.
-        if (showsChoice && e.key === 'Escape' && state?.isOpen && state.selectedKey == null)
-          state.setInputValue('');
-        // Before React Aria reads Enter: with nothing highlighted it would only close the list and
-        // put the old text back. The whole list, opened by a click, has nothing typed to match.
-        if (!showsChoice) return;
-        if (e.key !== 'Enter' || !state?.isOpen || state.selectionManager.focusedKey != null)
-          return;
-        const typed = state.inputValue.trim();
-        if (typed === '' || typed === state.selectedItem?.textValue) return;
-        // The row named exactly what was typed, else the first real one. Never a made-up row
-        // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
-        const rows = [...state.collection].filter((n) => n.type === 'item');
-        const pick =
-          rows.find((n) => collator.compare(n.textValue, typed) === 0) ??
-          rows.find((n) => !synthetic.has(n.key));
-        if (pick) state.selectionManager.setFocusedKey(pick.key);
-      }}
-      onClick={(e) => {
-        const fresh = freshFocus.current;
-        freshFocus.current = false;
-        if (!state || e.currentTarget.readOnly) return;
-        // Again here: Safari's mouse-up undoes what focus selected. A box that opens on focus is
-        // already open by now, and its first keystroke should still replace the choice.
-        if (state.isOpen) {
-          if (fresh) e.currentTarget.select();
-          return;
-        }
-        if (showsChoice) e.currentTarget.select();
-        state.open(null, 'manual');
-      }}
-    />
+    <InputContext.Provider value={inputContext}>
+      <Input
+        {...props}
+        onFocus={(e) => {
+          resume(e.currentTarget);
+          // React Aria also fires focus at the box each time the list's highlight moves or clears.
+          if (state?.isFocused) return;
+          if (showsChoice) e.currentTarget.select();
+          freshFocus.current = showsChoice;
+          if (isTouch()) focused.current = { input: e.currentTarget, at: performance.now() };
+        }}
+        onBlur={() => {
+          freshFocus.current = false;
+        }}
+        onKeyDownCapture={(e) => {
+          freshFocus.current = false;
+          // Escape with nothing chosen: a box whose text its owner holds keeps it, and React Aria
+          // takes the text for new typing and opens the list again.
+          if (showsChoice && e.key === 'Escape' && state?.isOpen && state.selectedKey == null)
+            state.setInputValue('');
+          // Before React Aria reads Enter: with nothing highlighted it would only close the list and
+          // put the old text back. The whole list, opened by a click, has nothing typed to match.
+          if (!showsChoice) return;
+          if (e.key !== 'Enter' || !state?.isOpen || state.selectionManager.focusedKey != null)
+            return;
+          const typed = state.inputValue.trim();
+          if (typed === '' || typed === state.selectedItem?.textValue) return;
+          // The row named exactly what was typed, else the first real one. Never a made-up row
+          // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
+          const rows = [...state.collection].filter((n) => n.type === 'item');
+          const pick =
+            rows.find((n) => collator.compare(n.textValue, typed) === 0) ??
+            rows.find((n) => !synthetic.has(n.key));
+          if (pick) state.selectionManager.setFocusedKey(pick.key);
+        }}
+        onClick={(e) => {
+          const fresh = freshFocus.current;
+          freshFocus.current = false;
+          if (!state || e.currentTarget.readOnly) return;
+          // Again here: Safari's mouse-up undoes what focus selected. A box that opens on focus is
+          // already open by now, and its first keystroke should still replace the choice.
+          if (state.isOpen) {
+            if (fresh) e.currentTarget.select();
+            return;
+          }
+          if (showsChoice) e.currentTarget.select();
+          state.open(null, 'manual');
+        }}
+      />
+    </InputContext.Provider>
   );
 }
 
