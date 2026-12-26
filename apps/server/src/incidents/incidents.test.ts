@@ -652,6 +652,20 @@ describe('the insurance report', () => {
     expect(row?.options.locale).toBe('uk');
   });
 
+  it('takes a Russian reader’s report, and writes it in English until it has Russian words', async () => {
+    const res = await call(t, '/api/v1/reports/insurance', {
+      as: ibrahim,
+      body: { scope: { locationId: home.id }, locale: 'ru' },
+    });
+    const body = ok(res, 202);
+    const [row] = await own<{ options: { locale: string } }>(
+      db,
+      'SELECT options FROM public.report_runs WHERE id = $1',
+      [body.id],
+    );
+    expect(row?.options.locale).toBe('en');
+  });
+
   it('takes a Spanish reader’s report, and writes it in Spanish (#465)', async () => {
     const res = await call(t, '/api/v1/reports/insurance', {
       as: ibrahim,
@@ -801,6 +815,16 @@ describe('claim packs', () => {
     });
     ok(res, 202);
     expect(sent.findLast((s) => s.name === 'claim-pack')?.data).toMatchObject({ locale: 'uk' });
+  });
+
+  it('takes a Russian reader’s pack, its report in English until it has Russian words', async () => {
+    sent.length = 0;
+    const res = await call(t, '/api/v1/claim-packs', {
+      as: ibrahim,
+      body: { scope: { locationId: home.id, thingIds: [tv] }, locale: 'ru', acknowledged: true },
+    });
+    ok(res, 202);
+    expect(sent.findLast((s) => s.name === 'claim-pack')?.data).toMatchObject({ locale: 'en' });
   });
 
   it('takes a Spanish reader’s pack, its report in Spanish (#465)', async () => {

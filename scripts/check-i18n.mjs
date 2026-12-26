@@ -54,7 +54,7 @@ export function compareCatalogues(extracted, catalogues, sourceLocale = 'en') {
 }
 
 /** The languages the app ships. Removing one from lingui.config.ts fails the check. */
-export const REQUIRED_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'];
+export const REQUIRED_LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh'];
 
 /** Required locales the config doesn't list. */
 export function missingLocales(configLocales) {
@@ -155,7 +155,7 @@ const plurals = (s) => icuShape(s).plurals;
  * written for exactly one loses the number there ("Opened once" at 21). Exactly one is `=1`, and
  * `one` carries `#`.
  */
-const ONE_IS_NOT_ONLY_ONE = new Set(['uk']);
+const ONE_IS_NOT_ONLY_ONE = new Set(['ru', 'uk']);
 
 /** A plural whose `one` branch has no `#` while another branch has: the number goes missing. A
  * plural with no `#` anywhere ("thing in it" beside a number shown apart) keeps it. */

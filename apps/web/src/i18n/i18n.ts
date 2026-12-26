@@ -21,6 +21,7 @@ const loaders: Record<Locale, () => Promise<{ messages: Messages }>> = {
   fr: () => import('../locales/fr/messages.po'),
   it: () => import('../locales/it/messages.po'),
   pl: () => import('../locales/pl/messages.po'),
+  ru: () => import('../locales/ru/messages.po'),
   uk: () => import('../locales/uk/messages.po'),
   vi: () => import('../locales/vi/messages.po'),
   zh: () => import('../locales/zh/messages.po'),

@@ -1,4 +1,4 @@
-import { REGIONS } from '@kept/shared';
+import { APP_LOCALES, REGIONS } from '@kept/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Pools } from '../db/pools.js';
@@ -9,7 +9,6 @@ import { conflict, unauthenticated } from '../http/errors.js';
 import { scopedRead, scopedWrite } from '../http/write.js';
 import { hiddenLocationIds } from '../locations/hidden.js';
 import { Iso, LocationKind, RoleSchema } from '../locations/views.js';
-import { MAIL_LOCALES } from '../mail/messages.js';
 import { auditMine } from '../notify/prefs.js';
 import { RECOVERY_KIT_KEY } from '../setup/recovery-kit.js';
 
@@ -200,7 +199,8 @@ export async function meRoutes(
     .object({
       suggestLocation: z.boolean().optional(),
       hidePersonal: z.boolean().optional(),
-      locale: z.enum(MAIL_LOCALES).optional(),
+      // Any language the app speaks, mail's or not yet: mail falls back to English (mailLocale).
+      locale: z.enum(APP_LOCALES).optional(),
       units: z.enum(UNITS).optional(),
       region: z.enum(REGIONS).nullable().optional(),
     })

@@ -44,9 +44,9 @@ export const PRECACHE_BUDGET = 3500 * 1024;
 export const WASM_BUDGET = 1_200_000;
 const WASM = /(?:^|\/)zxing_reader[^/]*\.wasm$/;
 /**
- * Vietnamese's and Ukrainian's letters, in every weight styles/index.css imports: vite.config.ts
- * ignores some of @fontsource's subsets, and one ignored by mistake shows only offline, as the
- * system's font.
+ * Vietnamese's, Russian's and Ukrainian's letters, in every weight styles/index.css imports:
+ * vite.config.ts ignores some of @fontsource's subsets, and one ignored by mistake shows only
+ * offline, as the system's font.
  */
 export const OFFLINE_FONTS = ['sans', 'mono'].flatMap((family) =>
   ['vietnamese', 'cyrillic'].flatMap((subset) =>

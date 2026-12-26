@@ -31,7 +31,7 @@ function All() {
   );
 }
 
-describe.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const)(
+describe.each(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'ru', 'uk', 'vi', 'zh'] as const)(
   'every summary in %s',
   (locale) => {
     it('is a sentence of its own', async () => {

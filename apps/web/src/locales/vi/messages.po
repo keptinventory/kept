@@ -127,6 +127,7 @@ msgstr "{0, plural, =0 {không có trường} one {# trường} other {# trườ
 #. placeholder {0}: l.views
 #. placeholder {0}: link.views
 #: src/components/sharelinks/list.tsx
+#: src/i18n/ru-plurals.test.ts
 #: src/i18n/uk-plurals.test.ts
 msgid "{0, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}"
 msgstr "{0, plural, =0 {Chưa mở lần nào} one {Đã mở một lần} other {Đã mở # lần}}"
@@ -565,6 +566,7 @@ msgstr "{0, plural, one {sự kiện trong lịch sử} other {sự kiện trong
 #. placeholder {0}: every.months
 #. placeholder {0}: s.everyMonths
 #: src/components/schedules/labels.tsx
+#: src/i18n/ru-plurals.test.ts
 #: src/i18n/uk-plurals.test.ts
 msgid "{0, plural, one {Every month} other {Every # months}}"
 msgstr "{0, plural, one {Mỗi tháng} other {Mỗi # tháng}}"

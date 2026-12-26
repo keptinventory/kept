@@ -1,4 +1,5 @@
 import {
+  APP_LOCALES,
   DEFAULT_EXPORT_OPTIONS,
   EXPORT_LIMITS,
   type ExportOptions,
@@ -48,8 +49,9 @@ export const ExportOptionsBody = z
     aiCalls: z.boolean(),
     readable: z.boolean(),
     pdf: z.boolean(),
-    // The web's languages; the readable copy follows them (readable/labels.ts).
-    locale: z.enum(['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh']),
+    // The web's languages; the readable copy follows them, in English for one without its
+    // words yet (readable/labels.ts).
+    locale: z.enum(APP_LOCALES),
     digits: z.enum(['western', 'eastern']),
   })
   .partial()
@@ -272,9 +274,7 @@ export async function createExport(
   }>(
     'SELECT locale, digits, region FROM public.user_profiles WHERE user_id = kept.current_user_id()',
   );
-  const locale = (['ar', 'de', 'en', 'es', 'fr', 'it', 'pl', 'uk', 'vi', 'zh'] as const).find(
-    (l) => l === (profile[0]?.locale ?? '').slice(0, 2),
-  );
+  const locale = APP_LOCALES.find((l) => l === (profile[0]?.locale ?? '').slice(0, 2));
   const chosen: ExportOptions = optionsOf({
     ...(locale ? { locale } : {}),
     ...(profile[0]?.digits ? { digits: profile[0].digits } : {}),

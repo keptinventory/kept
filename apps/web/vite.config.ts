@@ -495,8 +495,9 @@ export default defineConfig(({ command }) => ({
           'whats-new/**',
           // Font subsets no language of Kept's needs: they are Latin-script (Vietnamese among them,
           // whose subset is precached so it reads right offline), Arabic (D204) and Cyrillic
-          // (Ukrainian). cyrillic-ext holds no Ukrainian letter, and the ₴ it holds also comes in
-          // latin-ext, which is declared later and so is what's used.
+          // (Russian, Ukrainian). cyrillic-ext holds no Russian or Ukrainian letter, and the ₴ it
+          // holds also comes in latin-ext, which is declared later and so is what's used; ₽ is in
+          // latin-ext alone.
           'assets/ibm-plex-*-{cyrillic-ext,greek}-*.woff2',
         ],
       }),

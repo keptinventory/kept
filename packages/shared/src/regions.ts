@@ -101,6 +101,7 @@ export const REGIONS = [
   'QA',
   'RO',
   'RS',
+  'RU',
   'SA',
   'SE',
   'SG',

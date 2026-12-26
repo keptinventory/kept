@@ -127,6 +127,7 @@ msgstr "{0, plural, =0 {keine Felder} one {# Feld} other {# Felder}}"
 #. placeholder {0}: l.views
 #. placeholder {0}: link.views
 #: src/components/sharelinks/list.tsx
+#: src/i18n/ru-plurals.test.ts
 #: src/i18n/uk-plurals.test.ts
 msgid "{0, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}"
 msgstr "{0, plural, =0 {Noch nicht geöffnet} one {Einmal geöffnet} other {# Mal geöffnet}}"
@@ -565,6 +566,7 @@ msgstr "{0, plural, one {Eintrag im Verlauf} other {Einträge im Verlauf}}"
 #. placeholder {0}: every.months
 #. placeholder {0}: s.everyMonths
 #: src/components/schedules/labels.tsx
+#: src/i18n/ru-plurals.test.ts
 #: src/i18n/uk-plurals.test.ts
 msgid "{0, plural, one {Every month} other {Every # months}}"
 msgstr "{0, plural, one {Jeden Monat} other {Alle # Monate}}"
