@@ -63,6 +63,10 @@ msgstr "«{clash}» حقل موجود في هذا النوع، أو في نوع 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "لم يُحفظ «{typed}» بعد. اختره من القائمة، أو أفرغ الحقل."
 
+#: src/components/things/edit-form.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "لم يعد «{value}» من الخيارات. أزِله للحفظ."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -23780,6 +23784,7 @@ msgid "Remove {roomName}"
 msgstr "احذف «{roomName}»"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "أزِل {value}"
 
