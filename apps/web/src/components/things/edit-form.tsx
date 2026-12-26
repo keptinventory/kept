@@ -30,6 +30,7 @@ import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
 import { numberLocale, usePrefs } from '@/lib/prefs';
 import { type Conflict, merge } from '@/lib/three-way';
+import { ChoicesInput } from './choices-input';
 import { ConflictSheet, type Resolution } from './conflict-sheet';
 import { useThingCtx } from './context';
 import {
@@ -85,6 +86,7 @@ export function useThingEditor() {
     quantity: t`Enter a whole number, 0 or more.`,
     url: t`Enter a web address starting with https://.`,
     amount: t`Enter an amount, like 1250 or 1250.50.`,
+    noLongerAChoice: (value: string) => t`“${value}” is no longer a choice. Remove it to save.`,
   };
 
   const start = useCallback(() => {
@@ -534,6 +536,18 @@ function CustomInput({
       </fieldset>
     );
   }
+  if (field.kind === 'multi_select' && field.options?.length)
+    return (
+      <ChoicesInput
+        label={withUnit}
+        options={field.options}
+        value={Array.isArray(value) ? value : []}
+        onChange={onChange}
+        id={id}
+        autoFocus={autoFocus}
+        {...(errorMessage ? { errorMessage } : {})}
+      />
+    );
   if (field.kind === 'multi_select' || field.repeatable)
     return (
       <ListInput
@@ -564,11 +578,11 @@ function CustomInput({
 }
 
 /**
- * A repeatable or multi-choice field, typed as one line (#664). The text stays exactly as typed
- * while the field has focus, spaces and commas included. The draft only ever holds the values as
- * a list (`splitValues`), never the text: the list is written on every change, so Save, Enter
- * and Save and next all send what was typed last, whether or not the field was left first (and
- * `validate` checks each value). Leaving the field shows the values tidied. A list the draft gets
+ * A repeatable field, or several choices with no options to choose from, typed as one line (#664).
+ * The text stays exactly as typed while the field has focus, spaces and commas included. The draft
+ * only ever holds the values as a list (`splitValues`), never the text: the list is written on
+ * every change, so Save, Enter and Save and next all send what was typed last, whether or not the
+ * field was left first (and `validate` checks each value). Leaving the field shows the values tidied. A list the draft gets
  * from elsewhere (a merge after a 412, Keep theirs) replaces the typed text.
  */
 function ListInput({

@@ -63,6 +63,10 @@ msgstr "“{clash}” ya es un campo de este tipo, uno del que hereda, o uno por
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "“{typed}” aún no se ha guardado. Elige una opción de la lista o vacía el campo."
 
+#: src/components/things/edit-form.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "“{value}” ya no es una opción. Elimínala para guardar."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -23780,6 +23784,7 @@ msgid "Remove {roomName}"
 msgstr "Eliminar {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "Eliminar {value}"
 

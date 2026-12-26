@@ -214,6 +214,7 @@ export type Messages = {
   quantity: string;
   url: string;
   amount: string;
+  noLongerAChoice: (value: string) => string;
 };
 
 function differs(a: unknown, b: unknown): boolean {
@@ -252,6 +253,10 @@ export function validate(
     const values = Array.isArray(v) ? v : typeof v === 'string' ? [v] : [];
     if (f.kind === 'number' && values.some((x) => Number.isNaN(parseNumber(x, locale) ?? 0)))
       e[`custom.${f.key}`] = m.number;
+    if (f.kind === 'multi_select' && f.options?.length) {
+      const gone = values.find((x) => !f.options?.includes(x));
+      if (gone !== undefined) e[`custom.${f.key}`] = m.noLongerAChoice(gone);
+    }
     if (f.kind === 'url' && values.some((x) => x && !/^https?:\/\/\S+$/i.test(x.trim())))
       e[`custom.${f.key}`] = m.url;
     if (f.kind === 'money' && v && typeof v === 'object' && !Array.isArray(v)) {
