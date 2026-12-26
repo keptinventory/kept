@@ -150,6 +150,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,test
 
   db-ops:
@@ -167,6 +168,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,drift,prod-boot,portability,backup
 
   # The required check: green exactly when both halves are (skipped only while private,
@@ -208,6 +210,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,e2e
       # Playwright's report and traces when a spec fails, kept for a week.
       - if: failure()
@@ -234,6 +237,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,e2e-update
       # Playwright's report and traces when a spec fails, kept for a week.
       - if: failure()
@@ -290,6 +294,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only ha
 
   # arm64 builds on the nightly run and by hand only: PRs rarely break just one CPU type, it is the
@@ -326,6 +331,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only ha
 
   helm:

@@ -36,6 +36,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,perf
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

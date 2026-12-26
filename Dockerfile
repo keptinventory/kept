@@ -116,9 +116,6 @@ RUN apt-get update \
  && bunzip2 /restic.bz2 \
  && chmod 0755 /restic \
  && /restic version
-# Its licence (BSD-2-Clause) at the release's tag, by its recorded checksum.
-ADD --checksum=sha256:6f08a01a9fab5b24e139a09f15cc24a73087c7bc09e3bacf099fdf2d767bf897 \
-    https://raw.githubusercontent.com/restic/restic/v0.19.1/LICENSE /restic-LICENSE
 
 # ---------------------------------------------------------------------------------------------
 # The operating system the runtime gets, flattened into one layer below. `os-base` is what both
@@ -165,7 +162,8 @@ RUN chmod 0644 /usr/share/keyrings/pgdg.asc \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log
 
 COPY --from=restic /restic /usr/local/bin/restic
-COPY --from=restic /restic-LICENSE /usr/share/doc/restic/LICENSE
+# Its licence (BSD-2-Clause), copied from the release's tag (scripts/licence-texts.test.mjs).
+COPY docker/licence-texts/restic-0.19.1-LICENSE /usr/share/doc/restic/LICENSE
 
 # The runtime user. ssh refuses to start for a uid with no passwd entry ("No user exists for uid
 # 10001"), so SFTP backups need it; Helm's runAsUser: 10001 matches it too.
@@ -236,10 +234,10 @@ COPY --chmod=0644 docker/ha/options.mjs /usr/local/lib/kept-ha/options.mjs
 # a shipped package's licence is off the runtime allowlist (scripts/check-licences.mjs), so the
 # licence scan covers exactly what the image ships.
 FROM scratch AS notices-inputs
-# Node.js's LICENSE at the base image's tag: the base image doesn't ship it. Its SHA-256 was
-# computed from that file on 2026-10-06 (157,609 bytes).
-ADD --checksum=sha256:5888dbb9a1d2b18f2c3e6c5f6af1b39de658372b402a0577b002777f14c62ace \
-    https://raw.githubusercontent.com/nodejs/node/v24.21.0/LICENSE /notices/node-LICENSE
+# Node.js's LICENSE at the base image's tag: the base image doesn't ship it. It is copied from the
+# repository, not downloaded: raw.githubusercontent.com twice answered a build with other contents.
+# scripts/licence-texts.test.mjs fails when Node or restic moves and its text doesn't.
+COPY docker/licence-texts/node-24.21.0-LICENSE /notices/node-LICENSE
 COPY --from=prod-deps /src/node_modules /notices/node_modules
 COPY --from=build /src/apps/server/assets/fonts/*-OFL.txt /notices/fonts/
 COPY --from=build /src/apps/web/src/map/models/NOTICE.txt /notices/map-models-NOTICE.txt

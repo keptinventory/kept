@@ -3,7 +3,7 @@
 # stages over their own OS (each stage's dpkg list) and the same pruned node_modules, fonts and
 # map models (the `notices-inputs` stage). Standard licence texts for packages that ship none:
 # Debian's common-licenses, and MIT and ISC from SPDX's license-list-data v3.29.0
-# (docker/licence-texts/, which Debian doesn't hold).
+# (docker/licence-texts/, which Debian doesn't hold). Node's and restic's own texts are there too.
 #
 #   sh notices.sh <version> <arch>
 set -eu

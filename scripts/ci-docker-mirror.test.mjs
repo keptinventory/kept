@@ -4,7 +4,20 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const script = fileURLToPath(new URL('./ci-docker-mirror.sh', import.meta.url));
-const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+
+/** A workflow's jobs whose ci-local.sh steps download images: the dev services (`compose`), and
+ * the two image builds (`images`, `ha`). */
+function downloading(file) {
+  const workflow = readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
+  return workflow
+    .split(/^ {2}(?=[a-z0-9-]+:$)/m)
+    .map((job) => ({
+      name: job.split(':')[0],
+      mirror: job.indexOf('- run: bash scripts/ci-docker-mirror.sh'),
+      download: job.search(/- run: bash scripts\/ci-local\.sh --only (compose|images|ha)\b/),
+    }))
+    .filter((job) => job.download > -1);
+}
 
 describe('ci-docker-mirror.sh', () => {
   it('leaves Docker alone anywhere but on a CI runner', () => {
@@ -14,14 +27,25 @@ describe('ci-docker-mirror.sh', () => {
     expect(stderr).toContain('only on a CI runner');
   });
 
-  it('runs before the images are built, in every job of ci.yml that builds them', () => {
-    const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:$)/m);
-    const building = jobs.filter((job) => job.includes('ci-local.sh --only images'));
-    expect(building.map((job) => job.split(':')[0])).toEqual(['images-amd64', 'images-arm64']);
-    for (const job of building) {
-      const mirror = job.indexOf('bash scripts/ci-docker-mirror.sh');
-      expect(mirror).toBeGreaterThan(-1);
-      expect(mirror).toBeLessThan(job.indexOf('ci-local.sh --only images'));
-    }
+  it('finds every job that downloads images', () => {
+    expect(downloading('ci.yml').map((job) => job.name)).toEqual([
+      'db-test',
+      'db-ops',
+      'e2e-shard',
+      'e2e-update',
+      'images-amd64',
+      'ha',
+      'images-arm64',
+      'ha-arm64',
+    ]);
+    expect(downloading('perf.yml').map((job) => job.name)).toEqual(['perf']);
   });
+
+  it.each([...downloading('ci.yml'), ...downloading('perf.yml')])(
+    'runs before $name downloads anything',
+    ({ mirror, download }) => {
+      expect(mirror).toBeGreaterThan(-1);
+      expect(mirror).toBeLessThan(download);
+    },
+  );
 });
