@@ -121,6 +121,16 @@ Ein Etikett ohne QR-Code (schmales Band) scannt über seine gedruckte kurze ID. 
 Nur **Scannen** liest gedruckte Codes. Scan-Sitzungen, die Kistenprüfung und die Erfassungskamera lesen
 nur QR-Codes und Barcodes.
 
+## NFC-Tag beschreiben
+
+Aktiviere auf dem iPhone oder iPad unter Einstellungen → Ich → Dieses Gerät → NFC-Tags die Option **„NFC-Tag beschreiben“ bei Etiketten anzeigen**. Standardmäßig aus, nur auf diesem Gerät gespeichert.
+
+Verwende die öffentliche Kept-Adresse, keine Ingress-URL von Home Assistant.
+
+Erstelle einen Kurzbefehl namens `Prepare Kept NFC Tag`. Jede Website kann ihn starten. Beginnt die Kurzbefehleingabe nicht mit `https://kept.example/l/`, stoppe den Kurzbefehl. Andernfalls wähle in Toolbox Pro für Scan NFC (TBP) die Optionen Write und URI und als Wert die Kurzbefehleingabe.
+
+Wähle auf dem iPhone bei den Etikettenoptionen eines Gegenstands oder Orts mit Code **NFC-Tag beschreiben**. Füge bei Orten ohne Code zuerst einen Etikettencode hinzu. Halte den Tag ans iPhone und lies ihn zur Kontrolle erneut ein.
+
 ## Verwandte Themen
 
 - [Scan-Sitzungen](/de/users/scanning-sessions/) zum Scannen einer ganzen Kiste auf einmal.

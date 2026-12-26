@@ -5221,6 +5221,10 @@ msgstr "Camera của mọi điện thoại đều mở được."
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "Bất kỳ nhà cung cấp nào hỗ trợ SMTP cũng dùng được, chẳng hạn mật khẩu ứng dụng của nhà cung cấp email hoặc một dịch vụ gửi thư. Quản trị → Trạng thái sẽ hiển thị Đang gửi khi tính năng được bật."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "Trang web nào cũng có thể chạy phím tắt này. Nếu đầu vào không bắt đầu bằng tiền tố sau, hãy dừng phím tắt."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "Bất kỳ ai mở được Phím tắt trên điện thoại của bạn đều có thể ghi chỉ số trong địa điểm đó. Nếu điện thoại bị mất, hãy thu hồi token trong Cài đặt → Kết nối."
@@ -8352,6 +8356,10 @@ msgstr "Sao chép khóa"
 msgid "Copy link"
 msgstr "Sao chép liên kết"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "Sao chép tiền tố"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "Sao chép báo cáo"
@@ -9112,6 +9120,10 @@ msgstr "Tạo liên kết"
 #: src/components/inbox/receipt-review.tsx
 msgid "Create a new thing from this line"
 msgstr "Tạo một đồ vật mới từ dòng này"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "Tạo phím tắt tên <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -18603,6 +18615,10 @@ msgstr "Tiếp theo: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Tiếp theo: <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "Thẻ NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Hàng đêm"
@@ -21225,6 +21241,10 @@ msgstr "Khổ khác"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "Người khác cũng đang kiểm kê ở đây: để hoàn tất cần có kết nối."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Nếu đúng, trong Toolbox Pro, đặt Scan NFC (TBP) thành Write, URI và dùng đầu vào của phím tắt làm giá trị."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"
@@ -26554,6 +26574,10 @@ msgstr "Hiện toàn bộ tầng"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Hiện toàn bộ ngôi nhà"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Hiện “Ghi thẻ NFC” trên nhãn"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32918,6 +32942,10 @@ msgstr "Chỉ có hiệu lực cho tới khi hoàn tất thiết lập. Nó thay
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Viết"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Ghi thẻ NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

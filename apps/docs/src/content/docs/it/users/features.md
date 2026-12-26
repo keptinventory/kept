@@ -120,6 +120,8 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   fotocamere posteriori, **Cambia fotocamera** in Scansiona passa alla successiva, e il telefono
   ricorda la tua scelta.
 
+- Scrivi link permanenti sui tag NFC con un comando rapido per iPhone.
+
 ## IA, facoltativa
 
 - **[Fornitori di IA](/it/users/ai-providers/)**: il tuo fornitore o nessuno: OpenAI, Anthropic, Google,

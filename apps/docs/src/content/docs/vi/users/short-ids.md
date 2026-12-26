@@ -123,6 +123,16 @@ Nhãn không có mã QR (dây hẹp) quét bằng ID ngắn in của nó. Chỉ 
 
 Chỉ **Quét** đọc mã in. Các phiên quét, kiểm tra hộp và camera Capture đọc mã QR và mã vạch thôi.
 
+## Ghi thẻ NFC
+
+Trên iPhone hoặc iPad, vào Cài đặt → Tôi → Thiết bị này → Thẻ NFC và bật **Hiện “Ghi thẻ NFC” trên nhãn**. Mặc định tắt và chỉ lưu trên thiết bị này.
+
+Dùng địa chỉ công khai của Kept, không dùng URL Ingress của Home Assistant.
+
+Tạo phím tắt tên `Prepare Kept NFC Tag`. Trang web nào cũng có thể gọi phím tắt này. Nếu đầu vào không bắt đầu bằng `https://kept.example/l/`, hãy dừng phím tắt. Nếu đúng, trong Toolbox Pro, đặt Scan NFC (TBP) thành Write, URI và dùng đầu vào của phím tắt làm giá trị.
+
+Trên iPhone, chọn **Ghi thẻ NFC** trong tùy chọn nhãn của đồ vật hoặc nơi có mã. Nếu nơi chưa có mã, hãy thêm mã nhãn trước. Đưa thẻ lại gần rồi quét lại để kiểm tra đích đến.
+
 ## Liên quan
 
 - [Phiên quét](/vi/users/scanning-sessions/) để quét cả một hộp cùng lúc.

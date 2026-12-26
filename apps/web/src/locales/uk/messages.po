@@ -5221,6 +5221,10 @@ msgstr "Його відкриє камера будь-якого телефон�
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "Підійде будь-який провайдер із підтримкою SMTP, наприклад пароль застосунку вашого поштового провайдера або сервіс надсилання. Коли все запрацює, у розділі «Адміністрування → Статус» з’явиться «Надсилання»."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "Будь-який сайт може запустити цю команду. Якщо вхідні дані не починаються з наведеного нижче префікса, зупиніть команду."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "Будь-хто, хто може відкрити швидку команду на вашому телефоні, може записувати показники в цій локації. Якщо телефон загублено, відкличте токен у розділі «Налаштування → З’єднання»."
@@ -8352,6 +8356,10 @@ msgstr "Копіювати ключ"
 msgid "Copy link"
 msgstr "Копіювати посилання"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "Скопіювати префікс"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "Копіювати звіт"
@@ -9112,6 +9120,10 @@ msgstr "Створити посилання"
 #: src/components/inbox/receipt-review.tsx
 msgid "Create a new thing from this line"
 msgstr "Створити нову річ із цього рядка"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "Створіть швидку команду <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -18603,6 +18615,10 @@ msgstr "Далі: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Далі: <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "Мітки NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Щоночі"
@@ -21225,6 +21241,10 @@ msgstr "Інший розмір"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "Інші також підраховують тут: для завершення потрібне з’єднання."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "Інакше в Toolbox Pro для Scan NFC (TBP) виберіть Write, URI і вхідні дані команди як значення."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"
@@ -26554,6 +26574,10 @@ msgstr "Показати весь поверх"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Показати весь будинок"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Показувати «Записати мітку NFC» на етикетках"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32918,6 +32942,10 @@ msgstr "Працює лише до завершення налаштування
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Написати"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Записати мітку NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"

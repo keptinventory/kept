@@ -81,6 +81,10 @@ Face ID o la huella digital aquí desbloquean Kept solo en este dispositivo; nun
 
 **Mantener disponible sin conexión**, en la misma página, añade los precios y documentos de una ubicación a la copia del teléfono, cifrados detrás del bloqueo. Necesita el bloqueo de la aplicación activado, muestra primero el tamaño de la descarga y avisa de que quien desbloquee Kept en el teléfono los verá. Un dispositivo conserva así como máximo 250 MB, con archivos de hasta 25 MB cada uno.
 
+## Etiquetas NFC
+
+En el iPhone o iPad, ve a Ajustes → Yo → Este dispositivo → Etiquetas NFC y activa **Mostrar «Escribir etiqueta NFC» en las etiquetas**. Está desactivado de forma predeterminada y solo se guarda en este dispositivo.
+
 ## Notificaciones
 
 En **Configuración → Yo → Notificaciones**, bajo **Este dispositivo**, **Activar** activa las notificaciones push: los recordatorios aparecen aunque Kept esté cerrado. **Prueba** envía una para comprobarlo.

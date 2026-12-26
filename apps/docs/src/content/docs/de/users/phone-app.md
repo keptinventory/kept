@@ -75,6 +75,10 @@ Face ID oder Fingerabdruck entsperrt hier Kept nur auf diesem Gerät; er meldet 
 
 **Offline verfügbar halten**, auf derselben Seite, fügt die Preise und Dokumente eines Standorts zur Kopie auf dem Telefon hinzu, verschlüsselt hinter der Sperre. Es braucht die App-Sperre aktiv, zeigt zuerst die Downloadgröße und warnt, dass jeder, der Kept auf dem Telefon entsperrt, sie sieht. Ein Gerät behält so höchstens 250 MB, mit Dateien bis zu 25 MB je.
 
+## NFC-Tags
+
+Aktiviere auf dem iPhone oder iPad unter Einstellungen → Ich → Dieses Gerät → NFC-Tags die Option **„NFC-Tag beschreiben“ bei Etiketten anzeigen**. Standardmäßig aus, nur auf diesem Gerät gespeichert.
+
 ## Benachrichtigungen
 
 In **Einstellungen → Profil → Benachrichtigungen**, unter **Dieses Gerät**, schaltet **Aktivieren** Push ein: Erinnerungen tauchen auf, auch wenn Kept geschlossen ist. **Testen** sendet eine, um es zu prüfen.

@@ -127,6 +127,16 @@ Un'etichetta senza codice QR (nastro stretto) si legge tramite l'ID breve stampa
 
 Solo **Scansione** legge i codici stampati. Le sessioni di scansione, il controllo della scatola e la fotocamera di cattura leggono solo codici QR e codici a barre.
 
+## Scrivi tag NFC
+
+Su iPhone o iPad, in Impostazioni → Io → Questo dispositivo → Tag NFC, attiva **Mostra «Scrivi tag NFC» sulle etichette**. Disattivato per impostazione predefinita, viene salvato solo su questo dispositivo.
+
+Usa l’indirizzo pubblico di Kept, non l’URL Ingress di Home Assistant.
+
+Crea un comando rapido chiamato `Prepare Kept NFC Tag`. Qualsiasi sito può avviarlo. Se l’input non inizia con `https://kept.example/l/`, interrompi il comando rapido. Altrimenti, in Toolbox Pro, imposta Scan NFC (TBP) su Write, URI e usa l’input del comando rapido come valore.
+
+Su iPhone scegli **Scrivi tag NFC** nelle opzioni dell’etichetta di un oggetto o luogo con codice. Per un luogo senza codice aggiungi prima un codice etichetta. Avvicina il tag e rileggilo per verificare la destinazione.
+
 ## Correlati
 
 - [Sessioni di scansione](/it/users/scanning-sessions/) per la scansione di un'intera scatola in una volta.

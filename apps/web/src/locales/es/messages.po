@@ -5221,6 +5221,10 @@ msgstr "Lo abre la cámara de cualquier teléfono."
 msgid "Any provider that offers SMTP works, such as your email provider's app password or a sending service. Admin → Status shows Sending once it's on."
 msgstr "Funciona cualquier proveedor que ofrezca SMTP, como la contraseña de aplicación de tu proveedor de email o un servicio de envío. Administrador → Estado muestra Enviando cuando está activo."
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Any website can run this shortcut. If Shortcut Input does not start with the following prefix, stop the shortcut."
+msgstr "Cualquier sitio web puede ejecutar este atajo. Si la entrada del atajo no empieza por el siguiente prefijo, detén el atajo."
+
 #: src/components/connections/shortcut-recipe.tsx
 msgid "Anyone who can open the Shortcut on your phone can log readings in that location. If the phone is lost, revoke the token in Settings → Connections."
 msgstr "Cualquiera que pueda abrir el atajo en tu teléfono puede registrar lecturas en esa ubicación. Si se pierde el teléfono, revoca el token en Configuración → Conexiones."
@@ -8352,6 +8356,10 @@ msgstr "Copiar clave"
 msgid "Copy link"
 msgstr "Copiar enlace"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Copy prefix"
+msgstr "Copiar prefijo"
+
 #: src/pwa/diagnostics.tsx
 msgid "Copy report"
 msgstr "Copiar informe"
@@ -9112,6 +9120,10 @@ msgstr "Crear un enlace"
 #: src/components/inbox/receipt-review.tsx
 msgid "Create a new thing from this line"
 msgstr "Crear un nuevo objeto de esta línea"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Create a shortcut named <0>{name}</0>."
+msgstr "Crea un atajo llamado <0>{name}</0>."
 
 #: src/routes/_app/settings.location.$id.members.tsx
 #: src/routes/setup.tsx
@@ -18603,6 +18615,10 @@ msgstr "Siguiente: {chapter}"
 msgid "Next: <0>{title}</0>"
 msgstr "Siguiente: <0>{title}</0>"
 
+#: src/components/labels/write-nfc-tag.tsx
+msgid "NFC tags"
+msgstr "Etiquetas NFC"
+
 #: src/components/ops/ops-words.ts
 msgid "Nightly"
 msgstr "Nocturno"
@@ -21225,6 +21241,10 @@ msgstr "Otro tamaño"
 #: src/components/scan/session/summary.tsx
 msgid "Others are counting here too: finishing needs a connection."
 msgstr "Otros también están contando aquí: finalizar necesita una conexión."
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Otherwise, in Toolbox Pro, set Scan NFC (TBP) to Write, URI, with Shortcut Input as the value."
+msgstr "En caso contrario, configura Scan NFC (TBP) en Toolbox Pro con Write, URI y la entrada del atajo como valor."
 
 #: src/routes/_app/lending.tsx
 msgid "Out now"
@@ -26554,6 +26574,10 @@ msgstr "Mostrar todo el piso"
 #: src/graph/focus-2d.tsx
 msgid "Show the whole house"
 msgstr "Muestra toda la casa"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Show Write NFC tag on labels"
+msgstr "Mostrar «Escribir etiqueta NFC» en las etiquetas"
 
 #: src/routes/_app/settings.location.$id.general.tsx
 msgid "Shown in the menu, on Home and wherever this location is listed. Without one, the kind's icon shows."
@@ -32918,6 +32942,10 @@ msgstr "Funciona solo hasta que se complete la configuración. Reemplaza el cód
 #: src/components/markdown/markdown-field.tsx
 msgid "Write"
 msgstr "Escribir"
+
+#: src/components/labels/write-nfc-tag.tsx
+msgid "Write NFC tag"
+msgstr "Escribir etiqueta NFC"
 
 #: src/components/ops/ops-words.ts
 msgid "Wrong password"
