@@ -4,7 +4,7 @@
  * whose name takes two lines in the top bar:
  *
  * - the section pills stay right under the top bar, not behind it, and the marked one follows a
- *   tap and the scrolling (#822);
+ *   tap, Back and the scrolling (#822);
  * - Move, opened from Actions and closed, isn't opened again by Back, which leaves the page (#821).
  *
  *   KEPT_E2E_INSTANCES=homebox pnpm --filter @kept/web exec playwright test thing-page-phone.spec.ts
@@ -26,6 +26,18 @@ const measure = (page: Page) =>
     return { bar: bar.height, gap: nav.getBoundingClientRect().top - bar.bottom };
   });
 
+/** The page has stopped growing: a section that fills in after a tap pushes the tapped one away. */
+const loaded = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const height = document.documentElement.scrollHeight;
+        await new Promise((done) => setTimeout(done, 750));
+        return document.documentElement.scrollHeight === height;
+      }),
+    )
+    .toBe(true);
+
 test("a thing's section pills and Back after Move, on a phone", async ({ browser }) => {
   onlyOn('phone');
   test.setTimeout(120_000);
@@ -43,8 +55,13 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
       rooms: ['Workshop'],
     });
     loc = made.id;
+    const { places } = await call.get<{ places: { id: string; name: string }[] }>(
+      `/api/v1/locations/${loc}/places`,
+    );
+    const workshop = places.find((p) => p.name === 'Workshop');
     const ladder = await call.post<{ id: string }>('/api/v1/things', {
       locationId: loc,
+      placeId: workshop?.id,
       name: 'Folding ladder with three steps',
     });
 
@@ -53,15 +70,23 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
     await page.goto(`/t/${ladder.id}`);
     const marked = pills(page).locator('[aria-current="location"]');
     await expect(marked).toHaveText('Details');
+    await loaded(page);
 
     // A tap: that section's pill, in view in its row, under a top bar of two lines.
     await pills(page).getByRole('link', { name: 'History' }).click();
     await expect(marked).toHaveText('History');
     await expect(marked).toBeInViewport({ ratio: 1 });
     const { bar, gap } = await measure(page);
-    expect(bar, 'the name takes two lines').toBeGreaterThan(57);
+    // 61 px with a name on one line.
+    expect(bar, 'the name takes two lines').toBeGreaterThan(70);
     expect(Math.abs(gap), 'the pills start where the top bar ends').toBeLessThanOrEqual(1);
     await axe(page, "a thing's page on a phone, scrolled");
+
+    // Back undoes the tap: the top of the page, and its pill.
+    await page.goBack();
+    await expect(marked).toHaveText('Details');
+    await pills(page).getByRole('link', { name: 'History' }).click();
+    await expect(marked).toHaveText('History');
 
     // Scrolling back up by hand: the first section's again.
     await page.mouse.move(180, 400);

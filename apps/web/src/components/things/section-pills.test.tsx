@@ -30,6 +30,7 @@ const box = (top: number, bottom: number, left = 0, right = 375) =>
 
 beforeEach(() => {
   bar = 69;
+  TOPS.links = 2400;
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -120,6 +121,36 @@ describe('SectionPills', () => {
     expect(marked()).toEqual(['Links']);
     // From here on it follows the scrolling again.
     byHand(700);
+    await waitFor(() => expect(marked()).toEqual(['Details']));
+  });
+
+  it('Back after a tap marks the section on screen again', async () => {
+    render(page(ALL));
+    act(() => screen.getByRole('link', { name: 'History' }).click());
+    scrollTo(3100 - 812);
+    await act(() => new Promise((r) => setTimeout(r, 60)));
+    expect(marked()).toEqual(['History']);
+    // The browser goes back to the address without the section, and to the top: no touch, no key.
+    window.history.replaceState(null, '', '/');
+    act(() => void window.dispatchEvent(new Event('hashchange')));
+    scrollTo(0);
+    await waitFor(() => expect(marked()).toEqual(['Details']));
+  });
+
+  it('follows a scroll that sends no touch or key, once the jump of a tap is over', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    render(page(ALL));
+    act(() => screen.getByRole('link', { name: 'Links' }).click());
+    scrollTo(3100 - 812);
+    await act(() => new Promise((r) => setTimeout(r, 60)));
+    now.mockReturnValue(3000);
+    // Something above grew: the page scrolled along, and the section is where it was.
+    TOPS.links = 2500;
+    scrollTo(3200 - 812);
+    await act(() => new Promise((r) => setTimeout(r, 60)));
+    expect(marked()).toEqual(['Links']);
+    // The status bar, or a screen reader's own scrolling.
+    scrollTo(0);
     await waitFor(() => expect(marked()).toEqual(['Details']));
   });
 

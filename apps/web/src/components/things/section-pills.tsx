@@ -1,7 +1,8 @@
 /**
  * The row of section pills on a phone's thing page. It stays right under the page's top bar,
  * whatever that measures (a name on two lines makes it taller), and marks the section on screen:
- * after a tap and while scrolling, brought into view when the row is wider than the screen (#822).
+ * after a tap, Back and while scrolling, brought into view when the row is wider than the screen
+ * (#822).
  *
  * It sets `--page-bar`, the top bar's height, on the element around it and the sections, so a
  * section that is jumped to stops under both.
@@ -12,6 +13,10 @@ import { cn } from '@/lib/utils';
 
 /** How far under the pills a section's top may be and still count as the one on screen. */
 const REACH = 24;
+/** How long after a tap the page may still be on its way to the section, in ms. */
+const JUMP = 400;
+
+const topOf = (id: string) => document.getElementById(`thing-${id}`)?.getBoundingClientRect().top;
 
 export function SectionPills<T extends string>({
   label,
@@ -25,8 +30,9 @@ export function SectionPills<T extends string>({
 }) {
   const nav = useRef<HTMLElement>(null);
   const [marked, setCurrent] = useState<T>(first);
-  // A tap marks its pill until the person scrolls: the last sections are too short to reach the top.
-  const tapped = useRef(false);
+  // A tap's mark holds while its section stays where the tap put it: the last sections are too short
+  // to reach the top. Not every scroll sends a touch or a key: Back doesn't, nor does a screen reader.
+  const held = useRef<{ id: T; at: number; top: number | undefined } | null>(null);
   const ids = sections.map((s) => s.id).join(' ');
   // The next thing may not have the section marked on the last one.
   const current = sections.some((s) => s.id === marked) ? marked : first;
@@ -51,12 +57,19 @@ export function SectionPills<T extends string>({
     const read = () => {
       frame = 0;
       const row = nav.current;
-      if (!row || tapped.current) return;
+      if (!row) return;
+      const tap = held.current;
+      if (tap) {
+        const top = topOf(tap.id);
+        if (performance.now() - tap.at < JUMP) tap.top = top;
+        if (top === undefined || Math.abs(top - (tap.top ?? top)) <= REACH) return;
+        held.current = null;
+      }
       const line = row.getBoundingClientRect().bottom + REACH;
       const all = ids.split(' ') as T[];
       let on = all[0];
       for (const id of all) {
-        const top = document.getElementById(`thing-${id}`)?.getBoundingClientRect().top;
+        const top = topOf(id);
         if (top !== undefined && top <= line) on = id;
       }
       const page = document.documentElement;
@@ -68,14 +81,22 @@ export function SectionPills<T extends string>({
       frame ||= requestAnimationFrame(read);
     };
     const release = () => {
-      tapped.current = false;
+      held.current = null;
+    };
+    // The tap's own address, or another one: Back and Forward.
+    const onHash = () => {
+      if (held.current && window.location.hash === `#thing-${held.current.id}`) return;
+      release();
+      onScroll();
     };
     const byHand = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('hashchange', onHash);
     for (const type of byHand) window.addEventListener(type, release, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('hashchange', onHash);
       for (const type of byHand) window.removeEventListener(type, release);
     };
   }, [ids]);
@@ -107,7 +128,7 @@ export function SectionPills<T extends string>({
           data-section={id}
           aria-current={id === current ? 'location' : undefined}
           onClick={() => {
-            tapped.current = true;
+            held.current = { id, at: performance.now(), top: topOf(id) };
             setCurrent(id);
           }}
           className={cn(
