@@ -301,6 +301,17 @@ describe('scan outcomes, online', () => {
     expect(onQueued).toHaveBeenCalledTimes(1);
   });
 
+  it('a blank label for a new thing opens the capture screen with it, and claims nothing yet (#765)', async () => {
+    const onCapture = vi.fn();
+    const store = await serverHomeOnPhone();
+    const { user } = await renderScan({ store, onCapture });
+    await scan(BLANK_CODES[0]);
+    await user.click(await screen.findByRole('button', { name: /Add a new thing/ }));
+    expect(onCapture).toHaveBeenCalledWith({ code: BLANK_CODES[0], locationId: L.home });
+    expect(await store.pending()).toEqual([]);
+    expect(mock.state.capture.codes.find((c) => c.code === BLANK_CODES[0])?.state).toBe('blank');
+  });
+
   it('a claim another phone won first names the other box', async () => {
     const store = await serverHomeOnPhone();
     const { user, onOpen } = await renderScan({ store });

@@ -4135,6 +4135,10 @@ msgstr "添加一行"
 msgid "Add a logo"
 msgstr "添加徽标"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Add a new thing"
+msgstr "添加新物品"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Add a parameter"
 msgstr "添加参数"
@@ -27749,6 +27753,10 @@ msgstr "移出搬家清单"
 msgid "Take it out of the tray"
 msgstr "从托盘中移出"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Take its photo, or type its name"
+msgstr "拍摄照片或输入名称"
+
 #: src/map/put-on.tsx
 msgid "Take off"
 msgstr "取下"
@@ -28805,6 +28813,10 @@ msgstr "下一个编号 {0} 不符合格式规则。请修改前缀或调整规�
 #: src/components/codes/code-settings.tsx
 msgid "The next thing gets <0/>."
 msgstr "下一件物品将获得 <0/>。"
+
+#: src/components/capture/capture-screen.tsx
+msgid "The next thing gets this label:"
+msgstr "下一件物品将使用此标签："
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The nightly backup failed"

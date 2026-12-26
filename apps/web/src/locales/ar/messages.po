@@ -4135,6 +4135,10 @@ msgstr "أضف بندًا"
 msgid "Add a logo"
 msgstr "أضف شعارًا"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Add a new thing"
+msgstr "أضِف شيئًا جديدًا"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Add a parameter"
 msgstr "أضف معلمة"
@@ -27749,6 +27753,10 @@ msgstr "أخرجه من الانتقال"
 msgid "Take it out of the tray"
 msgstr "أخرجه مما معك"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Take its photo, or type its name"
+msgstr "التقط صورته أو اكتب اسمه"
+
 #: src/map/put-on.tsx
 msgid "Take off"
 msgstr "أنزله"
@@ -28805,6 +28813,10 @@ msgstr "الرمز المرقّم التالي، {0}، لا يطابق قاعد�
 #: src/components/codes/code-settings.tsx
 msgid "The next thing gets <0/>."
 msgstr "يأخذ الشيء التالي <0/>."
+
+#: src/components/capture/capture-screen.tsx
+msgid "The next thing gets this label:"
+msgstr "الشيء التالي يأخذ هذا الملصق:"
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The nightly backup failed"

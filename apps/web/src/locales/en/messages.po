@@ -4135,6 +4135,10 @@ msgstr "Add a line"
 msgid "Add a logo"
 msgstr "Add a logo"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Add a new thing"
+msgstr "Add a new thing"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Add a parameter"
 msgstr "Add a parameter"
@@ -27749,6 +27753,10 @@ msgstr "Take it out of the move"
 msgid "Take it out of the tray"
 msgstr "Take it out of the tray"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Take its photo, or type its name"
+msgstr "Take its photo, or type its name"
+
 #: src/map/put-on.tsx
 msgid "Take off"
 msgstr "Take off"
@@ -28805,6 +28813,10 @@ msgstr "The next numbered code, {0}, doesn't match the format rule. Change the p
 #: src/components/codes/code-settings.tsx
 msgid "The next thing gets <0/>."
 msgstr "The next thing gets <0/>."
+
+#: src/components/capture/capture-screen.tsx
+msgid "The next thing gets this label:"
+msgstr "The next thing gets this label:"
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The nightly backup failed"

@@ -13,6 +13,7 @@
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
+import type { BlankLabel } from '@/components/capture/links';
 import { CheckCircleIcon, CloudOffIcon, LinkIcon, QrIcon, QuestionIcon } from '@/components/icons';
 import { IdChip, LabelTape } from '@/components/id-chip';
 import { Pill } from '@/components/page';
@@ -102,6 +103,8 @@ export type AnswerProps = {
   onDone: () => void;
   /** An op was queued, or a label claimed online: sync now. */
   onQueued?: () => void;
+  /** "Add a new thing" on a blank label (#765): go to the capture screen with it. */
+  onCapture?: (label: BlankLabel) => void;
   /** A blank label scanned from a place's "Add a label" (#329): that place is offered first. */
   forPlace?: string | undefined;
 };

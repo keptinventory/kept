@@ -4135,6 +4135,10 @@ msgstr "Додати рядок"
 msgid "Add a logo"
 msgstr "Додати логотип"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Add a new thing"
+msgstr "Додати нову річ"
+
 #: src/components/label-webhook/connection-settings.tsx
 msgid "Add a parameter"
 msgstr "Додати параметр"
@@ -27749,6 +27753,10 @@ msgstr "Вилучити з переїзду"
 msgid "Take it out of the tray"
 msgstr "Дістаньте з лотка"
 
+#: src/components/scan/claim-sheet.tsx
+msgid "Take its photo, or type its name"
+msgstr "Сфотографуйте її або введіть назву"
+
 #: src/map/put-on.tsx
 msgid "Take off"
 msgstr "Зняти"
@@ -28805,6 +28813,10 @@ msgstr "Наступний нумерований код, {0}, не збігає
 #: src/components/codes/code-settings.tsx
 msgid "The next thing gets <0/>."
 msgstr "Наступна річ отримує <0/>."
+
+#: src/components/capture/capture-screen.tsx
+msgid "The next thing gets this label:"
+msgstr "Наступна річ отримає цю етикетку:"
 
 #: src/routes/_app/admin.alerts.tsx
 msgid "The nightly backup failed"

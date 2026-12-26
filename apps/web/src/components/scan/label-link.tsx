@@ -10,6 +10,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
+import { captureClaimSearch } from '@/components/capture/links';
 import { IdChip } from '@/components/id-chip';
 import { LoadingRows, Page } from '@/components/page';
 import { useOnline } from '@/lib/online';
@@ -100,6 +101,9 @@ export function LabelLink({
           onAgain={() => void navigate({ to: '/scan' })}
           onDone={() => void navigate({ to: '/' })}
           onQueued={kick}
+          onCapture={(label) =>
+            void navigate({ to: '/capture', search: captureClaimSearch(label) })
+          }
         />
       ) : (
         <LoadingRows rows={2} label={t`Looking it up…`} />

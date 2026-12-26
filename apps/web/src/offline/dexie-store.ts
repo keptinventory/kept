@@ -508,7 +508,10 @@ export class DexieStore implements SyncStore {
       // Answered either way: the files are on the server (a drop's restore re-uses them).
       await db.blobs.where('queueSeq').equals(entry.seq).delete();
       if (result.outcome === 'applied') {
-        if (entry.op === 'create_thing' && result.entity?.shortCode) {
+        // A capture into a pre-printed label (`claimCode`) has it as its code: nothing to print.
+        const code = result.entity?.shortCode;
+        const claimed = (entry.payload as { claimCode?: string } | null)?.claimCode;
+        if (entry.op === 'create_thing' && result.entity && code && code !== claimed) {
           const list = ((await db.meta.get('printPending'))?.value as string[] | undefined) ?? [];
           if (!list.includes(result.entity.id))
             await db.meta.put({ key: 'printPending', value: [...list, result.entity.id] });

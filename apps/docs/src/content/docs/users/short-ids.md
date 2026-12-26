@@ -121,7 +121,7 @@ or turns out to face you), the usual back camera comes back and nothing is remem
 |---|---|
 | A Kept label for something you can see | Opens it and marks it seen just now |
 | A Kept code printed with no QR code (narrow tape) | Opens it, read from the text, or asks **Is this the code?** first when the read isn't clear ([below](#scanning-a-code-with-no-qr-code)) |
-| A blank label | Offers **New box here**, **Attach to an existing thing** or **Attach to an existing place** (a room, shelf or spot) |
+| A blank label | Offers **New box here**, **Add a new thing** (opens the capture screen; the next thing you add there gets the label), **Attach to an existing thing** or **Attach to an existing place** (a room, shelf or spot) |
 | A product barcode | Offers to add it as a new thing; with barcode lookup turned on by the admin, it's named from Open Food Facts, Open Products Facts or Open Beauty Facts |
 | A serial number or asset tag that a thing has | Opens that thing |
 | A barcode a thing has | Opens that thing; several things ask which |

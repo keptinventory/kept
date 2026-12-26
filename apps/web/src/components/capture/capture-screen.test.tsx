@@ -621,6 +621,92 @@ describe('the /capture route', () => {
     expect(entry?.payload).toMatchObject({ mode: 'label', attachToThingId: INV_IDS.thing.car });
   });
 
+  describe('with a scanned blank label (#765)', () => {
+    const BLANK = 'BQNK4X';
+    const withBlank = (over: { thingId?: string } = {}) =>
+      world((p) => ({
+        ...p,
+        changes: {
+          ...p.changes,
+          codes: [
+            ...p.changes.codes,
+            {
+              code: BLANK,
+              locationId: CABIN,
+              thingId: over.thingId ?? null,
+              placeId: null,
+              state: over.thingId ? ('assigned' as const) : ('blank' as const),
+              isPrimary: !!over.thingId,
+            },
+          ],
+        },
+      }));
+    const claim = { code: BLANK, locationId: CABIN };
+    const payloads = async (store: MemoryStore) =>
+      (await store.pending()).map((e) => e.payload as { claimCode?: string; mode: string });
+
+    it('the next new thing gets the label, in its location; the one after gets none', async () => {
+      // Captures went to Home last, in Receipt mode.
+      localStorage.setItem('kept.capture.last', JSON.stringify({ locationId: HOME }));
+      localStorage.setItem('kept.capture.mode', 'receipt');
+      const store = await withBlank();
+      const onClaimUsed = vi.fn();
+      const { user } = await renderCapture({ store, claim, onClaimUsed });
+      expect(await screen.findByRole('radio', { name: 'Thing' })).toBeChecked();
+      await screen.findByRole('button', { name: /Capturing into Cabin/ });
+      expect(screen.getByText('The next thing gets this label:')).toBeInTheDocument();
+      await user.click(await shutter());
+      await user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(2));
+      const [one, two] = await store.pending();
+      expect(one?.locationId).toBe(CABIN);
+      expect(one?.payload).toMatchObject({ mode: 'thing', claimCode: BLANK });
+      expect(two?.payload).not.toHaveProperty('claimCode');
+      expect(onClaimUsed).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText('The next thing gets this label:')).toBeNull();
+    });
+
+    it('a thing added by its name alone gets the label too', async () => {
+      const store = await withBlank();
+      const { user } = await renderCapture({ store, claim });
+      await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Step ladder{Enter}');
+      await waitFor(async () =>
+        expect(await payloads(store)).toMatchObject([{ name: 'Step ladder', claimCode: BLANK }]),
+      );
+    });
+
+    it('a receipt taken first leaves the label for the thing after it', async () => {
+      const store = await withBlank();
+      const { user } = await renderCapture({ store, claim });
+      await user.click(await screen.findByRole('radio', { name: 'Receipt' }));
+      await user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(1));
+      await user.click(screen.getByRole('radio', { name: 'Thing' }));
+      await user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(2));
+      const [receipt, thing] = await payloads(store);
+      expect(receipt).not.toHaveProperty('claimCode');
+      expect(thing).toMatchObject({ mode: 'thing', claimCode: BLANK });
+    });
+
+    it('offers only places in the location the label was printed for', async () => {
+      const { user } = await renderCapture({ store: await withBlank(), claim });
+      await user.click(await screen.findByRole('button', { name: /Capturing into Cabin/ }));
+      const sheet = await screen.findByRole('dialog');
+      expect(within(sheet).getByRole('radio', { name: /Kitchen/ })).toBeInTheDocument();
+      expect(within(sheet).queryByRole('radio', { name: /Garage/ })).toBeNull();
+    });
+
+    it('a label that is on something by now is not used', async () => {
+      const store = await withBlank({ thingId: '01926f00-0000-7000-8000-0000000d0005' });
+      const { user } = await renderCapture({ store, claim });
+      await user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(1));
+      expect((await payloads(store))[0]).not.toHaveProperty('claimCode');
+      expect(screen.queryByText('The next thing gets this label:')).toBeNull();
+    });
+  });
+
   it('READING offers every meter offline, one added by hand to a plain thing too', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     const store = await world((p) => {

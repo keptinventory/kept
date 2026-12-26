@@ -28,6 +28,7 @@ import { Button } from 'react-aria-components';
 import type { Detect } from '@/camera/label-recogniser';
 import { PRINTED_CODE, scanDetect } from '@/camera/printed-text';
 import type { CameraEnv } from '@/camera/session';
+import type { BlankLabel } from '@/components/capture/links';
 import { useHint } from '@/components/hints/use-hint';
 import { QrIcon, XIcon } from '@/components/icons';
 import { LabelTape } from '@/components/id-chip';
@@ -74,6 +75,8 @@ export type ScanScreenProps = {
   onOpen: (target: ScanTarget) => void | Promise<void>;
   /** After an op was queued: the sync engine's kick. */
   onQueued?: () => void;
+  /** "Add a new thing" on a blank label (#765): go to the capture screen with it. */
+  onCapture?: (label: BlankLabel) => void;
   /** Scan sessions (#168): "Start a session", or "Resume session" when one is open here. */
   onSession?: () => void;
   /** A session is open on this phone. */
@@ -108,6 +111,7 @@ export function ScanScreen({
   onExit,
   onOpen,
   onQueued,
+  onCapture,
   onSession,
   sessionOpen = false,
   online: onlineProp,
@@ -398,6 +402,7 @@ export function ScanScreen({
             onDone={onExit}
             forPlace={forPlace}
             {...(onQueued ? { onQueued } : {})}
+            {...(onCapture ? { onCapture } : {})}
           />
         ) : null}
       </div>

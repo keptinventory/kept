@@ -93,6 +93,36 @@ describe('DexieStore', () => {
     expect(await s.meta('printPending')).toEqual([CABLE]);
   });
 
+  it('a thing captured with a pre-printed label never joins "Print pending labels" (#765)', async () => {
+    const s = makeDexieStore();
+    const capture = async (id: string, claimCode: string, shortCode: string) => {
+      const key = `cap:${id}`;
+      await s.enqueue(
+        {
+          clientId: id,
+          idempotencyKey: key,
+          op: 'create_thing',
+          takenAt: '2026-12-26T09:00:00.000Z',
+          locationId: LOC,
+          payload: { id, target: { placeId: GARAGE }, mode: 'thing', files: [], claimCode },
+        },
+        [],
+      );
+      await s.settle({
+        clientId: id,
+        idempotencyKey: key,
+        outcome: 'applied',
+        entity: { type: 'thing', id, shortCode },
+      });
+    };
+    await capture(newId(), 'BQNK4X', 'BQNK4X');
+    expect(await s.meta('printPending')).toBeUndefined();
+    // The label couldn't be claimed: the thing kept its own code, which was never printed.
+    const own = newId();
+    await capture(own, 'BQNK4Y', '7KQ4MB');
+    expect(await s.meta('printPending')).toEqual([own]);
+  });
+
   it('a v2 copy, whose terms v3 rebuilt in place, now starts over at v6', async () => {
     const idb = fakeIdb();
     const userId = newId();

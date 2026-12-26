@@ -9,6 +9,8 @@
  *   "Photograph this room" on the map's room card), usually with `?place=`;
  * - `?label=<thing id>`: LABEL mode on that thing ("read its registration card" from a
  *   vehicle's Documents tab); `captureLabelSearch()` in components/capture/links.ts builds it;
+ * - `?claim=<code>&loc=<location id>`: a scanned blank label, for the next new thing (#765:
+ *   "Add a new thing" on the label's scan answer); `captureClaimSearch()` builds it;
  * - `?shared=<id>` / `?share=<problem>`: a share into Kept (D140), shown as the
  *   "Shared into Kept" sheet, whose Keep runs through the capture queue.
  */
@@ -30,6 +32,8 @@ type CaptureSearch = {
   into?: string;
   place?: string;
   label?: string;
+  claim?: string;
+  loc?: string;
   mode?: 'room';
 };
 
@@ -42,12 +46,15 @@ export const Route = createFileRoute('/_app/capture')({
     const into = str(s.into);
     const place = str(s.place);
     const label = str(s.label);
+    const claim = str(s.claim);
+    const loc = str(s.loc);
     return {
       ...(shared ? { shared } : {}),
       ...(PROBLEMS.includes(s.share as ShareProblem) ? { share: s.share as ShareProblem } : {}),
       ...(into ? { into } : {}),
       ...(place ? { place } : {}),
       ...(label ? { label } : {}),
+      ...(claim && loc ? { claim, loc } : {}),
       ...(s.mode === 'room' ? { mode: 'room' as const } : {}),
     };
   },
@@ -56,7 +63,7 @@ export const Route = createFileRoute('/_app/capture')({
 
 function CapturePage() {
   const { t } = useLingui();
-  const { shared, share, into, place, label, mode } = Route.useSearch();
+  const { shared, share, into, place, label, claim, loc, mode } = Route.useSearch();
   const navigate = useNavigate();
   const router = useRouter();
   const me = useMe();
@@ -78,6 +85,16 @@ function CapturePage() {
       else if (to.kind === 'place') void navigate({ to: '/p/$id', params: { id: to.id } });
       else void navigate({ to: '/t/$id', params: { id: to.id } });
     },
+    [navigate],
+  );
+  // The label is on a thing now: without it in the address, a reload doesn't offer it again.
+  const claimUsed = useCallback(
+    () =>
+      void navigate({
+        to: '/capture',
+        search: ({ claim: _claim, loc: _loc, ...rest }) => rest,
+        replace: true,
+      }),
     [navigate],
   );
   const engine = offline?.engine;
@@ -103,6 +120,8 @@ function CapturePage() {
       {...(into ? { into } : {})}
       {...(place ? { placeId: place } : {})}
       {...(label ? { labelFor: label } : {})}
+      {...(claim && loc ? { claim: { code: claim, locationId: loc } } : {})}
+      onClaimUsed={claimUsed}
       {...(mode ? { startMode: mode } : {})}
       onExit={exit}
       onOpen={open}
@@ -127,6 +146,7 @@ function CapturePage() {
                         ...(into ? { into } : {}),
                         ...(place ? { place } : {}),
                         ...(label ? { label } : {}),
+                        ...(claim && loc ? { claim, loc } : {}),
                         ...(mode ? { mode } : {}),
                       },
                       replace: true,
