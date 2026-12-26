@@ -1,8 +1,9 @@
 /**
  * A "Several choices" field (#820): the type's options in a drop-down that stays open while
  * several are chosen and filters as you type, and the chosen ones below it, each with its own
- * remove button; their names also describe the box, for a screen reader. A value the type no longer offers is listed too, so it can be taken off
- * (`validate` asks for that when the field changes: the server refuses it).
+ * remove button; their names also describe the box, for a screen reader. A value the type no longer
+ * offers is listed too, so it can be taken off (`validate` asks for that when the field changes: the
+ * server refuses it).
  */
 import { useLingui } from '@lingui/react/macro';
 import { useRef } from 'react';

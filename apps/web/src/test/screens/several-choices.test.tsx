@@ -3,15 +3,17 @@
  * several, each chosen one removable by itself. Without options it stays a text box, as a
  * repeatable field of another kind is (repeatable-fields.test.tsx).
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
 import type { ResolvedField } from '@/api/inventory/types';
 import { type MockState, ownerScenario } from '@/api/mock/fixtures';
 import type { MockApi } from '@/api/mock/server';
+import { ChoicesInput } from '@/components/things/choices-input';
 import { findHeading, renderApp } from '@/test/app';
-import { expectLogicalOnly } from '@/test/render';
+import { expectLogicalOnly, renderUI } from '@/test/render';
 
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -106,6 +108,32 @@ describe('a Several choices field', () => {
   it('tells a screen reader in the box what is chosen', async () => {
     await openEdit(withPorts(['USB-A', 'HDMI']));
     expect(await box()).toHaveAccessibleDescription('USB-A HDMI');
+  });
+
+  it('keeps what is being typed when the form is drawn again', async () => {
+    const value = ['USB-A'];
+    let redraw = (_: string) => {};
+    function Field() {
+      const [error, setError] = useState<string>();
+      redraw = setError;
+      return (
+        <ChoicesInput
+          label="Ports"
+          options={PORTS}
+          value={value}
+          onChange={() => {}}
+          id="ports"
+          autoFocus={false}
+          {...(error ? { errorMessage: error } : {})}
+        />
+      );
+    }
+    const { user } = await renderUI(<Field />);
+    await user.click(await box());
+    await user.keyboard('micro');
+    act(() => redraw('This needs a value.'));
+    expect(screen.getByText('This needs a value.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveValue('micro');
   });
 
   it('an option the type lists twice is offered and saved once', async () => {

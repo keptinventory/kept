@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectLogicalOnly, renderUI } from '@/test/render';
@@ -59,7 +59,7 @@ describe('Combobox with several choices', () => {
   const ports = ['USB-A', 'USB-C', 'HDMI'].map((id) => ({ id, label: id }));
 
   /** Chosen so far, as text beside the box; Enter with the list closed sends the form. */
-  async function open(start: string[] = []) {
+  async function open(start: string[] = [], { items = ports, disabled = [] as string[] } = {}) {
     const onSubmit = vi.fn();
     function Form() {
       const [value, setValue] = useState<string[]>(start);
@@ -73,7 +73,8 @@ describe('Combobox with several choices', () => {
           <Combobox<ComboboxOption, 'multiple'>
             label="Ports"
             selectionMode="multiple"
-            items={ports}
+            items={items}
+            disabledKeys={disabled}
             value={value}
             onChange={(keys) => setValue(keys.map(String))}
           />
@@ -133,6 +134,40 @@ describe('Combobox with several choices', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     await user.keyboard('{Enter}');
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('Enter that accepts the letters of an input method adds nothing', async () => {
+    const { user, box, chosen } = await open();
+    await user.click(box);
+    await user.keyboard('usb');
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true });
+    expect(chosen()).toBe('');
+    expect(box).toHaveValue('usb');
+    await user.keyboard('{Enter}');
+    expect(chosen()).toBe('USB-A');
+  });
+
+  it('Enter passes over a row that is disabled', async () => {
+    const { user, box, chosen } = await open([], { disabled: ['USB-A'] });
+    await user.click(box);
+    await user.keyboard('usb{Enter}');
+    expect(chosen()).toBe('USB-C');
+  });
+
+  it('Enter tells two names apart that differ only in capitals', async () => {
+    const items = ['USB-C', 'usb-c'].map((id) => ({ id, label: id }));
+    const { user, box, chosen } = await open(['USB-C'], { items });
+    await user.click(box);
+    await user.keyboard('usb-c{Enter}');
+    expect(chosen()).toBe('USB-C usb-c');
+  });
+
+  it('Enter with every match chosen keeps what was typed', async () => {
+    const { user, box, chosen } = await open(['USB-A', 'USB-C']);
+    await user.click(box);
+    await user.keyboard('usb{Enter}');
+    expect(chosen()).toBe('USB-A USB-C');
+    expect(box).toHaveValue('usb');
   });
 
   it('Enter with no match keeps what was typed', async () => {

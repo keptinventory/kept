@@ -163,23 +163,30 @@ function BoxInput({
         if (!showsChoice) return;
         if (e.key !== 'Enter' || !state?.isOpen || state.selectionManager.focusedKey != null)
           return;
+        // An input method's Enter accepts its letters; React Aria leaves that one alone too.
+        if (e.nativeEvent.isComposing) return;
         const typed = state.inputValue.trim();
         if (typed === '' || (!several && typed === state.selectedItem?.textValue)) return;
         // The row named exactly what was typed, else the first real one. Never a made-up row
         // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
         const rows = [...state.collection].filter((n) => n.type === 'item');
-        const exact = rows.find((n) => collator.compare(n.textValue, typed) === 0);
+        const exact =
+          rows.find((n) => n.textValue === typed) ??
+          rows.find((n) => collator.compare(n.textValue, typed) === 0);
         // Several choices: the first match not chosen yet, chosen here, since React Aria would leave
-        // it highlighted and the next Enter would take it off again. No match: the text stays.
+        // it highlighted and the next Enter would take it off again. Nothing to add: the text stays,
+        // unless it names one that is chosen already.
         if (several) {
           e.preventDefault();
           e.stopPropagation();
           const { selectionManager } = state;
-          const add =
-            exact ?? rows.find((n) => !synthetic.has(n.key) && !selectionManager.isSelected(n.key));
-          if (add && !selectionManager.isSelected(add.key))
-            selectionManager.toggleSelection(add.key);
-          if (rows.length > 0) state.setInputValue('');
+          const isFree = (n: (typeof rows)[number]) =>
+            selectionManager.canSelectItem(n.key) && !selectionManager.isSelected(n.key);
+          const add = exact ?? rows.find((n) => !synthetic.has(n.key) && isFree(n));
+          if (!add) return;
+          if (isFree(add)) selectionManager.toggleSelection(add.key);
+          else if (!selectionManager.isSelected(add.key)) return;
+          state.setInputValue('');
           return;
         }
         const pick = exact ?? rows.find((n) => !synthetic.has(n.key));
