@@ -67,6 +67,7 @@ const messages = {
   quantity: 'quantity',
   url: 'url',
   amount: 'amount',
+  noLongerAChoice: (value: string) => `gone ${value}`,
 };
 
 describe('form model', () => {
@@ -154,6 +155,20 @@ describe('form model', () => {
     expect(
       validate(base, { ...base, custom: { ...base.custom, length: 'long' } }, fields, messages),
     ).toEqual({ 'custom.length': 'number' });
+  });
+
+  it('several choices: a value the type no longer offers is refused, once the field changes', () => {
+    const ports = [field('ports', 'multi_select', { options: ['USB-C', 'HDMI'] })];
+    const base = formValues({
+      ...thing,
+      fields: ports,
+      custom: { ports: ['SCART'] },
+    } as unknown as ThingView);
+    const edit = (to: string[]) =>
+      validate(base, { ...base, custom: { ports: to } }, ports, messages);
+    expect(edit(['SCART'])).toEqual({});
+    expect(edit(['SCART', 'HDMI'])).toEqual({ 'custom.ports': 'gone SCART' });
+    expect(edit(['HDMI'])).toEqual({});
   });
 
   it('validates every value of a repeatable number or url field', () => {
