@@ -126,7 +126,7 @@ FROM ${NODE_IMAGE} AS os-base
 
 # pg_dump and pg_restore for backups and `kept admin backup | restore` (D207). They must be
 # the database's major version, 18 (an older pg_dump refuses a newer server), and Debian
-# bookworm's own client is 15, so they come from PGDG: the key pinned by its checksum (fingerprint
+# bookworm's own client is 15, so they come from PGDG: the key kept in this repository (fingerprint
 # B97B 0AFC AA1A 47F0 44F2 44A0 7FCC 7D46 ACCC 4CF8), the package pinned to the version in
 # bookworm-pgdg's index for both amd64 and arm64 (read 2026-09-27; moved to 18.7-1.pgdg12+5 on
 # 2026-12-10 with the Home Assistant app's server, below). Plain http, as the official postgres
@@ -148,10 +148,8 @@ FROM ${NODE_IMAGE} AS os-base
 # and each wrapper link is pointed at the version-18 binary of the same name, or removed when 18
 # has none: `pg_dump` reaches the same binary whatever the PATH. The notices stage reads dpkg
 # after this, so they list what the image really ships.
-ADD --checksum=sha256:0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76 \
-    https://www.postgresql.org/media/keys/ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
-RUN chmod 0644 /usr/share/keyrings/pgdg.asc \
- && echo 'deb [signed-by=/usr/share/keyrings/pgdg.asc] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main' \
+COPY --chmod=0644 docker/pgdg-ACCC4CF8.asc /usr/share/keyrings/pgdg.asc
+RUN echo 'deb [signed-by=/usr/share/keyrings/pgdg.asc] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main' \
       >/etc/apt/sources.list.d/pgdg.list \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -162,7 +160,7 @@ RUN chmod 0644 /usr/share/keyrings/pgdg.asc \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log
 
 COPY --from=restic /restic /usr/local/bin/restic
-# Its licence (BSD-2-Clause), copied from the release's tag (scripts/licence-texts.test.mjs).
+# Its licence (BSD-2-Clause), kept in this repository: the release's program comes without it.
 COPY docker/licence-texts/restic-0.19.1-LICENSE /usr/share/doc/restic/LICENSE
 
 # The runtime user. ssh refuses to start for a uid with no passwd entry ("No user exists for uid
@@ -234,10 +232,6 @@ COPY --chmod=0644 docker/ha/options.mjs /usr/local/lib/kept-ha/options.mjs
 # a shipped package's licence is off the runtime allowlist (scripts/check-licences.mjs), so the
 # licence scan covers exactly what the image ships.
 FROM scratch AS notices-inputs
-# Node.js's LICENSE at the base image's tag: the base image doesn't ship it. It is copied from the
-# repository, not downloaded: raw.githubusercontent.com twice answered a build with other contents.
-# scripts/licence-texts.test.mjs fails when Node or restic moves and its text doesn't.
-COPY docker/licence-texts/node-24.21.0-LICENSE /notices/node-LICENSE
 COPY --from=prod-deps /src/node_modules /notices/node_modules
 COPY --from=build /src/apps/server/assets/fonts/*-OFL.txt /notices/fonts/
 COPY --from=build /src/apps/web/src/map/models/NOTICE.txt /notices/map-models-NOTICE.txt
