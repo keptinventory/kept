@@ -43,8 +43,8 @@ function usePageRef(): string {
             return ref('location', params.id);
           case '/_app/p/$id':
             return ref('place', params.id);
-          // A thing's tabs and sheets are its search (`?tab=`, `?sheet=`); a container is a thing,
-          // and its box check is the container's.
+          // A thing's tab, and a sheet to open, are its search (`?tab=`, `?sheet=`); a container is
+          // a thing, and its box check is the container's.
           case '/_app/t/$id':
           case '/_app/box-check/$id':
             return ref('thing', params.id);
