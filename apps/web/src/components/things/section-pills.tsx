@@ -13,7 +13,10 @@ import { cn } from '@/lib/utils';
 
 /** How far under the pills a section's top may be and still count as the one on screen. */
 const REACH = 24;
-/** How long after a tap the page may still be on its way to the section, in ms. */
+/**
+ * How long after a tap the page may still be on its way to the section, in ms. The first scroll is
+ * the tap's own however late it comes: a busy phone can take longer.
+ */
 const JUMP = 400;
 
 const topOf = (id: string) => document.getElementById(`thing-${id}`)?.getBoundingClientRect().top;
@@ -32,7 +35,7 @@ export function SectionPills<T extends string>({
   const [marked, setCurrent] = useState<T>(first);
   // A tap's mark holds while its section stays where the tap put it: the last sections are too short
   // to reach the top. Not every scroll sends a touch or a key: Back doesn't, nor does a screen reader.
-  const held = useRef<{ id: T; at: number; top: number | undefined } | null>(null);
+  const held = useRef<{ id: T; at: number; top: number | undefined; jumped: boolean } | null>(null);
   const ids = sections.map((s) => s.id).join(' ');
   // The next thing may not have the section marked on the last one.
   const current = sections.some((s) => s.id === marked) ? marked : first;
@@ -61,7 +64,8 @@ export function SectionPills<T extends string>({
       const tap = held.current;
       if (tap) {
         const top = topOf(tap.id);
-        if (performance.now() - tap.at < JUMP) tap.top = top;
+        if (!tap.jumped || performance.now() - tap.at < JUMP) tap.top = top;
+        tap.jumped = true;
         if (top === undefined || Math.abs(top - (tap.top ?? top)) <= REACH) return;
         held.current = null;
       }
@@ -128,7 +132,7 @@ export function SectionPills<T extends string>({
           data-section={id}
           aria-current={id === current ? 'location' : undefined}
           onClick={() => {
-            held.current = { id, at: performance.now(), top: topOf(id) };
+            held.current = { id, at: performance.now(), top: topOf(id), jumped: false };
             setCurrent(id);
           }}
           className={cn(

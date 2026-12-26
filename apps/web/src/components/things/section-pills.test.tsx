@@ -154,6 +154,18 @@ describe('SectionPills', () => {
     await waitFor(() => expect(marked()).toEqual(['Details']));
   });
 
+  it('keeps the tapped one marked when a busy phone jumps late', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    render(page(ALL));
+    act(() => screen.getByRole('link', { name: 'Links' }).click());
+    now.mockReturnValue(3000);
+    scrollTo(3100 - 812);
+    await act(() => new Promise((r) => setTimeout(r, 60)));
+    expect(marked()).toEqual(['Links']);
+    scrollTo(0);
+    await waitFor(() => expect(marked()).toEqual(['Details']));
+  });
+
   it('brings the marked pill into view in its row', () => {
     render(page(ALL));
     const row = screen.getByRole('navigation', { name: 'Sections' });

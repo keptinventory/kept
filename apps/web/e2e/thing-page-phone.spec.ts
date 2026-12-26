@@ -1,7 +1,7 @@
 /**
  * A thing's page on a phone, in a real browser: jsdom has no layout. The `homebox` instance
  * (e2e/instances.ts, on the `households` seed), in a location of each attempt's own, with a thing
- * whose name takes two lines in the top bar:
+ * whose name takes two lines or more in the top bar:
  *
  * - the section pills stay right under the top bar, not behind it, and the marked one follows a
  *   tap, Back and the scrolling (#822);
@@ -77,8 +77,8 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
     await expect(marked).toHaveText('History');
     await expect(marked).toBeInViewport({ ratio: 1 });
     const { bar, gap } = await measure(page);
-    // 61 px with a name on one line.
-    expect(bar, 'the name takes two lines').toBeGreaterThan(70);
+    // 61 px with a name on one line, 69 on two.
+    expect(bar, 'the name takes two lines or more').toBeGreaterThan(62);
     expect(Math.abs(gap), 'the pills start where the top bar ends').toBeLessThanOrEqual(1);
     await axe(page, "a thing's page on a phone, scrolled");
 
