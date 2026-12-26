@@ -165,8 +165,10 @@ release_build_ha() {
       "$src" >"$log" 2>&1 || rc=$?
     ((rc == 0)) && break
     tail -n 25 "$log" >&2
-    if ((attempt == 1)) && { ((rc == 124 || rc == 137)) || grep -Eq 'ETIMEDOUT|ECONNRESET|i/o timeout|failed to push|unexpected status from (PUT|POST|PATCH|HEAD) request' "$log"; }; then
-      warn "the Home Assistant image's build or push failed (exit $rc); retrying once"
+    if ((attempt == 1)) && { ((rc == 124 || rc == 137)) || grep -Eqf "$repo/scripts/download-errors.txt" "$log" ||
+      grep -Eq 'failed to push|unexpected status from (PUT|POST|PATCH|HEAD) request' "$log"; }; then
+      warn "the Home Assistant image's build or push failed (exit $rc); retrying once in 20s"
+      sleep 20
       continue
     fi
     die "the Home Assistant image's build failed (log: $log)"
