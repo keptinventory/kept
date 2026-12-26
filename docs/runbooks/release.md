@@ -375,7 +375,7 @@ exercise the later stages meanwhile, a dry run (never a release) can smoke with 
 |---|---|---|
 | preflight (workflow) | signing half set up, an unsigned `1.0.0`+, the GitHub release exists | Finish W1 (or undo it, before 1.0); delete the stray release, or release the next version |
 | preconditions | "already published", "not newer than", "not on origin/main" | Release the next version; push `main` before the tag (W4) |
-| build | `ERR_PNPM_BROKEN_METADATA_JSON` / a registry timeout in an install (mostly the laptop's emulated amd64) | Retried once automatically; else re-run the workflow (or, on the laptop, run again on a quieter machine) |
+| build | `ERR_PNPM_BROKEN_METADATA_JSON` / a registry timeout in an install (mostly the laptop's emulated amd64), or a download that breaks off or comes back wrong (`digest mismatch`) | Retried once automatically; else re-run the workflow (or, on the laptop, run again on a quieter machine) |
 | build, push | `denied` / `permission_denied` from ghcr.io | W3: the package isn't linked to the repository; give it Write in "Manage Actions access" |
 | verify | `/readyz` not 200 in time | The workflow allows 180 s (native); on the laptop, amd64 is emulated: `KEPT_RELEASE_BOOT_TIMEOUT=600`. The smoke's log is `smoke-<arch>.log` in the work directory (`.tmp/release/X.Y.Z/`); the build job prints its last 30 lines |
 | publish, join | "the joined index has linux/… but the build job smoked …" | Never expected (imagetools copies manifests as they are). Re-run all jobs; if it repeats, release from the laptop and report it |

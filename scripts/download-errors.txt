@@ -1,0 +1,8 @@
+digest mismatch
+TLS handshake timeout
+connection reset by peer
+i/o timeout
+ETIMEDOUT
+ECONNRESET
+aborted due to timeout
+ERR_PNPM_BROKEN_METADATA_JSON
