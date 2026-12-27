@@ -26,8 +26,10 @@ import {
   type RefObject,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import {
   Button as ButtonPrimitive,
@@ -46,11 +48,14 @@ import {
   type ListBoxItemProps,
   OverlayTriggerStateContext,
   Popover,
+  PopoverContext,
   type PopoverProps,
   useLocale,
+  useSlottedContext,
 } from 'react-aria-components';
 import { CheckIcon, ChevronDownIcon, XIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { visibleBox } from '@/lib/visual-viewport';
 import { Description, type FieldChrome, FieldError, inputClass, Label } from './field';
 
 export type ComboboxOption = {
@@ -97,6 +102,9 @@ export type ComboboxProps<T extends ComboboxOption, M extends SelectionMode = 's
 /** A close this soon after a scroll was caused by it, not by a choice or Escape. */
 const CLOSED_BY_SCROLL_MS = 100;
 
+/** This long without a scroll, and the box is where it stays. */
+const AT_REST_MS = 100;
+
 /** What a box and its list both need to know, on a phone. */
 type Touches = {
   /** The last tap was beside the box and its list. */
@@ -106,7 +114,7 @@ type Touches = {
 };
 
 /** Whether `target` is what the box sits in, a sheet say, and so no other control. */
-const isAround = (target: EventTarget | null, box: HTMLElement | null) =>
+const isAround = (target: EventTarget | null, box: Element | null) =>
   target instanceof Node && target.contains(box);
 
 const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
@@ -197,9 +205,45 @@ function KeptOpen({
  * in the box as if it were left. A phone's browser scrolls by itself, to bring the box clear of the
  * keyboard and back again when it goes; only a finger beside the list scrolls the page away from
  * it. The browser's own scrolls close nothing: the list follows its box.
+ *
+ * React Aria places the list as the keyboard comes up, and only then scrolls the box into view in
+ * its sheet, smoothly; it doesn't hear of a scroll inside the page. Nor does it follow the sheet
+ * when a finger moves the visible box over the page with the keyboard up. So the list is placed
+ * once more when the box has come to rest.
  */
 function ListPopover({ touches, ...props }: PopoverProps & { touches: RefObject<Touches> }) {
   const state = useContext(OverlayTriggerStateContext);
+  const box = useSlottedContext(PopoverContext)?.triggerRef;
+  const isOpen = !!state?.isOpen;
+  // React Aria places the list when this turns true again.
+  const [isPlaced, setPlaced] = useState(true);
+  useLayoutEffect(() => {
+    if (!isPlaced) setPlaced(true);
+  }, [isPlaced]);
+  useEffect(() => {
+    if (!isOpen || !isTouch()) return;
+    const vv = window.visualViewport;
+    let atRest: ReturnType<typeof setTimeout> | undefined;
+    const moved = () => {
+      clearTimeout(atRest);
+      atRest = setTimeout(() => setPlaced(false), AT_REST_MS);
+    };
+    const onScroll = (e: Event) => {
+      // Not the list's own rows.
+      if (isAround(e.target, box?.current ?? null)) moved();
+    };
+    const onVisibleScroll = () => {
+      // Not a look around a page zoomed with two fingers: the sheet stays where it is then.
+      if (visibleBox()) moved();
+    };
+    document.addEventListener('scroll', onScroll, true);
+    vv?.addEventListener('scroll', onVisibleScroll);
+    return () => {
+      clearTimeout(atRest);
+      document.removeEventListener('scroll', onScroll, true);
+      vv?.removeEventListener('scroll', onVisibleScroll);
+    };
+  }, [isOpen, box]);
   const close = () => {
     const { outside, scrolledAt } = touches.current;
     if (isTouch() && !outside && performance.now() - scrolledAt < CLOSED_BY_SCROLL_MS) return;
@@ -207,7 +251,7 @@ function ListPopover({ touches, ...props }: PopoverProps & { touches: RefObject<
   };
   return (
     <OverlayTriggerStateContext.Provider value={state && { ...state, close }}>
-      <Popover {...props} />
+      <Popover {...props} shouldUpdatePosition={isPlaced} />
     </OverlayTriggerStateContext.Provider>
   );
 }
