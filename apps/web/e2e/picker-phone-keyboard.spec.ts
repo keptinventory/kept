@@ -111,8 +111,11 @@ test("the move sheet's place list stays above a phone's keyboard, and after it",
     expect(up.height, 'two rows or more').toBeGreaterThan(88);
 
     await page.keyboard.type('room');
-    // Done: the box loses the focus, then the keyboard goes.
-    await target.evaluate((el) => (el as HTMLElement).blur());
+    // Done: the box loses the focus, the browser scrolls the page back, then the keyboard goes.
+    await target.evaluate((el) => {
+      (el as HTMLElement).blur();
+      window.dispatchEvent(new Event('scroll'));
+    });
     await keyboard(page, 0);
     await expect(list).toBeVisible();
     await expect(target).toHaveValue('room');

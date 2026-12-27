@@ -244,6 +244,45 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
     expect(box).toHaveValue('Poor');
   });
 
+  // iOS scrolls the page back as the keyboard goes, before it says the visible box has grown.
+  it('keeps both when the page scrolls back as the keyboard goes', async () => {
+    const { user, box } = await searching();
+    done(box);
+    fireEvent.scroll(window);
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByRole('option', { name: 'Poor' }));
+    expect(box).toHaveValue('Poor');
+  });
+
+  it('keeps both when that scroll comes before the box loses the focus', async () => {
+    const { box } = await searching();
+    fireEvent.scroll(window);
+    done(box);
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+  });
+
+  // A browser's own button can take the focus from the page: the box stays its active element.
+  it('keeps both when the page loses the focus with the box', async () => {
+    const { user, box } = await searching();
+    fireEvent.blur(box);
+    expect(box).toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByText('Beside it'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  it('closes when a finger beside it scrolls the page', async () => {
+    const { user, box } = await searching();
+    await user.pointer({ keys: '[TouchA>]', target: screen.getByText('Beside it') });
+    fireEvent.scroll(window);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
   it('closes on a tap beside it, with the choice back in the box', async () => {
     const { user, box } = await searching();
     done(box);

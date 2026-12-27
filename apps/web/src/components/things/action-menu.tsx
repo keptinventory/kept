@@ -11,7 +11,7 @@
  * Copy link only, as a button, never this menu); one that doesn't apply is hidden (Split at
  * quantity 1); one whose module is off (Label) says "Off in this location".
  *
- * Sheets are a query parameter (`?sheet=move`), so an open sheet can be linked and Back closes it.
+ * A link can open a sheet (`?sheet=move`, lib/use-address-sheet.ts), and Back closes it.
  */
 import { newId } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
