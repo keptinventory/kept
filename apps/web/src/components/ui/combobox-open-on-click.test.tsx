@@ -275,6 +275,26 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
     expect(box).toHaveValue('Good');
   });
 
+  // Chrome on an iPhone: its button takes the focus from the whole page, and React Aria's modal puts
+  // it on the dialog around the box at once. Recorded there: focusout from the box to the dialog.
+  it('keeps both when the focus falls back to the dialog around the box', async () => {
+    const { user, box } = await searching(
+      <section aria-label="Move" tabIndex={-1}>
+        <Condition />
+        <span>In the dialog</span>
+      </section>,
+    );
+    act(() => box.closest('section')?.focus());
+    expect(box).not.toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByRole('option', { name: 'Poor' }));
+    expect(box).toHaveValue('Poor');
+    await user.click(box);
+    await user.click(screen.getByText('In the dialog'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
   it('closes when a finger beside it scrolls the page', async () => {
     const { user, box } = await searching();
     await user.pointer({ keys: '[TouchA>]', target: screen.getByText('Beside it') });

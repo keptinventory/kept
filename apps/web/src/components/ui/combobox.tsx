@@ -105,13 +105,17 @@ type Touches = {
   scrolledAt: number;
 };
 
+/** Whether `target` is what the box sits in, a sheet say, and so no other control. */
+const isAround = (target: EventTarget | null, box: HTMLElement | null) =>
+  target instanceof Node && target.contains(box);
+
 const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
 
 /**
  * Around the text box: keeps the list open when a phone's keyboard is put away (#835). iOS's ✓
  * (Done), or the button Chrome has for it there, takes the focus from the box and gives it to
- * nothing, and React Aria closes the list and drops what was typed on any loss of focus. That one
- * blur is kept from React Aria until the box is really left: a tap outside the box and its list, the
+ * nothing (in a sheet, React Aria then puts it on the sheet), and React Aria closes the list and
+ * drops what was typed on any loss of focus. That one blur is kept from React Aria until the box is really left: a tap outside the box and its list, the
  * focus going to another control, or the list closing (a choice). Only for a box that holds a
  * choice; free text is an answer already.
  */
@@ -153,7 +157,7 @@ function KeptOpen({
       if (touches.current.outside) leave.current();
     };
     const onFocusIn = (e: Event) => {
-      if (isOutside(e.target)) leave.current();
+      if (isOutside(e.target) && !isAround(e.target, input.current)) leave.current();
     };
     const onScroll = () => {
       touches.current.scrolledAt = performance.now();
@@ -176,7 +180,8 @@ function KeptOpen({
   };
   const onBlur = (e: FocusEvent<HTMLInputElement>) => {
     // React empties `currentTarget` once the event is over, and React Aria looks at it.
-    if (showsChoice && isOpen && !e.relatedTarget && !touches.current.outside && isTouch())
+    const toNoControl = !e.relatedTarget || isAround(e.relatedTarget, e.currentTarget);
+    if (showsChoice && isOpen && toNoControl && !touches.current.outside && isTouch())
       kept.current = Object.create(e, { currentTarget: { value: e.currentTarget } });
     else own.onBlur?.(e);
   };

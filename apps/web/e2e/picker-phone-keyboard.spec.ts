@@ -68,6 +68,9 @@ test("the move sheet's place list stays above a phone's keyboard, and after it",
         pageLeft: { get: () => window.scrollX },
       });
       Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
+      // React Aria moves the focus and holds the page still in its own way on an iPhone.
+      Object.defineProperty(navigator, 'platform', { get: () => 'iPhone' });
+      Object.defineProperty(navigator, 'userAgentData', { get: () => undefined });
       const real = window.matchMedia.bind(window);
       window.matchMedia = (q) => real(q === '(pointer: coarse)' ? 'all' : q);
     });
@@ -97,34 +100,43 @@ test("the move sheet's place list stays above a phone's keyboard, and after it",
     const list = page.getByRole('listbox');
     const tall = await page.evaluate(() => window.innerHeight);
 
-    await target.click();
-    await expect(list).toBeVisible();
-    await keyboard(page, KEYBOARD);
-    await expect
-      .poll(async () => (await measure(page)).bottom, {
-        message: 'the list ends above the keyboard',
-      })
-      .toBeLessThanOrEqual(tall - KEYBOARD);
-    const up = await measure(page);
-    expect(up.gap, 'the list is on its box').toBeLessThanOrEqual(8);
-    expect(up.top).toBeGreaterThanOrEqual(0);
-    expect(up.height, 'two rows or more').toBeGreaterThan(88);
+    for (const [browserName, room] of [
+      ['Safari', 'Room 9'],
+      ['Chrome', 'Room 7'],
+    ] as const) {
+      await target.click();
+      await expect(list).toBeVisible();
+      await keyboard(page, KEYBOARD);
+      await expect
+        .poll(async () => (await measure(page)).bottom, {
+          message: 'the list ends above the keyboard',
+        })
+        .toBeLessThanOrEqual(tall - KEYBOARD);
+      const up = await measure(page);
+      expect(up.gap, 'the list is on its box').toBeLessThanOrEqual(8);
+      expect(up.top).toBeGreaterThanOrEqual(0);
+      expect(up.height, 'two rows or more').toBeGreaterThan(88);
 
-    await page.keyboard.type('room');
-    // Done: the box loses the focus, the browser scrolls the page back, then the keyboard goes.
-    await target.evaluate((el) => {
-      (el as HTMLElement).blur();
-      window.dispatchEvent(new Event('scroll'));
-    });
-    await keyboard(page, 0);
-    await expect(list).toBeVisible();
-    await expect(target).toHaveValue('room');
-    await expect
-      .poll(async () => (await measure(page)).gap, { message: 'the list followed its box' })
-      .toBeLessThanOrEqual(8);
-    await page.getByRole('option', { name: 'Room 9' }).click();
-    await expect(list).toBeHidden();
-    await expect(target).toHaveValue('Room 9');
+      await page.keyboard.type('room');
+      // Done: the box loses the focus, the browser scrolls the page back, then the keyboard goes.
+      // Safari takes it from the box, and React Aria puts it on the dialog; from Chrome's button the
+      // page hears of both as one step.
+      await target.evaluate((el, chrome) => {
+        if (chrome) el.closest<HTMLElement>('[role="dialog"]')?.focus();
+        else (el as HTMLElement).blur();
+        window.dispatchEvent(new Event('scroll'));
+      }, browserName === 'Chrome');
+      await keyboard(page, 0);
+      await expect(page.getByRole('dialog', { includeHidden: true })).toBeFocused();
+      await expect(list).toBeVisible();
+      await expect(target).toHaveValue('room');
+      await expect
+        .poll(async () => (await measure(page)).gap, { message: 'the list followed its box' })
+        .toBeLessThanOrEqual(8);
+      await page.getByRole('option', { name: room }).click();
+      await expect(list).toBeHidden();
+      await expect(target).toHaveValue(room);
+    }
   } finally {
     await dropLocation(page, { id: loc, name });
     await context.close();
