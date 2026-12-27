@@ -262,11 +262,17 @@ test('a list follows its box when a finger moves the visible box over the page',
     await keyboard(page, KEYBOARD);
     await onItsBox(page, 'the list is on its box above the keyboard');
     await afterResize(page);
+    const popover = page.locator('[data-slot="combobox-popover"]');
+    const scrolled = () => popover.evaluate((el) => Math.round(el.scrollTop));
+    await popover.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const atEnd = await scrolled();
+    expect(atEnd, 'the list has more rows than fit').toBeGreaterThan(200);
     const before = await measure(page);
 
     await pan(58);
     await onItsBox(page, 'the list followed its box');
     expect((await measure(page)).top - before.top, 'as far as the page moved').toBeCloseTo(58, 0);
+    expect(await scrolled(), 'the list is still at its last rows').toBe(atEnd);
 
     // Zoomed in with two fingers: only the view moves, not the list.
     const { top } = await measure(page);

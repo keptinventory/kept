@@ -217,8 +217,17 @@ function ListPopover({ touches, ...props }: PopoverProps & { touches: RefObject<
   const isOpen = !!state?.isOpen;
   // React Aria places the list when this turns true again.
   const [isPlaced, setPlaced] = useState(true);
+  // It makes the list taller for a moment to measure it, which scrolls one at its last rows back.
+  const list = useRef<HTMLElement>(null);
+  const rowsAt = useRef<number | null>(null);
   useLayoutEffect(() => {
-    if (!isPlaced) setPlaced(true);
+    if (!isPlaced) {
+      rowsAt.current = list.current?.scrollTop ?? null;
+      setPlaced(true);
+    } else if (rowsAt.current !== null) {
+      if (list.current) list.current.scrollTop = rowsAt.current;
+      rowsAt.current = null;
+    }
   }, [isPlaced]);
   useEffect(() => {
     if (!isOpen || !isTouch()) return;
@@ -251,7 +260,7 @@ function ListPopover({ touches, ...props }: PopoverProps & { touches: RefObject<
   };
   return (
     <OverlayTriggerStateContext.Provider value={state && { ...state, close }}>
-      <Popover {...props} shouldUpdatePosition={isPlaced} />
+      <Popover {...props} ref={list} shouldUpdatePosition={isPlaced} />
     </OverlayTriggerStateContext.Provider>
   );
 }
