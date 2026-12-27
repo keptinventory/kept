@@ -62,10 +62,13 @@ function holdScroll() {
   window.history.scrollRestoration = 'manual';
   setState({ ...(window.history.state ?? {}), [HASH_KEY]: false });
 }
+/** Whether the page's own entry is on top, still told not to scroll. */
+const held = () =>
+  window.history.state?.[HASH_KEY] === false && depthOf(window.history.state) === 0;
 /** The page's own entry is on top again, and the router has read it: a later visit may scroll. */
 function letScroll(set = setState) {
-  const { [HASH_KEY]: hashScroll, ...state } = window.history.state ?? {};
-  if (hashScroll !== false || depthOf(state) > 0) return;
+  if (!held()) return;
+  const { [HASH_KEY]: _, ...state } = window.history.state;
   set(state);
   // Chromium scrolls after this event, by the setting it finds then.
   setTimeout(() => {
@@ -76,7 +79,7 @@ if (typeof window !== 'undefined') {
   // Back from a page the modal led to, so no modal has let go of the entry by the next task: the
   // router is told, and scrolls to the section as on any other visit.
   window.addEventListener('popstate', () => {
-    setTimeout(() => letScroll((state) => window.history.replaceState(state, '')), 0);
+    if (held()) setTimeout(() => letScroll((state) => window.history.replaceState(state, '')), 0);
   });
 }
 
