@@ -5,7 +5,8 @@
  *
  * - the section pills stay right under the top bar, not behind it, and the marked one follows a
  *   tap, Back and the scrolling (#822);
- * - Move, opened from Actions and closed, isn't opened again by Back, which leaves the page (#821).
+ * - Move, opened from Actions and closed, isn't opened again by Back, which leaves the page (#821),
+ *   and the page stays where it was, not back at the section tapped earlier (#828).
  *
  *   KEPT_E2E_INSTANCES=homebox pnpm --filter @kept/web exec playwright test thing-page-phone.spec.ts
  */
@@ -106,6 +107,10 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
     await expect
       .poll(() => page.evaluate(() => window.history.state?.keptSheet ?? 0), { intervals: [100] })
       .toBe(0);
+    // Still at the top, where the page was scrolled to. The browser's own scroll comes a frame later.
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(marked).toHaveText('Details');
     // The tapped pill's address (#thing-history) is one step, then the page before.
     await page.goBack();
     await expect(page).toHaveURL(address.replace(/#.*$/, ''));
