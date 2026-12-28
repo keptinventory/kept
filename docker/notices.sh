@@ -3,7 +3,7 @@
 # stages over their own OS (each stage's dpkg list) and the same pruned node_modules, fonts and
 # map models (the `notices-inputs` stage). Standard licence texts for packages that ship none:
 # Debian's common-licenses, and MIT and ISC from SPDX's license-list-data v3.29.0
-# (docker/licence-texts/, which Debian doesn't hold).
+# (docker/licence-texts/, which Debian doesn't hold). Node's own LICENSE is in its base image.
 #
 #   sh notices.sh <version> <arch>
 set -eu
@@ -12,7 +12,7 @@ node /notices/bin/third-party-notices.mjs \
   --store /notices/node_modules/.pnpm \
   --texts /notices/texts --texts /usr/share/common-licenses \
   --dpkg /notices/dpkg.tsv --dpkg-docs /usr/share/doc \
-  --node-licence /notices/node-LICENSE \
+  --node-licence /usr/local/LICENSE \
   --node-version "$(node -p process.versions.node)" \
   --restic-licence /usr/share/doc/restic/LICENSE \
   --restic-version "$(restic version | cut -d' ' -f2)" \

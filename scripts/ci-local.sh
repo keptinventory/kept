@@ -663,7 +663,7 @@ step_images() {
   # On GitHub each architecture has its own native runner (ci.yml's images-amd64 and
   # images-arm64): build and smoke in full the runner's own platform, with no emulation.
   if [[ -n ${CI:-} ]]; then
-    docker buildx build --build-arg "REVISION=$revision" -t kept:ci --load .
+    bash scripts/retry-download.sh docker buildx build --build-arg "REVISION=$revision" -t kept:ci --load .
     bash scripts/smoke-image.sh kept:ci
     # The Compose install from compose.yaml alone, on the same image.
     bash scripts/smoke-compose.sh kept:ci
@@ -689,8 +689,8 @@ step_ha() {
   local revision tag=kept-ha:ci platform=()
   revision=$(git rev-parse HEAD)
   [[ -n ${CI:-} ]] || platform=(--platform linux/arm64)
-  docker buildx build ${platform[@]+"${platform[@]}"} --target ha --build-arg "REVISION=$revision" \
-    -t "$tag" --load .
+  bash scripts/retry-download.sh docker buildx build ${platform[@]+"${platform[@]}"} --target ha \
+    --build-arg "REVISION=$revision" -t "$tag" --load .
   # GitHub's runners have AppArmor: there the app's profile must be tried, never skipped (#778).
   KEPT_SMOKE_APPARMOR=${CI:+required} bash scripts/smoke-ha-image.sh "$tag"
   if [[ -n ${CI:-} && $(uname -s) == Linux ]]; then

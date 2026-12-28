@@ -49,7 +49,8 @@ nagłówkiem pojawia się tylko wtedy, gdy jest coś do powiedzenia:
 - **Offline, 12 czeka na synchronizację** albo **Offline, stan z ostatniej synchronizacji: 14:02**.
 - Nowe przedmioty pokazują **Czeka na ID**, dopóki serwer nie nada im krótkiego identyfikatora;
   etykiety dla nich można wydrukować, gdy już go dostaną (Etykiety proponują **Drukuj oczekujące
-  etykiety**).
+  etykiety**). Przedmiot, na który zamiast tego nakleisz wcześniej wydrukowaną etykietę, znika z tej
+  listy po zsynchronizowaniu jej przypisania.
 - **Na iPhonie kolejka przesuwa się tylko wtedy, gdy Kept jest otwarty**: wiersz mówi **Zostaw Kept
   otwarty do końca synchronizacji (12)**. Gdy znów jesteś online, zostaw Kept na chwilę otwarty na
   ekranie.

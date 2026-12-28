@@ -3,6 +3,53 @@
 Kept's releases, newest first. Written by `scripts/changelog.mjs` from the commits' conventional
 subjects when a release is cut (`scripts/release.sh`).
 
+## 1.14.17 (2026-12-24)
+
+### Highlights
+
+- **An icon for each place.** A room, a piece of furniture, a shelf or a drawer can have an icon of its own: on its page, choose Rename, then Change icon (#790). It shows in the place tree, lists, search and history. The assistant and connected AI apps can set it too, and a place of a kind you made shows that kind's icon everywhere.
+  <!-- whats-new ![places](place-icon.mp4) -->
+- **Take a photo from a thing's page.** On a phone or a tablet, a thing's page has Take a photo beside Add a photo, and it opens the camera (#724). And with AI connected, a captured photo's type is now chosen from your own types and the built-in ones, so it no longer stays empty because the AI put it in other words (#785).
+- **Add a new shop as you type.** Type a shop that isn't in your list and choose Add, as with a brand. If you leave the box without adding it, the name stays and the box says it isn't saved yet. A new thing keeps its purchase date and shop when you leave the price empty, and a price starts with the location's currency (#800).
+  <!-- whats-new ![things](new-shop.mp4) -->
+- **Smaller things and fixes.** Moving several things at once offers every box, one inside another too, and searching by name finds any box however many a location has. The Shop and Brand lists close once you pick, and emptying the box takes the choice away. A box with no name reads Untitled, not Unplaced. A shop recognised on a receipt can be cleared. The assistant's card always shows the box you chose under Where. The assistant understands a request for another icon in Arabic and Ukrainian. Help no longer shows a finished chapter as not done while it opens. When two people add compartments to one place at once, the second is told it already has them. Email-in checks the sender before it reads an email's files, and skips an email whose HTML is too deep to read. A passkey that doesn't check who holds it, by Face ID, a fingerprint or a PIN, no longer signs you in. Dates in the Try Kept sample home move with today.
+
+### Features
+
+- **web:** take a photo from a thing's page, and say which box on the assistant's card (#811, closes #724, reported by @PatrickDelancy) (2ecb457)
+- **web:** add a new shop from the Shop box (#808) (1c3187f)
+- **places:** AI apps can set a place's icon, and it shows everywhere (#798) (ee4ae31)
+- **places:** an icon for each place (#791, closes #790) (35a196a)
+
+### Fixes
+
+- keep a shop or brand typed in a form, name untitled boxes, and smaller fixes before 1.14.17 (#810) (f06fd00)
+- **mail-in:** turn an email's HTML into text only after its sender is known, with a size limit (#809) (66187f6)
+- **web:** the sample TV and fire extinguisher never go stale (#807) (841b2d8)
+- **web:** the shop and brand lists close once one is picked, and emptying the box clears it (#806) (a9a5e0b)
+- **web:** adding a thing keeps its purchase date and shop without a price (#805) (86cb8e8)
+- **web:** a new price starts with the location's currency (#804, closes #800, reported by @ericpritchett) (b073277)
+- **web:** the sample car's dates move with today (#803) (01dc7e8)
+- **move:** find any box by name, however many a location has (#802) (c9d1f8b)
+- **mail-in:** limit how deeply an email's HTML may nest, and check the sender first (#799) (37dab10)
+- **ai:** a photo's type is picked from the types you have (#794, closes #785, reported by @MrWhiteM) (ff34457)
+- **web:** bulk Move offers every box, nested ones included (#789) (f231f2a)
+- **help:** never show a finished chapter as not done while Help opens (#787) (ca55e67)
+- **places:** say a place already has compartments when two people add them at once (#786) (f8d4c7e)
+
+### Documentation
+
+- **release:** the 1.14.16 record (#784) (6876c5f)
+
+### Behind the scenes
+
+- **release:** a release's Discord post shows its pictures and clips (#795) (f89e259)
+- **release:** retry the chart push, and let a stopped release carry on (#783) (001d70d)
+
+### Contributors
+
+@ibrahimroshdy, @valentindotxyz
+
 ## 1.14.16 (2026-12-22)
 
 ### Highlights

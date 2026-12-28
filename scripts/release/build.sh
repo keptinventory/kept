@@ -51,9 +51,11 @@ release_build() {
       "$src" >"$log" 2>&1 || rc=$?
     ((rc == 0)) && break
     tail -n 25 "$log" >&2
-    # Under emulation (the laptop's amd64 half) registry fetches time out under load (R2).
-    if ((attempt == 1)) && grep -Eq 'ERR_PNPM_BROKEN_METADATA_JSON|ETIMEDOUT|ECONNRESET|i/o timeout|aborted due to timeout' "$log"; then
-      warn "the build hit a network timeout; retrying once"
+    # A download that failed or came back as something else, as in retry-download.sh. Under emulation
+    # (the laptop's amd64 half) registry fetches time out under load (R2).
+    if ((attempt == 1)) && grep -Eqf "$repo/scripts/download-errors.txt" "$log"; then
+      warn "a download failed; retrying once in 20s"
+      sleep 20
       continue
     fi
     # The registry refused or dropped the upload, or the attempt ran out of time: the layer cache
@@ -163,8 +165,10 @@ release_build_ha() {
       "$src" >"$log" 2>&1 || rc=$?
     ((rc == 0)) && break
     tail -n 25 "$log" >&2
-    if ((attempt == 1)) && { ((rc == 124 || rc == 137)) || grep -Eq 'ETIMEDOUT|ECONNRESET|i/o timeout|failed to push|unexpected status from (PUT|POST|PATCH|HEAD) request' "$log"; }; then
-      warn "the Home Assistant image's build or push failed (exit $rc); retrying once"
+    if ((attempt == 1)) && { ((rc == 124 || rc == 137)) || grep -Eqf "$repo/scripts/download-errors.txt" "$log" ||
+      grep -Eq 'failed to push|unexpected status from (PUT|POST|PATCH|HEAD) request' "$log"; }; then
+      warn "the Home Assistant image's build or push failed (exit $rc); retrying once in 20s"
+      sleep 20
       continue
     fi
     die "the Home Assistant image's build failed (log: $log)"

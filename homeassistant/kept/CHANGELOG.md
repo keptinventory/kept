@@ -3,6 +3,13 @@
 The app's version is Kept's. Newest first; Kept's full notes:
 <https://github.com/keptinventory/kept/blob/main/CHANGELOG.md>.
 
+## 1.14.17
+
+- An icon for each place. A room, a piece of furniture, a shelf or a drawer can have an icon of its own: on its page, choose Rename, then Change icon (#790). It shows in the place tree, lists, search and history. The assistant and connected AI apps can set it too, and a place of a kind you made shows that kind's icon everywhere.
+- Take a photo from a thing's page. On a phone or a tablet, a thing's page has Take a photo beside Add a photo, and it opens the camera (#724). And with AI connected, a captured photo's type is now chosen from your own types and the built-in ones, so it no longer stays empty because the AI put it in other words (#785).
+- Add a new shop as you type. Type a shop that isn't in your list and choose Add, as with a brand. If you leave the box without adding it, the name stays and the box says it isn't saved yet. A new thing keeps its purchase date and shop when you leave the price empty, and a price starts with the location's currency (#800).
+- Smaller things and fixes. Moving several things at once offers every box, one inside another too, and searching by name finds any box however many a location has. The Shop and Brand lists close once you pick, and emptying the box takes the choice away. A box with no name reads Untitled, not Unplaced. A shop recognised on a receipt can be cleared. The assistant's card always shows the box you chose under Where. The assistant understands a request for another icon in Arabic and Ukrainian. Help no longer shows a finished chapter as not done while it opens. When two people add compartments to one place at once, the second is told it already has them. Email-in checks the sender before it reads an email's files, and skips an email whose HTML is too deep to read. A passkey that doesn't check who holds it, by Face ID, a fingerprint or a PIN, no longer signs you in. Dates in the Try Kept sample home move with today.
+
 ## 1.14.16
 
 - Compartments for furniture you already have, and a new layout later. A place you already have can take compartments from a template, and keeps its name, codes and contents (#436). Later, add or take out rows, columns, shelves or drawers, or turn shelves into drawers, with a preview first. Compartments that stay keep their codes and labels unless you renumber; what was in one that goes moves to the furniture or to a compartment you choose; one Undo puts it back (#744). A trashed place frees its codes, and its compartments', for something new at once; Restore and Undo take each back unless something else has it by then (#743).

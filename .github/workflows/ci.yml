@@ -150,6 +150,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,test
 
   db-ops:
@@ -167,6 +168,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,drift,prod-boot,portability,backup
 
   # The required check: green exactly when both halves are (skipped only while private,
@@ -208,6 +210,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,e2e
       # Playwright's report and traces when a spec fails, kept for a week.
       - if: failure()
@@ -234,6 +237,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only compose,e2e-update
       # Playwright's report and traces when a spec fails, kept for a week.
       - if: failure()
@@ -268,6 +272,7 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only images
 
   # The Home Assistant app's image (D272, D273): built, smoked, and Kept driven by Playwright through
@@ -289,6 +294,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only ha
 
   # arm64 builds on the nightly run and by hand only: PRs rarely break just one CPU type, it is the
@@ -305,6 +311,7 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version-file: .nvmrc
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only images
 
   # The Home Assistant app on arm64 (a Raspberry Pi, a Home Assistant Green), nightly and by hand as
@@ -324,6 +331,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: bash scripts/ci-docker-mirror.sh
       - run: bash scripts/ci-local.sh --only ha
 
   helm:

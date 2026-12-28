@@ -16,7 +16,7 @@
 //   node third-party-notices.mjs --store <node_modules/.pnpm> --out <file>
 //     [--version <kept version>] [--arch <amd64|arm64>]
 //     [--texts <dir>]...                          standard licence texts, <dir>/<SPDX id>[.txt]
-//     [--node-licence <file> --node-version <v>]  Node.js's LICENSE (not in the base image)
+//     [--node-licence <file> --node-version <v>]  Node.js's LICENSE (/usr/local/LICENSE)
 //     [--restic-licence <file> --restic-version <v>]
 //     [--dpkg <tsv>] [--dpkg-docs <dir>]          `dpkg-query -W -f '${Package}\t${Version}\n'`,
 //                                                 and /usr/share/doc for each one's copyright
