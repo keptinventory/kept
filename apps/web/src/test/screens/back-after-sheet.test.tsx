@@ -4,10 +4,10 @@
  * never opens again (#821).
  */
 import { createBrowserHistory } from '@tanstack/react-router';
-import { act, cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
-import { findHeading, renderApp } from '@/test/app';
+import { findHeading, pathOf, renderApp } from '@/test/app';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -80,6 +80,39 @@ describe('Back after a window was closed', () => {
     await back();
     expect(window.location.pathname).toBe('/settings');
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Move to Trash, answered while the confirm window steps back: the place shows (#827)', async () => {
+    const { user, mock, router } = await from(`/t/${INV_IDS.thing.drill}`);
+    await findHeading(/Bosch drill/);
+    await settle();
+    await user.click(await screen.findByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to Trash' }));
+    const confirm = await screen.findByRole('alertdialog');
+    await settle();
+    // A browser takes a moment to step back. The answer comes in that moment.
+    const stepBack = window.history.back.bind(window.history);
+    const steps = vi.spyOn(window.history, 'back');
+    const stepping = new Promise<void>((started) => {
+      steps.mockImplementation(() => {
+        started();
+        setTimeout(stepBack, 40);
+      });
+    });
+    vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+      const answer = await mock.fetch(...args);
+      if (String(args[0]).endsWith('/trash')) await stepping;
+      return answer;
+    });
+    try {
+      await user.click(within(confirm).getByRole('button', { name: 'Move to Trash' }));
+      await waitFor(() => expect(pathOf(router)).toMatch(/^\/p\//));
+      await act(() => new Promise((r) => setTimeout(r, 150)));
+      expect(steps).toHaveBeenCalled();
+      expect(window.location.pathname).toMatch(/^\/p\//);
+    } finally {
+      steps.mockRestore();
+    }
   });
 
   it('Export: a location, closed with Escape', async () => {

@@ -55,9 +55,37 @@ function takeOffClosed(href: string) {
   if (performance.now() - leavingAt < LEAVING_MS) return;
   goBack(href);
 }
+/** A step back that hasn't landed by then was cancelled, and nothing waits for it any longer. */
+const LANDING_MS = 500;
+/** The step back over a closed modal's entry, until it lands. */
+let goingBack: Promise<void> | null = null;
 function goBack(href: string) {
-  window.addEventListener('popstate', () => takeOffClosed(href), { once: true });
+  const step = new Promise<void>((landed) => {
+    const done = () => {
+      if (goingBack === step) goingBack = null;
+      landed();
+    };
+    setTimeout(done, LANDING_MS);
+    window.addEventListener(
+      'popstate',
+      () => {
+        done();
+        takeOffClosed(href);
+      },
+      { once: true },
+    );
+  });
+  goingBack = step;
   window.history.back();
+}
+
+/**
+ * For a page opened by an answer that can come right as a modal closes: resolves once the modal's
+ * entry is off. Opened while the step back is on its way, the page would be left again as the step
+ * lands (#827).
+ */
+export async function entriesOff(): Promise<void> {
+  while (goingBack) await goingBack;
 }
 
 export function CloseOnBack() {
