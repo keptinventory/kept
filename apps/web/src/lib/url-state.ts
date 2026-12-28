@@ -44,7 +44,8 @@ export type SortDir = 'asc' | 'desc';
 
 export const FILTER_PREFIX = 'f.';
 
-const text = z.pipe(
+/** A text value: numbers and booleans, as the router parses them, read as text. */
+export const text = z.pipe(
   z.transform((v: unknown) =>
     typeof v === 'number' || typeof v === 'boolean'
       ? String(v)

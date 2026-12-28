@@ -19982,6 +19982,7 @@ msgid "Nothing was imported, and no location was made."
 msgstr "Нічого не імпортовано, і жодної локації не створено."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Ще нічого"
 
@@ -20823,6 +20824,10 @@ msgstr "Відкрити на мапі"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Відкрити в Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Відкрити в пошуку"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -29549,6 +29554,10 @@ msgstr "Речі, проіндексовані для пошуку"
 msgid "Things moved"
 msgstr "Переміщені речі"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Речі цього типу"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Речі з’являються тут, коли для них записано покупку звідси."
@@ -29556,6 +29565,10 @@ msgstr "Речі з’являються тут, коли для них запи
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Речі з’являються тут, коли ви задаєте їхній бренд."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Речі з’являються тут, коли ви задаєте їхній тип."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."

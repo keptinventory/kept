@@ -19982,6 +19982,7 @@ msgid "Nothing was imported, and no location was made."
 msgstr "لم يُستورد شيء، ولم يُنشأ أي موقع."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "لا شيء بعد"
 
@@ -20823,6 +20824,10 @@ msgstr "افتح في الخرائط"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "افتح في Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "فتح في البحث"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -29549,6 +29554,10 @@ msgstr "الأشياء المفهرسة للبحث"
 msgid "Things moved"
 msgstr "الأشياء المنقولة"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "أشياء من هذا النوع"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "تظهر الأشياء هنا عندما يُسجَّل لها شراء من هنا."
@@ -29556,6 +29565,10 @@ msgstr "تظهر الأشياء هنا عندما يُسجَّل لها شراء
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "تظهر الأشياء هنا عندما تحدد علامتها التجارية."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "تظهر الأشياء هنا عندما تحدد نوعها."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."

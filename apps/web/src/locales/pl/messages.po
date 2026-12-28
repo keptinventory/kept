@@ -19982,6 +19982,7 @@ msgid "Nothing was imported, and no location was made."
 msgstr "Nic nie zaimportowano i nie utworzono żadnej lokalizacji."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Jeszcze nic"
 
@@ -20823,6 +20824,10 @@ msgstr "Otwórz na mapie"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Otwórz w Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Otwórz w wyszukiwarce"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -29549,6 +29554,10 @@ msgstr "Przedmioty zindeksowane do wyszukiwania"
 msgid "Things moved"
 msgstr "Przeniesione przedmioty"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Przedmioty tego typu"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Przedmioty pojawią się tutaj, gdy zostanie zapisany ich zakup u tego sprzedawcy."
@@ -29556,6 +29565,10 @@ msgstr "Przedmioty pojawią się tutaj, gdy zostanie zapisany ich zakup u tego s
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Przedmioty pojawią się tutaj, gdy ustawisz ich markę."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Przedmioty pojawią się tutaj, gdy ustawisz ich typ."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."

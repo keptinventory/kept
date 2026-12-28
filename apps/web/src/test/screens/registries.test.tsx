@@ -362,6 +362,52 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     expect(await screen.findByText(/Board game is in use/)).toBeInTheDocument();
   });
 
+  it('lists the things of the type, itself only, and links the same filter in Search', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.tvDisplay, '&find=tv'));
+    const tv = await editor('TV / display');
+    expect(await within(tv).findByText(/Samsung TV/)).toBeInTheDocument();
+    // The count at the top goes to the list.
+    await user.click(within(tv).getByRole('button', { name: /uses? it/ }));
+    expect(document.activeElement).toContainElement(
+      within(tv).getByRole('heading', { name: 'Things of this type' }),
+    );
+    // Searching the list leaves the tree's own search alone.
+    await user.type(within(tv).getByRole('searchbox'), 'zzz');
+    await waitFor(() =>
+      expect(router.state.location.search).toMatchObject({ find: 'tv', q: 'zzz' }),
+    );
+    expect(screen.getByRole('searchbox', { name: 'Search types' })).toHaveValue('tv');
+    await user.clear(within(tv).getByRole('searchbox'));
+    await user.click(await within(tv).findByRole('link', { name: 'Open in Search' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
+    expect(router.state.location.search).toMatchObject({ 'f.type': [Y.tvDisplay] });
+  });
+
+  it('does not list the things of the types below it', async () => {
+    await renderApp(typesUrl(Y.electronics));
+    const electronics = await editor('Electronics');
+    expect(await within(electronics).findByText('Nothing yet')).toBeInTheDocument();
+    expect(within(electronics).queryByText(/Samsung TV/)).toBeNull();
+  });
+
+  it('another type starts its list afresh and keeps the search of the tree', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.tvDisplay, '&find=e&q=sams'));
+    await editor('TV / display');
+    const tree = screen.getByRole('navigation', { name: 'Types' });
+    await user.click(within(tree).getByRole('link', { name: /^Phone/ }));
+    await editor('Phone');
+    const search = router.state.location.search as Record<string, unknown>;
+    expect(search.find).toBe('e');
+    expect(search.q).toBeUndefined();
+  });
+
+  it('a field group has no list of things', async () => {
+    const { user } = await renderApp(typesUrl());
+    await user.click(await screen.findByRole('link', { name: /Device/ }, { timeout: 3000 }));
+    await editor(/Device/);
+    expect(screen.queryByRole('heading', { name: 'Things of this type' })).toBeNull();
+  });
+
   it('/types/<id> shows the same editor on its own page', async () => {
     await renderApp(`/types/${Y.car}`);
     await findHeading('Car');

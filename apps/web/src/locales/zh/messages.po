@@ -19982,6 +19982,7 @@ msgid "Nothing was imported, and no location was made."
 msgstr "未导入任何内容，也未创建任何空间。"
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "暂无内容"
 
@@ -20823,6 +20824,10 @@ msgstr "在地图中打开"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "在 Paperless 中打开"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "在搜索中打开"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -29549,6 +29554,10 @@ msgstr "已建立搜索索引的物品"
 msgid "Things moved"
 msgstr "物品已移动"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "此类型的物品"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "当物品记录了来自此处的购买信息时，就会显示在这里。"
@@ -29556,6 +29565,10 @@ msgstr "当物品记录了来自此处的购买信息时，就会显示在这里
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "为物品设置品牌后，它们会显示在这里。"
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "为物品设置类型后，它们会显示在这里。"
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
