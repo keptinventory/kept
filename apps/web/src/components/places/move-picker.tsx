@@ -66,7 +66,7 @@ export function placeMatches(name: string, query: string): boolean {
   });
 }
 
-/** A box offered as a target: `inside` names the boxes around it, outermost first. */
+/** A box offered as a target, here and in the thing sheets' picker: `inside` names the boxes around it, outermost first. */
 type BoxOption = {
   id: string;
   placeId: string;
@@ -82,7 +82,7 @@ type BoxOption = {
  * everything inside one (a box can't move into itself). A box whose parent isn't in `rows` (past
  * the read's cap) sits right under its place. `nameOf` names the boxes around it.
  */
-function boxOptions(
+export function boxOptions(
   rows: readonly ThingRow[],
   except: ReadonlySet<string> | null,
   nameOf: (step: PathStep) => string,

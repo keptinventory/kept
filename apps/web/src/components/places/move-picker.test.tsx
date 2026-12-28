@@ -225,4 +225,46 @@ describe('the single Move’s picker', () => {
     );
     expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
   });
+
+  it('lists the location as its tree, each box under its place, and by path once you search', async () => {
+    const { user } = await renderPicker(picker(vi.fn()), (box) => [
+      ...pouch(box),
+      {
+        ...box,
+        id: newId(5),
+        shortCode: null,
+        name: 'Biscuit tin',
+        placeId: INV_IDS.place.deskDrawer,
+      },
+    ]);
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.click(box);
+    const padding = (option: HTMLElement) =>
+      option.querySelector<HTMLElement>('[data-slot=where]')?.style.paddingInlineStart ?? '';
+    const indent = (name: RegExp) =>
+      Number.parseFloat(padding(screen.getByRole('option', { name })));
+    await screen.findByRole('option', { name: /^Office/ });
+    // Each level further in: a room, a spot in it, a box in that; and a box inside a box.
+    expect(indent(/^Desk drawer/)).toBeGreaterThan(indent(/^Office/));
+    expect(indent(/^Biscuit tin/)).toBeGreaterThan(indent(/^Desk drawer/));
+    expect(indent(/^Box 3/)).toBeGreaterThan(indent(/^Hallway closet/));
+    expect(indent(/^Pouch/)).toBeGreaterThan(indent(/^Box 3/));
+    const names = screen.getAllByRole('option').map((o) => o.textContent ?? '');
+    const at = (name: string) => names.findIndex((n) => n.startsWith(name));
+    expect(at('Biscuit tin')).toBe(at('Desk drawer') + 1);
+    expect(at('Pouch')).toBe(at('Box 3') + 1);
+    // The indent says it on screen; a screen reader still hears the path.
+    const path = () => screen.getByText('Hallway closet › Box 3');
+    expect(path()).toHaveClass('sr-only');
+
+    await user.type(box, 'Pouch');
+    await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1));
+    expect(path()).not.toHaveClass('sr-only');
+    expect(padding(screen.getByRole('option'))).toBe('');
+
+    await user.clear(box);
+    await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(names.length));
+    expect(path()).toHaveClass('sr-only');
+  });
 });
