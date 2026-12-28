@@ -63,6 +63,10 @@ msgstr "Поле «{clash}» уже есть у этого типа, у того
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "Вариант «{typed}» ещё не сохранён. Выберите его в списке или очистите поле."
 
+#: src/components/things/edit-form.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "Варианта «{value}» больше нет. Уберите его, чтобы сохранить."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -23782,6 +23786,7 @@ msgid "Remove {roomName}"
 msgstr "Убрать: {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "Удалить {value}"
 
