@@ -649,6 +649,36 @@ describe('POST /api/v1/codes/:code/claim', () => {
     });
   });
 
+  it('claims a blank printed for another of their locations, unless labels are off there', async () => {
+    const cabin = await createLocation(t, db, ibrahim, 'household', 'Cabin');
+    const [code, spare] = (await blanks(home, 2)) as [string, string];
+    const kettle = await createThing(t, ibrahim, cabin, { name: 'Kettle' });
+    expect(ok(await claim(ibrahim, code, { thingId: kettle.id }))).toEqual({
+      outcome: 'claimed',
+      target: { kind: 'thing', id: kettle.id },
+    });
+    // Audited where the thing is; Louis, a member of Home alone, no longer finds the code.
+    expect((await auditActions(cabin.id, 'label.claim')).at(-1)).toMatchObject({
+      entity_id: kettle.id,
+      actor_id: ibrahim.userId,
+    });
+    const drill = await createThing(t, ibrahim, home, { name: 'Drill' });
+    expect(answer(await claim(louis, code, { thingId: drill.id }))).toEqual(
+      answer(await claim(louis, randomShortCode(), { thingId: drill.id })),
+    );
+    await own(
+      db,
+      `INSERT INTO public.location_modules (location_id, module, enabled) VALUES ($1, 'labels', false)
+       ON CONFLICT (location_id, module) DO UPDATE SET enabled = false`,
+      [cabin.id],
+    );
+    const off = await claim(ibrahim, spare, { thingId: kettle.id });
+    expect(off.json()).toMatchObject({ code: 'module_off' });
+    expect(await own(db, 'SELECT state FROM public.short_ids WHERE code = $1', [spare])).toEqual([
+      { state: 'blank' },
+    ]);
+  });
+
   it("answers another household's blank, a retired code, a random one and a viewer's claim alike", async () => {
     const [theirs] = (await blanks(garage, 1)) as [string];
     const [mine] = (await blanks(home, 1)) as [string];

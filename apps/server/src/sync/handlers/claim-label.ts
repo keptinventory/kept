@@ -9,8 +9,8 @@ import { type Handler, requireLive, targetRef } from './common.js';
 //   `label_claim` item ("This label was claimed on another phone for 'Camping box'").
 //   A new box made for the claim stays, with its own (pending, unprinted) code: the phone clears
 //   the claimed code from it;
-// - a code that can't be claimed here (missing, retired, another location's or household's, or
-//   labels off in the location): `target_missing`, exactly as for a random code;
+// - a code that can't be claimed here (missing, retired, one of a location the person can't
+//   write, or labels off in the location): `target_missing`, exactly as for a random code;
 // - the thing, place or parent of a new box trashed meanwhile: dropped with who trashed it (D35).
 
 export const claimLabelOp: Handler<'claim_label'> = async (ctx, { locationId, payload }) => {

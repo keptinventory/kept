@@ -80,8 +80,13 @@ const shownLocations = (all: LocationDetail[]) => all.filter((l) => !l.hidden);
 /** The locations the person works in: a hidden Personal (#392) left out. What a menu, a picker, a
  * filter or a list offers. To look up a location by id, where a direct link may have led to the
  * hidden one, use useAllLocations. */
-export const useLocations = () =>
-  useQuery({ queryKey: keys.locations, queryFn: listLocations, select: shownLocations });
+export const useLocations = (enabled = true) =>
+  useQuery({
+    queryKey: keys.locations,
+    queryFn: listLocations,
+    select: shownLocations,
+    enabled,
+  });
 /** For a list page: what useLocations() gives, and a hidden Personal while the address narrows the
  * list to it (`f.location`, `loc`: the links on its own page), so its filter, name and actions hold. */
 export const useLocationsInView = () => {

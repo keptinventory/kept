@@ -108,8 +108,33 @@ describe('claiming a blank label', () => {
     ]);
   });
 
-  it('answers a missing, retired, other-location or invisible code, and a viewer, alike (42501)', async () => {
+  it('claims one printed for another location the caller writes, and the code moves there', async () => {
+    const code = await blank(cottage.locationId);
+    expect(await claim(t.userId, code, drill)).toMatchObject({
+      outcome: 'claimed',
+      thing_id: drill,
+    });
+    expect(
+      await own('SELECT state, location_id, thing_id FROM public.short_ids WHERE code = $1', [
+        code,
+      ]),
+    ).toEqual([{ state: 'assigned', location_id: t.locationId, thing_id: drill }]);
+    // Phones drop the blank where it was; when it comes back with its thing, they keep it.
+    const gone = () =>
+      own(`SELECT location_id, entity_key FROM public.sync_tombstones WHERE entity_type = 'code'`);
+    expect(await gone()).toEqual([{ location_id: cottage.locationId, entity_key: code }]);
+    await own('UPDATE public.things SET location_id = $2, place_id = $3 WHERE id = $1', [
+      drill,
+      cottage.locationId,
+      cottage.unplacedId,
+    ]);
+    expect(await gone()).toEqual([]);
+  });
+
+  it('answers a missing, retired or invisible code, one of a location only viewed, and a viewer, alike (42501)', async () => {
     const elsewhere = await blank(cottage.locationId);
+    // Bruce writes the cottage and only views the household.
+    await addMember(db, cottage.locationId, bruce, 'member');
     const theirs = await blank(talia.locationId);
     const retired = randomShortCode();
     await own(
@@ -122,7 +147,9 @@ describe('claiming a blank label', () => {
     for (const [label, p] of [
       ['missing', () => claim(alfred, randomShortCode(), drill)],
       ['retired', () => claim(alfred, retired, drill)],
-      ['another location', () => claim(t.userId, elsewhere, drill)],
+      ["another location of the household's", () => claim(alfred, elsewhere, drill)],
+      ['a location only viewed', () => claim(bruce, mine, kettle)],
+      ['for a thing only viewed', () => claim(bruce, elsewhere, drill)],
       ['another household', () => claim(alfred, theirs, drill)],
       ['a viewer', () => claim(bruce, mine, drill)],
       ['a thing of another household', () => claim(talia.userId, theirs, drill)],

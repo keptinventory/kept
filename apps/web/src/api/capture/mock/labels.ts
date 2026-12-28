@@ -351,14 +351,19 @@ export function labelsRoutes(state: MockState): MockRoute[] {
         });
       const b = body as ClaimBody;
       let target: { kind: 'thing' | 'place'; id: string; name: string } | null = null;
+      let at: string | null = null;
       if ('thingId' in b) {
         const t = liveThing(inv(), b.thingId);
-        if (t?.locationId === code.locationId)
+        if (t && access().canWrite(t.locationId)) {
           target = { kind: 'thing', id: t.id, name: t.name ?? '' };
+          at = t.locationId;
+        }
       } else if ('placeId' in b) {
         const pl = inv().places.find((x) => x.id === b.placeId && !x.deletedAt);
-        if (pl?.locationId === code.locationId)
+        if (pl && access().canWrite(pl.locationId)) {
           target = { kind: 'place', id: pl.id, name: pl.name };
+          at = pl.locationId;
+        }
       } else {
         // D43 "New box here": the container is created and claimed in one step (T16).
         const nc = b.newContainer;
@@ -366,11 +371,11 @@ export function labelsRoutes(state: MockState): MockRoute[] {
           'placeId' in nc
             ? inv().places.find((x) => x.id === nc.placeId && !x.deletedAt)
             : liveThing(inv(), nc.containerId);
-        if (parent?.locationId === code.locationId) {
+        if (parent && access().canWrite(parent.locationId)) {
           inv().things.push({
             ...contentsTemplate(),
             id: nc.id,
-            locationId: code.locationId,
+            locationId: parent.locationId,
             shortCode: code.code,
             name: nc.name,
             type: null,
@@ -380,9 +385,11 @@ export function labelsRoutes(state: MockState): MockRoute[] {
             reviewState: 'confirmed',
           } as StoredThing);
           target = { kind: 'thing', id: nc.id, name: nc.name };
+          at = parent.locationId;
         }
       }
-      if (!target) return notFound();
+      if (!target || !at) return notFound();
+      code.locationId = at;
       code.state = 'assigned';
       code.target = target;
       // A claimed blank is a printed label: what it went to shows the tape.

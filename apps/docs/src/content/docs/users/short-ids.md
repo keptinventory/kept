@@ -133,6 +133,10 @@ A label claimed for a place shows on it as amber tape, like one printed for it. 
 offline: it waits on the phone until it syncs, and if another phone claimed the same label first
 you're told what has it. Members, admins and owners can claim; viewers can't.
 
+A blank label isn't tied to the location its sheet was printed for: it can go on a thing or a place
+in any location where you can claim, so one sheet serves them all. From then on it belongs to the
+location of what it is on.
+
 To label a place you've already stuck a blank on, open the place and choose **Add a label code**
 (under Manage): the scanner opens, and the blank you scan offers that place first.
 

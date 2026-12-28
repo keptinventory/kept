@@ -22,7 +22,8 @@ import type { OfflineStore } from '@/offline/store';
 
 type World = { locations: SnapLocation[]; places: Record<string, SnapPlace[]> };
 
-/** The writable locations and their places on the phone, restricted to `locationIds`. */
+/** The writable locations and their places on the phone, restricted to `locationIds`, in their
+ * order. */
 export function usePhoneWorld(store: OfflineStore | null, locationIds?: readonly string[]) {
   const [world, setWorld] = useState<World | null>(null);
   const key = locationIds?.join(',') ?? '';
@@ -31,11 +32,11 @@ export function usePhoneWorld(store: OfflineStore | null, locationIds?: readonly
     if (!store) return;
     let live = true;
     void (async () => {
-      const only = key ? new Set(key.split(',')) : null;
+      const only = key ? key.split(',') : null;
       const writable = (await store.locations()).filter((l) => can(l.role, 'things.edit'));
       // A hidden Personal (#392) only when it is the only place you can write (#459), as Capture.
       const locations = only
-        ? writable.filter((l) => only.has(l.id))
+        ? only.flatMap((id) => writable.filter((l) => l.id === id))
         : shownLocations(writable, hidden);
       const places: Record<string, SnapPlace[]> = {};
       for (const l of locations)
@@ -99,6 +100,7 @@ export function WherePicker({
         onChange={onChange}
         includeUnplaced={!existing}
         {...(locationIds ? { locationIds: [...locationIds] } : {})}
+        {...(locationIds?.[0] ? { firstLocationId: locationIds[0] } : {})}
       />
     );
   }

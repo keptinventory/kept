@@ -418,6 +418,25 @@ describe('POST /api/v1/sync/ops', () => {
     ]);
   });
 
+  it('claims offline, for a place of another location, a blank printed for this one', async () => {
+    const cabin = await createLocation(t, db, ibrahim, 'household', 'Cabin');
+    const loft = await place(db, cabin, 'Loft');
+    const code = randomShortCode();
+    await own(
+      db,
+      `INSERT INTO public.short_ids (code, location_id, state, is_primary)
+       VALUES ($1, $2, 'blank', false)`,
+      [code, home.id],
+    );
+    const claim = op('claim_label', cabin.id, { code, target: { placeId: loft } });
+    // Louis is a member of Home alone.
+    expect((await sent(t, louis, [claim]))[0]).toMatchObject({ outcome: 'dropped' });
+    expect((await sent(t, ibrahim, [claim]))[0]).toMatchObject({
+      outcome: 'applied',
+      entity: { type: 'place', id: loft, shortCode: code },
+    });
+  });
+
   it('drops a box check whose counted thing has left the box since, saying who moved it', async () => {
     const boxType = await builtinType(db, 'box_bin');
     const box = await createThing(t, ibrahim, home, { name: 'Box 3', typeId: boxType });

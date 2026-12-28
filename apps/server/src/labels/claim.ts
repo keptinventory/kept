@@ -8,11 +8,12 @@ import { type Ctx, insertThing, requireRole } from '../things/service.js';
 
 // Claiming a pre-printed blank label (D43, D112, D137).
 //
-// The decision is the database's: kept.claim_blank_code() (0042) claims the code for a thing or a
-// place of the location it was printed for, or answers `already_claimed` with who has it when it
-// was claimed first in a location the caller sees. Anything else (missing, retired, another
-// location, invisible, a viewer) is its 42501, which the error handler answers as the same 404 a
-// random code gets, so a claim can't be used to learn that a code exists somewhere.
+// The decision is the database's: kept.claim_blank_code() (0197) claims the code for a thing or a
+// place, or answers `already_claimed` with who has it when it was claimed first in a location the
+// caller sees. The label may be printed for another location, as long as the caller writes both:
+// its code moves to the location of what it goes on. Anything else (missing, retired, invisible,
+// a viewer) is its 42501, which the error handler answers as the same 404 a random code gets, so
+// a claim can't be used to learn that a code exists somewhere.
 //
 // Three callers share claimLabel():
 // - `POST /api/v1/codes/:code/claim` (labels/routes.ts): `already_claimed` becomes 409

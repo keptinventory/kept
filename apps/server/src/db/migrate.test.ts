@@ -170,6 +170,8 @@ const KEPT_FUNCTION_EXECUTE: Record<string, string[]> = {
   'kept.next_own_code(uuid)': APP_ONLY,
   'kept.number_new_thing()': OWNER_ONLY,
   'kept.tombstone_legacy_code()': OWNER_ONLY,
+  // Migration 0197: a blank claimed into another location.
+  'kept.tombstone_moved_code()': OWNER_ONLY,
   'kept.clear_code_tombstone_on_arrival()': OWNER_ONLY,
   // Migration 0043: a cap's use for its readers, and the cap and key-rejected notices.
   'kept.ai_cap_usage(uuid[])': APP_ONLY,

@@ -1,9 +1,9 @@
 /**
  * A blank label, claimed on its first scan (D43): "New box here"
  * (a name and a place), "Attach to an existing thing" (search) or "Attach to an existing place"
- * (#329: a room, shelf or spot, searchable, from the phone's places). Only for things and places in
- * the location the sheet was printed for. Opened from a place's "Add a label" (`forPlace`), it
- * leads with that place.
+ * (#329: a room, shelf or spot, searchable, from the phone's places). For things and places in any
+ * location the person can add to, starting from the one the sheet was printed for. Opened from a
+ * place's "Add a label" (`forPlace`), it leads with that place.
  *
  * Online, the claim is `POST /codes/:code/claim`; a 409 `label_claimed` means another phone won:
  * "This label was claimed on another phone for 'Camping box'", Open that box, Use another label.
@@ -23,6 +23,7 @@ import { captureApi } from '@/api/capture/queries';
 import type { ClaimBody, LabelClaimedDetails } from '@/api/capture/types';
 import { isApiError } from '@/api/client';
 import { inventoryApi, inventoryKeys } from '@/api/inventory/queries';
+import { useLocations } from '@/api/queries';
 import {
   BoxIcon,
   ChevronEndIcon,
@@ -35,9 +36,11 @@ import { IdChip, LabelTape } from '@/components/id-chip';
 import { markJustPrinted } from '@/components/labels/just-printed';
 import { Notice, Pill, useErrorText } from '@/components/page';
 import type { PickedPlace } from '@/components/places/move-picker';
+import { accessOf } from '@/components/schedules/access';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { toast } from '@/components/ui/toast';
+import { useLocationName } from '@/lib/labels';
 import { AnswerFrame, type AnswerProps } from './outcome-sheet';
 import { queueItem } from './resolve';
 import { defaultPlace, usePhoneWorld, WherePicker } from './where-picker';
@@ -83,10 +86,31 @@ export function ClaimSheet({
   const [problem, setProblem] = useState<string | null>(null);
   const world = usePhoneWorld(store, [locationId]);
   const here = defaultPlace(world);
-  const asked = forPlace ? world?.places[locationId]?.find((p) => p.id === forPlace) : undefined;
+  // Every location it can be claimed in: the label's own first, then the others with labels on,
+  // from the phone, or from the server while the phone has none (as WherePicker's places).
+  const all = usePhoneWorld(store);
+  const server = useLocations(online && all?.locations.length === 0).data;
+  const others = all?.locations.length
+    ? all.locations.filter((l) => l.effectiveModules.includes('labels'))
+    : (server ?? []).filter((l) => {
+        const access = accessOf(l);
+        return access.can('labels.use') && access.moduleOn('labels');
+      });
+  const locationIds = [...new Set([locationId, ...others.map((l) => l.id)])];
+  const asked = forPlace
+    ? [world, all]
+        .flatMap((w) => Object.values(w?.places ?? {}).flat())
+        .find((p) => p.id === forPlace && locationIds.includes(p.locationId))
+    : undefined;
 
-  /** Claims the label for `body`; `primary` is the target's own code, when it has one. */
-  const claim = async (body: ClaimBody, label: string, primary: string | null = null) => {
+  /** Claims the label for `body`, in the location `at`; `primary` is the target's own code, when
+   * it has one. */
+  const claim = async (
+    body: ClaimBody,
+    at: string,
+    label: string,
+    primary: string | null = null,
+  ) => {
     setBusy(true);
     setProblem(null);
     try {
@@ -101,7 +125,7 @@ export function ClaimSheet({
           onQueued?.();
           toast({ title: t`Label claimed for ${label}`, tone: 'ok' });
           if (onClaimed) onClaimed({ label, queued: false });
-          else onOpen({ kind: r.target.kind, id: r.target.id, locationId });
+          else onOpen({ kind: r.target.kind, id: r.target.id, locationId: at });
           return;
         } catch (e) {
           if (isApiError(e) && e.code === 'label_claimed') {
@@ -124,7 +148,7 @@ export function ClaimSheet({
       }
       // The op's target is the claim route's body: a thing, a place, or a new box in either.
       await store.enqueue(
-        queueItem('claim_label', locationId, { code, target: body }, { key: `claim:${code}` }),
+        queueItem('claim_label', at, { code, target: body }, { key: `claim:${code}` }),
         [],
       );
       onQueued?.();
@@ -186,14 +210,15 @@ export function ClaimSheet({
         {head}
         <NewBoxForm
           store={store}
-          locationId={locationId}
+          locationIds={locationIds}
           busy={busy}
           problem={problem}
           existing={existing}
           onCancel={() => setS({ step: 'choose' })}
           onSubmit={(name, place) => {
-            if (existing) void claim({ placeId: place.placeId }, place.name);
-            else void claim({ newContainer: { id: newId(), name, placeId: place.placeId } }, name);
+            const { placeId, locationId: at } = place;
+            if (existing) void claim({ placeId }, at, place.name);
+            else void claim({ newContainer: { id: newId(), name, placeId } }, at, name);
           }}
         />
       </AnswerFrame>
@@ -207,11 +232,14 @@ export function ClaimSheet({
         <AttachSearch
           store={store}
           online={online}
-          locationId={locationId}
+          locationIds={locationIds}
+          locations={others}
           busy={busy}
           problem={problem}
           onCancel={() => setS({ step: 'choose' })}
-          onPick={(thing) => void claim({ thingId: thing.id }, thing.name ?? '', thing.shortCode)}
+          onPick={(thing) =>
+            void claim({ thingId: thing.id }, thing.locationId, thing.name ?? '', thing.shortCode)
+          }
         />
       </AnswerFrame>
     );
@@ -230,7 +258,7 @@ export function ClaimSheet({
         <Choice
           icon={<HomeIcon />}
           isDisabled={busy}
-          onPress={() => void claim({ placeId: asked.id }, asked.name)}
+          onPress={() => void claim({ placeId: asked.id }, asked.locationId, asked.name)}
           title={
             <Trans>
               Attach to <bdi>{asked.name}</bdi>
@@ -306,7 +334,7 @@ function Choice({
 /** "New box here" (a name and a place), or with `existing` the place a label goes on. */
 function NewBoxForm({
   store,
-  locationId,
+  locationIds,
   busy,
   problem,
   existing,
@@ -314,7 +342,7 @@ function NewBoxForm({
   onSubmit,
 }: {
   store: AnswerProps['store'];
-  locationId: string;
+  locationIds: string[];
   busy: boolean;
   problem: string | null;
   existing: boolean;
@@ -355,7 +383,7 @@ function NewBoxForm({
       <WherePicker
         store={store}
         label={existing ? t`Place` : t`Where it is`}
-        locationIds={[locationId]}
+        locationIds={locationIds}
         value={place}
         onChange={pick}
         existing={existing}
@@ -375,6 +403,7 @@ function NewBoxForm({
 
 type Hit = {
   id: string;
+  locationId: string;
   name: string | null;
   shortCode: string | null;
   labelPrinted?: boolean | undefined;
@@ -383,7 +412,8 @@ type Hit = {
 function AttachSearch({
   store,
   online,
-  locationId,
+  locationIds,
+  locations,
   busy,
   problem,
   onCancel,
@@ -391,7 +421,9 @@ function AttachSearch({
 }: {
   store: AnswerProps['store'];
   online: boolean;
-  locationId: string;
+  locationIds: string[];
+  /** Named beside each result when there are several. */
+  locations: { id: string; kind: string; name: string }[];
   busy: boolean;
   problem: string | null;
   onCancel: () => void;
@@ -401,9 +433,11 @@ function AttachSearch({
   const [q, setQ] = useState('');
   const [local, setLocal] = useState<Hit[]>([]);
   const query = q.trim();
+  const locationName = useLocationName();
+  const within = locationIds.join(',');
   const server = useQuery({
-    queryKey: ['scan', 'attach', locationId, query],
-    queryFn: () => inventoryApi.things({ locationId, q: query, limit: 20 }),
+    queryKey: ['scan', 'attach', within, query],
+    queryFn: () => inventoryApi.things({ locationId: locationIds, q: query, limit: 20 }),
     enabled: online && query.length > 0,
   });
   useEffect(() => {
@@ -413,12 +447,12 @@ function AttachSearch({
     }
     let live = true;
     void store.search(query, 40).then((rows) => {
-      if (live) setLocal(rows.filter((r) => r.locationId === locationId).slice(0, 20));
+      if (live) setLocal(rows.filter((r) => within.includes(r.locationId)).slice(0, 20));
     });
     return () => {
       live = false;
     };
-  }, [online, store, query, locationId]);
+  }, [online, store, query, within]);
   const hits: Hit[] = online ? (server.data?.items ?? []) : local;
   return (
     <div className="grid gap-3">
@@ -439,20 +473,30 @@ function AttachSearch({
             aria-label={t`Results`}
             className="m-0 grid max-h-64 list-none gap-1.5 overflow-y-auto p-0"
           >
-            {hits.map((h) => (
-              <li key={h.id}>
-                <AriaButton isDisabled={busy} onPress={() => onPick(h)} className={optionClass}>
-                  <bdi className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">
-                    {h.name ?? t`Unnamed`}
-                  </bdi>
-                  <LabelTape
-                    code={h.shortCode}
-                    printed={h.labelPrinted}
-                    pending={h.shortCode === null}
-                  />
-                </AriaButton>
-              </li>
-            ))}
+            {hits.map((h) => {
+              const loc = locations.find((l) => l.id === h.locationId);
+              return (
+                <li key={h.id}>
+                  <AriaButton isDisabled={busy} onPress={() => onPick(h)} className={optionClass}>
+                    <span className="grid min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="font-semibold">
+                        <bdi>{h.name ?? t`Unnamed`}</bdi>
+                      </span>
+                      {loc && locationIds.length > 1 ? (
+                        <span className="text-small text-ink-3">
+                          <bdi>{locationName(loc)}</bdi>
+                        </span>
+                      ) : null}
+                    </span>
+                    <LabelTape
+                      code={h.shortCode}
+                      printed={h.labelPrinted}
+                      pending={h.shortCode === null}
+                    />
+                  </AriaButton>
+                </li>
+              );
+            })}
           </ul>
         ) : server.isFetching ? null : (
           <p className="m-0 flex items-center gap-2 text-small text-ink-3 [&_svg]:size-4">

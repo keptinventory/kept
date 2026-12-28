@@ -96,6 +96,8 @@ Dopo la stampa, **Stampate bene?** chiede conferma sul lotto appena stampato e l
 
 Un'etichetta assegnata a un posto vi appare come nastro ambra, simile a una stampata per esso. L'assegnamento funziona offline: rimane in attesa sul telefono finché non si sincronizza, e se un altro telefono ha già richiesto la stessa etichetta vieni informato di chi ce l'ha. Membri, amministrati e proprietari possono assegnare; i visualizzatori no.
 
+Un'etichetta bianca non è legata al luogo per cui è stato stampato il suo foglio: può andare su una cosa o un posto di qualsiasi luogo in cui puoi assegnare, quindi un solo foglio basta per tutti. Da quel momento appartiene al luogo di ciò su cui si trova.
+
 Per etichettare un posto su cui hai già attaccato un'etichetta bianca, apri il posto e scegli **Aggiungi un codice etichetta** (in Gestisci): lo scanner si apre, e l'etichetta bianca che scannerizzi offre prima quel posto.
 
 Un'etichetta rimane attaccata a ciò cui è applicata. Quando [si uniscono i compartimenti](/it/users/locations/#unire-e-dividere-i-vani),

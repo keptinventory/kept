@@ -97,7 +97,7 @@ function batchLocation(pools: Pick<Pools, 'app'>) {
 }
 
 /** The location of a code the caller can see, for the module gate; anything else resolves to
- * nothing, the same 404 as a random code. A claim must be in the code's location anyway. */
+ * nothing, the same 404 as a random code. */
 function codeLocation(pools: Pick<Pools, 'app'>) {
   return async (req: FastifyRequest): Promise<string | null> => {
     const raw = (req.params as { code?: unknown }).code;
@@ -367,6 +367,12 @@ export async function labelRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
         const out = await claimLabel(ctxOf(req, tx, client, scope), req.params.code, req.body);
         // Thrown, so a new container made for the claim rolls back with it.
         if (out.outcome === 'already_claimed') throw labelClaimed(out.claimedFor);
+        // The gate read the location the label was printed for; it may have gone to another.
+        const { rows } = await client.query<{ location_id: string }>(
+          'SELECT location_id FROM public.short_ids WHERE code = $1',
+          [claimableCode(req.params.code)],
+        );
+        await requireLabelsOn(tx, client, rows[0]?.location_id as string);
         return { status: 200, body: out };
       }),
   );

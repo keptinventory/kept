@@ -90,6 +90,8 @@ Danach fragt **Gut gedruckt?** nach dem Druckauftrag, der gerade gedruckt wurde,
 
 Ein für einen Ort beanspruchtes Etikett zeigt sich auf ihm als bernsteinfarbenes Band, wie eines, das für ihn gedruckt wurde. Beanspruchen funktioniert offline: es wartet auf dem Telefon, bis es synchronisiert, und wenn ein anderes Telefon dasselbe Etikett zuerst beansprucht hat, wird gesagt, was es hat. Mitglieder, Admins und Besitzer können beanspruchen; Betrachter können nicht.
 
+Ein leeres Etikett ist nicht an den Standort gebunden, für den sein Bogen gedruckt wurde: Es kann auf einen Gegenstand oder Ort an jedem Standort, an dem du beanspruchen kannst; ein Bogen reicht also für alle. Danach gehört es zum Standort dessen, worauf es klebt.
+
 Um einen Ort zu etikettieren, auf den du schon ein leeres Etikett geklebt hast, öffne den Ort und wähle **Etikett-Code hinzufügen** (unter Verwalten): der Scanner öffnet sich und das gescannte leere Etikett bietet diesen Ort zuerst an.
 
 Ein Etikett bleibt bei dem, worauf es klebt. Wenn [Fächer zusammengeführt werden](/de/users/locations/#fächer-zusammenführen-und-aufteilen), öffnen die Etiketten der entfernten Fächer das zusammengeführte Fach; eine Teilung gibt jedem sein Etikett zurück. Wenn Möbel [gedreht werden](/de/users/locations/#möbel-drehen), behält jedes Fach sein Etikett, egal ob es neu nummeriert wird oder nicht.

@@ -92,6 +92,8 @@ Sau đó, **Đã in xong?** hỏi về lô bạn vừa in và ghi nhận nó; t�
 
 Một nhãn được yêu cầu cho một vị trí hiển thị trên nó như dây nhãn màu hổ phách, như một cái được in cho nó. Yêu cầu hoạt động ngoại tuyến: nó chờ trên điện thoại cho đến khi đồng bộ, và nếu điện thoại khác đã yêu cầu cùng nhãn trước bạn được biết cái nào có nó. Thành viên, quản trị viên và chủ sở hữu có thể yêu cầu; người xem không thể.
 
+Nhãn trắng không gắn với địa điểm mà tờ nhãn được in cho: nó có thể dùng cho một đồ vật hoặc vị trí ở bất kỳ địa điểm nào bạn có thể yêu cầu, nên một tờ dùng được cho tất cả. Từ đó nó thuộc về địa điểm của thứ nó được dán lên.
+
 Để dán nhãn cho một vị trí bạn đã dán nhãn trắng lên, mở vị trí và chọn **Thêm mã nhãn** (dưới Quản lý): bộ quét mở ra, và nhãn trắng bạn quét đưa ra vị trí đó trước.
 
 Một nhãn ở lại với thứ nó được dán lên. Khi [các ngăn được gộp](/vi/users/locations/#gộp-và-tách-ngăn),
