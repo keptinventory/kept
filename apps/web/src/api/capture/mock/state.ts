@@ -38,6 +38,7 @@ import type {
   ExtractionAttempt,
   ImportRun,
   InboxItem,
+  InboxPhoto,
   LabelBatch,
   LabelTemplate,
   PrinterProfile,
@@ -53,7 +54,7 @@ export type StoredInboxItem = Omit<InboxItem, 'thing' | 'duplicate' | 'createdBy
   createdByName: string | null;
   batchId: string | null;
   thingId?: string;
-  photos?: { fileId: string; thumbUrl: string | null }[];
+  photos?: InboxPhoto[];
   fieldStatus?: Record<
     string,
     { state: 'manual' | 'extracted' | 'confirmed'; confidence?: number }

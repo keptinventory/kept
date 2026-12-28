@@ -398,6 +398,7 @@ export function InboxList({ local }: { local?: LocalQueue | null }) {
                   ai={aiOf.get(current.locationId)}
                   current
                   blocked={blocked}
+                  pane
                 />
               ) : (
                 <p className="m-0 p-6 text-center text-ink-3">

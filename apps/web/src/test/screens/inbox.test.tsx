@@ -28,10 +28,38 @@ vi.mock('@/offline/provider', async (original) => ({
 afterEach(() => {
   offline.store = null;
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const I = CAPTURE_IDS.inbox;
 const S = CAPTURE_IDS.seed;
+
+/** The review pane beside the list (SPLIT); jsdom has no matchMedia, so a test opts in. */
+function wide() {
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q.includes('min-width'),
+    media: q,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  }));
+}
+
+/** The Home drafts with two photos on the first, which has no name yet. */
+function withPhotos() {
+  const state = ownerScenario();
+  const item = state.capture.inbox.find((i) => i.id === I.draft);
+  if (!item) throw new Error('no draft item');
+  item.photos = [1, 2].map((n) => ({
+    fileId: `${n}`,
+    thumbUrl: `data:image/png;base64,thumb${n}`,
+    displayUrl: `data:image/png;base64,display${n}`,
+  }));
+  return state;
+}
 const inboxList = () => screen.findByRole('list', { name: 'Inbox' }, { timeout: 3000 });
 const card = async (name: string) =>
   within(await inboxList()).findByRole('article', { name }, { timeout: 3000 });
@@ -590,6 +618,47 @@ describe('the inbox', () => {
     expect(cord.textContent).toMatch(/Needs a connection/);
     const local = await screen.findByRole('region', { name: 'On this phone, waiting to sync' });
     expect(local.textContent).toMatch(/Tape measure/);
+  });
+
+  it('the review pane shows a draft photo large, still there while naming, and opens it full screen', async () => {
+    wide();
+    const { user } = await renderApp('/inbox?f.kind=draft', { state: withPhotos() });
+    const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
+    const photo = await within(pane).findByRole('button', { name: 'Photo 1 of 2' });
+    // The display size, not the 400 px thumbnail, and one picture only.
+    expect([...pane.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual([
+      'data:image/png;base64,display1',
+    ]);
+    await user.keyboard('e');
+    expect(within(pane).getByRole('textbox', { name: /^Name/ })).toHaveFocus();
+    expect(photo).toBeInTheDocument();
+    await user.click(photo);
+    const viewer = await screen.findByRole('dialog', { name: 'Photos' });
+    await user.click(within(viewer).getByRole('button', { name: 'Next photo' }));
+    expect(within(viewer).getByRole('img', { name: 'Photo 2 of 2' })).toHaveAttribute(
+      'src',
+      'data:image/png;base64,display2',
+    );
+    await user.click(within(viewer).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Photos' })).toBeNull());
+    // What was being typed is still there.
+    expect(within(pane).getByRole('textbox', { name: /^Name/ })).toBeInTheDocument();
+  });
+
+  it('a card in the list keeps the thumbnail, and tapping it opens the photo full screen', async () => {
+    const { user } = await renderApp('/inbox?f.kind=draft', { state: withPhotos() });
+    const photo = await within(await inboxList()).findByRole(
+      'button',
+      { name: 'Photo 1 of 2' },
+      { timeout: 3000 },
+    );
+    expect(photo.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,thumb1');
+    await user.click(photo);
+    const viewer = await screen.findByRole('dialog', { name: 'Photos' });
+    expect(within(viewer).getByRole('img', { name: 'Photo 1 of 2' })).toHaveAttribute(
+      'src',
+      'data:image/png;base64,display1',
+    );
   });
 
   it('a viewer everywhere has no inbox entry, and the page says why', async () => {

@@ -17,7 +17,7 @@ import { requireCan, requireMembership } from '../locations/access.js';
 import { namedOrShown } from '../locations/hidden.js';
 import { SizeSchema, sizeForView } from '../places/sizes.js';
 import { RoomViewSchema, roomViews } from '../room/view.js';
-import { thumbKeysOf, thumbUrlOf } from '../search/service.js';
+import { displayUrlOf, thumbKeysOf, thumbUrlOf } from '../search/service.js';
 import { type Gate, gateFor } from '../serialize/gates.js';
 import type { FileStorage } from '../storage/blob-store.js';
 import { type ResolvedFieldView, resolvedFields } from '../things/fields.js';
@@ -78,6 +78,8 @@ export type InboxQuery = z.infer<typeof InboxQuery>;
 // ---------------------------------------------------------------------------------------------
 
 const Photo = z.object({ fileId: z.uuid(), thumbUrl: z.string().nullable() });
+/** A thing's photo: the display size too, which the review pane and the full-screen view show. */
+const ThingPhoto = Photo.extend({ displayUrl: z.string().nullable() });
 const PathStepSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -138,7 +140,7 @@ export const InboxItemSchema = z.object({
     acquiredFrom: z.string().nullable(),
     size: SizeSchema.nullable(),
     customSet: z.number().int(),
-    photos: z.array(Photo),
+    photos: z.array(ThingPhoto),
     fieldStatus: z.record(z.string(), FieldStatus),
   }).optional(),
   /**
@@ -583,7 +585,7 @@ export async function itemsOf(
   }
   const extras = new Map<string, ThingExtra>();
   const customSet = new Map<string, number>();
-  const photos = new Map<string, { fileId: string; thumbUrl: string | null }[]>();
+  const photos = new Map<string, z.infer<typeof ThingPhoto>[]>();
   if (thingIds.length > 0) {
     const { rows: ex } = await client.query<ThingExtra>(
       `SELECT t.id, t.brand_id, b.name AS brand_name, t.model, t.colour, t.serial, t.notes,
@@ -625,7 +627,11 @@ export async function itemsOf(
     for (const p of ph) {
       const list = photos.get(p.thing_id) ?? [];
       if (list.length >= 10) continue;
-      list.push({ fileId: p.file_id, thumbUrl: await thumbUrlOf(files, keys, p.file_id) });
+      list.push({
+        fileId: p.file_id,
+        thumbUrl: await thumbUrlOf(files, keys, p.file_id),
+        displayUrl: await displayUrlOf(files, keys, p.file_id),
+      });
       photos.set(p.thing_id, list);
     }
   }

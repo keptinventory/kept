@@ -3,6 +3,7 @@ import type { LightMyRequestResponse } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TestApp } from '../../test/app.js';
 import { type TestDb, testDb } from '../../test/db.js';
+import { type TestFiles, testFiles } from '../../test/files.js';
 import {
   act,
   attachment,
@@ -32,6 +33,7 @@ import { AUDIT_EVENT_HEADER } from '../http/write.js';
 
 let db: TestDb;
 let t: TestApp;
+let files: TestFiles;
 let ibrahim: Person; // owner of Home
 let louis: Person; // member of Home
 let talia: Person; // viewer of Home
@@ -69,7 +71,8 @@ const thingOf = async (id: string) =>
 beforeAll(async () => {
   db = await testDb();
   await db.reset();
-  t = await peopleApp(db);
+  files = await testFiles();
+  t = await peopleApp(db, { files });
   ibrahim = await person(t, db, 'ibrahim');
   louis = await person(t, db, 'louis');
   talia = await person(t, db, 'talia');
@@ -82,6 +85,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await t.app.close();
+  await files.cleanup();
 });
 
 describe('GET /api/v1/inbox', () => {
@@ -134,6 +138,32 @@ describe('GET /api/v1/inbox', () => {
       },
       suggestions: [],
     });
+  });
+
+  it("a draft's photo has its thumbnail and its display size; none without the rendition", async () => {
+    const loc = await createLocation(t, db, ibrahim, 'household', 'Photos');
+    const d = await draft(t, db, ibrahim, loc, { name: 'Towel' });
+    await attachment(db, loc, ibrahim, { thingId: d.thingId });
+    const photosOf = async () =>
+      (await page(ibrahim, `locationId=${loc.id}`)).items[0]?.thing?.photos;
+    expect(await photosOf()).toEqual([
+      { fileId: expect.any(String), thumbUrl: null, displayUrl: null },
+    ]);
+    await own(
+      db,
+      `INSERT INTO public.file_derivatives
+         (file_id, variant, location_id, storage_key, width, height, bytes)
+       SELECT f.id, v.variant, f.location_id, 'd/' || f.id || '/' || v.variant || '.jpg', 40, 30, 10
+         FROM public.files f, (VALUES ('thumb'), ('display')) v(variant)
+        WHERE f.location_id = $1`,
+      [loc.id],
+    );
+    const [photo] = (await photosOf()) ?? [];
+    expect(photo).toMatchObject({
+      thumbUrl: expect.stringMatching(/^\/f\//),
+      displayUrl: expect.stringMatching(/^\/f\//),
+    });
+    expect(photo?.displayUrl).not.toBe(photo?.thumbUrl);
   });
 
   it('refuses a viewer (403), answers an invisible location like a random one (404)', async () => {
