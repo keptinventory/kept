@@ -63,6 +63,11 @@ msgstr "„{clash}“ ist bereits ein Feld dieses Typs, eines Typs, von dem er e
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "„{typed}“ ist noch nicht gespeichert. Wähle es in der Liste aus oder leere das Feld."
 
+#: src/components/places/place-fields.tsx
+#: src/components/things/edit-form.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "„{value}“ steht nicht mehr zur Auswahl. Entferne es, um zu speichern."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1894,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# weiterer Gegenstand ist an seinem Ort gezählt, aber nicht gezeichnet.} other {# weitere Gegenstände sind an ihren Orten gezählt, aber nicht gezeichnet.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# weiteres} other {# weitere}}"
 
@@ -9930,6 +9936,7 @@ msgstr "Festplatte"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19985,6 +19992,10 @@ msgstr "Nichts wurde importiert"
 msgid "Nothing was imported, and no location was made."
 msgstr "Nichts wurde importiert, und kein Standort wurde angelegt."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Nichts wurde als gedruckt markiert. Du kannst diese Etiketten weiterhin unter „Etiketten“ drucken."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "Noch nichts"
@@ -22582,6 +22593,10 @@ msgstr "Seitengrößen beim Drucken"
 msgid "Print pending labels ({n})"
 msgstr "Ausstehende Etiketten drucken ({n})"
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Druckerinnerung ausgeblendet"
+
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "Ort drucken"
@@ -23789,6 +23804,7 @@ msgid "Remove {roomName}"
 msgstr "{roomName} entfernen"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "{value} entfernen"
 
@@ -29959,6 +29975,7 @@ msgstr "Damit kommt es an den Standort {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Dafür ist eine sichere Verbindung (HTTPS) zu Kept nötig."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Hier fehlt ein Wert."
@@ -31010,6 +31027,7 @@ msgstr "Änderung an {name} rückgängig gemacht"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

@@ -8,6 +8,11 @@
  * sheets are stacked. Closed any other way (Escape, Done, a tap outside), the modal takes its
  * entry back off, unless the page has navigated since, so Back never needs pressing twice.
  *
+ * A menu that is still leaving while the sheet it opened comes up has that sheet's entry above its
+ * own, so it can't take its own off. The sheet does, when it closes: otherwise the menu's entry
+ * would cost a press of Back that does nothing (#821). Only then: an entry left under a page the
+ * modal led to stays, or Forward could never get past it to that page.
+ *
  * The entry keeps the router's own state (TanStack's index and key), so the router reads the pop
  * as a move to the same location and changes nothing. (UI audit 2026-09-29.)
  *
@@ -15,8 +20,7 @@
  * load (net::ERR_ABORTED: an e2e `page.goto('/scan')` right after a sheet closed, ~1 run in 5, the
  * traversal's timestamp matching the aborted document's). Chromium fires `beforeunload` for a
  * browser-started load and for `location.href = …` alike, so for LEAVING_MS after it the entry is
- * left: the next document replaces the page anyway, and a load that was cancelled (or a download)
- * costs at most one extra Back.
+ * left: the next document replaces the page anyway.
  */
 import { useContext, useEffect, useRef } from 'react';
 import { OverlayTriggerStateContext } from 'react-aria-components';
@@ -42,6 +46,51 @@ const depthOf = (state: unknown): number => {
 };
 const idOf = (state: unknown): unknown => (state as Record<string, unknown> | null)?.[ID_KEY];
 
+/** The entries whose modal has closed. */
+const closed = new Set<unknown>();
+
+/** After a modal's entry came off: the entries right under it whose modals have closed go too. */
+function takeOffClosed(href: string) {
+  // One step at a time: a second one, for the same entry, would leave the page.
+  if (goingBack) return;
+  if (!closed.has(idOf(window.history.state)) || window.location.href !== href) return;
+  if (performance.now() - leavingAt < LEAVING_MS) return;
+  goBack(href);
+}
+/** A step back that hasn't landed by then was cancelled, and nothing waits for it any longer. */
+const LANDING_MS = 500;
+/** The step back over a closed modal's entry, until it lands. */
+let goingBack: Promise<void> | null = null;
+function goBack(href: string) {
+  const step = new Promise<void>((landed) => {
+    const done = () => {
+      if (goingBack === step) goingBack = null;
+      landed();
+    };
+    setTimeout(done, LANDING_MS);
+    window.addEventListener(
+      'popstate',
+      () => {
+        done();
+        takeOffClosed(href);
+      },
+      { once: true },
+    );
+  });
+  goingBack = step;
+  window.history.back();
+}
+
+/**
+ * For what follows a modal that has just closed: resolves once its entry is off. A page or another
+ * modal opened while the step back is on its way would be left again as the step lands (#827).
+ * Called as the modal goes, after its CloseOnBack: that one's timer runs before this one's.
+ */
+export async function entriesOff(): Promise<void> {
+  await new Promise((r) => setTimeout(r, 0));
+  while (goingBack) await goingBack;
+}
+
 export function CloseOnBack() {
   const overlay = useContext(OverlayTriggerStateContext);
   const close = useRef(overlay?.close);
@@ -59,22 +108,25 @@ export function CloseOnBack() {
     window.history.pushState({ ...(window.history.state ?? {}), [KEY]: mine, [ID_KEY]: id }, '');
     let popped = false;
     const onPop = (e: PopStateEvent) => {
-      if (depthOf(e.state) >= mine) return;
+      if (popped || depthOf(e.state) >= mine) return;
       popped = true;
       close.current?.();
+      takeOffClosed(href);
     };
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
       if (popped) return;
+      closed.add(id);
       // After the router has written any navigation the closing started (it writes on a
       // microtask): only this modal's own entry, at the same address, is taken back off. By id,
       // not depth: the next modal may have pushed its entry at the same depth meanwhile, and
       // popping that one would close it as it opens.
-      setTimeout(() => {
+      setTimeout(async () => {
+        // A step on its way takes this entry off too as it lands, or is already taking it off.
+        while (goingBack) await goingBack;
         if (performance.now() - leavingAt < LEAVING_MS) return;
-        if (idOf(window.history.state) === id && window.location.href === href)
-          window.history.back();
+        if (idOf(window.history.state) === id && window.location.href === href) goBack(href);
       }, 0);
     };
   }, [present]);

@@ -63,6 +63,11 @@ msgstr "«{clash}» حقل موجود في هذا النوع، أو في نوع 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "لم يُحفظ «{typed}» بعد. اختره من القائمة، أو أفرغ الحقل."
 
+#: src/components/places/place-fields.tsx
+#: src/components/things/edit-form.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "لم يعد «{value}» من الخيارات. أزِله للحفظ."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1894,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, zero {لا أشياء أخرى غير مرسومة.} one {شيء واحد آخر محسوب في مكانه لكنه غير مرسوم.} two {شيئان آخران محسوبان في مكانيهما لكنهما غير مرسومين.} few {# أشياء أخرى محسوبة في أماكنها لكنها غير مرسومة.} many {# شيئًا آخر محسوبًا في أماكنه لكنه غير مرسوم.} other {# شيء آخر محسوب في أماكنه لكنه غير مرسوم.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, zero {لا شيء آخر} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}"
 
@@ -9930,6 +9936,7 @@ msgstr "القرص"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19985,6 +19992,10 @@ msgstr "لم يُستورد شيء"
 msgid "Nothing was imported, and no location was made."
 msgstr "لم يُستورد شيء، ولم يُنشأ أي موقع."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "لم يُسجَّل أي ملصق كمطبوع. لا يزال بإمكانك طبع هذه الملصقات من «الملصقات»."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "لا شيء بعد"
@@ -22582,6 +22593,10 @@ msgstr "مقاسات صفحات الطباعة"
 msgid "Print pending labels ({n})"
 msgstr "اطبع الملصقات المعلّقة ({n})"
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "أُخفي تذكير الطباعة"
+
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "اطبع المكان"
@@ -23789,6 +23804,7 @@ msgid "Remove {roomName}"
 msgstr "احذف «{roomName}»"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "أزِل {value}"
 
@@ -29959,6 +29975,7 @@ msgstr "سينقله هذا إلى «{target}»"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "يتطلب هذا اتصالًا آمنًا (HTTPS) بـ Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "هذا يحتاج إلى قيمة."
@@ -31010,6 +31027,7 @@ msgstr "تم التراجع عن تغيير في «{name}»"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

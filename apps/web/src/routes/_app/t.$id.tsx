@@ -1,7 +1,7 @@
 /**
  * Thing detail, create and edit, for
  * everyone from owner to viewer. The screen is components/things/thing-screen.tsx. The URL carries the open tab
- * (`?tab=`), an open sheet (`?sheet=move`), and a container's contents list state (the list
+ * (`?tab=`), a sheet to open (`?sheet=move`), and a container's contents list state (the list
  * standard's `q`, `f.*`, `group`, `sort`, plus `view=photos`, D195), so every state can be linked.
  *
  * `$id` is the short ID (`/t/2HX9RB`, typed any way: `/t/2hx-9rb`) or the UUID (D208; lib/address.ts).

@@ -595,6 +595,17 @@ export class DexieStore implements SyncStore {
   async setMeta(key: MetaKey, value: unknown) {
     await this.db.meta.put({ key, value });
   }
+  async changePrintPending(change: (thingIds: string[]) => string[]) {
+    const { meta } = this.db;
+    return this.db.transaction('rw', meta, async () => {
+      const saved = (await meta.get('printPending'))?.value;
+      const list = Array.isArray(saved) ? saved.filter((x) => typeof x === 'string') : [];
+      const next = change(list);
+      if (next.length === list.length) return false;
+      await meta.put({ key: 'printPending', value: next });
+      return true;
+    });
+  }
 
   /** Frees the thumbnail cache, the one thing on the phone that can always be fetched again. */
   async freeThumbs() {

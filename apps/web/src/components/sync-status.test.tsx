@@ -23,7 +23,7 @@ const base: Status = {
   counts: { waiting: 0, uploading: 0, needsAttention: 0 },
   truncated: false,
   persisted: null,
-  printPending: 0,
+  printPending: [],
   notices: [],
 };
 

@@ -63,6 +63,11 @@ msgstr "«{clash}» уже є полем цього типу, типу, який
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "«{typed}» ще не збережено. Виберіть зі списку або очистьте поле."
 
+#: src/components/places/place-fields.tsx
+#: src/components/things/edit-form.tsx
+msgid "“{value}” is no longer a choice. Remove it to save."
+msgstr "«{value}» більше немає серед варіантів. Видаліть, щоб зберегти."
+
 #. placeholder {0}: c.seen
 #: src/components/inbox/currency-item.tsx
 msgid "“<0>{0}</0>” can mean more than one currency. Which was it?"
@@ -1894,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {ще # річ зараховується у своєму місці, але не намальована.} few {ще # речі зараховуються у своїх місцях, але не намальовані.} many {ще # речей зараховуються у своїх місцях, але не намальовані.} other {ще # речі зараховуються у своїх місцях, але не намальовані.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {ще #} few {ще #} many {ще #} other {ще #}}"
 
@@ -9930,6 +9936,7 @@ msgstr "Диск"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19985,6 +19992,10 @@ msgstr "Нічого не імпортовано"
 msgid "Nothing was imported, and no location was made."
 msgstr "Нічого не імпортовано, і жодної локації не створено."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Нічого не позначено як надруковане. Ці етикетки й далі можна надрукувати в розділі «Етикетки»."
+
 #: src/components/registries/registry-page.tsx
 msgid "Nothing yet"
 msgstr "Ще нічого"
@@ -22582,6 +22593,10 @@ msgstr "Розміри сторінок для друку"
 msgid "Print pending labels ({n})"
 msgstr "Надрукувати етикетки в очікуванні ({n})"
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Нагадування про друк закрито"
+
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
 msgstr "Друкувати місце"
@@ -23789,6 +23804,7 @@ msgid "Remove {roomName}"
 msgstr "Видалити {roomName}"
 
 #: src/components/codes/own-codes.tsx
+#: src/components/things/choices-input.tsx
 msgid "Remove {value}"
 msgstr "Видалити {value}"
 
@@ -29959,6 +29975,7 @@ msgstr "Це перемістить його в {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Це потребує захищеного (HTTPS) з’єднання з Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Це потребує значення."
@@ -31010,6 +31027,7 @@ msgstr "Скасовано зміну до {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

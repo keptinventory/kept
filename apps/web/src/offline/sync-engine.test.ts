@@ -98,7 +98,7 @@ describe('the sync engine', () => {
     expect(engine.getStatus()).toMatchObject({
       problem: null,
       counts: { waiting: 0, uploading: 0, needsAttention: 0 },
-      printPending: 1,
+      printPending: [id],
     });
     expect(engine.getStatus().asOf).not.toBeNull();
   });
@@ -118,7 +118,7 @@ describe('the sync engine', () => {
       { kind: 'label_unused', code: 'ZX9ZX9', result: { outcome: 'applied', entity: { id } } },
     ]);
     expect(counts.needsAttention).toBe(0);
-    expect(printPending).toBe(1);
+    expect(printPending).toEqual([id]);
     await engine.dismissNotice(notices[0]?.id as number);
     expect(engine.getStatus().notices).toEqual([]);
   });

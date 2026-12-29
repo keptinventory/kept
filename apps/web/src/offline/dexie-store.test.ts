@@ -140,6 +140,21 @@ describe('DexieStore', () => {
     expect(await s.notices()).toMatchObject([unused, { kind: 'needs_review' }]);
   });
 
+  it('"Print pending labels" loses nothing that a sync adds while it is being dismissed', async () => {
+    const s = makeDexieStore();
+    await s.setMeta('printPending', [DRILL]);
+    // The sync's own change, let in between the dismissal's read and its write if there is a gap.
+    const added = () => s.changePrintPending((ids) => [...ids, CABLE]);
+    await Promise.all([s.changePrintPending((ids) => ids.filter((id) => id !== DRILL)), added()]);
+    expect(await s.meta('printPending')).toEqual([CABLE]);
+    // Undo, the same way, and never twice.
+    await Promise.all([
+      s.changePrintPending((ids) => [...new Set([...ids, DRILL])]),
+      s.changePrintPending((ids) => ids.filter((id) => id !== CABLE)),
+    ]);
+    expect(await s.meta('printPending')).toEqual([DRILL]);
+  });
+
   it('a v2 copy, whose terms v3 rebuilt in place, now starts over at v6', async () => {
     const idb = fakeIdb();
     const userId = newId();

@@ -18,6 +18,7 @@ import { SettingsTabs } from '@/components/settings-tabs';
 import { Button } from '@/components/ui/button';
 import { useOnline } from '@/lib/online';
 import { listSearch } from '@/lib/url-state';
+import { useAddressSheet } from '@/lib/use-address-sheet';
 
 export const Route = createFileRoute('/_app/settings/export')({
   validateSearch: listSearch(['state', 'location'], {
@@ -41,22 +42,25 @@ function ExportPage() {
   const exportable = (locations.data ?? []).filter(
     (l) => (l.role === 'owner' || l.role === 'admin') && (l.kind !== 'personal' || l.hidden),
   );
-  const close = () => {
-    setAgain(null);
-    if (search.sheet)
+  const [sheet, openSheet] = useAddressSheet(
+    search.sheet,
+    () =>
       void navigate({
         to: '/settings/export',
         search: (s: object) => ({ ...s, sheet: undefined }),
-      } as never);
+        replace: true,
+      } as never),
+  );
+  const close = () => {
+    setAgain(null);
+    openSheet(null);
   };
-  const openSheet = (sheet: 'me' | 'location') =>
-    void navigate({ to: '/settings/export', search: (s: object) => ({ ...s, sheet }) } as never);
 
   const open: Open =
     again ??
-    (search.sheet === 'me'
+    (sheet === 'me'
       ? { scope: { me: true } }
-      : search.sheet === 'location' && exportable[0]
+      : sheet === 'location' && exportable[0]
         ? { scope: { locationId: exportable[0].id } }
         : null);
 
