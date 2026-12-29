@@ -5,7 +5,7 @@
  * tree; a field group is a built-in with `isFieldGroup`, referenced from `groups` and resolved
  * alongside inheritance. No field key may be redefined anywhere along a type's chain or groups.
  *
- * Icons are `lucide:<name>` or `tabler:<name>` (D98), each checked against lucide-react 1.48.0 and
+ * Icons are `lucide:<name>` or `tabler:<name>` (D98), each checked against lucide-react 1.96.0 and
  * @tabler/icons 3.48.0. Lucide's `vault` is a safe, so the safe needs no custom icon.
  */
 

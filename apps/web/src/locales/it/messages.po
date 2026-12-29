@@ -29948,6 +29948,7 @@ msgstr "Verrà spostato in {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Serve una connessione sicura (HTTPS) a Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Questo campo è obbligatorio."

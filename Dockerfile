@@ -58,7 +58,8 @@ ARG VERSION=0.0.0-dev
 RUN pnpm --filter @kept/shared build \
  && pnpm --filter @kept/mcp build \
  && pnpm --filter @kept/server build \
- && KEPT_VERSION="${VERSION}" pnpm --filter @kept/web build
+ && KEPT_VERSION="${VERSION}" pnpm --filter @kept/web build \
+ && node scripts/third-party-notices.mjs --collect apps/web --also tailwindcss --out web-packages.json
 # In the repo @kept/shared and @kept/mcp (the tool contracts) export their TypeScript
 # source (for tsx, vitest and vite); at runtime node needs the compiled files. Apply each one's
 # publishConfig the way a publish would. drizzle-kit's `meta/*_snapshot.json` are for generating
@@ -228,13 +229,15 @@ COPY --chmod=0644 docker/ha/options.mjs /usr/local/lib/kept-ha/options.mjs
 
 # ---------------------------------------------------------------------------------------------
 # Third-party notices (D151): generated from this architecture's own pruned
-# node_modules, the OS packages above, Node's and restic's licences. It also fails the build when
+# node_modules, the packages compiled into the web app (listed by the build stage, the only one that
+# has them), the OS packages above, Node's and restic's licences. It also fails the build when
 # a shipped package's licence is off the runtime allowlist (scripts/check-licences.mjs), so the
-# licence scan covers exactly what the image ships.
+# licence scan covers everything the image ships.
 FROM scratch AS notices-inputs
 COPY --from=prod-deps /src/node_modules /notices/node_modules
 COPY --from=build /src/apps/server/assets/fonts/*-OFL.txt /notices/fonts/
 COPY --from=build /src/apps/web/src/map/models/NOTICE.txt /notices/map-models-NOTICE.txt
+COPY --from=build /src/web-packages.json /notices/web-packages.json
 
 FROM os AS notices
 COPY --from=notices-inputs /notices /notices

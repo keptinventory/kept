@@ -102,6 +102,8 @@ describe("a tag's page as a grid (#561)", () => {
     await user.click(screen.getByRole('button', { name: 'Select' }));
     await user.click(within(ul).getByRole('link', { name: /Bosch drill/ }));
     expect(screen.getByRole('checkbox', { name: /^Select Bosch drill/ })).toBeChecked();
+    // The count is announced, as on a location's page.
+    expect(screen.getAllByRole('status').some((el) => el.textContent === '1 selected')).toBe(true);
     expect(router.state.location.pathname).toMatch(/^\/tags\//);
   });
 });

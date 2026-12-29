@@ -29948,6 +29948,7 @@ msgstr "Thao tác này di chuyển nó đến {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Cần kết nối an toàn (HTTPS) tới Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Mục này cần một giá trị."
