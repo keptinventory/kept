@@ -139,7 +139,11 @@ export function fromListState(state: Partial<ListState>): Record<string, unknown
 export const firstOf = (state: ListState, name: string): string | undefined =>
   state.filters[name]?.[0];
 
-export type SetListState = (next: Partial<ListState>, opts?: { replace?: boolean }) => void;
+/** `resetScroll` puts the page at its top, for a list that is being opened rather than changed. */
+export type SetListState = (
+  next: Partial<ListState>,
+  opts?: { replace?: boolean; resetScroll?: boolean },
+) => void;
 
 /** Whether a filter is "is none of" (`not`). */
 export const isNot = (state: ListState, name: string): boolean => state.not.includes(name);
@@ -172,7 +176,7 @@ export function useListState(): [ListState, SetListState] {
         replace: opts?.replace ?? false,
         // The list stays in view: it can be far down its page, and the router puts a new address at
         // the top.
-        resetScroll: false,
+        resetScroll: opts?.resetScroll ?? false,
       });
     },
     [navigate],

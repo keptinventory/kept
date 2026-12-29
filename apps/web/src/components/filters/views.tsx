@@ -79,7 +79,8 @@ export function useSavedViewsState(
   useEffect(() => {
     if (!surface || !query.data || !arrival.current) return;
     arrival.current = false;
-    if (defaultView) setList(stateOf(defaultView, list), { replace: true });
+    // Part of opening the page, so it starts at its top like any other.
+    if (defaultView) setList(stateOf(defaultView, list), { replace: true, resetScroll: true });
   }, [surface, query.data, defaultView, list, setList]);
   if (!surface) return null;
   const active = list.savedView ? views.find((v) => v.id === list.savedView) : undefined;
