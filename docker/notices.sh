@@ -1,15 +1,17 @@
 #!/bin/sh
 # The image's THIRD-PARTY-NOTICES.txt (D151), run by the Dockerfile's `notices` and `ha-notices`
-# stages over their own OS (each stage's dpkg list) and the same pruned node_modules, fonts and
-# map models (the `notices-inputs` stage). Standard licence texts for packages that ship none:
-# Debian's common-licenses, and MIT and ISC from SPDX's license-list-data v3.29.0
-# (docker/licence-texts/, which Debian doesn't hold). Node's own LICENSE is in its base image.
+# stages over their own OS (each stage's dpkg list) and the same pruned node_modules, list of the
+# web app's packages, fonts and map models (the `notices-inputs` stage). Standard licence texts for
+# packages that ship none: Debian's common-licenses, and MIT and ISC from SPDX's
+# license-list-data v3.29.0 (docker/licence-texts/, which Debian doesn't hold). Node's own LICENSE
+# is in its base image.
 #
 #   sh notices.sh <version> <arch>
 set -eu
 dpkg-query -W -f '${Package}\t${Version}\n' >/notices/dpkg.tsv
 node /notices/bin/third-party-notices.mjs \
   --store /notices/node_modules/.pnpm \
+  --web /notices/web-packages.json \
   --texts /notices/texts --texts /usr/share/common-licenses \
   --dpkg /notices/dpkg.tsv --dpkg-docs /usr/share/doc \
   --node-licence /usr/local/LICENSE \
