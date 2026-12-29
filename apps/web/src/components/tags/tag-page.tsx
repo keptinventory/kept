@@ -221,6 +221,14 @@ function Things({
     });
   const name = tag.name;
   const shown = isolate(name);
+  const count =
+    selected.size === 0 ? (
+      <Trans>Choose things</Trans>
+    ) : (
+      <Trans>
+        <span className="tabular-nums">{fmt.num(selected.size)}</span> selected
+      </Trans>
+    );
   const takeOff = async () => {
     const ids = [...selected];
     const ok = await tagThings({ thingIds: ids, remove: [tag.id] }, t`Took off ${shown}`);
@@ -229,21 +237,22 @@ function Things({
 
   return (
     <Section title={heading}>
+      {/* The count, announced as it changes, as on a location's page (../things/selection-bar). */}
+      <p role="status" className="sr-only">
+        {selecting ? count : null}
+      </p>
       {selecting ? (
         <div
           role="toolbar"
           aria-label={t`Selection`}
           className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-surface p-2"
         >
-          <span className="flex flex-1 items-center gap-2 ps-1 text-[14px] font-medium">
+          <span
+            aria-hidden="true"
+            className="flex flex-1 items-center gap-2 ps-1 text-[14px] font-medium"
+          >
             <CheckIcon className="size-4" />
-            {selected.size === 0 ? (
-              <Trans>Choose things</Trans>
-            ) : (
-              <Trans>
-                <span className="tabular-nums">{fmt.num(selected.size)}</span> selected
-              </Trans>
-            )}
+            {count}
           </span>
           <Button size="small" isDisabled={selected.size === 0} onPress={() => void takeOff()}>
             {t`Take ${isolate(name)} off`}
@@ -317,7 +326,7 @@ function Things({
               onPick={selecting ? () => toggle(x.id) : undefined}
               leading={
                 selecting ? (
-                  <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
+                  <label className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2">
                     <input
                       type="checkbox"
                       checked={selected.has(x.id)}

@@ -15,9 +15,10 @@ spots** ("room or spot" is Kept's word for any place), which hold **things**. A 
 - **Select** (beside the search box, for anyone who can edit things) ticks things in the list of a
   location, place or box, in List or Grid. Click or tap anywhere on a row to tick it;
   **⌘/Ctrl-click** still opens the thing in a new tab. **Shift-click** a row (or **Shift+Space** on
-  its checkbox) to tick every row from the one you ticked last. Then: **Move**, **Add tags…** or **Remove
-  tags…**, **Set a field…**, **Pick up** (into the tray), **Print labels**, **Add to incident** and
-  **Claim pack** (owners and admins, where Receipts and warranties is on), or **Move to Trash**.
+  its checkbox) to tick every row from the one you ticked last. Then: **Move**, **Add tags…** or
+  **Remove tags…**, **Set a field…**, **Pick up** (into the tray), **Print labels**, **Add to
+  incident** and **Claim pack** (owners and admins, where Receipts and warranties is on), or **Move
+  to Trash**.
   The bar is the [Table's](/users/spreadsheet/).
 - **Set a field…** gives every ticked thing one value: type, brand, model, condition and the
   rest. Changes wait, marked **Not saved yet**, until **Save N changes**; one **Undo** takes the
