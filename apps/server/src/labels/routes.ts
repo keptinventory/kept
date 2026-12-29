@@ -5,14 +5,14 @@ import type { Pools } from '../db/pools.js';
 import { type Scope, type Tx, withScope } from '../db/scope.js';
 import type { KeptApp } from '../http/app.js';
 import { paginate, paginationQuery, requireIfMatch } from '../http/conventions.js';
-import { AppError } from '../http/errors.js';
+import { AppError, notFound } from '../http/errors.js';
 import { locationModuleSet } from '../http/modules.js';
 import type { InventoryDeps } from '../http/routes.js';
 import { scopedRead, scopedWrite } from '../http/write.js';
 import { requireMembership } from '../locations/access.js';
 import { writeCtx } from '../registries/routes.js';
 import type { Ctx } from '../things/service.js';
-import { ClaimTarget, claimableCode, claimLabel, labelClaimed } from './claim.js';
+import { ClaimTarget, claimLabel, labelClaimed } from './claim.js';
 import { formerHostHook } from './former-hosts.js';
 import {
   CreateBatchBody,
@@ -90,28 +90,6 @@ function batchLocation(pools: Pick<Pools, 'app'>) {
       const { rows } = await client.query<{ location_id: string }>(
         'SELECT location_id FROM public.label_batches WHERE id = $1',
         [id.toLowerCase()],
-      );
-      return rows[0]?.location_id ?? null;
-    });
-  };
-}
-
-/** The location of a code the caller can see, for the module gate; anything else resolves to
- * nothing, the same 404 as a random code. */
-function codeLocation(pools: Pick<Pools, 'app'>) {
-  return async (req: FastifyRequest): Promise<string | null> => {
-    const raw = (req.params as { code?: unknown }).code;
-    if (!req.scope || typeof raw !== 'string') return null;
-    let code: string;
-    try {
-      code = claimableCode(raw);
-    } catch {
-      return null;
-    }
-    return withScope(pools.app, req.scope, async (_tx, client) => {
-      const { rows } = await client.query<{ location_id: string }>(
-        `SELECT location_id FROM public.short_ids WHERE code = $1 AND state IN ('blank', 'assigned')`,
-        [code],
       );
       return rows[0]?.location_id ?? null;
     });
@@ -359,7 +337,6 @@ export async function labelRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
   app.post(
     '/api/v1/codes/:code/claim',
     {
-      config: { module: 'labels', moduleLocation: codeLocation(pools) },
       schema: { params: CodeParam, body: ClaimTarget, response: { 200: ClaimResultSchema } },
     },
     (req, reply) =>
@@ -367,12 +344,7 @@ export async function labelRoutes(app: KeptApp, deps: InventoryDeps): Promise<vo
         const out = await claimLabel(ctxOf(req, tx, client, scope), req.params.code, req.body);
         // Thrown, so a new container made for the claim rolls back with it.
         if (out.outcome === 'already_claimed') throw labelClaimed(out.claimedFor);
-        // The gate read the location the label was printed for; it may have gone to another.
-        const { rows } = await client.query<{ location_id: string }>(
-          'SELECT location_id FROM public.short_ids WHERE code = $1',
-          [claimableCode(req.params.code)],
-        );
-        await requireLabelsOn(tx, client, rows[0]?.location_id as string);
+        if (out.outcome !== 'claimed') throw notFound();
         return { status: 200, body: out };
       }),
   );

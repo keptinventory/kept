@@ -380,6 +380,16 @@ describe('scan outcomes, online', () => {
     await first.user.click(
       await screen.findByRole('button', { name: /Attach to an existing place/ }),
     );
+    // A search leaves only the locations with a match, and says when there is none.
+    expect(await screen.findByText('Home')).toBeVisible();
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+    await first.user.type(search, 'tool');
+    expect(screen.queryByText('Home')).toBeNull();
+    expect(screen.getByText('Garage')).toBeVisible();
+    await first.user.type(search, 'zzz');
+    expect(screen.queryByText('Garage')).toBeNull();
+    expect(screen.getByText('No place matches that.')).toBeVisible();
+    await first.user.clear(search);
     await first.user.click(await screen.findByRole('radio', { name: 'Tool wall' }));
     await first.user.click(screen.getByRole('button', { name: 'Claim' }));
     await waitFor(() =>

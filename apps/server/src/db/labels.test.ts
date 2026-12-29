@@ -119,7 +119,7 @@ describe('claiming a blank label', () => {
         code,
       ]),
     ).toEqual([{ state: 'assigned', location_id: t.locationId, thing_id: drill }]);
-    // Phones drop the blank where it was; when it comes back with its thing, they keep it.
+    // Phones drop the code where it was, blank or on its thing, and keep it where it comes back.
     const gone = () =>
       own(`SELECT location_id, entity_key FROM public.sync_tombstones WHERE entity_type = 'code'`);
     expect(await gone()).toEqual([{ location_id: cottage.locationId, entity_key: code }]);
@@ -128,7 +128,7 @@ describe('claiming a blank label', () => {
       cottage.locationId,
       cottage.unplacedId,
     ]);
-    expect(await gone()).toEqual([]);
+    expect(await gone()).toEqual([{ location_id: t.locationId, entity_key: code }]);
   });
 
   it('answers a missing, retired or invisible code, one of a location only viewed, and a viewer, alike (42501)', async () => {

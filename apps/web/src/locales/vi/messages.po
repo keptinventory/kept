@@ -15437,6 +15437,10 @@ msgstr "Máy làm nhãn{separator}mã QR, ID ngắn và tên"
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "Máy làm nhãn{separator}ID ngắn lớn, và tên"
 
+#: src/components/inbox/claim-item.tsx
+msgid "Label not usable"
+msgstr "Không dùng được nhãn"
+
 #: src/map/card.tsx
 msgid "Label of this place"
 msgstr "Nhãn của vị trí này"
@@ -19011,6 +19015,7 @@ msgid "No place kinds"
 msgstr "Không có loại vị trí"
 
 #: src/components/places/move-picker.tsx
+#: src/components/scan/where-picker.tsx
 msgid "No place matches that."
 msgstr "Không có vị trí nào khớp."
 
@@ -29870,6 +29875,10 @@ msgstr "Khóa này thanh toán cho tất cả các nhà của <0>{ownerName}</0>
 msgid "This key pays for the homes your account owns."
 msgstr "Khóa này thanh toán cho các nhà mà tài khoản của bạn sở hữu."
 
+#: src/components/inbox/claim-item.tsx
+msgid "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+msgstr "Không thể dùng nhãn này. Thứ bạn đã nhận nhãn vẫn giữ ID riêng; hãy in cho nó một nhãn khác."
+
 #: src/components/scan/claim-sheet.tsx
 msgid "This label isn't on anything yet. Use it for:"
 msgstr "Nhãn này chưa gắn vào thứ gì. Dùng nó cho:"
@@ -31563,6 +31572,10 @@ msgstr "Dùng vị trí hiện tại của tôi"
 #: src/components/history/labels.ts
 msgid "Used {name} in a service of {service}"
 msgstr "Đã dùng {name} trong một lần bảo dưỡng của {service}"
+
+#: src/components/history/labels.ts
+msgid "Used a blank label of {name} in another location"
+msgstr "Đã dùng một nhãn trống của {name} ở một địa điểm khác"
 
 #. placeholder {0}: groupSharedBy(type.id).join(', ')
 #: src/components/registries/type-editor.tsx

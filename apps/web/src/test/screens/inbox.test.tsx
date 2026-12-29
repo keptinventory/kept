@@ -106,6 +106,18 @@ describe('the inbox', () => {
     ).toMatch(/Nov 14, 2025/);
   });
 
+  it("says a label can't be used, opening nothing, when the server names nothing it is on", async () => {
+    const state = ownerScenario();
+    const item = state.capture.inbox.find((i) => i.id === I.labelClaim);
+    if (!item?.claim) throw new Error('no label item');
+    item.claim = { code: item.claim.code };
+    await renderApp('/inbox?f.kind=label_claim', { state });
+    const label = await card(`Label ${item.claim.code}`);
+    expect(label.textContent).toMatch(/This label can't be used/);
+    expect(within(label).queryByRole('link', { name: /^Open/ })).toBeNull();
+    expect(within(label).getByRole('button', { name: 'Dismiss' })).toBeEnabled();
+  });
+
   it('never offers Confirm on a field accept cannot write (the server answers 400 for it)', async () => {
     const state = ownerScenario();
     const item = state.capture.inbox.find((i) => i.id === I.driver);

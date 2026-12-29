@@ -304,7 +304,8 @@ export type InboxItem = {
     unitSeen?: 'km' | 'mi' | 'h' | null;
   };
   duplicate?: { other: ThingRow; reason: 'serial' | 'brand_model_place' };
-  claim?: { code: string; claimedFor: { kind: 'thing' | 'place'; id: string; name: string } };
+  /** Without `claimedFor`, the label couldn't be used at all. */
+  claim?: { code: string; claimedFor?: { kind: 'thing' | 'place'; id: string; name: string } };
   /** An ambiguous currency mark: the options in order, **no preselection** (D189). */
   currency?: { seen: string; options: string[] };
   /**

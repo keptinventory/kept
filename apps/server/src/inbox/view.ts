@@ -208,11 +208,14 @@ export const InboxItemSchema = z.object({
   claim: z
     .object({
       code: z.string(),
-      claimedFor: z.object({
-        kind: z.enum(['thing', 'place']),
-        id: z.uuid(),
-        name: z.string(),
-      }),
+      /** Left out when the label couldn't be used at all: nothing says why. */
+      claimedFor: z
+        .object({
+          kind: z.enum(['thing', 'place']),
+          id: z.uuid(),
+          name: z.string(),
+        })
+        .optional(),
     })
     .optional(),
   currency: z.object({ seen: z.string(), options: z.array(z.string()) }).optional(),
@@ -994,12 +997,12 @@ export async function itemsOf(
 
     if (i.kind === 'label_claim' && i.code) {
       const c = obj(i.payload.claimedFor);
-      if ((c.kind === 'thing' || c.kind === 'place') && typeof c.id === 'string') {
-        out.claim = {
-          code: i.code,
-          claimedFor: { kind: c.kind, id: c.id, name: str(c.name) ?? '' },
-        };
-      }
+      out.claim = {
+        code: i.code,
+        ...((c.kind === 'thing' || c.kind === 'place') && typeof c.id === 'string'
+          ? { claimedFor: { kind: c.kind, id: c.id, name: str(c.name) ?? '' } }
+          : {}),
+      };
     }
 
     if (i.kind === 'room' && i.room_capture_id) {

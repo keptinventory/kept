@@ -437,6 +437,73 @@ describe('POST /api/v1/sync/ops', () => {
     });
   });
 
+  it('keeps a new box whose label it cannot claim, saying the same for a random code', async () => {
+    const cabin = await createLocation(t, db, ibrahim, 'household', 'Cabin two');
+    const off = await createLocation(t, db, ibrahim, 'household', 'Barn');
+    const blank = async (loc: Loc) => {
+      const code = randomShortCode();
+      await own(
+        db,
+        `INSERT INTO public.short_ids (code, location_id, state, is_primary)
+         VALUES ($1, $2, 'blank', false)`,
+        [code, loc.id],
+      );
+      return code;
+    };
+    // Printed for Home, and used since in the cabin, which Louis can't see.
+    const used = await blank(home);
+    const attic = await place(db, cabin, 'Attic');
+    const [won] = await sent(t, ibrahim, [
+      op('claim_label', cabin.id, { code: used, target: { placeId: attic } }),
+    ]);
+    expect(won).toMatchObject({ outcome: 'applied' });
+    const shelf = await place(db, home, 'Box shelf');
+    const boxFor = async (as: Person, code: string) => {
+      const id = newId();
+      const [r] = await sent(t, as, [
+        op('claim_label', home.id, {
+          code,
+          target: { newContainer: { id, name: 'Cables', placeId: shelf } },
+        }),
+      ]);
+      expect(await thingOf(id)).toMatchObject({ name: 'Cables', place_id: shelf });
+      expect(r).toMatchObject({
+        outcome: 'needs_review',
+        reason: 'not_claimable',
+        entity: { type: 'thing', id, shortCode: expect.stringMatching(/^[0-9A-Z]{6}$/) },
+      });
+      expect(r?.entity?.shortCode).not.toBe(code);
+      const items = await own(
+        db,
+        'SELECT kind, thing_id, code, payload FROM public.inbox_items WHERE id = $1',
+        [r?.inboxItemId],
+      );
+      expect(items).toEqual([{ kind: 'label_claim', thing_id: id, code, payload: {} }]);
+    };
+    await boxFor(louis, used);
+    await boxFor(louis, randomShortCode());
+
+    // Labels off where the label is from: the box stays too, and a thing's claim is dropped.
+    const spare = await blank(off);
+    await own(
+      db,
+      `INSERT INTO public.location_modules (location_id, module, enabled) VALUES ($1, 'labels', false)
+       ON CONFLICT (location_id, module) DO UPDATE SET enabled = false`,
+      [off.id],
+    );
+    await boxFor(ibrahim, spare);
+    const lamp = await createThing(t, ibrahim, home, { name: 'Lamp' });
+    const [no] = await sent(t, ibrahim, [
+      op('claim_label', home.id, { code: spare, target: { thingId: lamp.id } }),
+    ]);
+    expect(no).toMatchObject({ outcome: 'dropped', reason: 'target_missing' });
+    const rake = await createThing(t, ibrahim, off, { name: 'Rake' });
+    const [neither] = await sent(t, ibrahim, [
+      op('claim_label', off.id, { code: await blank(home), target: { thingId: rake.id } }),
+    ]);
+    expect(neither).toMatchObject({ outcome: 'dropped', reason: 'target_missing' });
+  });
+
   it('drops a box check whose counted thing has left the box since, saying who moved it', async () => {
     const boxType = await builtinType(db, 'box_bin');
     const box = await createThing(t, ibrahim, home, { name: 'Box 3', typeId: boxType });

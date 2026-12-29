@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { actorOf } from '../audit/actor.js';
 import { audited } from '../audit/audited.js';
 import { AppError, notFound, pgErrorOf } from '../http/errors.js';
+import { locationModuleSet } from '../http/modules.js';
 import { type Ctx, insertThing, requireRole } from '../things/service.js';
 
 // Claiming a pre-printed blank label (D43, D112, D137).
@@ -15,13 +16,19 @@ import { type Ctx, insertThing, requireRole } from '../things/service.js';
 // a viewer) is its 42501, which the error handler answers as the same 404 a random code gets, so
 // a claim can't be used to learn that a code exists somewhere.
 //
+// Labels must be on in both locations, the label's and that of what it goes on: claimFor() checks
+// it for every caller, and refuses with `module_off`. A claim that takes a label out of its
+// location is audited in both (`label.claim_elsewhere` there, with the code and nothing of where
+// it went).
+//
 // Three callers share claimLabel():
 // - `POST /api/v1/codes/:code/claim` (labels/routes.ts): `already_claimed` becomes 409
 //   `label_claimed {claimedFor}`, and the transaction rolls back (a new container with it);
 // - the capture service's `claimCode` (capture/service.ts): the new thing is made, then the
 //   code it was captured into is claimed for it;
 // - the `claim_label` sync op: `already_claimed` is its `needs_review` plus an inbox
-//   `label_claim` item; the loser's new container stays, with its own (pending) code.
+//   `label_claim` item; the loser's new container stays, with its own (pending) code, and so does
+//   one whose label can't be claimed at all (`not_claimable`).
 //
 // A claimed label is a physical label: its `printed_at` is set, so the thing it went to no longer
 // counts as unprinted. On a thing made for the claim (a new container, a capture into a
@@ -54,7 +61,9 @@ export type ClaimedFor = { kind: 'thing' | 'place'; id: string; name: string };
 
 export type ClaimOutcome =
   | { outcome: 'claimed'; target: { kind: 'thing' | 'place'; id: string } }
-  | { outcome: 'already_claimed'; claimedFor: ClaimedFor };
+  | { outcome: 'already_claimed'; claimedFor: ClaimedFor }
+  /** Only a new container's, by `op`: the label is refused, and the container stands. */
+  | { outcome: 'not_claimable' };
 
 export type ClaimOptions = {
   /** `op`: the op checked the new container's client id against its own window. */
@@ -63,6 +72,9 @@ export type ClaimOptions = {
    * code becomes its primary one. */
   newThing?: boolean;
 };
+
+/** What the database answers. */
+type Settled = Exclude<ClaimOutcome, { outcome: 'not_claimable' }>;
 
 type Row = {
   outcome: string;
@@ -78,14 +90,34 @@ export function claimableCode(input: string): string {
   return code;
 }
 
-/** Runs kept.claim_blank_code() for one target; 42501 (the same 404 as a random code) otherwise. */
+/**
+ * Runs kept.claim_blank_code() for one target; 42501 (the same 404 as a random code) otherwise.
+ * Labels must be on where the target is and, for a code the caller sees, where the code is. The
+ * target is checked first, so its answer is the same whatever the code. Answers too the location
+ * a claimed label came from: a blank leaves its location only by being claimed.
+ */
 async function claimFor(
-  client: pg.ClientBase,
+  { client, tx }: Ctx,
   code: string,
   target: { thingId: string } | { placeId: string },
-): Promise<ClaimOutcome> {
+): Promise<{ result: Settled; from: string | null }> {
   const thingId = 'thingId' in target ? target.thingId.toLowerCase() : null;
   const placeId = 'placeId' in target ? target.placeId.toLowerCase() : null;
+  const at = await client.query<{ location_id: string }>(
+    `SELECT location_id FROM public.${thingId ? 'things' : 'places'}
+      WHERE id = $1 AND deleted_at IS NULL`,
+    [thingId ?? placeId],
+  );
+  const of = await client.query<{ location_id: string }>(
+    `SELECT location_id FROM public.short_ids WHERE code = $1 AND state IN ('blank', 'assigned')`,
+    [code],
+  );
+  const from = of.rows[0]?.location_id ?? null;
+  for (const id of new Set([at.rows[0]?.location_id, from])) {
+    if (id && !(await locationModuleSet(tx, id))?.has('labels')) {
+      throw new AppError('module_off', 409);
+    }
+  }
   const { rows } = await client.query<Row>(
     'SELECT outcome, thing_id, place_id, name FROM kept.claim_blank_code($1, $2, $3)',
     [code, thingId, placeId],
@@ -98,16 +130,40 @@ async function claimFor(
       [code],
     );
     return {
-      outcome: 'claimed',
-      target: thingId ? { kind: 'thing', id: thingId } : { kind: 'place', id: placeId as string },
+      result: {
+        outcome: 'claimed',
+        target: thingId ? { kind: 'thing', id: thingId } : { kind: 'place', id: placeId as string },
+      },
+      from,
     };
   }
   return {
-    outcome: 'already_claimed',
-    claimedFor: row.thing_id
-      ? { kind: 'thing', id: row.thing_id, name: row.name ?? '' }
-      : { kind: 'place', id: row.place_id as string, name: row.name ?? '' },
+    result: {
+      outcome: 'already_claimed',
+      claimedFor: row.thing_id
+        ? { kind: 'thing', id: row.thing_id, name: row.name ?? '' }
+        : { kind: 'place', id: row.place_id as string, name: row.name ?? '' },
+    },
+    from,
   };
+}
+
+/** Runs a claim under a savepoint: null, with nothing of it left, when the label is refused (a
+ * code the caller can't claim, or labels off in either location). */
+async function unlessRefused<T>(client: pg.ClientBase, claim: () => Promise<T>): Promise<T | null> {
+  await client.query('SAVEPOINT kept_claim');
+  try {
+    const out = await claim();
+    await client.query('RELEASE SAVEPOINT kept_claim');
+    return out;
+  } catch (err) {
+    const refused =
+      pgErrorOf(err)?.code === '42501' ||
+      (err instanceof AppError && (err.status === 404 || err.code === 'module_off'));
+    if (!refused) throw err;
+    await client.query('ROLLBACK TO SAVEPOINT kept_claim');
+    return null;
+  }
 }
 
 /** Makes the claimed code the primary one of a thing made for it (see the header). */
@@ -136,7 +192,7 @@ export async function claimLabel(
 ): Promise<ClaimOutcome> {
   const { client, tx, scope } = ctx;
   const code = claimableCode(rawCode);
-  let result: ClaimOutcome;
+  let claimed: { result: Settled; from: string | null } | null;
   let made: string | null = null;
   if ('newContainer' in target) {
     const nc = target.newContainer;
@@ -173,14 +229,21 @@ export async function claimLabel(
       },
       { idChecked: opts.via === 'op' },
     );
-    result = await claimFor(client, code, { thingId: made });
-    if (result.outcome === 'claimed') await promoteClaimed(client, code, made);
+    const box = { thingId: made };
+    // Offline, the box is packed and labelled by now: it stands whatever the label's answer.
+    claimed =
+      opts.via === 'op'
+        ? await unlessRefused(client, () => claimFor(ctx, code, box))
+        : await claimFor(ctx, code, box);
+    if (!claimed) return { outcome: 'not_claimable' };
+    if (claimed.result.outcome === 'claimed') await promoteClaimed(client, code, made);
   } else {
-    result = await claimFor(client, code, target);
-    if (result.outcome === 'claimed' && opts.newThing && 'thingId' in target) {
-      await promoteClaimed(client, code, result.target.id);
+    claimed = await claimFor(ctx, code, target);
+    if (claimed.result.outcome === 'claimed' && opts.newThing && 'thingId' in target) {
+      await promoteClaimed(client, code, claimed.result.target.id);
     }
   }
+  const { result, from } = claimed;
   if (result.outcome === 'claimed') {
     const { rows } = await client.query<{ location_id: string }>(
       'SELECT location_id FROM public.short_ids WHERE code = $1',
@@ -197,6 +260,18 @@ export async function claimLabel(
       ...(isThing ? { rootThingId: result.target.id, subjects: [result.target.id] } : {}),
       requestId: ctx.requestId,
     });
+    // Its first location's activity says the label went, never where or on what: not everyone
+    // there sees the other one.
+    if (from && from !== locationId) {
+      await audited(tx, {
+        locationId: from,
+        actor: actorOf(scope),
+        action: 'label.claim_elsewhere',
+        entity: { type: 'location', id: from },
+        after: { code },
+        requestId: ctx.requestId,
+      });
+    }
   }
   return result;
 }
@@ -212,7 +287,8 @@ export function labelClaimed(claimedFor: ClaimedFor): AppError {
  * The loser of a claim race gets an inbox `label_claim` item on the thing it wanted to label
  * ("This label was claimed on another phone for 'Camping box'"): payload
  * `{claimedFor}`, the code in `code`. A claim meant for a place has no thing: the item carries
- * the code alone. Answers its id, or null when one is open already.
+ * the code alone. Without `claimedFor`, the label couldn't be used at all, and nothing says why
+ * (the item is the same for a random code). Answers its id, or null when one is open already.
  */
 export async function openLabelClaimItem(
   client: pg.ClientBase,
@@ -220,7 +296,7 @@ export async function openLabelClaimItem(
     locationId: string;
     thingId: string | null;
     code: string;
-    claimedFor: ClaimedFor;
+    claimedFor?: ClaimedFor;
     batchId?: string;
   },
 ): Promise<string | null> {
@@ -235,7 +311,7 @@ export async function openLabelClaimItem(
       item.thingId,
       item.code,
       item.batchId ?? null,
-      JSON.stringify({ claimedFor: item.claimedFor }),
+      JSON.stringify(item.claimedFor ? { claimedFor: item.claimedFor } : {}),
     ],
   );
   return rows[0]?.id ?? null;
@@ -246,8 +322,8 @@ export async function openLabelClaimItem(
  * under a savepoint, so the capture stands whatever the claim answers:
  * - `claimed`: the label is the thing's primary code;
  * - `already_claimed`: an inbox `label_claim` item (the thing keeps its own code);
- * - `not_claimable`: a code the caller can't claim (missing, another household's, retired);
- *   nothing more is said, exactly as for a random code.
+ * - `not_claimable`: a code the caller can't claim (missing, another household's, retired), or
+ *   labels off in either location; nothing more is said, exactly as for a random code.
  */
 export async function claimForCapture(
   ctx: Ctx,
@@ -255,18 +331,10 @@ export async function claimForCapture(
   thing: { id: string; locationId: string; batchId?: string },
 ): Promise<{ outcome: 'claimed' | 'already_claimed' | 'not_claimable'; inboxItemId?: string }> {
   const { client } = ctx;
-  await client.query('SAVEPOINT kept_claim');
-  let out: ClaimOutcome;
-  try {
-    out = await claimLabel(ctx, rawCode, { thingId: thing.id }, { newThing: true });
-  } catch (err) {
-    const known =
-      pgErrorOf(err)?.code === '42501' || (err instanceof AppError && err.status === 404);
-    if (!known) throw err;
-    await client.query('ROLLBACK TO SAVEPOINT kept_claim');
-    return { outcome: 'not_claimable' };
-  }
-  await client.query('RELEASE SAVEPOINT kept_claim');
+  const out = await unlessRefused(client, () =>
+    claimLabel(ctx, rawCode, { thingId: thing.id }, { newThing: true }),
+  );
+  if (!out || out.outcome === 'not_claimable') return { outcome: 'not_claimable' };
   if (out.outcome === 'claimed') return { outcome: 'claimed' };
   const inboxItemId = await openLabelClaimItem(client, {
     locationId: thing.locationId,

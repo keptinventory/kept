@@ -15437,6 +15437,10 @@ msgstr "标签打印机{separator}二维码、短 ID 与名称"
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "标签打印机{separator}大号短 ID 与名称"
 
+#: src/components/inbox/claim-item.tsx
+msgid "Label not usable"
+msgstr "标签无法使用"
+
 #: src/map/card.tsx
 msgid "Label of this place"
 msgstr "此位置的标签"
@@ -19011,6 +19015,7 @@ msgid "No place kinds"
 msgstr "暂无位置类型"
 
 #: src/components/places/move-picker.tsx
+#: src/components/scan/where-picker.tsx
 msgid "No place matches that."
 msgstr "没有符合条件的位置。"
 
@@ -29870,6 +29875,10 @@ msgstr "此密钥用于支付 <0>{ownerName}</0> 名下的所有空间：<1>{lis
 msgid "This key pays for the homes your account owns."
 msgstr "此密钥用于支付你账号名下各空间产生的费用。"
 
+#: src/components/inbox/claim-item.tsx
+msgid "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+msgstr "此标签无法使用。你领用的对象会保留自己的编号；请为它重新打印一张标签。"
+
 #: src/components/scan/claim-sheet.tsx
 msgid "This label isn't on anything yet. Use it for:"
 msgstr "此标签尚未绑定任何对象。可用于："
@@ -31563,6 +31572,10 @@ msgstr "使用我当前所在位置"
 #: src/components/history/labels.ts
 msgid "Used {name} in a service of {service}"
 msgstr "在 {service} 维护中使用了 {name}"
+
+#: src/components/history/labels.ts
+msgid "Used a blank label of {name} in another location"
+msgstr "在另一个空间使用了 {name} 的空白标签"
 
 #. placeholder {0}: groupSharedBy(type.id).join(', ')
 #: src/components/registries/type-editor.tsx

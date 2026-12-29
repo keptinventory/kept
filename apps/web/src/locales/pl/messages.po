@@ -15437,6 +15437,10 @@ msgstr "Drukarka etykiet{separator}kod QR, krótki identyfikator i nazwa"
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "Drukarka etykiet{separator}duży krótki identyfikator i nazwa"
 
+#: src/components/inbox/claim-item.tsx
+msgid "Label not usable"
+msgstr "Etykiety nie można użyć"
+
 #: src/map/card.tsx
 msgid "Label of this place"
 msgstr "Etykieta tego miejsca"
@@ -19011,6 +19015,7 @@ msgid "No place kinds"
 msgstr "Brak rodzajów miejsc"
 
 #: src/components/places/move-picker.tsx
+#: src/components/scan/where-picker.tsx
 msgid "No place matches that."
 msgstr "Żadne miejsce nie pasuje."
 
@@ -29870,6 +29875,10 @@ msgstr "Ten klucz pokrywa koszty AI we wszystkich lokalizacjach, których właś
 msgid "This key pays for the homes your account owns."
 msgstr "Ten klucz pokrywa koszty AI w lokalizacjach należących do Twojego konta."
 
+#: src/components/inbox/claim-item.tsx
+msgid "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+msgstr "Tej etykiety nie można użyć. Przedmiot lub miejsce, do którego ją przypisano, zachowuje własny ID; wydrukuj dla niego inną etykietę."
+
 #: src/components/scan/claim-sheet.tsx
 msgid "This label isn't on anything yet. Use it for:"
 msgstr "Ta etykieta nie jest jeszcze do niczego przypisana. Użyj jej dla:"
@@ -31563,6 +31572,10 @@ msgstr "Użyj mojego obecnego położenia"
 #: src/components/history/labels.ts
 msgid "Used {name} in a service of {service}"
 msgstr "Zużyto: {name} (serwis: {service})"
+
+#: src/components/history/labels.ts
+msgid "Used a blank label of {name} in another location"
+msgstr "Użyto pustej etykiety z: {name} w innej lokalizacji"
 
 #. placeholder {0}: groupSharedBy(type.id).join(', ')
 #: src/components/registries/type-editor.tsx

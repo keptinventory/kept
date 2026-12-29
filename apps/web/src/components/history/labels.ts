@@ -503,6 +503,7 @@ export function useSummary() {
       'scan.session.move': () =>
         plural(count, { one: `Moved # thing to ${name}`, other: `Moved # things to ${name}` }),
       'label.claim': () => t`Gave ${name} a label`,
+      'label.claim_elsewhere': () => t`Used a blank label of ${name} in another location`,
       'location.own_codes': () => t`Changed how ${name} numbers its codes`,
       'location.homebox_codes': () => t`Removed the Homebox codes in ${name}`,
       'location.homebox_codes.one': () => t`Removed the Homebox code ${code} from ${name}`,

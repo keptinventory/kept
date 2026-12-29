@@ -5,7 +5,7 @@
 --      kept.writable_location_ids(). The code moves to the location of what it goes on, so the
 --      composite foreign keys, row-level security and exports hold as before. Any other code
 --      (missing, retired, in a location the caller can't write) is still the same 42501.
---   2. A code that changes location leaves a `code` tombstone where it was blank, so phones there
+--   2. A code that changes location leaves a `code` tombstone where it was, so phones there
 --      drop it, and clears one where it arrives (it may come back with its thing).
 -- test/leak.test.ts and src/db/migrate.test.ts list the functions.
 
@@ -68,12 +68,9 @@ BEGIN
   DELETE FROM public.sync_tombstones z
    WHERE z.location_id = NEW.location_id AND z.entity_type = 'code'
      AND z.entity_id = md5(NEW.code::text)::uuid;
-  -- A thing's or place's code goes with the tombstone of what it is on.
-  IF OLD.state = 'blank' THEN
-    INSERT INTO public.sync_tombstones (location_id, entity_type, entity_id, entity_key)
-    VALUES (OLD.location_id, 'code', md5(OLD.code::text)::uuid, OLD.code::text)
-    ON CONFLICT (location_id, entity_type, entity_id) DO UPDATE SET updated_at = now();
-  END IF;
+  INSERT INTO public.sync_tombstones (location_id, entity_type, entity_id, entity_key)
+  VALUES (OLD.location_id, 'code', md5(OLD.code::text)::uuid, OLD.code::text)
+  ON CONFLICT (location_id, entity_type, entity_id) DO UPDATE SET updated_at = now();
   RETURN NULL;
 END $$;
 --> statement-breakpoint

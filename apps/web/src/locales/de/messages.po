@@ -15437,6 +15437,10 @@ msgstr "Beschriftungsgerät{separator}QR-Code, Kurz-ID und Name"
 msgid "Label maker{separator}short ID large, and the name"
 msgstr "Beschriftungsgerät{separator}Kurz-ID groß, dazu der Name"
 
+#: src/components/inbox/claim-item.tsx
+msgid "Label not usable"
+msgstr "Etikett nicht verwendbar"
+
 #: src/map/card.tsx
 msgid "Label of this place"
 msgstr "Etikett dieses Orts"
@@ -19011,6 +19015,7 @@ msgid "No place kinds"
 msgstr "Keine Ortsarten"
 
 #: src/components/places/move-picker.tsx
+#: src/components/scan/where-picker.tsx
 msgid "No place matches that."
 msgstr "Kein passender Ort."
 
@@ -29870,6 +29875,10 @@ msgstr "Dieser Schlüssel bezahlt für alle Zuhause von <0>{ownerName}</0>: <1>{
 msgid "This key pays for the homes your account owns."
 msgstr "Dieser Schlüssel bezahlt für die Zuhause Ihres Kontos."
 
+#: src/components/inbox/claim-item.tsx
+msgid "This label can't be used. What you claimed it for keeps its own ID; print it another label."
+msgstr "Dieses Etikett kann nicht verwendet werden. Wofür du es vergeben hattest, behält seine eigene ID; drucke ihm ein anderes Etikett."
+
 #: src/components/scan/claim-sheet.tsx
 msgid "This label isn't on anything yet. Use it for:"
 msgstr "Dieses Etikett klebt noch auf nichts. Nutze es für:"
@@ -31563,6 +31572,10 @@ msgstr "Meine aktuelle Position verwenden"
 #: src/components/history/labels.ts
 msgid "Used {name} in a service of {service}"
 msgstr "{name} bei einer Wartung von {service} verwendet"
+
+#: src/components/history/labels.ts
+msgid "Used a blank label of {name} in another location"
+msgstr "Ein leeres Etikett von {name} an einem anderen Standort verwendet"
 
 #. placeholder {0}: groupSharedBy(type.id).join(', ')
 #: src/components/registries/type-editor.tsx
