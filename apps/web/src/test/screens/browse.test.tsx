@@ -695,6 +695,10 @@ describe('select by clicking the row', () => {
     await user.keyboard('{/Shift}');
     for (const b of boxes.slice(0, 4)) expect(b).toBeChecked();
     expect(boxes[4]).not.toBeChecked();
+    // Beside a checkbox too, Shift is for rows: text selected there kept Chrome from ticking.
+    const label = boxes[5]?.closest('label') as HTMLElement;
+    expect(fireEvent.mouseDown(label, { shiftKey: true })).toBe(false);
+    expect(fireEvent.mouseDown(label)).toBe(true);
   });
 
   it('leaves Cmd/Ctrl-click to the browser, and Enter opens the thing', async () => {
@@ -1490,6 +1494,24 @@ describe('place fields', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+  });
+
+  it('a required choice that is cleared says so too', async () => {
+    const { state, closet } = withSeasons();
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        k.fields = k.fields.map((f) => ({ ...f, kind: 'select' as const, required: true }));
+    closet.custom = { seasons: 'Rain' };
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.clear(screen.getByRole('combobox', { name: 'Seasons' }));
+    // The open list hides the page behind it.
+    await user.tab();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Seasons' })).toBeInvalid();
     expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
   });
 

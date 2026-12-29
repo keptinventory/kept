@@ -18,14 +18,14 @@
  *   the device; #139).
  *
  * With `canEdit`, things can be selected (a click anywhere on the row; Shift-click or Shift+Space
- * selects every row from the one ticked last, #366) and moved together (D45), tagged, given one value for a field ("Set a
- * field…", staged behind "Save N changes" as the spreadsheet stages it, #366), picked up together
- * into the carrying tray (D175, design frame 7a: the tray is on this phone, so it works offline),
- * or sent to "Print labels", or moved to the Trash with one Undo (#294); an owner or admin can
- * also add them to an incident or make a claim pack of them (D158). The bar is the spreadsheet's
- * (things/selection-bar.tsx). A thing can be dragged onto a place row here or onto a place or box
- * in the place tree, and a ticked one takes the whole selection (#545, thing-drag.tsx); the move
- * picker does the same without dragging (WCAG 2.5.7).
+ * selects every row from the one ticked last, #366) and moved together (D45), tagged, given one
+ * value for a field ("Set a field…", staged behind "Save N changes" as the spreadsheet stages it,
+ * #366), picked up together into the carrying tray (D175, design frame 7a: the tray is on this
+ * phone, so it works offline), or sent to "Print labels", or moved to the Trash with one Undo
+ * (#294); an owner or admin can also add them to an incident or make a claim pack of them (D158).
+ * The bar is the spreadsheet's (things/selection-bar.tsx). A thing can be dragged onto a place row
+ * here or onto a place or box in the place tree, and a ticked one takes the whole selection (#545,
+ * thing-drag.tsx); the move picker does the same without dragging (WCAG 2.5.7).
  */
 import { can } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -301,7 +301,13 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
       );
     const thing = e.thing;
     const checkbox = selecting ? (
-      <label className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2">
+      <label
+        // Shift-click selects rows, not the text between them.
+        onMouseDown={(ev) => {
+          if (ev.shiftKey) ev.preventDefault();
+        }}
+        className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2"
+      >
         <input
           type="checkbox"
           checked={selection.ids.has(thing.id)}
@@ -316,10 +322,6 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
             setTimeout(() => {
               shiftSpace.current = false;
             });
-          }}
-          // Shift-click selects rows, not the text between them.
-          onMouseDown={(ev) => {
-            if (ev.shiftKey) ev.preventDefault();
           }}
           aria-label={t`Select ${thing.name ?? ''}`}
           className="size-5 accent-ink"

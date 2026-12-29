@@ -270,6 +270,9 @@ function FieldsForm({
               items={(f.options ?? []).map((o) => ({ id: o, label: o }))}
               selectedKey={typeof v === 'string' && v ? v : null}
               onSelectionChange={(k) => set(f.key, k === null ? '' : String(k))}
+              {...(fieldErrors[f.key]
+                ? { errorMessage: fieldErrors[f.key] as string, isInvalid: true }
+                : {})}
             />
           );
         if (f.kind === 'multi_select')
