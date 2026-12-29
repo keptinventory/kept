@@ -5,10 +5,12 @@
  */
 import {
   createBrowserHistory,
+  createHashHistory,
   createRootRoute,
   createRoute,
   createRouter,
   Outlet,
+  type RouterHistory,
   RouterProvider,
   useNavigate,
 } from '@tanstack/react-router';
@@ -52,10 +54,8 @@ const back = async () => {
   await settle();
 };
 
-beforeEach(async () => {
-  await activateLocale('en');
-  Element.prototype.scrollIntoView = scrolled;
-  window.history.pushState(null, '', '/thing#history');
+async function show(address: string, history: () => RouterHistory) {
+  window.history.pushState(null, '', address);
   const root = createRootRoute({ component: Outlet });
   const router = createRouter({
     routeTree: root.addChildren([
@@ -66,7 +66,7 @@ beforeEach(async () => {
         component: () => <h1>Labels</h1>,
       }),
     ]),
-    history: createBrowserHistory(),
+    history: history(),
   });
   render(
     <AppProviders locale="en">
@@ -75,9 +75,17 @@ beforeEach(async () => {
   );
   await screen.findByRole('heading', { name: 'Drill' });
   await settle();
-  // The visit itself goes to the section.
+}
+/** On the section, which the visit itself goes to. */
+async function showSection() {
+  await show('/thing#history', createBrowserHistory);
   expect(scrolled).toHaveBeenCalled();
   scrolled.mockClear();
+}
+
+beforeEach(async () => {
+  await activateLocale('en');
+  Element.prototype.scrollIntoView = scrolled;
 });
 
 afterEach(async () => {
@@ -90,6 +98,7 @@ it.each([
   ['its button', () => press('Cancel')],
   ['Back', back],
 ])('closed by %s, the window leaves the page where it is', async (_, close) => {
+  await showSection();
   const before = window.history.state;
   await press('Actions');
   expect(screen.getByRole('dialog', { name: 'Actions' })).toBeInTheDocument();
@@ -102,6 +111,7 @@ it.each([
 });
 
 it('Back from a page the window led to goes to the section, as any visit does', async () => {
+  await showSection();
   await press('Actions');
   await press('Print');
   expect(screen.getByRole('heading', { name: 'Labels' })).toBeInTheDocument();
@@ -113,3 +123,43 @@ it('Back from a page the window led to goes to the section, as any visit does', 
   expect(window.history.state).not.toHaveProperty('keptSheet');
   expect(scrolled).toHaveBeenCalled();
 });
+
+it('counts the pages after a section that a plain link opened', async () => {
+  await show('/thing', createBrowserHistory);
+  // The browser's own step: an entry without the router's state.
+  window.location.hash = '#history';
+  await settle();
+  expect(window.history.state ?? null).toBeNull();
+  await press('Actions');
+  await press('Cancel');
+  expect(window.history.state).toEqual({ __TSR_index: 0 });
+  await press('Actions');
+  await press('Print');
+  // The window's own entry is still between the two pages (#829).
+  expect(window.history.state).toMatchObject({ __TSR_index: 1 });
+});
+
+it.each([
+  ['a page', '/#/thing', false],
+  ['a section', '/#/thing#history', true],
+])(
+  'in Try Kept, a window on %s: the browser is told not to scroll only on a section',
+  async (_, address, told) => {
+    await show(address, createHashHistory);
+    const set: unknown[] = [];
+    Object.defineProperty(window.history, 'scrollRestoration', {
+      configurable: true,
+      get: () => set.at(-1) ?? 'auto',
+      set: (mode) => void set.push(mode),
+    });
+    try {
+      await press('Actions');
+      await press('Cancel');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(set.includes('manual')).toBe(told);
+      expect(window.history.scrollRestoration).toBe('auto');
+    } finally {
+      Reflect.deleteProperty(window.history, 'scrollRestoration');
+    }
+  },
+);
