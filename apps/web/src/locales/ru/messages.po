@@ -17,7 +17,7 @@ msgstr " и "
 #: src/components/vehicles/overview.tsx
 #: src/routes/_app/settings.location.$id.track.tsx
 msgid ", "
-msgstr ","
+msgstr ", "
 
 #. placeholder {0}: fmt.num(call.attempt)
 #. placeholder {1}: call.requestId
@@ -63,6 +63,7 @@ msgstr "Поле «{clash}» уже есть у этого типа, у того
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "Вариант «{typed}» ещё не сохранён. Выберите его в списке или очистите поле."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "Варианта «{value}» больше нет. Уберите его, чтобы сохранить."
@@ -1900,6 +1901,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {Ещё # вещь учтена в своём месте, но не нарисована.} few {Ещё # вещи учтены в своих местах, но не нарисованы.} many {Ещё # вещей учтено в своих местах, но не нарисовано.} other {Ещё # вещи учтено в своих местах, но не нарисовано.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {ещё #} few {ещё #} many {ещё #} other {ещё #}}"
 
@@ -9932,6 +9934,7 @@ msgstr "Диск"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19983,7 +19986,12 @@ msgstr "Ничего не импортировано"
 msgid "Nothing was imported, and no location was made."
 msgstr "Ничего не импортировано, и локация не создана."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Ничего не отмечено как распечатанное. Эти этикетки по-прежнему можно распечатать в разделе «Этикетки»."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Пока ничего"
 
@@ -20825,6 +20833,10 @@ msgstr "Открыть на карте"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Открыть в Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Открыть в поиске"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21843,9 +21855,11 @@ msgstr "Телефон"
 msgid "Photo"
 msgstr "Фото"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22578,6 +22592,10 @@ msgstr "Размеры страниц для печати"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Распечатать ожидающие этикетки ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Напоминание о печати скрыто"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29551,6 +29569,10 @@ msgstr "Вещи, проиндексированные для поиска"
 msgid "Things moved"
 msgstr "Перемещено вещей"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Вещи этого типа"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Вещи появятся здесь, когда для них запишут покупку у этого продавца."
@@ -29558,6 +29580,10 @@ msgstr "Вещи появятся здесь, когда для них запи�
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Вещи появятся здесь, когда вы укажете у них этот бренд."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Вещи появятся здесь, когда вы укажете у них этот тип."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -29949,6 +29975,7 @@ msgstr "Переместится в локацию «{target}»"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Для этого нужно защищённое подключение к Kept (HTTPS)."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Здесь нужно значение."
@@ -31000,6 +31027,7 @@ msgstr "Отменено изменение: {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
