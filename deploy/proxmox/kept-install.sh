@@ -519,7 +519,7 @@ port() { local p; p=$(env_value "$ENV_FILE" KEPT_PORT); echo "${p:-8080}"; }
 ask_kept() { # <path>
   local scheme=http
   [[ -z $(env_value "$ENV_FILE" KEPT_TLS_CERT_FILE) ]] || scheme=https
-  curl -fsSk "$scheme://127.0.0.1:$(port)$1" 2>/dev/null
+  curl -fsSk --max-time 10 "$scheme://127.0.0.1:$(port)$1" 2>/dev/null
 }
 
 # Waits for /readyz (Kept serves and its database answers) and for /version to name <version>.
@@ -781,8 +781,8 @@ cmd_apply() {
 # Back to the release that ran before the update, with its Node, its kept-install.sh and that
 # script's units. Ends the script: it never returns.
 rollback() {
-  # A second Ctrl-C, or the terminal closing, doesn't stop it half way.
-  trap '' HUP INT TERM
+  # A second Ctrl-C, the terminal closing or an ended `| tee log` doesn't stop it half way.
+  trap '' HUP INT TERM PIPE
   trap - EXIT
   set +e
   local target=$APPLY_TARGET previous_version

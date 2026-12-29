@@ -94,8 +94,10 @@ describe('the Proxmox scripts', () => {
     ].map((step) => apply.indexOf(step));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    // Nothing interrupts the rollback itself.
-    expect(inside).toMatch(/^rollback\(\) \{\n(?: +#.*\n)* +trap '' HUP INT TERM\n/m);
+    // Nothing interrupts the rollback itself, a closed `| tee log` included.
+    expect(inside).toMatch(/^rollback\(\) \{\n(?: +#.*\n)* +trap '' HUP INT TERM PIPE\n/m);
+    // An answer that never comes ends the wait too.
+    expect(inside).toMatch(/^ask_kept\(\) [^}]*\bcurl -fsSk --max-time \d+ /m);
   });
 
   it('leave Kept’s own backups ready to set up in Admin → Backups, and never switch one on', () => {
