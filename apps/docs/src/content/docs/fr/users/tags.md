@@ -13,7 +13,8 @@ Les tags appartiennent au compte, donc chaque lieu les partage. Seuls les objets
 - **Ajout d'un objet :** le champ **Tags** dans **Ajout d'un objet**.
 - **Capture:** **Ajouter des tags** sous le nom. Les tags restent pour les prochaines photos, comme l'emplacement.
 - **Plusieurs à la fois :** **Sélectionner** dans le contenu d'un emplacement, la page d'un tag ou la Réception, puis
-  **Ajouter des tags…** ou **Retirer des tags…**. Autres tags restent tels quels.
+  **Ajouter des tags…** ou **Retirer des tags…**. Autres tags restent tels quels. Dans un
+  emplacement ou sur la page d'un tag, un clic ou un appui n'importe où sur une ligne la coche.
 - **Vue feuille de calcul :** la colonne **Tags** et **Tags…** pour une sélection.
 
 Tout changement possède **Annuler**.

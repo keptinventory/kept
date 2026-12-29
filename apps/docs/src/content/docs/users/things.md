@@ -16,7 +16,9 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
 
 - **Edit** opens the fields in place. If someone else changed the same field since you opened it,
   Kept shows both values and asks: **Keep mine**, **Keep theirs** or **Edit**. Fields only one of
-  you changed merge without asking.
+  you changed merge without asking. A **Several choices** field is a drop-down of its options:
+  type to find one, choose as many as you like, and take one off with its ×. A room or a piece of
+  furniture whose kind has such a field works the same.
 - Two arrows beside the link back to its place step to the previous and the next thing in the
   same place or box, A to Z, the order its list shows; "2 of 12" between them says where you
   are. On a keyboard, `[` and `]` do the same. While editing, **Save and next** saves and opens
@@ -32,7 +34,9 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
   or under its key when fields of different names share that key. Owners and admins change a built-in
   under **Settings → Account → Types** with **Customise**, which makes the account's copy; from
   then on the copy is the one every list offers, so a customised type shows once. The copy keeps
-  the built-in's name, in each person's language, until someone renames it.
+  the built-in's name, in each person's language, until someone renames it. In **Settings → Account
+  → Types**, a type's page lists its things under **Things of this type**, to search and filter; the
+  things of the types below it are on those types' pages.
 - **Label**: on a computer, the **Label** card beside the details shows the label as it prints
   (QR code, short ID, name), with **Print** and **Download** (a PNG). On a phone, the **Label**
   row in Details opens it. See [short IDs and labels](/users/short-ids/).

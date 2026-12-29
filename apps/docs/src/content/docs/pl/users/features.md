@@ -37,9 +37,9 @@ modułu.
   przegródki z rozmiarem wziętym z mebla i prosta odpowiedź, gdy coś przenosisz: **Mieści się**
   albo **Za szerokie o 4 cm**. Sprzęt w szafie rack jest sprawdzany względem szafy; mapa rysuje
   przedmioty w ich rozmiarze.
-- **[Przedmioty](/pl/users/things/)**: typy, własne pola, ilości, stan, archiwum i kosz, z którego
-  można przywracać. **Szczegóły** pokazują tylko pola, które mają wartość; każdy, kto może
-  edytować, i tak widzi **Rozmiar**, żeby go dodać.
+- **[Przedmioty](/pl/users/things/)**: typy (każdy z listą swoich przedmiotów), własne pola, ilości,
+  stan, archiwum i kosz, z którego można przywracać. **Szczegóły** pokazują tylko pola, które mają
+  wartość; każdy, kto może edytować, i tak widzi **Rozmiar**, żeby go dodać.
 - **[Notatki w Markdown](/pl/users/things/#notatki)**: nagłówki, listy, tabele i linki w notatkach
   przedmiotu, z kartą **Podgląd** w trakcie pisania; Markdown z Homebox przychodzi taki, jaki był.
 - **[Przenoszenie skanowaniem](/pl/users/everyday-use/#przenoszenie-przedmiotów)**: w oknie

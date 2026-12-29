@@ -62,7 +62,8 @@ eigenen Seite zu bearbeiten, schließt ihn nicht ab; das macht der Eingang.
 1. **Öffne den Eingang**: der Tab nach **Erfassen** auf dem Telefon oder **Eingang** in der
    Seitenleiste. **Entwürfe** zeigt nur die Erfassungen, die dort warten.
 2. **Wähle ihn aus.** Auf einem Computer wählst du ihn in der Liste, und er öffnet sich daneben.
-   Auf dem Telefon ist jede Erfassung eine Karte in der Liste.
+   Auf dem Telefon ist jede Erfassung eine Karte in der Liste. Das Foto eines Entwurfs ist auf dem
+   Computer groß zu sehen; tippe dort oder auf dem Telefon darauf, um es im Vollbild zu sehen.
 3. **Prüfe seine Felder.** Ein Entwurf ohne Namen heißt **Gegenstand ohne Namen**: **Bearbeiten**,
    Namen eintippen, dann **Speichern**. Werte, die die KI gelesen, aber nicht selbst eingetragen
    hat, warten als Vorschläge: **Bestätigen** oder **Verwerfen**, jeden einzeln. **Verschieben**
@@ -117,7 +118,9 @@ einen ganzen Standort bereit. Auf einem Computer öffnet ⌘K oder Ctrl+K diesel
   du angehörst, warnt, wer die Sicht darauf verliert.
 - **Verschieben** für einen Gegenstand, oder für mehrere über **Auswählen**, bietet jede Kiste an,
   auch eine Kiste in einer anderen. An einem Standort mit mehr als 2.000 Kisten steht dort **Nicht
-  alle Kisten sind aufgeführt. Suche nach dem Namen, um die anderen zu finden.**
+  alle Kisten sind aufgeführt. Suche nach dem Namen, um die anderen zu finden.** Die Liste ist der
+  Baum des Standorts, jede Kiste unter ihrem Platz; sobald du tippst, steht bei jedem Treffer, wo er
+  ist.
 - In **Verschieben** leert das × in **Standort** oder **Raum, Platz oder Kiste** das Feld und öffnet
   seine Liste, sodass die nächsten Buchstaben nach dem neuen suchen; ein geleerter **Standort** leert
   auch **Raum, Platz oder Kiste**. **Etikett scannen** daneben liest das Etikett eines Ortes oder einer

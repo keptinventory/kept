@@ -28,9 +28,9 @@ un luogo le attiva in **Impostazioni del luogo → Cosa monitorare**
   loro mobile, e una risposta chiara quando sposti qualcosa: **Ci sta**, o **Troppo largo di 4
   cm**. Gli apparati vengono confrontati con il loro rack; la mappa disegna gli oggetti alla loro
   misura.
-- **[Oggetti](/it/users/things/)**: tipi, campi personalizzati, quantità, condizione, un archivio e un
-  cestino da cui ripristinare. **Dettagli** mostra solo i campi che hanno un
-  valore; chi può modificare vede ancora **Dimensioni**, per aggiungerle.
+- **[Oggetti](/it/users/things/)**: tipi (ognuno elenca i suoi oggetti), campi personalizzati,
+  quantità, condizione, un archivio e un cestino da cui ripristinare. **Dettagli** mostra solo i
+  campi che hanno un valore; chi può modificare vede ancora **Dimensioni**, per aggiungerle.
 - **[Note in Markdown](/it/users/things/#note)**: titoli, elenchi, tabelle e link nelle note di un
   oggetto, con **Anteprima** mentre scrivi; il Markdown di Homebox arriva com'era.
 - **[Spostare con la scansione](/it/users/everyday-use/#spostare-gli-oggetti)**: in **Sposta**, **Scansiona un’etichetta**

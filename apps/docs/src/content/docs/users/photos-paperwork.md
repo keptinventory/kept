@@ -25,12 +25,12 @@ same way.
   file under Paperwork as a Document that keeps its own name, as **Add a file** does. The same
   limits and messages apply. Owners, admins and members can; a viewer's page takes no drop, and
   **Add a photo** and **Add a file** stay for the keyboard.
-- **A photo full screen:** tap the photo at the top of a thing's page. It opens fitted to the
-  screen, the whole photo however tall or wide. Swipe, the arrow keys, or
+- **A photo full screen:** tap the photo at the top of a thing's page, or a draft's in the Inbox. It
+  opens fitted to the screen, the whole photo however tall or wide. Swipe, the arrow keys, or
   **Previous photo** and **Next photo** go through its photos. **+** (Zoom in) or a double-click
-  shows the photo at its full size, to pan around; **−** (Zoom out) fits it to the screen again.
-  On a phone a pinch uses the browser's own zoom. **×** (Close), Escape or Back closes it, and the
-  page stays on the photo you left at. A photo already on the page opens offline too.
+  shows the photo at its full size, to pan around; **−** (Zoom out) fits it to the screen again. On
+  a phone a pinch uses the browser's own zoom. **×** (Close), Escape or Back closes it, and the page
+  stays on the photo you left at. A photo already on the page opens offline too.
 - **The cover and the order:** **Edit photos**, under the photo, lists the thing's photos in order.
   The first is the **Cover**, shown in lists and at the top of the page. **Make cover** puts a photo
   first; drag a photo onto another, or use the arrows beside each photo (**Move photo 1 earlier**,

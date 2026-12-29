@@ -12,7 +12,7 @@ Las etiquetas pertenecen a la cuenta, así que cada ubicación de ella las compa
 - **La página de un objeto:** **Etiquetas → Agregar etiqueta**. Elige uno, o escribe un nombre nuevo y **Crear**. Un nombre cercano a una etiqueta existente se lista primero bajo **¿Quisiste decir**, así *Campng* no se convierte en un segundo *Camping*.
 - **Añadiendo un objeto:** el campo **Etiquetas** en **Añadir un objeto**.
 - **Capturar:** **Añadir etiquetas** debajo del nombre. Las etiquetas permanecen para las siguientes fotos, como el lugar hace.
-- **Muchos de una vez:** **Seleccionar** en el contenido de un lugar, la página de una etiqueta o la Bandeja de entrada, luego **Agregar etiquetas…** o **Quitar etiquetas…**. Otras etiquetas permanecen como están.
+- **Muchos de una vez:** **Seleccionar** en el contenido de un lugar, la página de una etiqueta o la Bandeja de entrada, luego **Agregar etiquetas…** o **Quitar etiquetas…**. Otras etiquetas permanecen como están. En un lugar o en la página de una etiqueta, un clic o un toque en cualquier parte de una fila la marca.
 - **Vista de hoja de cálculo:** la columna **Etiquetas** y **Etiquetas…** para una selección.
 
 Cada cambio tiene **Deshacer**.

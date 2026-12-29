@@ -26,13 +26,14 @@ logement et les manuels d'une pièce se nomment de la même façon.
   propre nom, comme **Ajouter un fichier**. Les mêmes limites et messages s'appliquent. Les
   propriétaires, administrateurs et membres le peuvent ; la page d'un lecteur n'accepte rien, et
   **Ajouter une photo** et **Ajouter un fichier** restent là pour le clavier.
-- **Une photo en plein écran :** appuyez sur la photo en haut de la page de l'article. Elle s'ouvre adaptée à
-  l'écran, la photo entière quelle que soit sa hauteur ou sa largeur. Balayez, utilisez les touches fléchées, ou
-  **Photo précédente** et **Photo suivante** pour parcourir ses photos. **+** (Zoom avant) ou un double-clic
-  affiche la photo à sa taille réelle, pour vous déplacer dans l'image ; **−** (Zoom arrière) l'adapte à nouveau
-  à l'écran. Sur un téléphone, un pincement utilise le zoom propre au navigateur. **×** (Fermer), Échap ou
-  Retour la ferme, et la page reste sur la photo à laquelle vous étiez. Une photo déjà sur la page s'ouvre
-  aussi hors ligne.
+- **Une photo en plein écran :** appuyez sur la photo en haut de la page de l'article, ou sur celle
+  d'un brouillon dans la Réception. Elle s'ouvre adaptée à l'écran, la photo entière quelle que soit
+  sa hauteur ou sa largeur. Balayez, utilisez les touches fléchées, ou **Photo précédente** et
+  **Photo suivante** pour parcourir ses photos. **+** (Zoom avant) ou un double-clic affiche la
+  photo à sa taille réelle, pour vous déplacer dans l'image ; **−** (Zoom arrière) l'adapte à
+  nouveau à l'écran. Sur un téléphone, un pincement utilise le zoom propre au navigateur. **×**
+  (Fermer), Échap ou Retour la ferme, et la page reste sur la photo à laquelle vous étiez. Une photo
+  déjà sur la page s'ouvre aussi hors ligne.
 - **La couverture et l'ordre :** **Modifier les photos**, sous la photo, liste les photos de l'objet
   dans leur ordre. La première est la **Couverture**, affichée dans les listes et en haut de la
   page. **Mettre en couverture** place une photo en premier ; faites glisser une photo sur une

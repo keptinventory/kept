@@ -18,7 +18,10 @@ to jedyne miejsce, w którym podaje się rozmiar.
 
 - **Edytuj** otwiera pola na miejscu. Jeśli ktoś inny zmienił to samo pole od chwili jego otwarcia,
   Kept pokazuje obie wartości i pyta: **Zachowaj moją wersję**, **Zachowaj drugą wersję** czy
-  **Edytuj**. Pola zmienione tylko przez jedną osobę scalają się bez pytania.
+  **Edytuj**. Pola zmienione tylko przez jedną osobę scalają się bez pytania. Pole **Wielokrotny
+  wybór** to lista rozwijana z opcjami: zacznij pisać, aby znaleźć jedną z nich, wybierz dowolną
+  liczbę, a zbędną usuń przyciskiem ×. Tak samo działa to w pomieszczeniu lub meblu, którego
+  rodzaj ma takie pole.
 - Dwie strzałki obok linku do miejsca przechodzą do poprzedniego i następnego przedmiotu w tym
   samym miejscu lub pudełku, od A do Z, w kolejności z listy; „2 z 12” między nimi mówi, gdzie
   jesteś. Na klawiaturze to samo robią `[` i `]`. Podczas edycji **Zapisz i dalej** zapisuje i
@@ -36,7 +39,9 @@ to jedyne miejsce, w którym podaje się rozmiar.
   nazwach mają ten sam klucz. Właściciele i administratorzy zmieniają typ wbudowany w sekcji
   **Ustawienia → Konto → Typy** przyciskiem **Dostosuj**, który tworzy kopię dla konta; od tej pory
   każda lista proponuje tę kopię, więc dostosowany typ pojawia się raz. Kopia zachowuje nazwę typu
-  wbudowanego, w języku każdej osoby, dopóki ktoś jej nie zmieni.
+  wbudowanego, w języku każdej osoby, dopóki ktoś jej nie zmieni. W sekcji **Ustawienia → Konto →
+  Typy** strona typu pokazuje jego przedmioty pod nagłówkiem **Przedmioty tego typu**, z
+  wyszukiwaniem i filtrami; przedmioty typów podrzędnych są na stronach tych typów.
 - **Etykieta**: na komputerze karta **Etykieta** obok szczegółów pokazuje etykietę tak, jak się
   wydrukuje (kod QR, krótki identyfikator, nazwa), z przyciskami **Drukuj** i **Pobierz** (PNG). Na
   telefonie otwiera ją wiersz **Etykieta** w szczegółach. Zobacz

@@ -64,7 +64,8 @@ kończysz je w Odebranych.
 1. **Otwórz Odebrane**: to karta za kartą **Dodawanie** na telefonie albo **Odebrane** na pasku
    bocznym. **Szkice** pokazuje tylko czekające tam przedmioty z Dodawania.
 2. **Wybierz go.** Na komputerze wybierz go z listy, a otworzy się obok. Na telefonie każdy dodany
-   przedmiot to karta na liście.
+   przedmiot to karta na liście. Na komputerze zdjęcie szkicu jest duże; kliknij je, a na telefonie
+   stuknij, żeby zobaczyć je na pełnym ekranie.
 3. **Sprawdź jego pola.** Szkic bez nazwy widać jako **Przedmiot bez nazwy**: kliknij **Edytuj**,
    wpisz nazwę, a potem **Zapisz**. Wartości, które AI odczytało, ale nie wpisało, czekają jako
    sugestie: przy każdej wybierz **Potwierdź** albo **Odrzuć**. **Przenieś** i **Ustaw typ**
@@ -124,7 +125,9 @@ komputerze ⌘K lub Ctrl+K otwiera to samo wyszukiwanie z każdego miejsca.
   lokalizacji, do której należysz, Kept ostrzega, kto straci go z oczu.
 - **Przenieś** dla jednego przedmiotu albo dla kilku, wybranych przez **Zaznacz**, pokazuje każde
   pudełko, także pudełko w innym pudełku. W lokalizacji, która ma ponad 2000 pudełek, widać
-  **Nie wszystkie pudełka są na liście. Wyszukaj po nazwie, aby znaleźć pozostałe.**
+  **Nie wszystkie pudełka są na liście. Wyszukaj po nazwie, aby znaleźć pozostałe.** Lista to drzewo
+  lokalizacji, a każde pudełko jest pod swoim miejscem; gdy zaczniesz pisać, przy każdym wyniku
+  widać, gdzie jest.
 - W oknie **Przenieś** × w polu **Lokalizacja** albo **Pomieszczenie, miejsce lub pudełko** czyści
   je i otwiera jego listę, więc kolejne wpisane litery szukają nowego; wyczyszczenie pola
   **Lokalizacja** czyści też miejsce. **Skanuj etykietę** obok miejsca wczytuje do niego etykietę

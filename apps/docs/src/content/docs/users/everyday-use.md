@@ -56,7 +56,8 @@ page doesn't finish it; the Inbox does.
 1. **Open the Inbox**: the tab after **Capture** on a phone, or **Inbox** in the sidebar.
    **Drafts** shows only the captures waiting there.
 2. **Choose it.** On a computer, pick it in the list and it opens beside it. On a phone, each
-   capture is a card in the list.
+   capture is a card in the list. A draft's photo shows large on a computer; tap it, there or on a
+   phone, to see it full screen.
 3. **Check its fields.** A draft with no name shows as **Unnamed thing**: **Edit**, type the
    name, then **Save**. Values AI read but didn't fill in wait as suggestions: **Confirm** or
    **Reject** each one. **Move** and **Set type** fix its place and type; on a phone these and
@@ -108,7 +109,8 @@ set for you or a whole location. On a computer, ⌘K or Ctrl+K opens the same se
   who will lose sight of it.
 - **Move** on one thing, or on several with **Select**, offers every box, one inside another
   included. In a location with more than 2,000 boxes it says **Not every box is listed. Search by
-  name to find the others.**
+  name to find the others.** The list is the location's tree, each box under its place; once you
+  type, each match says where it is.
 - In **Move**, the × in **Location** or **Room, spot or box** empties it and opens its list, so
   the next letters you type search for the new one; clearing **Location** clears the place too.
   **Scan a label** beside the place reads a place's or a box's label into it, and **Move here** is

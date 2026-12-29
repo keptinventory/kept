@@ -17,7 +17,8 @@ Tagi należą do konta, więc dzielą je wszystkie jego lokalizacje. Tagi mają 
 - **Dodawanie przedmiotu:** pole **Tagi** w oknie **Dodaj przedmiot**.
 - **Dodawanie:** **Dodaj tagi** pod nazwą. Tagi zostają dla kolejnych zdjęć, tak jak miejsce.
 - **Wiele naraz:** **Zaznacz** w zawartości miejsca, na stronie tagu albo w Odebranych, a potem
-  **Dodaj tagi…** albo **Usuń tagi…**. Pozostałe tagi zostają bez zmian.
+  **Dodaj tagi…** albo **Usuń tagi…**. Pozostałe tagi zostają bez zmian. W miejscu i na stronie
+  tagu kliknięcie lub dotknięcie wiersza w dowolnym miejscu zaznacza go.
 - **Widok tabeli:** kolumna **Tagi** i **Tagi…** dla zaznaczenia.
 
 Każdą zmianę możesz cofnąć przyciskiem **Cofnij**.
