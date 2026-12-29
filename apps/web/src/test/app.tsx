@@ -4,7 +4,12 @@
  * links are exercised too. `fetch` is stubbed; nothing leaves the test.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
+import {
+  createMemoryHistory,
+  createRouter,
+  type RouterHistory,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, vi } from 'vitest';
@@ -33,6 +38,7 @@ export async function renderApp(
     digits = 'eastern',
     setup,
     cache,
+    history,
   }: {
     state?: MockState;
     locale?: Locale;
@@ -40,6 +46,8 @@ export async function renderApp(
     setup?: (mock: MockApi) => void;
     /** Answers already in before the first draw, as when they beat the app lock's own read. */
     cache?: (queryClient: QueryClient) => Promise<void>;
+    /** The browser's own history (already at `path`), for what Back does with an open sheet. */
+    history?: RouterHistory;
   } = {},
 ) {
   const mock = createMockApi(state);
@@ -61,7 +69,7 @@ export async function renderApp(
   await cache?.(queryClient);
   const router = createRouter({
     routeTree,
-    history: createMemoryHistory({ initialEntries: [path] }),
+    history: history ?? createMemoryHistory({ initialEntries: [path] }),
     context: { queryClient },
   });
   const user = userEvent.setup();
