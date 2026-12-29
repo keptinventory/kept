@@ -17,7 +17,7 @@
  *   in tiles of the Display menu's Size (Small, Medium, Large, `size`, remembered per person on
  *   the device; #139).
  *
- * With `canEdit`, things can be selected (Shift-click or Shift+Space selects every row from the
+ * With `canEdit`, things can be selected (a click anywhere on the row; Shift-click or Shift+Space selects every row from the
  * one ticked last, #366) and moved together (D45), tagged, given one value for a field ("Set a
  * field…", staged behind "Save N changes" as the spreadsheet stages it, #366), picked up together
  * into the carrying tray (D175, design frame 7a: the tray is on this phone, so it works offline),
@@ -332,6 +332,7 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
           thing={thing}
           showPath={parent.kind === 'location'}
           leading={checkbox}
+          onPick={selecting ? (shift) => pick(thing.id, shift) : undefined}
           contentCount={boxCounts.get(thing.id)}
           {...(stagedIds.has(thing.id)
             ? {

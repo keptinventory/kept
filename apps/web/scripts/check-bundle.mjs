@@ -7,8 +7,9 @@
 // It also checks the service worker's precache:
 // everything a phone downloads on install, under PRECACHE_BUDGET without the scanner's wasm, the
 // wasm on its own under WASM_BUDGET, index.html precached at its current content, and nothing
-// authenticated, no icon chunk (per-icon or the DynamicIcon map) and no Lingui catalogue in it:
-// those are cached on first use (vite.config.ts, sw.ts). Nor What's new's pictures and clips
+// authenticated and no icon chunk (per-icon or the DynamicIcon map) in it: those are cached on
+// first use (vite.config.ts, sw.ts). The Lingui catalogues must be in the manifest, by language, but
+// sw.ts doesn't precache them, so they don't count. Nor What's new's pictures and clips
 // (public/whats-new/): fetched when the card opens. And the font subsets a language needs offline
 // beyond Latin and Arabic are in it (OFFLINE_FONTS).
 //
@@ -35,14 +36,16 @@ const baselinePath = join(web, 'bundle-baseline.json');
 /** 25 KB gzip over the baseline. */
 export const BUDGET = 25 * 1024;
 /**
- * The precache, excluding the scanner's wasm, in the unit Serwist's build log prints (KiB), so the
- * figure after "precache entries" is what this compares. T0 measured about 2.4 MB; 3072 KiB until
- * 1.14.1, when the app reached 3071 KiB and every feature fought for the last few hundred bytes.
+ * The precache, excluding the scanner's wasm, in the unit Serwist's build log prints (KiB). The
+ * figure after its "precache entries" also counts the catalogues, which sw.ts takes out. T0 measured
+ * about 2.4 MB; 3072 KiB until 1.14.1, when the app reached 3071 KiB and every feature fought for
+ * the last few hundred bytes.
  */
 export const PRECACHE_BUDGET = 3500 * 1024;
 /** The scanner's wasm, precached so scanning works offline on iOS (D101); 1.09 MB in T0. */
 export const WASM_BUDGET = 1_200_000;
 const WASM = /(?:^|\/)zxing_reader[^/]*\.wasm$/;
+const CATALOGUE = /^assets\/locales\/[a-z]{2}-[^/]*\.js$/;
 /**
  * Vietnamese's and Ukrainian's letters, in every weight styles/index.css imports: vite.config.ts
  * ignores some of @fontsource's subsets, and one ignored by mistake shows only offline, as the
@@ -89,7 +92,12 @@ export function checkPrecache(dist) {
   let bytes = 0;
   let wasm = 0;
   const problems = [];
-  for (const e of entries) {
+  // sw.ts takes these out of the precache and keeps the language in use as it installs. A catalogue
+  // anywhere else, or one whose name doesn't say its language, would be missed.
+  const precached = entries.filter((e) => !CATALOGUE.test(e.url));
+  if (precached.length === entries.length)
+    problems.push('no catalogue in the manifest, so an update can lose the language in use');
+  for (const e of precached) {
     const size = statSync(join(dist, e.url)).size;
     if (WASM.test(e.url)) wasm += size;
     else bytes += size;
@@ -97,7 +105,7 @@ export function checkPrecache(dist) {
     if (e.url.startsWith('assets/icons/') || /(?:^|\/)DynamicIcon-[^/]*\.js$/.test(e.url))
       problems.push(`icon chunk precached (sw.ts caches these on first use): ${e.url}`);
     if (e.url.startsWith('assets/locales/') || /(?:^|\/)messages-[^/]*\.js$/.test(e.url))
-      problems.push(`catalogue precached (sw.ts caches the one in use): ${e.url}`);
+      problems.push(`catalogue precached (not assets/locales/<language>-<hash>.js): ${e.url}`);
     if (e.url.startsWith('whats-new/'))
       problems.push(`What's new media precached (loaded when the card opens): ${e.url}`);
     // A precached chunk may load an on-demand one (`import(…)`), never import it statically:
@@ -118,7 +126,7 @@ export function checkPrecache(dist) {
   if (bytes > PRECACHE_BUDGET)
     problems.push(`precache ${bytes} B is over the ${PRECACHE_BUDGET} B budget (wasm excluded)`);
   if (wasm > WASM_BUDGET) problems.push(`scanner wasm ${wasm} B is over ${WASM_BUDGET} B`);
-  return { entries: entries.length, bytes, wasm, problems };
+  return { entries: precached.length, bytes, wasm, problems };
 }
 
 function main() {
