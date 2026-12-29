@@ -2,7 +2,7 @@
  * The Dexie store on fake-indexeddb: the T3 contract suite, plus what only a real database
  * shows (atomic pages, bytes round-tripping, quota handling, the 10,000-thing sanity check).
  */
-import { newId, type SnapThing } from '@kept/shared';
+import { newId, type SnapThing, type SyncOpResult } from '@kept/shared';
 import Dexie from 'dexie';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeIdb, makeDexieStore } from '@/test/dexie';
@@ -93,9 +93,14 @@ describe('DexieStore', () => {
     expect(await s.meta('printPending')).toEqual([CABLE]);
   });
 
-  it('a thing captured with a pre-printed label never joins "Print pending labels" (#765)', async () => {
+  it('a thing captured with a pre-printed label joins "Print pending labels" only when it didn\'t get it (#765)', async () => {
     const s = makeDexieStore();
-    const capture = async (id: string, claimCode: string, shortCode: string) => {
+    const capture = async (
+      id: string,
+      claimCode: string,
+      shortCode: string,
+      answer: Pick<SyncOpResult, 'outcome' | 'reason'> = { outcome: 'applied' },
+    ) => {
       const key = `cap:${id}`;
       await s.enqueue(
         {
@@ -111,7 +116,7 @@ describe('DexieStore', () => {
       await s.settle({
         clientId: id,
         idempotencyKey: key,
-        outcome: 'applied',
+        ...answer,
         entity: { type: 'thing', id, shortCode },
       });
     };
@@ -121,6 +126,13 @@ describe('DexieStore', () => {
     const own = newId();
     await capture(own, 'BQNK4Y', '7KQ4MB');
     expect(await s.meta('printPending')).toEqual([own]);
+    // Another phone claimed it first: the same, and the Inbox says so.
+    const lost = newId();
+    await capture(lost, 'BQNK4Z', '7KQ4MC', {
+      outcome: 'needs_review',
+      reason: 'already_claimed',
+    });
+    expect(await s.meta('printPending')).toEqual([own, lost]);
   });
 
   it('a v2 copy, whose terms v3 rebuilt in place, now starts over at v6', async () => {
