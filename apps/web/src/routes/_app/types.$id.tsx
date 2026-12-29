@@ -3,6 +3,7 @@
  * thing's type, a search result). The same editor as Account settings → Types; `?account=` says
  * which account's copy of the tree it sits in (yours by default).
  */
+import { SURFACE_FILTER_KEYS } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import * as z from 'zod/mini';
@@ -11,16 +12,17 @@ import { ErrorState, LoadingRows, Page } from '@/components/page';
 import { useAccountTypes, useRequestedAccountScope } from '@/components/registries/api';
 import { TypeEditor } from '@/components/registries/type-editor';
 import { useTypeName } from '@/components/things/names';
+import { listSearch } from '@/lib/url-state';
 
 export const Route = createFileRoute('/_app/types/$id')({
-  validateSearch: z.catch(z.object({ account: z.optional(z.string()) }), {}),
+  validateSearch: listSearch(SURFACE_FILTER_KEYS.things, { account: z.optional(z.string()) }),
   component: TypePage,
 });
 
 function TypePage() {
   const { t } = useLingui();
   const { id } = Route.useParams();
-  const search = Route.useSearch();
+  const search = Route.useSearch() as { account?: string };
   const navigate = useNavigate();
   const scope = useRequestedAccountScope();
   const types = useAccountTypes(scope.accountId);

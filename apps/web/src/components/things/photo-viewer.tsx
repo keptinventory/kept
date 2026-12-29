@@ -1,10 +1,10 @@
 /**
- * A thing's photo full screen (#295), opened by tapping the header's photo. `React.lazy`
- * (./photos), so it loads only when someone opens it (D80); it's a precached chunk all the same,
- * so it opens offline, on the same image the header shows. Fitted to the screen (a tall photo
- * whole, top to bottom, #183), or its full size to pan around, centred, after Zoom in or a
- * double-click; zoomed in, the photo takes focus and the arrow keys scroll it. A pinch on a phone
- * is the browser's own zoom.
+ * A photo full screen (#295), opened by tapping a thing's header photo, a place's cover or an
+ * Inbox draft's photo. `React.lazy` (./photos), so it loads only when someone opens it (D80);
+ * it's a precached chunk all the same, so it opens offline, on the same image the header shows.
+ * Fitted to the screen (a tall photo whole, top to bottom, #183), or its full size to pan around,
+ * centred, after Zoom in or a double-click; zoomed in, the photo takes focus and the arrow keys
+ * scroll it. A pinch on a phone is the browser's own zoom.
  * The header's moves step through the photos, and Escape or Back (CloseOnBack) close it.
  */
 import { useLingui } from '@lingui/react/macro';
@@ -15,12 +15,11 @@ import {
   ModalOverlay,
   Modal as ModalPrimitive,
 } from 'react-aria-components';
-import type { AttachmentView } from '@/api/inventory/types';
 import { XIcon } from '@/components/icons';
 import { CloseOnBack } from '@/components/ui/close-on-back';
 import { useFormat } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { photoSrc, StepButtons, Unavailable, useSteps } from './photos';
+import { photoSrc, StepButtons, Unavailable, useSteps, type ViewerPhoto } from './photos';
 
 export default function PhotoViewer({
   photos,
@@ -28,12 +27,17 @@ export default function PhotoViewer({
   go,
   rtl,
   onClose,
+  onLoaded,
+  onFailed,
 }: {
-  photos: AttachmentView[];
+  photos: ViewerPhoto[];
   index: number;
   go: (delta: number) => void;
   rtl: boolean;
   onClose: () => void;
+  onLoaded?: (index: number) => void;
+  /** The photo at this index didn't load: its link may have expired. */
+  onFailed?: (index: number) => void;
 }) {
   const { t } = useLingui();
   const fmt = useFormat();
@@ -61,7 +65,7 @@ export default function PhotoViewer({
     el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
     el.focus({ preventScroll: true });
   }, [zoomed, rtl]);
-  const src = photoSrc(photos[index] as AttachmentView);
+  const src = photoSrc(photos[index] as ViewerPhoto);
   const label = t`Photo ${fmt.num(index + 1)} of ${fmt.num(photos.length)}`;
   const control =
     'grid size-11 cursor-pointer place-items-center rounded-full bg-black/45 text-white outline-none focus-visible:outline-2 focus-visible:outline-info data-focus-visible:outline-2 data-focus-visible:outline-info';
@@ -100,6 +104,8 @@ export default function PhotoViewer({
               <img
                 src={src}
                 alt={label}
+                onLoad={() => onLoaded?.(index)}
+                onError={() => onFailed?.(index)}
                 // Fitted, the photo takes the stage's own box: as a grid item its height grew with
                 // a tall photo's width, and only its top showed (#183).
                 className={

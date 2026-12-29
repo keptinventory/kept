@@ -4,7 +4,7 @@
  * what the picker reads of a location.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { type ReactNode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StoredThing } from '@/api/inventory/mock/db';
@@ -35,8 +35,10 @@ async function renderPicker(
   state.inventory.things.push(...add(box, state));
   vi.stubGlobal('fetch', vi.fn(wrap(createMockApi(state).fetch as Fetch)));
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { user } = await renderUI(<QueryClientProvider client={qc}>{picker}</QueryClientProvider>);
-  return { state, user };
+  const { user, unmount } = await renderUI(
+    <QueryClientProvider client={qc}>{picker}</QueryClientProvider>,
+  );
+  return { state, user, unmount };
 }
 
 async function renderForm(
@@ -224,5 +226,155 @@ describe('the single Move’s picker', () => {
       /Hallway closet › Untitled/,
     );
     expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
+  });
+
+  it('lists the location as its tree, each box under its place, and by path once you search', async () => {
+    const { user } = await renderPicker(picker(vi.fn()), (box) => [
+      ...pouch(box),
+      {
+        ...box,
+        id: newId(5),
+        shortCode: null,
+        name: 'Biscuit tin',
+        placeId: INV_IDS.place.deskDrawer,
+      },
+    ]);
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.click(box);
+    const padding = (option: HTMLElement) =>
+      option.querySelector<HTMLElement>('[data-slot=where]')?.style.paddingInlineStart ?? '';
+    const indent = (name: RegExp) =>
+      Number.parseFloat(padding(screen.getByRole('option', { name })));
+    await screen.findByRole('option', { name: /^Office/ });
+    // Each level further in: a room, a spot in it, a box in that; and a box inside a box.
+    expect(indent(/^Desk drawer/)).toBeGreaterThan(indent(/^Office/));
+    expect(indent(/^Biscuit tin/)).toBeGreaterThan(indent(/^Desk drawer/));
+    expect(indent(/^Box 3/)).toBeGreaterThan(indent(/^Hallway closet/));
+    expect(indent(/^Pouch/)).toBeGreaterThan(indent(/^Box 3/));
+    const names = screen.getAllByRole('option').map((o) => o.textContent ?? '');
+    const at = (name: string) => names.findIndex((n) => n.startsWith(name));
+    expect(at('Biscuit tin')).toBe(at('Desk drawer') + 1);
+    expect(at('Pouch')).toBe(at('Box 3') + 1);
+    // The indent says it on screen; a screen reader still hears the path.
+    const path = () => screen.getByText('Hallway closet › Box 3');
+    expect(path()).toHaveClass('sr-only');
+
+    await user.type(box, 'Pouch');
+    await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1));
+    expect(path()).not.toHaveClass('sr-only');
+    expect(padding(screen.getByRole('option'))).toBe('');
+
+    await user.clear(box);
+    await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(names.length));
+    expect(path()).toHaveClass('sr-only');
+  });
+
+  // In the tree a box comes before the rooms after its own, and Enter takes the first match.
+  it('takes the room on Enter, not a box in an earlier room whose name starts the same', async () => {
+    for (const name of ['Kitchen stuff', 'Kitchen']) {
+      const onChange = vi.fn();
+      const { user, unmount } = await renderPicker(picker(onChange), (box) => [
+        { ...box, id: newId(6), shortCode: null, name, placeId: INV_IDS.place.hallwayCloset },
+      ]);
+      const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+      await vi.waitFor(() => expect(box).toBeEnabled());
+      await user.click(box);
+      await user.keyboard('kit');
+      await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2));
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenLastCalledWith({
+        locationId: IDS.home,
+        target: { placeId: INV_IDS.place.kitchen },
+      });
+      unmount();
+    }
+  });
+
+  // A search puts places first, so a box is no longer under its own: its path has to say where it
+  // is, even when the search leaves every row in.
+  it('says each match’s path while you search, even when everything matches', async () => {
+    const { user } = await renderPicker(
+      <WherePicker
+        value={{ locationId: IDS.garage, target: { placeId: '' } }}
+        onChange={vi.fn()}
+        allowOtherLocations={false}
+      />,
+      (box) => [
+        {
+          ...box,
+          id: newId(8),
+          shortCode: null,
+          locationId: IDS.garage,
+          placeId: INV_IDS.place.shelves,
+          name: 'Lights',
+        },
+      ],
+    );
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.click(box);
+    const all = (await screen.findAllByRole('option')).length;
+    expect(all).toBeGreaterThan(2);
+    const where = () => {
+      const option = screen.getByRole('option', { name: /^Lights/ });
+      return {
+        indent: option.querySelector<HTMLElement>('[data-slot=where]')?.style.paddingInlineStart,
+        path: within(option).getByText('Shelves'),
+      };
+    };
+    expect(where().indent).not.toBe('');
+    await user.type(box, 'l');
+    await vi.waitFor(() => expect(where().indent).toBe(''));
+    expect(screen.getAllByRole('option')).toHaveLength(all);
+    expect(where().path).not.toHaveClass('sr-only');
+  });
+
+  it('waits for every page of boxes before it opens', async () => {
+    let answer = () => {};
+    const second = new Promise<void>((done) => {
+      answer = done;
+    });
+    const twoPages =
+      (fetch: Fetch): Fetch =>
+      async (input, init) => {
+        const url = new URL(
+          input instanceof Request ? input.url : String(input),
+          'http://kept.test',
+        );
+        if (!url.pathname.endsWith('/things') || url.searchParams.get('container') !== '1')
+          return fetch(input, init);
+        if (url.searchParams.get('cursor')) {
+          await second;
+          return Response.json({ items: [], next_cursor: null });
+        }
+        const page = (await (await fetch(input, init)).json()) as object;
+        return Response.json({ ...page, next_cursor: 'more' });
+      };
+    await renderPicker(picker(vi.fn()), pouch, twoPages);
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    const asked = () =>
+      vi
+        .mocked(fetch)
+        .mock.calls.some(([input]) =>
+          String(input instanceof Request ? input.url : input).includes('cursor=more'),
+        );
+    await vi.waitFor(() => expect(asked()).toBe(true));
+    expect(box).toBeDisabled();
+    answer();
+    await vi.waitFor(() => expect(box).toBeEnabled());
+  });
+
+  it('says the path of a box whose own box is not listed, even in the tree', async () => {
+    const inPouch = (box: StoredThing) => [
+      ...pouch(box),
+      { ...box, id: newId(7), shortCode: null, name: 'Tin', placeId: null, containerId: newId(1) },
+    ];
+    const { user } = await renderPicker(picker(vi.fn()), inPouch, neverEnds(newId(1)));
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.click(box);
+    await screen.findByRole('option', { name: /^Tin/ });
+    expect(screen.getByText('Hallway closet › Box 3 › Pouch')).not.toHaveClass('sr-only');
   });
 });

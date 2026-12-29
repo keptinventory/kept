@@ -225,6 +225,24 @@ describe('saved views', () => {
     await waitFor(() => expect(articles().every((a) => a.includes('Alfred'))).toBe(true));
   });
 
+  // The second time, the views are already read: the default view changes the address before the
+  // router has put the page the link opened at its top.
+  it('opens at the top of the page with the default view, the second time too', async () => {
+    const state = withView({}, { activity: { defaultViewId: 'v-alfred', pinned: [] } });
+    const { router } = await renderApp('/activity', { state });
+    const opened = () =>
+      waitFor(() => expect(router.state.location.search).toMatchObject({ saved: 'v-alfred' }));
+    await opened();
+    await router.navigate({ to: '/' });
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'Activity' })).toBeNull());
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    await router.navigate({ to: '/activity' });
+    await opened();
+    await feed();
+    await waitFor(() => expect(scrollTo).toHaveBeenCalled());
+    scrollTo.mockRestore();
+  });
+
   it('a link with filters wins over the default view', async () => {
     const state = withView({}, { activity: { defaultViewId: 'v-alfred', pinned: [] } });
     const { router } = await renderApp('/activity?f.kind=%5B%22place%22%5D', { state });
