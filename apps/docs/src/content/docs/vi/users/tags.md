@@ -17,7 +17,8 @@ là đồ vật); các vị trí, tài liệu và con người thì không.
 - **Thêm một đồ vật:** trường **Thẻ** trong **Thêm một đồ vật**.
 - **Chụp:** **Thêm thẻ** dưới tên. Các thẻ vẫn giữ nguyên cho các bức ảnh tiếp theo, giống như vị trí.
 - **Nhiều cùng lúc:** **Chọn** trong nội dung của một vị trí, trang của một thẻ hoặc Hộp thư đến, sau đó
-  **Thêm thẻ…** hoặc **Xóa thẻ…**. Các thẻ khác giữ nguyên.
+  **Thêm thẻ…** hoặc **Xóa thẻ…**. Các thẻ khác giữ nguyên. Trong một vị trí hoặc trên trang của
+  một thẻ, nhấp hoặc chạm vào bất kỳ đâu trên một hàng để đánh dấu hàng đó.
 - **Chế độ bảng tính:** cột **Thẻ** và **Thẻ…** cho một lựa chọn.
 
 Mọi thay đổi đều có **Hoàn tác**.

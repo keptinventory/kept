@@ -17,7 +17,8 @@ are things); places, documents and people don't.
 - **Adding a thing:** the **Tags** field in **Add a thing**.
 - **Capture:** **Add tags** under the name. The tags stay for the next photos, as the place does.
 - **Many at once:** **Select** in a place's contents, a tag's page or the Inbox, then
-  **Add tags…** or **Remove tags…**. Other tags stay as they are.
+  **Add tags…** or **Remove tags…**. Other tags stay as they are. In a place or on a tag's page, a
+  click or a tap anywhere on a row ticks it.
 - **Spreadsheet view:** the **Tags** column and **Tags…** for a selection.
 
 Every change has **Undo**.

@@ -21,7 +21,7 @@ export default function LucideByName({
   className?: string;
   strokeWidth?: number | string;
 }) {
-  const standIn = () => (fallback === undefined ? <Box {...props} aria-hidden /> : fallback);
+  const standIn = () => (fallback === undefined ? <Box {...props} aria-hidden /> : <>{fallback}</>);
   if (!known.has(name)) return standIn();
   return <DynamicIcon name={name as IconName} {...props} aria-hidden fallback={standIn} />;
 }

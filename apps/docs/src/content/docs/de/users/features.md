@@ -27,9 +27,10 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
 - **[Maße](/de/users/locations/#maße-passt-es-hier-hinein)**: Maße für Gegenstände und Orte, Fächer mit Maßen aus ihrem Möbel und
   eine klare Antwort beim Verschieben: **Passt** oder **4 cm zu breit**. Geräte werden mit ihrem
   Serverschrank verglichen; die Karte zeichnet Gegenstände in ihrer Größe.
-- **[Gegenstände](/de/users/things/)**: Typen, benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein
-  Papierkorb, aus dem du wiederherstellst. **Details** zeigt nur die Felder, die einen
-  Wert haben; wer bearbeiten kann, sieht **Größe** weiterhin, um sie anzugeben.
+- **[Gegenstände](/de/users/things/)**: Typen (jeder listet seine Gegenstände auf),
+  benutzerdefinierte Felder, Mengen, Zustand, ein Archiv und ein Papierkorb, aus dem du
+  wiederherstellst. **Details** zeigt nur die Felder, die einen Wert haben; wer bearbeiten kann,
+  sieht **Größe** weiterhin, um sie anzugeben.
 - **[Notizen in Markdown](/de/users/things/#notizen)**: Überschriften, Listen, Tabellen und Links in den
   Notizen eines Gegenstands, mit **Vorschau** beim Schreiben; das Markdown aus Homebox kommt an, wie es war.
 - **[Verschieben per Scan](/de/users/everyday-use/#gegenstände-verschieben)**: in **Verschieben** liest **Etikett scannen** das

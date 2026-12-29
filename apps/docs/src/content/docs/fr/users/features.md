@@ -28,9 +28,9 @@ un lieu les active dans **Paramètres du lieu → Ce que vous suivez**
   compartiments dimensionnés d’après leur meuble, et une réponse claire quand vous déplacez quelque
   chose : **Ça rentre**, ou **Trop large de 4 cm**. Le matériel est comparé à sa baie ; la carte
   dessine les objets à leur taille.
-- **[Objets](/fr/users/things/)** : types, champs personnalisés, quantités, état, une archive et une
-  corbeille dont vous restaurez. **Détails** n'affiche que les champs qui ont une
-  valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
+- **[Objets](/fr/users/things/)** : types (chacun liste ses objets), champs personnalisés,
+  quantités, état, une archive et une corbeille dont vous restaurez. **Détails** n'affiche que les
+  champs qui ont une valeur ; qui peut modifier voit toujours **Taille**, pour l'ajouter.
 - **[Notes en Markdown](/fr/users/things/#notes)** : titres, listes, tableaux et liens dans les notes
   d'un objet, avec **Aperçu** pendant la saisie ; le Markdown de Homebox arrive tel quel.
 - **[Déplacer en scannant](/fr/users/everyday-use/#déplacer-des-objets)** : dans **Déplacer**, **Scannez une étiquette**

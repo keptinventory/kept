@@ -37,7 +37,7 @@ Một đồ vật được chụp khi chưa có tên mang nhãn **Bản nháp**:
 ### Hoàn tất một lần chụp trong Hộp thư đến
 
 1. **Mở Hộp thư đến**: thẻ sau **Chụp** trên điện thoại, hoặc **Hộp thư đến** ở thanh bên. Lọc **Bản nháp** chỉ hiện các lần chụp đang đợi ở đó.
-2. **Chọn nó.** Trên máy tính, chọn nó trong danh sách và nó mở ra bên cạnh. Trên điện thoại, mỗi lần chụp là một thẻ trong danh sách.
+2. **Chọn nó.** Trên máy tính, chọn nó trong danh sách và nó mở ra bên cạnh. Trên điện thoại, mỗi lần chụp là một thẻ trong danh sách. Trên máy tính, ảnh của bản nháp hiện lớn; chạm vào ảnh, ở đó hoặc trên điện thoại, để xem toàn màn hình.
 3. **Kiểm tra các trường.** Bản nháp chưa có tên hiện là **Đồ vật không tên**: **Sửa**, gõ tên, rồi **Lưu**. Các giá trị AI đọc được nhưng không tự điền sẽ chờ dưới dạng gợi ý: **Xác nhận** hoặc **Từ chối** từng cái. **Di chuyển** và **Đặt loại** sửa vị trí và loại của nó; trên điện thoại, chúng và **Hủy bỏ** nằm trong **Thêm**.
 4. **Chấp nhận** hoặc **Hủy bỏ**. **Chấp nhận** hoàn tất nó, khi nó đã có tên và mọi gợi ý đã được xác nhận hoặc từ chối; **Lưu** sau **Sửa** cũng hoàn tất nó. **Hủy bỏ** chuyển nó vào thùng rác cùng các ảnh, nơi có thể khôi phục trong 30 ngày.
 
@@ -65,7 +65,7 @@ Chi tiết đầy đủ: [tìm kiếm](/vi/users/search/).
 ## Di chuyển đồ vật
 
 - **Di chuyển** trên một đồ vật chọn chỗ hoặc hộp mới. Di chuyển vào địa điểm khác mà bạn thuộc về sẽ cảnh báo ai sẽ mất quyền nhìn thấy nó.
-- **Di chuyển** trên một đồ vật, hoặc trên nhiều đồ vật bằng **Chọn**, đưa ra mọi hộp, kể cả hộp nằm trong hộp khác. Ở một địa điểm có hơn 2.000 hộp, nó ghi **Danh sách không hiển thị hết các hộp. Tìm theo tên để thấy các hộp còn lại.**
+- **Di chuyển** trên một đồ vật, hoặc trên nhiều đồ vật bằng **Chọn**, đưa ra mọi hộp, kể cả hộp nằm trong hộp khác. Ở một địa điểm có hơn 2.000 hộp, nó ghi **Danh sách không hiển thị hết các hộp. Tìm theo tên để thấy các hộp còn lại.** Danh sách là cây của địa điểm, mỗi hộp nằm dưới vị trí của nó; khi bạn gõ, mỗi kết quả cho biết nó ở đâu.
 - Trong **Di chuyển**, dấu × ở **Địa điểm** hoặc **Phòng, vị trí hoặc hộp** xóa trường và mở danh sách, nên các chữ bạn gõ tiếp sẽ tìm cái mới; xóa **Địa điểm** cũng xóa vị trí. **Quét một nhãn** cạnh vị trí đọc nhãn của một vị trí hoặc hộp vào đó, và **Di chuyển đến đây** sẵn sàng: quét hộp, **Di chuyển**, quét kệ, **Di chuyển đến đây**. Nhãn ở địa điểm khác bị từ chối cho đến khi bạn chọn địa điểm đó, hoặc xóa **Địa điểm** trước.
 - **Khay**: **Cầm theo** vài đồ vật (từ menu của chúng, hoặc bằng cách quét), sau đó mở đích đến và **Di chuyển đến đây**, hoặc **Quét đích đến**. Khay ở cùng bạn khi ngoại tuyến.
 - **Kiểm tra hộp** trên một hộp: tích những gì có mặt (với số đếm "tìm thấy 4 của 6"), thêm **Tìm thấy thứ khác**, và bất cứ thứ gì còn chưa tích trở thành *không ở đây*.

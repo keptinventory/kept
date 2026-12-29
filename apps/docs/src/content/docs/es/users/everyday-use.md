@@ -64,7 +64,8 @@ de **Inicio** y de **Perspectivas** lo dejan fuera, y la búsqueda lo muestra co
 1. **Abre la bandeja de entrada**: la pestaña después de **Capturar** en el teléfono, o **Bandeja
    de entrada** en la barra lateral. **Borradores** muestra solo las capturas que esperan ahí.
 2. **Elígelo.** En una computadora, elígelo en la lista y se abre al lado. En el teléfono, cada
-   captura es una tarjeta de la lista.
+   captura es una tarjeta de la lista. En una computadora, la foto de un borrador se ve grande;
+   tócala, ahí o en el teléfono, para verla a pantalla completa.
 3. **Revisa sus campos.** Un borrador sin nombre aparece como **Objeto sin nombre**: **Editar**,
    escribe el nombre y luego **Guardar**. Los valores que la IA leyó pero no completó esperan como
    sugerencias: **Confirmar** o **Rechazar** cada uno. **Mover** y **Definir tipo** corrigen su
@@ -118,7 +119,7 @@ computadora, ⌘K o Ctrl+K abre el mismo buscar desde cualquier lugar.
 
 - **Mover** en un objeto selecciona el nuevo lugar o caja. Al moverlo a otra ubicación a la que
   perteneces, avisa quién perderá de vista eso.
-- **Mover** en un objeto, o en varios con **Seleccionar**, ofrece todas las cajas, también una caja dentro de otra. En una ubicación con más de 2.000 cajas dice **No aparecen todas las cajas. Busca por nombre para encontrar las demás.**
+- **Mover** en un objeto, o en varios con **Seleccionar**, ofrece todas las cajas, también una caja dentro de otra. En una ubicación con más de 2.000 cajas dice **No aparecen todas las cajas. Busca por nombre para encontrar las demás.** La lista es el árbol de la ubicación, cada caja debajo de su lugar; en cuanto escribes, cada resultado dice dónde está.
 - En **Mover**, la × de **Ubicación** o de **Sala, lugar o caja** vacía el campo y abre su lista, así que las siguientes letras que escribas buscan el nuevo; vaciar **Ubicación** vacía también el lugar. **Escanear una etiqueta** junto al lugar lee la etiqueta de un lugar o una caja y la pone ahí, y **Mover aquí** queda listo: escanea la caja, **Mover**, escanea el estante, **Mover aquí**. Una etiqueta de otra ubicación se rechaza hasta que eliges esa ubicación o vacías antes **Ubicación**.
 - **La bandeja**: **Recoger** varios objetos (desde su menú o al escanear), luego abre el destino
   y **Mover aquí**, o **Escanear destino**. La bandeja permanece contigo sin conexión.

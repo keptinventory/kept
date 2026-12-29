@@ -27,12 +27,13 @@ modo.
   stessi limiti e messaggi. Possono farlo proprietari, amministratori e membri; la pagina di chi
   visualizza non accetta nulla, e **Aggiungi una foto** e **Aggiungi un file** restano per la
   tastiera.
-- **Una foto a tutto schermo:** tocca la foto in alto nella pagina di un oggetto. Si apre adattata
-  allo schermo, tutta la foto, per quanto alta o larga. Scorri, usa i tasti freccia oppure
-  **Foto precedente** e **Foto successiva** per passare tra le foto. **+** (Ingrandisci) oppure un
-  doppio clic mostra la foto nella dimensione originale, per spostarsi; **−** (Riduci) la riadatta
-  allo schermo. Su un telefono un pizzico usa lo zoom del browser. **×** (Chiudi), Escape o Indietro
-  la chiudono e la pagina resta sulla foto lasciata. Una foto già sulla pagina si apre anche offline.
+- **Una foto a tutto schermo:** tocca la foto in alto nella pagina di un oggetto, o quella di una
+  bozza in In arrivo. Si apre adattata allo schermo, tutta la foto, per quanto alta o larga. Scorri,
+  usa i tasti freccia oppure **Foto precedente** e **Foto successiva** per passare tra le foto.
+  **+** (Ingrandisci) oppure un doppio clic mostra la foto nella dimensione originale, per
+  spostarsi; **−** (Riduci) la riadatta allo schermo. Su un telefono un pizzico usa lo zoom del
+  browser. **×** (Chiudi), Escape o Indietro la chiudono e la pagina resta sulla foto lasciata. Una
+  foto già sulla pagina si apre anche offline.
 - **La copertina e l'ordine:** **Modifica le foto**, sotto la foto, elenca le foto dell'oggetto in
   ordine. La prima è la **Copertina**, mostrata negli elenchi e in cima alla pagina. **Rendi
   copertina** mette una foto per prima; trascina una foto su un'altra, o usa le frecce accanto a

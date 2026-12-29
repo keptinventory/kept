@@ -63,6 +63,7 @@ msgstr "„{clash}” jest już polem tego typu, jego typu nadrzędnego albo typ
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "„{typed}” nie jest jeszcze zapisane. Wybierz z listy albo wyczyść pole."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "„{value}” nie jest już dostępną opcją. Usuń ją, aby zapisać."
@@ -1900,6 +1901,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {Jeszcze # przedmiot policzono w jego miejscu, ale nie narysowano.} few {Jeszcze # przedmioty policzono w ich miejscach, ale nie narysowano.} many {Jeszcze # przedmiotów policzono w ich miejscach, ale nie narysowano.} other {Jeszcze # przedmiotu policzono w ich miejscach, ale nie narysowano.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {jeszcze #} few {jeszcze #} many {jeszcze #} other {jeszcze #}}"
 
@@ -9932,6 +9934,7 @@ msgstr "Dysk"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19983,7 +19986,12 @@ msgstr "Nic nie zaimportowano"
 msgid "Nothing was imported, and no location was made."
 msgstr "Nic nie zaimportowano i nie utworzono żadnej lokalizacji."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Nic nie oznaczono jako wydrukowane. Te etykiety nadal możesz wydrukować w sekcji Etykiety."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Jeszcze nic"
 
@@ -20825,6 +20833,10 @@ msgstr "Otwórz na mapie"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Otwórz w Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Otwórz w wyszukiwarce"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21843,9 +21855,11 @@ msgstr "Telefon"
 msgid "Photo"
 msgstr "Zdjęcie"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22578,6 +22592,10 @@ msgstr "Rozmiary stron do druku"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Drukuj oczekujące etykiety ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Ukryto przypomnienie o drukowaniu"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29551,6 +29569,10 @@ msgstr "Przedmioty zindeksowane do wyszukiwania"
 msgid "Things moved"
 msgstr "Przeniesione przedmioty"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Przedmioty tego typu"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Przedmioty pojawią się tutaj, gdy zostanie zapisany ich zakup u tego sprzedawcy."
@@ -29558,6 +29580,10 @@ msgstr "Przedmioty pojawią się tutaj, gdy zostanie zapisany ich zakup u tego s
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Przedmioty pojawią się tutaj, gdy ustawisz ich markę."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Przedmioty pojawią się tutaj, gdy ustawisz ich typ."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -29949,6 +29975,7 @@ msgstr "Przeniesienie do lokalizacji „{target}”"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "To wymaga bezpiecznego połączenia (HTTPS) z Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "To pole nie może być puste."
@@ -31000,6 +31027,7 @@ msgstr "Cofnięto zmianę: {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

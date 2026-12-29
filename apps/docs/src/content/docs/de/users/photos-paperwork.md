@@ -26,12 +26,14 @@ die Handbücher eines Zimmers werden gleich benannt.
   Namen, wie bei **Datei hinzufügen**. Es gelten dieselben Grenzen und Meldungen. Eigentümer,
   Admins und Mitglieder können das; die Seite eines Betrachters nimmt nichts an, und
   **Foto hinzufügen** und **Datei hinzufügen** bleiben für die Tastatur.
-- **Ein Foto im Vollbild:** tippe auf das Foto oben auf der Seite eines Gegenstands. Es passt sich dem Bildschirm an,
-  das gesamte Foto jedoch hoch oder breit. Wische, benutze die Pfeiltasten, oder
-  **Vorheriges Foto** und **Nächstes Foto** blättern durch seine Fotos. **+** (Hereinzoomen) oder ein Doppelklick
-  zeigt das Foto in voller Größe, um herumzuschwenken; **−** (Herauszoomen) passt es erneut an den Bildschirm an.
-  Auf einem Telefon verwendet ein Zweifinger-Geste den eigenen Zoom des Browsers. **×** (Schließen), Escape oder Zurück schließen es, und die
-  Seite bleibt auf dem Foto, das du verlassen hast. Ein Foto, das bereits auf der Seite ist, kann auch offline geöffnet werden.
+- **Ein Foto im Vollbild:** tippe auf das Foto oben auf der Seite eines Gegenstands oder auf das
+  eines Entwurfs im Eingang. Es passt sich dem Bildschirm an, das gesamte Foto jedoch hoch oder
+  breit. Wische, benutze die Pfeiltasten, oder **Vorheriges Foto** und **Nächstes Foto** blättern
+  durch seine Fotos. **+** (Hereinzoomen) oder ein Doppelklick zeigt das Foto in voller Größe, um
+  herumzuschwenken; **−** (Herauszoomen) passt es erneut an den Bildschirm an. Auf einem Telefon
+  verwendet ein Zweifinger-Geste den eigenen Zoom des Browsers. **×** (Schließen), Escape oder
+  Zurück schließen es, und die Seite bleibt auf dem Foto, das du verlassen hast. Ein Foto, das
+  bereits auf der Seite ist, kann auch offline geöffnet werden.
 - **Titelbild und Reihenfolge:** **Fotos bearbeiten** unter dem Foto zeigt die Fotos des Gegenstands
   in ihrer Reihenfolge. Das erste ist das **Titelbild**, in Listen und oben auf der Seite. **Zum
   Titelbild machen** stellt ein Foto an den Anfang; zieh ein Foto auf ein anderes oder nutze die

@@ -27,13 +27,14 @@ i instrukcje w pomieszczeniu nazywasz tak samo.
   plik**. Obowiązują te same limity i komunikaty. Mogą to robić właściciele, administratorzy i
   członkowie; strona przeglądającego nie przyjmuje upuszczonych plików, a **Dodaj zdjęcie** i
   **Dodaj plik** pozostają dla klawiatury.
-- **Zdjęcie na pełnym ekranie:** stuknij zdjęcie na górze strony przedmiotu. Otwiera się
-  dopasowane do ekranu, całe, niezależnie od tego, jak jest wysokie czy szerokie. Przesunięcie
-  palcem, klawisze strzałek albo **Poprzednie zdjęcie** i **Następne zdjęcie** przechodzą między
-  zdjęciami. **+** (Powiększ) albo dwuklik pokazuje zdjęcie w pełnym rozmiarze, żeby je przesuwać;
-  **−** (Pomniejsz) znowu dopasowuje je do ekranu. W telefonie gest szczypania używa powiększenia
-  samej przeglądarki. **×** (Zamknij), Escape albo Wstecz zamyka podgląd, a strona zostaje na
-  ostatnio oglądanym zdjęciu. Zdjęcie, które już jest na stronie, otwiera się też bez internetu.
+- **Zdjęcie na pełnym ekranie:** stuknij zdjęcie na górze strony przedmiotu albo zdjęcie szkicu w
+  Odebranych. Otwiera się dopasowane do ekranu, całe, niezależnie od tego, jak jest wysokie czy
+  szerokie. Przesunięcie palcem, klawisze strzałek albo **Poprzednie zdjęcie** i **Następne
+  zdjęcie** przechodzą między zdjęciami. **+** (Powiększ) albo dwuklik pokazuje zdjęcie w pełnym
+  rozmiarze, żeby je przesuwać; **−** (Pomniejsz) znowu dopasowuje je do ekranu. W telefonie gest
+  szczypania używa powiększenia samej przeglądarki. **×** (Zamknij), Escape albo Wstecz zamyka
+  podgląd, a strona zostaje na ostatnio oglądanym zdjęciu. Zdjęcie, które już jest na stronie,
+  otwiera się też bez internetu.
 - **Zdjęcie główne i kolejność:** **Edytuj zdjęcia**, pod zdjęciem, wypisuje zdjęcia przedmiotu po
   kolei. Pierwsze to **Zdjęcie główne**, pokazywane na listach i na górze strony. **Ustaw jako
   główne** przesuwa zdjęcie na początek; przeciągnij zdjęcie na inne albo użyj strzałek obok

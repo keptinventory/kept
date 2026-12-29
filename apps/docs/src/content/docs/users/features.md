@@ -29,8 +29,8 @@ a location turns them on in **Location settings → What to track**
 - **[Sizes](/users/locations/#sizes-does-it-fit-here)**: a size on things and places, compartments
   sized from their furniture, and a plain answer when you move something: **Fits**, or **Too wide
   by 4 cm**. Rack gear is checked against its rack; the map draws things at their size.
-- **[Things](/users/things/)**: types, custom fields, quantities, condition, an archive, and a
-  trash you restore from. **Details** shows only the fields that have a value;
+- **[Things](/users/things/)**: types (each lists its things), custom fields, quantities, condition,
+  an archive, and a trash you restore from. **Details** shows only the fields that have a value;
   anyone who can edit still sees **Size**, to add one.
 - **[Notes in Markdown](/users/things/#notes)**: headings, lists, tables and links in a thing's
   notes, with **Preview** while you write; Homebox's Markdown comes in as it was.

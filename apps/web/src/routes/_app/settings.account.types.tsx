@@ -3,6 +3,7 @@
  * selected type on the right (`?type=`). On a phone the tree is the page, and choosing a type
  * shows its editor with a way back to the tree.
  */
+import { SURFACE_FILTER_KEYS } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -14,12 +15,24 @@ import { NewTypeSheet } from '@/components/registries/new-type-sheet';
 import { TypeEditor } from '@/components/registries/type-editor';
 import { TypeTree } from '@/components/registries/type-tree';
 import { Button } from '@/components/ui/button';
-import { listSearch } from '@/lib/url-state';
+import { listSearch, text } from '@/lib/url-state';
 
 export const Route = createFileRoute('/_app/settings/account/types')({
-  validateSearch: listSearch([], { type: z.optional(z.string()) }),
+  // `find` searches the tree; `q` and the filters are the open type's list of things.
+  validateSearch: listSearch(SURFACE_FILTER_KEYS.things, {
+    type: z.optional(z.string()),
+    find: text,
+  }),
   component: TypesTab,
 });
+
+/** The search for a type: the account and the tree's search stay, the last type's list goes. */
+const forType = (id: string | null) =>
+  ((prev: { account?: string; find?: string }) => ({
+    account: prev.account,
+    find: prev.find,
+    type: id ?? undefined,
+  })) as never;
 
 function TypesTab() {
   const { t } = useLingui();
@@ -33,10 +46,7 @@ function TypesTab() {
   const select = (id: string | null) =>
     void navigate({
       to: '.',
-      search: ((prev: Record<string, unknown>) => ({
-        ...prev,
-        type: id ?? undefined,
-      })) as never,
+      search: forType(id),
     });
 
   if (scope.isPending || types.isPending) return <LoadingRows rows={4} label={t`Loading types`} />;
@@ -50,7 +60,7 @@ function TypesTab() {
           selectedId={selected}
           linkFor={(id) => ({
             to: '.',
-            search: ((prev: Record<string, unknown>) => ({ ...prev, type: id })) as never,
+            search: forType(id),
           })}
           footer={
             scope.canManage ? (
@@ -71,7 +81,7 @@ function TypesTab() {
         <div className="grid min-w-0 gap-3 rounded-[10px] border border-line bg-surface p-3.5 md:p-5">
           <Link
             to="."
-            search={((prev: Record<string, unknown>) => ({ ...prev, type: undefined })) as never}
+            search={forType(null)}
             className="inline-flex min-h-11 items-center gap-1 justify-self-start rounded-md pe-2 text-small font-semibold text-ink-2 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-info lg:hidden"
           >
             <ChevronStartIcon className="size-4" />

@@ -50,7 +50,9 @@ nagłówkiem pojawia się tylko wtedy, gdy jest coś do powiedzenia:
 - Nowe przedmioty pokazują **Czeka na ID**, dopóki serwer nie nada im krótkiego identyfikatora;
   etykiety dla nich można wydrukować, gdy już go dostaną (Etykiety proponują **Drukuj oczekujące
   etykiety**). Przedmiot, na który zamiast tego nakleisz wcześniej wydrukowaną etykietę, znika z tej
-  listy po zsynchronizowaniu jej przypisania.
+  listy po zsynchronizowaniu jej przypisania. **Ukryj** chowa przypomnienie, nie oznaczając niczego
+  jako wydrukowane; następny dodany przedmiot przywraca je dla tego przedmiotu. Lokalizacje, w
+  których Etykiety i kody QR są wyłączone, są pomijane.
 - **Na iPhonie kolejka przesuwa się tylko wtedy, gdy Kept jest otwarty**: wiersz mówi **Zostaw Kept
   otwarty do końca synchronizacji (12)**. Gdy znów jesteś online, zostaw Kept na chwilę otwarty na
   ekranie.

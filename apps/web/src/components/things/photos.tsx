@@ -23,8 +23,13 @@ import { UploadButton } from './upload';
 
 const PhotoViewer = lazy(() => import('./photo-viewer'));
 
+/** What showing a photo needs of it: an attachment, or an Inbox draft's photo. */
+export type ViewerPhoto = {
+  file: { thumbUrl: string | null; displayUrl?: string | null } | null;
+};
+
 /** The image the header and the full-screen view show: the display size, else the thumb. */
-export const photoSrc = (photo: AttachmentView): string | null =>
+export const photoSrc = (photo: ViewerPhoto): string | null =>
   photo.file?.displayUrl ?? photo.file?.thumbUrl ?? null;
 
 /**

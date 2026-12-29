@@ -16,9 +16,21 @@
  * With `selectionMode="multiple"` the list stays open while several are chosen, and choosing a row
  * again takes it off. Only a click, or Enter on a highlighted row, does that: Tab leaves the choices
  * as they are, and Enter after typing only ever adds (#820).
+ *
+ * On a phone, putting the keyboard away leaves the list open (#835): see KeptOpen and ListPopover.
  */
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
+import {
+  type FocusEvent,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   Button as ButtonPrimitive,
   ComboBox as ComboBoxPrimitive,
@@ -28,16 +40,22 @@ import {
   composeRenderProps,
   Group,
   Input,
+  InputContext,
   type InputProps,
   type Key,
   ListBox,
   ListBoxItem,
   type ListBoxItemProps,
+  OverlayTriggerStateContext,
   Popover,
+  PopoverContext,
+  type PopoverProps,
   useLocale,
+  useSlottedContext,
 } from 'react-aria-components';
 import { CheckIcon, ChevronDownIcon, XIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { visibleBox } from '@/lib/visual-viewport';
 import { Description, type FieldChrome, FieldError, inputClass, Label } from './field';
 
 export type ComboboxOption = {
@@ -81,10 +99,181 @@ export type ComboboxProps<T extends ComboboxOption, M extends SelectionMode = 's
     clearLabel?: string;
   };
 
-/** How long after a tap into the box a scroll counts as the keyboard coming up. */
-const KEYBOARD_SETTLES_MS = 700;
 /** A close this soon after a scroll was caused by it, not by a choice or Escape. */
 const CLOSED_BY_SCROLL_MS = 100;
+
+/** This long without a scroll, and the box is where it stays. */
+const AT_REST_MS = 100;
+
+/** What a box and its list both need to know, on a phone. */
+type Touches = {
+  /** The last tap was beside the box and its list. */
+  outside: boolean;
+  /** When something around the box last scrolled. */
+  scrolledAt: number;
+};
+
+/** Whether `target` is what the box sits in, a sheet say, and so no other control. */
+const isAround = (target: EventTarget | null, box: Element | null) =>
+  target instanceof Node && target.contains(box);
+
+const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
+
+/**
+ * Around the text box: keeps the list open when a phone's keyboard is put away (#835). iOS's ✓
+ * (Done), or the button Chrome has for it there, takes the focus from the box and gives it to
+ * nothing (in a sheet, React Aria then puts it on the sheet), and React Aria closes the list and
+ * drops what was typed on any loss of focus. That one blur is kept from React Aria until the box is really left: a tap outside the box and its list, the
+ * focus going to another control, Escape, or the list closing (a choice). Only for a box that holds
+ * a choice; free text is an answer already.
+ */
+function KeptOpen({
+  showsChoice,
+  touches,
+  children,
+}: {
+  showsChoice: boolean;
+  touches: RefObject<Touches>;
+  children: ReactNode;
+}) {
+  const isOpen = !!useContext(ComboBoxStateContext)?.isOpen;
+  // React Aria's own props for the input.
+  const context = useContext(InputContext);
+  const own = (context ?? {}) as InputProps;
+  /** The blur React Aria hasn't been told of. */
+  const kept = useRef<FocusEvent<HTMLInputElement> | null>(null);
+  const input = useRef<HTMLInputElement | null>(null);
+  const leave = useRef(() => {});
+  useEffect(() => {
+    leave.current = () => {
+      const blur = kept.current;
+      kept.current = null;
+      if (blur) own.onBlur?.(blur);
+    };
+  });
+  useEffect(() => {
+    if (!isOpen) {
+      leave.current();
+      return;
+    }
+    const isOutside = (target: EventTarget | null) =>
+      target instanceof Element &&
+      !input.current?.parentElement?.contains(target) &&
+      !target.closest('[data-slot="combobox-popover"]');
+    const onPointerDown = (e: PointerEvent) => {
+      touches.current.outside = isOutside(e.target);
+      if (touches.current.outside) leave.current();
+    };
+    const onFocusIn = (e: Event) => {
+      if (isOutside(e.target) && !isAround(e.target, input.current)) leave.current();
+    };
+    // The focus is on the sheet or on nothing, so neither the box nor the list hears Escape, and the
+    // sheet leaves it to the list on top. It closes the list here, and goes no further.
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !kept.current || e.target === input.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      leave.current();
+    };
+    const onScroll = () => {
+      touches.current.scrolledAt = performance.now();
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('focusin', onFocusIn, true);
+    document.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      touches.current.outside = false;
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('focusin', onFocusIn, true);
+      document.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [isOpen, touches]);
+  const onFocus = (e: FocusEvent<HTMLInputElement>) => {
+    input.current = e.currentTarget;
+    kept.current = null;
+    touches.current.outside = false;
+    own.onFocus?.(e);
+  };
+  const onBlur = (e: FocusEvent<HTMLInputElement>) => {
+    // React empties `currentTarget` once the event is over, and React Aria looks at it.
+    const toNoControl = !e.relatedTarget || isAround(e.relatedTarget, e.currentTarget);
+    if (showsChoice && isOpen && toNoControl && !touches.current.outside && isTouch())
+      kept.current = Object.create(e, { currentTarget: { value: e.currentTarget } });
+    else own.onBlur?.(e);
+  };
+  return (
+    <InputContext.Provider value={{ ...context, onFocus, onBlur }}>
+      {children}
+    </InputContext.Provider>
+  );
+}
+
+/**
+ * The list's popover. React Aria closes this kind on any scroll around it, and puts the choice back
+ * in the box as if it were left. A phone's browser scrolls by itself, to bring the box clear of the
+ * keyboard and back again when it goes; only a finger beside the list scrolls the page away from
+ * it. The browser's own scrolls close nothing: the list follows its box.
+ *
+ * React Aria places the list as the keyboard comes up, and only then scrolls the box into view in
+ * its sheet, smoothly; it doesn't hear of a scroll inside the page. Nor does it follow the sheet
+ * when a finger moves the visible box over the page with the keyboard up. So the list is placed
+ * once more when the box has come to rest.
+ */
+function ListPopover({ touches, ...props }: PopoverProps & { touches: RefObject<Touches> }) {
+  const state = useContext(OverlayTriggerStateContext);
+  const box = useSlottedContext(PopoverContext)?.triggerRef;
+  const isOpen = !!state?.isOpen;
+  // React Aria places the list when this turns true again.
+  const [isPlaced, setPlaced] = useState(true);
+  // It makes the list taller for a moment to measure it, which scrolls one at its last rows back.
+  const list = useRef<HTMLElement>(null);
+  const rowsAt = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!isPlaced) {
+      rowsAt.current = list.current?.scrollTop ?? null;
+      setPlaced(true);
+    } else if (rowsAt.current !== null) {
+      if (list.current) list.current.scrollTop = rowsAt.current;
+      rowsAt.current = null;
+    }
+  }, [isPlaced]);
+  useEffect(() => {
+    if (!isOpen || !isTouch()) return;
+    const vv = window.visualViewport;
+    let atRest: ReturnType<typeof setTimeout> | undefined;
+    const moved = () => {
+      clearTimeout(atRest);
+      atRest = setTimeout(() => setPlaced(false), AT_REST_MS);
+    };
+    const onScroll = (e: Event) => {
+      // Not the list's own rows.
+      if (isAround(e.target, box?.current ?? null)) moved();
+    };
+    const onVisibleScroll = () => {
+      // Not a look around a page zoomed with two fingers: the sheet stays where it is then.
+      if (visibleBox()) moved();
+    };
+    document.addEventListener('scroll', onScroll, true);
+    vv?.addEventListener('scroll', onVisibleScroll);
+    return () => {
+      clearTimeout(atRest);
+      document.removeEventListener('scroll', onScroll, true);
+      vv?.removeEventListener('scroll', onVisibleScroll);
+    };
+  }, [isOpen, box]);
+  const close = () => {
+    const { outside, scrolledAt } = touches.current;
+    if (isTouch() && !outside && performance.now() - scrolledAt < CLOSED_BY_SCROLL_MS) return;
+    state?.close();
+  };
+  return (
+    <OverlayTriggerStateContext.Provider value={state && { ...state, close }}>
+      <Popover {...props} ref={list} shouldUpdatePosition={isPlaced} />
+    </OverlayTriggerStateContext.Provider>
+  );
+}
 
 /**
  * The Combobox's text box. A click into it opens the whole list, as a picker does (#549). React
@@ -105,35 +294,6 @@ function BoxInput({
   );
   // Focus selected the choice; a click right after it selects it again (see onClick).
   const freshFocus = useRef(false);
-  const focused = useRef<{ input: HTMLInputElement; at: number } | null>(null);
-  const scrolledAt = useRef(Number.NEGATIVE_INFINITY);
-  const wasOpen = useRef(false);
-  const isOpen = !!state?.isOpen;
-  useEffect(() => {
-    if (!isOpen) return;
-    const note = () => {
-      scrolledAt.current = performance.now();
-    };
-    window.addEventListener('scroll', note, true);
-    return () => window.removeEventListener('scroll', note, true);
-  }, [isOpen]);
-  // A tap brings up the keyboard and the browser scrolls the box clear of it, and React Aria closes
-  // this kind of popover on any scroll around it, so the list would vanish as it opens. Only that
-  // close is undone: an open list hides the page from screen readers, so one that came back after
-  // a choice or Escape would leave the page unreadable.
-  useEffect(() => {
-    const justClosed = wasOpen.current && !isOpen;
-    wasOpen.current = isOpen;
-    if (!justClosed || !focused.current) return;
-    const { input, at } = focused.current;
-    const now = performance.now();
-    if (
-      document.activeElement === input &&
-      now - at < KEYBOARD_SETTLES_MS &&
-      now - scrolledAt.current < CLOSED_BY_SCROLL_MS
-    )
-      state?.open(null, 'manual');
-  });
   return (
     <Input
       {...props}
@@ -142,8 +302,6 @@ function BoxInput({
         if (state?.isFocused) return;
         if (showsChoice) e.currentTarget.select();
         freshFocus.current = showsChoice;
-        if (window.matchMedia?.('(pointer: coarse)').matches)
-          focused.current = { input: e.currentTarget, at: performance.now() };
       }}
       onBlur={() => {
         freshFocus.current = false;
@@ -256,6 +414,7 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
   ...props
 }: ComboboxProps<T, M>) {
   const { t } = useLingui();
+  const touches = useRef<Touches>({ outside: false, scrolledAt: Number.NEGATIVE_INFINITY });
   const synthetic = new Set<Key>();
   for (const item of items) if (item.synthetic) synthetic.add(item.id);
   return (
@@ -275,19 +434,21 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
             {leading}
           </span>
         ) : null}
-        <BoxInput
-          {...inputProps}
-          showsChoice={showsChoice}
-          synthetic={synthetic}
-          className={cn(
-            inputClass,
-            // Room for the clear only while it shows: a hidden one would cut the placeholder short.
-            'pe-11 group-has-[[data-slot=combobox-clear]]/box:pe-20',
-            leading && 'ps-[41px]',
-            inputProps?.className,
-          )}
-          placeholder={placeholder}
-        />
+        <KeptOpen showsChoice={showsChoice} touches={touches}>
+          <BoxInput
+            {...inputProps}
+            showsChoice={showsChoice}
+            synthetic={synthetic}
+            className={cn(
+              inputClass,
+              // Room for the clear only while it shows: a hidden one would cut the placeholder short.
+              'pe-11 group-has-[[data-slot=combobox-clear]]/box:pe-20',
+              leading && 'ps-[41px]',
+              inputProps?.className,
+            )}
+            placeholder={placeholder}
+          />
+        </KeptOpen>
         {onClear && !props.isDisabled ? (
           <ClearButton label={clearLabel ?? t`Clear`} onClear={onClear} />
         ) : null}
@@ -305,7 +466,8 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
       ) : null}
       {description ? <Description>{description}</Description> : null}
       <FieldError>{errorMessage}</FieldError>
-      <Popover
+      <ListPopover
+        touches={touches}
         data-slot="combobox-popover"
         offset={6}
         className="z-50 max-h-72 w-(--trigger-width) min-w-48 overflow-y-auto rounded-[10px] border border-line bg-surface text-ink shadow-[0_10px_30px_rgba(0,0,0,.14)] outline-none"
@@ -318,7 +480,7 @@ export function Combobox<T extends ComboboxOption, M extends SelectionMode = 'si
         >
           {children ?? ((item: T) => <ComboboxItem item={item} />)}
         </ListBox>
-      </Popover>
+      </ListPopover>
     </ComboBoxPrimitive>
   );
 }
