@@ -19,7 +19,7 @@
 #   9. the image's pg_dump is the database's major version, and `kept admin backup` makes a
 #      backup with it (T31c);
 #  10. restic and ssh run as uid 10001 (ssh needs the passwd entry), and /app/THIRD-PARTY-NOTICES.txt
-#      names this image's version and architecture (step-8 T15);
+#      names this image's version and architecture, and packages of the server and the web app;
 #  11. with the restic backup in the image (dist/backup/drill.js, step-8 T5/T7): a backup with
 #      KEPT_BACKUP_DIR and KEPT_BACKUP_PASSWORD makes a restic snapshot, and `kept admin backup
 #      drill` restores it into a second database the superuser creates, every table's count and
@@ -143,6 +143,11 @@ notices_head=$(docker run --rm "${hardening[@]}" --entrypoint head "$image" -n 1
 [[ $notices_head == "Third-party software in the Kept $label_version image (linux/$arch)" ]] ||
   fail "THIRD-PARTY-NOTICES.txt heads '$notices_head', expected version $label_version on $arch"
 echo "$notices_head"
+# react-aria-components is in the web app's bundle only, fastify in the server's node_modules only.
+for pkg in fastify react-aria-components; do
+  docker run --rm "${hardening[@]}" --entrypoint grep "$image" -qE "^  $pkg@" /app/THIRD-PARTY-NOTICES.txt ||
+    fail "THIRD-PARTY-NOTICES.txt doesn't list $pkg"
+done
 
 # The restic backup and its drill replace the alpha's backup once T5/T7 are in the image.
 restic_backup=false

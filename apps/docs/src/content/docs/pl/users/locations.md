@@ -15,8 +15,9 @@ jeszcze miejsca.
   kolejności sortowania i grupowania. Filtry są zapisane w adresie, więc przefiltrowaną listę można
   dodać do zakładek lub udostępnić.
 - **Zaznacz** (obok pola wyszukiwania, dla każdego, kto może edytować przedmioty) pozwala zaznaczać
-  przedmioty na liście lokalizacji, miejsca lub pudełka, w układzie Lista lub Siatka. Kliknij pole
-  wyboru wiersza z **Shift** (albo naciśnij na nim **Shift+Space**), aby zaznaczyć wszystkie wiersze
+  przedmioty na liście lokalizacji, miejsca lub pudełka, w układzie Lista lub Siatka. Kliknij lub
+  dotknij wiersza w dowolnym miejscu, aby go zaznaczyć; **⌘/Ctrl+kliknięcie** nadal otwiera przedmiot
+  w nowej karcie. Kliknij wiersz z **Shift** (albo naciśnij **Shift+Space** na jego polu wyboru), aby zaznaczyć wszystkie wiersze
   od ostatnio zaznaczonego. Potem: **Przenieś**, **Dodaj tagi…** lub **Usuń tagi…**, **Ustaw
   pole…**, **Weź** (na tackę), **Drukuj etykiety**, **Dodaj do zdarzenia** i **Pakiet dla
   ubezpieczyciela** (właściciele i administratorzy, tam gdzie włączone są Paragony i gwarancje)
