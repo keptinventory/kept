@@ -1,12 +1,15 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   idsOf,
   licenceFilesIn,
   licenceOf,
   nameOfEntry,
+  readClosure,
   readStore,
   render,
   scan,
@@ -18,8 +21,8 @@ let store;
 let texts;
 
 /** One pnpm store entry: `<store>/<entry>/node_modules/<name>/` with a package.json and files. */
-function entry(dirName, pkg, files = {}) {
-  const dir = join(store, dirName, 'node_modules', ...pkg.name.split('/'));
+function entry(dirName, pkg, files = {}, into = store) {
+  const dir = join(into, dirName, 'node_modules', ...pkg.name.split('/'));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
@@ -180,5 +183,139 @@ describe('render', () => {
     expect(text).toContain('MIT standard text');
     expect(text).toContain('LGPL v3 text');
     expect(text).toContain('prebuilt shared libraries that sharp loads at run time');
+  });
+});
+
+// The web app's packages are compiled into its bundle, so the image's node_modules has only the
+// ones the server uses too: they are read where the bundle is built (v1.14.17's file left them out).
+describe("the web app's packages", () => {
+  const script = fileURLToPath(new URL('./third-party-notices.mjs', import.meta.url));
+  const ids = (packages) => packages.map((p) => `${p.name}@${p.version}`);
+  let app;
+  let webStore;
+
+  /** `<from>/node_modules/<name>` → a store entry's package, as pnpm links them. */
+  function link(from, name, entryName) {
+    const at = join(from, 'node_modules', ...name.split('/'));
+    mkdirSync(join(at, '..'), { recursive: true });
+    symlinkSync(join(webStore, entryName, 'node_modules', ...name.split('/')), at);
+  }
+
+  beforeAll(() => {
+    app = join(root, 'apps', 'web');
+    webStore = join(root, 'web', '.pnpm');
+    const shared = join(root, 'packages', 'shared');
+    mkdirSync(join(app, 'node_modules', '@kept'), { recursive: true });
+    mkdirSync(shared, { recursive: true });
+    writeFileSync(
+      join(app, 'package.json'),
+      JSON.stringify({
+        name: '@kept/web',
+        dependencies: { '@kept/shared': 'workspace:*', icons: '1.0.0', alpha: '1.0.0' },
+        devDependencies: { css: '4.0.0', bundler: '8.0.0' },
+      }),
+    );
+    writeFileSync(
+      join(shared, 'package.json'),
+      JSON.stringify({ name: '@kept/shared', version: '0.0.0', dependencies: { schema: '4.0.0' } }),
+    );
+    symlinkSync(shared, join(app, 'node_modules', '@kept', 'shared'));
+    const mit = (name, version, more = {}, files = {}) =>
+      entry(`${name}@${version}`, { name, version, license: 'MIT', ...more }, files, webStore);
+    mit('alpha', '1.0.0', {}, { LICENSE: MIT_A });
+    const icons = { dependencies: { 'icons-core': '1.0.0' } };
+    mit('icons', '1.0.0', icons, { LICENSE: 'Icons licence' });
+    // Round in a circle, and an optional one that isn't installed here.
+    mit('icons-core', '1.0.0', {
+      dependencies: { icons: '1.0.0' },
+      optionalDependencies: { 'icons-win32': '1.0.0' },
+    });
+    mit('schema', '4.0.0');
+    mit('css', '4.0.0');
+    mit('bundler', '8.0.0');
+    link(app, 'icons', 'icons@1.0.0');
+    link(app, 'alpha', 'alpha@1.0.0');
+    link(app, 'css', 'css@4.0.0');
+    link(app, 'bundler', 'bundler@8.0.0');
+    link(shared, 'schema', 'schema@4.0.0');
+    link(join(webStore, 'icons@1.0.0'), 'icons-core', 'icons-core@1.0.0');
+    link(join(webStore, 'icons-core@1.0.0'), 'icons', 'icons@1.0.0');
+  });
+
+  it("lists its dependencies and theirs, through Kept's own packages, and the named extras", () => {
+    expect(ids(readClosure(app, ['css']))).toEqual([
+      'alpha@1.0.0',
+      'css@4.0.0',
+      'icons@1.0.0',
+      'icons-core@1.0.0',
+      'schema@4.0.0',
+    ]);
+  });
+
+  it('stops when a dependency is not installed, rather than leave it out', () => {
+    expect(() => readClosure(app, ['gone'])).toThrow(/gone.*@kept\/web/);
+  });
+
+  it('writes them beside the server’s, each licence text once', () => {
+    const web = join(root, 'web-packages.json');
+    const out = join(root, 'NOTICES.txt');
+    const run = (...args) => execFileSync(process.execPath, [script, ...args], { stdio: 'pipe' });
+    run('--collect', app, '--also', 'css', '--out', web);
+    run('--store', store, '--web', web, '--texts', texts, '--out', out);
+    const text = readFileSync(out, 'utf8');
+    const [server, bundled] = text.split("The web app's (5)");
+    expect(server).toContain('  alpha@1.0.0  MIT');
+    expect(server).not.toContain('icons@1.0.0');
+    for (const id of ['alpha@1.0.0', 'css@4.0.0', 'icons@1.0.0', 'icons-core@1.0.0']) {
+      expect(bundled).toContain(`  ${id}  MIT`);
+    }
+    expect(text.split('Icons licence')).toHaveLength(2);
+    expect(text.split('Copyright (c) Bruce')).toHaveLength(2);
+  });
+
+  it('fails on a licence that may not ship, as for the server’s', () => {
+    const web = join(root, 'bad.json');
+    const bad = { name: 'bad', version: '1.0.0', licence: 'GPL-3.0-only', files: [] };
+    writeFileSync(web, JSON.stringify([bad]));
+    const args = [script, '--store', store, '--web', web, '--out', join(root, 'bad.txt')];
+    expect(() => execFileSync(process.execPath, args, { stdio: 'pipe' })).toThrow(/bad@1\.0\.0/);
+  });
+
+  it("finds the real web app's, and the image's build passes them on", () => {
+    const real = readClosure(fileURLToPath(new URL('../apps/web', import.meta.url)), [
+      'tailwindcss',
+    ]);
+    const names = real.map((p) => p.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        '@tanstack/react-query',
+        'lucide-react',
+        'react-aria-components',
+        'serwist',
+        'tailwindcss',
+        'three',
+        'zod',
+      ]),
+    );
+    expect(names.filter((n) => n.startsWith('@kept/'))).toEqual([]);
+    expect(scan(real).violations).toEqual([]);
+    const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+    expect(read('Dockerfile')).toMatch(/--collect apps\/web --also tailwindcss --out \S+\.json/);
+    expect(read('docker/notices.sh')).toContain('--web /notices/web-packages.json');
+  });
+
+  // Code copied into a package or the bundle, which no package's own licence file names.
+  it('the licences kept here are passed on, each with its copyright', () => {
+    const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+    const files = [...read('docker/notices.sh').matchAll(/\|\/notices\/texts\/([^"]+)"/g)];
+    expect(files.map((m) => m[1]).sort()).toEqual([
+      'libzueci-LICENSE',
+      'meshoptimizer-LICENSE',
+      'vite-and-rolldown-LICENSE',
+    ]);
+    for (const [, file] of files)
+      expect(read(`docker/licence-texts/${file}`)).toMatch(/^Copyright \(c\) \d{4}/im);
+    // The barcode reader's note points at libzueci, so an update of zxing-wasm checks both.
+    expect(read('apps/web/package.json')).toContain('"zxing-wasm": "3.1.3"');
   });
 });
