@@ -19989,6 +19989,7 @@ msgid "Nothing was marked as printed. You can still print these labels from Labe
 msgstr "Không có gì bị đánh dấu là đã in. Bạn vẫn có thể in các nhãn này từ mục Nhãn."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Chưa có gì"
 
@@ -20830,6 +20831,10 @@ msgstr "Mở trong bản đồ"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Mở trong Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Mở trong Tìm kiếm"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -29560,6 +29565,10 @@ msgstr "Đồ vật đã lập chỉ mục để tìm kiếm"
 msgid "Things moved"
 msgstr "Đồ vật đã di chuyển"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Đồ vật thuộc loại này"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Đồ vật hiển thị ở đây khi một lần mua từ đây được ghi cho chúng."
@@ -29567,6 +29576,10 @@ msgstr "Đồ vật hiển thị ở đây khi một lần mua từ đây đư�
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Đồ vật hiển thị ở đây khi bạn đặt hãng của chúng."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Đồ vật hiển thị ở đây khi bạn đặt loại của chúng."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
