@@ -66,15 +66,17 @@ export type LocalBlob = {
 
 /**
  * Something the sync engine tells the person (D35): "1 change couldn't apply: the drill was
- * trashed by Bruce, Restore", "Update Kept to finish syncing", or a scan to re-check online.
+ * trashed by Bruce, Restore", "Update Kept to finish syncing", a scan to re-check online, or a
+ * scanned label the server couldn't give its thing.
  */
 export type SyncNotice = {
   id: number;
   at: string;
-  kind: 'dropped' | 'needs_review' | 'outdated' | 'scan_pending';
+  kind: 'dropped' | 'needs_review' | 'outdated' | 'scan_pending' | 'label_unused';
   idempotencyKey?: string;
   result?: SyncOpResult;
-  /** `scan_pending`: the code read offline that wasn't on this phone. */
+  /** `scan_pending`: the code read offline that wasn't on this phone. `label_unused`: the label's,
+   * with the code the thing got instead in `result.entity`. */
   code?: string;
 };
 

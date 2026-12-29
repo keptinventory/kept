@@ -103,6 +103,26 @@ describe('the sync engine', () => {
     expect(engine.getStatus().asOf).not.toBeNull();
   });
 
+  it("a label the server can't give the thing is said on the status line, until dismissed (#765)", async () => {
+    const engine = engineFor();
+    const item = capture({ name: 'Tent' });
+    const id = (item.payload as { id: string }).id;
+    // No such blank label there: the thing gets its own code, and the Inbox has nothing about it.
+    await engine.enqueue(
+      { ...item, payload: { ...(item.payload as object), claimCode: 'ZX9ZX9' } },
+      [],
+    );
+    await engine.run();
+    const { notices, counts, printPending } = engine.getStatus();
+    expect(notices).toMatchObject([
+      { kind: 'label_unused', code: 'ZX9ZX9', result: { outcome: 'applied', entity: { id } } },
+    ]);
+    expect(counts.needsAttention).toBe(0);
+    expect(printPending).toBe(1);
+    await engine.dismissNotice(notices[0]?.id as number);
+    expect(engine.getStatus().notices).toEqual([]);
+  });
+
   it('pulls by watermark: the next run sends the cursor and types hash the last page left', async () => {
     const engine = engineFor();
     await engine.run();

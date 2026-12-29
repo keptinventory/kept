@@ -525,6 +525,15 @@ export class DexieStore implements SyncStore {
           await db.meta.put({ key: 'printPending', value: [...list, result.entity.id] });
       }
       if (result.outcome === 'applied') {
+        // A label that couldn't be claimed at all: the server opens no Inbox item, so say it here.
+        if (ownCode && claimed)
+          await db.notices.add({
+            at: new Date().toISOString(),
+            kind: 'label_unused',
+            idempotencyKey: result.idempotencyKey,
+            code: claimed,
+            result,
+          });
         return;
       }
       await db.notices.add({

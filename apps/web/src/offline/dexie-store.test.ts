@@ -126,6 +126,10 @@ describe('DexieStore', () => {
     const own = newId();
     await capture(own, 'BQNK4Y', '7KQ4MB');
     expect(await s.meta('printPending')).toEqual([own]);
+    // The server says nothing more about it, so the phone does; the label isn't on the thing.
+    const unused = { kind: 'label_unused', code: 'BQNK4Y', result: { entity: { id: own } } };
+    expect(await s.notices()).toMatchObject([unused]);
+    expect(await s.byCode('BQNK4Y')).toBeUndefined();
     // Another phone claimed it first: the same, and the Inbox says so.
     const lost = newId();
     await capture(lost, 'BQNK4Z', '7KQ4MC', {
@@ -133,6 +137,7 @@ describe('DexieStore', () => {
       reason: 'already_claimed',
     });
     expect(await s.meta('printPending')).toEqual([own, lost]);
+    expect(await s.notices()).toMatchObject([unused, { kind: 'needs_review' }]);
   });
 
   it('a v2 copy, whose terms v3 rebuilt in place, now starts over at v6', async () => {

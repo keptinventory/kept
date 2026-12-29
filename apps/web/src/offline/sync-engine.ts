@@ -83,14 +83,17 @@ export type SyncStatus = {
   printPending: number;
   /**
    * The answers that name what changed under an op (D35, T14's `result.notice`): "the drill was
-   * trashed by Alfred", oldest first. The status line shows each until the person dismisses it.
+   * trashed by Alfred", oldest first; and a scanned label that couldn't be used. The status line
+   * shows each until the person dismisses it.
    */
   notices: SyncNotice[];
 };
 
 /** A notice the status line spells out: a drop whose answer names what changed (T14 sends
- * `notice` with `dropped` only; any other answer is counted in "N changes need a look"). */
-export const namesChange = (n: SyncNotice): boolean => n.kind === 'dropped' && !!n.result?.notice;
+ * `notice` with `dropped` only; any other answer is counted in "N changes need a look"), or a
+ * label its thing didn't get. */
+export const spelledOut = (n: SyncNotice): boolean =>
+  n.kind === 'label_unused' || (n.kind === 'dropped' && !!n.result?.notice);
 
 /** Runs `fn` if this tab may sync now; resolves undefined when another tab is syncing. */
 export type SyncLock = <T>(fn: () => Promise<T>) => Promise<T | undefined>;
@@ -508,7 +511,7 @@ export class SyncEngine {
       persisted: typeof persisted === 'boolean' ? persisted : null,
       lastSyncAt: typeof lastSyncAt === 'number' ? lastSyncAt : null,
       printPending: Array.isArray(printPending) ? printPending.length : 0,
-      notices: notices.filter(namesChange),
+      notices: notices.filter(spelledOut),
     });
   }
 
