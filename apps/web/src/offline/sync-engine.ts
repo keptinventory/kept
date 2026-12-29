@@ -79,8 +79,8 @@ export type SyncStatus = {
   truncated: boolean;
   /** `navigator.storage.persist()`'s answer, once asked; null before. */
   persisted: boolean | null;
-  /** Things whose short ID came at sync and can be printed now: "Print pending labels (N)". */
-  printPending: number;
+  /** Ids of things whose short ID came at sync and can be printed now: "Print pending labels". */
+  printPending: string[];
   /**
    * The answers that name what changed under an op (D35, T14's `result.notice`): "the drill was
    * trashed by Alfred", oldest first. The status line shows each until the person dismisses it.
@@ -157,7 +157,7 @@ export class SyncEngine {
     counts: { waiting: 0, uploading: 0, needsAttention: 0 },
     truncated: false,
     persisted: null,
-    printPending: 0,
+    printPending: [],
     notices: [],
   };
   private listeners = new Set<(s: SyncStatus) => void>();
@@ -507,7 +507,9 @@ export class SyncEngine {
       truncated: truncated === true,
       persisted: typeof persisted === 'boolean' ? persisted : null,
       lastSyncAt: typeof lastSyncAt === 'number' ? lastSyncAt : null,
-      printPending: Array.isArray(printPending) ? printPending.length : 0,
+      printPending: Array.isArray(printPending)
+        ? printPending.filter((x): x is string => typeof x === 'string')
+        : [],
       notices: notices.filter(namesChange),
     });
   }

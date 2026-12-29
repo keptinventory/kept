@@ -50,6 +50,9 @@ header appears only when there's something to say:
 - New things show **ID pending** until the server gives them their short ID; labels for them can
   be printed once it arrives (Labels offers **Print pending labels**). A thing you stick a
   pre-printed label on instead leaves that list once its claim syncs.
+  **Dismiss** puts the reminder away without marking anything as printed; the next thing you
+  capture brings it back for that thing. Locations where Labels and QR codes is off are
+  left out.
 - **On iPhone, the queue moves only while Kept is open**: the line says **Open to finish syncing
   (12)**. Leave Kept open on screen for a moment when you're back online.
 - **Update Kept to finish syncing** means the server is newer than the app: reload. The queue is

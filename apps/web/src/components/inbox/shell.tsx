@@ -94,6 +94,7 @@ export function ItemShell({
   title,
   titleExtra,
   photo,
+  photos,
   meta,
   current,
   children,
@@ -106,6 +107,8 @@ export function ItemShell({
   /** Beside the title: the short ID. */
   titleExtra?: ReactNode;
   photo?: InboxPhoto | undefined;
+  /** A draft's own photos, in place of the still thumbnail (./draft-photo). */
+  photos?: { large: ReactNode; small: ReactNode } | undefined;
   /** Pills and the place, under the title. */
   meta?: ReactNode;
   current: boolean;
@@ -124,7 +127,7 @@ export function ItemShell({
       )}
     >
       <div className="flex min-w-0 items-start gap-3">
-        <Thumb photo={photo} />
+        {photos ? photos.small : <Thumb photo={photo} />}
         <div className="grid min-w-0 flex-1 gap-1">
           <h2 className="m-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-[15px] leading-snug text-ink">
             <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
@@ -138,6 +141,7 @@ export function ItemShell({
           <WhoWhen item={item} />
         </div>
       </div>
+      {photos?.large}
       {children}
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </article>

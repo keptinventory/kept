@@ -5,7 +5,8 @@
  *
  * - the section pills stay right under the top bar, not behind it, and the marked one follows a
  *   tap, Back and the scrolling (#822);
- * - Move, opened from Actions and closed, isn't opened again by Back, which leaves the page (#821).
+ * - Move, opened from Actions and closed, isn't opened again by Back, which leaves the page (#821),
+ *   and the page stays where it was, not back at the section tapped earlier (#828).
  *
  *   KEPT_E2E_INSTANCES=homebox pnpm --filter @kept/web exec playwright test thing-page-phone.spec.ts
  */
@@ -82,6 +83,38 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
     expect(Math.abs(gap), 'the pills start where the top bar ends').toBeLessThanOrEqual(1);
     await axe(page, "a thing's page on a phone, scrolled");
 
+    // Move from Actions, closed, before any Back on this page: Chromium has no place of its own to
+    // go back to yet, so it would go to the section.
+    const scrollUp = async () => {
+      await page.mouse.move(180, 400);
+      await page.mouse.wheel(0, -5000);
+      await expect(marked).toHaveText('Details');
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    };
+    const move = page.getByRole('dialog', { name: /^Move Folding ladder/ });
+    const openAndCloseMove = async () => {
+      const address = page.url();
+      await page.getByRole('button', { name: 'Actions', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Move', exact: true }).click();
+      await expect(move).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(move).toBeHidden();
+      await expect(page).toHaveURL(address);
+      // The closed windows' own history entries come off right after.
+      await expect
+        .poll(() => page.evaluate(() => window.history.state?.keptSheet ?? 0), { intervals: [100] })
+        .toBe(0);
+      // Still at the top, where the page was scrolled to. The browser's own scroll comes a frame
+      // later.
+      await page.waitForTimeout(250);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(marked).toHaveText('Details');
+    };
+    await scrollUp();
+    await openAndCloseMove();
+    await pills(page).getByRole('link', { name: 'History' }).click();
+    await expect(marked).toHaveText('History');
+
     // Back undoes the tap: the top of the page, and its pill.
     await page.goBack();
     await expect(marked).toHaveText('Details');
@@ -89,23 +122,11 @@ test("a thing's section pills and Back after Move, on a phone", async ({ browser
     await expect(marked).toHaveText('History');
 
     // Scrolling back up by hand: the first section's again.
-    await page.mouse.move(180, 400);
-    await page.mouse.wheel(0, -5000);
-    await expect(marked).toHaveText('Details');
+    await scrollUp();
 
     // Move from Actions, closed: still the thing, and Back leaves it.
     const address = page.url();
-    await page.getByRole('button', { name: 'Actions', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Move', exact: true }).click();
-    const move = page.getByRole('dialog', { name: /^Move Folding ladder/ });
-    await expect(move).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(move).toBeHidden();
-    await expect(page).toHaveURL(address);
-    // The closed windows' own history entries come off right after.
-    await expect
-      .poll(() => page.evaluate(() => window.history.state?.keptSheet ?? 0), { intervals: [100] })
-      .toBe(0);
+    await openAndCloseMove();
     // The tapped pill's address (#thing-history) is one step, then the page before.
     await page.goBack();
     await expect(page).toHaveURL(address.replace(/#.*$/, ''));

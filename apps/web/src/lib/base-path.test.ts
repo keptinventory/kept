@@ -54,6 +54,17 @@ describe('outside ingress (every normal install)', () => {
     expect(new URL(hashHref('x'), document.baseURI).pathname).toBe('/things/abc');
   });
 
+  it("keeps Try Kept's route, which is in the hash, in a link to a section", () => {
+    history.replaceState(null, '', '/try/kept/app/#/t/abc?tab=1');
+    expect(hashHref('thing-history')).toBe('/try/kept/app/#/t/abc?tab=1#thing-history');
+    // From one section to another: the route once, and the new section.
+    history.replaceState(null, '', '/try/kept/app/#/t/abc?tab=1#thing-links');
+    expect(hashHref('thing-history')).toBe('/try/kept/app/#/t/abc?tab=1#thing-history');
+    // A section of any other page isn't a route.
+    history.replaceState(null, '', '/things/abc#thing-links');
+    expect(hashHref('thing-history')).toBe('/things/abc#thing-history');
+  });
+
   it('installs no fetch or XMLHttpRequest wrapper', () => {
     const before = window.fetch;
     const open = XMLHttpRequest.prototype.open;

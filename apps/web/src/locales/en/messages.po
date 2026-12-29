@@ -63,6 +63,7 @@ msgstr "“{clash}” is already a field of this type, one it inherits from, or 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "“{value}” is no longer a choice. Remove it to save."
@@ -1898,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# more thing is counted in its place but not drawn.} other {# more things are counted in their places but not drawn.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# more} other {# more}}"
 
@@ -9930,6 +9932,7 @@ msgstr "Disk"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19981,7 +19984,12 @@ msgstr "Nothing was imported"
 msgid "Nothing was imported, and no location was made."
 msgstr "Nothing was imported, and no location was made."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Nothing was marked as printed. You can still print these labels from Labels."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Nothing yet"
 
@@ -20823,6 +20831,10 @@ msgstr "Open in maps"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Open in Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Open in Search"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21841,9 +21853,11 @@ msgstr "Phone"
 msgid "Photo"
 msgstr "Photo"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22576,6 +22590,10 @@ msgstr "Print page sizes"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Print pending labels ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Print reminder dismissed"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29549,6 +29567,10 @@ msgstr "Things indexed for search"
 msgid "Things moved"
 msgstr "Things moved"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Things of this type"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Things show here when a purchase from here is recorded for them."
@@ -29556,6 +29578,10 @@ msgstr "Things show here when a purchase from here is recorded for them."
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Things show here when you set their brand."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Things show here when you set their type."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -29947,6 +29973,7 @@ msgstr "This moves it to {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "This needs a secure (HTTPS) connection to Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "This needs a value."
@@ -30998,6 +31025,7 @@ msgstr "Undid a change to {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

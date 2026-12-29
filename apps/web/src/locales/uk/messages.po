@@ -63,6 +63,7 @@ msgstr "«{clash}» уже є полем цього типу, типу, який
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "«{typed}» ще не збережено. Виберіть зі списку або очистьте поле."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "«{value}» більше немає серед варіантів. Видаліть, щоб зберегти."
@@ -1898,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {ще # річ зараховується у своєму місці, але не намальована.} few {ще # речі зараховуються у своїх місцях, але не намальовані.} many {ще # речей зараховуються у своїх місцях, але не намальовані.} other {ще # речі зараховуються у своїх місцях, але не намальовані.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {ще #} few {ще #} many {ще #} other {ще #}}"
 
@@ -9930,6 +9932,7 @@ msgstr "Диск"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19981,7 +19984,12 @@ msgstr "Нічого не імпортовано"
 msgid "Nothing was imported, and no location was made."
 msgstr "Нічого не імпортовано, і жодної локації не створено."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Нічого не позначено як надруковане. Ці етикетки й далі можна надрукувати в розділі «Етикетки»."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Ще нічого"
 
@@ -20823,6 +20831,10 @@ msgstr "Відкрити на мапі"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Відкрити в Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Відкрити в пошуку"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21841,9 +21853,11 @@ msgstr "Телефон"
 msgid "Photo"
 msgstr "Фото"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22576,6 +22590,10 @@ msgstr "Розміри сторінок для друку"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Надрукувати етикетки в очікуванні ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Нагадування про друк закрито"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29549,6 +29567,10 @@ msgstr "Речі, проіндексовані для пошуку"
 msgid "Things moved"
 msgstr "Переміщені речі"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Речі цього типу"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Речі з’являються тут, коли для них записано покупку звідси."
@@ -29556,6 +29578,10 @@ msgstr "Речі з’являються тут, коли для них запи
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Речі з’являються тут, коли ви задаєте їхній бренд."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Речі з’являються тут, коли ви задаєте їхній тип."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -29947,6 +29973,7 @@ msgstr "Це перемістить його в {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Це потребує захищеного (HTTPS) з’єднання з Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Це потребує значення."
@@ -30998,6 +31025,7 @@ msgstr "Скасовано зміну до {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

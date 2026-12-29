@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Sheet } from '@/components/places/sheet';
 import { renderUI } from '@/test/render';
+import { entriesOff } from './close-on-back';
 
 function Harness({ nested = false }: { nested?: boolean }) {
   const [open, setOpen] = useState(true);
@@ -33,7 +34,7 @@ const back = (state: unknown) =>
 // otherwise land after the next case's spy and entry (the "back called 1 times" flake, PR #75).
 afterEach(async () => {
   cleanup();
-  await new Promise((r) => setTimeout(r, 0));
+  await entriesOff();
   await new Promise((r) => setTimeout(r, 0));
   window.history.replaceState(null, '');
 });
@@ -135,6 +136,65 @@ describe('CloseOnBack', () => {
     window.history.back();
     await settle();
     expect(window.history.state).toEqual({ page: 'before' });
+  });
+
+  it('closed just before the step back over the one above lands, a sheet takes its entry off once', async () => {
+    function Two() {
+      const [outer, setOuter] = useState(true);
+      const [inner, setInner] = useState(true);
+      return (
+        <>
+          <Sheet isOpen={outer} onOpenChange={setOuter} title="Outer">
+            <p>outer</p>
+          </Sheet>
+          {outer ? (
+            <Sheet isOpen={inner} onOpenChange={setInner} title="Inner">
+              <p>inner</p>
+            </Sheet>
+          ) : null}
+          <button type="button" onClick={() => setInner(false)}>
+            Close inner
+          </button>
+          <button type="button" onClick={() => setOuter(false)}>
+            Close outer
+          </button>
+        </>
+      );
+    }
+    const press = (name: string) =>
+      act(() => screen.getByRole('button', { name, hidden: true }).click());
+    const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)));
+    window.history.replaceState({ page: 'before' }, '');
+    window.history.pushState({ page: 'thing' }, '');
+    await renderUI(<Two />);
+    await screen.findByText('inner');
+    expect(window.history.state).toMatchObject({ page: 'thing', keptSheet: 2 });
+    const stepBack = window.history.back.bind(window.history);
+    const steps = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    try {
+      press('Close inner');
+      await wait(20);
+      expect(steps).toHaveBeenCalledTimes(1);
+      // The outer sheet closes, and the inner one's step lands before the outer's timer runs.
+      const held: (() => void)[] = [];
+      const timers = vi
+        .spyOn(globalThis, 'setTimeout')
+        .mockImplementation(((run: () => void) => held.push(run)) as never);
+      press('Close outer');
+      timers.mockRestore();
+      steps.mockImplementation(() => {
+        setTimeout(stepBack, 30);
+      });
+      const landed = new Promise((r) => window.addEventListener('popstate', r, { once: true }));
+      stepBack();
+      await landed;
+      for (const run of held) run();
+      await wait(150);
+      expect(steps).toHaveBeenCalledTimes(2);
+      expect(window.history.state).toEqual({ page: 'thing' });
+    } finally {
+      steps.mockRestore();
+    }
   });
 
   it('a page the modal led to: Back leaves it, and Forward returns to it', async () => {
