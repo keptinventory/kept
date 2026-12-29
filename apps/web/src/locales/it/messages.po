@@ -19989,6 +19989,7 @@ msgid "Nothing was marked as printed. You can still print these labels from Labe
 msgstr "Niente è stato segnato come stampato. Puoi ancora stampare queste etichette da Etichette."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Ancora niente"
 
@@ -20830,6 +20831,10 @@ msgstr "Apri nelle mappe"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Apri in Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Apri nella ricerca"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -29560,6 +29565,10 @@ msgstr "Oggetti indicizzati per la ricerca"
 msgid "Things moved"
 msgstr "Oggetti spostati"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Oggetti di questo tipo"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Gli oggetti compaiono qui quando registri per loro un acquisto da questo venditore."
@@ -29567,6 +29576,10 @@ msgstr "Gli oggetti compaiono qui quando registri per loro un acquisto da questo
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Gli oggetti compaiono qui quando ne imposti la marca."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Gli oggetti compaiono qui quando ne imposti il tipo."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
