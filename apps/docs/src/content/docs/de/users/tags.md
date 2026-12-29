@@ -16,7 +16,9 @@ sind Gegenstände); Orte, Dokumente und Personen nicht.
 - **Einen Gegenstand hinzufügen:** das Feld **Schlagwörter** in **Gegenstand hinzufügen**.
 - **Erfassen:** **Schlagwörter hinzufügen** unter dem Namen. Die Schlagwörter bleiben für die nächsten Fotos, wie auch der Ort.
 - **Viele auf einmal:** **Auswählen** im Inhalt eines Orts, auf der Seite eines Schlagworts oder im Eingang, dann
-  **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**. Die anderen Schlagwörter bleiben wie sie sind.
+  **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**. Die anderen Schlagwörter bleiben
+  wie sie sind. An einem Ort und auf der Seite eines Schlagworts genügt ein Klick oder Tippen
+  irgendwo auf eine Zeile, um sie anzuhaken.
 - **Tabellenansicht:** die Spalte **Schlagwörter** und **Schlagwörter…** für eine Auswahl.
 
 Jede Änderung hat **Rückgängig**.

@@ -16,7 +16,9 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
 
 - **Edit** opens the fields in place. If someone else changed the same field since you opened it,
   Kept shows both values and asks: **Keep mine**, **Keep theirs** or **Edit**. Fields only one of
-  you changed merge without asking.
+  you changed merge without asking. A **Several choices** field is a drop-down of its options:
+  type to find one, choose as many as you like, and take one off with its ×. A room or a piece of
+  furniture whose kind has such a field works the same.
 - Two arrows beside the link back to its place step to the previous and the next thing in the
   same place or box, A to Z, the order its list shows; "2 of 12" between them says where you
   are. On a keyboard, `[` and `]` do the same. While editing, **Save and next** saves and opens

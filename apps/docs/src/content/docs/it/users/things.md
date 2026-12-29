@@ -16,7 +16,11 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
 **Aggiungi le misure**, l'unico posto per indicarle.
 
 - **Modifica** apre i campi sul posto. Se qualcun altro ha modificato lo stesso campo da quando l'hai aperto,
-  Kept mostra entrambi i valori e chiede: **Mantieni la mia**, **Mantieni la propria** o **Modifica**. I campi modificati solo da uno di voi vengono uniti senza chiedere.
+  Kept mostra entrambi i valori e chiede: **Mantieni la mia**, **Mantieni la propria** o
+  **Modifica**. I campi modificati solo da uno di voi vengono uniti senza chiedere. Un campo
+  **Scelta multipla** è un elenco a discesa delle sue opzioni: scrivi per trovarne una, scegline
+  quante ne vuoi e toglila con la sua ×. Lo stesso vale per una stanza o un mobile il cui tipo ha
+  un campo così.
 - Due frecce accanto al link per tornare al suo posto passano all'oggetto precedente e al
   successivo nello stesso posto o scatola, dalla A alla Z, nell'ordine della sua lista; «2 di 12»
   tra le due dice dove sei. Da tastiera, `[` e `]` fanno lo stesso. Durante la modifica,
@@ -32,10 +36,10 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
   un tipo a un altro, Kept elenca i valori che saranno archiviati prima del salvataggio: essi rimangono
   sotto **Campi archiviati** e ritornano se si torna indietro. Ognuno compare con il nome del suo campo,
   o con la sua chiave quando campi con nomi diversi condividono quella chiave. Proprietari e amministratori modificano un tipo predefinito
-  sotto **Impostazioni → account → Tipi** con **Personalizza**, il quale crea una copia dell'account; da
+  sotto **Impostazioni → Account → Tipi** con **Personalizza**, il quale crea una copia dell'account; da
   allora in poi la copia è quella che ogni elenco offre, quindi un tipo personalizzato appare una sola volta.
   La copia mantiene il nome del tipo integrato, nella lingua di ciascuno, finché qualcuno non la
-  rinomina. In **Impostazioni → account → Tipi**, la pagina di un tipo elenca i suoi oggetti sotto
+  rinomina. In **Impostazioni → Account → Tipi**, la pagina di un tipo elenca i suoi oggetti sotto
   **Oggetti di questo tipo**, da cercare e filtrare; quelli dei tipi sottostanti sono nelle pagine
   di quei tipi.
 - **Etichetta**: su un computer, la scheda **Etichetta** accanto ai dettagli mostra l'etichetta così come viene stampata

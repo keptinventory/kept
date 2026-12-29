@@ -16,7 +16,11 @@ ist. Mitglieder und höher sehen **Größe** weiterhin mit **Maße angeben**, de
 eine Größe anzugeben.
 
 - **Bearbeiten** öffnet die Felder direkt. Wenn jemand anderes dasselbe Feld seitdem du es geöffnet hast geändert hat,
-  zeigt Kept beide Werte an und fragt: **Meine Version behalten**, **Andere Version behalten** oder **Bearbeiten**. Felder, die nur einer von euch geändert hat, werden ohne Nachfrage zusammengeführt.
+  zeigt Kept beide Werte an und fragt: **Meine Version behalten**, **Andere Version behalten**
+  oder **Bearbeiten**. Felder, die nur einer von euch geändert hat, werden ohne Nachfrage
+  zusammengeführt. Ein Feld der Art **Mehrfachauswahl** ist eine Auswahlliste seiner Optionen:
+  Tippe, um eine zu finden, wähle beliebig viele und entferne eine mit ihrem ×. Bei einem Raum
+  oder Möbelstück, dessen Art so ein Feld hat, geht es genauso.
 - Zwei Pfeile neben dem Link zurück zum Ort führen zum vorherigen und zum nächsten Gegenstand am
   selben Ort oder in derselben Kiste, von A bis Z, so wie seine Liste sie zeigt; „2 von 12“
   dazwischen zeigt, wo du bist. Mit der Tastatur geht es mit `[` und `]`. Beim Bearbeiten speichert

@@ -14,7 +14,8 @@ I tag appartengono all'account, quindi ogni suo luogo li condivide. Solo gli ogg
 - **Aggiungere un oggetto:** il campo **Tag** in **Aggiungi un oggetto**.
 - **Acquisizione:** **Aggiungi tag** sotto il nome. I tag rimangono per le prossime foto, così come avviene per il posto.
 - **Molti contemporaneamente:** **Seleziona** nei contenuti di un posto, nella pagina di un tag o nell'Inbox, poi
-  **Aggiungi tag…** o **Rimuovi tag…**. Altri tag rimangono come sono.
+  **Aggiungi tag…** o **Rimuovi tag…**. Altri tag rimangono come sono. In un posto o nella pagina
+  di un tag, un clic o un tocco in qualsiasi punto di una riga la spunta.
 - **Visualizzazione foglio di calcolo:** la colonna **Tag** e **Tag…** per una selezione.
 
 Ogni modifica ha **Annulla**.
