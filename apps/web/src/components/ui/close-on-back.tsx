@@ -16,6 +16,11 @@
  * The entry keeps the router's own state (TanStack's index and key), so the router reads the pop
  * as a move to the same location and changes nothing. (UI audit 2026-09-29.)
  *
+ * Except where the address names a section (`#thing-history`, a tapped pill): on a move to the same
+ * address the router scrolls to it, and so does Chromium on the way back, so the page jumped there
+ * as a window opened and again as it closed (#828). While a modal is open, the entries under it say
+ * not to, to both.
+ *
  * Not while the page is leaving: a history traversal started during a full-page load cancels that
  * load (net::ERR_ABORTED: an e2e `page.goto('/scan')` right after a sheet closed, ~1 run in 5, the
  * traversal's timestamp matching the aborted document's). Chromium fires `beforeunload` for a
@@ -28,6 +33,8 @@ import { OverlayTriggerStateContext } from 'react-aria-components';
 const KEY = 'keptSheet';
 /** Which modal an entry belongs to: unique in this document, and unlike any a past one left. */
 const ID_KEY = 'keptSheetId';
+/** The router's own key: `false` on an entry keeps it from scrolling to the address's section. */
+const HASH_KEY = '__hashScrollIntoViewOptions';
 const DOC = Math.random().toString(36).slice(2, 10);
 let serial = 0;
 
@@ -46,11 +53,55 @@ const depthOf = (state: unknown): number => {
 };
 const idOf = (state: unknown): unknown => (state as Record<string, unknown> | null)?.[ID_KEY];
 
+/** Changes the top entry's state without the router's notice: it patches the instance only. */
+const setState = (state: unknown) => History.prototype.replaceState.call(window.history, state, '');
+
+/** Whether the address names a section. Try Kept's route is in the hash too: `#/t/1#thing-history`. */
+function atSection() {
+  const { hash } = window.location;
+  return hash.startsWith('#/') ? hash.includes('#', 1) : hash !== '';
+}
+/** The entry a modal opens on, the page's own or another modal's: back on it, nothing scrolls. */
+function holdScroll() {
+  if (!atSection()) return;
+  window.history.scrollRestoration = 'manual';
+  if (depthOf(window.history.state) > 0) return;
+  // A plain link to a section leaves no state. The router counts later pages from this index.
+  setState({ ...(window.history.state ?? { __TSR_index: 0 }), [HASH_KEY]: false });
+}
+/** The entry on top scrolls again, and so will a page opened from it. */
+function autoScroll() {
+  if (window.history.scrollRestoration === 'auto') return;
+  const id = idOf(window.history.state);
+  // Chromium scrolls after `popstate`, by the setting it finds then.
+  setTimeout(() => {
+    if (idOf(window.history.state) === id) window.history.scrollRestoration = 'auto';
+  }, 0);
+}
+/** Whether the page's own entry is on top, still told not to scroll. */
+const held = () =>
+  window.history.state?.[HASH_KEY] === false && depthOf(window.history.state) === 0;
+/** The page's own entry is on top again, and the router has read it: a later visit may scroll. */
+function letScroll(set = setState) {
+  if (!held()) return;
+  const { [HASH_KEY]: _, ...state } = window.history.state;
+  set(state);
+}
+if (typeof window !== 'undefined') {
+  // Back from a page the modal led to, so no modal has let go of the entry by the next task: the
+  // router is told, and scrolls to the section as on any other visit.
+  window.addEventListener('popstate', () => {
+    autoScroll();
+    if (held()) setTimeout(() => letScroll((state) => window.history.replaceState(state, '')), 0);
+  });
+}
+
 /** The entries whose modal has closed. */
 const closed = new Set<unknown>();
 
 /** After a modal's entry came off: the entries right under it whose modals have closed go too. */
 function takeOffClosed(href: string) {
+  letScroll();
   // One step at a time: a second one, for the same entry, would leave the page.
   if (goingBack) return;
   if (!closed.has(idOf(window.history.state)) || window.location.href !== href) return;
@@ -105,7 +156,10 @@ export function CloseOnBack() {
     const mine = depthOf(window.history.state) + 1;
     const id = `${DOC}:${++serial}`;
     const href = window.location.href;
+    holdScroll();
     window.history.pushState({ ...(window.history.state ?? {}), [KEY]: mine, [ID_KEY]: id }, '');
+    // A new entry takes this over from the last one, and so would a page the modal leads to.
+    window.history.scrollRestoration = 'auto';
     let popped = false;
     const onPop = (e: PopStateEvent) => {
       if (popped || depthOf(e.state) >= mine) return;
