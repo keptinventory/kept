@@ -45,7 +45,7 @@ All in [`scripts/`](https://github.com/keptinventory/kept/tree/main/scripts):
 | `check-helm.sh` | The chart: `helm lint`, golden renders, kubeconform, image pins and the chart's refusals; `--update` rewrites the golden renders. |
 | `check-licences.mjs` | Every dependency's licence is on the allowlist, runtime and dev separately (D151, D187). |
 | `check-no-local-paths.mjs` | No home directories, temp paths, private addresses or the developer's own private terms (from a git-ignored `.private-terms`) in any tracked file. Part of `pnpm lint`. |
-| `third-party-notices.mjs` | Writes `THIRD-PARTY-NOTICES.txt` from an image's own `node_modules`; run by the Dockerfile, not by hand. |
+| `third-party-notices.mjs` | Writes `THIRD-PARTY-NOTICES.txt` from an image's own `node_modules` and the packages compiled into the web app; run by the Dockerfile, not by hand. |
 | `render-icons.mjs` | Every logo file from one geometry (the pierced mark and the KEPT lockup): the web app's and docs site's favicons, the docs logo, the app icons and the README lockups. Run it after changing `apps/web/src/components/brand.tsx`, and commit the outputs ([the brand](/developers/ui-kit/#the-brand-and-the-tape)). |
 | `render-social-preview.mjs` | Draws `docs/assets/social-preview.png` (1280×640) from the lockup in headless Chromium; the maintainer uploads it in the repository's settings (Settings → General → Social preview). |
 | `capture-screens.mjs` | Builds the web app's demo bundle, serves it locally and captures every app screenshot on the docs site (English and Arabic, light and dark, desktop and phone) and the README hero in headless Chromium; `--skip-build` reuses `apps/web/dist-demo`. Run it after a visible change to the app's shell, and commit the outputs. |

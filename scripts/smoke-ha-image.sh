@@ -11,7 +11,7 @@
 #      `Kept is at …` line; GET /api/v1/setup says it is the Home Assistant app;
 #   3. Postgres listens on 127.0.0.1 only, runs as `postgres`; Kept runs as 10001 and holds no
 #      SUPERVISOR_TOKEN; the link secret (#376) is Kept's own file, and a wrong one is refused;
-#   4. the third-party notices name the Postgres server and pgvector;
+#   4. the third-party notices name the Postgres server, pgvector and the web app's packages;
 #   5. backup_pre writes /data/backup/kept.pgdump (owned by postgres), and it stays; Kept's user
 #      can't read the owner login's password;
 #   6. a stop writes a fresh dump, takes under 10 s and Postgres logs a clean shutdown; a second
@@ -88,7 +88,8 @@ step "the third-party notices"
 notices=$(docker run --rm --entrypoint cat "$image" /app/THIRD-PARTY-NOTICES.txt)
 grep -qE '^ +postgresql-18 ' <<<"$notices" || fail "the notices don't list postgresql-18"
 grep -qE '^ +postgresql-18-pgvector ' <<<"$notices" || fail "the notices don't list pgvector"
-echo "lists postgresql-18 and postgresql-18-pgvector"
+grep -qE '^ +react-aria-components@' <<<"$notices" || fail "the notices don't list the web app's packages"
+echo "lists postgresql-18, postgresql-18-pgvector and the web app's packages"
 
 docker volume create "$vol" >/dev/null
 on_data sh -c 'printf "%s\n" "{\"log_level\":\"info\",\"ssl\":false,\"certfile\":\"fullchain.pem\",\"keyfile\":\"privkey.pem\"}" >/data/options.json'
