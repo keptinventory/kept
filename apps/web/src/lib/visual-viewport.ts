@@ -10,6 +10,7 @@
  * box is simply that viewport.
  */
 import { type CSSProperties, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type VisibleBox = { top: number; height: number };
 
@@ -57,11 +58,15 @@ export function useVisibleBox(enabled = true): VisibleBox | null {
         return prev && next && prev.top === next.top && prev.height === next.height ? prev : next;
       });
     update();
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
+    // At once, not in React's next render: a list open in the sheet has its own listener, added
+    // after this one, that puts it on its box. Were the sheet still to move by then, the list would
+    // stay where the box was, behind the keyboard.
+    const move = () => flushSync(update);
+    vv.addEventListener('resize', move);
+    vv.addEventListener('scroll', move);
     return () => {
-      vv.removeEventListener('resize', update);
-      vv.removeEventListener('scroll', update);
+      vv.removeEventListener('resize', move);
+      vv.removeEventListener('scroll', move);
     };
   }, [enabled]);
   return box;

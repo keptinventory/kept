@@ -347,6 +347,8 @@ describe('LanguageSelect on a phone', () => {
     const { user } = await renderUI(<Picker />);
     await user.click(screen.getByRole('combobox'));
     now.mockReturnValue(5000);
+    // By a finger beside the list: without one, only the browser scrolls, for its keyboard (#835).
+    fireEvent.pointerDown(document.body);
     fireEvent.scroll(window);
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     now.mockRestore();

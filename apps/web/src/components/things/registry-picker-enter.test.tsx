@@ -5,7 +5,7 @@
  * typed and not added stays in the box, which says it isn't saved.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderUI } from '@/test/render';
@@ -210,6 +210,30 @@ describe('a shop that is not in the list', () => {
         body: { name: 'Corner shop', kind: 'store' },
       },
     ]);
+    expect(box).toHaveValue('Corner shop');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  // Done leaves the list open and the box without the focus, so nothing closes the list at the tap.
+  it('is sent once when Add is tapped twice after the keyboard is put away', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+    const { user, asked, onChange, box } = await renderShop();
+    await user.click(box);
+    await user.keyboard('Corner shop');
+    act(() => box.blur());
+    // The server takes its time, and both taps come before its answer.
+    const server = globalThis.fetch;
+    let answer = () => {};
+    const slow = new Promise<void>((done) => {
+      answer = done;
+    });
+    vi.stubGlobal('fetch', (...asking: Parameters<typeof server>) =>
+      slow.then(() => server(...asking)),
+    );
+    await user.dblClick(screen.getByRole('option', { name: 'Add “Corner shop”' }));
+    answer();
+    await waitFor(() => expect(onChange).toHaveBeenLastCalledWith('v-new'));
+    expect(asked.filter((a) => a.method === 'POST')).toHaveLength(1);
     expect(box).toHaveValue('Corner shop');
     expect(screen.queryByRole('listbox')).toBeNull();
   });
