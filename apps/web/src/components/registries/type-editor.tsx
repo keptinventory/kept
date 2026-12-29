@@ -6,6 +6,7 @@
  * 2. Capabilities: its own, and those it inherits (on, and not changeable here).
  * 3. Fields: inherited first with their source, its own, then its groups' (./field-list).
  * 4. Field groups: the built-in Device group is shown read-only (D192).
+ * 5. The things of this type, across locations (./type-things); the count at the top goes there.
  *
  * A built-in is read-only until Customise, which copies it (and the built-ins below it)
  * into the account and moves the account's things onto the copy. Saving opens the impact preview
@@ -16,7 +17,7 @@
 import { plural } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { useMutation } from '@tanstack/react-query';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { isApiError } from '@/api/client';
 import { inventoryApi, useType } from '@/api/inventory/queries';
 import type {
@@ -55,6 +56,7 @@ import { IconChoice } from './icon-choice';
 import { ImpactPreview } from './impact-preview';
 import { CAPABILITY_ORDER, useCapabilityHelp, useCapabilityLabels } from './labels';
 import { SecretPolicySheet } from './secret-policy-sheet';
+import { TypeThings } from './type-things';
 
 type Draft = {
   name: string;
@@ -150,6 +152,12 @@ function Editor({
   } | null>(null);
   const [merging, setMerging] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
+  const thingsRef = useRef<HTMLDivElement>(null);
+  /** The count at the top goes down to the things; focus goes too, for a keyboard. */
+  const goToThings = () => {
+    thingsRef.current?.focus({ preventScroll: true });
+    thingsRef.current?.scrollIntoView?.({ block: 'start' });
+  };
 
   const byId = useMemo(() => new Map(types.map((x) => [x.id, x])), [types]);
   const nameById = (id: string) => {
@@ -304,7 +312,13 @@ function Editor({
             {type.inUse > 0 ? (
               <>
                 {sep()}
-                <Plural value={type.inUse} one="# thing uses it" other="# things use it" />
+                <button
+                  type="button"
+                  onClick={goToThings}
+                  className="rounded-md font-medium underline underline-offset-2 outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-info"
+                >
+                  <Plural value={type.inUse} one="# thing uses it" other="# things use it" />
+                </button>
               </>
             ) : null}
           </p>
@@ -587,6 +601,13 @@ function Editor({
           </Button>
         </div>
       ) : null}
+
+      {/* 5. Its things */}
+      {type.isFieldGroup ? null : (
+        <div ref={thingsRef} tabIndex={-1} className="min-w-0 scroll-mt-20 outline-none">
+          <TypeThings typeId={type.id} />
+        </div>
+      )}
 
       <ImpactPreview
         typeId={type.id}

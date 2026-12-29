@@ -2,18 +2,17 @@
  * The type tree (frame 06, 5): an account's types, parents before
  * children, indented by depth; the field groups (D192) after them. A built-in the account has
  * customised shows as its copy. The search box narrows the tree to matching types and
- * their ancestors, and lives in the URL (`q`, the list standard). Each row is a link, so the
- * selected type is linkable and Back returns to it.
+ * their ancestors, and lives in the URL (`find`; `q` is the open type's list of things). Each row
+ * is a link, so the selected type is linkable and Back returns to it.
  */
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { Link, type LinkProps } from '@tanstack/react-router';
+import { Link, type LinkProps, useNavigate, useSearch } from '@tanstack/react-router';
 import { useId, useMemo } from 'react';
 import type { TypeNode } from '@/api/inventory/types';
 import { SearchIcon } from '@/components/icons';
 import { useTypeName } from '@/components/things/names';
 import { TypeIcon } from '@/components/type-icon';
 import { useFormat } from '@/lib/format';
-import { useListState } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { treeOrder } from './api';
 
@@ -30,14 +29,22 @@ export function TypeTree({
 }) {
   const { t } = useLingui();
   const typeName = useTypeName();
-  const [list, setList] = useListState();
+  const { find = '' } = useSearch({ strict: false }) as { find?: string };
+  const navigate = useNavigate();
+  const setFind = (next: string) =>
+    void navigate({
+      to: '.',
+      search: ((prev: Record<string, unknown>) => ({ ...prev, find: next || undefined })) as never,
+      replace: true,
+      resetScroll: false,
+    });
   const searchId = useId();
   const nameOf = (x: TypeNode) => typeName(x);
 
   const { rows, groups } = useMemo(() => {
     const plain = types.filter((x) => !x.isFieldGroup);
     const ordered = treeOrder(plain, typeName);
-    const q = list.q.trim().toLocaleLowerCase();
+    const q = find.trim().toLocaleLowerCase();
     if (!q) return { rows: ordered, groups: types.filter((x) => x.isFieldGroup) };
     const byId = new Map(plain.map((x) => [x.id, x]));
     const keep = new Set<string>();
@@ -53,7 +60,7 @@ export function TypeTree({
       rows: ordered.filter((r) => keep.has(r.type.id)),
       groups: types.filter((x) => x.isFieldGroup && typeName(x).toLocaleLowerCase().includes(q)),
     };
-  }, [types, list.q, typeName]);
+  }, [types, find, typeName]);
 
   const fmt = useFormat();
   const row = (x: TypeNode, depth: number) => (
@@ -94,9 +101,9 @@ export function TypeTree({
           id={searchId}
           type="search"
           dir="auto"
-          defaultValue={list.q}
+          defaultValue={find}
           placeholder={t`Search types`}
-          onChange={(e) => setList({ q: e.target.value }, { replace: true })}
+          onChange={(e) => setFind(e.target.value)}
           className="min-h-11 w-full rounded-lg border border-line bg-surface ps-8 pe-2 text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:border-info focus-visible:outline-2 focus-visible:outline-info [&::-webkit-search-cancel-button]:hidden"
         />
       </div>

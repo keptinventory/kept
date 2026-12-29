@@ -201,6 +201,22 @@ export async function thumbUrlOf(
   });
 }
 
+/** The same for a file's display size, from the same keys. */
+export async function displayUrlOf(
+  files: FileStorage | null,
+  keys: DerivativeKeys,
+  fileId: string,
+): Promise<string | null> {
+  const key = keys.get(fileId)?.get('display');
+  if (!files || !key) return null;
+  return files.blobs.signedUrl(key, {
+    expiresIn: SIGNED_URL_TTL_SECONDS,
+    disposition: 'inline',
+    filename: 'display.jpg',
+    contentType: 'image/jpeg',
+  });
+}
+
 async function rowOf(
   files: FileStorage | null,
   keys: DerivativeKeys,

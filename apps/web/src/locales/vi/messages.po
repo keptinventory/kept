@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# đồ vật nữa được tính trong vị trí của nó nhưng không được vẽ.} other {# đồ vật nữa được tính trong vị trí của chúng nhưng không được vẽ.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {thêm #} other {thêm #}}"
 
@@ -9931,6 +9932,7 @@ msgstr "Ổ đĩa"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19982,7 +19984,12 @@ msgstr "Không có gì được nhập"
 msgid "Nothing was imported, and no location was made."
 msgstr "Không có gì được nhập vào, và không có địa điểm nào được tạo."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Không có gì bị đánh dấu là đã in. Bạn vẫn có thể in các nhãn này từ mục Nhãn."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Chưa có gì"
 
@@ -20824,6 +20831,10 @@ msgstr "Mở trong bản đồ"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Mở trong Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Mở trong Tìm kiếm"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21842,9 +21853,11 @@ msgstr "Điện thoại"
 msgid "Photo"
 msgstr "Ảnh"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22577,6 +22590,10 @@ msgstr "Kích thước trang in"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "In nhãn đang chờ ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Đã đóng lời nhắc in"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29550,6 +29567,10 @@ msgstr "Đồ vật đã lập chỉ mục để tìm kiếm"
 msgid "Things moved"
 msgstr "Đồ vật đã di chuyển"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Đồ vật thuộc loại này"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Đồ vật hiển thị ở đây khi một lần mua từ đây được ghi cho chúng."
@@ -29557,6 +29578,10 @@ msgstr "Đồ vật hiển thị ở đây khi một lần mua từ đây đư�
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Đồ vật hiển thị ở đây khi bạn đặt hãng của chúng."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Đồ vật hiển thị ở đây khi bạn đặt loại của chúng."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -31000,6 +31025,7 @@ msgstr "Đã hoàn tác thay đổi đối với {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

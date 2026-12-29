@@ -44,7 +44,8 @@ export type SortDir = 'asc' | 'desc';
 
 export const FILTER_PREFIX = 'f.';
 
-const text = z.pipe(
+/** A text value: numbers and booleans, as the router parses them, read as text. */
+export const text = z.pipe(
   z.transform((v: unknown) =>
     typeof v === 'number' || typeof v === 'boolean'
       ? String(v)
@@ -138,7 +139,11 @@ export function fromListState(state: Partial<ListState>): Record<string, unknown
 export const firstOf = (state: ListState, name: string): string | undefined =>
   state.filters[name]?.[0];
 
-export type SetListState = (next: Partial<ListState>, opts?: { replace?: boolean }) => void;
+/** `resetScroll` puts the page at its top, for a list that is being opened rather than changed. */
+export type SetListState = (
+  next: Partial<ListState>,
+  opts?: { replace?: boolean; resetScroll?: boolean },
+) => void;
 
 /** Whether a filter is "is none of" (`not`). */
 export const isNot = (state: ListState, name: string): boolean => state.not.includes(name);
@@ -169,6 +174,9 @@ export function useListState(): [ListState, SetListState] {
           return merged;
         }) as never,
         replace: opts?.replace ?? false,
+        // The list stays in view: it can be far down its page, and the router puts a new address at
+        // the top.
+        resetScroll: opts?.resetScroll ?? false,
       });
     },
     [navigate],

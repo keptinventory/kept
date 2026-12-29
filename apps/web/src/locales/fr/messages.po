@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# objet de plus est compté à sa place mais pas dessiné.} other {# objets de plus sont comptés à leur place mais pas dessinés.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# autre} other {# autres}}"
 
@@ -9931,6 +9932,7 @@ msgstr "Disque"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19982,7 +19984,12 @@ msgstr "Rien n'a été importé"
 msgid "Nothing was imported, and no location was made."
 msgstr "Rien n'a été importé, et aucun lieu n'a été créé."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Rien n'a été marqué comme imprimé. Vous pouvez toujours imprimer ces étiquettes depuis Étiquettes."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Rien pour l’instant"
 
@@ -20824,6 +20831,10 @@ msgstr "Ouvrir dans les cartes"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Ouvrir dans Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Ouvrir dans la recherche"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21842,9 +21853,11 @@ msgstr "Téléphone"
 msgid "Photo"
 msgstr "Photo"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -22577,6 +22590,10 @@ msgstr "Formats de page à l’impression"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Imprimer les étiquettes en attente ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Rappel d'impression écarté"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29550,6 +29567,10 @@ msgstr "Objets indexés pour la recherche"
 msgid "Things moved"
 msgstr "Objets déplacés"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Objets de ce type"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Les objets apparaissent ici lorsqu’un achat effectué ici est enregistré pour eux."
@@ -29557,6 +29578,10 @@ msgstr "Les objets apparaissent ici lorsqu’un achat effectué ici est enregist
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Les objets apparaissent ici lorsque vous définissez leur marque."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Les objets apparaissent ici lorsque vous définissez leur type."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -31000,6 +31025,7 @@ msgstr "Annulation d’une modification de {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
