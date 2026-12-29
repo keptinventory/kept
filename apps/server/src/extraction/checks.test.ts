@@ -335,6 +335,13 @@ describe('placeholders and VIN formats seen in real runs', () => {
       'Brak gwarancji',
       'BEZ GWARANCJI.',
       'Nie ma gwarancji',
+      'Без гарантии',
+      'НЕТ ГАРАНТИИ',
+      'Гарантии нет.',
+      'Гарантия отсутствует',
+      'Гарантия не предоставляется.',
+      'Гарантия не предусмотрена',
+      'Гарантия не указана',
     ]) {
       expect(terms(text).dropped, text).toEqual([
         { path: 'warranty_terms_printed', reason: 'not_terms' },
@@ -359,6 +366,11 @@ describe('placeholders and VIN formats seen in real runs', () => {
       'GWARANCJA 12 MIES.',
       'Rękojmia 2 lata'.normalize('NFD'),
       'Okres gwarancji: 2 lata',
+      'Гарантия 12 месяцев',
+      'ГАРАНТИЯ 2 ГОДА',
+      'Гарантийный срок: 1 год',
+      'Гарантийный срок: 1 год'.normalize('NFD'),
+      'Без чека гарантия не действует',
     ]) {
       expect(terms(text).fields.warrantyTermsPrinted?.value, text).toBe(text);
     }
