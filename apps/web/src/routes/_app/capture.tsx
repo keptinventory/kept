@@ -14,6 +14,7 @@
  * - `?shared=<id>` / `?share=<problem>`: a share into Kept (D140), shown as the
  *   "Shared into Kept" sheet, whose Keep runs through the capture queue.
  */
+import { isShortCode } from '@kept/shared';
 import { useLingui } from '@lingui/react/macro';
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
@@ -54,7 +55,8 @@ export const Route = createFileRoute('/_app/capture')({
       ...(into ? { into } : {}),
       ...(place ? { place } : {}),
       ...(label ? { label } : {}),
-      ...(claim && loc ? { claim, loc } : {}),
+      // Anything but a short ID would make the server refuse the whole capture, photo included.
+      ...(claim && isShortCode(claim) && loc ? { claim, loc } : {}),
       ...(s.mode === 'room' ? { mode: 'room' as const } : {}),
     };
   },

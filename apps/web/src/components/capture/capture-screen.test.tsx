@@ -759,6 +759,16 @@ describe('the /capture route', () => {
       expect(screen.queryByText('The next thing gets this label:')).toBeNull();
     });
 
+    it.each(['nonsense', 'BQNK4', 'bqnk4x', 'BQNK4U'])(
+      'an address whose claim is no short ID (%s) offers no label',
+      async (code) => {
+        const { router } = await renderApp(`/capture?claim=${code}&loc=${CABIN}`);
+        await screen.findByRole('heading', { name: 'Capture' });
+        expect(router.state.matches.at(-1)?.search).toEqual({});
+        expect(screen.queryByText('The next thing gets this label:')).toBeNull();
+      },
+    );
+
     it('a label that is on something by now is not used', async () => {
       const store = await withBlank({ thingId: '01926f00-0000-7000-8000-0000000d0005' });
       const { user } = await renderCapture({ store, claim });
