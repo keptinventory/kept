@@ -19997,6 +19997,7 @@ msgid "Nothing was marked as printed. You can still print these labels from Labe
 msgstr "Nic nie oznaczono jako wydrukowane. Te etykiety nadal możesz wydrukować w sekcji Etykiety."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Jeszcze nic"
 
@@ -20839,6 +20840,10 @@ msgstr "Otwórz na mapie"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Otwórz w Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Otwórz w wyszukiwarce"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21857,9 +21862,11 @@ msgstr "Telefon"
 msgid "Photo"
 msgstr "Zdjęcie"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -29577,6 +29584,10 @@ msgstr "Przedmioty zindeksowane do wyszukiwania"
 msgid "Things moved"
 msgstr "Przeniesione przedmioty"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Przedmioty tego typu"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Przedmioty pojawią się tutaj, gdy zostanie zapisany ich zakup u tego sprzedawcy."
@@ -29584,6 +29595,10 @@ msgstr "Przedmioty pojawią się tutaj, gdy zostanie zapisany ich zakup u tego s
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Przedmioty pojawią się tutaj, gdy ustawisz ich markę."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Przedmioty pojawią się tutaj, gdy ustawisz ich typ."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."

@@ -19997,6 +19997,7 @@ msgid "Nothing was marked as printed. You can still print these labels from Labe
 msgstr "Нічого не позначено як надруковане. Ці етикетки й далі можна надрукувати в розділі «Етикетки»."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Ще нічого"
 
@@ -20839,6 +20840,10 @@ msgstr "Відкрити на мапі"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Відкрити в Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Відкрити в пошуку"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21857,9 +21862,11 @@ msgstr "Телефон"
 msgid "Photo"
 msgstr "Фото"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -29577,6 +29584,10 @@ msgstr "Речі, проіндексовані для пошуку"
 msgid "Things moved"
 msgstr "Переміщені речі"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Речі цього типу"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Речі з’являються тут, коли для них записано покупку звідси."
@@ -29584,6 +29595,10 @@ msgstr "Речі з’являються тут, коли для них запи
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Речі з’являються тут, коли ви задаєте їхній бренд."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Речі з’являються тут, коли ви задаєте їхній тип."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."

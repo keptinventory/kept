@@ -19997,6 +19997,7 @@ msgid "Nothing was marked as printed. You can still print these labels from Labe
 msgstr "Nothing was marked as printed. You can still print these labels from Labels."
 
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Nothing yet"
 
@@ -20839,6 +20840,10 @@ msgstr "Open in maps"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Open in Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Open in Search"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -21857,9 +21862,11 @@ msgstr "Phone"
 msgid "Photo"
 msgstr "Photo"
 
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)
+#: src/components/inbox/draft-photo.tsx
 #: src/components/things/photo-viewer.tsx
 #: src/components/things/photos.tsx
 msgid "Photo {0} of {1}"
@@ -29577,6 +29584,10 @@ msgstr "Things indexed for search"
 msgid "Things moved"
 msgstr "Things moved"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Things of this type"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Things show here when a purchase from here is recorded for them."
@@ -29584,6 +29595,10 @@ msgstr "Things show here when a purchase from here is recorded for them."
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Things show here when you set their brand."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Things show here when you set their type."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
