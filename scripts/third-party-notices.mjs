@@ -3,12 +3,12 @@
 //
 // Run by the Dockerfile's `notices` stage, once per architecture, against the image's own pruned
 // node_modules: `pnpm licenses list` on a laptop names the laptop's platform binaries and the
-// tooling the prune removes, so it is the wrong list. The web app's packages aren't in there: they
-// are compiled into its bundle, so the build stage lists them first (`--collect`, below) and this
-// reads that list (`--web`). The file names every npm package the image ships with its licence and the licence's full text (the package's own LICENSE/NOTICE
-// files; for a package that ships none, the standard text of the licence its package.json names),
-// then Node.js, restic and the Debian packages with theirs. The build copies it to
-// /app/THIRD-PARTY-NOTICES.txt; the release attaches it.
+// tooling the prune removes, so it is the wrong list. The web app's packages are compiled into its
+// bundle, so the build stage lists them first (`--collect`, below) and this reads that list
+// (`--web`). The file names every npm package the image ships with its licence and the licence's
+// full text (the package's own LICENSE/NOTICE files; for a package that ships none, the standard
+// text of the licence its package.json names), then Node.js, restic and the Debian packages with
+// theirs. The build copies it to /app/THIRD-PARTY-NOTICES.txt; the release attaches it.
 //
 // It is also the image's licence scan: a shipped package whose licence is off the runtime
 // allowlist in scripts/check-licences.mjs (D151, D187) fails the build, with the same rules and
@@ -125,7 +125,8 @@ function resolvePackage(from, name) {
 /**
  * What an app is bundled from: its dependencies, the dev dependencies named in `also`, and
  * everything those depend on, sorted. Kept's own packages are followed, not listed. The bundler
- * drops some of it (types, code nothing calls), and naming one too many does no harm.
+ * drops some of it (types, build tools), and naming one too many does no harm. Peer dependencies
+ * aren't followed: the app has to list the ones it uses.
  */
 export function readClosure(app, also = []) {
   const seen = new Set();
@@ -240,8 +241,10 @@ export function render(opts) {
   line();
   line('Kept itself is licensed under the GNU Affero General Public License v3.0 only');
   line('(/app/LICENSE). This file lists the third-party software the image ships beside it, each');
-  line("with its licence's full text. It is generated at build time from the image's own files");
-  line('(scripts/third-party-notices.mjs), so it lists what this architecture ships.');
+  line(
+    "with its licence's full text. It is generated at build time (scripts/third-party-notices.mjs)",
+  );
+  line("from the image's own files and the packages the web app is built from.");
   line();
   line('Contents');
   if (node) line('  1. Node.js');
@@ -277,7 +280,9 @@ export function render(opts) {
     line(
       `The web app's (${web.length}): what the files in /app/apps/web/dist are built from. They are bundled`,
     );
-    line('and minified together, and a few leave nothing in the bundle.');
+    line(
+      'and minified together, and some, such as type definitions and build tools, leave nothing in the bundle.',
+    );
     line();
     for (const p of web) line(`  ${p.name}@${p.version}  ${p.licence}`);
   }
@@ -395,7 +400,8 @@ export function specialNotes(packages) {
     } else if (p.name === 'zxing-wasm') {
       notes.push([
         `zxing-wasm@${p.version} (${p.licence}): the barcode reader is zxing-cpp compiled to WebAssembly,`,
-        'under the Apache License 2.0. Source: https://github.com/zxing-cpp/zxing-cpp.',
+        'under the Apache License 2.0, with libzueci in it (see the other files, below). Source:',
+        'https://github.com/zxing-cpp/zxing-cpp.',
       ]);
     }
   }

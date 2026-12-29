@@ -186,8 +186,8 @@ describe('render', () => {
   });
 });
 
-// The web app's packages are compiled into its bundle, so none of them is in the image's
-// node_modules: they are read where the bundle is built (v1.14.17's file named none of them).
+// The web app's packages are compiled into its bundle, so the image's node_modules has only the
+// ones the server uses too: they are read where the bundle is built (v1.14.17's file left them out).
 describe("the web app's packages", () => {
   const script = fileURLToPath(new URL('./third-party-notices.mjs', import.meta.url));
   const ids = (packages) => packages.map((p) => `${p.name}@${p.version}`);
@@ -302,5 +302,20 @@ describe("the web app's packages", () => {
     const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
     expect(read('Dockerfile')).toMatch(/--collect apps\/web --also tailwindcss --out \S+\.json/);
     expect(read('docker/notices.sh')).toContain('--web /notices/web-packages.json');
+  });
+
+  // Code copied into a package or the bundle, which no package's own licence file names.
+  it('the licences kept here are passed on, each with its copyright', () => {
+    const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+    const files = [...read('docker/notices.sh').matchAll(/\|\/notices\/texts\/([^"]+)"/g)];
+    expect(files.map((m) => m[1]).sort()).toEqual([
+      'libzueci-LICENSE',
+      'meshoptimizer-LICENSE',
+      'vite-and-rolldown-LICENSE',
+    ]);
+    for (const [, file] of files)
+      expect(read(`docker/licence-texts/${file}`)).toMatch(/^Copyright \(c\) \d{4}/im);
+    // The barcode reader's note points at libzueci, so an update of zxing-wasm checks both.
+    expect(read('apps/web/package.json')).toContain('"zxing-wasm": "3.1.3"');
   });
 });

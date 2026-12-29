@@ -232,7 +232,7 @@ COPY --chmod=0644 docker/ha/options.mjs /usr/local/lib/kept-ha/options.mjs
 # node_modules, the packages compiled into the web app (listed by the build stage, the only one that
 # has them), the OS packages above, Node's and restic's licences. It also fails the build when
 # a shipped package's licence is off the runtime allowlist (scripts/check-licences.mjs), so the
-# licence scan covers exactly what the image ships.
+# licence scan covers everything the image ships.
 FROM scratch AS notices-inputs
 COPY --from=prod-deps /src/node_modules /notices/node_modules
 COPY --from=build /src/apps/server/assets/fonts/*-OFL.txt /notices/fonts/
