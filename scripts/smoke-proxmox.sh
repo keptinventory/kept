@@ -15,15 +15,19 @@
 #      /version, the setup page, /root/kept.creds (root's only, with the setup code), `kept admin
 #      recovery-kit`, the owner login ready for Kept's own backups (Admin → Backups) and a folder
 #      for them Kept can write, Kept's user unable to read root's copy of the owner's password;
-#   2. Postgres and Kept restarted: healthy again, no second setup code;
-#   3. `update <same version> --yes`: installed again beside the first copy, healthy;
+#   2. Postgres and Kept restarted: healthy again, no second setup code; PostgreSQL's package
+#      installed again, as an apt upgrade does (its scripts stop the database and start it): Kept
+#      comes back by itself;
+#   3. `update <same version> --yes` while Kept serves https itself: installed again beside the
+#      first copy, healthy;
 #   4. `update <next version> --yes`: the next release's own kept-install.sh, checked against its
 #      signed SHA256SUMS, does the update; /version names it; an older version is refused;
 #   5. a failing update (a release whose server throws and whose script writes other units):
 #      rolled back, the previous release serves, with its own kept-install.sh and units;
 #   6. a failure once Kept is stopped (a release whose script fails writing the units): rolled
 #      back the same way, never left stopped;
-#   7. a tampered tarball (its checksum differs): refused before anything stops;
+#   7. a tampered tarball (its checksum differs), too little free disk, a release that doesn't
+#      unpack: refused before anything stops, nothing left behind;
 #   8. `update` with a bad signature (SHA256SUMS changed after signing, signed with another key,
 #      no signature bundle, a bundle without a signature): refused, Kept never stopped;
 #   9. kept.sh on stubbed Proxmox tools: the default `pct create` (unprivileged, nesting=1, 2 CPU,
@@ -298,13 +302,33 @@ in_ct "for i in \$(seq 90); do curl.real -fsS -o /dev/null http://127.0.0.1:8080
   fail "not healthy after the restart"
 [[ $(in_ct "journalctl -u kept --no-pager | grep -c 'KEPT SETUP CODE' || true") -le 1 ]] || fail "a second setup code"
 ok "healthy again"
+# shellcheck disable=SC2016 # expanded inside the container
+kept_pid='systemctl show -p MainPID --value kept'
+before=$(in_ct "$kept_pid")
+in_ct "DEBIAN_FRONTEND=noninteractive apt-get install -y -q --reinstall postgresql-18 >/dev/null" ||
+  fail "PostgreSQL's package didn't install again"
+in_ct "for i in \$(seq 60); do curl.real -fsS -o /dev/null http://127.0.0.1:8080/readyz 2>/dev/null && exit 0; sleep 2; done; exit 1" ||
+  fail "Kept didn't come back after PostgreSQL's package was installed again"
+[[ $(in_ct "$kept_pid") != "$before" ]] || fail "the package's scripts didn't stop Kept: this step proves nothing"
+ok "PostgreSQL's package installed again: Kept stopped with it and came back"
 
-step "3. update to the same version"
-in_ct "update $version --yes" 2>&1 | tail -n 6
-got=$(in_ct "curl.real -fsS http://127.0.0.1:8080/version")
+step "3. update to the same version, with Kept's own https"
+in_ct "openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=kept.test -keyout /etc/kept/config/tls.key -out /etc/kept/config/tls.pem 2>/dev/null &&
+  chown kept:kept /etc/kept/config/tls.key /etc/kept/config/tls.pem &&
+  printf 'KEPT_TLS_CERT_FILE=/etc/kept/config/tls.pem\nKEPT_TLS_KEY_FILE=/etc/kept/config/tls.key\n' >>/etc/kept/kept.env &&
+  systemctl restart kept"
+if ! out=$(in_ct "update $version --yes" 2>&1); then
+  echo "$out" >&2
+  fail "the update failed with Kept's own https"
+fi
+echo "$out" | tail -n 6
+got=$(in_ct "curl.real -fsSk https://127.0.0.1:8080/version")
 [[ $got == *"\"version\":\"$version\""* ]] || fail "/version says $got after the reinstall"
 [[ $(in_ct "ls /opt/kept/releases | wc -l") == 2 ]] || fail "expected two release folders: $(in_ct 'ls /opt/kept/releases')"
-ok "installed again beside the first copy, healthy"
+in_ct "sed -i '/^KEPT_TLS_/d' /etc/kept/kept.env && systemctl restart kept"
+in_ct "for i in \$(seq 60); do curl.real -fsS -o /dev/null http://127.0.0.1:8080/readyz 2>/dev/null && exit 0; sleep 2; done; exit 1" ||
+  fail "not healthy back on http"
+ok "installed again beside the first copy, healthy over https"
 
 step "4. update to the next version, by its own script"
 out=$(in_ct "update $next --yes" 2>&1) || {
@@ -353,7 +377,7 @@ got=$(in_ct "curl.real -fsS http://127.0.0.1:8080/version")
 [[ $(units_sum) == "$before" ]] || fail "the units and scripts weren't put back: $(units_sum)"
 ok "rolled back: $next serves, never left stopped"
 
-step "7. a tampered tarball is refused"
+step "7. a tampered tarball, a full disk and a release that doesn't unpack are refused"
 in_ct "printf x >>/stub/releases/$next/kept-$next-linux-$arch_name.tar.gz"
 if out=$(in_ct "update $next --yes" 2>&1); then fail "a tampered tarball was installed"; fi
 grep -q "does not match its SHA-256" <<<"$out" || {
@@ -361,7 +385,30 @@ grep -q "does not match its SHA-256" <<<"$out" || {
   fail "the tampered tarball wasn't refused for its checksum"
 }
 in_ct "systemctl is-active kept" >/dev/null || fail "Kept was stopped for a refused update"
-ok "refused before anything stopped"
+ok "tampered: refused before anything stopped"
+# Stand-ins first in PATH: a disk with 10 MB left, then a tar that breaks off unpacking the release
+# (as on a full disk) but reads from it as ever.
+in_ct "mkdir -p /stub/full /stub/broken-tar &&
+  printf '#!/bin/sh\necho \"Filesystem 1M-blocks Used Available Capacity Mounted\"\necho \"disk 8000 7990 10 99%% /\"\n' >/stub/full/df &&
+  printf '#!/bin/bash\n/usr/bin/tar \"\$@\" || exit\n[[ \"\$*\" != *--strip-components* ]] || { echo \"tar: No space left on device\" >&2; exit 2; }\n' >/stub/broken-tar/tar &&
+  chmod 0755 /stub/full/df /stub/broken-tar/tar"
+folders=$(in_ct "ls -A /opt/kept/releases")
+kept_was=$(in_ct "$kept_pid")
+for case in full broken-tar; do
+  if out=$(in_ct "PATH=/stub/$case:\$PATH update $future --yes" 2>&1); then
+    echo "$out" >&2
+    fail "$case: the update went through"
+  fi
+  want="MB of free disk and there are 10 MB: nothing changed"
+  [[ $case == full ]] || want="No space left on device"
+  grep -qF "$want" <<<"$out" || {
+    echo "$out" >&2
+    fail "$case: not refused with '$want'"
+  }
+  [[ $(in_ct "$kept_pid") == "$kept_was" ]] || fail "$case: Kept was stopped"
+  [[ $(in_ct "ls -A /opt/kept/releases") == "$folders" ]] || fail "$case: something was left in /opt/kept/releases"
+  ok "$case: refused, Kept never stopped, nothing left behind"
+done
 
 step "8. update refuses a bad signature, before anything stops"
 for case in "${signature_cases[@]}"; do

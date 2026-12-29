@@ -30,7 +30,7 @@ release without them.
 `release.yml` runs **only** on a pushed tag in Kept's version format (`vX.Y.Z` or
 `vX.Y.Z-<prerelease>`, checked exactly by `scripts/release/version.mjs`) and on a manual run for an
 existing tag. Never on a branch push or a pull request, so Actions minutes go to releases only.
-Three jobs, and no emulation anywhere:
+Three jobs make the release, and no emulation anywhere:
 
 1. **preflight** (`ubuntu-24.04`, seconds) refuses before any build: a tag that isn't a release
    version, a half-done signing setup (one secret, or the secrets without `cosign.pub`), an
@@ -53,11 +53,12 @@ Three jobs, and no emulation anywhere:
    the GitHub release `vX.Y.Z` (its notes composed by `scripts/release/compose-notes.mjs`, below,
    `THIRD-PARTY-NOTICES.txt` and `X.Y.Z.md` attached, a prerelease for `X.Y.Z-…`).
 
-After **build**, each build job also builds its platform's tarball from the same commit
-(`scripts/release/tarball.sh build`), smokes the Proxmox install on it
-(`scripts/smoke-proxmox.sh`), and keeps it as a workflow artifact for 7 days. After **publish**, the
-**tarballs** job (signed releases only) writes `SHA256SUMS`, signs it and attaches the four files to
-the GitHub release. If it fails, attach them by hand ("When the tarballs job fails", below).
+Beside **publish**, for signed releases only, two **tarball** jobs (one per architecture) each build
+their platform's tarball from the same commit (`scripts/release/tarball.sh build`, from the build
+job's layer cache), smoke the Proxmox install on it (`scripts/smoke-proxmox.sh`), and keep it as a
+workflow artifact for 7 days. Nothing waits for them but the **tarballs** job: after **publish** it
+writes `SHA256SUMS`, signs it and attaches the four files to the GitHub release. If either fails, the
+release is out without them: "When the tarballs job fails", below.
 
 What the Dockerfile's `build` stage compiles (shared, mcp, server, the web bundle) is the same
 JavaScript for every architecture and runs on the build platform (`--platform=$BUILDPLATFORM`); per
@@ -375,8 +376,9 @@ GitHub release exists, as in "When the tarballs job fails", below.
 ## When the tarballs job fails
 
 The release itself is published (the images, the chart, the GitHub release): only the four files
-are missing. If the build jobs' artifacts are still there (7 days), "Re-run failed jobs" re-runs the
-tarballs job alone. Otherwise, build them from the tagged commit, with M1 (the key) and M3 (`gh`):
+are missing. "Re-run failed jobs" runs the **tarball** or **tarballs** job that failed again, and
+nothing of the release itself (the finished tarballs are kept 7 days). Otherwise, build them from the
+tagged commit, with M1 (the key) and M3 (`gh`):
 
 ```sh
 git switch --detach vX.Y.Z
@@ -445,5 +447,5 @@ exercise the later stages meanwhile, a dry run (never a release) can smoke with 
 | sign | `COSIGN_PASSWORD` wrong, or no registry login for cosign | W1 (the secret), M1–M2 on the laptop |
 | chart | "chart X.Y.Z is already published" | Release the next version (the chart's version is the release's; never bump `Chart.yaml`) |
 | chart, sign | "helm push failed 4 times", "cosign verify failed" right after signing: the registry (1.14.16) | "Re-run failed jobs"; if the tag's scripts can't resume, `chart.yml` (above) |
-| tarballs | a failed build or smoke of a tarball, or the signing | The release is out without its tarballs: "When the tarballs job fails", above |
+| tarball, tarballs | a failed build or Proxmox smoke of a tarball, or the signing | The release is out without its tarballs: "Re-run failed jobs", then "When the tarballs job fails", above |
 | GitHub release | the last step failed after everything was published | The notes are in that step's log: save them to a file, then `gh release create vX.Y.Z --verify-tag --title "Kept X.Y.Z" --notes-file <file>`, attaching `THIRD-PARTY-NOTICES.txt` (`docker run --rm --entrypoint cat ghcr.io/keptinventory/kept:X.Y.Z /app/THIRD-PARTY-NOTICES.txt`) |

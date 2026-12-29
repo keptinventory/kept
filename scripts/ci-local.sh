@@ -710,7 +710,7 @@ step_unraid() {
   local revision tag=kept-unraid:ci platform=()
   revision=$(git rev-parse HEAD)
   [[ -n ${CI:-} ]] || platform=(--platform linux/arm64)
-  docker buildx build ${platform[@]+"${platform[@]}"} --target unraid \
+  bash scripts/retry-download.sh docker buildx build ${platform[@]+"${platform[@]}"} --target unraid \
     --build-arg "REVISION=$revision" -t "$tag" --load .
   bash scripts/smoke-unraid-image.sh "$tag"
 }
@@ -759,7 +759,7 @@ step_proxmox() {
   rm -rf "$out"
   mkdir -p "$out"
   cleanup_cmds+=("rm -rf '$out'")
-  bash scripts/release/tarball.sh build 0.0.0-ci "$arch" "$out"
+  bash scripts/retry-download.sh bash scripts/release/tarball.sh build 0.0.0-ci "$arch" "$out"
   bash scripts/smoke-proxmox.sh "$out"/kept-0.0.0-ci-linux-*.tar.gz
 }
 

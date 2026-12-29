@@ -1,40 +1,46 @@
 ---
 title: Встановлення на Unraid
-description: Встановіть Kept із Community Applications в Unraid як один контейнер, Kept і власну базу даних, усе в теці appdata.
+description: Встановіть Kept на Unraid як один контейнер, Kept і власну базу даних, усе в теці appdata.
 sidebar:
   order: 2
   label: Unraid
 ---
 
-Kept працює в Unraid як один контейнер із **Community Applications** (вкладка **Apps**): Kept і
-власна база даних PostgreSQL, усе в `/mnt/user/appdata/kept`. Без Compose, без паролів, які треба
-вигадувати.
+Kept працює в Unraid як один контейнер: Kept і власна база даних PostgreSQL, усе в
+`/mnt/user/appdata/kept`. Без Compose, без паролів, які треба вигадувати.
 
 ## Що потрібно
 
 | | |
 |---|---|
-| Unraid | Із вкладкою **Apps** (плагін Community Applications) |
+| Unraid | З увімкненим Docker |
 | Пам’ять | Близько 500 МБ вільних для Kept і його бази даних, 1 ГБ для імпорту й резервних копій |
 | Адреса | Та, за якою ви відкриватимете Kept, наприклад `http://tower.local:8080`. Беріть ім’я, а не IP-адресу: її несуть надруковані етикетки |
 
 ## Встановлення
 
-1. **Apps**, знайдіть **Kept**, потім **Install**.
-2. **Kept's address**: адреса, за якою ви відкриватимете Kept, без шляху. Решту можна лишити як
+1. Kept ще немає в Community Applications (вкладка **Apps**), тож додайте його шаблон самі. У
+   терміналі Unraid:
+
+   ```sh
+   curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml
+   ```
+
+2. Вкладка **Docker**, **Add Container**, потім **Kept** у полі **Template**.
+3. **Kept's address**: адреса, за якою ви відкриватимете Kept, без шляху. Решту можна лишити як
    є. **Show more settings** містить необов’язкові: пошту, вхід через OIDC і Google, зворотний
    проксі, реєстрацію.
-3. **Apply.** Unraid завантажує образ і запускає контейнер.
-4. Вкладка **Docker**, значок Kept, **Logs**: код налаштування.
+4. **Apply.** Unraid завантажує образ і запускає контейнер.
+5. Вкладка **Docker**, значок Kept, **Logs**: код налаштування.
 
    ```text
    app: Kept is at http://tower.local:8080
    KEPT SETUP CODE: XXX-XXX
    ```
 
-5. Значок Kept, **WebUI**. Kept показує **Введіть код налаштування**: введіть код, потім
+6. Значок Kept, **WebUI**. Kept показує **Введіть код налаштування**: введіть код, потім
    **Створіть перший обліковий запис**. Він стає адміністратором екземпляра.
-6. **Збережіть ключі.** Значок Kept, **Console**, потім:
+7. **Збережіть ключі.** Значок Kept, **Console**, потім:
 
    ```sh
    kept admin recovery-kit

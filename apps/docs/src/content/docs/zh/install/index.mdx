@@ -254,12 +254,16 @@ Kept 的地址、https 和备份：[作为 Home Assistant 应用安装](/zh/inst
 <InstallPath id="unraid">
 
 <Need>
-带有 **Apps** 标签页（Community Applications）的 Unraid，以及约 500 MB 空闲内存（导入和备份需要 1 GB）。不需要终端。
+已启用 Docker 的 Unraid，以及约 500 MB 空闲内存（导入和备份需要 1 GB）。需要在 Unraid 的终端中运行一条命令。
 </Need>
 
 <Steps>
 
-1. **安装。** 在 **Apps** 中搜索 **Kept**，然后点击 **Install**。
+1. **添加模板。** Kept 尚未进入 Community Applications（**Apps** 标签页）。在 Unraid 的终端中：
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   然后打开 **Docker** 标签页，**Add Container**，在 **Template** 中选择 **Kept**。
 
 2. **设置 Kept 的地址**（**Kept's address**），例如 `http://tower.local:8080`，然后点击 **Apply**。请使用名称而不是
    IP 地址：打印的标签上带有它。

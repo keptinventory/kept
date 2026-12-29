@@ -69,6 +69,11 @@ export const commands = {
     test: 'helm test kept -n kept',
   },
   unraid: {
+    // The store's listing comes later: until then the template goes where Unraid keeps its own.
+    template: [
+      'curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml \\',
+      '  https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml',
+    ].join('\n'),
     // Typed in the container's Console (Docker tab), as install/unraid.md says.
     recoveryKit: 'kept admin recovery-kit',
   },

@@ -190,6 +190,8 @@ describe('the one-container start', () => {
     expect(server).toMatch(/env "\$\{PG_ENV_UNSET\[@\]\}"/);
     expect(lib).toMatch(/as_postgres\(\) \{ env "\$\{PG_ENV_UNSET\[@\]\}" setpriv/);
     expect(initdb).toMatch(/^\s*as_postgres /);
+    // The dump at stop too: pg_dump needs none of Kept's secrets.
+    expect(lib).toContain('env "${PG_ENV_UNSET[@]}" "$BACKUP"');
   });
 
   it('the Home Assistant app leaves out the options’ secrets', async () => {

@@ -8,7 +8,7 @@ const script = fileURLToPath(new URL('./ci-docker-mirror.sh', import.meta.url));
 const folder = new URL('../.github/workflows/', import.meta.url);
 
 /** Every job, in any workflow, whose ci-local.sh steps download images: the dev services
- * (`compose`), and the two image builds (`images`, `ha`). */
+ * (`compose`), the image builds (`images`, `ha`, `unraid`) and the Proxmox install (`proxmox`). */
 const downloading = readdirSync(folder)
   .filter((file) => file.endsWith('.yml'))
   .flatMap((file) =>
@@ -19,7 +19,7 @@ const downloading = readdirSync(folder)
         name: `${file} ${job.split(':')[0]}`,
         mirror: job.search(/run: bash scripts\/ci-docker-mirror\.sh$/m),
         download: job.search(
-          /run: bash scripts\/ci-local\.sh --only (\S+,)?(compose|images|ha)(,|\s|$)/m,
+          /run: bash scripts\/ci-local\.sh --only (\S+,)?(compose|images|ha|unraid|proxmox)(,|\s|$)/m,
         ),
       }))
       .filter((job) => job.download > -1),
@@ -41,6 +41,8 @@ describe('ci-docker-mirror.sh', () => {
       'ci.yml e2e-update',
       'ci.yml images-amd64',
       'ci.yml ha',
+      'ci.yml unraid',
+      'ci.yml proxmox',
       'ci.yml images-arm64',
       'ci.yml ha-arm64',
       'perf.yml perf',

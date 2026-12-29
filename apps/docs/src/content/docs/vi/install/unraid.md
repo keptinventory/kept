@@ -1,40 +1,46 @@
 ---
 title: Cài đặt trên Unraid
-description: Cài đặt Kept từ Community Applications của Unraid dưới dạng một container, gồm Kept và cơ sở dữ liệu riêng, mọi thứ nằm trong thư mục appdata.
+description: Cài đặt Kept trên Unraid dưới dạng một container, gồm Kept và cơ sở dữ liệu riêng, mọi thứ nằm trong thư mục appdata.
 sidebar:
   order: 2
   label: Unraid
 ---
 
-Kept chạy trên Unraid dưới dạng một container từ **Community Applications** (thẻ **Apps**): Kept và
-cơ sở dữ liệu PostgreSQL riêng, mọi thứ nằm trong `/mnt/user/appdata/kept`. Không cần Compose,
-không cần tự đặt mật khẩu.
+Kept chạy trên Unraid dưới dạng một container: Kept và cơ sở dữ liệu PostgreSQL riêng, mọi thứ nằm
+trong `/mnt/user/appdata/kept`. Không cần Compose, không cần tự đặt mật khẩu.
 
 ## Bạn cần
 
 | | |
 |---|---|
-| Unraid | Có thẻ **Apps** (plugin Community Applications) |
+| Unraid | Đã bật Docker |
 | Bộ nhớ | Khoảng 500 MB trống cho Kept và cơ sở dữ liệu của nó, 1 GB khi nhập dữ liệu và sao lưu |
 | Một địa chỉ | Địa chỉ bạn sẽ mở Kept, chẳng hạn `http://tower.local:8080`. Dùng một cái tên thay vì địa chỉ IP: nhãn in ra mang địa chỉ này |
 
 ## Cài đặt
 
-1. **Apps**, tìm **Kept**, rồi **Install**.
-2. **Kept's address**: địa chỉ bạn sẽ mở Kept, không có đường dẫn. Phần còn lại có thể giữ
+1. Kept chưa có trong Community Applications (thẻ **Apps**), nên hãy tự thêm mẫu của nó. Trong
+   terminal của Unraid:
+
+   ```sh
+   curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml
+   ```
+
+2. Thẻ **Docker**, **Add Container**, rồi chọn **Kept** ở mục **Template**.
+3. **Kept's address**: địa chỉ bạn sẽ mở Kept, không có đường dẫn. Phần còn lại có thể giữ
    nguyên. **Show more settings** chứa các mục tùy chọn: thư, đăng nhập bằng OIDC và Google, một
    reverse proxy, việc đăng ký.
-3. **Apply.** Unraid tải image về và khởi động container.
-4. Thẻ **Docker**, biểu tượng của Kept, **Logs**: mã thiết lập.
+4. **Apply.** Unraid tải image về và khởi động container.
+5. Thẻ **Docker**, biểu tượng của Kept, **Logs**: mã thiết lập.
 
    ```text
    app: Kept is at http://tower.local:8080
    KEPT SETUP CODE: XXX-XXX
    ```
 
-5. Biểu tượng của Kept, **WebUI**. Kept hiện **Nhập mã thiết lập**: gõ mã, rồi
+6. Biểu tượng của Kept, **WebUI**. Kept hiện **Nhập mã thiết lập**: gõ mã, rồi
    **Tạo tài khoản đầu tiên**. Tài khoản này trở thành quản trị viên của phiên bản.
-6. **Giữ các khóa.** Biểu tượng của Kept, **Console**, rồi:
+7. **Giữ các khóa.** Biểu tượng của Kept, **Console**, rồi:
 
    ```sh
    kept admin recovery-kit

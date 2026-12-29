@@ -1,38 +1,44 @@
 ---
 title: 安装到 Unraid
-description: 从 Unraid 的 Community Applications 安装 Kept：一个容器，内含 Kept 和它自己的数据库，所有内容都在 appdata 文件夹中。
+description: 在 Unraid 上安装 Kept：一个容器，内含 Kept 和它自己的数据库，所有内容都在 appdata 文件夹中。
 sidebar:
   order: 2
   label: Unraid
 ---
 
-在 Unraid 上，Kept 以来自 **Community Applications**（**Apps** 标签页）的一个容器运行：Kept 和它自己的
-PostgreSQL 数据库，所有内容都在 `/mnt/user/appdata/kept`。不需要 Compose，也不需要自己设置密码。
+在 Unraid 上，Kept 以一个容器运行：Kept 和它自己的 PostgreSQL 数据库，所有内容都在
+`/mnt/user/appdata/kept`。不需要 Compose，也不需要自己设置密码。
 
 ## 你需要什么
 
 | | |
 |---|---|
-| Unraid | 带有 **Apps** 标签页（Community Applications 插件） |
+| Unraid | 已启用 Docker |
 | 内存 | Kept 和它的数据库约需 500 MB 空闲内存，导入和备份需要 1 GB |
 | 一个地址 | 你打开 Kept 的地址，例如 `http://tower.local:8080`。请使用名称而不是 IP 地址：打印的标签上带有它 |
 
 ## 安装
 
-1. **Apps**，搜索 **Kept**，然后点击 **Install**。
-2. **Kept's address**：你打开 Kept 的地址，不带路径。其余的可以保持不变。**Show more settings**
+1. Kept 尚未进入 Community Applications（**Apps** 标签页），请自行添加它的模板。在 Unraid 的终端中：
+
+   ```sh
+   curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml
+   ```
+
+2. **Docker** 标签页，**Add Container**，然后在 **Template** 中选择 **Kept**。
+3. **Kept's address**：你打开 Kept 的地址，不带路径。其余的可以保持不变。**Show more settings**
    中是可选设置：邮件、OIDC 和 Google 登录、反向代理、注册。
-3. **Apply。** Unraid 会拉取镜像并启动容器。
-4. **Docker** 标签页，Kept 的图标，**Logs**：查看设置码。
+4. **Apply。** Unraid 会拉取镜像并启动容器。
+5. **Docker** 标签页，Kept 的图标，**Logs**：查看设置码。
 
    ```text
    app: Kept is at http://tower.local:8080
    KEPT SETUP CODE: XXX-XXX
    ```
 
-5. Kept 的图标，**WebUI**。Kept 会显示 **输入设置码**：输入设置码，然后
+6. Kept 的图标，**WebUI**。Kept 会显示 **输入设置码**：输入设置码，然后
    **创建第一个账号**。它会成为实例管理员。
-6. **保管好密钥。** Kept 的图标，**Console**，然后运行：
+7. **保管好密钥。** Kept 的图标，**Console**，然后运行：
 
    ```sh
    kept admin recovery-kit

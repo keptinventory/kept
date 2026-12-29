@@ -264,13 +264,17 @@ Assistant Container ولا Core. جهاز `aarch64` أو `amd64`، مثل راس
 <InstallPath id="unraid">
 
 <Need>
-‏Unraid مع تبويب **Apps** ‏(Community Applications)، ونحو ٥٠٠ ميغابايت من الذاكرة الحرة
-‏(١ جيجابايت للاستيراد والنسخ الاحتياطي). لا حاجة إلى طرفية.
+‏Unraid مع تشغيل Docker، ونحو ٥٠٠ ميغابايت من الذاكرة الحرة (١ جيجابايت للاستيراد والنسخ
+الاحتياطي). أمر واحد في طرفية Unraid.
 </Need>
 
 <Steps>
 
-1. **ثبّت.** في **Apps** ابحث عن **Kept**، ثم **Install**.
+1. **أضف القالب.** ‏Kept ليس في Community Applications (تبويب **Apps**) بعد. في طرفية Unraid:
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   ثم تبويب **Docker**، ثم **Add Container**، ثم **Kept** تحت **Template**.
 
 2. **اكتب عنوان Kept**، مثل `http://tower.local:8080`، ثم **Apply**. استعمل اسمًا لا عنوان IP:
    فالملصقات المطبوعة تحمله.

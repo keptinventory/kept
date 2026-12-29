@@ -63,6 +63,36 @@ describe('the Proxmox scripts', () => {
     for (const pkg of ['postgresql-18', 'postgresql-18-pgvector']) {
       expect(upstream(pkg, inside), pkg).toBe(upstream(pkg, dockerfile));
     }
+    // postgresql-common needs postgresql-client-common at exactly its own version: with one of them
+    // unpinned, apt takes the newest and stops ("held broken packages").
+    const pinned = (pkg) => new RegExp(`^ *${pkg}=(\\S+)$`, 'm').exec(inside)?.[1];
+    expect(pinned('postgresql-client-common')).toMatch(/^\d+\.pgdg13\+\d+$/);
+    expect(pinned('postgresql-common')).toBe(pinned('postgresql-client-common'));
+  });
+
+  it('come back after PostgreSQL restarts, and stop when a step inside $(...) fails', () => {
+    // A package upgrade stops the cluster, and Kept with it (Requires=); starting it again only
+    // starts what is wanted by it.
+    expect(inside).toContain('Requires=postgresql@18-$PG_CLUSTER.service');
+    expect(inside).toContain('WantedBy=multi-user.target postgresql@18-$PG_CLUSTER.service');
+    // Without it a tarball that didn't unpack counts as unpacked.
+    expect(inside).toMatch(/^shopt -s inherit_errexit$/m);
+  });
+
+  it('download and unpack an update before anything stops, and roll back from then on', () => {
+    const apply = /^cmd_apply\(\) \{\n([\s\S]*?)^\}/m.exec(inside)?.[1] ?? '';
+    const order = [
+      'need_space',
+      'node_unpack',
+      'dir=$(unpack_release "$target")',
+      'trap rollback EXIT',
+      'pg_packages',
+      'systemctl stop kept.service',
+      'wait_healthy',
+      'trap - EXIT',
+    ].map((step) => apply.indexOf(step));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   it('leave Kept’s own backups ready to set up in Admin → Backups, and never switch one on', () => {

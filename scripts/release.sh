@@ -493,10 +493,15 @@ else
 fi
 # The one-container images first, then the main image, then the chart: a re-run of the publish job
 # finds what an earlier one published, keeps it and does the rest (stage 1).
-[[ -n $ha_published ]] || release_tag_extra ha
-[[ -n $unraid_published ]] || release_tag_extra unraid
+[[ -n $ha_published ]] || release_tag_extra ha "$version"
+[[ -n $unraid_published ]] || release_tag_extra unraid "$version"
 release_tags # sets image_tags
 release_chart   # sets chart_ref, chart_digest
+# Unraid's X.Y and X last: its template follows X, so moving that is what offers the update, and the
+# release has to be out by then. On a re-run too: an earlier one may have stopped before them.
+floating_tags=()
+for t in "${image_tags[@]}"; do [[ $t == "$version" ]] || floating_tags+=("$t"); done
+[[ ${#floating_tags[@]} -eq 0 ]] || release_tag_extra unraid "${floating_tags[@]}"
 release_notes   # sets notes_file
 
 if [[ -n $dry ]]; then

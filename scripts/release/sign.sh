@@ -88,8 +88,10 @@ release_tags() {
 # (`ha`, D272) gets one tag, X.Y.Z: the app's config.yaml names exactly that, and a Home Assistant
 # update is always to an exact version. The Unraid image (`unraid`) gets the main image's
 # tags, X.Y.Z and X.Y and X for the newest release of a line: Unraid's template follows X.
-release_tag_extra() { # <variant>
-  local v=$1 label stage reg_var reg idx_var index tags=() t got args=()
+release_tag_extra() { # <variant> <tag>...
+  local v=$1 label stage reg_var reg idx_var index tags t got args=()
+  shift
+  tags=("$@")
   label=$(extra_label "$v")
   stage=$(extra_stage "$v")
   stage=${stage/3/6}
@@ -97,13 +99,6 @@ release_tag_extra() { # <variant>
   reg=${!reg_var}
   idx_var=${v}_index_digest
   index=${!idx_var}
-  if [[ $v == ha ]]; then
-    tags=("$version")
-  else
-    while IFS= read -r t; do tags+=("$t"); done < <(
-      node scripts/release/version.mjs tags "$version" ${existing_tags[@]+"${existing_tags[@]}"}
-    )
-  fi
   say "$stage. tag $label ${tags[*]} from $index"
   for t in "${tags[@]}"; do args+=(-t "$reg:$t"); done
   docker buildx imagetools create ${it_builder[@]+"${it_builder[@]}"} "${args[@]}" \

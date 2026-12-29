@@ -266,13 +266,18 @@ Adres Kept, https i kopie zapasowe: [Instalacja jako aplikacja Home Assistant](/
 <InstallPath id="unraid">
 
 <Need>
-Unraid z kartą **Apps** (Community Applications) i około 500 MB wolnej pamięci (1 GB na importy i
-kopie zapasowe). Bez terminala.
+Unraid z włączonym Dockerem i około 500 MB wolnej pamięci (1 GB na importy i kopie zapasowe). Jedno
+polecenie w terminalu Unraid.
 </Need>
 
 <Steps>
 
-1. **Zainstaluj.** W **Apps** wyszukaj **Kept**, potem **Install**.
+1. **Dodaj szablon.** Kept nie ma jeszcze w Community Applications (karta **Apps**). W terminalu
+   Unraid:
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   Potem karta **Docker**, **Add Container** i **Kept** w polu **Template**.
 
 2. **Ustaw adres Kept** (**Kept's address**), np. `http://tower.local:8080`, potem **Apply**. Używaj
    nazwy, a nie adresu IP: trafia on na drukowane etykiety.

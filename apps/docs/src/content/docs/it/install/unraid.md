@@ -1,40 +1,46 @@
 ---
 title: Installare su Unraid
-description: Installa Kept dalle Community Applications di Unraid come un solo container, Kept e il suo database, con tutto nella cartella appdata.
+description: Installa Kept su Unraid come un solo container, Kept e il suo database, con tutto nella cartella appdata.
 sidebar:
   order: 2
   label: Unraid
 ---
 
-Kept gira su Unraid come un solo container dalle **Community Applications** (la scheda **Apps**):
-Kept e il suo database PostgreSQL, tutto in `/mnt/user/appdata/kept`. Niente Compose, nessuna
-password da inventare.
+Kept gira su Unraid come un solo container: Kept e il suo database PostgreSQL, tutto in
+`/mnt/user/appdata/kept`. Niente Compose, nessuna password da inventare.
 
 ## Cosa ti serve
 
 | | |
 |---|---|
-| Unraid | Con la scheda **Apps** (il plugin Community Applications) |
+| Unraid | Con Docker attivo |
 | Memoria | Circa 500 MB liberi per Kept e il suo database, 1 GB per importazioni e backup |
 | Un indirizzo | Quello a cui aprirai Kept, come `http://tower.local:8080`. Usa un nome invece di un indirizzo IP: le etichette stampate lo riportano |
 
 ## Installare
 
-1. **Apps**, cerca **Kept**, poi **Install**.
-2. **Kept's address**: l’indirizzo a cui aprirai Kept, senza percorso. Il resto può restare
+1. Kept non è ancora nelle Community Applications (la scheda **Apps**), quindi aggiungi tu il suo
+   modello. Nel terminale di Unraid:
+
+   ```sh
+   curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml
+   ```
+
+2. Scheda **Docker**, **Add Container**, poi **Kept** sotto **Template**.
+3. **Kept's address**: l’indirizzo a cui aprirai Kept, senza percorso. Il resto può restare
    com’è. **Show more settings** contiene le impostazioni facoltative: posta, accesso con OIDC e
    Google, un reverse proxy, la registrazione.
-3. **Apply.** Unraid scarica l’immagine e avvia il container.
-4. Scheda **Docker**, l’icona di Kept, **Logs**: il codice di configurazione.
+4. **Apply.** Unraid scarica l’immagine e avvia il container.
+5. Scheda **Docker**, l’icona di Kept, **Logs**: il codice di configurazione.
 
    ```text
    app: Kept is at http://tower.local:8080
    KEPT SETUP CODE: XXX-XXX
    ```
 
-5. L’icona di Kept, **WebUI**. Kept mostra **Inserisci il codice di configurazione**: digita il
+6. L’icona di Kept, **WebUI**. Kept mostra **Inserisci il codice di configurazione**: digita il
    codice, poi **Crea il primo account**. Diventa l’amministratore dell’istanza.
-6. **Conserva le chiavi.** L’icona di Kept, **Console**, poi:
+7. **Conserva le chiavi.** L’icona di Kept, **Console**, poi:
 
    ```sh
    kept admin recovery-kit

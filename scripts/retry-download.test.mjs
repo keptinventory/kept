@@ -67,6 +67,10 @@ describe('retry-download.sh', () => {
     const inCi = ci.match(/if \[\[ -n \$\{CI:-\} \]\]; then\n {4}(.*docker buildx build.*)/)?.[1];
     expect(inCi).toMatch(/^bash scripts\/retry-download\.sh docker buildx build /);
     expect(ci).toMatch(/bash scripts\/retry-download\.sh docker buildx build .*--target ha /);
+    expect(ci).toMatch(/bash scripts\/retry-download\.sh docker buildx build .*--target unraid /);
+    expect(ci).toMatch(
+      /bash scripts\/retry-download\.sh bash scripts\/release\/tarball\.sh build /,
+    );
     // The `kept` image's loop and the Home Assistant image's.
     const release = read('./release/build.sh');
     expect(release.match(/for attempt in 1 2; do/g)).toHaveLength(2);

@@ -270,13 +270,18 @@ terminal.
 <InstallPath id="unraid">
 
 <Need>
-Unraid có thẻ **Apps** (Community Applications) và khoảng 500 MB bộ nhớ trống (1 GB khi nhập
-dữ liệu và sao lưu). Không cần terminal.
+Unraid đã bật Docker và khoảng 500 MB bộ nhớ trống (1 GB khi nhập dữ liệu và sao lưu). Một lệnh
+trong terminal của Unraid.
 </Need>
 
 <Steps>
 
-1. **Cài đặt.** Trong **Apps**, tìm **Kept**, rồi **Install**.
+1. **Thêm mẫu.** Kept chưa có trong Community Applications (thẻ **Apps**). Trong terminal của
+   Unraid:
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   Sau đó vào thẻ **Docker**, **Add Container**, rồi chọn **Kept** ở mục **Template**.
 
 2. **Đặt địa chỉ của Kept**, chẳng hạn `http://tower.local:8080`, rồi **Apply**. Dùng một cái tên
    thay vì địa chỉ IP: nhãn in ra mang địa chỉ này.

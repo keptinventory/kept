@@ -275,13 +275,18 @@ Assistant Container і не Core. Машина `aarch64` або `amd64`, нап�
 <InstallPath id="unraid">
 
 <Need>
-Unraid із вкладкою **Apps** (Community Applications) і близько 500 МБ вільної пам’яті (1 ГБ для
-імпорту й резервних копій). Без термінала.
+Unraid з увімкненим Docker і близько 500 МБ вільної пам’яті (1 ГБ для імпорту й резервних копій).
+Одна команда в терміналі Unraid.
 </Need>
 
 <Steps>
 
-1. **Встановіть.** В **Apps** знайдіть **Kept**, потім **Install**.
+1. **Додайте шаблон.** Kept ще немає в Community Applications (вкладка **Apps**). У терміналі
+   Unraid:
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   Потім вкладка **Docker**, **Add Container** і **Kept** у полі **Template**.
 
 2. **Задайте адресу Kept**, наприклад `http://tower.local:8080`, потім **Apply**. Беріть ім’я, а
    не IP-адресу: її несуть надруковані етикетки.

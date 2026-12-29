@@ -1,40 +1,45 @@
 ---
 title: التثبيت على Unraid
-description: ثبّت Kept من Community Applications في Unraid كحاوية واحدة، فيها Kept وقاعدة بياناته الخاصة، وكل شيء في مجلد appdata.
+description: ثبّت Kept على Unraid كحاوية واحدة، فيها Kept وقاعدة بياناته الخاصة، وكل شيء في مجلد appdata.
 sidebar:
   order: 2
   label: Unraid
 ---
 
-يعمل Kept على Unraid كحاوية واحدة من **Community Applications** (تبويب **Apps**): فيها Kept وقاعدة
-بيانات PostgreSQL الخاصة به، وكل شيء في `/mnt/user/appdata/kept`. لا Compose، ولا كلمات مرور
-تخترعها.
+يعمل Kept على Unraid كحاوية واحدة: فيها Kept وقاعدة بيانات PostgreSQL الخاصة به، وكل شيء في
+`/mnt/user/appdata/kept`. لا Compose، ولا كلمات مرور تخترعها.
 
 ## ما تحتاجه
 
 | | |
 |---|---|
-| ‏Unraid | مع تبويب **Apps** (إضافة Community Applications) |
+| ‏Unraid | مع تشغيل Docker |
 | الذاكرة | نحو ٥٠٠ ميغابايت حرة لـ Kept وقاعدة بياناته، و١ جيجابايت للاستيراد والنسخ الاحتياطي |
 | عنوان | العنوان الذي ستفتح عليه Kept، مثل `http://tower.local:8080`. استعمل اسمًا لا عنوان IP: فالملصقات المطبوعة تحمله |
 
 ## التثبيت
 
-1. **Apps**، ابحث عن **Kept**، ثم **Install**.
-2. **Kept's address**: العنوان الذي ستفتح عليه Kept، بلا مسار. يمكن أن يبقى الباقي كما هو. وفي
+1. ‏Kept ليس في Community Applications (تبويب **Apps**) بعد، فأضف قالبه بنفسك. في طرفية Unraid:
+
+   ```sh
+   curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml
+   ```
+
+2. تبويب **Docker**، ثم **Add Container**، ثم **Kept** تحت **Template**.
+3. **Kept's address**: العنوان الذي ستفتح عليه Kept، بلا مسار. يمكن أن يبقى الباقي كما هو. وفي
    **Show more settings** الإعدادات الاختيارية: البريد، وتسجيل الدخول عبر OIDC وGoogle، والوكيل
    العكسي، والتسجيل.
-3. **Apply.** يسحب Unraid الصورة ويشغّل الحاوية.
-4. تبويب **Docker**، أيقونة Kept، ثم **Logs**: رمز الإعداد.
+4. **Apply.** يسحب Unraid الصورة ويشغّل الحاوية.
+5. تبويب **Docker**، أيقونة Kept، ثم **Logs**: رمز الإعداد.
 
    ```text
    app: Kept is at http://tower.local:8080
    KEPT SETUP CODE: XXX-XXX
    ```
 
-5. أيقونة Kept، ثم **WebUI**. يعرض Kept صفحة **أدخل رمز الإعداد**: اكتب الرمز، ثم
+6. أيقونة Kept، ثم **WebUI**. يعرض Kept صفحة **أدخل رمز الإعداد**: اكتب الرمز، ثم
    **أنشئ الحساب الأول**. يصبح صاحبه مسؤول النسخة.
-6. **احفظ المفاتيح.** أيقونة Kept، ثم **Console**، ثم:
+7. **احفظ المفاتيح.** أيقونة Kept، ثم **Console**، ثم:
 
    ```sh
    kept admin recovery-kit

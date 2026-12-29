@@ -31,7 +31,9 @@
 #
 # For tests and offline installs: KEPT_TARBALL=<file> with KEPT_TARBALL_SHA256=<its sha256> installs
 # that tarball instead of downloading this release's, without a signature check.
-set -Eeuo pipefail
+set -euo pipefail
+# A step that fails inside $(...) stops the script too, a release that didn't unpack above all.
+shopt -s inherit_errexit
 umask 022
 
 # This release. Bumped with compose.yaml's image at each release (scripts/proxmox.test.mjs checks).
@@ -72,8 +74,10 @@ restic_sha256() {
 # index has above it: never an older one, and never another Postgres major, since the major is in
 # the package's name (postgresql-18). Its build is still checked by apt against the repository's
 # signed index. (PGDG's archive of old builds is not used: one repository, one key.)
+# postgresql-common needs postgresql-client-common at exactly its own version, so both are pinned.
 PGDG_KEY_SHA256=0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76
 PG_PACKAGES=(
+  postgresql-client-common=294.pgdg13+2
   postgresql-common=294.pgdg13+2
   postgresql-client-18=18.7-1.pgdg13+5
   postgresql-18=18.7-1.pgdg13+5
@@ -110,7 +114,11 @@ deb_arch() {
 }
 
 # Node's and the tarball's name for it.
-node_arch() { if [[ $(deb_arch) == amd64 ]]; then echo x64; else echo arm64; fi; }
+node_arch() {
+  local a
+  a=$(deb_arch)
+  if [[ $a == amd64 ]]; then echo x64; else echo arm64; fi
+}
 
 sha256_ok() { [[ $(sha256sum "$1" | cut -d' ' -f1) == "$2" ]]; }
 
@@ -131,8 +139,8 @@ ask_yes() { # <question>: true for y or yes, from the terminal
   [[ ${answer,,} == y || ${answer,,} == yes ]]
 }
 
-# One value from an env file (the last line that sets it).
-env_value() { sed -n "s/^$2=//p" "$1" 2>/dev/null | tail -n1; }
+# One value from an env file (the last line that sets it); nothing when there is no such file.
+env_value() { { sed -n "s/^$2=//p" "$1" 2>/dev/null || true; } | tail -n1; }
 
 # ---------------------------------------------------------------------------------------------
 # Signatures
@@ -232,7 +240,7 @@ pg_packages() {
     >/etc/apt/sources.list.d/pgdg.list
   apt-get update -q
   # Each pin as the repository has it now (see PG_PACKAGES).
-  local resolved=() common=''
+  local resolved=() common=()
   for p in "${want[@]}"; do
     name=${p%%=*} ver=${p#*=}
     # shellcheck disable=SC2046 # one word per version
@@ -240,12 +248,12 @@ pg_packages() {
       die "PostgreSQL's repository has no $name at $ver or newer (apt-cache madison $name)"
     [[ $got == "$ver" ]] || note "$name $ver is no longer in PostgreSQL's repository: installing $got"
     resolved+=("$name=$got")
-    [[ $name != postgresql-common ]] || common=$name=$got
+    [[ $name != postgresql-common && $name != postgresql-client-common ]] || common+=("$name=$got")
   done
   # Kept makes its own cluster below (UTF-8, whatever the container's locale), so the package
   # makes none.
   if [[ ! -f /etc/postgresql-common/createcluster.conf ]]; then
-    apt_install "${common:-postgresql-common}" >/dev/null
+    apt_install "${common[@]:-postgresql-common}" >/dev/null
     sed -ri 's/^#?\s*create_main_cluster\s*=.*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf
   fi
   apt_install "${resolved[@]}" >/dev/null
@@ -277,10 +285,13 @@ EOF
   systemctl restart "postgresql@18-$PG_CLUSTER"
 }
 
-node_install() {
+node_dir() { echo "$PREFIX/node-v$NODE_VERSION-linux-$(node_arch)"; }
+
+# Node beside the one in use; node_link switches to it.
+node_unpack() {
   local arch dir tmp
   arch=$(node_arch)
-  dir=$PREFIX/node-v$NODE_VERSION-linux-$arch
+  dir=$(node_dir)
   if [[ ! -x $dir/bin/node ]]; then
     say "Node $NODE_VERSION"
     tmp=$(mktemp -d)
@@ -292,7 +303,11 @@ node_install() {
     mv "$tmp/node-v$NODE_VERSION-linux-$arch" "$dir"
     rm -rf "$tmp"
   fi
-  ln -sfn "$dir" "$PREFIX/node.new" && mv -T "$PREFIX/node.new" "$PREFIX/node"
+}
+
+node_link() { # [<folder>], this script's Node without one
+  ln -sfn "${1:-$(node_dir)}" "$PREFIX/node.new"
+  mv -T "$PREFIX/node.new" "$PREFIX/node"
 }
 
 restic_install() {
@@ -318,17 +333,37 @@ user_and_folders() {
   install -d -m 0755 "$PREFIX" "$PREFIX/releases" "$LIB"
   # /etc/kept: root's, Kept may read in it; its keys folder is Kept's own; the owner's password root's.
   install -d -m 0750 -o root -g kept "$ETC"
-  install -d -m 0700 -o kept -g kept "$CONFIG" "$DATA" "$BACKUPS"
+  install -d -m 0700 -o kept -g kept "$CONFIG"
+  # Made once, then left as they are: either may be a mounted disk or share by now, whose owner
+  # can't always be set.
+  local dir
+  for dir in "$DATA" "$BACKUPS"; do
+    [[ -d $dir ]] || install -d -m 0700 -o kept -g kept "$dir"
+  done
   install -d -m 0700 -o root -g root "$OWNER"
   # The container's ID on its Proxmox host (kept.sh passes it), for the backup line `update` prints.
   [[ -z ${KEPT_CTID:-} ]] || echo "$KEPT_CTID" >"$ETC/proxmox-ctid"
 }
 
+# Room for the download, the unpacked release and the packages: an update that runs out of disk half
+# way is worse than one that doesn't start.
+need_space() {
+  local used free need
+  used=$(du -sm "$PREFIX/current/" | cut -f1)
+  free=$(df -Pm "$PREFIX" | awk 'NR == 2 { print $4 }')
+  need=$((used * 2 + 500))
+  ((free >= need)) ||
+    die "the update needs about $need MB of free disk and there are $free MB: nothing changed. Free some, or give the container a bigger disk"
+}
+
 # Downloads (or takes KEPT_TARBALL) and unpacks a release beside the others. Prints its folder.
+# Always run as $(unpack_release ...): the trap is that subshell's own, and a failure leaves nothing.
 unpack_release() { # <version>
   local version=$1 arch name tmp dir release_env
   arch=$(node_arch)
   tmp=$(mktemp -d)
+  # shellcheck disable=SC2064 # the path is fixed now
+  trap "rm -rf '$tmp'" EXIT
   if [[ -n ${KEPT_TARBALL:-} ]]; then
     [[ -n ${KEPT_TARBALL_SHA256:-} ]] || die "KEPT_TARBALL needs KEPT_TARBALL_SHA256"
     sha256_ok "$KEPT_TARBALL" "$KEPT_TARBALL_SHA256" || die "$KEPT_TARBALL does not match KEPT_TARBALL_SHA256"
@@ -352,10 +387,12 @@ unpack_release() { # <version>
   dir=$PREFIX/releases/$version
   # Reinstalling the running version: the new copy goes beside it, under a new name.
   [[ ! -e $dir ]] || dir=$dir+$(date -u +%Y%m%d%H%M%S)
+  # shellcheck disable=SC2064 # the paths are fixed now
+  trap "rm -rf '$tmp' '$dir.part'" EXIT
+  rm -rf "$dir.part"
   mkdir -p "$dir.part"
   tar -xzf "$tmp/kept.tar.gz" -C "$dir.part" --strip-components=1 --no-same-owner
   mv "$dir.part" "$dir"
-  rm -rf "$tmp"
   echo "$dir"
 }
 
@@ -441,7 +478,8 @@ EOF
 
   cat >/etc/systemd/system/kept.service <<EOF
 # Kept. Its migrations run first (as root, which hands them the owner login), then the server on
-# port 8080 as the user kept.
+# port 8080 as the user kept. It stops with Postgres and starts with it: an apt upgrade of
+# PostgreSQL stops the database and starts it again, and that has to bring Kept back.
 [Unit]
 Description=Kept
 After=network-online.target kept-bootstrap.service postgresql@18-$PG_CLUSTER.service
@@ -467,7 +505,7 @@ PrivateTmp=yes
 ReadWritePaths=$DATA $CONFIG $BACKUPS
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=multi-user.target postgresql@18-$PG_CLUSTER.service
 EOF
   systemctl daemon-reload
   systemctl enable -q kept-bootstrap.service kept.service
@@ -475,6 +513,14 @@ EOF
 
 # Kept's port, from its settings.
 port() { local p; p=$(env_value "$ENV_FILE" KEPT_PORT); echo "${p:-8080}"; }
+
+# Asks Kept from inside the container: over https when it serves that itself (KEPT_TLS_CERT_FILE),
+# whose certificate names its public address and not this one (-k, on the loopback alone).
+ask_kept() { # <path>
+  local scheme=http
+  [[ -z $(env_value "$ENV_FILE" KEPT_TLS_CERT_FILE) ]] || scheme=https
+  curl -fsSk "$scheme://127.0.0.1:$(port)$1" 2>/dev/null
+}
 
 # Waits for /readyz (Kept serves and its database answers) and for /version to name <version>.
 wait_healthy() { # <version> <seconds>
@@ -487,8 +533,8 @@ wait_healthy() { # <version> <seconds>
       active/* | activating/* | reloading/*) ;;
       *) return 1 ;;
     esac
-    if curl -fsS -o /dev/null "http://127.0.0.1:$(port)/readyz" 2>/dev/null; then
-      got=$(curl -fsS "http://127.0.0.1:$(port)/version" 2>/dev/null | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+    if ask_kept /readyz >/dev/null; then
+      got=$(ask_kept /version | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
       [[ $got == "$1" ]] && return 0
     fi
     sleep 2
@@ -537,7 +583,8 @@ cmd_install() {
   base_packages
   pg_packages
   pg_cluster
-  node_install
+  node_unpack
+  node_link
   restic_install
   user_and_folders
 
@@ -640,7 +687,7 @@ cmd_update() {
     target=$(tar -xzOf "$KEPT_TARBALL" kept/release.env | sed -n 's/^KEPT_VERSION=//p')
   elif [[ -z $target ]]; then
     target=$(curl -fsSL --proto '=https' "https://api.github.com/repos/$REPO/releases/latest" |
-      sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1)
+      sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1) || true
     [[ -n $target ]] || die "could not read the newest release from GitHub"
     if [[ $target == "$current" ]]; then
       echo "Kept $current is the newest release."
@@ -681,67 +728,70 @@ cmd_units() {
   install_units
 }
 
-# The update itself, by the target release's own script. On a failed start, or any failure once
-# Kept is stopped, it switches back: the previous release, its Node, and its own kept-install.sh
-# with the units that one writes.
+# The update itself, by the target release's own script. Everything is downloaded, checked and
+# unpacked while Kept runs. After that any failure switches back: the previous release, its Node, and
+# its own kept-install.sh with the units that one writes.
 APPLY_TARGET='' APPLY_DIR='' APPLY_PREVIOUS='' APPLY_PREVIOUS_NODE=''
 cmd_apply() {
   need_root
-  local target=$1 dir
+  local target=$1 dir keep
   export LANG=C.UTF-8
   APPLY_PREVIOUS=$(readlink -f "$PREFIX/current")
   APPLY_PREVIOUS_NODE=$(readlink -f "$PREFIX/node")
+  need_space
   apt-get update -q >/dev/null
-  pg_packages
-  node_install
+  node_unpack
   restic_install
   dir=$(unpack_release "$target")
   target=$(env_value "$dir/release.env" KEPT_VERSION)
   APPLY_TARGET=$target APPLY_DIR=$dir
   note "unpacked into $dir"
+
+  # From here on a failure is a rollback, not a stopped Kept: an upgrade of PostgreSQL stops Kept
+  # with it. On EXIT, so that a refusal (die) and a closed terminal roll back too.
+  trap rollback EXIT
   # The running release's script, for a rollback (install_units replaces it with this one).
   install -m 0755 "$LIB/kept-install.sh" "$LIB/kept-install.sh.previous"
+  user_and_folders
+  pg_packages
 
   say "Stopping Kept, switching to $target, starting it"
   systemctl stop kept.service
-  # From here on a failure is a rollback, not a stopped Kept.
-  trap 'rollback' ERR
+  node_link
   switch_to "$dir"
   install_units
-  if systemctl start kept.service && wait_healthy "$target" 300; then
-    trap - ERR
-    # The previous release stays for one more update; older ones go.
-    local keep
-    for keep in "$PREFIX"/releases/*; do
-      [[ $keep == "$dir" || $keep == "$APPLY_PREVIOUS" ]] || rm -rf "$keep"
-    done
-    rm -f "$LIB/kept-install.sh.previous"
-    say "Kept $target is running"
-    return 0
-  fi
-  rollback
+  systemctl restart kept-bootstrap.service
+  systemctl start kept.service
+  wait_healthy "$target" 300 || exit 1
+  trap - EXIT
+
+  # The previous release stays for one more update; older ones go.
+  for keep in "$PREFIX"/releases/*; do
+    [[ $keep == "$dir" || $keep == "$APPLY_PREVIOUS" ]] || rm -rf "$keep"
+  done
+  rm -f "$LIB/kept-install.sh.previous"
+  say "Kept $target is running"
 }
 
 # Back to the release that ran before the update, with its Node, its kept-install.sh and that
 # script's units. Ends the script: it never returns.
 rollback() {
-  # A failure inside $(...) reaches the trap there first: the script itself does the rollback.
-  ((BASH_SUBSHELL == 0)) || exit 1
-  trap - ERR
+  trap - EXIT
   set +e
   local target=$APPLY_TARGET previous_version
   previous_version=$(env_value "$APPLY_PREVIOUS/release.env" KEPT_VERSION)
-  journalctl -u kept -n 30 --no-pager >&2
-  say "Kept $target did not start: switching back to $previous_version"
+  journalctl -u kept-bootstrap -u kept -n 30 --no-pager >&2
+  say "The update to $target failed: switching back to $previous_version"
   systemctl stop kept.service
   switch_to "$APPLY_PREVIOUS"
-  ln -sfn "$APPLY_PREVIOUS_NODE" "$PREFIX/node.new" && mv -T "$PREFIX/node.new" "$PREFIX/node"
+  # The failed release goes before anything else is written: the disk may be full.
+  [[ -z $APPLY_DIR || $APPLY_DIR == "$APPLY_PREVIOUS" ]] || rm -rf "$APPLY_DIR"
+  node_link "$APPLY_PREVIOUS_NODE"
   if [[ -f $LIB/kept-install.sh.previous ]]; then
     mv "$LIB/kept-install.sh.previous" "$LIB/kept-install.sh"
     "$LIB/kept-install.sh" units ||
       printf 'kept: the previous kept-install.sh could not write its units back\n' >&2
   fi
-  [[ -z $APPLY_DIR || $APPLY_DIR == "$APPLY_PREVIOUS" ]] || rm -rf "$APPLY_DIR"
   if systemctl start kept.service && wait_healthy "$previous_version" 300; then
     die "the update to $target failed and was rolled back: Kept $(current_version) is running again (journalctl -u kept says why)"
   fi

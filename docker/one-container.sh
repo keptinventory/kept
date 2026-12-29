@@ -177,7 +177,7 @@ stop() {
   # The dump the next backup holds (a backup of a stopped container gets no fresh one), while
   # Postgres still answers; a failed one leaves the previous dump in place.
   if "$PGBIN/pg_isready" -q -h "$SOCKET" -U postgres; then
-    "$BACKUP" || log "no fresh dump at stop; the last one stays"
+    env "${PG_ENV_UNSET[@]}" "$BACKUP" || log "no fresh dump at stop; the last one stays"
   fi
   stop_postgres
   log "stopped"

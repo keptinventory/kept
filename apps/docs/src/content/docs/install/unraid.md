@@ -1,40 +1,46 @@
 ---
 title: Install on Unraid
-description: Install Kept from Unraid's Community Applications as one container, Kept and its own database, with everything in the appdata folder.
+description: Install Kept on Unraid as one container, Kept and its own database, with everything in the appdata folder.
 sidebar:
   order: 2
   label: Unraid
 ---
 
-Kept runs on Unraid as one container from **Community Applications** (the **Apps** tab): Kept and
-its own PostgreSQL database, everything in `/mnt/user/appdata/kept`. No Compose, no passwords to
-make.
+Kept runs on Unraid as one container: Kept and its own PostgreSQL database, everything in
+`/mnt/user/appdata/kept`. No Compose, no passwords to make.
 
 ## What you need
 
 | | |
 |---|---|
-| Unraid | With the **Apps** tab (the Community Applications plugin) |
+| Unraid | With Docker turned on |
 | Memory | About 500 MB free for Kept and its database, 1 GB for imports and backups |
 | An address | The one you'll open Kept at, such as `http://tower.local:8080`. Use a name rather than an IP address: printed labels carry it |
 
 ## Install
 
-1. **Apps**, search for **Kept**, then **Install**.
-2. **Kept's address**: the address you'll open Kept at, with no path. The rest can stay as it is.
+1. Kept isn't in Community Applications (the **Apps** tab) yet, so add its template yourself. In
+   Unraid's terminal:
+
+   ```sh
+   curl -fsSL --create-dirs -o /boot/config/plugins/dockerMan/templates-user/my-Kept.xml https://raw.githubusercontent.com/keptinventory/kept/main/unraid/kept.xml
+   ```
+
+2. **Docker** tab, **Add Container**, then **Kept** under **Template**.
+3. **Kept's address**: the address you'll open Kept at, with no path. The rest can stay as it is.
    **Show more settings** holds the optional ones: mail, OIDC and Google sign-in, a reverse
    proxy, sign-up.
-3. **Apply.** Unraid pulls the image and starts the container.
-4. **Docker** tab, Kept's icon, **Logs**: the setup code.
+4. **Apply.** Unraid pulls the image and starts the container.
+5. **Docker** tab, Kept's icon, **Logs**: the setup code.
 
    ```text
    app: Kept is at http://tower.local:8080
    KEPT SETUP CODE: XXX-XXX
    ```
 
-5. Kept's icon, **WebUI**. Kept shows **Enter the setup code**: type the code, then
+6. Kept's icon, **WebUI**. Kept shows **Enter the setup code**: type the code, then
    **Create the first account**. It becomes the instance admin.
-6. **Keep the keys.** Kept's icon, **Console**, then:
+7. **Keep the keys.** Kept's icon, **Console**, then:
 
    ```sh
    kept admin recovery-kit

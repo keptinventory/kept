@@ -625,6 +625,26 @@ fi
     );
   });
 
+  it("moves Unraid's X.Y and X last, once the release is out, on a run again too", () => {
+    const r = run();
+    expect(r.status, r.out).toBe(0);
+    const lines = log().split('\n');
+    const tagged = lines.flatMap((line, at) =>
+      line.includes('imagetools create') && !line.includes('--dry-run')
+        ? [...line.matchAll(/-t (\S+)/g)].map((m) => ({ at, tag: m[1] }))
+        : [],
+    );
+    const unraid = tagged.filter((t) => t.tag.includes('/kept-unraid:'));
+    // The earlier run published 1.3.0 and stopped somewhere after it.
+    expect(unraid.map((t) => t.tag)).toEqual([
+      'ghcr.io/keptinventory/kept-unraid:1.3',
+      'ghcr.io/keptinventory/kept-unraid:1',
+    ]);
+    const main = tagged.find((t) => t.tag === 'ghcr.io/keptinventory/kept:1');
+    expect(main?.at).toBeLessThan(unraid[0].at);
+    expect(lines.findIndex((line) => line.startsWith('helm push '))).toBeLessThan(unraid[0].at);
+  });
+
   it('stops when the published image is not the one its build jobs made', () => {
     const r = run({ FAKE_PUBLISHED_INDEX: '{"manifests":[]}' });
     expect(r.status).not.toBe(0);

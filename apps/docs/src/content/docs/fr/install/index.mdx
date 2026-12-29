@@ -278,13 +278,18 @@ L’adresse de Kept, HTTPS et les sauvegardes :
 <InstallPath id="unraid">
 
 <Need>
-Unraid avec l’onglet **Apps** (Community Applications), et environ 500 Mo de mémoire libre (1 Go
-pour les imports et les sauvegardes). Pas de terminal.
+Unraid avec Docker activé, et environ 500 Mo de mémoire libre (1 Go pour les imports et les
+sauvegardes). Une commande dans le terminal d’Unraid.
 </Need>
 
 <Steps>
 
-1. **Installez.** Dans **Apps**, cherchez **Kept**, puis **Install**.
+1. **Ajoutez le modèle.** Kept n’est pas encore dans les Community Applications (l’onglet
+   **Apps**). Dans le terminal d’Unraid :
+
+   <Code code={commands.unraid.template} lang="sh" />
+
+   Puis l’onglet **Docker**, **Add Container**, et **Kept** sous **Template**.
 
 2. **Indiquez l’adresse de Kept**, comme `http://tower.local:8080`, puis **Apply**. Préférez un nom
    à une adresse IP : les étiquettes imprimées la portent.
