@@ -10,10 +10,15 @@
  */
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
-import { composeRenderProps, type Key, ListBoxItem } from 'react-aria-components';
+import { type ReactNode, type Ref, useContext, useEffect, useRef, useState } from 'react';
+import {
+  ComboBoxStateContext,
+  composeRenderProps,
+  type Key,
+  ListBoxItem,
+} from 'react-aria-components';
 import { inventoryApi, useAccounts, useCurrencies, useTypes } from '@/api/inventory/queries';
-import type { MoveTarget, TypeNode } from '@/api/inventory/types';
+import type { MoveTarget, ThingRow, TypeNode } from '@/api/inventory/types';
 import { useAllLocations } from '@/api/queries';
 import type { LocationDetail, LocationSummary } from '@/api/types';
 import { CheckIcon, QrIcon } from '@/components/icons';
@@ -25,7 +30,8 @@ import {
   useThingsQuery,
 } from '@/components/places/api';
 import { placeIcon, usePlaceName } from '@/components/places/labels';
-import { flattenTree } from '@/components/places/tree';
+import { boxOptions } from '@/components/places/move-picker';
+import { treeEntries } from '@/components/places/tree';
 import { type BrandOption, BrandOptionItem } from '@/components/registries/brand-mark';
 import { TypeIcon } from '@/components/type-icon';
 import { Button } from '@/components/ui/button';
@@ -79,6 +85,62 @@ function IconItem({ item }: { item: IconOption }) {
         </>
       )}
     </ListBoxItem>
+  );
+}
+
+type WhereOption = IconOption & {
+  /** Its level in the location's tree. Without one, the row always shows its path. */
+  depth?: number;
+};
+
+const withoutDepth = ({ depth: _, ...option }: WhereOption): WhereOption => option;
+
+/** A place or a box, one of the list's `total`. */
+function WhereItem({ item, total }: { item: WhereOption; total: number }) {
+  return (
+    <ListBoxItem
+      id={item.id}
+      textValue={item.label}
+      className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] leading-snug outline-none data-focused:bg-sunken"
+    >
+      {({ isSelected }) => (
+        <>
+          <WhereContent item={item} total={total} />
+          <span className="grid size-5 shrink-0 place-items-center text-ok">
+            {isSelected ? <CheckIcon /> : null}
+          </span>
+        </>
+      )}
+    </ListBoxItem>
+  );
+}
+
+/**
+ * While the whole list shows, it is the location's tree: each row indented under the one it is in,
+ * its path left to screen readers. Once typing narrows the list the rows around it are gone, so
+ * each match says its path instead.
+ *
+ * Its own component: React Aria renders an item's content, not the item, inside the box's state.
+ */
+function WhereContent({ item, total }: { item: WhereOption; total: number }) {
+  const state = useContext(ComboBoxStateContext);
+  const isTree = item.depth !== undefined && state?.collection.size === total;
+  return (
+    <span
+      data-slot="where"
+      className="flex min-w-0 flex-1 items-center gap-2.5"
+      style={isTree ? { paddingInlineStart: `${(item.depth ?? 0) * 1.25}rem` } : undefined}
+    >
+      <TypeIcon icon={item.icon} className="size-[18px] text-ink-2" />
+      <span className="grid min-w-0 flex-1 gap-0.5">
+        <span className="[overflow-wrap:anywhere]">{item.label}</span>
+        {item.description ? (
+          <span className={isTree ? 'sr-only' : 'text-small text-ink-3 [overflow-wrap:anywhere]'}>
+            {item.description}
+          </span>
+        ) : null}
+      </span>
+    </span>
   );
 }
 
@@ -335,11 +397,13 @@ export function CurrencyPicker({
 export type WhereValue = { locationId: string; target: MoveTarget };
 
 const keyOf = (t: MoveTarget) => ('placeId' in t ? `p:${t.placeId}` : `c:${t.containerId}`);
+const isBoxKey = (k: Key) => String(k).startsWith('c:');
 const targetOf = (k: string): MoveTarget =>
-  k.startsWith('p:') ? { placeId: k.slice(2) } : { containerId: k.slice(2) };
+  isBoxKey(k) ? { containerId: k.slice(2) } : { placeId: k.slice(2) };
 
 /**
- * Where a thing goes: a location you can write to, then a room, spot or container in it.
+ * Where a thing goes: a location you can write to, then a room, spot or container in it, listed
+ * as the location's tree with each box under its place, and by path once you search.
  * `exclude` leaves a thing (and so a move into itself) out of the containers. With `clearable`
  * (the move sheet, #575) each box has a clear (×) that empties it and opens its list; emptying
  * the location empties the place too. `onScan` puts a "Scan a label" button beside the place.
@@ -371,7 +435,7 @@ export function WherePicker({
   const locations = useAllLocations();
   const [typed, setTyped] = useState('');
   /** The option chosen here: a box the server found leaves the list with the words that found it. */
-  const [picked, setPicked] = useState<IconOption | null>(null);
+  const [picked, setPicked] = useState<WhereOption | null>(null);
   const atOpen = useChosenAtOpen([value.locationId]);
   // A hidden Personal (#392) only for a thing already in it, even once another is chosen (#459).
   const writable = (locations.data ?? []).filter(
@@ -393,6 +457,7 @@ export function WherePicker({
 
   // Past what the picker reads, the server finds a box by what is typed.
   const isCut = hasNextPage && pages >= MAX_CONTAINER_PAGES;
+  const isReadingMore = hasNextPage && !isCut && !things.isError;
   const found = useBoxSearch(isCut ? [value.locationId] : [], typed);
 
   const tree = places.data?.places ?? [];
@@ -406,32 +471,63 @@ export function WherePicker({
     }
     return out;
   };
-  const placeOptions: IconOption[] = flattenTree(tree).map(({ place: p }) => ({
-    id: `p:${p.id}`,
-    label: nameOf(p),
-    icon: placeIcon(p),
-    ...(p.parentId ? { description: pathOf(p.parentId).join(' › ') } : {}),
-  }));
   const listed = things.data?.pages.flatMap((pg) => pg.items) ?? [];
   const listedIds = new Set(listed.map((th) => th.id));
-  const containerOptions: IconOption[] = [
-    ...listed,
-    ...found.rows.filter((th) => !listedIds.has(th.id)),
-  ]
-    .filter((th) => th.id !== exclude && !th.path.some((s) => s.id === exclude) && th.isContainer)
-    .map((th) => ({
-      id: `c:${th.id}`,
-      label: th.name ?? t`Untitled`,
-      icon: th.type?.icon ?? 'lucide:package',
-      description: th.path.map(nameOf).join(' › '),
-    }));
+  const containers = [...listed, ...found.rows.filter((th) => !listedIds.has(th.id))].filter(
+    (th) => th.id !== exclude && !th.path.some((s) => s.id === exclude) && th.isContainer,
+  );
+  const containerOption = (th: ThingRow): WhereOption => ({
+    id: `c:${th.id}`,
+    label: th.name ?? t`Untitled`,
+    icon: th.type?.icon ?? 'lucide:package',
+    description: th.path.map(nameOf).join(' › '),
+  });
+  const containerById = new Map(containers.map((th) => [th.id, th]));
+  const treeOptions = treeEntries(tree, boxOptions(containers, null, nameOf)).flatMap(
+    (row): WhereOption[] => {
+      if (row.kind === 'more') return [];
+      if (row.kind === 'box') {
+        const th = containerById.get(row.box.id);
+        if (!th) return [];
+        const option = containerOption(th);
+        // In a box that isn't listed (past the read's cap), its indent would hide that: it says its
+        // path.
+        const isUnderItsBox = row.box.level === row.box.inside.length;
+        return [isUnderItsBox ? { ...option, depth: row.depth + row.box.level } : option];
+      }
+      const p = row.place;
+      return [
+        {
+          id: `p:${p.id}`,
+          label: nameOf(p),
+          icon: placeIcon(p),
+          depth: row.depth,
+          ...(p.parentId ? { description: pathOf(p.parentId).join(' › ') } : {}),
+        },
+      ];
+    },
+  );
+  // A box whose place the tree doesn't have (added since it was read) is still offered, last.
+  const inTree = new Set(treeOptions.map((o) => o.id));
+  const listedOptions = [
+    ...treeOptions,
+    ...containers.map(containerOption).filter((o) => !inTree.has(o.id)),
+  ];
 
   const targetKey = 'placeId' in value.target && !value.target.placeId ? null : keyOf(value.target);
-  const listedOptions = [...placeOptions, ...containerOptions];
-  const options =
+  const inOrder =
     picked && picked.id === targetKey && !listedOptions.some((o) => o.id === targetKey)
-      ? [...listedOptions, picked]
+      ? // Out of its place in the tree, so it says its path.
+        [...listedOptions, withoutDepth(picked)]
       : listedOptions;
+  // Once you search, rooms and spots come before boxes: Enter takes the first match, and "Kit" is
+  // the Kitchen, not a box called Kitchen stuff in a room above it. That is no longer the tree, so
+  // each says its path.
+  const search = typed.trim();
+  const isSearching = search !== '' && search !== inOrder.find((o) => o.id === targetKey)?.label;
+  const options = isSearching
+    ? [...inOrder].sort((a, b) => Number(isBoxKey(a.id)) - Number(isBoxKey(b.id))).map(withoutDepth)
+    : inOrder;
 
   return (
     <div className="grid gap-3">
@@ -453,7 +549,7 @@ export function WherePicker({
         />
       ) : null}
       <div className="flex items-end gap-2">
-        <Combobox<IconOption>
+        <Combobox<WhereOption>
           className="min-w-0 flex-1"
           label={label ?? t`Room, spot or box`}
           items={options}
@@ -466,7 +562,8 @@ export function WherePicker({
           onInputChange={setTyped}
           // The current place's name fills the box once its option arrives; typing before that
           // would be mixed into it.
-          isDisabled={places.isPending || things.isPending}
+          // The boxes past the first page would land between the rows of an open list.
+          isDisabled={places.isPending || things.isPending || isReadingMore}
           // Beside Scan a label the box is narrower: at 375 px the long hint was cut short, in
           // English too. Its label already says what to search for.
           placeholder={onScan ? t`Search` : t`Search rooms, spots and boxes`}
@@ -477,7 +574,7 @@ export function WherePicker({
               }
             : {})}
         >
-          {(item) => <IconItem item={item} />}
+          {(item) => <WhereItem item={item} total={options.length} />}
         </Combobox>
         {onScan ? (
           <Button
