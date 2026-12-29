@@ -65,6 +65,8 @@ Mọi thứ Kept làm được, mỗi thứ có trang giải thích. Một số 
 - **[Khi máy quét không khởi động](/vi/users/troubleshooting/#một-nhãn-không-quét-được)**: **Thử lại** khởi động lại camera và máy quét, không cần đóng ứng dụng. Các cửa sổ luôn nằm phía trên bàn phím điện thoại.
 - **[Chọn camera sau](/vi/users/short-ids/#quét)**: trên điện thoại có nhiều camera sau, **Đổi máy ảnh** trong Quét chuyển sang camera tiếp theo, và điện thoại ghi nhớ lựa chọn của bạn.
 
+- Ghi liên kết nhãn cố định vào thẻ NFC bằng phím tắt iPhone.
+
 ## AI, tùy chọn
 
 - **[Nhà cung cấp AI](/vi/users/ai-providers/)**: nhà cung cấp của bạn hoặc không có: OpenAI, Anthropic, Google, OpenRouter, Groq, hoặc máy chủ cục bộ như [Ollama](/vi/admin/ollama/). Chụp tạo bản nháp đồ vật từ ảnh; bạn xác nhận nó. Thời gian Kept chờ câu trả lời được đặt cho từng nhà cung cấp AI, cho một mô hình cục bộ chậm.

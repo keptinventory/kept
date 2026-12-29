@@ -77,7 +77,7 @@ Installs as an app. Capture, scan and search, offline too.
 ### Labels
 
 A short ID and a QR code for every box. Label-printer rolls or office-printer sheets; scan one to
-open the box.
+open the box. An optional iPhone shortcut writes thing and place label links to NFC tags.
 
 <p align="center">
   <picture>

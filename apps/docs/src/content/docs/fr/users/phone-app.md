@@ -77,6 +77,10 @@ Face ID ou l’empreinte déverrouille ici Kept sur cet appareil seulement ; ils
 
 **Garder disponible hors ligne**, sur la même page, ajoute les prix et les documents d’un lieu à la copie du téléphone, chiffrés derrière le verrou. Il faut le verrouillage de l’app activé, la taille du téléchargement est affichée d’abord, et un avertissement indique que quiconque déverrouille Kept sur le téléphone les voit. Un appareil conserve ainsi au plus 250 Mo, avec des fichiers jusqu’à 25 Mo chacun.
 
+## Tags NFC
+
+Sur iPhone ou iPad, dans Réglages → Moi → Cet appareil → Tags NFC, activez **Afficher « Écrire un tag NFC » sur les étiquettes**. Désactivé par défaut, ce réglage reste sur cet appareil.
+
 ## Notifications
 
 Dans **Paramètres → Moi → Notifications**, sous **Cet appareil**, **Activer** allume le push : les rappels s’affichent même quand Kept est fermé. **Tester** en envoie un pour vérifier.

@@ -118,6 +118,8 @@ ein Standort schaltet sie ein unter **Standorteinstellungen → Was erfasst wird
   Rückkamera, wechselt **Kamera wechseln** in Scannen zur nächsten, und das Telefon merkt sich
   deine Wahl.
 
+- Mit einem iPhone-Kurzbefehl dauerhafte Etikettenlinks auf NFC-Tags schreiben.
+
 ## KI, optional
 
 - **[KI-Anbieter](/de/users/ai-providers/)**: dein eigener Anbieter oder keiner: OpenAI, Anthropic, Google,

@@ -123,6 +123,16 @@ Una etiqueta sin código QR (cinta estrecha) se escanea por su ID corto impreso.
 
 Solo **Escanear** lee códigos impresos. Las sesiones de escaneo, la revisión de caja y la cámara de Capture leen solo códigos QR y códigos de barras.
 
+## Escribir etiqueta NFC
+
+En el iPhone o iPad, ve a Ajustes → Yo → Este dispositivo → Etiquetas NFC y activa **Mostrar «Escribir etiqueta NFC» en las etiquetas**. Está desactivado de forma predeterminada y solo se guarda en este dispositivo.
+
+Usa la dirección pública de Kept, no la URL de ingreso de Home Assistant.
+
+Crea un atajo llamado `Prepare Kept NFC Tag`. Cualquier sitio web puede ejecutarlo. Si la entrada del atajo no empieza por `https://kept.example/l/`, detén el atajo. En caso contrario, configura Scan NFC (TBP) en Toolbox Pro con Write, URI y la entrada del atajo como valor.
+
+En el iPhone, elige **Escribir etiqueta NFC** en las opciones de etiqueta de cualquier objeto o lugar con código. Si el lugar no tiene código, añade primero un código de etiqueta. Acerca la etiqueta y vuelve a leerla para verificar el destino.
+
 ## Relacionado
 
 - [Sesiones de escaneo](/es/users/scanning-sessions/) para escanear una caja entera de una vez.
