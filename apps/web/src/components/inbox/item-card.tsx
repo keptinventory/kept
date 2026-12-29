@@ -39,6 +39,7 @@ import { cn } from '@/lib/utils';
 import { undoEventsOf, useInboxRun } from './actions';
 import { ClaimItem } from './claim-item';
 import { CurrencyItem } from './currency-item';
+import { useDraftPhotos } from './draft-photo';
 import { DuplicateReview } from './duplicate-review';
 import { useFailureText, useFieldLabels } from './labels';
 import { OverflowActions } from './overflow-actions';
@@ -57,6 +58,8 @@ export type ItemProps = {
   current: boolean;
   /** Why nothing can be changed now ("Needs a connection"). */
   blocked: Blocked;
+  /** In the review pane beside the list: a draft's photo is shown large. */
+  pane?: boolean;
 };
 
 export function ItemCard(props: ItemProps) {
@@ -199,6 +202,7 @@ function DraftCard({
   ai,
   current,
   blocked,
+  pane = false,
 }: ItemProps & { thing: NonNullable<InboxItem['thing']> }) {
   const { t } = useLingui();
   const typeName = useTypeName();
@@ -302,6 +306,7 @@ function DraftCard({
     drop: () => void discard(),
   });
 
+  const draftPhotos = useDraftPhotos(thing.photos, pane);
   const acceptedList = accepted(thing.fieldStatus);
   const typeLabel = typeName(thing.type);
   const facts = [thing.brand?.name, thing.model, typeLabel].filter((x): x is string => !!x);
@@ -310,7 +315,7 @@ function DraftCard({
       item={item}
       label={display}
       current={current}
-      photo={thing.photos[0]}
+      photos={draftPhotos}
       title={thing.name ? <bdi>{thing.name}</bdi> : <Trans>Unnamed thing</Trans>}
       titleExtra={<LabelTape code={thing.shortCode} printed={thing.labelPrinted} pending />}
       meta={

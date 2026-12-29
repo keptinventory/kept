@@ -199,7 +199,13 @@ export type InboxItemJson = {
   rowVersion: number;
   locationId: string;
   batch: { id: string; capturedAt: string; count: number } | null;
-  thing?: { id: string; name: string | null; serial: string | null; fieldStatus: object };
+  thing?: {
+    id: string;
+    name: string | null;
+    serial: string | null;
+    fieldStatus: object;
+    photos: { fileId: string; thumbUrl: string | null; displayUrl: string | null }[];
+  };
   suggestions?: { field: string; value: unknown }[];
   receipt?: Record<string, unknown> & { lines: Record<string, unknown>[] };
   reading?: Record<string, unknown>;
