@@ -98,7 +98,7 @@ describe('the sync engine', () => {
     expect(engine.getStatus()).toMatchObject({
       problem: null,
       counts: { waiting: 0, uploading: 0, needsAttention: 0 },
-      printPending: 1,
+      printPending: [id],
     });
     expect(engine.getStatus().asOf).not.toBeNull();
   });

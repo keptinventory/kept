@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# weiterer Gegenstand ist an seinem Ort gezählt, aber nicht gezeichnet.} other {# weitere Gegenstände sind an ihren Orten gezählt, aber nicht gezeichnet.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# weiteres} other {# weitere}}"
 
@@ -9931,6 +9932,7 @@ msgstr "Festplatte"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19982,6 +19984,10 @@ msgstr "Nichts wurde importiert"
 msgid "Nothing was imported, and no location was made."
 msgstr "Nichts wurde importiert, und kein Standort wurde angelegt."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "Nichts wurde als gedruckt markiert. Du kannst diese Etiketten weiterhin unter „Etiketten“ drucken."
+
 #: src/components/registries/registry-page.tsx
 #: src/components/registries/type-things.tsx
 msgid "Nothing yet"
@@ -22582,6 +22588,10 @@ msgstr "Seitengrößen beim Drucken"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Ausstehende Etiketten drucken ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Druckerinnerung ausgeblendet"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -31013,6 +31023,7 @@ msgstr "Änderung an {name} rückgängig gemacht"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx
