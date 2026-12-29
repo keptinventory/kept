@@ -760,12 +760,21 @@ describe('the /capture route', () => {
     });
 
     it.each(['nonsense', 'BQNK4', 'bqnk4x', 'BQNK4U'])(
-      'an address whose claim is no short ID (%s) offers no label',
+      'a claim in the address that is no short ID (%s) is ignored, so the capture still syncs',
       async (code) => {
-        const { router } = await renderApp(`/capture?claim=${code}&loc=${CABIN}`);
-        await screen.findByRole('heading', { name: 'Capture' });
-        expect(router.state.matches.at(-1)?.search).toEqual({});
-        expect(screen.queryByText('The next thing gets this label:')).toBeNull();
+        const store = await withBlank();
+        const before = pageStore();
+        setPageStore(store);
+        try {
+          const { user } = await renderApp(`/capture?claim=${code}&loc=${CABIN}`);
+          await screen.findByRole('button', { name: /Capturing into/ });
+          expect(screen.queryByText('The next thing gets this label:')).toBeNull();
+          await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Step ladder{Enter}');
+          await waitFor(async () => expect(await store.pending()).toHaveLength(1));
+          expect((await payloads(store))[0]).not.toHaveProperty('claimCode');
+        } finally {
+          setPageStore(before);
+        }
       },
     );
 

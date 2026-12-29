@@ -55,8 +55,7 @@ export const Route = createFileRoute('/_app/capture')({
       ...(into ? { into } : {}),
       ...(place ? { place } : {}),
       ...(label ? { label } : {}),
-      // Anything but a short ID would make the server refuse the whole capture, photo included.
-      ...(claim && isShortCode(claim) && loc ? { claim, loc } : {}),
+      ...(claim && loc ? { claim, loc } : {}),
       ...(s.mode === 'room' ? { mode: 'room' as const } : {}),
     };
   },
@@ -101,6 +100,9 @@ function CapturePage() {
       replace: true,
     });
   }, [router, navigate, claim]);
+  // Anything but a short ID would make the server refuse the whole capture, photo included. Checked
+  // here: the router hands on what `validateSearch` leaves out.
+  const blank = claim && loc && isShortCode(claim) ? { code: claim, locationId: loc } : null;
   const engine = offline?.engine;
   const subscribe = useMemo(
     () => (engine ? (fn: () => void) => engine.subscribe(() => fn()) : undefined),
@@ -124,7 +126,7 @@ function CapturePage() {
       {...(into ? { into } : {})}
       {...(place ? { placeId: place } : {})}
       {...(label ? { labelFor: label } : {})}
-      {...(claim && loc ? { claim: { code: claim, locationId: loc } } : {})}
+      {...(blank ? { claim: blank } : {})}
       onClaimUsed={claimUsed}
       {...(mode ? { startMode: mode } : {})}
       onExit={exit}
