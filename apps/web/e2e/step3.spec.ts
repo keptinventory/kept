@@ -82,7 +82,7 @@ async function storageFor(browser: Browser, login: string): Promise<string> {
 async function person(
   browser: Browser,
   login: string,
-  opts: { locale?: 'ar' } = {},
+  opts: { locale?: 'ar' | 'de' } = {},
 ): Promise<{ context: BrowserContext; page: Page }> {
   const use = test.info().project.use;
   const context = await browser.newContext({
@@ -555,6 +555,28 @@ test('a blank label for a new thing: scan it, Add a new thing, one photo; the th
   await expect(page.getByRole('heading', { name: 'Labels', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Print pending labels/ })).toHaveCount(0);
   await context.close();
+});
+
+test('a blank label for a new thing on a small phone: the shutter stays whole on the screen, in German and Arabic (#765)', async ({
+  browser,
+}) => {
+  onlyOn('phone');
+  for (const [locale, line, name] of [
+    ['de', 'Der nächste Gegenstand bekommt dieses Etikett:', 'Foto aufnehmen: neuer Gegenstand'],
+    ['ar', 'الشيء التالي يأخذ هذا الملصق:', 'التقاط صورة: شيء جديد'],
+  ] as const) {
+    const { context, page } = await person(browser, 'ibrahim@kept.test', { locale });
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/');
+    const loc = await garageId(page);
+    // The label is only offered here, never used: any short ID the phone doesn't know will do.
+    await page.goto(`/capture?claim=${NOWHERE[0]}&loc=${loc}`);
+    await expect(page.getByText(line)).toBeInViewport({ ratio: 1 });
+    const shutter = page.getByRole('button', { name });
+    await expect(shutter).toBeEnabled();
+    await expect(shutter).toBeInViewport({ ratio: 1 });
+    await context.close();
+  }
 });
 
 test('receipt: a `$` receipt picked from the Gallery in Receipt mode asks USD or CAD, and its review creates the things', async ({

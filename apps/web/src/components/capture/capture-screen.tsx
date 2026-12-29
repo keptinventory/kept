@@ -1014,6 +1014,12 @@ export function CaptureScreen({
   }
 
   const noPlace = world && world.locations.length === 0;
+  const nextLabel =
+    blank && (mode === 'thing' || mode === 'label') ? (
+      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-[12.5px]">
+        <Trans>The next thing gets this label:</Trans> <IdChip code={blank.code} />
+      </p>
+    ) : null;
   return (
     <div
       data-focused-task="capture"
@@ -1059,11 +1065,6 @@ export function CaptureScreen({
             </Trans>
           </p>
         ) : null}
-        {blank && (mode === 'thing' || mode === 'label') ? (
-          <p className="m-0 flex flex-wrap items-center gap-2 px-1 text-[#BDB7AC] text-[13px]">
-            <Trans>The next thing gets this label:</Trans> <IdChip code={blank.code} />
-          </p>
-        ) : null}
       </div>
 
       <div
@@ -1078,7 +1079,10 @@ export function CaptureScreen({
         }}
       >
         {cam.state === 'problem' ? (
-          <FileFallback problem={cam.problem} onFiles={takeFiles} />
+          <>
+            <FileFallback problem={cam.problem} onFiles={takeFiles} />
+            {nextLabel ? <div className="px-4 pb-4">{nextLabel}</div> : null}
+          </>
         ) : (
           <>
             <video
@@ -1120,6 +1124,12 @@ export function CaptureScreen({
               >
                 {t`Use the system camera`}
               </FilePick>
+            ) : null}
+            {nextLabel ? (
+              // On the picture, not above it: a line of its own pushes the shutter off a small phone.
+              <div className="absolute inset-x-2.5 bottom-2.5 w-fit rounded-[14px] bg-[#0F0E0D]/80 px-2.5 py-[7px]">
+                {nextLabel}
+              </div>
             ) : null}
           </>
         )}
