@@ -2,8 +2,8 @@
  * The type tree (frame 06, 5): an account's types, parents before
  * children, indented by depth; the field groups (D192) after them. A built-in the account has
  * customised shows as its copy. The search box narrows the tree to matching types and
- * their ancestors, and lives in the URL (`find`; `q` is the open type's list of things). Each row is a link, so the
- * selected type is linkable and Back returns to it.
+ * their ancestors, and lives in the URL (`find`; `q` is the open type's list of things). Each row
+ * is a link, so the selected type is linkable and Back returns to it.
  */
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Link, type LinkProps, useNavigate, useSearch } from '@tanstack/react-router';
@@ -36,6 +36,7 @@ export function TypeTree({
       to: '.',
       search: ((prev: Record<string, unknown>) => ({ ...prev, find: next || undefined })) as never,
       replace: true,
+      resetScroll: false,
     });
   const searchId = useId();
   const nameOf = (x: TypeNode) => typeName(x);

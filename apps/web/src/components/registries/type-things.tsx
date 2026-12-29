@@ -36,12 +36,13 @@ export function TypeThings({ typeId }: { typeId: string }) {
   } as ThingListParams;
   const query = useThingsQuery(params, true);
   const any = (query.data?.pages[0]?.items.length ?? 0) > 0;
+  const isNarrowed = !!list.q || Object.values(list.filters).some((v) => v?.length);
   const heading = t`Things of this type`;
   return (
     <Section
       title={heading}
       action={
-        any ? (
+        any || isNarrowed ? (
           <Link
             to="/search"
             search={{ 'f.type': [typeId] } as never}

@@ -604,7 +604,7 @@ function Editor({
 
       {/* 5. Its things */}
       {type.isFieldGroup ? null : (
-        <div ref={thingsRef} tabIndex={-1} className="min-w-0 scroll-mt-4 outline-none">
+        <div ref={thingsRef} tabIndex={-1} className="min-w-0 scroll-mt-20 outline-none">
           <TypeThings typeId={type.id} />
         </div>
       )}

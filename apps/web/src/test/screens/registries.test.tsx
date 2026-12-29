@@ -7,7 +7,7 @@
  * English and in Arabic (RTL).
  */
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { householdPaths as hp } from '@/api/household/paths';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { inventoryPaths as p } from '@/api/inventory/paths';
@@ -381,6 +381,24 @@ describe('the type tree and editor', { timeout: 20_000 }, () => {
     await user.click(await within(tv).findByRole('link', { name: 'Open in Search' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
     expect(router.state.location.search).toMatchObject({ 'f.type': [Y.tvDisplay] });
+  });
+
+  // The list is far down the page: the router puts a new address at its top.
+  it('stays where it is on the page while you search the list, and keeps the way to Search', async () => {
+    const { user, router } = await renderApp(typesUrl(Y.tvDisplay));
+    const tv = await editor('TV / display');
+    await within(tv).findByText(/Samsung TV/);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    await user.type(within(tv).getByRole('searchbox'), 'zzz');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'zzz' }));
+    await waitFor(() => expect(within(tv).queryByText(/Samsung TV/)).toBeNull());
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(within(tv).getByRole('link', { name: 'Open in Search' })).toBeInTheDocument();
+    // The tree's own search as well.
+    await user.type(screen.getByRole('searchbox', { name: 'Search types' }), 'tv');
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ find: 'tv' }));
+    expect(scrollTo).not.toHaveBeenCalled();
+    scrollTo.mockRestore();
   });
 
   it('does not list the things of the types below it', async () => {

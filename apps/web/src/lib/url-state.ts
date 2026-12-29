@@ -170,6 +170,9 @@ export function useListState(): [ListState, SetListState] {
           return merged;
         }) as never,
         replace: opts?.replace ?? false,
+        // The list stays in view: it can be far down its page, and the router puts a new address at
+        // the top.
+        resetScroll: false,
       });
     },
     [navigate],
