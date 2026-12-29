@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# más objeto se cuenta en su lugar pero no se dibuja.} other {# más objetos se cuentan en sus lugares pero no se dibujan.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# más} other {# más}}"
 
@@ -9931,6 +9932,7 @@ msgstr "Disco"
 #: src/components/ai/prices.tsx
 #: src/components/inbox/claim-item.tsx
 #: src/components/inbox/sync-drop-item.tsx
+#: src/components/labels/pending-prompt.tsx
 #: src/components/sync-status.tsx
 #: src/pwa/insecure-banner.tsx
 msgid "Dismiss"
@@ -19982,7 +19984,12 @@ msgstr "No se importó nada"
 msgid "Nothing was imported, and no location was made."
 msgstr "Nada se importó, y no se creó ninguna ubicación."
 
+#: src/components/labels/pending-prompt.tsx
+msgid "Nothing was marked as printed. You can still print these labels from Labels."
+msgstr "No se marcó nada como impreso. Puedes seguir imprimiendo estas etiquetas desde Etiquetas."
+
 #: src/components/registries/registry-page.tsx
+#: src/components/registries/type-things.tsx
 msgid "Nothing yet"
 msgstr "Aún nada"
 
@@ -20824,6 +20831,10 @@ msgstr "Abrir en mapas"
 #: src/components/paperless/documents.tsx
 msgid "Open in Paperless"
 msgstr "Abrir en Paperless"
+
+#: src/components/registries/type-things.tsx
+msgid "Open in Search"
+msgstr "Abrir en la búsqueda"
 
 #: src/components/moving/move-screen.tsx
 #: src/components/moving/unpack-answer.tsx
@@ -22579,6 +22590,10 @@ msgstr "Tamaños de página de impresión"
 #: src/components/labels/pending-prompt.tsx
 msgid "Print pending labels ({n})"
 msgstr "Imprimir etiquetas pendientes ({n})"
+
+#: src/components/labels/pending-prompt.tsx
+msgid "Print reminder dismissed"
+msgstr "Recordatorio de impresión cerrado"
 
 #: src/components/labels/stock-picker.tsx
 msgid "Print the place"
@@ -29552,6 +29567,10 @@ msgstr "Objetos indexados para búsqueda"
 msgid "Things moved"
 msgstr "Objetos movidos"
 
+#: src/components/registries/type-things.tsx
+msgid "Things of this type"
+msgstr "Objetos de este tipo"
+
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when a purchase from here is recorded for them."
 msgstr "Los objetos aparecen aquí cuando se registra una compra de este lugar para ellos."
@@ -29559,6 +29578,10 @@ msgstr "Los objetos aparecen aquí cuando se registra una compra de este lugar p
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set their brand."
 msgstr "Los objetos aparecen aquí cuando les asignas una marca."
+
+#: src/components/registries/type-things.tsx
+msgid "Things show here when you set their type."
+msgstr "Los objetos aparecen aquí cuando les asignas un tipo."
 
 #: src/components/registries/registry-page.tsx
 msgid "Things show here when you set who they belong to, on the thing's page."
@@ -31002,6 +31025,7 @@ msgstr "Se deshizo un cambio en {name}"
 #: src/components/connections/recent-changes.tsx
 #: src/components/history/timeline.tsx
 #: src/components/history/undo.ts
+#: src/components/labels/pending-prompt.tsx
 #: src/components/moving/box-screen.tsx
 #: src/components/moving/box-write.tsx
 #: src/components/tray/tray.tsx

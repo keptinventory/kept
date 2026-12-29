@@ -122,7 +122,7 @@ function SearchPage() {
         </>
       ) : (
         <>
-          <SavedViews onOpen={(view) => setList(stateOf(view, list))} />
+          <SavedViews onOpen={(view) => setList(stateOf(view, list), { resetScroll: true })} />
           <Section title={<Trans>Tips</Trans>}>
             <EmptyState icon={<SearchIcon />} title={<Trans>Find anything you've kept</Trans>}>
               <Trans>
