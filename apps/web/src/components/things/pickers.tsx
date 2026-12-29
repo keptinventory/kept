@@ -521,11 +521,12 @@ export function WherePicker({
         [...listedOptions, withoutDepth(picked)]
       : listedOptions;
   // Once you search, rooms and spots come before boxes: Enter takes the first match, and "Kit" is
-  // the Kitchen, not a box called Kitchen stuff in a room above it.
+  // the Kitchen, not a box called Kitchen stuff in a room above it. That is no longer the tree, so
+  // each says its path.
   const search = typed.trim();
   const isSearching = search !== '' && search !== inOrder.find((o) => o.id === targetKey)?.label;
   const options = isSearching
-    ? [...inOrder].sort((a, b) => Number(isBoxKey(a.id)) - Number(isBoxKey(b.id)))
+    ? [...inOrder].sort((a, b) => Number(isBoxKey(a.id)) - Number(isBoxKey(b.id))).map(withoutDepth)
     : inOrder;
 
   return (
