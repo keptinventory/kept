@@ -35,6 +35,11 @@ export interface SyncStore extends OfflineStore {
   pruneApplied(passStartedAt: number): Promise<void>;
   meta(key: MetaKey): Promise<unknown>;
   setMeta(key: MetaKey, value: unknown): Promise<void>;
+  /**
+   * Changes the things under "Print pending labels" in one step, so a sync that adds or takes off
+   * one at that moment isn't undone (#725). Says whether the list changed.
+   */
+  changePrintPending(change: (thingIds: string[]) => string[]): Promise<boolean>;
   /** A 401 (D210): the cache goes, the unanswered queue and its files stay, locked. */
   wipeCache(): Promise<void>;
   /**
