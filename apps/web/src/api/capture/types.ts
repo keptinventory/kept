@@ -187,7 +187,12 @@ export type ExtractionsResponse = { items: ExtractionAttempt[] };
 
 export type FieldState = 'manual' | 'extracted' | 'confirmed';
 
-export type InboxPhoto = { fileId: string; thumbUrl: string | null };
+export type InboxPhoto = {
+  fileId: string;
+  thumbUrl: string | null;
+  /** A thing's photo at the display size. Absent on a receipt's page, or from an older cache. */
+  displayUrl?: string | null;
+};
 
 /**
  * A value AI read that waits for a decision (a serial, a quantity above 1; from a label, a
