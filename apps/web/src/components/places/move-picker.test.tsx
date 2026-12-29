@@ -35,8 +35,10 @@ async function renderPicker(
   state.inventory.things.push(...add(box, state));
   vi.stubGlobal('fetch', vi.fn(wrap(createMockApi(state).fetch as Fetch)));
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const { user } = await renderUI(<QueryClientProvider client={qc}>{picker}</QueryClientProvider>);
-  return { state, user };
+  const { user, unmount } = await renderUI(
+    <QueryClientProvider client={qc}>{picker}</QueryClientProvider>,
+  );
+  return { state, user, unmount };
 }
 
 async function renderForm(
@@ -266,5 +268,39 @@ describe('the single Move’s picker', () => {
     await user.clear(box);
     await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(names.length));
     expect(path()).toHaveClass('sr-only');
+  });
+
+  // In the tree a box comes before the rooms after its own, and Enter takes the first match.
+  it('takes the room on Enter, not a box in an earlier room whose name starts the same', async () => {
+    for (const name of ['Kitchen stuff', 'Kitchen']) {
+      const onChange = vi.fn();
+      const { user, unmount } = await renderPicker(picker(onChange), (box) => [
+        { ...box, id: newId(6), shortCode: null, name, placeId: INV_IDS.place.hallwayCloset },
+      ]);
+      const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+      await vi.waitFor(() => expect(box).toBeEnabled());
+      await user.click(box);
+      await user.keyboard('kit');
+      await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2));
+      await user.keyboard('{Enter}');
+      expect(onChange).toHaveBeenLastCalledWith({
+        locationId: IDS.home,
+        target: { placeId: INV_IDS.place.kitchen },
+      });
+      unmount();
+    }
+  });
+
+  it('says the path of a box whose own box is not listed, even in the tree', async () => {
+    const inPouch = (box: StoredThing) => [
+      ...pouch(box),
+      { ...box, id: newId(7), shortCode: null, name: 'Tin', placeId: null, containerId: newId(1) },
+    ];
+    const { user } = await renderPicker(picker(vi.fn()), inPouch, neverEnds(newId(1)));
+    const box = await screen.findByRole('combobox', { name: 'Room, spot or box' });
+    await vi.waitFor(() => expect(box).toBeEnabled());
+    await user.click(box);
+    await screen.findByRole('option', { name: /^Tin/ });
+    expect(screen.getByText('Hallway closet › Box 3 › Pouch')).not.toHaveClass('sr-only');
   });
 });

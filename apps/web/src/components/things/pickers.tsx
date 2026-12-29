@@ -397,8 +397,9 @@ export function CurrencyPicker({
 export type WhereValue = { locationId: string; target: MoveTarget };
 
 const keyOf = (t: MoveTarget) => ('placeId' in t ? `p:${t.placeId}` : `c:${t.containerId}`);
+const isBoxKey = (k: Key) => String(k).startsWith('c:');
 const targetOf = (k: string): MoveTarget =>
-  k.startsWith('p:') ? { placeId: k.slice(2) } : { containerId: k.slice(2) };
+  isBoxKey(k) ? { containerId: k.slice(2) } : { placeId: k.slice(2) };
 
 /**
  * Where a thing goes: a location you can write to, then a room, spot or container in it, listed
@@ -456,6 +457,7 @@ export function WherePicker({
 
   // Past what the picker reads, the server finds a box by what is typed.
   const isCut = hasNextPage && pages >= MAX_CONTAINER_PAGES;
+  const isReadingMore = hasNextPage && !isCut && !things.isError;
   const found = useBoxSearch(isCut ? [value.locationId] : [], typed);
 
   const tree = places.data?.places ?? [];
@@ -486,7 +488,12 @@ export function WherePicker({
       if (row.kind === 'more') return [];
       if (row.kind === 'box') {
         const th = containerById.get(row.box.id);
-        return th ? [{ ...containerOption(th), depth: row.depth + row.box.level }] : [];
+        if (!th) return [];
+        const option = containerOption(th);
+        // In a box that isn't listed (past the read's cap), its indent would hide that: it says its
+        // path.
+        const isUnderItsBox = row.box.level === row.box.inside.length;
+        return [isUnderItsBox ? { ...option, depth: row.depth + row.box.level } : option];
       }
       const p = row.place;
       return [
@@ -508,11 +515,18 @@ export function WherePicker({
   ];
 
   const targetKey = 'placeId' in value.target && !value.target.placeId ? null : keyOf(value.target);
-  const options =
+  const inOrder =
     picked && picked.id === targetKey && !listedOptions.some((o) => o.id === targetKey)
       ? // Out of its place in the tree, so it says its path.
         [...listedOptions, withoutDepth(picked)]
       : listedOptions;
+  // Once you search, rooms and spots come before boxes: Enter takes the first match, and "Kit" is
+  // the Kitchen, not a box called Kitchen stuff in a room above it.
+  const search = typed.trim();
+  const isSearching = search !== '' && search !== inOrder.find((o) => o.id === targetKey)?.label;
+  const options = isSearching
+    ? [...inOrder].sort((a, b) => Number(isBoxKey(a.id)) - Number(isBoxKey(b.id)))
+    : inOrder;
 
   return (
     <div className="grid gap-3">
@@ -547,7 +561,8 @@ export function WherePicker({
           onInputChange={setTyped}
           // The current place's name fills the box once its option arrives; typing before that
           // would be mixed into it.
-          isDisabled={places.isPending || things.isPending}
+          // The boxes past the first page would land between the rows of an open list.
+          isDisabled={places.isPending || things.isPending || isReadingMore}
           // Beside Scan a label the box is narrower: at 375 px the long hint was cut short, in
           // English too. Its label already says what to search for.
           placeholder={onScan ? t`Search` : t`Search rooms, spots and boxes`}
