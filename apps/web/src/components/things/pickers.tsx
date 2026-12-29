@@ -275,7 +275,9 @@ export function RegistryPicker({
       }}
       onSelectionChange={(k) => {
         // Leaving the box, React Aria says the choice again; onBlur has seen to what was typed.
-        if (leaving.current) return;
+        // While a name is being added nothing else is chosen: after a phone's Done the list is still
+        // open then, and a second tap on Add would send it again.
+        if (leaving.current || adding.current) return;
         if (k === ADD) {
           adding.current = true;
           add.mutate(typed);
