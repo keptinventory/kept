@@ -124,6 +124,20 @@ describe('SectionPills', () => {
     await waitFor(() => expect(marked()).toEqual(['Details']));
   });
 
+  it('keeps the tapped one marked in Try Kept too, where the route is in the hash', async () => {
+    window.history.replaceState(null, '', '/try/kept/app/#/t/abc');
+    render(page(ALL));
+    const links = screen.getByRole('link', { name: 'Links' });
+    expect(links).toHaveAttribute('href', '/try/kept/app/#/t/abc#thing-links');
+    const moved = new Promise((r) => window.addEventListener('hashchange', r, { once: true }));
+    act(() => links.click());
+    await act(() => moved);
+    scrollTo(3100 - 812);
+    await act(() => new Promise((r) => setTimeout(r, 60)));
+    expect(window.location.hash).toBe('#/t/abc#thing-links');
+    expect(marked()).toEqual(['Links']);
+  });
+
   it('Back after a tap marks the section on screen again', async () => {
     render(page(ALL));
     act(() => screen.getByRole('link', { name: 'History' }).click());

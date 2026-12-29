@@ -87,9 +87,9 @@ export function SectionPills<T extends string>({
     const release = () => {
       held.current = null;
     };
-    // The tap's own address, or another one: Back and Forward.
+    // The tap's own address (in Try Kept with the route before it), or another one: Back and Forward.
     const onHash = () => {
-      if (held.current && window.location.hash === `#thing-${held.current.id}`) return;
+      if (held.current && window.location.hash.endsWith(`#thing-${held.current.id}`)) return;
       release();
       onScroll();
     };
