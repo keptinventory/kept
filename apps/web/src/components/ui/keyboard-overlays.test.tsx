@@ -48,6 +48,22 @@ describe('above the on-screen keyboard', () => {
     expect(sheet?.className).not.toMatch(/(^|\s)h-\[/);
   });
 
+  // A list open in the sheet is put on its box by a later listener of the same event.
+  it('at once, before anything else hears of the keyboard', async () => {
+    await renderUI(
+      <Sheet isOpen onOpenChange={noop} title="Rename">
+        {field}
+      </Sheet>,
+    );
+    const overlay = overlayOf(await screen.findByRole('dialog'));
+    let seen = '';
+    phoneView.vv.addEventListener('resize', () => {
+      seen = overlay.style.height;
+    });
+    phoneView.keyboard(464);
+    expect(seen).toBe('464px');
+  });
+
   it('a place sheet', async () => {
     await expectAboveKeyboard(
       <PlaceSheet isOpen onOpenChange={noop} title="Add a room or spot">

@@ -4,10 +4,11 @@
  * except the free-text fields that open on focus by choice (a vendor, station or person name).
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, screen, within } from '@testing-library/react';
-import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { type ReactElement, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VendorField, type VendorValue } from '@/components/services/vendor-field';
+import { Sheet } from '@/components/things/sheet';
 import { renderUI } from '@/test/render';
 import { Combobox } from './combobox';
 
@@ -204,5 +205,189 @@ describe('a pick list opens on a click into the box (#549)', () => {
     fireEvent.scroll(window);
     expect(await screen.findByRole('listbox')).toBeInTheDocument();
     expect(optionNames()).toHaveLength(4);
+  });
+});
+
+/**
+ * A phone's keyboard has a key that only puts the keyboard away (iOS's ✓ or Done). It takes the
+ * focus from the box and gives it to nothing, and the list has to survive that: behind the
+ * keyboard is where most of it is.
+ */
+describe("a pick list on a phone when the keyboard's Done puts it away", () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }));
+  });
+  const done = (box: HTMLElement) => act(() => box.blur());
+
+  async function searching(ui: ReactElement = <Condition />) {
+    const { user } = await renderUI(
+      <>
+        {ui}
+        <button type="button">Save</button>
+        <p>Beside it</p>
+      </>,
+    );
+    const box = screen.getByRole('combobox');
+    await user.click(box);
+    await user.keyboard('o');
+    return { user, box };
+  }
+
+  it('keeps the list and what was typed, and a tap chooses', async () => {
+    const { user, box } = await searching();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    done(box);
+    expect(box).not.toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByRole('option', { name: 'Poor' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Poor');
+  });
+
+  // iOS scrolls the page back as the keyboard goes, before it says the visible box has grown.
+  it('keeps both when the page scrolls back as the keyboard goes', async () => {
+    const { user, box } = await searching();
+    done(box);
+    fireEvent.scroll(window);
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByRole('option', { name: 'Poor' }));
+    expect(box).toHaveValue('Poor');
+  });
+
+  it('keeps both when that scroll comes before the box loses the focus', async () => {
+    const { box } = await searching();
+    fireEvent.scroll(window);
+    done(box);
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+  });
+
+  // A browser's own button can take the focus from the page: the box stays its active element.
+  it('keeps both when the page loses the focus with the box', async () => {
+    const { user, box } = await searching();
+    fireEvent.blur(box);
+    expect(box).toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByText('Beside it'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  // Chrome on an iPhone: its button takes the focus from the whole page, and React Aria's modal puts
+  // it on the dialog around the box at once. Recorded there: focusout from the box to the dialog.
+  it('keeps both when the focus falls back to the dialog around the box', async () => {
+    const { user, box } = await searching(
+      <section aria-label="Move" tabIndex={-1}>
+        <Condition />
+        <span>In the dialog</span>
+      </section>,
+    );
+    act(() => box.closest('section')?.focus());
+    expect(box).not.toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    expect(box).toHaveValue('o');
+    await user.click(screen.getByRole('option', { name: 'Poor' }));
+    expect(box).toHaveValue('Poor');
+    await user.click(box);
+    await user.click(screen.getByText('In the dialog'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  // The focus is on the sheet by then, where the box hears no key.
+  it('closes with Escape in a sheet, and the sheet with the next one', async () => {
+    const onOpenChange = vi.fn();
+    const { user } = await renderUI(
+      <Sheet isOpen onOpenChange={onOpenChange} title="Move">
+        <Condition />
+      </Sheet>,
+    );
+    const box = screen.getByRole('combobox');
+    await user.click(box);
+    await user.keyboard('o');
+    const sheet = box.closest<HTMLElement>('[role="dialog"]');
+    act(() => sheet?.focus());
+    expect(sheet).toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it('closes when a finger beside it scrolls the page', async () => {
+    const { user, box } = await searching();
+    await user.pointer({ keys: '[TouchA>]', target: screen.getByText('Beside it') });
+    fireEvent.scroll(window);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  it('closes on a tap beside it, with the choice back in the box', async () => {
+    const { user, box } = await searching();
+    done(box);
+    await user.click(screen.getByText('Beside it'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+    // Not half left: the next tap opens the whole list again.
+    await user.click(box);
+    expect(optionNames()).toHaveLength(4);
+  });
+
+  it('closes when the focus goes to another control', async () => {
+    const { box } = await searching();
+    done(box);
+    act(() => screen.getByText('Save').focus());
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  it('goes on searching when the box is tapped again', async () => {
+    const { user, box } = await searching();
+    done(box);
+    await user.click(box);
+    await user.keyboard('{End}o');
+    expect(box).toHaveValue('oo');
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes on a tap beside it with the keyboard still up', async () => {
+    const { user, box } = await searching();
+    await user.click(screen.getByText('Beside it'));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+  });
+
+  it("tells the box's owner it was left once, when the list closes", async () => {
+    const onBlur = vi.fn();
+    const { user, box } = await searching(
+      <Combobox label="Condition" items={conditions} onBlur={onBlur} />,
+    );
+    done(box);
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.click(screen.getByText('Beside it'));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes a free-text box, whose text is an answer already', async () => {
+    const { box } = await searching(
+      <Combobox label="Station" items={conditions} allowsCustomValue />,
+    );
+    done(box);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('o');
+  });
+
+  it('closes with a mouse, where nothing covers the list', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { box } = await searching();
+    done(box);
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 });
