@@ -73,9 +73,11 @@ fail() {
 in_ct() { docker exec "$ct" bash -c "$1"; }
 
 step "a clean Debian 13 with systemd"
+# The image's policy-rc.d keeps packages from stopping and starting services. A Proxmox container has
+# none, so it goes, or an upgrade of PostgreSQL here would leave the database and Kept running.
 docker run -d --name "$ct" --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
   --tmpfs /run --tmpfs /run/lock "$DEBIAN_IMAGE" bash -c \
-  'apt-get update -q >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends systemd systemd-sysv ca-certificates curl openssl perl >/dev/null && exec /lib/systemd/systemd' \
+  'rm -f /usr/sbin/policy-rc.d && apt-get update -q >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends systemd systemd-sysv ca-certificates curl openssl perl >/dev/null && exec /lib/systemd/systemd' \
   >/dev/null
 for ((i = 0; i < BOOT_TIMEOUT; i += 2)); do
   state=$(docker exec "$ct" systemctl is-system-running 2>/dev/null || true)
@@ -316,7 +318,8 @@ step "3. update to the same version, with Kept's own https"
 in_ct "openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=kept.test -keyout /etc/kept/config/tls.key -out /etc/kept/config/tls.pem 2>/dev/null &&
   chown kept:kept /etc/kept/config/tls.key /etc/kept/config/tls.pem &&
   printf 'KEPT_TLS_CERT_FILE=/etc/kept/config/tls.pem\nKEPT_TLS_KEY_FILE=/etc/kept/config/tls.key\n' >>/etc/kept/kept.env &&
-  systemctl restart kept"
+  systemctl restart kept &&
+  mkdir /opt/kept/node-v0.0.1-linux-$arch_name"
 if ! out=$(in_ct "update $version --yes" 2>&1); then
   echo "$out" >&2
   fail "the update failed with Kept's own https"
@@ -325,6 +328,7 @@ echo "$out" | tail -n 6
 got=$(in_ct "curl.real -fsSk https://127.0.0.1:8080/version")
 [[ $got == *"\"version\":\"$version\""* ]] || fail "/version says $got after the reinstall"
 [[ $(in_ct "ls /opt/kept/releases | wc -l") == 2 ]] || fail "expected two release folders: $(in_ct 'ls /opt/kept/releases')"
+[[ $(in_ct "ls -d /opt/kept/node-v* | wc -l") == 1 ]] || fail "an old Node stayed: $(in_ct 'ls -d /opt/kept/node-v*')"
 in_ct "sed -i '/^KEPT_TLS_/d' /etc/kept/kept.env && systemctl restart kept"
 in_ct "for i in \$(seq 60); do curl.real -fsS -o /dev/null http://127.0.0.1:8080/readyz 2>/dev/null && exit 0; sleep 2; done; exit 1" ||
   fail "not healthy back on http"

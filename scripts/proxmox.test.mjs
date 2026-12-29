@@ -85,6 +85,7 @@ describe('the Proxmox scripts', () => {
       'need_space',
       'node_unpack',
       'dir=$(unpack_release "$target")',
+      'install -m 0755 "$LIB/kept-install.sh" "$LIB/kept-install.sh.previous"',
       'trap rollback EXIT',
       'pg_packages',
       'systemctl stop kept.service',
@@ -93,6 +94,8 @@ describe('the Proxmox scripts', () => {
     ].map((step) => apply.indexOf(step));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Nothing interrupts the rollback itself.
+    expect(inside).toMatch(/^rollback\(\) \{\n(?: +#.*\n)* +trap '' HUP INT TERM\n/m);
   });
 
   it('leave Kept’s own backups ready to set up in Admin → Backups, and never switch one on', () => {

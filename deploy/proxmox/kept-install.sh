@@ -747,11 +747,13 @@ cmd_apply() {
   APPLY_TARGET=$target APPLY_DIR=$dir
   note "unpacked into $dir"
 
+  # The running release's script, for a rollback (install_units replaces it with this one). Before the
+  # trap: a rollback never puts back half a copy.
+  install -m 0755 "$LIB/kept-install.sh" "$LIB/kept-install.sh.previous"
+
   # From here on a failure is a rollback, not a stopped Kept: an upgrade of PostgreSQL stops Kept
   # with it. On EXIT, so that a refusal (die) and a closed terminal roll back too.
   trap rollback EXIT
-  # The running release's script, for a rollback (install_units replaces it with this one).
-  install -m 0755 "$LIB/kept-install.sh" "$LIB/kept-install.sh.previous"
   user_and_folders
   pg_packages
 
@@ -765,9 +767,12 @@ cmd_apply() {
   wait_healthy "$target" 300 || exit 1
   trap - EXIT
 
-  # The previous release stays for one more update; older ones go.
+  # The previous release and its Node stay for one more update; older ones go.
   for keep in "$PREFIX"/releases/*; do
     [[ $keep == "$dir" || $keep == "$APPLY_PREVIOUS" ]] || rm -rf "$keep"
+  done
+  for keep in "$PREFIX"/node-v*; do
+    [[ $keep == "$(node_dir)" || $keep == "$APPLY_PREVIOUS_NODE" ]] || rm -rf "$keep"
   done
   rm -f "$LIB/kept-install.sh.previous"
   say "Kept $target is running"
@@ -776,6 +781,8 @@ cmd_apply() {
 # Back to the release that ran before the update, with its Node, its kept-install.sh and that
 # script's units. Ends the script: it never returns.
 rollback() {
+  # A second Ctrl-C, or the terminal closing, doesn't stop it half way.
+  trap '' HUP INT TERM
   trap - EXIT
   set +e
   local target=$APPLY_TARGET previous_version
