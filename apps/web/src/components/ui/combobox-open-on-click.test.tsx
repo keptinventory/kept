@@ -8,6 +8,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VendorField, type VendorValue } from '@/components/services/vendor-field';
+import { Sheet } from '@/components/things/sheet';
 import { renderUI } from '@/test/render';
 import { Combobox } from './combobox';
 
@@ -293,6 +294,29 @@ describe("a pick list on a phone when the keyboard's Done puts it away", () => {
     await user.click(box);
     await user.click(screen.getByText('In the dialog'));
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  // The focus is on the sheet by then, where the box hears no key.
+  it('closes with Escape in a sheet, and the sheet with the next one', async () => {
+    const onOpenChange = vi.fn();
+    const { user } = await renderUI(
+      <Sheet isOpen onOpenChange={onOpenChange} title="Move">
+        <Condition />
+      </Sheet>,
+    );
+    const box = screen.getByRole('combobox');
+    await user.click(box);
+    await user.keyboard('o');
+    const sheet = box.closest<HTMLElement>('[role="dialog"]');
+    act(() => sheet?.focus());
+    expect(sheet).toHaveFocus();
+    expect(optionNames()).toEqual(['Good', 'Poor']);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(box).toHaveValue('Good');
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('closes when a finger beside it scrolls the page', async () => {

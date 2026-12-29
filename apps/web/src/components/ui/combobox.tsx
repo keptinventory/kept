@@ -124,8 +124,8 @@ const isTouch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
  * (Done), or the button Chrome has for it there, takes the focus from the box and gives it to
  * nothing (in a sheet, React Aria then puts it on the sheet), and React Aria closes the list and
  * drops what was typed on any loss of focus. That one blur is kept from React Aria until the box is really left: a tap outside the box and its list, the
- * focus going to another control, or the list closing (a choice). Only for a box that holds a
- * choice; free text is an answer already.
+ * focus going to another control, Escape, or the list closing (a choice). Only for a box that holds
+ * a choice; free text is an answer already.
  */
 function KeptOpen({
   showsChoice,
@@ -167,16 +167,26 @@ function KeptOpen({
     const onFocusIn = (e: Event) => {
       if (isOutside(e.target) && !isAround(e.target, input.current)) leave.current();
     };
+    // The focus is on the sheet or on nothing, so neither the box nor the list hears Escape, and the
+    // sheet leaves it to the list on top. It closes the list here, and goes no further.
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !kept.current || e.target === input.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      leave.current();
+    };
     const onScroll = () => {
       touches.current.scrolledAt = performance.now();
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('focusin', onFocusIn, true);
+    document.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       touches.current.outside = false;
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('focusin', onFocusIn, true);
+      document.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [isOpen, touches]);

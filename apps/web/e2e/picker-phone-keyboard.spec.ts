@@ -8,7 +8,7 @@
  *
  * - The list is above the keyboard, on its box, when the keyboard comes up and the sheet moves;
  * - the keyboard's Done takes the focus from the box: the list stays, follows the sheet back down,
- *   and a tap in it chooses;
+ *   and a tap in it chooses, or Escape closes the list and then the sheet;
  * - a sheet that scrolls its box into view after the keyboard came up takes the list along (the
  *   purchase's currency), and a finger that scrolls the sheet still closes it;
  * - so does a finger that moves the visible box over the page, as Android's Chrome lets it with the
@@ -183,6 +183,20 @@ test("the move sheet's place list stays above a phone's keyboard, and after it",
       await expect(list).toBeHidden();
       await expect(target).toHaveValue(room);
     }
+
+    // After Done the focus is on the sheet: Escape closes the list first, then the sheet.
+    const sheet = page.getByRole('dialog', { includeHidden: true });
+    await target.click();
+    await page.keyboard.type('room');
+    await target.evaluate((el) => (el as HTMLElement).blur());
+    await expect(sheet).toBeFocused();
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(sheet).toBeVisible();
+    await expect(target).toHaveValue('Room 7');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
   });
 });
 
