@@ -14,7 +14,7 @@
  */
 import { type ArchiveSource, newId, ZIP_LIMITS } from '@kept/shared';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useBlocker } from '@tanstack/react-router';
+import { deepEqual, useBlocker } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { DropZone, FileTrigger, ProgressBar } from 'react-aria-components';
 import { ApiError, isApiError } from '@/api/client';
@@ -126,8 +126,11 @@ export function ArchiveStep({
   const abort = useRef<AbortController | null>(null);
 
   useBlocker({
-    shouldBlockFn: async () => {
+    shouldBlockFn: async ({ current, next }) => {
       if (!busy.current) return false;
+      // The same page: a window's own step back in history as it closes, this question's too.
+      if (current.pathname === next.pathname && deepEqual(current.search, next.search))
+        return false;
       const leave = await confirm({
         title: t`Stop the upload?`,
         body: t`Nothing has been imported yet. To import this file later, choose it again.`,

@@ -63,6 +63,7 @@ msgstr "«{clash}» حقل موجود في هذا النوع، أو في نوع 
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "لم يُحفظ «{typed}» بعد. اختره من القائمة، أو أفرغ الحقل."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "لم يعد «{value}» من الخيارات. أزِله للحفظ."
@@ -29960,6 +29961,7 @@ msgstr "سينقله هذا إلى «{target}»"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "يتطلب هذا اتصالًا آمنًا (HTTPS) بـ Kept."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "هذا يحتاج إلى قيمة."

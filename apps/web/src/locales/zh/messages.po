@@ -63,6 +63,7 @@ msgstr "「{clash}」已是此类型、其父类型或子类型的字段。请�
 msgid "“{typed}” isn't saved yet. Choose it in the list, or clear the box."
 msgstr "「{typed}」尚未保存。请在列表中选择，或清空此字段。"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "“{value}” is no longer a choice. Remove it to save."
 msgstr "「{value}」已不是可选项。请移除后再保存。"
@@ -29960,6 +29961,7 @@ msgstr "这会将其移至 {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "这需要通过安全连接 (HTTPS) 访问 Kept。"
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "此项需要填写内容。"

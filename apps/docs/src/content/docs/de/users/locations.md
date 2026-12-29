@@ -13,8 +13,9 @@ auch **Ohne Ort** für Gegenstände, die noch keinen Platz haben.
 - Listen haben ein Suchfeld, **+ Filter**, gespeicherte **Ansichten** und eine Schaltfläche **Anzeige** für Sortierreihenfolge
   und Gruppierung. Filter stehen in der Adresse, daher lässt sich eine gefilterte Liste als Lesezeichen speichern oder teilen.
 - **Auswählen** (neben dem Suchfeld, für alle, die Gegenstände bearbeiten können) hakt in der Liste eines
-  Standorts, eines Ortes oder einer Kiste in der Listen- oder Rasteransicht Gegenstände ab. Mit **Umschalt-Klick** auf die
-  Checkbox einer Zeile (oder **Umschalt+Leertaste** darauf) hakst du alle Zeilen ab der zuletzt angehakten ab. Dann: **Verschieben**, **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**,
+  Standorts, eines Ortes oder einer Kiste in der Listen- oder Rasteransicht Gegenstände ab. Ein Klick
+  oder Tippen irgendwo auf eine Zeile hakt sie an; **⌘/Ctrl-Klick** öffnet den Gegenstand weiterhin in einem neuen Tab.
+  Mit **Umschalt-Klick** auf eine Zeile (oder **Umschalt+Leertaste** auf ihrer Checkbox) hakst du alle Zeilen ab der zuletzt angehakten ab. Dann: **Verschieben**, **Schlagwörter hinzufügen…** oder **Schlagwörter entfernen…**,
   **Feld setzen…**, **Aufnehmen** (in die Ablage), **Etiketten drucken**, **Zum Vorfall hinzufügen** und
   **Schadenspaket** (für Besitzer und Admins, wenn Belege und Garantien eingeschaltet ist), oder **In den Papierkorb**.
   Die Leiste ist die der [Tabelle](/de/users/spreadsheet/).
