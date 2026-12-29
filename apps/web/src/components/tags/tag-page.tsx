@@ -314,6 +314,7 @@ function Things({
             <ThingRowView
               thing={x}
               showPath
+              onPick={selecting ? () => toggle(x.id) : undefined}
               leading={
                 selecting ? (
                   <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
