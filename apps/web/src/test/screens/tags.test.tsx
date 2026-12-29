@@ -95,4 +95,13 @@ describe("a tag's page as a grid (#561)", () => {
     expect(await things()).not.toHaveAttribute('data-tile-size');
     expect(screen.getByRole('checkbox', { name: /^Select Bosch drill/ })).toBeInTheDocument();
   });
+
+  it('ticks a thing by a click on its row while selecting', async () => {
+    const { user, router } = await renderApp(`/tags/${G.tools}`);
+    const ul = await things();
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    await user.click(within(ul).getByRole('link', { name: /Bosch drill/ }));
+    expect(screen.getByRole('checkbox', { name: /^Select Bosch drill/ })).toBeChecked();
+    expect(router.state.location.pathname).toMatch(/^\/tags\//);
+  });
 });

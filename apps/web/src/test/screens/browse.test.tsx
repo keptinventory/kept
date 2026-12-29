@@ -661,6 +661,66 @@ describe('select and move', () => {
   });
 });
 
+describe('select by clicking the row', () => {
+  const start = async () => {
+    const app = await renderApp(`/loc/${IDS.home}`);
+    const contents = await list('Contents of Home');
+    await app.user.click(screen.getByRole('button', { name: 'Select' }));
+    const row = (name: RegExp) => within(contents).getByRole('link', { name });
+    const box = (name: string) => screen.getByRole('checkbox', { name: `Select ${name}` });
+    return { ...app, contents, row, box, path: () => app.router.state.location.pathname };
+  };
+
+  it('ticks and unticks the thing, and stays on the list', async () => {
+    const { user, row, box, path } = await start();
+    await user.click(row(/Galaxy S23/));
+    expect(box('Galaxy S23')).toBeChecked();
+    expect(path()).toMatch(/^\/loc\//);
+    await user.click(row(/Galaxy S23/));
+    expect(box('Galaxy S23')).not.toBeChecked();
+    // The checkbox ticks once, not twice.
+    await user.click(box('Galaxy S23'));
+    expect(box('Galaxy S23')).toBeChecked();
+  });
+
+  it('ticks every row from the last one with Shift', async () => {
+    const { user, contents } = await start();
+    const things = within(contents)
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/t/'));
+    const boxes = within(contents).getAllByRole('checkbox');
+    await user.click(things[0] as HTMLElement);
+    await user.keyboard('{Shift>}');
+    await user.click(things[3] as HTMLElement);
+    await user.keyboard('{/Shift}');
+    for (const b of boxes.slice(0, 4)) expect(b).toBeChecked();
+    expect(boxes[4]).not.toBeChecked();
+  });
+
+  it('leaves Cmd/Ctrl-click to the browser, and Enter opens the thing', async () => {
+    const { user, row, box, path } = await start();
+    const link = row(/Galaxy S23/);
+    for (const key of ['ctrlKey', 'metaKey']) {
+      // True: nothing prevented it, so the browser opens its new tab.
+      expect(fireEvent.click(link, { detail: 1, [key]: true })).toBe(true);
+      expect(box('Galaxy S23')).not.toBeChecked();
+    }
+    link.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(path()).toMatch(/^\/t\//));
+  });
+
+  it('still opens a place, which can’t be selected, and a thing once Select is off', async () => {
+    const { user, row, path, router } = await start();
+    await user.click(row(/^Kitchen/));
+    await waitFor(() => expect(path()).toMatch(/^\/p\//));
+    await router.navigate({ to: '/loc/$id', params: { id: IDS.home } });
+    const contents = await list('Contents of Home');
+    await user.click(within(contents).getByRole('link', { name: /Galaxy S23/ }));
+    await waitFor(() => expect(path()).toMatch(/^\/t\//));
+  });
+});
+
 describe('select and trash (#294)', () => {
   const pick = async (user: Awaited<ReturnType<typeof renderApp>>['user'], names: string[]) => {
     await list('Contents of Home');
