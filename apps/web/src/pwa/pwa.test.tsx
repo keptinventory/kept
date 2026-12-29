@@ -23,6 +23,7 @@ import { PROBE_KEYS, type ProbeKey, type ProbeResult, reportText } from './probe
 import { addUpdateGate, Updates, uploadIdle } from './register';
 import { claimShare, SHARE_MAX_FILES, shareFromForm } from './share-target';
 import {
+  cataloguesToKeep,
   isAuthenticatedPath,
   isHouseholdChunk,
   isIconChunk,
@@ -110,13 +111,36 @@ describe('the service worker routes', () => {
     expect(isIconChunk('/assets/icons/drill-abc.js')).toBe(true);
     expect(isIconChunk('/assets/icons/DynamicIcon-abc.js')).toBe(true);
     expect(isIconChunk('/assets/index-abc.js')).toBe(false);
-    expect(isLocaleChunk('/assets/locales/messages-abc.js')).toBe(true);
-    expect(isLocaleChunk('/assets/messages-abc.js')).toBe(false);
+    expect(isLocaleChunk('/assets/locales/en-abc.js')).toBe(true);
+    expect(isLocaleChunk('/assets/en-abc.js')).toBe(false);
     expect(isHouseholdChunk('/assets/household/household-sections-abc.js')).toBe(true);
     expect(isHouseholdChunk('/assets/household-sections-abc.js')).toBe(false);
     const denied = (p: string) => NAVIGATE_FALLBACK_DENYLIST.some((r) => r.test(p));
     expect(['/api/v1/me', '/f/abc', '/share'].every(denied)).toBe(true);
     expect(['/', '/things/1', '/capture'].some(denied)).toBe(false);
+  });
+
+  it('keeps a new build’s catalogue in the languages in use, before the server drops it', () => {
+    const build = [
+      '/assets/locales/ar-new.js',
+      '/assets/locales/de-new.js',
+      '/assets/locales/en-new.js',
+    ];
+    expect(cataloguesToKeep(['/assets/locales/ar-old.js'], build)).toEqual([
+      '/assets/locales/ar-new.js',
+    ]);
+    expect(
+      cataloguesToKeep(
+        ['/assets/locales/en-old.js', '/assets/locales/de-old.js', '/assets/locales/en-older.js'],
+        build,
+      ),
+    ).toEqual(['/assets/locales/de-new.js', '/assets/locales/en-new.js']);
+    // The first visit: the page loads its own.
+    expect(cataloguesToKeep([], build)).toEqual([]);
+    // Kept by a release whose files didn't say their language.
+    expect(cataloguesToKeep(['/assets/locales/messages-old.js'], build)).toEqual([
+      '/assets/locales/en-new.js',
+    ]);
   });
 });
 
