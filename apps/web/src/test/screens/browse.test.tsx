@@ -1375,6 +1375,107 @@ describe('place fields', () => {
     expect(screen.queryByText('Changed since you opened it')).not.toBeInTheDocument();
   });
 
+  /** The closet kind's only field is Several choices. */
+  function withSeasons(value?: string[], options: string[] | null = ['Winter', 'Summer', 'Rain']) {
+    const state = withClosetFields();
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds)
+        if (k.key === 'closet')
+          k.fields = k.fields.slice(0, 1).map((f) => ({
+            ...f,
+            id: 'f-seasons',
+            key: 'seasons',
+            label: 'Seasons',
+            kind: 'multi_select' as const,
+            options,
+          }));
+    const closet = state.inventory.places.find((p) => p.id === P.hallwayCloset);
+    if (!closet) throw new Error('fixture');
+    if (value) closet.custom = { seasons: value };
+    return { state, closet };
+  }
+  const chosen = () =>
+    within(screen.getByRole('list', { name: 'Seasons' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+
+  it('Several choices as the only field: Edit is there, and several are kept and saved', async () => {
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, withSeasons());
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('combobox', { name: 'Seasons' }));
+    await user.click(await screen.findByRole('option', { name: 'Winter' }));
+    await user.click(screen.getByRole('option', { name: 'Rain' }));
+    await user.keyboard('{Escape}');
+    expect(chosen()).toEqual(['Winter', 'Rain']);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: ['Winter', 'Rain'] },
+      }),
+    );
+    expect(await screen.findByText('Winter, Rain')).toBeInTheDocument();
+  });
+
+  it('taking the last choice off empties the field', async () => {
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, withSeasons(['Rain']));
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: null },
+      }),
+    );
+  });
+
+  it('a choice the kind no longer offers has to go before a change is saved', async () => {
+    const { user, mock } = await renderApp(
+      `/p/${P.hallwayCloset}`,
+      withSeasons(['Autumn', 'Winter']),
+    );
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Winter' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(
+      await screen.findByText('“Autumn” is no longer a choice. Remove it to save.'),
+    ).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+    await user.click(screen.getByRole('button', { name: 'Remove Autumn' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))?.body).toEqual({
+        custom: { seasons: null },
+      }),
+    );
+  });
+
+  it('a stale save asks about choices both changed, and Keep theirs takes them', async () => {
+    const { state, closet } = withSeasons(['Winter']);
+    const { user } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Winter' }));
+    closet.custom = { seasons: ['Winter', 'Summer'] };
+    closet.rowVersion = 2;
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const notice = await screen.findByText('Changed since you opened it');
+    expect(notice.closest('[class*="border-warn"]')).toHaveTextContent(
+      'Alfred changed it to Winter, Summer; you have (empty).',
+    );
+    await user.click(screen.getByRole('button', { name: 'Keep theirs' }));
+    expect(chosen()).toEqual(['Winter', 'Summer']);
+  });
+
+  it('Several choices without options leaves no Edit', async () => {
+    await renderApp(`/p/${P.hallwayCloset}`, withSeasons(undefined, null));
+    await findHeading('Hallway closet');
+    expect(screen.getByText('Seasons')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+  });
+
   it('a viewer sees the fields but no Edit', async () => {
     await renderApp(`/p/${P.hallwayCloset}`, { state: asRole('viewer', withClosetFields()) });
     await findHeading('Hallway closet');
