@@ -17,9 +17,9 @@ tables for mail and reports.
 churn on every edit.
 
 `apps/web/src/i18n/i18n.ts` loads the catalogue of the language in use on demand: each `.po` is
-compiled by `@lingui/vite-plugin` into its own chunk under `assets/locales/`, cached by the
-service worker on first use. `activateLocale` also passes the digit choice into Lingui, so a
-plural's `#` shows ٣ or 3 as the reader chose.
+compiled by `@lingui/vite-plugin` into its own chunk, `assets/locales/<locale>-<hash>.js`, cached
+by the service worker on first use, and a new release's as its worker installs. `activateLocale`
+also passes the digit choice into Lingui, so a plural's `#` shows ٣ or 3 as the reader chose.
 
 In components, write strings with the macros:
 

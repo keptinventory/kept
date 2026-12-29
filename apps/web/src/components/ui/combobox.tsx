@@ -12,6 +12,10 @@
  * With `onClear` (#575) a clear (×) shows while the box holds something: it calls `onClear` (the
  * owner empties its choice), empties the text, keeps the focus in the box and opens the whole list,
  * so the next keystrokes search for a new choice.
+ *
+ * With `selectionMode="multiple"` the list stays open while several are chosen, and choosing a row
+ * again takes it off. Only a click, or Enter on a highlighted row, does that: Tab leaves the choices
+ * as they are, and Enter after typing only ever adds (#820).
  */
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useContext, useEffect, useMemo, useRef } from 'react';
@@ -150,19 +154,42 @@ function BoxInput({
         // takes the text for new typing and opens the list again.
         if (showsChoice && e.key === 'Escape' && state?.isOpen && state.selectedKey == null)
           state.setInputValue('');
+        const several = state?.selectionManager.selectionMode === 'multiple';
+        // React Aria's Tab chooses the highlighted row on the way out. Among several choices that
+        // would take off the one just chosen, or add one the pointer only passed over.
+        if (several && e.key === 'Tab' && state.isOpen) state.selectionManager.setFocusedKey(null);
         // Before React Aria reads Enter: with nothing highlighted it would only close the list and
         // put the old text back. The whole list, opened by a click, has nothing typed to match.
         if (!showsChoice) return;
         if (e.key !== 'Enter' || !state?.isOpen || state.selectionManager.focusedKey != null)
           return;
+        // An input method's Enter accepts its letters; React Aria leaves that one alone too.
+        if (e.nativeEvent.isComposing) return;
         const typed = state.inputValue.trim();
-        if (typed === '' || typed === state.selectedItem?.textValue) return;
+        if (typed === '' || (!several && typed === state.selectedItem?.textValue)) return;
         // The row named exactly what was typed, else the first real one. Never a made-up row
         // (Add “…”, New type) for a partial or mistyped name: Enter would make one by accident.
         const rows = [...state.collection].filter((n) => n.type === 'item');
-        const pick =
-          rows.find((n) => collator.compare(n.textValue, typed) === 0) ??
-          rows.find((n) => !synthetic.has(n.key));
+        const exact =
+          rows.find((n) => n.textValue === typed) ??
+          rows.find((n) => collator.compare(n.textValue, typed) === 0);
+        // Several choices: the first match not chosen yet, chosen here, since React Aria would leave
+        // it highlighted and the next Enter would take it off again. Nothing to add: the text stays,
+        // unless it names one that is chosen already.
+        if (several) {
+          e.preventDefault();
+          e.stopPropagation();
+          const { selectionManager } = state;
+          const isFree = (n: (typeof rows)[number]) =>
+            selectionManager.canSelectItem(n.key) && !selectionManager.isSelected(n.key);
+          const add = exact ?? rows.find((n) => !synthetic.has(n.key) && isFree(n));
+          if (!add) return;
+          if (isFree(add)) selectionManager.toggleSelection(add.key);
+          else if (!selectionManager.isSelected(add.key)) return;
+          state.setInputValue('');
+          return;
+        }
+        const pick = exact ?? rows.find((n) => !synthetic.has(n.key));
         if (pick) state.selectionManager.setFocusedKey(pick.key);
       }}
       onClick={(e) => {

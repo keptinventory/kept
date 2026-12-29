@@ -90,6 +90,84 @@ describe('CloseOnBack', () => {
     }
   });
 
+  it('a sheet opened from a menu that is still leaving: closing it, then Back, needs one press', async () => {
+    // The sheet's entry sits above the menu's, which is left behind when the menu is gone (#821).
+    function Actions() {
+      const [menu, setMenu] = useState(true);
+      const [move, setMove] = useState(false);
+      return (
+        <>
+          <Sheet isOpen={menu} onOpenChange={setMenu} title="Actions">
+            <p>menu</p>
+          </Sheet>
+          <Sheet isOpen={move} onOpenChange={setMove} title="Move">
+            <p>move</p>
+          </Sheet>
+          <button type="button" onClick={() => setMove(true)}>
+            Open move
+          </button>
+          <button type="button" onClick={() => setMenu(false)}>
+            Close menu
+          </button>
+          <button type="button" onClick={() => setMove(false)}>
+            Cancel
+          </button>
+        </>
+      );
+    }
+    const settle = () => act(() => new Promise((r) => setTimeout(r, 60)));
+    const press = (name: string) =>
+      act(() => screen.getByRole('button', { name, hidden: true }).click());
+    // The page before, then the one with the menu.
+    window.history.replaceState({ page: 'before' }, '');
+    window.history.pushState({ page: 'thing' }, '');
+    await renderUI(<Actions />);
+    await screen.findByRole('dialog', { name: 'Actions' });
+    press('Open move');
+    await screen.findByText('move');
+    press('Close menu');
+    await settle();
+    expect(window.history.state).toMatchObject({ page: 'thing', keptSheet: 2 });
+    press('Cancel');
+    await settle();
+    // Both entries are gone: the thing's own is on top, so Back leaves it.
+    expect(window.history.state).toEqual({ page: 'thing' });
+    window.history.back();
+    await settle();
+    expect(window.history.state).toEqual({ page: 'before' });
+  });
+
+  it('a page the modal led to: Back leaves it, and Forward returns to it', async () => {
+    function Palette() {
+      const [open, setOpen] = useState(true);
+      return (
+        <Sheet isOpen={open} onOpenChange={setOpen} title="Search">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              window.history.pushState({ page: 'result' }, '');
+            }}
+          >
+            Result
+          </button>
+        </Sheet>
+      );
+    }
+    const settle = () => act(() => new Promise((r) => setTimeout(r, 60)));
+    window.history.replaceState({ page: 'start' }, '');
+    await renderUI(<Palette />);
+    await screen.findByRole('dialog', { name: 'Search' });
+    act(() => screen.getByRole('button', { name: 'Result' }).click());
+    await settle();
+    window.history.back();
+    await settle();
+    expect(window.history.state).toMatchObject({ page: 'start' });
+    window.history.forward();
+    await settle();
+    expect(window.history.state).toEqual({ page: 'result' });
+  });
+
   // Keep this case last: the beforeunload it fires counts the page as leaving for 2 s, for any
   // case after it in this file.
   it('closed while the page is leaving, it leaves the history alone (a load in flight survives)', async () => {

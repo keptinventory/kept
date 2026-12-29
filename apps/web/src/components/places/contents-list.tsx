@@ -17,15 +17,15 @@
  *   in tiles of the Display menu's Size (Small, Medium, Large, `size`, remembered per person on
  *   the device; #139).
  *
- * With `canEdit`, things can be selected (Shift-click or Shift+Space selects every row from the
- * one ticked last, #366) and moved together (D45), tagged, given one value for a field ("Set a
- * field…", staged behind "Save N changes" as the spreadsheet stages it, #366), picked up together
- * into the carrying tray (D175, design frame 7a: the tray is on this phone, so it works offline),
- * or sent to "Print labels", or moved to the Trash with one Undo (#294); an owner or admin can
- * also add them to an incident or make a claim pack of them (D158). The bar is the spreadsheet's
- * (things/selection-bar.tsx). A thing can be dragged onto a place row here or onto a place or box
- * in the place tree, and a ticked one takes the whole selection (#545, thing-drag.tsx); the move
- * picker does the same without dragging (WCAG 2.5.7).
+ * With `canEdit`, things can be selected (a click anywhere on the row; Shift-click or Shift+Space
+ * selects every row from the one ticked last, #366) and moved together (D45), tagged, given one
+ * value for a field ("Set a field…", staged behind "Save N changes" as the spreadsheet stages it,
+ * #366), picked up together into the carrying tray (D175, design frame 7a: the tray is on this
+ * phone, so it works offline), or sent to "Print labels", or moved to the Trash with one Undo
+ * (#294); an owner or admin can also add them to an incident or make a claim pack of them (D158).
+ * The bar is the spreadsheet's (things/selection-bar.tsx). A thing can be dragged onto a place row
+ * here or onto a place or box in the place tree, and a ticked one takes the whole selection (#545,
+ * thing-drag.tsx); the move picker does the same without dragging (WCAG 2.5.7).
  */
 import { can } from '@kept/shared';
 import { plural } from '@lingui/core/macro';
@@ -301,7 +301,13 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
       );
     const thing = e.thing;
     const checkbox = selecting ? (
-      <label className="grid size-11 shrink-0 cursor-pointer place-items-center ps-2">
+      <label
+        // Shift-click selects rows, not the text between them.
+        onMouseDown={(ev) => {
+          if (ev.shiftKey) ev.preventDefault();
+        }}
+        className="grid min-h-11 w-11 shrink-0 cursor-pointer place-items-center self-stretch ps-2"
+      >
         <input
           type="checkbox"
           checked={selection.ids.has(thing.id)}
@@ -317,10 +323,6 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
               shiftSpace.current = false;
             });
           }}
-          // Shift-click selects rows, not the text between them.
-          onMouseDown={(ev) => {
-            if (ev.shiftKey) ev.preventDefault();
-          }}
           aria-label={t`Select ${thing.name ?? ''}`}
           className="size-5 accent-ink"
         />
@@ -332,6 +334,7 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
           thing={thing}
           showPath={parent.kind === 'location'}
           leading={checkbox}
+          onPick={selecting ? (shift) => pick(thing.id, shift) : undefined}
           contentCount={boxCounts.get(thing.id)}
           {...(stagedIds.has(thing.id)
             ? {
@@ -367,7 +370,8 @@ export function ContentsList({ parent, canEdit, view, empty }: ContentsListProps
   const name = parent.name;
   return (
     <div className="grid min-w-0 gap-3">
-      {photos && things.length ? (
+      {/* Not while selecting: the rows are what ticks, and a photo would open its thing. */}
+      {photos && things.length && !selecting ? (
         <section aria-label={t`Photos of what's in ${name}`} className="grid gap-2">
           <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 md:grid-cols-5">
             {things.map((thing) => (
