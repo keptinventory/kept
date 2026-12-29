@@ -743,6 +743,22 @@ describe('the /capture route', () => {
       }
     });
 
+    it('a label already waiting in the queue for one thing is not used for a second (offline too)', async () => {
+      const store = await withBlank();
+      const first = await renderCapture({ store, claim });
+      await first.user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(1));
+      first.unmount();
+      // Scanned again before it synced, or the page opened again.
+      const { user } = await renderCapture({ store, claim });
+      await user.click(await shutter());
+      await waitFor(async () => expect(await store.pending()).toHaveLength(2));
+      const [one, two] = await payloads(store);
+      expect(one).toMatchObject({ claimCode: BLANK });
+      expect(two).not.toHaveProperty('claimCode');
+      expect(screen.queryByText('The next thing gets this label:')).toBeNull();
+    });
+
     it('a label that is on something by now is not used', async () => {
       const store = await withBlank({ thingId: '01926f00-0000-7000-8000-0000000d0005' });
       const { user } = await renderCapture({ store, claim });

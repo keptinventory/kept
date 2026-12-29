@@ -48,6 +48,7 @@ import {
   printedThings,
   type QueueEntry,
   type QueueState,
+  queuedClaim,
   reissuedHit,
   type SharedInto,
   type SyncNotice,
@@ -274,13 +275,19 @@ export class DexieStore implements SyncStore {
   async byCode(code: string): Promise<CodeHit | undefined> {
     const c = await this.db.codes.get(code);
     if (c && c.state !== 'retired') {
-      if (c.state === 'blank') return { kind: 'blank', locationId: c.locationId };
+      if (c.state === 'blank')
+        return (await this.queuedClaim(code)) ?? { kind: 'blank', locationId: c.locationId };
       if (c.thingId) return { kind: 'thing', id: c.thingId, locationId: c.locationId };
       if (c.placeId) return { kind: 'place', id: c.placeId, locationId: c.locationId };
     }
     const t = await this.db.things.where('shortCode').equals(code).first();
     if (t) return { kind: 'thing', id: t.id, locationId: t.locationId };
-    return reissuedHit(await this.byLegacy('kept', code));
+    return (await this.queuedClaim(code)) ?? reissuedHit(await this.byLegacy('kept', code));
+  }
+
+  private async queuedClaim(code: string) {
+    const rows = await this.db.queue.where('state').anyOf(OVERLAID_STATES).toArray();
+    return queuedClaim(code, rows.map(toEntry));
   }
 
   async byLegacy(source: LegacySource, code: string): Promise<LegacyHit[]> {
