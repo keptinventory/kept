@@ -27,6 +27,7 @@ export default function PhotoViewer({
   go,
   rtl,
   onClose,
+  onLoaded,
   onFailed,
 }: {
   photos: ViewerPhoto[];
@@ -34,6 +35,7 @@ export default function PhotoViewer({
   go: (delta: number) => void;
   rtl: boolean;
   onClose: () => void;
+  onLoaded?: (index: number) => void;
   /** The photo at this index didn't load: its link may have expired. */
   onFailed?: (index: number) => void;
 }) {
@@ -102,6 +104,7 @@ export default function PhotoViewer({
               <img
                 src={src}
                 alt={label}
+                onLoad={() => onLoaded?.(index)}
                 onError={() => onFailed?.(index)}
                 // Fitted, the photo takes the stage's own box: as a grid item its height grew with
                 // a tall photo's width, and only its top showed (#183).

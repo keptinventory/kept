@@ -60,6 +60,18 @@ function withPhotos() {
   }));
   return state;
 }
+/** The server signs a new link every time it is asked: the next read of the Inbox has them. */
+function signer(state: ReturnType<typeof withPhotos>) {
+  let signed = 0;
+  return () => {
+    signed += 1;
+    for (const p of state.capture.inbox.find((i) => i.id === I.draft)?.photos ?? []) {
+      p.thumbUrl = `data:image/png;base64,thumb${p.fileId}/signed${signed}`;
+      p.displayUrl = `data:image/png;base64,display${p.fileId}/signed${signed}`;
+    }
+  };
+}
+const settle = () => act(() => new Promise((r) => setTimeout(r, 100)));
 const inboxList = () => screen.findByRole('list', { name: 'Inbox' }, { timeout: 3000 });
 const card = async (name: string) =>
   within(await inboxList()).findByRole('article', { name }, { timeout: 3000 });
@@ -672,14 +684,7 @@ describe('the inbox', () => {
     const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
     await within(pane).findByRole('button', { name: 'Photo 1 of 2' });
     const img = () => pane.querySelector('img') as HTMLImageElement;
-    const settle = () => act(() => new Promise((r) => setTimeout(r, 100)));
-    // The server signs a new link every time it is asked.
-    let signed = 0;
-    const sign = () => {
-      signed += 1;
-      for (const p of state.capture.inbox.find((i) => i.id === I.draft)?.photos ?? [])
-        p.displayUrl = `data:image/png;base64,display${p.fileId}/signed${signed}`;
-    };
+    const sign = signer(state);
     sign();
     await act(() => queryClient.invalidateQueries({ queryKey: captureKeys.inbox.all }));
     await settle();
@@ -694,6 +699,55 @@ describe('the inbox', () => {
     fireEvent.error(img());
     await settle();
     expect(img()).toHaveAttribute('src', 'data:image/png;base64,display1/signed1');
+    // The next read of the Inbox has another link, and it may be back.
+    await act(() => queryClient.invalidateQueries({ queryKey: captureKeys.inbox.all }));
+    await waitFor(() =>
+      expect(img()).toHaveAttribute('src', 'data:image/png;base64,display1/signed2'),
+    );
+  });
+
+  it('full screen, renews the links of all the photos at once, and again when those expire', async () => {
+    const state = withPhotos();
+    const { user } = await renderApp('/inbox?f.kind=draft', { state });
+    await user.click(
+      await within(await inboxList()).findByRole('button', { name: 'Photo 1 of 2' }),
+    );
+    const viewer = await screen.findByRole('dialog', { name: 'Photos' });
+    const img = (n: number) => within(viewer).getByRole('img', { name: `Photo ${n} of 2` });
+    const sign = signer(state);
+    sign();
+    fireEvent.error(img(1));
+    await waitFor(() =>
+      expect(img(1)).toHaveAttribute('src', 'data:image/png;base64,display1/signed1'),
+    );
+    fireEvent.load(img(1));
+    // Signed together, so expired together: the second is on its new link before it is shown.
+    await user.click(within(viewer).getByRole('button', { name: 'Next photo' }));
+    expect(img(2)).toHaveAttribute('src', 'data:image/png;base64,display2/signed1');
+    fireEvent.load(img(2));
+    await user.click(within(viewer).getByRole('button', { name: 'Previous photo' }));
+    sign();
+    fireEvent.error(img(1));
+    await waitFor(() =>
+      expect(img(1)).toHaveAttribute('src', 'data:image/png;base64,display1/signed2'),
+    );
+  });
+
+  it("the Inbox's keys work after a look at the photo from the search box", async () => {
+    wide();
+    const { user } = await renderApp('/inbox?f.kind=draft', { state: withPhotos() });
+    const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
+    const photo = await within(pane).findByRole('button', { name: 'Photo 1 of 2' });
+    const search = screen.getByRole('searchbox');
+    await user.click(search);
+    await user.click(photo);
+    await screen.findByRole('dialog', { name: 'Photos' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Photos' })).toBeNull());
+    await waitFor(() => expect(photo).toHaveFocus());
+    await user.keyboard('e');
+    expect(await within(pane).findByRole('textbox', { name: /^Name/ })).toBeInTheDocument();
+    expect(search).toHaveValue('');
   });
 
   it('shows a photo that is left when the one open full screen is removed elsewhere', async () => {
@@ -722,6 +776,27 @@ describe('the inbox', () => {
     expect(within(viewer).getByRole('img', { name: 'Photo 1 of 2' })).toHaveAttribute(
       'src',
       'data:image/png;base64,display1',
+    );
+  });
+
+  it('a card in the list takes each new link, and opens the photo on the newest', async () => {
+    const state = withPhotos();
+    const { user, queryClient } = await renderApp('/inbox?f.kind=draft', { state });
+    const photo = await within(await inboxList()).findByRole('button', { name: 'Photo 1 of 2' });
+    // A thumbnail has nothing to ask again with, so it can't stay on a link that has expired.
+    signer(state)();
+    await act(() => queryClient.invalidateQueries({ queryKey: captureKeys.inbox.all }));
+    await waitFor(() =>
+      expect(photo.querySelector('img')).toHaveAttribute(
+        'src',
+        'data:image/png;base64,thumb1/signed1',
+      ),
+    );
+    await user.click(photo);
+    const viewer = await screen.findByRole('dialog', { name: 'Photos' });
+    expect(within(viewer).getByRole('img', { name: 'Photo 1 of 2' })).toHaveAttribute(
+      'src',
+      'data:image/png;base64,display1/signed1',
     );
   });
 
