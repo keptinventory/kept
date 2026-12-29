@@ -5,11 +5,11 @@
  * into the survivor chosen, the AI states, the offline read-only state with drafts still on the
  * phone, the viewer variant, and RTL.
  */
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CAPTURE_IDS } from '@/api/capture/mock/state';
 import { capturePaths } from '@/api/capture/paths';
-import { NAMING_POLL_MS } from '@/api/capture/queries';
+import { captureKeys, NAMING_POLL_MS } from '@/api/capture/queries';
 import { INV_IDS } from '@/api/inventory/mock/fixtures';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { resetKeyboardSeen } from '@/lib/key-hints';
@@ -643,6 +643,70 @@ describe('the inbox', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Photos' })).toBeNull());
     // What was being typed is still there.
     expect(within(pane).getByRole('textbox', { name: /^Name/ })).toBeInTheDocument();
+  });
+
+  it('goes on typing the name after a look at the photo full screen', async () => {
+    wide();
+    const { user } = await renderApp('/inbox?f.kind=draft', { state: withPhotos() });
+    const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
+    const photo = await within(pane).findByRole('button', { name: 'Photo 1 of 2' });
+    await user.keyboard('e');
+    const name = within(pane).getByRole('textbox', { name: /^Name/ });
+    await user.clear(name);
+    await user.type(name, 'Cor');
+    await user.click(photo);
+    await screen.findByRole('dialog', { name: 'Photos' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Photos' })).toBeNull());
+    // "d" and "e" are the Inbox's own keys outside a field: Discard, and start the name again.
+    await waitFor(() => expect(name).toHaveFocus());
+    await user.keyboard('ded');
+    expect(name).toHaveValue('Corded');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it("keeps a photo's link while it works, and asks for a new one when it doesn't", async () => {
+    wide();
+    const state = withPhotos();
+    const { queryClient } = await renderApp('/inbox?f.kind=draft', { state });
+    const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
+    await within(pane).findByRole('button', { name: 'Photo 1 of 2' });
+    const img = () => pane.querySelector('img') as HTMLImageElement;
+    const settle = () => act(() => new Promise((r) => setTimeout(r, 100)));
+    // The server signs a new link every time it is asked.
+    let signed = 0;
+    const sign = () => {
+      signed += 1;
+      for (const p of state.capture.inbox.find((i) => i.id === I.draft)?.photos ?? [])
+        p.displayUrl = `data:image/png;base64,display${p.fileId}/signed${signed}`;
+    };
+    sign();
+    await act(() => queryClient.invalidateQueries({ queryKey: captureKeys.inbox.all }));
+    await settle();
+    expect(img()).toHaveAttribute('src', 'data:image/png;base64,display1');
+    // Five minutes later the link has expired.
+    fireEvent.error(img());
+    await waitFor(() =>
+      expect(img()).toHaveAttribute('src', 'data:image/png;base64,display1/signed1'),
+    );
+    // A file that is gone isn't asked for again and again.
+    sign();
+    fireEvent.error(img());
+    await settle();
+    expect(img()).toHaveAttribute('src', 'data:image/png;base64,display1/signed1');
+  });
+
+  it('shows a photo that is left when the one open full screen is removed elsewhere', async () => {
+    wide();
+    const state = withPhotos();
+    const { user, queryClient } = await renderApp('/inbox?f.kind=draft', { state });
+    const pane = await screen.findByRole('region', { name: 'The current item' }, { timeout: 3000 });
+    await user.click(await within(pane).findByRole('button', { name: 'Photo 1 of 2' }));
+    const viewer = await screen.findByRole('dialog', { name: 'Photos' });
+    await user.click(within(viewer).getByRole('button', { name: 'Next photo' }));
+    state.capture.inbox.find((i) => i.id === I.draft)?.photos?.pop();
+    await act(() => queryClient.invalidateQueries({ queryKey: captureKeys.inbox.all }));
+    expect(await within(viewer).findByRole('img', { name: 'Photo 1 of 1' })).toBeInTheDocument();
   });
 
   it('a card in the list keeps the thumbnail, and tapping it opens the photo full screen', async () => {

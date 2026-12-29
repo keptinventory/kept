@@ -21842,7 +21842,7 @@ msgstr "Telefon"
 msgid "Photo"
 msgstr "Zdjęcie"
 
-#. placeholder {0}: fmt.num(1)
+#. placeholder {0}: fmt.num(at + 1)
 #. placeholder {0}: fmt.num(i + 1)
 #. placeholder {0}: fmt.num(index + 1)
 #. placeholder {1}: fmt.num(photos.length)

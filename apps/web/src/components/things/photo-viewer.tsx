@@ -1,10 +1,10 @@
 /**
  * A photo full screen (#295), opened by tapping a thing's header photo, a place's cover or an
- * Inbox draft's photo. `React.lazy` (./photos), so it loads only when someone opens it (D80); it's a precached chunk all the same,
- * so it opens offline, on the same image the header shows. Fitted to the screen (a tall photo
- * whole, top to bottom, #183), or its full size to pan around, centred, after Zoom in or a
- * double-click; zoomed in, the photo takes focus and the arrow keys scroll it. A pinch on a phone
- * is the browser's own zoom.
+ * Inbox draft's photo. `React.lazy` (./photos), so it loads only when someone opens it (D80);
+ * it's a precached chunk all the same, so it opens offline, on the same image the header shows.
+ * Fitted to the screen (a tall photo whole, top to bottom, #183), or its full size to pan around,
+ * centred, after Zoom in or a double-click; zoomed in, the photo takes focus and the arrow keys
+ * scroll it. A pinch on a phone is the browser's own zoom.
  * The header's moves step through the photos, and Escape or Back (CloseOnBack) close it.
  */
 import { useLingui } from '@lingui/react/macro';
@@ -27,12 +27,15 @@ export default function PhotoViewer({
   go,
   rtl,
   onClose,
+  onFailed,
 }: {
   photos: ViewerPhoto[];
   index: number;
   go: (delta: number) => void;
   rtl: boolean;
   onClose: () => void;
+  /** The photo at this index didn't load: its link may have expired. */
+  onFailed?: (index: number) => void;
 }) {
   const { t } = useLingui();
   const fmt = useFormat();
@@ -99,6 +102,7 @@ export default function PhotoViewer({
               <img
                 src={src}
                 alt={label}
+                onError={() => onFailed?.(index)}
                 // Fitted, the photo takes the stage's own box: as a grid item its height grew with
                 // a tall photo's width, and only its top showed (#183).
                 className={
