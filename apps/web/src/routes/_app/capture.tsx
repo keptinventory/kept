@@ -87,16 +87,18 @@ function CapturePage() {
     },
     [navigate],
   );
-  // The label is on a thing now: without it in the address, a reload doesn't offer it again.
-  const claimUsed = useCallback(
-    () =>
-      void navigate({
-        to: '/capture',
-        search: ({ claim: _claim, loc: _loc, ...rest }) => rest,
-        replace: true,
-      }),
-    [navigate],
-  );
+  // The label is on a thing now: without it in the address, a reload doesn't offer it again. A
+  // large photo can still be saving after Done: then the address is another page's by now, and
+  // changing it would bring the person back here.
+  const claimUsed = useCallback(() => {
+    const now = router.latestLocation;
+    if (!now.pathname.endsWith('/capture') || (now.search as CaptureSearch).claim !== claim) return;
+    void navigate({
+      to: '/capture',
+      search: ({ claim: _claim, loc: _loc, ...rest }) => rest,
+      replace: true,
+    });
+  }, [router, navigate, claim]);
   const engine = offline?.engine;
   const subscribe = useMemo(
     () => (engine ? (fn: () => void) => engine.subscribe(() => fn()) : undefined),

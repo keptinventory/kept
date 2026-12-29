@@ -18,6 +18,7 @@ import { hintSlot } from '@/components/hints/use-hint';
 import { toastQueue } from '@/components/ui/toast';
 import { setRegion } from '@/lib/prefs';
 import { MemoryStore } from '@/offline/store';
+import { pageStore, setPageStore } from '@/pwa/page-store';
 import { renderApp } from '@/test/app';
 import { expectLogicalOnly, renderUI } from '@/test/render';
 import { firstPage, snapThing } from '@/test/store-contract';
@@ -695,6 +696,51 @@ describe('the /capture route', () => {
       const sheet = await screen.findByRole('dialog');
       expect(within(sheet).getByRole('radio', { name: /Kitchen/ })).toBeInTheDocument();
       expect(within(sheet).queryByRole('radio', { name: /Garage/ })).toBeNull();
+    });
+
+    it('Done while the capture is still saving leaves for good: the label goes from the address only while the screen is open', async () => {
+      const store = await withBlank();
+      const saved = store.enqueue.bind(store);
+      let release = () => {};
+      const saving = new Promise<void>((r) => {
+        release = r;
+      });
+      vi.spyOn(store, 'enqueue').mockImplementation(async (item, blobs) => {
+        await saving;
+        await saved(item, blobs);
+      });
+      const before = pageStore();
+      setPageStore(store);
+      try {
+        const { user, router } = await renderApp(`/capture?claim=${BLANK}&loc=${CABIN}`);
+        await screen.findByText('The next thing gets this label:');
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Step ladder{Enter}');
+        await user.click(screen.getByRole('button', { name: 'Done' }));
+        await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+        release();
+        await waitFor(async () =>
+          expect(await payloads(store)).toMatchObject([{ name: 'Step ladder', claimCode: BLANK }]),
+        );
+        await new Promise((r) => setTimeout(r, 50));
+        expect(router.state.location.pathname).toBe('/');
+      } finally {
+        setPageStore(before);
+      }
+    });
+
+    it('a thing captured with the label takes it out of the address', async () => {
+      const store = await withBlank();
+      const before = pageStore();
+      setPageStore(store);
+      try {
+        const { user, router } = await renderApp(`/capture?claim=${BLANK}&loc=${CABIN}`);
+        await screen.findByText('The next thing gets this label:');
+        await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Step ladder{Enter}');
+        await waitFor(() => expect(router.state.location.search).toEqual({}));
+        expect(router.state.location.pathname).toBe('/capture');
+      } finally {
+        setPageStore(before);
+      }
     });
 
     it('a label that is on something by now is not used', async () => {
