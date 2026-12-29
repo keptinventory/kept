@@ -31,7 +31,7 @@ export function isLocaleChunk(pathname: string): boolean {
 
 /**
  * A catalogue's language, from its file name (`en-<hash>.js`, vite.config.ts); null for a
- * `messages-<hash>.js`, the name until 1.14.16.
+ * `messages-<hash>.js`, the name until 1.14.17.
  */
 function languageOfChunk(pathname: string): string | null {
   return /^\/assets\/locales\/([a-z]{2})-/.exec(pathname)?.[1] ?? null;
