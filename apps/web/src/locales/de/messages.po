@@ -29948,6 +29948,7 @@ msgstr "Damit kommt es an den Standort {target}"
 msgid "This needs a secure (HTTPS) connection to Kept."
 msgstr "Dafür ist eine sichere Verbindung (HTTPS) zu Kept nötig."
 
+#: src/components/places/place-fields.tsx
 #: src/components/things/edit-form.tsx
 msgid "This needs a value."
 msgstr "Hier fehlt ein Wert."

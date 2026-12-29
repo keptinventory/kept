@@ -1469,6 +1469,30 @@ describe('place fields', () => {
     expect(chosen()).toEqual(['Winter', 'Summer']);
   });
 
+  it('Several choices reads as a list in the language, and an empty one as no value', async () => {
+    const { state, closet } = withSeasons(['Winter', 'Rain']);
+    const { unmount } = await renderApp(`/p/${P.hallwayCloset}`, { state, locale: 'ar' });
+    expect(await screen.findByText('Winter، Rain')).toBeInTheDocument();
+    unmount();
+    closet.custom = { seasons: [] };
+    await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    expect(screen.getByText('Seasons').nextElementSibling).toHaveTextContent('—');
+  });
+
+  it('a required field that is emptied says so, and nothing is sent', async () => {
+    const { state } = withSeasons(['Rain']);
+    for (const kinds of Object.values(state.inventory.placeKinds))
+      for (const k of kinds) k.fields = k.fields.map((f) => ({ ...f, required: true }));
+    const { user, mock } = await renderApp(`/p/${P.hallwayCloset}`, { state });
+    await findHeading('Hallway closet');
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Remove Rain' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('This needs a value.')).toBeInTheDocument();
+    expect(mock.lastCall('PATCH', inventoryPaths.place(P.hallwayCloset))).toBeUndefined();
+  });
+
   it('Several choices without options leaves no Edit', async () => {
     await renderApp(`/p/${P.hallwayCloset}`, withSeasons(undefined, null));
     await findHeading('Hallway closet');
@@ -1529,6 +1553,16 @@ describe('ContentsList for a container', () => {
     await renderContainer('?view=photos');
     const grid = await screen.findByRole('region', { name: "Photos of what's in Cable box" });
     expect(within(grid).getByRole('link', { name: /HDMI cable/ })).toBeInTheDocument();
+  });
+
+  it('the photos go while selecting, as a grid does: they would open the thing', async () => {
+    const { user } = await renderContainer('?view=photos');
+    const photos = { name: "Photos of what's in Cable box" };
+    await screen.findByRole('region', photos);
+    await user.click(screen.getByRole('button', { name: 'Select' }));
+    expect(screen.queryByRole('region', photos)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('region', photos)).toBeInTheDocument();
   });
 
   it("list or photos is the Display menu's Layout, not a link of its own", async () => {

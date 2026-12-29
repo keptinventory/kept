@@ -74,7 +74,7 @@ function useShow() {
     if (field.kind === 'number' && typeof value === 'number')
       return field.unit ? `${f.num(value)} ${field.unit}` : f.num(value);
     if (field.kind === 'date' && typeof value === 'string') return f.day(value);
-    if (Array.isArray(value)) return value.join(', ');
+    if (Array.isArray(value)) return value.length ? value.join(f.sep) : null;
     return String(value);
   };
 }
@@ -234,6 +234,9 @@ function FieldsForm({
         if (value !== undefined)
           errors[f.key] = t`“${value}” is no longer a choice. Remove it to save.`;
       }
+      // Only one this edit empties (D172), as in a thing's form.
+      if (f.required && wireOf(f, v) === null && !same(null, base.values[f.key]))
+        errors[f.key] = t`This needs a value.`;
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
