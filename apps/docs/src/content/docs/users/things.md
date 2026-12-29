@@ -32,7 +32,9 @@ doesn't have, and no **Details** at all when nothing is recorded. Members and up
   or under its key when fields of different names share that key. Owners and admins change a built-in
   under **Settings → Account → Types** with **Customise**, which makes the account's copy; from
   then on the copy is the one every list offers, so a customised type shows once. The copy keeps
-  the built-in's name, in each person's language, until someone renames it.
+  the built-in's name, in each person's language, until someone renames it. In **Settings → Account
+  → Types**, a type's page lists its things under **Things of this type**, to search and filter; the
+  things of the types below it are on those types' pages.
 - **Label**: on a computer, the **Label** card beside the details shows the label as it prints
   (QR code, short ID, name), with **Print** and **Download** (a PNG). On a phone, the **Label**
   row in Details opens it. See [short IDs and labels](/users/short-ids/).

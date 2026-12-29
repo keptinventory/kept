@@ -34,7 +34,10 @@ nulla di registrato. Membri e ruoli superiori vedono comunque **Dimensioni** con
   o con la sua chiave quando campi con nomi diversi condividono quella chiave. Proprietari e amministratori modificano un tipo predefinito
   sotto **Impostazioni → account → Tipi** con **Personalizza**, il quale crea una copia dell'account; da
   allora in poi la copia è quella che ogni elenco offre, quindi un tipo personalizzato appare una sola volta.
-  La copia mantiene il nome del tipo integrato, nella lingua di ciascuno, finché qualcuno non la rinomina.
+  La copia mantiene il nome del tipo integrato, nella lingua di ciascuno, finché qualcuno non la
+  rinomina. In **Impostazioni → account → Tipi**, la pagina di un tipo elenca i suoi oggetti sotto
+  **Oggetti di questo tipo**, da cercare e filtrare; quelli dei tipi sottostanti sono nelle pagine
+  di quei tipi.
 - **Etichetta**: su un computer, la scheda **Etichetta** accanto ai dettagli mostra l'etichetta così come viene stampata
   (codice QR, ID breve, nome), con **Stampa** e **Scarica** (un PNG). Su un telefono, la riga **Etichetta**
   nei Dettagli la apre. Vedi [ID brevi ed etichette](/it/users/short-ids/).

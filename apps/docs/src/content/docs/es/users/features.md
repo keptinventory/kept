@@ -27,9 +27,9 @@ una ubicación las activa en **Configuración de ubicación → Qué seguir**
 - **[Medidas](/es/users/locations/#medidas-cabe-aquí)**: medidas en objetos y lugares, compartimentos con medidas
   sacadas de su mueble y una respuesta clara al mover algo: **Cabe**, o **Sobran 4 cm de ancho**.
   El equipo se compara con su bastidor; el mapa dibuja los objetos a su tamaño.
-- **[Objetos](/es/users/things/)**: tipos, campos personalizados, cantidades, estado, un archivo y una
-  papelera de la que puedes restaurar. **Detalles** muestra solo los campos que tienen
-  un valor; quien puede editar sigue viendo **Tamaño**, para añadirlo.
+- **[Objetos](/es/users/things/)**: tipos (cada uno muestra sus objetos), campos personalizados,
+  cantidades, estado, un archivo y una papelera de la que puedes restaurar. **Detalles** muestra
+  solo los campos que tienen un valor; quien puede editar sigue viendo **Tamaño**, para añadirlo.
 - **[Notas en Markdown](/es/users/things/#notas)**: títulos, listas, tablas y enlaces en las notas de
   un objeto, con **Vista previa** mientras escribes; el Markdown de Homebox llega tal como era.
 - **[Mover escaneando](/es/users/everyday-use/#mover-objetos)**: en **Mover**, **Escanear una etiqueta** lee el

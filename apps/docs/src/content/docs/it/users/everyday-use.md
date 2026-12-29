@@ -45,7 +45,8 @@ Modificarlo nella sua pagina non lo completa; lo fa In arrivo.
 1. **Apri In arrivo**: la scheda dopo **Acquisisci** sul telefono, oppure **In arrivo** nella barra
    laterale. **Bozze** mostra solo le acquisizioni che vi attendono.
 2. **Sceglila.** Su un computer, sceglila nell'elenco e si apre accanto. Sul telefono, ogni acquisizione è
-   una scheda dell'elenco.
+   una scheda dell'elenco. Su un computer la foto di una bozza è grande; toccala, lì o sul telefono,
+   per vederla a tutto schermo.
 3. **Controlla i campi.** Una bozza senza nome appare come **Oggetto senza nome**: **Modifica**,
    scrivi il nome, poi **Salva**. I valori che l'IA ha letto ma non ha compilato attendono come
    suggerimenti: **Conferma** o **Rifiuta**, uno per uno. **Sposta** e **Imposta tipo** correggono
@@ -84,7 +85,7 @@ Dettagli completi: [ricerca](/it/users/search/).
 ## Spostare gli oggetti
 
 - **Sposta** su un oggetto sceglie il nuovo posto o la nuova scatola. Spostare in un altro luogo a cui appartieni avvisa chi ne perderà di vista.
-- **Sposta** su un oggetto, o su più oggetti con **Seleziona**, offre tutte le scatole, anche una scatola dentro un'altra. In un luogo con più di 2.000 scatole dice **Non sono elencate tutte le scatole. Cerca per nome per trovare le altre.**
+- **Sposta** su un oggetto, o su più oggetti con **Seleziona**, offre tutte le scatole, anche una scatola dentro un'altra. In un luogo con più di 2.000 scatole dice **Non sono elencate tutte le scatole. Cerca per nome per trovare le altre.** L'elenco è l'albero del luogo, ogni scatola sotto il suo posto; appena scrivi, ogni risultato dice dove si trova.
 - In **Sposta**, la × in **Luogo** o in **Stanza, punto o scatola** svuota il campo e apre il suo elenco, così le lettere successive cercano il nuovo; svuotare **Luogo** svuota anche il posto. **Scansiona un’etichetta** accanto al posto legge l'etichetta di un posto o di una scatola, e **Sposta qui** è pronto: scansiona la scatola, **Sposta**, scansiona lo scaffale, **Sposta qui**. Un'etichetta di un altro luogo viene rifiutata finché non scegli quel luogo o svuoti prima **Luogo**.
 - **Il vassoio**: **Prendi** diversi oggetti (dal loro menu, o scansionando), poi apri la destinazione e **Sposta qui**, oppure **Scansiona la destinazione**. Il vassoio resta con te anche offline.
 - **Controllo scatola** su una scatola: spunta ciò che c'è (con un conteggio per "trovati 4 di 6"), aggiungi **Trovato qualcos'altro**, e tutto ciò che resta non spuntato diventa *non è qui*.

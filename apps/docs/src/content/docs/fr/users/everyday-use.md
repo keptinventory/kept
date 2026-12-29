@@ -64,7 +64,8 @@ fait.
 1. **Ouvrez la Réception** : l'onglet après **Capture** sur un téléphone, ou **Réception** dans la
    barre latérale. **Brouillons** n'affiche que les captures qui y attendent.
 2. **Choisissez-le.** Sur un ordinateur, choisissez-le dans la liste et il s'ouvre à côté. Sur un
-   téléphone, chaque capture est une carte de la liste.
+   téléphone, chaque capture est une carte de la liste. Sur un ordinateur, la photo d'un brouillon
+   s'affiche en grand ; touchez-la, là ou sur un téléphone, pour la voir en plein écran.
 3. **Vérifiez ses champs.** Un brouillon sans nom s'affiche comme **Objet sans nom** :
    **Modifier**, tapez le nom, puis **Enregistrer**. Les valeurs que l'IA a lues sans les remplir
    attendent comme suggestions : **Confirmer** ou **Refuser**, une par une. **Déplacer** et
@@ -120,7 +121,7 @@ entier. Sur ordinateur, ⌘K ou Ctrl+K ouvre la même recherche depuis n'importe
 
 - **Déplacer** sur un objet choisit le nouvel emplacement ou la nouvelle boîte. Un déplacement
   vers un autre lieu auquel vous appartenez avertit ceux qui risquent de perdre l'objet de vue.
-- **Déplacer** sur un objet, ou sur plusieurs avec **Sélectionner**, propose toutes les boîtes, y compris une boîte dans une autre. Dans un lieu de plus de 2 000 boîtes, il indique **Toutes les boîtes ne sont pas affichées. Recherchez par nom pour trouver les autres.**
+- **Déplacer** sur un objet, ou sur plusieurs avec **Sélectionner**, propose toutes les boîtes, y compris une boîte dans une autre. Dans un lieu de plus de 2 000 boîtes, il indique **Toutes les boîtes ne sont pas affichées. Recherchez par nom pour trouver les autres.** La liste est l'arborescence du lieu, chaque boîte sous son emplacement ; dès que vous tapez, chaque résultat indique où il se trouve.
 - Dans **Déplacer**, le × de **Lieu** ou de **Pièce, endroit ou boîte** vide le champ et ouvre sa liste : il suffit de taper pour chercher le nouveau ; vider **Lieu** vide aussi **Pièce, endroit ou boîte**. **Scannez une étiquette**, juste à côté, lit l'étiquette d'un emplacement ou d'une boîte, et **Déplacer ici** est prêt : scannez la boîte, **Déplacer**, scannez l'étagère, **Déplacer ici**. Une étiquette d'un autre lieu est refusée tant que vous n'avez pas choisi ce lieu ou vidé **Lieu**.
 - **Le plateau** : **Prendre** plusieurs objets (depuis leur menu, ou par scan), puis ouvrir la
   destination et **Déplacer ici**, ou **Scanner la destination**. Le plateau reste avec vous

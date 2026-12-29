@@ -36,7 +36,9 @@ to jedyne miejsce, w którym podaje się rozmiar.
   nazwach mają ten sam klucz. Właściciele i administratorzy zmieniają typ wbudowany w sekcji
   **Ustawienia → Konto → Typy** przyciskiem **Dostosuj**, który tworzy kopię dla konta; od tej pory
   każda lista proponuje tę kopię, więc dostosowany typ pojawia się raz. Kopia zachowuje nazwę typu
-  wbudowanego, w języku każdej osoby, dopóki ktoś jej nie zmieni.
+  wbudowanego, w języku każdej osoby, dopóki ktoś jej nie zmieni. W sekcji **Ustawienia → Konto →
+  Typy** strona typu pokazuje jego przedmioty pod nagłówkiem **Przedmioty tego typu**, z
+  wyszukiwaniem i filtrami; przedmioty typów podrzędnych są na stronach tych typów.
 - **Etykieta**: na komputerze karta **Etykieta** obok szczegółów pokazuje etykietę tak, jak się
   wydrukuje (kod QR, krótki identyfikator, nazwa), z przyciskami **Drukuj** i **Pobierz** (PNG). Na
   telefonie otwiera ją wiersz **Etykieta** w szczegółach. Zobacz
