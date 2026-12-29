@@ -11,10 +11,12 @@
  * printed (#725): the next thing captured shows it again.
  */
 import type { SnapThing } from '@kept/shared';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useAllLocations } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
+import { UNDO_TOAST_MS } from '@/components/history/undo';
 import { PrinterIcon } from '@/components/icons';
 import { IdChip } from '@/components/id-chip';
 import { LinkButton } from '@/components/page';
@@ -24,30 +26,23 @@ import { useLocationName } from '@/lib/labels';
 import type { Offline } from '@/offline/open';
 import { useOffline, useSyncStatus } from '@/offline/provider';
 
-/** How many things a location names before "+N more". */
+/** How many things a location names before "N more". */
 const SHOWN = 3;
 
 const labelsOn = (l: LocationDetail) => (l.effectiveModules ?? l.modules).includes('labels');
 
-async function pendingIds(offline: Offline): Promise<string[]> {
-  const list = await offline.store.meta('printPending');
-  return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
-}
-
 /** Takes printed things off this phone's pending list, and updates the count. */
 export async function forgetPrintPending(offline: Offline | null, thingIds: readonly string[]) {
   if (!offline || thingIds.length === 0) return;
-  const list = await pendingIds(offline);
-  const next = list.filter((id) => !thingIds.includes(id));
-  if (next.length === list.length) return;
-  await offline.store.setMeta('printPending', next);
-  await offline.engine.refresh();
+  const changed = await offline.store.changePrintPending((list) =>
+    list.filter((id) => !thingIds.includes(id)),
+  );
+  if (changed) await offline.engine.refresh();
 }
 
 /** "Dismiss", undone: the things go back on this phone's pending list. */
 async function restorePrintPending(offline: Offline, thingIds: readonly string[]) {
-  const list = await pendingIds(offline);
-  await offline.store.setMeta('printPending', [...new Set([...list, ...thingIds])]);
+  await offline.store.changePrintPending((list) => [...new Set([...list, ...thingIds])]);
   await offline.engine.refresh();
 }
 
@@ -80,21 +75,30 @@ export function PendingPrompt() {
   if (!offline || n === 0) return null;
   const dismiss = async () => {
     await forgetPrintPending(offline, shown);
-    toast({
-      title: t`Print reminder dismissed`,
-      description: t`Nothing was marked as printed. You can still print these labels from Labels.`,
-      action: { label: t`Undo`, onAction: () => void restorePrintPending(offline, shown) },
-    });
+    toast(
+      {
+        title: t`Print reminder dismissed`,
+        description: t`Nothing was marked as printed. You can still print these labels from Labels.`,
+        action: { label: t`Undo`, onAction: () => void restorePrintPending(offline, shown) },
+      },
+      { timeout: UNDO_TOAST_MS },
+    );
   };
   return (
     <section
       aria-labelledby="print-pending"
       className="grid gap-3 rounded-[10px] border border-line bg-surface p-3.5"
     >
-      <h2 id="print-pending" className="m-0 flex items-center gap-2 font-semibold text-[15px]">
-        <PrinterIcon className="size-5 shrink-0 text-ink-2" />
-        <Trans>Print pending labels ({n})</Trans>
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="print-pending" className="m-0 flex items-center gap-2 font-semibold text-[15px]">
+          <PrinterIcon className="size-5 shrink-0 text-ink-2" />
+          <Trans>Print pending labels ({n})</Trans>
+        </h2>
+        {/* Up here, since it is for every location below. */}
+        <Button variant="secondary" size="small" onPress={() => void dismiss()}>
+          <Trans>Dismiss</Trans>
+        </Button>
+      </div>
       <p className="m-0 text-small text-ink-2">
         <Trans>
           Things captured on this phone got their IDs when it synced. Print their labels now.
@@ -108,14 +112,6 @@ export function PendingPrompt() {
           list={list}
         />
       ))}
-      <Button
-        variant="secondary"
-        size="small"
-        className="justify-self-start"
-        onPress={() => void dismiss()}
-      >
-        <Trans>Dismiss</Trans>
-      </Button>
     </section>
   );
 }
@@ -132,7 +128,7 @@ function PendingIn({
   list: readonly SnapThing[];
 }) {
   const { t } = useLingui();
-  const n = list.length - SHOWN;
+  const more = list.length - SHOWN;
   return (
     <div className="grid gap-2">
       {name === null ? null : <div className="text-small font-semibold">{name}</div>}
@@ -143,7 +139,11 @@ function PendingIn({
             <bdi className="text-ink-2">{r.name ?? t`Unnamed`}</bdi>
           </li>
         ))}
-        {n > 0 ? <li className="text-small text-ink-2">{t`+${n} more`}</li> : null}
+        {more > 0 ? (
+          <li className="text-small text-ink-2">
+            {plural(more, { one: '# more', other: '# more' })}
+          </li>
+        ) : null}
       </ul>
       <LinkButton
         to="/labels"

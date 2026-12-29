@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# more thing is counted in its place but not drawn.} other {# more things are counted in their places but not drawn.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {# more} other {# more}}"
 
@@ -2716,7 +2717,6 @@ msgstr "+ page to this receipt"
 msgid "+ photo to this thing"
 msgstr "+ photo to this thing"
 
-#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "+{n} more"

@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, one {# đồ vật nữa được tính trong vị trí của nó nhưng không được vẽ.} other {# đồ vật nữa được tính trong vị trí của chúng nhưng không được vẽ.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, one {thêm #} other {thêm #}}"
 
@@ -2716,7 +2717,6 @@ msgstr "+ trang vào biên lai này"
 msgid "+ photo to this thing"
 msgstr "+ ảnh vào đồ vật này"
 
-#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "+{n} nữa"

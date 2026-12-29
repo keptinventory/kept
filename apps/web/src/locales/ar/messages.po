@@ -1899,6 +1899,7 @@ msgid "{more, plural, one {# more thing is counted in its place but not drawn.} 
 msgstr "{more, plural, zero {لا أشياء أخرى غير مرسومة.} one {شيء واحد آخر محسوب في مكانه لكنه غير مرسوم.} two {شيئان آخران محسوبان في مكانيهما لكنهما غير مرسومين.} few {# أشياء أخرى محسوبة في أماكنها لكنها غير مرسومة.} many {# شيئًا آخر محسوبًا في أماكنه لكنه غير مرسوم.} other {# شيء آخر محسوب في أماكنه لكنه غير مرسوم.}}"
 
 #: src/components/labels/batch-summary.ts
+#: src/components/labels/pending-prompt.tsx
 msgid "{more, plural, one {# more} other {# more}}"
 msgstr "{more, plural, zero {لا شيء آخر} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}"
 
@@ -2716,7 +2717,6 @@ msgstr "+ صفحة لهذا الإيصال"
 msgid "+ photo to this thing"
 msgstr "+ صورة لهذا الشيء"
 
-#: src/components/labels/pending-prompt.tsx
 #: src/map/map-view.tsx
 msgid "+{n} more"
 msgstr "+{n} أخرى"

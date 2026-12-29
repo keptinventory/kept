@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ownerScenario } from '@/api/mock/fixtures';
 import { keys } from '@/api/queries';
 import type { LocationDetail } from '@/api/types';
+import { UNDO_TOAST_MS } from '@/components/history/undo';
 import { toastQueue } from '@/components/ui/toast';
 import type { Offline } from '@/offline/open';
 import { OfflineContext } from '@/offline/provider';
@@ -63,8 +64,10 @@ function phone(things: SnapThing[], pending: SnapThing[]) {
     store: {
       thing: async (id: string) => things.find((t) => t.id === id),
       meta: async () => list,
-      setMeta: async (_key: string, value: unknown) => {
-        list = value;
+      changePrintPending: async (change: (ids: string[]) => string[]) => {
+        const before = (list as string[]).length;
+        list = change(list as string[]);
+        return (list as string[]).length !== before;
       },
     },
     engine: {
@@ -155,7 +158,7 @@ describe('"Print pending labels"', () => {
     await show(phone(many, many));
     await heading(42);
     expect(screen.getAllByText(/^Thing \d+$/)).toHaveLength(3);
-    expect(screen.getByText('+39 more')).toBeInTheDocument();
+    expect(screen.getByText('39 more')).toBeInTheDocument();
     const href = screen.getByRole('link', { name: 'Print these' }).getAttribute('href') ?? '';
     for (const t of many) expect(href).toContain(t.id);
   });
@@ -173,6 +176,7 @@ describe('"Print pending labels"', () => {
     await p.sync([b, c]);
     await heading(1);
     expect(screen.getByText('Thing 3')).toBeInTheDocument();
+    expect(toastQueue.visibleToasts[0]?.timeout).toBe(UNDO_TOAST_MS);
     const undo = toastQueue.visibleToasts[0]?.content.action;
     expect(undo?.label).toBe('Undo');
     await act(async () => undo?.onAction());
