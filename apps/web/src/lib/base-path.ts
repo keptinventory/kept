@@ -35,12 +35,14 @@ export function routerBasepath(): string {
 /**
  * A link to a section of this page. With `<base href>` in index.html a bare `#id` resolves against
  * the base (the home page, `/` or the ingress prefix), not the page, so a plain `href="#id"`
- * navigates away; this names the page itself: `<path><query>#id`, the prefix included.
+ * navigates away; this names the page itself: `<path><query>#id`, the prefix included. In Try Kept
+ * (try/flag.ts) the page's own route is in the hash, and stays there: `<path><query>#/route#id`.
  * scripts/check-web-api-paths.mjs fails on a bare `href="#…"`.
  */
 export function hashHref(id: string): string {
   if (typeof location === 'undefined') return `#${id}`;
-  return `${location.pathname}${location.search}#${id}`;
+  const route = /^#\/[^#]*/.exec(location.hash)?.[0] ?? '';
+  return `${location.pathname}${location.search}${route}#${id}`;
 }
 
 /** An in-app path (`/things/abc`, as the router names it) for the browser's own history, which
