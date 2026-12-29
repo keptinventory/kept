@@ -51,6 +51,8 @@ const closed = new Set<unknown>();
 
 /** After a modal's entry came off: the entries right under it whose modals have closed go too. */
 function takeOffClosed(href: string) {
+  // One step at a time: a second one, for the same entry, would leave the page.
+  if (goingBack) return;
   if (!closed.has(idOf(window.history.state)) || window.location.href !== href) return;
   if (performance.now() - leavingAt < LEAVING_MS) return;
   goBack(href);
@@ -80,11 +82,12 @@ function goBack(href: string) {
 }
 
 /**
- * For a page opened by an answer that can come right as a modal closes: resolves once the modal's
- * entry is off. Opened while the step back is on its way, the page would be left again as the step
- * lands (#827).
+ * For what follows a modal that has just closed: resolves once its entry is off. A page or another
+ * modal opened while the step back is on its way would be left again as the step lands (#827).
+ * Called as the modal goes, after its CloseOnBack: that one's timer runs before this one's.
  */
 export async function entriesOff(): Promise<void> {
+  await new Promise((r) => setTimeout(r, 0));
   while (goingBack) await goingBack;
 }
 
@@ -119,7 +122,9 @@ export function CloseOnBack() {
       // microtask): only this modal's own entry, at the same address, is taken back off. By id,
       // not depth: the next modal may have pushed its entry at the same depth meanwhile, and
       // popping that one would close it as it opens.
-      setTimeout(() => {
+      setTimeout(async () => {
+        // A step on its way takes this entry off too as it lands, or is already taking it off.
+        while (goingBack) await goingBack;
         if (performance.now() - leavingAt < LEAVING_MS) return;
         if (idOf(window.history.state) === id && window.location.href === href) goBack(href);
       }, 0);

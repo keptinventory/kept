@@ -14,7 +14,6 @@ import { useOnLoanConfirm } from '@/components/lending/on-loan';
 import { useErrorText } from '@/components/page';
 import { usePlaceName } from '@/components/places/labels';
 import { Button } from '@/components/ui/button';
-import { entriesOff } from '@/components/ui/close-on-back';
 import { useConfirm } from '@/components/ui/confirm';
 import { DialogFooter } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toast';
@@ -51,7 +50,6 @@ function useAfterTrash() {
       fallback: () => thingApi.restore(thing.id),
       onUndone: () => void navigate({ to: '/t/$id', params: { id: thing.id } }),
     });
-    await entriesOff();
     if (parent?.kind === 'container') await navigate({ to: '/t/$id', params: { id: parent.id } });
     else if (parent) await navigate({ to: '/p/$id', params: { id: parent.id } });
     else await navigate({ to: '/loc/$id', params: { id: thing.locationId } });
