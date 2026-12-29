@@ -129,19 +129,10 @@ vzdump <CTID> --mode snapshot
 يحتاج وضع snapshot إلى تخزين يدعم اللقطات (‏LVM-thin، ZFS، Ceph)؛ على غيره استخدم `--mode stop`.
 استعدها عبر **Restore** في واجهة الويب، أو `pct restore`.
 
-لنسخة ثانية خارج الجهاز، فعّل النسخ الاحتياطي الليلي الخاص بـ Kept
-([النسخ الاحتياطي](/ar/admin/backups/)). يعمل بصفة مالك قاعدة البيانات، فأعطِ Kept تسجيل الدخول هذا
-أولًا، داخل الحاوية:
-
-```sh
-install -m 0400 -o kept -g kept /etc/kept/owner/kept_owner /etc/kept/config/database/kept_owner
-printf '%s\n' 'KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept' \
-  'KEPT_DB_OWNER_PASSWORD_FILE=/etc/kept/config/database/kept_owner' >>/etc/kept/kept.env
-systemctl restart kept
-```
-
-تعمل وجهات S3 وSFTP كما هي. يجب أن يكون المجلد الوجهة قابلًا للكتابة من الخدمة: أضفه عبر
-`systemctl edit kept` (‏`[Service]` ثم `ReadWritePaths=/your/backup/dir`)، ومالكه المستخدم `kept`.
+لنسخة ثانية خارج الجهاز، أعدّ النسخ الاحتياطي الليلي الخاص بـ Kept من **الإدارة ← النسخ الاحتياطية** عبر HTTPS
+([النسخ الاحتياطي](/ar/admin/backups/)). تعمل وجهات S3 وSFTP كما هي. وللنسخ إلى مجلد استخدم
+`/var/lib/kept-backups`: ينشئه التثبيت ويستطيع Kept الكتابة فيه. وهو على قرص الحاوية نفسه، فاربط به
+قرصًا آخر أو مجلدًا مشتركًا يستطيع المستخدم `kept` الكتابة فيه.
 
 ## الإزالة
 

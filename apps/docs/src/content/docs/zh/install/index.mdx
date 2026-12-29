@@ -1,6 +1,6 @@
 ---
 title: 安装 Kept
-description: 选择运行 Kept 的方式：Docker Compose、Kubernetes、从源码构建，或作为 Home Assistant 应用，然后按该方式的步骤操作，每一步之后都有检查。
+description: 选择运行 Kept 的方式：Docker Compose、Kubernetes、从源码构建、Proxmox VE、Unraid，或作为 Home Assistant 应用，然后按该方式的步骤操作，每一步之后都有检查。
 sidebar:
   order: 0
   label: 从这里开始
@@ -170,6 +170,49 @@ Git、带 Compose 插件的 Docker，以及一个终端。Kept 的运行方式�
 [使用 Docker Compose 安装](/zh/install/compose/)。
 
 </InstallPath>
+<InstallPath id="proxmox">
+
+<Need>
+amd64 上的 Proxmox VE 8 或 9，以及主机上 root 身份的 shell。容器默认获得 2 个 CPU 核心、2 GB 内存和 8 GB
+磁盘。尚未在真实的 Proxmox VE 主机上测试：请把第一次安装当作一次测试。
+</Need>
+
+<Steps>
+
+1. 在 Proxmox VE 主机的 shell 中 **运行脚本**。选择 **Default**，检查它显示的设置和 `pct create` 命令，然后确认。
+
+   <Code code={commands.proxmox.install} lang="sh" />
+
+   <See>
+   几分钟后会出现这一行，下面是要打开的地址：
+
+   <Code code={printed.proxmox} lang="text" />
+   </See>
+
+2. **找到设置码。** 它在容器的 `/root/kept.creds` 中。
+
+   <Code code={commands.proxmox.creds} lang="sh" />
+
+   <See>
+   以 `Setup code:` 开头的一行。
+   </See>
+
+   打开该地址，输入设置码并创建第一个账号：它会成为实例管理员。
+
+3. **保管好密钥。** 打印恢复工具包，并把它存放在这台服务器以外的地方。
+
+   <Code code={commands.proxmox.recoveryKit} lang="sh" />
+
+   <See>
+   以 `KEPT RECOVERY KIT` 开头的文本。
+   </See>
+
+</Steps>
+
+`<CTID>` 是容器的 ID，脚本会打印它。先阅读脚本的方法、默认值、更新、备份和删除：
+[安装到 Proxmox VE](/zh/install/proxmox/)。
+
+</InstallPath>
 <InstallPath id="home-assistant">
 
 <Need>
@@ -206,6 +249,42 @@ Core 不行。一台 `aarch64` 或 `amd64` 机器，例如运行 64 位系统的
 </Steps>
 
 Kept 的地址、https 和备份：[作为 Home Assistant 应用安装](/zh/install/home-assistant/)。
+
+</InstallPath>
+<InstallPath id="unraid">
+
+<Need>
+带有 **Apps** 标签页（Community Applications）的 Unraid，以及约 500 MB 空闲内存（导入和备份需要 1 GB）。不需要终端。
+</Need>
+
+<Steps>
+
+1. **安装。** 在 **Apps** 中搜索 **Kept**，然后点击 **Install**。
+
+2. **设置 Kept 的地址**（**Kept's address**），例如 `http://tower.local:8080`，然后点击 **Apply**。请使用名称而不是
+   IP 地址：打印的标签上带有它。
+
+   <See>
+   在 **Docker** 标签页中，Kept 的图标，**Logs**：Kept 的地址和设置码。
+
+   <Code code={printed.unraid} lang="text" />
+
+   <Code code={printed.setupCode} lang="text" />
+   </See>
+
+3. **完成设置。** Kept 的图标，**WebUI**：**输入设置码**，然后创建第一个账号。
+
+4. **保管好密钥。** Kept 的图标，**Console**，然后运行：
+
+   <Code code={commands.unraid.recoveryKit} lang="sh" />
+
+   <See>
+   以 `KEPT RECOVERY KIT` 开头的文本。请把它存放在这台服务器以外的地方。
+   </See>
+
+</Steps>
+
+appdata 文件夹、备份和更新：[安装到 Unraid](/zh/install/unraid/)。
 
 </InstallPath>
 </InstallPicker>
@@ -260,7 +339,9 @@ Kept 的地址、https 和备份：[作为 Home Assistant 应用安装](/zh/inst
   <Code code={commands.source.update} lang="sh" />
 
 - **Kubernetes：** 每个版本都会发布一个同版本号的 chart，它的迁移会在新版本提供服务之前，在一个 Job 中运行。
+- **Proxmox VE：** 在容器的控制台中运行 `update`。它会先询问，如果新版本无法启动，会切换回去。
 - **Home Assistant：** Home Assistant 会提示更新。在它的更新对话框中开启 **保留上一版本的备份**。
+- **Unraid：** **Docker** 标签页会提示更新：**apply update**。
 
 设置了备份目标后，Kept 会在迁移前创建一个快照。
 [升级与回滚](/zh/admin/upgrades/)。

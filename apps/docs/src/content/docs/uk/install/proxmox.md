@@ -136,20 +136,11 @@ vzdump <CTID> --mode snapshot
 Режим snapshot потребує сховища зі знімками (LVM-thin, ZFS, Ceph); на іншому використовуйте
 `--mode stop`. Відновлюйте через **Restore** у вебінтерфейсі або `pct restore`.
 
-Для другої копії поза машиною увімкніть нічні резервні копії Kept
-([резервні копії](/uk/admin/backups/)). Вони працюють від власника бази даних, тож спершу дайте Kept
-цей логін, у контейнері:
-
-```sh
-install -m 0400 -o kept -g kept /etc/kept/owner/kept_owner /etc/kept/config/database/kept_owner
-printf '%s\n' 'KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept' \
-  'KEPT_DB_OWNER_PASSWORD_FILE=/etc/kept/config/database/kept_owner' >>/etc/kept/kept.env
-systemctl restart kept
-```
-
-Цілі S3 і SFTP працюють як є. Тека як ціль має бути доступна службі для запису: додайте її через
-`systemctl edit kept` (`[Service]`, потім `ReadWritePaths=/ваша/тека/копій`), власник користувач
-`kept`.
+Для другої копії поза машиною налаштуйте нічні резервні копії Kept у
+**Адміністрування → Резервні копії**, через HTTPS ([резервні копії](/uk/admin/backups/)). S3 і SFTP працюють як є.
+Для теки використовуйте `/var/lib/kept-backups`: її створює встановлення, і Kept може в неї писати.
+Вона на диску самого контейнера, тож змонтуйте туди інший диск або спільну теку, доступну для запису
+користувачу `kept`.
 
 ## Видалення
 

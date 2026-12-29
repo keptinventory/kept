@@ -185,7 +185,7 @@ modułu.
 ## Uruchamianie
 
 - **[Instalacja Kept](/pl/install/)**: wybierz, jak go uruchamiasz (Docker Compose, Kubernetes, ze
-  źródeł albo Home Assistant), i wykonaj kroki z jednej strony.
+  źródeł, Proxmox VE, Unraid albo Home Assistant), i wykonaj kroki z jednej strony.
 - **[Kopie zapasowe](/pl/admin/backups/)**: co noc, zaszyfrowane, do katalogu, S3 albo SFTP, każda
   z kopią, która [otwiera się bez Kept](/pl/admin/read-with-restic/); konfigurowane i testowane w
   Administracja → Kopie zapasowe. Zasobnik albo SFTP nie wymagają niczego więcej, gdy Docker

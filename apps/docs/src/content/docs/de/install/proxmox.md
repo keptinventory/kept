@@ -139,20 +139,11 @@ vzdump <CTID> --mode snapshot
 Der Modus Snapshot braucht Storage mit Snapshots (LVM-thin, ZFS, Ceph); auf anderem Storage nimm
 `--mode stop`. Wiederherstellen mit **Restore** in der Weboberfläche oder `pct restore`.
 
-Für eine zweite Kopie außerhalb des Rechners schalte die eigenen nächtlichen Backups von Kept ein
-([Backups](/de/admin/backups/)). Sie laufen als Eigentümer der Datenbank, also gib Kept zuerst diesen
-Login, im Container:
-
-```sh
-install -m 0400 -o kept -g kept /etc/kept/owner/kept_owner /etc/kept/config/database/kept_owner
-printf '%s\n' 'KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept' \
-  'KEPT_DB_OWNER_PASSWORD_FILE=/etc/kept/config/database/kept_owner' >>/etc/kept/kept.env
-systemctl restart kept
-```
-
-Ziele über S3 und SFTP funktionieren so. Ein Verzeichnis als Ziel muss für den Dienst beschreibbar
-sein: füge es mit `systemctl edit kept` hinzu (`[Service]`, dann `ReadWritePaths=/dein/backup/ordner`),
-im Besitz des Benutzers `kept`.
+Für eine zweite Kopie außerhalb des Rechners richte die eigenen nächtlichen Backups von Kept unter
+**Admin → Sicherungen** ein, über HTTPS ([Backups](/de/admin/backups/)). S3 und SFTP funktionieren so. Für ein
+Verzeichnis nimm `/var/lib/kept-backups`: Die Installation legt es an, und Kept darf dort schreiben.
+Es liegt auf der Platte des Containers selbst, also hänge dort eine andere Platte oder eine Freigabe
+ein, beschreibbar für den Benutzer `kept`.
 
 ## Entfernen
 

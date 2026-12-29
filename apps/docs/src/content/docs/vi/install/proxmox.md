@@ -134,20 +134,11 @@ vzdump <CTID> --mode snapshot
 Chế độ snapshot cần kho lưu trữ hỗ trợ snapshot (LVM-thin, ZFS, Ceph); với kho khác dùng
 `--mode stop`. Khôi phục bằng **Restore** trong giao diện web, hoặc `pct restore`.
 
-Để có bản sao thứ hai ngoài máy, bật sao lưu hằng đêm của Kept ([sao lưu](/vi/admin/backups/)).
-Chúng chạy với quyền chủ sở hữu cơ sở dữ liệu, nên trước hết hãy cấp cho Kept tài khoản đó, trong
-container:
-
-```sh
-install -m 0400 -o kept -g kept /etc/kept/owner/kept_owner /etc/kept/config/database/kept_owner
-printf '%s\n' 'KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept' \
-  'KEPT_DB_OWNER_PASSWORD_FILE=/etc/kept/config/database/kept_owner' >>/etc/kept/kept.env
-systemctl restart kept
-```
-
-Đích S3 và SFTP chạy được ngay. Một thư mục làm đích phải ghi được bởi dịch vụ: thêm nó bằng
-`systemctl edit kept` (`[Service]` rồi `ReadWritePaths=/thu/muc/sao/luu`), thuộc sở hữu của người
-dùng `kept`.
+Để có bản sao thứ hai ngoài máy, thiết lập sao lưu hằng đêm của Kept trong **Quản trị → Sao lưu**, qua HTTPS
+([sao lưu](/vi/admin/backups/)). S3 và SFTP chạy được ngay. Với một thư mục, dùng
+`/var/lib/kept-backups`: bản cài đặt tạo sẵn và Kept ghi được vào đó. Thư mục này nằm trên ổ đĩa của
+chính container, nên hãy gắn vào đó một ổ đĩa khác hoặc một thư mục chia sẻ mà người dùng `kept` ghi
+được.
 
 ## Gỡ bỏ
 

@@ -136,19 +136,10 @@ vzdump <CTID> --mode snapshot
 Snapshot mode needs storage that takes snapshots (LVM-thin, ZFS, Ceph); on other storage use
 `--mode stop`. Restore it with the web interface's **Restore**, or `pct restore`.
 
-For a second copy off the box, turn on Kept's own nightly backups ([backups](/admin/backups/)).
-They run as the database owner, so give Kept that login first, in the container:
-
-```sh
-install -m 0400 -o kept -g kept /etc/kept/owner/kept_owner /etc/kept/config/database/kept_owner
-printf '%s\n' 'KEPT_OWNER_DATABASE_URL=postgres://kept_owner@127.0.0.1:5432/kept' \
-  'KEPT_DB_OWNER_PASSWORD_FILE=/etc/kept/config/database/kept_owner' >>/etc/kept/kept.env
-systemctl restart kept
-```
-
-S3 and SFTP targets work as they are. A directory target must be writable by the service: add it
-with `systemctl edit kept` (`[Service]` then `ReadWritePaths=/your/backup/dir`), owned by the user
-`kept`.
+For a second copy off the box, set up Kept's own nightly backups in **Admin → Backups**, over HTTPS
+([backups](/admin/backups/)). S3 and SFTP work as they are. For a directory, use
+`/var/lib/kept-backups`: the install makes it, and Kept can write there. It is on the container's
+own disk, so mount another disk or a share on it, writable by the user `kept`.
 
 ## Remove
 
